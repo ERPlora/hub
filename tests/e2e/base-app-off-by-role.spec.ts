@@ -35,13 +35,7 @@ async function asOwner(browser: Browser, change: (context: Awaited<ReturnType<ty
 }
 
 test.beforeAll(async ({ browser }) => {
-  await asOwner(browser, async (context) => {
-    await turnOnMissing(context, A, OFF, turnedOn);
-    for (const app of OFF) {
-      const off = await api(context, A, 'POST', '/apps/disable', { app });
-      expect(off.status, `turn off ${app}: ${JSON.stringify(off.data)}`).toBe(200);
-    }
-  });
+  await asOwner(browser, (context) => turnOnMissing(context, A, OFF, turnedOn));
   // The employee's first sign-in makes their row in the Hub, which `peopleOfA` reads.
   await (await hostPage(browser, A, { next: '/', credentials: EMPLOYEE })).context.close();
   photo = keepPhotoOfA('e2e_app_off_by_role_photo_before');
@@ -70,8 +64,13 @@ async function readsTheyAreOff(page: Page): Promise<void> {
   }
 }
 
-test('BASE-F26: the owner opens the addresses of an app that is off and reads that it is not available', async ({ browser }) => {
+test('BASE-F26: the owner turns two apps off, opens their addresses and reads that they are not available', async ({ browser }) => {
   const { context, page } = await signedInSpanish(browser, DESK, '/');
+  for (const app of OFF) {
+    const off = await api(context, A, 'POST', '/apps/disable', { app });
+    expect(off.status, `turn off ${app}: ${JSON.stringify(off.data)}`).toBe(200);
+  }
+  await page.reload();
   await readsTheyAreOff(page);
   await context.close();
 });
