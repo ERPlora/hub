@@ -156,7 +156,7 @@ class BookedOut(Schema):
 
 
 class TokenIn(In):
-    token: _text(100, 20) = Field(
+    token: _text(100) = Field(
         title=gettext_noop("Personal link"),
         description="The token of the customer's personal link.",
     )

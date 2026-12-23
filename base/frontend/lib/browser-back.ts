@@ -4,12 +4,12 @@
 // is turned down in a route guard, which puts the address back; @ionic/vue-router, patched in @erplora/ui, drops the
 // direction it had staged for it.
 //
-// A window that closes by its own way and then takes its own step back in the history (a record over its list, the file
-// picker) is already leaving when that step comes: that Back is the window's, and it goes through.
-//
 // With no window open, the same Back closes the layer the screen itself has open on top (the till's check drawer on a
-// phone, «Open checks»), asked through `erplora:back` (hub#3990). A step back the page takes, like the topbar's arrow, is
-// not the browser's button: it leaves the screen whatever layer is open.
+// phone, «Open checks»), asked through `erplora:back` (hub#3990).
+//
+// A step back the page itself asks for is not the browser's button, and it goes through closing nothing: the topbar's
+// arrow, or a window that closes by its own way and takes its own step back in the history (a record over its list, the
+// file picker's sheet over a product's window, which must stay open).
 //
 // All of it for every page, a customer's without a session too (`main.ts`), and for the first page of a visit, which gets
 // a step of its own in the history while something is open (`back-step.ts`, hub#4096).
@@ -101,7 +101,7 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
   const stopWatchingOpenings = watchOpenings(doc, step.add);
 
   const ownSteps = watchOwnSteps(history);
-  const closeOwn = (byPage: boolean) => !byPage && (closeShownMenu(doc) !== 'none' || askSystemBack({ from: 'browser' }));
+  const closesSomething = () => closeTop() !== 'none' || closeShownMenu(doc) !== 'none' || askSystemBack({ from: 'browser' });
 
   // The history says it was a Back before the router's guards run: it calls its listeners on the step itself.
   let wentBack = false;
@@ -115,7 +115,7 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
   const stopGuarding = router.beforeEach((to, from) => {
     const back = wentBack;
     wentBack = false;
-    if (back && (closeTop() !== 'none' || closeOwn(byPage))) return false;
+    if (back && !byPage && closesSomething()) return false;
     // The address changed on the step (a window it opened closed, a list was searched): the entry under it takes it too,
     // or going out would bring the old one back, and its window with it.
     const stale = stepUndone && to.fullPath !== from.fullPath;

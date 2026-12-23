@@ -108,6 +108,21 @@ describe('the first page of a visit', () => {
     expect(leave).not.toHaveBeenCalled();
   });
 
+  it('a sheet over the window takes its own step back: the window stays, and the next Back closes it', async () => {
+    // The file picker's, on a product's window: its entry goes over the page's step.
+    const below = openWindow();
+    await router.push({ path: TABLE, query: { sheet: 'files' } });
+
+    router.back();
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(TABLE));
+    expect(below.dismiss).not.toHaveBeenCalled();
+    expect(leave).not.toHaveBeenCalled();
+
+    await back();
+    expect(below.dismiss).toHaveBeenCalledTimes(1);
+    expect(leave).not.toHaveBeenCalled();
+  });
+
   it('from another screen opened since, Back returns to the page and does not leave it', async () => {
     openWindow().remove();
     await router.push('/sale/pos');

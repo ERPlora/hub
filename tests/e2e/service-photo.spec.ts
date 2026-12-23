@@ -19,7 +19,7 @@ import { A } from './stack';
 import { painted } from './still';
 import { dialog, PHOTO_PNG, photoLoaded, VIEWPORTS } from './inventory-helpers';
 import { drawerOff, restoreDrawer, tilePhotoLoaded } from './sale-helpers';
-import { cleanUp, named, post, rowAction } from './service-helpers';
+import { cleanUp, editServiceForm, named, post } from './service-helpers';
 
 /** The cell that names the service in its row: the photo's thumbnail, or Services' icon, beside the name. */
 const nameCell = (page: Page, id: string): Locator =>
@@ -60,16 +60,6 @@ test.afterAll(async ({ browser }) => {
   restoreDrawer();
 });
 
-async function editForm(page: Page, service: Service): Promise<Locator> {
-  await login(page, A, '/service/services');
-  await shown(page).locator('[data-testid=service-services-search] input').fill(service.name);
-  await expect(shown(page).locator('[data-testid=service-services-row]', { hasText: service.name })).toBeVisible();
-  await rowAction(page, 'service-services', service.id, 'edit');
-  const form = dialog(page, 'service-form');
-  await expect(form).toBeVisible();
-  return form;
-}
-
 /**
  * The service's form with the Hub in `language`, as the language picker of «My profile» leaves it; the business has no
  * language of its own here. The cookie goes after a first login: in a fresh context, the login brings back the hub's
@@ -78,7 +68,7 @@ async function editForm(page: Page, service: Service): Promise<Locator> {
 async function editFormIn(page: Page, service: Service, language: 'en' | 'es'): Promise<Locator> {
   await login(page, A, '/service/services');
   await page.context().addCookies([{ name: 'django_language', value: language, domain: new URL(A).hostname, path: '/' }]);
-  const form = await editForm(page, service);
+  const form = await editServiceForm(page, service);
   await expect(page.locator('html')).toHaveAttribute('lang', language);
   return form;
 }
@@ -109,7 +99,7 @@ async function detail(page: Page, id: string): Promise<Service> {
 
 test('SERVICE-F34: a library image, Hair and Beauty first, is the service’s photo in the list and in the till', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
-  const form = await editForm(page, highlights);
+  const form = await editServiceForm(page, highlights);
   await form.locator('[data-testid=service-form-image-library]').click();
   const library = dialog(page, 'service-form-image-library-modal');
   await expect(library).toBeVisible();
@@ -200,7 +190,7 @@ test('SERVICE-F34: every image of the library shows its whole name under it, on 
 
 test('SERVICE-F35: a photo of its own goes up with «Save changes» and comes back as a 512 × 512 WebP', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
-  const form = await editForm(page, own);
+  const form = await editServiceForm(page, own);
   await form.locator('[data-testid=service-form-image-file]').setInputFiles({ name: 'cut.png', mimeType: 'image/png', buffer: PHOTO_PNG });
   await expect(form.locator('[data-testid=service-form-image-preview] img')).toHaveAttribute('src', /^data:image\/png;base64,/);
   await form.locator('[data-testid=service-form-submit]').click();
