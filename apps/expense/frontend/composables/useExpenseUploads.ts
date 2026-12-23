@@ -1,4 +1,4 @@
-import { useCommand, type UseCommand } from '@erplora/ui/sdk';
+import { ApiError, type LiveClient, useCommand, type UseCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toast } from '@erplora/ui/shell';
 import { computed, readonly, ref, watch, type Ref } from 'vue';
 
@@ -20,6 +20,7 @@ export interface UploadLinks {
 
 interface UploadState {
   command: UseCommand<'expense.expense.upload'>;
+  client: LiveClient;
   source: Ref<readonly ExpenseRow[]>;
   links: UploadLinks;
   t: (key: string) => string;
@@ -30,6 +31,7 @@ interface UploadState {
   finished: Ref<string[]>;
   total: Ref<number>;
   queue: Promise<void>;
+  asking: Set<string>;
 }
 
 /** One file on its way: its provisional row, and whether it was uploaded alone. */
@@ -54,21 +56,48 @@ function removeDraft(state: UploadState, id: string): void {
   state.actual.delete(id);
 }
 
-function syncBatch(state: UploadState, rows: readonly ExpenseRow[]): void {
-  for (const [temporary, id] of state.actual) {
-    const row = rows.find((candidate) => candidate.id === id);
-    if (!row) continue;
-    state.drafts.value = state.drafts.value.filter((candidate) => candidate.id !== temporary);
-    if (row.status !== 'reading' && !state.finished.value.includes(id)) {
-      state.finished.value.push(id);
-      state.actual.delete(temporary);
-    }
-  }
+/** An uploaded expense seen with `status`, or `null` once it no longer exists: past its reading, its provisional row
+ *  and its place in the progress go. */
+function settle(state: UploadState, [temporary, id]: [string, string], status: ExpenseRow['status'] | null): void {
+  state.drafts.value = state.drafts.value.filter((candidate) => candidate.id !== temporary);
+  if (status === 'reading') return;
+  if (!state.finished.value.includes(id)) state.finished.value.push(id);
+  state.actual.delete(temporary);
+}
+
+function endBatch(state: UploadState): void {
   if (state.tracked.value.length && state.tracked.value.every((id) => state.finished.value.includes(id))) {
     state.tracked.value = [];
     state.finished.value = [];
     state.total.value = 0;
   }
+}
+
+/** An uploaded expense the list does not show may have been discarded, or read while the list was away, or be outside
+ *  its filters: only the server knows. */
+async function askAbout(state: UploadState, entry: [string, string]): Promise<void> {
+  const id = entry[1];
+  if (state.asking.has(id)) return;
+  state.asking.add(id);
+  try {
+    const expense = await state.client.api.call('expense.expense.get', { id });
+    if (expense.status !== 'reading') settle(state, entry, expense.status);
+  } catch (error) {
+    // Any other failure leaves the file as it was: the list's next result asks again.
+    if (error instanceof ApiError && error.code === 'not_found') settle(state, entry, null);
+  } finally {
+    state.asking.delete(id);
+  }
+  endBatch(state);
+}
+
+function syncBatch(state: UploadState, rows: readonly ExpenseRow[], ask: boolean): void {
+  for (const entry of state.actual) {
+    const row = rows.find((candidate) => candidate.id === entry[1]);
+    if (row) settle(state, entry, row.status);
+    else if (ask) void askAbout(state, entry);
+  }
+  endBatch(state);
 }
 
 function existing(state: UploadState, id: string, job: UploadJob): void {
@@ -90,7 +119,8 @@ async function sendFile(state: UploadState, job: UploadJob): Promise<void> {
     if (answer.existing) return existing(state, answer.expense.id, job);
     state.actual.set(temporary, answer.expense.id);
     state.tracked.value.push(answer.expense.id);
-    syncBatch(state, state.source.value);
+    // The list may already have it; if not, its next result will.
+    syncBatch(state, state.source.value, false);
     if (job.alone) state.links.review(answer.expense.id);
   } catch (error) {
     removeDraft(state, temporary);
@@ -115,14 +145,15 @@ async function addFiles(state: UploadState, files: File[]): Promise<void> {
 export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, links: UploadLinks) {
   const { t } = useBaseI18n();
   const state: UploadState = {
-    command: useCommand('expense.expense.upload'), source, links, t, drafts: ref([]), failures: ref([]),
-    actual: new Map(), tracked: ref([]), finished: ref([]), total: ref(0), queue: Promise.resolve(),
+    command: useCommand('expense.expense.upload'), client: useLiveClient(), source, links, t, drafts: ref([]),
+    failures: ref([]), actual: new Map(), tracked: ref([]), finished: ref([]), total: ref(0), queue: Promise.resolve(),
+    asking: new Set(),
   };
   const progress = computed(() => {
     const remaining = state.tracked.value.filter((id) => !state.finished.value.includes(id));
     return remaining.length ? { done: Math.min(state.finished.value.length + 1, state.total.value), total: state.total.value } : null;
   });
-  watch(source, (rows) => syncBatch(state, rows), { immediate: true });
+  watch(source, (rows) => syncBatch(state, rows, true), { immediate: true });
   async function retry(failure: UploadFailure): Promise<void> {
     state.failures.value = state.failures.value.filter((candidate) => candidate.id !== failure.id);
     await addFiles(state, [failure.file]);
