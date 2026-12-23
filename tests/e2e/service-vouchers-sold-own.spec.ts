@@ -6,7 +6,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { saveSessionForTheSweep } from './login';
-import { cleanUp, named, noHorizontalScroll, ownerPage, post, rowAction, settled, VIEWPORTS } from './service-helpers';
+import { cleanUp, named, noHorizontalScroll, ownerPage, post, rowAction, settled } from './service-helpers';
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -40,27 +40,28 @@ async function sheetSeen(page: Page): Promise<{ loading: boolean; stranger: bool
   });
 }
 
-test('A voucher’s sold vouchers and movements, opened after another’s, never show the other’s rows', async ({ browser }) => {
-  const { context, page } = await ownerPage(browser, '/service/packages');
-  await saveSessionForTheSweep(context);
-  const devtools = await context.newCDPSession(page);
-  const latency = (ms: number) =>
-    devtools.send('Network.emulateNetworkConditions', { offline: false, latency: ms, downloadThroughput: -1, uploadThroughput: -1 });
-  try {
-    const cut = await post<{ id: string; name: string }>(context, '/service/services', { name: named('Cut'), price: 2000, tax_category_key: 'service.generic' });
-    const lucia = await post<{ id: string; name: string }>(context, '/customer/customers', { name: named('Lucía') });
-    const marta = await post<{ id: string; name: string }>(context, '/customer/customers', { name: named('Marta') });
-    const first = await post<{ id: string; name: string }>(context, '/service/packages', { name: named('Bono lavados'), max_uses: 10, items: [{ service_id: cut.id }] });
-    const second = await post<{ id: string; name: string }>(context, '/service/packages', { name: named('Bono cortes'), max_uses: 5, items: [{ service_id: cut.id }] });
-    for (const [voucher, customer] of [[first, lucia], [second, marta]]) {
-      const sold = await post<{ id: string }>(context, '/service/grants', { package_id: voucher.id, customer_id: customer.id, amount: 9000 });
-      await post(context, '/service/grants/redeem', { id: sold.id, service_id: cut.id }, 200);
-    }
-    await page.reload();
-    await devtools.send('Network.enable');
-    // At this size the sheets show Customer in their rows: each voucher's rows are told apart by its customer.
-
-    for (const [action, sheet] of [['grants', 'service-grants'], ['movements', 'service-movements']]) {
+for (const [action, sheet] of [['grants', 'service-grants'], ['movements', 'service-movements']]) {
+  test(`«${action}» of a voucher, opened after another’s, never shows the other’s rows`, async ({ browser }) => {
+    // A login, two vouchers sold, a sheet opened on a slow connection and three captures.
+    test.setTimeout(300_000);
+    const { context, page } = await ownerPage(browser, '/service/packages');
+    await saveSessionForTheSweep(context);
+    const devtools = await context.newCDPSession(page);
+    const latency = (ms: number) =>
+      devtools.send('Network.emulateNetworkConditions', { offline: false, latency: ms, downloadThroughput: -1, uploadThroughput: -1 });
+    try {
+      const cut = await post<{ id: string }>(context, '/service/services', { name: named('Cut'), price: 2000, tax_category_key: 'service.generic' });
+      const lucia = await post<{ id: string; name: string }>(context, '/customer/customers', { name: named('Lucía') });
+      const marta = await post<{ id: string; name: string }>(context, '/customer/customers', { name: named('Marta') });
+      const first = await post<{ id: string; name: string }>(context, '/service/packages', { name: named('Bono lavados'), max_uses: 10, items: [{ service_id: cut.id }] });
+      const second = await post<{ id: string; name: string }>(context, '/service/packages', { name: named('Bono cortes'), max_uses: 5, items: [{ service_id: cut.id }] });
+      for (const [voucher, customer] of [[first, lucia], [second, marta]]) {
+        const sold = await post<{ id: string }>(context, '/service/grants', { package_id: voucher.id, customer_id: customer.id, amount: 9000 });
+        await post(context, '/service/grants/redeem', { id: sold.id, service_id: cut.id }, 200);
+      }
+      await page.reload();
+      await devtools.send('Network.enable');
+      // At this size the sheets show Customer in their rows: each voucher's rows are told apart by its customer.
       const modal = page.locator(`ion-modal[data-testid=${sheet}]`);
       await rowAction(page, 'service-packages', first.id, action);
       await expect(modal.locator(`[data-testid=${sheet}-row]`, { hasText: lucia.name })).toBeVisible();
@@ -71,7 +72,7 @@ test('A voucher’s sold vouchers and movements, opened after another’s, never
       await watchSheet(page, sheet, second.name, lucia.name);
       await rowAction(page, 'service-packages', second.id, action);
       await expect(modal.locator(`[data-testid=${sheet}-row]`, { hasText: marta.name })).toBeVisible({ timeout: 15_000 });
-      expect(await sheetSeen(page), `${action}: loading first, never a row of ${first.name}`).toEqual({ loading: true, stranger: false });
+      expect(await sheetSeen(page), `loading first, never a row of ${first.name}`).toEqual({ loading: true, stranger: false });
       await latency(0);
 
       for (const [width, height] of [[1440, 900], [820, 1180], [375, 667]]) {
@@ -81,11 +82,8 @@ test('A voucher’s sold vouchers and movements, opened after another’s, never
         await expect(modal.locator(`[data-testid=${sheet}-row]`).first()).toBeInViewport();
         await capture(page, `${sheet}-second-voucher-${width}x${height}`);
       }
-      await page.setViewportSize(VIEWPORTS.desktop);
-      await modal.locator(`[data-testid=${sheet}-close]`).click();
-      await expect(modal).toBeHidden();
+    } finally {
+      await context.close();
     }
-  } finally {
-    await context.close();
-  }
-});
+  });
+}
