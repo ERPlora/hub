@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, mountSale } from '../../__tests__/mount-sale';
 import PosItemTile from './PosItemTile.vue';
 
@@ -43,22 +44,23 @@ describe('PosItemTile', () => {
   });
 
   it('keeps its native button announcing the change when it sells out or goes back on sale with the till open', async () => {
-    const m = await mountSale(PosItemTile, { props: { testid: 'pos-item', name: 'Croquetas', price: '6,50 €' } });
+    const m = await mountSale(PosItemTile, { props: { testid: 'pos-item', name: 'Croquetas', price: '6,50 €' }, attachTo: document.body });
     const tile = m.find('pos-item');
-    // Ionic copies the host's aria-* to its native button only when it loads (INVENTORY-F29, SALE-F07; hub#1337).
-    tile.element.shadowRoot!.innerHTML = '<button type="button"></button>';
-    const native = () => tile.element.shadowRoot!.querySelector('button')!;
+    const heard = (value: string | null) => expectHeard(() => tile.element, 'aria-disabled', value);
+    await heard(null);
     expect(tile.attributes('data-aria-disabled')).toBe('false');
 
     await m.wrapper.setProps({ soldOut: true });
     expect(tile.attributes('data-aria-disabled')).toBe('true');
-    expect(native().getAttribute('aria-disabled')).toBe('true');
+    await heard('true');
 
     await m.wrapper.setProps({ soldOut: false });
     expect(tile.attributes('data-aria-disabled')).toBe('false');
-    expect(native().hasAttribute('aria-disabled')).toBe(false);
+    await heard(null);
 
     await m.wrapper.setProps({ blocked: true });
-    expect(native().getAttribute('aria-disabled')).toBe('true');
+    expect(tile.attributes('data-aria-disabled')).toBe('true');
+    await heard('true');
+    m.wrapper.unmount();
   });
 });

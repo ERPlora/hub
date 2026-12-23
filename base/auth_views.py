@@ -139,9 +139,18 @@ def auth_callback(request: HttpRequest) -> HttpResponse:
 
 
 def account_landing(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> tuple[str, str]:
-    """Where an entry with the account lands (:func:`_choose_a_pin_first`) and in which language: the one chosen in
-    «My profile», else the business's, else the account's on erplora.com."""
-    return _choose_a_pin_first(request, next_path, slug), queries.profile.language_of(request.user, slug) or user.locale
+    """Where an entry with the account lands (:func:`_choose_a_pin_first`) and in which language (:func:`account_language`)."""
+    return _choose_a_pin_first(request, next_path, slug), account_language(user, slug)
+
+
+def account_language(user: auth.RedeemedUser, slug: str) -> str:
+    """The language of an entry with the account, also of its question while it is held: the one chosen in
+    «My profile», else the business's, else the account's on erplora.com. ERPlora's support has a copy of its own."""
+    if user.role == Membership.SUPPORT:
+        username = support_entry.support_username_for(user.user_id)
+    else:
+        username = sessions.username_for(user.user_id)
+    return queries.profile.language_of(username, slug) or user.locale
 
 
 def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> HttpResponse | None:
@@ -149,7 +158,7 @@ def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next
     refuses it, or the Access page holding a member's entry that would sign another device out (``base.entry_hold``)."""
     if user.role != Membership.SUPPORT and entry_hold.leaves_others_out(request, slug):
         entry_hold.hold(request, slug, {"kind": entry_hold.ACCOUNT, "user": dataclasses.asdict(user), "next": next_path})
-        return auth.forget_state(with_language(HttpResponseRedirect(held_page(next_path)), user.locale))
+        return auth.forget_state(with_language(HttpResponseRedirect(held_page(next_path)), account_language(user, slug)))
     try:
         if user.role == Membership.SUPPORT:
             support_entry.open_support_session(request, user, slug)
@@ -439,7 +448,7 @@ def enter_on_device(request: HttpRequest, user, device, credential: str, next_pa
     """The session of ``user`` on the hub's ``device`` with its PIN or its badge, and where it goes, in its language."""
     services.devices.open_session_on_device(request, user, device, credential)
     slug = HostScopeResolver().resolve(request).key
-    return with_language(JsonResponse({"next": next_path}), queries.profile.language_of(user, slug))
+    return with_language(JsonResponse({"next": next_path}), queries.profile.language_of(user.get_username(), slug))
 
 
 def refused(status: int, code: str, message: str) -> JsonResponse:

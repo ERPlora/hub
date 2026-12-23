@@ -7,6 +7,7 @@ import { IonInput, IonTextarea } from '@ionic/vue';
 import { describe, expect, it } from 'vitest';
 
 import { AlertStub, BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountDemo, subId } from '../__tests__/mount-demo';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
 import ItemDetailPage from './ItemDetailPage.vue';
 import source from './ItemDetailPage.vue?raw';
@@ -352,5 +353,39 @@ describe('ItemDetailPage: edit, status and delete', () => {
     await flush();
     expect([s.net.api[0].url, s.body()]).toEqual(['/api/demo/items/delete', { id: 'i1' }]);
     expect(s.router.currentRoute.value.path).toBe('/demo/items');
+  });
+
+  // The live notice that the item is gone may arrive before the answer to the deletion or on the way back to the list:
+  // it is this deletion, so the item stays painted and no failure is said.
+  it.each(['notice', 'answer'] as const)('deleted here with the live notice arriving first by the %s, says no failure', async (first) => {
+    const s = await setup();
+    await s.show(ITEM);
+    const saidGone = await raceRemoval(first, {
+      net: s.net,
+      root: s.wrapper.element,
+      saysGone: () => s.testid('demo-detail-error').exists() || !s.testid('demo-detail-status').exists(),
+      remove: async () => {
+        await s.click('demo-detail-delete');
+        s.wrapper.findComponent(AlertStub).vm.$emit('didDismiss', new CustomEvent('didDismiss', { detail: { role: 'destructive' } }));
+        await flush();
+      },
+      notice: () => s.call.push(errorFrame(subId(s.client, 'demo.item.detail'), 'not_found')),
+      answer: { id: 'i1' },
+      settle: flush,
+    });
+    expect(s.router.currentRoute.value.path).toBe('/demo/items');
+    expect(saidGone).toBe(false);
+  });
+
+  it('while deleting here, a failure that is not «the item is gone» is still said', async () => {
+    const s = await setup();
+    await s.show(ITEM);
+    s.net.onApi(() => deferred().promise);
+    await s.click('demo-detail-delete');
+    s.wrapper.findComponent(AlertStub).vm.$emit('didDismiss', new CustomEvent('didDismiss', { detail: { role: 'destructive' } }));
+    await flush();
+    s.call.push(errorFrame(subId(s.client, 'demo.item.detail'), 'internal_error'));
+    await flush();
+    expect(s.testid('demo-detail-error').exists()).toBe(true);
   });
 });

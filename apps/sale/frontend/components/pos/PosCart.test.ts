@@ -278,7 +278,7 @@ describe('PosCart: «Check» and «Current order» with Kitchen (SALE-F20)', () 
     expect(m.find('pos-kitchen-send').attributes('aria-label')).toBe('Send order (2)');
   });
 
-  it('«Tickets · N» follows the check’s kitchen tickets in the head of what it sent, only when they can be seen (KITCHEN-F19)', async () => {
+  it('«Orders · N» follows the check’s kitchen tickets in the head of what it sent, only when they can be seen (KITCHEN-F19)', async () => {
     const m = await setup({ kitchen: true, kitchenTickets: true, order: WITH_ROUND });
     const tickets = m.wrapper.findComponent(KitchenTickets);
     expect(tickets.exists()).toBe(true);

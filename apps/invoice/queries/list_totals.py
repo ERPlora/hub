@@ -11,7 +11,7 @@ from apps.invoice.queries.invoices import narrowed
 from apps.invoice.queries.overdue import overdue
 from apps.invoice.queries.owed import still_owed
 from apps.invoice.queries.ownership import INVOICES
-from apps.invoice.queries.revenue import REPLACEMENT
+from apps.invoice.queries.revenue import added_once
 from apps.invoice.schemas.invoices import InvoiceFiltersIn
 from apps.invoice.schemas.list_totals import InvoiceTotalsOut
 
@@ -27,9 +27,7 @@ from apps.invoice.schemas.list_totals import InvoiceTotalsOut
 def list_totals(ctx: OperationContext, params: InvoiceFiltersIn) -> dict:
     own = INVOICES.counted(ctx)
     listed = narrowed(own, params)
-    # The full invoice that replaces a ticket of the same list repeats the ticket's figures.
-    added = listed.exclude(invoice_type=REPLACEMENT, substitutes__in=listed)
-    invoiced = added.aggregate(amount=Coalesce(Sum("total_amount"), 0), count=Count("id"))
+    invoiced = added_once(listed, listed=listed).aggregate(amount=Coalesce(Sum("total_amount"), 0), count=Count("id"))
     late = Q(pk__in=listed.filter(overdue()).values("pk"))
     left = still_owed(listed).aggregate(
         amount=Coalesce(Sum("left"), 0),

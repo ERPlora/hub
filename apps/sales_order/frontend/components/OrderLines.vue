@@ -3,6 +3,7 @@
 // kilo), its amount («≈» until weighed), its boxes with − and +, the tag that opens its «Discount (%)» and the bin.
 // A refused discount stays open, as typed and with its reason, until it is put right or its line goes.
 import { decimalFieldText, DecimalInput, formatMoney, formatQuantity, QuantityStepper } from '@erplora/ui/components';
+import { vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonIcon, IonItem, IonList } from '@ionic/vue';
 import { type ComponentPublicInstance, ref } from 'vue';
 
@@ -94,11 +95,11 @@ function boxes(item: DraftItem, text: string): void {
           />
           <span class="order-lines__grow" />
           <ion-button
+            v-native-aria="{ 'aria-expanded': String(shown(item)) }"
             :data-testid="`sales-order-line-${item.productId}-discount`"
             fill="clear"
             :aria-label="t('sales_order.panel.discount', { name: item.name })"
             :title="t('sales_order.panel.discount', { name: item.name })"
-            :aria-expanded="shown(item)"
             @click="toggle(item)"
           >
             <ion-icon

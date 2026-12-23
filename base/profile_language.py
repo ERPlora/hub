@@ -25,7 +25,7 @@ class ProfileLanguageMiddleware(MiddlewareMixin):
         if getattr(request, "hub", None) is None or not request.user.is_authenticated:
             return None
         try:
-            language = supported_language(queries.profile.chosen_language(request.user) or request.hub.language)
+            language = supported_language(queries.profile.chosen_language(request.user.get_username()) or request.hub.language)
         except HubBusy as busy:
             # It reads the business's database before any view, and what it raises never reaches
             # HubDatabaseMiddleware.process_exception: the same 503 the view would have answered.

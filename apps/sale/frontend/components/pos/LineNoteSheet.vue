@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // «Note on <item>» (SALE-F13): the quick-note chips, the box (up to 255 characters) with what the line
-// already says, «The kitchen reads this note on the ticket.», and «Remove» | «Save». Saving trims the
+// already says, «The kitchen reads this note on the order.», and «Remove» | «Save». Saving trims the
 // text; an empty note (or «Remove») takes it off. The page writes it (`sale.order.update_line`); a
 // refusal is read here, over the buttons. The box starts again from the line's note on every opening, and a note or an
 // allergy changed and not saved asks «Discard changes?» before the sheet closes.

@@ -10,6 +10,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { editMenuWindow } from './combo-menus-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -17,7 +18,6 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, dialog, PHOTO_PNG, photoLoaded, stamp, VIEWPORTS } from './inventory-helpers';
 import { drawerOff, restoreDrawer, tilePhotoLoaded } from './sale-helpers';
-import { rowAction } from './service-helpers';
 
 /** The cell that names the menu in its row: the photo's thumbnail, or Menus' icon, beside the name. */
 const nameCell = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=combo-menus-row][data-id="${id}"] th`).first();
@@ -82,12 +82,7 @@ test.afterAll(async ({ browser }) => {
 
 async function editForm(page: Page, menu: Menu): Promise<Locator> {
   await login(page, A, '/combo/menus');
-  await shown(page).locator('[data-testid=combo-menus-search] input').fill(menu.name);
-  await expect(shown(page).locator(`[data-testid=combo-menus-row][data-id="${menu.id}"]`)).toBeVisible();
-  await rowAction(page, 'combo-menus', menu.id, 'edit');
-  const form = dialog(page, 'combo-menu-form');
-  await expect(form).toBeVisible();
-  return form;
+  return editMenuWindow(page, menu);
 }
 
 async function detail(page: Page, id: string): Promise<Menu> {

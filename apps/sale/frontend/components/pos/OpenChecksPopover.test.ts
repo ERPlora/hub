@@ -75,7 +75,7 @@ describe('OpenChecksPopover: the list', () => {
 });
 
 describe('OpenChecksPopover: parking', () => {
-  it('«Park this check» with its hint, only where parked tickets are allowed', async () => {
+  it('«Park this check» with its hint, only where parked checks are allowed', async () => {
     const m = await setup({}, { locale: 'es' });
     expect(m.find('pos-checks-park').text()).toBe('Aparcar esta cuenta');
     expect(m.find('pos-checks-hint').text()).toBe('Aparca la cuenta actual para retomarla más tarde. El título es opcional.');

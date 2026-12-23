@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // «Open checks», the dropdown of the check's receipt icon (WORKBOOK «Cuentas abiertas»; SALE-F17,
-// F18). On top, a refusal (sticky); «Park this check» and its hint where parked tickets are allowed;
+// F18). On top, a refusal (sticky); «Park this check» and its hint where parked checks are allowed;
 // «Open checks — Tap a check to resume it.»; a row per open check of the business but the one on
 // screen, newest first, 20 at a time (title or amount, time and amount), that resumes it; and, for
 // whoever builds checks, its bin: a first tap arms it for 3 seconds and says so on screen, in a line

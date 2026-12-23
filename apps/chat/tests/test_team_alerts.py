@@ -183,6 +183,7 @@ def test_whoever_answers_the_chat_with_an_email_gets_one_in_the_business_s_langu
 
 def test_each_person_in_the_language_they_chose(clock, deliver, staff):
     person("ana", Membership.Role.ADMIN, language="en")
+    Profile.objects.filter(username="ana").update(first_name="Ana", last_name="Ruiz")
     chat = waiting()
     clock(NOON + minutes(5))
 

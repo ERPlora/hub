@@ -7,14 +7,13 @@
 // said as such, and when nobody knows whether it charged, «Check in Sales» goes and looks. Cash with the
 // drawer closed (SALE-F08) offers «Open a cash session» to whoever may open one. It is the sheet's `ion-footer`: the
 // shell sets the notices at the bottom of the screen above a dialog's footer, so none covers «Charge».
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonFooter, IonSpinner } from '@ionic/vue';
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 
 import type { CheckoutFailure } from '../../composables/checkout/useCheckout';
 import { useMoneyText } from '../../composables/useMoneyText';
 import { useT } from '../../composables/useT';
-import { useNativeAriaDisabled } from '../../lib/ariaDisabled';
 import { type ChargeBlock, tenderReason } from '../../lib/checkout/blocks';
 import { needsTendered, type TenderMethod } from '../../lib/checkout/tender';
 
@@ -46,12 +45,6 @@ const emit = defineEmits<{
 const drawerClosed = computed(
   () => props.canOpenDrawer && props.failure?.kind === 'refused' && props.failure.code === 'sale.cash_register_closed',
 );
-
-// Ionic hands the button's aria-disabled to its native button only when it loads, and takes it off the host when its
-// `disabled` goes off (the sheet opens disabled while the total loads): a block that comes or goes afterwards has to
-// reach the native button, the one a screen reader announces.
-const chargeButton = useTemplateRef<{ $el: HTMLElement }>('chargeButton');
-useNativeAriaDisabled(() => chargeButton.value?.$el);
 
 const t = useT();
 const money = useMoneyText();
@@ -157,12 +150,11 @@ function press(): void {
       {{ written }}
     </p>
     <ion-button
-      ref="chargeButton"
+      v-native-aria="{ 'aria-disabled': block ? 'true' : undefined }"
       class="charge"
       expand="block"
       data-testid="sale-checkout-confirm"
       :disabled="busy || !ready"
-      :aria-disabled="block ? 'true' : undefined"
       :data-aria-disabled="String(block !== null)"
       @click="press"
     >

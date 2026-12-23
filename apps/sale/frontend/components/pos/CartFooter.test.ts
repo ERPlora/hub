@@ -1,4 +1,4 @@
-// The foot of the check (WORKBOOK «Vender»): the «Ticket discount» row when there is one, «Total» (the
+// The foot of the check (WORKBOOK «Vender»): the «Check discount» row when there is one, «Total» (the
 // one the server works out), the discount button, the printer («Print bill») and Charge: the cash icon and the amount,
 // named «Charge · <amount>».
 // Charge is blocked but still answers when something is missing (SALE-F05): the page says what.
@@ -7,6 +7,7 @@ import { ref, type Ref } from 'vue';
 
 import { HubIcon, type SessionMe } from '@erplora/ui/shell';
 
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, EMPLOYEE, flush, mountSale, NO_CHARGE } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import CartFooter from './CartFooter.vue';
@@ -20,7 +21,7 @@ function charge(m: Awaited<ReturnType<typeof setup>>) {
   return { shown: plain(button.text()), name: plain(button.attributes('aria-label') ?? ''), tooltip: plain(button.attributes('title') ?? '') };
 }
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session?: SessionMe | Ref<SessionMe>) {
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session?: SessionMe | Ref<SessionMe>, attachTo?: HTMLElement) {
   const mounted = await mountSale(CartFooter, {
     props: {
       hasLines: true,
@@ -34,6 +35,7 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
     },
     locale,
     session,
+    attachTo,
   });
   await mounted.live();
   return mounted;
@@ -89,7 +91,7 @@ describe('CartFooter', () => {
   it('the ticket discount row: the percentage, and what it takes off as the server says', async () => {
     const m = await setup({ discountPercent: '10.00', ticketDiscount: 139 }, 'es');
     const row = m.find('pos-ticket-discount-row');
-    expect(plain(row.text())).toContain('Descuento del tique −10 %');
+    expect(plain(row.text())).toContain('Descuento de la cuenta −10 %');
     expect(plain(row.text())).toContain('−1,39 €');
     const amount = await setup({ discountAmount: 500, ticketDiscount: 500 });
     expect(plain(amount.find('pos-ticket-discount-row').text())).toContain('−€5.00');
@@ -104,7 +106,7 @@ describe('CartFooter', () => {
     expect(m.wrapper.emitted('prebill')).toHaveLength(1);
     expect(m.wrapper.emitted('charge')).toHaveLength(1);
     expect(m.find('pos-prebill').attributes('aria-label')).toBe('Print bill');
-    expect(m.find('pos-ticket-discount').attributes('aria-label')).toBe('Ticket discount');
+    expect(m.find('pos-ticket-discount').attributes('aria-label')).toBe('Check discount');
   });
 
   it('an empty check can do none of it', async () => {
@@ -134,5 +136,16 @@ describe('CartFooter', () => {
     expect(disabled(charge.element)).toBe(false);
     await click(charge.element);
     expect(m.wrapper.emitted('charge')).toHaveLength(1);
+  });
+
+  it('a screen reader hears Charge unavailable while something is missing and available once it is not', async () => {
+    const m = await setup({}, 'en', undefined, document.body);
+    const button = () => m.find('pos-charge').element;
+    await expectHeard(button, 'aria-disabled', null);
+    await m.wrapper.setProps({ blockedReason: 'This business requires a customer on every sale.' });
+    await expectHeard(button, 'aria-disabled', 'true');
+    await m.wrapper.setProps({ blockedReason: null });
+    await expectHeard(button, 'aria-disabled', null);
+    m.wrapper.unmount();
   });
 });
