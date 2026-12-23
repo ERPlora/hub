@@ -76,6 +76,7 @@ describe('the first page of a visit', () => {
 
   it('so it does with a layer the screen draws itself', async () => {
     const drawer = openLayer();
+    expect(added()).toBe(true);
 
     await back();
     expect(drawer.value).toBe(false);
