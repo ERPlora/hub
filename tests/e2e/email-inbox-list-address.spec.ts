@@ -3,16 +3,23 @@
 // (email-inbox-helpers.ts): the account, «Other» and «Oldest first» chosen come back on a reload and from their link in
 // another tab, and what the list begins with leaves the address clean; an account picked from «Drafts» shows its
 // conversations. In the three sizes, in Spanish.
-import { expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { connectAccount, eachSpecOwnsTheInbox, INBOX_SIZES as SIZES, ownerAt } from './email-inbox-helpers';
+import { connectAccount, eachSpecOwnsTheInbox, emailAccounts, INBOX_SIZES as SIZES, ownerAt } from './email-inbox-helpers';
 import { chosen, shown, testid } from './page-on-view';
 import { capturedAtSizes } from './service-helpers';
 import { pickSelect } from './tax-helpers';
 
 const PHONE = 640;
+const INFO = 'info@salon.example';
 
 eachSpecOwnsTheInbox({ connect: 'citas@salon.example' });
+
+/** `info@`, connected by the first test that needs it. */
+async function infoAccount(context: BrowserContext): Promise<{ id: string; name: string }> {
+  const known = (await emailAccounts(context)).find((row) => row.address === INFO);
+  return { id: known?.id ?? (await connectAccount(context, INFO)), name: 'info@' };
+}
 
 const order = (page: Page) => testid(page, 'email-inbox-order');
 const views = (page: Page) => testid(page, 'email-inbox-views');
@@ -33,7 +40,7 @@ async function picked(page: Page, account: { id: string }): Promise<void> {
 
 test('the account, the view and the order come back on a reload and from their link', async ({ browser }) => {
   const { context, page } = await ownerAt(browser);
-  const info = { id: await connectAccount(context, 'info@salon.example'), name: 'info@' };
+  const info = await infoAccount(context);
   const all = { id: 'all', name: 'Todas' };
   for (const size of SIZES) {
     await page.setViewportSize(size);
@@ -68,9 +75,9 @@ test('the account, the view and the order come back on a reload and from their l
 test('an account picked from «Drafts» shows its conversations', async ({ browser }) => {
   const { context, page } = await ownerAt(browser, '/email_inbox/inbox?folder=drafts');
   await expect(testid(page, 'email-inbox-drafts-empty')).toBeVisible();
-  const info = await connectAccount(context, 'info@salon.example');
-  await pickAccount(page, { id: info, name: 'info@' });
-  await expect(page).toHaveURL(new RegExp(`/email_inbox/inbox\\?account=${info}$`));
+  const info = await infoAccount(context);
+  await pickAccount(page, info);
+  await expect(page).toHaveURL(new RegExp(`/email_inbox/inbox\\?account=${info.id}$`));
   await expect(order(page)).toBeVisible();
   await expect(shown(page).locator('[data-testid=email-inbox-drafts-empty]')).toHaveCount(0);
 });
