@@ -6,7 +6,7 @@
 import { ConfirmDialog, CopyLinkButton, DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
 import { toastError } from '@erplora/ui/shell';
 import { clearLayout, columnHeaders, layOutBox, rowCells } from '@erplora/ui/testing/data-table';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -142,7 +142,10 @@ describe('ProjectSheet', () => {
     await ionValue(s.el('task-project-sheet-name'), '  ', 'ionInput');
     const name = () => s.el('task-project-sheet-name') as Control & { errorText?: string };
     expect(name().classList.contains('ion-invalid')).toBe(false);
+    const broughtIntoView = vi.fn();
+    name().scrollIntoView = broughtIntoView;
     await click(s.el('task-project-sheet-save'));
+    expect(broughtIntoView).toHaveBeenCalledOnce();
     expect([name().classList.contains('ion-invalid'), name().errorText]).toEqual([true, 'Fill in this field.']);
     expect(s.sent()).toEqual([]);
     await ionValue(s.el('task-project-sheet-name'), 'Opening day', 'ionInput');
