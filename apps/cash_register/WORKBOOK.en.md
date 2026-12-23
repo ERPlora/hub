@@ -137,7 +137,7 @@ Two notices may show above the table:
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:c2e04eb0e53f -->
+<!-- from WORKBOOK.md sha256:3ef8d48b6e0d -->
 From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow and its own
 address, which comes back on a reload and opens from its link, also in another tab; at the top, **Copy link**
 (the icon alone) copies it and says "Link copied". Title "Session detail · S-…". A summary
@@ -154,8 +154,9 @@ the row.
 Empty: "No counts in this session.". Below, a single table, **Movements**, from the most recent to the oldest, 50 per
 page, which scrolls with the page; when they do not fit, the time and the amount stay and the rest waits under the
 opened row: When, Type, Amount with its sign, Method, Concept (the Type of a line another app records is the name of
-that app, "Tips") and Who recorded it, or "—" if nobody is on record. Empty: "No movements in this session.". The "Print" button prints the report on paper: "Partial
-report (X)" if the session is open, "Cash closing (Z)" if it is closed (CASH_REGISTER-F16).
+that app, "Tips") and Who recorded it, or "—" if nobody is on record. Empty: "No movements in this session.". The
+"Print" button prints the report on paper: "Partial report (X)" if the session is open, "Cash closing (Z)" if it is
+closed (CASH_REGISTER-F16).
 
 ### Settings
 <!-- from WORKBOOK.md sha256:90e166ccb6b7 -->

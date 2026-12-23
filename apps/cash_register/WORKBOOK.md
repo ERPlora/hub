@@ -150,12 +150,12 @@ del Esperado (CASH_REGISTER-F18).
 En una sesión abierta Contado y Diferencia salen «—». El resumen va en su tarjeta, «Resumen», y a su lado en el
 ordenador (debajo en la tableta y el teléfono) la tarjeta **Arqueos**: los arqueos de la sesión, del primero al
 último, sin buscador ni páginas, cada uno con su icono, su tipo («Apertura» o «Cierre»), cuándo, quién lo hizo y sus
-notas, y el total contado al final de la fila. Vacía: «Sin arqueos en esta sesión.». Debajo, una sola tabla, **Movimientos**, de
-lo más reciente a lo más antiguo, 50 por página, que se desplaza con la página; si no caben, se quedan el cuándo y el
-importe, y lo demás espera al abrir la fila: Cuándo, Tipo, Importe con su signo, Método, Concepto (el Tipo de una
-línea que apunta otra app es el nombre de esa app, «Propinas») y Quién la apuntó, o «—» si no consta. Vacía: «Sin movimientos en esta sesión.». El botón
-«Imprimir» saca el informe en papel: «Informe parcial (X)» si la sesión está abierta, «Cierre de caja (Z)» si está
-cerrada (CASH_REGISTER-F16).
+notas, y el total contado al final de la fila. Vacía: «Sin arqueos en esta sesión.». Debajo, una sola tabla,
+**Movimientos**, de lo más reciente a lo más antiguo, 50 por página, que se desplaza con la página; si no caben, se
+quedan el cuándo y el importe, y lo demás espera al abrir la fila: Cuándo, Tipo, Importe con su signo, Método, Concepto
+(el Tipo de una línea que apunta otra app es el nombre de esa app, «Propinas») y Quién la apuntó, o «—» si no consta.
+Vacía: «Sin movimientos en esta sesión.». El botón «Imprimir» saca el informe en papel: «Informe parcial (X)» si la
+sesión está abierta, «Cierre de caja (Z)» si está cerrada (CASH_REGISTER-F16).
 
 ### Ajustes
 Aquí decides cómo funciona la caja en todo el negocio: si hace falta un turno abierto para cobrar en efectivo, si se
