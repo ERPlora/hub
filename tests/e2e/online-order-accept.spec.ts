@@ -17,7 +17,7 @@ import { A } from './stack';
 import { untilStill } from './still';
 import { serverCounter } from './action-center';
 import { createProduct } from './inventory-helpers';
-import { forgetTheRun, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
+import { BY_ITSELF, forgetTheRun, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders, sendFromTable } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
@@ -48,9 +48,6 @@ async function table(number: string): Promise<string> {
 async function send(tableId: string, quantity: number) {
   return sendFromTable(phone, await newTableCode(owner, tableId), { product_id: productId, quantity });
 }
-
-/** The page reads a pending order again every 10 seconds: one read, with room. */
-const BY_ITSELF = { timeout: 25_000 };
 
 /** The phone orders one of the run's dish from the page the QR `code` opens, as a customer does: the newest order. */
 async function orderFromPage(code: string, tableId: string): Promise<string> {
