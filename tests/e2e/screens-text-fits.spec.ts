@@ -69,8 +69,10 @@ const SIZES: readonly Size[] = [
 const besideAssistant = (size: Size): Size[] => [size, { ...size, label: `${size.label}-assistant`, assistant: true }];
 const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '820', width: 820, height: 1180 }].flatMap(besideAssistant), ...SIZES.slice(2)];
 
-/** A tablet turned sideways with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
-const SIDEWAYS_ASSISTANT: Size = { label: '1280-assistant', width: 1280, height: 800, assistant: true };
+/** A tablet turned sideways, where the windows of the till lay out in two columns narrower than a desk's. */
+const SIDEWAYS: Size = { label: '1280', width: 1280, height: 800 };
+/** The same with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
+const SIDEWAYS_ASSISTANT: Size = { ...SIDEWAYS, label: '1280-assistant', assistant: true };
 /** The sections of the website editor, folded until a person opens them. */
 const WEBSITE_SECTIONS = ['topbar', 'hero', 'about', 'catalog', 'gallery', 'reviews', 'contact', 'location'];
 /** A window one pixel short of the room the website editor needs for its form and its preview side by side. */
@@ -103,6 +105,7 @@ const PAGE_HEAP_MB = 400;
  *  enough for what the person decides by, such as the hour an order ahead is for. */
 const WHOLE: Readonly<Record<string, string>> = {
   '/online_order/orders': '[data-testid=online-order-orders-row] > th',
+  '/whatsapp_inbox/settings': '[data-testid=whatsapp-inbox-templates-row] > [data-column=status]',
 };
 
 const LANGUAGES: ReadonlyArray<{ code: Language; name: string }> = [
@@ -196,15 +199,18 @@ interface Measuring {
   sizes?: readonly Size[];
   more?: MoreOf;
   within?: string;
+  /** What to open again at each size. */
+  atEach?: RecordScreen['atEach'];
 }
 
 /** The texts cut on the screen on view at each size (and in `more`), a screenshot of each size that cuts one. */
-async function measured(page: Page, screen: string, { whole, sizes = SIZES, more, within }: Measuring = {}): Promise<SeenCut[]> {
+async function measured(page: Page, screen: string, { whole, sizes = SIZES, more, within, atEach }: Measuring = {}): Promise<SeenCut[]> {
   const out: SeenCut[] = [];
   for (const size of sizes) {
     const where = `${screen} at ${size.label}`;
     await withinTime(`resizing ${where}`, page.setViewportSize({ width: size.width, height: size.height }), STEP_MS);
     if (size.assistant) await withinTime(`docking the assistant beside ${where}`, docked(page), STEP_MS);
+    if (atEach) await withinTime(`opening ${where}`, atEach(page), STEP_MS);
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
     // A page Ionic is still bringing in is painted at opacity 0: measured then, it would show nothing to cut.
     await expect(shown(page), `${where} on view`).not.toHaveClass(/ion-page-invisible/, { timeout: 20_000 });
@@ -278,7 +284,7 @@ async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size
     await opened(record.address);
     if (record.open) await withinTime(`opening the ${record.screen}`, record.open(page), STEP_MS);
     if (record.says) await expect(record.whole ? page.locator(record.whole) : shown(page), `the ${record.screen} on view`).toContainText(record.says);
-    seen.push(...(await measured(page, record.screen, { whole: record.whole, sizes })));
+    seen.push(...(await measured(page, record.screen, { whole: record.whole, sizes, atEach: record.atEach })));
   }
   return seen;
 }
@@ -296,14 +302,14 @@ for (const language of LANGUAGES) {
   });
 }
 
-test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes and on a phone of 320 @screens', async () => {
+test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes, on a tablet held sideways and on a phone of 320 @screens', async () => {
   test.setTimeout(240_000);
   await speaking('es');
   await turnOnMissing(context, A, RECORD_APPS, turnedOn);
   try {
     const sheets = (await seedRecords(context)).filter((record) => measures(record.address));
     test.skip(!sheets.length, 'none of the apps measured has a sheet of the seed');
-    expect((await recordCuts(sheets, SIZES)).map(described), 'texts cut').toEqual([]);
+    expect((await recordCuts(sheets, [...SIZES, SIDEWAYS])).map(described), 'texts cut').toEqual([]);
   } finally {
     await removeRecords(context);
   }

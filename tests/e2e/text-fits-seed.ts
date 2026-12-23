@@ -24,7 +24,8 @@ import { deliverTo, deliveryOrders, openTodayForPickup, pickupOrders, publicCall
 import { OWNER } from './saas-sign-in';
 import { post } from './service-helpers';
 import { clock, untilMidnight, wallTime } from './table-clock';
-import type { RecordScreen } from './text-fits-records';
+import { GUEST, type RecordScreen } from './text-fits-records';
+import { removeDirectories, seedDirectories } from './text-fits-directories';
 import { removeLongSite, seedLongSite } from './text-fits-website';
 import { recordOf } from './verifactu-records-helpers';
 
@@ -59,9 +60,7 @@ const BOOKINGS = [
 const CATEGORY = 'Entrantes y raciones para compartir';
 const PRODUCT = 'Croquetas caseras de jamón ibérico de bellota';
 const ZONE = 'Terraza cubierta del patio interior';
-/** Today's reservation at the zone's table and the guest waiting for one: a phone as Customers writes it. The book is
- *  open today with a slot whose maximum is `BOOK.sentinel`, by which it is known again to take it away. */
-const GUEST = { name: 'Concepción Arrieta Benavente', phone: '+34611100210' };
+/** Today's reservation at the zone's table is `GUEST`'s; this is the guest waiting for one. The book is open today with a slot whose maximum is `BOOK.sentinel`, by which it is known again to take it away. */
 const WAITING = 'Begoña Larrañaga de Urquijo';
 const BOOK = { sentinel: 61, reason: 'Reservas de la terraza cubierta del patio' };
 const GUESTS = `in (${[GUEST.name, WAITING].map((name) => `'${name}'`).join(', ')})`;
@@ -135,6 +134,7 @@ export async function removeLongTexts(context: BrowserContext): Promise<void> {
   opened.clear();
   recordScreens.length = 0;
   await removeLongSite(context);
+  removeDirectories();
   deleteFlowsNamed(AUTOMATION);
   psql(
     [
@@ -334,5 +334,6 @@ export async function seedLongTexts(context: BrowserContext): Promise<void> {
   await seedRestaurant(context);
   await seedAutomation(context);
   await seedSamples(context);
+  seedDirectories();
   await seedLongSite(context);
 }
