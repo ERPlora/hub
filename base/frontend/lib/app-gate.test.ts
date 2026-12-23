@@ -108,6 +108,8 @@ describe('the screens a person may not open', () => {
 
   it('leave an app that does not open to «why it does not open», which holds for everyone', () => {
     expect(gateVerdict(EMPLOYEE, to('/stock/items', 'stock'))).toBe('blocked');
+    expect(gateVerdict(EMPLOYEE, to('/stock/items/42/edit', 'stock'))).toBe('blocked');
+    expect(gateVerdict(EMPLOYEE, to('/stock/not-in-the-menu', 'stock'))).toBe('blocked');
   });
 
   it('lock nothing to a session that names no locked entry, or before it arrives', () => {

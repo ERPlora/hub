@@ -285,11 +285,11 @@ The list of the business's team, each person by name with their checkbox. Whoeve
 cannot be unticked. Buttons **Save** and **Cancel**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:9600ebb34db4 -->
+<!-- from WORKBOOK.md sha256:2d4744d90610 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Inbox | indicator in the list; the accounts, "Loading…" | "There is no email account yet." / "You have no access to any email account." / "No conversations." / "No results" | the reason + **Retry** | "You don't have permission" / "This app is not active in this business" instead of the list |
+| Inbox | indicator in the list; the accounts, "Loading…" | "There is no email account yet." / "You have no access to any email account." / "No conversations." / "No results" | the reason + **Retry** | "You don't have permission" / "This app is not available in this business" (BASE-F26) instead of the list |
 | Conversation | "Loading…" | — | "The conversation could not be loaded" | "You have no access to this email account." |
 | Write an email | "Saving…" while it saves the draft; **Send** busy while it sends | — | "The draft could not be saved"; on sending, "Could not send. What you wrote is still here." with the reason and **Retry** | it only opens with some account that can be written in and for whoever can answer |
 | Drafts | indicator in the table | "You have no drafts." / "No results" | the reason + **Retry** | only for whoever can answer |
@@ -605,7 +605,7 @@ not answer, "The attachment could not be fetched from the mailbox. Try again in 
 Involved: no other app
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
-<!-- from WORKBOOK.md sha256:16ce4d609379 -->
+<!-- from WORKBOOK.md sha256:2d3dba1ad7cc -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -620,6 +620,8 @@ Steps:
    nobody has answered them yet, whether they were opened or not. **Received since** keeps the conversations whose
    last email from the other side arrived that day or later, on the business's clock: with Monday, this week's emails.
 4. Switch the order between **Newest first** and **Oldest first**.
+5. The account, the view (**Important** or **Other**), the search, the filters and the order go in the page's address: on
+   a reload, or when it is opened from a link, the list comes back as it was.
 In: the search, the filters and the order, over the accounts whoever searches has access to.
 Out: the filtered list and each account's number of unread conversations; nothing changes.
 If it fails: the reason with **Retry**. Whoever does not see customers' contact details searches by name, subject and

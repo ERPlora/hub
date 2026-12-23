@@ -5,13 +5,14 @@ import { useOrderDraft } from '../composables/useOrderDraft';
 import { flush, LOIN, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
 import DeliverModal from './DeliverModal.vue';
 
-async function setup(weighed = true, props: Record<string, unknown> = {}) {
+async function setup(weighed = true, props: Record<string, unknown> = {}, { locale = 'es', kilos = '' }: { locale?: 'en' | 'es'; kilos?: string } = {}) {
   const draft = useOrderDraft('2026-12-10');
   draft.setBoxes(productRow(), 10);
   if (weighed) draft.setBoxes(LOIN, 2);
+  if (kilos) draft.setKilos('p17', kilos);
   const m = await mountSalesOrder(DeliverModal, {
     props: { open: true, draft, customerName: 'Restaurante La Huerta', number: 'P-2026-0142', today: '2026-12-10', ...props },
-    locale: 'es',
+    locale,
   });
   await m.live();
   await flush();
@@ -46,6 +47,11 @@ describe('DeliverModal (SALES_ORDER-F06, F07)', () => {
     expect(s.draft.weightsIn()).toEqual([{ product_id: 'p17', kilos: '10.35' }]);
     await s.submit();
     expect([s.modal().props('title'), s.modal().props('submitLabel')]).toEqual(['Entregar y facturar', 'Emitir factura']);
+  });
+
+  it.each([['es', '10,35'], ['en', '10.35']] as const)('opened again in %s, it writes the kilos already weighed as %s', async (locale, written) => {
+    const s = await setup(true, {}, { locale, kilos: '10.35' });
+    expect(s.wrapper.findComponent(DecimalInput).props('modelValue')).toBe(written);
   });
 
   it('asks how it is paid: on credit at 30 days by default, with the day it falls due', async () => {

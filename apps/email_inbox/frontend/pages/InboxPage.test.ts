@@ -119,6 +119,7 @@ describe('InboxPage', () => {
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:selected', 'a1');
+    await flush();
     m.wrapper.findComponent(ViewSwitch).vm.$emit('update:view', 'other');
     await m.reopen();
     expect(m.params(LIST)).toEqual([{ account_id: 'a1', view: 'other', order: 'newest', limit: 50, offset: 0 }]);
@@ -206,6 +207,7 @@ describe('InboxPage', () => {
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account()] });
     m.wrapper.findComponent(AccountColumn).vm.$emit('update:selected', 'a1');
+    await flush();
     m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
     await flush();
     expect(m.router.currentRoute.value.query.compose).toBe('new');

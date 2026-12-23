@@ -173,7 +173,7 @@ categoría de una plantilla que ha rechazado.»).
 
 | Pantalla | Cargando | Vacía | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
-| Bandeja | indicador en la tabla; el panel, «Cargando…» | «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar**; el panel, su motivo | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la lista |
+| Bandeja | indicador en la tabla; el panel, «Cargando…» | «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar**; el panel, su motivo | «No tienes permiso» / «Esta app no está disponible en este negocio» (BASE-F26) en lugar de la lista |
 | Panel de la conversación | «Cargando…» | «Todavía no hay mensajes.» | «No se pudo cargar la conversación» | — |
 | Ajustes | indicador | «Sin plantillas.» | el motivo + **Reintentar** | igual que la bandeja |
 | Plantilla (hoja) | el botón final ocupado mientras guarda | — | el motivo debajo de su campo, o arriba el que da el Hub | solo propietario y administrador la abren |

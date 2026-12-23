@@ -123,6 +123,31 @@ describe('ImportPreviewModal', () => {
   });
 });
 
+// The person's language writes the figures of the first rows, whatever the file writes them with: an Excel keeps a
+// number, which JavaScript writes with a point.
+describe('ImportPreviewModal: the figures of the first rows in the language of the Hub', () => {
+  const excel = {
+    headers: ['Nombre', 'Código', 'Precio', 'Tarifa'],
+    rows: [{ line: 2, values: ['Agua 1.5', '10.2', '6.5', '3.2'], numbers: [false, true, true, true] }],
+  };
+  const cells = () => [...document.querySelectorAll('[data-testid="inventory-import-preview-table"] td')].map((td) => td.textContent?.trim());
+
+  it('an Excel: a price and a column not imported with a comma; a name and a SKU as they will be saved', async () => {
+    await setup({ table: excel, mapping: ['name', 'sku', 'price', ''] }, 'es');
+    expect(cells()).toEqual(['Agua 1.5', '10.2', '6,5', '3,2']);
+  });
+
+  it('in English, with a point', async () => {
+    await setup({ table: excel, mapping: ['name', 'sku', 'price', ''] }, 'en');
+    expect(cells()).toEqual(['Agua 1.5', '10.2', '6.5', '3.2']);
+  });
+
+  it('a CSV: its price with a comma; what is no figure, and a column not imported, as the file writes them', async () => {
+    const csv = parseDelimited('Nombre;Código;Precio;Stock;Versión\nAgua;A1;6.50;-1.25;2.1\nPan;P1;1,20;abc;2.2');
+    await setup({ table: csv, mapping: ['name', 'sku', 'price', 'stock', ''] }, 'es');
+    expect(cells()).toEqual(['Agua', 'A1', '6,50', '-1,25', '2.1', 'Pan', 'P1', '1,20', 'abc', '2.2']);
+  });
+});
 
 // hub#1124: «row(s)» and «product(s)» are gone. One row or product reads in the singular and two in the
 // plural, in both languages: the rows shown, the rows ready, the rows skipped and the import button.

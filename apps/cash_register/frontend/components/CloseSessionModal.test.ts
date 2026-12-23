@@ -7,6 +7,9 @@ import { expectWaitsForTheYen, flush, ionValue, mountCash } from '../__tests__/m
 import CloseSessionForm from './CloseSessionForm.vue';
 import CloseSessionModal from './CloseSessionModal.vue';
 
+const NOTHING_PENDING = {
+  open_checks: 0, open_check_labels: [], unserved: 0, unserved_labels: [], prints: 0, print_usages: [], incomplete: false,
+};
 const SESSION = { id: 's1', number: 'S-261014-0001' };
 
 describe('CloseSessionModal', () => {
@@ -40,9 +43,7 @@ describe('CloseSessionModal: before the business answers its money (hub#921)', (
     const page = (rows: unknown[]) => ({ rows, total: rows.length, limit: 20, offset: 0 });
     await m.result('cash_register.session.get', { id: 's1', number: 'S-261014-0001', status: 'open', summary: { expected_cash: 1500 } });
     await m.result('cash_register.count.list', page([]));
-    await m.result('sale.order.list', page([]));
-    await m.result('kitchen.ticket.board', { cooking: [], ready: [], cooking_count: 0, ready_count: 0, stations: [], truncated: false });
-    await m.result('printing.job.summary', { usages: [], pending: 0, sent: 0, failed: 0 });
+    await m.result('cash_register.session.closing_summary', { pending: NOTHING_PENDING });
     await ionValue(m.inDoc('cash-register-close-counted'), '1500', 'ionInput');
     await expectWaitsForTheYen(m, 'cash-register-close-submit', 'cash-register-close-counted');
   });
@@ -56,9 +57,7 @@ describe('CloseSessionModal: unsaved changes ask before closing (hub#1031, hub#1
     const page = (rows: unknown[]) => ({ rows, total: rows.length, limit: 20, offset: 0 });
     await m.result('cash_register.session.get', { id: 's1', number: 'S-261014-0001', status: 'open', summary: { expected_cash: 1500 } });
     await m.result('cash_register.count.list', page([{ id: 'c1', type: 'closing', total: 1500 }]));
-    await m.result('sale.order.list', page([]));
-    await m.result('kitchen.ticket.board', { cooking: [], ready: [], cooking_count: 0, ready_count: 0, stations: [], truncated: false });
-    await m.result('printing.job.summary', { usages: [], pending: 0, sent: 0, failed: 0 });
+    await m.result('cash_register.session.closing_summary', { pending: NOTHING_PENDING });
     const counted = () => m.inDoc('cash-register-close-counted');
     const seeded = (counted() as unknown as { value?: unknown }).value;
     expect(seeded).toBeTruthy();

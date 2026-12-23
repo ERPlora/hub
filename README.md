@@ -130,7 +130,9 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   propia prueba carga). El recorrido de todas las pantallas de todas las apps, el de las pantallas de un registro y el
   de las hojas de un registro, la bandeja de correo y el aviso de una subida, de la misma spec (sus tests `@screens`),
   no caben en el tope del humo: corren en su propio job, `screens`, sobre las apps cuya interfaz cambia la rama (abajo,
-  «Despliegue»), y cada noche sobre todas. Cualquier texto cortado los hace caer, con una captura de dónde salió.
+  «Despliegue»), y cada noche sobre todas. Cualquier texto cortado los hace caer, con una captura de dónde salió. En el
+  mismo job, `numbers-in-language.spec.ts` recorre en español esas pantallas, sus pestañas y la ventana de cada «+», con
+  cifras con decimales sembradas en cada app, y cae si alguna escribe un número con punto decimal («6.5» por «6,5»).
   Nada del grupo fiscal llega a la AEAT: el runner no tiene pasarela de envío ni certificados, y sus
   tests caen si un registro va al entorno de producción de la AEAT. Tampoco pide un PDF al servidor (la factura se
   imprime desde el navegador), así que el job no instala WeasyPrint. `.github/scripts/workflows.test.sh` lleva la
@@ -606,7 +608,7 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    (los `apps.py`, el Python de `base/`, `config/` y los módulos que leen las claves del `.env` de la e2e). El check
    sale verde con ellos saltados solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de
    textos (los tests `@screens`
-   de `screens-text-fits.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
+   de `screens-text-fits.spec.ts`, y los de `numbers-in-language.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
    cambia la rama (su `frontend/`, sus plantillas y estáticos, su `apps.py`) y las de las apps cuyo frontend importa el
    suyo; las de todas si cambia lo que comparten todas las pantallas (el `frontend/`, las plantillas y los estáticos de
    `base/`, el shell, `@erplora/ui`, las dependencias y el build) o el propio recorrido; ninguna si la rama no cambia

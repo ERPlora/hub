@@ -2,7 +2,7 @@
 as: the number on its paper."""
 
 from django.db.models import Case, CharField, F, OuterRef, Q, QuerySet, Subquery, Value, When
-from django.db.models.functions import Cast, Coalesce, NullIf
+from django.db.models.functions import Cast, Coalesce, Concat, NullIf
 from live.context import OperationContext
 from live.operations import operation
 
@@ -68,15 +68,24 @@ def _sale_note_of(reference) -> QuerySet:
     return SaleStock.objects.annotate(key=Cast("sale_id", CharField())).filter(key=reference)
 
 
-#: INVENTORY-F16: a sale reads as the number on its paper (its ticket or invoice, else the sale's own), noted
-#: when its stock moved; another reference (a delivery note) reads as itself.
+#: The number on the paper of a sale (its ticket or invoice), else the sale's own.
+_PAPER_NUMBER = Coalesce(NullIf("document_number", Value("")), "sale_number")
+
+#: INVENTORY-F16: a sale reads as the number on its paper and a delivered order (INVENTORY-F39) as its own and its
+#: invoice's, noted when the stock moved; another reference (a delivery note) reads as itself.
 _REFERENCE_LABEL = Case(
     When(
         movement_type__in=SALE_MOVEMENTS,
         then=Coalesce(
             Subquery(
                 _sale_note_of(OuterRef("reference"))
-                .annotate(label=Coalesce(NullIf("document_number", Value("")), "sale_number"))
+                .annotate(
+                    label=Case(
+                        When(is_order=True, then=Concat("sale_number", Value(" · "), "document_number")),
+                        default=_PAPER_NUMBER,
+                        output_field=CharField(),
+                    )
+                )
                 .values("label")[:1]
             ),
             Value(""),

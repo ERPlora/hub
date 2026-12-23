@@ -18,7 +18,7 @@
 // of the dialog — «Cancel» («Cancel editing»), its «×», Escape, a tap outside and, on the installed app, Android's Back —
 // asks «Discard changes?» («Keep editing» / «Discard changes») instead of closing it (hub#1015, hub#1023:
 // `useUnsavedChanges` of base, its question as the FormModal's `canDismiss`); as it opened, they close it at once.
-import { AllergenSelect, type AllergenCode, FormModal, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { AllergenSelect, type AllergenCode, decimalFieldText, FormModal, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonInput, IonNote, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
@@ -89,9 +89,6 @@ const canChangePhoto = computed(() => session.can('inventory.change_product'));
 
 const editing = computed(() => props.product !== null);
 
-/** A decimal from the API («10.000») as the field shows it («10»). */
-const quantityText = (value: string): string => value.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
-
 /** What a new product's form opens with. */
 const NEW_PRODUCT: Readonly<Fields> = {
   name: '',
@@ -120,13 +117,13 @@ function fieldsOf(product: Product | null): Fields {
     price: moneyFieldText(product.price, locale.value, business.value),
     cost: moneyFieldText(product.cost, locale.value, business.value),
     initialStock: '',
-    threshold: quantityText(product.low_stock_threshold),
+    threshold: decimalFieldText(product.low_stock_threshold, locale.value),
     ean13: product.ean13 ?? '',
     description: product.description,
     type: product.product_type,
     track: product.track_stock,
     unit: product.unit,
-    boxWeight: product.box_weight ? quantityText(product.box_weight) : '',
+    boxWeight: decimalFieldText(product.box_weight, locale.value),
     tax: product.tax_category_key ?? '',
     categories: [...product.category_ids],
     allergens: [...product.allergens],
@@ -223,7 +220,7 @@ function figuresChanged(product: Product, values: Read): Partial<InputOf<'invent
   return {
     ...(values.price !== product.price ? { price: values.price } : {}),
     ...(values.cost !== product.cost ? { cost: values.cost } : {}),
-    ...(values.threshold !== quantityText(product.low_stock_threshold) ? { low_stock_threshold: values.threshold } : {}),
+    ...(Number(values.threshold) !== Number(product.low_stock_threshold) ? { low_stock_threshold: values.threshold } : {}),
     ...(now.boxWeight !== original.value.boxWeight ? { box_weight: values.box } : {}),
   };
 }
