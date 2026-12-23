@@ -92,6 +92,14 @@ export function expectedTotal(draft: ExpenseDraft, money?: Money): number {
   return lines - (cents(draft.withholding_amount, money) ?? 0);
 }
 
+/** `draft` with `change`; with VAT lines, its total follows them until it is typed by hand. Without lines a total of 0 has not been typed. */
+export function withTotal(draft: ExpenseDraft, change: Partial<ExpenseDraft>, { locale, money }: { locale: string; money?: Money }): ExpenseDraft {
+  const changed = { ...draft, ...change };
+  const followed = !draft.total.trim() || cents(draft.total, money) === (draft.vat_breakdown.length ? expectedTotal(draft, money) : 0);
+  if (change.total !== undefined || !followed || !changed.vat_breakdown.length) return changed;
+  return { ...changed, total: moneyFieldText(expectedTotal(changed, money), locale, money) };
+}
+
 export function totalMismatch(draft: ExpenseDraft, money?: Money): boolean {
   if (!draft.vat_breakdown.length) return false;
   const total = cents(draft.total, money);
