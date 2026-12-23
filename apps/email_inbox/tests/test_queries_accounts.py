@@ -55,6 +55,14 @@ def test_the_accounts_come_as_they_were_connected(owner):
     assert [row.address for row in rows] == ["pedidos@salon.example", "citas@salon.example"]
 
 
+def test_the_inbox_says_whether_the_business_has_accounts_beyond_the_persons(owner, luis):
+    assert run("email_inbox.account.list", {}, as_person(luis)).any_connected is False
+    make_account("citas@salon.example", people=(owner.person,))
+    out = run("email_inbox.account.list", {}, as_person(luis))
+    assert out.rows == []
+    assert out.any_connected is True
+
+
 def test_nobody_reaches_no_account():
     make_account("citas@salon.example")
     assert run("email_inbox.account.list", {}, ctx_for(actor=None)).rows == []

@@ -216,6 +216,8 @@
         "waiting": "Pedido por aceptar",
         "waitingHint": "Hay un pedido del QR de esta mesa esperando: tócala para aceptarlo o rechazarlo.",
         "chipInZone": "Mesa {number} · {zone}",
+        "whoseParty": "¿De quién es el grupo?",
+        "walkIn": "Sin reserva",
         "order": {
           "arrived": "Llegó a las {time}",
           "total": "Total",
