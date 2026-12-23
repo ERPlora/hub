@@ -1,5 +1,6 @@
 // The opening hours of the website's contact section: one row per day, Monday first, each with up to three
 // intervals (an empty day is closed). Pure functions: every change answers a new week, never edits the old one.
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import type { Day, DayHours, Interval } from '../operations';
 
 export const DAYS: readonly Day[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -30,12 +31,12 @@ export function addInterval(week: readonly DayHours[], day: Day): DayHours[] {
     if (!last) return [{ ...USUAL }];
     const [hours, minutes] = last.closes.split(':').map(Number);
     const later = `${String(Math.min(hours + 2, 23)).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-    return [...now, { opens: last.closes, closes: later === last.closes ? '23:59' : later }];
+    return withRow(now, { opens: last.closes, closes: later === last.closes ? '23:59' : later });
   });
 }
 
 export function removeInterval(week: readonly DayHours[], day: Day, index: number): DayHours[] {
-  return change(week, day, (now) => now.filter((_, position) => position !== index));
+  return change(week, day, (now) => withoutRow(now, index));
 }
 
 export function setTime(week: readonly DayHours[], day: Day, index: number, edge: keyof Interval, time: string): DayHours[] {

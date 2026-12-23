@@ -7,6 +7,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { cleanInventory, type Product } from './inventory-helpers';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -45,6 +46,7 @@ async function splitAndCover(page: Page): Promise<Locator> {
   await sheet.locator(`[data-testid=sale-checkout-method-${card}]`).click();
   await sheet.locator('[data-testid=sale-checkout-keypad-2]').click();
   await sheet.locator('[data-testid=sale-checkout-add-leg]').click();
+  await afterADoubleTap(page);
   await sheet.locator('[data-testid=sale-checkout-add-leg]').click();
   await expect(sheet.locator('[data-testid=sale-checkout-leg]')).toHaveCount(2);
   await expect(sheet.locator('[data-testid=sale-checkout-remaining]')).toHaveAttribute('data-covered', 'true');
