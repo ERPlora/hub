@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { click, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../base/frontend/__tests__/unsaved-form';
-import { MANAGER, mountTip } from '../__tests__/mount-tip';
+import { EMPLOYEE, MANAGER, mountTip } from '../__tests__/mount-tip';
 import type { SettingsOut } from '../operations';
 import TipFormModal from './TipFormModal.vue';
 
@@ -21,8 +21,8 @@ const SETTINGS: SettingsOut = {
   ],
 };
 
-async function setup(locale: 'en' | 'es' = 'en') {
-  const m = await mountTip(TipFormModal, { props: { open: true }, locale, session: MANAGER });
+async function setup(locale: 'en' | 'es' = 'en', session = MANAGER) {
+  const m = await mountTip(TipFormModal, { props: { open: true }, locale, session });
   await m.live();
   await m.result('tip.settings.get', SETTINGS);
   const field = (name: string) => m.inDoc(`tip-form-${name}`) as unknown as Record<string, unknown> & Element;
@@ -77,6 +77,17 @@ describe('TipFormModal', () => {
     await s.type('amount', '12');
     await s.submit();
     expect(s.posted().map((call) => call.body)).toEqual([{ pool: true, amount: 1200 }]);
+  });
+
+  it('whoever does not manage the tips records one of a sale only: the pool is not offered', async () => {
+    const s = await setup('en', EMPLOYEE);
+    expect(s.inDoc('tip-form-target')).toBeNull();
+    s.answer(201, { id: 't3' });
+    await s.type('sale', '20261125-0008');
+    await s.pick('method', 'm-card');
+    await s.type('amount', '3');
+    await s.submit();
+    expect(s.posted().map((call) => call.body)).toEqual([{ sale: '20261125-0008', method_id: 'm-card', amount: 300 }]);
   });
 
   it('an amount that is no tip is said under its field and nothing is sent', async () => {
