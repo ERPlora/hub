@@ -809,6 +809,7 @@ Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | Los gastos, con búsqueda, filtros y páginas (hasta 100 por página) | ver | F10, F15 | `expense.expense.list` |
 | Un gasto entero, con sus líneas de IVA, su documento y sus posibles duplicados | ver | F04–F09, F15 | `expense.expense.get` |
 | El documento de un gasto | ver | F04, F14 | `expense.expense.file` |
+| En qué punto de la lectura está cada uno de unos gastos dados, o que ya no existe: lo que sigue la lista de los ficheros que acaba de subir, sea cual sea su periodo; no es herramienta del asistente ni tiene ruta | ver | F01, F07 | `expense.expense.statuses` |
 | Los proveedores, con búsqueda y páginas | ver | F11, F15 | `expense.supplier.list` |
 | Un proveedor y cuántos gastos tiene | ver | F11, F15 | `expense.supplier.get` |
 | Las cifras del balance de un periodo | ver el balance | F12, F13, F15 | `expense.balance.summary` |

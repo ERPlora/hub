@@ -1,10 +1,13 @@
-import { ApiError, type LiveClient, useCommand, type UseCommand, useLiveClient } from '@erplora/ui/sdk';
+import { type LiveClient, useCommand, type UseCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toast } from '@erplora/ui/shell';
-import { computed, readonly, ref, watch, type Ref } from 'vue';
+import { computed, effectScope, type EffectScope, onScopeDispose, readonly, ref, watch, type Ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { bytesToBase64 } from '../../../../base/frontend/lib/data';
-import type { ExpenseRow } from '../operations/expense';
+import type { ExpenseRow, ExpenseStatuses } from '../operations/expense';
+
+/** The most the server is asked to follow at once (its own limit): the rest follow as the first ones end. */
+const FOLLOWED_AT_ONCE = 100;
 
 export interface UploadFailure {
   id: string;
@@ -31,7 +34,8 @@ interface UploadState {
   finished: Ref<string[]>;
   total: Ref<number>;
   queue: Promise<void>;
-  asking: Set<string>;
+  followed: Ref<string[]>;
+  following?: EffectScope;
 }
 
 /** One file on its way: its provisional row, and whether it was uploaded alone. */
@@ -73,31 +77,44 @@ function endBatch(state: UploadState): void {
   }
 }
 
-/** An uploaded expense the list does not show may have been discarded, or read while the list was away, or be outside
- *  its filters: only the server knows. */
-async function askAbout(state: UploadState, entry: [string, string]): Promise<void> {
-  const id = entry[1];
-  if (state.asking.has(id)) return;
-  state.asking.add(id);
-  try {
-    const expense = await state.client.api.call('expense.expense.get', { id });
-    if (expense.status !== 'reading') settle(state, entry, expense.status);
-  } catch (error) {
-    // Any other failure leaves the file as it was: the list's next result asks again.
-    if (error instanceof ApiError && error.code === 'not_found') settle(state, entry, null);
-  } finally {
-    state.asking.delete(id);
+function syncBatch(state: UploadState, rows: readonly ExpenseRow[]): void {
+  for (const entry of state.actual) {
+    const row = rows.find((candidate) => candidate.id === entry[1]);
+    if (row) settle(state, entry, row.status);
   }
   endBatch(state);
 }
 
-function syncBatch(state: UploadState, rows: readonly ExpenseRow[], ask: boolean): void {
-  for (const entry of state.actual) {
-    const row = rows.find((candidate) => candidate.id === entry[1]);
-    if (row) settle(state, entry, row.status);
-    else if (ask) void askAbout(state, entry);
+/** What the server says of the files the list follows: each one read or discarded leaves the progress, whether the
+ *  list shows it or not (another period, other filters, or a review on top). */
+function heard(state: UploadState, rows: ExpenseStatuses['rows']): void {
+  for (const { id, status } of rows) {
+    if (status === 'reading') continue;
+    for (const entry of state.actual) if (entry[1] === id) settle(state, entry, status);
   }
   endBatch(state);
+}
+
+/** One live query for the files of the batch still being read, while there are any: never one per file, never tied
+ *  to what the list shows. */
+function follow(state: UploadState): void {
+  const reading = () => state.tracked.value.filter((id) => !state.finished.value.includes(id)).slice(0, FOLLOWED_AT_ONCE);
+  watch(() => reading().join(), () => {
+    const ids = reading();
+    if (!ids.length) {
+      state.following?.stop();
+      state.following = undefined;
+      return;
+    }
+    state.followed.value = ids;
+    if (state.following) return;
+    state.following = effectScope(true);
+    state.following.run(() => {
+      const live = useLive('expense.expense.statuses', () => ({ ids: state.followed.value }), { client: state.client });
+      watch(live.data, (data) => data && heard(state, data.rows));
+    });
+  });
+  onScopeDispose(() => state.following?.stop());
 }
 
 function existing(state: UploadState, id: string, job: UploadJob): void {
@@ -119,8 +136,7 @@ async function sendFile(state: UploadState, job: UploadJob): Promise<void> {
     if (answer.existing) return existing(state, answer.expense.id, job);
     state.actual.set(temporary, answer.expense.id);
     state.tracked.value.push(answer.expense.id);
-    // The list may already have it; if not, its next result will.
-    syncBatch(state, state.source.value, false);
+    syncBatch(state, state.source.value);
     if (job.alone) state.links.review(answer.expense.id);
   } catch (error) {
     removeDraft(state, temporary);
@@ -147,13 +163,14 @@ export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, links: Upl
   const state: UploadState = {
     command: useCommand('expense.expense.upload'), client: useLiveClient(), source, links, t, drafts: ref([]),
     failures: ref([]), actual: new Map(), tracked: ref([]), finished: ref([]), total: ref(0), queue: Promise.resolve(),
-    asking: new Set(),
+    followed: ref([]),
   };
   const progress = computed(() => {
     const remaining = state.tracked.value.filter((id) => !state.finished.value.includes(id));
     return remaining.length ? { done: Math.min(state.finished.value.length + 1, state.total.value), total: state.total.value } : null;
   });
-  watch(source, (rows) => syncBatch(state, rows, true), { immediate: true });
+  watch(source, (rows) => syncBatch(state, rows), { immediate: true });
+  follow(state);
   async function retry(failure: UploadFailure): Promise<void> {
     state.failures.value = state.failures.value.filter((candidate) => candidate.id !== failure.id);
     await addFiles(state, [failure.file]);

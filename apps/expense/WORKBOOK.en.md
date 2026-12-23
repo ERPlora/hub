@@ -846,13 +846,14 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:3958a225f9db -->
+<!-- from WORKBOOK.md sha256:e8a5fd1616bd -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The expenses, with search, filters and pages (up to 100 per page) | view | F10, F15 | `expense.expense.list` |
 | A whole expense, with its VAT breakdown, its document and its possible duplicates | view | F04–F09, F15 | `expense.expense.get` |
 | An expense's document | view | F04, F14 | `expense.expense.file` |
+| How far the reading of some given expenses has got, or that one no longer exists: what the list follows of the files it just uploaded, whatever its period; it is no tool of the assistant and has no route | view | F01, F07 | `expense.expense.statuses` |
 | The suppliers, with search and pages | view | F11, F15 | `expense.supplier.list` |
 | A supplier and how many expenses it has | view | F11, F15 | `expense.supplier.get` |
 | The balance figures of a period | view the balance | F12, F13, F15 | `expense.balance.summary` |
