@@ -5,12 +5,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { countryOptions, snapshotOf } from '../../../../customer/frontend/components/CustomerSearch.vue';
 import type { OrderLineOut } from '../../operations/orders';
 import { line } from './__tests__/fixtures';
-import { initials, mergeableLine, mergeableServiceLine, noteHasChip, plusOne, shortTime, tileGradient, toggleNoteChip } from './till';
+import { initials, mergeableLine, mergeableServiceLine, noteHasChip, parkedTitle, plusOne, shortTime, tileGradient, toggleNoteChip } from './till';
 
 describe('tile', () => {
   it('initials: the first letters of the first two words, upper case', () => {
@@ -32,6 +32,16 @@ describe('shortTime', () => {
     expect(shortTime(at, 'es')).toBe('9:05');
     expect(shortTime(at, 'en').replace(/\s/g, ' ')).toBe('9:05 AM');
     expect(shortTime('2026-10-14T21:30:00', 'es')).toBe('21:30');
+  });
+});
+
+describe('parkedTitle', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('is the title the check has; the time only for one without', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 14, 0, 26) });
+    expect(parkedTitle('Mesa 6', 'es')).toBe('Mesa 6');
+    expect(parkedTitle('', 'es')).toBe('0:26');
   });
 });
 

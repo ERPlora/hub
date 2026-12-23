@@ -19,10 +19,10 @@ import { useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref, useTemplateRef } from 'vue';
 
-import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
+import { uploadContent } from '../lib/uploadContent';
 import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
 
@@ -136,8 +136,7 @@ async function picked([file]: File[]): Promise<void> {
   const id = uploadingFor.value;
   if (!file || !id) return;
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const answer = await uploadCommand.run({ id, name: file.name, content_base64: bytesToBase64(bytes) });
+    const answer = await uploadCommand.run({ id, name: file.name, content_base64: await uploadContent(file, t) });
     toastSuccess(t(answer.existing ? 'expense.bank.invoiceExisting' : 'expense.bank.invoiceUploaded'));
   } catch (failure) {
     toastError(failure instanceof Error ? failure.message : String(failure));

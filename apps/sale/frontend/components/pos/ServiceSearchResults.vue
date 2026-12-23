@@ -5,13 +5,13 @@
 // up, where the same rules as a tile apply. How many it found goes up (`found`) once Services answers. Mounted only
 // when the till sells services.
 import { useLive } from '@erplora/ui/sdk';
+import { vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonList, IonListHeader } from '@ionic/vue';
-import { computed, useTemplateRef, watch } from 'vue';
+import { computed, watch } from 'vue';
 
 import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale } from '../../composables/useT';
-import { useNativeAriaDisabled } from '../../lib/ariaDisabled';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
 
 const props = defineProps<{ term: string }>();
@@ -27,14 +27,11 @@ watch(
   (count) => count !== undefined && emit('found', count),
   { immediate: true },
 );
-const list = useTemplateRef<{ $el: HTMLElement }>('list');
-useNativeAriaDisabled(() => list.value?.$el);
 </script>
 
 <template>
   <ion-list
     v-if="rows.length"
-    ref="list"
     class="pos-search__list"
   >
     <ion-list-header data-testid="pos-search-services-title">
@@ -45,10 +42,10 @@ useNativeAriaDisabled(() => list.value?.$el);
       :key="item.id"
     >
       <ion-button
+        v-native-aria="{ 'aria-disabled': item.needs_tax_setup ? 'true' : undefined }"
         fill="clear"
         class="pos-search__row"
         :data-testid="`pos-search-service-${item.id}`"
-        :aria-disabled="item.needs_tax_setup ? 'true' : undefined"
         :data-aria-disabled="String(item.needs_tax_setup)"
         @click="emit('pick', item)"
       >

@@ -68,6 +68,8 @@ export interface MountOptions {
   router?: Router;
   /** More of what the shell provides (its list tools: `provideListTools`). */
   provide?: Record<symbol, unknown>;
+  /** Mounted into this element of the document, where Ionic loads its elements and draws their native parts. */
+  attachTo?: HTMLElement;
 }
 
 export async function mountExpense(component: Component, options: MountOptions = {}) {

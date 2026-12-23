@@ -51,7 +51,7 @@ System's
 against what the plan includes and, like Google Workspace, the yellow notice at 80 % and the red one when full.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:bab825960dba -->
+<!-- from WORKBOOK.md sha256:7bc2a1f662bd -->
 
 - You come in with your ERPlora account; the Hub has no sign-in of its own. On a shared till, after that, each
   person enters with their PIN or their badge.
@@ -61,7 +61,8 @@ against what the plan includes and, like Google Workspace, the yellow notice at 
 - The example app (Demo) shows in the menu, in "My apps" and with an example step, panel and counter on
   the Home only in development, in the tests and in a demo business: never in a customer's.
 - A double tap on a button or on a row's action (on a tablet a tap often repeats) does the action once and shows no
-  error notice; if the action says it went well, it says so once.
+  error notice; if the action says it went well, it says so once. So does the button that adds or removes a row of a
+  form not saved yet (a payment of a split, an interval of a day's hours): it adds or removes one.
 - If the first tap changes what is under the finger (a window that shrinks, a list that moves the next row up, a
   button that now asks to be pressed again, such as "Close anyway" or "Tap again to delete"), the second tap of a
   double tap does not reach what is left underneath: that confirmation takes a tap of its own. Two taps in a row on the
@@ -302,11 +303,12 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:77433d65cfcc -->
+<!-- from WORKBOOK.md sha256:df4db3467d43 -->
 On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
 used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
 and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
-person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete". A folder they can do none of that
+person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete"; in the folder an app
+shows, "Open", "Download" and the option that leads to its record ("Open the expense"). A folder they can do none of that
 with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
 extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
@@ -2607,7 +2609,7 @@ session has expired. Sign in again and try once more.". Whoever does not adminis
 Involved: none
 
 ### BASE-F136 See an app's documents in Files
-<!-- from WORKBOOK.md sha256:a6fd4135a721 -->
+<!-- from WORKBOOK.md sha256:0f2a90370924 -->
 Status: done
 Actor: owner, administrator, manager, employee (each, those of the apps they can see)
 Screen: Files
@@ -2615,7 +2617,9 @@ Steps:
   1. In **Files**, beside the business's folders, come the folders shown by the apps that are on and that the person
      can see (today, the Expenses one).
   2. Opening one shows its subfolders and its documents with their name, size and date, like the others.
-  3. A document opens or downloads from Files, and its shortcut leads to the record it comes from in its app.
+  3. Tapping a document, or "Open" in its ⋮, shows it in the viewer of Files, without leaving the folder;
+     "Download" saves it, and the last option of the ⋮ leads to the record it comes from in its app, in that app's
+     words ("Open the expense").
   4. Nothing can be uploaded, renamed, moved or deleted in them: that is done from the app.
 In: the folders the apps turned on declare, with what each app's query lists, only to whoever holds that app's
 permission to see.
@@ -2705,7 +2709,7 @@ the assistant, if what was said fits several people or none, no card shows and i
 Involved: BASE-F79, BASE-F81
 
 ### BASE-F80 Bring back a person who left the business
-<!-- from WORKBOOK.md sha256:c83ff036864d -->
+<!-- from WORKBOOK.md sha256:1e303da5c6da -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Staff
@@ -2713,11 +2717,13 @@ Steps:
   1. Whoever left the business is no longer in **Employees › Staff**: they were removed on erplora.com.
   2. To bring them back, "Invite on erplora.com" and they are invited again in "Members" of the business, with
      their role (in the installed app, in the device's browser; the Google Play copy does not have it).
-  3. When they accept, they are back on the list with what the business kept of them: their PIN and their badge
-     still work.
+  3. When they accept, they are back on the list as "Active", with what the business kept of them and without having to
+     come in with their account first: their face is on **Switch user** and on the shared device's **Access** page, and their
+     PIN and their badge still work.
 In: the invitation on erplora.com.
 Out: the person back in the business, with their PIN and their badge from before.
-If it fails: until they accept, they show as "Not in yet".
+If it fails: until they accept, they are not on the list and cannot come in. If they left without ever having come in,
+  once they accept they show as "Not in yet" until they come in with their account.
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
@@ -4057,14 +4063,14 @@ example) comes out in its words.
 Involved: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
 
 ### BASE-F142 Choose where a file comes from on Android
-<!-- from WORKBOOK.md sha256:bf33f7764797 -->
+<!-- from WORKBOOK.md sha256:7fb9684a5348 -->
 Status: done
 Actor: whoever attaches, uploads or imports a file on a screen of the Hub
 Screen: every button that attaches, uploads or imports a file, in the ERPlora app or in Chrome on Android
 Steps:
   1. On pressing attach, upload or import, a sheet opens from the bottom with what the button does ("Attach", "Import")
-     and what that field takes, each option with its icon and its words: "Take photo" (the camera; not in the app,
-     because there it would open the photos), "Photos" (Android's photo picker), "Hub files" (what is already uploaded
+     and what that field takes, each option with its icon and its words: "Take photo" (the device's camera, in the
+     app too), "Photos" (Android's photo picker), "Hub files" (what is already uploaded
      to Files) and "Device files", which has under it "Opens full screen. Use Back to return without choosing.". A field
      that takes no images (an Excel, a CSV, a certificate) offers no camera nor photos. "Hub files" only shows to
      whoever may see the business's files, and never when uploading on the Files screen itself.
@@ -4076,8 +4082,9 @@ Steps:
      does not take shows dimmed and cannot be chosen. Tapping a file closes the window and the file is in the field as
      if it came from the device.
   4. The sheet closes with "Cancel", tapping outside or with Back, and the window, with its ✕, tapping outside or with
-     Back: it goes back to the same screen, without leaving it. If the field only has one option left, there is no
-     sheet: that one opens.
+     Back: it goes back to the same screen, without leaving it. If the button is in a window (a service's or a
+     product's), that window stays open, with what was typed and without asking anything, when an option is chosen and
+     when the sheet or the window is closed. If the field only has one option left, there is no sheet: that one opens.
   5. On a computer or an iPhone there is no sheet: the button opens the system's file picker, as always.
 In: what the field takes (its types and whether it takes several) and, in "Hub files", the business's files.
 Out: the file or files chosen, in the field that asked for them; nothing is uploaded or saved until the screen does it as

@@ -133,14 +133,14 @@ else deleted it): "This item no longer exists."
 Involved: none
 
 ### DEMO-F03 Delete an item
-<!-- from WORKBOOK.md sha256:3398f56e9886 -->
+<!-- from WORKBOOK.md sha256:5dd78fa81e42 -->
 Status: done
 Actor: administrator, manager
 Screen: Item page
 Steps:
 1. On the item page, tap "Delete": "Delete this item and its lines?" is shown.
 2. Tap "Delete" to confirm ("Cancel" deletes nothing). You are back on the list and the item is no
-   longer there, nor its lines.
+   longer there, nor its lines, without your item page ever saying that it no longer exists.
 In: the chosen item.
 Out: the item and its lines, deleted; Demo announces it (`demo.item.deleted`). The other tablets that
 have its page open see "This item no longer exists.", without the item or its buttons.

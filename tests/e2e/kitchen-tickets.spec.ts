@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -272,6 +273,7 @@ test('KITCHEN-F23: on a phone, whoever pressed «Create ticket» below a long ti
     for (const [index, name] of ['Salad', 'Bread'].entries()) {
       await field('add-dish').click();
       await field(`dish-${index + 1}-name`).locator('input').fill(name);
+      await afterADoubleTap(page);
     }
     await field('add-dish').scrollIntoViewIfNeeded();
     await expect(field('dish-0-quantity')).not.toBeInViewport();

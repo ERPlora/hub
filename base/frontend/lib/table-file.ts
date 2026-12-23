@@ -11,6 +11,8 @@ export interface FileRow {
   line: number;
   /** One cell per header, `''` where the row is short. */
   values: string[];
+  /** Which of its cells an Excel holds as numbers; a CSV holds only text. */
+  numbers?: boolean[];
 }
 
 export interface FileTable {
@@ -112,9 +114,14 @@ function tableOf(rows: FileRow[]): FileTable {
   if (!head) return { headers: [], rows: [] };
   const width = filled.reduce((widest, row) => Math.max(widest, row.values.length), 0);
   const cells = (values: string[]): string[] => Array.from({ length: width }, (_, index) => values[index] ?? '');
+  const headers = cells(head.values).map((value) => value.trim());
   return {
-    headers: cells(head.values).map((value) => value.trim()),
-    rows: body.map((row) => ({ line: row.line, values: cells(row.values) })),
+    headers,
+    rows: body.map(({ line, values, numbers }) => ({
+      line,
+      values: cells(values),
+      ...(numbers && { numbers: headers.map((_, index) => numbers[index] ?? false) }),
+    })),
   };
 }
 
@@ -143,6 +150,10 @@ export async function readTableFile(file: File): Promise<FileTable> {
   const bytes = await file.arrayBuffer();
   if (!SPREADSHEET.test(file.name)) return parseDelimited(decodeText(bytes));
   const [first] = await readSheets(new Uint8Array(bytes));
-  const rows = (first?.rows ?? []).map((cells, index) => ({ line: index + 1, values: cells.map(excelText) }));
+  const rows = (first?.rows ?? []).map((cells, index) => ({
+    line: index + 1,
+    values: cells.map(excelText),
+    numbers: cells.map((cell) => typeof cell === 'number'),
+  }));
   return tableOf(rows);
 }

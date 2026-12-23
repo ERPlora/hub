@@ -38,7 +38,6 @@ import StaffPicker from '../components/pos/StaffPicker.vue';
 import TableButton from '../components/pos/TableButton.vue';
 import TableFollower from '../components/pos/TableFollower.vue';
 import TablePicker from '../components/pos/TablePicker.vue';
-import { shortTime } from '../components/pos/till';
 import VoidLineSheet from '../components/pos/VoidLineSheet.vue';
 import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 import { useChargedDocument } from '../composables/pos/useChargedDocument';
@@ -53,7 +52,7 @@ import { type OpenLine, useTill, type WriteResult } from '../composables/pos/use
 import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useVoidLine } from '../composables/pos/useVoidLine';
 import { useWordsOf } from '../composables/pos/useWordsOf';
-import { useLocale, useT } from '../composables/useT';
+import { useT } from '../composables/useT';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
 import type { ProductOut } from '../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';
@@ -67,7 +66,6 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 const tabs = useAppTabs('sale');
 
 const t = useT();
-const locale = useLocale();
 const session = useSession();
 
 // ── The till settings: nothing is shown until they are read ─────────────────────────────────────
@@ -370,7 +368,7 @@ function leaveCurrent(choice: 'park' | 'discard'): void {
   const target = switchingTo.value;
   if (!target) return;
   void fromSheet(
-    () => (choice === 'park' ? till.park(order.value?.label || shortTime(new Date(), locale.value)) : till.voidCheck()),
+    () => (choice === 'park' ? till.park() : till.voidCheck()),
     () => {
       switchingTo.value = null;
       switchTo(target);
@@ -407,7 +405,7 @@ const verifactuOn = computed(
 const kitchenActive = computed(() => !!session.me.value?.apps.some((app) => app.label === 'kitchen' && app.state === 'on'));
 /** «Current order» and its send: Kitchen on in this business and the right to send to it. */
 const kitchenOn = computed(() => kitchenActive.value && session.can('kitchen.add_ticket'));
-/** «Tickets · N» and «Order tickets» (KITCHEN-F19, F20): Kitchen on and the right to see its tickets. */
+/** «Orders · N» and «Orders of this check» (KITCHEN-F19, F20): Kitchen on and the right to see its tickets. */
 const kitchenTickets = computed(() => kitchenActive.value && session.can('kitchen.view_ticket'));
 /** Nothing new to send (another device sent it, or only services wait): not a failure. */
 const NOTHING_TO_SEND = new Set(['sale.nothing_to_fire', 'kitchen.nothing_to_cook']);
@@ -701,6 +699,7 @@ onMounted(() => {
       />
       <ParkSheet
         v-model:open="parking"
+        :label="till.title.value"
         :pending="sheetPending"
         :error="sheetError"
         @park="park"

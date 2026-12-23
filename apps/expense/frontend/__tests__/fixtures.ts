@@ -77,3 +77,10 @@ export function payable(fields: Partial<Payable> = {}): Payable {
     ...fields,
   };
 }
+
+/** A PDF the browser says weighs `size` bytes, without holding them. */
+export function fileOfSize(name: string, size: number): File {
+  const file = new File(['%PDF-1.4'], name, { type: 'application/pdf' });
+  Object.defineProperty(file, 'size', { value: size });
+  return file;
+}

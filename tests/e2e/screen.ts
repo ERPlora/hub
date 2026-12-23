@@ -1,8 +1,9 @@
 // More of the screen on view: the taller tablet's size, Chrome's address bar over a tablet in landscape, where a
 // window sits on the page, the icons it painted, the room a list row's text leaves above the row's line, one page header
 // once a new size relays the shell out, the capture once it settled and nothing runs past its right edge, nothing of an
-// open window past the sides of the screen, and the same at each of the three sizes every screen is seen at.
-import { type ElementHandle, expect, type Locator, type Page } from '@playwright/test';
+// open window past the sides of the screen, the same at each of the three sizes every screen is seen at, and Chrome on an
+// Android tablet.
+import { type Browser, type BrowserContext, type ElementHandle, expect, type Locator, type Page } from '@playwright/test';
 
 import { capture } from './captures';
 import { horizontalOverflow, shown } from './page-on-view';
@@ -219,4 +220,12 @@ export async function capturedAtEachSize(page: Page, name: string, what: string)
     await capture(page, `${name}-${size.width}x${size.height}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+/** Chrome's user agent on an Android tablet: what makes the Hub offer Android's ways, such as the sheet of a file field. */
+export const ANDROID_CHROME = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36';
+
+/** Chrome on an Android tablet held upright (or at `viewport`): its user agent and a touch screen. */
+export function androidTablet(browser: Browser, viewport = { width: 820, height: 1180 }): Promise<BrowserContext> {
+  return browser.newContext({ userAgent: ANDROID_CHROME, hasTouch: true, viewport });
 }

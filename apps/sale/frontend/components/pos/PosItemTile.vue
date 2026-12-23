@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 
 import ItemImage from '../../../../../base/frontend/components/ItemImage.vue';
-import { useNativeAriaDisabled } from '../../lib/ariaDisabled';
 
 const props = withDefaults(
   defineProps<{
@@ -34,21 +33,16 @@ const props = withDefaults(
 
 const emit = defineEmits<{ pick: [] }>();
 const fromCatalog = computed(() => props.imageReference?.startsWith('catalog:') === true);
-// A tile that sells out or goes back on sale with the till open tells its native button too (Ionic only reads the
-// host's aria-disabled when it loads).
-const tile = useTemplateRef<{ $el: HTMLElement }>('tile');
-useNativeAriaDisabled(() => tile.value?.$el);
 </script>
 
 <template>
   <ion-button
-    ref="tile"
+    v-native-aria="{ 'aria-disabled': blocked || soldOut ? 'true' : undefined }"
     class="pos-tile"
     :class="{ 'pos-tile--blocked': blocked, 'pos-tile--sold-out': soldOut }"
     fill="clear"
     :data-testid="testid"
     data-counts-taps
-    :aria-disabled="blocked || soldOut ? 'true' : undefined"
     :data-aria-disabled="String(blocked || soldOut)"
     :aria-label="label"
     :title="label ?? name"
@@ -86,11 +80,13 @@ useNativeAriaDisabled(() => tile.value?.$el);
           :class="{ 'pos-tile__badge--sold-out': soldOut }"
           :data-testid="`${testid}-badge`"
         >{{ badge }}</span>
-        <span
-          v-if="meta"
-          class="pos-tile__unit"
-        >{{ meta }}</span>
-        <span class="pos-tile__price">{{ price }}</span>
+        <span class="pos-tile__foot">
+          <span
+            v-if="meta"
+            class="pos-tile__unit"
+          >{{ meta }}</span>
+          <span class="pos-tile__price">{{ price }}</span>
+        </span>
       </span>
     </span>
   </ion-button>
@@ -142,7 +138,6 @@ useNativeAriaDisabled(() => tile.value?.$el);
   display: flex;
   flex: 1;
   flex-direction: column;
-  align-items: stretch;
   align-self: stretch;
   width: 100%;
   min-width: 0;
@@ -239,17 +234,13 @@ useNativeAriaDisabled(() => tile.value?.$el);
 .pos-tile__info {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-content: space-between;
-  align-items: end;
-  gap: 0.2rem 0.4rem;
-  width: 100%;
+  gap: 0.2rem;
   padding: 0.5rem 0.6rem 0.65rem;
 }
 
 .pos-tile__name {
   display: -webkit-box;
-  grid-column: 1 / -1;
   min-height: 2.04em;
   overflow: hidden;
   font-size: 0.86rem;
@@ -261,7 +252,6 @@ useNativeAriaDisabled(() => tile.value?.$el);
 }
 
 .pos-tile__badge {
-  grid-column: 1 / -1;
   justify-self: start;
   max-width: 100%;
   overflow: hidden;
@@ -288,18 +278,24 @@ useNativeAriaDisabled(() => tile.value?.$el);
   background: var(--ion-color-danger);
 }
 
+.pos-tile__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.2rem 0.4rem;
+}
+
 .pos-tile__unit {
-  grid-column: 1;
   font-size: 0.66rem;
   color: var(--ion-color-medium);
 }
 
 .pos-tile__price {
-  grid-column: 2;
+  margin-left: auto;
   font-size: 0.9rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-align: right;
   color: var(--ion-color-primary);
 }
 

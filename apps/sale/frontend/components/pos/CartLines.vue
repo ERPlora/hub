@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The lines of the check: «Tap a product to add it.» while it is empty, a flat list, or — once the
 // kitchen has some (SALE-F20) — two boxes, «Unsent» on top (where the waiter works) and «Sent» below,
-// each with its count; the cart puts Kitchen's «Tickets · N» beside the «Sent» head (slot `sent`,
+// each with its count; the cart puts Kitchen's «Orders · N» beside the «Sent» head (slot `sent`,
 // KITCHEN-F19). A line can be marked for a partial charge only when there are two or more, and only by whoever may
 // charge. Every action of a line goes up with the line.
 import { HubIcon, useSession } from '@erplora/ui/shell';

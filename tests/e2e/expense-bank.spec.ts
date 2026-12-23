@@ -1,10 +1,15 @@
 // flow: EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25, EXPENSE-F26, EXPENSE-F27, EXPENSE-F28,
-// EXPENSE-F29
+// EXPENSE-F29, EXPENSE-F01
 // The bank of Expenses: a month's statement in CSV, made up here, with two charges that match expenses already uploaded,
 // one whose invoice is uploaded with another amount and is linked by hand, a bank fee, a payroll and a charge whose
 // invoice is missing; imported, matched, linked, counted on the Dashboard, justified and deleted, at four sizes
 // and in both themes; and a statement in PDF, which waits «Reading» (the stack relays no reading) and then says how it
-// was read. The expenses and the statements are its own and are wiped after it.
+// was read. A PDF over 25 MB is refused with that limit there and in the list of Expenses. The expenses and the
+// statements are its own and are wiped after it.
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { expect, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -281,5 +286,35 @@ test('EXPENSE-F27: a statement in PDF waits to be read and then says why it coul
     await snapAtSizes(page, 'expense-bank-not-read', [SIZES[0], SIZES[1], SIZES[3]]);
   } finally {
     await context.close();
+  }
+});
+
+test('EXPENSE-F01/F27: a PDF over 25 MB says what a file may weigh and is not sent, in Expenses and in Statements', async ({ browser }) => {
+  test.setTimeout(300_000);
+  // On disk: the browser opens it there, while a buffer this heavy would travel to it whole at every pick.
+  const folder = mkdtempSync(join(tmpdir(), 'expense-heavy-'));
+  const heavy = join(folder, 'grande-26mb.pdf');
+  writeFileSync(heavy, Buffer.alloc(27_298_820, '%PDF-1.4\n'));
+  const { context, page } = await signedInSpanish(browser, SIZES[1], '/expense/expenses?period=all');
+  context.setDefaultTimeout(30_000);
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/upload')) sent.push(request.url());
+  });
+  try {
+    await expect(shown(page).locator('.data-table')).toBeVisible();
+    await shown(page).getByTestId('expense-file-input').setInputFiles(heavy);
+    await expect(shown(page).getByText('No se pudo subir grande-26mb.pdf')).toBeVisible();
+    await expect(shown(page).getByText('El archivo pasa de 25 MB')).toBeVisible();
+    await snapAtSizes(page, 'expense-heavy-file', [SIZES[1], SIZES[2], SIZES[3]]);
+    await page.goto(new URL(BANK, page.url()).href);
+    const chooser = page.waitForEvent('filechooser');
+    await shown(page).getByTestId('bank-upload').click();
+    await (await chooser).setFiles(heavy);
+    await expect(page.getByText('El archivo pasa de 25 MB')).toBeVisible();
+    expect(sent).toEqual([]);
+  } finally {
+    await context.close();
+    rmSync(folder, { recursive: true, force: true });
   }
 });

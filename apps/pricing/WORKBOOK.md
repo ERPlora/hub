@@ -559,7 +559,7 @@ Pasos:
 1. **Borrar** en el menú «⋮» de la fila de la tarifa o en la barra de su detalle (la papelera), en una activa o en una
    desactivada. En la tarifa general no se ofrece.
 2. Confirma «Socios VIP desaparece con todos sus precios. Las ventas ya hechas no cambian.».
-3. Desde el detalle, al borrarla se vuelve a **Tarifas**.
+3. Desde el detalle, al borrarla se vuelve a **Tarifas**, sin que el detalle llegue a decir «Esta tarifa no existe».
 Entra: la tarifa, por su id, su código o su nombre.
 Sale: la tarifa borrada con todos sus precios, en una sola operación, y `pricing.price_list.deleted` (con `id` y
 `code`). Su código queda libre para una tarifa nueva. Las ventas ya hechas no cambian: Ventas guarda el precio en su

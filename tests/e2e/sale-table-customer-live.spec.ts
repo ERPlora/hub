@@ -7,44 +7,30 @@
 import { expect, test } from '@playwright/test';
 
 import { createCard, e2eName, spanishMobile } from './customer-helpers';
-import { cleanFloorRun, customerOnTable, floorPlanFromMyApps, floorPlanOn, type RunTable, setUpFloorRun } from './floor-run-helpers';
+import { customerOnTable, floorPlanFromMyApps, floorPlanOn, oneTableRun } from './floor-run-helpers';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
-import { openTillCart, shots, stamp, tillReady } from './sale-helpers';
+import { openTillCart, shots, tillReady } from './sale-helpers';
 import { ownerPage } from './service-helpers';
 import { settled } from './still';
 
-const RUN = stamp();
-const TAG = 'E2E TCL';
-const table: RunTable = { id: '', number: `${RUN}T`, check: '' };
-let zoneId = '';
+const { table, zoneId } = oneTableRun('E2E TCL', 'T');
 
 test.use({ locale: 'en-US' });
-
-test.beforeAll(async ({ browser }) => {
-  cleanFloorRun(TAG);
-  const { context } = await ownerPage(browser, '/table/floor-plan');
-  ({ zoneId } = await setUpFloorRun(context, { tag: TAG, stamp: RUN, tables: [table] }));
-  await context.close();
-});
-
-test.afterAll(() => {
-  cleanFloorRun(TAG);
-});
 
 test('TABLE-F32, SALE-F04: a customer put on a table from the floor plan reaches its check open on the till at once, and «Invoice» brings her name', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/table/floor-plan', { width: 1280, height: 800 });
   try {
     await saveSessionForTheSweep(context);
     const card = await createCard(context, { name: e2eName('TCL'), phone: spanishMobile() });
-    await floorPlanOn(page, zoneId);
+    await floorPlanOn(page, zoneId());
     await shown(page).locator(`[data-testid=table-floor-tile-${table.id}]`).click();
     await tillReady(page);
     await expect(shown(page).locator('[data-testid=pos-check-title]')).toHaveValue(`Table ${table.number}`);
     await expect(shown(page).locator('[data-testid=pos-customer-chip]')).toBeHidden();
 
     // To the floor plan from «My apps», with the till behind: the table's window puts the customer on its check.
-    await floorPlanFromMyApps(page, zoneId);
+    await floorPlanFromMyApps(page, zoneId());
     const sheet = await customerOnTable(page, table.id, card);
     await expect(sheet.locator('[data-testid=customer-search-trigger]')).toContainText(card.name);
     await sheet.locator('[data-testid=table-sheet-done]').click();

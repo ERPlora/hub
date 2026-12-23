@@ -6,6 +6,7 @@ import { UserAvatar } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { onBeforeUnmount, ref, shallowRef, useId } from 'vue';
 
+import { withoutRow } from '../../../../base/frontend/lib/form-rows';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { Recipient } from '../operations/drafts';
 
@@ -48,7 +49,7 @@ function commit(): void {
 }
 
 function remove(at: number): void {
-  recipients.value = recipients.value.filter((_, index) => index !== at);
+  recipients.value = withoutRow(recipients.value, at);
 }
 
 function ask(text: string): void {

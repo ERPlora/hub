@@ -658,6 +658,10 @@ msgstr "sesión"
 msgid "SaaS account"
 msgstr "cuenta de ERPlora"
 
+msgctxt "person"
+msgid "entered before leaving"
+msgstr "había entrado antes de salir"
+
 #: models.py:73
 msgid "The hub's slug, or the platform host's mark."
 msgstr "La dirección del hub, o la marca del host de la plataforma."

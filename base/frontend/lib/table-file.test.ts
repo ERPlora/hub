@@ -6,9 +6,16 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { readSheets } from './office';
 import { decodeText, excelText, parseDelimited, readTableFile } from './table-file';
+
+// The real reader by default; one test hands over a sheet as a reader may give it, its rows of different widths.
+vi.mock('./office', async (original) => {
+  const office = await original<typeof import('./office')>();
+  return { ...office, readSheets: vi.fn(office.readSheets) };
+});
 
 const FILES = join(dirname(fileURLToPath(import.meta.url)), '..', '__tests__', 'files');
 const bytes = (...values: number[]): ArrayBuffer => new Uint8Array(values).buffer;
@@ -104,8 +111,21 @@ describe('readTableFile', () => {
     expect(await readTableFile(file)).toEqual({
       headers: ['Producto', 'Precio', 'Fecha', 'Pagado'],
       rows: [
-        { line: 2, values: ['Café solo', '1.2', '2026-11-03', '1'] },
-        { line: 3, values: ['Tostada', '2.5', '2026-11-04', '0'] },
+        { line: 2, values: ['Café solo', '1.2', '2026-11-03', '1'], numbers: [false, true, false, true] },
+        { line: 3, values: ['Tostada', '2.5', '2026-11-04', '0'], numbers: [false, true, false, true] },
+      ],
+    });
+  });
+
+  it('says which cells are numbers across the whole table when the first row of the sheet is shorter', async () => {
+    vi.mocked(readSheets).mockResolvedValueOnce([
+      { name: 'Movimientos', rows: [['Cuenta'], ['Fecha', 'Concepto', 'Cargo'], ['04/11/2026', 'Luz', 121.5]] },
+    ]);
+    expect(await readTableFile(new File([''], 'extracto.xlsx'))).toEqual({
+      headers: ['Cuenta', '', ''],
+      rows: [
+        { line: 2, values: ['Fecha', 'Concepto', 'Cargo'], numbers: [false, false, false] },
+        { line: 3, values: ['04/11/2026', 'Luz', '121.5'], numbers: [false, false, true] },
       ],
     });
   });

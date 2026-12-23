@@ -31,11 +31,13 @@ for (const vp of VIEWPORTS) {
     const trigger = shown(page).locator('[data-testid=pos-screen-menu]');
     await trigger.click();
     await expect(page.locator('ion-popover [data-testid=pos-fullscreen]')).toBeVisible();
+    // The state a screen reader announces is the one of the native button Ionic draws inside.
+    await expect(trigger.locator('button')).toHaveAttribute('aria-expanded', 'true');
 
     await pressBack(page);
     await expect(page).toHaveURL(`${A}/sale/pos`);
     await expect(shown(page).locator('[data-testid=pos-screen-menu-list]')).toHaveCount(0);
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger.locator('button')).toHaveAttribute('aria-expanded', 'false');
     await expect(shown(page).locator('[data-testid=pos-till]')).toBeVisible();
     expect(await leftTheApp(page)).toBe(false);
     await page.screenshot({ path: shot(`FIX-HUB-SALE-POS-MORE-MENU-ANDROID-BACK-GOES-HOME-${vp.label}`) });

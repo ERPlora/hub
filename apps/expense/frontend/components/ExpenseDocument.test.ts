@@ -7,6 +7,7 @@ vi.mock('@erplora/ui/sdk', async (original) => ({
   fetchFile: vi.fn().mockRejectedValue(new Error('offline')),
 }));
 
+import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { expenseDetail } from '../__tests__/fixtures';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import ExpenseDocument from './ExpenseDocument.vue';
@@ -33,6 +34,15 @@ describe('ExpenseDocument', () => {
     await toggle.trigger('click');
     expect(toggle.attributes('aria-expanded')).toBe('false');
     expect(mounted.wrapper.find('[data-testid="expense-document-stage"]').exists()).toBe(false);
+  });
+
+  it('a screen reader hears its disclosure collapsed once the document is folded', async () => {
+    const mounted = await mountExpense(ExpenseDocument, { props: { expense: expenseDetail() }, attachTo: document.body });
+    const toggle = mounted.wrapper.get('[data-testid="expense-document-toggle"]');
+    await expectHeard(() => toggle.element, 'aria-expanded', 'true');
+    await toggle.trigger('click');
+    await expectHeard(() => toggle.element, 'aria-expanded', 'false');
+    mounted.wrapper.unmount();
   });
 
   it('shows a preview failure instead of a blank document', async () => {

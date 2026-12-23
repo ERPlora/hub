@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // «Open checks», the dropdown of the check's receipt icon (WORKBOOK «Cuentas abiertas»; SALE-F17,
-// F18). On top, a refusal (sticky); «Park this check» and its hint where parked tickets are allowed;
+// F18). On top, a refusal (sticky); «Park this check» and its hint where parked checks are allowed;
 // «Open checks — Tap a check to resume it.»; a row per open check of the business but the one on
 // screen, newest first, 20 at a time (title or amount, time and amount), that resumes it; and, for
 // whoever builds checks, its bin: a first tap arms it for 3 seconds and says so on screen, in a line
@@ -203,10 +203,11 @@ const meta = (row: OrderRow) => {
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
+/* Over the checks that scroll under it: `ion-item` raises its content to 1. */
 .pos-checks__error {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   margin: 0 0 0.5rem;
   padding: 0.3rem 0.2rem;
   color: var(--ion-color-danger, #d9480f);
