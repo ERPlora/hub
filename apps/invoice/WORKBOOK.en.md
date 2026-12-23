@@ -207,7 +207,7 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The receipt could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:04ffb4c52d25 -->
+<!-- from WORKBOOK.md sha256:cf8800d7477b -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
@@ -225,7 +225,8 @@ territory has no rule for its tax yet. The totals are worked out as it is typed;
 withholding" at first; 15%, 7%, 1% or 19%), which does not show for a receipt series nor in a business outside Spain and,
 once chosen, adds what is withheld and the "Amount due" to the totals. The **+** between the blocks adds a titled text,
 the footnote or an annex; not the payment terms, because the payment is the invoice's own. "Issue invoice" sits on the
-bar and, on a narrow screen, at the bottom, next to the total; it is grey until the business has told its currency. With
+bar and, when its buttons go to the "⋮" (on a narrow screen, or if the title does not fit beside them), at the bottom,
+next to the total; it is grey until the business has told its currency. With
 something half written, "Some parts of the invoice are not complete yet." shows above the sheet and each gap under its
 place; a refusal of the server shows above the sheet, and under its field when it is about a field, and what was written
 stays. Once issued, its page opens.
@@ -254,19 +255,20 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:618e748aac26 -->
+<!-- from WORKBOOK.md sha256:7c230def7fc0 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: once the quote is saved, "Copy
 link", which copies the address of its sheet and says "Link copied"; "Download PDF" and, for whoever makes quotes, "Send by email" (both, once the quote is saved), "Mark as sent" (only on a draft), "Mark as accepted" and
 "Mark as rejected" (on a draft or a pending one) and "Save", with its text, while it can be changed. Accepted or
 partially invoiced, for whoever also issues invoices, "Convert into invoice", with its text, which opens the sheet of
-its invoice. On a narrow screen (a phone, or a tablet with the assistant's panel open) those actions go to the bar's "⋮"
-and the total and "Save" (or "Convert into invoice") stay at the bottom. While it can be changed, also the template
+its invoice. On a narrow screen (a phone, or a tablet with the assistant's panel open), and on a tablet held upright when
+the title does not fit beside the buttons, those actions go to the bar's "⋮", each with its icon and its name, with
+"Template", which opens the list from the bottom, and "Save as template"; the total and "Save" (or "Convert into
+invoice") stay at the bottom, always in sight. While it can be changed, also the template
 (INVOICE-F39): on a desktop, a button with its name, which opens the list of the saved templates with the sheet's
 marked, and the "⋮" ("More options of the sheet"), with "Save as template" for whoever keeps the series; on a tablet,
-all of it in that "⋮"; on a narrow screen, in the bar's "⋮", "Template", which opens the list, and "Save as template".
-Without saved templates there is no template button and no list. The actions that act on the quote (the PDF, the email,
+all of it in that "⋮". Without saved templates there is no template button and no list. The actions that act on the quote (the PDF, the email,
 sent, accepted and rejected) save what was written first; if it cannot be saved, they go no further and the sheet says
 why.
 
@@ -1630,7 +1632,7 @@ issue invoices does not see the button. Nothing is issued, no number is spent an
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:b4227081a569 -->
+<!-- from WORKBOOK.md sha256:a42a4473764a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1662,7 +1664,8 @@ Steps:
    the sheet of its invoice with what is left to invoice of the quote, where everything changes before it is issued.
 8. On a narrow screen (a phone, or a tablet with the assistant's panel open), the sheet takes the full width, each item
    reads in three lines, the bar's actions go to its "⋮", the total and "Save" stay at the bottom, with no notice covering
-   them (the one of a removed row comes up above them), and menus come up from the bottom.
+   them (the one of a removed row comes up above them), and menus come up from the bottom. On a tablet held upright, if
+   the title does not fit beside the buttons, the actions go to the "⋮" too, and the total and "Save" to the bottom.
 In: the customer or their card, "Attention of", the rows in their order (through the API, each one says whether it is an
 item, a section or a note; a section or a note carries only its text) and the free blocks in their order, each with its
 title and its text.
@@ -1736,7 +1739,7 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:da9864b7fa6e -->
+<!-- from WORKBOOK.md sha256:41f9dd17d8a5 -->
 Status: done
 Actor: employee, manager, owner, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1751,7 +1754,7 @@ Steps:
 3. Every new quote and every new invoice is born from the template used for new documents, with its blocks already
    written, its logo and its colour. Without any saved template, they are born as until now ("Standard"): without
    blocks, with the business's logo and the usual colour.
-4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, in the "⋮". On a new sheet with
+4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, or if the buttons do not fit in the bar, in the "⋮". On a new sheet with
    nothing written yet, it brings the blocks and the footer note of the template chosen; changing the template of a
    document already started changes only the logo and the colour: the blocks written stay. Without saved templates there
    is nothing to choose.

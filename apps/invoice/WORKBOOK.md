@@ -216,8 +216,8 @@ columna lleva el nombre del impuesto del territorio fiscal del negocio: «IVA %�
 tiene regla de su impuesto. Los totales se calculan mientras se escribe; bajo ellos, la «Retención de IRPF» («Sin
 retención» de entrada; 15 %, 7 %, 1 % o 19 %), que no sale en una serie de tiques ni en un negocio de fuera de España y,
 elegida, añade a los totales lo retenido y el «Total a pagar». El **+** entre los bloques añade un texto con título, la
-nota al pie o un anexo; la forma de pago no, porque es la de la factura. «Emitir factura» va en la barra y, en una pantalla
-estrecha, abajo, junto al total; está en gris hasta que el negocio ha dicho su moneda. Con algo a medias, encima de la hoja sale
+nota al pie o un anexo; la forma de pago no, porque es la de la factura. «Emitir factura» va en la barra y,
+cuando sus botones van al «⋮» (en una pantalla estrecha, o si el título no cabe junto a ellos), abajo, junto al total; está en gris hasta que el negocio ha dicho su moneda. Con algo a medias, encima de la hoja sale
 «Hay partes de la factura sin completar.» y cada falta bajo su sitio; un rechazo del servidor sale encima de la hoja, y
 bajo su campo cuando es de un campo, y lo escrito se queda. Emitida, se abre su ficha.
 
@@ -252,12 +252,12 @@ PDF» y, para quien hace presupuestos, «Enviar por correo» (los dos, con el pr
 como enviado» (solo en borrador), «Marcar como aceptado» y «Marcar como rechazado» (en borrador o pendiente) y «Guardar»,
 con su texto, mientras se puede cambiar. Mientras se puede cambiar, también el modelo (INVOICE-F39): en escritorio, un
 botón con su nombre, que abre la lista de los modelos guardados con el de la hoja marcado, y el «⋮» («Más opciones de la
-hoja»), con «Guardar como modelo» para quien lleva las series; en la tableta, todo en ese «⋮»; en una pantalla estrecha, en el «⋮» de
-la barra, «Modelo», que abre la lista, y «Guardar como modelo». Sin modelos guardados no hay botón de modelo ni lista. Aceptado o
+hoja»), con «Guardar como modelo» para quien lleva las series; en la tableta, todo en ese «⋮». Sin modelos guardados no hay botón de modelo ni lista. Aceptado o
 facturado en parte, para quien también emite facturas, «Convertir en factura», con su texto, que abre la hoja de su
-factura. En una pantalla estrecha (el teléfono, o la tableta con el panel del asistente abierto) esas
-acciones van al «⋮» de la barra y abajo quedan el total y «Guardar» (o
-«Convertir en factura»). Las
+factura. En una pantalla estrecha (el teléfono, o la tableta con el panel del asistente abierto), y en la tableta en
+vertical cuando el título no cabe junto a los botones, esas acciones van al «⋮» de la barra, cada una con su icono y su
+nombre, con «Modelo», que abre la lista desde abajo, y «Guardar como modelo»; abajo quedan el total y «Guardar» (o
+«Convertir en factura»), siempre a la vista. Las
 acciones que actúan sobre el presupuesto (el PDF, el correo, enviado, aceptado y rechazado) guardan antes lo escrito; si
 no se puede guardar, no siguen y la hoja dice por qué.
 
@@ -1604,7 +1604,8 @@ Pasos:
    con lo del presupuesto que queda por facturar, donde todo se cambia antes de emitirla.
 8. En una pantalla estrecha (el teléfono, o la tableta con el panel del asistente abierto), la hoja ocupa el ancho, cada
    partida se lee en tres líneas, las acciones de la barra van a su «⋮», el total y «Guardar» quedan abajo, sin que los
-   tape ningún aviso (el de una fila quitada sale encima de ellos), y los menús salen desde abajo.
+   tape ningún aviso (el de una fila quitada sale encima de ellos), y los menús salen desde abajo. En la tableta en
+   vertical, si el título no cabe junto a los botones, las acciones van también al «⋮» y el total y «Guardar», abajo.
 Entra: el cliente o su ficha, «A la atención de», las filas en su orden (por la API, cada una dice si es una partida, una
 sección o una nota; una sección o una nota lleva solo su texto) y los bloques libres en su orden, cada uno con su título y
 su texto.
@@ -1689,7 +1690,7 @@ Pasos:
 3. Todo presupuesto y toda factura nuevos nacen del modelo que se usa en los documentos nuevos, con sus bloques ya
    escritos, su logo y su color. Sin ningún modelo guardado, nacen como hasta ahora («Estándar»): sin bloques, con el logo
    del negocio y el color de siempre.
-4. En escritorio, el modelo de la hoja se elige en la barra; en la tableta y en el teléfono, en el «⋮». En una hoja nueva
+4. En escritorio, el modelo de la hoja se elige en la barra; en la tableta y en el teléfono, o si los botones no caben en la barra, en el «⋮». En una hoja nueva
    en la que aún no se ha escrito nada, trae los bloques y la nota al pie del modelo elegido; cambiar de modelo en un
    documento empezado cambia solo el logo y el color: los bloques escritos se quedan. Sin modelos guardados no hay nada que
    elegir.
