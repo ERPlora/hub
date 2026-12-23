@@ -112,6 +112,9 @@ test('«Scheduled» lists it; its time changes from its row, and it is sent now'
   const sends = shown(page).locator('[data-testid=email-inbox-scheduled-row-sends]').first();
   await capturedAtSizes(page, 'email-inbox-scheduled-list', SIZES, () => expect(sends).toContainText('8:00'));
   await expect(row('send-now')).toHaveAttribute('title', 'Enviar ahora: Lucía Ferrer');
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(row('expand')).toHaveAttribute('title', 'Mostrar campos ocultos: Lucía Ferrer');
+  await page.setViewportSize({ width: 1280, height: 860 });
   await row('reschedule').click();
   await page.getByTestId('email-inbox-scheduled-later-submit').click();
   await expect(notice(page, 'Programado para el')).toContainText('a las 9:00');

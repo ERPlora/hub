@@ -4,8 +4,8 @@
 // sending says «Sent» with «Undo», which brings the text back and sends nothing; let go, it leaves through the account's
 // SMTP server once; sent and left, the worker's task sends it; a reply on its way takes the composer's place, with
 // «Undo» for its author and who sends it for the others, after a reload too; each draft opened from «Drafts» shows its
-// own words; each row's «Abrir» says whom its draft is for; a new email refused says why and keeps what is written;
-// «Drafts» lists the person's own. Each screen captured at 1280, 820 and 390, in Spanish.
+// own words; each row's «Abrir», and its arrow on a phone, says whom its draft is for; a new email refused says why
+// and keeps what is written; «Drafts» lists the person's own. Each screen captured at 1280, 820 and 390, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -217,7 +217,7 @@ test('each new email opened from «Drafts» shows its own words, one after anoth
   for (const row of left.data.rows) await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: row.id });
 });
 
-test('each «Abrir» of «Drafts» says whom its draft is for, at every size', async ({ browser }) => {
+test('each «Abrir» of «Drafts», and its arrow on a phone, says whom its draft is for', async ({ browser }) => {
   const { context, page } = await ownerAt(browser);
   const [account] = await emailAccounts(context);
   const saved = await api<{ id: string }>(context, A, 'POST', '/email_inbox/drafts/save', {
@@ -235,6 +235,9 @@ test('each «Abrir» of «Drafts» says whom its draft is for, at every size', a
     await expect(open).toHaveAttribute('title', 'Abrir: Frutas Dávila');
     await expect(shown(page).getByRole('button', { name: 'Abrir: Frutas Dávila', exact: true })).toBeVisible();
   });
+  await page.setViewportSize({ width: 375, height: 667 });
+  const arrow = shown(page).locator(`[data-testid="email-inbox-drafts-row-${saved.data.id}-expand"]`);
+  await expect(arrow).toHaveAttribute('title', 'Mostrar campos ocultos: Frutas Dávila');
   await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: saved.data.id });
 });
 
