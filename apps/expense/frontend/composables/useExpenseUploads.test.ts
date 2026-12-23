@@ -1,10 +1,10 @@
 import { computed, defineComponent, nextTick, ref } from 'vue';
 import { describe, expect, it } from 'vitest';
 
-import { expenseDetail, expenseRow } from '../__tests__/fixtures';
+import { expenseDetail, expenseRow, fileOfSize } from '../__tests__/fixtures';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import type { ExpenseRow } from '../operations/expense';
-import { useExpenseUploads } from './useExpenseUploads';
+import { type UploadFailure, useExpenseUploads } from './useExpenseUploads';
 
 async function setup() {
   const source = ref<ExpenseRow[]>([]);
@@ -49,6 +49,17 @@ describe('useExpenseUploads', () => {
     expect(mounted.wrapper.get('[data-testid="rows"]').text()).toBe('');
     expect(mounted.wrapper.vm.uploads.failures.value).toHaveLength(1);
     expect(mounted.wrapper.vm.uploads.failures.value[0].message).toContain('Too large');
+  });
+
+  it('refuses a file over 25 MB without sending it, and the others of its batch go up', async () => {
+    const { mounted } = await setup();
+    mounted.answer(200, { expense: expenseDetail({ status: 'reading' }), existing: false });
+    await mounted.wrapper.vm.uploads.upload([fileOfSize('heavy.pdf', 26 * 1024 * 1024), new File(['%PDF-1.4'], 'bill.pdf')]);
+    await flush();
+    expect(mounted.sent().map((call) => (call.body as { name: string }).name)).toEqual(['bill.pdf']);
+    expect(mounted.wrapper.vm.uploads.failures.value.map((failure: UploadFailure) => [failure.file.name, failure.message])).toEqual([
+      ['heavy.pdf', 'That file weighs more than 25 MB'],
+    ]);
   });
 
   it('removes the failure after its retry is accepted', async () => {

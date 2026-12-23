@@ -9,6 +9,8 @@
 //   - the sheet closes with «Cancel», a tap outside and Back, each time back on the same screen;
 //   - over a window (a service's, a product's), choosing «Photos» or closing the sheet or the Hub files window in any
 //     way leaves the window open, with what was typed and nothing asked, and the photo chosen in its «Photo»;
+//   - inside the installed app (its user agent), the same four, with «Take photo» on the field its web view opens as the
+//     camera: exactly `image/*` with `capture`. That the device's camera opens and its photo arrives needs a real one;
 //   - on a computer there is no sheet: the button opens the file picker straight away.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -21,9 +23,11 @@ import { createProduct, dialog, newProductWindow, presentedDialog, productRow, p
 import { login } from './login';
 import { horizontalOverflow, shown, testid } from './page-on-view';
 import { cleanUp, editServiceForm, named, post, rowAction } from './service-helpers';
-import { THREE_SIZES } from './screen';
+import { ANDROID_CHROME, THREE_SIZES } from './screen';
 import { A } from './stack';
 
+/** What the app's web view adds to its user agent: how the Hub tells it runs inside the installed app. */
+const INSTALLED_APP = `${ANDROID_CHROME} ERPloraApp/1.1.44`;
 const RUN = stamp();
 const FOLDER = `E2E picker ${RUN}`;
 const INVOICE = `Factura Makro ${RUN}.pdf`;
@@ -88,6 +92,25 @@ test('support’s message box: the four places, each opening its own picker, and
     await context.close();
   }
 });
+
+for (const size of THREE_SIZES) {
+  test(`inside the installed app at ${size.width}: «Take photo» comes first and asks for the camera`, async ({ browser }) => {
+    const context = await browser.newContext({ userAgent: INSTALLED_APP, hasTouch: true, viewport: size });
+    const page = await context.newPage();
+    const picker = 'support-chat-attach-input';
+    try {
+      await login(page, A, '/support');
+      await expect(page.locator('html')).toHaveAttribute('data-surface', 'mobile');
+      await testid(page, 'support-chat-attach').tap();
+      expect(await offered(page, picker)).toEqual(['camera', 'photos', 'hub', 'device']);
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+      await capture(page, `BASE-F142-app-sheet-${size.width}x${size.height}`);
+      expect(await chooserOf(page, picker, 'camera')).toEqual({ accept: 'image/*', capture: 'environment', multiple: false });
+    } finally {
+      await context.close();
+    }
+  });
+}
 
 test('the sheet closes with «Cancel», a tap outside and Back, back on the same screen each time', async ({ browser }) => {
   const { context, page } = await androidWithExplorer(browser);

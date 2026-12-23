@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The foot of a kitchen card: one main step across it and the rest behind «⋮», so the step a cook takes most is the
 // biggest target. No step asks for confirmation: recall is the undo.
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonPopover } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
@@ -99,6 +99,7 @@ function choose(step: Secondary): void {
     </ion-button>
     <ion-button
       v-if="secondary.length"
+      v-native-aria="{ 'aria-expanded': open ? 'true' : 'false' }"
       class="ep-order-ticket__more"
       fill="outline"
       color="medium"
@@ -106,7 +107,6 @@ function choose(step: Secondary): void {
       :aria-label="t('kitchen.card.moreActions')"
       :title="t('kitchen.card.moreActions')"
       aria-haspopup="menu"
-      :aria-expanded="open ? 'true' : 'false'"
       @click="present"
     >
       <HubIcon

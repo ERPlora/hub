@@ -72,7 +72,9 @@ llenarse.
 - La app de ejemplo (Demo) sale en el menú, en «Mis apps» y con un paso, un panel y un contador de ejemplo
   en el Inicio solo en desarrollo, en las pruebas y en un negocio de demostración: nunca en el de un cliente.
 - Un doble toque en un botón o en una acción de una fila (en una tableta un toque se repite a menudo) hace la acción
-  una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez.
+  una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez. Vale también
+  para el botón que añade o quita una fila de un formulario sin guardar todavía (un cobro repartido, un intervalo de un
+  horario): añade o quita una.
 - Si el primer toque cambia lo que hay debajo del dedo (una ventana que se encoge, una lista que sube la fila
   siguiente, un botón que pasa a pedir que se pulse otra vez, como «Cerrar de todos modos» o «Toca otra vez para
   eliminar»), el segundo toque de un doble toque no llega a lo que queda debajo: esa confirmación se hace con un toque
@@ -3933,8 +3935,8 @@ Actor: quien adjunta, sube o importa un archivo en una pantalla del Hub
 Pantalla: todo botón que adjunta, sube o importa un archivo, en la app de ERPlora o en Chrome de Android
 Pasos:
   1. Al pulsar adjuntar, subir o importar se abre una hoja desde abajo con lo que hace el botón («Adjuntar», «Importar»)
-     y lo que admite ese campo, cada opción con su icono y su texto: «Hacer foto» (la cámara; en la app no sale, porque
-     allí se abrirían las fotos), «Fotos» (el selector de fotos de Android), «Archivos del Hub» (lo ya subido a
+     y lo que admite ese campo, cada opción con su icono y su texto: «Hacer foto» (la cámara del dispositivo, también en
+     la app), «Fotos» (el selector de fotos de Android), «Archivos del Hub» (lo ya subido a
      Archivos) y «Archivos del dispositivo», que lleva debajo «Se abre a pantalla completa. Para volver sin elegir, usa
      Atrás.». Un campo que no admite imágenes (un Excel, un CSV, un certificado) no ofrece cámara ni fotos. «Archivos
      del Hub» solo sale a quien puede ver los archivos del negocio, y nunca al subir en la propia pantalla Archivos.
@@ -6189,6 +6191,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Un formato que la app escribe ella misma se declara en su `LiveAppConfig`, `list_exports = {"<lista>": {"<formato>":
   "<su exportación>"}}`, y sale de esa exportación para quien puede ejecutarla, con los filtros de la lista que toma;
   quien puede leer la lista pero no exportarla recibe el común.
+- Si los ficheros comunes de una lista no llevan las mismas filas que su tabla, la app declara en su `LiveAppConfig`
+  `list_downloads = {"<lista>": ListDownload("<su lectura>", columns=(("<campo>", "<cabecera>"),))}`
+  (`base/list_downloads.py`): se escriben de esa lectura, que toma lo mismo que la lista y pide su mismo permiso, y las
+  columnas que añade van detrás de las de la tabla, solo si alguna fila las llena. Facturas la usa para no sumar dos veces
+  un tique y su factura completa (INVOICE-F24).
 - Cada tabla que descarga está enlazada a la tabla de servidor que enseña (`:table`): `useServerTable({ operation })` de
   `@erplora/ui` lleva su consulta de lista, la operación con su búsqueda, sus filtros y su orden, sin la página, y los
   parámetros propios de la pantalla (el periodo, un estado aparte) van en su opción `filters`. Una lista que se lee de

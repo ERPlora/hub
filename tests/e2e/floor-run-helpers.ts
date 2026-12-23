@@ -1,13 +1,13 @@
 // A run of the specs that go from the floor plan to the till: its zone «<tag> <run>», its tables seated with a check
 // that holds a dish, the floor plan in service on that zone, a customer put on a table from its window, and everything
 // the run created deleted after it (its customers, checks and sales, room and products).
-import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { type Card, cleanUp as cleanCustomers } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { shown } from './page-on-view';
-import { cleanRoom, cleanSales } from './sale-helpers';
-import { post } from './service-helpers';
+import { cleanRoom, cleanSales, stamp } from './sale-helpers';
+import { ownerPage, post } from './service-helpers';
 import { openApps } from './topbar';
 
 export interface RunTable {
@@ -41,6 +41,22 @@ export async function setUpFloorRun(
     await post(context, '/sale/orders/add_line', { order_id: table.check, product_id: dish.id, quantity: '1' }, 200);
   }
   return { dish, zoneId };
+}
+
+/** A spec whose run is one table, `<stamp><letter>`, seated with its check: set up before its tests and deleted after
+ *  them. The zone is known once they run. */
+export function oneTableRun(tag: string, letter: string): { table: RunTable; zoneId: () => string } {
+  const run = stamp();
+  const table: RunTable = { id: '', number: `${run}${letter}`, check: '' };
+  let zoneId = '';
+  test.beforeAll(async ({ browser }) => {
+    cleanFloorRun(tag);
+    const { context } = await ownerPage(browser, '/table/floor-plan');
+    ({ zoneId } = await setUpFloorRun(context, { tag, stamp: run, tables: [table] }));
+    await context.close();
+  });
+  test.afterAll(() => cleanFloorRun(tag));
+  return { table, zoneId: () => zoneId };
 }
 
 /** The floor plan in service, on the zone `zoneId`. */

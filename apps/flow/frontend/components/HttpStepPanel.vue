@@ -9,6 +9,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { asCallText, callOrigin } from '../lib/document';
 import type { CatalogOut } from '../operations/catalog';
 import type { HttpStep, Step } from '../operations/document';
@@ -62,11 +63,11 @@ function setHeaderValue(index: number, value: unknown): void {
 }
 
 function removeHeader(index: number): void {
-  setHeaders(headers.value.filter((_, i) => i !== index));
+  setHeaders(withoutRow(headers.value, index));
 }
 
 function addHeader(): void {
-  if (canAddHeader.value) setHeaders([...headers.value, ['', '']]);
+  if (canAddHeader.value) setHeaders(withRow(headers.value, ['', '']));
 }
 </script>
 

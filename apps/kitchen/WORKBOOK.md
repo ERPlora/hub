@@ -521,7 +521,9 @@ Pasos:
    la más antigua primero dentro de cada grupo.
 3. Si hay platos de más de una estación, elige la tuya: «Todas» enseña todos los platos (el pase);
    una estación enseña solo sus platos y solo las comandas que aún tienen algo suyo por hacer; «Sin
-   estación», los platos sin enrutar. La elección se recuerda en ese dispositivo.
+   estación», los platos sin enrutar. La elección se recuerda en ese dispositivo: al volver, su botón sale
+   marcado y a la vista en la fila, aunque haya más estaciones de las que caben o la tuya no tenga nada en
+   marcha.
 4. La franja de cada tarjeta pasa de verde a ámbar al llegar a «Aviso ámbar» y a rojo al llegar a «Aviso
    rojo», contando desde que se envió, y junto al reloj lo dice en palabras: «En tiempo», «Aviso» o «Retraso»
    (el reloj y la palabra, en ámbar o en rojo). Sin «Semáforo de color» la franja queda gris y no dice la
@@ -934,7 +936,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| El tablero: las comandas en marcha y las listas, por estación, con sus platos, las estaciones que salen en ellas y los contadores | ver comandas | F06, F07, F10, F13, F31, F32 | `kitchen.ticket.board` |
+| El tablero: las comandas en marcha y las listas, por estación, con sus platos, las estaciones que salen en ellas y la que se pide, y los contadores | ver comandas | F06, F07, F10, F13, F31, F32 | `kitchen.ticket.board` |
 | Lo que queda por cocinar, sumado por plato y estación | ver comandas | F15 | `kitchen.ticket.all_day` |
 | Las comandas, con búsqueda, filtros y páginas | ver comandas | F21, F32 | `kitchen.ticket.list` |
 | Una comanda por id, número o etiqueta («la mesa 4») | ver comandas | F21, F32 | `kitchen.ticket.get` |

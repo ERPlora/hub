@@ -1,5 +1,5 @@
 """What the live floor paints of each table (``table.table.list``, ``table.table.get``): its status right now, its
-open checks and its next reservation of today."""
+open checks and its next reservation."""
 
 import datetime as dt
 from uuid import UUID
@@ -76,7 +76,7 @@ class TableOut(Schema):
         description="Its open checks (two after a split), oldest first."
     )
     hold: HoldShownOut | None = Field(
-        description="Its earliest reservation of today, if any."
+        description="Its earliest reservation of today or of the first hour after midnight, if any."
     )
     reservations: list[ReservationShownOut] = Field(
         description="The reservations painting it Reserved right now, earliest first: seating it says which one's "

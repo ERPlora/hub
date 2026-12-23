@@ -66,7 +66,11 @@ function exportExcel(): void {
   const revenue = summary.data.value;
   if (!revenue) return;
   void excel.download(() =>
-    client.api.call('invoice.invoice.export', { issue_date_from: revenue.date_from, issue_date_to: revenue.up_to }),
+    client.api.call('invoice.invoice.export', {
+      issue_date_from: revenue.date_from,
+      issue_date_to: revenue.up_to,
+      as_income: true,
+    }),
   );
 }
 </script>

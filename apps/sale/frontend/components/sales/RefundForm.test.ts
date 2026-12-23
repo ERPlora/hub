@@ -11,6 +11,7 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { approvalDialog, approvalSettled, asksApproval, CANCELLED } from '../../__tests__/approval-dialog';
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, EMPLOYEE, errorFrame, flush, ionValue, mountSale } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import type { LineOption, RefundOptionsOut, TenderOption } from '../../operations/refunds';
@@ -68,8 +69,8 @@ const prop = (el: Element, name: string): unknown => (el as unknown as Record<st
 /** What a person reads in `el`: its texts in order, one space apart. */
 const words = (el: Element): string => [...el.childNodes].map((n) => plain(n.textContent ?? '').trim()).filter(Boolean).join(' ');
 
-async function setup(data: RefundOptionsOut | null = options(), locale: 'en' | 'es' = 'en', session = undefined as typeof EMPLOYEE | undefined) {
-  const m = await mountSale(RefundForm, { props: { saleId: 's1' }, locale, session });
+async function setup(data: RefundOptionsOut | null = options(), locale: 'en' | 'es' = 'en', session = undefined as typeof EMPLOYEE | undefined, attachTo?: HTMLElement) {
+  const m = await mountSale(RefundForm, { props: { saleId: 's1' }, locale, session, attachTo });
   const call = await m.live();
   if (data) await m.result('sale.refund.options', data);
   const cards = () => m.wrapper.findAllComponents(RefundTenderCard);
@@ -161,6 +162,15 @@ describe('RefundForm: why it cannot go yet', () => {
     await s.confirm();
     expect(s.refunds()).toEqual([]);
     expect(toastError).toHaveBeenCalledWith('A refund needs a reason.');
+  });
+
+  it('a screen reader hears the button unavailable until the reason is written', async () => {
+    const s = await setup(options(), 'en', undefined, document.body);
+    const button = () => s.confirmButton().element;
+    await expectHeard(button, 'aria-disabled', 'true');
+    await s.reason('Broken');
+    await expectHeard(button, 'aria-disabled', null);
+    s.wrapper.unmount();
   });
 
   it('more than a tender has left names it, on the window and on its card', async () => {

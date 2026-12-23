@@ -2,8 +2,9 @@
 // («Tickets» and «Ready»; «All-Day» without one), «Full screen» when the device offers it, named by what it does, and,
 // with dishes of more than one station or one chosen, the stations («All», each by its name and colour, «No station»).
 // It says what was chosen; the page decides.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { stubResizeObserver } from '../../../../base/frontend/__tests__/resize-observer';
 import { click, ionValue, mountKitchen, said } from '../__tests__/mount-kitchen';
 import type { StationChipOut } from '../operations/board';
 import KdsDisplayToolbar from './KdsDisplayToolbar.vue';
@@ -20,6 +21,10 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
   const words = (testid: string) => said(m.find(testid).element);
   return { ...m, change, words, emitted: () => m.wrapper.emitted() };
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('KdsDisplayToolbar', () => {
   it('has the three views as tabs, «Tickets» and «Ready» with their counts', async () => {
@@ -58,6 +63,13 @@ describe('KdsDisplayToolbar', () => {
     await s.change('kitchen-display-stations', '__all');
     await s.change('kitchen-display-stations', 'none');
     expect(s.emitted()['update:station']).toEqual([['st-grill'], [''], ['none']]);
+  });
+
+  it('keeps the station of this device on view when the stations arrive after the row', async () => {
+    const sizes = stubResizeObserver();
+    const s = await setup({ station: 'st-grill' });
+    await s.wrapper.setProps({ stations: [NONE, GRILL] });
+    expect(sizes.observed()).toContain(s.find('kitchen-display-station-st-grill').element);
   });
 
   it('speaks Spanish', async () => {

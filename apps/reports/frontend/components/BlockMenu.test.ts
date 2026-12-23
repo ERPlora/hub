@@ -1,6 +1,7 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { flush, mountReports } from '../__tests__/mount-reports';
 import { block } from '../__tests__/fixtures';
 import { popoverStub } from '../__tests__/popover';
@@ -105,5 +106,14 @@ describe('BlockMenu', () => {
     expect(m.find('block-b1-home').findComponent(HubIcon).props('name')).toBe('ion:close-circle-outline');
     await m.find('block-b1-home').trigger('click');
     expect(m.wrapper.emitted('home')?.[1]).toEqual([pinned, false]);
+  });
+
+  it('a screen reader hears its button expanded while the menu is open', async () => {
+    const m = await mountReports(BlockMenu, { props: { block: block(), first: false, last: false }, stubs, attachTo: document.body });
+    const toggle = () => m.find('block-b1-menu').element;
+    await expectHeard(toggle, 'aria-expanded', 'false');
+    await m.find('block-b1-menu').trigger('click');
+    await expectHeard(toggle, 'aria-expanded', 'true');
+    m.wrapper.unmount();
   });
 });

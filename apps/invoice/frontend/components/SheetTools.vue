@@ -2,7 +2,7 @@
 // The handle and the «⋮» of a block or a row of the sheet. The handle is Ionic's reorder grip (a drag moves it within
 // its group) and a button for the keyboard (Space lifts it, the arrows move it, Space drops it). «⋮» offers to move it
 // up or down, duplicate it and remove it. Neither says a word of its own: each is named after what it moves.
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonReorder } from '@ionic/vue';
 import { computed, nextTick, shallowRef, watch } from 'vue';
 
@@ -85,11 +85,11 @@ function present(event: Event): void {
     />
     <span v-if="fixed" />
     <ion-button
+      v-native-aria="{ 'aria-expanded': open ? 'true' : 'false' }"
       fill="clear"
       color="medium"
       class="sheet-tools__more"
       aria-haspopup="menu"
-      :aria-expanded="open ? 'true' : 'false'"
       :aria-label="moreLabel"
       :title="moreLabel"
       :data-testid="`${testid}-more`"

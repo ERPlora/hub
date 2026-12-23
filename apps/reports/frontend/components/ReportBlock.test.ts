@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { narrowPage } from '../../../../base/frontend/__tests__/narrow-page';
+import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { flush, mountReports } from '../__tests__/mount-reports';
 import { block } from '../__tests__/fixtures';
 import { popoverStub } from '../__tests__/popover';
@@ -27,10 +28,11 @@ const stubs = {
   IonLabel: { template: '<span><slot /></span>' },
 };
 
-async function setup(props: Record<string, unknown> = {}) {
+async function setup(props: Record<string, unknown> = {}, attachTo?: HTMLElement) {
   return mountReports(ReportBlock, {
     props: { block: block(), canManage: true, money: { currency: 'EUR', decimals: 2 }, ...props },
     stubs,
+    attachTo,
   });
 }
 
@@ -150,6 +152,15 @@ describe('ReportBlock', () => {
       expect(shown.find('block-b1-code').exists(), `narrow: ${narrow}`).toBe(false);
       expect(shown.wrapper.find('pre').exists()).toBe(false);
     }
+  });
+
+  it('a screen reader hears «Data» expanded while the data is open', async () => {
+    const m = await setup({}, document.body);
+    const data = () => m.find('block-b1-data').element;
+    await expectHeard(data, 'aria-expanded', 'false');
+    await m.find('block-b1-data').trigger('click');
+    await expectHeard(data, 'aria-expanded', 'true');
+    m.wrapper.unmount();
   });
 
   it('offers change, duplicate, up, down and delete in its menu', async () => {
