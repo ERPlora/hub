@@ -10,12 +10,11 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AwareDatetime, StringConstraints, model_validator
 
-from apps.customer.schemas.fields import Email
 from apps.email_inbox.models import Draft
 from apps.email_inbox.schemas.accounts import AN_ACCOUNT
 from apps.email_inbox.schemas.conversations import A_CONVERSATION, CONVERSATION, Page, PageIn
 from apps.email_inbox.schemas.messages import MessageOut
-from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, REPLY_OR_NEW, AttachmentIn, weighing_at_most
+from apps.email_inbox.schemas.sending import MAX_ATTACHMENTS, REPLY_OR_NEW, Address, AttachmentIn, weighing_at_most
 from base.sensitive import CUSTOMER_CONTACT
 
 FORWARD_IS_NEW = _("A forward is a new email: give the account it leaves from, not a conversation.")
@@ -166,7 +165,7 @@ class DraftSendIn(DraftRefIn):
 class BccIn(Schema):
     """A draft's Bcc as it is checked before it is sent."""
 
-    bcc: list[Email] = Field(default_factory=list, description="Copied unseen by the others.")
+    bcc: list[Address] = Field(default_factory=list, description="Copied unseen by the others.")
 
 
 class DraftScheduleIn(DraftSendIn):

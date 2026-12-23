@@ -4,13 +4,14 @@ again one that did not leave, and the files an email carries."""
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints, model_validator
 from pydantic_core import InitErrorDetails, PydanticCustomError, ValidationError
 
-from apps.customer.schemas.fields import Email
 from apps.email_inbox.models import Message
 from apps.email_inbox.schemas.conversations import CONVERSATION
 from base.schemas.base64_files import Base64Data, size_of
@@ -25,6 +26,24 @@ TOO_HEAVY = _("The attachments may weigh %(mb)s MB at most.")
 TO_MISSING = _("Enter who it goes to.")
 SUBJECT_MISSING = _("Write the subject.")
 REPLY_OR_NEW = _("Give the conversation to reply in, or the account to write a new email from.")
+NOT_AN_ADDRESS = _('"%(address)s" is not a valid email address.')
+#: The type of the refusal of an address that is not one: it carries the address, to be named masked to whoever does
+#: not see the customers' contact details.
+NOT_AN_ADDRESS_ERROR = "email_inbox.not_an_address"
+
+
+def _address(value: str) -> str:
+    """With several addresses in To, Cc and Bcc, the refusal names the one that is wrong, as mail programs do."""
+    if value:
+        try:
+            validate_email(value)
+        except DjangoValidationError:
+            message = str(NOT_AN_ADDRESS % {"address": value})
+            raise PydanticCustomError(NOT_AN_ADDRESS_ERROR, message, {"address": value}) from None
+    return value
+
+
+Address = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254), AfterValidator(_address)]
 
 
 def weighing_at_most(limit: int) -> AfterValidator:
@@ -64,13 +83,13 @@ class SendIn(Schema):
         title=gettext_noop("Send from"),
         description="The account to write a new email from, which starts a conversation of its own.",
     )
-    to: list[Email] = Field(
+    to: list[Address] = Field(
         default_factory=list,
         title=gettext_noop("Send to"),
         description="Who it goes to. A reply without it goes to the address the email it answers asks for (its "
         "Reply-To, else whoever sent it).",
     )
-    cc: list[Email] = Field(default_factory=list, title=gettext_noop("Cc"), description="Copied, if anyone.")
+    cc: list[Address] = Field(default_factory=list, title=gettext_noop("Cc"), description="Copied, if anyone.")
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
         "",
         title=gettext_noop("Email subject"),
