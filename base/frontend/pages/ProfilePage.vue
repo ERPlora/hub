@@ -584,7 +584,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
 
 .profile__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 16px;
   margin-bottom: 16px;
 }
