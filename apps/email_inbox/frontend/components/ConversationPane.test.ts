@@ -86,10 +86,12 @@ describe('ConversationPane', () => {
     await flush();
     expect(none.find('email-inbox-conversation-no-access').text()).toContain('You have no access to this email account.');
     expect(none.top().props('copyLink'), 'no link to copy for whoever may not read it').toBe(false);
+    expect(none.top().props('title'), 'no longer loading').toBe('Conversation');
     const down = await mountPane();
     down.net.lastStream().push(errorFrame(down.subId('email_inbox.conversation.detail'), 'boom'));
     await flush();
     expect(down.find('email-inbox-conversation-error').text()).toContain('The conversation could not be loaded');
+    expect(down.top().props('title')).toBe('Conversation');
   });
 
   it('takes «Copy link» away once the person loses access to the account of the conversation open', async () => {
