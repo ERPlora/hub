@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { expectInWords, newAutomationIn, option, withAppsOn } from './flow-helpers';
+import { expectInWords, newLookUpIn, withAppsOn } from './flow-helpers';
 import { saveSessionForTheSweep } from './login';
 import { horizontalOverflow, THREE_SIZES } from './page-on-view';
 
@@ -18,10 +18,7 @@ for (const language of LANGUAGES) {
   for (const size of THREE_SIZES) {
     test(`FLOW-F13: «Try it» names what a call cannot know by its field, in ${language.code} at ${size.label}`, async ({ browser }) => {
       await withAppsOn({ browser, viewport: size, apps: ['customer'] }, async (page, context) => {
-        const editor = await newAutomationIn(page, language.code);
-        await editor.locator('[data-testid=flow-editor-add-query]').click();
-        await editor.locator('[data-testid=flow-step-action-s1] input').click();
-        await option(page, 'flow-step-action-s1', 'customer.customer.list').click();
+        const editor = await newLookUpIn(page, language.code, 'customer.customer.list');
         await editor.locator('[data-testid=flow-editor-add-http]').click();
         await editor.locator('[data-testid=flow-http-url-s2-text-0]').fill('https://localhost/e2e-hook');
         await editor.locator('[data-testid=flow-http-body-s2-insert]').click();
