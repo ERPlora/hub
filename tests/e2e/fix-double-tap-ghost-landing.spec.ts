@@ -9,7 +9,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { touchTwice } from './click-landing';
+import { afterADoubleTap, touchTwice } from './click-landing';
 import { cleanInventory, type Product } from './inventory-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
@@ -23,6 +23,8 @@ const KEY = 'FIX-HUB-3733-GHOST-TAP';
 const RUN = stamp();
 /** The QA's Lenovo held sideways, as the app's window. */
 const LENOVO_SIDEWAYS = { width: 1280, height: 761 };
+/** The same tablet upright: there the «Add this payment» of a payment that leaves some of the check stays under the finger. */
+const LENOVO_UPRIGHT = { width: 800, height: 1236 };
 
 let product: Product;
 /** The id of the business's card method. */
@@ -63,7 +65,7 @@ async function takeByCard(sheet: Locator, euros: number): Promise<void> {
 
 const legs = (sheet: Locator): Locator => sheet.locator('[data-testid=sale-checkout-leg]');
 
-for (const size of [LENOVO_SIDEWAYS, ...FLEET_SIZES]) {
+for (const size of [LENOVO_SIDEWAYS, LENOVO_UPRIGHT, ...FLEET_SIZES]) {
   const at = `${size.width}x${size.height}`;
 
   test.describe(at, () => {
@@ -73,6 +75,7 @@ for (const size of [LENOVO_SIDEWAYS, ...FLEET_SIZES]) {
       const sheet = await splitByCard(page);
       await takeByCard(sheet, 2);
       await expect(legs(sheet)).toHaveCount(1);
+      await afterADoubleTap(page);
 
       await doubleTouch(page, sheet.locator('[data-testid=sale-checkout-add-leg]'));
       await capture(page, `${KEY}-covered-${at}`);
@@ -83,9 +86,21 @@ for (const size of [LENOVO_SIDEWAYS, ...FLEET_SIZES]) {
       await expect(legs(sheet)).toHaveCount(2);
     });
 
-    // At 820x1180 the sheet sits in the middle of the screen and shrinks around it: the next payment's ✕ ends half a row
-    // below the finger, and the repeat misses it with or without the guard, so there this test would prove nothing.
-    if (size.width !== 820) test(`SALE-F03: a double tap on ✕ of a payment taken removes that one, not the one that moves up into its place (${at})`, async ({ page }) => {
+    test(`SALE-F03: a double tap on the «Add this payment» that leaves some of the check takes one payment (${at})`, async ({ page }) => {
+      const sheet = await splitByCard(page);
+      await sheet.locator('[data-testid=sale-checkout-keypad-2]').click();
+
+      await doubleTouch(page, sheet.locator('[data-testid=sale-checkout-add-leg]'));
+      await capture(page, `${KEY}-partial-${at}`);
+
+      await expect(legs(sheet)).toHaveCount(1);
+      await expect(legs(sheet).first()).toContainText('2.00');
+      await expect(sheet.locator('[data-testid=sale-checkout-remaining]')).toContainText('28.00');
+    });
+
+    // On an upright tablet the sheet shrinks from its middle (820) or from its top (800): the next payment's ✕ ends away from
+    // the finger, and the repeat misses it with or without the guard, so there this test would prove nothing.
+    if (size.width !== 820 && size.width !== 800) test(`SALE-F03: a double tap on ✕ of a payment taken removes that one, not the one that moves up into its place (${at})`, async ({ page }) => {
       const sheet = await splitByCard(page);
       for (const euros of [1, 2, 3]) await takeByCard(sheet, euros);
       await expect(legs(sheet)).toHaveCount(3);

@@ -39,7 +39,6 @@ def test_the_free_times_need_a_service_and_a_day():
     assert fields_of(error.value) == {"service_ids", "date"}
 
 
-def test_a_link_is_a_long_token():
+def test_a_cut_link_is_still_looked_up():
     assert TokenIn(token="x" * 43).token == "x" * 43
-    with pytest.raises(ValidationError):
-        TokenIn(token="short")
+    assert TokenIn(token=" noexiste123 ").token == "noexiste123"

@@ -4,12 +4,12 @@
 // is turned down in a route guard, which puts the address back; @ionic/vue-router, patched in @erplora/ui, drops the
 // direction it had staged for it.
 //
-// A window that closes by its own way and then takes its own step back in the history (a record over its list, the file
-// picker) is already leaving when that step comes: that Back is the window's, and it goes through.
-//
 // With no window open, the same Back closes the layer the screen itself has open on top (the till's check drawer on a
-// phone, «Open checks»), asked through `erplora:back` (hub#3990). A step back the page takes, like the topbar's arrow, is
-// not the browser's button: it leaves the screen whatever layer is open.
+// phone, «Open checks»), asked through `erplora:back` (hub#3990).
+//
+// A step back the page itself asks for is not the browser's button, and it goes through closing nothing: the topbar's
+// arrow, or a window that closes by its own way and takes its own step back in the history (a record over its list, the
+// file picker's sheet over a product's window, which must stay open).
 import { askSystemBack } from '@erplora/ui/shell';
 import type { Router, RouterHistory } from 'vue-router';
 
@@ -74,7 +74,6 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
   const closeTop = opts.closeTop ?? (() => closeTopOverlay(doc, (overlay) => !watch.leaving(overlay)));
 
   const ownSteps = watchOwnSteps(router.options.history);
-  const closeLayer = (byPage: boolean) => !byPage && askSystemBack({ from: 'browser' });
 
   // The history says it was a Back before the router's guards run: it calls its listeners on the step itself.
   let wentBack = false;
@@ -86,7 +85,7 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
   const stopGuarding = router.beforeEach(() => {
     const back = wentBack;
     wentBack = false;
-    return !back || (closeTop() === 'none' && !closeLayer(byPage));
+    return !back || byPage || (closeTop() === 'none' && !askSystemBack({ from: 'browser' }));
   });
   // A Back another guard turned down first (a screen asked to keep its unsaved changes) never reaches the guard above:
   // forgotten here, or the next way forward would be taken for it.

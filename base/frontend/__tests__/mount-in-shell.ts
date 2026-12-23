@@ -61,6 +61,8 @@ export interface MountOptions {
   answers?: Answers;
   /** More to provide for this test, over what the app provides (`provideListTools` of the shell's list tools). */
   provide?: Record<string | symbol, unknown>;
+  /** Mounted into this element of the document, where Ionic loads its elements and draws their native parts. */
+  attachTo?: HTMLElement;
 }
 
 /** The options of an app whose pages follow the business. */
@@ -75,7 +77,6 @@ export interface ShellMountOptions extends Omit<BusinessMountOptions, 'session'>
   /** `null`: no session arrived (yet, or ever: see `status`); a ref: a session the test changes while the page is open. */
   session?: SessionMe | Ref<SessionMe> | null;
   status?: SessionStatus;
-  attachTo?: HTMLElement;
   /** How the API answers from before the mount (what a component asks as it mounts gets it). */
   api?: ApiHandler;
 }

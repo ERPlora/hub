@@ -90,7 +90,7 @@ for (const size of THREE_SIZES) {
 
     await browserBack(page);
     await expect(menu).toHaveCount(0);
-    await expect(shown(page).locator('[data-testid=pos-screen-menu]')).toHaveAttribute('aria-expanded', 'false');
+    await expect(shown(page).locator('[data-testid=pos-screen-menu] button')).toHaveAttribute('aria-expanded', 'false');
     await expect(page).toHaveURL(TILL);
     await capture(page, `HUB-3990-TILL-${size.label}`);
 

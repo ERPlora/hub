@@ -514,7 +514,7 @@ Pasos:
    en una ancha, una alta o una grande, y siempre dentro de la suya: solo encogen donde no caben.
 3. Una mesa ocupada enseña el tiempo («0:35») y los comensales («3/4 pax»); una compacta, el arco del tiempo
    y, si cabe, el tiempo. El tiempo avanza solo y, al pasar los avisos de los Ajustes, solo cambian de color el
-   tiempo y su arco. Una mesa con reserva hoy dice
+   tiempo y su arco. Una mesa con reserva hoy, o en la primera hora tras la medianoche, dice
    el nombre y la hora. Quién la atiende se ve en su ventana: quien atiende su cuenta en Ventas (el chip
    «Atiende» del TPV) o, si nadie lo ha cambiado, quien la sentó, por su nombre o, si no tiene ninguno,
    por lo que va antes de la @ de su correo, nunca el correo entero.
@@ -584,7 +584,7 @@ Pasos:
 1. En **Ventas → Vender**, con una cuenta en pantalla (de barra, con sus rondas), toca el botón de mesa
    de la cabecera de la cuenta («Asignar mesa»; solo con Mesas activa y permiso de sentar): se abre
    «Elegir mesa», con un buscador y las mesas en servicio del color de su estado, sus plazas y, si la
-   tienen, la reserva de hoy («Marta · 21:00»).
+   tienen, la reserva que enseña el plano («Marta · 21:00»).
 2. Toca una mesa Disponible o Reservada: la cuenta pasa a ser la de esa mesa, con todo lo que tenía, y
    toma el título «Mesa 4». No se preguntan los comensales: los de la reserva y, si no hay, las plazas
    de la mesa. Sin cuenta aún, Mesas abre una con el título de la mesa y el TPV la pone en pantalla
@@ -690,7 +690,7 @@ Pasos:
 1. En el plano, mantén pulsada la mesa ocupada y, en su ventana, pulsa «Dividir cuenta».
 2. Marca las líneas que se van a la cuenta nueva (las de su cuenta en Ventas, cada una con su importe
    en la moneda del negocio) y pulsa «Dividir». Sin nada marcado, la nueva nace vacía.
-3. Mesas abre una segunda cuenta en la misma mesa (1 comensal), con el mismo descuento del tique, y
+3. Mesas abre una segunda cuenta en la misma mesa (1 comensal), con el mismo descuento de la cuenta, y
    Ventas le pasa las líneas marcadas, en la misma operación. Cobrar una cierra solo esa: la mesa sigue Ocupada con la otra. Se puede
    dividir aunque la mesa esté bloqueada o desactivada: no se sienta a nadie nuevo.
 4. Con el asistente: «divide la cuenta de la mesa 4, pagan por separado» (sin decir líneas, la nueva
@@ -830,7 +830,8 @@ Pasos:
    repite (las 02:30 de la noche de octubre) es la primera, aún en horario de verano; una que no existe (las 02:30 de la
    noche de marzo) pasa a las 03:30.
 3. Desde 60 minutos antes de su hora la mesa sale Reservada; antes, Disponible con «Ana · 21:00».
-4. Una mesa puede tener varias reservas retenidas; el plano enseña la más temprana de hoy.
+4. Una mesa puede tener varias reservas retenidas; el plano enseña la más temprana de hoy o de la primera hora tras la
+   medianoche, así que una mesa Reservada a las 23:30 para las 00:00 dice de quién es y a qué hora.
 Entra: de Reservas, la reserva con su mesa, fecha, hora, duración, comensales, nombre y ficha.
 Sale: la retención (avisa: `table.table.held`). Si la confirmación llega dos veces, sigue habiendo una
 sola retención.

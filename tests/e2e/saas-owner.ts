@@ -135,3 +135,16 @@ export async function joinsAsEmployee(owner: SaasOwner, person: SaasOwner, busin
   expect(accepted.status(), await accepted.text()).toBe(200);
   return id;
 }
+
+/** A business that enters its shared devices by PIN: a fresh owner and a person who will work for them sign up
+ *  (`<prefix>-owner`, `<prefix>-employee`), the owner creates it, enters it and chooses `ownerPin`. */
+export async function businessByPin(browser: Browser, prefix: string, ownerPin: string) {
+  const owner = await signUpOnSaas(browser, `${prefix}-owner`);
+  const employee = await signUpOnSaas(browser, `${prefix}-employee`);
+  const business = await businessOnSaas(owner, { name: `${prefix} ${Date.now().toString(36)}`, country: 'ES' });
+  const origin = STACK.hub(business.slug);
+  await login(owner.page, origin, '/', owner.credentials);
+  const pin = await api(owner.context, origin, 'POST', '/me/pin', { pin: ownerPin });
+  expect(pin.status, JSON.stringify(pin.data)).toBe(200);
+  return { owner, employee, business, origin };
+}

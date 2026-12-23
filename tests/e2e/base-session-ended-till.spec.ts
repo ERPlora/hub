@@ -9,14 +9,12 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { choosePin, pressPin, userMenu } from './access-door';
 import { turnOn } from './app-commands';
-import { api } from './hub-api';
-import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
+import { businessByPin, joinsAsEmployee, type SaasBusiness, type SaasOwner } from './saas-owner';
 import { capturedAtEachSize } from './screen';
 import { rowAction } from './service-helpers';
-import { SAAS, STACK } from './stack';
+import { SAAS } from './stack';
 
 const SAAS_STEP = 30_000;
 const OWNER_PIN = '4826';
@@ -40,16 +38,9 @@ async function onTheTill(path: string): Promise<void> {
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
-  owner = await signUpOnSaas(browser, 'till-owner');
-  employee = await signUpOnSaas(browser, 'till-employee');
-  business = await businessOnSaas(owner, { name: `Till ${Date.now().toString(36)}`, country: 'ES' });
-  memberId = await joinsAsEmployee(owner, employee, business);
-  origin = STACK.hub(business.slug);
-  // The owner turns on Sales and chooses a PIN: from then on the business enters its tills by PIN.
-  await login(owner.page, origin, '/apps', owner.credentials);
+  ({ owner, employee, business, origin } = await businessByPin(browser, 'till', OWNER_PIN));
   await turnOn(owner.context, origin, 'sale');
-  const pin = await api(owner.context, origin, 'POST', '/me/pin', { pin: OWNER_PIN });
-  expect(pin.status, JSON.stringify(pin.data)).toBe(200);
+  memberId = await joinsAsEmployee(owner, employee, business);
 });
 
 test.afterAll(async () => {

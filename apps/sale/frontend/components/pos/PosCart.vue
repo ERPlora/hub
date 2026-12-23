@@ -7,7 +7,7 @@
 // `kitchen`), the tabs «Check» and «Current order»: the second one shows only what is pending and says how many
 // items wait (also to a screen reader); while something waits, both carry the send bar above the foot, so the tab a
 // check opens on offers it too (hub#1017); a send goes up (`send`, with its rush). With
-// the right to see Kitchen's tickets (`kitchenTickets`), «Tickets · N» rides beside the head of what was sent
+// the right to see Kitchen's tickets (`kitchenTickets`), «Orders · N» rides beside the head of what was sent
 // (KITCHEN-F19, F20). Android's Back closes the open dropdown.
 import { useSystemBack } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
@@ -51,7 +51,7 @@ const props = defineProps<{
   tableNumber?: string | null;
   /** Kitchen on and the right to send to it (SALE-F20): the tabs «Check» and «Current order». */
   kitchen?: boolean;
-  /** Kitchen on and the right to see its tickets (KITCHEN-F19): «Tickets · N» beside what was sent. */
+  /** Kitchen on and the right to see its tickets (KITCHEN-F19): «Orders · N» beside what was sent. */
   kitchenTickets?: boolean;
 }>();
 const emit = defineEmits<{

@@ -3,7 +3,7 @@
 // the browser's full screen, or takes it off (the whole page: the sheets live in the app's root). The label follows the real state (the toggle, Esc, F11),
 // never a local guess. Where the device cannot (an iPhone's Safari) there is no menu at all. Anchored
 // under its button; a tap anywhere else, Escape or Android's Back closes it.
-import { HubIcon, useSystemBack } from '@erplora/ui/shell';
+import { HubIcon, useSystemBack, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonPopover } from '@ionic/vue';
 import { onBeforeUnmount, shallowRef } from 'vue';
 
@@ -34,13 +34,13 @@ function choose(): void {
     class="pos-more"
   >
     <ion-button
+      v-native-aria="{ 'aria-expanded': open ? 'true' : 'false' }"
       fill="outline"
       class="pos-more__trigger"
       data-testid="pos-screen-menu"
       :aria-label="$t('sale.pos.screenMenu')"
       :title="$t('sale.pos.screenMenu')"
       aria-haspopup="menu"
-      :aria-expanded="open ? 'true' : 'false'"
       @click="present"
     >
       <HubIcon

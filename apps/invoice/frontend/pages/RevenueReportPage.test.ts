@@ -104,7 +104,7 @@ describe('RevenueReportPage', () => {
     await flush();
     await flush();
     expect(s.sent().map((call) => [call.path, call.query])).toEqual([
-      ['/api/invoice/invoices/export', { issue_date_from: '2026-12-01', issue_date_to: '2026-12-18' }],
+      ['/api/invoice/invoices/export', { issue_date_from: '2026-12-01', issue_date_to: '2026-12-18', as_income: 'true' }],
     ]);
     expect(saved.map((file) => file.name)).toEqual(['facturas.xlsx']);
     expect(toastError).not.toHaveBeenCalled();

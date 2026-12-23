@@ -4,16 +4,18 @@
 // other step there is no «⋮», and with no step at all there is no foot.
 import { describe, expect, it } from 'vitest';
 
+import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { item, ticket } from '../__tests__/kitchen';
 import { click, flush, mountKitchen, PopoverStub, said } from '../__tests__/mount-kitchen';
 import type { TicketOut } from '../operations/tickets';
 import KdsTicketActions from './KdsTicketActions.vue';
 
-async function setup(t: TicketOut, props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
+async function setup(t: TicketOut, props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', attachTo?: HTMLElement) {
   const m = await mountKitchen(KdsTicketActions, {
     props: { ticket: t, canChange: true, canServe: true, ...props },
     stubs: { IonPopover: PopoverStub },
     locale,
+    attachTo,
   });
   const id = t.id;
   const has = (step: string) => m.find(`kitchen-card-${id}-${step}`).exists();
@@ -119,5 +121,14 @@ describe('KdsTicketActions', () => {
     expect([said(s.find('kitchen-card-t1-rush').element), said(s.find('kitchen-card-t1-recall').element)]).toEqual(['Marcar urgente', 'Recuperar']);
     const ready = await setup(ticket('t2', { status: 'ready', items: [item('i1', { status: 'ready' })] }), {}, 'es');
     expect(ready.find('kitchen-card-t2-served').text()).toBe('Servida');
+  });
+
+  it('a screen reader hears «⋮» expanded while its menu is open', async () => {
+    const s = await setup(cooking(), {}, 'en', document.body);
+    const more = () => s.find('kitchen-card-t1-more').element;
+    await expectHeard(more, 'aria-expanded', 'false');
+    await s.open();
+    await expectHeard(more, 'aria-expanded', 'true');
+    s.wrapper.unmount();
   });
 });

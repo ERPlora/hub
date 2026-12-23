@@ -3,7 +3,7 @@
 // the week, Monday first; each day open or closed, and an open day with up to three intervals (opens, closes; a
 // closing time earlier than the opening one runs past midnight). `v-model` is the whole week; every change emits a
 // new one (lib/hours).
-import { TimeField } from '@erplora/ui/components';
+import { OpenHours } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonNote, IonToggle } from '@ionic/vue';
 
@@ -67,42 +67,23 @@ const time = (day: Day, index: number, edge: keyof Interval, value: unknown) =>
           </ion-label>
         </ion-toggle>
       </ion-item>
-      <div
+      <OpenHours
         v-for="(interval, index) in row.intervals"
         :key="index"
         class="wh-interval"
-      >
-        <TimeField
-          :testid="`website-hours-${row.day}-${index}-opens`"
-          :label="t('website.hours.opens')"
-          :model-value="interval.opens"
-          required
-          :disabled="disabled"
-          @update:model-value="time(row.day, index, 'opens', $event)"
-        />
-        <TimeField
-          :testid="`website-hours-${row.day}-${index}-closes`"
-          :label="t('website.hours.closes')"
-          :model-value="interval.closes"
-          required
-          :disabled="disabled"
-          @update:model-value="time(row.day, index, 'closes', $event)"
-        />
-        <ion-button
-          fill="clear"
-          color="medium"
-          :aria-label="t('website.hours.remove')"
-          :title="t('website.hours.remove')"
-          :data-testid="`website-hours-${row.day}-${index}-remove`"
-          :disabled="disabled"
-          @click="remove(row.day, index)"
-        >
-          <HubIcon
-            slot="icon-only"
-            name="ion:close-outline"
-          />
-        </ion-button>
-      </div>
+        :opens="interval.opens"
+        :closes="interval.closes"
+        :opens-label="t('website.hours.opens')"
+        :closes-label="t('website.hours.closes')"
+        :remove-label="t('website.hours.remove')"
+        :opens-testid="`website-hours-${row.day}-${index}-opens`"
+        :closes-testid="`website-hours-${row.day}-${index}-closes`"
+        :remove-testid="`website-hours-${row.day}-${index}-remove`"
+        :disabled="disabled"
+        @opens="time(row.day, index, 'opens', $event)"
+        @closes="time(row.day, index, 'closes', $event)"
+        @remove="remove(row.day, index)"
+      />
       <ion-button
         v-if="row.intervals.length && row.intervals.length < MAX_INTERVALS"
         fill="clear"
@@ -144,11 +125,7 @@ const time = (day: Day, index: number, edge: keyof Interval, value: unknown) =>
   margin-inline-start: 8px;
 }
 .wh-interval {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  align-items: end;
-  gap: 8px;
-  padding: 0 16px;
+  margin: 0 16px 8px;
 }
 .wh-error {
   color: var(--ion-color-danger);
