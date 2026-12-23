@@ -816,17 +816,18 @@ silent success nor a movement. Everything shows inside the window. A field's rea
 Involved: none
 
 ### INVENTORY-F16 Look up the history of movements
-<!-- from WORKBOOK.md sha256:cc877ffda530 -->
+<!-- from WORKBOOK.md sha256:f599684a0070 -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Movements
 Steps:
 1. Open Inventory's **Movements** tab: the most recent first.
 2. Search by product, SKU or reference, or type the number of a ticket, an invoice or a sale: that sale
-   shows and, if it was voided, its void.
+   shows and, if it was voided, its void. The number of a sales order brings up its outgoing movements.
 3. Filter by Type or by Reference; sort by Date, Quantity or Balance.
 4. In a sale, the Reference is the number of its ticket or invoice (or, without Invoicing, the sale's
-   number). On a tablet, tapping a cut-off reference unfolds it.
+   number). In a delivered sales order, the order's number and its invoice's: "P-2026-0001 ·
+   FACT-2026-000004". On a tablet, tapping a cut-off reference unfolds it.
 In: the ledger of movements; the number of each sale and that of its ticket or invoice, which Inventory
 notes down from Sales when the sale lowers the stock, only to show them and search them.
 Out: nothing: it is read-only and no movement is edited or deleted. Each movement also keeps who made
