@@ -840,7 +840,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:e779b963d4d9 -->
+<!-- from WORKBOOK.md sha256:aec3b35ef64e -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -848,8 +848,9 @@ Screen: Open checks
 Steps:
 1. With a check in progress, press the pause button ("Park this check") or, in **Open checks**, "Park
    this check".
-2. In "Park check" the title comes with the time; change it if you like ("e.g. Ana — terrace") and
-   confirm: "Parked as “…”" shows and the screen is left empty, of customer too.
+2. "Park check" brings the title the check already has ("Table 6", or the one it was given) or, if it has
+   none, the time; change it if you like ("e.g. Ana — terrace") and confirm: "Parked as “…”" shows and the
+   screen is left empty, of customer too.
 3. To resume it, open **Open checks** (ticket icon with the number of checks) and tap its row; its
    customer comes back with it.
 4. If there is another check in front with lines and no table, it asks "You have a check in progress":
@@ -861,7 +862,8 @@ Steps:
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
 once (TABLE-F32).
-Out: the check stays open with its title; parking never voids it.
+Out: the check stays open with its title, the same in **Open checks** and on the printed bill
+(SALE-F21); parking never voids it nor changes its title unless someone edits it.
 If it fails: "The check could not be parked. It is still on screen.". With "Allow parked checks" off
 there is no park button anywhere. If its customer's card cannot be read, "The check's customer could not be
 read. Choose them again if the sale needs one." and the check stays as it was.

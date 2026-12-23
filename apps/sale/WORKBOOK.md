@@ -808,8 +808,9 @@ Pantalla: Cuentas abiertas
 Pasos:
 1. Con una cuenta a medias, pulsa el botón de pausa («Aparcar esta cuenta») o, en **Cuentas
    abiertas**, «Aparcar esta cuenta».
-2. En «Aparcar cuenta» el título viene con la hora; cámbialo si quieres («p. ej. Ana — terraza») y
-   confirma: sale «Aparcada como «…»» y la pantalla queda vacía, también de cliente.
+2. En «Aparcar cuenta» viene el título que ya tiene la cuenta («Mesa 6», o el que se le puso) o, si no
+   tiene, la hora; cámbialo si quieres («p. ej. Ana — terraza») y confirma: sale «Aparcada como «…»» y la
+   pantalla queda vacía, también de cliente.
 3. Para retomarla, abre **Cuentas abiertas** (icono de tique con el número de cuentas) y toca su fila;
    su cliente vuelve con ella.
 4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
@@ -821,7 +822,8 @@ Pasos:
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19); mientras está en pantalla, el cliente que
 se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de sala, otro dispositivo) cambia
 en ella al momento (TABLE-F32).
-Sale: la cuenta sigue abierta con su título; aparcar nunca la anula.
+Sale: la cuenta sigue abierta con su título, el mismo en **Cuentas abiertas** y en la cuenta impresa
+(SALE-F21); aparcar nunca la anula ni le cambia el título si nadie lo toca.
 Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir aparcar cuentas»
 apagado no hay botón de aparcar en ningún sitio. Si no se puede leer la ficha de su cliente, «No se ha podido
 leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.» y la cuenta sigue como estaba.
