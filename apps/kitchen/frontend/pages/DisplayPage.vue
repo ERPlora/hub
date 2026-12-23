@@ -18,10 +18,9 @@ import KdsTicket from '../components/KdsTicket.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
-import { arrivals, rememberedStation, rememberStation } from '../lib/board';
+import { arrivals, type KnownBoard, rememberedStation, rememberStation } from '../lib/board';
 import { Chime } from '../lib/chime';
 import type { AllDayOut } from '../operations/board';
-import type { Priority } from '../operations/fields';
 import type { SettingsOut } from '../operations/settings';
 import type { TicketOut } from '../operations/tickets';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -93,14 +92,14 @@ const counts = computed(() => ({ tickets: board.value?.cooking_count ?? 0, ready
 // ── Sound (KITCHEN-F16) ──────────────────────────────────────────────────────────────────────────
 
 const chime = new Chime();
-let known: Map<string, Priority> | undefined;
+let known: KnownBoard | undefined;
 watch(station, (value) => {
   rememberStation(value);
   known = undefined;
 });
-watch([cooking, ready], ([tickets, waiting]) => {
-  if (!board.value) return;
-  const next = arrivals(known, tickets, waiting);
+watch(board, (now) => {
+  if (!now) return;
+  const next = arrivals(known, now);
   known = next.known;
   if (next.ring && settings.value.sound_enabled) {
     chime.play({ tone: settings.value.sound_tone, volume: settings.value.sound_volume });
@@ -171,6 +170,12 @@ function onServe(ticket: TicketOut): void {
 }
 
 const shown = computed(() => (view.value === 'ready' ? ready.value : cooking.value));
+/** How many tickets of the view there are, when they do not all fit on the board. */
+const moreThanShown = computed(() => {
+  if (view.value === 'allday') return 0;
+  const total = counts.value[view.value];
+  return total > shown.value.length ? total : 0;
+});
 const emptyKey = computed(() => (view.value === 'ready' ? 'kitchen.display.emptyReady' : 'kitchen.display.emptyTickets'));
 </script>
 
@@ -203,6 +208,7 @@ const emptyKey = computed(() => (view.value === 'ready' ? 'kitchen.display.empty
       <InlineFeedback
         v-if="failed"
         tone="danger"
+        class="ion-margin-bottom"
         data-testid="kitchen-display-error"
         :heading="$t('kitchen.display.loadError')"
       >
@@ -218,6 +224,7 @@ const emptyKey = computed(() => (view.value === 'ready' ? 'kitchen.display.empty
       <InlineFeedback
         v-if="actionError"
         tone="danger"
+        class="ion-margin-bottom"
         data-testid="kitchen-display-action-error"
         :heading="$t('kitchen.display.actionError')"
       >
@@ -226,6 +233,7 @@ const emptyKey = computed(() => (view.value === 'ready' ? 'kitchen.display.empty
       <InlineFeedback
         v-if="passWarning"
         tone="warning"
+        class="ion-margin-bottom"
         data-testid="kitchen-display-pass-warning"
       >
         {{ $t('kitchen.display.passPrintFailed') }}
@@ -233,16 +241,18 @@ const emptyKey = computed(() => (view.value === 'ready' ? 'kitchen.display.empty
       <InlineFeedback
         v-if="rushWarning"
         tone="warning"
+        class="ion-margin-bottom"
         data-testid="kitchen-display-rush-warning"
       >
         {{ $t('kitchen.display.rushNoticeFailed') }}
       </InlineFeedback>
       <InlineFeedback
-        v-if="board?.truncated"
+        v-if="moreThanShown"
         tone="warning"
+        class="ion-margin-bottom"
         data-testid="kitchen-display-truncated"
       >
-        {{ $t('kitchen.display.truncated') }}
+        {{ $t('kitchen.display.truncated', { shown: shown.length, total: moreThanShown }) }}
       </InlineFeedback>
       <KdsBoardSkeleton v-if="!board && !blocked && !failed" />
       <template v-else-if="board">

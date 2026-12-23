@@ -11,12 +11,10 @@ import { cashRegisterAroundTheFile, closeLeftOpen, detailOf, LABEL, openByApi, s
 import { dialog, fill } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 
-/** The most a live answer may take (`live.sse.MAX_RESULT_BYTES`). */
-const LIVE_LIMIT = 256 * 1024;
-
 interface Board {
   cooking_count: number;
   ready_count: number;
+  truncated: boolean;
 }
 
 cashRegisterAroundTheFile();
@@ -33,7 +31,7 @@ test('CASH_REGISTER-F08: the close counts every ticket of a kitchen too busy for
     tickets.push(made.data.id);
   }
   const board = (await api<Board>(context, A, 'GET', '/kitchen/board')).data;
-  expect(JSON.stringify(board).length).toBeGreaterThan(LIVE_LIMIT);
+  expect(board.truncated, 'more tickets than the board shows').toBe(true);
   const unserved = board.cooking_count + board.ready_count;
 
   await page.reload();
