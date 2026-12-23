@@ -32,6 +32,13 @@ ISSUED_ONE_BY_ONE = ("F1", "F2")
 TICKETS = Q(invoice_type__in=SIMPLIFIED_TYPES) | Q(rectifies__invoice_type=REPLACEMENT)
 
 
+def added_once(documents: QuerySet[Invoice], *, listed: QuerySet[Invoice] | None = None) -> QuerySet[Invoice]:
+    """Of ``documents``, those whose figures add up: a full invoice that replaced a ticket repeats the ticket's. Among
+    the documents of a list, ``listed``, it only repeats the ones of a ticket that is there too."""
+    repeated = Q(invoice_type=REPLACEMENT)
+    return documents.exclude(repeated if listed is None else repeated & Q(substitutes__in=listed))
+
+
 def issued(own: QuerySet[Invoice], first: dt.date, last: dt.date) -> QuerySet[Invoice]:
     """Of ``own`` (what the caller's figures add up), the documents issued from ``first`` to ``last``, both included."""
     return own.filter(issue_date__gte=first, issue_date__lte=last)
@@ -39,7 +46,7 @@ def issued(own: QuerySet[Invoice], first: dt.date, last: dt.date) -> QuerySet[In
 
 def counted(own: QuerySet[Invoice], first: dt.date, last: dt.date) -> QuerySet[Invoice]:
     """Of ``own``, the documents that make the revenue of ``first`` to ``last``."""
-    return issued(own, first, last).exclude(invoice_type=REPLACEMENT)
+    return added_once(issued(own, first, last))
 
 
 def running(documents: QuerySet[Invoice], first: dt.date, last: dt.date) -> list[int]:

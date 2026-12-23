@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
 import { click, settle } from '../__tests__/mount-sale';
 import { freshEachTest, setup, TWO } from '../__tests__/pos-page';
-import { stubResizeObserver } from '../__tests__/resize-observer';
+import { stubResizeObserver } from '../../../../base/frontend/__tests__/resize-observer';
 import { preview } from '../components/pos/__tests__/fixtures';
 
 freshEachTest();
