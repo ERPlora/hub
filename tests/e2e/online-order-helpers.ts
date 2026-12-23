@@ -5,6 +5,7 @@
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { buttonsOut } from './button-out';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -299,14 +300,15 @@ export function qrWindow(page: Page, testid = 'online-order-qr-window') {
   };
 }
 
-/** The QR window `qr` on view at each of the three sizes, its card drawn and nothing past the right edge, captured as
- *  `<name>-<W>x<H>`; then back at the desk. */
+/** The QR window `qr` on view at each of the three sizes, its card drawn, nothing past the right edge and every button
+ *  inside its row, captured as `<name>-<W>x<H>`; then back at the desk. */
 export async function qrWindowAtEachSize(page: Page, qr: ReturnType<typeof qrWindow>, name: string): Promise<void> {
   for (const size of THREE_SIZES) {
     const label = `${size.width}x${size.height}`;
     await page.setViewportSize(size);
     await expect(qr.sheet).toBeVisible();
     await capturedFitting(page, `${name}-${label}`, label);
+    expect(await buttonsOut(page, 'ion-modal.show-modal'), `buttons out of the window at ${label}`).toEqual([]);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 }

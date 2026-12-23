@@ -32,6 +32,8 @@ FILES = {
     "apps/chat/frontend/pages/Chat.test.ts": "import { money } from '../../../sale/frontend/lib/format';\n",
     "base/frontend/lib/zone.ts": "export const zone = 1;\n",
     "tests/e2e/screens-text-fits.spec.ts": "import { hubApps } from './journey-screens';\nimport type { Cut } from './text-cut';\n",
+    "tests/e2e/numbers-in-language.spec.ts": "import { pointedDecimals } from './decimal-points';\n",
+    "tests/e2e/decimal-points.ts": "export const pointedDecimals = 1;\n",
     "tests/e2e/journey-screens.ts": "export const hubApps = () => [];\n",
     "tests/e2e/text-cut.ts": "import { shown } from './page-on-view';\nexport type Cut = string;\n",
     "tests/e2e/page-on-view.ts": "export const shown = 1;\n",
@@ -44,6 +46,7 @@ SHARED = [
     "base/frontend/lib/zone.ts", "base/frontend/locale/es.json", "base/templates/base/spa.html",
     "base/static/base/hub.css", "frontend/main.ts", "packages/ui", "package.json", "pnpm-lock.yaml",
     "pnpm-workspace.yaml", "vite.config.ts", "patches/@ionic__core.patch", "tests/e2e/screens-text-fits.spec.ts",
+    "tests/e2e/numbers-in-language.spec.ts", "tests/e2e/decimal-points.ts",
     "tests/e2e/journey-screens.ts", "tests/e2e/page-on-view.ts",
 ]
 #: Each kind of file of an app's interface: its frontend, its texts, its templates and static files, and the menu its
@@ -167,10 +170,11 @@ def test_an_app_the_branch_removes_is_not_walked(hub):
     assert script().screen_groups(hub, ["apps/gone/frontend/pages/Gone.vue", "apps/gone/apps.py"]) == []
 
 
-def test_in_the_hub_the_walk_is_its_spec_and_every_module_the_spec_imports():
+def test_in_the_hub_the_walks_are_their_specs_and_every_module_they_import():
     files = script().walk_files(ROOT)
     assert {"tests/e2e/screens-text-fits.spec.ts", "tests/e2e/journey-screens.ts", "tests/e2e/text-cut.ts",
-            "tests/e2e/text-fits-seed.ts", "tests/e2e/text-fits-records.ts"} <= files
+            "tests/e2e/text-fits-seed.ts", "tests/e2e/text-fits-records.ts",
+            "tests/e2e/numbers-in-language.spec.ts", "tests/e2e/decimal-figures-seed.ts"} <= files
     assert "tests/e2e/sale-pos.spec.ts" not in files
     assert all((ROOT / path).is_file() for path in files)
 

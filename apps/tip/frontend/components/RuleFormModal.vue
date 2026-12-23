@@ -11,6 +11,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import '../../../../base/frontend/settings.css';
@@ -57,8 +58,8 @@ function setRoles(roles: PoolLine[]): void {
 }
 const setRole = (index: number, next: Partial<PoolLine>): void =>
   setRoles(draft.value.roles.map((line, at) => (at === index ? { ...line, ...next } : line)));
-const addRole = (): void => setRoles([...draft.value.roles, newPoolLine()]);
-const removeRole = (index: number): void => setRoles(draft.value.roles.filter((_, at) => at !== index));
+const addRole = (): void => setRoles(withRow(draft.value.roles, newPoolLine()));
+const removeRole = (index: number): void => setRoles(withoutRow(draft.value.roles, index));
 
 const error = computed(() => refusal((props.rule ? updating : creating).error.value, t('tip.split.form.failed')));
 

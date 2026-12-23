@@ -59,8 +59,11 @@ export interface Till {
   setLineDiscount(line: OrderLineOut, percent: string): Promise<WriteResult>;
   setTicketDiscount(discount: { percent: string; amount: number }): Promise<WriteResult>;
   voidLine(line: OrderLineOut, reason: string): Promise<WriteResult>;
+  /** The title of the check, counting one just typed that the hub has not saved yet; empty without one. */
+  title: Readonly<Ref<string>>;
   rename(label: string): Promise<void>;
-  park(label: string): Promise<WriteResult>;
+  /** Parks it under `label`; without one, under the title it has or, with none, the time. */
+  park(label?: string): Promise<WriteResult>;
   voidCheck(): Promise<WriteResult>;
   resume(orderId: string): void;
   /** The live `sale.order.get` of the check on screen; joined with another, the till follows the one that stays. */

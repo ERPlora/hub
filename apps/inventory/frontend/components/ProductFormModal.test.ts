@@ -193,6 +193,17 @@ describe('ProductFormModal: editing', () => {
     expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p1', price: 250, ean13: '', category_ids: ['c1', 'c2'] });
   });
 
+  it('in Spanish its quantities have a comma, and saving a new price sends none of them', async () => {
+    const PRAWNS = product({ unit: 'kg', low_stock_threshold: '0.250', box_weight: '2.500' });
+    const s = await setup({ product: PRAWNS }, { locale: 'es' });
+    expect(s.el('inventory-product-threshold')?.value).toBe('0,25');
+    expect(s.el('inventory-product-box-weight')?.value).toBe('2,5');
+    await s.type('inventory-product-price', '3');
+    s.net.onApi(() => ok(PRAWNS));
+    await s.submit();
+    expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p1', price: 300 });
+  });
+
   it('a product without its tax category is marked «Not configured» and cannot be saved until one is picked', async () => {
     const s = await setup({ product: product({ tax_category_key: null, needs_tax_setup: true }) });
     expect(s.el('inventory-product-tax-unconfigured')).not.toBeNull();

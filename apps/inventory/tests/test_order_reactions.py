@@ -9,6 +9,7 @@ from live.operations import get
 
 from apps.inventory import events
 from apps.inventory.models import SaleStock, StockMovement
+from apps.inventory.schemas.movements import MovementListIn
 from apps.inventory.tests.test_services import clear_outbox, configure, create, event_names, general, stock_of
 
 from .conftest import A, HUB_DB
@@ -52,7 +53,9 @@ def test_a_delivered_order_lowers_its_boxes_and_its_real_kilos_with_the_order_as
     movement = StockMovement.objects.get(product_id=loin.id, movement_type="sale")
     assert (movement.qty, movement.reference, movement.actor) == (Decimal("-10.35"), str(order), "system")
     seen = SaleStock.objects.get(sale_id=order)
-    assert (seen.sale_number, seen.document_number) == ("P-2026-0142", "FACT-2026-000871")
+    assert (seen.is_order, seen.sale_number, seen.document_number) == (True, "P-2026-0142", "FACT-2026-000871")
+    listed = get("inventory.movement.list")(system_context(A), MovementListIn(product_id=loin.id, movement_type="sale"))
+    assert [row.reference_label for row in listed.rows] == ["P-2026-0142 · FACT-2026-000871"]
     assert event_names() == [events.STOCK_CHANGED, events.STOCK_CHANGED]
 
 

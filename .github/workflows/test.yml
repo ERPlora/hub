@@ -3,7 +3,7 @@ name: test
 # The tests of every push (ci.yml on any branch but main and pre, and on each entry of the merge queue;
 # deploy.yml on main and pre before it deploys), in seven jobs that run side by side: python (pytest over Postgres, in a matrix of shards,
 # each spread over its runner's CPUs with pytest-xdist, on the tests the job select chose), frontend (the SPA's lint, typecheck and build),
-# vitest (the SPA's tests, in a matrix of shards), scripts (workflow and script lints and the script tests), smoke (the browser smoke), screens (the text walk over the
+# vitest (the SPA's tests, in a matrix of shards), scripts (workflow and script lints and the script tests), smoke (the browser smoke), screens (the walks of the texts and the numbers over the
 # screens of the apps whose interface a working branch changes) and reports_runner (the tests of the reports runner,
 # reports_runner/). frontend, vitest and smoke wait for select too, which skips them on a working branch that changes only the
 # server's own files, and screens on one that changes no interface, as on main, pre and the merge queue. The job `test`
@@ -382,14 +382,17 @@ jobs:
       - uses: ./.github/actions/e2e-stack
         with:
           saas-read-key: ${{ secrets.SAAS_READ_KEY }}
-      - name: The texts of the screens of these apps
+      - name: The texts and the numbers of the screens of these apps
         env:
           NIGHTLY_DIR: ${{ runner.temp }}/hub-screens-e2e
           NIGHTLY_HUB_REF: ${{ github.sha }}
           NIGHTLY_GREP: "@screens"
           NIGHTLY_MAX_MINUTES: "25"
           TEXT_FITS_APPS: ${{ matrix.apps }}
-        run: python3 scripts/nightly_e2e.py --spec tests/e2e/screens-text-fits.spec.ts
+        run: >-
+          python3 scripts/nightly_e2e.py
+          --spec tests/e2e/screens-text-fits.spec.ts
+          --spec tests/e2e/numbers-in-language.spec.ts
       # The run's log, both runservers' logs and Playwright's output (the screenshot of each size that cut a text).
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

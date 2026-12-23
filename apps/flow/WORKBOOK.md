@@ -170,7 +170,7 @@ la barra vuelve a las automatizaciones (FLOW-F08).
 | Error | El mensaje en rojo encima, con **Reintentar** en la lista; un fallo al guardar, encender, copiar o borrar dice qué no encaja y no cambia nada (desde la lista, en un aviso que flota, sin moverla); si no se puede leer lo que pueden usar las automatizaciones (avisos y acciones), «No se ha podido leer lo que pueden usar aquí las automatizaciones.» con **Reintentar**, también dentro de «¿Qué dato?» |
 | Reconectando | «Reconectando…» mientras vuelve el directo; lo pintado se queda |
 | Sin permiso | «No tienes permiso» en lugar de la pantalla |
-| App inactiva | «Esta app no está activa en este negocio» |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26) |
 
 ## Flujos
 
@@ -226,7 +226,7 @@ Pasos:
    leen, «Cargando…» encima de la galería, nunca la galería sola como si no hubiera nada.
 Entra: la sesión.
 Sale: nada guardado.
-Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está activa en este
+Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está disponible en este
 negocio»; cualquier otro fallo, en rojo con **Reintentar**. Un responsable o un empleado solo ven
 **Esperan tu respuesta**, con lo que una automatización les pregunta.
 Implicados: FLOW-F02, FLOW-F04, FLOW-F18
@@ -264,7 +264,8 @@ Actor: propietario, administrador, asistente
 Pantalla: Automatizaciones
 Pasos:
 1. Mueve el interruptor de una fila: se guarda al momento y la etiqueta pasa a «Activa» o «En pausa».
-2. Para varias: marca sus casillas y pulsa **Encenderlas** o **Ponerlas en pausa**.
+2. Para varias: marca sus casillas y pulsa **Encenderlas** o **Ponerlas en pausa**. Una marcada que se borra o
+   deja de estar en la lista sale también de la selección.
 3. Encender una a la que le faltan permisos avisa: «Encendida, pero aún no tiene los permisos que pide:
    no hará nada hasta que se los concedas en la pestaña Permisos.»
 Entra: la automatización (por voz, por su nombre: «activa la automatización de bienvenida»). Antes de
@@ -330,7 +331,7 @@ Pasos:
 3. Un atajo a una tarjeta que no existe o está escondida enseña la galería sin abrir nada.
 Entra: la tarjeta que nombra el atajo.
 Sale: nada guardado.
-Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está activa en este
+Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está disponible en este
 negocio»; una tarjeta que no se puede usar aquí no se abre.
 Implicados: FLOW-F04, FLOW-F20
 

@@ -159,7 +159,7 @@ automation is", "Your first automation, step by step", "Permissions: why you hav
 know whether it worked" and "What it cannot do yet". The bar's back arrow goes back to the automations (FLOW-F08).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:61087cd92eee -->
+<!-- from WORKBOOK.md sha256:8a40081956b1 -->
 
 | State | What is seen |
 |---|---|
@@ -169,7 +169,7 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | Error | The message in red above, with **Retry** in the list; a failure to save, turn on, copy or delete says what does not fit and changes nothing (from the list, in a notice that floats, without moving it); if what automations can use (notices and actions) cannot be read, "What automations can use here could not be read." with **Retry**, also inside "Which data?" |
 | Reconnecting | "Reconnecting…" while the live feed comes back; what is painted stays |
 | No permission | "You do not have permission" instead of the screen |
-| App inactive | "This app is not active in this business" |
+| App inactive | "This app is not available in this business" (BASE-F26) |
 
 ## Flows
 <!-- from WORKBOOK.md sha256:3e158a62284a -->
@@ -217,7 +217,7 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | FLOW-F39 | The SaaS serves an automation's AI step | done |
 
 ### FLOW-F01 Open Automations
-<!-- from WORKBOOK.md sha256:65a8c737158f -->
+<!-- from WORKBOOK.md sha256:d7b9fe169d6d -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -227,7 +227,7 @@ Steps:
    read, "Loading…" above the gallery, never the gallery alone as if there were none.
 In: the session.
 Out: nothing saved.
-If it fails: without permission, "You do not have permission"; with the app off, "This app is not active in
+If it fails: without permission, "You do not have permission"; with the app off, "This app is not available in
 this business"; any other failure, in red with **Retry**. A manager or an employee only see **Waiting for
 your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
@@ -260,13 +260,14 @@ painted stays.
 Involved: FLOW-F01, FLOW-F03, FLOW-F06, FLOW-F07, BASE-F138
 
 ### FLOW-F03 Turn on or pause from the list, one or several
-<!-- from WORKBOOK.md sha256:c330bcc1a2ee -->
+<!-- from WORKBOOK.md sha256:c7a5c6969696 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
 Steps:
 1. Move a row's switch: it is saved at once and the label changes to "Active" or "Paused".
-2. For several: tick their boxes and press **Turn them on** or **Pause them**.
+2. For several: tick their boxes and press **Turn them on** or **Pause them**. A ticked one that is deleted or is
+   no longer in the list leaves the selection too.
 3. Turning on one that lacks permissions warns: "On, but it still lacks the permissions it asks for: it will
    do nothing until you allow them in its Permissions tab."
 In: the automation (by voice, by its name: "turn on the welcome automation"). Before turning it on or
@@ -321,7 +322,7 @@ The ten cards of the gallery, with their sector, when they start and what they d
 | Hear about big sales | any | A sale is charged | Only if it is over €100.00: leaves a task |
 
 ### FLOW-F05 Reach a card from somewhere else
-<!-- from WORKBOOK.md sha256:4b833ce83f77 -->
+<!-- from WORKBOOK.md sha256:65072f0c7e87 -->
 Status: done (screen)
 Actor: owner, administrator
 Screen: Automations
@@ -332,7 +333,7 @@ Steps:
 3. A shortcut to a card that does not exist or is hidden shows the gallery without opening anything.
 In: the card the shortcut names.
 Out: nothing saved.
-If it fails: without permission, "You do not have permission"; with the app off, "This app is not active in
+If it fails: without permission, "You do not have permission"; with the app off, "This app is not available in
 this business"; a card that cannot be used here does not open.
 Involved: FLOW-F04, FLOW-F20
 

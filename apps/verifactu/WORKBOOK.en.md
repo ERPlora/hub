@@ -301,7 +301,7 @@ live", "Test the connection" and "Create test invoice" are disabled.
 Screen notices: the result of each action in a strip on top (green if it went well, red if not).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:101ca37adb4e -->
+<!-- from WORKBOOK.md sha256:b3a48e6d6109 -->
 
 | State | What the person sees |
 |---|---|
@@ -309,7 +309,7 @@ Screen notices: the result of each action in a strip on top (green if it went we
 | Empty | Each table's own text (or "No results" with a search or filter). |
 | Error | The table's notice with "Retry"; a refusal of an action shows above its buttons. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
-| App inactive (`app_inactive`) | "This app is not active in this business". |
+| App inactive (`app_inactive`) | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
 
 ## Flows

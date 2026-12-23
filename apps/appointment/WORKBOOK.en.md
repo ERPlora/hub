@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:fbef637aeb32 -->
+<!-- from WORKBOOK.md sha256:631e078dc3c4 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
@@ -149,7 +149,7 @@ the view and **Day · Week** go in the address too.
   not apply and are hidden; tapping **N to confirm** again or **Back to the agenda** brings the day back. With none:
   "No appointments left to confirm.".
 - **Add appointment** button → **New appointment**, a wide panel in two columns (on a phone, the whole screen in
-  one column, with Professional and Day side by side). On the left, who and what: Customer (search "Search by name,
+  one column). On the left, who and what: Customer (search "Search by name,
   phone, email…"; if they are not there, **+ New customer** creates them with name and phone without leaving),
   Services (one or more, in order, with their **Total**), Professional (only those who perform all those services)
   and, folded until asked for, Notes for the customer and Internal notes. On the right, when: Day, "Duration (min)"
@@ -217,7 +217,7 @@ need and tap **Save**.
 automatically" and "Offer to book the next appointment when charging one"; **Save** button.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:7a388a5fb0ad -->
+<!-- from WORKBOOK.md sha256:af1d434a4bfc -->
 
 | State | What the person sees |
 |---|---|
@@ -225,7 +225,7 @@ automatically" and "Offer to book the next appointment when charging one"; **Sav
 | Empty | "No appointments for this day.", "No repeating appointments yet."; with no bookable professionals, "No bookable professionals yet."; in the new appointment, "There are no bookable services yet. Add them in Services." and "There are no bookable professionals yet. Add them in Staff.", which stay while typing; with services or professionals to offer, a text in **Services** or **Professional** that matches none, "No matches". In the free times: while services, professional or day are missing, "Pick the services, a professional and a day to see the free times."; with no times, "No free times that day for this professional. You can still pick a time."; if the professional does not work that day, that they do not work and "Pick another day or another professional.". |
 | Error | The notice of the table, the grid or the free times with "Retry". A refusal of a form shows inside the form, each reason under its field, without losing what was typed, and each refused field loses its reason as soon as that field is corrected, even if another one says the same (hub#888), the pickers too (**Services**, when one is added, and **Professional**, when another one is chosen). A conflict (409) shows above the button and in a notice. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if it arrives through another door, "You do not have permission". |
 | Another time zone | "This device is on a different time zone. The agenda always shows the business clock: {zone}." |
 

@@ -10,6 +10,7 @@ vi.mock('@erplora/ui/shell', async (original) => ({
   toastError: mocks.error,
 }));
 
+import { fileOfSize } from '../__tests__/fixtures';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import type { BankStatement } from '../operations/bank';
 import { useStatementUpload } from './useStatementUpload';
@@ -86,5 +87,12 @@ describe('useStatementUpload', () => {
     s.answer(409, { error: { code: 'expense.statement_unsupported', message: 'Not a PDF' } });
     expect(await uploading.upload(pdf())).toBe(false);
     expect(mocks.error).toHaveBeenCalledWith('Not a PDF');
+  });
+
+  it('refuses a statement over 25 MB without sending it', async () => {
+    const s = await setup();
+    expect(await uploading.upload(fileOfSize('october.pdf', 26 * 1024 * 1024))).toBe(false);
+    expect(s.sent()).toEqual([]);
+    expect(mocks.error).toHaveBeenCalledWith('That file weighs more than 25 MB');
   });
 });

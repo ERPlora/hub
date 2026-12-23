@@ -30,7 +30,7 @@ class BoardOut(Schema):
     cooking_count: int = Field(description="How many tickets are being cooked.")
     ready_count: int = Field(description="How many tickets wait at the pass.")
     stations: list[StationChipOut] = Field(
-        description="The stations the dishes on the board go to."
+        description="The stations the dishes on the board go to, and the one asked for."
     )
     truncated: bool = Field(
         description="More tickets are on the line than the board shows (200)."

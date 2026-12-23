@@ -1,6 +1,7 @@
-"""The job screens of .github/workflows/test.yml: on a branch, the text walk (the tests tagged @screens of
-tests/e2e/screens-text-fits.spec.ts) over the screens of the apps whose interface the branch changes, so a text a change
-cuts at one of the sizes turns the PR red, naming the screen, the size and the text.
+"""The job screens of .github/workflows/test.yml: on a branch, the walks (the tests tagged @screens of
+tests/e2e/screens-text-fits.spec.ts and tests/e2e/numbers-in-language.spec.ts) over the screens of the apps whose
+interface the branch changes, so a text a change cuts at one of the sizes, or a number it writes with a decimal point in
+Spanish, turns the PR red, naming the screen and the text.
 
 The job selection (scripts/affected_screens.py) hands it the groups of apps, one job each; a branch that changes no
 interface, and main, pre and the merge queue, skip it, and only then does "test / test" let it through skipped.
@@ -13,7 +14,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 JOBS = yaml.safe_load((ROOT / ".github/workflows/test.yml").read_text())["jobs"]
 SCREENS = JOBS.get("screens", {})
-WALK = "tests/e2e/screens-text-fits.spec.ts"
+WALKS = ("tests/e2e/screens-text-fits.spec.ts", "tests/e2e/numbers-in-language.spec.ts")
 
 
 def walk_step():
@@ -41,7 +42,7 @@ def test_the_job_walks_the_screens_of_its_group_on_the_stack_of_the_nightly_at_t
     assert checkout["with"] == {"persist-credentials": False, "fetch-depth": 0}
     assert any(step.get("uses") == "./.github/actions/e2e-stack" for step in steps)
     step = walk_step()
-    assert step["run"].split() == ["python3", "scripts/nightly_e2e.py", "--spec", WALK]
+    assert step["run"].split() == ["python3", "scripts/nightly_e2e.py", "--spec", WALKS[0], "--spec", WALKS[1]]
     env = step["env"]
     assert env["NIGHTLY_GREP"] == "@screens"
     assert env["TEXT_FITS_APPS"] == "${{ matrix.apps }}"
@@ -57,8 +58,8 @@ def test_the_walk_stops_itself_before_the_job_and_a_red_one_keeps_its_screenshot
     assert upload["with"]["path"].startswith(walk_step()["env"]["NIGHTLY_DIR"] + "/runs")
 
 
-def test_the_spec_has_the_tests_the_job_runs():
-    assert "@screens" in (ROOT / WALK).read_text()
+def test_each_spec_has_the_tests_the_job_runs():
+    assert all("@screens" in (ROOT / walk).read_text() for walk in WALKS)
 
 
 def test_the_required_check_waits_for_the_job_and_lets_it_through_skipped_only_when_selection_skipped_it():

@@ -8,11 +8,11 @@ import { join } from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { capture, shot } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
+import { cleanUp, createCard, customersReady, e2eName, FLOW_VIEWPORTS, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { downloadFrom, importInto } from './list-tools-helpers';
 
 test.afterAll(() => cleanUp());
@@ -62,4 +62,33 @@ test('«Import» creates the good rows of a spreadsheet\'s file and reports the 
   await expect(rowNamed(page, 'customer-list', `${marker} Luis`)).toContainText(/VIP/);
   await report.locator('[data-testid=customer-import-close]').click();
   await expect(report).toBeHidden();
+});
+
+// flow: CUSTOMER-F08 — the same file imported again only skips: a skipped row has nothing to review
+test('CUSTOMER-F08: importing the same file again lists each row once, as skipped, and nothing to review', async ({ page }) => {
+  await login(page, A, '/customer/customers');
+  await customersReady(page);
+  const marker = e2eName('Again');
+  const csv = join(tmpdir(), `customers-again-${Date.now()}.csv`);
+  writeFileSync(
+    csv,
+    ['Nombre,Email,Teléfono,CP,País,Etapa,Notas', `${marker} Andrés,${Date.now()}@example.com,${spanishMobile()},,Narnia,,`].join('\n'),
+  );
+  const report = shown(page).locator('[data-testid=customer-import-report]');
+  await importInto(page, 'customer-list', csv);
+  await expect(report.locator('[data-testid=customer-import-summary]')).toHaveText(/^(Import: 1 row — 1 created, 0 skipped\.|Importación: 1 fila — 1 creada, 0 omitidas\.)$/);
+  await expect(report.locator('[data-testid=customer-import-warnings] li')).toHaveText([/^(Row|Fila) 2: /]);
+
+  for (const vp of FLOW_VIEWPORTS) {
+    await report.locator('[data-testid=customer-import-close]').click();
+    await expect(report).toBeHidden();
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await importInto(page, 'customer-list', csv);
+    await expect(report.locator('[data-testid=customer-import-summary]')).toHaveText(/^(Import: 1 row — 0 created, 1 skipped\.|Importación: 1 fila — 0 creadas, 1 omitida\.)$/);
+    await expect(report.locator('[data-testid=customer-import-skipped] li')).toHaveText([
+      /^(Row 2: Name: There is already a card with this name, phone and email: it is not created again\.|Fila 2: Nombre: Ya hay una ficha con este nombre, teléfono y email: no se vuelve a crear\.)$/,
+    ]);
+    await expect(report.locator('[data-testid=customer-import-warnings]')).toHaveCount(0);
+    await capture(page, `customer-import-again-${vp.label}`);
+  }
 });

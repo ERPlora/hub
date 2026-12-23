@@ -86,8 +86,8 @@ describe('readTableFile', () => {
     expect(await readTableFile(file)).toEqual({
       headers: ['Producto', 'Precio', 'Fecha', 'Pagado'],
       rows: [
-        { line: 2, values: ['Café solo', '1.2', '2026-11-03', '1'] },
-        { line: 3, values: ['Tostada', '2.5', '2026-11-04', '0'] },
+        { line: 2, values: ['Café solo', '1.2', '2026-11-03', '1'], numbers: [false, true, false, true] },
+        { line: 3, values: ['Tostada', '2.5', '2026-11-04', '0'], numbers: [false, true, false, true] },
       ],
     });
   });

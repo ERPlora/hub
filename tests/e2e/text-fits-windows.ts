@@ -13,10 +13,15 @@ const OPENS_MS = 10_000;
 /** The «+» of the lists of the page on view. */
 export const addButtons = (page: Page): Locator => shown(page).locator('.data-table__add-button[data-testid$="-add"]:visible');
 
+/** Refuses every write of `page` from now on. */
+export async function refuseWrites(page: Page): Promise<void> {
+  await page.route('**/api/**', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort('blockedbyclient')));
+}
+
 /** Presses the `index`-th «+» of the page on view and says whether a window came up: one that opens a page of its own,
  *  the walk measures as a screen. */
 export async function windowOfAdd(page: Page, index: number): Promise<boolean> {
-  await page.route('**/api/**', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort('blockedbyclient')));
+  await refuseWrites(page);
   const from = page.url();
   await addButtons(page).nth(index).click();
   try {

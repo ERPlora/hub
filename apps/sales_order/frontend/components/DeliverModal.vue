@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // «Deliver and invoice» (SALES_ORDER-F06, F07): first «Weigh», only with lines sold by weight — the real kilos of each,
-// typed with a comma, and nothing goes on while one is missing —, then how it is paid: on credit with its due date
+// typed with the mark of the Hub's language, and nothing goes on while one is missing —, then how it is paid: on credit with its due date
 // (15, 30 or 60 days) or on the spot, in cash or by transfer. The page runs the delivery with what `confirm` says.
 import {
   ChoiceButton,
   ChoiceGroup,
+  decimalFieldText,
   DecimalInput,
   FormModal,
   type FormModalError,
@@ -66,7 +67,7 @@ watch(
     missing.value = false;
     payment.value = 'credit';
     days.value = 30;
-    typed.value = Object.fromEntries(weighed.value.map((item) => [item.productId, item.kilos ? item.kilos.replace('.', ',') : '']));
+    typed.value = Object.fromEntries(weighed.value.map((item) => [item.productId, decimalFieldText(item.kilos, locale.value)]));
   },
   { immediate: true },
 );
