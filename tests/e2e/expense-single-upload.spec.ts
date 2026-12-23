@@ -8,9 +8,9 @@ import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
 import { capture } from './captures';
 import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, uploaded } from './expense-helpers';
-import { hostPage, signedInSpanish } from './login';
+import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
-import { seededProvider } from './provider-helpers';
+import { seededProvider, spend } from './provider-helpers';
 import { A } from './stack';
 import { settled } from './still';
 
@@ -33,6 +33,10 @@ test.beforeAll(async ({ browser }) => {
   await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
   await context.close();
 });
+
+// Each run reads three documents with the assistant: none of the month's readings of `a` spent before, so it runs again
+// and again without using up the plan's.
+test.beforeEach(() => spend(0));
 
 test.afterAll(async ({ browser }) => {
   try {
@@ -66,6 +70,7 @@ test('EXPENSE-F01 and F07: a document picked alone opens its review while read a
     const { context, page } = await signedInSpanish(browser, size, LIST);
     context.setDefaultTimeout(30_000);
     try {
+      await saveSessionForTheSweep(context);
       await page.emulateMedia({ colorScheme: 'light' });
       await expect(shown(page).locator('.data-table')).toBeVisible();
       const name = `expense-single-${size.width}.pdf`;
