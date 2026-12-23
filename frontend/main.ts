@@ -30,6 +30,7 @@ import { exportList } from '../base/frontend/lib/export-list';
 import { approvalPass } from '../base/frontend/lib/approval';
 import { type ComponentLoader, preloaded } from '../base/frontend/lib/app-components';
 import { hubAssistant } from '../base/frontend/lib/assistant-hub';
+import { installBrowserBack } from '../base/frontend/lib/browser-back';
 import { boardComponents } from '../base/frontend/lib/board-components';
 import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
 import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
@@ -240,6 +241,8 @@ export async function boot(
     trustedScriptOrigins: doorScriptOrigins(doc),
   });
   provideLiveClient(client, app);
+  // The browser's Back closes what is open on top, on every page: a customer's, without a session, too.
+  installBrowserBack(router);
   translate = (key, values) => (app.config.globalProperties as unknown as { $t: Translate }).$t(key, values);
   screen = () => screenTitle(shellSession.menu.value, router.currentRoute.value.path, translate);
   // base's report of the screen's own errors: what nobody caught goes to the Hub's log by itself.

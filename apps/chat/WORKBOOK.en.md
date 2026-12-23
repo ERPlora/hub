@@ -727,7 +727,7 @@ box, the reason, with what was written and its files kept.
 Involved: CHAT-F07, CHAT-F08, CHAT-F10
 
 ### CHAT-F20 Open the chat in a window from the website
-<!-- from WORKBOOK.md sha256:925209ddf816 -->
+<!-- from WORKBOOK.md sha256:2c748f8dfcb8 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -739,8 +739,8 @@ Steps:
    website's colours, letters and rounded corners and without its bar or its footer; in its header, in one row, the
    website's name, "Chat" and the close button, without the arrow back to the website. On a phone, the window fills the
    screen.
-3. They write and follow the conversation as on the chat page; on closing the window, with its button or with **Esc**,
-   they stay on the website, at the same place on the page and with the keyboard on the button that opened it, and on
+3. They write and follow the conversation as on the chat page; on closing the window, with its button, with **Esc**
+   or with the browser's Back, they stay on the website, at the same place on the page and with the keyboard on the button that opened it, and on
    opening it again, their conversation is still there.
 4. The chat loads when the pointer comes near the button or "Chat", when they are touched or reached with the keyboard,
    so that it is ready when the window opens; a visit that does not come near does not load it.
