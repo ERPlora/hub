@@ -131,6 +131,30 @@ describe('the first page of a visit', () => {
     expect(leave).not.toHaveBeenCalled();
   });
 
+  // A window its address opened (`?modal=`) takes itself out of the address as it closes, on the step: the entry under
+  // the step still has it, and would open the window again on every press.
+  it('a window the address opened, closed since, is not opened again on the way out', async () => {
+    await router.replace({ path: TABLE, query: { modal: 'new' }, state: { back: null } });
+    openWindow().remove();
+    // The browser's history keeps what the entry had.
+    await router.replace({ path: TABLE, state: { back: null, backStep: true } });
+
+    await back();
+    expect(router.currentRoute.value.fullPath).toBe(TABLE);
+    expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it('Forward from the step goes to the screen opened since, and does not leave', async () => {
+    openWindow().remove();
+    await router.push('/sale/pos');
+    await back();
+    leave.mockClear();
+
+    router.options.history.go(1);
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/sale/pos'));
+    expect(leave).not.toHaveBeenCalled();
+  });
+
   it('reloaded on its step, the page knows it and still leaves in one press', async () => {
     openWindow().remove();
     stop();

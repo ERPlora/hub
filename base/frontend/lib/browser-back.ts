@@ -112,10 +112,14 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
     byPage = ownSteps.take();
     stepUndone = step.undone(info);
   });
-  const stopGuarding = router.beforeEach(() => {
+  const stopGuarding = router.beforeEach((to, from) => {
     const back = wentBack;
     wentBack = false;
-    return !back || (closeTop() === 'none' && !closeOwn(byPage));
+    if (back && (closeTop() !== 'none' || closeOwn(byPage))) return false;
+    // The address changed on the step (a window it opened closed, a list was searched): the entry under it takes it too,
+    // or going out would bring the old one back, and its window with it.
+    const stale = stepUndone && to.fullPath !== from.fullPath;
+    return stale ? { path: from.path, query: from.query, hash: from.hash, replace: true } : true;
   });
   // A Back another guard turned down first (a screen asked to keep its unsaved changes) never reaches the guard above:
   // forgotten here, or the next way forward would be taken for it.
