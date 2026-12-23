@@ -75,7 +75,7 @@ shown under its field and nothing is saved. Those who cannot manage see "You do 
 instead of the form.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:91cd38c12ac0 -->
+<!-- from WORKBOOK.md sha256:992ffec56331 -->
 
 | State | What the person sees |
 |---|---|
@@ -83,7 +83,7 @@ instead of the form.
 | Empty | "No items yet" (or "No results" if there is a search or a filter), with "New item" if they can create; an item page without lines, "No lines yet". |
 | Error | "The items could not be loaded" with "Retry"; on the item page, "The item could not be loaded" with the reason. |
 | Reconnecting | What is on screen stays; a banner says "Reconnecting…" until the connection is back. |
-| App inactive | "This app is not active in this business". It does not retry on its own: it comes back when the app is activated. |
+| App inactive | "This app is not available in this business" (BASE-F26). It does not retry on its own: it comes back when the app is activated. |
 | No permission | What they cannot do does not appear; if they get there another way, "You do not have permission". |
 
 ## Flows

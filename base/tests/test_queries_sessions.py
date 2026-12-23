@@ -17,6 +17,7 @@ from base.roles import APPROVAL, OFF, ON
 from base.schemas.sessions import SessionMeIn
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.roles import a_role, held_by
+from base.tests.test_app_activation import set_rows
 
 __all__ = ["in_business_a"]
 
@@ -67,6 +68,28 @@ def test_an_employee_s_menu_has_only_the_screens_of_its_work(make_user):
 def test_the_apps_an_employee_does_not_open_stay_on_for_the_screens_that_read_them(make_user):
     states = {app["label"]: app["state"] for app in session_me(make_user(), "hub_employee")["apps"]}
     assert (states["modifier"], states["combo"], states["tax"]) == ("on", "on", "on")
+
+
+@pytest.mark.parametrize("role", ["hub_owner", "hub_admin", "hub_manager", "hub_employee", "hub_accountant"])
+def test_an_app_the_business_turned_off_is_off_for_every_role(make_user, role):
+    set_rows(sale="on*", tax="on", customer="on")
+    me = session_me(make_user(), role)
+    states = {app["label"]: app["state"] for app in me["apps"]}
+    off = {config.label for config in home.shown_modules.shown_modules(demo_hub=False)} - {"sale", "tax", "customer"}
+    assert {"website", "expense", "whatsapp_inbox"} <= off
+    assert {label for label, state in states.items() if state == "off"} == off
+    assert {group["id"] for group in me["menu"]} & off == set()
+
+
+def test_an_app_that_is_on_and_gives_the_person_nothing_stays_out_of_their_session(make_user):
+    states = {app["label"]: app["state"] for app in session_me(make_user(), "hub_employee")["apps"]}
+    assert "website" not in states
+
+
+def test_an_anonymous_visitor_is_told_of_no_app_not_even_one_that_is_off():
+    set_rows(sale="on*")
+    ctx = OperationContext(scope=A, actor=None, permissions=frozenset(), language="en")
+    assert get("base.session.me")(ctx, SessionMeIn()).model_dump(mode="json")["apps"] == []
 
 
 def test_a_manager_opens_the_setup_apps_except_what_only_the_owner_and_admin_set_up(make_user):
