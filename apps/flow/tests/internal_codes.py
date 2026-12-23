@@ -15,7 +15,7 @@ from apps.flow.phrasing import screen_words
 from apps.flow.queries.catalog import _events_of, action_fields, event_choices, installed_apps
 
 DOTTED = re.compile(r"(?<![\w.])[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){2}(?!\w|\.\w)")
-DATA_PATH = re.compile(r"(?<![\w.@/-])(?:input|steps)(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
+DATA_PATH = re.compile(r"(?<![\w.@/-])(?:[Ii]nput|[Ss]teps)(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
 #: A secret named as a path; written between braces it is the way to write one, not a name on view.
 SECRET_PATH = re.compile(r"(?<![\w.@/{-])secret\.[A-Za-z_][A-Za-z0-9_]*")
 STEP_ID = re.compile(r"(?<![\w.-])s\d+(?!\w)")

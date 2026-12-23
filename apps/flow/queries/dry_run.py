@@ -131,14 +131,11 @@ class _Walk:
 
 def _try_call(walk: _Walk, step: Any) -> dict:
     """What «Try it» says of a call: where it would go and with what — every secret as ``vault.MASK`` and
-    the call's key as «…» (it is known when it runs) —, never calling."""
-    reads = [
-        path
-        for path in document.references([step.url, *step.headers.values(), step.body])
-        if path.startswith("steps.") and path.split(".")[1] in walk.unknown
-    ]
-    if reads:
-        return {"outcome": "cannot_tell", "unknown": reads}
+    the call's key as «…» (it is known when it runs) —, never calling. Of one that reads a step not known here, which
+    of its fields do."""
+    texts = {"url": step.url, "headers": step.headers, "body": step.body}
+    if unknown := [field for field, text in texts.items() if walk.reads_unknown(document.references(text))]:
+        return {"outcome": "cannot_tell", "unknown": unknown}
     masked = dict.fromkeys(document.secret_names(step.model_dump()), vault.MASK)
     url, headers, body = document.render_call(step.model_dump(), walk.values, masked, "…")
     params = {"method": step.method, "url": url, "headers": headers, "body": body, "host": document.host_of(step.url)}

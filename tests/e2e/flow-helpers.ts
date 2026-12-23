@@ -87,6 +87,15 @@ export async function lookUp(editor: Locator, step: string, read: { operation: s
   await option(page, `flow-step-action-${step}`, read.operation).click();
 }
 
+/** The editor of a new automation, read in `language`, whose first step, `s1`, is a look-up of `operation`. */
+export async function newLookUpIn(page: Page, language: string, operation: string): Promise<Locator> {
+  const editor = await newAutomationIn(page, language);
+  await editor.locator('[data-testid=flow-editor-add-query]').click();
+  await editor.locator('[data-testid=flow-step-action-s1] input').click();
+  await option(page, 'flow-step-action-s1', operation).click();
+  return editor;
+}
+
 /** In `editor`, its start chosen: a look-up of each of `steps.reads`, then a command whose list offers `steps.action` as
  *  said (and each of `steps.others`, in view with nothing overflowing and captured as its `shot`), which becomes a task
  *  whose title opens «Which data?» on `steps.datum` of the first look-up, with its words, nothing overflowing and the

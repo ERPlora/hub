@@ -3,6 +3,8 @@ nothing and records no event."""
 
 from decimal import Decimal
 
+import pytest
+from django.utils import translation
 from live.errors import Conflict, InvalidPayload, NotFound
 
 from apps.pricing.models import PriceItem
@@ -65,6 +67,17 @@ def test_a_price_needs_a_live_list_a_live_product_and_a_quantity_on_its_step():
     make_service("Haircut")
     error = refused(InvalidPayload, "pricing.price_item.add", {"price_list": "VIP", "service": "Haircut", "price": 1, "min_quantity": "2.5"})
     assert set(error.fields) == {"min_quantity"}
+
+
+@pytest.mark.parametrize(("language", "step"), [("es", "0,25"), ("en", "0.25")])
+def test_a_quantity_off_its_step_says_the_step_as_the_reader_writes_it(language, step):
+    make_list("VIP")
+    by_hour = make_product("Room", "RM", unit="h")
+    with translation.override(language):
+        error = refused(
+            InvalidPayload, "pricing.price_item.add", {"price_list": "VIP", "product_id": str(by_hour.id), "price": 1, "min_quantity": "0.3"}
+        )
+    assert f" {step}." in error.fields["min_quantity"]
 
 
 def test_without_services_a_service_cannot_be_priced(monkeypatch):

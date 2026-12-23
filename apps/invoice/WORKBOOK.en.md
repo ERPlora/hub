@@ -416,7 +416,7 @@ Loading: the figures and the charts in grey. Error: each figure and each chart w
 customer, «Best customers» says «No documents with a customer in this period».
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:45549ec5a5bc -->
+<!-- from WORKBOOK.md sha256:bca1dbb42316 -->
 
 | State | What the person sees |
 |---|---|
@@ -424,7 +424,7 @@ customer, «Best customers» says «No documents with a customer in this period�
 | Empty | "No invoices yet." / "No quotes yet." / "No series yet…" (or "No results" with a search or filter), with **+** if they can create. |
 | Error | The table's notice with "Retry"; a refusal in a window shows inside it, next to its field if it is about a field, and that of the sheet of a quote or an invoice, above it and under its row, its block or its field. |
 | Reconnecting | What is painted stays; a banner warns "Reconnecting…". |
-| App inactive (`app_inactive`) | "This app is not active in this business". |
+| App inactive (`app_inactive`) | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 
 ## Unsaved changes on Android

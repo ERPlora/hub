@@ -80,7 +80,7 @@ def lower_once(ctx: OperationContext, sale: SaleStock, units: list[tuple[UUID, D
             _crossing(ctx, product, settings, before[product_id], StockMovement.Type.SALE, str(sale.sale_id))
     if moved:
         sale.state = SaleStock.State.MOVED
-    sale.save(update_fields=["state", "sale_number", "document_number", "updated_at"])
+    sale.save(update_fields=["state", "is_order", "sale_number", "document_number", "updated_at"])
     return sale_result(sale, applied=True, movements=moved)
 
 

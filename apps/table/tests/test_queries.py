@@ -117,14 +117,39 @@ def test_a_reservation_paints_its_table_from_an_hour_before():
     )
 
 
-def test_late_in_the_evening_today_ends_at_the_business_midnight(monkeypatch):
-    # 22:30 in Madrid: a reservation at 23:30 is still today's; one at 00:30 is tomorrow's.
+def test_a_table_reserved_for_after_midnight_says_whose_it_is_and_when(monkeypatch):
+    # 23:30 in Madrid: the table set aside for 00:00 is already Reserved.
+    pin_clock(monkeypatch, dt.datetime(2026, 10, 14, 21, 30, tzinfo=dt.UTC))
+    table = make_table("1", zone=make_zone())
+    hold = make_hold(table, starts_in=30, ref="after", label="Luis")
+    row = table_row(table)
+    assert row["status"] == "reserved"
+    assert (row["hold"]["label"], row["hold"]["held_from"]) == ("Luis", hold.held_from)
+
+
+def test_a_reservation_of_the_first_hour_after_midnight_is_shown_before_its_table_is_reserved(monkeypatch):
+    # An open plan turns the table Reserved by its own clock, from the reservation it already has: at 22:30 it needs
+    # the one of 00:30, which reserves its table before midnight; the one of 01:00 is another day's.
     pin_clock(monkeypatch, dt.datetime(2026, 10, 14, 20, 30, tzinfo=dt.UTC))
     zone = make_zone()
-    tonight, after = make_table("1", zone=zone), make_table("2", zone=zone)
+    tonight, after, later = (make_table(number, zone=zone) for number in "123")
     make_hold(tonight, starts_in=60, ref="tonight", label="Ana")
     make_hold(after, starts_in=120, ref="after", label="Luis")
-    assert (table_row(tonight)["hold"]["label"], table_row(after)["hold"]) == ("Ana", None)
+    make_hold(later, starts_in=150, ref="later", label="Bea")
+    assert (table_row(tonight)["hold"]["label"], table_row(after)["hold"]["label"]) == ("Ana", "Luis")
+    assert (table_row(after)["status"], table_row(later)["hold"]) == ("available", None)
+
+
+def test_just_after_midnight_the_reservation_of_the_same_hour_tomorrow_is_not_shown(monkeypatch):
+    # 00:10 in Madrid: «00:30» on the plan can only be tonight's, never the one of the next night.
+    pin_clock(monkeypatch, dt.datetime(2026, 10, 14, 22, 10, tzinfo=dt.UTC))
+    zone = make_zone()
+    now, evening, tomorrow = (make_table(number, zone=zone) for number in "123")
+    make_hold(now, starts_in=20, ref="now", label="Ana")
+    make_hold(evening, starts_in=21 * 60, ref="evening", label="Luis")
+    make_hold(tomorrow, starts_in=24 * 60 + 20, ref="tomorrow", label="Bea")
+    assert (table_row(now)["hold"]["label"], table_row(evening)["hold"]["label"]) == ("Ana", "Luis")
+    assert table_row(tomorrow)["hold"] is None
 
 
 def test_a_reservation_of_another_day_or_already_over_is_not_shown():

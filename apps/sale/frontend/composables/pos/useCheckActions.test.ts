@@ -1,9 +1,10 @@
 import { toastError } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { EMPLOYEE } from '../../__tests__/mount-sale';
 import { answers, asks, CHECK, freshEachTest, setup } from '../../__tests__/till';
-import { product, refused } from '../../components/pos/__tests__/fixtures';
+import { order, product, refused } from '../../components/pos/__tests__/fixtures';
+import { shortTime } from '../../components/pos/till';
 import { CURRENT_CHECK_KEY } from './useCurrentCheck';
 
 freshEachTest();
@@ -29,6 +30,35 @@ describe('useTill: the check', () => {
     expect(s.till().order.value).toBeNull();
     expect(s.till().orderId.value).toBeNull();
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
+  });
+
+  it('parked without saying a title, it keeps its own; the time is for one that has none', async () => {
+    const s = await setup();
+    s.reply(order({ id: 'o1', version: 1, label: 'Table 6' }));
+    await s.till().addProduct(product({ id: 'p1' }), null);
+    expect(s.till().title.value).toBe('Table 6');
+    await s.till().park();
+    expect(s.calls().at(-1)).toEqual(['/set_label', { order_id: 'o1', label: 'Table 6' }]);
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 14, 13, 7) });
+    try {
+      s.reply(order({ id: 'o2', version: 1, label: '' }));
+      await s.till().addProduct(product({ id: 'p1' }), null);
+      await s.till().park();
+      expect(s.calls().at(-1)).toEqual(['/set_label', { order_id: 'o2', label: shortTime(new Date(), 'en') }]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a title just typed is the check’s before the hub answers; refused, it is the old one again', async () => {
+    const s = await setup();
+    s.reply(order({ id: 'o1', version: 1, label: 'Table 6' }));
+    await s.till().addProduct(product({ id: 'p1' }), null);
+    s.net.onApi(() => new Response('Bad gateway', { status: 502 }));
+    const saving = s.till().rename('Ana');
+    expect(s.till().title.value).toBe('Ana');
+    await saving;
+    expect(s.till().title.value).toBe('Table 6');
   });
 
   it('a refused park keeps the check on screen', async () => {

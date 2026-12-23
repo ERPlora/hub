@@ -407,7 +407,7 @@ cliente, «Mejores clientes» dice «Ningún documento con cliente en este perio
 | Vacío | «Aún no hay facturas.» / «Aún no hay presupuestos.» / «Aún no hay series…» (o «Sin resultados» con búsqueda o filtro), con **+** si puede crear. |
 | Error | El aviso de la tabla con «Reintentar»; un rechazo de una ventana sale dentro de ella, junto a su campo si es de un campo, y el de la hoja de un presupuesto o de una factura, encima de ella y bajo su fila, su bloque o su campo. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
-| App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
+| App inactiva (`app_inactive`) | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 ## Cambios sin guardar en Android

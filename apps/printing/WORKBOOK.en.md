@@ -239,7 +239,7 @@ settings." with "Retry"; when saving, "Could not save the settings." with the re
 role whose printer it refuses (PRINTING-F06).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:426bcc39c9e1 -->
+<!-- from WORKBOOK.md sha256:058214f5d50b -->
 
 | State | What the person sees |
 |---|---|
@@ -247,7 +247,7 @@ role whose printer it refuses (PRINTING-F06).
 | Empty | Printers: "No printers yet. Add the one at your till by its address."; Devices: "No device prints yet. Set up the one next to the printers from that device."; Queue: "No print jobs."; the state of printing, "All clear: nothing is waiting in the queue.". |
 | Error | The warning of its screen with "Retry"; a refused action shows in its window, next to its field, or in a notice. |
 | Reconnecting | What is drawn stays; a strip warns "Reconnecting…" until the connection comes back. |
-| App inactive | "Printing is not active in this business." |
+| App inactive | "This app is not available in this business" (BASE-F26) |
 | No permission | What they cannot do does not appear (in Devices, neither "Print from this device", nor "Edit", nor "Retire"); the settings, by its address, "No access" (BASE-F118). |
 
 ## Unsaved changes on Android

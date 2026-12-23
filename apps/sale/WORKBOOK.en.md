@@ -289,7 +289,7 @@ settings…"; error: "Could not load settings." with "Retry"; without permission
 by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:804af896410f -->
+<!-- from WORKBOOK.md sha256:80200a69d3ce -->
 
 | State | What the person sees |
 |---|---|
@@ -298,7 +298,7 @@ by its address, "No access" (BASE-F118).
 | Error | The notice with "Retry"; an action's refusal shows inside its sheet or window, next to its field. |
 | Reconnecting | What is painted stays; a band warns "Reconnecting…" until the connection is back. It shows as soon as the device loses its network or the live connection drops; in **Sell**, above the grid of articles. |
 | No connection (Sell) | What is tapped and does not reach the server (an article, "Charge" with the order still to send, a change to the check) does nothing and says so: "Could not connect to the server. Check your connection and try again in a few seconds.". Once the connection is back, the check is as it was. |
-| App inactive (`app_inactive`) | "This app is not active in this business". |
+| App inactive (`app_inactive`) | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not show: without the permission to charge, the foot of the check has no "Charge" and its lines are not marked to charge them apart, and the check is built, sent to the kitchen and parked for someone else to charge; if their role changes with **Sell** open, "Charge" goes at once. If it arrives through another door, or the charge window was already open when their role changed, the notice names the permission by what its switch in the role says, "You don't have permission to “Take payments”.", with no "Retry", and goes as soon as they are given it back. What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
 
 ## Unsaved changes on Android
@@ -433,7 +433,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:4424ca5ed3f6 -->
+<!-- from WORKBOOK.md sha256:a3f67e514784 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -442,7 +442,7 @@ Steps:
 1. In the **Charge** sheet, press "Split the payment". "Remaining" appears at the top.
 2. Choose a method: the "Amount for this payment" (in cash, "Tendered") already shows all that is left.
    To charge only part of it, or if more cash is handed over, type another amount, which replaces the one
-   shown. Press "Add this payment".
+   shown. Press "Add this payment": a double tap takes a single payment.
    If the cash payment carries a tip, it comes out of what is tendered and the rest pays the check.
 3. The payments taken show in "Payments taken"; the ✕ removes one and tapping one brings it back to the keypad to
    change it.
@@ -840,7 +840,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:e779b963d4d9 -->
+<!-- from WORKBOOK.md sha256:aec3b35ef64e -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -848,8 +848,9 @@ Screen: Open checks
 Steps:
 1. With a check in progress, press the pause button ("Park this check") or, in **Open checks**, "Park
    this check".
-2. In "Park check" the title comes with the time; change it if you like ("e.g. Ana — terrace") and
-   confirm: "Parked as “…”" shows and the screen is left empty, of customer too.
+2. "Park check" brings the title the check already has ("Table 6", or the one it was given) or, if it has
+   none, the time; change it if you like ("e.g. Ana — terrace") and confirm: "Parked as “…”" shows and the
+   screen is left empty, of customer too.
 3. To resume it, open **Open checks** (ticket icon with the number of checks) and tap its row; its
    customer comes back with it.
 4. If there is another check in front with lines and no table, it asks "You have a check in progress":
@@ -861,7 +862,8 @@ Steps:
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
 once (TABLE-F32).
-Out: the check stays open with its title; parking never voids it.
+Out: the check stays open with its title, the same in **Open checks** and on the printed bill
+(SALE-F21); parking never voids it nor changes its title unless someone edits it.
 If it fails: "The check could not be parked. It is still on screen.". With "Allow parked checks" off
 there is no park button anywhere. If its customer's card cannot be read, "The check's customer could not be
 read. Choose them again if the sale needs one." and the check stays as it was.
@@ -899,7 +901,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:8b23c76c6f93 -->
+<!-- from WORKBOOK.md sha256:bc032db8edaf -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -914,7 +916,7 @@ Steps:
    zone: while it searches no tab is marked, and tapping one clears the search. The tables are tiles that
    draw each table as the floor plan does, with its shape, its chairs and the floor plan's colours
    (Available green, Occupied blue, Reserved yellow, Blocked grey), with the number, the zone, the seats
-   ("4 pax"), the state and, if it has one, today's reservation ("Marta · 21:00"). With no tables:
+   ("4 pax"), the state and, if it has one, the reservation the floor plan shows ("Marta · 21:00"). With no tables:
    "There are no tables yet. Set them up in Tables → Floor plan.". With Online orders active and the
    permission to see its orders, the table where an order a customer sent from its QR waits carries the
    QR mark at the corner of its drawing ("Order to accept"), and the drawing blinks until someone taps it

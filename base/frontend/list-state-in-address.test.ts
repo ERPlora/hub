@@ -1,8 +1,8 @@
 // What a list's screen chooses over its rows (their state, the period, the day, the month, whose) is part of its
 // address, like its search and its filters: a reload, Back or a link must not lose it. The table keeps its own there
 // (`route-query`); a choice of the screen beside it keeps its value with `useAddressChoice` or `useAddressValue`. A
-// screen whose list reads a choice out of a ref of the page fails here, and so does a report without a table whose
-// segment (the period of the revenue) is read out of one.
+// screen whose list reads a choice out of a ref of the page fails here, also when a composable asks for that list, and
+// so does a report without a table whose segment (the period of the revenue) is read out of one.
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'vue/compiler-sfc';
@@ -13,6 +13,10 @@ import { bare, findingsByApp, hubFrontends, scriptBlocks } from './__tests__/fro
 const READS = ['useServerTable', 'useLive', 'useLiveList', 'useLiveAllRows'];
 /** What a ref bound to these is not a choice of the screen: what the person types, or the table's own state. */
 const NOT_CHOICES = ['ion-input', 'ion-textarea', 'ion-searchbar', 'DataTable'];
+/** What asks for the rows of a table a page at a time: a composable with one of these is the state of a list. */
+const LIST_READS = /\b(useServerTable|useLiveList)\(/;
+/** In a composable no template says which ref the person types in: the search goes by its name. */
+const TYPED_IN_COMPOSABLES = ['search'];
 const ELEMENT = 1;
 const DIRECTIVE = 7;
 
@@ -68,20 +72,23 @@ function choicesRead(node: ts.Node, constants: Map<string, ts.Expression>, seen:
   else choicesRead(init, constants, seen, found);
 }
 
-/** What a component's reads and which of the refs they read are choices: with a table that keeps its state in the
- *  address, its list's, but not what is typed; without one, what a page's segment picks and hands by itself to a
- *  composable (a report's own read): one that only opens a part of the screen reaches none. `null`, nothing to look at. */
+/** A component whose table keeps its state in the address, or a composable that asks for a list. */
+const holdsAList = (text: string, name: string): boolean => (name.endsWith('.vue') ? /[\s:]route-query\b/ : LIST_READS).test(text);
+
+/** What a file's reads and which of the refs they read are choices: where a list is held, its list's, but not what is
+ *  typed; in a page without one, what its segment picks and hands by itself to a composable (a report's own read): one
+ *  that only opens a part of the screen reaches none. `null`, nothing to look at. */
 function lookedAt(text: string, name: string): { reads: (call: string) => boolean; choice: (ref: string) => boolean; byItself: boolean } | null {
-  if (/[\s:]route-query\b/.test(text)) {
-    const exempt = name.endsWith('.vue') ? boundTo(NOT_CHOICES, text) : new Set<string>();
+  if (holdsAList(text, name)) {
+    const exempt = name.endsWith('.vue') ? boundTo(NOT_CHOICES, text) : new Set(TYPED_IN_COMPOSABLES);
     return { reads: (call) => READS.includes(call), choice: (ref) => !exempt.has(ref), byItself: false };
   }
   const picked = /(^|\/)pages\/[^/]+\.vue$/.test(name) ? boundTo(['ion-segment'], text) : new Set<string>();
   return picked.size > 0 ? { reads: (call) => /^use[A-Z]/.test(call), choice: (ref) => picked.has(ref), byItself: true } : null;
 }
 
-/** The lines where a component whose table keeps its state in the address, or a report with a segment, declares a choice
- *  its reads take out of a ref. */
+/** The lines where a component or a composable that holds a list, or a report with a segment, declares a choice its
+ *  reads take out of a ref. */
 export function choicesOutOfTheAddress(text: string, name: string): number[] {
   const looked = lookedAt(text, name);
   if (!looked) return [];
@@ -130,6 +137,12 @@ describe('guardrail: what a list’s screen chooses over its rows is in its addr
     expect(choicesOutOfTheAddress(screen(another), 'a.vue')).toEqual([2]);
     const first = ['const period = shallowRef<Period>(PERIODS[0]);', 'useServerTable({ filters: () => ({ period: period.value }) });'];
     expect(choicesOutOfTheAddress(screen(first), 'a.vue')).toEqual([2]);
+  });
+
+  it('finds one in the composable that asks for the list, but not the search typed there nor a composable without a list', () => {
+    const order = ["const order = ref<Order>('newest');", "const search = ref('');", 'const query = computed(() => ({ order: order.value, search: search.value }));'];
+    expect(choicesOutOfTheAddress([...order, 'useLiveList(OP, () => query.value, () => windows);'].join('\n'), 'useInbox.ts')).toEqual([1]);
+    expect(choicesOutOfTheAddress([...order, 'useLive(OP, () => query.value);'].join('\n'), 'useInbox.ts')).toEqual([]);
   });
 
   it('not one kept in the address, the table’s filters, a toggle, nor a ref the list does not read', () => {
