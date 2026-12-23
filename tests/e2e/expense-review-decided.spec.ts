@@ -20,6 +20,8 @@ const DUPLICATE = 'Posible duplicado';
 const ROOM = 8;
 
 appsOnForTheFile(['invoice', 'expense']);
+// Each test signs in and captures its screen at the three sizes.
+test.describe.configure({ timeout: 300_000 });
 
 /** An invoice of 100 € at 21 % from `supplier`, written straight in the database with its reading's `failure`; a
  *  confirmed one takes the next number of 1990's register. Returns its id. */
