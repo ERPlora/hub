@@ -12,6 +12,7 @@ import { toastError, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
 import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -27,10 +28,12 @@ const canManage = computed(() => session.can('task.manage_project'));
 const canAdd = computed(() => session.can('task.add'));
 
 const detail = useLive('task.project.detail', () => ({ id: props.projectId }));
+const { removingHere, removing } = useRemovedHere(() => props.projectId);
 const table = useServerTable({ sort: '-created_at' });
 const tasks = useLiveList('task.task.list', () => ({ project_id: props.projectId, sort: table.query.value.sort as TaskSort }), () => table.windows.value);
 const project = computed(() => (detail.data.value?.id === props.projectId ? detail.data.value : undefined));
-const gone = computed(() => detail.error.value?.code === 'not_found');
+/** Deleted from this sheet, the notice that the project is gone is that deletion. */
+const gone = computed(() => detail.error.value?.code === 'not_found' && !removingHere.value);
 
 const update = useCommand('task.project.update');
 const createTask = useCommand('task.task.create');
@@ -121,8 +124,9 @@ async function addTask(): Promise<void> {
 
 async function confirmDelete(): Promise<void> {
   if (!project.value) return;
+  const { id } = project.value;
   try {
-    await remove.run({ id: project.value.id });
+    await removing(() => remove.run({ id }));
   } catch {
     return; // The dialog says why.
   }
