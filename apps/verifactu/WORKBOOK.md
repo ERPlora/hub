@@ -303,7 +303,7 @@ Avisos de la pantalla: el resultado de cada acción en una franja arriba (verde 
 | Vacío | El texto propio de cada tabla (o «Sin resultados» con búsqueda o filtro). |
 | Error | El aviso de la tabla con «Reintentar»; un rechazo de una acción sale encima de sus botones. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
-| App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
+| App inactiva (`app_inactive`) | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 ## Flujos

@@ -302,7 +302,7 @@ they type its address, they see "No access" (BASE-F118). Loading: "Loading setti
 settings could not be loaded." with "Retry", never the factory values as if they were the business's.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:d89cd0a8f12d -->
+<!-- from WORKBOOK.md sha256:9ec644f192ad -->
 
 | State | What the person sees |
 |---|---|
@@ -310,7 +310,7 @@ settings could not be loaded." with "Retry", never the factory values as if they
 | Empty | Products: "No products"; Movements: "No movements yet. They appear when you use Receive stock or Count stock on a product in Products, and with every sale."; Categories: "No categories."; Dashboard: "No products in low stock.". With a search or filters with no result, the table says that nothing matches. |
 | Error | Dashboard: "Inventory metrics could not be loaded."; Settings: "The settings could not be loaded."; the tables, their notice with "Retry". A refusal of an action shows in its window, next to its field, or in a notice that floats, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…" until the connection comes back. |
-| App inactive | "This app is not active in this business" instead of the figures and the table. |
+| App inactive | "This app is not available in this business" (BASE-F26) instead of the screen. |
 | No permission | What it cannot do does not appear (neither **+**, nor import or export, nor the stock actions, nor the switch: "Yes"/"No"); Settings does not show and its address says "No access" (BASE-F118); if it loses the permission with Settings open, the fields lock with "You do not have permission to change these settings. Ask an administrator if you need it.". |
 
 ## Unsaved changes on Android

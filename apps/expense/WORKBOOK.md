@@ -179,7 +179,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
 | Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar» y en la lista lleva la marca «Sin datos de factura». |
 | Otra moneda | El documento está en una moneda que no es la del negocio: la revisión dice «Este documento está en USD» (la suya) y «Escribe sus importes en EUR: los que te cobró el banco.» (la del negocio). La lectura deja vacíos sus importes y el gasto queda «Por revisar». |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». En el Panel, quien no ve las cifras del negocio tiene «No tienes permiso para ver las cifras del negocio» y «El balance está oculto, no vale cero.» en lugar del periodo, las cifras, el gráfico y los desgloses, nunca ceros, y sigue viendo «Por revisar», «Sin datos de factura» y los últimos por revisar. |
 
 ## Flujos
@@ -304,7 +304,9 @@ Pasos:
    página tiene su propia dirección: con **Copiar enlace**, en la barra, se manda a otra persona, que la abre tal cual si
    puede ver los gastos.
 2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. En una línea de IVA, el IVA
-   se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano. El tipo de IVA y el
+   se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano. Lo mismo el total: con
+   líneas de IVA es la suma de bases y cuotas menos la retención mientras no se escriba a mano, y un total
+   escrito que no cuadra con ellas saca «El total no cuadra» con el que dan las líneas. El tipo de IVA y el
    % de retención se escriben con coma o con punto («5,2» es el 5,2 %) y se enseñan como el resto de
    cifras del idioma («21», «5,2»).
 3. Pulsa «Confirmar», o Intro en un campo de texto. El gasto recibe su número de registro, el siguiente

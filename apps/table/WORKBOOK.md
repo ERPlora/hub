@@ -279,7 +279,7 @@ administrador).
 | Ajustes | «Cargando…» | — | Por campo (422) y encima del formulario |
 
 En todas: «Reconectando…» mientras se recupera la conexión en vivo (lo pintado se queda), «Esta app
-no está activa en este negocio» y «No tienes permiso».
+no está disponible en este negocio» (BASE-F26) y «No tienes permiso».
 
 ## Cambios sin guardar en Android
 

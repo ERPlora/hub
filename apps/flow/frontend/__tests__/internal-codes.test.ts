@@ -45,6 +45,8 @@ describe('internal codes on a screen of Automations', () => {
   it('finds the path of a datum, also one of two parts', () => {
     expect(internalCodesIn('«Citas» pone una condición en «input.by_customer»: dale otro valor', NAMES)).toEqual(['input.by_customer']);
     expect(internalCodesIn('Total of steps.s2.total', NAMES)).toEqual(['steps.s2.total']);
+    // A screen without a word for a name writes it with a capital letter.
+    expect(internalCodesIn('Sale de un paso anterior que no ha corrido: Steps.s1.name, Input.total', NAMES)).toEqual(['Steps.s1.name', 'Input.total']);
     expect(internalCodesIn('El paso 1 lee «secret.SHOP_TOKEN»', NAMES)).toEqual(['secret.SHOP_TOKEN']);
     expect(internalCodesIn('write {{secret.NAME}} in its place', NAMES)).toEqual([]);
   });
