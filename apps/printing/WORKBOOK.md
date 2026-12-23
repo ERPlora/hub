@@ -799,7 +799,7 @@ Implicados: PRINTING-F03, PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21
 
 ### PRINTING-F19 Ver el estado de una impresora
 Estado: hecho
-Actor: administrador, responsable, empleado
+Actor: administrador, responsable; el empleado, desde el asistente
 Pantalla: Impresoras
 Pasos:
 1. La columna «Estado» de cada impresora dice «Lista», «Esperando», «Con errores» o «Inactiva», con
@@ -905,7 +905,7 @@ PRINTING-F18, PRINTING-F26
 
 ### PRINTING-F23 Probar el cajón de una impresora
 Estado: hecho
-Actor: administrador, responsable, empleado
+Actor: administrador, responsable; el empleado, desde el asistente
 Pantalla: Impresoras, Asistente
 Pasos:
 1. Pulsa «Probar el cajón» en la fila de la impresora de tiques a la que está conectado el cajón, o pídeselo al

@@ -38,7 +38,7 @@ Quién la usa:
 
 - El **propietario**, el **administrador** y el **responsable** crean y cambian tarifas, precios y
   reglas, eligen la tarifa general y desactivan lo que ya no vale.
-- El **empleado** ve las tarifas y las reglas y consulta precios.
+- El **empleado** no abre sus pantallas (por su dirección, «Sin acceso» (BASE-F118)); Pedidos de venta y el asistente le dicen los precios.
 
 ## Referencia adoptada
 
@@ -148,7 +148,7 @@ de clientes y la vigencia.
 - Acciones de fila: **Abrir** (también pulsando la fila), **Editar**, **Hacer general** (en el menú «⋮»;
   solo en una activa, sin grupo, en la divisa del negocio y que no lo sea; pide confirmación),
   **Desactivar** (en el menú «⋮»; pide confirmación; no en la general), **Activar** (en las inactivas) y **Borrar** (en
-  el menú «⋮»; pide confirmación; no en la general). El empleado solo ve **Abrir**.
+  el menú «⋮»; pide confirmación; no en la general).
 
 #### Reglas de descuento
 
@@ -163,7 +163,7 @@ lo último en salir son el valor y a qué se aplica.
 
 - **+** abre **Nueva regla de descuento** (PRICING-F10).
 - Acciones de fila: **Editar** (también pulsando la fila), **Desactivar** (pide confirmación) o
-  **Activar** (en las inactivas), y **Borrar** (en el menú «⋮»; pide confirmación). El empleado no tiene acciones.
+  **Activar** (en las inactivas), y **Borrar** (en el menú «⋮»; pide confirmación).
 
 Una regla se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
 también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
@@ -240,7 +240,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 
 ### PRICING-F01 Ver las tarifas
 Estado: hecho (servidor y pantalla)
-Actor: propietario, administrador, responsable, empleado, asistente
+Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifas
 Pasos:
 1. Abre **Tarifas** en el menú: en la pestaña **Tarifas**, las listas de precios activas.
@@ -320,7 +320,7 @@ Implicados: ninguno
 
 ### PRICING-F06 Ver los precios de una tarifa
 Estado: hecho (servidor y pantalla)
-Actor: propietario, administrador, responsable, empleado, asistente
+Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifa (detalle)
 Pasos:
 1. Pulsa una tarifa en la tabla: se abre su detalle.
@@ -382,7 +382,7 @@ Implicados: ninguno
 
 ### PRICING-F09 Ver las reglas de descuento
 Estado: hecho (servidor y pantalla)
-Actor: propietario, administrador, responsable, empleado, asistente
+Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
 1. En **Tarifas**, pulsa la pestaña **Descuentos**: las reglas de descuento activas.

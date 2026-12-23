@@ -815,9 +815,9 @@ anybody could pretend to be the till.
 Involved: PRINTING-F03, PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21, PRINTING-F22, BASE-F57
 
 ### PRINTING-F19 See the state of a printer
-<!-- from WORKBOOK.md sha256:51b3bb8a3a82 -->
+<!-- from WORKBOOK.md sha256:bbcbb9379453 -->
 Status: done
-Actor: administrator, manager, employee
+Actor: administrator, manager; the employee, from the assistant
 Screen: Printers
 Steps:
 1. The "Status" column of each printer says "Ready", "Waiting", "With errors" or "Inactive", with
@@ -924,9 +924,9 @@ Involved: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, 
 PRINTING-F18, PRINTING-F26
 
 ### PRINTING-F23 Test the drawer of a printer
-<!-- from WORKBOOK.md sha256:51a7fcc6641c -->
+<!-- from WORKBOOK.md sha256:1558b16effb2 -->
 Status: done
-Actor: administrator, manager, employee
+Actor: administrator, manager; the employee, from the assistant
 Screen: Printers, Assistant
 Steps:
 1. Press "Test the drawer" on the row of the receipt printer the drawer is connected to, or ask the assistant ("test

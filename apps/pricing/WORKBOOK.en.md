@@ -8,7 +8,7 @@ the lowest, with the best discount. Today the assistant and the API ask for it; 
 price.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:81066b3fa15a -->
+<!-- from WORKBOOK.md sha256:cba6c75ca9d8 -->
 
 Price Lists keeps **other prices** for your products and services and the **automatic discounts**:
 
@@ -31,7 +31,7 @@ Who uses it:
 
 - The **owner**, the **administrator** and the **manager** create and change price lists, prices and
   rules, choose the general price list and deactivate what no longer applies.
-- The **employee** sees the price lists and the rules and looks up prices.
+- The **employee** does not open its screens (by its address, "No access" (BASE-F118)); Sales orders and the assistant tell them the prices.
 
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:6c8a73c0e040 -->
@@ -128,7 +128,7 @@ leaves the screen without going through the tabs. On changing tab, the table lef
 filters and its page.
 
 #### Price lists
-<!-- from WORKBOOK.md sha256:4099dd2e39ca -->
+<!-- from WORKBOOK.md sha256:9bccb0bc2b98 -->
 
 **Price lists**: search box "Search code or name…", columns **Name** (with the tag
 **General** if it is the general price list), **Code**, **Currency**, **Customer group** ("Everybody" if it is
@@ -147,11 +147,10 @@ customer group and the validity last.
 - Row actions: **Open** (also by tapping the row), **Edit**, **Make general** (in the "⋮" menu;
   only on an active one, without a group, in the business's currency and that is not general yet; asks for
   confirmation), **Deactivate** (in the "⋮" menu; asks for confirmation; not on the general one), **Activate** (on the
-  inactive ones) and **Delete** (in the "⋮" menu; asks for confirmation; not on the general one). The employee only
-  sees **Open**.
+  inactive ones) and **Delete** (in the "⋮" menu; asks for confirmation; not on the general one).
 
 #### Discount rules
-<!-- from WORKBOOK.md sha256:d4cb91248f20 -->
+<!-- from WORKBOOK.md sha256:770427828ed1 -->
 
 **Discount rules**: search box "Search code or name…", columns **Name**, **Code**, **Type**
 (Percentage, Amount per unit, Buy X, get Y, Tiered), **Value** ("10%", "€0.50 per
@@ -164,8 +163,7 @@ fit, the value and what it applies to are the last to leave.
 
 - **+** opens **New discount rule** (PRICING-F10).
 - Row actions: **Edit** (also by tapping the row), **Deactivate** (asks for confirmation) or
-  **Activate** (on the inactive ones), and **Delete** (in the "⋮" menu; asks for confirmation). The employee has no
-  actions.
+  **Activate** (on the inactive ones), and **Delete** (in the "⋮" menu; asks for confirmation).
 
 A rule opens in a window over the list, with its own address: on a reload or when its link is opened, also in
 another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
@@ -245,9 +243,9 @@ With the window as it opened, Back closes it without asking (BASE-F05); the curr
 | PRICING-F17 | Delete a discount rule | done |
 
 ### PRICING-F01 See the price lists
-<!-- from WORKBOOK.md sha256:8d537ec7d5d3 -->
+<!-- from WORKBOOK.md sha256:b3b31343560d -->
 Status: done (server and screen)
-Actor: owner, administrator, manager, employee, assistant
+Actor: owner, administrator, manager, assistant
 Screen: Price Lists
 Steps:
 1. Open **Price Lists** in the menu: in the **Price lists** tab, the active price lists.
@@ -331,9 +329,9 @@ deactivating it.", "That price list is already deactivated.", "That price list i
 Involved: none
 
 ### PRICING-F06 See the prices of a price list
-<!-- from WORKBOOK.md sha256:052ed7abf0d8 -->
+<!-- from WORKBOOK.md sha256:bccc778dbd1f -->
 Status: done (server and screen)
-Actor: owner, administrator, manager, employee, assistant
+Actor: owner, administrator, manager, assistant
 Screen: Price list (detail)
 Steps:
 1. Tap a price list in the table: its detail opens.
@@ -396,9 +394,9 @@ table.
 Involved: none
 
 ### PRICING-F09 See the discount rules
-<!-- from WORKBOOK.md sha256:2e2de5ba2ceb -->
+<!-- from WORKBOOK.md sha256:debe34d1f5fa -->
 Status: done (server and screen)
-Actor: owner, administrator, manager, employee, assistant
+Actor: owner, administrator, manager, assistant
 Screen: Price Lists (Discounts tab)
 Steps:
 1. In **Price Lists**, tap the **Discounts** tab: the active discount rules.
