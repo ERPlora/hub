@@ -489,3 +489,11 @@ export function cleanSales(): void {
     ].join('; '),
   );
 }
+
+/** «Add» of the menu's sheet, once the options of the dishes picked have been read (with Modifiers on): until then it
+ *  points at the dish that waits and adds nothing. */
+export async function addTheMenu(sheet: Locator): Promise<void> {
+  await expect(sheet.locator('[data-testid^=pos-menu-dish-options-loading-]')).toHaveCount(0);
+  await sheet.locator('[data-testid=pos-menu-add]').click();
+  await expect(sheet).toBeHidden();
+}
