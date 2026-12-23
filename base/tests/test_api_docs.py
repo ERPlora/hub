@@ -9,7 +9,6 @@ document is not given. It is built from the hub's own API (django-ninja), so it 
 import json
 
 import pytest
-from live.assistant import description
 from live.models import OutboxEvent
 from live.operations import registry as operation_registry
 
@@ -109,19 +108,6 @@ class TestTheDocument:
         assert {app["id"] for app in answer["apps"]} == {tag for op in operations for tag in op["tags"]}
         tasks = document["paths"]["/api/task/tasks"]["get"]
         assert tasks["description"] == operation_registry["task.task.list"].ai["description"]
-
-    def test_a_call_whose_operation_instructs_the_assistant_says_what_it_does(self, client, olga):
-        paths = self.document(client)["document"]["paths"]
-        assert paths["/api/email_inbox/conversations/detail"]["get"]["description"] == (
-            "One email conversation, named by its id, its contact, its customer card or its subject: its account, its "
-            "customer card, who has it, its status and its view."
-        )
-        assert paths["/api/email_inbox/messages/retry"]["post"]["description"] == (
-            "Sends again an email sent from the Hub that did not leave: it goes back to the queue. One that left, or "
-            "that did not start in the Hub, is refused."
-        )
-        told = description(operation_registry["email_inbox.conversation.detail"])
-        assert told.endswith("No tool of yours sends an email: the person sends it."), "the assistant keeps its own"
 
     def test_only_the_schemas_its_routes_use(self, client, olga):
         document = self.document(client)["document"]

@@ -17,6 +17,7 @@ person for its id», «Not an assistant tool») gives its route in ``api.py`` on
 import re
 
 import pytest
+from live.assistant import description
 from live.meta import all_live_app_configs
 from live.operations import registry
 
@@ -91,6 +92,20 @@ def test_no_call_is_described_with_instructions_for_the_assistant():
     assert described, "no call has a description: the scan is blind"
     told = {name: TOLD_TO_THE_ASSISTANT.findall(text) for name, text in described}
     assert {name: words for name, words in told.items() if words} == {}
+
+
+def test_a_call_whose_operation_instructs_the_assistant_says_what_it_does():
+    described = dict(calls_described())
+    assert described["email_inbox.conversation.detail"] == (
+        "One email conversation, named by its id, its contact, its customer card or its subject: its account, its "
+        "customer card, who has it, its status and its view."
+    )
+    assert described["email_inbox.message.retry"] == (
+        "Sends again an email sent from the Hub that did not leave: it goes back to the queue. One that left, or that "
+        "did not start in the Hub, is refused."
+    )
+    told = description(registry["email_inbox.conversation.detail"])
+    assert told.endswith("No tool of yours sends an email: the person sends it."), "the assistant keeps its own"
 
 
 def test_no_field_of_the_api_tells_how_to_say_it():
