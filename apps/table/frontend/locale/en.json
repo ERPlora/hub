@@ -76,7 +76,6 @@
       "mergeTitle": "Merge {number} with…",
       "pickFree": "Pick a free table",
       "pickOccupied": "Pick an occupied table",
-      "taken": "Another device has just taken that table. The floor plan has been refreshed.",
       "transferError": "Could not transfer the table",
       "mergeError": "Could not merge the tables",
       "summary": {

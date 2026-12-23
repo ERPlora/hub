@@ -555,7 +555,7 @@ If it fails: a failure on loading shows with "Retry".
 Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:26db80a0c10b -->
+<!-- from WORKBOOK.md sha256:f7b7940199dc -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -577,10 +577,12 @@ Out: the table check opened with its guests, the time and the server (announces:
 `table.session.opened`); its check in Sales (announces: `sale.order.opened`), with its customer if there
 is one (announces: `customer.order.linked`); the holds that already painted the table Reserved, spent
 according to whose party it is (TABLE-F28).
-If it fails: if another device has just taken it, "Another device has just taken that table. The floor
-plan has been refreshed." and the table is not seated. **Two servers who seat the same table at the
-same time leave a single check**: the second one gets that same warning. A blocked, deactivated or
-deleted table is not seated. Seating is done on the floor, with the party in front: an automation
+If it fails: the table is not seated and the notice says why, in the same words on the floor plan, in the
+assistant and in the API. If it is already occupied, "Occupied: another check is at this table.": **two
+servers who seat the same table at the same time leave a single check** and the second one gets that
+notice. If it is blocked, "Table out of service: it cannot be seated until it is unblocked.". If it is
+turned off, or its zone is, "That table is no longer in use: it is turned off, or its zone is.". A
+deleted table, "That table does not exist in this business.". Seating is done on the floor, with the party in front: an automation
 cannot do it.
 Involved: TABLE-F08, TABLE-F28, TABLE-F32, SALE-F19, FLOW-F12, BASE-F119
 
@@ -670,7 +672,7 @@ shows as when removing the table ("That check is not open…"). There is always 
 Involved: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Move the check to another table (transfer)
-<!-- from WORKBOOK.md sha256:5bd0c0ca19b8 -->
+<!-- from WORKBOOK.md sha256:e5fd2b7d7ea8 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -686,8 +688,8 @@ Steps:
 In: the origin check and the destination table.
 Out: the origin check "Transferred" and a new table check at the destination with the same Sales check
 (announces: `table.session.transferred`).
-If it fails: "Another device has just taken that table. The floor plan has been refreshed." if the
-destination is no longer free; "That check is not open…" if someone else already moved it.
+If it fails: if the destination is occupied, blocked or turned off, the same notice as when seating a
+party at it (TABLE-F10); "That check is not open…" if someone else already moved it.
 Involved: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Join the checks of two occupied tables (merge)

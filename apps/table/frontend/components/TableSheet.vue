@@ -146,7 +146,7 @@ const checkCustomer = computed<CustomerSnapshot | null>(() =>
 );
 
 const said = computed(() =>
-  refusedWith(refusal.value, refusal.value?.code === 'table.table_not_available' ? t('table.floor.taken') : refusal.value?.message || t('table.sheet.error')),
+  refusedWith(refusal.value, refusal.value?.message || t('table.sheet.error')),
 );
 
 async function attempt(work: () => Promise<unknown>, done = true): Promise<boolean> {

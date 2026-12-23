@@ -122,11 +122,11 @@ describe('TableSheet · a free or reserved table', () => {
     expect(s.sent().map((call) => call.body)).toEqual([{ table_id: 't1' }]);
   });
 
-  it('a table another device just took says so and stays open to pick another', async () => {
-    const taken = { error: { code: 'table.table_not_available', message: 'That table cannot be seated right now.' } };
-    const s = await sheet(tableRow(), { answers: { '/api/table/sessions/open': [409, taken] } });
+  it('a table that cannot be seated says why, in the words of the server, and stays open to pick another', async () => {
+    const refused = { error: { code: 'table.table_not_available', message: 'Table out of service.' } };
+    const s = await sheet(tableRow(), { answers: { '/api/table/sessions/open': [409, refused] } });
     await click(s.guest('quick-2'));
-    expect(s.el('error')?.textContent).toContain('Another device has just taken that table. The floor plan has been refreshed.');
+    expect(s.el('error')?.textContent).toContain('Table out of service.');
     expect(s.closed()).toBe(false);
   });
 
