@@ -33,6 +33,12 @@ describe('RecipientChips', () => {
     expect(words(m.find('to-label').element)).toBe('To');
   });
 
+  it('marks the chip of an address a send refused', async () => {
+    const m = await mountChips({ modelValue: [LUCIA, { address: 'owner@@example', name: '' }], refused: ['owner@@example'] });
+    expect(m.find('to-chip-0').classes()).not.toContain('ei-recipients__chip--refused');
+    expect(m.find('to-chip-1').classes()).toContain('ei-recipients__chip--refused');
+  });
+
   it('removes one with its cross, named by whom it removes', async () => {
     const m = await mountChips();
     const cross = m.find('to-chip-0-remove');
