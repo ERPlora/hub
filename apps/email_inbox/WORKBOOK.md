@@ -640,8 +640,10 @@ reintentar).
 Sale: el correo guardado y, tras el guardado, enviado por el servidor de la cuenta; avisos `email_inbox.message.sent`
 y, al acabar, `email_inbox.message.delivered` o `email_inbox.message.failed`.
 Si falla: si no se puede ni guardar (la cuenta pide revisar la contraseña, ya no se tiene acceso a ella, una dirección
-está mal escrita, y entonces dice cuál y la marca, o **Para** se ha quedado vacío, «Escribe a quién va.»), el redactor
-conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.», el motivo y **Reintentar**. Quien no ve los datos de
+está mal escrita, y entonces dice cuál y la marca, **Para** se ha quedado vacío, «Escribe a quién va.», o los adjuntos
+pasan de 25 MB entre todos, «Los adjuntos pueden pesar como mucho 25 MB.», pesen lo que pesen: el redactor los pesa
+antes de enviarlos), el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.», el motivo y
+**Reintentar**. Quien no ve los datos de
 contacto no ve las direcciones: su respuesta va a las que ya tenía, y una mal escrita se la dice enmascarada
 («a•••@gmail.com»). Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
 «Enviando…». Si el servidor lo rechaza, el correo dice «No enviado» con lo que dice el servidor (por ejemplo, que los

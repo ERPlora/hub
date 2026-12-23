@@ -17,6 +17,20 @@ function heldSave(answer: unknown) {
 
 const MENU = { id: 'f1', name: 'menu.pdf', content_type: 'application/pdf', size: 4, forwarded: false };
 
+const MB = 1024 * 1024;
+const TOO_HEAVY = 'The attachments may weigh 25 MB at most.';
+/** What the Hub answers a save whose body passes what its route reads. */
+const REQUEST_TOO_HEAVY = { error: { code: 'payload_too_large', message: 'The request may weigh 34 MB at most.' } };
+
+/** A file picked in the composer that weighs ``size`` bytes, without filling them. */
+function picked(name: string, size: number): File {
+  const file = new File(['x'], name, { type: 'application/pdf' });
+  Object.defineProperty(file, 'size', { value: size });
+  return file;
+}
+
+const kept = (size: number, forwarded: boolean) => ({ ...MENU, size, forwarded });
+
 describe('draftSave', () => {
   it('keeps a file off that was taken off while a save was on its way, and takes it off the Hub after', async () => {
     const save = heldSave(draftOut({ text: 'Hola, Lucía', version: 2, attachments: [MENU] }));
@@ -42,5 +56,35 @@ describe('draftSave', () => {
     await wait(10);
     expect(s.calls('discard').map((call) => call.body)).toEqual([{ id: 'd7' }]);
     expect(s.it.form.value.text).toBe('');
+  });
+
+  it('says the attachments may weigh 25 MB, without sending them, when the picked files weigh more', async () => {
+    const s = await replyDraft({ '/api/email_inbox/drafts/save': [413, REQUEST_TOO_HEAVY] }, draftOut());
+    s.it.addFiles([picked('planos.pdf', 27_298_820)]);
+    await wait(2100);
+    expect(s.it.state.value).toBe('failed');
+    expect(await s.it.send()).toBeNull();
+    expect([s.it.error.value, s.calls('save')]).toEqual([TOO_HEAVY, []]);
+  });
+
+  it('says the draft is kept again, without the refusal, once the heavy file is taken off', async () => {
+    const s = await replyDraft({}, draftOut());
+    s.it.addFiles([picked('planos.pdf', 27_298_820)]);
+    await wait(2100);
+    await s.it.send();
+    s.it.removeFile(s.it.files.value[0].key);
+    await wait(10);
+    expect([s.it.state.value, s.it.error.value, s.calls('save').length]).toEqual(['saved', '', 0]);
+  });
+
+  it.each([
+    ['keeps 25 MB to the byte', [kept(25 * MB - 1, false)], 1, 'saved', 1],
+    ['refuses a byte over 25 MB, counting the files the draft keeps', [kept(25 * MB - 1, false)], 2, 'failed', 0],
+    ['leaves the files of the email it forwards to the send, as the Hub does', [kept(25 * MB, true)], 1, 'saved', 1],
+  ])('%s', async (_case, attachments, size, state, saves) => {
+    const s = await replyDraft({}, draftOut({ attachments }));
+    s.it.addFiles([picked('nota.pdf', size)]);
+    await wait(2100);
+    expect([s.it.state.value, s.calls('save').length]).toEqual([state, saves]);
   });
 });

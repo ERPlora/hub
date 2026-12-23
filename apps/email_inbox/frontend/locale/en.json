@@ -155,7 +155,8 @@
       "forwardedDate": "Date: {date}",
       "forwardedSubject": "Subject: {subject}",
       "forwardedTo": "To: {addresses}",
-      "forwardSubject": "Fwd: {subject}"
+      "forwardSubject": "Fwd: {subject}",
+      "tooHeavy": "The attachments may weigh {mb} MB at most."
     },
     "compose": {
       "title": "New email",
