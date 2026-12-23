@@ -21,6 +21,7 @@ const MB = 1024 * 1024;
 const TOO_HEAVY = 'The attachments may weigh 25 MB at most.';
 /** What the Hub answers a save whose body passes what its route reads. */
 const REQUEST_TOO_HEAVY = { error: { code: 'payload_too_large', message: 'The request may weigh 34 MB at most.' } };
+const BROKEN = { error: { code: 'server_error', message: 'Something went wrong.' } };
 
 /** A file picked in the composer that weighs ``size`` bytes, without filling them. */
 function picked(name: string, size: number): File {
@@ -30,6 +31,16 @@ function picked(name: string, size: number): File {
 }
 
 const kept = (size: number, forwarded: boolean) => ({ ...MENU, size, forwarded });
+
+/** A change the Hub refuses with ``answer``, then undone: nothing is left unsaved. */
+async function refusedThenUndone(answer: [number, unknown], start = draftOut()) {
+  const s = await replyDraft({ '/api/email_inbox/drafts/save': answer }, start);
+  s.it.form.value.text = 'Hola, Lucía';
+  await wait(2100);
+  s.it.form.value.text = 'Hola';
+  await wait(10);
+  return s;
+}
 
 describe('draftSave', () => {
   it('keeps a file off that was taken off while a save was on its way, and takes it off the Hub after', async () => {
@@ -82,12 +93,26 @@ describe('draftSave', () => {
 
   it('still says the save failed when the draft kept is another one, even with nothing left unsaved', async () => {
     const changed = { error: { code: 'email_inbox.draft_changed', message: 'This draft was changed in another tab.' } };
-    const s = await replyDraft({ '/api/email_inbox/drafts/save': [409, changed] }, draftOut());
-    s.it.form.value.text = 'Hola, Lucía';
-    await wait(2100);
-    s.it.form.value.text = 'Hola';
-    await wait(10);
+    const s = await refusedThenUndone([409, changed]);
     expect([s.it.state.value, s.it.conflict.value]).toEqual(['failed', 'This draft was changed in another tab.']);
+  });
+
+  it('keeps why the draft came back from its way when a save that failed is undone', async () => {
+    const s = await refusedThenUndone([500, BROKEN], draftOut({ error: 'Mailbox full.' }));
+    expect([s.it.state.value, s.it.error.value]).toEqual(['saved', 'Mailbox full.']);
+  });
+
+  it('still says the save failed while an emptied draft could not be thrown away, tries again, and never sends it', async () => {
+    const s = await replyDraft({ '/api/email_inbox/drafts/discard': [500, BROKEN] }, draftOut());
+    s.it.form.value.text = '';
+    await wait(2100);
+    s.it.form.value.text = 'a';
+    await wait(10);
+    s.it.form.value.text = '';
+    await wait(2100);
+    expect([s.it.state.value, s.it.holding.value, s.calls('discard').length]).toEqual(['failed', true, 2]);
+    expect(await s.it.send()).toBeNull();
+    expect([s.it.error.value, s.calls('send')]).toEqual(['Something went wrong.', []]);
   });
 
   it.each([

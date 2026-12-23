@@ -84,9 +84,11 @@ function tooHeavy(d: Draft): ApiError {
   return new ApiError(422, 'invalid_payload', message);
 }
 
-/** Everything written was taken away: the draft kept is thrown away and nothing new is kept. */
+/** Everything written was taken away: the draft kept is thrown away and nothing new is kept. A draft the Hub did not
+ *  throw away is still the one kept: emptied here, it is unsaved, and the next change tries again. */
 async function dropBlank(d: Draft): Promise<boolean> {
   const was = d.base.value;
+  const before = { snapshot: d.snapshot.value, savedAt: d.savedAt.value };
   d.snapshot.value = keptNow(d);
   d.base.value = null;
   d.state.value = undefined;
@@ -95,10 +97,14 @@ async function dropBlank(d: Draft): Promise<boolean> {
   try {
     await d.client.api.call('email_inbox.draft.discard', { id: was.id });
     d.key.value = crypto.randomUUID();
+    return true;
   } catch (failure) {
+    d.base.value = was;
+    d.snapshot.value = before.snapshot;
+    d.savedAt.value = before.savedAt;
     refused(d, failure as ApiError);
+    return false;
   }
-  return true;
 }
 
 /** What a save says of the form: the addresses it may not show stay as they are while none is written. */
