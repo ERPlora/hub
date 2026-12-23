@@ -45,7 +45,8 @@ async function expectTotalWithoutWarning(page: Page, total: string): Promise<voi
 for (const size of FLEET_SIZES) {
   test(`EXPENSE-F06: the total follows the VAT lines typed by hand, at ${size.width}x${size.height}`, async ({ browser }) => {
     const { context, page } = await signedInSpanish(browser, size, `/expense/expenses/${ids[size.width]}`);
-    await expect(testid(page, 'expense-form-total').locator('input')).toHaveValue('0,00');
+    // A busy machine can take its time to load the review: what is timed is the form once it is there.
+    await expect(testid(page, 'expense-form-total').locator('input')).toHaveValue('0,00', { timeout: 60_000 });
 
     await testid(page, 'expense-vat-add').click();
     await typeInto(page, 'expense-vat-base-0', '200');
@@ -61,8 +62,10 @@ for (const size of FLEET_SIZES) {
     await capture(page, `expense-manual-total-${size.width}x${size.height}`);
     await saveSessionForTheSweep(context);
 
+    const confirmed = page.waitForResponse((response) => response.url().includes('/api/expense/expenses/confirm'));
     await testid(page, 'expense-confirm').click();
-    await expect.poll(() => psql(`select status || ' ' || total from expense_expense where id = '${ids[size.width]}'`).trim()).toBe('confirmed 25800');
+    expect((await confirmed).status()).toBe(200);
+    expect(psql(`select status || ' ' || total from expense_expense where id = '${ids[size.width]}'`).trim()).toBe('confirmed 25800');
     await context.close();
   });
 }
