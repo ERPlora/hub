@@ -22,7 +22,7 @@ from apps.table.queries.sessions import check_label, order_is_open, session_out
 from apps.table.queries.tables import seatable
 from apps.table.queries.floor import ended_orders, reserving_holds
 from base.queries.catalog_images import business_language
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 S = TableSession.Status
 #: The checks still alive: seated (open) or parked; Sales ending their check ends them.
@@ -46,7 +46,7 @@ SALE_UNAVAILABLE = _(
 
 def actor_label(ctx: OperationContext) -> str:
     """Who acts, as a colleague reads them (never by their address); the system's own label."""
-    return actor_name(ctx.actor)[:ACTOR_MAX_LENGTH]
+    return acting_name(ctx)[:ACTOR_MAX_LENGTH]
 
 
 def actor_id(ctx: OperationContext) -> str:
@@ -57,10 +57,8 @@ def actor_id(ctx: OperationContext) -> str:
     return str(pk if pk is not None else who)[:64]
 
 
-def _stamp(row, ctx: OperationContext, *, created: bool = False, by: str | None = None) -> None:
-    """Who last changed ``row`` (and made it, when ``created``): ``by``, the label already read for a batch of rows, or
-    whoever acts."""
-    row.updated_by = actor_label(ctx) if by is None else by
+def _stamp(row, ctx: OperationContext, *, created: bool = False) -> None:
+    row.updated_by = actor_label(ctx)
     if created:
         row.created_by = row.updated_by
 

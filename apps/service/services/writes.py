@@ -11,14 +11,14 @@ from live.operations import atomic
 from apps.service.models.settings import ACTOR_MAX_LENGTH
 from apps.tax.models import TaxCategory
 from apps.tax.queries.categories import held_categories
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 TAX_UNKNOWN = _("That tax category does not exist in Taxes or is deactivated.")
 
 
 def _actor(ctx: OperationContext) -> str:
     """Who acted, as a colleague reads it («Voided by …»): never their e-mail address."""
-    return actor_name(ctx.actor)[:ACTOR_MAX_LENGTH]
+    return acting_name(ctx)[:ACTOR_MAX_LENGTH]
 
 
 def _tidy(name: str) -> str:

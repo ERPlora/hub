@@ -14,7 +14,7 @@ from apps.expense.queries.settings import settings_row
 from apps.expense.schemas.settings import SettingsOut, SettingsPatchIn
 from apps.invoice.services.emails import NOT_A_SENDER
 from base import business_mail
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 NO_EMAIL = _("Write at least one email.")
 #: What starts the sending again: turning it on or changing its frequency.
@@ -111,7 +111,7 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     if RESTARTS & changes.keys():
         settings.sending_since = timezone.now() if settings.send_enabled else None
     if changes:
-        settings.updated_by = actor_name(ctx.actor)[:150]
+        settings.updated_by = acting_name(ctx)[:150]
         settings.save()
     # The first save is the business's decision even with the factory values: the row and its date are born.
     if changes or created:

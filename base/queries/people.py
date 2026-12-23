@@ -1,6 +1,7 @@
 """The business's people (``base.person.*``, ``base.hub_user.get``) and how a person is named in this hub."""
 
 import sys
+import weakref
 from collections.abc import Iterable
 from typing import Any
 
@@ -379,6 +380,21 @@ def actor_name(who) -> str:
     if hasattr(who, "get_username"):
         return face_in(current_business_scope(), who)
     return str(who)
+
+
+#: The name of whoever acts, by the context of the operation that read it (``acting_name``), while that context lives.
+_ACTING: dict[int, str] = {}
+
+
+def acting_name(ctx: OperationContext) -> str:
+    """:func:`actor_name` of whoever acts in ``ctx``, read once for the whole operation: creating ten services or
+    booking a year of weekly appointments signs every row with one read of Staff. The next operation brings its own
+    context and reads it again."""
+    key = id(ctx)
+    if key not in _ACTING:
+        _ACTING[key] = actor_name(ctx.actor)
+        weakref.finalize(ctx, _ACTING.pop, key, None)
+    return _ACTING[key]
 
 
 def actor_names(users: Iterable[Any]) -> dict[str, str]:

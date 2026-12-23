@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from django.apps import apps
 from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.context import OperationContext
 from live.operations import get as get_operation
 
@@ -23,7 +24,7 @@ from base.models import HubUser, Membership
 from base.models.approvals import Approval
 from base.models.profile import Profile
 from base.permissions import VIEW_HOME
-from base.queries.people import actor_name, face_name, own_name, team_name, team_names
+from base.queries.people import acting_name, actor_name, face_name, own_name, team_name, team_names
 from base.schemas.approvals import ApprovalIn, ApproversIn
 from base.schemas.people import PersonListIn
 from base.schemas.profile import PreferencesIn, ProfileUpdateIn
@@ -248,6 +249,20 @@ class TestWhoActed:
 
         assert [actor_name(ana), actor_name(olga)] == ["Ana Estilista QA", "Olga Ruiz"]
 
+    def test_whoever_acts_in_an_operation_is_read_from_staff_once(self, ana):
+        staff_record(ana)
+        business, ctx = connections[current_alias()], as_person(ana)
+        with CaptureQueriesContext(business) as first:
+            acting_name(ctx)
+        with CaptureQueriesContext(business) as again:
+            again_named = acting_name(ctx)
+        Member.objects.filter(user__username=ana.username).update(first_name="Anita")
+
+        assert (again_named, len(again.captured_queries)) == ("Ana Estilista QA", 0)
+        assert any('"staff_member"' in query["sql"] for query in first.captured_queries)
+        # The next operation, with its own context, reads the record as it is then.
+        assert acting_name(as_person(ana)) == "Anita Estilista QA"
+
     def test_a_name_of_their_own_in_my_profile_signs_what_they_do(self, ana, olga):
         Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
         Profile.objects.create(username=olga.username, first_name="Olguita")
@@ -406,22 +421,76 @@ def test_only_the_common_piece_names_a_person_of_the_team_from_their_account():
 WITHOUT_THE_RECORD = frozenset({"face_name", "preferred_name"})
 
 
+def _called(node: ast.Call) -> str:
+    """The name ``node`` calls, bare or through a module (``face_name(…)``, ``queries.people.face_name(…)``)."""
+    return node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
+
+
 def calls_without_the_record(source: str) -> list[int]:
-    """The lines of ``source`` that call a function of ``WITHOUT_THE_RECORD``, bare or through a module."""
+    """The lines of ``source`` that import or call a function of ``WITHOUT_THE_RECORD``: an import counts by itself,
+    since under another name (``import face_name as shown``) its calls no longer say what they call."""
     return [
         node.lineno
         for node in ast.walk(ast.parse(source))
-        if isinstance(node, ast.Call)
-        and (node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")) in WITHOUT_THE_RECORD
+        if (isinstance(node, ast.ImportFrom) and any(alias.name in WITHOUT_THE_RECORD for alias in node.names))
+        or (isinstance(node, ast.Call) and _called(node) in WITHOUT_THE_RECORD)
     ]
 
 
 def test_the_check_finds_a_name_that_skips_the_staff_record():
-    skipping = ["who = face_name(user)", "who = queries.people.face_name(ctx.actor)[:150]", "who = preferred_name(a, b)"]
-    kept = ["who = actor_name(user)", "who = queries.people.face_in(ctx.scope, user)", "who = faces_of(scope, people)"]
+    skipping = [
+        "who = face_name(user)",
+        "who = queries.people.face_name(ctx.actor)[:150]",
+        "who = preferred_name(a, b)",
+        "from base.queries.people import face_name as shown",
+        "from base.queries.people import actor_name, preferred_name",
+    ]
+    kept = [
+        "who = actor_name(user)",
+        "who = queries.people.face_in(ctx.scope, user)",
+        "who = faces_of(scope, people)",
+        "from base.queries.people import actor_names, face_in as face",
+    ]
 
     assert [calls_without_the_record(line) for line in skipping] == [[1]] * len(skipping)
     assert [calls_without_the_record(line) for line in kept] == [[]] * len(kept)
+    assert calls_without_the_record("from base.queries.people import face_name as shown\nwho = shown(user)") == [1]
+
+
+def signs_on_every_call(source: str) -> list[int]:
+    """The lines of ``source`` that name whoever acts in an operation with ``actor_name(<ctx>.actor)``, which reads
+    Staff on every call: an operation that signs many rows names them once with ``acting_name(ctx)``."""
+    return [
+        node.lineno
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Call)
+        and _called(node) == "actor_name"
+        and node.args
+        and isinstance(node.args[0], ast.Attribute)
+        and node.args[0].attr == "actor"
+    ]
+
+
+def test_the_check_finds_whoever_acts_named_on_every_call():
+    per_call = ["who = actor_name(ctx.actor)[:128]", "who = queries.people.actor_name(self.ctx.actor)"]
+    kept = ["who = acting_name(ctx)", "who = actor_name(user)", "names = actor_names(users)"]
+
+    assert [signs_on_every_call(line) for line in per_call] == [[1]] * len(per_call)
+    assert [signs_on_every_call(line) for line in kept] == [[]] * len(kept)
+
+
+def test_outside_the_piece_whoever_acts_is_named_once_per_operation():
+    """Creating ten services, booking a year of weekly appointments or cancelling the unconfirmed reservations signs
+    every row: whoever acts is read from Staff once for the whole operation, not once a row."""
+    found = [
+        f"{path.relative_to(HUB)}:{number}"
+        for folder in ("apps", "base")
+        for path in sorted((HUB / folder).rglob("*.py"))
+        if path != THE_PIECE and not {"tests", "migrations"} & set(path.parts)
+        for number in signs_on_every_call(path.read_text())
+    ]
+
+    assert found == []
 
 
 def test_outside_the_piece_nobody_names_a_person_without_their_staff_record():
