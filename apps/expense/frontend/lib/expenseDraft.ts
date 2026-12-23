@@ -60,11 +60,15 @@ function lineTax(line: TaxLineDraft, money?: Money): number | null {
   return line.tax.trim() ? cents(line.tax, money) : workedOutTax(line, money) ?? null;
 }
 
+/** Whether an amount still follows the figure worked out for it: left empty, or showing that same figure. */
+function follows(text: string, workedOut: number | undefined, money?: Money): boolean {
+  return !text.trim() || cents(text, money) === workedOut;
+}
+
 /** `line` with `change`; its VAT follows its base and rate until it is typed by hand. */
 export function withVat(line: TaxLineDraft, change: Partial<TaxLineDraft>, { locale, money }: { locale: string; money?: Money }): TaxLineDraft {
   const changed = { ...line, ...change };
-  const followed = !line.tax.trim() || cents(line.tax, money) === workedOutTax(line, money);
-  if (change.tax !== undefined || !followed) return changed;
+  if (change.tax !== undefined || !follows(line.tax, workedOutTax(line, money), money)) return changed;
   const tax = workedOutTax(changed, money);
   return { ...changed, tax: tax === undefined ? '' : moneyFieldText(tax, locale, money) };
 }
@@ -95,7 +99,7 @@ export function expectedTotal(draft: ExpenseDraft, money?: Money): number {
 /** `draft` with `change`; with VAT lines, its total follows them until it is typed by hand. Without lines a total of 0 has not been typed. */
 export function withTotal(draft: ExpenseDraft, change: Partial<ExpenseDraft>, { locale, money }: { locale: string; money?: Money }): ExpenseDraft {
   const changed = { ...draft, ...change };
-  const followed = !draft.total.trim() || cents(draft.total, money) === (draft.vat_breakdown.length ? expectedTotal(draft, money) : 0);
+  const followed = follows(draft.total, draft.vat_breakdown.length ? expectedTotal(draft, money) : 0, money);
   if (change.total !== undefined || !followed || !changed.vat_breakdown.length) return changed;
   return { ...changed, total: moneyFieldText(expectedTotal(changed, money), locale, money) };
 }
