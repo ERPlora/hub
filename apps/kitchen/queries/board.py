@@ -6,6 +6,7 @@ from uuid import UUID
 
 from live.context import OperationContext
 from live.operations import operation
+from live.sse import MAX_RESULT_BYTES
 
 from apps.kitchen.models.stations import Station
 from apps.kitchen.models.tickets import TicketStatus
@@ -15,14 +16,41 @@ from apps.kitchen.queries.scope import ALL, find_scope, scoped, station_map
 from apps.kitchen.queries.state import in_flight_views
 from apps.kitchen.queries.views import ItemView, TicketView
 from apps.kitchen.schemas.board import AllDayIn, AllDayOut, BoardIn, BoardOut
+from apps.kitchen.schemas.tickets import TicketOut
 
 PRIORITY_RANK = {"rush": 0, "vip": 1, "normal": 2}
-#: The most tickets each list of the board shows (a result stays under 256 KB).
-BOARD_CAP = 200
+#: What the tickets of the board may take of a live answer; the rest is for its counts and its stations.
+TICKETS_BYTES = MAX_RESULT_BYTES - 16 * 1024
 
 
 def _cooking_order(view: TicketView):
     return (PRIORITY_RANK.get(view.priority, 2), view.received_at, view.id)
+
+
+def _first_that_fit(
+    views: list[TicketView], stations: dict[UUID, Station], room: int
+) -> tuple[list[TicketOut], int]:
+    """The first tickets that take at most ``room`` bytes of the answer, and what is left of it."""
+    shown = []
+    for view in views:
+        ticket = TicketOut.model_validate(ticket_out(view, stations))
+        size = len(ticket.model_dump_json().encode()) + 1  # its comma
+        if size > room:
+            break
+        shown.append(ticket)
+        room -= size
+    return shown, room
+
+
+def _shown(
+    cooking: list[TicketView], ready: list[TicketView], stations: dict[UUID, Station]
+) -> tuple[list[TicketOut], list[TicketOut]]:
+    """What the board shows of each list: half of the room each, and what one leaves free is for the other."""
+    half = TICKETS_BYTES // 2
+    _, free = _first_that_fit(ready, stations, half)
+    shown_cooking, left = _first_that_fit(cooking, stations, half + free)
+    shown_ready, _ = _first_that_fit(ready, stations, half - free + left)
+    return shown_cooking, shown_ready
 
 
 def _chips(views: list[TicketView], stations: dict[UUID, Station], scope) -> list[dict]:
@@ -84,13 +112,14 @@ def board(ctx: OperationContext, params: BoardIn) -> dict:
             ready.append(mine)
     cooking.sort(key=_cooking_order)
     ready.sort(key=lambda view: (view.ready_at or view.received_at, view.id))
+    shown_cooking, shown_ready = _shown(cooking, ready, stations)
     return {
-        "cooking": [ticket_out(view, stations) for view in cooking[:BOARD_CAP]],
-        "ready": [ticket_out(view, stations) for view in ready[:BOARD_CAP]],
+        "cooking": shown_cooking,
+        "ready": shown_ready,
         "cooking_count": len(cooking),
         "ready_count": len(ready),
         "stations": _chips(views, stations, scope),
-        "truncated": len(cooking) > BOARD_CAP or len(ready) > BOARD_CAP,
+        "truncated": len(shown_cooking) < len(cooking) or len(shown_ready) < len(ready),
     }
 
 

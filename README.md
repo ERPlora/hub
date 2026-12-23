@@ -130,7 +130,9 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   propia prueba carga). El recorrido de todas las pantallas de todas las apps, el de las pantallas de un registro y el
   de las hojas de un registro, la bandeja de correo y el aviso de una subida, de la misma spec (sus tests `@screens`),
   no caben en el tope del humo: corren en su propio job, `screens`, sobre las apps cuya interfaz cambia la rama (abajo,
-  «Despliegue»), y cada noche sobre todas. Cualquier texto cortado los hace caer, con una captura de dónde salió.
+  «Despliegue»), y cada noche sobre todas. Cualquier texto cortado los hace caer, con una captura de dónde salió. En el
+  mismo job, `numbers-in-language.spec.ts` recorre en español esas pantallas, sus pestañas y la ventana de cada «+», con
+  cifras con decimales sembradas en cada app, y cae si alguna escribe un número con punto decimal («6.5» por «6,5»).
   Nada del grupo fiscal llega a la AEAT: el runner no tiene pasarela de envío ni certificados, y sus
   tests caen si un registro va al entorno de producción de la AEAT. Tampoco pide un PDF al servidor (la factura se
   imprime desde el navegador), así que el job no instala WeasyPrint. `.github/scripts/workflows.test.sh` lleva la
@@ -598,7 +600,13 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    piden en `requires` o importan algo suyo) y las pruebas de fuera de las apps que las recorren todas a la vez
    (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`,
    ellas mismas o con una función o una clase que importan de una carpeta de pruebas), en los mismos trozos que la
-   suite entera (seis), o uno por fichero de prueba si elige menos; cualquier otro cambio, o una
+   suite entera (seis), o uno por fichero de prueba si elige menos. Un cambio del frontend de fuera de las apps (el de
+   `base/`, el del shell salvo `frontend/generated/`, el puntero de `@erplora/ui` y los ficheros de ESLint), que
+   pytest solo lee como ficheros, corre las pruebas que nombran el frontend en su código o en lo que importan de una
+   carpeta de pruebas, con lo que eso llama y lo que su módulo ejecuta al importarlo (una carpeta `frontend`, un `.vue`
+   o un `.ts`, `packages/ui`, ESLint o la lista de ficheros de git; dentro de una app, solo `@erplora/ui` o el frontend
+   de `base/`), y un recorrido de QA
+   (`qa/journeys/` y su orden), las que los leen. Cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
    `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos y el build en el job `frontend`,
    y Vitest repartido en tres trozos en el job `vitest`) y el humo de navegador: no corren en una rama que solo cambia
@@ -606,7 +614,7 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    (los `apps.py`, el Python de `base/`, `config/` y los módulos que leen las claves del `.env` de la e2e). El check
    sale verde con ellos saltados solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de
    textos (los tests `@screens`
-   de `screens-text-fits.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
+   de `screens-text-fits.spec.ts`, y los de `numbers-in-language.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
    cambia la rama (su `frontend/`, sus plantillas y estáticos, su `apps.py`) y las de las apps cuyo frontend importa el
    suyo; las de todas si cambia lo que comparten todas las pantallas (el `frontend/`, las plantillas y los estáticos de
    `base/`, el shell, `@erplora/ui`, las dependencias y el build) o el propio recorrido; ninguna si la rama no cambia

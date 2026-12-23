@@ -1,6 +1,7 @@
 """The folder an app shows in Files, read only: declared on its ``LiveAppConfig`` as :data:`ATTRIBUTE`, with its
 translated ``name``, the query of the app that ``list``s it (``{"folder"}`` → ``{"folders", "files"}``, each file with
-the ``read`` that gives its bytes and the screen it ``opens``) and the ``permission`` that lets a person see it.
+the ``read`` that gives its bytes, taking ``inline`` to show it in the page, and the screen it ``opens``), what the menu
+of a file says to go to that screen (``opens``, «Open the expense») and the ``permission`` that lets a person see it.
 
 Files reads the app's content only through that query, with the caller's permissions: base reads no other app's
 tables. Nothing in it is uploaded, renamed, moved or deleted from Files; the app does that on its own records.
@@ -25,7 +26,8 @@ def shown(ctx: OperationContext, configs: Iterable[LiveAppConfig]) -> list[dict]
     for config in configs:
         declared = getattr(config, ATTRIBUTE, None)
         if declared is not None and ctx.has(declared["permission"]):
-            folders.append({"app": config.label, "name": str(declared["name"]), "list": declared["list"]})
+            words = {key: str(declared[key]) for key in ("name", "opens")}
+            folders.append({"app": config.label, "list": declared["list"], **words})
     return folders
 
 
@@ -55,11 +57,11 @@ def _crumbs(tree: list[dict], folder: str) -> list[dict]:
 
 
 def errors(configs: Iterable[Any]) -> list[checks.CheckMessage]:
-    """``base.E024``: a declared folder has a name, is listed by a query of its own app that takes a ``folder``, and is
-    seen with one of its app's permissions."""
+    """``base.E024``: a declared folder has a name and the words that open a file's record, is listed by a query of its
+    own app that takes a ``folder``, and is seen with one of its app's permissions."""
     hint = (
-        f'Declare {ATTRIBUTE} = {{"name": _("…"), "list": "<app>.<entity>.list", "permission": "<app>.<action>"}} on the '
-        "LiveAppConfig of the module."
+        f'Declare {ATTRIBUTE} = {{"name": _("…"), "opens": _("…"), "list": "<app>.<entity>.list", '
+        '"permission": "<app>.<action>"} on the LiveAppConfig of the module.'
     )
     found = []
     for config in configs:
@@ -76,6 +78,8 @@ def _problems(config: Any, declared: Any) -> list[str]:
     if not isinstance(declared, Mapping):
         return [f"is {declared!r}, not a mapping"]
     problems = [] if declared.get("name") else ["has no name"]
+    if not declared.get("opens"):
+        problems.append("does not say what opens the record of a file")
     if not _lists_a_folder(config.label, declared.get("list")):
         problems.append(f"lists with {declared.get('list')!r}, which is no query of its own taking a folder")
     if declared.get("permission") not in (getattr(config, "permissions", None) or {}):

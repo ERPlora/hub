@@ -76,7 +76,8 @@ toque. Después, «Clientes»: una tabla con Cliente (su nombre y su población)
 debe; si tiene facturas vencidas, «Vencido» con su importe, en rojo). Tocar un cliente empieza su pedido.
 
 #### Tomar el pedido
-La cabecera dice el cliente, su NIF, su tarifa («Tarifa Hostelería») si tiene una y «Pendiente» con lo que debe; si
+La cabecera dice el cliente, su NIF, su tarifa («Tarifa Hostelería») si tiene una, que sigue a la vista aunque una
+búsqueda no encuentre nada, y «Pendiente» con lo que debe; si
 tiene facturas vencidas, un aviso rojo dice cuántas y cuánto suman. El botón de las dos flechas («Cambiar de cliente»)
 vuelve a elegirlo y conserva lo apuntado, con los precios del cliente nuevo; al cambiar un pedido pendiente no sale.
 Debajo, «Habitual» («Repetir el último pedido», con la fecha y las líneas de
@@ -109,7 +110,10 @@ solo en uno pendiente). La lista se descarga en Excel, PDF o CSV tal como está 
 #### Pedido
 La ventana de un pedido: su número y su estado; Cliente, Fecha, Entrega, Comercial y, si está facturado, Factura y
 Cobro («Cobrada» o «Vence el …»), y la Nota si la tiene. Las líneas (Producto, Cajas e Importe; en uno al peso, sus
-kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y facturar».
+kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y facturar». Tiene su propia dirección: al
+recargar o al abrir su enlace, también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba,
+junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o
+del teléfono la cierra y deja la lista como estaba.
 
 ## Estados de cada pantalla
 
@@ -126,7 +130,7 @@ kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y factur
 | Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
 | Error al cargar | «No se pudieron cargar los clientes», «los productos» o «los pedidos», con «Reintentar». |
 | Error en los precios | «No se pudieron cargar los precios de este cliente» con «Reintentar» al cambiar de cliente o al abrir un pedido pendiente; hasta tenerlos, el pedido no se guarda. |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 
 ## Flujos
 
@@ -298,6 +302,8 @@ Pasos:
 2. La ventana dice su número, su estado, el cliente, las fechas, el comercial, la factura y su cobro si está
    facturado, la nota, las líneas y el desglose.
 3. En uno pendiente, «Entregar y facturar» lo factura desde ahí.
+4. La ventana tiene su propia dirección: al recargar vuelve abierta, y con **Copiar enlace** se manda a otra persona, que
+   la abre tal cual.
 Entra: el pedido.
 Sale: nada cambia.
 Si falla: «Este pedido ya no existe» si se borró la app o el pedido no es de este negocio.
@@ -311,7 +317,7 @@ Pasos:
 1. En **Pedidos**, «⋮» → «Cambiar» de un pedido pendiente: se abre la toma del pedido con «Cambiar P-2026-0142», su
    cliente, sus líneas con sus descuentos, su entrega y su nota. Cada línea sale con el precio de hoy, el que se
    guarda, aunque el pedido se tomara con otro. El cliente no se cambia: para otro, se cancela y se toma un pedido
-   nuevo.
+   nuevo. El pedido va en la dirección de la pantalla: al recargar vuelve a abrirse, como estaba guardado.
 2. Cambia lo que haga falta y pulsa «Guardar pedido»: sale «Pedido P-2026-0142 actualizado». O «Entregar y facturar»
    lo guarda y lo factura a la vez.
 Entra: el pedido pendiente.
@@ -319,7 +325,8 @@ Sale: el pedido con sus líneas nuevas, cada una con el precio de hoy; Pedidos d
 (`sales_order.order.updated`).
 Si falla: un pedido que ya no está pendiente no se cambia: «Este pedido ya no está pendiente de entrega». Si no se
 cargan los precios de hoy, el pedido dice «No se pudieron cargar los precios de este cliente» con «Reintentar», y hasta
-tenerlos no se guarda ni se entrega.
+tenerlos no se guarda ni se entrega. El enlace de un pedido que ya no existe lo dice, «Este pedido ya no existe», y deja
+la pantalla en un pedido nuevo.
 Implicados: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancelar un pedido pendiente

@@ -68,7 +68,8 @@ class MovementOut(Schema):
     )
     reference_label: str = Field(
         description="The reference as a person reads it: for a sale, void or refund, the number of its ticket or "
-        "invoice (or the sale's own number), empty when Inventory never learnt it; else the reference itself."
+        "invoice (or the sale's own number), and for a delivered sales order its number and its invoice's; empty when "
+        "Inventory never learnt it; else the reference itself."
     )
     unit_cost: int | None = Field(
         description="Cost per unit in cents (receptions); null for whoever does not see the costs.",

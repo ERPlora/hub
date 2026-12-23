@@ -142,11 +142,11 @@ not on the check. Back from the bank, at the top, **Your payment** with the amou
 - **Test payment**, with "Nothing was charged and the check is still open. Pay with the staff.".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:9b8005131e1d -->
+<!-- from WORKBOOK.md sha256:0b2eedc0fb62 -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Online payments | the list loading; while it is being decided, printed or retried, that row's buttons wait | "No online payments yet", with "They will show up here when a customer pays from their table's QR."; with a search or a filter, "No results" | the list's with **Retry**; an action's, in a brief notice with its reason | "You do not have permission" / "This app is not active in this business" instead of the list |
+| Online payments | the list loading; while it is being decided, printed or retried, that row's buttons wait | "No online payments yet", with "They will show up here when a customer pays from their table's QR."; with a search or a filter, "No results" | the list's with **Retry**; an action's, in a brief notice with its reason | "You do not have permission" / "This app is not available in this business" (BASE-F26) instead of the list |
 | Payment detail (window) | "Loading…" | does not apply | "The payment could not be loaded." with **Retry** | whoever sees the list opens it |
 | Settings | "Loading…"; while saving, **Save** waits | does not apply: until saved, the defaults | "The settings could not be loaded." with **Retry**; saving's, below its field or in a notice above **Save** | whoever cannot change the settings does not see the tab |
 | Table page (the check and the payment) | "Loading your check…"; on paying, **Pay by card** waits until the bank's page opens | with no open check or nothing left to charge, the check does not show | "Your check could not be loaded." with **Retry**; paying's, above the button, with its reason; if the payment's status cannot be refreshed, "Reconnecting…" and what is shown stays | with the app or paying from the table off, the page is the usual one |

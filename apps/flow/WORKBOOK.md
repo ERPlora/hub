@@ -170,7 +170,7 @@ la barra vuelve a las automatizaciones (FLOW-F08).
 | Error | El mensaje en rojo encima, con **Reintentar** en la lista; un fallo al guardar, encender, copiar o borrar dice qué no encaja y no cambia nada (desde la lista, en un aviso que flota, sin moverla); si no se puede leer lo que pueden usar las automatizaciones (avisos y acciones), «No se ha podido leer lo que pueden usar aquí las automatizaciones.» con **Reintentar**, también dentro de «¿Qué dato?» |
 | Reconectando | «Reconectando…» mientras vuelve el directo; lo pintado se queda |
 | Sin permiso | «No tienes permiso» en lugar de la pantalla |
-| App inactiva | «Esta app no está activa en este negocio» |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26) |
 
 ## Flujos
 
@@ -226,7 +226,7 @@ Pasos:
    leen, «Cargando…» encima de la galería, nunca la galería sola como si no hubiera nada.
 Entra: la sesión.
 Sale: nada guardado.
-Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está activa en este
+Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está disponible en este
 negocio»; cualquier otro fallo, en rojo con **Reintentar**. Un responsable o un empleado solo ven
 **Esperan tu respuesta**, con lo que una automatización les pregunta.
 Implicados: FLOW-F02, FLOW-F04, FLOW-F18
@@ -331,7 +331,7 @@ Pasos:
 3. Un atajo a una tarjeta que no existe o está escondida enseña la galería sin abrir nada.
 Entra: la tarjeta que nombra el atajo.
 Sale: nada guardado.
-Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está activa en este
+Si falla: sin permiso, «No tienes permiso»; con la app apagada, «Esta app no está disponible en este
 negocio»; una tarjeta que no se puede usar aquí no se abre.
 Implicados: FLOW-F04, FLOW-F20
 
@@ -581,8 +581,8 @@ Pasos:
    o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»), y señala: si ni siquiera
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
    …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
-   puede saber porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
-   permitido …»).
+   puede saber porque sale de un paso que no ha corrido (por el campo del paso, como lo nombra el editor: «Qué
+   envía»), una espera y un paso sin permiso («Todavía no le has permitido …»).
 4. En un paso **Pedírselo al asistente**, debajo de «Se lo pediría al asistente: …», cada dato fijo del paso
    con el valor que tendría, dicho como lo dice la tarjeta de «Esperan tu respuesta», leído como
    quien prueba: una ficha por su nombre («Anular una reserva › En nombre del cliente» · «Lucía Pérez»), un día

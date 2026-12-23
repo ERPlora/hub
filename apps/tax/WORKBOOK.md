@@ -176,7 +176,7 @@ pero no cambiarlo.»). Es la pantalla de TAX-F11.
 | Error | El aviso de la tabla con «Reintentar»; un rechazo del alta sale dentro del panel, junto a su campo. En Ajustes, «No se pudieron cargar los ajustes de impuestos.» con «Reintentar» (sin enseñar ningún territorio como el del negocio), y un rechazo al guardar, «No se pudo guardar el territorio fiscal.» con el motivo bajo «Territorio fiscal». |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
 | Sin tipos vigentes | Para quien puede gestionar, el aviso «Tus impuestos» con «Configurar» (TAX-F17). |
-| App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
+| App inactiva (`app_inactive`) | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 ## Cambios sin guardar en Android

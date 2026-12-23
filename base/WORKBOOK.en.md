@@ -303,11 +303,12 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:77433d65cfcc -->
+<!-- from WORKBOOK.md sha256:df4db3467d43 -->
 On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
 used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
 and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
-person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete". A folder they can do none of that
+person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete"; in the folder an app
+shows, "Open", "Download" and the option that leads to its record ("Open the expense"). A folder they can do none of that
 with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
 extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
@@ -687,7 +688,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:8e6e41708bf8 -->
+<!-- from WORKBOOK.md sha256:5264152ef890 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -730,8 +731,9 @@ Steps:
      open on top does the same: the screen under it does not move, the window with something typed and not saved asks
      first "Discard changes?" ("Keep editing", or back again, leaves it as it was, and "Discard changes" closes only the
      window) and with nothing typed it closes. It also closes, one at a time, what the screen itself has open on top: the
-     check's drawer and "Open checks" in the till, or a list's filters panel. The assistant's panel, which goes along
-     with the screen, stays open. With nothing open, it goes back to the previous screen, as always in the browser.
+     side menu, the check's drawer, the product search and "Open checks" in the till, or a list's filters panel. It is
+     the same on the first screen opened (a bookmark, a link or a QR) and on the customers' pages. The assistant's panel,
+     which goes along with the screen, stays open. With nothing open, it goes back to the previous screen, as always in the browser.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:
@@ -1548,7 +1550,7 @@ administrator exports just like the owner: what is the owner's alone are the ful
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
 ### BASE-F36 Choose which apps, data and tables travel in the export
-<!-- from WORKBOOK.md sha256:4e0869162e47 -->
+<!-- from WORKBOOK.md sha256:21f91630ff69 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
@@ -1558,8 +1560,8 @@ Steps:
      data; an app whose data does not travel in the file (only history, people, fiscal data, settings or what is
      bound to something outside) says "Its data does not travel in the file", and one without data of its own,
      "Nothing of its own to copy".
-  2. Unticking the app unticks its data. "Select all" ticks every app and its data; "Deselect all" unticks
-     them all.
+  2. Unticking the app unticks its data. "Select all" ticks every app and the data that travels: the data of an
+     app that does not travel, or that it does not have, stays unticked. "Deselect all" unticks them all.
   3. Ticking an app's "Data" shows "Data of Inventory" below, with one box per part and its rows;
      unticking one leaves it out. In a template the customers cannot be ticked: "Only in a backup".
   4. While no part of an app is unticked, all of it travels, also what that app brings later on.
@@ -2608,7 +2610,7 @@ session has expired. Sign in again and try once more.". Whoever does not adminis
 Involved: none
 
 ### BASE-F136 See an app's documents in Files
-<!-- from WORKBOOK.md sha256:a6fd4135a721 -->
+<!-- from WORKBOOK.md sha256:0f2a90370924 -->
 Status: done
 Actor: owner, administrator, manager, employee (each, those of the apps they can see)
 Screen: Files
@@ -2616,7 +2618,9 @@ Steps:
   1. In **Files**, beside the business's folders, come the folders shown by the apps that are on and that the person
      can see (today, the Expenses one).
   2. Opening one shows its subfolders and its documents with their name, size and date, like the others.
-  3. A document opens or downloads from Files, and its shortcut leads to the record it comes from in its app.
+  3. Tapping a document, or "Open" in its ⋮, shows it in the viewer of Files, without leaving the folder;
+     "Download" saves it, and the last option of the ⋮ leads to the record it comes from in its app, in that app's
+     words ("Open the expense").
   4. Nothing can be uploaded, renamed, moved or deleted in them: that is done from the app.
 In: the folders the apps turned on declare, with what each app's query lists, only to whoever holds that app's
 permission to see.

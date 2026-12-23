@@ -172,7 +172,7 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:2cadcaaa663f -->
+<!-- from WORKBOOK.md sha256:897c24840b7c -->
 
 | State | What the person sees |
 |---|---|
@@ -184,7 +184,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
 | No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review" and in the list carries the mark "No invoice data". |
 | Another currency | The document is in a currency other than the business's: the review says "This document is in USD" (its own) and "Write its amounts in EUR: what your bank charged." (the business's). The reading leaves its amounts empty and the expense stays "To review". |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows
@@ -302,7 +302,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:c152922e1e52 -->
+<!-- from WORKBOOK.md sha256:bbd94fdbe3cc -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -313,9 +313,11 @@ Steps:
    reading ends. That page has an address of its own: with **Copy link**, in the bar, it goes to another person, who
    opens it as it is if they can see the expenses.
 2. Check what was proposed against the document and correct what is needed. In a VAT row, the VAT is
-   worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand. The VAT rate and
-   the withholding % are typed with a comma or a point ("5,2" is 5.2 %) and shown like the other figures
-   of the language ("21", "5,2" in Spanish).
+   worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand. So is the total:
+   with VAT rows it is the sum of bases and VAT less the withholding as long as it is not typed by hand, and
+   a total typed that does not add up to them shows "The total does not add up" with the one the rows give.
+   The VAT rate and the withholding % are typed with a comma or a point ("5,2" is 5.2 %) and shown like
+   the other figures of the language ("21", "5,2" in Spanish).
 3. Tap "Confirm", or Enter in a text field. The expense gets its register number, the next of the
    year, and counts in the balance from that moment. In "Document type" and "Payment", Enter only picks
    the option, and in the date it opens the calendar.

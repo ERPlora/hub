@@ -4,7 +4,8 @@
 // «Write an email», opens in the page beside the list (or on the whole page), kept in the address so a link opens it;
 // what is sent says «Sent» with «Undo» for a few seconds, and what is scheduled says when it leaves, with «Undo»; what
 // is written is kept as a draft first, and only a note half written (or a draft that could not be kept) asks before
-// leaving; with no account, why and what to do. While a composer is open, the assistant beside it writes in it.
+// leaving; with no account, why and what to do, and a link to a conversation out of reach says so on the whole page.
+// While a composer is open, the assistant beside it writes in it.
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
@@ -23,7 +24,6 @@ import InboxEmpty from '../components/InboxEmpty.vue';
 import InboxLayout from '../components/InboxLayout.vue';
 import InboxNotices, { blockingError } from '../components/InboxNotices.vue';
 import ViewSwitch from '../components/ViewSwitch.vue';
-import { useConnectedCount } from '../composables/useConnectedCount';
 import { useFolders } from '../composables/useFolders';
 import { useInboxAssistant } from '../composables/useInboxAssistant';
 import { useInboxFilters } from '../composables/useInboxFilters';
@@ -45,19 +45,14 @@ useInboxAssistant(t);
 
 const { data: accountList, status: accountsStatus, error: accountsError } = useLive('email_inbox.account.list', {});
 const accounts = computed(() => accountList.value?.rows);
-const { accountId, view, search, order, filters, windows, filtered, unread, query, data, status, error, refresh: retry } = useInboxList();
+const { accountId, view, search, order, filters, windows, filtered, unread, query, data, status, error, refresh: retry } = useInboxList(() => accounts.value);
 const filtering = useInboxFilters(() => accountId.value, () => accounts.value ?? []);
 watch(filtering.query, (now) => (filters.value = now), { immediate: true });
-// An account taken away (disconnected, or no longer the person's) leaves «All» chosen, not an empty list.
-watch(accounts, (rows) => {
-  if (rows && accountId.value && !rows.some((row) => row.id === accountId.value)) accountId.value = '';
-});
 const { chips, fields: filterFields } = filtering;
 
 const blocked = computed(() => blockingError(error.value ?? accountsError.value));
 const noAccounts = computed(() => accounts.value?.length === 0);
-const connected = useConnectedCount(() => noAccounts.value && session.can('email_inbox.configure'));
-const emptyReason = computed(() => (connected.value ? 'no_access' : 'none'));
+const emptyReason = computed(() => (accountList.value?.any_connected ? 'no_access' : 'none'));
 const listError = computed(() => (status.value === 'error' && !blocked.value ? t('email_inbox.inbox.loadError') : undefined));
 
 const reading = useCommand('email_inbox.account.refresh');
@@ -169,13 +164,14 @@ function kept(draft: DraftOut): void {
       :accounts="accounts ?? []"
     />
     <InboxEmpty
-      v-if="noAccounts && !blocked"
+      v-if="noAccounts && !blocked && pane?.kind !== 'conversation'"
       :reason="emptyReason"
       @connect="connecting = true"
     />
     <InboxLayout
       v-else-if="!blocked"
       :open="pane !== null"
+      :alone="noAccounts"
     >
       <template #accounts>
         <AccountColumn

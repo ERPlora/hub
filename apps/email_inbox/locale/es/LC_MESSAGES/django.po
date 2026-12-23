@@ -119,6 +119,10 @@ msgstr "Escribe el asunto."
 msgid "Give the conversation to reply in, or the account to write a new email from."
 msgstr "Indica la conversación en la que contestar, o la cuenta desde la que escribir un correo nuevo."
 
+#, python-format
+msgid "\"%(address)s\" is not a valid email address."
+msgstr "«%(address)s» no es una dirección de correo válida."
+
 msgid "Send from"
 msgstr "Enviar desde"
 

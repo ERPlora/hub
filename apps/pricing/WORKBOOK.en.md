@@ -202,7 +202,7 @@ another tab, it comes back open, and on a phone it takes the whole screen. At th
 the table as it was.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:587bcd5a75e3 -->
+<!-- from WORKBOOK.md sha256:7d5796506fe3 -->
 
 | State | What the person sees |
 |---|---|
@@ -210,7 +210,7 @@ the table as it was.
 | Empty | "No price lists.", "No discount rules." or "This price list has no prices yet."; with a search or a filter, "No results". |
 | Error | The table's notice with "Retry". A form's refusal shows inside the form and under its field, without losing what was typed, and each refused field loses its reason as soon as that field is corrected, even if another one says the same (hub#888), the pickers too (a price's **Product** or **Service**, what a rule applies to and the **Customer group**), as soon as another one is chosen. A confirmation's, inside the confirmation. |
 | Reconnecting | What is painted stays; a strip says "Reconnecting…". |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not show; if they get there through another door, "You do not have permission". |
 | Price list that does not exist | The detail says "This price list does not exist"; the bar's back arrow goes back to **Price Lists**. |
 

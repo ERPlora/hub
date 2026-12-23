@@ -24,13 +24,14 @@ def session_me(ctx: OperationContext, data: SessionMeIn) -> dict[str, Any]:
 
     The menu lists the entries of each module the person may open (``Nav.permission``), and only the modules with one;
     ``apps`` lists every module the person holds a permission of, since other screens read from it whether a module
-    is on (the till sells the modifiers and menus a cashier never opens). ``locked`` names, per module, the entries
-    the person may not open: the shell's gate answers them with «No access». Menu and apps list modules only
-    (``home.shown_modules.shown_modules``: the reference app only in development, the tests or a demo's hub): a platform app such
-    as ``base`` is always on and never shows. A module its business has no right to (``base.entitlement``) or turned
-    off (``base.activation``) is ``off`` and has no menu: the shell's gate tells why its screens do not open. ``demo``
-    says when the demo ends, on a demo's hub only. No permission: an anonymous visitor gets ``user: None`` and nothing
-    else, which tells the SPA to send it to the login.
+    is on (the till sells the modifiers and menus a cashier never opens), and every module that is not on, by its id
+    alone, whatever the role: the shell's gate says it to anyone before it looks at their role. ``locked`` names, per
+    module, the entries the person may not open: the shell's gate answers them with «No access». Menu and apps list
+    modules only (``home.shown_modules.shown_modules``: the reference app only in development, the tests or a demo's
+    hub): a platform app such as ``base`` is always on and never shows. A module its business has no right to
+    (``base.entitlement``) or turned off (``base.activation``) is ``off`` and has no menu: the shell's gate tells why
+    its screens do not open. ``demo`` says when the demo ends, on a demo's hub only. No permission: an anonymous
+    visitor gets ``user: None`` and nothing else, which tells the SPA to send it to the login.
     """
     # Labels are lazy translations; a live re-run happens outside the request that activated the
     # language, so it is set here.
@@ -42,6 +43,7 @@ def session_me(ctx: OperationContext, data: SessionMeIn) -> dict[str, Any]:
     with translation.override(ctx.language):
         shown = home.shown_modules.shown_modules(demo_hub=demo is not None)
         usable = [config for config in shown if _may_use(ctx, config)]
+        listed = [config for config in shown if config in usable or (config.label in blocked and ctx.actor is not None)]
         return {
             "user": _user(ctx, hub_user_of(ctx)),
             "scope": {"kind": ctx.scope.kind, "key": ctx.scope.key},
@@ -58,7 +60,9 @@ def session_me(ctx: OperationContext, data: SessionMeIn) -> dict[str, Any]:
                 for config in usable
                 if _can_see(ctx, config) and config.label not in blocked
             ],
-            "apps": [{"label": config.label, "state": _session_state(config.label, blocked, creating)} for config in usable],
+            "apps": [
+                {"label": config.label, "state": _session_state(config.label, blocked, creating)} for config in listed
+            ],
             "locked": _locked(ctx, shown),
             **_role(ctx),
             "language": ctx.language,

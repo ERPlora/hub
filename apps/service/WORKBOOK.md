@@ -221,7 +221,7 @@ reserva online»; botón **Guardar**. Mientras el negocio no ha guardado nunca, 
 | Vacío | «Sin servicios.», «No hay categorías.» o «No hay paquetes.»; con búsqueda o filtro, «Sin resultados». |
 | Error | El aviso de la tabla con «Reintentar». Un rechazo de un formulario sale dentro del formulario, cada motivo debajo de su campo, sin perder lo tecleado; el de una acción de fila, en su confirmación o en un aviso que flota, sin mover la tabla. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 Importes, duraciones y fechas salen con el formato del idioma de quien mira.

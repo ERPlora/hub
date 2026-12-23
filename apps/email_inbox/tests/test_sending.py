@@ -216,7 +216,8 @@ def test_an_address_two_cards_share_joins_neither(luis, citas):
 @pytest.mark.parametrize(
     ("payload", "field", "message"),
     [
-        ({"to": ["ana@"], "subject": "Hola"}, "to", "Enter a valid email."),
+        ({"to": ["ana@"], "subject": "Hola"}, "to", '"ana@" is not a valid email address.'),
+        ({"to": ["ana@cliente.example"], "cc": ["luis@@salon"], "subject": "Hola"}, "cc", '"luis@@salon" is not a valid email address.'),
         ({"to": [], "subject": "Hola"}, "to", "Enter who it goes to."),
         ({"to": ["ana@cliente.example"]}, "subject", "Write the subject."),
         (

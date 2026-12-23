@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Sales orders → Orders (SALES_ORDER-F08 to F12): the orders, newest first and live, searched by number or customer and
-// filtered by state, each with its total («≈» while a line waits for its weight). «View» opens it; a pending one is
-// delivered and invoiced from its row, changed or cancelled (asking first); any one is repeated on a new order.
+// filtered by state, each with its total («≈» while a line waits for its weight). «View» opens it, at an address of
+// its own; a pending one is delivered and invoiced from its row, changed or cancelled (asking first); any one is
+// repeated on a new order.
 import {
   DataTable,
   type DataTableAction,
@@ -14,6 +15,7 @@ import {
   tablePaging,
   useConfirm,
   useLiveList,
+  useRecordWindow,
   useServerTable,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
@@ -61,12 +63,12 @@ const paging = tablePaging(table);
 const { data, status, error, refresh } = useLiveList('sales_order.order.list', () => table.query.value, () => table.windows.value);
 const columns = useOrderColumns();
 
-const viewing = ref<string | null>(null);
-const { open: viewOpen, mounted: viewMounted, dismissed: viewDismissed } = useWindowMount();
-function view(id: string): void {
-  viewing.value = id;
-  viewOpen.value = true;
-}
+const { record, shown: viewing, open: viewOpen, show: view } = useRecordWindow<Pick<OrderRow, 'id'>>({
+  rows: () => data.value?.rows ?? [],
+  read: (id) => client.api.call('sales_order.order.get', { id }),
+  readError: () => t('sales_order.view.loadError'),
+});
+const { mounted: viewMounted, dismissed: viewDismissed } = useWindowMount(viewOpen);
 
 const draft = useOrderDraft(todayIn(zone.value));
 const delivering = ref<OrderRow | OrderOut | null>(null);
@@ -127,7 +129,7 @@ async function cancel(row: OrderRow): Promise<void> {
 }
 
 function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
-  if (actionId === 'view') view(row.id);
+  if (actionId === 'view') view(row);
   else if (actionId === 'deliver') void openDelivery(row);
   else if (actionId === 'repeat') void router.push(`/sales_order/new?repeat=${row.id}`);
   else if (actionId === 'change') void router.push(`/sales_order/new?change=${row.id}`);
@@ -144,6 +146,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
   >
     <DataTable
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="sales-order-orders"
       server-side
       searchable
@@ -210,9 +213,9 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
          must not be placed beside it. -->
     <OrderViewModal
       v-if="viewMounted && viewing"
-      :key="viewing"
+      :key="viewing.id"
       v-model:open="viewOpen"
-      :order-id="viewing"
+      :order-id="viewing.id"
       @deliver="openDelivery"
       @did-dismiss="viewDismissed"
     />

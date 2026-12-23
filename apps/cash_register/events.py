@@ -56,6 +56,43 @@ SESSION_EVENTS = [
     REGISTER_UPDATED,
 ]
 
+#: What changes what is still pending at the close (the shift review): Sales' open checks, the kitchen tickets not
+#: served and the prints that did not come out. Kitchen and Printing are no requirement: their events, by their names.
+PENDING_EVENTS = [
+    "sale.order.opened",
+    "sale.order.changed",
+    "sale.order.fired",
+    "sale.order.completed",
+    "sale.order.voided",
+    "sale.order.merged",
+    "sale.order.relabeled",
+    "sale.order.line_removed",
+    "sale.order.line_voided",
+    "kitchen.ticket.received",
+    "kitchen.ticket.created",
+    "kitchen.ticket.started",
+    "kitchen.ticket.ready",
+    "kitchen.ticket.served",
+    "kitchen.ticket.recalled",
+    "kitchen.ticket.cancelled",
+    "kitchen.ticket.deleted",
+    "kitchen.ticket.updated",
+    "kitchen.ticket.reprinted",
+    "kitchen.item.bumped",
+    "kitchen.item.recalled",
+    "kitchen.item.voided",
+    "kitchen.routing.changed",
+    "kitchen.settings.updated",
+    "printing.job.queued",
+    "printing.job.claimed",
+    "printing.job.printed",
+    "printing.job.failed",
+    "printing.job.outcome_unknown",
+    "printing.job.retried",
+    "printing.job.cancelled",
+    "printing.job.pruned",
+]
+
 #: Event of another app → the operation of this app that reacts to it: none (see above).
 REACTIONS: dict[str, str] = {}
 

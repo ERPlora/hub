@@ -602,6 +602,20 @@ def test_the_close_summary_carries_what_is_still_pending_in_sales_the_kitchen_an
     assert review.incomplete is False
 
 
+def test_the_close_summary_of_a_busy_kitchen_counts_every_ticket_and_fits_in_a_live_answer():
+    from live.sse import MAX_RESULT_BYTES
+
+    open_session(10000)
+    items = [{"name": f"Grilled sea bass with potatoes {n}", "notes": "No salt, sauce on the side"} for n in range(10)]
+    for n in range(60):
+        run("kitchen.ticket.create", {"label": f"Table {n}", "items": items})
+    # The kitchen's board shows only the first ones: the close counts them all.
+    assert run("kitchen.ticket.board", {}).truncated
+    seen = summarize(closing_balance=10000)
+    assert (seen.pending.unserved, len(seen.pending.unserved_labels), seen.pending.incomplete) == (60, 20, False)
+    assert len(seen.model_dump_json()) < MAX_RESULT_BYTES // 10
+
+
 def test_an_app_not_on_in_the_business_has_nothing_pending_in_the_close_summary(monkeypatch):
     from live.operations import registry
 

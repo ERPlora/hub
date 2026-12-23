@@ -95,8 +95,8 @@ un clic en la cabecera es para los envíos en masa (Google), no para la respuest
 
 ## Antes de empezar
 
-1. Encender el **Chat** en «Mis apps» (enciende también Clientes si no lo estaba): el chat queda abierto a los
-   clientes.
+1. Encender el **Chat** en **Apps → Añadir apps** (enciende también Clientes si no lo estaba): el chat queda abierto
+   a los clientes.
 2. Abrir **Chat → Ajustes** y copiar el enlace de la página del chat o descargar su QR. Para que tu página web lleve el
    botón del chat, encender **Botón del chat en la web**, que empieza apagado.
 3. Abrir el enlace en el móvil, escribir un mensaje con un correo y verlo llegar a **Chat → Conversaciones**.
@@ -257,8 +257,8 @@ correos». Con la baja puesta no sale.
 
 | Pantalla | Cargando | Vacía | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
-| Conversaciones | indicador | «Todavía no hay ninguna conversación.»; con búsqueda o filtros, «Ninguna conversación coincide.» | el motivo + **Reintentar**; en la ventana, el motivo dentro de ella; un mensaje que no sale, el motivo encima del cuadro con lo escrito y sus archivos conservados | «No tienes permiso» / «Esta app no está activa en este negocio» |
-| Ajustes | indicador | — | el motivo + **Reintentar**; al guardar, el motivo encima de **Guardar** | «No tienes permiso» / «Esta app no está activa en este negocio» |
+| Conversaciones | indicador | «Todavía no hay ninguna conversación.»; con búsqueda o filtros, «Ninguna conversación coincide.» | el motivo + **Reintentar**; en la ventana, el motivo dentro de ella; un mensaje que no sale, el motivo encima del cuadro con lo escrito y sus archivos conservados | «No tienes permiso» / «Esta app no está disponible en este negocio» (BASE-F26) |
+| Ajustes | indicador | — | el motivo + **Reintentar**; al guardar, el motivo encima de **Guardar** | «No tienes permiso» / «Esta app no está disponible en este negocio» (BASE-F26) |
 | Página del chat | un indicador mientras llega la conversación | «¿En qué podemos ayudarte?» | un mensaje que no sale: encima del cuadro, el motivo, con lo escrito y sus archivos conservados; la conversación que no carga: el motivo + **Reintentar**; una conversación bloqueada: «No puedes escribir en este chat.» encima del cuadro, sin poder enviar | chat cerrado: «El chat de <negocio> no está disponible»; con la app apagada, la página no existe |
 
 ## Flujos
@@ -296,8 +296,8 @@ Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
-1. En «Mis apps», enciende **Chat** (enciende también Clientes si no lo estaba). Desde ese momento el chat está abierto
-   a los clientes, sin nada más que configurar.
+1. En **Apps → Añadir apps**, enciende **Chat** (enciende también Clientes si no lo estaba). Desde ese momento el chat
+   está abierto a los clientes, sin nada más que configurar.
 2. Abre **Chat → Ajustes**: en **Página del chat**, el interruptor **Abierta a los clientes** está encendido, con el
    enlace y el QR de la página.
 3. Para cerrarlo, apaga el interruptor y pulsa **Guardar**: «Ajustes guardados.». La página del chat deja de dejar
@@ -569,7 +569,7 @@ Pasos:
    página pregunta y da de baja como con el chat abierto (CHAT-F18), sin enseñar la conversación.
 5. Al abrirlo otra vez, la página vuelve a dejar escribir y el botón vuelve a la web.
 Entra: el interruptor de la página del chat.
-Sale: la página cerrada. Con la app apagada en «Mis apps», la página no existe, como las demás páginas públicas de una
+Sale: la página cerrada. Con la app desactivada en **Apps**, la página no existe, como las demás páginas públicas de una
 app apagada.
 Si falla: un mensaje que salía mientras se cerraba no se guarda, y la página pasa a decir que el chat no está
 disponible. Un enlace de baja que ya no abre nada lo dice bajo el aviso; si su conversación no se puede leer, el motivo
@@ -701,8 +701,8 @@ Pasos:
    los colores, las letras y las esquinas redondeadas de la web y sin su barra ni su pie; en su cabecera, en una fila,
    el nombre de la web, «Chat» y el botón de cerrar, sin la flecha para volver a la web. En el teléfono, la ventana
    ocupa la pantalla.
-3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana, con su botón o con **Esc**, sigue
-   en la web, en el mismo sitio de la página y con el teclado en el botón que la abrió, y al abrirla otra vez, su
+3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana, con su botón, con **Esc** o
+   con el Atrás del navegador, sigue en la web, en el mismo sitio de la página y con el teclado en el botón que la abrió, y al abrirla otra vez, su
    conversación sigue ahí.
 4. El chat se carga al acercar el puntero al botón o a «Chat», al tocarlos o al llegar a ellos con el teclado, para que
    esté listo al abrir la ventana; una visita que no se acerca no lo carga.

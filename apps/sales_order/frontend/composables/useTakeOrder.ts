@@ -22,11 +22,12 @@ function orderLoaders(client: LiveClient, draft: OrderDraft, reprice: () => Prom
     return found.rows[0] ?? null;
   }
 
-  /** Takes a pending order to change it, its lines at today's prices: the ones it is saved with. */
-  async function change(id: string): Promise<void> {
+  /** Takes a pending order to change it, its lines at today's prices: the ones it is saved with. Nothing when it is no
+   *  longer `wanted` by the time it arrives. */
+  async function change(id: string, wanted: () => boolean = () => true): Promise<void> {
     const order = await client.api.call('sales_order.order.get', { id });
     const customer = await customerOf(order.customer_id);
-    if (!customer) return;
+    if (!customer || !wanted()) return;
     draft.load(order, customer);
     await reprice();
   }

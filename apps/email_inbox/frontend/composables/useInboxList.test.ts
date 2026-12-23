@@ -4,22 +4,27 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { conversation, conversationPage, mountInbox } from '../__tests__/mount-inbox';
+import { account, conversation, conversationPage, flush, mountInbox } from '../__tests__/mount-inbox';
+import type { AccountOut } from '../operations/accounts';
 import { useInboxList } from './useInboxList';
 
 const OP = 'email_inbox.conversation.list';
 
+const TWO: AccountOut[] = [account(), account({ id: 'a2' })];
+
 let captured: ReturnType<typeof useInboxList> | undefined;
+let known: AccountOut[] | undefined;
 
 const Host = defineComponent({
   setup() {
-    captured = useInboxList();
+    captured = useInboxList(() => known);
     return () => h('div');
   },
 });
 
-async function setup() {
-  const m = await mountInbox(Host);
+async function setup({ accountsKnown = true, path = '/email_inbox/inbox' } = {}) {
+  known = accountsKnown ? TWO : undefined;
+  const m = await mountInbox(Host, { path });
   await m.live();
   return { ...m, inbox: captured! };
 }
@@ -33,10 +38,14 @@ describe('useInboxList', () => {
   it('asks the chosen account, view, search, filters and order, from the first page again', async () => {
     const s = await setup();
     s.inbox.windows.goToPage(2);
+    // Each pick is a click of its own, once the address has the one before.
     s.inbox.accountId.value = 'a1';
+    await flush();
     s.inbox.view.value = 'other';
-    s.inbox.search.value = '  boda ';
+    await flush();
     s.inbox.order.value = 'oldest';
+    await flush();
+    s.inbox.search.value = '  boda ';
     s.inbox.filters.value = { status: 'open', assigned: 'me', received_since: '2026-12-01' };
     await s.reopen();
     expect(s.params(OP)).toEqual([
@@ -45,10 +54,16 @@ describe('useInboxList', () => {
     expect(s.inbox.filtered.value).toBe(true);
   });
 
+  it('asks at once for the account its address says, before the person’s accounts are known', async () => {
+    const s = await setup({ accountsKnown: false, path: '/email_inbox/inbox?account=a2' });
+    expect(s.params(OP)).toEqual([{ account_id: 'a2', view: 'important', order: 'newest', limit: 50, offset: 0 }]);
+  });
+
   it('says the list is narrowed only by a search or a filter', async () => {
     const s = await setup();
     expect(s.inbox.filtered.value).toBe(false);
     s.inbox.view.value = 'other';
+    await flush();
     expect(s.inbox.filtered.value).toBe(false);
     s.inbox.search.value = 'x';
     expect(s.inbox.filtered.value).toBe(true);
@@ -67,6 +82,7 @@ describe('useInboxList', () => {
     );
     expect(s.inbox.unread.value).toEqual({ important: 5, other: 1 });
     s.inbox.accountId.value = 'a2';
+    await flush();
     expect(s.inbox.unread.value).toEqual({ important: 3, other: 0 });
   });
 });

@@ -80,10 +80,15 @@ export function toggleDataset(choice: ExportChoice, key: string, on: boolean): E
   return { ...choice, excluded: toggled(choice.excluded, key, !on) };
 }
 
-/** «Select all» marks every app and its data; «Deselect all» leaves the file without any app. */
+/** «Select all» marks every app, and its data when it has some to take; «Deselect all» leaves the file without any app. */
 export function selectAll(apps: readonly AppDatasets[], on: boolean): ExportChoice {
-  const ids = on ? apps.map((app) => app.id) : [];
-  return { apps: new Set(ids), data: new Set(ids), excluded: new Set() };
+  const marked = on ? apps : [];
+  const withData = marked.filter((app) => app.datasets.length > 0);
+  return {
+    apps: new Set(marked.map((app) => app.id)),
+    data: new Set(withData.map((app) => app.id)),
+    excluded: new Set(),
+  };
 }
 
 /** A table of `app` that can travel for `purpose`: personal data only in a backup. */

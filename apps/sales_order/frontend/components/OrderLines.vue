@@ -2,7 +2,7 @@
 // The lines of the order on screen (SALES_ORDER-F04): each with its price (sold by weight, its kilos and its price per
 // kilo), its amount («≈» until weighed), its boxes with − and +, the tag that opens its «Discount (%)» and the bin.
 // A refused discount stays open, as typed and with its reason, until it is put right or its line goes.
-import { DecimalInput, formatMoney, formatQuantity, QuantityStepper } from '@erplora/ui/components';
+import { decimalFieldText, DecimalInput, formatMoney, formatQuantity, QuantityStepper } from '@erplora/ui/components';
 import { vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonIcon, IonItem, IonList } from '@ionic/vue';
 import { type ComponentPublicInstance, ref } from 'vue';
@@ -35,7 +35,7 @@ function meta(item: DraftItem): string {
 
 function toggle(item: DraftItem): void {
   open.value = open.value === item.productId ? null : item.productId;
-  typed.value = { ...typed.value, [item.productId]: item.discount === '0' ? '' : item.discount.replace('.', locale.value.startsWith('es') ? ',' : '.') };
+  typed.value = { ...typed.value, [item.productId]: item.discount === '0' ? '' : decimalFieldText(item.discount, locale.value) };
 }
 
 function discount(item: DraftItem, text: string): void {

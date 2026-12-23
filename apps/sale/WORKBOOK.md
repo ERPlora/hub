@@ -164,7 +164,7 @@ del botón flotante, como en el móvil.
 
 **El botón atrás del móvil** (en la app instalada de Android) cierra primero lo que está abierto encima,
 de uno en uno y empezando por lo último que se abrió (una hoja, «Cuentas abiertas», el cajón de la cuenta,
-el menú ⋮), y la pantalla se queda en Vender; con nada abierto, lleva al Inicio.
+el buscador de productos, el menú ⋮), y la pantalla se queda en Vender; con nada abierto, lleva al Inicio.
 **El Atrás del navegador** (Chrome en un móvil o en una tableta) cierra lo mismo y en el mismo orden; con nada
 abierto, vuelve a la pantalla anterior.
 
@@ -286,7 +286,7 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Error | El aviso con «Reintentar»; un rechazo de una acción sale dentro de su hoja o ventana, junto a su campo. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. Sale en cuanto el dispositivo se queda sin red o se corta la conexión en vivo; en **Vender**, encima de la rejilla de artículos. |
 | Sin conexión (Vender) | Lo que se toca y no llega al servidor (un artículo, «Cobrar» con la comanda por enviar, un cambio de la cuenta) no hace nada y lo dice: «No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.». Al volver la conexión, la cuenta sigue como estaba. |
-| App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
+| App inactiva (`app_inactive`) | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer: sin permiso para cobrar, el pie de la cuenta no tiene «Cobrar» ni sus líneas se marcan para cobrarlas aparte, y la cuenta se monta, se envía a cocina y se aparca para que la cobre otra persona; si su rol cambia con **Vender** abierto, «Cobrar» se va al momento. Si llega por otra puerta, o la ventana de cobro ya estaba abierta cuando cambió su rol, el aviso nombra el permiso con lo que dice su interruptor en el rol, «No tienes permiso para «Cobrar».», sin «Reintentar», y se va en cuanto se lo devuelven. Lo que un responsable puede aprobar con su PIN (anular y devolver una venta, anular una línea enviada, eliminar una cuenta con algo pedido, el precio libre y los descuentos por encima del máximo) sí aparece y, al pulsarlo, pide «Hace falta una aprobación». |
 
 ## Cambios sin guardar en Android
@@ -884,6 +884,14 @@ Pasos:
    título («Mesa 4»); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
    cuenta a la que se quitó la mesa se vuelve a sentar igual. Las Ocupadas y Bloqueadas no se pueden
    tocar (su título dice por qué), salvo la que tiene un pedido del QR que espera.
+   En una mesa que sus reservas pintan Reservada, antes se abre una ventana con la mesa y su zona
+   («Mesa 4 · Terraza») que pregunta «¿De quién es el grupo?», con un botón por cada una de esas reservas
+   (su nombre, su hora y sus comensales: «Marta · 21:00 · 4 pax») y otro «Sin reserva». Al elegir una
+   reserva, la cuenta se sienta con sus comensales y esa reserva pasa a Sentada con la cuenta; las demás
+   siguen esperando. Con «Sin reserva» se sienta sin tocar ninguna reserva, y la mesa vuelve a salir
+   Reservada cuando el grupo se va. La ✕ de esa ventana vuelve a las mesas sin sentar nada. Una mesa
+   apartada a mano, sin reserva, no pregunta nada, y una cuenta a la que se quitó la mesa se vuelve a
+   sentar sin preguntar.
 3. Toca una mesa con un pedido del QR que espera: deja de parpadear y se abre, sin salir de Vender, una
    ventana con la mesa y su zona («Mesa 4 · Terraza») y cada pedido que espera, como una comanda: su
    total, cuándo llegó («Llegó a las 21:05») y sus platos con sus opciones y su nota. Con permiso de
@@ -902,19 +910,22 @@ Entra: las mesas, su estado, las zonas y la mesa de la cuenta, de Mesas (`table.
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), y los pedidos de las mesas que
 esperan, de Pedidos online (`online_order.order.list`, por su nombre: Ventas no requiere Pedidos online),
 seguidos en vivo.
-Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta, `.restore`) o suelta
+Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta y, en una mesa Reservada, de quién es el
+grupo: `reservation_id` o `walk_in`; `.restore`) o suelta
 (`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`);
 Pedidos online acepta o rechaza el pedido (`online_order.order.accept`, `.reject`), también con la
 sesión de quien atiende.
 Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
-esa mesa…», «Esa cuenta ya está en la mesa N.»…), y el de Pedidos online en la ventana del pedido
+esa mesa…», «Esa cuenta ya está en la mesa N.»…; tras «¿De quién es el grupo?», la pregunta se cierra y el
+rechazo queda en «Elegir mesa» para tocar otra), y el de Pedidos online en la ventana del pedido
 («Este pedido ya está decidido.», la mesa fuera de servicio, un plato que ya no se vende); un fallo sin
 palabras dice «No se pudo decidir el pedido.». Si no se pueden leer las mesas o las zonas,
 «No se pudieron cargar las mesas.» con «Reintentar». Sin Mesas activa, o sin permiso de ver sus mesas y
 sentar, no hay botón ni se pregunta nada a Mesas. Sin Pedidos online activa, o sin permiso de ver sus
 pedidos, no hay señal ni se le pregunta nada, y una mesa Ocupada no se puede tocar; sin permiso de
 aceptar o rechazar, la ventana enseña el pedido sin sus botones.
-Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
+Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F28, TABLE-F33, RESERVATION-F11, ONLINE_ORDER-F05,
+ONLINE_ORDER-F08
 
 ### SALE-F20 Enviar la comanda a cocina y anular una línea enviada
 Estado: hecho

@@ -172,7 +172,7 @@ whole country, which you create in Rules.", with the name of its country. Whoeve
 it."). It is the screen of TAX-F11.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:7158504a719b -->
+<!-- from WORKBOOK.md sha256:d5a069bc051b -->
 
 | State | What the person sees |
 |---|---|
@@ -181,7 +181,7 @@ it."). It is the screen of TAX-F11.
 | Error | The table's notice with "Retry"; a refusal of the creation shows inside the panel, next to its field. In Settings, "The tax settings could not be loaded." with "Retry" (without showing any region as the business's), and a refusal when saving, "The tax region could not be saved." with the reason under "Tax region". |
 | Reconnecting | What is painted stays; a strip says "Reconnecting…" until the connection comes back. |
 | No rates in force | For whoever can manage, the "Your taxes" notice with "Set up" (TAX-F17). |
-| App inactive (`app_inactive`) | "This app is not active in this business". |
+| App inactive (`app_inactive`) | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if they arrive by another door, "You do not have permission". |
 
 ## Unsaved changes on Android

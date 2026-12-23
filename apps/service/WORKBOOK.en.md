@@ -218,7 +218,7 @@ While the business has never saved, the factory ones show (60 min, 0 min, no cat
 Saved: "Settings saved.".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:c46c586fa084 -->
+<!-- from WORKBOOK.md sha256:48ab235282fe -->
 
 | State | What the person sees |
 |---|---|
@@ -226,7 +226,7 @@ Saved: "Settings saved.".
 | Empty | "No services.", "No categories." or "No packages."; with a search or a filter, "No results". |
 | Error | The table's notice with "Retry". A refusal of a form shows inside the form, each reason below its field, without losing what was typed; that of a row action, in its confirmation or in a notice that floats, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not show; if they arrive by another door, "You do not have permission". |
 
 Amounts, durations and dates show in the format of the language of whoever is looking.

@@ -325,6 +325,13 @@ describe('hub#1233 — useSheetWaysOut: a window that is an ion-modal of its own
     expect(ask).not.toHaveBeenCalled();
   });
 
+  it('the page taking away the place the sheet was in (role `parent-removed`) never asks', async () => {
+    const ask = vi.fn(() => Promise.resolve(false));
+    const { canDismiss } = useSheetWaysOut(ask, ref(false));
+    await expect(canDismiss(undefined, 'parent-removed')).resolves.toBe(true);
+    expect(ask).not.toHaveBeenCalled();
+  });
+
   it('Ionic’s own ways out (Escape, a tap outside: role `backdrop`) ask, and close only on yes', async () => {
     const g = guard();
     const { canDismiss } = useSheetWaysOut(g.ask, ref(true));

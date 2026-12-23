@@ -28,6 +28,7 @@ def apply_delivery(ctx: OperationContext, data: OrderDeliveredIn) -> dict:
     order, created = sale_stock(data.id, SaleStock.State.UNMOVED)
     if not created:
         return sale_result(order, applied=False, movements=0)
+    order.is_order = True
     order.sale_number = data.number[: SaleStock._meta.get_field("sale_number").max_length]
     order.document_number = data.invoice_number[: SaleStock._meta.get_field("document_number").max_length]
     units = [(line.product_id, line.quantity) for line in data.lines if line.quantity > 0]

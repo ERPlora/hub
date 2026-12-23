@@ -159,7 +159,7 @@ automation is", "Your first automation, step by step", "Permissions: why you hav
 know whether it worked" and "What it cannot do yet". The bar's back arrow goes back to the automations (FLOW-F08).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:61087cd92eee -->
+<!-- from WORKBOOK.md sha256:8a40081956b1 -->
 
 | State | What is seen |
 |---|---|
@@ -169,7 +169,7 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | Error | The message in red above, with **Retry** in the list; a failure to save, turn on, copy or delete says what does not fit and changes nothing (from the list, in a notice that floats, without moving it); if what automations can use (notices and actions) cannot be read, "What automations can use here could not be read." with **Retry**, also inside "Which data?" |
 | Reconnecting | "Reconnecting…" while the live feed comes back; what is painted stays |
 | No permission | "You do not have permission" instead of the screen |
-| App inactive | "This app is not active in this business" |
+| App inactive | "This app is not available in this business" (BASE-F26) |
 
 ## Flows
 <!-- from WORKBOOK.md sha256:3e158a62284a -->
@@ -217,7 +217,7 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | FLOW-F39 | The SaaS serves an automation's AI step | done |
 
 ### FLOW-F01 Open Automations
-<!-- from WORKBOOK.md sha256:65a8c737158f -->
+<!-- from WORKBOOK.md sha256:d7b9fe169d6d -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -227,7 +227,7 @@ Steps:
    read, "Loading…" above the gallery, never the gallery alone as if there were none.
 In: the session.
 Out: nothing saved.
-If it fails: without permission, "You do not have permission"; with the app off, "This app is not active in
+If it fails: without permission, "You do not have permission"; with the app off, "This app is not available in
 this business"; any other failure, in red with **Retry**. A manager or an employee only see **Waiting for
 your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
@@ -322,7 +322,7 @@ The ten cards of the gallery, with their sector, when they start and what they d
 | Hear about big sales | any | A sale is charged | Only if it is over €100.00: leaves a task |
 
 ### FLOW-F05 Reach a card from somewhere else
-<!-- from WORKBOOK.md sha256:4b833ce83f77 -->
+<!-- from WORKBOOK.md sha256:65072f0c7e87 -->
 Status: done (screen)
 Actor: owner, administrator
 Screen: Automations
@@ -333,7 +333,7 @@ Steps:
 3. A shortcut to a card that does not exist or is hidden shows the gallery without opening anything.
 In: the card the shortcut names.
 Out: nothing saved.
-If it fails: without permission, "You do not have permission"; with the app off, "This app is not active in
+If it fails: without permission, "You do not have permission"; with the app off, "This app is not available in
 this business"; a card that cannot be used here does not open.
 Involved: FLOW-F04, FLOW-F20
 
@@ -575,7 +575,7 @@ her rules (the minimum notice, the opening hours and never a time already past).
 Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:5d5cc832c5ea -->
+<!-- from WORKBOOK.md sha256:40fa5f4a0857 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -588,8 +588,8 @@ Steps:
    High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"), and points out: if
    it would not even start because of its "Only when…", what would come out empty, what the action would
    refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
-   automation working"), what cannot be known because it comes from a step that has not run, a wait and a step
-   without permission ("They would refuse it: you have not allowed it "…" yet").
+   automation working"), what cannot be known because it comes from a step that has not run (by the field of the
+   step, as the editor names it: "What it sends"), a wait and a step without permission ("They would refuse it: you have not allowed it "…" yet").
 4. In an **Ask the assistant** step, below "Would ask the assistant: …", each fixed piece of data of the step
    with the value it would have, said as the "Waiting for your answer" card says it, read as
    whoever is trying it: a card by its name ("Cancel a reservation › On behalf of the customer" · "Lucía

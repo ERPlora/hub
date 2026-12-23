@@ -16,7 +16,7 @@ import { type Browser, type BrowserContext, expect, type Page, request, test } f
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { api } from './hub-api';
-import { signedInSpanish } from './login';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { hubUserIdOf } from './psql';
@@ -97,6 +97,7 @@ const opened: BrowserContext[] = [];
 export async function ownerAt(browser: Browser, next = '/email_inbox/inbox'): Promise<{ context: BrowserContext; page: Page }> {
   const signed = await signedInSpanish(browser, { width: 1440, height: 900 }, next);
   opened.push(signed.context);
+  await saveSessionForTheSweep(signed.context);
   return signed;
 }
 
@@ -135,6 +136,15 @@ export async function connectAccount(context: BrowserContext, address: string): 
   });
   expect(connected.status, JSON.stringify(connected.data)).toBe(200);
   return connected.data.id;
+}
+
+/** Writes the fake servers by hand in the «Advanced settings» of the window that connects an account. */
+export async function writeServers(page: Page): Promise<void> {
+  const field = (testid: string) => page.locator(`[data-testid=${testid}] input`);
+  await field('email-inbox-imap-host').fill(FAKE_MAIL.host);
+  await field('email-inbox-imap-port').fill(String(FAKE_MAIL.imapPort));
+  await field('email-inbox-smtp-host').fill(FAKE_MAIL.host);
+  await field('email-inbox-smtp-port').fill(String(FAKE_MAIL.smtpPort));
 }
 
 /** Drops `eml` into the `folder` of `address` on the fake IMAP server, as a new email of it. */

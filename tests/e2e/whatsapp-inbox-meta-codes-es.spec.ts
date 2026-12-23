@@ -4,6 +4,7 @@
 // sizes the fleet checks a screen at.
 import { expect, type Page, test } from '@playwright/test';
 
+import { formatPhone } from '../../base/frontend/lib/phone-display';
 import { capture } from './captures';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { expectRowShows } from './opened-row';
@@ -43,7 +44,7 @@ test('WHATSAPP_INBOX-F05: a message of a type the screen does not know says What
   const { context, page } = await signedInSpanish(browser, FLEET_SIZES[0], '/whatsapp_inbox/inbox');
   try {
     await saveSessionForTheSweep(context);
-    const row = shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: phone.slice(3) });
+    const row = shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: formatPhone(phone) });
     await expect(row.locator('[data-testid=whatsapp-inbox-preview]')).toHaveText(UNSEEN);
     await shots(page, 'F05-list', () => expect(shown(page).locator('[data-testid=whatsapp-inbox-row]', { hasText: `${PREFIX}Noa` })).toBeVisible());
 
