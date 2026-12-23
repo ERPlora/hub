@@ -3,7 +3,9 @@
 // this device works at.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { item, ticket } from '../__tests__/kitchen';
+import { board, item, ticket } from '../__tests__/kitchen';
+import type { BoardOut } from '../operations/board';
+import type { TicketOut } from '../operations/tickets';
 import { arrivals, groupMenus, rememberedStation, rememberStation, STATION_KEY } from './board';
 
 /** The browser's localStorage (the test environment has none). */
@@ -23,29 +25,58 @@ function memoryStorage(): Storage {
 
 beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
 
+/** What a first board leaves known. */
+const after = (first: BoardOut) => arrivals(undefined, first).known;
+
 describe('arrivals', () => {
   it('learns the board on its first result without ringing', () => {
-    const first = arrivals(undefined, [ticket('a'), ticket('b')]);
+    const first = arrivals(undefined, board({ cooking: [ticket('a'), ticket('b')] }));
     expect(first.ring).toBe(false);
-    expect([...first.known.keys()]).toEqual(['a', 'b']);
+    expect([...first.known.priorities.keys()]).toEqual(['a', 'b']);
   });
 
   it('rings once for any new ticket, and for one that turns rush', () => {
-    const known = arrivals(undefined, [ticket('a')]).known;
-    expect(arrivals(known, [ticket('a'), ticket('b'), ticket('c')]).ring).toBe(true);
-    expect(arrivals(known, [ticket('a', { priority: 'rush' })]).ring).toBe(true);
-    expect(arrivals(known, [ticket('a')]).ring).toBe(false);
+    const known = after(board({ cooking: [ticket('a')] }));
+    expect(arrivals(known, board({ cooking: [ticket('a'), ticket('b'), ticket('c')] })).ring).toBe(true);
+    expect(arrivals(known, board({ cooking: [ticket('a', { priority: 'rush' })] })).ring).toBe(true);
+    expect(arrivals(known, board({ cooking: [ticket('a')] })).ring).toBe(false);
+  });
+
+  it('rings for a new ticket that comes in as another leaves', () => {
+    const known = after(board({ cooking: [ticket('a')] }));
+    expect(arrivals(known, board({ cooking: [ticket('b')] })).ring).toBe(true);
   });
 
   it('never rings for a ticket the pass recalls: it was on the board, under «Ready» (KITCHEN-F12, F16)', () => {
-    const known = arrivals(undefined, [ticket('a')], [ticket('b', { status: 'ready' })]).known;
-    expect(arrivals(known, [ticket('a'), ticket('b', { status: 'preparing' })], []).ring).toBe(false);
-    expect(arrivals(known, [ticket('a'), ticket('c')], [ticket('b', { status: 'ready' })]).ring).toBe(true);
+    const known = after(board({ cooking: [ticket('a')], ready: [ticket('b', { status: 'ready' })] }));
+    expect(arrivals(known, board({ cooking: [ticket('a'), ticket('b', { status: 'preparing' })] })).ring).toBe(false);
+    expect(arrivals(known, board({ cooking: [ticket('a'), ticket('c')], ready: [ticket('b', { status: 'ready' })] })).ring).toBe(true);
   });
 
   it('never rings when the rush is taken away or a ticket leaves', () => {
-    const known = arrivals(undefined, [ticket('a', { priority: 'rush' }), ticket('b')]).known;
-    expect(arrivals(known, [ticket('a')]).ring).toBe(false);
+    const known = after(board({ cooking: [ticket('a', { priority: 'rush' }), ticket('b')] }));
+    expect(arrivals(known, board({ cooking: [ticket('a')] })).ring).toBe(false);
+  });
+
+  describe('with more tickets on the line than the board shows', () => {
+    const full = (cooking: TicketOut[], count: number, truncated = true) => board({ cooking, cooking_count: count, truncated });
+    const known = after(full([ticket('a'), ticket('b')], 5));
+
+    it('stays quiet when one that was waiting its turn comes into view', () => {
+      expect(arrivals(known, full([ticket('b'), ticket('c')], 4)).ring).toBe(false);
+    });
+
+    it('stays quiet when the last ones come into view and the board shows them all', () => {
+      expect(arrivals(known, full([ticket('b'), ticket('c'), ticket('d')], 3, false)).ring).toBe(false);
+    });
+
+    it('rings for a new one, although it is behind the ones shown', () => {
+      expect(arrivals(known, full([ticket('a'), ticket('b')], 6)).ring).toBe(true);
+    });
+
+    it('rings for one behind the ones shown that turns rush', () => {
+      expect(arrivals(known, full([ticket('e', { priority: 'rush' }), ticket('a')], 5)).ring).toBe(true);
+    });
   });
 });
 

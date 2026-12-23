@@ -104,7 +104,7 @@
       "actionError": "Could not update the ticket",
       "passPrintFailed": "The pass could not be printed. Check the printer of the station.",
       "rushNoticeFailed": "The urgent notice could not be printed. Tell the kitchen by voice and check its printer.",
-      "truncated": "Only the first 200 tickets are shown.",
+      "truncated": "Showing the first tickets: {shown} of {total}.",
       "colDish": "Dish",
       "colStation": "Station",
       "colLeft": "Left"
