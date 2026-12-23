@@ -791,10 +791,11 @@ Pantalla: Movimientos
 Pasos:
 1. Abre la pestaña **Movimientos** de Inventario: los más recientes primero.
 2. Busca por producto, SKU o referencia, o escribe el número de un tique, una factura o una venta:
-   salen esa venta y, si se anuló, su anulación.
+   salen esa venta y, si se anuló, su anulación. El número de un pedido de venta saca sus salidas.
 3. Filtra por Tipo o por Referencia; ordena por Fecha, Cantidad o Saldo.
 4. En una venta, la Referencia es el número de su tique o factura (o, sin Facturación, el número de
-   la venta). En tableta, tocar una referencia cortada la despliega.
+   la venta). En un pedido de venta entregado, el número del pedido y el de su factura: «P-2026-0001 ·
+   FACT-2026-000004». En tableta, tocar una referencia cortada la despliega.
 Entra: el libro de movimientos; el número de cada venta y el de su tique o factura, que Inventario
 apunta de Ventas cuando la venta baja el stock, solo para pintarlos y buscarlos.
 Sale: nada: es solo lectura y ningún movimiento se edita ni se borra. Cada movimiento guarda
@@ -1763,7 +1764,8 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
   `sale_number` (del aviso `sale.sale.completed`) y `document_number` (el `invoice_number` que da
   `sale.sale.get`, leído como sistema al bajar el stock; vacío si Ventas no lo sabe). `inventory.movement.list`
   devuelve `reference_label` (tique o factura, si no el número de la venta, para venta, anulación y
-  devolución; la propia referencia para el resto) y su búsqueda y su filtro de Referencia encuentran una
+  devolución; el número del pedido y el de su factura para un pedido de venta entregado, que la nota marca con
+  `is_order`; la propia referencia para el resto) y su búsqueda y su filtro de Referencia encuentran una
   venta por cualquiera de los dos números. Migración `0004` solo añade columnas con `db_default` (expand).
 - **Etiqueta (INVENTORY-F25, 2026-10-21)**: `inventory.product.print_label` (permiso de ver productos) pide
   a Impresión `printing.job.create` por su nombre (sin `requires`): un `barcode_label` con `product_name`,

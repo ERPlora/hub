@@ -350,6 +350,8 @@ class SaleStock(UUIDModel):
 
     sale_id = models.UUIDField(_("sale"))
     state = models.CharField(_("state"), max_length=8, choices=State.choices)
+    # INVENTORY-F39: a delivered order of Sales orders reads by its own number too, a sale only by its paper's.
+    is_order = models.BooleanField(_("sales order"), default=False, db_default=False)
     # INVENTORY-F16: the numbers a person knows the sale by, kept when its stock moves, so the ledger shows
     # and finds them. The sale's own number, and the number of its ticket or invoice when it has one.
     sale_number = models.CharField(_("sale number"), max_length=24, blank=True, default="", db_default="")

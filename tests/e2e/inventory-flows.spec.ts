@@ -14,7 +14,6 @@
 //     the database already has are switched off for it, so it never skips);
 //   - INVENTORY-F26: a quantity off the unit's step is refused under its field; by the kilo, grams are fine;
 //   - on a phone: a refused save is said where it can be read and «Save» is reachable.
-import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, test } from '@playwright/test';
@@ -23,7 +22,6 @@ import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
-import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
 import {
@@ -40,6 +38,7 @@ import {
   shootFlow,
   stamp,
 } from './inventory-helpers';
+import { relayToInventory } from './inventory-relay';
 import { fleetShots, forgetDevices, setUpFromItself, waitsIn } from './printing-helpers';
 import { chargeByApi, cleanSales } from './sale-helpers';
 import { rowAction } from './service-helpers';
@@ -53,29 +52,6 @@ test.afterAll(() => {
   for (const id of printers) psql(`delete from printing_printjob where printer_id = '${id}'; delete from printing_printer where id = '${id}'`);
   cleanInventory();
 });
-
-const RELAY = `
-import os
-from django.db import transaction
-from live.models import OutboxEvent
-from base import relay
-event = OutboxEvent.objects.get(pk=os.environ["INVENTORY_EVENT"])
-with transaction.atomic():
-    relay.deliver("inventory", event)
-`;
-
-/** The worker's part: the newest `sale.sale.completed` of `saleId`, handed to Inventory as the outbox relay does. */
-function relayToInventory(saleId: string): void {
-  const event = psql(
-    `select id from live_outboxevent where name = 'sale.sale.completed' and payload->>'sale_id' = '${saleId}' order by created_at desc, id desc limit 1`,
-  );
-  expect(event, `sale.sale.completed of ${saleId} in the outbox`).not.toBe('');
-  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', RELAY], {
-    cwd: HUB_DIR,
-    encoding: 'utf8',
-    env: { ...process.env, INVENTORY_EVENT: event },
-  });
-}
 
 test('INVENTORY-F02: «Edit» opens the product with its SKU locked and the row shows the new price', async ({ page, context }) => {
   // flow: INVENTORY-F02
@@ -182,7 +158,7 @@ test('INVENTORY-F16: a sale reads, and is found, by its number in Movements, wit
   await login(page, A, '/inventory/movements');
   await createProduct(context, { name: 'E2E Sold shampoo', sku, initial_stock: '6' });
   const sale = await chargeByApi(context, { lines: [{ product: sku, quantity: '2' }], payments: [{ method: 'card' }] });
-  relayToInventory(sale.id);
+  relayToInventory('sale.sale.completed', 'sale_id', sale.id);
   expect((await productBySku(context, sku)).stock).toBe('4.000');
   const number = sale.invoice_number || sale.number;
 
