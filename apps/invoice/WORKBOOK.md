@@ -389,7 +389,8 @@ facturas de todos.
 
 #### Detalle
 Menú **Facturación → Ingresos** (también desde el panel «Ingresos de {mes}» del Inicio). Arriba, el periodo: «Este mes»,
-«Mes pasado», «Trimestre» y «Año», y debajo los días que cuenta («1–18 de diciembre de 2026»). En la fila en color,
+«Mes pasado», «Trimestre» y «Año», que queda en la dirección (al recargar o al abrir su enlace sale el mismo), y debajo
+los días que cuenta («1–18 de diciembre de 2026»). En la fila en color,
 «Ingresos» (sin IVA, con «12 % frente a noviembre» y su flecha), «IVA repercutido» («Total con IVA …»), «Pendiente de
 cobro» («3 facturas, con IVA») y «Documentos emitidos» («Tique medio …»). Debajo, «Ingresos por mes» de los últimos 12
 meses con el del periodo resaltado, «Por tipo de IVA» (base imponible) y «Mejores clientes» (los cinco con más ingresos
@@ -1852,7 +1853,7 @@ Actor: propietario, administrador, responsable, gestoría, asistente
 Pantalla: Ingresos
 Pasos:
 1. En **Facturación → Ingresos**, o desde el panel del Inicio, elige el periodo: este mes (por defecto), el mes pasado, el
-   trimestre o el año.
+   trimestre o el año. El periodo va en la dirección: al recargar o al mandar el enlace sale el mismo.
 2. Ve los días que cuenta, sus ingresos sin IVA con la comparación con el mismo tramo del periodo anterior, el IVA
    repercutido con el total con IVA, lo pendiente de cobro de sus documentos y cuántos documentos se emitieron, con el
    tique medio.

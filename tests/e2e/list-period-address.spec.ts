@@ -1,8 +1,8 @@
 // The period, the day, the month and the view a list's screen shows are in its address, beside the table's search and
-// filters (SALE-F28, STAFF-F21, TIP-F13, ATTENDANCE-F07, the day of Reservations and the agenda's day and «Week»): a
-// pick is kept on a reload and from its link in another tab, and the starting value leaves the address clean. Sales in
-// the three sizes. No list of the Hub may leave it out (base/frontend/list-state-in-address.test.ts); this is what the
-// browser walks.
+// filters (SALE-F28, STAFF-F21, TIP-F13, ATTENDANCE-F07, the day of Reservations and the agenda's day and «Week»), and so
+// is the period of Invoicing's revenue report (INVOICE-F45): a pick is kept on a reload and from its link in another tab,
+// and the starting value leaves the address clean. Sales and the report in the three sizes. No list or report of the Hub
+// may leave it out (base/frontend/list-state-in-address.test.ts); this is what the browser walks.
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -10,7 +10,6 @@ import { login, saveSessionForTheSweep } from './login';
 import { chosen, testid, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import { pickSelect } from './tax-helpers';
-
 
 test('SALE-F28: the period of the sales comes back on a reload and from its link, in the three sizes', async ({ page, context }) => {
   await login(page, A, '/sale/sales');
@@ -34,6 +33,34 @@ test('SALE-F28: the period of the sales comes back on a reload and from its link
 
     await testid(page, 'sales-range-today').click();
     await expect(page).toHaveURL(/\/sale\/sales$/);
+  }
+});
+
+test('INVOICE-F45: the period of the revenue report comes back on a reload and from its link, in the three sizes', async ({ page, context }) => {
+  await login(page, A, '/invoice/revenue');
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto(`${A}/invoice/revenue`);
+    const range = testid(page, 'invoice-revenue-range');
+    await expect(range).not.toBeEmpty();
+    const thisMonth = await range.innerText();
+    await testid(page, 'invoice-revenue-period-last_month').click();
+    await expect(page).toHaveURL(/\/invoice\/revenue\?period=last_month$/);
+    await expect(range).not.toHaveText(thisMonth);
+    const lastMonth = await range.innerText();
+
+    await page.reload();
+    await expect.poll(() => chosen(testid(page, 'invoice-revenue-periods'))).toBe('last_month');
+    await expect(range).toHaveText(lastMonth);
+    await capture(page, `LIST-PERIOD-ADDRESS-revenue-${size.width}`);
+
+    const shared = await context.newPage();
+    await shared.goto(page.url());
+    await expect(testid(shared, 'invoice-revenue-range')).toHaveText(lastMonth);
+    await shared.close();
+
+    await testid(page, 'invoice-revenue-period-this_month').click();
+    await expect(page).toHaveURL(/\/invoice\/revenue$/);
   }
 });
 
