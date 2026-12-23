@@ -6,6 +6,7 @@
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, forgetAccounts, ownerAt, writeServers } from './email-inbox-helpers';
 import { FLEET_SIZES, shown, testid } from './page-on-view';
 import { painted, settled } from './still';
@@ -40,6 +41,8 @@ for (const size of FLEET_SIZES) {
       await settled(page);
       await capture(page, `email-inbox-first-access-${way}-${size.width}`);
 
+      // «Save» is the button «Connect» was: sooner than a double tap, the shell takes the press for its repeat.
+      await afterADoubleTap(page);
       await connect.locator(`[data-testid=email-inbox-connect-${way}]`).click();
       await expect(connect).toBeHidden();
       await expect(testid(page, 'email-inbox-layout')).toBeVisible();
