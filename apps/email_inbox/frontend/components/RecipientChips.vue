@@ -1,8 +1,7 @@
 <script setup lang="ts">
-// «To» or «Cc» of a draft: each address a chip (its name when it came from the customers, or when it was pasted as
-// «Name <address>»), removed with its cross; what is typed becomes a chip at Enter, a comma or leaving the field, and
-// Backspace on the empty field takes the last one off. While typing, the customers that match are offered by the
-// browser's own list; picking one keeps its name.
+// «To» or «Cc» of a draft: each address a chip (its name when it came from the customers), removed with its cross; what
+// is typed becomes a chip at Enter, a comma or leaving the field, and Backspace on the empty field takes the last one
+// off. While typing, the customers that match are offered by the browser's own list; picking one keeps its name.
 import { UserAvatar } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { onBeforeUnmount, ref, shallowRef, useId } from 'vue';
