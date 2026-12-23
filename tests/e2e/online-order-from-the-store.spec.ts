@@ -10,6 +10,7 @@ import { appRow, flipApp } from './apps-switch-helpers';
 import { shown, testid } from './page-on-view';
 import {
   addDishAndOpenTheOrder,
+  BY_ITSELF,
   deliverTo,
   fillDelivery,
   openTodayForPickup,
@@ -27,8 +28,6 @@ const LIST = 'online-order-orders';
 /** A drink of the restaurant's template: it goes into an order without choosing anything. */
 const DRINK = 'Agua mineral';
 const ZONE = { name: 'Centro', postal_codes: ['28001'], min_order: 0, delivery_fee: 250 };
-/** The page reads a pending order again every 10 seconds: one read, with room. */
-const BY_ITSELF = { timeout: 25_000 };
 
 test.use({ actionTimeout: 30_000 });
 test.describe.configure({ mode: 'serial' });

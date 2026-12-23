@@ -90,9 +90,9 @@ conversations by typing only the email lets whoever knows someone's address read
 the header is for bulk sending (Google), not for the answer of a conversation.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:8d4554fd5c34 -->
+<!-- from WORKBOOK.md sha256:79ea726953c0 -->
 
-1. Turn on **Chat** in "My apps" (it also turns on Customers if it was not): the chat is open to customers.
+1. Turn on **Chat** in **Apps → Add apps** (it also turns on Customers if it was not): the chat is open to customers.
 2. Open **Chat → Settings** and copy the chat page's link or download its QR code. For your website to carry the chat's
    button, turn on **Chat button on the website**, which starts off.
 3. Open the link on a mobile, write a message with an email and see it arrive in **Chat → Conversations**.
@@ -299,14 +299,14 @@ emails". With the unsubscribe on, it does not go out.
 | CHAT-F24 | The customer hears each answer with the chat open | done | common |
 
 ### CHAT-F01 Turn on Chat and open or close it to customers
-<!-- from WORKBOOK.md sha256:e3f1808e5dcd -->
+<!-- from WORKBOOK.md sha256:07e8e9642ed8 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
 Steps:
-1. In "My apps", turn on **Chat** (it also turns on Customers if it was not). From then on the chat is open to
-   customers, with nothing else to set up.
+1. In **Apps → Add apps**, turn on **Chat** (it also turns on Customers if it was not). From then on the chat is open
+   to customers, with nothing else to set up.
 2. Open **Chat → Settings**: in **Chat page**, the switch **Open to customers** is on, with the page's link and QR
    code.
 3. To close it, turn the switch off and press **Save**: "Settings saved.". The chat page stops letting anyone write and
@@ -579,7 +579,7 @@ If it fails: —
 Involved: CHAT-F06, CHAT-F07
 
 ### CHAT-F13 The chat closed to customers
-<!-- from WORKBOOK.md sha256:45580588746a -->
+<!-- from WORKBOOK.md sha256:8c3ab09bf10c -->
 Status: done
 Vertical: common
 Actor: customer; owner, administrator
@@ -594,8 +594,8 @@ Steps:
    unsubscribes as with the chat open (CHAT-F18), without showing the conversation.
 5. On opening it again, the page lets people write again and the button comes back to the website.
 In: the chat page's switch.
-Out: the closed page. With the app off in "My apps", the page does not exist, like the other public pages of an app
-that is off.
+Out: the closed page. With the app turned off in **Apps**, the page does not exist, like the other public pages of
+an app that is off.
 If it fails: a message that was going out while it closed is not stored, and the page goes on to say that the chat is
 not available. An unsubscribe link that no longer opens anything says so under the notice; if its conversation cannot
 be read, the reason with **Retry**.

@@ -71,6 +71,17 @@ export function peopleOfA(): Member[] {
   });
 }
 
+/** The places of its plan the people who entered `a` take: every active account with a role in it but the accountancy
+ *  firm and ERPlora's support, also one erplora.com does not know (`reports-local-auth.ts` signs one in and leaves it). */
+export function seatsEnteredInA(): number {
+  return Number(
+    psql(
+      'select count(*) from base_membership m join auth_user u on u.id = m.user_id ' +
+        "where m.host = 'a' and u.is_active and m.role not in ('hub_accountant', 'hub_support')",
+    ),
+  );
+}
+
 /** `photo` sent with every person of `members`, those of `roles` (by account) with the role it gives them. */
 export async function sendRoles(photo: PhotoOfA, members: Member[], roles: Record<string, string>): Promise<void> {
   await photo.send({ members: members.map((member) => ({ ...member, role: roles[member.user_id] ?? member.role })) });
