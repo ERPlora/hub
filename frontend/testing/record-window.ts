@@ -32,6 +32,8 @@ export interface RecordScreen<Row extends { id: string }> {
   query?: (id: string) => Record<string, string>;
   /** What its read answers for `elsewhere`: the record itself unless said. */
   answer?: (row: Row) => unknown;
+  /** The row action that opens it on a list whose rows open nothing when tapped («View»); a tap on the row unless said. */
+  from?: string;
   /** The row action that opens the same window: «Edit» unless said; `null` when none does. */
   edit?: string | null;
   /** The table's event of «New», which opens the same window, empty and without an address: `add` unless said; `null`
@@ -56,7 +58,9 @@ async function opened<Row extends { id: string }>(screen: RecordScreen<Row>, opt
   /** What the table keeps in the address, whether the window is open, and on which record. */
   const shown = () => [record(), said('open'), said(screen.prop)];
   const form = () => window().findComponent(FormModal);
-  return { act, shown, form, reads, record, said };
+  /** Opens the record of `row` as a person does on this list. */
+  const open = (row: Row) => (screen.from ? act('table', 'action', { actionId: screen.from, row }) : act('table', 'rowClick', row));
+  return { act, open, shown, form, reads, record, said };
 }
 
 export function itOpensItsRecordAtItsAddress<Row extends { id: string }>(screen: RecordScreen<Row>): void {
@@ -67,9 +71,9 @@ export function itOpensItsRecordAtItsAddress<Row extends { id: string }>(screen:
   /** The reads of the record `id` when its window opens on it: the list's, when it does not show it, then the window's. */
   const readsOf = (id: string, listReads: boolean) => [...(listReads ? [query(id)] : []), ...(screen.windowReads ? [query(id)] : [])];
 
-  it('a tap on a row opens it in its window and names it to the table, which keeps it in the address; closing it takes it out', async () => {
+  it(`${screen.from ? `«${screen.from}»` : 'a tap'} on a row opens it in its window and names it to the table, which keeps it in the address; closing it takes it out`, async () => {
     const s = await opened(screen);
-    await s.act('table', 'rowClick', second);
+    await s.open(second);
     expect(s.shown()).toEqual([second.id, true, holds(second)]);
     expect(s.reads().map((call) => call.query)).toEqual(readsOf(second.id, false));
     await s.act('window', 'update:open', false);
@@ -104,7 +108,7 @@ export function itOpensItsRecordAtItsAddress<Row extends { id: string }>(screen:
 
   it('the window carries «Copy link» and fills a phone', async () => {
     const s = await opened(screen);
-    await s.act('table', 'rowClick', first);
+    await s.open(first);
     expect([s.form().props('copyLink'), s.form().props('phoneLayout')]).toEqual([true, 'fullscreen']);
   });
 
@@ -116,7 +120,7 @@ function itOpensNewAsAnEmptySheet<Row extends { id: string }>(screen: RecordScre
   if (!create) return;
   it('«New» is the same window as a sheet, empty, without «Copy link» and without an address, also after one was open', async () => {
     const s = await opened(screen);
-    await s.act('table', 'rowClick', screen.rows[0]);
+    await s.open(screen.rows[0]);
     await s.act('window', 'update:open', false);
     await s.act('table', create);
     expect([...s.shown(), s.form().props('copyLink'), s.form().props('phoneLayout')]).toEqual([null, true, null, false, 'sheet']);

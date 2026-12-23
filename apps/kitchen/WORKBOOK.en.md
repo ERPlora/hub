@@ -532,7 +532,7 @@ an active kitchen or bar printer." and nothing is sent to the queue.
 Involved: KITCHEN-F08, KITCHEN-F21, PRINTING-F11
 
 ### KITCHEN-F10 See the kitchen board
-<!-- from WORKBOOK.md sha256:cc56df1ec4bd -->
+<!-- from WORKBOOK.md sha256:74bbeafada85 -->
 Status: done
 Actor: employee, manager
 Screen: Display
@@ -540,7 +540,10 @@ Steps:
 1. Open **Kitchen → Display**. On a tablet, "Full screen" leaves only the board on the screen, without the
    Hub's menu; another tap ("Exit full screen") brings it back.
 2. At the top, the tabs "Tickets", "Ready" and "All-Day". In "Tickets" are the ones being cooked: first the
-   rush ones, then the VIP ones and then the rest, the oldest first within each group.
+   rush ones, then the VIP ones and then the rest, the oldest first within each group. With so many in progress
+   that they do not all fit, the first ones in that order show, the number of the tab counts them all and a
+   notice says so: "Showing the first tickets: 120 of 225."; when one leaves, the next one comes in. "Ready"
+   works the same way.
 3. If there are dishes from more than one station, choose yours: "All" shows every dish (the pass); a
    station shows only its dishes and only the tickets that still have something of its own to cook; "No
    station", the dishes without a route. The choice is remembered on that device: when you come back, its button
@@ -639,7 +642,7 @@ If it fails: with nothing to cook, "Nothing left to cook.".
 Involved: KITCHEN-F10, KITCHEN-F29
 
 ### KITCHEN-F16 Ring when a ticket arrives
-<!-- from WORKBOOK.md sha256:31ea8410d784 -->
+<!-- from WORKBOOK.md sha256:52ddf64a18de -->
 Status: done
 Actor: system
 Screen: Display
@@ -648,6 +651,8 @@ Steps:
    becomes rush; if several arrive at once, once.
 2. It rings with the tone and volume of Settings; on opening the display it does not ring for what was
    already there. Recalling a ticket from "Ready" does not ring again: only new rounds and rushes ring.
+   With more tickets than fit on the display, it also rings for a new one that does not show yet, and not for one
+   that comes in because another left.
 3. In the installed app, every new ticket shows a system notice with its label (or its number), its
    dishes and whoever attends; tapping it opens **Kitchen → Display**. The browser does not show this
    notice.

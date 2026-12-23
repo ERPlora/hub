@@ -19,6 +19,7 @@ import { A } from './stack';
 import { timeAsShown } from './date-time-fields';
 import {
   addDishAndOpenTheOrder,
+  BY_ITSELF,
   deliverTo,
   deliveryOrders,
   endPhoneRun,
@@ -41,8 +42,6 @@ const ADDRESS = 'Calle Mayor 3, 2.º B';
 const POSTAL_CODE = `Z${RUN.slice(-8)}`;
 const NOWHERE = `Y${RUN.slice(-8)}`;
 const LIST = 'online-order-orders';
-/** The page reads a pending order again every 10 seconds: one read, with room. */
-const BY_ITSELF = { timeout: 25_000 };
 const ORDERS = `select id from online_order_order where customer_id in (select id from customer_customer where name = '${NAME}')`;
 
 let started: PhoneRun;
