@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import CustomerHeader from '../components/CustomerHeader.vue';
 import CustomerPicker from '../components/CustomerPicker.vue';
 import DeliverModal from '../components/DeliverModal.vue';
-import { customerRow, flush, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
+import { type Answers, customerRow, flush, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
 import NewOrderPage from './NewOrderPage.vue';
 
 const PLAZA = customerRow();
@@ -20,7 +20,7 @@ const ANSWERS: Record<string, [number, unknown]> = {
 };
 const SAVES: Record<string, [number, unknown]> = { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] };
 
-async function setup(path = '/sales_order/new', answers = ANSWERS) {
+async function setup(path = '/sales_order/new', answers: Answers = ANSWERS) {
   const m = await mountSalesOrder(NewOrderPage, { path, answers, locale: 'es' });
   await m.live();
   await flush();
@@ -196,6 +196,18 @@ describe('NewOrderPage: the order being changed is in the address (SALES_ORDER-F
     await flush();
     await s.goTo('/sales_order/new');
     expect([s.address(), s.title()]).toEqual([CHANGE, 'Cambiar P-2026-0142']);
+  });
+
+  it('does not bring an order that arrives once the address no longer names it', async () => {
+    let arrive!: (order: Response) => void;
+    const s = await setup('/sales_order/new', { ...CHANGES, '/api/sales_order/orders/detail': () => new Promise<Response>((resolve) => (arrive = resolve)) });
+    await s.router.push(CHANGE);
+    await flush();
+    await s.router.push('/sales_order/new');
+    arrive(Response.json(orderOut()));
+    await flush();
+    await flush();
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
   });
 
   it('keeps it under another screen, whose address is not its own', async () => {

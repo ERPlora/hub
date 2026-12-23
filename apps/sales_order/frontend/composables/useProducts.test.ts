@@ -68,6 +68,14 @@ describe('useProducts (SALES_ORDER-F02, F03)', () => {
     expect([s.products().status.value, s.products().priceList.value]).toEqual(['ready', null]);
   });
 
+  it('does not say the price list of the customer before when the next one’s products cannot be read', async () => {
+    const s = await setup();
+    s.answerBy({ '/api/sales_order/usual': [503, { error: { code: 'base.unavailable', message: 'Down' } }] });
+    s.customer.value = 'c2';
+    await flush();
+    expect([s.products().status.value, s.products().priceList.value]).toEqual(['error', null]);
+  });
+
   it('says when the products could not be read, and reads them again on retry', async () => {
     const s = await setup({ '/api/sales_order/usual': [503, { error: { code: 'base.unavailable', message: 'Down' } }] });
     expect(s.products().status.value).toBe('error');
