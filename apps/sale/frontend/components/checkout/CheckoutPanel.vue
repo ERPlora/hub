@@ -604,7 +604,6 @@ function goToDrawer(): void {
 .sheet-foot {
   position: sticky;
   bottom: 0;
-  z-index: 1;
   flex: none;
   padding: 0.75rem 1rem calc(1rem + var(--ion-safe-area-bottom, 0px));
   border-top: 1px solid var(--ion-border-color, #e6e3db);
