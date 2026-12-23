@@ -16,21 +16,20 @@ import type { RecordScreen } from './text-fits-records';
 /** A check's title as Appointments writes it: the customer and the number of the appointment. */
 const TITLE = 'Lucía Fernández-Villaverde de la Concepción · APT-20261223-0014';
 
-/** The dish `id` twice on the till's check, which this device keeps from one screen to the next: tapped only the first
- *  time. On a phone the check is behind the cart button, which says its total and how many items it holds. */
-const checkOfTwo = (id: string, name: string) => async (page: Page): Promise<void> => {
+/** The till with the check its address names on it, `name` in its lines, at the figure of two of it. */
+const withCheck = (name: string) => async (page: Page): Promise<void> => {
   await tillReady(page);
-  const line = shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: name }).first();
-  for (let taps = (await line.count()) ? 2 : 0; taps < 2; taps++) await shown(page).locator(`[data-testid=pos-product-${id}]`).click();
-  await expect(line).toContainText('25,00');
+  await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: name }).first()).toContainText('25,00');
+  await expect(shown(page).locator('[data-testid=pos-check-title]')).toHaveValue(TITLE);
 };
 
-/** The check's title written and left. */
-async function titled(page: Page): Promise<void> {
-  const title = shown(page).locator('[data-testid=pos-check-title]');
-  await title.fill(TITLE);
-  await title.blur();
-  await expect(title).toHaveValue(TITLE);
+/** An open check with two of the dish `id`, titled long; the ones of an earlier run are voided first. */
+async function openCheck(context: BrowserContext, id: string): Promise<string> {
+  const open = await api<{ rows: { id: string; label: string }[] }>(context, A, 'GET', '/sale/orders?status=open&limit=100');
+  for (const { id: left } of open.data.rows.filter((row) => row.label === TITLE)) await post(context, '/sale/orders/void', { order_id: left }, 200);
+  const check = await post<{ id: string }>(context, '/sale/orders', { label: TITLE });
+  await post(context, '/sale/orders/add_line', { order_id: check.id, product_id: id, quantity: '2' }, 200);
+  return check.id;
 }
 
 async function chooseTable(page: Page): Promise<void> {
@@ -64,11 +63,12 @@ export async function tillScreens(context: BrowserContext, dish: { id: string; n
   await reserveTableOf(context, holder);
   const methods = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
   const cash = methods.data.rows.find((row) => row.type === 'cash')!.id;
-  const check = checkOfTwo(dish.id, dish.name);
+  const address = `/sale/pos?order=${await openCheck(context, dish.id)}`;
+  const check = withCheck(dish.name);
   return [
-    { screen: 'the till with a check', address: '/sale/pos', open: check },
-    { screen: 'the check of the till, titled', address: '/sale/pos', open: (page) => check(page).then(() => titled(page)), atEach: openTillCart },
-    { screen: 'the till, choosing a table', address: '/sale/pos', open: chooseTable, whole: '.pos-table-grid', says: holder },
-    { screen: 'the till, a payment split', address: '/sale/pos', open: (page) => check(page).then(() => paidInCash(cash)(page)), whole: '.tender-list' },
+    { screen: 'the till with a check', address, open: check },
+    { screen: 'the check of the till, titled', address, open: check, atEach: openTillCart },
+    { screen: 'the till, choosing a table', address, open: chooseTable, whole: '.pos-table-grid', says: holder },
+    { screen: 'the till, a payment split', address, open: (page) => check(page).then(() => paidInCash(cash)(page)), whole: '.tender-list' },
   ];
 }

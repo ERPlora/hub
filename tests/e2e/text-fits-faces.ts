@@ -17,7 +17,7 @@ const NO_PIN = 'text-fits';
 
 /** Takes away what `seedFaces` puts, also what a run that fell left behind. */
 export function forgetFaces(): void {
-  psql(`delete from base_credential where pin_hash = '${NO_PIN}'`);
+  psql(`update base_credential set pin_hash = '', pin_set_at = null where pin_hash = '${NO_PIN}'`);
   psql(`delete from staff_member where first_name = '${FACE.first_name}' and last_name = '${FACE.last_name}'`);
 }
 
@@ -37,7 +37,7 @@ export async function seedFaces(context: BrowserContext): Promise<RecordScreen> 
   for (const { email } of [OWNER, EMPLOYEE]) {
     psql(
       `insert into base_credential (id, username, pin_hash, pin_set_at, badge_digest) select gen_random_uuid(), name, '${NO_PIN}', now(), '' ` +
-        `from unnest(array[${usernamesOf(email)}]) as name on conflict (username) do nothing`,
+        `from unnest(array[${usernamesOf(email)}]) as name on conflict (username) do update set pin_hash = excluded.pin_hash, pin_set_at = excluded.pin_set_at where base_credential.pin_hash = ''`,
     );
   }
   return { screen: 'the faces of «Switch user»', address: '/switch-user', whole: '.pin-door__faces', says: FACE.last_name };
