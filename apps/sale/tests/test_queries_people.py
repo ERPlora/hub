@@ -21,7 +21,8 @@ def nameless(make_user, username: str):
 
 
 def test_each_person_by_their_staff_record_else_what_goes_before_the_at(make_user):
-    irene, luis = nameless(make_user, "irene"), nameless(make_user, "luis")
+    irene = nameless(make_user, "irene")
+    nameless(make_user, "luis")
     Member.objects.create(first_name="Irene", last_name="Propietaria", user=irene.person)
 
     assert person_names(["irene", "luis", "nobody", ""]) == {"irene": "Irene Propietaria", "luis": "luis+qa"}
