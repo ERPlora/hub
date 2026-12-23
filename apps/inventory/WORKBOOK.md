@@ -596,6 +596,8 @@ Pasos:
    Unidad y Categoría fiscal; Nombre y SKU son obligatorias.
 3. Mira las primeras filas («Primeras 5 filas de 120») y el ensayo de todo el fichero: «118 filas
    listas · 2 con problemas» («1 fila lista» con una), con la línea y el motivo de las diez primeras.
+   Los precios, los costes y el stock de esas filas salen como se escriben en el idioma del Hub («6,5» en español),
+   también los de un Excel, que por dentro los guarda con punto.
 4. Pulsa «Importar 118 productos» («Importar 1 producto» con uno; o «Cancelar», que no deja rastro).
 5. Si algún texto fiscal no se reconoce, o hay filas sin columna fiscal («Filas sin categoría
    fiscal»), sale «Categorías fiscales del CSV». Para cada uno: «Elegir» una categoría, «Crear» una
