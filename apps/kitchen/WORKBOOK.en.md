@@ -532,7 +532,7 @@ an active kitchen or bar printer." and nothing is sent to the queue.
 Involved: KITCHEN-F08, KITCHEN-F21, PRINTING-F11
 
 ### KITCHEN-F10 See the kitchen board
-<!-- from WORKBOOK.md sha256:830fd9b28784 -->
+<!-- from WORKBOOK.md sha256:cc56df1ec4bd -->
 Status: done
 Actor: employee, manager
 Screen: Display
@@ -543,7 +543,8 @@ Steps:
    rush ones, then the VIP ones and then the rest, the oldest first within each group.
 3. If there are dishes from more than one station, choose yours: "All" shows every dish (the pass); a
    station shows only its dishes and only the tickets that still have something of its own to cook; "No
-   station", the dishes without a route. The choice is remembered on that device.
+   station", the dishes without a route. The choice is remembered on that device: when you come back, its button
+   is marked and on view in the row, even with more stations than fit or with nothing in progress in yours.
 4. The strip of each card goes from green to amber on reaching "Amber warning" and to red on reaching "Red
    alert", counting from when it was sent, and next to the clock it says so in words: "On time", "Warning"
    or "Late" (the clock and the word in amber or in red). Without "Colour semaphore" the strip stays grey
