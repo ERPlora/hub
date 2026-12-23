@@ -1,7 +1,8 @@
 // flow: SALE-F39, TIP-F02, TIP-F04 — splitting the payment at the till's Charge sheet, the «Tip» row is the one of the
 // payment being taken: each leg takes its tip and says it, «Remaining» counts only the sale and «Charge» adds every tip
 // up; each tip is recorded with its leg's payment method. In cash, «Keep the change» makes all the change the tip, and
-// cash that does not cover the sale and its tip says so over the keypad. Seen at a phone, a tablet upright and a desk.
+// cash that does not cover the sale and its tip says so over the keypad. The tip of a cash leg comes out of what was
+// handed over, so the drawer expects the cash it was given and closes square. Seen at a phone, a tablet upright and a desk.
 // What this file makes is deleted after it, and the settings and the apps it changed go back as they were.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -24,6 +25,12 @@ import {
 
 const RUN = stamp();
 
+interface Drawer {
+  expected_balance: number;
+  difference: number;
+  summary: { expected_cash: number };
+}
+
 interface Sale {
   total: number;
   payments: { method_type: string; amount: number; tendered: number; change: number; extra: number }[];
@@ -34,6 +41,7 @@ const opened = new Set<string>();
 let before: TipSettings;
 let product: Product;
 let methods: PayMethod[];
+let session: string;
 
 test.describe.configure({ mode: 'serial' });
 
@@ -42,7 +50,7 @@ test.beforeAll(async ({ browser }) => {
   // The charge opens on the second suggestion: 5 %.
   before = await askForTips(context, turnedOn, 2);
   methods = await payMethods(context);
-  await freshSession(context, opened);
+  session = await freshSession(context, opened);
   product = await createProduct(context, { name: `E2E Tip split ${RUN}`, sku: `E2E-TIPS-${RUN}`, price: 1000 });
   await context.close();
 });
@@ -109,6 +117,51 @@ test('TIP-F02: splitting the payment, each leg takes its own tip, «Remaining» 
     ['card', 600, 30, 630, 0],
     ['cash', 400, 100, 500, 0],
   ]);
+});
+
+/** The spec's cash session, as Cash register details it. */
+const drawer = async (page: Page): Promise<Drawer> =>
+  (await api<Drawer>(page.context(), A, 'GET', `/cash_register/sessions/detail?session_id=${session}`)).data;
+
+test('SALE-F03, TIP-F04: the tip of a cash leg comes out of what was handed over, and the drawer closes square with it', async ({ page }) => {
+  const { sheet, step } = await chargeSheetWithTip(page, product);
+  const expected = (await drawer(page)).summary.expected_cash;
+  await sheet.locator('[data-testid=sale-checkout-split]').click();
+  await method(sheet, 'cash').click();
+  // Nothing typed: all that is left with its 5 % tip, which is what would have to be handed over.
+  await expect(sheet.locator('[data-testid=sale-checkout-tendered]')).toContainText(/10[.,]50/);
+
+  // 4.00 handed over with 5 % of tip: 3.80 pays the sale and 0.20 is the tip.
+  await keys(sheet, '4');
+  await expect(step.locator('[data-testid=tip-step-suggestion-1]')).toContainText(/0[.,]20/);
+  await lookedAtEachSize(page, 'tip-split-cash-typed', sheet.locator('[data-testid=sale-checkout-tendered]'));
+  await sheet.locator('[data-testid=sale-checkout-add-leg]').click();
+  const taken = sheet.locator('[data-testid=sale-checkout-leg]');
+  await expect(taken).toContainText(/3[.,]80/);
+  await expect(taken).toContainText(/\+ .*0[.,]20.*(tip|propina)/);
+  await expect(sheet.locator('[data-testid=sale-checkout-remaining]')).toContainText(/6[.,]20/);
+  await lookedAtEachSize(page, 'tip-split-cash-taken', taken);
+
+  // The rest by card, with no tip.
+  await method(sheet, 'card').click();
+  await step.locator('[data-testid=tip-step-none]').click();
+  await sheet.locator('[data-testid=sale-checkout-add-leg]').click();
+  await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toContainText(/10[.,]20/);
+  const tips = await chargedTips(page, sheet);
+  expect(tips.map((tip) => [tip.method_type, tip.amount])).toEqual([['cash', 20]]);
+
+  // The ticket says the 4.00 of cash and no change.
+  const receipt = page.locator('[data-testid=sale-document-modal] [data-testid=sale-receipt]');
+  await expect(receipt).toContainText(/(Cash|Efectivo)\D*4[.,]00/);
+  await expect(receipt).toContainText(/(Card|Tarjeta)\D*6[.,]20/);
+  await lookedAtEachSize(page, 'tip-split-cash-ticket', receipt);
+
+  // The drawer expects the 4.00 handed over and closes square.
+  await expect.poll(async () => (await drawer(page)).summary.expected_cash).toBe(expected + 400);
+  const closed = await api<Drawer>(page.context(), A, 'POST', '/cash_register/sessions/close', { session_id: session, closing_balance: expected + 400 });
+  expect(closed.status, JSON.stringify(closed.data)).toBeLessThan(300);
+  expect((await drawer(page)).difference).toBe(0);
+  session = await freshSession(page.context(), opened);
 });
 
 test('TIP-F04: in cash, what does not cover the sale and its tip says so, and «Keep the change» makes all the change the tip', async ({ page }) => {

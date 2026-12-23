@@ -114,10 +114,11 @@ describe('the legs of a split payment', () => {
     expect(changeDue([{ ...leg(CASH, 1000), added: TIP(100) }])).toBe(0);
   });
 
-  it('a cash leg handed over beyond what it pays has to cover what is added too; handed over exactly, it covers both', () => {
+  it('what cash was handed over has to cover what the leg pays and what is added to it; another method charges both', () => {
     expect(legShort({ ...leg(CASH, 3000, 3200), added: TIP(300) })).toBe(true);
     expect(legShort({ ...leg(CASH, 3000, 3300), added: TIP(300) })).toBe(false);
-    expect(legShort({ ...leg(CASH, 1000), added: TIP(300) })).toBe(false);
+    expect(legShort({ ...leg(CASH, 1000), added: TIP(300) })).toBe(true);
+    expect(legShort({ ...leg(CARD, 1000), added: TIP(300) })).toBe(false);
     expect(legShort(leg(CASH, 3000, 3200))).toBe(false);
   });
 });
@@ -134,6 +135,21 @@ describe('the payment being typed', () => {
     expect(pendingLeg({ ...base, method: CASH, typed: 5000, splitting: true })).toMatchObject({ amount: 3000, tendered: 5000, added: TIP(50) });
     expect(pendingLeg({ ...base, method: CARD, typed: 1000, splitting: true })).toMatchObject({ amount: 1000, tendered: 1000 });
     expect(pendingLeg({ ...base, method: CARD, remaining: 0, splitting: true })).toBeUndefined();
+  });
+
+  it('split in cash: what is added comes out of what was handed over, and the rest pays the sale (hub#4061)', () => {
+    const cash = { ...base, method: CASH, splitting: true };
+    expect(pendingLeg({ ...cash, typed: 1000 })).toMatchObject({ amount: 950, tendered: 1000 });
+    expect(pendingLeg({ ...cash, typed: 2999 })).toMatchObject({ amount: 2949, tendered: 2999 });
+    expect(pendingLeg({ ...cash, typed: 3050 })).toMatchObject({ amount: 3000, tendered: 3050 });
+    // Nothing typed: all that is left, and what is added, exactly.
+    expect(pendingLeg({ ...cash, typed: 0 })).toMatchObject({ amount: 3000, tendered: 3050 });
+  });
+
+  it('split in cash: short when all that is left is not covered with what is added, or when it is not even that', () => {
+    const cash = { ...base, method: CASH, splitting: true };
+    const short = (typed: number) => legShort(pendingLeg({ ...cash, typed })!);
+    expect([3000, 3049, 3050, 50, 51].map(short)).toEqual([true, true, false, true, false]);
   });
 
   it('none without a method', () => {

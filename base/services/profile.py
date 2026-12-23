@@ -214,7 +214,7 @@ def preferences_set(ctx: OperationContext, data: PreferencesIn) -> dict:
         setattr(profile, field, value)
     profile.save()
     record_event(ctx, events.PROFILE_UPDATED, {})
-    language = queries.profile.language_of(user, ctx.scope.key) or settings.LANGUAGE_CODE
+    language = queries.profile.language_of(user.get_username(), ctx.scope.key) or settings.LANGUAGE_CODE
     if "language" in changes:
         chosen_language.choose(ctx.request, language)
     return {"language": language, "theme_mode": profile.theme_mode, "palette": profile.palette}

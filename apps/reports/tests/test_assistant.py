@@ -86,6 +86,21 @@ def test_a_change_keeps_the_block_s_title_and_data_and_a_new_title_comes_only_wh
     assert "keeps its title, its data" in run["description"] and "only the change" in run["description"]
 
 
+def test_a_comparison_names_every_kind_of_data_it_compares_and_a_change_adds_the_data_it_asks_for():
+    """«This month's sales to compare with the expenses» asked with the sales alone can never be calculated: the block
+    names both, and a change that asks for the expenses adds them."""
+    description = tools()["run_block"]["description"]
+    assert (
+        "- `sources`: all the data it needs, each by its `key` with filters of its list in `params` (only those its key "
+        "names): a block that compares two kinds of data (the sales with the expenses) names both."
+    ) in description
+    assert (
+        "- To change a block, call it with its `block_id`, only the change the person asks for as `request` and its same "
+        "`sources`, adding the data the change asks for (the expenses, to compare it with them): the block keeps its "
+        "title, its data and all the change does not touch."
+    ) in description
+
+
 def test_a_request_the_notebook_offers_its_tools_for_is_answered_with_them_alone():
     """The Hub's own tools stay out of that turn: a question its sales figures could answer in words is a block too."""
     offered = [AssistantPageToolIn.model_validate(tool) for tool in tools().values()]
