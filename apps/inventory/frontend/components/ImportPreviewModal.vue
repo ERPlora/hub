@@ -137,7 +137,7 @@ function pick(index: number, value: unknown): void {
               v-for="(_, index) in row.values"
               :key="index"
             >
-              {{ previewCell(row, index, mapping[index] ?? '', locale) }}
+              {{ previewCell(row, { index, field: mapping[index] ?? '' }, locale) }}
             </td>
           </tr>
         </tbody>

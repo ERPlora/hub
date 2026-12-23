@@ -9,8 +9,8 @@ import type { ProductImportField } from './import-mapping';
 const FIGURES: ReadonlySet<ProductImportField> = new Set(['price', 'cost', 'stock', 'low_stock_threshold']);
 const WITH_POINT = /^-?\d+\.\d+$/;
 
-/** The cell `index` of `row`, whose column goes to `field` (`''`: not imported). */
-export function previewCell(row: FileRow, index: number, field: ProductImportField | '', locale: string): string {
+/** The cell of `row` at the column `index`, which goes to `field` (`''`: not imported), as `locale` writes it. */
+export function previewCell(row: FileRow, { index, field }: { index: number; field: ProductImportField | '' }, locale: string): string {
   const text = row.values[index] ?? '';
   const figure = field ? FIGURES.has(field) : row.numbers?.[index];
   return figure && WITH_POINT.test(text) ? text.replace('.', decimalMark(locale)) : text;

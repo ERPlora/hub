@@ -28,28 +28,45 @@ def _called(node: ast.Call) -> str:
     return getattr(node.func, "attr", getattr(node.func, "id", ""))
 
 
-def _raw(value: ast.expr, assigned: dict[str, list[ast.expr]], seen: frozenset[str] = frozenset()) -> bool:
+Assigned = dict[str, list[ast.expr]]
+
+
+def _raw_call(call: ast.Call, assigned: Assigned, seen: frozenset[str]) -> bool:
+    """A function answers for what it writes; ``str``, ``format`` and ``normalize`` leave the point."""
+    if _called(call) not in {"str", "format"}:
+        return _called(call) == "normalize"
+    inside = [call.func.value] if isinstance(call.func, ast.Attribute) else []
+    return any(_raw(part, assigned, seen) for part in [*call.args, *inside])
+
+
+def _raw_name(name: str, assigned: Assigned, seen: frozenset[str]) -> bool:
+    if name not in assigned:
+        return name in decimal_names()
+    return name not in seen and any(_raw(given, assigned, seen | {name}) for given in assigned[name])
+
+
+def _fixed_point(value: ast.FormattedValue) -> bool:
+    spec = getattr(value.format_spec, "values", [])
+    return "".join(str(part.value) for part in spec if isinstance(part, ast.Constant)).endswith("f")
+
+
+def _raw(value: ast.expr, assigned: Assigned, seen: frozenset[str] = frozenset()) -> bool:
     """Whether ``value`` writes a decimal as Python does. ``assigned`` holds what each local name was given."""
-    if isinstance(value, ast.Call):
-        # A function answers for what it writes; ``str``, ``format`` and ``normalize`` leave the point.
-        inside = [value.func.value] if isinstance(value.func, ast.Attribute) else []
-        return _called(value) == "normalize" or (
-            _called(value) in {"str", "format"} and any(_raw(part, assigned, seen) for part in [*value.args, *inside])
-        )
-    if isinstance(value, ast.JoinedStr):
-        return any(_raw(part, assigned, seen) for part in value.values if isinstance(part, ast.FormattedValue))
-    if isinstance(value, ast.FormattedValue):
-        spec = "".join(str(part.value) for part in getattr(value.format_spec, "values", []) if isinstance(part, ast.Constant))
-        return spec.endswith("f") or _raw(value.value, assigned, seen)
-    if isinstance(value, ast.Attribute):
-        return value.attr in decimal_names()
-    if isinstance(value, ast.Name) and value.id in assigned:
-        return value.id not in seen and any(_raw(given, assigned, seen | {value.id}) for given in assigned[value.id])
-    if isinstance(value, ast.Name):
-        return value.id in decimal_names()
-    if isinstance(value, ast.IfExp):
-        return _raw(value.body, assigned, seen) or _raw(value.orelse, assigned, seen)
-    return False
+    raw = False
+    match value:
+        case ast.Call():
+            raw = _raw_call(value, assigned, seen)
+        case ast.JoinedStr(values=parts):
+            raw = any(_raw(part, assigned, seen) for part in parts)
+        case ast.FormattedValue(value=inner):
+            raw = _fixed_point(value) or _raw(inner, assigned, seen)
+        case ast.Attribute(attr=name):
+            raw = name in decimal_names()
+        case ast.Name(id=name):
+            raw = _raw_name(name, assigned, seen)
+        case ast.IfExp(body=body, orelse=other):
+            raw = _raw(body, assigned, seen) or _raw(other, assigned, seen)
+    return raw
 
 
 def _functions(tree: ast.Module) -> Iterator[ast.AST]:
@@ -60,7 +77,7 @@ def raw_figures(source: str) -> list[int]:
     """The lines of ``source`` that fill a sentence with a decimal written as Python writes it."""
     found = set()
     for function in _functions(ast.parse(source)):
-        assigned: dict[str, list[ast.expr]] = {}
+        assigned: Assigned = {}
         for node in ast.walk(function):
             if isinstance(node, ast.Assign):
                 for target in node.targets:

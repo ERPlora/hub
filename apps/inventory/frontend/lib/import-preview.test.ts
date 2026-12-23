@@ -7,22 +7,22 @@ const row = (value: string, number?: boolean) => ({ line: 2, values: [value], ..
 
 describe('previewCell', () => {
   it.each(['price', 'cost', 'stock', 'low_stock_threshold'] as const)('the figure of %s, with the mark of the language', (field) => {
-    expect(previewCell(row('6.5', true), 0, field, 'es')).toBe('6,5');
-    expect(previewCell(row('-6.50'), 0, field, 'es')).toBe('-6,50');
-    expect(previewCell(row('6.5', true), 0, field, 'en')).toBe('6.5');
+    expect(previewCell(row('6.5', true), { index: 0, field }, 'es')).toBe('6,5');
+    expect(previewCell(row('-6.50'), { index: 0, field }, 'es')).toBe('-6,50');
+    expect(previewCell(row('6.5', true), { index: 0, field }, 'en')).toBe('6.5');
   });
 
   it.each(['name', 'sku', 'ean13', 'description'] as const)('%s, as it will be saved', (field) => {
-    expect(previewCell(row('6.5', true), 0, field, 'es')).toBe('6.5');
+    expect(previewCell(row('6.5', true), { index: 0, field }, 'es')).toBe('6.5');
   });
 
   it('a column not imported: only a number of an Excel is a figure', () => {
-    expect(previewCell(row('6.5', true), 0, '', 'es')).toBe('6,5');
-    expect(previewCell(row('6.5', false), 0, '', 'es')).toBe('6.5');
-    expect(previewCell(row('6.5'), 0, '', 'es')).toBe('6.5');
+    expect(previewCell(row('6.5', true), { index: 0, field: '' }, 'es')).toBe('6,5');
+    expect(previewCell(row('6.5', false), { index: 0, field: '' }, 'es')).toBe('6.5');
+    expect(previewCell(row('6.5'), { index: 0, field: '' }, 'es')).toBe('6.5');
   });
 
   it('what is no plain figure, as the file writes it', () => {
-    for (const text of ['1.234,56', '6,5', '6.5 €', 'abc', '']) expect(previewCell(row(text), 0, 'price', 'es')).toBe(text);
+    for (const text of ['1.234,56', '6,5', '6.5 €', 'abc', '']) expect(previewCell(row(text), { index: 0, field: 'price' }, 'es')).toBe(text);
   });
 });
