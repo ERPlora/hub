@@ -395,6 +395,28 @@ def test_try_it_never_calls_and_never_shows_a_secret(trusted):
     assert ungranted.steps[0].outcome == "not_allowed"
 
 
+def test_try_it_names_the_fields_of_a_call_that_read_a_step_not_run_never_the_path_of_the_datum(trusted):
+    # As any other step does: the screen says each field by its word («What it sends»); a path has none.
+    look_up = {"id": "s1", "kind": "query", "operation": "customer.customer.list", "params": {}}
+    call = _call(
+        trusted,
+        id="s2",
+        url=f"{trusted}/orders?customer={{{{steps.s1.id}}}}",
+        headers={"X-Name": "{{steps.s1.name}}", "X-Phone": "{{steps.s1.phone}}", "X-Note": "{{input.note}}"},
+        body='{"customer": "{{steps.s1.name}}"}',
+    )
+
+    def unknown_in(step: dict) -> list[str]:
+        document_json = json.dumps({"trigger": {"kind": "manual"}, "steps": [look_up, step]})
+        tried = run("flow.flow.test", {"document": document_json}).steps[1]
+        assert tried.outcome == "cannot_tell"
+        return tried.unknown
+
+    assert unknown_in(call) == ["url", "headers", "body"]
+    assert unknown_in(call | {"url": f"{trusted}/orders", "headers": {}}) == ["body"]
+    assert Handler.seen == []
+
+
 def test_a_call_from_a_scheduled_run_goes_out_too(trusted, clock, worker, django_capture_on_commit_callbacks):
     clock(NOON)
     flow = _manual(trusted, [_call(trusted)])

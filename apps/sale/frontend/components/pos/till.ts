@@ -1,5 +1,5 @@
 // The till's small rules, kept pure (the product's `pos-cart.ts`, `park-label` and quick-note helpers):
-// the tile's initials and gradient, the time a check is parked under, the quick-note chips, the line a
+// the tile's initials and gradient, the title a check is parked under, the quick-note chips, the line a
 // second tap on a product raises. Money and totals are never worked out here: the server's operations
 // say them; the words of a refusal are `lib/refusal.ts`'s.
 import type { OrderLineOut } from '../../operations/orders';
@@ -13,7 +13,7 @@ export type FollowedRead = 'inventory.product.get' | 'service.service.get';
 
 const timeFormats = new Map<string, Intl.DateTimeFormat>();
 
-/** The hour and minutes in the reader's language («9:05», «9:05 AM»): a parked check's default title. */
+/** The hour and minutes in the reader's language («9:05», «9:05 AM»). */
 export function shortTime(value: Date | string, locale: string): string {
   let format = timeFormats.get(locale);
   if (!format) {
@@ -26,6 +26,9 @@ export function shortTime(value: Date | string, locale: string): string {
   }
   return format.format(value instanceof Date ? value : new Date(value));
 }
+
+/** The title a check is parked under unless the person writes another: its own, or the time when it has none. */
+export const parkedTitle = (title: string, locale: string): string => title || shortTime(new Date(), locale);
 
 const parts = (note: string): string[] =>
   note

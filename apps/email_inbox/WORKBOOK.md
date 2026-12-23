@@ -286,7 +286,7 @@ puede desmarcar. Botones **Guardar** y **Cancelar**.
 
 | Pantalla | Cargando | Vacía | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
-| Bandeja de entrada | indicador en la lista; las cuentas, «Cargando…» | «Todavía no hay ninguna cuenta de correo.» / «No tienes acceso a ninguna cuenta de correo.» / «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la lista |
+| Bandeja de entrada | indicador en la lista; las cuentas, «Cargando…» | «Todavía no hay ninguna cuenta de correo.» / «No tienes acceso a ninguna cuenta de correo.» / «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar** | «No tienes permiso» / «Esta app no está disponible en este negocio» (BASE-F26) en lugar de la lista |
 | Conversación | «Cargando…» | — | «No se pudo cargar la conversación» | «No tienes acceso a esta cuenta de correo.» |
 | Escribir un correo | «Guardando…» mientras guarda el borrador; **Enviar** ocupado mientras envía | — | «No se pudo guardar el borrador»; al enviar, «No se pudo enviar. Lo escrito sigue aquí.» con el motivo y **Reintentar** | solo se abre con alguna cuenta en la que se pueda escribir y para quien puede contestar |
 | Borradores | indicador en la tabla | «No tienes borradores.» / «Sin resultados» | el motivo + **Reintentar** | solo para quien puede contestar |
@@ -606,6 +606,8 @@ Pasos:
    le ha contestado todavía, se hayan abierto o no. **Recibidas desde** deja las conversaciones cuyo último correo del
    otro lado llegó ese día o después, en el reloj del negocio: con el lunes, los correos de esta semana.
 4. Cambia el orden entre **Más recientes primero** y **Más antiguas primero**.
+5. La cuenta, la vista (**Importantes** u **Otros**), la búsqueda, los filtros y el orden van en la dirección de la
+   página: al recargar, o al abrirla desde un enlace, la lista sale tal como estaba.
 Entra: la búsqueda, los filtros y el orden, sobre las cuentas a las que tiene acceso quien busca.
 Sale: la lista filtrada y el número de conversaciones sin leer de cada cuenta; nada cambia.
 Si falla: el motivo con **Reintentar**. Quien no ve el contacto de los clientes busca por nombre, asunto y texto, nunca

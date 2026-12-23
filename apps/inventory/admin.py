@@ -96,11 +96,11 @@ class SettingsAdmin(admin.ModelAdmin):
 
 @admin.register(SaleStock)
 class SaleStockAdmin(admin.ModelAdmin):
-    list_display = ("sale_id", "state", "created_at", "updated_at")
+    list_display = ("sale_id", "is_order", "state", "created_at", "updated_at")
     readonly_fields = AUTOMATIC
     list_filter = ("state",)
     search_fields = ("sale_id",)
-    fields = ("id", "sale_id", "state", "created_at", "updated_at")
+    fields = ("id", "sale_id", "is_order", "state", "created_at", "updated_at")
 
 
 @admin.register(RefundStock)

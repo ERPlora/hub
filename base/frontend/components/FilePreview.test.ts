@@ -86,6 +86,18 @@ describe('FilePreview', () => {
     expect(fetchFile).not.toHaveBeenCalled();
   });
 
+  it('reads the document of an app where that app gives it, a PDF as a photo', async () => {
+    const read = { operation: 'expense.expense.file', params: { id: 'e1' } };
+    mocks.renderPdf.mockResolvedValue({ pages: [document.createElement('canvas')], total: 1 });
+    arrives('pdf', 'e1.pdf');
+    const m = await show({ ...item('e1.pdf', 'pdf', 'application/pdf'), read });
+    await settled();
+    expect(fetchFile).toHaveBeenCalledWith('/api/expense/expenses/file?id=e1&inline=true', 'application/pdf');
+    expect(inDoc('file-preview-pdf')?.querySelectorAll('canvas')).toHaveLength(1);
+    await m.wrapper.setProps({ file: { ...item('e1.jpg', 'image', 'image/jpeg'), read } });
+    expect(inDoc('file-preview-image')?.getAttribute('src')).toBe('/api/expense/expenses/file?id=e1&inline=true');
+  });
+
   it('titles the viewer with the file’s name, with «Download» and «Close»', async () => {
     const m = await show(item('foto.png', 'image', 'image/png'));
     expect(inDoc('file-preview-title')?.textContent).toBe('foto.png');

@@ -7,13 +7,12 @@ import { expect, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { saveSessionForTheSweep } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
-import { expectInWords, newAutomationIn, option, withAppsOn } from './flow-helpers';
+import { expectInWords, newLookUpIn, withAppsOn } from './flow-helpers';
 
 const LANGUAGES = [
   { code: 'en', active: 'Is active', yes: 'Yes' },
   { code: 'es', active: 'Activo', yes: 'Sí' },
 ];
-const LOOK_UP = 'customer.customer.list';
 
 /** Picks the option of the `IonSelect` `testid` that reads exactly `text`. */
 async function pickExactly(page: Page, testid: string, text: string): Promise<void> {
@@ -27,10 +26,7 @@ for (const language of LANGUAGES) {
   for (const size of THREE_SIZES) {
     test(`FLOW-F13: «Try it» says a yes or a no as the editor does, in ${language.code} at ${size.label}`, async ({ browser }) => {
       await withAppsOn({ browser, viewport: size, apps: ['customer'] }, async (page, context) => {
-        const editor = await newAutomationIn(page, language.code);
-        await editor.locator('[data-testid=flow-editor-add-query]').click();
-        await editor.locator('[data-testid=flow-step-action-s1] input').click();
-        await option(page, 'flow-step-action-s1', LOOK_UP).click();
+        const editor = await newLookUpIn(page, language.code, 'customer.customer.list');
         await pickExactly(page, 'flow-step-addinfo-s1', language.active);
         await pickExactly(page, 'flow-step-param-s1-is_active-choice', language.yes);
 

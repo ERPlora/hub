@@ -26,7 +26,7 @@ from apps.tax.queries.categories import tax_category_name
 from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, TICKET_LIMIT, business_country, business_tax_kind, business_today
 from apps.tax.queries.naming import resolve_category_text
 from apps.tax.queries.resolution import resolve_tax
-from base.business import money_text
+from base.business import money_text, quantity_text
 
 SERIES_INACTIVE = _("This series is not active: activate it or choose another one.")
 SERIES_NOT_ISSUABLE = _("A manual invoice is numbered in an invoice (F1) or receipt (F2) series.")
@@ -140,7 +140,7 @@ def _priced(index: int, item: ManualLineIn, issue_date: dt.date, typed_kind: str
     key, category = item_key(item, f"lines.{index}.tax_category_key", issue_date, typed_kind)
     base = round_half_up(item.quantity * item.unit_price)
     if item.unit_price > 0 and base == 0:
-        message = str(LINE_UNDERFLOW) % {"line": index + 1, "quantity": item.quantity}
+        message = str(LINE_UNDERFLOW) % {"line": index + 1, "quantity": quantity_text(item.quantity)}
         raise Conflict(message, code="invoice.line_amount_underflow", fields={f"lines.{index}.quantity": message})
     return fiscal.Line(key=key, base=base, tax=0, total=base, category=category)
 

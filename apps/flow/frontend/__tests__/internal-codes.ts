@@ -19,7 +19,8 @@ export interface CatalogNames {
 
 /** A name of three dotted parts, as operations and events are named; a host («api.example.com») is one too. */
 const DOTTED = /(?<![\p{L}\p{N}_.])[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*){2}(?![\p{L}\p{N}_]|\.[\p{L}\p{N}])/gu;
-const DATA_PATH = /(?<![\p{L}\p{N}_.@/-])(?:input|steps)(?:\.[A-Za-z_][A-Za-z0-9_]*)+/gu;
+/** Also with a capital letter, as a screen writes a name it has no word for («Steps.s1.name»). */
+const DATA_PATH = /(?<![\p{L}\p{N}_.@/-])(?:[Ii]nput|[Ss]teps)(?:\.[A-Za-z_][A-Za-z0-9_]*)+/gu;
 /** A secret named as a path; written between braces it is the way to write one, not a name on view. */
 const SECRET_PATH = /(?<![\p{L}\p{N}_.@/{-])secret\.[A-Za-z_][A-Za-z0-9_]*/gu;
 const STEP_ID = /(?<![\p{L}\p{N}_.-])s\d+(?![\p{L}\p{N}_])/gu;

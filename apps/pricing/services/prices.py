@@ -19,6 +19,7 @@ from apps.pricing.queries.rows import item_row, load_item, removed_row
 from apps.pricing.schemas.prices import PriceItemIn, PriceItemOut, PriceItemPatchIn, PriceItemRefIn
 from apps.pricing.schemas.price_removed import PriceRemovedOut
 from apps.pricing.services.writes import _actor, _constraint, _held_product
+from base.business import quantity_text
 
 LIST_NOT_FOR_PRICES = _("That price list is not available: it does not exist in this business or it is deactivated.")
 ITEM_EXISTS = _("That article already has a price in this list from that quantity.")
@@ -36,7 +37,7 @@ def _quantity(value: Decimal) -> str:
 def _check_step(quantity: Decimal, unit: str) -> None:
     """A from quantity in the article's unit and on its step (a service: whole units)."""
     if not fits_unit(quantity, unit):
-        message = str(QUANTITY_OFF_STEP) % {"step": f"{increment_of(unit).normalize():f}"}
+        message = str(QUANTITY_OFF_STEP) % {"step": quantity_text(increment_of(unit))}
         raise InvalidPayload(message, code="invalid_field", fields={"min_quantity": message})
 
 
