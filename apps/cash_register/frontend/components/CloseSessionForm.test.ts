@@ -192,6 +192,15 @@ describe('CloseSessionForm', () => {
     await expectClosesOnTheSecondPress(s);
   });
 
+  it.each([
+    ['kitchen tickets not served', { unserved: 241 }],
+    ['prints that did not come out', { prints: 1, print_usages: ['receipt'] }],
+  ])('%s alone ask for the second press', async (_what, pending) => {
+    const s = await setup();
+    await s.ready(10150, [], pending);
+    await expectClosesOnTheSecondPress(s);
+  });
+
   it('with nothing pending it says nothing and closes at once', async () => {
     const s = await setup();
     await s.ready();
