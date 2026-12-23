@@ -600,7 +600,13 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    piden en `requires` o importan algo suyo) y las pruebas de fuera de las apps que las recorren todas a la vez
    (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`,
    ellas mismas o con una función o una clase que importan de una carpeta de pruebas), en los mismos trozos que la
-   suite entera (seis), o uno por fichero de prueba si elige menos; cualquier otro cambio, o una
+   suite entera (seis), o uno por fichero de prueba si elige menos. Un cambio del frontend de fuera de las apps (el de
+   `base/`, el del shell salvo `frontend/generated/`, el puntero de `@erplora/ui` y los ficheros de ESLint), que
+   pytest solo lee como ficheros, corre las pruebas que nombran el frontend en su código o en lo que importan de una
+   carpeta de pruebas, con lo que eso llama y lo que su módulo ejecuta al importarlo (una carpeta `frontend`, un `.vue`
+   o un `.ts`, `packages/ui`, ESLint o la lista de ficheros de git; dentro de una app, solo `@erplora/ui` o el frontend
+   de `base/`), y un recorrido de QA
+   (`qa/journeys/` y su orden), las que los leen. Cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
    `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos y el build en el job `frontend`,
    y Vitest repartido en tres trozos en el job `vitest`) y el humo de navegador: no corren en una rama que solo cambia

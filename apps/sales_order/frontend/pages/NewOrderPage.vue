@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // Sales orders → New order (SALES_ORDER-F01 to F07, F10, F12): choose the customer, take their order from what they
 // usually order or the catalog, review it beside the products (on a tablet or a phone, in a window the bar opens) and
-// save it or deliver and invoice it. `?change=<id>` opens a pending order to change it; `?repeat=<id>` repeats one.
+// save it or deliver and invoice it. `?change=<id>` opens a pending order to change it, and keeps it in the address;
+// `?repeat=<id>` repeats one.
 // Back, while an order is being taken, goes back to choosing the customer and keeps what was put down.
 import { FormModal } from '@erplora/ui/components';
 import { AppPage, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
-import { computed, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed, ref } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -19,19 +19,19 @@ import OrderPanel from '../components/OrderPanel.vue';
 import ProductTabs from '../components/ProductTabs.vue';
 import TakeLayout from '../components/TakeLayout.vue';
 import { useOrderDraft } from '../composables/useOrderDraft';
+import { useOrderInAddress } from '../composables/useOrderInAddress';
 import { useProducts } from '../composables/useProducts';
 import { useTakeOrder } from '../composables/useTakeOrder';
 import type { CustomerRow, Payment, Terms } from '../operations';
 
 const tabs = useAppTabs('sales_order');
 const { t } = useBaseI18n();
-const route = useRoute();
-const router = useRouter();
 const zone = useBusinessZone();
 const today = computed(() => todayIn(zone.value));
 
 const draft = useOrderDraft(today.value);
 const take = useTakeOrder(draft);
+useOrderInAddress(draft, take, (number) => toastSuccess(t('sales_order.products.repeatedOrder', { number })));
 // Also while the customer is chosen again: the lines are kept, but the order's panel is off screen.
 useUnsavedScreen(draft.unsaved);
 const chosen = computed(() => draft.customer.value?.id ?? null);
@@ -72,20 +72,6 @@ async function deliver(choice: { payment: Payment; days: Terms }): Promise<void>
   panelOpen.value = false;
   toastSuccess(t('sales_order.deliver.issued', { number: invoice }));
 }
-
-/** An order to change or to repeat, as the list opens it; the address forgets it once it is on screen. */
-watch(
-  () => [route.query.change, route.query.repeat],
-  async ([change, repeat]) => {
-    if (typeof change === 'string' && change) await take.change(change);
-    else if (typeof repeat === 'string' && repeat) {
-      const number = await take.repeat(repeat);
-      if (number) toastSuccess(t('sales_order.products.repeatedOrder', { number }));
-    } else return;
-    await router.replace({ path: route.path });
-  },
-  { immediate: true },
-);
 </script>
 
 <template>

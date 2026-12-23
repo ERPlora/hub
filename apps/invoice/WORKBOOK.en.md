@@ -403,9 +403,10 @@ at the POS already leaves its receipt or its invoice, so everything is here with
 everyone's invoices sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:5f4a2d0112b3 -->
+<!-- from WORKBOOK.md sha256:2906d361fd7d -->
 Menu **Invoicing → Income** (also from the Home's panel «Income in {month}»). On top, the period: «This month», «Last
-month», «Quarter» and «Year», and under it the days it counts («December 1 – 18, 2026»). In the row in colour,
+month», «Quarter» and «Year», which stays in the address (a reload or its link shows the same one), and under it the
+days it counts («December 1 – 18, 2026»). In the row in colour,
 «Income» (without VAT, with «12% vs November» and its arrow), «VAT charged» («Total with VAT …»), «Still to collect»
 («3 invoices, with VAT») and «Documents issued» («Average ticket …»). Below, «Income by month» for the last 12 months with
 the period's own highlighted, «By VAT rate» (taxable base) and «Best customers» (the five with the most income without
@@ -1917,13 +1918,13 @@ says «Nothing issued this month yet» and offers «New invoice» to whoever may
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
 ### INVOICE-F45 See the income report
-<!-- from WORKBOOK.md sha256:a378f468cbf8 -->
+<!-- from WORKBOOK.md sha256:1a67191e5e8c -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Income
 Steps:
 1. In **Invoicing → Income**, or from the Home's panel, choose the period: this month (by default), last month, the
-   quarter or the year.
+   quarter or the year. The period is in the address: a reload or its link shows the same one.
 2. See the days it counts, its income without VAT compared with the same stretch of the period before, the VAT charged
    with the total with VAT, what is still to be collected of its documents and how many documents were issued, with the
    average ticket.
