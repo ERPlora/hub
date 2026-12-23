@@ -447,9 +447,7 @@ describe('InboxPage', () => {
 
   it('says there is no account yet, and connects the first one', async () => {
     const m = await setup();
-    await m.result(ACCOUNTS, { rows: [] });
-    await m.reopen();
-    await m.result(ACCOUNTS, { rows: [] }, { settings: true });
+    await m.result(ACCOUNTS, { rows: [], any_connected: false });
     expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('none');
     expect(m.wrapper.findComponent(ConversationTable).exists()).toBe(false);
     m.wrapper.findComponent(InboxEmpty).vm.$emit('connect');
@@ -457,20 +455,34 @@ describe('InboxPage', () => {
     expect(m.wrapper.findComponent(ConnectAccountModal).props('isOpen')).toBe(true);
   });
 
-  it('says whoever configures has no access to the accounts connected', async () => {
-    const m = await setup();
-    await m.result(ACCOUNTS, { rows: [] });
+  it.each([
+    ['whoever configures', undefined],
+    ['an employee', EMPLOYEE],
+  ])('says %s has no access to the accounts connected, from the inbox’s own list', async (_who, session) => {
+    const m = await setup({ session });
+    await m.result(ACCOUNTS, { rows: [], any_connected: true });
     await m.reopen();
-    await m.result(ACCOUNTS, { rows: [account()] }, { settings: true });
+    expect(m.params(ACCOUNTS)).toEqual([{}]);
     expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('no_access');
   });
 
-  it('never asks Settings’ list for anybody else', async () => {
-    const m = await setup({ session: EMPLOYEE });
-    await m.result(ACCOUNTS, { rows: [] });
-    await m.reopen();
-    expect(m.params(ACCOUNTS)).toEqual([{}]);
-    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('none');
+  it('opens a link to a conversation out of reach on the whole page, and closes it to why there is none', async () => {
+    const m = await setup({ session: EMPLOYEE, path: '/email_inbox/inbox?conversation=c7' });
+    await m.result(ACCOUNTS, { rows: [], any_connected: true });
+    expect(m.wrapper.findComponent(InboxEmpty).exists()).toBe(false);
+    expect(m.wrapper.findComponent(InboxLayout).props()).toMatchObject({ open: true, alone: true });
+    expect(m.wrapper.findComponent(ConversationPane).props('conversationId')).toBe('c7');
+    m.wrapper.findComponent(ConversationPane).vm.$emit('close');
+    await flush();
+    expect(m.router.currentRoute.value.query.conversation).toBeUndefined();
+    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('no_access');
+  });
+
+  it('keeps the new email for whoever sees an account: with none, why there is none', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?compose=new' });
+    await m.result(ACCOUNTS, { rows: [], any_connected: true });
+    expect(m.wrapper.findComponent(ComposePane).exists()).toBe(false);
+    expect(m.wrapper.findComponent(InboxEmpty).props('reason')).toBe('no_access');
   });
 
   it('says the app is off in place of the list', async () => {

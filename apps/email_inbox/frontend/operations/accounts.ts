@@ -56,6 +56,8 @@ export interface AccountOut {
 
 export interface AccountListOut {
   rows: AccountOut[];
+  /** Whether the business has any account connected, also one the person has no access to. */
+  any_connected: boolean;
 }
 
 export interface AgentListIn extends PageIn {
