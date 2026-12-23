@@ -164,6 +164,15 @@ describe('EmailComposer: a reply', () => {
     expect(prop(no.composer(), 'modelValue')).toBe('Hola');
   });
 
+  it('marks in its line the address a send refused', async () => {
+    const said = '"owner@@example" is not a valid email address.';
+    const refused = { error: { code: 'invalid_payload', message: said, fields: { 'bcc.0': said } } };
+    const m = await mountReply(draft({ bcc: [{ address: 'owner@@example', name: '' }] }), { '/api/email_inbox/drafts/send': [422, refused] });
+    m.composer().vm.$emit('send');
+    await flush();
+    expect(m.wrapper.findComponent(EmailFields).props('refused')).toEqual({ to: [], cc: [], bcc: ['owner@@example'] });
+  });
+
   it('schedules with «Send later» on the business clock, tells the page and folds; a refusal keeps it', async () => {
     const later = draft({ status: 'scheduled', send_at: '2026-12-04T07:00:00Z', version: 2 });
     const m = await mountReply(draft(), { '/api/email_inbox/drafts/schedule': [200, later] });

@@ -46,3 +46,19 @@ const filled = (list: readonly Recipient[]) =>
 export function saveFields(form: DraftForm): DraftForm {
   return { to: filled(form.to), cc: filled(form.cc), bcc: filled(form.bcc), subject: form.subject.trim(), text: form.text };
 }
+
+/** The addresses of each line a send refused. */
+export type Refused = Record<'to' | 'cc' | 'bcc', string[]>;
+
+export const noneRefused = (): Refused => ({ to: [], cc: [], bcc: [] });
+
+/** The addresses of ``form`` a send refused, each named by its line and place («bcc.1»). */
+export function refusedIn(fields: Readonly<Record<string, string>> | undefined, form: DraftForm): Refused {
+  const refused = noneRefused();
+  for (const key of Object.keys(fields ?? {})) {
+    const [line, at] = key.split('.');
+    const address = Object.hasOwn(refused, line) ? form[line as keyof Refused][Number(at)]?.address : undefined;
+    if (address) refused[line as keyof Refused].push(address);
+  }
+  return refused;
+}
