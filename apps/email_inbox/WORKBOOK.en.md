@@ -563,7 +563,7 @@ If it fails: if two records have the same address, it is linked to neither and t
 Involved: Customers, CUSTOMER-F33
 
 ### EMAIL_INBOX-F09 Read a conversation
-<!-- from WORKBOOK.md sha256:588290e83068 -->
+<!-- from WORKBOOK.md sha256:81d9cabaea8d -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -587,7 +587,8 @@ you). Whoever does not see customers' contact details reads it without seeing
 the other side's address (BASE-F119).
 Out: **Unread** at zero in that conversation; notice `email_inbox.conversation.read`.
 If it fails: the reason inside the conversation; the list stays available. A conversation of an account one no longer
-has access to says "You have no access to this email account.".
+has access to says "You have no access to this email account."; with no access to any account, it takes the whole page
+and, once closed, "You have no access to any email account." is left.
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment

@@ -576,7 +576,8 @@ conversación asignada). Quien no ve el contacto de los clientes la lee sin ver 
 dirección del otro lado (BASE-F119).
 Sale: **Sin leer** a cero en esa conversación; aviso `email_inbox.conversation.read`.
 Si falla: el motivo dentro de la conversación; la lista sigue disponible. Una conversación de una cuenta a la que ya no
-se tiene acceso dice «No tienes acceso a esta cuenta de correo.».
+se tiene acceso dice «No tienes acceso a esta cuenta de correo.»; sin acceso a ninguna cuenta, ocupa la página entera y,
+al cerrarla, queda «No tienes acceso a ninguna cuenta de correo.».
 Implicados: Clientes (el nombre de la ficha), BASE-F119
 
 ### EMAIL_INBOX-F10 Abrir un adjunto

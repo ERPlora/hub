@@ -304,7 +304,9 @@ Pasos:
    página tiene su propia dirección: con **Copiar enlace**, en la barra, se manda a otra persona, que la abre tal cual si
    puede ver los gastos.
 2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. En una línea de IVA, el IVA
-   se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano. El tipo de IVA y el
+   se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano. Lo mismo el total: con
+   líneas de IVA es la suma de bases y cuotas menos la retención mientras no se escriba a mano, y un total
+   escrito que no cuadra con ellas saca «El total no cuadra» con el que dan las líneas. El tipo de IVA y el
    % de retención se escriben con coma o con punto («5,2» es el 5,2 %) y se enseñan como el resto de
    cifras del idioma («21», «5,2»).
 3. Pulsa «Confirmar», o Intro en un campo de texto. El gasto recibe su número de registro, el siguiente

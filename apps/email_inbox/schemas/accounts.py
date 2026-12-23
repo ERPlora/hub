@@ -98,6 +98,10 @@ class EmailAccountOut(Schema):
 
 class EmailAccountListOut(Schema):
     rows: list[EmailAccountOut] = Field(description="The accounts, as they were connected.")
+    any_connected: bool = Field(
+        description="Whether the business has any account connected, also one the person has no access to: with no "
+        "account of theirs, it tells «none connected yet» from «no access to any»."
+    )
 
 
 class EmailAccountSendersIn(Schema):
