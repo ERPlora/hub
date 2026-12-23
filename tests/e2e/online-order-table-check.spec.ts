@@ -30,7 +30,8 @@ test('ONLINE_ORDER-F06: the customer sees the same check as the POS, whoever ran
     // The customer's phone orders two: with the check open, its order goes straight in.
     await sendFromTable(phone, code, { product_id: run.productId, quantity: 2 });
     const view = shown(phone).locator('[data-testid=oo-check-view]');
-    await expect(view).toHaveText('Ver la cuenta · 22,50 €');
+    // The page reads the check again every ten seconds.
+    await expect(view).toHaveText('Ver la cuenta · 22,50 €', { timeout: 20_000 });
 
     // The waiter rings up one more at the POS: the page shows it without reloading.
     await atTheTill('1');
