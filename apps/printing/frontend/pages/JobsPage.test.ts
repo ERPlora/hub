@@ -4,8 +4,8 @@
 // failed (or unanswered) job and cancels a queued, failed or unanswered one; nobody else sees those buttons.
 import { DataTable, type DataTableAction, type DataTableColumn, InlineFeedback } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
-import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clearLayout, columnHeaders, layOutBox, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { EMPLOYEE, flush, MANAGER, type MountOptions, mountPrinting, words } from '../__tests__/mount-printing';
@@ -13,9 +13,10 @@ import CancelJobModal from '../components/CancelJobModal.vue';
 import type { JobOut } from '../operations/jobs';
 import JobsPage from './JobsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutPhone } from '../../../../frontend/testing/table-box';
+import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
-/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
+/** The box the narrowest phone (320 px) leaves the list: the page's 16 px padding each side and the table's border. */
+const NARROWEST_PHONE = { box: 286, window: 320 };
 const LIST = 'printing.job.list';
 const PRINTERS = 'printing.printer.list';
 
@@ -74,8 +75,20 @@ async function setup(options: MountOptions = {}) {
 describe('JobsPage on a phone', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('whoever only looks keeps the document, its status and when it was asked; the rest waits under the row', async () => {
-    layOutPhone();
+  it.each([
+    ['whoever manages the queue', MANAGER],
+    ['whoever only looks', EMPLOYEE],
+  ])('%s keeps the document and its status; when it was asked waits under the row with the rest', async (_who, session) => {
+    layOutBox(NARROWEST_PHONE.box, NARROWEST_PHONE.window);
+    onTestFinished(clearLayout);
+    const s = await setup({ session });
+    await s.result(LIST, PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Document', 'Status']);
+    expect(await openRow(s.wrapper, 'j2')).toMatchObject({ 'Asked on': expect.any(String), Role: expect.any(String), Printer: expect.any(String), Attempts: '5' });
+  });
+
+  it('with room for one more column, when it was asked comes back first; the role, the printer and the attempts still wait', async () => {
+    layOutTables(PHONE_BOX_PX);
     const s = await setup({ session: EMPLOYEE });
     await s.result(LIST, PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Document', 'Status', 'Asked on']);
