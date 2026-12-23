@@ -6,6 +6,7 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, mountSale } from '../../__tests__/mount-sale';
 import type { ChargeBlock } from '../../lib/checkout/blocks';
 import type { TenderMethod } from '../../lib/checkout/tender';
@@ -20,8 +21,8 @@ const BIZUM: TenderMethod = { id: 'm-bizum', display_name: 'Bizum', type: 'other
 
 const BASE = { total: 4250, method: CASH, split: false, block: null, busy: false, ready: true, failure: null };
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountSale(CheckoutFoot, { props: { ...BASE, ...props }, locale });
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', attachTo?: HTMLElement) {
+  const m = await mountSale(CheckoutFoot, { props: { ...BASE, ...props }, locale, attachTo });
   await m.live();
   const confirm = () => m.find('sale-checkout-confirm').element as Button;
   const label = () => plain(confirm().textContent ?? '').trim();
@@ -136,18 +137,22 @@ describe('CheckoutFoot: what a screen reader hears', () => {
   // away when its `disabled` goes off. The sheet opens with «Charge» disabled while the total loads, so what blocks it
   // afterwards has to reach the native button, the one a screen reader announces.
   it('the native button is announced unavailable while the amount tendered is missing or short, and available once it covers', async () => {
-    const s = await setup({ total: undefined, ready: false });
-    s.confirm().shadowRoot!.innerHTML = '<button type="button"></button>';
-    const heard = () => [s.confirm().getAttribute('data-aria-disabled'), s.confirm().shadowRoot!.querySelector('button')!.getAttribute('aria-disabled')];
+    const s = await setup({ total: undefined, ready: false }, 'en', document.body);
+    const heard = async (value: string | null) => {
+      await expectHeard(s.confirm, 'aria-disabled', value);
+      expect(s.confirm().getAttribute('data-aria-disabled')).toBe(String(value !== null));
+    };
+    await heard(null);
 
     await s.wrapper.setProps({ total: 4250, ready: true, block: { kind: 'tenderedMissing' } });
-    expect(heard()).toEqual(['true', 'true']);
+    await heard('true');
     await s.wrapper.setProps({ block: { kind: 'tenderedShort' } });
-    expect(heard()).toEqual(['true', 'true']);
+    await heard('true');
     await s.wrapper.setProps({ block: null });
-    expect(heard()).toEqual(['false', null]);
+    await heard(null);
     await s.wrapper.setProps({ block: { kind: 'tenderedMissing' } });
-    expect(heard()).toEqual(['true', 'true']);
+    await heard('true');
+    s.wrapper.unmount();
   });
 });
 

@@ -8,10 +8,11 @@ Para qué: conectar las direcciones de correo del negocio y llevar sus conversac
 
 ## Punto de partida
 
-- Un negocio con Clientes y la Bandeja de correo, una clienta con ficha y su correo, y una empleada en el equipo.
+- Un negocio con Clientes y la Bandeja de correo, una clienta con ficha y su correo, una empleada y una administradora en el
+  equipo.
 - Dos buzones de pruebas (citas@ y pedidos@) y otro correo desde el que escribir como clienta; nunca una cuenta real.
-- Un buzón de pruebas de Microsoft 365 (info@) y, en ese Microsoft 365, una persona que no lo administra, para el paso de
-  la aprobación del administrador.
+- Un buzón de pruebas de Microsoft 365 (info@) y, en ese Microsoft 365, una cuenta de la administradora que no lo
+  administra, para el paso de la aprobación del administrador.
 
 ## Recorrido
 
@@ -31,7 +32,7 @@ Para qué: conectar las direcciones de correo del negocio y llevar sus conversac
 14. EMAIL_INBOX-F12, EMAIL_INBOX-F27 — la empleada la envía, la deshace para corregir la hora y la envía otra vez.
 15. EMAIL_INBOX-F28 — la empleada programa un recordatorio a la clienta para mañana a las 8:00 y sigue contestando en la misma conversación.
 16. EMAIL_INBOX-F29 — en «Programados» le cambia la hora, lo cancela para corregirlo, lo vuelve a programar y al final lo envía ya.
-17. EMAIL_INBOX-F02, EMAIL_INBOX-F29, EMAIL_INBOX-F30 — la empleada programa otro recordatorio y el propietario le quita el acceso a citas@: a su hora no sale, el aviso le llega al propietario, que lo toma desde «Programados» y lo envía.
+17. EMAIL_INBOX-F02, EMAIL_INBOX-F29, EMAIL_INBOX-F30 — la empleada programa otro recordatorio y el propietario le quita el acceso a citas@: a su hora no sale, el aviso le llega al propietario, que lo toma desde «Programados» y lo envía; después le devuelve el acceso.
 18. EMAIL_INBOX-F31, EMAIL_INBOX-F34 — la clienta vuelve a escribir con su pareja en copia; la empleada responde a todos y pone al propietario en Cco, que ve el correo en el hilo con su Cco.
 19. EMAIL_INBOX-F32 — el propietario reenvía a la gestoría el correo de la clienta con el PDF: le llega en una conversación nueva, con el correo debajo y el PDF.
 20. EMAIL_INBOX-F33 — en ese correo la clienta pregunta por otra cita aparte: la empleada lo mueve a una conversación nueva, lo deshace y lo vuelve a mover.
@@ -44,7 +45,7 @@ Para qué: conectar las direcciones de correo del negocio y llevar sus conversac
 27. EMAIL_INBOX-F28 — el propietario programa otro pedido al proveedor desde pedidos@ para dentro de unos minutos.
 28. EMAIL_INBOX-F03, EMAIL_INBOX-F30 — la contraseña de pedidos@ cambia en el buzón: el pedido programado no sale («No enviado», con el aviso en la campana y en el móvil); la bandeja lo avisa, el propietario la corrige y lo reintenta.
 29. EMAIL_INBOX-F04 — pedidos@, desconectada.
-30. EMAIL_INBOX-F23 — la persona que no administra el Microsoft 365 intenta conectar info@: copia el enlace de aprobación y se lo envía al propietario.
+30. EMAIL_INBOX-F23 — la administradora, que no administra el Microsoft 365, intenta conectar info@: copia el enlace de aprobación y se lo envía al propietario.
 31. EMAIL_INBOX-F23, EMAIL_INBOX-F02 — aprobado, el propietario conecta info@ iniciando sesión con Microsoft; solo la ve él.
 32. EMAIL_INBOX-F05, EMAIL_INBOX-F12 — una clienta escribe a info@ y el propietario le contesta desde la bandeja.
 33. EMAIL_INBOX-F03 — se retira el permiso de ERPlora en Microsoft: la bandeja lo avisa y el propietario vuelve a iniciar sesión con Microsoft.

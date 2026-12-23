@@ -126,7 +126,7 @@ kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y factur
 | Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
 | Error al cargar | «No se pudieron cargar los clientes», «los productos» o «los pedidos», con «Reintentar». |
 | Error en los precios | «No se pudieron cargar los precios de este cliente» con «Reintentar» al cambiar de cliente o al abrir un pedido pendiente; hasta tenerlos, el pedido no se guarda. |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 
 ## Flujos
 

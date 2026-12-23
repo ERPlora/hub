@@ -8,9 +8,8 @@ import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { hostPage, signedInSpanish } from './login';
 import { qrWindow } from './online-order-helpers';
 import { testid } from './page-on-view';
-import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
-import { keepPhotoOfA, type Member, peopleOfA, type PhotoOfA, sendRoles } from './saas-photo';
+import { keepPhotoOfA, type Member, peopleOfA, type PhotoOfA, sendRoles, signedInWithRole } from './saas-photo';
 import { capturedAtEachSize } from './screen';
 import { A } from './stack';
 import { menuApps } from './topbar';
@@ -43,10 +42,8 @@ test.afterAll(async ({ browser }) => {
 });
 
 /** The employee's account of `a` with `role`, signed in on Home. */
-async function withRole(browser: Browser, role: string) {
-  const account = psql(`select substr(username, 6) from auth_user where email = '${EMPLOYEE.email}'`);
-  await sendRoles(photo as PhotoOfA, members, { [account]: role });
-  return signedInSpanish(browser, DESK, '/', EMPLOYEE);
+function withRole(browser: Browser, role: string) {
+  return signedInWithRole(browser, photo as PhotoOfA, members, role);
 }
 
 /** The screen opened by its address, with the editor. */

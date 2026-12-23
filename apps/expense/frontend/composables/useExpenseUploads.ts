@@ -3,7 +3,7 @@ import { toast } from '@erplora/ui/shell';
 import { computed, readonly, ref, watch, type Ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { bytesToBase64 } from '../../../../base/frontend/lib/data';
+import { uploadContent } from '../lib/uploadContent';
 import type { ExpenseRow } from '../operations/expense';
 
 export interface UploadFailure {
@@ -85,8 +85,7 @@ function existing(state: UploadState, id: string, job: UploadJob): void {
 async function sendFile(state: UploadState, job: UploadJob): Promise<void> {
   const { file, temporary } = job;
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const answer = await state.command.run({ name: file.name, content_base64: bytesToBase64(bytes) });
+    const answer = await state.command.run({ name: file.name, content_base64: await uploadContent(file, state.t) });
     if (answer.existing) return existing(state, answer.expense.id, job);
     state.actual.set(temporary, answer.expense.id);
     state.tracked.value.push(answer.expense.id);

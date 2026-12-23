@@ -6,6 +6,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
+import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { click, flush, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import type { CatalogItemOut, CatalogItemsOut } from '../operations/catalog';
@@ -29,11 +30,12 @@ const SELLER = seller(
   ['inventory.view_product', 'service.view_service'],
 );
 
-async function setup(options: { session?: SessionMe; answers?: Answers; locale?: 'en' | 'es' } = {}) {
+async function setup(options: { session?: SessionMe; answers?: Answers; locale?: 'en' | 'es'; attachTo?: HTMLElement } = {}) {
   const m = await mountInvoice(CatalogPicker, {
     props: { money: EUR },
     session: options.session ?? SELLER,
     locale: options.locale,
+    attachTo: options.attachTo,
     answers: options.answers ?? { [PATH]: [200, BOTH] },
   });
   await flush();
@@ -122,5 +124,14 @@ describe('CatalogPicker', () => {
     await click(s.find('sheet-add-catalog').element);
     expect(s.combo().exists()).toBe(false);
     expect(s.find('sheet-add-catalog').attributes('aria-expanded')).toBe('false');
+  });
+
+  it('a screen reader hears its button expanded while the search is open', async () => {
+    const s = await setup({ attachTo: document.body });
+    const button = () => s.find('sheet-add-catalog').element;
+    await expectHeard(button, 'aria-expanded', 'false');
+    await click(button());
+    await expectHeard(button, 'aria-expanded', 'true');
+    s.wrapper.unmount();
   });
 });

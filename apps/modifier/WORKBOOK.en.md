@@ -129,7 +129,7 @@ does not exist." and leaves the list.
 - **Delete** group or option: it asks for confirmation saying what goes with it.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:abe2a6b8655b -->
+<!-- from WORKBOOK.md sha256:dae1cd06862f -->
 
 | State | What the person sees |
 |---|---|
@@ -137,7 +137,7 @@ does not exist." and leaves the list.
 | Empty | "No modifier groups yet." (or "No results" with a search or a filter), with "New group" if they can create; in the sheet, the one of its options. |
 | Error | The table's notice with "Retry"; a refusal of a form shows inside it, next to its field; if the group's form cannot read the categories and the products, it says so under "Applies to". |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…" until the connection comes back. |
-| App inactive (`app_inactive`) | "This app is not active in this business". |
+| App inactive (`app_inactive`) | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 
 ## Unsaved changes on Android

@@ -85,7 +85,7 @@ del formulario.
 | Vacío | «Todavía no hay elementos» (o «Sin resultados» si hay búsqueda o filtro), con «Nuevo elemento» si puede crear; una ficha sin líneas, «Todavía no hay líneas». |
 | Error | «No se pudieron cargar los elementos» con «Reintentar»; en la ficha, «No se pudo cargar el elemento» con el motivo. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
-| App inactiva | «Esta app no está activa en este negocio». No se reintenta solo: vuelve cuando la app se activa. |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). No se reintenta solo: vuelve cuando la app se activa. |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 
 ## Flujos

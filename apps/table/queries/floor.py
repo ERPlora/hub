@@ -43,6 +43,14 @@ def end_of_today(now: dt.datetime) -> dt.datetime:
     return dt.datetime.combine(tomorrow, dt.time.min, tzinfo=business_zone())
 
 
+def shown_before(now: dt.datetime) -> dt.datetime:
+    """The plan shows the reservations that start before this: today's, and those of the first hour after midnight,
+    which reserve their table while it is still today. An open plan repaints the table by its own clock, so it needs
+    them beforehand. In that first hour the ones of the next night stay out: only their time is painted, and it would
+    read as tonight's."""
+    return max(end_of_today(now), end_of_today(now - RESERVED_LEAD) + RESERVED_LEAD)
+
+
 # --- Shared with services.py, inside the command's own transaction --------------------------------
 
 
@@ -139,7 +147,7 @@ def table_rows(tables: list[Table], now: dt.datetime) -> list[dict]:
         table_id__in=ids,
         status=Hold.Status.HELD,
         held_until__gt=now,
-        held_from__lt=end_of_today(now),
+        held_from__lt=shown_before(now),
     )
     for hold in shown.order_by("held_from", "id"):
         holds.setdefault(hold.table_id, hold)

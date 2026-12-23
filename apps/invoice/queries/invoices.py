@@ -63,6 +63,11 @@ def _ordering(sort: str, direction: str) -> list:
     return [*columns, *tie]
 
 
+def ordered(invoices, params: InvoiceListIn):
+    """``invoices`` in the order the list is asked in."""
+    return invoices.alias(shown_status=SHOWN_STATUS).order_by(*_ordering(params.sort, params.dir))
+
+
 def filter_invoices(ctx: OperationContext, params: InvoiceFiltersIn):
     """The invoices the caller sees that match the list's search and filters."""
     return narrowed(INVOICES.visible(ctx), params)
@@ -121,9 +126,7 @@ def narrowed(invoices, params: InvoiceFiltersIn):
 )
 def list_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
     invoices = filter_invoices(ctx, params)
-    invoices = with_links(invoices).alias(shown_status=SHOWN_STATUS)
-    invoices = invoices.order_by(*_ordering(params.sort, params.dir))
-    return _page(invoices, params, invoice_row)
+    return _page(ordered(with_links(invoices), params), params, invoice_row)
 
 
 @operation(

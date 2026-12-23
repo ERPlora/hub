@@ -90,6 +90,8 @@ export interface MountOptions {
   platformNotice?: boolean;
   /** More of what the shell provides (its list tools: `provideListTools`). */
   provide?: Record<symbol, unknown>;
+  /** Mounted into this element of the document, where Ionic loads its elements and draws their native parts. */
+  attachTo?: HTMLElement;
 }
 
 export async function mountInvoice(component: Component, options: MountOptions = {}) {

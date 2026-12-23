@@ -178,7 +178,7 @@ empleado (con el PIN de un responsable). Un campo se abre, como un grupo, en su 
 | Vacío | «Sin clientes.» (o «Sin resultados» si hay búsqueda o filtro); «Sin grupos.», «Sin etiquetas.», «Sin campos personalizados.», «Sin actividad registrada.» |
 | Error | El motivo con «Reintentar»; lo tecleado se conserva. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
-| App inactiva | «Esta app no está activa en este negocio». |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
 | Ficha que ya no está | «Este cliente ya no está disponible.» (eliminada, unida a otra o con los datos borrados en otro sitio). La que se elimina o se borra desde la propia ficha vuelve a la lista sin este aviso. |
 
@@ -408,8 +408,8 @@ Pasos:
 3. Mientras trabaja sale «Importando…». Al acabar, un resumen como «Importación: 120 filas —
    118 creadas, 2 omitidas.» con cada fila omitida y su motivo, que empieza por la
    columna de la que habla («Nombre: Este campo es obligatorio.»; igual con un email o un teléfono
-   que no son válidos), y las que tienen algo que revisar («País no reconocido: importado sin país,
-   revísalo en la ficha.»).
+   que no son válidos), y, de las creadas, las que tienen algo que revisar («País no reconocido: importado sin país,
+   revísalo en la ficha.»). Una fila omitida sale una sola vez, con su motivo, y nunca en «Para revisar».
 Entra: el fichero, que la pantalla envía en bloques de 50 filas. Cabeceras que entiende: `name`/«Nombre»,
 `email`/«Email»/«correo», `phone`/«Teléfono»/«tel», `tax_id`/«NIF»/«CIF», `company_name`/«Empresa»,
 `address`/«Dirección», `city`/«Ciudad», `postal_code`/«CP»/«Código postal», `country`/«País»,

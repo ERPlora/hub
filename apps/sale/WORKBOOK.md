@@ -286,7 +286,7 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Error | El aviso con «Reintentar»; un rechazo de una acción sale dentro de su hoja o ventana, junto a su campo. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. Sale en cuanto el dispositivo se queda sin red o se corta la conexión en vivo; en **Vender**, encima de la rejilla de artículos. |
 | Sin conexión (Vender) | Lo que se toca y no llega al servidor (un artículo, «Cobrar» con la comanda por enviar, un cambio de la cuenta) no hace nada y lo dice: «No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.». Al volver la conexión, la cuenta sigue como estaba. |
-| App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
+| App inactiva (`app_inactive`) | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer: sin permiso para cobrar, el pie de la cuenta no tiene «Cobrar» ni sus líneas se marcan para cobrarlas aparte, y la cuenta se monta, se envía a cocina y se aparca para que la cobre otra persona; si su rol cambia con **Vender** abierto, «Cobrar» se va al momento. Si llega por otra puerta, o la ventana de cobro ya estaba abierta cuando cambió su rol, el aviso nombra el permiso con lo que dice su interruptor en el rol, «No tienes permiso para «Cobrar».», sin «Reintentar», y se va en cuanto se lo devuelven. Lo que un responsable puede aprobar con su PIN (anular y devolver una venta, anular una línea enviada, eliminar una cuenta con algo pedido, el precio libre y los descuentos por encima del máximo) sí aparece y, al pulsarlo, pide «Hace falta una aprobación». |
 
 ## Cambios sin guardar en Android
@@ -424,7 +424,7 @@ Pasos:
 1. En la hoja **Cobro**, pulsa «Repartir el cobro». Arriba aparece «Restante».
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
-   sale. Pulsa «Añadir este cobro».
+   sale. Pulsa «Añadir este cobro»: un doble toque toma un solo cobro.
    Si el cobro en efectivo lleva propina, sale de lo entregado y el resto paga la cuenta.
 3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
 4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
@@ -808,8 +808,9 @@ Pantalla: Cuentas abiertas
 Pasos:
 1. Con una cuenta a medias, pulsa el botón de pausa («Aparcar esta cuenta») o, en **Cuentas
    abiertas**, «Aparcar esta cuenta».
-2. En «Aparcar cuenta» el título viene con la hora; cámbialo si quieres («p. ej. Ana — terraza») y
-   confirma: sale «Aparcada como «…»» y la pantalla queda vacía, también de cliente.
+2. En «Aparcar cuenta» viene el título que ya tiene la cuenta («Mesa 6», o el que se le puso) o, si no
+   tiene, la hora; cámbialo si quieres («p. ej. Ana — terraza») y confirma: sale «Aparcada como «…»» y la
+   pantalla queda vacía, también de cliente.
 3. Para retomarla, abre **Cuentas abiertas** (icono de tique con el número de cuentas) y toca su fila;
    su cliente vuelve con ella.
 4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
@@ -821,7 +822,8 @@ Pasos:
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19); mientras está en pantalla, el cliente que
 se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de sala, otro dispositivo) cambia
 en ella al momento (TABLE-F32).
-Sale: la cuenta sigue abierta con su título; aparcar nunca la anula.
+Sale: la cuenta sigue abierta con su título, el mismo en **Cuentas abiertas** y en la cuenta impresa
+(SALE-F21); aparcar nunca la anula ni le cambia el título si nadie lo toca.
 Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir aparcar cuentas»
 apagado no hay botón de aparcar en ningún sitio. Si no se puede leer la ficha de su cliente, «No se ha podido
 leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.» y la cuenta sigue como estaba.
@@ -871,7 +873,7 @@ Pasos:
    busca no hay pestaña marcada, y tocar una borra la búsqueda. Las mesas son baldosas que dibujan cada
    mesa como el plano de sala, con su forma, sus sillas y los colores del plano (Disponible verde,
    Ocupada azul, Reservada amarilla, Bloqueada gris), con el número, la zona, las plazas («4 pax»), el
-   estado y, si la tiene, la reserva de hoy («Marta · 21:00»). Sin mesas: «Aún no hay mesas. Créalas en
+   estado y, si la tiene, la reserva que enseña el plano («Marta · 21:00»). Sin mesas: «Aún no hay mesas. Créalas en
    Mesas → Plano de sala.». Con Pedidos online activa y permiso de ver sus pedidos, la mesa donde espera
    un pedido que un cliente mandó desde su QR lleva la marca del QR en la esquina de su dibujo («Pedido
    por aceptar»), y el dibujo parpadea hasta que alguien la toca en ese dispositivo; el botón de mesa de

@@ -7,6 +7,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonCol, IonGrid, IonInput, IonRow, IonSelect, IonSelectOption } from '@ionic/vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import '../../../../base/frontend/settings.css';
 import { lineError, newTipOutLine, type RoleOption, type TipOutLine } from '../lib/split';
@@ -33,8 +34,8 @@ function give(lines: TipOutLine[]): void {
 }
 const change = (index: number, next: Partial<TipOutLine>): void =>
   give(props.lines.map((line, at) => (at === index ? { ...line, ...next } : line)));
-const add = (): void => give([...props.lines, newTipOutLine()]);
-const remove = (index: number): void => give(props.lines.filter((_, at) => at !== index));
+const add = (): void => give(withRow(props.lines, newTipOutLine()));
+const remove = (index: number): void => give(withoutRow(props.lines, index));
 
 const roleOf = (line: TipOutLine, end: (typeof ENDS)[number]): string => (end === 'from' ? line.fromRoleId : line.toRoleId);
 const pickRole = (index: number, end: (typeof ENDS)[number], value: unknown): void =>

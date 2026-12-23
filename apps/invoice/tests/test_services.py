@@ -397,6 +397,14 @@ def test_an_unknown_tax_category_is_refused_on_its_line(issuer):
     assert refused.value.fields == {"lines.0.tax_category_key": refused.value.message}
 
 
+@pytest.mark.parametrize(("language", "quantity"), [("es", "0,001"), ("en", "0.001")])
+def test_a_line_that_comes_to_nothing_says_its_quantity_as_the_reader_writes_it(issuer, language, quantity):
+    line = {"description": "Screw", "quantity": "0.001", "unit_price": 1, "tax_rate": "21"}
+    with translation.override(language), pytest.raises(Conflict) as refused:
+        manual(lines=[line])
+    assert f": {quantity} " in refused.value.message
+
+
 def test_a_priced_line_that_comes_to_nothing_is_refused_but_a_free_one_is_honest(
     issuer,
 ):

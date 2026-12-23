@@ -5,6 +5,7 @@
 import { toast } from '@erplora/ui/shell';
 import { computed, type Ref } from 'vue';
 
+import { withRow } from '../../../../base/frontend/lib/form-rows';
 import { blankLine, type DraftLine, type NewLine } from '../components/lines';
 import { droppedOrder, moved } from '../lib/sheetBlocks';
 import { useKeyboardMove } from './useKeyboardMove';
@@ -71,9 +72,9 @@ export function useSheetRows(lines: Ref<DraftLine[]>, options: { t: Say; default
   /** Adds a blank row of `what` at the end, or the item `what` already made. */
   function add(what: DraftLine['kind'] | NewLine): void {
     const uid = nextUid(lines.value);
-    if (typeof what !== 'string') lines.value = [...lines.value, { ...what, uid }];
-    else if (what === 'item') lines.value = [...lines.value, blankLine(uid, options.defaultRate())];
-    else lines.value = [...lines.value, { uid, kind: what, description: '', quantity: '', price: '', taxRate: '' }];
+    if (typeof what !== 'string') lines.value = withRow(lines.value, { ...what, uid });
+    else if (what === 'item') lines.value = withRow(lines.value, blankLine(uid, options.defaultRate()));
+    else lines.value = withRow(lines.value, { uid, kind: what, description: '', quantity: '', price: '', taxRate: '' });
   }
 
   function remove(index: number): void {

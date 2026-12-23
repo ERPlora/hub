@@ -415,7 +415,7 @@ Loading: the figures and the charts in grey. Error: each figure and each chart w
 customer, «Best customers» says «No documents with a customer in this period».
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:45549ec5a5bc -->
+<!-- from WORKBOOK.md sha256:bca1dbb42316 -->
 
 | State | What the person sees |
 |---|---|
@@ -423,7 +423,7 @@ customer, «Best customers» says «No documents with a customer in this period�
 | Empty | "No invoices yet." / "No quotes yet." / "No series yet…" (or "No results" with a search or filter), with **+** if they can create. |
 | Error | The table's notice with "Retry"; a refusal in a window shows inside it, next to its field if it is about a field, and that of the sheet of a quote or an invoice, above it and under its row, its block or its field. |
 | Reconnecting | What is painted stays; a banner warns "Reconnecting…". |
-| App inactive (`app_inactive`) | "This app is not active in this business". |
+| App inactive (`app_inactive`) | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 
 ## Unsaved changes on Android
@@ -995,7 +995,7 @@ numbers, or one that was never used; before the first number of a series it does
 Involved: none
 
 ### INVOICE-F16 Find an invoice
-<!-- from WORKBOOK.md sha256:b749e1660766 -->
+<!-- from WORKBOOK.md sha256:65a0bb80bef8 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoices
@@ -1019,7 +1019,8 @@ Steps:
    collect in the list, and "Overdue", the overdue ones; "Invoiced", or tapping the marked figure again, shows them all.
    The figure of what the list shows is marked. On a phone each figure goes on a row of its own, with the whole amount.
    Whoever does not see the business's totals (an employee) adds up only theirs.
-5. Tap "View", or the row, to open it.
+5. Tap "View", or the row, to open it. **Download** saves the list in Excel, PDF or CSV: in all three, the
+   "Total" column adds up to what "Invoiced" says, unless you filter by status, which that figure leaves aside.
 In: the hub's invoices the person sees.
 Out: nothing; it only reads. The figures move by themselves when an invoice is issued, paid or rectified.
 If it fails: without results, "No results"; with an error, the message and "Retry"; if the figures cannot be read,
@@ -1236,24 +1237,29 @@ Involved: VERIFACTU-F13, INVOICE-F03, INVOICE-F05, INVOICE-F08, INVOICE-F12, INV
 INVOICE-F17, INVOICE-F19, HUBS-F39 (erplora.com), BASE-F11, BASE-F40
 
 ### INVOICE-F24 Download the issued invoices in Excel
-<!-- from WORKBOOK.md sha256:009ee643a170 -->
+<!-- from WORKBOOK.md sha256:590f5fd6b75c -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Invoices
 Steps:
 1. In **Invoicing → Invoices**, filter the list by what you want: usually the date, between the first and the last day
    of the month or the quarter; also by status, type, series, source, total or a search.
-2. Tap **Download** on the table's toolbar and choose **Excel** (PDF and CSV are those of every list).
+2. Tap **Download** on the table's toolbar and choose **Excel** (the PDF and the CSV carry the table's columns, as those
+   of every list).
 3. An Excel file is downloaded, for example "invoices-2026-10.xlsx", with the invoices the list keeps (all of them, not
    only those of the page), from the oldest to the newest. One row per invoice and tax rate: "Number", "Date",
    "Customer", "Tax ID", "Taxable base", "Rate %", "Tax" and "Total". An invoice with three rates has three rows, each
    with its part; in the "Total" column, the rows of an invoice add up to its total, and the whole column adds up to the
-   total of what was downloaded. If any has an equivalence surcharge, "Surcharge rate %" and "Surcharge" come too; if any
+   list's "Invoiced" figure (with a status chosen, to that of what was downloaded). If any has an equivalence surcharge, "Surcharge rate %" and "Surcharge" come too; if any
    carries an IRPF withholding, "Withholding %", "Withholding" (negative, shared out by the base among the rows of the
    invoice) and "Amount due", which on the others is their total. The currency is the business's and the figures are
    numbers.
 4. A rectifying invoice comes with its amount in negative and the invoice it corrects with its own, as the list counts
-   them.
+   them. The full invoice that replaces a receipt of the same file comes in a single row without amounts, with the
+   receipt's number in the "Replaces" column: the sale is added once, on the receipt. If the list leaves the receipt out,
+   the invoice carries its amounts, as in "Invoiced". The column only comes when there is one. The CSV, the PDF and the
+   Excel of whoever only sees their own invoices do the same: the invoice comes without an amount and with its receipt's
+   number in "Replaces", after the table's columns, and their "Total" column adds up to "Invoiced" too.
 5. The same can be asked of the assistant ("download the invoices of October in Excel for my accountant"): the file
    stays under its answer, with "Download" and its name.
 In: the invoices the person sees and the list filters.
@@ -1911,7 +1917,7 @@ says «Nothing issued this month yet» and offers «New invoice» to whoever may
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
 ### INVOICE-F45 See the income report
-<!-- from WORKBOOK.md sha256:c1aec4d293dc -->
+<!-- from WORKBOOK.md sha256:a378f468cbf8 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Income
@@ -1923,7 +1929,9 @@ Steps:
    average ticket.
 3. Below, the last 12 months with the period's own highlighted, the taxable base by VAT rate and the five best customers,
    without VAT.
-4. «Download in Excel» saves the documents issued on those days, as the invoice list's download does.
+4. «Download in Excel» saves the documents issued on those days, as the invoice list's download does, and its columns
+   add up to the figures of this screen: the full invoice that replaces a receipt comes without amounts, with the
+   receipt's number, even when the receipt belongs to another period, which is where it counts.
 5. The same can be asked of the assistant («how much have we invoiced this month?», «which customers have we invoiced the
    most this year?»).
 In: the period; the documents issued in it by their issue date, counted as in the Home's panel.
