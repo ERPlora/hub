@@ -5,6 +5,7 @@ import type { InboxDraftState } from '@erplora/ui/components';
 import { type LiveClient, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, type Ref, ref, shallowRef } from 'vue';
 
+import { type Translate, useT } from '../../../../base/frontend/lib/translate';
 import { type DraftForm, formOf, sameForm, startingForm } from '../lib/draftForm';
 import type { DraftOut } from '../operations/drafts';
 import { type DraftFiles, useDraftFiles } from './useDraftFiles';
@@ -33,6 +34,8 @@ interface Kept {
 
 export interface Draft {
   client: LiveClient;
+  /** For what the composer says itself, not the Hub. */
+  t: Translate;
   target: DraftTarget;
   read: KeptDraft;
   file: DraftFiles;
@@ -77,6 +80,7 @@ export function draftOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void
   const server = () => read.server.value;
   const d: Draft = {
     client: useLiveClient(),
+    t: useT(),
     target,
     read,
     file,

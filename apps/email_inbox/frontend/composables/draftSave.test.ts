@@ -1,6 +1,6 @@
 // A save of a draft while the person keeps working (EMAIL_INBOX-F24): a file taken off during the save stays off, and
-// the next save takes it off the Hub too; throwing the draft away during its first save throws away what that save
-// kept.
+// the next save takes it off the Hub too; files over the 25 MB of an email are refused before they are sent; throwing
+// the draft away during its first save throws away what that save kept.
 import { describe, expect, it } from 'vitest';
 
 import { onDraftClock, replyDraft, wait } from '../__tests__/draft-host';
@@ -29,6 +29,19 @@ describe('draftSave', () => {
     expect(s.it.files.value).toEqual([]);
     await wait(2100);
     expect(s.calls('save').at(-1)?.body).toMatchObject({ kept_files: [] });
+  });
+
+  it('refuses files over 25 MB together without sending them, and sending says the limit', async () => {
+    const s = await replyDraft({}, draftOut({ attachments: [{ ...MENU, size: 20 * 1024 * 1024 }] }));
+    const scan = new File(['x'], 'scan.pdf', { type: 'application/pdf' });
+    Object.defineProperty(scan, 'size', { value: 5 * 1024 * 1024 + 1 });
+    s.it.addFiles([scan]);
+    await wait(2100);
+    expect(s.calls('save')).toEqual([]);
+    expect(s.it.state.value).toBe('failed');
+    expect(await s.it.send()).toBeNull();
+    expect(s.it.error.value).toBe('The attachments may weigh 25 MB at most.');
+    expect(s.calls('save')).toEqual([]);
   });
 
   it('throws away what the first save kept when the draft is thrown away during it', async () => {

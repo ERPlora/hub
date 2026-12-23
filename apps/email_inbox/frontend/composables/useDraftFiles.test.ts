@@ -28,6 +28,15 @@ describe('useDraftFiles', () => {
     expect(files.files.value.map((one) => one.name)).toEqual([second.name]);
   });
 
+  it('weighs what a save keeps: the files of its own kept and the picked ones, not those of the forwarded email', () => {
+    const files = useDraftFiles();
+    files.kept.value = [KEPT, { ...KEPT, id: 'f2', size: 9_000_000, forwarded: true }];
+    const picked = [new File(['hola'], 'nota.txt'), new File(['x'], 'x.bin')];
+    files.add(picked);
+    expect(files.weight(picked)).toBe(2048 + 4 + 1);
+    expect(files.weight([])).toBe(2048);
+  });
+
   it('gives the picked files as the save takes them', async () => {
     const files = useDraftFiles();
     const picked = [new File(['menu'], 'menu.txt', { type: 'text/plain' }), new File(['x'], 'x.bin')];

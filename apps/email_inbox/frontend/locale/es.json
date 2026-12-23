@@ -143,6 +143,7 @@
       "cc": "Cc",
       "removeFile": "Quitar {name}",
       "removeRecipient": "Quitar a {name}",
+      "tooHeavy": "Los adjuntos pueden pesar como mucho {mb} MB.",
       "fromLabel": "De",
       "toLabel": "Para",
       "bcc": "Cco",

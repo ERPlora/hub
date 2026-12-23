@@ -3,6 +3,7 @@
 // everything thrown away instead of kept.
 import type { ApiError } from '@erplora/ui/sdk';
 
+import { MAX_UPLOAD_BYTES, tooLarge } from '../../../../base/frontend/lib/files';
 import { blank, type DraftForm, formOf, saveFields } from '../lib/draftForm';
 import type { DraftOut } from '../operations/drafts';
 import { accountOf, type Draft, type DraftTarget, keptIds, keptNow, type SaveAsk } from './draftState';
@@ -19,7 +20,7 @@ interface Sent {
   kept: readonly string[];
 }
 
-export function refused(d: Draft, failure: ApiError, asked: SaveAsk | null = null): void {
+export function refused(d: Draft, failure: Pick<ApiError, 'code' | 'message'>, asked: SaveAsk | null = null): void {
   // What the save asked of the Hub is forgotten: it never applies later, unseen.
   if (asked && d.ask.value === asked) d.ask.value = null;
   d.state.value = 'failed';
@@ -100,6 +101,11 @@ export async function keep(d: Draft): Promise<boolean> {
   if (!d.dirty.value || d.locked.value) return !d.dirty.value;
   const asked = d.ask.value;
   if (!asked && blank(d.form.value, d.start.value, d.file.count.value)) return dropBlank(d);
+  if (tooLarge(d.file.weight(d.file.added.value))) {
+    // Refused here: in base64 the files make the request too big for the Hub to say what they may weigh.
+    refused(d, { code: '', message: d.t('email_inbox.composer.tooHeavy', { mb: MAX_UPLOAD_BYTES / (1024 * 1024) }) }, asked);
+    return false;
+  }
   const kept = keptIds(d).split(',').filter(Boolean);
   const sent: Sent = { form: formOf(d.form.value), asked, picked: d.file.added.value, kept };
   d.state.value = 'saving';

@@ -30,6 +30,10 @@ export function useDraftFiles() {
       kept.value = kept.value.filter((file) => file.id !== key);
       added.value = added.value.filter((file, at) => keyOf(file, at) !== key);
     },
+    /** The bytes a save with ``picked`` keeps: the files of its own kept and those picked. The forwarded email's are
+     *  weighed when it is sent. */
+    weight: (picked: readonly File[]): number =>
+      [...kept.value.filter((file) => !file.forwarded), ...picked].reduce((sum, file) => sum + file.size, 0),
     payload: (picked: readonly File[]): Promise<AttachmentIn[]> =>
       Promise.all(
         picked.map(async (file) => ({ name: file.name, content_type: file.type || 'application/octet-stream', data: await readAsBase64(file) })),
