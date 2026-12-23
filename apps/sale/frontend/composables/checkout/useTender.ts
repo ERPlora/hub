@@ -5,6 +5,7 @@
 // before it answers (hub#921). The arithmetic is lib/checkout/tender.ts.
 import { computed, type MaybeRefOrGetter, shallowRef, toValue } from 'vue';
 
+import { withRow } from '../../../../../base/frontend/lib/form-rows';
 import { cashOverLimit, chosenMethod, isCash } from '../../lib/checkout/methods';
 import { type Added, NOTHING_ADDED } from '../../lib/checkout/steps';
 import {
@@ -82,7 +83,7 @@ export function useTender<M extends TenderMethod>(options: UseTenderOptions<M>) 
   function addLeg(): void {
     const leg = toValue(options.money) && splitting.value ? pending.value : undefined;
     if (!leg || legShort(leg)) return;
-    legs.value = [...legs.value, { ...leg, id: `leg-${++legSeq}` }];
+    legs.value = withRow(legs.value, { ...leg, id: `leg-${++legSeq}` });
     keypad.hold(0);
   }
 

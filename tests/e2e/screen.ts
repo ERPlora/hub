@@ -223,7 +223,7 @@ export async function capturedAtEachSize(page: Page, name: string, what: string)
 }
 
 /** Chrome's user agent on an Android tablet: what makes the Hub offer Android's ways, such as the sheet of a file field. */
-const ANDROID_CHROME = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36';
+export const ANDROID_CHROME = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36';
 
 /** Chrome on an Android tablet held upright (or at `viewport`): its user agent and a touch screen. */
 export function androidTablet(browser: Browser, viewport = { width: 820, height: 1180 }): Promise<BrowserContext> {

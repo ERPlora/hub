@@ -600,7 +600,7 @@ A product without a category is sold all the same: it shows under "All".
 Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Import products from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:d154ccee618a -->
+<!-- from WORKBOOK.md sha256:e68c3b862cbb -->
 Status: done
 Actor: administrator, manager
 Screen: Import products
@@ -614,6 +614,8 @@ Steps:
    can be imported; Name and SKU are required.
 3. Look at the first rows ("First 5 rows of 120") and at the rehearsal of the whole file: "118 rows
    ready · 2 with problems" ("1 row ready" with one), with the line and the reason of the first ten.
+   The prices, costs and stock of those rows are written as the Hub's language writes them ("6,5" in Spanish), also
+   those of an Excel, which keeps them inside with a point.
 4. Tap "Import 118 products" ("Import 1 product" with one; or "Cancel", which leaves no trace).
 5. If some tax text is not recognised, or there are rows with no tax column ("Rows with no tax
    category"), "CSV tax categories" shows. For each one: "Pick" a category, "Create" one (Key and Name)

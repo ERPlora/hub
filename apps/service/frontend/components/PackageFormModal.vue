@@ -13,6 +13,7 @@ import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -374,7 +375,7 @@ async function save(): Promise<void> {
               :data-testid="`service-package-form-remove-line-${index}`"
               fill="clear"
               size="small"
-              @click="setLines(form.lines.filter((_, i) => i !== index))"
+              @click="setLines(withoutRow(form.lines, index))"
             >
               {{ $t('service.packages.form.removeLine') }}
             </ion-button>
@@ -383,7 +384,7 @@ async function save(): Promise<void> {
             data-testid="service-package-form-add-line"
             fill="outline"
             size="small"
-            @click="setLines([...form.lines, newLine()])"
+            @click="setLines(withRow(form.lines, newLine()))"
           >
             {{ $t('service.packages.form.addLine') }}
           </ion-button>
