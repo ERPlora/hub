@@ -424,12 +424,24 @@ NAMES_THE_FRONTEND = {
     ),
     "apps/tax/tests/test_card_ids.py": "from base.tests.test_card_values import AN_ID\n\n\n" + A_TEST,
     "apps/flow/tests/test_bell.py": "from base.tests.bell_counters import shows_its_icon\n\n\n" + A_TEST,
+    "apps/sale/tests/test_bell_badge.py": "from base.tests.bell_badges import shows_its_badge\n\n\n" + A_TEST,
+    "apps/table/tests/test_phones.py": 'CASES = "base/frontend/lib/phone-display.cases.json"\n\n\n' + A_TEST,
+    "apps/tax/tests/test_card_kinds.py": "from base.tests.card_kinds import A_KIND\n\n\n" + A_TEST,
 }
 FRONTEND_READERS = sorted(NAMES_THE_FRONTEND)
 #: Beside them: the helpers of a tests folder those icons and card words come from (the words through another function
-#: of their module, the bell's icon through a function of another helper), an app's test that names the app's own
-#: frontend (it runs when its app changes), a test that names neither and one that walks every app.
+#: of their module, the bell's icon through a function of another helper and its badge through two of them, the kinds
+#: of a card from a helper that imports a test module whose module-level code reads the frontend, so importing anything
+#: of that helper reads it too), an app's test that names the app's own frontend (it runs when its app changes), a test
+#: that names neither and one that walks every app.
 NOT_THE_FRONTEND = {
+    "base/tests/bell_badges.py": (
+        "from base.tests.bell_counters import shows_its_icon\n\n\ndef shows_its_badge():\n"
+        "    return shows_its_icon()\n"
+    ),
+    "base/tests/card_kinds.py": (
+        'from base.tests.test_card_values import AN_ID\n\nA_KIND = "kind"\n\n\ndef an_id():\n    return AN_ID\n'
+    ),
     "base/tests/bell_counters.py": (
         "from base.tests.shell_icons import shell_icons\n\n\ndef shows_its_icon():\n    return shell_icons()\n"
     ),
