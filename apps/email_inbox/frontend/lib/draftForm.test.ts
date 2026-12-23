@@ -2,7 +2,7 @@
 // whether anything was written beyond what a new one starts with, and what a save sends.
 import { describe, expect, it } from 'vitest';
 
-import { blank, formOf, sameForm, saveFields, startingForm } from './draftForm';
+import { blank, formOf, refusedIn, sameForm, saveFields, startingForm } from './draftForm';
 import { draftOut, LUCIA } from '../__tests__/draft-out';
 
 const draft = draftOut;
@@ -11,6 +11,13 @@ describe('draftForm', () => {
   it('starts a reply to whom it goes and a new email empty', () => {
     expect(startingForm([LUCIA])).toEqual({ to: [LUCIA], cc: [], bcc: [], subject: '', text: '' });
     expect(startingForm([])).toEqual({ to: [], cc: [], bcc: [], subject: '', text: '' });
+  });
+
+  it('picks out the addresses a send refused, by the line and the place the Hub names', () => {
+    const form = { ...startingForm([LUCIA]), bcc: [{ address: 'jefa@x.example', name: '' }, { address: 'owner@@example', name: '' }] };
+    const fields = { 'bcc.1': '"owner@@example" is not a valid email address.', subject: 'Write the subject.', 'cc.0': 'x' };
+    expect(refusedIn(fields, form)).toEqual({ to: [], cc: [], bcc: ['owner@@example'] });
+    expect(refusedIn(undefined, form)).toEqual({ to: [], cc: [], bcc: [] });
   });
 
   it('takes the fields of what the server keeps, as copies', () => {

@@ -9,7 +9,7 @@ import { computed, useTemplateRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { expectedTotal, totalMismatch, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
+import { expectedTotal, totalMismatch, withTotal, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
 import { paymentOptions } from '../lib/payment';
 import type { ExpenseCategory, ExpenseKind } from '../operations/expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
@@ -31,7 +31,7 @@ const kindOptions = computed(() => ['invoice', 'receipt'].map((value) => ({ valu
 const paidOptions = computed(() => paymentOptions(t));
 
 function change<K extends keyof ExpenseDraft>(field: K, value: ExpenseDraft[K]): void {
-  model.value = { ...model.value, [field]: value };
+  model.value = withTotal(model.value, { [field]: value }, { locale: locale.value, money: money.value });
 }
 
 function input(field: keyof ExpenseDraft, event: CustomEvent): void {

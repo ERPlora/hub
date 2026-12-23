@@ -1,6 +1,6 @@
 // The file a person imports into a list (the «Import» of its table), read here to the same table whether it is a CSV
 // or an Excel: the header line and then each row with the line of the file it starts on, for the import's report. A
-// CSV as RFC 4180 reads it, with the separator of its header line (a comma, the semicolon of Excel in Spanish, or a
+// CSV as RFC 4180 reads it, with the separator its lines agree on (a comma, the semicolon of Excel in Spanish, or a
 // tab), in UTF-8 with or without BOM or in Excel's Windows-1252; an Excel by its first sheet (`office.ts`, the reading
 // of Files' preview), each cell written as the CSV of that sheet brings it. Blank lines are no rows.
 import { delimiterOf, type SheetCell } from './files';
@@ -11,6 +11,8 @@ export interface FileRow {
   line: number;
   /** One cell per header, `''` where the row is short. */
   values: string[];
+  /** Which of its cells an Excel holds as numbers; a CSV holds only text. */
+  numbers?: boolean[];
 }
 
 export interface FileTable {
@@ -104,12 +106,23 @@ function records(text: string, separator: string): FileRow[] {
   return reader.finish();
 }
 
-/** The header line and the rows of `rows`, each as long as the header; a row of blanks is none. */
+/** The header line and the rows of `rows`, all as wide as the widest line, as a sheet comes, so a bank's own line above
+ *  the real header loses no cell under it; a row of blanks is none. */
 function tableOf(rows: FileRow[]): FileTable {
-  const [head, ...body] = rows.filter((row) => row.values.some((value) => value.trim() !== ''));
+  const filled = rows.filter((row) => row.values.some((value) => value.trim() !== ''));
+  const [head, ...body] = filled;
   if (!head) return { headers: [], rows: [] };
-  const headers = head.values.map((value) => value.trim());
-  return { headers, rows: body.map((row) => ({ line: row.line, values: headers.map((_, index) => row.values[index] ?? '') })) };
+  const width = filled.reduce((widest, row) => Math.max(widest, row.values.length), 0);
+  const cells = (values: string[]): string[] => Array.from({ length: width }, (_, index) => values[index] ?? '');
+  const headers = cells(head.values).map((value) => value.trim());
+  return {
+    headers,
+    rows: body.map(({ line, values, numbers }) => ({
+      line,
+      values: cells(values),
+      ...(numbers && { numbers: headers.map((_, index) => numbers[index] ?? false) }),
+    })),
+  };
 }
 
 /** A CSV (`,`, `;` or a tab) as its table. */
@@ -137,6 +150,10 @@ export async function readTableFile(file: File): Promise<FileTable> {
   const bytes = await file.arrayBuffer();
   if (!SPREADSHEET.test(file.name)) return parseDelimited(decodeText(bytes));
   const [first] = await readSheets(new Uint8Array(bytes));
-  const rows = (first?.rows ?? []).map((cells, index) => ({ line: index + 1, values: cells.map(excelText) }));
+  const rows = (first?.rows ?? []).map((cells, index) => ({
+    line: index + 1,
+    values: cells.map(excelText),
+    numbers: cells.map((cell) => typeof cell === 'number'),
+  }));
   return tableOf(rows);
 }

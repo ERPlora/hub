@@ -83,6 +83,28 @@ def test_inventory_f16_a_sale_reads_as_the_number_on_its_paper_and_that_number_f
     assert listed(reference=str(unknown)) == [("Cake", "sale", "")]
 
 
+def test_inventory_f39_a_delivered_order_reads_as_its_number_and_its_invoices_and_either_finds_it():
+    # An order is told from a sale: a sale of the till with a ticket reads by the ticket alone.
+    beer = product("Beer", "BEE")
+    invoiced, sold = uuid.uuid7(), uuid.uuid7()
+    SaleStock.objects.create(
+        sale_id=invoiced, state="moved", is_order=True, sale_number="P-2026-0001", document_number="FACT-2026-000004"
+    )
+    SaleStock.objects.create(
+        sale_id=sold, state="moved", sale_number="20261021-0003", document_number="TICKET-2026-000007"
+    )
+    movement(beer, "sale", -2, 8, reference=str(invoiced))
+    movement(beer, "sale", -1, 7, reference=str(sold))
+
+    def labels(**filters):
+        rows = run("inventory.movement.list", MovementListIn(**filters), role="hub_employee").rows
+        return [row.reference_label for row in rows]
+
+    assert labels() == ["TICKET-2026-000007", "P-2026-0001 · FACT-2026-000004"]
+    assert labels(search="p-2026-0001") == ["P-2026-0001 · FACT-2026-000004"]
+    assert labels(reference="FACT-2026-000004") == ["P-2026-0001 · FACT-2026-000004"]
+
+
 def test_a_deleted_product_keeps_its_movements_with_its_name():
     gone = product("Gone", is_deleted=True, is_active=False)
     movement(gone, "initial", 1, 1)

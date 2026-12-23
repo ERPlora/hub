@@ -1,7 +1,10 @@
 """Writes of a course's choices (WORKBOOK COMBO-F06, F12, F19) and the reaction to a product deleted in Inventory
 (COMBO-F13). A choice is a product that can be sold by the unit; a new one goes last, a change keeps its place."""
 
+from decimal import Decimal
+
 import pytest
+from django.utils import translation
 from live.context import system_context
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 
@@ -92,6 +95,15 @@ def test_the_same_product_twice_in_a_course_is_refused():
         "product_id": "This course already offers that product. To let it be picked twice, switch on "
         "“the same choice may be picked more than once”."
     }
+
+
+@pytest.mark.parametrize(("language", "said"), [("es", "0,5 kg"), ("en", "0.5 kg")])
+def test_a_product_priced_by_a_measure_says_it_as_the_reader_writes_it(language, said):
+    course = make_group(make_combo())
+    tray = make_product("Cheese tray", unit="ud", pricing_unit="kg", price_quantity=Decimal("0.5"))
+    with translation.override(language), pytest.raises(Conflict) as refused:
+        run("combo.option.create", {"group_id": str(course.id), "product_id": str(tray.id)})
+    assert f" {said}." in refused.value.message
 
 
 def test_a_product_that_cannot_be_sold_is_refused():

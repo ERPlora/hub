@@ -260,12 +260,12 @@ here:", with the conversation's link, "If it was not you, there is nothing you n
 emails". With the unsubscribe on, it does not go out.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:2556479eb446 -->
+<!-- from WORKBOOK.md sha256:534d1327e4da -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Conversations | indicator | "There is no conversation yet."; with a search or filters, "No conversation matches." | the reason + **Retry**; in the window, the reason inside it; a message that does not go out, the reason above the box with what was written and its files kept | "You do not have permission" / "This app is not active in this business" |
-| Settings | indicator | — | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not active in this business" |
+| Conversations | indicator | "There is no conversation yet."; with a search or filters, "No conversation matches." | the reason + **Retry**; in the window, the reason inside it; a message that does not go out, the reason above the box with what was written and its files kept | "You do not have permission" / "This app is not available in this business" (BASE-F26) |
+| Settings | indicator | — | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not available in this business" (BASE-F26) |
 | Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry**; a blocked conversation: "You cannot write in this chat." above the box, without being able to send | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
 
 ## Flows
@@ -727,7 +727,7 @@ box, the reason, with what was written and its files kept.
 Involved: CHAT-F07, CHAT-F08, CHAT-F10
 
 ### CHAT-F20 Open the chat in a window from the website
-<!-- from WORKBOOK.md sha256:925209ddf816 -->
+<!-- from WORKBOOK.md sha256:2c748f8dfcb8 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -739,8 +739,8 @@ Steps:
    website's colours, letters and rounded corners and without its bar or its footer; in its header, in one row, the
    website's name, "Chat" and the close button, without the arrow back to the website. On a phone, the window fills the
    screen.
-3. They write and follow the conversation as on the chat page; on closing the window, with its button or with **Esc**,
-   they stay on the website, at the same place on the page and with the keyboard on the button that opened it, and on
+3. They write and follow the conversation as on the chat page; on closing the window, with its button, with **Esc**
+   or with the browser's Back, they stay on the website, at the same place on the page and with the keyboard on the button that opened it, and on
    opening it again, their conversation is still there.
 4. The chat loads when the pointer comes near the button or "Chat", when they are touched or reached with the keyboard,
    so that it is ready when the window opens; a visit that does not come near does not load it.

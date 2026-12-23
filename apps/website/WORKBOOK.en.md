@@ -162,7 +162,7 @@ the page's texts (Log in, the days, the default headings) come out in the browse
 and in Spanish when the browser asks for neither, as a search engine does; what the owner writes, as written.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:6fbc8ef3ab65 -->
+<!-- from WORKBOOK.md sha256:9fd681291394 -->
 
 | State | What the person sees |
 |---|---|
@@ -173,7 +173,7 @@ and in Spanish when the browser asks for neither, as a search engine does; what 
 | Saving | «Saving…»; then «All changes saved», or «Unsaved changes» while there are changes. |
 | Empty | Without Inventory or Services on, Catalog says «Turn on Inventory or Services to show your products or services here.»; the gallery without photos, «No photos yet: add the first one. They show in this order.»; without a Google link, «Paste the link to show your rating and reviews from Google.» |
 | Error | On loading: «The website could not be loaded» with the reason. On saving: «The website could not be saved» and the message under each field, without losing what was typed. On publishing or taking offline: a notice. A preview that does not arrive: «The website could not be loaded» with **Reload the preview**. A catalog whose categories cannot be read: «The categories could not be loaded» under the selector. |
-| App inactive | «This app is not active in this business». |
+| App inactive | «This app is not available in this business» (BASE-F26). |
 | No permission | Without the permission to see it: «Only the owner or an admin can change the website.» With the one to see it (manager): the status, **Share and QR**, **Catalog QR** if the page shows it and that same notice, without the editor. |
 
 ## Flows

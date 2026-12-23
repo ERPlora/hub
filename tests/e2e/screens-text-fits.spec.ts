@@ -43,7 +43,7 @@ import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './tex
 import { type Language, TABLE_ROWS, TABLE_TURN } from './text-fits-table';
 import { visitorCuts } from './text-fits-website';
 import { openSection } from './website-helpers';
-import { addButtons, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
+import { addButtons, backClosesTheWindow, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
@@ -462,6 +462,7 @@ async function windowCuts(address: string, screen: string): Promise<SeenCut[]> {
       const window = `${screen} · window of its «+» ${index + 1}`;
       seen.push(...(await measured(page, window, { within: WINDOW })));
       seen.push(...(await chosenCuts(window, WINDOW)));
+      await withinTime(`closing the «+» ${index + 1} of ${screen} with Back`, backClosesTheWindow(page, screen), STEP_MS);
     }
   }
   return seen;

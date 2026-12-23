@@ -245,7 +245,7 @@ debajo de la función cuya impresora rechaza (PRINTING-F06).
 | Vacío | Impresoras: «Todavía no hay impresoras. Añade la de tu caja con su dirección.»; Dispositivos: «Todavía no imprime ningún dispositivo. Da de alta el que está junto a las impresoras desde ese dispositivo.»; Cola: «No hay trabajos de impresión.»; el estado de la impresión, «Todo al día: no hay nada en cola.». |
 | Error | El aviso de su pantalla con «Reintentar»; un rechazo de una acción sale en su ventana, junto a su campo, o en un aviso. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
-| App inactiva | «Impresión no está activa en este negocio.» |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26) |
 | Sin permiso | No aparece lo que no puede hacer (en Dispositivos, ni «Imprimir desde este dispositivo», ni «Editar», ni «Retirar»); los ajustes, por su dirección, «Sin acceso» (BASE-F118). |
 
 ## Cambios sin guardar en Android

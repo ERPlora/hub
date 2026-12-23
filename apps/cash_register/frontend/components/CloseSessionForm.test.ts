@@ -1,6 +1,6 @@
 // The body of «Close session · S-…» (CASH_REGISTER-F07, F08, F09): the shift review (Sales' open checks,
-// the kitchen tickets not served yet and the prints that did not come out; an app off in the hub has
-// nothing pending, a reading refused makes the review incomplete), «Expected in the
+// the kitchen tickets not served yet and the prints that did not come out, as the close's summary counts them; a
+// reading refused makes the review incomplete), «Expected in the
 // drawer» and «Difference» while typing (only when the server shows the expected to this person), «Counted
 // cash» (from the session's last closing count, never an opening one), «Closing notes», «Close session».
 // Empty counted cash is asked for; with open checks the first press warns and the second closes («Close
@@ -15,6 +15,7 @@ import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tes
 import { plain } from '../lib/money';
 import type { Business } from '../../../../base/frontend/operations/business';
 import type { AppLine } from '../operations/app-lines';
+import type { ShiftReviewOut } from '../operations/closing';
 import { TIPS } from './__tests__/session';
 import CloseSessionForm from './CloseSessionForm.vue';
 
@@ -22,9 +23,7 @@ const prop = (el: Element | null, name: string): unknown => (el as unknown as Re
 const SESSION = { id: 's1', number: 'S-261014-0001' };
 const DETAIL = 'cash_register.session.get';
 const COUNTS = 'cash_register.count.list';
-const CHECKS = 'sale.order.list';
-const KITCHEN = 'kitchen.ticket.board';
-const PRINTS = 'printing.job.summary';
+const SUMMARY = 'cash_register.session.closing_summary';
 
 const detail = (expected: number | null) => ({ id: 's1', number: 'S-261014-0001', status: 'open', summary: { expected_cash: expected } });
 const withTips = (expected: number | null, lines: AppLine[] | null = TIPS) => {
@@ -32,21 +31,12 @@ const withTips = (expected: number | null, lines: AppLine[] | null = TIPS) => {
   return { ...answer, summary: { ...answer.summary, app_lines: lines } };
 };
 const counts = (rows: unknown[]) => ({ rows, total: rows.length, limit: 20, offset: 0 });
-const checks = (rows: unknown[]) => ({ rows, total: rows.length, limit: 20, offset: 0 });
-const board = (cooking: unknown[] = [], ready: unknown[] = []) => ({
-  cooking,
-  ready,
-  cooking_count: cooking.length,
-  ready_count: ready.length,
-  stations: [],
-  truncated: false,
-});
-const usage = (name: string, pending = 0, failed = 0) => ({ usage: name, printers: 1, default_printer: null, pending, oldest_pending_at: null, sent: 0, failed });
-const queue = (usages: ReturnType<typeof usage>[] = []) => ({
-  usages,
-  pending: usages.reduce((sum, row) => sum + row.pending, 0),
-  sent: 0,
-  failed: usages.reduce((sum, row) => sum + row.failed, 0),
+/** The close's summary, with what is still pending in it. */
+const summary = (pending: Partial<ShiftReviewOut> = {}) => ({
+  session_id: 's1',
+  pending: {
+    open_checks: 0, open_check_labels: [], unserved: 0, unserved_labels: [], prints: 0, print_usages: [], incomplete: false, ...pending,
+  },
 });
 
 /** What the hub answers once the session is closed with its expected cash counted. */
@@ -57,16 +47,10 @@ async function setup(locale: 'en' | 'es' = 'en', options: { business?: Business 
   await m.live();
   const counted = () => m.inDoc('cash-register-close-counted');
   const submit = () => click(m.inDoc('cash-register-close-submit'));
-  /** The session, its counts and the open checks answered; the kitchen and the print queue not yet. */
-  const answerTheSession = async (expected: number | null = 10150, countRows: unknown[] = [], checkRows: unknown[] = []) => {
+  const ready = async (expected: number | null = 10150, countRows: unknown[] = [], pending: Partial<ShiftReviewOut> = {}) => {
     await m.result(DETAIL, detail(expected));
     await m.result(COUNTS, counts(countRows));
-    await m.result(CHECKS, checks(checkRows));
-  };
-  const ready = async (expected: number | null = 10150, countRows: unknown[] = [], checkRows: unknown[] = []) => {
-    await answerTheSession(expected, countRows, checkRows);
-    await m.result(KITCHEN, board());
-    await m.result(PRINTS, queue());
+    await m.result(SUMMARY, summary(pending));
   };
   /** Counts the expected cash and presses «Close» once. */
   const closeCountingTheExpected = async () => {
@@ -74,7 +58,7 @@ async function setup(locale: 'en' | 'es' = 'en', options: { business?: Business 
     m.answer(200, CLOSED);
     await submit();
   };
-  return { ...m, counted, submit, answerTheSession, ready, closeCountingTheExpected };
+  return { ...m, counted, submit, ready, closeCountingTheExpected };
 }
 
 /** Counts the expected cash and presses «Close» twice: the first press only warns, its button now «Close anyway»; the
@@ -91,14 +75,17 @@ async function expectClosesOnTheSecondPress(s: Awaited<ReturnType<typeof setup>>
 }
 
 describe('CloseSessionForm', () => {
-  it('reads the session, its counts, the open checks of Sales, the kitchen and the print queue', async () => {
+  it('reads the session, its counts and what is still pending, counted by the server', async () => {
     const s = await setup();
     expect(s.params(DETAIL)).toEqual([{ session_id: 's1' }]);
     expect(s.params(COUNTS)).toEqual([{ session_id: 's1', limit: 20 }]);
-    expect(s.params(CHECKS)).toEqual([{ status: 'open', limit: 20 }]);
-    expect(s.params(KITCHEN)).toEqual([{}]);
-    expect(s.params(PRINTS)).toEqual([{}]);
+    expect(s.params(SUMMARY)).toEqual([{ session_id: 's1', closing_balance: 0 }]);
     expect(s.find('cash-register-review-checking').exists()).toBe(true);
+  });
+
+  it('never follows a whole list of another app to count it: a busy kitchen does not fit in a live answer (hub#4140)', async () => {
+    const s = await setup();
+    for (const list of ['kitchen.ticket.board', 'sale.order.list', 'printing.job.summary'] as const) expect(s.params(list), list).toEqual([]);
   });
 
   it('starts from the last closing count, never an opening one, and shows expected and difference live', async () => {
@@ -187,68 +174,67 @@ describe('CloseSessionForm', () => {
 
   it('with open checks the first press warns and the second closes anyway', async () => {
     const s = await setup();
-    await s.ready(10150, [], [{ id: 'o1', label: 'Table 4' }]);
+    await s.ready(10150, [], { open_checks: 1, open_check_labels: ['Table 4'] });
     expect(s.find('cash-register-review').text()).toContain('Table 4');
     await expectClosesOnTheSecondPress(s);
   });
 
-  it('warns of the kitchen tickets not served and the prints that did not come out', async () => {
+  it('warns of the kitchen tickets not served, however many, and the prints that did not come out', async () => {
     const s = await setup();
-    await s.answerTheSession();
-    await s.result(KITCHEN, board([{ label: 'Table 4', short_number: '12', number: 'K-12' }], [{ label: '', short_number: '13', number: 'K-13' }]));
-    await s.result(PRINTS, queue([usage('receipt', 1), usage('kitchen', 0, 1), usage('bar')]));
+    await s.ready(10150, [], { unserved: 241, unserved_labels: ['Table 4', '#13'], prints: 2, print_usages: ['receipt', 'kitchen'] });
     const review = s.find('cash-register-review').text();
-    expect(review).toContain('Kitchen tickets not served: 2');
+    expect(review).toContain('Kitchen tickets not served: 241');
     expect(review).toContain('Table 4 · #13');
     expect(review).toContain('Prints not out yet: 2');
     expect(review).toContain('Receipts · Kitchen');
     expect(review).not.toContain('Open checks');
+    expect(review).not.toContain('could not be checked');
     await expectClosesOnTheSecondPress(s);
   });
 
-  it('Kitchen or Printing off in this hub leaves nothing pending, not an incomplete review', async () => {
+  it.each([
+    ['kitchen tickets not served', { unserved: 241 }],
+    ['prints that did not come out', { prints: 1, print_usages: ['receipt'] }],
+  ])('%s alone ask for the second press', async (_what, pending) => {
     const s = await setup();
-    await s.answerTheSession();
-    s.net.lastStream().push(errorFrame(s.subId(KITCHEN), 'app_inactive'));
-    s.net.lastStream().push(errorFrame(s.subId(PRINTS), 'app_inactive'));
-    await flush();
-    expect(s.find('cash-register-review-checking').exists()).toBe(false);
-    expect(s.find('cash-register-review').exists()).toBe(false);
-    expect(s.find('cash-register-review-unavailable').exists()).toBe(false);
+    await s.ready(10150, [], pending);
+    await expectClosesOnTheSecondPress(s);
+  });
+
+  it('with nothing pending it says nothing and closes at once', async () => {
+    const s = await setup();
+    await s.ready();
+    for (const part of ['-checking', '', '-unavailable']) expect(s.find(`cash-register-review${part}`).exists()).toBe(false);
     await s.closeCountingTheExpected();
     expect(s.sent()).toHaveLength(1);
   });
 
-  it('a kitchen reading refused makes the review incomplete', async () => {
+  it('a reading the server was refused makes the review incomplete, with what the others found', async () => {
     const s = await setup();
-    await s.result(DETAIL, detail(10150));
-    await s.result(CHECKS, checks([]));
-    await s.result(PRINTS, queue());
-    s.net.lastStream().push(errorFrame(s.subId(KITCHEN), 'permission_denied'));
-    await flush();
+    await s.ready(10150, [], { incomplete: true });
     expect(s.find('cash-register-review-unavailable').exists()).toBe(true);
-  });
-
-  it('a print queue reading refused makes the review incomplete', async () => {
-    const s = await setup();
-    await s.result(DETAIL, detail(10150));
-    await s.result(CHECKS, checks([]));
-    await s.result(KITCHEN, board());
-    s.net.lastStream().push(errorFrame(s.subId(PRINTS), 'permission_denied'));
-    await flush();
-    expect(s.find('cash-register-review-unavailable').exists()).toBe(true);
+    await s.result(SUMMARY, summary({ incomplete: true, open_checks: 1 }), {}, 2);
+    expect(s.find('cash-register-review').text()).toContain('could not be checked');
   });
 
   it('a review that could not be read is said and does not ask for a second press', async () => {
     const s = await setup();
     await s.result(DETAIL, detail(10150));
-    await s.result(KITCHEN, board());
-    await s.result(PRINTS, queue());
-    s.net.lastStream().push(errorFrame(s.subId(CHECKS), 'permission_denied'));
+    s.net.lastStream().push(errorFrame(s.subId(SUMMARY), 'internal_error'));
     await flush();
+    expect(s.find('cash-register-review-checking').exists()).toBe(false);
     expect(s.find('cash-register-review-unavailable').exists()).toBe(true);
     await s.closeCountingTheExpected();
     expect(s.sent()).toHaveLength(1);
+  });
+
+  it('the session just closed is no failed review: its last answer stays while the window goes', async () => {
+    const s = await setup();
+    await s.ready(10150, [], { open_checks: 1 });
+    s.net.lastStream().push(errorFrame(s.subId(SUMMARY), 'cash_register.session_not_open'));
+    await flush();
+    expect(s.find('cash-register-review').text()).toContain('Open checks: 1');
+    expect(s.find('cash-register-review').text()).not.toContain('could not be checked');
   });
 
   it('the server’s refusal is read above the buttons', async () => {

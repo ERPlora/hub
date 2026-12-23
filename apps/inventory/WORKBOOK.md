@@ -300,7 +300,7 @@ fueran los del negocio.
 | Vacío | Productos: «Sin productos»; Movimientos: «Todavía no hay movimientos. Aparecen al usar Recibir stock o Contar stock en un producto de Productos, y con cada venta.»; Categorías: «Sin categorías.»; Panel: «Sin productos en stock bajo.». Con búsqueda o filtros sin resultado, la tabla dice que nada coincide. |
 | Error | Panel: «No se pudieron cargar las métricas del inventario.»; Ajustes: «No se pudieron cargar los ajustes.»; las tablas, su aviso con «Reintentar». Un rechazo de una acción sale en su ventana, junto a su campo, o en un aviso que flota, sin mover la tabla. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
-| App inactiva | «Esta app no está activa en este negocio» en lugar de las cifras y de la tabla. |
+| App inactiva | «Esta app no está disponible en este negocio» (BASE-F26) en lugar de la pantalla. |
 | Sin permiso | No aparece lo que no puede hacer (ni **+**, ni importar o exportar, ni las acciones de stock, ni el interruptor: «Sí»/«No»); Ajustes no sale y su dirección dice «Sin acceso» (BASE-F118); si pierde el permiso con Ajustes abierto, los campos se bloquean con «No tienes permiso para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.». |
 
 ## Cambios sin guardar en Android
@@ -596,6 +596,8 @@ Pasos:
    Unidad y Categoría fiscal; Nombre y SKU son obligatorias.
 3. Mira las primeras filas («Primeras 5 filas de 120») y el ensayo de todo el fichero: «118 filas
    listas · 2 con problemas» («1 fila lista» con una), con la línea y el motivo de las diez primeras.
+   Los precios, los costes y el stock de esas filas salen como se escriben en el idioma del Hub («6,5» en español),
+   también los de un Excel, que por dentro los guarda con punto.
 4. Pulsa «Importar 118 productos» («Importar 1 producto» con uno; o «Cancelar», que no deja rastro).
 5. Si algún texto fiscal no se reconoce, o hay filas sin columna fiscal («Filas sin categoría
    fiscal»), sale «Categorías fiscales del CSV». Para cada uno: «Elegir» una categoría, «Crear» una
@@ -791,10 +793,11 @@ Pantalla: Movimientos
 Pasos:
 1. Abre la pestaña **Movimientos** de Inventario: los más recientes primero.
 2. Busca por producto, SKU o referencia, o escribe el número de un tique, una factura o una venta:
-   salen esa venta y, si se anuló, su anulación.
+   salen esa venta y, si se anuló, su anulación. El número de un pedido de venta saca sus salidas.
 3. Filtra por Tipo o por Referencia; ordena por Fecha, Cantidad o Saldo.
 4. En una venta, la Referencia es el número de su tique o factura (o, sin Facturación, el número de
-   la venta). En tableta, tocar una referencia cortada la despliega.
+   la venta). En un pedido de venta entregado, el número del pedido y el de su factura: «P-2026-0001 ·
+   FACT-2026-000004». En tableta, tocar una referencia cortada la despliega.
 Entra: el libro de movimientos; el número de cada venta y el de su tique o factura, que Inventario
 apunta de Ventas cuando la venta baja el stock, solo para pintarlos y buscarlos.
 Sale: nada: es solo lectura y ningún movimiento se edita ni se borra. Cada movimiento guarda
@@ -1763,7 +1766,8 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
   `sale_number` (del aviso `sale.sale.completed`) y `document_number` (el `invoice_number` que da
   `sale.sale.get`, leído como sistema al bajar el stock; vacío si Ventas no lo sabe). `inventory.movement.list`
   devuelve `reference_label` (tique o factura, si no el número de la venta, para venta, anulación y
-  devolución; la propia referencia para el resto) y su búsqueda y su filtro de Referencia encuentran una
+  devolución; el número del pedido y el de su factura para un pedido de venta entregado, que la nota marca con
+  `is_order`; la propia referencia para el resto) y su búsqueda y su filtro de Referencia encuentran una
   venta por cualquiera de los dos números. Migración `0004` solo añade columnas con `db_default` (expand).
 - **Etiqueta (INVENTORY-F25, 2026-10-21)**: `inventory.product.print_label` (permiso de ver productos) pide
   a Impresión `printing.job.create` por su nombre (sin `requires`): un `barcode_label` con `product_name`,

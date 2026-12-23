@@ -86,7 +86,9 @@ class TestStepOut(Schema):
     operation: str = ""
     params: dict[str, Any] = {}
     empty: list[str] = []
-    unknown: list[str] = []
+    unknown: list[str] = Field(
+        [], description="The fields of the step that read a step that does not run here, by name (`title`; `body` of a call)."
+    )
     errors: dict[str, str] = {}
     failed: list[ClauseOut] = []
     seconds: int | None = None

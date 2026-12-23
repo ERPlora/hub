@@ -235,6 +235,30 @@ describe('TestPanel: what each kind of step would do', () => {
     expect(refused.find('flow-test-step-s4').text()).toContain('you have not allowed it “Call api.example.com” yet');
   });
 
+  it.each([
+    ['en', 'Comes from an earlier step that has not run: Address, Headers, What it sends'],
+    ['es', 'Sale de un paso anterior que no ha corrido: Dirección, Cabeceras, Qué envía'],
+  ] as const)('a call names what depends on a step that has not run as the editor names its fields, in %s', async (locale, said) => {
+    const call = { id: 's4', kind: 'http' as const, method: 'POST' as const, url: 'https://api.example.com/{{steps.s1.id}}', headers: { 'X-Name': '{{steps.s1.name}}' }, body: '{{steps.s1.name}}', timeout: 10 };
+    const step = { ...ANSWER.steps[0], id: 's4', kind: 'http' as const, outcome: 'cannot_tell' as const, unknown: ['url', 'headers', 'body'] };
+    const sent = { ...step, outcome: 'would_call' as const, unknown: [], params: { method: 'POST', body: 'Ana', host: 'api.example.com' } };
+    const m = await mountFlow(TestPanel, {
+      locale,
+      props: { document: { ...DOC, steps: [call] }, flowId: 'f1', catalog: CATALOG },
+      answers: { '/api/flow/flows/test': [200, { ...ANSWER, steps: [step, { ...sent, id: 's5' }] }] },
+    });
+    await settle();
+    expect(m.find('flow-test-step-s4').find('.flow-test__note').text()).toBe(said);
+    expect(m.find('flow-test-step-s5').findAll('.flow-test__key').map((key) => key.text())).toEqual(locale === 'es' ? ['Método', 'Qué envía'] : ['Method', 'What it sends']);
+    expect(internalCodesIn(screenText(m.wrapper), catalogNames(CATALOG))).toEqual([]);
+  });
+
+  it('says why an action would refuse its data as a whole without naming a field, and one inside a list by its words', async () => {
+    const errors = { __all__: 'Say which one.', 'lines.0.title': 'It is empty.' };
+    const m = await setup([200, { ...ANSWER, steps: [{ ...ANSWER.steps[2], empty: [], errors }] }]);
+    expect(m.find('flow-test-step-s3').findAll('.flow-test__bad').map((line) => line.text())).toEqual(['Say which one.', 'Lines › 1 › Title: It is empty.']);
+  });
+
   // FLOW-F28: a question says who it would ask and what, never asking.
   it('a question says who it would ask, for how long, and what', async () => {
     const question = { id: 's5', kind: 'ask' as const, title: 'Refund {{input.total}}?', details: '', role: 'manager' as const, hours: 24, on_no: 'stop' as const, on_timeout: 'no' as const };

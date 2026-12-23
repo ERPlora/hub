@@ -150,6 +150,12 @@ describe('the export', () => {
     expect(exportInput(choice, APPS, { name: 'B', language: 'es', purpose: 'backup' })).toMatchObject({ apps: [], data: [] });
   });
 
+  it('«Select all» marks every app, and the data only of the apps that have some to take', () => {
+    const choice = selectAll(APPS, true);
+    expect([...choice.apps]).toEqual(['inventory', 'customer', 'kitchen']);
+    expect([...choice.data]).toEqual(['inventory', 'customer']);
+  });
+
   it('turns the file the server wrote into bytes to save', async () => {
     const blob = base64ToBlob(bytesToBase64(new Uint8Array([80, 75, 3, 4, 255])), 'application/zip');
     expect(blob.type).toBe('application/zip');

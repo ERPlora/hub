@@ -48,6 +48,12 @@ describe('EmailFields', () => {
     expect((await mountFields({ bcc: [LUCIA] })).find('f-bcc').exists()).toBe(true);
   });
 
+  it('hands each line the addresses a send refused in it', async () => {
+    const refused = { to: ['ana@'], cc: [], bcc: ['owner@@example'] };
+    const m = await mountFields({ cc: [LUCIA], bcc: [LUCIA], refused });
+    expect(m.wrapper.findAllComponents(RecipientChips).map((chips) => chips.props('refused'))).toEqual([['ana@'], [], ['owner@@example']]);
+  });
+
   it('lets a new email choose its account and write its subject', async () => {
     const accounts = [account(), account({ id: 'a2', address: 'pedidos@salon.example' })];
     const m = await mountFields({ from: undefined, accounts, subject: 'Pedido' });

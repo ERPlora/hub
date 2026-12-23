@@ -90,6 +90,50 @@ describe('ExpenseForm', () => {
     expect(notice.text()).toContain('€121.00');
   });
 
+  // A document that could not be read opened with a total of 0,00 that its lines never moved, and the form said
+  // «El total no cuadra» although confirming works the total out from the lines.
+  it('works the total out from the VAT lines less the withholding while it is not typed by hand, without a warning', async () => {
+    const s = await setup({ vat_breakdown: [], total: 0 }, {}, 'es');
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    type(s.wrapper.get('[data-testid="expense-vat-base-0"]'), '200');
+    await flush();
+    type(s.wrapper.get('[data-testid="expense-vat-rate-0"]'), '10');
+    await flush();
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    type(s.wrapper.get('[data-testid="expense-vat-base-1"]'), '50');
+    await flush();
+    expect(latestDraft(s).total).toBe('280,50');
+    expect((s.wrapper.get('[data-testid="expense-form-total"]').element as HTMLElement & { value?: string }).value).toBe('280,50');
+    expect(s.wrapper.text()).not.toContain('El total no cuadra');
+    type(s.wrapper.get('[data-testid="expense-form-withholding-amount"]'), '22,50');
+    await flush();
+    expect(latestDraft(s).total).toBe('258,00');
+    await s.wrapper.get('[data-testid="expense-vat-remove-0"]').trigger('click');
+    expect(latestDraft(s).total).toBe('38,00');
+    expect(s.wrapper.text()).not.toContain('El total no cuadra');
+  });
+
+  it('keeps a total typed by hand when the lines change after, and warns while they do not add up to it', async () => {
+    const s = await setup({}, {}, 'es');
+    type(s.wrapper.get('[data-testid="expense-vat-base-0"]'), '200');
+    await flush();
+    expect(latestDraft(s).total).toBe('242,00');
+    type(s.wrapper.get('[data-testid="expense-form-total"]'), '250,00');
+    await flush();
+    type(s.wrapper.get('[data-testid="expense-vat-base-0"]'), '210');
+    await flush();
+    expect(latestDraft(s).total).toBe('250,00');
+    expect(s.wrapper.getComponent(InlineFeedback).text()).toContain('254,10');
+  });
+
+  it('keeps the total of a receipt typed before its VAT lines', async () => {
+    const s = await setup({ kind: 'receipt', vat_breakdown: [], total: 0 }, {}, 'es');
+    type(s.wrapper.get('[data-testid="expense-form-total"]'), '15,00');
+    await flush();
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    expect(latestDraft(s).total).toBe('15,00');
+  });
+
   it('puts server field errors beside their controls', async () => {
     const errors = {
       supplier_name: 'Required', supplier_tax_id: 'Invalid tax ID', number: 'Required',

@@ -286,7 +286,7 @@ puede desmarcar. Botones **Guardar** y **Cancelar**.
 
 | Pantalla | Cargando | Vacía | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
-| Bandeja de entrada | indicador en la lista; las cuentas, «Cargando…» | «Todavía no hay ninguna cuenta de correo.» / «No tienes acceso a ninguna cuenta de correo.» / «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la lista |
+| Bandeja de entrada | indicador en la lista; las cuentas, «Cargando…» | «Todavía no hay ninguna cuenta de correo.» / «No tienes acceso a ninguna cuenta de correo.» / «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar** | «No tienes permiso» / «Esta app no está disponible en este negocio» (BASE-F26) en lugar de la lista |
 | Conversación | «Cargando…» | — | «No se pudo cargar la conversación» | «No tienes acceso a esta cuenta de correo.» |
 | Escribir un correo | «Guardando…» mientras guarda el borrador; **Enviar** ocupado mientras envía | — | «No se pudo guardar el borrador»; al enviar, «No se pudo enviar. Lo escrito sigue aquí.» con el motivo y **Reintentar** | solo se abre con alguna cuenta en la que se pueda escribir y para quien puede contestar |
 | Borradores | indicador en la tabla | «No tienes borradores.» / «Sin resultados» | el motivo + **Reintentar** | solo para quien puede contestar |
@@ -573,7 +573,8 @@ conversación asignada). Quien no ve el contacto de los clientes la lee sin ver 
 dirección del otro lado (BASE-F119).
 Sale: **Sin leer** a cero en esa conversación; aviso `email_inbox.conversation.read`.
 Si falla: el motivo dentro de la conversación; la lista sigue disponible. Una conversación de una cuenta a la que ya no
-se tiene acceso dice «No tienes acceso a esta cuenta de correo.».
+se tiene acceso dice «No tienes acceso a esta cuenta de correo.»; sin acceso a ninguna cuenta, ocupa la página entera y,
+al cerrarla, queda «No tienes acceso a ninguna cuenta de correo.».
 Implicados: Clientes (el nombre de la ficha), BASE-F119
 
 ### EMAIL_INBOX-F10 Abrir un adjunto
@@ -606,6 +607,8 @@ Pasos:
    le ha contestado todavía, se hayan abierto o no. **Recibidas desde** deja las conversaciones cuyo último correo del
    otro lado llegó ese día o después, en el reloj del negocio: con el lunes, los correos de esta semana.
 4. Cambia el orden entre **Más recientes primero** y **Más antiguas primero**.
+5. La cuenta, la vista (**Importantes** u **Otros**), la búsqueda, los filtros y el orden van en la dirección de la
+   página: al recargar, o al abrirla desde un enlace, la lista sale tal como estaba.
 Entra: la búsqueda, los filtros y el orden, sobre las cuentas a las que tiene acceso quien busca.
 Sale: la lista filtrada y el número de conversaciones sin leer de cada cuenta; nada cambia.
 Si falla: el motivo con **Reintentar**. Quien no ve el contacto de los clientes busca por nombre, asunto y texto, nunca
@@ -637,9 +640,10 @@ reintentar).
 Sale: el correo guardado y, tras el guardado, enviado por el servidor de la cuenta; avisos `email_inbox.message.sent`
 y, al acabar, `email_inbox.message.delivered` o `email_inbox.message.failed`.
 Si falla: si no se puede ni guardar (la cuenta pide revisar la contraseña, ya no se tiene acceso a ella, una dirección
-está mal escrita o **Para** se ha quedado vacío, «Escribe a quién va.»), el redactor conserva el texto con «No se pudo
-enviar. Lo escrito sigue aquí.», el motivo y **Reintentar**. Quien no ve los datos de contacto no ve las direcciones:
-su respuesta va a las que ya tenía. Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
+está mal escrita, y entonces dice cuál y la marca, o **Para** se ha quedado vacío, «Escribe a quién va.»), el redactor
+conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.», el motivo y **Reintentar**. Quien no ve los datos de
+contacto no ve las direcciones: su respuesta va a las que ya tenía, y una mal escrita se la dice enmascarada
+(«a•••@gmail.com»). Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
 «Enviando…». Si el servidor lo rechaza, el correo dice «No enviado» con lo que dice el servidor (por ejemplo, que los
 adjuntos pesan demasiado) y **Reintentar**, que lo envía otra vez con la misma clave: nunca sale dos veces.
 Implicados: EMAIL_INBOX-F05
@@ -1166,7 +1170,7 @@ Pasos:
    por Microsoft. En «Enviados» del buzón, y en el hilo para quien ve los datos de contacto, el correo dice su **Cco**.
 Entra: las direcciones de **Cco**, comprobadas al enviar como las demás.
 Sale: el correo con su **Cco**.
-Si falla: una dirección mal escrita en **Cco** no deja enviarlo y dice cuál. Quien no ve los datos de contacto no ve
+Si falla: una dirección mal escrita en **Cco** no deja enviarlo, dice cuál y la marca. Quien no ve los datos de contacto no ve
 las direcciones de **Cco**.
 Implicados: EMAIL_INBOX-F12, EMAIL_INBOX-F13
 

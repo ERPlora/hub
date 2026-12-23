@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { byTestid, file, freshEachTest, listing, open } from '../__tests__/files-page';
+import { byTestid, file, freshEachTest, listing, menu, open } from '../__tests__/files-page';
 import { fetchFile } from '@erplora/ui/sdk';
 import { flush } from '../__tests__/mount-base';
+import FilePreview from '../components/FilePreview.vue';
 
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/files-page-spies')).componentsWithSpies(original));
 vi.mock('@erplora/ui/sdk', async (original) => (await import('../__tests__/files-page-spies')).sdkWithFetchSpy(original));
@@ -11,7 +12,7 @@ vi.mock('@ionic/vue', async (original) => (await import('../__tests__/files-page
 
 freshEachTest();
 
-const APPS = [{ app: 'expense', name: 'Expenses' }];
+const APPS = [{ app: 'expense', name: 'Expenses', opens: 'Open the expense' }];
 const APP_FILE = file('2026/invoices/e1.pdf', {
   opens: '/expense/expenses/e1',
   read: { operation: 'expense.expense.file', params: { id: 'e1' } },
@@ -38,7 +39,7 @@ describe('FilesPage app folders', () => {
 
   it('shows the app above its translated year and kind in the selector and breadcrumbs', async () => {
     const m = await open({ path: '/files?shown_by=expense&folder=2026%2Finvoices', locale: 'es' }, listing({
-      app: 'expense', folder: '2026/invoices', app_folders: [{ app: 'expense', name: 'Gastos' }],
+      app: 'expense', folder: '2026/invoices', app_folders: [{ app: 'expense', name: 'Gastos', opens: 'Abrir el gasto' }],
       can: { upload: false, delete: false },
       crumbs: [{ path: '2026', name: '2026' }, { path: '2026/invoices', name: 'Facturas recibidas' }],
       folders: [{ path: '2026', name: '2026', children: [{ path: '2026/invoices', name: 'invoices', children: [] }] }],
@@ -50,16 +51,35 @@ describe('FilesPage app folders', () => {
     expect(m.wrapper.get('[data-crumb="app:expense"]').text()).toBe('Gastos');
   });
 
-  it('opens the record named by opens instead of treating the file as a base file', async () => {
-    const m = await open({ path: '/files?shown_by=expense&folder=2026%2Finvoices' }, listing({
+  const inInvoices = () =>
+    open({ path: '/files?shown_by=expense&folder=2026%2Finvoices' }, listing({
       app: 'expense', folder: '2026/invoices', app_folders: APPS, can: { upload: false, delete: false },
       folders: [], files: [APP_FILE],
     }));
+
+  it('opens the document in the viewer, from its tile and from its menu, without leaving Files', async () => {
+    const m = await inInvoices();
+    const viewer = () => m.wrapper.findComponent(FilePreview);
     await m.wrapper.get('[data-item="2026/invoices/e1.pdf"] [data-testid="files-item-main"]').trigger('click');
     await flush();
+    expect(viewer().props()).toMatchObject({ open: true, file: APP_FILE });
+    viewer().vm.$emit('close');
+    await flush();
+    expect(viewer().props('open')).toBe(false);
+    await menu(m, '2026/invoices/e1.pdf', 'open');
+    expect(viewer().props()).toMatchObject({ open: true, file: APP_FILE });
+    expect(m.router.currentRoute.value.path).toBe('/files');
+  });
+
+  it('goes to the record from the menu, in the words of its app, and offers no change', async () => {
+    const m = await inInvoices();
+    await m.wrapper.get('[data-item="2026/invoices/e1.pdf"] [data-testid="files-item-actions"]').trigger('click');
+    await flush();
+    const offered = [...document.querySelectorAll<HTMLElement>('[data-testid^="files-action-"]')];
+    expect(offered.map((action) => action.textContent?.trim())).toEqual(['Open', 'Download', 'Open the expense']);
+    byTestid('files-action-record')?.click();
+    await flush();
     expect(m.router.currentRoute.value.path).toBe('/expense/expenses/e1');
-    expect(m.wrapper.find('[data-testid="files-action-rename"]').exists()).toBe(false);
-    expect(m.wrapper.find('[data-testid="files-action-delete"]').exists()).toBe(false);
   });
 
   it('downloads with the app read operation and params', async () => {

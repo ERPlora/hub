@@ -263,7 +263,7 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
         v-else
         class="data-rows"
       >
-        <li class="data-row export-columns">
+        <li class="data-row export-row export-columns">
           <span class="data-row-main">{{ t('base.data.export.colApp') }}</span>
           <span class="export-col">{{ t('base.data.export.colApp') }}</span>
           <span class="export-col">{{ t('base.data.export.colData') }}</span>
@@ -271,7 +271,7 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
         <li
           v-for="app in apps"
           :key="app.id"
-          class="data-row"
+          class="data-row export-row"
           data-testid="export-app"
           :data-id="app.id"
         >
@@ -384,6 +384,15 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
 .export-bulk {
   display: flex;
   flex-wrap: wrap;
+}
+
+/* On a phone the name wraps, never the row: each box stays under its column. */
+.export-row {
+  flex-wrap: nowrap;
+}
+
+.export-row .data-row-main {
+  flex-basis: 0;
 }
 
 .export-columns {

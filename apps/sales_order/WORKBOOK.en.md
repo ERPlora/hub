@@ -118,7 +118,7 @@ and Payment ("Paid" or "Due on …"), and the Note if it has one. The lines (Pro
 their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:308b6889602f -->
+<!-- from WORKBOOK.md sha256:f1ab518fb599 -->
 
 | State | What the person sees |
 |---|---|
@@ -133,7 +133,7 @@ their kilos and the price per kilo) and the breakdown. On a pending one, "Delive
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
 | Loading failed | "The customers", "the products" or "the orders could not be loaded", with "Retry". |
 | Prices failed | "The prices for this customer could not be loaded" with "Retry" on changing the customer or opening a pending order; until they are, the order is not saved. |
-| App inactive | "This app is not active in this business". |
+| App inactive | "This app is not available in this business" (BASE-F26). |
 
 ## Flows
 <!-- from WORKBOOK.md sha256:9e1f7be0a906 -->

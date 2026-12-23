@@ -719,3 +719,6 @@ msgstr "La dirección desde la que sale ya no acepta su contraseña"
 
 msgid "The address it leaves from lost its permission at Microsoft"
 msgstr "La dirección desde la que sale ha perdido su permiso en Microsoft"
+
+msgid "Open the expense"
+msgstr "Abrir el gasto"
