@@ -24,6 +24,11 @@ describe('bringMarkedIntoView', () => {
     expect(scrolled.mock.calls).toEqual([['first']]);
   });
 
+  it('goes to a phrase written apart when no field is marked', async () => {
+    await bringMarkedIntoView(form('<i id="ok"></i><p id="phrase" data-missing></p>'));
+    expect(scrolled.mock.calls).toEqual([['phrase']]);
+  });
+
   it('stays where it is with nothing marked, or with no form', async () => {
     await bringMarkedIntoView(form('<i id="ok"></i>'));
     await bringMarkedIntoView(null);
