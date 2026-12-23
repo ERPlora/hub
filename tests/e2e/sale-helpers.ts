@@ -206,7 +206,7 @@ export async function chargeRefused(page: Page, product: Product): Promise<Locat
   await expect(sheet).toBeVisible();
   const refusal = sheet.locator('[data-testid=sale-checkout-read-error]');
   await expect(refusal).toContainText(`“${product.name}” cannot be charged: no tax rule applies to its tax category`);
-  await expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(sheet.locator('[data-testid=sale-checkout-confirm] button')).toBeDisabled();
   return refusal;
 }
 
@@ -260,8 +260,8 @@ export function cleanRoom(tag: string): void {
   psql(
     [
       `delete from table_sessionmove where session_id in (${sessions})`,
-      `delete from table_tablesession where id in (${sessions})`,
       `delete from table_hold where table_id in (${tables})`,
+      `delete from table_tablesession where id in (${sessions})`,
       ...(orders ? [`delete from sale_order where id in (${orders})`] : []),
       `delete from table_table where id in (${tables})`,
       `delete from table_zone where name like '${tag}%'`,

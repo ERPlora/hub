@@ -151,7 +151,7 @@ cierra tocando fuera, con Esc o con el botón atrás del móvil. Dos zonas:
   «Invitación», nota y profesional debajo; botones de descuento, nota, invitación y el selector de
   cantidad (una línea enviada a cocina solo enseña su cantidad, «Comanda N», el regalo y el botón ⊗
   «Anular este artículo»; una pagada con bono, «Ya pagado · <bono>», 0,00 € y solo el botón de quitarla). Pie:
-  la fila «Descuento del tique» si lo hay, «Total», el botón de descuento, la impresora («Imprimir
+  la fila «Descuento de la cuenta» si lo hay, «Total», el botón de descuento, la impresora («Imprimir
   cuenta»), todos de solo icono, y «Cobrar»: el icono del dinero con el importe, que se llama «Cobrar ·
   <importe>». En el cajón del móvil, la barra de arriba y el pie con «Cobrar» se
   quedan siempre a la vista, encima de la barra de pestañas, y lo de en medio (título, chips, pestañas y
@@ -192,7 +192,7 @@ sesión de caja».
 Desplegable del icono de tique de la cuenta: «Aparcar esta cuenta» con su explicación, «Cuentas
 abiertas» y «Toca una cuenta para retomarla.», y una fila por cuenta abierta del negocio (título o
 importe, hora e importe) con su papelera. El importe es el «Total» que enseña la cuenta al abrirla, ya con
-su descuento del tique. Vacía: «No hay cuentas abiertas». Un fallo se pinta encima de las filas. Se cierra
+su descuento de la cuenta. Vacía: «No hay cuentas abiertas». Un fallo se pinta encima de las filas. Se cierra
 tocando fuera, con Esc o con el botón atrás del móvil.
 
 #### Cuenta (precuenta)
@@ -387,7 +387,7 @@ teclado se lee «Marca en el teclado el importe entregado»; si no llega, «Lo e
 (también en el botón, que lo dice al tocarlo). Un
 artículo sin IVA sale marcado «Falta el IVA» y al tocarlo dice «No se puede vender: sin categoría fiscal. Falta
 configurar el IVA.»; uno agotado sale en gris con «Agotado» y al tocarlo dice «… está agotado.». Un rechazo al
-cobrar se lee en la hoja con su frase (p. ej. «Un producto del tique ya no está en el catálogo. Quita la línea y
+cobrar se lee en la hoja con su frase (p. ej. «Un producto de la cuenta ya no está en el catálogo. Quita la línea y
 vuelve a añadirla.») y la cuenta sigue intacta. Si otro dispositivo cambia la cuenta mientras cobras, no se cobra
 nada y la hoja dice «La cuenta ha cambiado mientras se cobraba…»: revisa las líneas y vuelve a pulsar «Cobrar»,
 que cobra lo que hay.
@@ -425,6 +425,7 @@ Pasos:
 2. Elige un medio: el «Importe de este cobro» (en efectivo, «Entregado») sale ya con todo lo que falta.
    Para cobrar solo una parte, o si en efectivo entrega más, teclea otro importe, que sustituye al que
    sale. Pulsa «Añadir este cobro».
+   Si el cobro en efectivo lleva propina, sale de lo entregado y el resto paga la cuenta.
 3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
 4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
    medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
@@ -440,7 +441,7 @@ motivo («La ley no permite cobrar en efectivo ventas de 1.000,00 € o más. C�
 Bizum.»). Cobrar la cuenta por partes no lo salta: cuenta la cuenta entera (lo ya cobrado de ella y todo
 lo que le queda), porque la ley suma los pagos en que se parte una venta: en una cuenta de 1.000 € o más
 ningún cobro parcial puede llevar efectivo.
-Implicados: CASH_REGISTER-F13
+Implicados: SALE-F39, CASH_REGISTER-F13
 
 ### SALE-F04 Elegir tique o factura y los datos del cliente
 Estado: hecho
@@ -635,7 +636,7 @@ Pasos:
    opción que se puede repetir lleva su contador («× 2») y su «−».
 4. Pulsa «Añadir · 9,50 €»: la línea entra con sus suplementos debajo del nombre y su precio ya sumado.
    Mientras un grupo obligatorio no esté completo, el botón dice «Elige una opción para continuar» y
-   tocarlo señala ese grupo.
+   tocarlo lleva la hoja hasta ese grupo y lo señala.
 5. Cobra como siempre: la línea cobra lo que valía al pedirla aunque el suplemento cambie o se
    borre después. Un suplemento con otro tipo de IVA (el refresco del menú infantil, al 21 % junto a la
    hamburguesa al 10 %) sale en el tique como línea propia debajo del plato («+ Refresco»), por cada plato.
@@ -663,10 +664,10 @@ Pasos:
 3. Elige: en un plato de una sola elección, tocar otra la cambia; en uno con techo, al llegar a él el
    siguiente toque dice ««Café» está completo: quita una para elegir otra.»; una elección que se puede repetir
    lleva su contador y su «−».
-4. Mientras falte algo, el botón dice qué («Elige 1 en «Segundos»») y tocarlo señala ese plato; cuando cada
-   plato obligatorio está completo, dice «Añadir · 14,00 €» con el precio cerrado más los suplementos.
-   Púlsalo: el menú entra en la cuenta como una línea, con sus platos debajo del nombre. Cada menú es una
-   línea propia; su cantidad se cambia por unidades enteras.
+4. Mientras falte algo, el botón dice qué («Elige 1 en «Segundos»») y tocarlo lleva la hoja hasta ese plato
+   y lo señala; cuando cada plato obligatorio está completo, dice «Añadir · 14,00 €» con el precio cerrado
+   más los suplementos. Púlsalo: el menú entra en la cuenta como una línea, con sus platos debajo del
+   nombre. Cada menú es una línea propia; su cantidad se cambia por unidades enteras.
 5. Cobra como siempre: el menú cobra el importe que tenía al pedirlo aunque después suba de precio,
    se agote un plato o el menú se retire (también con Menús y combos apagada: cobra lo que congeló). «En el
    local» sale en una línea al IVA del menú; «Para llevar» con platos de distinto
@@ -712,11 +713,11 @@ Actor: empleado, responsable; por encima del máximo, el cajero con la aprobaci�
 Pantalla: Vender, Hace falta una aprobación
 Pasos:
 1. Para una línea, toca su etiqueta de precio («Descuento en la línea»); para toda la cuenta, el botón
-   de etiqueta del pie («Descuento del tique»).
+   de etiqueta del pie («Descuento de la cuenta»).
 2. Marca el porcentaje; en la cuenta puedes cambiar a importe fijo con el botón de la moneda del negocio
    («€», «zł»…).
 3. Pulsa «Aplicar −N %» (o «Aplicar −2,00 €»). «Quitar» lo borra. La línea enseña «−N %» y el pie
-   la fila «Descuento del tique −N %» con lo que el descuento de la cuenta quita, sea porcentaje o
+   la fila «Descuento de la cuenta −N %» con lo que el descuento de la cuenta quita, sea porcentaje o
    importe fijo: un 10 % sobre 8,50 € dice «−0,85 €», nunca «−0,00 €». El de la cuenta se calcula sobre
    las líneas ya con su propio descuento.
 4. Si el descuento pasa del máximo que el negocio deja dar sin autorización, lo da un responsable: quien
@@ -814,12 +815,14 @@ Pasos:
 4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
    «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
    en su mesa y se abre la otra.
-5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta.
+5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta. Si otra persona la cobró
+   o la cerró mientras tanto, avisa «Esa cuenta se ha cerrado en otro dispositivo: la pantalla empieza una
+   nueva.», y la nueva empieza vacía, también de cliente.
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19); mientras está en pantalla, el cliente que
 se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de sala, otro dispositivo) cambia
 en ella al momento (TABLE-F32).
 Sale: la cuenta sigue abierta con su título; aparcar nunca la anula.
-Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir tiques aparcados»
+Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir aparcar cuentas»
 apagado no hay botón de aparcar en ningún sitio. Si no se puede leer la ficha de su cliente, «No se ha podido
 leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.» y la cuenta sigue como estaba.
 Implicados: CUSTOMER-F19, TABLE-F11, TABLE-F33
@@ -1039,7 +1042,7 @@ Pasos:
    la cuenta nueva nace vacía.
 Entra: la cuenta y las líneas que se mueven.
 Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta). La
-nueva nace con el mismo porcentaje de «Descuento del tique» que la original, también si nace vacía, y
+nueva nace con el mismo porcentaje de «Descuento de la cuenta» que la original, también si nace vacía, y
 las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
 a lo que lleva cada una. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
@@ -1057,7 +1060,7 @@ Pasos:
 Entra: las dos cuentas.
 Sale: una sola cuenta; las líneas se mueven sin volver a crearlas, así que lo ya enviado a cocina no
 se envía otra vez. Juntar no cambia lo que se debe: la que queda suma lo que debían las dos. Si las dos
-tenían el mismo «Descuento del tique», sigue en el pie de la que queda; si no, el porcentaje de cada una
+tenían el mismo «Descuento de la cuenta», sigue en el pie de la que queda; si no, el porcentaje de cada una
 pasa a sus propias líneas, sumado al que ya tuviera la línea (un 10 % sobre una línea con −10 % la deja
 en −19 %), y el de una nunca rebaja las líneas de la otra. Los importes fijos se suman, y lo que
 autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así queda con más descuento que el
@@ -1153,7 +1156,8 @@ Actor: empleado (el historial y las cifras de sus ventas), responsable (los de t
 Pantalla: Ventas
 Pasos:
 1. Abre **Ventas / TPV → Ventas**. Arriba, el periodo («Hoy» por defecto, «7 días», «30 días»,
-   «Todo»), contado en el día del negocio.
+   «Todo»), contado en el día del negocio. El periodo elegido va en la dirección, como la búsqueda y los
+   filtros: al recargar, volver atrás o abrir el enlace sigue el mismo.
 2. Las cifras del periodo: «Tiques», «Ingresos», «Tique medio», «IVA», «Descuentos» y «Anuladas».
    «Ingresos» e «IVA» ya restan lo devuelto, y también la base imponible que da el asistente: el
    impuesto y la base de una devolución son los que restó su factura rectificativa, los mismos que restan
@@ -1419,7 +1423,7 @@ Pasos:
 2. Cambia lo que necesites: «Permitir efectivo», «Permitir tarjeta», «Permitir transferencia»,
    «Mostrar productos en el TPV», «Mostrar servicios en el TPV», «Exigir cliente en cada venta»,
    «Permitir descuentos», «Descuento máximo que puede aplicar solo quien cobra, por descuento (%)»,
-   «Permitir tiques aparcados», «Precios con IVA incluido», «Emitir factura si el cliente tiene NIF»,
+   «Permitir aparcar cuentas», «Precios con IVA incluido», «Emitir factura si el cliente tiene NIF»,
    «Documento por defecto» («Tique» o «Factura»), «Cabecera del recibo» (se añade bajo el nombre, el NIF
    y el domicilio del emisor; sin emisor todavía, la primera línea es el nombre y el resto la
    dirección), «Pie del recibo», «Imagen de pie (URL)», «URL del QR promocional», «Texto del QR
@@ -1557,6 +1561,9 @@ Pasos:
    Con «Repartir el cobro», la fila es la del cobro que se está tomando: «Añadir este cobro» se lleva lo que añade y
    la fila vuelve a empezar para el siguiente. Cada cobro de «Cobros tomados» dice lo suyo junto a su importe («+ 0,75 €
    de propina»), «Restante» cuenta solo la venta, y el importe grande y el botón suman lo añadido en todos los cobros.
+   En efectivo, lo añadido sale de lo entregado y el resto paga la venta: en una cuenta de 4,00 €, con 2,00 €
+   entregados y 0,20 € de propina, el cobro dice «1,80 €» y «+ 0,20 € de propina» y quedan 2,20 €. Sin teclear nada,
+   «Entregado» sale con todo lo que falta más lo añadido.
    Un cobro que se vuelve a editar vuelve al teclado sin lo suyo: se elige otra vez.
 3. Cobra. Se abre el **Documento de venta**: el tique es el de siempre (líneas, IVA y total de la venta) y, en el
    bloque del pago, debajo de «Entregado», sale la línea de la propina antes del «Cambio»: con tarjeta, «Tarjeta
@@ -1576,15 +1583,17 @@ Si falla: sin ninguna app encendida que añada un paso al cobro de quien cobra, 
 (por la API o el asistente) no cobra: «Este negocio no tiene ninguna app que añada algo al cobro, como una propina: cobra solo la
 venta.»; si la app está encendida pero quien cobra no tiene permiso para su paso, «No tienes permiso para añadir nada
 al cobro, como una propina: cobra solo la venta.». Si la app del paso se apaga con la hoja abierta, la fila desaparece y se cobra sin ella. Si la venta se
-cobra y el paso no consigue guardar lo suyo, la venta queda cobrada y la hoja dice el aviso del paso con
-«Reintentar»; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
+cobra y el paso no consigue guardar lo suyo, la venta queda cobrada, la cuenta de detrás queda vacía y la hoja dice
+el aviso del paso con «Reintentar» y «Cerrar»: con cualquiera de los dos se abre el **Documento de venta** al
+terminar; el reintento usa la misma clave del intento y no cobra dos veces, y esa misma
 clave con otro importe añadido es otro cobro: «Esa clave de intento ya se usó para otro cobro. Vuelve a abrir el
 cobro para cobrar este.». En efectivo, lo entregado que no cubre el total más lo añadido no cobra y lo dice encima del
-teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, un cobro en efectivo así no se añade.
+teclado: «Lo entregado no cubre el total + 0,50 € de propina»; al repartir, no se añade un cobro en efectivo que llega
+a lo que falta pero no a lo añadido, ni uno que no pasa de lo añadido.
 Un importe añadido sin decir qué es no cobra: «Di qué es el importe añadido a este cobro (una propina, por
 ejemplo).». El tope del tique (3.000 €) y el del efectivo (1.000 €) miran el total de la venta, como
 siempre: la propina no es precio.
-Implicados: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
+Implicados: SALE-F03, TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
 
 ### SALE-F40 Ver los alérgenos de un plato al pedirlo
 Estado: hecho
@@ -1663,8 +1672,8 @@ Pasos:
 2. Elige las opciones. Quitar el plato, o cambiarlo por otro en un plato del menú de una sola elección, quita sus
    opciones. Una elección que se repite (dos cafés) lleva las mismas opciones cada vez.
 3. Mientras un grupo obligatorio de un plato elegido no esté completo, el botón dice qué falta («Elige 1 en «Punto de
-   la carne»») y tocarlo señala ese grupo. Con todo completo, «Añadir · 16,50 €» suma al precio cerrado los
-   suplementos del menú y los de las opciones elegidas.
+   la carne»») y tocarlo lleva la hoja hasta ese grupo y lo señala. Con todo completo, «Añadir · 16,50 €» suma al
+   precio cerrado los suplementos del menú y los de las opciones elegidas.
 4. Púlsalo: el menú entra en la cuenta con sus platos debajo y, junto a cada plato, sus opciones («Entrecot (Poco
    hecho, Queso)»).
 5. Envía a cocina: cada plato lleva sus opciones debajo, en la pantalla y en el papel, como un plato suelto. Cobra

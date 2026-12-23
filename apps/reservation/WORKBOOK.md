@@ -120,7 +120,8 @@ Menú **Reservas → Reservas**. Arriba, la **barra del día**: «Día anterior�
 «Hoy» cuando se está en otro día; el día en letra; y tres cifras: **cubiertos** (personas que vienen,
 sin canceladas ni no presentadas), **reservas** y **próxima franja** (la primera que no ha terminado,
 con cuántas reservas quedan «libres» o «Lleno»; o «No queda servicio hoy», «Sin servicio este día»,
-«Cerrado este día»). «Hoy» es el del reloj del negocio, no el del dispositivo.
+«Cerrado este día»). «Hoy» es el del reloj del negocio, no el del dispositivo. El día va en la dirección, como la
+búsqueda y los filtros: al recargar, volver atrás o abrir el enlace sale el mismo.
 
 Debajo, la tabla del día por hora: Cliente, Fecha, Hora, Teléfono (como en Clientes: el prefijo del país
 y las cifras en grupos), Pax, Mesa, Estado (una cancelada dice al lado por qué: «Motivo: …» con lo que se
@@ -458,10 +459,15 @@ Pasos:
    cuenta de la mesa en Ventas y se gasta la retención de esta reserva, solo la suya: con
    Ana a las 19:00 y Bea a las 21:00 en la mesa 5, sentar a Ana a las 20:10 deja la mesa reservada para
    Bea, que vuelve a salir Reservada cuando Ana se va.
-3. Si el grupo ya se sentó en esa mesa desde el plano (gastando la retención de esta reserva), solo se
-   marca la reserva, con la cuenta de la mesa.
+3. Si el grupo ya se sentó desde el plano de sala eligiendo esta reserva, la reserva pasa sola a
+   Sentada con la cuenta de la mesa, en unos segundos. Si antes se pulsa «Sentar», o el grupo llegó a esa
+   mesa sin decir de qué reserva era (pasando su cuenta desde otra mesa, o por el asistente), solo se marca
+   la reserva, con la cuenta que tuvo: no se abre otra, tampoco si ya pagó y se fue, si se pasó a otra mesa
+   o si en la suya hay ahora otro grupo. Un grupo sentado «Sin reserva» no es el de la reserva: cuando llega
+   el suyo, «Sentar» le abre su propia cuenta.
 4. Lo dice un aviso que flota y se va solo, sin mover la tabla: «Reserva de Ana García sentada en la mesa 5
-   (Terraza): su cuenta está abierta en Ventas.» o, sin mesa, «Reserva de Ana García sentada.».
+   (Terraza): su cuenta está abierta en Ventas.» o, sin mesa o si su cuenta ya no está abierta en ella,
+   «Reserva de Ana García sentada.».
 Entra: la reserva.
 Sale: la reserva sentada y, si se pudo, la cuenta de la mesa (avisa:
 `reservation.reservation.status_changed`; Mesas avisa `table.session.opened`).
@@ -783,7 +789,8 @@ los de la reserva tal como se apuntó, en el reloj del negocio, sin correrse por
 | Guarda las reglas | cambiar ajustes | F03, F04 | `reservation.settings.update` |
 
 Solo para la plataforma (sin ruta en la API, como sistema): `reservation.customer.reassign` y
-`reservation.customer.erase` (reacciones a Clientes).
+`reservation.customer.erase` (reacciones a Clientes) y `reservation.reservation.mark_seated` (reacción a
+Mesas).
 
 ### Lo que avisa
 
@@ -810,6 +817,7 @@ transacción (TABLE-F25–F28).
 |---|---|---|---|---|
 | `customer.customer.merged` | Clientes | Pasa sus reservas y entradas a la ficha que queda | F21 | `reservation.customer.reassign` |
 | `customer.customer.erased` | Clientes | Borra sus datos personales de reservas y entradas | F22 | `reservation.customer.erase` |
+| `table.session.opened` | Mesas | Marca Sentada, con esa cuenta, la reserva cuyo grupo se sentó desde el plano gastando su retención; una ya sentada no cambia | F11 | `reservation.reservation.mark_seated` |
 
 ### Lo que necesita de otras apps
 
@@ -924,10 +932,15 @@ la que solo se le autorizó reservar.
   rechaza, se deshace todo. Los avisos `status_changed` y `updated` se graban, pero Mesas no reacciona a
   ellos: entregados después por el relay, re-aplicarían la reserva tal como era (un «confirmada» viejo
   volvería a retener la mesa de un grupo ya sentado).
-- **Sentar con la mesa ya ocupada** solo marca la reserva si su retención se gastó y ninguna otra reserva
-  es dueña de la cuenta sentada (`table_session_id`): sentar desde el plano no dice de qué reserva es el
-  grupo y Mesas gasta todas las retenciones de la mesa dentro de la hora, así que la retención gastada
-  sola no prueba que sea este grupo.
+- **Sentar a un grupo que ya se sentó desde el plano** solo marca la reserva (`already_seated` de
+  `services/seating.py`), con la cuenta que gastó su retención (`Hold.spent_by`), esté abierta o no. Sentar
+  desde el plano no dice de qué reserva es el grupo y Mesas gasta todas las retenciones de la mesa dentro de
+  la hora, así que la retención gastada sola no prueba que sea este grupo. No lo es si otra reserva ya es
+  dueña de esa cuenta (`table_session_id`) o si la reserva se cambió después a una mesa en la que ese grupo no
+  estuvo. Con la cuenta aún abierta en la mesa de la reserva, basta con eso; si ya no, el grupo es el de la
+  retención más temprana de las que gastó, sin contar las de reservas canceladas, no presentadas o borradas,
+  y una reserva aplazada después aún está por venir. La salida de `reservation.reservation.seat` añade
+  `check_open`: si su cuenta está abierta en su mesa.
 - **RGPD en el registro de avisos**: la reacción a `customer.customer.erased` vacía también `guest_name`
   en los `status_changed` y `updated` de sus reservas (esos avisos llevan el nombre).
 - **Clientes**: sin ficha elegida y con teléfono, se busca la ficha viva con ese número

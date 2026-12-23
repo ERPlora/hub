@@ -4,6 +4,7 @@ import { useSession } from '@erplora/ui/shell';
 import { computed, type Ref, shallowRef, watch } from 'vue';
 
 import { useAppOn } from '../../../../../base/frontend/lib/use-app-on';
+import { useWindowMount } from '../../../../../base/frontend/lib/window-mount';
 
 export type TableCheck = OutputOf<'table.session.by_order'>['rows'][number];
 
@@ -25,7 +26,8 @@ export function useCheckTable(options: CheckTableOptions) {
   const tableParked = shallowRef<TableCheck | null>(null);
   const seatOfCheck = computed(() => (followsTable.value ? tableSeat.value : null));
   const parkedOfCheck = computed(() => (followsTable.value ? tableParked.value : null));
-  const choosingTable = shallowRef(false);
+  /** «Choose table», in the page from its opening until Ionic has closed it. */
+  const { open: choosingTable, mounted: tablePickerMounted, dismissed: tablePickerDismissed } = useWindowMount();
 
   watch(options.orderId, () => {
     tableSeat.value = null;
@@ -57,5 +59,17 @@ export function useCheckTable(options: CheckTableOptions) {
     }
   }
 
-  return { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated, sitsAtTable };
+  return {
+    tablesOn,
+    followsTable,
+    tableSeat,
+    tableParked,
+    seatOfCheck,
+    parkedOfCheck,
+    choosingTable,
+    tablePickerMounted,
+    tablePickerDismissed,
+    onSeated,
+    sitsAtTable,
+  };
 }

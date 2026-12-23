@@ -22,7 +22,7 @@ from live.operations import get, operation
 from apps.reports import assistant, periods, runner, sources, writer
 from apps.reports.models import Report
 from apps.reports.queries import BLOCK_NOT_FOUND, find_block, find_report
-from apps.reports.schemas import BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, RunnerErrorOut, SourceIn
+from apps.reports.schemas import MAX_SOURCES, BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, RunnerErrorOut, SourceIn
 from base import operations as platform
 from base import outbound
 from base.assistant import once
@@ -109,19 +109,23 @@ def recalculate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
 
 
 def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
-    """What asking for ``data`` reads: a change reads the block's own sources, never others the chat names for it."""
+    """What asking for ``data`` reads: a change reads the block's own sources, and with them those the chat names that
+    the block does not read yet."""
     report = find_report(hub_user_of(ctx), data.report_id)
-    asked, before = data.sources, None
+    asked, own, before = data.sources, None, None
     if data.block_id is not None:
         block = report.blocks.filter(pk=data.block_id).first()
         if block is None:
             raise NotFound(BLOCK_NOT_FOUND)
-        asked, before = _sources_of(block), (block.request, block.code)
-        if asked is None:
+        own, before = _sources_of(block), (block.request, block.code)
+        if own is None:
             return _Ready(_tenant(ctx), {}, [], _no_longer_read(), before=before)
+        asked = _with_added(own, data.sources)
     ready = _read(ctx, report, asked)
     told = "; ".join(_told_of(ctx, sources.narrowed(item, report.sources), report.sources) for item in asked)
-    return dataclasses.replace(ready, told=told, before=before, sources=tuple(asked))
+    # Data a change could not read is not kept with the block: it goes on reading its own.
+    kept = own if own is not None and ready.refused is not None else asked
+    return dataclasses.replace(ready, told=told, before=before, sources=tuple(kept))
 
 
 def _asked(data: BlockRunIn, ready: _Ready, code: str) -> dict | None:
@@ -166,6 +170,16 @@ def _sources_of(block) -> list[SourceIn] | None:
         return [SourceIn.model_validate(item) for item in block.sources]
     except pydantic.ValidationError:
         return None
+
+
+def _with_added(own: list[SourceIn], named: list[SourceIn]) -> list[SourceIn]:
+    """The block's ``own`` sources, untouched, then those of ``named`` it does not read, up to what a block holds: a
+    change adds the data it asks for and never drops nor refilters the block's."""
+    kept = list(own)
+    for item in named:
+        if len(kept) < MAX_SOURCES and item.key not in {source.key for source in kept}:
+            kept.append(item)
+    return kept
 
 
 def _no_longer_read() -> sources.SourceRefused:

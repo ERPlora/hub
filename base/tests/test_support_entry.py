@@ -14,6 +14,7 @@ import json
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.test import Client
 from django.utils import timezone
@@ -27,6 +28,7 @@ from base import access as access_rules
 from base import auth, meter, queries, services
 from base.models import Hub, HubUser, Membership
 from base.models.access import Credential, TrustedDevice
+from base.models.profile import Profile
 from base.models.sessions import SessionOwner
 from base.models.support_access import SupportAccess, SupportVisit
 from base.permissions import permissions_of_role
@@ -131,6 +133,14 @@ class TestWithTheAccessOn:
         assert Membership.objects.get(user=copy).role == "hub_support"
         assert SessionOwner.objects.get().credential == "support"
         assert me(client, B_HOST)["permissions"] == []
+
+    def test_support_comes_in_speaking_the_language_its_own_copy_chose_in_my_profile(self, client, fake_saas, hub_a):
+        hub_a.language = "es"
+        hub_a.save(update_fields=["language"])
+        with use_hub(hub_a):
+            Profile.objects.create(username=SUPPORT_COPY, first_name="Sam", language="en")
+        response = support_enters(client, fake_saas, locale="es")
+        assert response.cookies[settings.LANGUAGE_COOKIE_NAME].value == "en"
 
     def test_each_entry_is_noted_among_the_visits_and_heard_live(self, client, fake_saas, owner, hub_a):
         support_enters(client, fake_saas)

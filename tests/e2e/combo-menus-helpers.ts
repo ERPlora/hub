@@ -1,15 +1,16 @@
 // The run of combo-menus.spec.ts: its names, the products it makes in Inventory, its calls to the API and the
 // steps of the builder it repeats. What a run creates is named «E2E Combo …» / «E2E-CMB-…»; `menusAroundTheFile`
 // deletes it before and after the file.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
+import { dialog } from './inventory-helpers';
 import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { painted, untilStill } from './still';
 import { fill } from './pricing-helpers';
-import { capturedAtSizes } from './service-helpers';
+import { capturedAtSizes, rowAction } from './service-helpers';
 
 export const TAG = 'E2E Combo';
 export const STAMP = Date.now().toString(36).toUpperCase();
@@ -47,6 +48,16 @@ function cleanUp(): void {
       `delete from inventory_category where name like '${TAG}%'`,
     ].join('; '),
   );
+}
+
+/** «Edit details» of `menu`, from its row of the menus list shown, searched by its name. */
+export async function editMenuWindow(page: Page, menu: { id: string; name: string }): Promise<Locator> {
+  await shown(page).locator('[data-testid=combo-menus-search] input').fill(menu.name);
+  await expect(shown(page).locator(`[data-testid=combo-menus-row][data-id="${menu.id}"]`)).toBeVisible();
+  await rowAction(page, 'combo-menus', menu.id, 'edit');
+  const form = dialog(page, 'combo-menu-form');
+  await expect(form).toBeVisible();
+  return form;
 }
 
 /** The file runs in order, each test on what the one before left; whatever a run made goes before and after. */

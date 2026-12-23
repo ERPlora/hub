@@ -26,5 +26,5 @@ Para qué: activar VeriFactu, decidir quién remite los registros a la AEAT y co
 10. VERIFACTU-F10 — la conexión con la AEAT, en pruebas.
 11. VERIFACTU-F11 — una factura de prueba.
 12. VERIFACTU-F29 — un negocio que viene de otro programa sigue su cadena.
-13. VERIFACTU-F08 — el paso a producción, solo en un negocio real y con su certificado.
-14. VERIFACTU-F09 — de vuelta a pruebas.
+13. VERIFACTU-F08 — el paso a producción, solo en un negocio real, nunca en uno de QA.
+14. VERIFACTU-F09 — de vuelta a pruebas, en el mismo negocio real del paso 13 y antes de que selle nada en producción; un negocio de QA no llega a producción, así que en él no se recorre.

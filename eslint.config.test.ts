@@ -92,6 +92,9 @@ const forces = (option: string) =>
   `export const at = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', ${option} });\n`;
 const FORCED_IN_SETUP = `<script setup lang="ts">\nconst shown = new Date().toLocaleTimeString('en', { hour12: false });\n</script>\n<template><span>{{ shown }}</span></template>\n`;
 const FORCED_IN_TEMPLATE = `<script setup lang="ts">\ndefineProps<{ at: Date }>();\n</script>\n<template><span>{{ at.toLocaleTimeString('en', { hourCycle: 'h23' }) }}</span></template>\n`;
+/** A page with one field that asks for a box, with the attributes given. */
+const boxed = (tag: string, attributes = '') => `<template><${tag} fill="outline" ${attributes}/></template>\n`;
+const FIELDS = ['ion-input', 'ion-select', 'ion-textarea', 'IonInput'];
 /** The one module that reads the business's wall clock as data, in 24 hours on purpose. */
 const WALL_CLOCK = 'base/frontend/lib/zone.ts';
 /** A function with `branches` ifs: its complexity is `branches` + 1. */
@@ -147,6 +150,8 @@ const LINTS: readonly Lint[] = [
   ...['ion-icon', 'HubIcon', 'ok-icon'].map((tag): Lint => [slottedIn(tag), PROBE]),
   ...BOUND_MODALS.map((code): Lint => [code, PROBE]),
   [FIXED_MODAL, PROBE],
+  ...[...FIELDS, 'ion-button'].map((tag): Lint => [boxed(tag), PROBE]),
+  ...FIELDS.map((tag): Lint => [boxed(tag, 'mode="md" '), PROBE]),
   [AT_CAPS, PROBE],
   [PAST_CAPS, PROBE],
   ...[branchy(14), branchy(15), nested(4), nested(5), taking(3), taking(4), long(50), long(51)].flatMap((code): Lint[] => [
@@ -243,6 +248,15 @@ describe('eslint config', () => {
     expect(said(forces("hourCycle: 'h23'"), WALL_CLOCK, CUT_TIME)).toEqual([]);
     expect(said(forces('hour12: false'), WALL_CLOCK, CUT_TIME)).toEqual([]);
     expect(said(cuts('slice'), WALL_CLOCK, CUT_TIME)).toHaveLength(1);
+  });
+
+  it("fails a field that asks for a box outside Ionic's md mode, the only one that draws it", () => {
+    const boxless = (code: string) => said(code, PROBE, 'vue/no-restricted-syntax');
+    for (const tag of FIELDS) {
+      expect(boxless(boxed(tag)), tag).toEqual([expect.stringContaining('mode="md"')]);
+      expect(boxless(boxed(tag, 'mode="md" ')), tag).toEqual([]);
+    }
+    expect(boxless(boxed('ion-button'))).toEqual([]);
   });
 
   it('takes slot="…" on ion-* and on HubIcon as the Web Components slot, not on a leftover ok-*', () => {

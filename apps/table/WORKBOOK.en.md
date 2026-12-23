@@ -33,7 +33,7 @@ bookings (that is Reservations: Tables only sets the table aside on the plan) an
 screen.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:92fa24b7c93a -->
+<!-- from WORKBOOK.md sha256:e3bfd128f877 -->
 
 ERPlora does not invent flows: it adopts the ones the market has already proven.
 
@@ -47,8 +47,11 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
   and the list of closed checks with their amount (Toast and Lightspeed).
 - **A table with its check open is not freed by hand**: it is charged, moved to another table or the
   check is deleted (Toast, Square, Lightspeed and Odoo).
-- **Seating at a reserved table is allowed and spends the booking; going over the capacity warns but does
-  not prevent it.**
+- **Seating at a reserved table is allowed; going over the capacity warns but does not prevent it.** The
+  booking is seated, not the table: tapping a Reserved table picks its booking or a party without one, and
+  the booking picked is Seated; seating a booking opens no other check if its table already has its own
+  ([SevenRooms](https://squareup.com/help/us/en/article/8270-sevenrooms-and-square-for-restaurants),
+  [Square](https://squareup.com/help/us/en/article/6427), OpenTable, TheFork Manager).
 - **A reserved table is painted Reserved only close to the time of its booking** (market decision).
   Before that the table stays Available and shows the next booking
   with its time. This is how they do it:
@@ -408,7 +411,7 @@ If it fails: "Could not save the position" above the plan; the table goes back t
 Involved: TABLE-F02, TABLE-F09
 
 ### TABLE-F04 Edit or delete a table
-<!-- from WORKBOOK.md sha256:d42f95369f5c -->
+<!-- from WORKBOOK.md sha256:fcf37931659c -->
 Status: done
 Actor: manager, administrator
 Screen: Floor plan (Edit plan), Tables
@@ -432,8 +435,8 @@ to 10000 ("Ensure this value is greater than or equal to 24.", "Ensure this valu
 to 10000.") or with decimals ("Enter a whole number."), and then nothing is saved; each reason under its
 field until that field is corrected; deleting a table with an open check: "That table has an open
 check. Close it or move it before deleting the table.". The link of a table that no longer exists says "That table
-does not exist in this business." and leaves the list; whoever cannot change the tables sees the list, without the
-window, and the notice "You do not have permission to open this.".
+does not exist in this business." and leaves the list; to whoever cannot change the tables, its address says
+"No access".
 Involved: TABLE-F02, TABLE-F05, TABLE-F21
 
 ### TABLE-F05 Take a table out of service (block it) and bring it back
@@ -455,7 +458,7 @@ assistant or the API, is refused with the same out-of-service notice.
 Involved: TABLE-F04, TABLE-F10, TABLE-F25
 
 ### TABLE-F06 Rename or delete a zone
-<!-- from WORKBOOK.md sha256:e95127cabe22 -->
+<!-- from WORKBOOK.md sha256:94c99b7adb2a -->
 Status: done
 Actor: manager, administrator
 Screen: Zones, Floor plan (Edit plan)
@@ -473,9 +476,8 @@ Out: the changed zone (announces: `table.zone.updated`) or the deleted one (anno
 `table.zone.deleted`).
 If it fails: "That zone still has tables. Move them to another zone or delete them first." or "That zone
 does not exist in this business.", also from the link of a zone that no longer exists, which leaves the list;
-whoever cannot change the zones sees the list, without the window, and the notice
-"You do not have permission to open this.". The reason of a field shows under it until that
-field is corrected.
+to whoever cannot change the zones, its address says "No access". The reason of a field shows
+under it until that field is corrected.
 Involved: TABLE-F01, TABLE-F04
 
 ### TABLE-F07 Create many tables at once
@@ -553,28 +555,28 @@ If it fails: a failure on loading shows with "Retry".
 Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:f7cf63c301f4 -->
+<!-- from WORKBOOK.md sha256:26db80a0c10b -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
 Steps:
 1. In **Floor plan → Service**, tap an Available or Reserved table (or one Occupied only by an order from its QR that
-   waits, with no check). "Guests at table N" is asked, with
-   the capacity (or the booking's guests) already set.
+   waits, with no check); on one Reserved by a booking, whose party it is comes first.
+   "Guests at table N" is asked, with the capacity (or the booking's guests) already set.
 2. Tap a shortcut from 1 to 8 (it seats in one tap) or adjust with "−" and "+" and tap "Seat N". More
    than the capacity warns "Above the table capacity (4)" and lets you seat. With the guests setting
    off, "Seat" seats with the capacity.
-3. If you want, before seating "Assign customer" puts the card on the check. On a Reserved one, if you
-   pick none, the check carries the booking's customer.
+3. If you want, before seating "Assign customer" puts the card on the check. If the party is a booking's
+   and you pick none, the check carries the booking's customer.
 4. The table turns Occupied and its open check is born in Sales with the title "Table N" (**Open
    checks** of the till sees it). Whoever seats is the server of the check: their name or, if they have
    none, what goes before the @ of their e-mail, never the whole e-mail.
 5. With the assistant: "seat 3 at table 4" (with its zone if the number repeats).
-In: the table and the guests; on a Reserved one, the booking's guests and customer.
+In: the table and the guests; if the party is a booking's, its guests and its customer.
 Out: the table check opened with its guests, the time and the server (announces:
 `table.session.opened`); its check in Sales (announces: `sale.order.opened`), with its customer if there
-is one (announces: `customer.order.linked`); the bookings held at that table that were already Reserved,
-spent (TABLE-F28; from Reservations, only that booking's).
+is one (announces: `customer.order.linked`); the holds that already painted the table Reserved, spent
+according to whose party it is (TABLE-F28).
 If it fails: if another device has just taken it, "Another device has just taken that table. The floor
 plan has been refreshed." and the table is not seated. **Two servers who seat the same table at the
 same time leave a single check**: the second one gets that same warning. A blocked, deactivated or
@@ -715,7 +717,7 @@ same table without another check.
 Involved: TABLE-F14, TABLE-F17, SALE-F24, KITCHEN-F05
 
 ### TABLE-F17 Split the check of a table
-<!-- from WORKBOOK.md sha256:69a762c1e099 -->
+<!-- from WORKBOOK.md sha256:b660ca0e7b78 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -723,7 +725,7 @@ Steps:
 1. On the plan, press and hold the occupied table and, in its window, tap "Split check".
 2. Mark the lines that go to the new check (those of its check in Sales, each with its amount in the
    business's currency) and tap "Split". With nothing marked, the new one is born empty.
-3. Tables opens a second check at the same table (1 guest), with the same ticket discount, and Sales
+3. Tables opens a second check at the same table (1 guest), with the same discount, and Sales
    moves the marked lines to it, in the same operation. Charging one closes only that one: the table stays Occupied with the other. It
    can be split even if the table is blocked or deactivated: nobody new is seated.
 4. With the assistant: "split table 4's check, they're paying separately" (naming no lines, the new one
@@ -804,14 +806,15 @@ changed its check); "That check is not open…" (someone else already closed it)
 Involved: TABLE-F15, TABLE-F18, TABLE-F20
 
 ### TABLE-F22 Look up the checks of the room (open and closed)
-<!-- from WORKBOOK.md sha256:df4dd1e4599a -->
+<!-- from WORKBOOK.md sha256:e2dd2d3b3f93 -->
 Status: done
 Actor: manager, employee
 Screen: Sessions
 Steps:
 1. Open **Tables → Sessions**: it starts in "Open", the most recent first.
 2. "Closed" shows the closed ones with "Charged" (in the currency it was charged in: the business's) and
-   "Closed"; "All", also the transferred, merged and parked ones.
+   "Closed"; "All", also the transferred, merged and parked ones. The chosen tab goes in the address, like
+   the search and the filters: on reloading, going back or opening the link, the list shows the same.
 3. Filter by zone, server or status, or search by table number. The server shows by their name or, if they
    have none, by what goes before the @ of their e-mail, also on earlier checks, and is never searched
    by their e-mail.
@@ -911,30 +914,40 @@ If it fails: if it is asked twice, nothing changes.
 Involved: RESERVATION-F09, RESERVATION-F10, RESERVATION-F20, TABLE-F25
 
 ### TABLE-F28 Seat the party of a booking
-<!-- from WORKBOOK.md sha256:abb575fbf71c -->
+<!-- from WORKBOOK.md sha256:564dce9202ab -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
 Steps:
-1. The booking's party arrives: the table is Reserved. Tap it; the guests question comes with the
-   booking's. Tap "Seat N", as when seating any party.
-2. The table turns Occupied, its check carries the booking's customer (or the one picked before with
-   "Assign customer"), as when seating it from Reservations, and the booking counts as seated: the
-   table no longer shows Reserved for it. Transferring or splitting a check to that table, or seating a
-   parked one there again, also counts it as seated.
-3. Seating another party at that table hours before the booking (the table still Available) does
-   **not** count the evening's booking as seated.
-4. When seating from Reservations ("Seat" on the booking), only that booking counts: with Ana at 19:00
-   and Bea at 21:00 at table 5, seating Ana at 20:10 leaves Bea's alive, and when Ana leaves the table
-   shows Reserved for Bea again. If Reservations seats a party more than an hour before its booking, the
-   table does not show Reserved again for whoever already sat down. From the plan it is not known which
-   booking the party belongs to, and all those that already had the table Reserved count as seated.
-In: the Reserved table (and, from Reservations, the booking that is seated, RESERVATION-F11).
-Out: the check with the booking's customer; the holds that painted it Reserved (from Reservations, only
-its own), spent and without a name; a hold that did not paint the table yet, released when seating from
-Reservations.
+1. A party arrives and the table is Reserved. Tap it: first "Whose party is it?" is asked, with a button
+   for each booking that paints the table at that moment (its name, its time and its guests) and another
+   one, "No reservation".
+2. Pick its booking: the guests question comes with that booking's guests and the check carries its
+   customer (or the one picked before with "Assign customer"). Tap "Seat N", as when seating any party;
+   "Back" goes back to the question.
+3. The table turns Occupied, that booking's hold is spent, only its own, and the booking turns Seated with
+   the table's check, as when seating it from Reservations (Reservations shows it within seconds). The
+   others keep waiting: with Ana at 19:00 and Bea at 21:00 at table 5, seating Bea at 20:50 leaves Ana's
+   Confirmed, with the table held until her time is over.
+4. "No reservation" seats the party without touching any booking: it takes neither its guests nor its
+   customer, and when the party leaves the table shows Reserved again for whoever booked it, who is seated
+   later with their own check. A table set aside by hand is spent all the same, whatever the party.
+5. From Reservations ("Seat" on the booking) only that booking counts too; if Reservations seats a party
+   more than an hour before its booking, the table does not show Reserved again for whoever already sat
+   down.
+6. Seating another party at that table hours before the booking (the table still Available) does **not**
+   touch the evening's booking.
+7. Transferring or splitting a check to a Reserved table, seating a parked one there again, or seating it
+   through the assistant or the API without saying whose party it is spends every hold that already
+   painted it.
+In: the Reserved table and whose party it is (from Reservations, the booking that is seated,
+RESERVATION-F11).
+Out: the check with the booking's customer; the hold of the booking picked, spent and without a name, and
+the booking Seated with that check (Reservations marks it when it receives `table.session.opened` with its
+booking); with "No reservation", no booking's hold spent; a hold that did not paint the table yet, released
+when seating from Reservations.
 If it fails: the same notices as when seating a party at a free or reserved table.
-Involved: RESERVATION-F11, TABLE-F10, TABLE-F25
+Involved: RESERVATION-F11, TABLE-F10, TABLE-F25, TABLE-F30
 
 ### TABLE-F29 Expire the holds that are due
 <!-- from WORKBOOK.md sha256:8547eb88bcec -->
@@ -1133,14 +1146,14 @@ For the platform only (without a route in the API, as the system): `table.sessio
 `table.hold.forget_customer` (reaction to Customers).
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:ec6336a36e56 -->
+<!-- from WORKBOOK.md sha256:bdce1dd186bb -->
 
 | Notice | When | What it carries |
 |---|---|---|
 | `table.zone.created`, `.updated`, `.deleted` | Creating, changing or deleting a zone | `id` |
 | `table.table.created`, `.updated`, `.deleted` | Creating (also many at once), changing, moving or deleting a table | `id` (`ids` at once) |
 | `table.table.held`, `table.table.hold_released` | Holding or releasing a table (also on expiring) or forgetting the name of an erased customer | `table_id`, `source`, `source_ref` |
-| `table.session.opened` | Seating | `id`, `table_id`, `order_id`, `guests_count` |
+| `table.session.opened` | Seating | `id`, `table_id`, `order_id`, `guests_count`, `reservation_id` (the party's booking; empty when not said) |
 | `table.session.closed` | Closing by hand or by Sales | `id`, `table_id`, `order_id` |
 | `table.session.transferred` | Transferring | `id` (the new one), `from_id`, `from_table_id`, `table_id`, `order_id` |
 | `table.session.merged` | Merging | `id`, `into_id`, `table_id`, `order_id` |

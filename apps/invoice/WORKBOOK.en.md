@@ -385,13 +385,13 @@ registered in the ROI. Without them no receipt or invoice is issued. Below, the 
 an invoice made by hand. Only the owner and the administrator see this tab and change them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:99b642af2aaf -->
+<!-- from WORKBOOK.md sha256:2f78045e18c9 -->
 Menu **Invoicing → Issuer**. "Legal name", "Tax ID", "Address", "Postal code", "City", "Province" and
 "Country"; the switch "Registered in the ROI (intra-EU operations)", off at first, with "Your invoices and receipts
 will print your tax ID with your country’s prefix (ES…). VeriFactu keeps receiving it without the prefix." under
 it; and "Save". On top, if it is not complete yet, "Without the issuer no invoice can be issued.";
 if the ERPlora account sent it, "Received from your ERPlora account on {date}.". Only the owner and the
-administrator change it; the rest see it without being able to edit.
+administrator change it; to the rest, its address says "No access".
 
 Below, "Payment details", with the "Payment method" (a short text, such as "Bank transfer"), the "IBAN" and its
 own "Save", off while nothing has changed; on saving, "Payment details saved." (INVOICE-F27).
@@ -920,7 +920,7 @@ refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:a02a0ea701ea -->
+<!-- from WORKBOOK.md sha256:0c1e3e23d9e3 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -945,8 +945,8 @@ already issued invoices, so its prefix, its format and its next number can no lo
 is part of the VeriFactu chain. Create a new series if you need others." says so. A prefix or a format with which
 the series would give another one's numbers is refused under its field, as when it is created. Two
 series that already shared numbers from before keep issuing and can change everything else. The link of a series that
-no longer exists says "This numbering series does not exist." and leaves the list; whoever does not keep the series
-sees the list, without the window, and the notice "You do not have permission to open this.".
+no longer exists says "This numbering series does not exist." and leaves the list; to whoever does not keep the
+series, its address says "No access".
 Involved: INVOICE-F23
 
 ### INVOICE-F14 Know whether the year's numbering is ready

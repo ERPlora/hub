@@ -10,6 +10,15 @@ export interface HoldShownOut {
   reserving: boolean;
 }
 
+/** A reservation whose hold paints the table Reserved right now: seating it says whether the party is its own. */
+export interface ReservationShownOut {
+  reservation_id: string;
+  label: string;
+  erased: boolean;
+  held_from: string;
+  party_size: number;
+}
+
 export interface TableCheckOut {
   id: string;
   order_id: string | null;
@@ -44,6 +53,8 @@ export interface TableOut {
   waiter_name: string;
   checks: TableCheckOut[];
   hold: HoldShownOut | null;
+  /** The reservations painting it Reserved right now, earliest first. */
+  reservations: ReservationShownOut[];
   /** What is left to charge on all its open checks, in cents of the business's currency, while occupied (0 until
    *  something is ordered); null when nobody sits at it. */
   amount: number | null;

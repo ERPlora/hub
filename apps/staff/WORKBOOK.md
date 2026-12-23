@@ -299,7 +299,8 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Personal
 Pasos:
 1. En el formulario, abre «Usuario del Hub»: salen «Sin acceso al Hub» y las cuentas con acceso a
-   este negocio.
+   este negocio, las mismas personas que **Empleados › Personal**. También la de quien ya aceptó la
+   invitación y aún no ha entrado: su ficha se deja lista antes de su primer día.
 2. Elige la cuenta de esa persona, o «Sin acceso al Hub» para desvincular, y guarda.
 Entra: las cuentas activas con acceso a este negocio, solo su identificador y su nombre, el mismo con que la
 nombra el resto del Hub: el de Mi perfil o, sin él, el de su cuenta, o, si no tiene ninguno, lo que va antes de la @ de
@@ -308,7 +309,7 @@ dar de alta o editar fichas). Al asistente («La ficha de Ana engánchala a
 su usuario») le valen las mismas: busca la cuenta en esa lista, y su tarjeta de confirmación dice la ficha y el nombre
 de la cuenta que se vincula. Una cuenta sin acceso a este negocio se comprueba antes de la tarjeta: no sale tarjeta,
 el asistente dice que esa cuenta no tiene acceso y no se cambia nada.
-Sale: el vínculo. Con él, la persona ve su propia ficha (STAFF-F08) y pide sus ausencias (STAFF-F24), y si no
+Sale: el vínculo; el de quien aún no ha entrado le vale desde que entra por primera vez. Con él, la persona ve su propia ficha (STAFF-F08) y pide sus ausencias (STAFF-F24), y si no
 tiene nombre en su perfil, las caras de la caja y la tarjeta del menú de usuario la llaman por el de la ficha
 (BASE-F55). No cambia ningún permiso ni la comisión: una venta cuenta para quien se eligió al cobrarla (STAFF-F21).
 Dar de baja la ficha libera la cuenta.
@@ -334,8 +335,8 @@ fichas; las que ya lo llevan lo conservan. «Miembros» cuenta solo personas **A
 concede permisos.
 Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas), debajo del nombre, que se quita en
 cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.»,
-también desde el enlace de un rol que ya no existe, que deja la lista; quien no puede gestionar los roles ve la lista,
-sin la ventana, y el aviso «No tienes permiso para abrir esto.».
+también desde el enlace de un rol que ya no existe, que deja la lista; a quien no puede gestionar los roles, su
+dirección le dice «Sin acceso».
 Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional
@@ -402,7 +403,8 @@ Actor: empleado (y cualquier persona con ficha vinculada), asistente
 Pantalla: Personal (vista propia), Ausencias
 Pasos:
 1. Una persona con su cuenta vinculada a su ficha pulsa **Mi ficha** en **Personal**, o abre **Ausencias**, que se
-   abre en **Mis ausencias** si no puede ver el motivo de las del resto del equipo.
+   abre en **Mis ausencias** si no puede ver el motivo de las del resto del equipo. «Todas» o «Mis ausencias» va en la
+   dirección: al recargar, volver atrás o abrir el enlace sigue la misma.
 2. En **Mi ficha** ve su ficha con **su propia** tarifa y comisión (sin las notas de RRHH) y su propio email y
    teléfono, aunque no vea el contacto del resto del equipo; en **Mis ausencias**, sus ausencias con su motivo, y al
    tocar una, la ausencia con su motivo, sus notas y quién la aprobó, en una ventana con su propia dirección: con
@@ -607,7 +609,8 @@ Pasos:
    céntimo en euros, una sola vez por persona; media unidad sube). Arriba, el total vendido y el total de
    comisiones.
 4. Para otro periodo, elige «Ayer», «Esta semana», «Este mes» o «Personalizado» y pon «Desde» y
-   «Hasta».
+   «Hasta». El periodo, con sus días, va en la dirección: al recargar, volver atrás o abrir el enlace sigue
+   el mismo.
 5. Cuenta lo que se atribuyó a cada persona en Ventas: la línea que hizo ella (la de una cita, a la
    profesional de la cita) o, si la línea no dice quién, quien atendió la cuenta. Con «Yo» en el TPV, es
    quien tenía la sesión, si su cuenta tiene ficha en Personal; si no, esa venta no cuenta para nadie. La fila
@@ -733,7 +736,7 @@ nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 | Quién falta hoy, con el tipo de cada ausencia en el idioma de quien pregunta | ver ausencias | F20 | `staff.time_off.today` |
 | Mis ausencias, con su motivo y sus notas | ver ausencias | F08 | `staff.time_off.mine` |
 | Los ajustes | ver | F22 | `staff.settings.get` |
-| Las cuentas activas con acceso al negocio, para «Usuario del Hub» y para el asistente (id y nombre, con búsqueda o por usuario: la cuenta de una ficha que ya no tiene acceso no sale y la pantalla dice «Sin acceso a este negocio») | ver el equipo y dar de alta o editar | F03 | `staff.account.list` |
+| Las cuentas activas con acceso al negocio, también las de quien aún no ha entrado, para «Usuario del Hub» y para el asistente (id y nombre, con búsqueda o por usuario: la cuenta de una ficha que ya no tiene acceso no sale y la pantalla dice «Sin acceso a este negocio») | ver el equipo y dar de alta o editar | F03 | `staff.account.list` |
 | La cuenta que el asistente va a vincular a una ficha, comprobada antes de su tarjeta como la comprueba la ficha al guardarse (no es herramienta del asistente) | dar de alta o editar | F01, F03 | `staff.account.check` |
 | La persona que el asistente va a cambiar, desactivar o dar de baja, por su id o por lo dicho, buscada como la busca la acción y comprobada antes de su tarjeta (no es herramienta del asistente) | editar, o desactivar y dar de baja | F02, F05, F06 | `staff.member.find` |
 | La persona de un horario o de una ausencia nuevos, por su id o por lo dicho, buscada igual (no es herramienta del asistente) | gestionar horarios, o ausencias | F13, F17 | `staff.member.holder` |

@@ -2,6 +2,7 @@
 as the editor sees them (read here, never asked: services and the public home ask Google)."""
 
 import base64
+import re
 
 import pytest
 from django.core.cache import cache
@@ -9,6 +10,8 @@ from django.test import RequestFactory
 from django.utils import translation
 from live.errors import NotFound, PermissionDenied
 
+from apps.combo.tests.conftest import make_combo
+from apps.online_booking.tests.conftest import make_page
 from apps.website import reviews
 from apps.website.tests.conftest import (
     HOST,
@@ -25,6 +28,7 @@ from apps.website.tests.conftest import (
     with_language,
 )
 from apps.website.models import Image
+from apps.website.tests.test_render import calls_to_action
 from apps.website.tests.test_services import png_bytes, run, upload
 from base.models import Hub
 from base.tenancy.context import use_hub
@@ -101,6 +105,29 @@ def test_the_preview_of_a_page_that_names_nobody_goes_by_the_business_s_name():
     assert page_names(run("website.site.preview").html) == ["Salón Aurora"] * 4
     Hub.objects.filter(slug=A.key).update(name="")
     assert page_names(run("website.site.preview").html) == [A.key] * 4
+
+
+def links_to(marker: str, html: str) -> list[tuple[str, str]]:
+    """The links of ``html`` marked with ``marker``: (address, words)."""
+    found = re.findall(rf'<a\b([^>]*\b{marker}(?![-\w])[^>]*)>(.*?)</a>', html, re.S)
+    return [(re.search(r'href="([^"]*)"', attributes).group(1), words.strip()) for attributes, words in found]
+
+
+@pytest.mark.usefixtures("website_manifest")
+def test_the_preview_links_to_the_business_s_other_pages_as_the_published_page_does():
+    # flow: WEBSITE-F06 — «Our menus», «Book» and «Chat» are there as a visitor will see them (WEBSITE-F10); its links
+    # are not followed, so the chat's button is a link like them, without the window that would load the chat.
+    make_combo("Menu of the day", is_published=True)
+    make_page()
+    run("chat.settings.update", {"open": True, "website_button": True})
+    save()
+    html = run("website.site.preview").html
+    assert links_to("data-ep-menus", html) == [(f"/p/{A.key}/menu", "Our menus")] * 2
+    assert links_to("data-ep-book", html) == [(f"/p/{A.key}/book", "Book")]
+    assert calls_to_action(html)[0][1:] == (f"/p/{A.key}/book", "Book")
+    assert links_to("data-ep-chat-link", html) == [("/chat", "Chat")] * 2
+    assert [href for href, _words in links_to("data-ep-chat", html)] == ["/chat"]
+    assert "data-ep-chat-window" not in html
 
 
 def test_only_who_manages_the_website_previews_it():

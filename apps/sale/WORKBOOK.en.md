@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:c7506c304d75 -->
+<!-- from WORKBOOK.md sha256:a9feffa427f1 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -149,7 +149,7 @@ or with the phone's back button. Two areas:
   "Served by …" and "Customer required". Each line: name, unit price, discount mark or "Comp", note and
   professional underneath; buttons for discount, note, comp and the quantity selector (a line sent to the
   kitchen only shows its quantity, "Order N", the gift and the ⊗ button "Void this item"; one paid with a
-  voucher, "Already paid · <voucher>", 0.00 € and only the button to remove it). Footer: the "Ticket
+  voucher, "Already paid · <voucher>", 0.00 € and only the button to remove it). Footer: the "Check
   discount" row if there is one, "Total", the discount button, the printer ("Print bill"), all of them icon only, and
   "Charge": the money icon with the amount, called "Charge · <amount>". In the phone's drawer, the top bar and the footer with "Charge" always stay in view, above
   the tab bar, and what is in between (title, chips, tabs and lines) scrolls. The customer button's name
@@ -186,10 +186,10 @@ Footer: the reason if it cannot be charged (those of the amount tendered go abov
 "Open a cash session".
 
 #### Open checks
-<!-- from WORKBOOK.md sha256:38819fffdb34 -->
+<!-- from WORKBOOK.md sha256:57245c82c974 -->
 Drop-down of the check's ticket icon: "Park this check" with its explanation, "Open checks" and "Tap a
 check to resume it.", and a row per open check of the business (title or amount, time and amount) with
-its bin. The amount is the "Total" the check shows when opened, with its ticket discount already taken off.
+its bin. The amount is the "Total" the check shows when opened, with its discount already taken off.
 Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with Esc or
 with the phone's back button.
 
@@ -360,7 +360,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F45 | Send the receipt by email | common | done |
 
 ### SALE-F01 Sell and charge in cash
-<!-- from WORKBOOK.md sha256:4e7ab596ec4b -->
+<!-- from WORKBOOK.md sha256:f4d41644cb13 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -402,7 +402,7 @@ be valued, the notice clears and the total returns. With no amount tendered, the
 not cover the total" (on the button too, which says it when tapped). An article without VAT shows marked "VAT
 missing" and, when tapped, says "Cannot be sold: no tax category. VAT needs to be set up."; a sold-out one shows
 greyed with "Sold out" and, when tapped, says "«…» is sold out.". A refusal when charging is read in the sheet
-with its sentence (e.g. "A product of the ticket is no longer in the catalog. Remove the line and add it
+with its sentence (e.g. "A product of the check is no longer in the catalog. Remove the line and add it
 again.") and the check stays intact. If another device changes the check while you charge, nothing is charged
 and the sheet says "The check changed while it was being charged…": review the lines and press "Charge" again,
 which charges what is there.
@@ -433,7 +433,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:d61e4011a682 -->
+<!-- from WORKBOOK.md sha256:4424ca5ed3f6 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -443,6 +443,7 @@ Steps:
 2. Choose a method: the "Amount for this payment" (in cash, "Tendered") already shows all that is left.
    To charge only part of it, or if more cash is handed over, type another amount, which replaces the one
    shown. Press "Add this payment".
+   If the cash payment carries a tip, it comes out of what is tendered and the rest pays the check.
 3. The payments taken show in "Payments taken"; the ✕ removes one and tapping one brings it back to the keypad to
    change it.
 4. When the remainder reaches 0, the sheet keeps only the payments taken and, if cash gave change, the "Change": the
@@ -459,7 +460,7 @@ disabled with its reason ("The law does not allow cash for sales of €1,000.00 
 or Bizum."). Charging the check in parts does not get round it: it counts the whole check (what has
 already been charged of it and all that is left), because the law adds up the payments a sale is split
 into: on a check of €1,000 or more no partial payment can carry cash.
-Involved: CASH_REGISTER-F13
+Involved: SALE-F39, CASH_REGISTER-F13
 
 ### SALE-F04 Choose receipt or invoice and the customer's details
 <!-- from WORKBOOK.md sha256:da588f275c55 -->
@@ -648,7 +649,7 @@ the step of the product (…)." and the line stays as it was. There is no scale 
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers
-<!-- from WORKBOOK.md sha256:be88711da2b4 -->
+<!-- from WORKBOOK.md sha256:59349246b7c6 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -665,7 +666,7 @@ Steps:
    choose another."; an option that can be repeated carries its counter ("× 2") and its "−".
 4. Press "Add · €9.50": the line goes in with its modifiers under the name and its price already added
    up. While a required group is not complete, the button says "Choose an option to continue" and tapping
-   it points to that group.
+   it scrolls the sheet to that group and points to it.
 5. Charge as always: the line charges what it was worth when ordered even if the modifier
    changes or is deleted later. A modifier with another VAT rate (the soft drink of the kids' menu, at
    21 % next to the burger at 10 %) shows on the ticket as its own line under the dish ("+ Soft drink"),
@@ -683,7 +684,7 @@ again in a few seconds.", and nothing goes in either.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:e1016f7429f5 -->
+<!-- from WORKBOOK.md sha256:8af21e56aa54 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -696,10 +697,10 @@ Steps:
 3. Choose: in a single-choice course, tapping another changes it; in one with a ceiling, on reaching it
    the next tap says "«Coffee» is full: take one out to choose another."; a choice that can be repeated
    carries its counter and its "−".
-4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it points to that
-   course; when each required course is complete, it says "Add · €14.00" with the set price plus the
-   extra charges. Press it: the menu goes into the check as one line, with its courses under the name.
-   Each menu is a line of its own; its quantity changes by whole units.
+4. While something is missing, the button says what ("Choose 1 in «Mains»") and tapping it scrolls the
+   sheet to that course and points to it; when each required course is complete, it says "Add · €14.00"
+   with the set price plus the extra charges. Press it: the menu goes into the check as one line, with
+   its courses under the name. Each menu is a line of its own; its quantity changes by whole units.
 5. Charge as always: the menu charges the amount it had when ordered even if its price goes
    up later, a dish sells out or the menu is withdrawn (also with Menus and combos turned off: it charges
    what it froze). "Eat in" shows on one line at the menu's VAT; "Take away" with dishes of different
@@ -740,18 +741,18 @@ A line already sent to the kitchen has no note button.
 Involved: KITCHEN-F07, SALE-F41
 
 ### SALE-F14 Apply a discount to a line or to the check
-<!-- from WORKBOOK.md sha256:d71ed1a11dec -->
+<!-- from WORKBOOK.md sha256:9914fe6b7877 -->
 Status: done
 Vertical: common
 Actor: employee, manager; above the maximum, the cashier with a manager's approval
 Screen: Sell, An approval is needed
 Steps:
 1. For a line, tap its price tag ("Line discount"); for the whole check, the tag button in the footer
-   ("Ticket discount").
+   ("Check discount").
 2. Enter the percentage; on the check you can switch to a fixed amount with the button of the business's
    currency ("€", "zł"…).
 3. Press "Apply −N %" (or "Apply −€2.00"). "Remove" deletes it. The line shows "−N %" and the footer
-   the row "Ticket discount −N %" with what the check's discount takes off, be it a percentage or a fixed
+   the row "Check discount −N %" with what the check's discount takes off, be it a percentage or a fixed
    amount: 10 % on €8.50 says "−€0.85", never "−€0.00". The check's discount is worked out on the lines
    already with their own discount.
 4. If the discount goes over the maximum the business lets you give without authorization, a manager
@@ -839,7 +840,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:8894325f6b5b -->
+<!-- from WORKBOOK.md sha256:e779b963d4d9 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -854,12 +855,14 @@ Steps:
 4. If there is another check in front with lines and no table, it asks "You have a check in progress":
    "Park it and open", "Delete it and open" or "Cancel". A table's check asks nothing: it stays on its
    table and the other one opens.
-5. On reloading the screen, each device goes back to the check it had open.
+5. On reloading the screen, each device goes back to the check it had open. If someone else charged or
+   closed it in the meantime, it says "That check was closed on another device: the screen starts a new
+   one.", and the new one starts empty, of customer too.
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19); while it is on screen, the customer
 put on it or taken off it elsewhere (its table's window on the floor plan, another device) changes on it at
 once (TABLE-F32).
 Out: the check stays open with its title; parking never voids it.
-If it fails: "The check could not be parked. It is still on screen.". With "Allow parked tickets" off
+If it fails: "The check could not be parked. It is still on screen.". With "Allow parked checks" off
 there is no park button anywhere. If its customer's card cannot be read, "The check's customer could not be
 read. Choose them again if the sale needs one." and the check stays as it was.
 Involved: CUSTOMER-F19, TABLE-F11, TABLE-F33
@@ -992,8 +995,8 @@ Steps:
    them void. "Cancel" keeps the line and the sheet says "This needs a manager's approval.".
 7. The line comes off the check, the total goes down and the line keeps the reason, who authorized it
    and when.
-8. To follow what was sent, in "Check" press "Tickets · N", next to the header of what was sent: "Order
-   tickets" opens, one card per round (the most recent on top) with its state in the kitchen, and from it
+8. To follow what was sent, in "Check" press "Orders · N", next to the header of what was sent: "Orders
+   of this check" opens, one card per round (the most recent on top) with its state in the kitchen, and from it
    a round being cooked is marked as a rush.
 In: the check's pending lines.
 Out: the lines with their round and the kitchen order open in Kitchen, a rush if the flame was armed
@@ -1080,7 +1083,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:ea683f565dc8 -->
+<!-- from WORKBOOK.md sha256:cffa4ee421a4 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1091,7 +1094,7 @@ Steps:
    lines, the new check is born empty.
 In: the check and the lines that move.
 Out: two open checks that add up to the same as the original to the cent (announces: check opened). The
-new one is born with the same "Ticket discount" percent as the original, also when it is born empty, and
+new one is born with the same "Check discount" percent as the original, also when it is born empty, and
 the lines move with the discount they already had; a fixed amount is shared between the two in
 proportion to what each one holds. What a manager authorised is not asked again when charging.
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
@@ -1099,7 +1102,7 @@ If it fails: if another device is charging that check, the split waits and, if i
 Involved: TABLE-F17
 
 ### SALE-F24 Merge the checks of two tables
-<!-- from WORKBOOK.md sha256:9aa685151e50 -->
+<!-- from WORKBOOK.md sha256:d3bd76596636 -->
 Status: done — the "Merge" button belongs to Tables' table control (TABLE-F16)
 Vertical: restaurant
 Actor: employee, manager
@@ -1110,7 +1113,7 @@ Steps:
 In: the two checks.
 Out: a single check; the lines are moved without creating them again, so what was already sent to the
 kitchen is not sent again. Merging does not change what is owed: the one that stays adds up what both
-owed. If both had the same "Ticket discount", it stays in the footer of the one that stays; if not, each
+owed. If both had the same "Check discount", it stays in the footer of the one that stays; if not, each
 one's percent moves to its own lines, on top of whatever the line already had (10 % on a line at −10 %
 leaves it at −19 %), and one's never lowers the other's lines. Fixed amounts add up, and what a manager
 authorised is not asked again when charging. A line left this way with more discount than the business's
@@ -1205,14 +1208,15 @@ charging them is refused ("Services is not active in this business…").
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:f6aeede6156b -->
+<!-- from WORKBOOK.md sha256:3ab7fca568d1 -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
 Screen: Sales
 Steps:
 1. Open **Sales & POS → Sales**. At the top, the period ("Today" by default, "7 days", "30 days",
-   "All"), counted in the business day.
+   "All"), counted in the business day. The period chosen goes in the address, like the search and the
+   filters: on reloading, going back or opening the link it stays the same.
 2. The period's figures: "Tickets", "Revenue", "Avg. ticket", "VAT", "Discounts" and "Voided". "Revenue"
    and "VAT" already take off what was refunded, and so does the taxable base the assistant gives: a
    refund's tax and base are what its rectifying invoice took off, the same ones Home's income takes off,
@@ -1469,7 +1473,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:257b31b6f22b -->
+<!-- from WORKBOOK.md sha256:da7f48bbb942 -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1478,7 +1482,7 @@ Steps:
 1. Open **Sales & POS → Settings**; "Point of sale" is read at the top.
 2. Change what you need: "Allow cash", "Allow card", "Allow bank transfer", "Show products in the till",
    "Show services in the till", "Require a customer on every sale", "Allow discounts", "Largest discount
-   a cashier may give alone, per discount (%)", "Allow parked tickets", "Prices include VAT", "Issue an
+   a cashier may give alone, per discount (%)", "Allow parked checks", "Prices include VAT", "Issue an
    invoice when the customer has a tax ID", "Default document" ("Receipt" or "Invoice"), "Receipt header"
    (added under the issuer's name, tax ID and address; without an issuer yet, the first line is the name
    and the rest the address), "Receipt footer", "Footer image (URL)", "Promotional QR URL", "Promotional QR
@@ -1604,7 +1608,7 @@ Services active, "Services" does not show in the strip and "All" shows and count
 Involved: SERVICE-F09, SERVICE-F03, SERVICE-F31, APPOINTMENT-F17
 
 ### SALE-F39 Charge with what another app adds (the tip)
-<!-- from WORKBOOK.md sha256:1bd79c97485e -->
+<!-- from WORKBOOK.md sha256:f37bc5b4d133 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -1622,7 +1626,10 @@ Steps:
    With "Split the payment", the row is that of the payment being taken: "Add this payment" takes what it adds with
    it and the row starts again for the next one. Each payment in "Payments taken" says its own next to its amount
    ("+ €0.75 tip"), "Remaining" counts only the sale, and the big amount and the button add up what was added to every
-   payment. A payment that is edited again goes back to the keypad without its own: it is chosen again.
+   payment. In cash, what is added comes out of what is tendered and the rest pays the sale: on a check of €4.00, with
+   €2.00 tendered and a €0.20 tip, the payment says "€1.80" and "+ €0.20 tip" and €2.20 is left. With nothing typed,
+   "Tendered" shows all that is left plus what is added. A payment that is edited again goes back to the keypad without
+   its own: it is chosen again.
 3. Charge. The **Sale document** opens: the ticket is the usual one (lines, VAT and total of the sale) and, in the
    payment block, below "Tendered", the tip's line shows before the "Change": by card, "Card €20.35" and "Tip
    €1.85"; in cash, "Cash €25.00", "Tip €1.85" and "Change €4.65". The receipt printer's paper says the same. Several
@@ -1642,15 +1649,15 @@ amount (through the API or the assistant) does not charge: "This business has no
 charge the sale alone."; if the app is turned on but whoever charges has no permission for its step, "You have no
 permission to add anything to a charge, such as a tip: charge the sale alone.". If the step's app is turned off with the sheet open, the row goes away and it charges without
 it.
-If the sale is charged and the step cannot save its own, the sale stays charged and the sheet says the step's
-notice with "Retry"; the retry uses the same attempt key and never charges twice, and that
+If the sale is charged and the step cannot save its own, the sale stays charged, the check behind is left empty and the
+sheet says the step's notice with "Retry" and "Close": with either, the **Sale document** opens at the end; the retry uses the same attempt key and never charges twice, and that
 same key with another added amount is another charge: "That attempt key was already used for another charge. Open it
 again to charge this one.". In cash, what is tendered that does not cover the total plus what is added does not charge
-and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, such a cash
-payment is not added. An added amount that does not say what it is does not charge: "Say what the amount added
+and says so over the keypad: "The amount tendered does not cover the total + €0.50 tip"; when splitting, a cash
+payment that reaches what is left but not what is added, or that is no more than what is added, is not added. An added amount that does not say what it is does not charge: "Say what the amount added
 to this payment is (a tip, for instance).". The ticket's cap (€3,000) and the cash cap (€1,000) look at the sale's
 total, as always: the tip is no price.
-Involved: TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
+Involved: SALE-F03, TIP-F02, TIP-F03, TIP-F04, CASH_REGISTER-F18, INVOICE-F01
 
 ### SALE-F40 See a dish's allergens when ordering it
 <!-- from WORKBOOK.md sha256:a1dd433981f3 -->
@@ -1720,7 +1727,7 @@ kitchen; it never writes it in the note.
 Involved: SALE-F13, SALE-F20, SALE-F40, INVENTORY-F35, KITCHEN-F32, CUSTOMER-F32
 
 ### SALE-F42 Choose the modifiers of a dish in a menu
-<!-- from WORKBOOK.md sha256:cfed39ae3cca -->
+<!-- from WORKBOOK.md sha256:d67d48ddd1eb -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1734,8 +1741,8 @@ Steps:
 2. Choose the options. Removing the dish, or changing it for another in a single-choice course, removes its
    options. A choice that is repeated (two coffees) carries the same options each time.
 3. While a required group of a chosen dish is not complete, the button says what is missing ("Choose 1 in «Meat
-   doneness»") and tapping it points to that group. With everything complete, "Add · €16.50" adds to the set price
-   the menu's extra charges and those of the chosen options.
+   doneness»") and tapping it scrolls the sheet to that group and points to it. With everything complete, "Add ·
+   €16.50" adds to the set price the menu's extra charges and those of the chosen options.
 4. Press it: the menu goes into the check with its dishes under it and, beside each dish, its options ("Entrecôte
    (Rare, Cheese)").
 5. Send to the kitchen: each dish carries its options under it, on the screen and on paper, like a dish on its own.

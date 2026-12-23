@@ -106,6 +106,10 @@ class HubUser(UUIDModel):
     name = models.CharField(_("name"), max_length=150, blank=True)
     is_active = models.BooleanField(pgettext_lazy("person", "active"), default=True)
     created_at = models.DateTimeField(_("added at"), auto_now_add=True)
+    #: They had already entered when they left the business: listed again, they are back with what it kept of them.
+    entered_before = models.BooleanField(
+        pgettext_lazy("person", "entered before leaving"), default=False, db_default=False
+    )
     #: The role of this business they were given; none is the role of their invitation (``Membership``).
     business_role = models.ForeignKey(
         roles.BusinessRole,

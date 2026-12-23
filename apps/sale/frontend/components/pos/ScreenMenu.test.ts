@@ -5,6 +5,7 @@ import { defineComponent } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, mountSale } from '../../__tests__/mount-sale';
 import ScreenMenu from './ScreenMenu.vue';
 import source from './ScreenMenu.vue?raw';
@@ -120,5 +121,16 @@ describe('ScreenMenu', () => {
     expect(source).toMatch(
       /@media \(pointer: coarse\)\s*\{\s*\.pos-more__trigger\s*\{[^}]*min-width: 44px;[^}]*min-height: 44px;/s,
     );
+  });
+
+  it('a screen reader hears ⋮ expanded while its menu is open and collapsed once it closes', async () => {
+    const m = await mountSale(ScreenMenu, { stubs, attachTo: document.body });
+    const trigger = () => m.find('pos-screen-menu').element;
+    await expectHeard(trigger, 'aria-expanded', 'false');
+    await click(trigger());
+    await expectHeard(trigger, 'aria-expanded', 'true');
+    await click(m.find('pos-fullscreen').element);
+    await expectHeard(trigger, 'aria-expanded', 'false');
+    m.wrapper.unmount();
   });
 });

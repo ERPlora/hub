@@ -306,12 +306,14 @@ in this business." and leaves the list; whoever cannot edit records sees the lis
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
-<!-- from WORKBOOK.md sha256:b2f626b34679 -->
+<!-- from WORKBOOK.md sha256:e05423f185c4 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
 Steps:
-1. In the form, open "Hub user": "No Hub access" and the accounts with access to this business show.
+1. In the form, open "Hub user": "No Hub access" and the accounts with access to this business show, the same people
+   as **Employees › Staff**. Also the one of whoever accepted the invitation and has not come in yet: their record is
+   made ready before their first day.
 2. Choose that person's account, or "No Hub access" to unlink, and save.
 In: the active accounts with access to this business, only their identifier and their name, the same one the rest
 of the Hub calls the person by: the one in My profile or, without it, their account's, or, if they have none, what
@@ -320,7 +322,7 @@ goes before the @ of their e-mail, never the whole e-mail; they are sorted and s
 uses the same ones: it looks the account up in that list, and its confirmation card says the record and the name of
 the account being linked. An account without access to this business is checked before the card: no card shows,
 the assistant says that account has no access and nothing changes.
-Out: the link. With it, the person sees their own record (STAFF-F08) and asks for their time off
+Out: the link; the one of whoever has not come in yet is theirs from the first time they do. With it, the person sees their own record (STAFF-F08) and asks for their time off
 (STAFF-F24), and if they have no name in their profile, the faces of the till and the card of the user menu call
 them by the record's (BASE-F55). It changes no permission nor the commission: a sale counts for whoever was chosen when it was
 charged (STAFF-F21). Terminating the record frees the account.
@@ -330,7 +332,7 @@ link it at the same time; "That Hub user has no access to this business.".
 Involved: ATTENDANCE-F01, TASK-F03, BASE-F55
 
 ### STAFF-F04 Create, edit and retire a role
-<!-- from WORKBOOK.md sha256:b21fa581f3f4 -->
+<!-- from WORKBOOK.md sha256:5ebcd549c821 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Roles
@@ -346,8 +348,8 @@ records; the ones that already carry it keep it. "Members" counts only **Active*
 no permissions.
 If it fails: "A role with that name already exists." (case-insensitive), under the name, which goes as soon as
 the name is corrected and comes back if the next try is refused too; "That role does not exist in this business.",
-also from the link of a role that no longer exists, which leaves the list; whoever cannot manage the roles sees the
-list, without the window, and the notice "You do not have permission to open this.".
+also from the link of a role that no longer exists, which leaves the list; to whoever cannot manage the roles, its
+address says "No access".
 Involved: TIP-F08
 
 ### STAFF-F05 Deactivate a professional
@@ -409,13 +411,14 @@ refused whole.
 Involved: none
 
 ### STAFF-F08 See my own record and my time off
-<!-- from WORKBOOK.md sha256:7a11a1fe8362 -->
+<!-- from WORKBOOK.md sha256:ae19cb55d4f1 -->
 Status: done (server and screen)
 Actor: employee (and any person with a linked record), assistant
 Screen: Staff (own view), Time Off
 Steps:
 1. A person with their account linked to their record taps **My record** in **Staff**, or opens **Time Off**, which
-   opens on **My time off** if they cannot see the reason of the rest of the team's.
+   opens on **My time off** if they cannot see the reason of the rest of the team's. "All" or "My time off" goes in
+   the address: on reloading, going back or opening the link it stays the same.
 2. In **My record** they see their record with **their own** rate and commission (without the HR notes) and their
    own email and phone, even if they do not see the rest of the team's contact details; in **My time off**, their time
    off with its reason, and on tapping one, the time off with its reason, its notes and who approved it, in a window
@@ -613,7 +616,7 @@ is away today could not be loaded" in its place (on the **Home**, "Unavailable")
 Involved: none
 
 ### STAFF-F21 Give each professional's rate and commission
-<!-- from WORKBOOK.md sha256:bf44b7507bac -->
+<!-- from WORKBOOK.md sha256:fa49eed3c51f -->
 Status: done (server and screen)
 Actor: owner, administrator, manager (the whole team); employee (their own row of Commissions)
 Screen: Staff (Rate/h column and form), Commissions
@@ -630,7 +633,8 @@ Steps:
    due to them (sold × commission ÷ 100, rounded to the smallest unit of the business's currency, the cent
    in euros, only once per person; half a unit rounds up). At the top, the total sold and the total of
    commissions.
-4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To".
+4. For another period, choose "Yesterday", "This week", "This month" or "Custom" and set "From" and "To". The
+   period, with its days, goes in the address: on reloading, going back or opening the link it stays the same.
 5. It counts what was attributed to each person in Sales: the line they did (an appointment's, to the
    appointment's professional) or, if the line does not say who, whoever served the check. With «Me» at
    the till, that is whoever was signed in, if their account has a record in Staff; otherwise that sale
@@ -735,7 +739,7 @@ what was said better, nothing is touched and the new card shows. When a record i
 over the one that comes by its id, and the card shows that one.
 
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:1b12f75e8800 -->
+<!-- from WORKBOOK.md sha256:24f03dd8f1ec -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -761,7 +765,7 @@ over the one that comes by its id, and the card shows that one.
 | Who is away today, with the type of each time off in the language of whoever asks | see time off | F20 | `staff.time_off.today` |
 | My time off, with its reason and its notes | see time off | F08 | `staff.time_off.mine` |
 | The settings | see | F22 | `staff.settings.get` |
-| The active accounts with access to the business, for "Hub user" and for the assistant (id and name, with search or by user: the account of a record that no longer has access does not show and the screen says "No access to this business") | see the team and add or edit | F03 | `staff.account.list` |
+| The active accounts with access to the business, also those of whoever has not come in yet, for "Hub user" and for the assistant (id and name, with search or by user: the account of a record that no longer has access does not show and the screen says "No access to this business") | see the team and add or edit | F03 | `staff.account.list` |
 | The account the assistant is about to link to a record, checked before its card as the record checks it when saved (not an assistant tool) | add or edit | F01, F03 | `staff.account.check` |
 | The person the assistant is about to change, deactivate or register as a leaver, by their id or by what was said, looked up as the action looks them up and checked before its card (not an assistant tool) | edit, or deactivate and register leavers | F02, F05, F06 | `staff.member.find` |
 | The person of a new schedule or a new time-off request, by their id or by what was said, looked up the same way (not an assistant tool) | manage schedules, or time off | F13, F17 | `staff.member.holder` |

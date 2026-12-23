@@ -7,7 +7,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { createProduct, stamp } from './inventory-helpers';
+import { stamp } from './inventory-helpers';
 import { horizontalOverflow, scrolledTo } from './page-on-view';
 import { A } from './stack';
 import {
@@ -15,6 +15,7 @@ import {
   barLinkShown,
   customerOnThePage,
   forgetWebsiteAnswer,
+  menuPublished,
   menuSpecDone,
   ownerOfTheSite,
   PUBLIC_SIZES,
@@ -34,21 +35,10 @@ let owner: { context: BrowserContext; page: Page } | undefined;
 let found: Site | undefined;
 let menuId = '';
 
-async function created(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<string> {
-  const res = await api<{ id: string }>(context, A, 'POST', path, body);
-  expect(res.status, `${path}: ${JSON.stringify(res.data)}`).toBe(201);
-  return res.data.id;
-}
-
 test.beforeAll(async ({ browser }) => {
   ({ owner, found } = await ownerOfTheSite(browser, WIDE));
   const { context } = owner;
-  const lentils = await createProduct(context, { name: `E2E Lentejas ${RUN}`, sku: `E2E-WML-${RUN}`, price: 700 });
-  menuId = await created(context, '/combo/combos', { name: MENU, price: 1350, tax_category_key: 'product.generic' });
-  const course = await created(context, '/combo/groups', { combo_id: menuId, name: 'Primeros' });
-  await created(context, '/combo/options', { group_id: course, product_id: lentils.id });
-  const published = await api(context, A, 'POST', '/combo/combos/publish', { id: menuId });
-  expect(published.status, JSON.stringify(published.data)).toBe(200);
+  menuId = await menuPublished(context, MENU, RUN);
   await publishWithMenuOf(context, found, []);
   // A page an earlier spec opened kept «no menu published» for a minute.
   forgetWebsiteAnswer('menu');

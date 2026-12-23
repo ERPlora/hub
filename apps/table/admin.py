@@ -150,7 +150,7 @@ class HoldAdmin(admin.ModelAdmin):
     list_filter = ("status", "source")
     search_fields = ("label", "source_ref", "table__number")
     list_select_related = ("table",)
-    raw_id_fields = ("table",)
+    raw_id_fields = ("table", "spent_by")
     readonly_fields = AUTOMATIC
     fields = (
         "id",
@@ -163,6 +163,7 @@ class HoldAdmin(admin.ModelAdmin):
         "label",
         "customer_id",
         "status",
+        "spent_by",
         "created_at",
         "updated_at",
         "created_by",

@@ -1,5 +1,6 @@
-// The page on view: the one the router shows (never a dialog over it), what it marks, what it shows while it loads,
-// the sizes it is seen at, scrolling to what it paints again and how far it runs past its right edge.
+// The page on view: the one the router shows (never a dialog over it), the screen under its windows, what it marks,
+// what it shows while it loads, the sizes it is seen at, scrolling to what it paints again and how far it runs past
+// its right edge.
 import type { Locator, Page } from '@playwright/test';
 
 /** The three sizes the e2e looks at a screen in: a phone, a tablet and a desk. */
@@ -33,6 +34,11 @@ const OVERLAYS = 'ion-modal, ion-popover, ion-alert, ion-action-sheet, ion-loadi
 export const shown = (page: Page): Locator =>
   page.locator(`.ion-page:not(.ion-page-hidden):not(:is(${OVERLAYS}) *)`).last();
 
+/** The screen under the windows: the root outlet, which Ionic hides from a screen reader (`aria-hidden`) while a window
+ *  is up and gives back only when the last window closes. */
+export const screenOf = (page: Page): Locator =>
+  page.locator('ion-app').locator('ion-router-outlet, #ion-view-container-root').first();
+
 /** What a screen shows while it loads: a screen is measured once nothing of this is on view. */
 export const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[aria-busy="true"]', '[data-testid$="-loading"]']
   .map((selector) => `${selector}:visible`)
@@ -40,6 +46,9 @@ export const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[ari
 
 /** What the page on screen marks with this `data-testid`. */
 export const testid = (page: Page, id: string): Locator => shown(page).locator(`[data-testid="${id}"]`);
+
+/** What a selector of Ionic has chosen: its popover and its segment keep it in `value`. */
+export const chosen = (selector: Locator): Promise<unknown> => selector.evaluate((element) => (element as HTMLElement & { value?: unknown }).value);
 
 /** How many times `scrolledTo` looks again for an element the page painted again while it scrolled to it. */
 const SCROLL_REPAINTS = 10;

@@ -441,8 +441,7 @@ Entra: solo lo cambiado; el asistente nombra la regla por su código o su nombre
 tramos, su tarjeta dice cada tramo nuevo como al crearla (PRICING-F10).
 Sale: la regla y `pricing.rule.updated` (sin cambios, nada).
 Si falla: los mismos rechazos que al crear. El enlace de una regla que ya no existe dice «Esta regla de descuento no
-existe.» y deja la lista; quien no gestiona las tarifas ve la lista, sin la ventana, y el aviso
-«No tienes permiso para abrir esto.».
+existe.» y deja la lista; a quien no gestiona las tarifas, su dirección le dice «Sin acceso».
 Implicados: Inventario, Servicios, Clientes, Ventas
 
 ### PRICING-F12 Desactivar o reactivar una regla
@@ -560,7 +559,7 @@ Pasos:
 1. **Borrar** en el menú «⋮» de la fila de la tarifa o en la barra de su detalle (la papelera), en una activa o en una
    desactivada. En la tarifa general no se ofrece.
 2. Confirma «Socios VIP desaparece con todos sus precios. Las ventas ya hechas no cambian.».
-3. Desde el detalle, al borrarla se vuelve a **Tarifas**.
+3. Desde el detalle, al borrarla se vuelve a **Tarifas**, sin que el detalle llegue a decir «Esta tarifa no existe».
 Entra: la tarifa, por su id, su código o su nombre.
 Sale: la tarifa borrada con todos sus precios, en una sola operación, y `pricing.price_list.deleted` (con `id` y
 `code`). Su código queda libre para una tarifa nueva. Las ventas ya hechas no cambian: Ventas guarda el precio en su

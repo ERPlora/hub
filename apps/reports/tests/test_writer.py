@@ -86,7 +86,7 @@ def test_a_change_asks_the_model_to_start_from_the_block_s_code_and_apply_only_t
     asked = fake.sent[0]["messages"][0]["content"]
     assert asked.startswith("Calculate: Sales by day\n") and "Calculate: lowest first" not in asked
     assert "OLD" in asked and "«lowest first»" in asked
-    for said in ("Start from this code", "apply only this change", "same sources", "what it calculates", "same kind of output"):
+    for said in ("Start from this code", "apply only this change", "what it calculates", "same kind of output"):
         assert said in asked, said
 
 
@@ -122,6 +122,23 @@ def test_a_source_the_period_does_not_date_holds_every_day_and_the_code_keeps_th
     ) in " ".join(writer.WRITE.split())
     assert "Use them to name the period and to keep it in a source that has no dates of the period." in writer.WRITE
     assert "the data is already filtered by it" not in writer.WRITE
+
+
+def test_a_code_never_reaches_for_data_the_block_does_not_read_and_its_sentence_says_which():
+    """«Sales to compare with the expenses» with the sales alone: reaching for the expenses failed, and failed again
+    corrected, so the block was kept as «This block could not be calculated.»."""
+    assert (
+        "`data` holds only the sources of the request: never reach for another. If what is asked needs data that is "
+        "not in `data`, calculate with what it holds and say in the sentence which data this block does not read."
+    ) in " ".join(writer.WRITE.split())
+
+
+def test_a_change_uses_a_source_it_adds_and_keeps_all_it_does_not_touch():
+    assert "Keep the same sources" not in writer.CHANGE
+    assert (
+        "Keep what it calculates and the same kind of output (its chart or its table), and all the change does not "
+        "touch: its grouping, its figures and its texts; a source the change adds is in `data` for it."
+    ) in writer.CHANGE
 
 
 def test_the_model_marks_the_columns_of_amounts_and_percentages_of_a_table_and_keeps_them_numbers():

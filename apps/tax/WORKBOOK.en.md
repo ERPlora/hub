@@ -101,13 +101,13 @@ in Categories and Rules, so do the row actions. The app requires the permission 
 the button.
 
 ### Categories
-<!-- from WORKBOOK.md sha256:85a669fffb28 -->
+<!-- from WORKBOOK.md sha256:f3697347b4f0 -->
 Here are the tax categories your products, your services and your menus point to: their key, which never changes,
-their name and the rate charged today in your country ("21.00%", "Exempt"…). The ones of origin "System" come from
-the factory; the "Custom" ones you create with **+**, and in their row you correct their name with "Edit" or withdraw
-them with "Deactivate". The active ones show at first, and the Status filter shows the deactivated ones. Search by key
-or by name, or filter by column. While your country has no rate in force, the "Your taxes" notice shows at the top for
-whoever can manage them.
+their name and the rate charged today in your country ("21.00%", "Exempt"…). The ones of origin "System" come from the
+factory; the "Custom" ones you create with **+**, and in their row you correct their name with "Edit" or withdraw them
+with "Deactivate". The active ones show at first, and the Status filter shows the deactivated ones; on reloading or
+opening the link the chosen status stays. Search by key or by name, or filter by column. While your country has no
+rate in force, the "Your taxes" notice shows at the top for whoever can manage them.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:a7f9445f8843 -->
@@ -122,12 +122,12 @@ Row actions, only on a custom one: "Edit", which opens "Edit tax category" (the 
 Description and "Save"), and "Deactivate"; on a deactivated one, "Edit" and "Restore". A factory one has no actions.
 
 ### Rules
-<!-- from WORKBOOK.md sha256:39abc67eec94 -->
+<!-- from WORKBOOK.md sha256:a6d4e5faea7b -->
 Here is the rate of each category in each country or region and from which day it applies, with its qualification:
 subject, exempt, not subject or reverse charge. An equivalence surcharge shows right under its rule. With **+** you
 create a rule. A rule is not edited: to change a rate, tap "Set end date" on its row and create the new one from the
 next day; "Deactivate" stops applying it. At first the active ones show, and the Status filter shows the deactivated
-ones.
+ones; on reloading or opening the link the chosen status stays.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:222331651da4 -->
@@ -218,14 +218,15 @@ closes the window without saving. With the window as it opened, Back closes it w
 | TAX-F21 | Deactivate and restore a custom tax category | done |
 
 ### TAX-F01 View the tax categories
-<!-- from WORKBOOK.md sha256:3c30dc9f413b -->
+<!-- from WORKBOOK.md sha256:963c4ccdac38 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Categories
 Steps:
 1. Open **Taxes**, on the **Categories** tab.
 2. Search by key or name, or filter by Origin ("System" or "Custom"); with Status "Deactivated" (or "All") the custom
-   ones that were withdrawn show.
+   ones that were withdrawn show. The chosen status goes in the address, like the search and the filters: on reloading,
+   going back or opening the link, the list shows the same.
 3. Read the Key: it is what products and services keep and it never changes; the Name is only a label. The
    rate column says what is charged today in the business's country.
 In: nothing; it reads the categories and the rules in force today.
@@ -254,14 +255,16 @@ If it fails: a key with another shape or an empty name show below their field; a
 Involved: INVENTORY-F09
 
 ### TAX-F03 View and filter the rules
-<!-- from WORKBOOK.md sha256:fe6a8a94c391 -->
+<!-- from WORKBOOK.md sha256:d6a424686078 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Rules
 Steps:
 1. Open **Taxes**, on the **Rules** tab: the active ones show.
 2. Search by category or country, or filter by Country, Region, Category, Type or Qualification.
-3. Choose Status "Deactivated" (or "All") to see the deactivated ones; their row offers "Restore".
+3. Choose Status "Deactivated" (or "All") to see the deactivated ones; their row offers "Restore". The chosen
+   status goes in the address, like the search and the filters: on reloading, going back or opening the link, the list
+   shows the same.
 4. Recognise a component (surcharge) because it shows right under its root rule.
 In: nothing; it reads the business's rules.
 Out: nothing (read only).

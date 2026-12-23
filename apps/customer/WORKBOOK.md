@@ -635,7 +635,8 @@ Pasos:
 3. Toca la ficha: el botón pasa a enseñar su nombre y la venta recibe una COPIA de sus datos
    fiscales (nombre, NIF, dirección y país).
 4. **Quitar cliente** deja la venta sin cliente. Al cobrar, aparcar, dejar en la mesa o eliminar la
-   cuenta, Venta suelta el cliente y quita su enlace al pedido (CUSTOMER-F19).
+   cuenta, Venta suelta el cliente y quita su enlace al pedido (CUSTOMER-F19). Si la cuenta se cobra o se
+   cierra en otro dispositivo, Venta también lo suelta: la venta nueva empieza sin cliente (SALE-F17).
 5. Al recargar, recuperar una cuenta aparcada o retomar una mesa, la cuenta vuelve con su cliente:
    Venta pregunta a Clientes qué cliente tiene ese pedido.
 Entra: la búsqueda y, al elegir, la ficha completa (CUSTOMER-F30).
@@ -832,8 +833,8 @@ extremos): «Ya hay un grupo con ese nombre. Elige otro nombre.» debajo de «No
 inactivo libera su nombre, y reactivarlo con un nombre que ya tiene otro se rechaza igual. Si en «Hace
 falta una aprobación» se pulsa «Cancelar», el formulario sigue abierto con lo escrito y dice «Esto
 necesita la aprobación de un encargado.». El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
-El enlace de un grupo que ya no existe dice «Ese grupo ya no existe.» y deja la lista; quien no puede cambiar grupos
-ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
+El enlace de un grupo que ya no existe dice «Ese grupo ya no existe.» y deja la lista; a quien no puede cambiar
+grupos, su dirección le dice «Sin acceso».
 Implicados: BASE-F84
 
 ### CUSTOMER-F28 Crear, cambiar y eliminar etiquetas de clientes

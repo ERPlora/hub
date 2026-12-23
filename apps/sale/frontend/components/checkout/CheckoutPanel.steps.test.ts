@@ -1,6 +1,6 @@
 // The charge sheet with a step another app adds to it (SALE-F39; the tip of Tips is one): the step sits between the
 // amount and the tenders, what it adds is charged with the sale on its payment but apart from it (splitting, on each
-// leg), and the sheet hands the sale to the till once the step has recorded its parts. The steps are read with the sheet's other reads, and
+// leg), the till gets the sale as soon as it is charged, and the sheet is done with it once the step has recorded its parts. The steps are read with the sheet's other reads, and
 // its tenders wait for them the first time: a row that came after the keypad would push it down.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
@@ -144,28 +144,32 @@ describe('CheckoutPanel: a step of another app (SALE-F39)', () => {
     expect(s.charges()).toEqual([]);
   });
 
-  it('once charged the step records its part with the sale and this attempt’s key, and then the till gets the sale', async () => {
+  it('once charged the till gets the sale at once, the step records its part with it and this attempt’s key, and then the sheet is done', async () => {
     let recorded!: () => void;
     record.mockImplementation(() => new Promise<void>((resolve) => (recorded = resolve)));
     const s = await chargedByCard();
     expect(record).toHaveBeenCalledWith(SALE, s.body().idempotency_key, [{ position: 1, method_id: 'm-card', amount: 50 }]);
     expect(s.find('tip-row').text()).toBe('4250/0/m-card/0/1/true/me');
-    expect(s.wrapper.emitted('charged')).toBeUndefined();
+    expect(s.wrapper.emitted('charged')).toEqual([[SALE, []]]);
+    expect(s.wrapper.emitted('done')).toBeUndefined();
     expect(s.wrapper.emitted('busy')?.at(-1)).toEqual([true]);
     recorded();
     await flush();
-    expect(s.wrapper.emitted('charged')).toEqual([[SALE, []]]);
+    expect(s.wrapper.emitted('done')).toEqual([[SALE]]);
+    expect(s.wrapper.emitted('charged')).toHaveLength(1);
     expect(s.wrapper.emitted('busy')?.at(-1)).toEqual([false]);
   });
 
-  it('a step that cannot record keeps the sheet with its words and nothing to charge; «Close» hands the sale to the till', async () => {
+  it('a step that cannot record keeps the sheet with its words and nothing to charge; the till has the sale already, and «Close» is done with it', async () => {
     record.mockRejectedValue(new Error('The sale is charged, but the tip has not been saved.'));
     const s = await chargedByCard();
     expect(s.find('sale-checkout-steps-failed').text()).toContain('The sale is charged, but the tip has not been saved.');
     expect(s.find('sale-checkout-confirm').exists()).toBe(false);
-    expect(s.wrapper.emitted('charged')).toBeUndefined();
-    await click(s.find('sale-checkout-steps-close').element);
     expect(s.wrapper.emitted('charged')).toEqual([[SALE, []]]);
+    expect(s.wrapper.emitted('done')).toBeUndefined();
+    await click(s.find('sale-checkout-steps-close').element);
+    expect(s.wrapper.emitted('done')).toEqual([[SALE]]);
+    expect(s.wrapper.emitted('charged')).toHaveLength(1);
   });
 
   it('in Spanish', async () => {
@@ -226,7 +230,7 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
     await click(s.confirm());
     expect(s.body().payments).toEqual([
       { method_id: 'm-card', amount: 2000, extra: 50, extra_label: 'Tip' },
-      { method_id: 'm-cash', amount: 2250, extra: 100, extra_label: 'Tip' },
+      { method_id: 'm-cash', amount: 2250, tendered: 2350, extra: 100, extra_label: 'Tip' },
     ]);
   });
 
@@ -242,6 +246,29 @@ describe('CheckoutPanel: a step of another app while splitting the payment (SALE
       { method_id: 'm-card', amount: 2000 },
       { method_id: 'm-card', amount: 2250, extra: 100, extra_label: 'Tip' },
     ]);
+  });
+
+  it('in cash, the leg’s tip comes out of what was handed over and «Remaining» says what is still to pay (hub#4061)', async () => {
+    const s = await splitting();
+    await leg(s, 'm-cash', '2', '0');
+    expect(s.find('sale-checkout-leg').text()).toContain('€19.50');
+    expect(s.find('sale-checkout-leg').text()).toContain('+ €0.50 tip');
+    expect(s.text('sale-checkout-remaining')).toBe('Remaining €23.00');
+    await tip(0);
+    await leg(s, 'm-card');
+    expect(s.label()).toBe('Charge €43.00');
+    await click(s.confirm());
+    expect(s.body().payments).toEqual([
+      { method_id: 'm-cash', amount: 1950, tendered: 2000, extra: 50, extra_label: 'Tip' },
+      { method_id: 'm-card', amount: 2300 },
+    ]);
+  });
+
+  it('in cash with nothing typed, «Tendered» shows all that is left with the leg’s tip', async () => {
+    const s = await splitting();
+    expect(s.text('sale-checkout-tendered')).toContain('€43.00');
+    await click(s.find('sale-checkout-method-m-card').element);
+    expect(s.text('sale-checkout-tendered')).toContain('€42.50');
   });
 
   it('cash handed over beyond what is left that does not cover the leg’s tip says so over the keypad, and the leg is not taken', async () => {

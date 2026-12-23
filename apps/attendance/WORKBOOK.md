@@ -88,7 +88,8 @@ Se llega desde el menú de la app, «Registros». Una tabla de las jornadas del 
 Entrada, Salida, Pausas (min), Trabajado, Estado y Ubicación, con las acciones «Corregir» e «Historial» en
 cada fila, que nombran el día y la persona («Corregir: lun, 5 oct · Ana López»). Un empleado ve solo las suyas
 (sin la columna Persona, con «Historial»); el responsable ve las de todo el equipo, ordenables por fecha o por
-persona, con los filtros «Persona» (con buscador), «Mes» y «Estado», y encima de la tabla «Fichados ahora»:
+persona, con los filtros «Persona» (con buscador), «Mes» y «Estado», que van en la dirección como la búsqueda (al
+recargar, volver atrás o abrir el enlace siguen igual), y encima de la tabla «Fichados ahora»:
 cuántas personas tienen la jornada abierta y quiénes, desde qué hora y si están en pausa. En la barra de la tabla,
 **Descargar** (BASE-F138), cuyo CSV es el de la Inspección (ATTENDANCE-F10). En una pantalla estrecha las columnas
 salen de la tabla una a una, primero «Pausas (min)» y «Ubicación», y esperan bajo la fila,

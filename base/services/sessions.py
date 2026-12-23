@@ -298,7 +298,9 @@ def hub_user_sync(ctx: OperationContext, data: HubUserSyncIn) -> dict:
     enter: who is new is made, with the name and the email the photo says (what it leaves out stays as it was); who is
     no longer in the business keeps their name on what they signed and is no longer active: everyone the photo leaves
     out, since a business's database holds only its own people. The photo's own transaction calls it in the
-    business's database (:func:`hub_state_apply`), after the memberships changed; ``left`` is the SaaS's, unused here."""
+    business's database (:func:`hub_state_apply`), after the memberships changed. Those it just took out (``left``)
+    had entered, which is noted: once listed again they are ``returned``, and get their access back
+    (:func:`_bring_back`)."""
     internal_only(ctx)
     made = updated = 0
     listed = set()
@@ -319,7 +321,9 @@ def hub_user_sync(ctx: OperationContext, data: HubUserSyncIn) -> dict:
         username__in=listed
     )
     _keys_without_a_maker_to_the_owner(data.members)
-    return {"made": made, "updated": updated, "left": gone.update(is_active=False)}
+    HubUser.objects.filter(username__in=[username_for(account) for account in data.left]).update(entered_before=True)
+    returned = HubUser.objects.filter(username__in=listed, entered_before=True).values_list("username", flat=True)
+    return {"made": made, "updated": updated, "left": gone.update(is_active=False), "returned": list(returned)}
 
 
 def _keys_without_a_maker_to_the_owner(members: list) -> None:
@@ -331,11 +335,24 @@ def _keys_without_a_maker_to_the_owner(members: list) -> None:
 
 
 def _sync_hub_users(hub: Hub, members: list, left: list[str]) -> None:
-    """The photo's people in the business's own database (``base.hub_user.sync``), and who just left it."""
+    """The photo's people in the business's own database (``base.hub_user.sync``), and who just left it; whoever is
+    back in the business gets their access again (:func:`_bring_back`)."""
     from base.tenancy.context import use_hub
 
     with use_hub(hub):
-        hub_user_sync(system_context(Scope("host", hub.slug)), HubUserSyncIn(members=members, left=left))
+        people = hub_user_sync(system_context(Scope("host", hub.slug)), HubUserSyncIn(members=members, left=left))
+    _bring_back(hub, members, people.returned)
+
+
+def _bring_back(hub: Hub, members: list, returned: list[str]) -> None:
+    """Give the ``returned`` people of the photo the membership of ``hub`` it says: they had entered before they left, so
+    their PIN and their badge open its tills again without entering with their account first. Whoever has one already
+    keeps it (the conflicts ignored), also if they are entering with their account at this same moment."""
+    roles = {username_for(str(member.user_id)): member.role for member in members}
+    back = get_user_model().objects.filter(username__in=returned)
+    Membership.objects.bulk_create(
+        [Membership(user=user, host=hub.slug, role=roles[user.get_username()]) for user in back], ignore_conflicts=True
+    )
 
 
 # ── The sessions of a SaaS account (/internal/sessions/revoke) ───────────────────────────────────────────────────
@@ -387,7 +404,9 @@ def _apply_members(hub: Hub, members: list) -> list[str]:
     A person whose role changed has it now and keeps their sessions: the business's open apps wake after the COMMIT
     (:func:`_wake_open_apps`) and every request and live re-run reads the permissions of the new role. A person no
     longer listed loses their membership and their sessions on this business end (:func:`_end_sessions`). Nobody is
-    created: a person the Hub has not seen yet takes their role when they first enter (:func:`open_session_from_saas`).
+    created here: a person the Hub has not seen yet takes their role when they first enter
+    (:func:`open_session_from_saas`), and one who is back, once their business says they had entered
+    (:func:`_bring_back`).
     Only the copies of SaaS accounts are the photo's (``saas:<id>``): a demo's owner is not. Returns the SaaS accounts
     that left the business (their memberships gone).
     """

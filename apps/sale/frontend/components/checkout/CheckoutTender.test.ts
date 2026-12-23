@@ -19,7 +19,7 @@ import { method } from './__tests__/methods';
 const CASH = method('m-cash', 'cash', 'Cash');
 const CARD = method('m-card', 'card', 'Card');
 
-const BASE = { methods: [CASH, CARD], method: CASH, cashOff: false, splitting: false, legs: [], typed: 0, change: 0, total: 4250, remaining: 4250, block: null };
+const BASE = { methods: [CASH, CARD], method: CASH, cashOff: false, splitting: false, legs: [], typed: 0, change: 0, total: 4250, remaining: 4250, added: 0, block: null };
 
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountSale(CheckoutTender, { props: { ...BASE, ...props }, locale });

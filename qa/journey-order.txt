@@ -1,0 +1,52 @@
+# The order of a full QA pass: one block per business type, each in its own business (qa/README.md).
+
+# Restaurant business
+restaurant-new-business
+verifactu-setup
+team-access-and-devices
+restaurant-menu-setup
+restaurant-floor-and-kitchen-setup
+printing-setup
+restaurant-pricing-and-taxes
+restaurant-stock
+restaurant-catalog-maintenance
+customers-crm
+restaurant-reservations
+restaurant-lunch-service
+restaurant-service-incidents
+restaurant-refunds-and-voids
+fiscal-invoices
+restaurant-day-close
+expense-documents
+expense-bank-statement
+reports-notebook
+team-attendance
+tasks-and-projects
+whatsapp-inbox
+email-inbox
+automations
+platform-tour
+platform-settings-and-data
+platform-system-and-files
+platform-api-keys
+public-website
+chat
+assistant
+demo-platform-check
+
+# Hair salon business
+salon-setup
+salon-team-and-schedules
+salon-appointments-day
+salon-online-booking
+salon-packages
+whatsapp-bookings
+platform-apps
+staff-restore-business
+
+# Invoicing business
+invoicing-new-business
+
+# Distribution business
+distribution-new-business
+distribution-sales-rep-day

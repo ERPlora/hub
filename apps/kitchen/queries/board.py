@@ -25,8 +25,10 @@ def _cooking_order(view: TicketView):
     return (PRIORITY_RANK.get(view.priority, 2), view.received_at, view.id)
 
 
-def _chips(views: list[TicketView], stations: dict[UUID, Station]) -> list[dict]:
+def _chips(views: list[TicketView], stations: dict[UUID, Station], scope) -> list[dict]:
     ids = {item.station_id for view in views for item in view.live_items}
+    if scope is not ALL:
+        ids.add(scope)
     known = sorted(
         (
             stations[station_id]
@@ -87,7 +89,7 @@ def board(ctx: OperationContext, params: BoardIn) -> dict:
         "ready": [ticket_out(view, stations) for view in ready[:BOARD_CAP]],
         "cooking_count": len(cooking),
         "ready_count": len(ready),
-        "stations": _chips(views, stations),
+        "stations": _chips(views, stations, scope),
         "truncated": len(cooking) > BOARD_CAP or len(ready) > BOARD_CAP,
     }
 

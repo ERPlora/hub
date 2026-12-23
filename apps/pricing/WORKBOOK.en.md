@@ -445,7 +445,7 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, **Cr
 Involved: Inventory, Services, Customers
 
 ### PRICING-F11 Edit a rule
-<!-- from WORKBOOK.md sha256:21cceda1e93e -->
+<!-- from WORKBOOK.md sha256:d6a4fd481650 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists (Discounts tab)
@@ -458,8 +458,7 @@ off ("the coffee discount") and offers to change it, without creating another on
 if it changes the tiers, its card says each new tier as when creating it (PRICING-F10).
 Out: the rule and `pricing.rule.updated` (without changes, nothing).
 If it fails: the same refusals as when creating. The link of a rule that no longer exists says "This discount rule
-does not exist." and leaves the list; whoever does not manage the price lists sees the list, without the window, and the
-notice "You do not have permission to open this.".
+does not exist." and leaves the list; to whoever does not manage the price lists, its address says "No access".
 Involved: Inventory, Services, Customers, Sales
 
 ### PRICING-F12 Deactivate or reactivate a rule
@@ -575,7 +574,7 @@ service an earlier recovery brought back before this rule does not keep it, and 
 Involved: BASE-F114, INVENTORY-F01, INVENTORY-F34, PRICING-F07, PRICING-F14, SERVICE-F01
 
 ### PRICING-F16 Delete a price list
-<!-- from WORKBOOK.md sha256:32b588f138d2 -->
+<!-- from WORKBOOK.md sha256:fe797c22adf9 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists, Price list (detail)
@@ -584,7 +583,7 @@ Steps:
    deactivated one.
    It is not offered on the general price list.
 2. Confirm "VIP members disappears with all its prices. Sales already made do not change.".
-3. From the detail, deleting it goes back to **Price Lists**.
+3. From the detail, deleting it goes back to **Price Lists**, without the detail ever saying "This price list does not exist".
 In: the price list, by its id, its code or its name.
 Out: the price list deleted with all its prices, in a single operation, and `pricing.price_list.deleted` (with `id` and
 `code`). Its code is free for a new price list. Sales already made do not change: Sales keeps the price on its line
