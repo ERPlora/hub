@@ -12,6 +12,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
+import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { usePhrasing } from '../composables/usePhrasing';
 import type { ValueOption } from '../lib/choices';
 import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
@@ -91,12 +92,12 @@ function type(index: number, text: string): void {
 }
 
 function unpill(index: number): void {
-  send(segments.value.filter((_, i) => i !== index));
+  send(withoutRow(segments.value, index));
 }
 
 async function insert(): Promise<void> {
   const path = await props.pick();
-  if (path) send(choosing.value ? [{ kind: 'field', path }] : [...segments.value, { kind: 'field', path }]);
+  if (path) send(choosing.value ? [{ kind: 'field', path }] : withRow(segments.value, { kind: 'field', path }));
 }
 </script>
 

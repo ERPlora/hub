@@ -85,7 +85,7 @@ export async function shots(page: Page, flow: string, ready: () => Promise<void>
 /** A reservation taken through the API (the form is the first test's), on the day and at the time of `when`, with the
  *  run's tag. */
 export async function bookByApi(context: BrowserContext, guest: string, when: WallTime, more: Record<string, unknown> = {}) {
-  return post<{ id: string; status: string }>(context, '/reservation/reservations', {
+  return post<{ id: string; status: string; date: string }>(context, '/reservation/reservations', {
     guest_name: guest,
     guest_phone: `6${String(Date.now()).slice(-8)}`,
     date: when.date,

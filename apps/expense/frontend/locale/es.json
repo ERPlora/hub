@@ -99,6 +99,7 @@
       "existing": "Ese fichero ya estaba subido",
       "openExisting": "Abrir el gasto",
       "failed": "No se pudo subir {name}",
+      "tooLarge": "El archivo pasa de 25 MB",
       "retry": "Reintentar"
     },
     "document": {

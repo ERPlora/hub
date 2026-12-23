@@ -6,8 +6,9 @@ export type DisplayView = 'tickets' | 'ready' | 'allday';
 // The bar of the kitchen display, sticky while the board scrolls: the views, «Full screen» and the stations.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
+import { useChosenInView } from '../composables/useChosenInView';
 import type { StationChipOut } from '../operations/board';
 
 const VIEWS: readonly DisplayView[] = ['tickets', 'ready', 'allday'];
@@ -30,6 +31,13 @@ const emit = defineEmits<{
 }>();
 
 const showStations = computed(() => props.stations.length > 1 || props.station !== '');
+
+// The device remembers its station, and the stations arrive with the board, after the row.
+const row = useTemplateRef<InstanceType<typeof IonSegment>>('row');
+useChosenInView(
+  computed(() => (row.value?.$el as HTMLElement | undefined) ?? null),
+  computed(() => props.stations.map((chip) => chip.id ?? 'none')),
+);
 
 function onView(event: CustomEvent<{ value?: string | number }>): void {
   const value = String(event.detail.value ?? 'tickets') as DisplayView;
@@ -101,6 +109,7 @@ function onStation(event: CustomEvent<{ value?: string | number }>): void {
     </div>
     <ion-segment
       v-if="showStations"
+      ref="row"
       class="ep-order-board-bar__stations"
       data-testid="kitchen-display-stations"
       scrollable

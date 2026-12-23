@@ -51,7 +51,7 @@ System's
 against what the plan includes and, like Google Workspace, the yellow notice at 80 % and the red one when full.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:bab825960dba -->
+<!-- from WORKBOOK.md sha256:7bc2a1f662bd -->
 
 - You come in with your ERPlora account; the Hub has no sign-in of its own. On a shared till, after that, each
   person enters with their PIN or their badge.
@@ -61,7 +61,8 @@ against what the plan includes and, like Google Workspace, the yellow notice at 
 - The example app (Demo) shows in the menu, in "My apps" and with an example step, panel and counter on
   the Home only in development, in the tests and in a demo business: never in a customer's.
 - A double tap on a button or on a row's action (on a tablet a tap often repeats) does the action once and shows no
-  error notice; if the action says it went well, it says so once.
+  error notice; if the action says it went well, it says so once. So does the button that adds or removes a row of a
+  form not saved yet (a payment of a split, an interval of a day's hours): it adds or removes one.
 - If the first tap changes what is under the finger (a window that shrinks, a list that moves the next row up, a
   button that now asks to be pressed again, such as "Close anyway" or "Tap again to delete"), the second tap of a
   double tap does not reach what is left underneath: that confirmation takes a tap of its own. Two taps in a row on the
@@ -4059,14 +4060,14 @@ example) comes out in its words.
 Involved: ONLINE_ORDER-F02, ONLINE_ORDER-F12, COMBO-F18, WEBSITE-F09, CHAT-F04, BASE-F112
 
 ### BASE-F142 Choose where a file comes from on Android
-<!-- from WORKBOOK.md sha256:bf33f7764797 -->
+<!-- from WORKBOOK.md sha256:7fb9684a5348 -->
 Status: done
 Actor: whoever attaches, uploads or imports a file on a screen of the Hub
 Screen: every button that attaches, uploads or imports a file, in the ERPlora app or in Chrome on Android
 Steps:
   1. On pressing attach, upload or import, a sheet opens from the bottom with what the button does ("Attach", "Import")
-     and what that field takes, each option with its icon and its words: "Take photo" (the camera; not in the app,
-     because there it would open the photos), "Photos" (Android's photo picker), "Hub files" (what is already uploaded
+     and what that field takes, each option with its icon and its words: "Take photo" (the device's camera, in the
+     app too), "Photos" (Android's photo picker), "Hub files" (what is already uploaded
      to Files) and "Device files", which has under it "Opens full screen. Use Back to return without choosing.". A field
      that takes no images (an Excel, a CSV, a certificate) offers no camera nor photos. "Hub files" only shows to
      whoever may see the business's files, and never when uploading on the Files screen itself.
@@ -4078,8 +4079,9 @@ Steps:
      does not take shows dimmed and cannot be chosen. Tapping a file closes the window and the file is in the field as
      if it came from the device.
   4. The sheet closes with "Cancel", tapping outside or with Back, and the window, with its ✕, tapping outside or with
-     Back: it goes back to the same screen, without leaving it. If the field only has one option left, there is no
-     sheet: that one opens.
+     Back: it goes back to the same screen, without leaving it. If the button is in a window (a service's or a
+     product's), that window stays open, with what was typed and without asking anything, when an option is chosen and
+     when the sheet or the window is closed. If the field only has one option left, there is no sheet: that one opens.
   5. On a computer or an iPhone there is no sheet: the button opens the system's file picker, as always.
 In: what the field takes (its types and whether it takes several) and, in "Hub files", the business's files.
 Out: the file or files chosen, in the field that asked for them; nothing is uploaded or saved until the screen does it as

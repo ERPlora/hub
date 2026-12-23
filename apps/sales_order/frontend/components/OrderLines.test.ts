@@ -1,16 +1,17 @@
 import { DecimalInput, QuantityStepper } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { useOrderDraft } from '../composables/useOrderDraft';
 import { COLA, flush, LOIN, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
 import OrderLines from './OrderLines.vue';
 
-async function setup(locale: 'en' | 'es' = 'es') {
+async function setup(locale: 'en' | 'es' = 'es', attachTo?: HTMLElement) {
   const draft = useOrderDraft('2026-12-10');
   draft.setBoxes(productRow(), 10);
   draft.setBoxes(COLA, 4);
   draft.setBoxes(LOIN, 2);
-  const m = await mountSalesOrder(OrderLines, { props: { draft }, locale });
+  const m = await mountSalesOrder(OrderLines, { props: { draft }, locale, attachTo });
   await m.live();
   await flush();
   const said = (testid: string) => m.find(testid).text().replace(/\s+/g, ' ');
@@ -51,6 +52,15 @@ describe('OrderLines (SALES_ORDER-F04)', () => {
     await flush();
     expect(field.props('errorText')).toBe('Escribe un descuento de 0 a 100, con dos decimales como mucho');
     expect(s.draft.linesIn()[0].discount).toBe('5');
+  });
+
+  it('a screen reader hears the tag expanded while the discount of its line is open', async () => {
+    const s = await setup('es', document.body);
+    const tag = () => s.find('sales-order-line-p1-discount').element;
+    await expectHeard(tag, 'aria-expanded', 'false');
+    await s.find('sales-order-line-p1-discount').trigger('click');
+    await expectHeard(tag, 'aria-expanded', 'true');
+    s.wrapper.unmount();
   });
 
   it('says a discount with three decimals is refused for its decimals', async () => {

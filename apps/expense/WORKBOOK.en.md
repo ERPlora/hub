@@ -779,7 +779,7 @@ If it fails: a statement that no longer exists, "This statement no longer exists
 Involved: EXPENSE-F20
 
 ### EXPENSE-F27 Read a statement in PDF or a photo
-<!-- from WORKBOOK.md sha256:9ce13e4c970f -->
+<!-- from WORKBOOK.md sha256:f11b4b2a0f8d -->
 Status: done
 Actor: owner, administrator; the system
 Screen: Statements
@@ -798,7 +798,8 @@ If it fails: the statement stays "Not read", with its reason and without any cha
 (a very long statement, which is uploaded in parts or in Excel), no charges were found, the month's messages are used
 up, the file cannot be read or is too large, or the assistant did not answer after three sends. A file that is not a
 PDF or an image: "A statement is read from a PDF or a photo; an Excel or a CSV is imported as it is". The same file
-again gives the statement it already is.
+again gives the statement it already is. A file over 25 MB: "That file weighs more than 25 MB", and it is not
+uploaded.
 Involved: EXPENSE-F03, EXPENSE-F20, EXPENSE-F22
 
 ### EXPENSE-F28 Link a charge with an expense already in Expenses

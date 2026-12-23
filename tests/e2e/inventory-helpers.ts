@@ -5,6 +5,7 @@ import { type BrowserContext, expect, type Locator, type Page } from '@playwrigh
 
 import { capture, shot } from './captures';
 import { api } from './hub-api';
+import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -166,6 +167,15 @@ export const productRow = (page: Page, sku: string): Locator =>
 /** The product's row by its id, whatever columns the width leaves in the table (on a phone the SKU waits under it). */
 export const productRowById = (page: Page, productId: string): Locator =>
   shown(page).locator(`[data-testid=inventory-products-row][data-id="${productId}"]`);
+
+/** «New product» tapped open over the products list, as on a touch screen, with `name` typed. */
+export async function newProductWindow(page: Page, name: string): Promise<Locator> {
+  await login(page, A, '/inventory/products');
+  await productsReady(page);
+  const form = await presentedDialog(page, 'inventory-product-form', () => shown(page).locator('[data-testid=inventory-products-add]').tap());
+  await form.locator('[data-testid=inventory-product-name] input').fill(name);
+  return form;
+}
 
 /** Narrows the products list to `text` with its search box. */
 export async function searchProducts(page: Page, text: string): Promise<void> {

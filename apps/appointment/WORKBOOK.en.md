@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:fbef637aeb32 -->
+<!-- from WORKBOOK.md sha256:631e078dc3c4 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
@@ -149,7 +149,7 @@ the view and **Day · Week** go in the address too.
   not apply and are hidden; tapping **N to confirm** again or **Back to the agenda** brings the day back. With none:
   "No appointments left to confirm.".
 - **Add appointment** button → **New appointment**, a wide panel in two columns (on a phone, the whole screen in
-  one column, with Professional and Day side by side). On the left, who and what: Customer (search "Search by name,
+  one column). On the left, who and what: Customer (search "Search by name,
   phone, email…"; if they are not there, **+ New customer** creates them with name and phone without leaving),
   Services (one or more, in order, with their **Total**), Professional (only those who perform all those services)
   and, folded until asked for, Notes for the customer and Internal notes. On the right, when: Day, "Duration (min)"

@@ -2,9 +2,10 @@
 // sheet written without any template is saved as one, with its name, its logo and its colour, and takes it; the next quote
 // and the next invoice start with its texts and show its look; another one is chosen in the bar on a desktop and in «⋮» on
 // a tablet and a phone, and only the look changes; the PDF prints it; what the server refuses is said under its field, and a
-// reason already corrected stays gone when Save stops on a colour that is none.
+// reason already corrected stays gone when Save stops on a colour that is none; on an Android tablet, the logo taken from
+// «Photos» leaves the window open with what was typed, asking nothing.
 // What the run makes is deleted.
-// flow: INVOICE-F39, INVOICE-F36, INVOICE-F38, INVOICE-F33
+// flow: INVOICE-F39, INVOICE-F36, INVOICE-F38, INVOICE-F33, BASE-F142
 import { readFileSync } from 'node:fs';
 
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -17,10 +18,12 @@ import { login } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
+import { androidTablet } from './screen';
 import { A } from './stack';
 import { a4, cleanInvoices, fillCompanyInvoice, issueSheet, openDialog, pickInMenu, readyToInvoice, testImage } from './invoice-helpers';
 import { stamp } from './sale-helpers';
 import { compactBar, pressBarAction } from './topbar';
+import { noQuestion } from './unsaved-back-helpers';
 
 const RUN = stamp();
 const CUSTOMER = `e2e Modelos ${RUN}`;
@@ -262,4 +265,32 @@ test('INVOICE-F39: what the server refuses is said under its field, and an emplo
   await chooseTemplate(employee, WEDDINGS);
   await showsLook(shown(employee), BLUE, true);
   await context.close();
+});
+
+test('INVOICE-F39 on an Android tablet: the logo from «Photos» stays in the window with its name, asking nothing', async ({ browser }) => {
+  const context = await androidTablet(browser);
+  const page = await context.newPage();
+  try {
+    await login(page, A, '/invoice/quotes');
+    await newSheet(page, 'quote');
+    const dialog = await saveAsTemplate(page);
+    await dialog.locator('[data-testid=invoice-template-name] input').fill(WEDDINGS);
+    const address = page.url();
+    await dialog.locator('[data-testid=template-logo-choose]').tap();
+    const sheet = page.locator('ion-modal[data-testid="template-logo-file-sheet"]:not(.overlay-hidden)');
+    await expect(sheet).toBeVisible();
+    expect(new URL(page.url()).searchParams.get('attach')).toBe('1');
+
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), sheet.locator('[data-testid=template-logo-file-option-photos]').tap()]);
+    await chooser.setFiles({ name: 'logo.png', mimeType: 'image/png', buffer: await testImage(page, { width: 300, height: 300 }) });
+
+    await expect.poll(() => new URL(page.url()).searchParams.get('attach')).toBeNull();
+    await noQuestion(page);
+    await expect(dialog).toBeVisible();
+    expect(page.url()).toBe(address);
+    await expect(dialog.locator('[data-testid=invoice-template-name] input')).toHaveValue(WEDDINGS);
+    await expect(dialog.locator('[data-testid=template-logo-image]')).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });
