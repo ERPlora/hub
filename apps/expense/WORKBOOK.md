@@ -758,7 +758,7 @@ Si falla: el extracto queda «No leído», con su motivo y sin ningún cargo: la
 largo, que se sube por partes o en Excel), no se encontraron cargos, los mensajes del mes están gastados, el archivo no
 se puede leer o es demasiado grande, o el asistente no contestó tras tres envíos. Un fichero que no es PDF ni imagen:
 «Un extracto se lee de un PDF o una foto; un Excel o un CSV se importa tal cual». El mismo fichero otra vez da el
-extracto que ya existe.
+extracto que ya existe. Un fichero de más de 25 MB: «El archivo pasa de 25 MB», y no se sube.
 Implicados: EXPENSE-F03, EXPENSE-F20, EXPENSE-F22
 
 ### EXPENSE-F28 Vincular un cargo con un gasto que ya está en Gastos

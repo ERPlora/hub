@@ -99,6 +99,7 @@
       "existing": "That file was already uploaded",
       "openExisting": "Open expense",
       "failed": "Could not upload {name}",
+      "tooLarge": "That file weighs more than 25 MB",
       "retry": "Retry"
     },
     "document": {
