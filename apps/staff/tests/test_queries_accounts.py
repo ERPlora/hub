@@ -122,13 +122,15 @@ def test_the_account_a_record_would_hang_from_is_checked_for_whoever_adds_or_edi
 def test_an_account_whose_only_name_is_its_staff_record_is_named_by_it(make_user):
     """erplora.com names an account without a name by its address; the record the business linked to it names that
     person on the PIN pad and in Employees, and so here too."""
-    owner = make_user("saas:1", host=A.key, role="hub_owner", first_name="irene+qa@example.com")
-    owner.email = "irene+qa@example.com"
+    owner = make_user("saas:1", host=A.key, role="hub_owner", first_name="zoe+qa@example.com")
+    owner.email = "zoe+qa@example.com"
     owner.save()
     person = ensure_hub_user(owner)
     Member.objects.create(first_name="Irene", last_name="Propietaria", user=person)
     Member.objects.create(first_name="Gone", last_name="Record", user=person, status=TERMINATED)
+    make_user("saas:2", host=A.key, role="hub_employee", first_name="Marta")
 
-    assert [row.name for row in accounts().rows] == ["Irene Propietaria"]
+    # Sorted by the names they show, as a colleague reads them.
+    assert [row.name for row in accounts().rows] == ["Irene Propietaria", "Marta"]
     assert [row.user_id for row in accounts(search="Propietaria").rows] == [person.id]
     assert get("staff.account.check")(ctx_for(), AccountCheckIn(user_id=person.id)).name == "Irene Propietaria"

@@ -171,14 +171,17 @@ class TestWhoApproves:
         zeta = make_user("saas:7", host=A.key, role=Membership.Role.OWNER, first_name="zeta.qa", email="zeta.qa@example.com")
         with_pin(zeta, "9071")
         staff_record(zeta, "Zeta", "Propietaria")
+        staff_record(ana)  # who asks for it is named as their face would be too
         asks = OperationContext(scope=A, actor=ana, permissions=frozenset({VIEW_HOME}), request=rf.post("/"))
         face = get_operation("base.approval.approvers")(asks, ApproversIn(operation=APPROVABLE)).people[0]
 
         given = ApprovalIn(operation=APPROVABLE, fingerprint="0" * 64, person=face.id, pin="9071")
         answer = get_operation("base.approval.approve")(asks, given)
 
-        said = (face.name, answer.approver, Approval.objects.get().approved_by_name)
+        approval = Approval.objects.get()
+        said = (face.name, answer.approver, approval.approved_by_name)
         assert said == ("Zeta Propietaria",) * 3
+        assert approval.requested_by_name == "Ana Estilista QA"
 
 
 class TestTheUserMenuCard:
@@ -244,19 +247,6 @@ class TestWhoActed:
         staff_record(ana)
 
         assert [actor_name(ana), actor_name(olga)] == ["Ana Estilista QA", "Olga Ruiz"]
-
-    def test_the_approval_names_who_asked_for_it_by_their_staff_record(self, monkeypatch, rf, ana, make_user):
-        monkeypatch.setattr(apps.get_app_config("base"), "approvals", {APPROVABLE: "Change the PIN pad"}, raising=False)
-        zeta = make_user("saas:7", host=A.key, role=Membership.Role.OWNER, first_name="Zeta", email="zeta.qa@example.com")
-        with_pin(zeta, "9071")
-        staff_record(ana)
-        asks = OperationContext(scope=A, actor=ana, permissions=frozenset({VIEW_HOME}), request=rf.post("/"))
-        face = get_operation("base.approval.approvers")(asks, ApproversIn(operation=APPROVABLE)).people[0]
-
-        given = ApprovalIn(operation=APPROVABLE, fingerprint="0" * 64, person=face.id, pin="9071")
-        get_operation("base.approval.approve")(asks, given)
-
-        assert Approval.objects.get().requested_by_name == "Ana Estilista QA"
 
     def test_a_name_of_their_own_in_my_profile_signs_what_they_do(self, ana, olga):
         Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
