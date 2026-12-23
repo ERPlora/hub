@@ -144,9 +144,9 @@ empleado ve la lista.
 Tabla con buscador «Buscar código o nombre…», columnas **Nombre, Código, Color** y **Activo** (Sí /
 No, filtro de lista; Código, Nombre y Color se filtran por «contiene»; los filtros, tras el embudo de la
 barra); orden por cualquier columna, 50 por página. Los contadores de tareas de un proyecto cuentan solo las que quien mira puede ver. **+** abre **Nuevo proyecto**:
-**Código** (obligatorio, único: «q3-audit»), **Nombre** (obligatorio) y **Color** (opcional,
-#RRGGBB). Acción de fila **Abrir**; pulsar la fila hace lo mismo. Crear, editar y borrar es del
-responsable; el empleado ve la lista.
+**Código** (obligatorio, único: «q3-audit»), **Nombre** (obligatorio) y **Color** (opcional, #RRGGBB).
+Acción de fila **Abrir**; pulsar la fila hace lo mismo. Crear, editar y borrar es del responsable; el
+empleado ve la lista.
 
 #### Proyecto (hoja)
 **Nombre** con su color, **Activo / Inactivo** y el **Código**; **Nombre** y **Color** editables con

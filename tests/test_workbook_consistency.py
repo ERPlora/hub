@@ -4,7 +4,8 @@ Its table of flows lists exactly the flows that have a section, a flow never cit
 does not exist, and a flow that says nothing else is involved is not cited by another one. The flows are read as the
 help window and the QA coverage read them (``workbook_help``), from the Spanish source and from its English
 translation, each with its own words. What names a flow of another repository is left alone: this repository cannot
-know whether it still exists.
+know whether it still exists. And no line starts with a hash and no space after it: the documentation would show it as
+a heading.
 """
 
 import re
@@ -17,6 +18,7 @@ from base.catalog.workbooks import WORKBOOK, WORKBOOK_EN, user_part, workbook_co
 from base.qa_coverage import workbooks
 from base.workbook_help import flow_fields, words
 from base.workbook_sections import prose_lines
+from live.markdown import render_markdown
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE, TRANSLATION = "es", "en"  # the languages of WORKBOOK.md and of WORKBOOK.en.md
@@ -25,14 +27,18 @@ ROW = re.compile(r"^\|\s*([A-Z][A-Z0-9_]*-F\d+)\s*\|")
 CITED = re.compile(r"([A-Z][A-Z0-9_]*-)?(F\d+)")
 #: How each language says that nothing else is involved.
 NOTHING_ELSE = {SOURCE: ("ninguno", "ninguna otra app"), TRANSLATION: ("none", "no other app")}
+#: Hashes at the start of a line with no space after them. CommonMark leaves ``#RRGGBB).`` as text, but Python-Markdown,
+#: which renders the documentation and the help window, shows it as a heading.
+UNSPACED_HEADING = re.compile(r"#+[^#\s]")
 #: What a problem says, by its kind.
 SAYS = {
     "unlisted": "{} has a section and no row in the flows table",
     "unwritten": "{} is in the flows table and has no section",
     "unknown": "{} cites {}, which no WORKBOOK of this repository has",
     "uncited": "{} says that nothing else is involved, but {} {} it",
+    "unspaced": "line {} starts with a hash and no space, which the documentation shows as a heading: {}",
 }
-#: A problem: the file, its kind, the flow it is about and the flow or flows it names.
+#: A problem: the file, its kind, the flow (or line) it is about and the flow or flows (or the line) it names.
 Problem = tuple[str, str, str, str]
 
 
@@ -48,6 +54,7 @@ def problems(root: Path) -> list[Problem]:
             found += _table_problems(root, path, flows, table)
             found += _unknown_problems(root, path, flows, known, prefixes)
             found += _uncited_problems(root, path, flows, book, language)
+            found += _unspaced_problems(root, path)
     return found
 
 
@@ -91,6 +98,16 @@ def _cited(value: str) -> list[str]:
 
 def _file(root: Path, path: Path) -> str:
     return str(path.relative_to(root))
+
+
+def _unspaced_problems(root: Path, path: Path) -> list[Problem]:
+    """Each line of the file outside its code blocks that starts with a hash and no space after it."""
+    text = path.read_text(encoding="utf-8")
+    return [
+        (_file(root, path), "unspaced", str(number), line)
+        for number, line in prose_lines(text)
+        if UNSPACED_HEADING.match(line)
+    ]
 
 
 def _table_problems(root: Path, path: Path, flows: dict[str, str], table: set[str]) -> list[Problem]:
@@ -347,6 +364,33 @@ def test_a_citation_that_is_not_returned_is_not_a_problem(tree):
 
 def test_a_flow_written_for_who_maintains_the_module_is_not_read(tree):
     assert "THING-F08" not in {flow for _file, _kind, flow, _other in problems(tree)}
+
+
+def test_a_line_that_starts_with_a_hash_and_no_space_is_a_problem(tree):
+    write(tree, THING, SPANISH.replace("Guarda cosas.", "Guarda cosas de un color\n#RRGGBB."), ENGLISH)
+    write(tree, "base", BASE, BASE_EN.replace("## Flows\n\n", "## Flows\n\n##2 of them\n\n"))
+    assert [said(problem) for problem in problems(tree) if problem[1] == "unspaced"] == [
+        f"{THING}/{WORKBOOK}: line 6 starts with a hash and no space, which the documentation shows as a heading: "
+        "#RRGGBB.",
+        f"base/{WORKBOOK_EN}: line 3 starts with a hash and no space, which the documentation shows as a heading: "
+        "##2 of them",
+    ]
+
+
+def test_a_written_heading_a_hash_inside_a_line_and_code_are_not_a_problem(tree):
+    code = "Guarda cosas.\n\n```bash\n#!/bin/sh\n```\n\nEn C# y en F#, #1 de la lista."
+    write(tree, THING, SPANISH.replace("Guarda cosas.", code), ENGLISH)
+    assert problem_kinds(tree, "unspaced") == []
+
+
+@pytest.mark.parametrize(
+    ("line", "flagged"),
+    [("#RRGGBB).", True), ("##2 of them", True), ("# Written", False), (" #indented", False), ("C# and F#", False)],
+)
+def test_what_is_a_problem_is_what_the_documentation_shows_as_a_heading_not_written_as_one(line, flagged):
+    shown = "<h" in render_markdown(f"Some words\n{line}")
+    written = line.startswith("# ")
+    assert (UNSPACED_HEADING.match(line) is not None, shown and not written) == (flagged, flagged)
 
 
 def test_every_workbook_of_the_hub_agrees_with_itself():
