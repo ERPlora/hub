@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The sheet's own «⋮» on a desktop and a tablet (INVOICE-F39). On a phone the bar's «⋮» is the only one, and this is its
 // row «Save as template».
-import { HubIcon, TopbarButton, useNarrowPage } from '@erplora/ui/shell';
+import { HubIcon, TopbarButton, useNarrowPage, vNativeAria } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -24,9 +24,9 @@ const expanded = computed(() => props.menu.open.value && props.menu.kind.value =
   />
   <ion-button
     v-else-if="!phone && menu.offersMore.value"
+    v-native-aria="{ 'aria-expanded': expanded ? 'true' : 'false' }"
     fill="clear"
     aria-haspopup="menu"
-    :aria-expanded="expanded ? 'true' : 'false'"
     :aria-label="$t('invoice.sheet.menu.sheet')"
     :title="$t('invoice.sheet.menu.sheet')"
     data-testid="sheet-more"

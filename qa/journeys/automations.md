@@ -15,26 +15,26 @@ Para qué: montar automatizaciones desde la galería, desde cero o pidiéndosela
 
 1. FLOW-F01 — Automatizaciones.
 2. FLOW-F08 — la guía.
-3. FLOW-F02 — las automatizaciones, buscadas y ordenadas; una, abierta desde el enlace que se copió de ella.
-4. FLOW-F04 — una automatización desde una tarjeta de la galería.
-5. FLOW-F05 — se llega a una tarjeta desde un enlace guardado.
-6. FLOW-F09 — una automatización desde cero: felicitar a los clientes por su cumpleaños.
-7. FLOW-F10 — arranca cada día a las 10:00.
-8. FLOW-F11 — sus pasos, en orden.
-9. FLOW-F25 — un paso «Solo si…» y otro «Si falla, sigue».
-10. FLOW-F31 — el mensaje al cliente.
-11. FLOW-F32 — una foto en la cabecera del WhatsApp.
-12. FLOW-F26 — un secreto para otro sistema.
-13. FLOW-F27 — la llamada a ese sistema.
-14. FLOW-F28 — antes de mandarlo, se pregunta al responsable.
-15. FLOW-F37 — un paso que se le pide al asistente.
-16. FLOW-F12 — sus permisos.
-17. FLOW-F13 — una prueba que no hace nada.
-18. FLOW-F14 — guardada y encendida.
-19. FLOW-F15 — ejecutada a mano.
-20. FLOW-F29 — el responsable contesta lo que pregunta.
-21. FLOW-F16 — qué hizo y por qué falló.
-22. FLOW-F24 — reanudada desde el paso que falló.
+3. FLOW-F04 — una automatización desde una tarjeta de la galería.
+4. FLOW-F05 — se llega a una tarjeta desde un enlace guardado.
+5. FLOW-F09 — una automatización desde cero: felicitar a los clientes por su cumpleaños.
+6. FLOW-F10 — arranca cada día a las 10:00.
+7. FLOW-F11 — sus pasos, en orden.
+8. FLOW-F25 — un paso «Solo si…» y otro «Si falla, sigue».
+9. FLOW-F31 — el mensaje al cliente.
+10. FLOW-F32 — una foto en la cabecera del WhatsApp.
+11. FLOW-F26 — un secreto para otro sistema.
+12. FLOW-F27 — la llamada a ese sistema.
+13. FLOW-F28 — antes de mandarlo, se pregunta al responsable.
+14. FLOW-F37 — un paso que se le pide al asistente.
+15. FLOW-F12 — sus permisos.
+16. FLOW-F13 — una prueba que no hace nada.
+17. FLOW-F14 — guardada y encendida.
+18. FLOW-F15 — ejecutada a mano.
+19. FLOW-F29 — el responsable contesta lo que pregunta.
+20. FLOW-F16 — qué hizo y por qué falló.
+21. FLOW-F24 — reanudada desde el paso que falló.
+22. FLOW-F02 — las automatizaciones, buscadas y ordenadas; una, abierta desde el enlace que se copió de ella.
 23. FLOW-F03 — varias, pausadas desde la lista.
 24. FLOW-F06 — una copia.
 25. FLOW-F07 — la copia, borrada.

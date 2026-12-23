@@ -8,7 +8,7 @@
 // open. A row is an Ionic button whose native control announces unavailability without swallowing the
 // tap, so the catalogue can explain it.
 import { useLive } from '@erplora/ui/sdk';
-import { HubIcon, useSystemBack } from '@erplora/ui/shell';
+import { HubIcon, useSystemBack, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonList, IonSearchbar, IonSpinner } from '@ionic/vue';
 import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
 
@@ -17,7 +17,6 @@ import type { ServiceSaleOut } from '../../../../service/frontend/operations/cat
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useSearchbarName } from '../../composables/useSearchbarName';
 import { useLocale, useT } from '../../composables/useT';
-import { useNativeAriaDisabled } from '../../lib/ariaDisabled';
 import { formatMoney, perUnitPrice, useBusinessMoney } from '../../lib/format';
 import ServiceSearchResults from './ServiceSearchResults.vue';
 
@@ -44,8 +43,6 @@ const rows = computed(() => data.value?.rows ?? []);
 /** The services found for what is typed; `undefined` until Services answers. */
 const servicesFound = shallowRef<number | undefined>(undefined);
 const nothingFound = computed(() => !rows.value.length && (!props.withServices || servicesFound.value === 0));
-const search = useTemplateRef<HTMLElement>('search');
-useNativeAriaDisabled(() => search.value);
 
 /** Under the name: «Sold out», why it cannot be sold, or its SKU. */
 function note(item: ProductOut): string {
@@ -64,7 +61,6 @@ useSearchbarName(bar, () => t('sale.pos.searchPlaceholder'));
 
 <template>
   <div
-    ref="search"
     class="pos-search"
     role="dialog"
     :aria-label="$t('sale.pos.search')"
@@ -122,10 +118,10 @@ useSearchbarName(bar, () => t('sale.pos.searchPlaceholder'));
         :key="item.id"
       >
         <ion-button
+          v-native-aria="{ 'aria-disabled': item.is_sold_out || item.needs_tax_setup ? 'true' : undefined }"
           fill="clear"
           class="pos-search__row"
           :data-testid="`pos-search-${item.id}`"
-          :aria-disabled="item.is_sold_out || item.needs_tax_setup ? 'true' : undefined"
           :data-aria-disabled="String(item.is_sold_out || item.needs_tax_setup)"
           @click="emit('pick', item)"
         >

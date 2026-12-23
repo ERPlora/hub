@@ -4,6 +4,7 @@
 import { askSystemBack } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, errorFrame, ionValue, mountSale, taxSettings } from '../../__tests__/mount-sale';
 import { namesGiven } from '../../__tests__/searchbar-name';
 import { plain } from '../../lib/format';
@@ -89,6 +90,17 @@ describe('ProductSearch', () => {
     await m.result(OP, page([product({ id: 'p1' }), product({ id: 'p2', needs_tax_setup: true }), product({ id: 'p3', is_sold_out: true })]));
     expect(['p1', 'p2', 'p3'].map((id) => m.find(`pos-search-${id}`).element.tagName)).toEqual(['ION-BUTTON', 'ION-BUTTON', 'ION-BUTTON']);
     expect(['p1', 'p2', 'p3'].map((id) => m.find(`pos-search-${id}`).attributes('data-aria-disabled'))).toEqual(['false', 'true', 'true']);
+  });
+
+  it('a screen reader hears a match unavailable when it sells out with the search open, and available when it is back', async () => {
+    const m = await mountSale(ProductSearch, { attachTo: document.body });
+    await m.live();
+    const row = () => m.find('pos-search-p1').element;
+    for (const [is_sold_out, heard] of [[false, null], [true, 'true'], [false, null]] as const) {
+      await m.result(OP, page([product({ id: 'p1', is_sold_out })]));
+      await expectHeard(row, 'aria-disabled', heard);
+    }
+    m.wrapper.unmount();
   });
 
   it('in Ceuta or Melilla a match without its tax names the IPSI', async () => {
