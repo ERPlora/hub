@@ -61,9 +61,9 @@ describe('CartLines', () => {
     expect(ids(sent)).toEqual(['pos-line-c']);
   });
 
-  it('the «Sent» head carries what the cart puts beside it (Kitchen’s «Tickets · N», KITCHEN-F19)', async () => {
+  it('the «Sent» head carries what the cart puts beside it (Kitchen’s «Orders · N», KITCHEN-F19)', async () => {
     const m = await mountSale(
-      { setup: () => () => h(CartLines, { lines: [A, SENT], marks: [], staffNames: {}, allowDiscounts: true, busy: false }, { sent: () => h('button', { 'data-testid': 'slot-sent' }, 'Tickets · 1') }) },
+      { setup: () => () => h(CartLines, { lines: [A, SENT], marks: [], staffNames: {}, allowDiscounts: true, busy: false }, { sent: () => h('button', { 'data-testid': 'slot-sent' }, 'Orders · 1') }) },
       {},
     );
     expect(m.find('pos-cart-sent').find('.pos-sec__head [data-testid=slot-sent]').exists()).toBe(true);

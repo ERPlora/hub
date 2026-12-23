@@ -11,7 +11,6 @@ import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, useTemplateRef } from 'vue';
-import { useRouter } from 'vue-router';
 
 import ActivityPanel from '../components/ActivityPanel.vue';
 import ConsentPanel from '../components/ConsentPanel.vue';
@@ -30,6 +29,7 @@ import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, p
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const tabs = useAppTabs('customer');
 
@@ -37,7 +37,6 @@ const props = defineProps<{ id: string }>();
 
 const LIST = '/customer/customers';
 const NONE: string[] = [];
-const router = useRouter();
 const session = useSession();
 const canManage = computed(() => session.can('customer.manage'));
 const canDelete = computed(() => session.can('customer.delete'));
@@ -60,17 +59,8 @@ const { data: card, status, error } = useLive('customer.customer.detail', () => 
 type Panel = 'merge' | 'erase' | null;
 const panel = ref<Panel>(null);
 const deleting = ref<{ id: string; name: string } | null>(null);
-const leaving = ref(false);
-/**
- * Erasing or deleting from this screen: the live notice that the card is gone may arrive before the answer, and it is
- * that removal, not news. The panel or dialog stays to finish it and the page goes back to the list.
- */
-const removingHere = computed(() => leaving.value || panel.value === 'erase' || deleting.value !== null);
-
-function backToList(): void {
-  leaving.value = true;
-  void router.replace(LIST);
-}
+/** Erasing or deleting from this screen: the panel or dialog stays to finish it and the page goes back to the list. */
+const { removingHere, backToList } = useRemovedPage(LIST, () => props.id, () => panel.value === 'erase' || deleting.value !== null);
 
 const unavailable = computed(() => error.value?.code === 'customer.customer_unavailable' || error.value?.code === 'not_found');
 const gone = computed(() => unavailable.value && !removingHere.value);

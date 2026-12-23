@@ -2611,10 +2611,13 @@ Pasos:
   1. Quien salió del negocio ya no está en **Empleados › Personal**: se quitó en erplora.com.
   2. Para que vuelva, «Invitar en erplora.com» y se la invita otra vez en «Miembros» del negocio, con su rol (en la
      app instalada, en el navegador del dispositivo; en la de Google Play no está).
-  3. Cuando acepta, vuelve a la lista con lo que el negocio guardaba de ella: su PIN y su placa siguen valiendo.
+  3. Cuando acepta, vuelve a la lista como «Activo», con lo que el negocio guardaba de ella y sin tener que entrar antes
+     con su cuenta: su cara sale en **Cambiar de usuario** y en **Acceso** del dispositivo compartido, y su PIN y su placa
+     siguen valiendo.
 Entra: la invitación en erplora.com.
 Sale: la persona otra vez en el negocio, con su PIN y su placa de antes.
-Si falla: mientras no acepta, sale como «Aún no ha entrado».
+Si falla: mientras no acepta, no está en la lista ni puede entrar. Si se fue sin haber entrado nunca, al aceptar sale
+  como «Aún no ha entrado» hasta que entre con su cuenta.
 Implicados: BASE-F77, BASE-F81
 
 ### BASE-F81 Entender cómo entra cada persona

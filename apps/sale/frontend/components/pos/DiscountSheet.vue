@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The discount sheet (SALE-F14): «Ticket discount» or «Discount on <item>». A percentage on the keypad
+// The discount sheet (SALE-F14): «Check discount» or «Discount on <item>». A percentage on the keypad
 // (never over 100); the ticket can switch to a fixed amount with the button of the business's currency (switching clears
 // what was typed; a check with only a fixed amount opens on it). «Apply −N %» / «Apply −<amount>»
 // hands one kind up (the other at 0); a fixed amount waits in grey for the business's money (hub#921: it is read in

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The bar on top of the check, left to right: «Park this check» (only where parked tickets are
+// The bar on top of the check, left to right: «Park this check» (only where parked checks are
 // allowed; nothing to park on an empty check), the slot where the Customers app's button sits (it takes the
 // room left; where two lines of its text do not fit, on a 320 px phone, the button shows only its icon — the customer
 // chip in the heading still names them), «Open checks» with how many others are open, and — in the phone's drawer — «Close».

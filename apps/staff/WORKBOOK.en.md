@@ -306,12 +306,14 @@ in this business." and leaves the list; whoever cannot edit records sees the lis
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
-<!-- from WORKBOOK.md sha256:b2f626b34679 -->
+<!-- from WORKBOOK.md sha256:e05423f185c4 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
 Steps:
-1. In the form, open "Hub user": "No Hub access" and the accounts with access to this business show.
+1. In the form, open "Hub user": "No Hub access" and the accounts with access to this business show, the same people
+   as **Employees › Staff**. Also the one of whoever accepted the invitation and has not come in yet: their record is
+   made ready before their first day.
 2. Choose that person's account, or "No Hub access" to unlink, and save.
 In: the active accounts with access to this business, only their identifier and their name, the same one the rest
 of the Hub calls the person by: the one in My profile or, without it, their account's, or, if they have none, what
@@ -320,7 +322,7 @@ goes before the @ of their e-mail, never the whole e-mail; they are sorted and s
 uses the same ones: it looks the account up in that list, and its confirmation card says the record and the name of
 the account being linked. An account without access to this business is checked before the card: no card shows,
 the assistant says that account has no access and nothing changes.
-Out: the link. With it, the person sees their own record (STAFF-F08) and asks for their time off
+Out: the link; the one of whoever has not come in yet is theirs from the first time they do. With it, the person sees their own record (STAFF-F08) and asks for their time off
 (STAFF-F24), and if they have no name in their profile, the faces of the till and the card of the user menu call
 them by the record's (BASE-F55). It changes no permission nor the commission: a sale counts for whoever was chosen when it was
 charged (STAFF-F21). Terminating the record frees the account.
@@ -737,7 +739,7 @@ what was said better, nothing is touched and the new card shows. When a record i
 over the one that comes by its id, and the card shows that one.
 
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:1b12f75e8800 -->
+<!-- from WORKBOOK.md sha256:24f03dd8f1ec -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -763,7 +765,7 @@ over the one that comes by its id, and the card shows that one.
 | Who is away today, with the type of each time off in the language of whoever asks | see time off | F20 | `staff.time_off.today` |
 | My time off, with its reason and its notes | see time off | F08 | `staff.time_off.mine` |
 | The settings | see | F22 | `staff.settings.get` |
-| The active accounts with access to the business, for "Hub user" and for the assistant (id and name, with search or by user: the account of a record that no longer has access does not show and the screen says "No access to this business") | see the team and add or edit | F03 | `staff.account.list` |
+| The active accounts with access to the business, also those of whoever has not come in yet, for "Hub user" and for the assistant (id and name, with search or by user: the account of a record that no longer has access does not show and the screen says "No access to this business") | see the team and add or edit | F03 | `staff.account.list` |
 | The account the assistant is about to link to a record, checked before its card as the record checks it when saved (not an assistant tool) | add or edit | F01, F03 | `staff.account.check` |
 | The person the assistant is about to change, deactivate or register as a leaver, by their id or by what was said, looked up as the action looks them up and checked before its card (not an assistant tool) | edit, or deactivate and register leavers | F02, F05, F06 | `staff.member.find` |
 | The person of a new schedule or a new time-off request, by their id or by what was said, looked up the same way (not an assistant tool) | manage schedules, or time off | F13, F17 | `staff.member.holder` |
