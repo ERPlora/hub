@@ -664,7 +664,7 @@ the assistant says it stays in its queue, never that it was printed.
 Involved: CASH_REGISTER-F11, PRINTING-F17, BASE-F97
 
 ### CASH_REGISTER-F17 See the sale lines in no shift
-<!-- from WORKBOOK.md sha256:70e7bbb16ba7 -->
+<!-- from WORKBOOK.md sha256:06228c2152b4 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator
@@ -677,8 +677,8 @@ Steps:
    - with a session forgotten past its auto-close: what came after that time;
    - with a session open: the stragglers of the previous shift, confirmed while it was being closed (its Z
      no longer picks them up).
-2. Tap "View" to see the list (when, type, amount, method and document). It is read-only: a single
-   button, **Close**.
+2. Tap "View" to see the list (when, type, amount, method and document), 50 per page; on a phone, the
+   next ones load when you reach the end of the window. It is read-only: a single button, **Close**.
 3. When opening the session, count that cash in the float: it is already in the drawer (the opening window
    reminds you).
 In: the charges, voids and refunds from Sales that fell in no session.
