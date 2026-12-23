@@ -349,9 +349,10 @@ se abre al lado y lo escrito sigue ahí.
 Estado: hecho
 Vertical: común
 Actor: propietario, administrador
-Pantalla: Ajustes
+Pantalla: Ajustes, Bandeja de entrada
 Pasos:
-1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta**.
+1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta**. Mientras no hay ninguna, el botón está
+   también en la propia **Bandeja de entrada**, vacía.
 2. Escribe la dirección del buzón. El Hub busca solo dónde está su correo, como Thunderbird, y se queda con lo primero
    que encuentra: la configuración que publica el propio dominio, la base pública de Mozilla por el dominio, la misma
    base por el proveedor al que el dominio entrega su correo (su registro MX preferido) y, por último, los nombres
@@ -366,7 +367,9 @@ Pasos:
 4. Pulsa **Conectar**. Si el Hub no ha encontrado la configuración, lo dice y abre **Configuración avanzada**, donde se
    escriben el servidor y el puerto de entrada y de salida; también se abre a mano para corregir lo encontrado.
 5. El Hub prueba a entrar en el buzón y a enviar con esa contraseña. Si el servidor acepta, la cuenta queda
-   «Conectada» y la ventana pasa a **Quién la ve**: quien la conecta la ve siempre, y marca a las demás personas.
+   «Conectada» y la ventana pasa a **Quién la ve**: quien la conecta la ve siempre, y marca a las demás personas. Al pulsar
+   **Guardar**, o con la «×», la ventana se cierra y queda a la vista la cuenta nueva: en Ajustes, su fila; en la
+   bandeja, su lista en lugar del aviso de que no hay ninguna.
 6. La cuenta empieza a leerse: en Ajustes dice «Leyendo los últimos 30 días…» y, en unos minutos, sus correos de los
    últimos 30 días están en la bandeja, ya cerrados, para tener el historial sin llenarla de pendientes.
 Entra: la dirección, la contraseña y, si hace falta, el servidor, el puerto, la seguridad y el usuario de entrada y de

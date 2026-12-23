@@ -351,13 +351,14 @@ and what was written stays.
 | EMAIL_INBOX-F34 | Send with a blind copy (Bcc) | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:83d1d11565ce -->
+<!-- from WORKBOOK.md sha256:8e1117d31909 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
-Screen: Settings
+Screen: Settings, Inbox
 Steps:
-1. In **Email inbox → Settings**, press **Connect an account**.
+1. In **Email inbox → Settings**, press **Connect an account**. While there is none, the button is also in the
+   empty **Inbox** itself.
 2. Type the mailbox's address. The Hub finds on its own where its email is, like Thunderbird, and keeps the first thing
    it finds: the settings the domain itself publishes, Mozilla's public database by the domain, the same database by
    the provider the domain delivers its email to (its preferred MX record) and, last, the usual server names (`imap.`,
@@ -373,7 +374,8 @@ Steps:
    incoming and outgoing server and port are typed; it also opens by hand to correct what was found.
 5. The Hub tries to sign in to the mailbox and to send with that password. If the server accepts, the account is
    "Connected" and the window moves on to **Who sees it**: whoever connects it always sees it, and ticks the other
-   people.
+   people. **Save**, or the "×", closes the window and leaves the new account in view: in Settings, its row; in the
+   inbox, its list instead of the notice that there is none.
 6. The account starts being read: Settings says "Reading the last 30 days…" and, within a few minutes, its emails of
    the last 30 days are in the inbox, already closed, to have the history without filling it with pending ones.
 In: the address, the password and, if needed, the incoming and outgoing server, port, security and user.
