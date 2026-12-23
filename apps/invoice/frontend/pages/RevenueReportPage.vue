@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Invoicing → Revenue (INVOICE-F45): the report the Home's «Revenue of December» leads to. The period, on the
 // business's calendar (this month, last month, the quarter, the year; kept in the address), and the days it counts;
-// four figures in the row in colour (revenue without tax with its change, the tax charged, what is still to be collected, the documents and the
-// average one); the last twelve months with the period's own highlighted; the taxable base by rate and the five best
-// customers. Everything follows the documents as they are issued, rectified and paid. «Download in Excel» saves the
+// four figures in the row in colour (revenue without tax with its change, the tax charged, what is still to be
+// collected, the documents and the average one); the last twelve months with the period's own highlighted; the taxable
+// base by rate and the five best customers. Everything follows the documents as they are issued, rectified and paid. «Download in Excel» saves the
 // period's documents as the invoice list's export writes them.
 import { BarChart, BarList, type BarListItem, StatCard, type StatCardTone } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
