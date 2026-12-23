@@ -19,7 +19,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
-import { addDishAndOpenTheOrder, type AheadRun, endAheadRun, sendDelivery, sendPickup, sentAs, startAheadRun } from './online-order-helpers';
+import { addDishAndOpenTheOrder, type AheadRun, BY_ITSELF, endAheadRun, sendDelivery, sendPickup, sentAs, startAheadRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkAtEachSize, stamp, tillReady } from './sale-helpers';
 import { roomAboveRowLine, THREE_SIZES } from './screen';
@@ -33,8 +33,6 @@ const ADDRESS = 'Calle Mayor 3, 2.º B';
 const POSTAL_CODE = `Z${RUN.slice(-8)}`;
 const LIST = 'online-order-orders';
 const SIZES = THREE_SIZES.map((size) => ({ ...size, label: `${size.width}x${size.height}` }));
-/** The page reads a pending order again every 10 seconds: one read, with room. */
-const BY_ITSELF = { timeout: 25_000 };
 
 let started: AheadRun;
 const checks: string[] = [];

@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { endPhoneRun, newTableCode, runTable, sendFromTable, startPhoneRun, yourCheckAtEachSize } from './online-order-helpers';
+import { BY_ITSELF, endPhoneRun, newTableCode, runTable, sendFromTable, startPhoneRun, yourCheckAtEachSize } from './online-order-helpers';
 import { capturedAtEachSize, THREE_SIZES } from './screen';
 
 test('ONLINE_ORDER-F06: the customer sees the same check as the POS, whoever rang it up, and it updates on its own', async ({
@@ -30,12 +30,11 @@ test('ONLINE_ORDER-F06: the customer sees the same check as the POS, whoever ran
     // The customer's phone orders two: with the check open, its order goes straight in.
     await sendFromTable(phone, code, { product_id: run.productId, quantity: 2 });
     const view = shown(phone).locator('[data-testid=oo-check-view]');
-    // The page reads the check again every ten seconds.
-    await expect(view).toHaveText('Ver la cuenta · 22,50 €', { timeout: 20_000 });
+    await expect(view).toHaveText('Ver la cuenta · 22,50 €', BY_ITSELF);
 
     // The waiter rings up one more at the POS: the page shows it without reloading.
     await atTheTill('1');
-    await expect(view).toHaveText('Ver la cuenta · 30,00 €', { timeout: 20_000 });
+    await expect(view).toHaveText('Ver la cuenta · 30,00 €', BY_ITSELF);
     const till = await api<{ lines: unknown[] }>(owner, A, 'GET', `/sale/orders/detail?order_id=${seated.data.order_id}`);
     await capturedAtEachSize(phone, 'ONLINE_ORDER-F06-check-shown', 'oo-check-view');
 

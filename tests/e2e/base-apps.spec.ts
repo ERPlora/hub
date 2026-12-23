@@ -8,12 +8,11 @@ import { turnOn } from './app-commands';
 import { shot } from './captures';
 import { hostPage } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
-import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
 import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
-import { keepPhotoOfA, type PhotoOfA } from './saas-photo';
+import { keepPhotoOfA, type PhotoOfA, seatsEnteredInA } from './saas-photo';
 import { rowAction } from './service-helpers';
 
 const VIEWPORTS = {
@@ -49,9 +48,6 @@ async function snap(page: Page, key: string, width: number): Promise<void> {
 
 const testid = (page: Page, id: string) => shown(page).locator(`[data-testid="${id}"]`);
 const appRow = (page: Page, id: string) => shown(page).locator(`[data-testid="apps-row"][data-id="${id}"]`);
-
-/** The active members of `a`, the people the plan's limit counts. */
-const people = (): number => Number(psql("select count(*) from base_membership m join auth_user u on u.id = m.user_id where m.host = 'a' and u.is_active"));
 
 async function signedIn(browser: Browser, viewport: { width: number; height: number }, next: string, employee = false) {
   return hostPage(browser, A, { viewport, next, credentials: employee ? EMPLOYEE : undefined });
@@ -130,7 +126,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await page.reload();
     await expect(testid(page, 'system-usage-unknown')).toBeVisible();
     await expect(testid(page, 'system-usage-verdict')).toHaveCount(0);
-    const used = people();
+    const used = seatsEnteredInA();
     expect(used, 'the owner is a member of a').toBeGreaterThan(0);
     const peopleRow = testid(page, 'system-usage-row-people');
     await expect(peopleRow).toContainText(String(used));
