@@ -125,6 +125,23 @@ def test_without_it_a_save_that_does_not_say_its_addresses_keeps_them(staff, lac
     assert draft.bcc == [{"address": ANA, "name": ""}]
 
 
+def test_without_it_an_address_that_is_not_one_is_named_masked(staff, lacking, client):
+    client.force_login(staff["eva"])
+    saved = post(client, "/email_inbox/drafts/save", {
+        "send_key": "018f0000-0000-7000-8000-0000000000d6",
+        "version": 0,
+        "conversation_id": str(staff["nameless"].id),
+        "to": [{"address": NAMELESS}],
+        "bcc": [{"address": "owner@@example"}],
+        "text": "Hola",
+    }).json()
+
+    refused = post(client, "/email_inbox/drafts/send", {"id": saved["id"], "version": saved["version"]})
+
+    assert refused.status_code == 422
+    assert refused.json()["error"]["fields"] == {"bcc.0": '"o•••@@example" is not a valid email address.'}
+
+
 def test_without_it_drafts_are_not_searched_by_their_addresses(staff, lacking, client):
     client.force_login(staff["eva"])
     post(client, "/email_inbox/drafts/save", {

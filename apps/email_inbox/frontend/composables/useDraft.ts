@@ -7,7 +7,7 @@
 import type { ApiError } from '@erplora/ui/sdk';
 import { computed, onBeforeUnmount, readonly, type Ref, ref, watch } from 'vue';
 
-import { blank, formOf } from '../lib/draftForm';
+import { blank, formOf, refusedIn } from '../lib/draftForm';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
 import { keep } from './draftSave';
 import { accountOf, adopt, type Draft, draftOf, type DraftTarget, type SaveAsk, startAgain } from './draftState';
@@ -51,6 +51,7 @@ async function sendIt<T>(d: Draft, saver: DraftSaver, ask: (base: DraftOut) => P
     return out;
   } catch (failure) {
     d.error.value = (failure as ApiError).message;
+    d.refused.value = refusedIn((failure as ApiError).fields, d.form.value);
     return null;
   }
 }
@@ -159,6 +160,7 @@ export function useDraft(target: DraftTarget, onSaved?: (saved: DraftOut) => voi
     savedAt: d.savedAt,
     conflict: d.conflict,
     error: d.error,
+    refused: d.refused,
     loadError: d.read.loadError,
     ready: d.read.ready,
     other: d.other,

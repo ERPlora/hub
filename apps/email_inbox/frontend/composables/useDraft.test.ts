@@ -131,6 +131,19 @@ describe('useDraft: a reply', () => {
     expect([s.it.form.value.text, s.it.error.value]).toEqual(['Hola', 'The account no longer accepts its password.']);
   });
 
+  it('marks the address a send refused until the next try', async () => {
+    const said = '"owner@@example" is not a valid email address.';
+    const refused = { error: { code: 'invalid_payload', message: said, fields: { 'bcc.0': said } } };
+    const bad = draft({ bcc: [{ address: 'owner@@example', name: '' }] });
+    const answers: Record<string, Answer> = { '/api/email_inbox/drafts/send': [422, refused] };
+    const s = await reply(answers, bad);
+    await s.it.send();
+    expect([s.it.error.value, s.it.refused.value]).toEqual([said, { to: [], cc: [], bcc: ['owner@@example'] }]);
+    answers['/api/email_inbox/drafts/send'] = [200, SENT];
+    await s.it.send();
+    expect(s.it.refused.value).toEqual({ to: [], cc: [], bcc: [] });
+  });
+
   it('schedules what is unsaved first, from the version the person sees, and starts again', async () => {
     const later = draft({ text: 'Hola, Lucía', version: 3, status: 'scheduled', send_at: '2026-12-04T07:00:00Z' });
     const s = await reply({
