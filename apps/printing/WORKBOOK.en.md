@@ -375,7 +375,7 @@ that it is on and on the same network, or add it by its address.".
 Involved: PRINTING-F03, PRINTING-F25
 
 ### PRINTING-F03 Add a printer by its address
-<!-- from WORKBOOK.md sha256:da7896639f31 -->
+<!-- from WORKBOOK.md sha256:21255af71ad7 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -384,7 +384,8 @@ Steps:
    on the network without typing its address.
 2. Type the "Name" ("Till", "Kitchen"), choose the "Connection" and type its address: the IP (or the
    network name) and the port for a network one (the IP is on the configuration sheet the printer prints
-   when you switch it on with the feed button held down); the MAC for a paired Bluetooth one; the
+   when you switch it on with the feed button (FEED) held down, let go as soon as it starts printing); the MAC for a
+   paired Bluetooth one; the
    name of the system queue for a USB one. The "System printer (A4)" carries no address: it is
    the computer's.
 3. Choose the "Paper width" and the "Role", and press "Save".
@@ -437,7 +438,7 @@ role or an inactive one is refused: "That printer does not have this role.", "Th
 Involved: PRINTING-F01, PRINTING-F06, INVENTORY-F25, PRINTING-F22
 
 ### PRINTING-F05 Do a test print
-<!-- from WORKBOOK.md sha256:51c0e2ced6a6 -->
+<!-- from WORKBOOK.md sha256:2bdffdbd9b51 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -456,9 +457,10 @@ Steps:
    needed if the image does not come out well, and its character set is chosen by looking at the paper, without
    knowing about tables: the lettered test prints, instead of the test page, one line per possible set (from A to E)
    with the "€" and the accents. "Which line shows € correctly?": the one chosen leaves the printer in text with that
-   line's set and table ("The printer prints as text with line B."); "None of them" leaves it as an image. It is asked
-   for with "Edit" on the printer's row, "Advanced" and "Print the lettered test" ("Lettered test sent to the queue
-   of Till: look at the paper."), or by asking the assistant.
+   line's set and table ("The printer prints as text with line B."); "None of them" leaves it as an image ("The
+   printer prints as an image."), also if a line had been chosen before. It is asked for with "Edit" on the printer's
+   row, "Advanced" and "Print the lettered test" ("Lettered test sent to the queue of Till: look at the paper."), or
+   by asking the assistant.
 In: the printer and, for the lettered test, that it is asked for that way.
 Out: a "Test page" job for that printer (announces: `printing.job.queued`).
 If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it.".

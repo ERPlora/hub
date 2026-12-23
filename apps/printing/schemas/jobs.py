@@ -180,8 +180,8 @@ class PrinterTestOut(JobOut):
     encoding_probe: list[EncodingCandidateOut] | None = Field(
         None,
         description="With the lettered test, its lines in order: ask which one shows «€» right and set the printer to "
-        "text with its encoding and code_table (printing.printer.update); none of them: it stays graphic. Null "
-        "otherwise.",
+        "text with its encoding and code_table (printing.printer.update); none of them: set it back to graphic "
+        "(print_mode graphic). Null otherwise.",
     )
 
 

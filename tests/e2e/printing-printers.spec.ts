@@ -7,9 +7,9 @@
 // opens «New printer» filled in, and gives a WiFi printer the business's WiFi, with the printer's own details
 // corrected by hand, which the window tells step by step before «New printer» opens filled in, and an Epson WiFi with
 // the printer's own password; the employee sees the printers and tests, without adding or editing. The owner tests
-// the cash drawer from the printer's row, and from its window's folded «Advanced» prints the lettered test and picks
-// the line that shows € right. Screenshots of every flow in the three viewports. The printers and jobs made here are
-// deleted after it.
+// the cash drawer from the printer's row, and from its window's folded «Advanced» prints the lettered test, picks the
+// line that shows € right and then «None of them», back to an image. Screenshots of every flow in the three viewports.
+// The printers and jobs made here are deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -483,6 +483,15 @@ test('PRINTING-F05, F03: «Advanced» is folded; the lettered test asks which li
   // The window shows what was saved, and closes without asking about it.
   const printMode = modal.locator('[data-testid=printing-printer-print-mode]');
   await expect.poll(() => printMode.evaluate((el) => (el as HTMLElement & { value?: string }).value)).toBe('text');
+  // «None of them» puts it back to printing as an image, also after a line was picked.
+  await modal.locator('[data-testid=printing-probe-run]').click();
+  await question.locator('[data-testid=printing-probe-none]').click();
+  await expect(toastSaying(page, /The printer prints as an image|La impresora imprime como imagen/)).toBeVisible();
+  await expect.poll(async () => ((await byName(context, TILL)) as Printer & Profile).print_mode).toBe('graphic');
+  await flowShots(page, 'PRINTING-F05-none', async () => {
+    await printMode.scrollIntoViewIfNeeded();
+    await expect.poll(() => printMode.evaluate((el) => (el as HTMLElement & { value?: string }).value)).toBe('graphic');
+  });
   await modal.locator('[data-testid=printing-printer-cancel]').click();
   await expect(modal).toBeHidden();
 });
