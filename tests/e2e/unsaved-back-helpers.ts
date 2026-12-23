@@ -8,7 +8,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 import { capture } from './captures';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { screenOf, shown } from './page-on-view';
 import { A } from './stack';
 import { presentedDialog, whenPresented } from './inventory-helpers';
 import { rowAction } from './service-helpers';
@@ -54,6 +54,11 @@ export const question = (page: Page): Locator => page.locator('ion-modal.ep-conf
 export const QUESTION = /Discard changes\?|¿Descartar los cambios\?/;
 /** No question on screen. */
 export const noQuestion = (page: Page) => expect(page.locator('ion-modal.ep-confirm-dialog:visible')).toHaveCount(0);
+
+/** With no window left, a screen reader finds the screen again. */
+export async function expectScreenReadable(page: Page, way?: string): Promise<void> {
+  await expect(screenOf(page), way).not.toHaveAttribute('aria-hidden', 'true');
+}
 
 /** `leave` takes a way out of a window with something typed, and «Discard changes?» comes up (a page's sheet asks with
  *  its own `title`): the question, once Ionic has presented it. Until then its card is still sliding in, and a press on a
@@ -104,6 +109,7 @@ export async function expectBackAsksOnDirtyForm(page: Page, item: UnsavedFormCas
 
     await discardChanges(page, () => pressBack(page));
     await expect(form).toBeHidden();
+    await expectScreenReadable(page, 'after «Discard changes»');
 
     await add();
     await expect(form).toBeVisible();
@@ -112,6 +118,7 @@ export async function expectBackAsksOnDirtyForm(page: Page, item: UnsavedFormCas
     await pressBack(page);
     await expect(form).toBeHidden();
     await noQuestion(page);
+    await expectScreenReadable(page, 'after closing it untouched');
   }
   if (process.env.E2E_SAVE_STORAGE_STATE) await page.context().storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 }
@@ -168,6 +175,7 @@ export async function expectWaysOutAskOnDirtyForm(page: Page, item: UnsavedFormC
     await discardChanges(page, () => ways[0][1](form, page));
     await expect(form).toBeHidden();
     await noQuestion(page);
+    await expectScreenReadable(page, 'after «Discard changes»');
 
     const again = await open();
     await item.prepare?.(again);
@@ -175,6 +183,7 @@ export async function expectWaysOutAskOnDirtyForm(page: Page, item: UnsavedFormC
     await again.locator(`[data-testid=${item.form}-close]`).click();
     await expect(again).toBeHidden();
     await noQuestion(page);
+    await expectScreenReadable(page, 'after closing it untouched');
   }
 }
 

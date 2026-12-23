@@ -10,7 +10,14 @@ import { api } from './hub-api';
 import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { untilStill } from './still';
-import { businessOnSaas, chooseOwnLanguage, type SaasBusiness, type SaasOwner, saasPost, signUpOnSaas } from './saas-owner';
+import {
+  businessOnSaas,
+  changeBusinessLanguage,
+  chooseOwnLanguage,
+  type SaasBusiness,
+  type SaasOwner,
+  signUpOnSaas,
+} from './saas-owner';
 import { SAAS, STACK } from './stack';
 
 test.use({ actionTimeout: 30_000 });
@@ -26,12 +33,6 @@ const SAAS_STEP = 30_000;
 /** The owner's new business in `country`, created on erplora.com (`businessOnSaas`). */
 const businessOf = (owner: SaasOwner, country = 'ES'): Promise<SaasBusiness> =>
   businessOnSaas(owner, { name: `Ajustes ${Date.now().toString(36)}`, country });
-
-/** The business's language, changed on erplora.com as its panel changes it (HUBS-F15). */
-async function changeLanguage(owner: SaasOwner, business: SaasBusiness, language: 'en' | 'es'): Promise<void> {
-  const changed = await saasPost(owner.context, '/hubs/businesses/update', { id: business.id, language });
-  expect(changed.status(), await changed.text()).toBe(200);
-}
 
 /** The Home's panel the currency is read on (Sales' «Sales, last 7 days»): alone on this browser's board, which the
  *  Home keeps in `dashboard-hub` (base/frontend/lib/home.ts `BOARD_STORAGE_KEY`). */
@@ -69,7 +70,7 @@ test('Settings › Business and Printing, and a change made on erplora.com', asy
   const owner = await signUpOnSaas(browser, 'settings');
   const business = await businessOf(owner);
   const origin = STACK.hub(business.slug);
-  await changeLanguage(owner, business, 'es');
+  await changeBusinessLanguage(owner, business, 'es');
   const { page } = owner;
   await login(page, origin, '/', owner.credentials);
   // The owner works in English, chosen in «My profile»: the screens stay in it whatever the business's language.
@@ -114,7 +115,7 @@ test('Settings › Business and Printing, and a change made on erplora.com', asy
   page.on('framenavigated', (frame) => {
     if (frame === page.mainFrame()) reloaded = true;
   });
-  await changeLanguage(owner, business, 'en');
+  await changeBusinessLanguage(owner, business, 'en');
   await expect(rowValue(page, 'language')).toHaveText('English', { timeout: SAAS_STEP });
   expect(reloaded, 'the page was not reloaded').toBe(false);
   await atEverySize(page, ['BASE-G99'], async () => {

@@ -23,6 +23,7 @@ import {
 } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
 import { useSheetWaysOut, useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
@@ -56,12 +57,14 @@ watch(
 );
 
 const detail = useLive('task.task.detail', () => ({ id: current.value }));
+const { removingHere, removing } = useRemovedHere(() => current.value);
 const subtasks = useLive('task.task.subtasks', () => ({ id: current.value, limit: 100 }));
 const comments = useLive('task.comment.list', () => ({ task_id: current.value, limit: 100 }));
 const mine = useLive('staff.member.mine', {});
 
 const task = computed(() => (detail.data.value?.id === current.value ? detail.data.value : undefined));
-const gone = computed(() => detail.error.value?.code === 'not_found');
+/** Deleted from this sheet, the notice that the task is gone is that deletion. */
+const gone = computed(() => detail.error.value?.code === 'not_found' && !removingHere.value);
 const myMemberId = computed(() => mine.data.value?.member?.id ?? null);
 const canChange = computed(() => task.value?.can_change === true);
 const canDelete = computed(() => session.can('task.delete'));
@@ -157,8 +160,9 @@ function goBack(): void {
 
 async function confirmDelete(): Promise<void> {
   if (!task.value) return;
+  const { id } = task.value;
   try {
-    await remove.run({ id: task.value.id });
+    await removing(() => remove.run({ id }));
   } catch {
     return; // The dialog says why.
   }

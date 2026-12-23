@@ -90,8 +90,8 @@ D_TEAM_PHONE = (
     "Phone number, as written; empty for none, and null for whoever does not see the team's contact details."
 )
 D_EMPLOYEE_NUMBER = "The business's own employee number; empty for none."
-#: A person of the business by their id in its database: the card names them (``base.hub_user.get``).
-A_PERSON = names("base.hub_user.get")
+#: The account a record hangs from: the card names it as the write checks it, also before that person's first entry.
+A_PERSON = names("staff.account.check", by="user_id")
 D_USER_ID = (
     "Id of the business user (account) the record hangs from, the user_id staff.account.list gives; one user, one "
     "live record."

@@ -299,7 +299,8 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Personal
 Pasos:
 1. En el formulario, abre «Usuario del Hub»: salen «Sin acceso al Hub» y las cuentas con acceso a
-   este negocio.
+   este negocio, las mismas personas que **Empleados › Personal**. También la de quien ya aceptó la
+   invitación y aún no ha entrado: su ficha se deja lista antes de su primer día.
 2. Elige la cuenta de esa persona, o «Sin acceso al Hub» para desvincular, y guarda.
 Entra: las cuentas activas con acceso a este negocio, solo su identificador y su nombre, el mismo con que la
 nombra el resto del Hub: el de Mi perfil o, sin él, el de su cuenta, o, si no tiene ninguno, lo que va antes de la @ de
@@ -308,7 +309,7 @@ dar de alta o editar fichas). Al asistente («La ficha de Ana engánchala a
 su usuario») le valen las mismas: busca la cuenta en esa lista, y su tarjeta de confirmación dice la ficha y el nombre
 de la cuenta que se vincula. Una cuenta sin acceso a este negocio se comprueba antes de la tarjeta: no sale tarjeta,
 el asistente dice que esa cuenta no tiene acceso y no se cambia nada.
-Sale: el vínculo. Con él, la persona ve su propia ficha (STAFF-F08) y pide sus ausencias (STAFF-F24), y si no
+Sale: el vínculo; el de quien aún no ha entrado le vale desde que entra por primera vez. Con él, la persona ve su propia ficha (STAFF-F08) y pide sus ausencias (STAFF-F24), y si no
 tiene nombre en su perfil, las caras de la caja y la tarjeta del menú de usuario la llaman por el de la ficha
 (BASE-F55). No cambia ningún permiso ni la comisión: una venta cuenta para quien se eligió al cobrarla (STAFF-F21).
 Dar de baja la ficha libera la cuenta.
@@ -735,7 +736,7 @@ nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 | Quién falta hoy, con el tipo de cada ausencia en el idioma de quien pregunta | ver ausencias | F20 | `staff.time_off.today` |
 | Mis ausencias, con su motivo y sus notas | ver ausencias | F08 | `staff.time_off.mine` |
 | Los ajustes | ver | F22 | `staff.settings.get` |
-| Las cuentas activas con acceso al negocio, para «Usuario del Hub» y para el asistente (id y nombre, con búsqueda o por usuario: la cuenta de una ficha que ya no tiene acceso no sale y la pantalla dice «Sin acceso a este negocio») | ver el equipo y dar de alta o editar | F03 | `staff.account.list` |
+| Las cuentas activas con acceso al negocio, también las de quien aún no ha entrado, para «Usuario del Hub» y para el asistente (id y nombre, con búsqueda o por usuario: la cuenta de una ficha que ya no tiene acceso no sale y la pantalla dice «Sin acceso a este negocio») | ver el equipo y dar de alta o editar | F03 | `staff.account.list` |
 | La cuenta que el asistente va a vincular a una ficha, comprobada antes de su tarjeta como la comprueba la ficha al guardarse (no es herramienta del asistente) | dar de alta o editar | F01, F03 | `staff.account.check` |
 | La persona que el asistente va a cambiar, desactivar o dar de baja, por su id o por lo dicho, buscada como la busca la acción y comprobada antes de su tarjeta (no es herramienta del asistente) | editar, o desactivar y dar de baja | F02, F05, F06 | `staff.member.find` |
 | La persona de un horario o de una ausencia nuevos, por su id o por lo dicho, buscada igual (no es herramienta del asistente) | gestionar horarios, o ausencias | F13, F17 | `staff.member.holder` |

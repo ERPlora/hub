@@ -658,7 +658,7 @@ Pasos:
      y la Bandeja de WhatsApp, y Automatizaciones para contestar lo que le pregunta una automatización.
      Las que configuran el negocio (Impuestos, Tarifas, Suplementos, Menús y combos, Horarios, Impresión y
      Página web) son de quien las gestiona: el empleado no las tiene, aunque el TPV y el asistente sigan usando lo que
-     leen de ellas.
+     leen de ellas. Página web la abre también el responsable, que no la cambia: comparte su dirección y su QR.
   2. Las más abiertas en este navegador van primero.
   3. Toca una baldosa: se abre la primera pantalla de la app que la persona puede abrir. Una app que se está
      encendiendo dice «Activando…» y no abre nada.
@@ -2610,10 +2610,13 @@ Pasos:
   1. Quien salió del negocio ya no está en **Empleados › Personal**: se quitó en erplora.com.
   2. Para que vuelva, «Invitar en erplora.com» y se la invita otra vez en «Miembros» del negocio, con su rol (en la
      app instalada, en el navegador del dispositivo; en la de Google Play no está).
-  3. Cuando acepta, vuelve a la lista con lo que el negocio guardaba de ella: su PIN y su placa siguen valiendo.
+  3. Cuando acepta, vuelve a la lista como «Activo», con lo que el negocio guardaba de ella y sin tener que entrar antes
+     con su cuenta: su cara sale en **Cambiar de usuario** y en **Acceso** del dispositivo compartido, y su PIN y su placa
+     siguen valiendo.
 Entra: la invitación en erplora.com.
 Sale: la persona otra vez en el negocio, con su PIN y su placa de antes.
-Si falla: mientras no acepta, sale como «Aún no ha entrado».
+Si falla: mientras no acepta, no está en la lista ni puede entrar. Si se fue sin haber entrado nunca, al aceptar sale
+  como «Aún no ha entrado» hasta que entre con su cuenta.
 Implicados: BASE-F77, BASE-F81
 
 ### BASE-F81 Entender cómo entra cada persona
@@ -4786,8 +4789,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   usa quien atiende (vender, cobrar, la caja, las mesas, la cocina, las reservas, la agenda, los clientes, fichar);
   una de configurar (ajustes, catálogos de estaciones, zonas, mesas, grupos, etiquetas y campos, series y emisor,
   franjas de reservas) y las apps de configurar el negocio (Impuestos, Tarifas, Suplementos, Menús y combos,
-  Horarios, VeriFactu, Impresión y Página web) se abren con el permiso que las cambia, no con el de leer que necesita
-  el TPV. Automatizaciones se abre con `flow.answer`: ahí contesta cada persona lo que le pregunta una automatización
+  Horarios, VeriFactu e Impresión) se abren con el permiso que las cambia, no con el de leer que necesita
+  el TPV. Página web se abre con el de verla (`website.view`), que solo tienen el propietario, el administrador y el
+  responsable: este comparte su dirección y su QR sin el editor (WEBSITE-F09). Automatizaciones se abre con `flow.answer`: ahí contesta cada persona lo que le pregunta una automatización
   (FLOW-F29).
 
   | Producto | Qué abre el rol más bajo | Fuente |
