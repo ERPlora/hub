@@ -223,7 +223,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F29 | See on the Dashboard the bank charges without invoice | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:512d08c7e1c0 -->
+<!-- from WORKBOOK.md sha256:0a483e6506f5 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
@@ -236,7 +236,9 @@ Steps:
 3. With a single file, as soon as it is uploaded its review opens (EXPENSE-F04): the document in view and
    the data in grey while it is read, which fill in by themselves when the reading ends. With several, they
    stay in the list and each one is reviewed from it.
-4. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
+4. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more. While any is left
+   to read, "Reading N of M" shows above the list, and it goes once none is being read any more, also when
+   one of them was discarded meanwhile (EXPENSE-F07).
 In: the files, up to 25 MB each.
 Out: one expense "Reading" per file, with the document kept as it is; Expenses announces each one
 (`expense.expense.uploaded`). A file identical to one already uploaded (the same content, whatever its

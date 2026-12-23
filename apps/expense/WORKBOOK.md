@@ -229,7 +229,9 @@ Pasos:
 3. Con un solo fichero, en cuanto está subido se abre su revisión (EXPENSE-F04): el documento a la vista
    y los datos en gris mientras se lee, que se rellenan solos al terminar la lectura. Con varios, se
    quedan en la lista y cada uno se revisa desde ella.
-4. La lectura sigue aparte (EXPENSE-F03): la persona puede seguir trabajando o subir más.
+4. La lectura sigue aparte (EXPENSE-F03): la persona puede seguir trabajando o subir más. Mientras quede
+   alguno por leer, encima de la lista sale «Leyendo N de M», que se quita cuando ya no queda ninguno
+   leyéndose, también si alguno se ha descartado entretanto (EXPENSE-F07).
 Entra: los ficheros, de hasta 25 MB cada uno.
 Sale: un gasto «Leyendo» por fichero, con el documento guardado tal cual; Gastos avisa de cada uno
 (`expense.expense.uploaded`). Un fichero idéntico a uno ya subido (el mismo contenido, se llame como se
