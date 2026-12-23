@@ -701,8 +701,8 @@ Pasos:
    los colores, las letras y las esquinas redondeadas de la web y sin su barra ni su pie; en su cabecera, en una fila,
    el nombre de la web, «Chat» y el botón de cerrar, sin la flecha para volver a la web. En el teléfono, la ventana
    ocupa la pantalla.
-3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana, con su botón o con **Esc**, sigue
-   en la web, en el mismo sitio de la página y con el teclado en el botón que la abrió, y al abrirla otra vez, su
+3. Escribe y sigue la conversación como en la página del chat; al cerrar la ventana, con su botón, con **Esc** o
+   con el Atrás del navegador, sigue en la web, en el mismo sitio de la página y con el teclado en el botón que la abrió, y al abrirla otra vez, su
    conversación sigue ahí.
 4. El chat se carga al acercar el puntero al botón o a «Chat», al tocarlos o al llegar a ellos con el teclado, para que
    esté listo al abrir la ventana; una visita que no se acerca no lo carga.

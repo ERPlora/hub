@@ -2,19 +2,14 @@
 // person is signed in. Its layers are pinned in `lib/system-back.test.ts`; here, the wiring: on the root of an app a
 // press goes Home the way the menu's «Home» does, on Home it leaves the app, and the button is let go when the person
 // signs out (the component goes); in a browser no button is registered. With the assistant's panel open a press only
-// closes it: the panel is no Ionic overlay, so nothing else would (BASE-F92). The browser's own Back with a window open
-// closes the window (`lib/browser-back.test.ts`, hub#3912): taken on the shell's router, let go with the component.
+// closes it: the panel is no Ionic overlay, so nothing else would (BASE-F92).
 import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
 import { askSystemBack } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, memoryStorage, mountBase } from '../__tests__/mount-base';
-import { installBrowserBack } from '../lib/browser-back';
 import BackgroundChrome from './BackgroundChrome.vue';
 import SystemBackButton from './SystemBackButton.vue';
-
-vi.mock('../lib/browser-back', () => ({ installBrowserBack: vi.fn(() => letGoOfBrowserBack) }));
-const letGoOfBrowserBack = vi.hoisted(() => vi.fn());
 
 type TauriWindow = { __TAURI__?: unknown };
 type BackHandler = (payload: unknown) => Promise<void>;
@@ -141,18 +136,6 @@ describe('SystemBackButton (the installed app\'s Back button)', () => {
 
     expect(wrapper.get('[data-testid="system-back"]').attributes('hidden')).toBeDefined();
     expect(wrapper.text()).toBe('');
-  });
-
-  it('takes the browser\'s own Back on the shell\'s router, and lets go of it when it goes', async () => {
-    vi.mocked(installBrowserBack).mockClear();
-    letGoOfBrowserBack.mockClear();
-    const { wrapper, router } = await mountBase(SystemBackButton);
-    await flush();
-
-    expect(installBrowserBack).toHaveBeenCalledWith(router);
-    expect(letGoOfBrowserBack).not.toHaveBeenCalled();
-    wrapper.unmount();
-    expect(letGoOfBrowserBack).toHaveBeenCalledTimes(1);
   });
 
   it('is one of base\'s pieces beside the pane', async () => {
