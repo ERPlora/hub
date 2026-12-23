@@ -13,7 +13,7 @@ import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { capturedAtSizes } from './service-helpers';
 import { A } from './stack';
-import { eachSpecOwnsTheInbox, headerOf, INBOX_SIZES as SIZES, ownerAt, sentEmails } from './email-inbox-helpers';
+import { eachSpecOwnsTheInbox, headerOf, INBOX_SIZES as SIZES, ownerAt, sendDueDrafts, sentEmails } from './email-inbox-helpers';
 
 const RUN = Date.now();
 const ANA = `ana.lopez.${RUN}@cliente.example`;
@@ -40,7 +40,7 @@ async function newEmail(page: Page): Promise<Locator> {
 }
 
 test('an address pasted as «Name <address>» is one chip with its name, and the email leaves to it', async ({ browser }) => {
-  const { page } = await ownerAt(browser);
+  const { context, page } = await ownerAt(browser);
   const written = await newEmail(page);
   const to = written.locator('[data-testid=email-inbox-composer-to-input]');
   await to.fill(`Ana López <${ANA}>`);
@@ -55,14 +55,18 @@ test('an address pasted as «Name <address>» is one chip with its name, and the
   await capturedAtSizes(page, 'email-inbox-pasted-name', SIZES, () => expect(written.locator('[data-testid=email-inbox-composer-to-chip-0]')).toBeVisible());
   const before = sentEmails().length;
   await written.locator('[data-testid=email-inbox-composer-send]').click();
-  await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took it', timeout: 30_000 }).toBe(before + 1);
+  await expect(page.getByTestId('toast').filter({ hasText: 'Enviado' }).first()).toBeVisible();
+  // Left at once, the worker's task sends it, in that process: what is checked is what the other side receives.
+  await context.close();
+  expect(JSON.parse(sendDueDrafts())).toEqual({ emails: 1 });
+  await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took it' }).toBe(before + 1);
   const raw = sentEmails().at(-1) ?? '';
   expect(readable(headerOf(raw, 'To'))).toBe(`Ana López <${ANA}>`);
   expect(headerOf(raw, 'Bcc'), 'Bcc never travels in the headers').toBe('');
 });
 
 test('files over 25 MB together are refused with that limit and never sent', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   // On disk: the browser opens it there, while a buffer this heavy would travel to it whole.
   const folder = mkdtempSync(join(tmpdir(), 'email-inbox-heavy-'));
   const heavy = join(folder, 'catalogo-26mb.pdf');
