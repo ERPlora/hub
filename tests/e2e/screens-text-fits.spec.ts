@@ -11,7 +11,8 @@
 // it about 460 px; on a branch, CI runs its tests tagged @screens over the apps whose interface the branch changes
 // (TEXT_FITS_APPS), so the PR that cuts a text is the one that turns red; the browser smoke, which stops a merge, runs
 // the agenda «By professional», day and week, which sits behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
-// gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
+// gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A screen or a window
+// with pickers, which open empty, is measured again with the longest option chosen in each (text-fits-pickers.ts). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
 // The sections of Settings › Data & copies, behind their tab, read whole in both languages, the options of a choice too.
 // The assistant's answer with a table as wide as a real one fits its bubble at the three sizes and at 320, in its panel (beside the
@@ -32,13 +33,17 @@ import { playedTurn, says } from './played-turn';
 import { askNotebook, newNotebook } from './reports-blocks';
 import { A } from './stack';
 import { settled } from './still';
+import { heldMegabytes } from './page-heap';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
 import { appOf, hubApps, measuredApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
 import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
+import { chooseInPickers, pickersIn } from './text-fits-pickers';
 import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
+import { type Language, TABLE_ROWS, TABLE_TURN } from './text-fits-table';
 import { visitorCuts } from './text-fits-website';
-import { addButtons, WINDOW, windowOfAdd } from './text-fits-windows';
+import { openSection } from './website-helpers';
+import { addButtons, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
@@ -66,9 +71,10 @@ const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '820', wi
 
 /** A tablet turned sideways with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
 const SIDEWAYS_ASSISTANT: Size = { label: '1280-assistant', width: 1280, height: 800, assistant: true };
+/** The sections of the website editor, folded until a person opens them. */
+const WEBSITE_SECTIONS = ['topbar', 'hero', 'about', 'catalog', 'gallery', 'reviews', 'contact', 'location'];
 /** A window one pixel short of the room the website editor needs for its form and its preview side by side. */
 const ONE_SHORT: Size = { label: '1149', width: 1149, height: 800 };
-
 
 /** The screens behind a switch: the agenda's «By professional», by day and by week, on the booked day. `whole`: what
  *  must read whole on the screen itself, «…» or not. */
@@ -99,7 +105,6 @@ const WHOLE: Readonly<Record<string, string>> = {
   '/online_order/orders': '[data-testid=online-order-orders-row] > th',
 };
 
-type Language = 'es' | 'en';
 const LANGUAGES: ReadonlyArray<{ code: Language; name: string }> = [
   { code: 'es', name: 'Spanish' },
   { code: 'en', name: 'English' },
@@ -107,38 +112,6 @@ const LANGUAGES: ReadonlyArray<{ code: Language; name: string }> = [
 
 /** The cuts of the walk already seen that wait on their issue, in each language: its fix removes the line. */
 const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = { en: [], es: [] };
-
-/** What the person asks the assistant for, and its answer: a table as wide as a real one, four columns and a long note
- *  in the last. */
-const TABLE_TURN: Readonly<Record<Language, { ask: string; answer: string }>> = {
-  es: {
-    ask: 'Hazme una tabla con mis servicios de color: nombre, duración, precio y una nota larga de para quién es cada uno',
-    answer: [
-      'Estos son tus servicios de color:',
-      '',
-      '| Servicio | Duración | Precio | Nota |',
-      '| --- | --- | --- | --- |',
-      '| Tinte raíz | 60 min | 35,00 € | Es una opción ideal para quien quiere cubrir canas en la raíz entre colores completos. |',
-      '| Mechas balayage | 150 min | 85,00 € | Para quien busca un efecto natural y luminoso con poco mantenimiento. |',
-      '| Baño de color | 45 min | 30,00 € | Perfecto para refrescar el tono y dar brillo; requiere confirmación previa. |',
-      '| Decoloración | 120 min | 70,00 € | Para quien quiere un cambio radical; se recomienda reservar online. |',
-    ].join('\n'),
-  },
-  en: {
-    ask: 'Make me a table of my colour services: name, duration, price and a long note on who each one is for',
-    answer: [
-      'These are your colour services:',
-      '',
-      '| Service | Duration | Price | Note |',
-      '| --- | --- | --- | --- |',
-      '| Root colour | 60 min | €35.00 | An ideal choice for whoever wants to cover grey roots between full colours. |',
-      '| Balayage highlights | 150 min | €85.00 | For whoever wants a natural, luminous effect with little maintenance. |',
-      '| Colour gloss | 45 min | €30.00 | Perfect to refresh the tone and add shine; needs previous confirmation. |',
-      '| Bleaching | 120 min | €70.00 | For whoever wants a radical change; booking online is recommended. |',
-    ].join('\n'),
-  },
-};
-const TABLE_ROWS = 4;
 
 /** Where the assistant writes its answers, opened at `address` (with `app` on): its panel, beside the screen or over it
  *  on a phone, and the conversation of a report. `answer` is its last answer's bubble; only `scan` is read. */
@@ -250,16 +223,6 @@ async function measured(page: Page, screen: string, { whole, sizes = SIZES, more
   const held = await withinTime(`the memory of ${screen}`, heldMegabytes(page), STEP_MS);
   expect(held, `the JavaScript the page of ${screen} holds, in MB`).toBeLessThan(PAGE_HEAP_MB);
   return out;
-}
-
-async function heldMegabytes(page: Page): Promise<number> {
-  const devtools = await page.context().newCDPSession(page);
-  try {
-    const { usedSize } = await devtools.send('Runtime.getHeapUsage');
-    return Math.round(usedSize / 1e6);
-  } finally {
-    await devtools.detach();
-  }
 }
 
 /** Opens `address` in a page of its own, closing the one before (`PAGE_HEAP_MB`), again while the business is busy, with a
@@ -458,23 +421,47 @@ test('the website editor and its preview read their texts whole at the three siz
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
+for (const language of LANGUAGES) {
+  test(`the website editor with every section unfolded reads its texts whole, in ${language.name} @smoke`, async () => {
+    test.setTimeout(180_000);
+    await turnOnMissing(context, A, ['website'], turnedOn);
+    await speaking(language.code, '/website');
+    await withinTime('closing the assistant before the website editor', assistantClosed(page), STEP_MS);
+    await onDesk('/website');
+    for (const section of WEBSITE_SECTIONS) await withinTime(`unfolding ${section}`, openSection(page, section), STEP_MS);
+    expect((await measured(page, '/website, unfolded')).map(described), 'texts cut').toEqual([]);
+  });
+}
+
 /** How long the window of one «+» may take to measure at its sizes. */
 const WINDOW_MS = 60_000;
 
+/** The texts cut in what of the page `within` matches (the screen on view, by default) once a person has chosen in each of
+ *  its pickers, if it has any. */
+async function chosenCuts(screen: string, within?: string): Promise<SeenCut[]> {
+  await onDesk(screen);
+  const chosen = await withinTime(`choosing in the pickers of ${screen}`, chooseInPickers(page, within ? page.locator(within) : shown(page)), WINDOW_MS);
+  return chosen ? measured(page, `${screen}, chosen in its pickers`, { within }) : [];
+}
+
+/** The page at the size of a desk, still. */
+async function onDesk(screen: string): Promise<void> {
+  await withinTime(`resizing ${screen}`, page.setViewportSize({ width: SIZES[0].width, height: SIZES[0].height }), STEP_MS);
+  await withinTime(`settling ${screen}`, settled(page), STEP_MS);
+}
+
 /** The texts cut in the window each «+» of the screen at `address` opens, at the three sizes and on a phone of 320. */
 async function windowCuts(address: string, screen: string): Promise<SeenCut[]> {
-  const onDesk = async (): Promise<void> => {
-    await withinTime(`resizing ${screen} for its «+»`, page.setViewportSize({ width: SIZES[0].width, height: SIZES[0].height }), STEP_MS);
-    await withinTime(`settling ${screen} for its «+»`, settled(page), STEP_MS);
-  };
-  await onDesk();
+  await onDesk(screen);
   const seen: SeenCut[] = [];
   const presses = await addButtons(page).count();
   for (let index = 0; index < presses; index++) {
     test.info().setTimeout(test.info().timeout + WINDOW_MS);
-    if (index) await opened(address).then(onDesk);
+    if (index) await opened(address).then(() => onDesk(screen));
     if (await withinTime(`opening the «+» ${index + 1} of ${screen}`, windowOfAdd(page, index), STEP_MS)) {
-      seen.push(...(await measured(page, `${screen} · window of its «+» ${index + 1}`, { within: WINDOW })));
+      const window = `${screen} · window of its «+» ${index + 1}`;
+      seen.push(...(await measured(page, window, { within: WINDOW })));
+      seen.push(...(await chosenCuts(window, WINDOW)));
     }
   }
   return seen;
@@ -490,7 +477,12 @@ for (const language of LANGUAGES) {
     for (const screen of screens) {
       await opened(addressOf(screen));
       seen.push(...(await measured(page, screen, { whole: WHOLE[screen], sizes: NIGHT_SIZES })));
+      const pickers = await pickersIn(shown(page)).count();
       seen.push(...(await windowCuts(addressOf(screen), screen)));
+      if (!pickers) continue;
+      await opened(addressOf(screen));
+      await refuseWrites(page);
+      seen.push(...(await chosenCuts(screen)));
     }
     const { undeclared, gone } = againstDeclared(seen, DECLARED[language.code].filter((cut) => measures(cut.screen)));
     expect(undeclared.map(described), 'texts cut').toEqual([]);

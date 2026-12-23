@@ -3,8 +3,7 @@
 // override as in the old screen: one line per interval — «Opens», «Closes» (time fields: they hold
 // `HH:MM`) and «Remove interval» (44 px, never the last line) —, «+ Add interval» and the hint. The
 // server judges overlaps, empty intervals and the 12-line cap: its refusal goes under the lines.
-import { TimeField } from '@erplora/ui/components';
-import { HubIcon } from '@erplora/ui/shell';
+import { OpenHours } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
@@ -42,44 +41,23 @@ function remove(index: number): void {
     ref="intervals"
     class="schedule-intervals"
   >
-    <div
+    <OpenHours
       v-for="(row, index) in rows"
       :key="index"
-      class="schedule-intervals__line"
       :data-testid="`${testid}-interval-${index}`"
-    >
-      <TimeField
-        class="schedule-intervals__time"
-        :testid="`${testid}-open-${index}`"
-        :model-value="row.open_time"
-        :label="$t('schedule.intervals.open')"
-        required
-        @update:model-value="set(index, 'open_time', $event)"
-      />
-      <TimeField
-        class="schedule-intervals__time"
-        :testid="`${testid}-close-${index}`"
-        :model-value="row.close_time"
-        :label="$t('schedule.intervals.close')"
-        required
-        @update:model-value="set(index, 'close_time', $event)"
-      />
-      <ion-button
-        :data-testid="`${testid}-remove-${index}`"
-        class="schedule-intervals__remove"
-        fill="clear"
-        color="medium"
-        :aria-label="$t('schedule.intervals.remove')"
-        :title="$t('schedule.intervals.remove')"
-        :disabled="rows.length <= 1"
-        @click="remove(index)"
-      >
-        <HubIcon
-          slot="icon-only"
-          name="ion:close-outline"
-        />
-      </ion-button>
-    </div>
+      :opens="row.open_time"
+      :closes="row.close_time"
+      :opens-label="$t('schedule.intervals.open')"
+      :closes-label="$t('schedule.intervals.close')"
+      :remove-label="$t('schedule.intervals.remove')"
+      :opens-testid="`${testid}-open-${index}`"
+      :closes-testid="`${testid}-close-${index}`"
+      :remove-testid="`${testid}-remove-${index}`"
+      :keep="rows.length <= 1"
+      @opens="set(index, 'open_time', $event)"
+      @closes="set(index, 'close_time', $event)"
+      @remove="remove(index)"
+    />
     <p
       v-if="error"
       class="schedule-intervals__error"
@@ -109,21 +87,6 @@ function remove(index: number): void {
 .schedule-intervals {
   display: grid;
   gap: 8px;
-}
-/* One interval per line: opens · closes · ✕, aligned at the top (a field's error grows it downwards). */
-.schedule-intervals__line {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-}
-.schedule-intervals__time {
-  flex: 1 1 6rem;
-  min-width: 6rem;
-}
-.schedule-intervals__remove {
-  min-width: 44px;
-  min-height: 44px;
-  margin-top: 6px;
 }
 .schedule-intervals__add {
   justify-self: start;
