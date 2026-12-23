@@ -9,6 +9,7 @@ python3.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import os
 import shutil
@@ -24,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 # with the password they sign in with.
 FAKE_MAILBOXES = ("citas@salon.example", "info@salon.example")
 FAKE_MAIL_PASSWORD = "secreto"
+GITHUB_ATTEMPTS = 5
 
 
 class Interrupted(Exception):
@@ -138,6 +140,30 @@ class Settings:
     max_minutes: int
     start_seconds: int
     keep_runs: int
+    retry_seconds: int = 10
+    github_token: str = ""
+
+
+def credentials(token: str) -> dict:
+    """The variables that make git send ``token`` to GitHub up front: git offers credentials only after a 401, which a
+    public repository never answers. They go in git's environment, never in its arguments or a clone's config."""
+    if not token:
+        return {}
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    return {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+            "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {basic}"}
+
+
+def from_github(settings: Settings, folder: str, *command: str) -> bool:
+    """A git command that downloads from GitHub, which refuses some (a 403, a 5xx): tried again after a wait."""
+    for attempt in range(1, GITHUB_ATTEMPTS + 1):
+        if ok(["git", "-C", folder, *command], extra=credentials(settings.github_token)):
+            return True
+        if attempt < GITHUB_ATTEMPTS:
+            say(f"attempt {attempt} of {GITHUB_ATTEMPTS} of git {command[0]} in {folder} failed; trying again in"
+                f" {settings.retry_seconds} s")
+            pause(settings.retry_seconds)
+    return False
 
 
 def answers(url: str) -> bool:
@@ -162,11 +188,11 @@ def remove_worktree(repo: str, folder: str) -> bool:
     return ok(["git", "-C", repo, "worktree", "prune"])
 
 
-def make_worktree(repo: str, folder: str, commit: str) -> bool:
+def make_worktree(settings: Settings, repo: str, folder: str, commit: str) -> bool:
     env_file = f"{main_checkout(repo)}/.env"
     if not (remove_worktree(repo, folder) and ok(["git", "-C", repo, "worktree", "add", "--quiet", "--detach", folder,
                                                   commit])
-            and ok(["git", "-C", folder, "submodule", "update", "--init", "--quiet"])):
+            and from_github(settings, folder, "submodule", "update", "--init", "--quiet")):
         return False
     try:
         if os.path.isfile(env_file):
@@ -214,11 +240,11 @@ class Night:
     def steps(self) -> tuple:
         settings = self.settings
         return (
-            ("traer origin/main", lambda: ok(["git", "-C", settings.hub_repo, "fetch", "--quiet", "origin"])
-             and ok(["git", "-C", settings.saas_repo, "fetch", "--quiet", "origin"])),
-            ("los worktrees", lambda: make_worktree(settings.hub_repo, self.hub_wt,
+            ("traer origin/main", lambda: from_github(settings, settings.hub_repo, "fetch", "--quiet", "origin")
+             and from_github(settings, settings.saas_repo, "fetch", "--quiet", "origin")),
+            ("los worktrees", lambda: make_worktree(settings, settings.hub_repo, self.hub_wt,
                                                     os.environ.get("NIGHTLY_HUB_REF") or "origin/main")
-             and make_worktree(settings.saas_repo, self.saas_wt, "origin/main")),
+             and make_worktree(settings, settings.saas_repo, self.saas_wt, "origin/main")),
             ("las dependencias del Hub", lambda: dependencies(self.hub_wt)),
             ("las dependencias del SaaS", lambda: dependencies(self.saas_wt)),
             # What an earlier night left when it was cut (the Mac switched off): its servers and its databases.

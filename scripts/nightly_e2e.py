@@ -19,7 +19,8 @@ ERPLORA_ROOT (the folder above it: compose.yaml, blueprints/) · SAAS_REPO ($ERP
 (origin/main; the Hub's commit, any of HUB_REPO, pushed or not) · NIGHTLY_GREP (none; Playwright's --grep) ·
 NIGHTLY_HUB_PORT (9770, under the fleet workers' ports; SaaS +1, fake assistant provider +2, fake mail servers +3 and
 +4, Vites +5 and +6, Meta's proxy +9) · NIGHTLY_MAX_MINUTES (360, Playwright's global timeout) · NIGHTLY_START_SECONDS (300, for the servers to
-answer) · NIGHTLY_KEEP_RUNS (7).
+answer) · NIGHTLY_KEEP_RUNS (7) · NIGHTLY_RETRY_SECONDS (10, between attempts of a download GitHub refuses) · GH_TOKEN
+(none; the job's token, which downloads from GitHub go with: it refuses some anonymous ones from its runners).
 Exit: 0 green · 1 red · 2 usage · 3 another night is running · 130 or 143 stopped by INT or TERM. Only the standard
 library: a runner or a Mac runs it with its own python3.
 """
@@ -40,7 +41,7 @@ from nightly_stack import HERE, SIGNALS, Interrupted, Night, Settings, remove, s
 
 USAGE = "usage: nightly_e2e.py [--shard <i>/<n>] [--spec tests/e2e/<name>.spec.ts]..."
 NUMBERS = (("NIGHTLY_HUB_PORT", "9770"), ("NIGHTLY_MAX_MINUTES", "360"), ("NIGHTLY_START_SECONDS", "300"),
-           ("NIGHTLY_KEEP_RUNS", "7"))
+           ("NIGHTLY_KEEP_RUNS", "7"), ("NIGHTLY_RETRY_SECONDS", "10"))
 NOT_PLAIN = re.compile(r"\.\.|[^A-Za-z0-9._/-]")
 SHARD = re.compile(r"([1-9][0-9]*)/([1-9][0-9]*)")
 # Each command gets its stack's variables explicitly, none from the shell that started the night (a worker's DB_NAME
@@ -48,7 +49,7 @@ SHARD = re.compile(r"([1-9][0-9]*)/([1-9][0-9]*)")
 UNSET = ("DB_NAME", "SAAS_URL", "E2E_HUB_PORT", "VITE_DEV_PORT", "E2E_SAAS_DB", "E2E_SAAS_DIR", "E2E_MAIL_DIR",
          "E2E_SAAS_PORT", "HUB_INTERNAL_URL", "EMAIL_FILE_PATH", "E2E_OUTPUT_DIR", "CATALOG_DIR", "QA_REAL_PROVIDER",
          "E2E_HEADED", "E2E_FAKE_MAIL_DIR", "E2E_FAKE_IMAP_PORT", "E2E_FAKE_SMTP_PORT", "E2E_FAKE_MAIL_PASSWORD",
-         "E2E_FAKE_MICROSOFT_PORT", "DJANGO_SETTINGS_MODULE", "SSL_CERT_FILE")
+         "E2E_FAKE_MICROSOFT_PORT", "DJANGO_SETTINGS_MODULE", "SSL_CERT_FILE", "GH_TOKEN")
 
 
 class Usage(Exception):
@@ -73,7 +74,8 @@ def settings_from(env) -> Settings:
     if numbers[3] < 1:
         raise Usage("NIGHTLY_KEEP_RUNS must keep at least this night")
     return Settings(hub_repo, erplora_root, env.get("SAAS_REPO") or f"{erplora_root}/saas",
-                    env.get("NIGHTLY_DIR") or f"{env['HOME']}/.erplora/hub-nightly-e2e", *numbers)
+                    env.get("NIGHTLY_DIR") or f"{env['HOME']}/.erplora/hub-nightly-e2e", *numbers,
+                    github_token=env.get("GH_TOKEN") or "")
 
 
 @dataclass
