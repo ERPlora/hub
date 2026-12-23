@@ -117,15 +117,16 @@ describe('readTableFile', () => {
     });
   });
 
-  it('says which cells are numbers across the whole table when the first row of the sheet is shorter', async () => {
+  it('says which cells are numbers across the whole table when the first row of the sheet or a later one is shorter', async () => {
     vi.mocked(readSheets).mockResolvedValueOnce([
-      { name: 'Movimientos', rows: [['Cuenta'], ['Fecha', 'Concepto', 'Cargo'], ['04/11/2026', 'Luz', 121.5]] },
+      { name: 'Movimientos', rows: [['Cuenta'], ['Fecha', 'Concepto', 'Cargo'], ['04/11/2026', 'Luz', 121.5], [45, 'Agua']] },
     ]);
     expect(await readTableFile(new File([''], 'extracto.xlsx'))).toEqual({
       headers: ['Cuenta', '', ''],
       rows: [
         { line: 2, values: ['Fecha', 'Concepto', 'Cargo'], numbers: [false, false, false] },
         { line: 3, values: ['04/11/2026', 'Luz', '121.5'], numbers: [false, false, true] },
+        { line: 4, values: ['45', 'Agua', ''], numbers: [true, false, false] },
       ],
     });
   });
