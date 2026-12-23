@@ -129,6 +129,11 @@
   color: var(--ep-text-muted);
   font-style: italic;
 }
+/* A text box of the sheet grows with its text, as the paper prints it. */
+textarea.sheet-cell {
+  width: 100%;
+  field-sizing: content;
+}
 .sheet-footnote {
   width: 100%;
   margin: 0;
@@ -236,11 +241,8 @@
     grid-template-areas: 'desc desc desc desc' 'qty times price rate' 'amount amount amount amount';
   }
   .sheet-lines--edit .sheet-row {
-    padding: 6px 0 6px 44px;
+    padding: 6px 44px;
     --sheet-tools-inset: auto 0 2px 0;
-  }
-  .sheet-lines--edit .sheet-row--item {
-    padding-right: 44px;
   }
   .sheet-row--item .sheet-row__description {
     grid-area: desc;
