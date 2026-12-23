@@ -370,7 +370,7 @@ If it fails: the same as EXPENSE-F04.
 Involved: EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F07 Discard an unconfirmed expense
-<!-- from WORKBOOK.md sha256:55c078be9dfc -->
+<!-- from WORKBOOK.md sha256:8458bc86d350 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -378,7 +378,7 @@ Steps:
 1. In the review of an unconfirmed expense, tap "Discard": "Discard this expense and its document?"
    shows.
 2. Tap "Discard" to confirm ("Cancel" deletes nothing). You are back on the list and the expense is
-   gone.
+   gone, without the review ever saying that it could not be loaded.
 In: an expense "Reading" or "To review".
 Out: the expense and its document, deleted; Expenses announces it (`expense.expense.discarded`). If it
 was being read, the reading that arrives afterwards does nothing.

@@ -7,6 +7,7 @@ import { Combo, ConfirmDialog, CopyLinkButton, StatusPill } from '@erplora/ui/co
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, EMPLOYEE, errorFrame, expectSheetDiscardsOnClose, ionValue, mountTask, OWNER, page, settle } from '../__tests__/mount-task';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { task } from '../__tests__/task';
 import TaskFormModal from './TaskFormModal.vue';
 import TaskSheet from './TaskSheet.vue';
@@ -237,6 +238,48 @@ describe('TaskSheet', () => {
   });
 });
 
+
+// Deleted from the sheet, the live notice that the task is gone may arrive before the answer or while the sheet closes:
+// it is this deletion, so the sheet never says that the task no longer exists.
+describe('TaskSheet: deleted from the sheet itself', () => {
+  async function deleteHere(s: Awaited<ReturnType<typeof setup>>, id: string, first: 'notice' | 'answer') {
+    return raceRemoval(first, {
+      net: s.net,
+      saysGone: () => s.inDoc('task-sheet-gone') !== null,
+      remove: async () => {
+        await click(s.el('task-sheet-delete'));
+        s.wrapper.findAllComponents(ConfirmDialog).at(-1)!.vm.$emit('confirm');
+        await settle();
+      },
+      notice: () => s.net.lastStream().push(errorFrame(s.subId(DETAIL, { id }), 'not_found')),
+      answer: { id },
+      settle: async () => {
+        await settle();
+        await settle();
+      },
+    });
+  }
+
+  it.each(['notice', 'answer'] as const)('the live notice arriving first by the %s: the sheet closes without saying it no longer exists', async (first) => {
+    const s = await setup();
+    expect(await deleteHere(s, 't1', first)).toBe(false);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('a subtask deleted there goes back to its parent, which still says so when someone else deletes it', async () => {
+    const s = await setup();
+    await click(s.el('task-sheet-subtask-open-t2'));
+    await s.reopen();
+    await s.result(DETAIL, SUB);
+    expect(await deleteHere(s, 't2', 'notice')).toBe(false);
+    await s.reopen();
+    expect(s.params(DETAIL)).toEqual([{ id: 't1' }]);
+    await s.result(DETAIL, TASK);
+    s.net.lastStream().push(errorFrame(s.subId(DETAIL, { id: 't1' }), 'not_found'));
+    await settle();
+    expect(s.text('task-sheet-gone')).toBe('This task no longer exists.');
+  });
+});
 
 describe('TaskSheet: one subtask or comment per tap, however fast the second one comes (hub#3440)', () => {
   /** Every API call from now on waits until the test answers it: `reply` answers the last one held. */

@@ -1,4 +1,4 @@
-// flow: KITCHEN-F19, KITCHEN-F20 — one round of the check in «Order tickets»: «Order N», the time it was sent
+// flow: KITCHEN-F19, KITCHEN-F20 — one round of the check in «Orders of this check»: «Order N», the time it was sent
 // (the business's), its state, «Rush» if it is, its dishes (a voided one struck, with «Voided») and, to whoever
 // may change tickets, «Mark rush» / «Remove rush» while it cooks (never on a VIP round). The words are the
 // kitchen's own (the till and the kitchen's list name a state the same way).

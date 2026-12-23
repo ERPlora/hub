@@ -21,7 +21,7 @@ from base.approval_note import own_right
 from base.sensitive import recording_costs
 
 PRODUCT_NOT_AVAILABLE = _(
-    "A product of the ticket is no longer in the catalog. Remove the line and add it again."
+    "A product of the check is no longer in the catalog. Remove the line and add it again."
 )
 
 

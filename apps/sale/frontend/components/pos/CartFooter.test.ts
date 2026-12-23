@@ -1,4 +1,4 @@
-// The foot of the check (WORKBOOK «Vender»): the «Ticket discount» row when there is one, «Total» (the
+// The foot of the check (WORKBOOK «Vender»): the «Check discount» row when there is one, «Total» (the
 // one the server works out), the discount button, the printer («Print bill») and Charge: the cash icon and the amount,
 // named «Charge · <amount>».
 // Charge is blocked but still answers when something is missing (SALE-F05): the page says what.
@@ -89,7 +89,7 @@ describe('CartFooter', () => {
   it('the ticket discount row: the percentage, and what it takes off as the server says', async () => {
     const m = await setup({ discountPercent: '10.00', ticketDiscount: 139 }, 'es');
     const row = m.find('pos-ticket-discount-row');
-    expect(plain(row.text())).toContain('Descuento del tique −10 %');
+    expect(plain(row.text())).toContain('Descuento de la cuenta −10 %');
     expect(plain(row.text())).toContain('−1,39 €');
     const amount = await setup({ discountAmount: 500, ticketDiscount: 500 });
     expect(plain(amount.find('pos-ticket-discount-row').text())).toContain('−€5.00');
@@ -104,7 +104,7 @@ describe('CartFooter', () => {
     expect(m.wrapper.emitted('prebill')).toHaveLength(1);
     expect(m.wrapper.emitted('charge')).toHaveLength(1);
     expect(m.find('pos-prebill').attributes('aria-label')).toBe('Print bill');
-    expect(m.find('pos-ticket-discount').attributes('aria-label')).toBe('Ticket discount');
+    expect(m.find('pos-ticket-discount').attributes('aria-label')).toBe('Check discount');
   });
 
   it('an empty check can do none of it', async () => {

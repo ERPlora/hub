@@ -16,6 +16,7 @@ import ListConfirm from '../components/ListConfirm.vue';
 import PriceItemFormModal from '../components/PriceItemFormModal.vue';
 import PriceListFormModal from '../components/PriceListFormModal.vue';
 import ListDetailPage from './ListDetailPage.vue';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const LIST = 'pricing.price_list.get';
@@ -257,6 +258,42 @@ describe('ListDetailPage', () => {
     s.wrapper.findComponent(ListConfirm).vm.$emit('deleted');
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/pricing/lists');
+  });
+
+  /** The list deleted here, with its prices on screen; `first` pushes the live notice that it is gone before the
+   *  answer arrives, or after, while the page is on its way back. Whether the page ever said it does not exist. */
+  async function deletedHere(first: 'notice' | 'answer') {
+    const s = await setup();
+    await s.result(LIST, VIP);
+    await s.result(ITEMS, page([SHAMPOO]));
+    const saidGone = await raceRemoval(first, {
+      net: s.net,
+      root: s.wrapper.element,
+      saysGone: () => s.find('pricing-detail-not-found').exists() || s.prop('error') !== undefined,
+      remove: async () => {
+        await click(s.find('pricing-detail-delete').element);
+        await click(s.inDoc('pricing-list-delete-submit'));
+      },
+      notice: () => {
+        s.net.lastStream().push(errorFrame(s.subId(LIST), 'pricing.price_list_not_found'));
+        s.net.lastStream().push(errorFrame(s.subId(ITEMS), 'pricing.price_list_not_found'));
+      },
+      answer: { id: 'l1', code: 'VIP' },
+      settle,
+    });
+    return { s, saidGone };
+  }
+
+  it('deleted here, the live notice that it is gone may arrive before the answer: back to Price lists without saying it does not exist', async () => {
+    const { s, saidGone } = await deletedHere('notice');
+    expect(s.router.currentRoute.value.path).toBe('/pricing/lists');
+    expect(saidGone).toBe(false);
+  });
+
+  it('deleted here, the live notice arriving on the way back to Price lists does not say it does not exist either', async () => {
+    const { s, saidGone } = await deletedHere('answer');
+    expect(s.router.currentRoute.value.path).toBe('/pricing/lists');
+    expect(saidGone).toBe(false);
   });
 
   it('a group deleted in Customers says so', async () => {
