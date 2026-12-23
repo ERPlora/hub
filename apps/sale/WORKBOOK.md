@@ -884,6 +884,14 @@ Pasos:
    título («Mesa 4»); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
    cuenta a la que se quitó la mesa se vuelve a sentar igual. Las Ocupadas y Bloqueadas no se pueden
    tocar (su título dice por qué), salvo la que tiene un pedido del QR que espera.
+   En una mesa que sus reservas pintan Reservada, antes se abre una ventana con la mesa y su zona
+   («Mesa 4 · Terraza») que pregunta «¿De quién es el grupo?», con un botón por cada una de esas reservas
+   (su nombre, su hora y sus comensales: «Marta · 21:00 · 4 pax») y otro «Sin reserva». Al elegir una
+   reserva, la cuenta se sienta con sus comensales y esa reserva pasa a Sentada con la cuenta; las demás
+   siguen esperando. Con «Sin reserva» se sienta sin tocar ninguna reserva, y la mesa vuelve a salir
+   Reservada cuando el grupo se va. La ✕ de esa ventana vuelve a las mesas sin sentar nada. Una mesa
+   apartada a mano, sin reserva, no pregunta nada, y una cuenta a la que se quitó la mesa se vuelve a
+   sentar sin preguntar.
 3. Toca una mesa con un pedido del QR que espera: deja de parpadear y se abre, sin salir de Vender, una
    ventana con la mesa y su zona («Mesa 4 · Terraza») y cada pedido que espera, como una comanda: su
    total, cuándo llegó («Llegó a las 21:05») y sus platos con sus opciones y su nota. Con permiso de
@@ -902,19 +910,22 @@ Entra: las mesas, su estado, las zonas y la mesa de la cuenta, de Mesas (`table.
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), y los pedidos de las mesas que
 esperan, de Pedidos online (`online_order.order.list`, por su nombre: Ventas no requiere Pedidos online),
 seguidos en vivo.
-Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta, `.restore`) o suelta
+Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta y, en una mesa Reservada, de quién es el
+grupo: `reservation_id` o `walk_in`; `.restore`) o suelta
 (`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`);
 Pedidos online acepta o rechaza el pedido (`online_order.order.accept`, `.reject`), también con la
 sesión de quien atiende.
 Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
-esa mesa…», «Esa cuenta ya está en la mesa N.»…), y el de Pedidos online en la ventana del pedido
+esa mesa…», «Esa cuenta ya está en la mesa N.»…; tras «¿De quién es el grupo?», la pregunta se cierra y el
+rechazo queda en «Elegir mesa» para tocar otra), y el de Pedidos online en la ventana del pedido
 («Este pedido ya está decidido.», la mesa fuera de servicio, un plato que ya no se vende); un fallo sin
 palabras dice «No se pudo decidir el pedido.». Si no se pueden leer las mesas o las zonas,
 «No se pudieron cargar las mesas.» con «Reintentar». Sin Mesas activa, o sin permiso de ver sus mesas y
 sentar, no hay botón ni se pregunta nada a Mesas. Sin Pedidos online activa, o sin permiso de ver sus
 pedidos, no hay señal ni se le pregunta nada, y una mesa Ocupada no se puede tocar; sin permiso de
 aceptar o rechazar, la ventana enseña el pedido sin sus botones.
-Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
+Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F28, TABLE-F33, RESERVATION-F11, ONLINE_ORDER-F05,
+ONLINE_ORDER-F08
 
 ### SALE-F20 Enviar la comanda a cocina y anular una línea enviada
 Estado: hecho

@@ -216,6 +216,8 @@
         "waiting": "Order to accept",
         "waitingHint": "An order from this table's QR is waiting: tap it to accept or reject it.",
         "chipInZone": "Table {number} · {zone}",
+        "whoseParty": "Whose party is it?",
+        "walkIn": "No reservation",
         "order": {
           "arrived": "Arrived at {time}",
           "total": "Total",
