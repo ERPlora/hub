@@ -3,6 +3,7 @@
 // «Posible duplicado» mark (EXPENSE-F05); and its buttons below keep their room from the window's edges (EXPENSE-F04).
 import { type Browser, type BrowserContext, expect, type Page, test, type ViewportSize } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { forgetExpenses } from './expense-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
@@ -52,10 +53,16 @@ test.afterAll(() => {
   forgetExpenses(Object.values(KEYS));
 });
 
-/** The owner of `a` in Spanish on `path`, at `size`, signed in without the trip through the SaaS. */
-async function ownerOn(browser: Browser, size: ViewportSize, path: string): Promise<{ context: BrowserContext; page: Page }> {
+/** The owner of `a` in Spanish on the review of `id`, at `size`, signed in without the trip through the SaaS, once
+ *  `ready` shows. The first screen after the apps are turned on can find the business still busy and stay blank: then it
+ *  is opened once more. */
+async function reviewOf(browser: Browser, size: ViewportSize, id: string, ready: string): Promise<{ context: BrowserContext; page: Page }> {
   const { context, page } = await localOwner(browser, size, { language: 'es' });
-  await page.goto(path);
+  const path = `/expense/expenses/${id}`;
+  await openWhenFree(page, path);
+  const opened = await shown(page).getByTestId(ready).waitFor(LOADS).then(() => true, () => false);
+  if (!opened) await openWhenFree(page, path);
+  await expect(shown(page).getByTestId(ready)).toBeVisible(LOADS);
   return { context, page };
 }
 
@@ -71,8 +78,7 @@ async function atEachSize(page: Page, name: string, check: () => Promise<void>):
 
 test('EXPENSE-F17: a confirmed expense whose reading failed shows neither the reason nor «Volver a leer»', async ({ browser }) => {
   const id = invoice(KEYS.failed, 'confirmed', `Sin lectura ${RUN}`, 'unavailable');
-  const { context, page } = await ownerOn(browser, FLEET_SIZES[0], `/expense/expenses/${id}`);
-  await expect(shown(page).getByTestId('expense-readonly')).toBeVisible(LOADS);
+  const { context, page } = await reviewOf(browser, FLEET_SIZES[0], id, 'expense-readonly');
   const saysNothing = async () => {
     await expect(shown(page).getByText(NOT_ANSWERED)).toHaveCount(0);
     await expect(shown(page).getByTestId('expense-read-again')).toHaveCount(0);
@@ -89,8 +95,8 @@ test('EXPENSE-F17: a confirmed expense whose reading failed shows neither the re
 test('EXPENSE-F05: after «Es otra factura» neither invoice keeps the «Posible duplicado» mark', async ({ browser }) => {
   const earlier = invoice(KEYS.earlier, 'confirmed', SUPPLIER);
   const again = invoice(KEYS.again, 'to_review', SUPPLIER);
-  const { context, page } = await ownerOn(browser, FLEET_SIZES[2], `/expense/expenses/${again}`);
-  await expect(shown(page).getByText(DUPLICATE)).toBeVisible(LOADS);
+  const { context, page } = await reviewOf(browser, FLEET_SIZES[2], again, 'expense-confirm');
+  await expect(shown(page).getByText(DUPLICATE)).toBeVisible();
   await shown(page).getByTestId('expense-confirm').click();
   const question = page.locator('.ep-confirm-dialog').last();
   await expect(question).toContainText('¿Es otra factura distinta?');
@@ -99,7 +105,7 @@ test('EXPENSE-F05: after «Es otra factura» neither invoice keeps the «Posible
 
   // The desk's list shows each row's status, and with it the mark; the phone's hides that column.
   await page.setViewportSize(FLEET_SIZES[0]);
-  await page.goto(`/expense/expenses?period=all`);
+  await openWhenFree(page, '/expense/expenses?period=all');
   await testid(page, 'expense-table-search').locator('input').fill(SUPPLIER);
   await expect(shown(page).getByRole('rowheader', { name: SUPPLIER })).toHaveCount(2, LOADS);
   await expect(shown(page).getByRole('table').getByText('Confirmado')).toHaveCount(2);
@@ -107,7 +113,7 @@ test('EXPENSE-F05: after «Es otra factura» neither invoice keeps the «Posible
     await expect(shown(page).getByRole('table')).not.toContainText(DUPLICATE);
   });
 
-  await page.goto(`/expense/expenses/${earlier}`);
+  await openWhenFree(page, `/expense/expenses/${earlier}`);
   await expect(shown(page).getByTestId('expense-readonly')).toBeVisible(LOADS);
   await atEachSize(page, 'expense-other-invoice-review', async () => {
     await expect(shown(page).getByText(DUPLICATE)).toHaveCount(0);
@@ -117,8 +123,7 @@ test('EXPENSE-F05: after «Es otra factura» neither invoice keeps the «Posible
 
 test('EXPENSE-F04: «Confirmar» and the other buttons below keep their room from the edges of the window', async ({ browser }) => {
   const id = invoice(KEYS.edges, 'to_review', `Bordes ${RUN}`);
-  const { context, page } = await ownerOn(browser, FLEET_SIZES[0], `/expense/expenses/${id}`);
-  await expect(shown(page).getByTestId('expense-confirm')).toBeVisible(LOADS);
+  const { context, page } = await reviewOf(browser, FLEET_SIZES[0], id, 'expense-confirm');
   await atEachSize(page, 'expense-review-actions', async () => {
     const window = page.viewportSize();
     const confirm = await shown(page).getByTestId('expense-confirm').boundingBox();
