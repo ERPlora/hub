@@ -24,11 +24,12 @@ for (const size of WINDOW_SIZES) {
     await page.goto(`${A}/customer/customers/${made.data.id}`);
     await shown(page).locator('[data-testid=customer-detail-edit]').click();
     const form = shown(page).locator('[data-testid=customer-edit-form]');
-    const name = form.locator('ion-input[name=name]');
+    const name = form.locator('[data-testid=customer-form-name]');
     await name.locator('input').fill('');
     const save = form.locator('[data-testid=customer-edit-save]');
     await save.scrollIntoViewIfNeeded();
-    await expect(name.locator('input')).not.toBeInViewport();
+    // Upright, a tablet shows the whole form at once.
+    if (size.height < 1000) await expect(name.locator('input')).not.toBeInViewport();
 
     await save.click();
 
