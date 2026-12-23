@@ -181,7 +181,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:6a36e7be7aed -->
+<!-- from WORKBOOK.md sha256:188146e5b73d -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -215,13 +215,14 @@ If what was asked cannot be answered with the business's data (tomorrow's weathe
 assistant says so and offers the suggested questions, without a block. If the assistant answers in words alone,
 without a block, the notebook says so under what was asked, "That question did not give a block. Ask it another way or
 try one of these:", with the suggested questions and **Retry**, which asks it again and spends another message. If
-the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**. With the month's messages spent, "You have used your
-plan's assistant messages this month." with **See plans**. Offline or with the assistant down, its usual notice with
-**Retry**.
+the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**. If what was asked
+needs data the block does not read, the block calculates with what it reads and its sentence says which it does not
+read. With the month's messages spent, "You have used your plan's assistant messages this month." with **See plans**.
+Offline or with the assistant down, its usual notice with **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:6b3675b40dfc -->
+<!-- from WORKBOOK.md sha256:64f15826c723 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -234,6 +235,9 @@ Steps:
    calculation starts, the block is calculated again in its place, with its steps, with the change and keeping what is
    not asked to change (what it calculates, its data, the grouping, the figures, the chart or the table), and stays
    changed with its title. The title only changes if asked ("call it Sales by product").
+4. If the change asks for data the block does not read ("compare it with the expenses"), the block reads it from then
+   on together with its own, without losing any or changing their filters, up to four per block: that is how a block
+   that could not be calculated because it lacked data is mended.
 In: the block, what is asked to change and the data the person can see.
 Out: the block changed in its place (`reports.block.calculated`); one message of the month's assistant.
 If it fails: as REPORTS-F02. If the change cannot be made, the block stays as it was and the assistant says why. To keep
