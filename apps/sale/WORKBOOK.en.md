@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:a9feffa427f1 -->
+<!-- from WORKBOOK.md sha256:c502ecc27914 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -160,7 +160,8 @@ With the assistant open alongside on a tablet, the catalog stays alone and the c
 button's drawer, as on a phone.
 
 **The phone's back button** (in the installed Android app) first closes what is open on top, one at a
-time and starting from the last thing opened (a sheet, "Open checks", the check's drawer, the ⋮ menu),
+time and starting from the last thing opened (a sheet, "Open checks", the check's drawer, the product
+search, the ⋮ menu),
 and the screen stays on Sell; with nothing open, it goes to Home. **The browser's Back** (Chrome on a phone or a
 tablet) closes the same things in the same order; with nothing open, it goes back to the previous screen.
 
