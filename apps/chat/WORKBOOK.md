@@ -95,8 +95,8 @@ un clic en la cabecera es para los envíos en masa (Google), no para la respuest
 
 ## Antes de empezar
 
-1. Encender el **Chat** en **Apps** › «Añadir apps» (enciende también Clientes si no lo estaba): el chat queda abierto
-   a los clientes.
+1. Encender el **Chat** en «Mis apps» (enciende también Clientes si no lo estaba): el chat queda abierto a los
+   clientes.
 2. Abrir **Chat → Ajustes** y copiar el enlace de la página del chat o descargar su QR. Para que tu página web lleve el
    botón del chat, encender **Botón del chat en la web**, que empieza apagado.
 3. Abrir el enlace en el móvil, escribir un mensaje con un correo y verlo llegar a **Chat → Conversaciones**.
@@ -296,8 +296,8 @@ Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
-1. En **Apps** › «Añadir apps», enciende **Chat** (enciende también Clientes si no lo estaba). Desde ese momento el
-   chat está abierto a los clientes, sin nada más que configurar.
+1. En «Mis apps», enciende **Chat** (enciende también Clientes si no lo estaba). Desde ese momento el chat está abierto
+   a los clientes, sin nada más que configurar.
 2. Abre **Chat → Ajustes**: en **Página del chat**, el interruptor **Abierta a los clientes** está encendido, con el
    enlace y el QR de la página.
 3. Para cerrarlo, apaga el interruptor y pulsa **Guardar**: «Ajustes guardados.». La página del chat deja de dejar
@@ -569,7 +569,7 @@ Pasos:
    página pregunta y da de baja como con el chat abierto (CHAT-F18), sin enseñar la conversación.
 5. Al abrirlo otra vez, la página vuelve a dejar escribir y el botón vuelve a la web.
 Entra: el interruptor de la página del chat.
-Sale: la página cerrada. Con el **Chat** apagado en **Apps**, la página no existe, como las demás páginas públicas de una
+Sale: la página cerrada. Con la app apagada en «Mis apps», la página no existe, como las demás páginas públicas de una
 app apagada.
 Si falla: un mensaje que salía mientras se cerraba no se guarda, y la página pasa a decir que el chat no está
 disponible. Un enlace de baja que ya no abre nada lo dice bajo el aviso; si su conversación no se puede leer, el motivo
