@@ -85,6 +85,8 @@ test('EXPENSE-F17: a confirmed expense whose reading failed shows neither the re
   };
   await atEachSize(page, 'expense-review-confirmed', saysNothing);
 
+  // On the phone the bar folds «Editar» into its «⋮» menu: it is tapped on the desk.
+  await page.setViewportSize(FLEET_SIZES[0]);
   await shown(page).getByTestId('expense-edit').click();
   await expect(shown(page).getByTestId('expense-form')).toBeVisible();
   await saysNothing();
