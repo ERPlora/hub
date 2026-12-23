@@ -5,6 +5,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { saveSessionForTheSweep } from './login';
 import { cleanUp, named, noHorizontalScroll, ownerPage, post, rowAction, settled, VIEWPORTS } from './service-helpers';
 
 test.beforeAll(cleanUp);
@@ -41,6 +42,7 @@ async function sheetSeen(page: Page): Promise<{ loading: boolean; stranger: bool
 
 test('A voucher’s sold vouchers and movements, opened after another’s, never show the other’s rows', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/service/packages');
+  await saveSessionForTheSweep(context);
   const devtools = await context.newCDPSession(page);
   const latency = (ms: number) =>
     devtools.send('Network.emulateNetworkConditions', { offline: false, latency: ms, downloadThroughput: -1, uploadThroughput: -1 });
