@@ -6,9 +6,16 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { readSheets } from './office';
 import { decodeText, excelText, parseDelimited, readTableFile } from './table-file';
+
+// The real reader by default; one test hands over a sheet as a reader may give it, its rows of different widths.
+vi.mock('./office', async (original) => {
+  const office = await original<typeof import('./office')>();
+  return { ...office, readSheets: vi.fn(office.readSheets) };
+});
 
 const FILES = join(dirname(fileURLToPath(import.meta.url)), '..', '__tests__', 'files');
 const bytes = (...values: number[]): ArrayBuffer => new Uint8Array(values).buffer;
@@ -44,6 +51,24 @@ describe('parseDelimited', () => {
     expect(parseDelimited('a,b\n\n1\n , \n2,3').rows).toEqual([
       { line: 3, values: ['1', ''] },
       { line: 5, values: ['2', '3'] },
+    ]);
+  });
+
+  it('keeps every cell of a row wider than the first line, as a sheet does: the first line gets empty headers', () => {
+    expect(parseDelimited('Cuenta;ES00 0000\nFecha;Concepto;Cargo\n04/11/2026;Luz;121,00\n')).toEqual({
+      headers: ['Cuenta', 'ES00 0000', ''],
+      rows: [
+        { line: 2, values: ['Fecha', 'Concepto', 'Cargo'] },
+        { line: 3, values: ['04/11/2026', 'Luz', '121,00'] },
+      ],
+    });
+  });
+
+  it('reads a semicolon file with short rows whose amounts carry a decimal comma', () => {
+    expect(parseDelimited('nombre;precio;nota\nA;1,50\nB;2,50\nC;3,50;hola').rows).toEqual([
+      { line: 2, values: ['A', '1,50', ''] },
+      { line: 3, values: ['B', '2,50', ''] },
+      { line: 4, values: ['C', '3,50', 'hola'] },
     ]);
   });
 
@@ -88,6 +113,20 @@ describe('readTableFile', () => {
       rows: [
         { line: 2, values: ['Café solo', '1.2', '2026-11-03', '1'], numbers: [false, true, false, true] },
         { line: 3, values: ['Tostada', '2.5', '2026-11-04', '0'], numbers: [false, true, false, true] },
+      ],
+    });
+  });
+
+  it('says which cells are numbers across the whole table when the first row of the sheet or a later one is shorter', async () => {
+    vi.mocked(readSheets).mockResolvedValueOnce([
+      { name: 'Movimientos', rows: [['Cuenta'], ['Fecha', 'Concepto', 'Cargo'], ['04/11/2026', 'Luz', 121.5], [45, 'Agua']] },
+    ]);
+    expect(await readTableFile(new File([''], 'extracto.xlsx'))).toEqual({
+      headers: ['Cuenta', '', ''],
+      rows: [
+        { line: 2, values: ['Fecha', 'Concepto', 'Cargo'], numbers: [false, false, false] },
+        { line: 3, values: ['04/11/2026', 'Luz', '121.5'], numbers: [false, false, true] },
+        { line: 4, values: ['45', 'Agua', ''], numbers: [true, false, false] },
       ],
     });
   });
