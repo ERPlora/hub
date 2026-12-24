@@ -74,6 +74,13 @@ def test_a_year_before_the_series_was_created_does_not_take_its_default():
     assert defaults() == [("CONS", 2027)]
 
 
+def test_a_series_marked_for_a_later_year_does_not_take_it_from_the_years_before():
+    series("CONS", 2025, default=True)
+    series("WEB", 2027, default=True)
+    assert manual(series_code="CONS", issue_date="2026-12-31").number == "CONS-2026-000001"
+    assert defaults() == [("CONS", 2025), ("CONS", 2026), ("WEB", 2027)]
+
+
 def test_being_the_default_one_changes_no_number():
     """The same series, default or not, gives the same numbers in the year it opens and in the ones it has."""
     series("CONS", 2026, default=True, prefix="C", format=FORMAT, next_number=41)
