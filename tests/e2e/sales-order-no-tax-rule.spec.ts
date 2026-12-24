@@ -62,7 +62,7 @@ for (const { width, height } of FLEET_SIZES) {
 
     await hook(page, `${row}-quantity-plus`).click();
     await expect(hook(page, `${row}-refused`)).toContainText(
-      `«${name}» no se puede añadir todavía: la categoría fiscal «${category}» no tiene regla. Crea su regla en Impuestos › Reglas.`,
+      `«${name}» no se puede añadir todavía: ninguna regla fiscal se aplica aquí a su categoría fiscal «${category}». Crea su regla en Impuestos › Reglas.`,
     );
     await expect(hook(page, `${row}-quantity-field`)).toHaveValue('0');
     await hook(page, `${row}-refused`).scrollIntoViewIfNeeded();

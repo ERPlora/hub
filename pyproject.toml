@@ -575,7 +575,7 @@ forbidden_modules = [
     "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.kitchen", "apps.modifier",
     "apps.online_booking", "apps.online_order", "apps.printing", "apps.redsys", "apps.reports",
     "apps.reservation", "apps.sale", "apps.schedule", "apps.service", "apps.staff", "apps.table", "apps.task",
-    "apps.tax", "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
+    "apps.tip", "apps.verifactu", "apps.website", "apps.whatsapp_inbox", "config", "control", "shared",
 ]
 allow_indirect_imports = true
 ignore_imports = ["**.tests.** -> **"]

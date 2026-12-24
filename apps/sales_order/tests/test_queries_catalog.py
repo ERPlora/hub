@@ -157,7 +157,7 @@ def test_a_product_without_its_tax_rule_is_still_listed_without_a_price_and_says
     beer = next(row for row in after.rows if row.product_id == shop.beer.id)
     assert (beer.tax_category_key, beer.stock) == ("product.generic", Decimal("140.000"))
     assert beer.no_tax_rule == (
-        "“Cerveza rubia caja 24 × 33 cl” cannot be added yet: the tax category “Product — generic” has no rule. "
+        "“Cerveza rubia caja 24 × 33 cl” cannot be added yet: no tax rule applies to its tax category “Product — generic” here. "
         "Create its rule in Taxes › Rules."
     )
     assert {row.no_tax_rule for row in before.rows} == {""}
@@ -187,8 +187,8 @@ def test_a_usual_product_without_its_tax_rule_is_listed_too_and_says_so_in_spani
         [beer] = usual(shop.plaza).rows
     assert (beer.price, beer.last_boxes) == (None, 10)
     assert beer.no_tax_rule == (
-        "«Cerveza rubia caja 24 × 33 cl» no se puede añadir todavía: la categoría fiscal «Producto — general» no tiene regla. "
-        "Crea su regla en Impuestos › Reglas."
+        "«Cerveza rubia caja 24 × 33 cl» no se puede añadir todavía: ninguna regla fiscal se aplica aquí a su "
+        "categoría fiscal «Producto — general». Crea su regla en Impuestos › Reglas."
     )
 
 

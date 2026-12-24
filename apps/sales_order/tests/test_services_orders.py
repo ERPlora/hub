@@ -118,7 +118,7 @@ def test_a_product_whose_tax_category_has_no_rule_is_refused_by_its_line_saying_
             run(name, data)
         assert (refused.value.code, list(refused.value.fields)) == ("sales_order.no_tax_rule", ["lines.0.product_id"]), name
         assert refused.value.message == (
-            "“Cerveza rubia caja 24 × 33 cl” cannot be added yet: the tax category “Product — generic” has no rule. "
+            "“Cerveza rubia caja 24 × 33 cl” cannot be added yet: no tax rule applies to its tax category “Product — generic” here. "
             "Create its rule in Taxes › Rules."
         )
     [kept] = SalesOrder.objects.all()

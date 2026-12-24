@@ -33,13 +33,13 @@ class ProductRow(Schema):
     box_weight: Decimal | None = Field(description="Of one sold by weight, the kilos of a box, more or less.")
     price: int | None = Field(
         description="What this customer pays, without VAT, per box (per kilo if sold by weight), in cents. Empty while "
-        "its tax category has no rule.",
+        "no tax rule applies to it.",
         json_schema_extra={"money": True},
     )
-    tax_rate: Decimal | None = Field(description="Its VAT, %; empty while its tax category has no rule.")
+    tax_rate: Decimal | None = Field(description="Its VAT, %; empty while no tax rule applies.")
     tax_category_key: str
     no_tax_rule: str = Field(
-        description="Why it cannot be ordered yet: its tax category has no rule. Empty when it can."
+        description="Why it cannot be ordered yet: no tax rule applies to its tax category. Empty when it can."
     )
     tracks_stock: bool
     stock: Decimal = Field(description="What is left: boxes, or kilos of one sold by weight.")

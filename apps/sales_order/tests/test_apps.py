@@ -18,7 +18,7 @@ def test_it_is_a_sales_module_that_requires_customers_inventory_price_lists_and_
     assert isinstance(config, LiveAppConfig)
     assert (config.name, config.label, config.kind) == ("apps.sales_order", "sales_order", "app")
     assert config in module_configs()
-    assert config.requires == ["customer", "inventory", "pricing", "invoice"]
+    assert config.requires == ["customer", "inventory", "pricing", "invoice", "tax"]
     assert config.category is Category.SALES
     assert config.verticals == ["distribution"]
     assert config.premium is False

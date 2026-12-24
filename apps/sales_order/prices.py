@@ -11,8 +11,8 @@ from uuid import UUID
 from live.context import OperationContext
 from live.errors import Conflict, OperationError
 
-from apps.invoice.queries.catalog import no_tax_rule
 from apps.sales_order.totals import KILO_IN
+from apps.tax.queries.categories import no_tax_rule
 from base.operations import call, prices_carry_tax
 
 

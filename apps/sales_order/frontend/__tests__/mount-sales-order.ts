@@ -74,7 +74,7 @@ export const LOIN = productRow({
 });
 
 /** A candle whose tax category has no rule yet: it has no price and says what is missing. */
-export const NO_RULE = '«Vela» no se puede añadir todavía: la categoría fiscal «Velas» no tiene regla. Crea su regla en Impuestos › Reglas.';
+export const NO_RULE = '«Vela» no se puede añadir todavía: ninguna regla fiscal se aplica aquí a su categoría fiscal «Velas». Crea su regla en Impuestos › Reglas.';
 export const CANDLE = productRow({ product_id: 'p20', name: 'Vela', sku: 'VEL-01', price: null, tax_rate: null, tax_category_key: 'shop.candles', no_tax_rule: NO_RULE });
 
 export const COLA = productRow({ product_id: 'p5', name: 'Refresco de cola caja 24 × 33 cl', sku: 'REF-01', price: 1368 });

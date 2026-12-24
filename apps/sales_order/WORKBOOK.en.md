@@ -179,7 +179,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:7cd261a9aba1 -->
+<!-- from WORKBOOK.md sha256:a1d417d07913 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -199,10 +199,10 @@ one's price for that customer, from Price lists (their group's price list or, wi
 each product's VAT rate, from Taxes.
 Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
 If it fails: "The products could not be loaded" with "Retry". A product without a tax category, or with one that was
-deactivated in Taxes, does not come out: it could not be invoiced. One whose category has no rule in Taxes yet (in the Canary Islands, Ceuta
+deactivated in Taxes, does not come out: it could not be invoiced. One to whose category no rule of Taxes applies yet (in the Canary Islands, Ceuta
 or Melilla, until theirs are created) comes out all the same, in **Usual** and in **Catalog**, with "Tax rule missing" in
-the place of its price. Asking for it does not put it in the order and its row says why: "“Lager” cannot be added yet: the
-tax category “Product — generic” has no rule. Create its rule in Taxes › Rules."; the notice goes away when another
+the place of its price. Asking for it does not put it in the order and its row says why: "“Lager” cannot be added yet: no tax
+rule applies to its tax category “Product — generic” here. Create its rule in Taxes › Rules."; the notice goes away when another
 product is ordered. If the new customer's prices do not load, the order says "The prices for this customer could not
 be loaded" with "Retry", and until they are it is neither saved nor delivered.
 Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21

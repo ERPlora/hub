@@ -29,6 +29,7 @@ SCREENS = Path(apps.get_app_config("tax").path) / "frontend" / "locale" / "es.js
 
 MESSAGES = [
     queries.categories.CATEGORY_NOT_FOUND,
+    queries.categories.NO_RULE_YET,
     queries.rules.RULE_NOT_FOUND,
     queries.calculation.NO_RATE,
     schemas.jurisdiction.REGION_UNKNOWN,

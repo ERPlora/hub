@@ -94,7 +94,7 @@ def test_a_product_whose_tax_category_has_no_rule_has_no_price_and_says_so():
         (beer.id, 1680, Decimal("21.00")),
     ]
     assert [each.no_tax_rule for each in priced] == [
-        "“Sin tipo” cannot be added yet: the tax category “Propia” has no rule. Create its rule in Taxes › Rules.",
+        "“Sin tipo” cannot be added yet: no tax rule applies to its tax category “Propia” here. Create its rule in Taxes › Rules.",
         "",
     ]
 
