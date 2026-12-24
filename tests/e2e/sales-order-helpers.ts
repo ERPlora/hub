@@ -5,10 +5,12 @@
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { turnOn } from './app-commands';
+import { capture } from './captures';
 import { api } from './hub-api';
-import { shown } from './page-on-view';
+import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { settled } from './still';
 
 export interface Shop {
   tag: string;
@@ -82,6 +84,20 @@ export async function orderPanel(page: Page): Promise<Locator> {
 /** A customer of `a` in no group, priced at the catalog's prices, tagged with `tag`. */
 export async function customerWithoutGroup(context: BrowserContext, tag: string): Promise<{ id: string; name: string }> {
   return made(context, '/customer/customers', { name: `e2e Bar del Puerto ${tag}` });
+}
+
+/** The screen of `flow`, settled and without sideways scroll, as its capture. */
+export async function snapOrder(page: Page, flow: string): Promise<void> {
+  await settled(page);
+  expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
+  await capture(page, `APP-SALES-ORDER-${flow}`);
+}
+
+/** The one order of the customer called `name`, as the API gives it. */
+export async function savedOrderOf<T>(context: BrowserContext, name: string): Promise<T> {
+  const listed = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/sales_order/orders?search=${encodeURIComponent(name)}`);
+  expect(listed.data.rows, JSON.stringify(listed.data)).toHaveLength(1);
+  return (await api<T>(context, A, 'GET', `/sales_order/orders/detail?id=${listed.data.rows[0].id}`)).data;
 }
 
 /** The orders of the run's customers, gone: their lines first. */

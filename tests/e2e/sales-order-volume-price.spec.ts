@@ -5,13 +5,11 @@
 // flow: SALES_ORDER-F02 SALES_ORDER-F05
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
-import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, hook, orderPanel, type Shop, shopFor } from './sales-order-helpers';
+import { shown, THREE_SIZES } from './page-on-view';
+import { cleanSalesOrders, hook, orderPanel, savedOrderOf, type Shop, shopFor, snapOrder } from './sales-order-helpers';
 import { A } from './stack';
-import { settled } from './still';
 import { toastSaying } from './toast-helpers';
 
 interface Saved {
@@ -48,18 +46,6 @@ async function typeBoxes(page: Page, shop: Shop, boxes: number): Promise<{ price
   return { price: row.locator('.product-rows__price'), amount: hook(page, `sales-order-product-${shop.beer.id}-amount`) };
 }
 
-async function snap(page: Page, flow: string): Promise<void> {
-  await settled(page);
-  expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
-  await capture(page, `APP-SALES-ORDER-${flow}`);
-}
-
-async function savedOrder(context: BrowserContext, shop: Shop): Promise<Saved> {
-  const listed = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/sales_order/orders?search=${encodeURIComponent(shop.bar.name)}`);
-  expect(listed.data.rows, JSON.stringify(listed.data)).toHaveLength(1);
-  return (await api<Saved>(context, A, 'GET', `/sales_order/orders/detail?id=${listed.data.rows[0].id}`)).data;
-}
-
 for (const { label: width, ...viewport } of THREE_SIZES) {
   test(`a line takes the volume price of the price list from the boxes it starts at, at ${width}`, async ({ browser }) => {
     test.setTimeout(240_000);
@@ -74,7 +60,7 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
       const { price, amount } = await typeBoxes(page, shop, 12);
       await expect(price).toHaveText('14,90 €');
       await expect(amount).toHaveText('178,80 €');
-      await snap(page, `F02-volume-price-${width}`);
+      await snapOrder(page, `F02-volume-price-${width}`);
     });
 
     await test.step('9 boxes go back to the price of one box', async () => {
@@ -91,10 +77,10 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
       await expect(line.locator('.order-lines__amount')).toHaveText('178,80 €');
       const subtotal = hook(panel, 'sales-order-breakdown-row').filter({ hasText: 'Total sin IVA' }).locator('dd');
       await expect(subtotal).toHaveText('178,80 €');
-      await snap(page, `F05-volume-price-order-${width}`);
+      await snapOrder(page, `F05-volume-price-order-${width}`);
       await hook(panel, 'sales-order-save').click();
       await expect(toastSaying(page, /Pedido P-\d{4}-\d{4} guardado/)).toBeVisible();
-      const saved = await savedOrder(context, shop);
+      const saved = await savedOrderOf<Saved>(context, shop.bar.name);
       expect([saved.lines.map((each) => [each.boxes, each.unit_price, each.amount]), saved.base_amount]).toEqual([[[12, 1490, 17880]], 17880]);
     });
     await context.close();
