@@ -1,6 +1,7 @@
 // INVOICE-F21 and INVOICE-F18 in the browser: the owner turns on «Registered in the ROI (intra-EU operations)» in
-// Invoicing → Issuer and saves it; from then on an invoice's paper prints «Tax ID: ES…» while VeriFactu's record keeps
-// the bare tax ID. What this file creates is deleted after it, and the hub's issuer and numbering are left as found.
+// Invoicing → Issuer and saves it; from then on an invoice's paper prints «Tax ID: ES…», as the sheets of a new quote and
+// a new invoice show it (INVOICE-F36, F38), while VeriFactu's record keeps the bare tax ID. What this file creates is
+// deleted after it, and the hub's issuer and numbering are left as found.
 import { expect, test } from '@playwright/test';
 
 import { login, saveSessionForTheSweep } from './login';
@@ -53,6 +54,14 @@ test('INVOICE-F21, F18: the owner marks the ROI on the issuer and the invoice pr
     await flowShots(page, 'INVOICE-F17-roi', async (p) => {
       await expect(a4(p).locator('.issuer-meta')).toBeVisible();
     });
+    // The sheet shows what its paper will print.
+    for (const sheet of ['quotes', 'invoices']) {
+      await page.goto(`${A}/invoice/${sheet}/new`);
+      await expect(shown(page).locator('[data-testid=sheet-issuer]').getByText(`ES${saved.tax_id}`, { exact: true })).toBeVisible();
+      await flowShots(page, `INVOICE-F21-roi-${sheet}-sheet`, async (p) => {
+        await expect(shown(p).locator('[data-testid=sheet-issuer]')).toBeVisible();
+      });
+    }
   } finally {
     await restoreIssuer(context, original);
   }

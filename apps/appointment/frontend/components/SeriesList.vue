@@ -21,6 +21,7 @@ import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
 import { describeOutcome, describeUpdate, type SeriesChange } from '../lib/outcome';
@@ -141,11 +142,15 @@ const actions = computed<DataTableAction<RecurringOut>[]>(() =>
     : [],
 );
 
-async function toggle(row: RecurringOut, active: boolean): Promise<void> {
+const { backIfRefused, repaint } = useBackIfRefused();
+
+async function toggle(row: RecurringOut, active: boolean): Promise<boolean> {
   try {
     await (active ? activate : deactivate).run({ id: row.id });
+    return true;
   } catch (error) {
     toastError((error as ApiError)?.message || t('appointment.series.toggleError'));
+    return false;
   }
 }
 
@@ -236,11 +241,12 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       </template>
       <template #active="{ row }">
         <ion-toggle
+          :key="repaint"
           :checked="(row as RecurringOut).is_active"
           :disabled="!canChange"
           :aria-label="$t('appointment.series.columns.active')"
           :data-testid="`appointment-series-toggle-${(row as RecurringOut).id}`"
-          @ion-change="toggle(row as RecurringOut, $event.detail.checked)"
+          @ion-change="backIfRefused(toggle(row as RecurringOut, $event.detail.checked))"
         />
       </template>
       <template #empty>

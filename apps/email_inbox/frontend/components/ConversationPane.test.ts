@@ -19,7 +19,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { conversation, errorFrame, flush, message, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
+import { conversation, errorFrame, flush, ionValue, message, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
 import ConversationHead from './ConversationHead.vue';
 import ConversationPane from './ConversationPane.vue';
 import CustomerLink from './CustomerLink.vue';
@@ -214,6 +214,14 @@ describe('ConversationPane', () => {
     expect(m.top().props('held')).toBe(false);
     expect(m.wrapper.emitted('sending')).toEqual([[true], [false]]);
     expect(m.wrapper.emitted('sent')).toEqual([[sent]]);
+  });
+
+  it('a refused status goes back to the one the conversation has', async () => {
+    const m = await mountPane({ answer: [409, { error: { code: 'internal_error', message: 'Not now.' } }] });
+    await m.result('email_inbox.conversation.detail', conversation({ status: 'open' }));
+    await ionValue(m.find('email-inbox-detail-status-choice').element, 'closed');
+    expect(m.find('email-inbox-action-error').text()).toContain('Not now.');
+    expect((m.find('email-inbox-detail-status-choice').element as HTMLElement & { value?: string }).value).toBe('open');
   });
 
   it('shows its scheduled emails after the thread, and its author acts on them through the server', async () => {

@@ -6,7 +6,7 @@ import { sheetProposals } from '../__tests__/proposals';
 import type { DraftLine } from './lines';
 import SheetParties from './SheetParties.vue';
 
-const ISSUER = { legal_name: 'ERPlora Cloud SL', tax_id: 'B27593136', address_line: 'Avenida de Lisboa 17, 28822 Coslada' };
+const ISSUER = { legal_name: 'ERPlora Cloud SL', vat_number: 'B27593136', address_line: 'Avenida de Lisboa 17, 28822 Coslada' };
 const CARD = { customer_id: 'c9', customer_name: 'Foster Food SL', customer_tax_id: 'B12345678', customer_address: 'C/ Cerrajeros 19, 28830 San Fernando', customer_country: 'ES' };
 
 async function setup(extra: Record<string, unknown> = {}, slots: Record<string, () => unknown> = {}) {
@@ -31,10 +31,15 @@ describe('SheetParties', () => {
   it('puts the issuer with its tax details and the customer with its card’s', async () => {
     const s = await setup();
     expect(s.find('sheet-issuer').text()).toContain('ERPlora Cloud SL');
-    expect(s.find('sheet-issuer').text()).toContain('B27593136');
+    expect(s.find('sheet-issuer').findAll('span').map((line) => line.text())).toEqual(['B27593136', ISSUER.address_line]);
     expect(s.find('sheet-customer-details').text()).toContain('B12345678');
     expect(s.find('sheet-customer-details').text()).toContain('C/ Cerrajeros 19');
     expect(s.find('customer-search-stub').exists()).toBe(true);
+  });
+
+  it('puts the issuer’s tax ID as its documents print it: with the country’s prefix while it is in the ROI', async () => {
+    const s = await setup({ issuer: { ...ISSUER, tax_id: 'B27593136', vat_number: 'ESB27593136' } });
+    expect(s.find('sheet-issuer').findAll('span').map((line) => line.text())).toEqual(['ESB27593136', ISSUER.address_line]);
   });
 
   it('writes the customer’s name and «Attention of», which belongs to this quote alone', async () => {
