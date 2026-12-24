@@ -89,14 +89,15 @@ test('«Reply all» copies everyone else, and a Bcc leaves in nobody’s headers
   const bcc = composer(page).locator('[data-testid=email-inbox-composer-bcc-chips-input]');
   await bcc.fill(`jefa.${RUN}@salon.example`);
   await bcc.press('Enter');
-  await text(page).fill('Hola, Lucía:\n\nEl viernes 8 de enero tenemos sitio.');
+  const words = `El viernes 8 de enero tenemos sitio ${RUN}`;
+  await text(page).fill(`Hola, Lucía:\n\n${words}`);
   await capturedAtSizes(page, 'email-inbox-reply-all', SIZES, async () => {
     await composer(page).scrollIntoViewIfNeeded();
     await expect(cc).toBeVisible();
   });
   await composer(page).locator('[data-testid=email-inbox-composer-send]').click();
-  await expect.poll(() => sentWith('El viernes 8 de enero tenemos sitio').length, { timeout: 60_000 }).toBe(1);
-  const [sent] = sentWith('El viernes 8 de enero tenemos sitio');
+  await expect.poll(() => sentWith(words).length, { timeout: 60_000 }).toBe(1);
+  const [sent] = sentWith(words);
   expect(headerOf(sent, 'Cc')).toContain(JORGE);
   expect(headerOf(sent, 'Cc')).not.toContain(ACCOUNT);
   expect(headerOf(sent, 'Bcc'), 'nobody reads the Bcc').toBe('');
