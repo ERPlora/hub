@@ -1035,18 +1035,19 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F19, INVOICE-F24, INVOICE-F45
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:b95607937d1f -->
+<!-- from WORKBOOK.md sha256:bfc880a04fb4 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
 Steps:
 1. In **Invoices**, open the invoice. The one you just issued by hand on its sheet opens by itself once issued.
-2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date and, the ones it has, the
-   due date, the payment method and the IBAN, whom it is billed to and for whose attention, the rows in the order of
-   its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT; that of
-   a product sold by weight, with the quantity in its unit and the price of that unit: "0.25 kg" at "€29.08 / kg"),
-   the breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
-   VeriFactu, on top, the QR of its record.
+2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date
+   and, the ones it has, the due date, the payment method and the IBAN, whom it is billed to (from outside Spain, with
+   the name of their country, not its code) and for whose attention, the rows in the order of its sheet (with their
+   price without VAT and before discounts and, if any has one, the discount without VAT; that of a product sold by
+   weight, with the quantity in its unit and the price of that unit: "0.25 kg" at "€29.08 / kg"), the breakdown and
+   the totals (and, if it carries a withholding, what is withheld and what is collected), and with VeriFactu, on top,
+   the QR of its record.
 3. With **VeriFactu**, read above it the "VeriFactu receipt": the status of the record at the AEAT, its "CSV" once the
    AEAT has answered and "Check at the tax agency ↗", which opens the AEAT's page of that record (in the installed app,
    in the device's browser).
@@ -1273,7 +1274,7 @@ tapped again.
 Involved: INVOICE-F16, INVOICE-F45, BASE-F112, BASE-F138
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:03052aa46e28 -->
+<!-- from WORKBOOK.md sha256:c14854a0a911 -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -1282,14 +1283,15 @@ Steps:
 2. A file called as the invoice is downloaded, for example "FACT-2026-000003.pdf"; if the number has a slash or another
    sign a file does not take, a dash goes in its place. In the installed app it stays in Downloads and a notice says
    where.
-3. It is the A4 the detail shows and "Print / PDF" prints, with its logo and its colour, and it says the same: issuer, date and, the ones it has, "Due
-   date", "Payment method" and "IBAN", "Bill to" with "Attention of", the rows in the order of its sheet (the items with
-   their discounts, the sections with their subtotal and the notes), the free blocks before the table or after the
-   totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount due" if it carries one,
-   what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR tributario:" and "VERI*FACTU",
-   which can be scanned. The text can be selected and searched. A long invoice goes on in more pages, with the header of
-   the lines on each one and the totals at the end; a row is never split across two pages and a section's subtotal goes
-   with its last item, never alone at the top of a page.
+3. It is the A4 the detail shows and "Print / PDF" prints, with its logo and its colour, and it says the same: issuer,
+   date and, the ones it has, "Due date", "Payment method" and "IBAN", "Bill to" with "Attention of" and, for a
+   customer from outside Spain, the name of their country in the language of the document, the rows in the order of
+   its sheet (the items with their discounts, the sections with their subtotal and the notes), the free blocks before
+   the table or after the totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount
+   due" if it carries one, what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR
+   tributario:" and "VERI*FACTU", which can be scanned. The text can be selected and searched. A long invoice goes on
+   in more pages, with the header of the lines on each one and the totals at the end; a row is never split across two
+   pages and a section's subtotal goes with its last item, never alone at the top of a page.
 4. It comes out in the language of whoever downloads it, as its A4 on the detail; the one the ERPlora account issued, in
    its payer's. A document of a sale comes out as "Copy", as on the detail and when it is printed.
 5. The same can be asked of the assistant ("download FACT-2026-000003 as a PDF"): the file stays under its answer, with
