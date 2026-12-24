@@ -13,7 +13,7 @@
 // (TEXT_FITS_APPS), so the PR that cuts a text is the one that turns red; the browser smoke, which stops a merge, runs
 // the agenda «By professional», day and week, which sits behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
 // gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A screen or a window
-// with pickers, which open empty, is measured again with the longest option chosen in each (text-fits-pickers.ts). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
+// with pickers, which open empty, is measured again with the longest option chosen in each (text-fits-pickers.ts). A cut already seen that waits on its issue is declared with it (text-fits-declared.ts): it is
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
 // The sections of Settings › Data & copies, behind their tab, read whole in both languages, the options of a choice too.
 // The assistant's answer with a table as wide as a real one fits its bubble at the three sizes and at 320, in its panel (beside the
@@ -36,6 +36,7 @@ import { A } from './stack';
 import { settled } from './still';
 import { heldMegabytes } from './page-heap';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
+import { DECLARED } from './text-fits-declared';
 import { appOf, hubApps, measuredApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
 import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { chooseInPickers, pickersIn } from './text-fits-pickers';
@@ -48,6 +49,9 @@ import { atSize, NIGHT_SIZES, ONE_SHORT, SIDEWAYS, SIDEWAYS_ASSISTANT, type Size
 import { addButtons, backClosesTheWindow, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
+
+/** The sections of the website editor, folded until a person opens them. */
+const WEBSITE_SECTIONS = ['topbar', 'hero', 'about', 'catalog', 'gallery', 'reviews', 'contact', 'location'];
 
 /** The screens behind a switch: the agenda's «By professional», by day and by week, on the booked day. `whole`: what
  *  must read whole on the screen itself, «…» or not. */
@@ -84,8 +88,6 @@ const LANGUAGES: ReadonlyArray<{ code: Language; name: string }> = [
   { code: 'en', name: 'English' },
 ];
 
-/** The cuts of the walk already seen that wait on their issue, in each language: its fix removes the line. */
-const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = { en: [], es: [] };
 
 /** Where the assistant writes its answers, opened at `address` (with `app` on): its panel, beside the screen or over it
  *  on a phone, and the conversation of a report. `answer` is its last answer's bubble; only `scan` is read. */
