@@ -31,6 +31,17 @@ class QuoteNumberingIn(Schema):
     )
 
 
+class QuoteNumberingPreviewIn(Schema):
+    """What «Quote numbering» has typed, for the number the next quote would carry before it is saved."""
+
+    prefix: Annotated[_text(PREFIX_MAX_LENGTH, min_length=1), AfterValidator(_prefix)] = Field(
+        description="The prefix typed."
+    )
+    format: Annotated[_text(FORMAT_MAX_LENGTH), AfterValidator(_format)] = Field(
+        "", description="The format typed; empty for {prefix}-{year}-{seq:06d}."
+    )
+
+
 class QuoteNumberingOut(Schema):
     year: int = Field(description="The year it numbers: this one.")
     prefix: str

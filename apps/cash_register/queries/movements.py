@@ -1,5 +1,7 @@
 """The lines of a session as its movements, and whether this database holds any."""
 
+from dataclasses import replace
+
 from django.utils import timezone, translation
 from live.context import OperationContext
 from live.operations import operation
@@ -12,6 +14,7 @@ from apps.cash_register.queries.settings import current_settings
 from apps.cash_register.queries.unassigned import unassigned_lines
 from apps.cash_register.schemas.movements import MovementListIn, MovementPage
 from apps.sale.queries.payment_methods import method_display_name
+from base.queries.people import team_names
 from base.system import app_name
 
 
@@ -35,6 +38,13 @@ def line_row(line: Line, document_number: str = "") -> dict:
         "created_at": line.created_at,
         "created_by": line.created_by,
     }
+
+
+def named(ctx: OperationContext, lines: list[Line]) -> list[Line]:
+    """``lines`` with whoever wrote each named as the team knows them now. Sales keeps the account that charged, voided
+    or refunded, which no colleague should read; the drawer keeps a name already, which is no account and stays."""
+    names = team_names(ctx.scope, {line.created_by for line in lines})
+    return [replace(line, created_by=names.get(line.created_by, line.created_by)) for line in lines]
 
 
 @operation(
@@ -92,7 +102,7 @@ def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
         key=lambda line: (getattr(line, params.sort), line.key),
         reverse=params.dir == "desc",
     )
-    page = lines[params.offset : params.offset + params.limit]
+    page = named(ctx, lines[params.offset : params.offset + params.limit])
     with translation.override(ctx.language):  # Each line names its app in the reader's language.
         rows = [line_row(line, documents.get(line.sale_id, "")) for line in page]
     return {
