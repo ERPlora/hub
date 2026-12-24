@@ -5,6 +5,7 @@ environment and never sent: nothing here leaves the machine."""
 
 import base64
 import csv
+import datetime as dt
 import io
 import json
 from decimal import Decimal
@@ -27,6 +28,9 @@ COLUMNS = [
     {"key": "total_amount", "label": "Total"},
     {"key": "invoice_type", "label": "Type"},
 ]
+
+DEC_24 = ("Europe/Madrid", dt.datetime(2026, 12, 24, 11, 0, tzinfo=dt.UTC))
+TYPES = {"F1": "Factura completa", "F2": "Tique", "F3": "Sustituye a un tique", "R1": "Factura rectificativa"}
 
 
 def replaced_ticket(ctx=None):
@@ -103,6 +107,28 @@ def test_the_pdf_writes_the_amount_once_and_names_the_ticket():
     assert text.count("22.00") == 1
     assert "Replaces" in text
     assert (text.count(full.number), text.count(ticket.number)) == (1, 2)
+
+
+def test_the_pdf_reads_each_number_state_and_day_in_one_piece(at):
+    at(DEC_24)
+    ticket, full = replaced_ticket()
+    returned = manual(customer_name="Talleres Mecánicos Hermanos Pérez y Asociados SL")
+    correction = run("invoice.invoice.rectify", {"number": returned.number, "reason": "Returned"}).invoice
+    columns = [
+        {"key": "number", "label": "Número"},
+        {"key": "customer_name", "label": "Cliente"},
+        {"key": "total_amount", "label": "Total"},
+        {"key": "status", "label": "Estado", "options": {"issued": "Emitida", "cancelled": "Cancelada"}},
+        {"key": "issue_date", "label": "Fecha"},
+        {"key": "invoice_type", "label": "Tipo", "options": TYPES},
+    ]
+
+    document = pypdfium2.PdfDocument(download("pdf", ctx_for("hub_owner", language="es"), columns))
+    text = "".join(page.get_textpage().get_text_range() for page in document)
+
+    for whole in (ticket.number, full.number, returned.number, correction.number, "Cancelada", "24 dic 2026"):
+        assert whole in text
+    assert text.count(ticket.number) == 2
 
 
 def test_the_full_invoice_carries_its_amount_when_the_list_leaves_its_ticket_out(employee):
