@@ -15,6 +15,7 @@ from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
 from apps.invoice.tests.manual import manual
 from apps.invoice.tests.printed import unreadable_records
 from apps.invoice.tests.quoted import make_quote
+from base.tests.framed_pages import keeps_its_text_size
 
 pytestmark = HUB_DB
 
@@ -180,6 +181,20 @@ def test_without_permission_to_see_quotes_there_is_no_page(issuer):
 def test_the_pages_are_the_screens_own_and_never_an_assistant_tool():
     assert registry["invoice.invoice.page"].ai is INTERNAL
     assert registry["invoice.quote.page"].ai is INTERNAL
+
+
+# On a phone
+
+
+def page_of(kind: str) -> str:
+    if kind == "invoice":
+        return invoice_page(manual())
+    return run("invoice.quote.page", {"number": make_quote().number}).html
+
+
+@pytest.mark.parametrize("kind", ["invoice", "quote"])
+def test_on_a_phone_the_page_keeps_its_text_at_the_size_written(issuer, kind):
+    assert keeps_its_text_size(page_of(kind))
 
 
 # The routes the screen frames
