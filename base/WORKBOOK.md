@@ -3251,7 +3251,8 @@ Pasos:
      «Cantidad: 0,5», «Stock contado: 1.500,25»; en inglés, «5.2»), nunca «5.2» en español ni «2.000» por dos;
      una lista que su app (el servidor) nombra, por sus elementos uno tras otro («Impresoras: Caja, Cocina»; con más
      de cuatro, los tres primeros y cuántos más: «Caja, Cocina, Barra y 2 más»; si un elemento lleva coma, como una
-     fecha, separados por punto y coma: «2 nov 2026, 10:00; 9 nov 2026, 10:00»); los permisos que se conceden a una
+     fecha, separados por punto y coma: «2 nov 2026, 10:00; 9 nov 2026, 10:00»; si alguno acaba como una frase, como
+     las notas de un borrador de automatización, cada uno en su línea); los permisos que se conceden a una
      automatización, por la acción de cada uno como la nombra su Historial («Permisos: Crear una tarea, Crear un
      cliente»); una plantilla del catálogo, por su nombre y su idioma, como en Importar («Plantilla: Restaurante
      (español)»), nunca por su código, y las apps que carga, por su nombre («Apps que se cargan: Ventas / TPV,
