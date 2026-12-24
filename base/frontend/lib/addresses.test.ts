@@ -34,6 +34,13 @@ describe('mailboxes', () => {
     expect(mailboxes(' ,; ')).toEqual([]);
   });
 
+  it('takes a line break between named addresses as the end of one, as in a list pasted one per line', () => {
+    expect(mailboxes('Ana López <ana@x.example>\nLuis Gil <luis@x.example>')).toEqual([
+      { address: 'ana@x.example', name: 'Ana López' },
+      { address: 'luis@x.example', name: 'Luis Gil' },
+    ]);
+  });
+
   it('keeps what is not an address as written, for the server to refuse', () => {
     expect(mailboxes('Ana <ana@@x.example>, <>')).toEqual([{ address: 'ana@@x.example', name: 'Ana' }]);
   });
