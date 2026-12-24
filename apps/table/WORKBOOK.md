@@ -573,8 +573,8 @@ Pasos:
    manteniendo pulsada la mesa (en el ordenador, con el clic derecho).
 Entra: la mesa tocada y su cuenta abierta.
 Sale: nada en Mesas.
-Si falla: si la cuenta ya se cobró o anuló desde otro sitio, Ventas avisa al llegar «Esa cuenta ya no
-está abierta (se cobró, se anuló o no existe): el TPV sigue como estaba.».
+Si falla: si la cuenta ya se cobró o anuló desde otro sitio, Ventas avisa al llegar «Esa cuenta ya no está abierta: se
+cobró, se anuló o no existe.», y el TPV sigue como estaba.
 Implicados: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABLE-F21, TABLE-F32,
 SALE-F19
 

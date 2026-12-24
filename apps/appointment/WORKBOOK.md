@@ -344,8 +344,8 @@ ajustes.
 Sale: la lista de horas y los tramos del día en que trabaja el profesional; no guarda nada.
 Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igualmente.» con
 **Reintentar**; la hora elegida se juzga al guardar. Sin horas: «No quedan horas libres ese día para este
-profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
-noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
+profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo no trabaja el jueves, 26 de noviembre.»
+y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
 Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 

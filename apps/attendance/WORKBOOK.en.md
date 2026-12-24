@@ -184,7 +184,7 @@ the error and "Retry".
 Involved: STAFF-F03, ATTENDANCE-F05, ATTENDANCE-F11
 
 ### ATTENDANCE-F02 Take a break without leaving the working day
-<!-- from WORKBOOK.md sha256:7c180635287d -->
+<!-- from WORKBOOK.md sha256:489913cc5854 -->
 Status: done (server, screen and assistant)
 Actor: owner, administrator, manager, employee
 Screen: Clock in (or the assistant)
@@ -196,7 +196,7 @@ Steps:
 4. If you tap "Clock out" in the middle of a break, the break ends at that very moment.
 5. In "Today", "Breaks" adds up the break time and "Worked" already discounts it.
 6. You can also ask the assistant ("put me on a break", "I'm back"): before doing it, it asks for confirmation
-   with "Start a break in Time clock." or "End the break in Time clock.", and the receipt says the same. If
+   with "Start a break in Time clock" or "End the break in Time clock", and the receipt says the same. If
    someone else is named, the card says who by their name.
 In: the person's open working day (ATTENDANCE-F01).
 Out: each break saved inside its working day; the break started and ended notices.

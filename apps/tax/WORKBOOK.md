@@ -581,7 +581,7 @@ Sale: la misma categoría, con la misma clave, con el texto nuevo (`tax.category
 nombran con él. Guardar el mismo texto no cambia nada. Lo ya vendido y lo ya enviado a VeriFactu no cambia: cada línea
 guarda la clave, el tipo y la regla con que se cobró.
 Si falla: un nombre vacío sale debajo de su campo; una categoría de fábrica no se cambia («Una categoría fiscal de
-fábrica no se puede cambiar.»); una que ya no existe, «Esta categoría fiscal no existe.». No se guarda nada.
+fábrica no se puede cambiar.»); una que ya no existe, «Esa categoría fiscal no existe.». No se guarda nada.
 Implicados: ninguno
 
 ### TAX-F21 Desactivar y reactivar una categoría fiscal propia

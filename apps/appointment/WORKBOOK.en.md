@@ -156,9 +156,9 @@ the view and **Day · Week** go in the address too.
   and the **Free times**. "Duration (min)" is one-tap buttons (15, 30, 45, 60, 90 and 120) and **Other** to type it;
   by default it marks the sum of the durations and, once changed, **Use the sum** goes back to it. The free times
   are big buttons split into one tab per span of the professional's shift that day, each with how many free times
-  it has left, under the sentence of the shift ("Pablo Serrano works today from 10:00 AM to 2:00 PM and from 4:00 PM
-  to 8:00 PM."); below, **Enter another time**. The foot sums up what is chosen beside the buttons: "12:00 PM –
-  12:30 PM · 30 min" and, under it, the day and the professional. "Duration (min)" and the **Total** come with the professional's own duration and price for
+  it has left, under the sentence of the shift ("Pablo Serrano works today …", with their hours); below, **Enter another
+  time**. The foot sums up what is chosen beside the buttons: "12:00 PM – 12:30 PM · 30 min" and, under it, the day
+  and the professional. "Duration (min)" and the **Total** come with the professional's own duration and price for
   each service (Services, "Professionals who perform it"), or the catalogue's if they have none; it is what the
   appointment books. Amounts are in the business's currency, its country's, with its decimals (BASE-F50:
   "65,00 zł" in a business in Poland; "—" while the business has not answered, never in euros or with guessed
@@ -327,16 +327,16 @@ booking; a deleted one comes back the same, APPOINTMENT-F11), APPOINTMENT-F17 (w
 charged, the till asks for the next one)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:bf0c2907e3ae -->
+<!-- from WORKBOOK.md sha256:0fb2e187d551 -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
 Steps:
 1. With services, professional and day picked, the **Free times** appear as big buttons, in one tab per span of
    the day the professional works, each with how many free times it has left (with a single span there are no
-   tabs), under the sentence of the shift ("Pablo Serrano works today from 10:00 AM to 2:00 PM and from 4:00 PM to
-   8:00 PM."; another day, with its date). The tab of the chosen time opens or, if none, the first with free times.
-   While something is missing, in their place: "Pick the services, a professional and a day to see the free
+   tabs), under the sentence of the shift ("Pablo Serrano works today …", with their hours; another day, with its date).
+   The tab of the chosen time opens or, if none, the first with free times. While something is missing, in their
+   place: "Pick the services, a professional and a day to see the free
    times.".
 2. The candidate times come every "Slot interval (minutes)" inside the calendar window ("Calendar starts
    at (hour)", "Calendar ends at (hour)"). Only the one that fits whole shows: inside the business's
@@ -367,9 +367,9 @@ service and the settings.
 Out: the list of times and the spans of the day the professional works; it saves nothing.
 If it fails: "The free times could not be loaded. You can still pick a time." with
 **Retry**; the picked time is judged when saving. With no times: "No free times that day for this
-professional. You can still pick a time.". If they do not work that day: "Pablo Serrano does not work on Thursday,
-November 26." and "Pick another day or another professional.", with no times and no **Enter another time**,
-because any time of that day would be refused when saving.
+professional. You can still pick a time.". If they do not work that day: "Pablo does not work on Thursday, November 26."
+and "Pick another day or another professional.", with no times and no **Enter another time**, because any time of that
+day would be refused when saving.
 Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirm a pending appointment

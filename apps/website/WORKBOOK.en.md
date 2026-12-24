@@ -123,7 +123,7 @@ card: «Scan to see our catalog», its QR and «Catalog»; its address is the pa
 right at the catalog: it is the QR for the tables or the counter.
 
 #### The public page
-<!-- from WORKBOOK.md sha256:41de12ea0f0b -->
+<!-- from WORKBOOK.md sha256:a95bd659dc1b -->
 The chosen template with what is published, at the business's address: a sticky see-through top bar with the
 logo, the name, the sections' menu (folded on a phone) and **Log in** (an outline pill); a header with the cover photo
 (or, without one, a soft gradient of the palette, never empty), the title in large type, the tagline and two pills:
@@ -138,7 +138,7 @@ a row on a phone, three on a tablet, four on a computer) that grow a little unde
 the Google reviews with the rating in large type, its stars (rounded to the half star) and «128 reviews on Google»,
 the **See on Google** and **Write a review** buttons (they open on Google) and up to five cards with the author's
 initial and name (linked to their profile), when they wrote it (linked to the review), its stars and its text as
-written (cut at 280 characters, whole under the pointer), and below «Rating and reviews from Google Maps. The most
+written (cut at 280 characters, whole under the pointer), and below «Rating and reviews from», Google Maps and «The most
 relevant first, as Google orders them.»;
 the contact as chips with an icon (phone, email),
 WhatsApp as a button and the socials as pills, and the opening hours as a list with **today** highlighted (the
@@ -256,7 +256,7 @@ If it fails: the same as when saving the draft; hiding never deletes what was wr
 Involved: WEBSITE-F01, WEBSITE-F10
 
 ### WEBSITE-F04 Upload an image
-<!-- from WORKBOOK.md sha256:954d2a6261bd -->
+<!-- from WORKBOOK.md sha256:6bdf23f9e47e -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, API
 Screen: Website
@@ -269,11 +269,11 @@ In: a jpeg, png or webp file of up to 5 MB and 8000 pixels a side; its content i
 Out: the image kept in the business's file store under a name taken from its content (the same image twice is one
 file), served from the business's own address and kept a year by the browser; the name of the file it was first
 uploaded with is kept too, which is how the assistant names it. Notice `website.image.uploaded`.
-If it fails: under the field: «The file did not arrive whole: choose it again.», «The file is empty.», «The image may
-weigh 5 MB at most.», «This file is not a PNG image.» (or JPEG, WEBP), «The image may be 8000 pixels a side at
-most.» or, if the image does not fit in your plan's space (the same one Files' files take), «There is no space left
-for that file…» with the space your plan includes, as in Files. An image uploaded before takes no more and is accepted
-anyway.
+If it fails: under the field: «The file did not arrive whole: choose it again.», «The file is empty.», «The image is
+larger than 5 MB. Choose a smaller one.», «This file is not a PNG image.» (or JPEG, WEBP), «The image may be 8000 pixels
+a side at most.» or, if the image does not fit in your plan's space (the same one Files' files take), «There is no
+space left for that file…» with the space your plan includes, as in Files. An image uploaded before takes no more and
+is accepted anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
