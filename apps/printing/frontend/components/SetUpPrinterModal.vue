@@ -8,7 +8,7 @@
 // replace the words for every brand (lib/setup.ts `brandKey`). Either way a printer set up goes to
 // the page as the draft of «New printer»; one the business already had there is said so. Closing waits while a
 // printer is being set up: it is restarting, and its answer is what tells the page where it is.
-import { EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { EmptyState, FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
 import { IonButton, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
@@ -62,7 +62,7 @@ const printerKey = computed({
   get: () => details.value.password,
   set: (value: string) => (details.value = { ...details.value, password: value ?? '' }),
 });
-const missing = computed(() => !(ssid.value && password.value && (!needsKey.value || details.value.password)));
+const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 const printers = computed(() => (search.value?.kind === 'found' ? search.value.printers : []));
 
 type Notice =
@@ -233,167 +233,176 @@ watch(
     :title="$t('printing.setUp.title')"
     :submit-label="wifi ? $t('printing.setUp.setUp') : $t('printing.discover.again')"
     :cancel-label="wifi ? $t('printing.setUp.wifi.cancel') : $t('printing.discover.close')"
-    :submit-disabled="searching || working || (wifi && missing)"
+    :missing="missingOf({ ssid: !wifi || ssid, password: !wifi || password, printer_key: !wifi || !needsKey || printerKey })"
+    :submit-disabled="searching || working"
     :can-dismiss="() => !working"
     @submit="submit()"
   >
-    <ion-select
-      data-testid="printing-setup-brand"
-      class="ion-margin-bottom"
-      :label="$t('printing.setUp.brand')"
-      label-placement="stacked"
-      fill="outline"
-      mode="md"
-      interface="popover"
-      :value="brand"
-      :disabled="searching || working"
-      @ion-change="chooseBrand(String($event.detail.value))"
-    >
-      <ion-select-option
-        v-for="option in brands"
-        :key="option.id"
-        :value="option.id"
-      >
-        {{ option.name }}
-      </ion-select-option>
-    </ion-select>
-    <template v-if="wifi">
-      <ion-input
-        v-model="ssid"
-        data-testid="printing-setup-ssid"
-        name="ssid"
-        :label="$t('printing.setUp.wifi.network')"
+    <template #default="{ fieldErrors }">
+      <ion-select
+        data-testid="printing-setup-brand"
+        class="ion-margin-bottom"
+        :label="$t('printing.setUp.brand')"
         label-placement="stacked"
         fill="outline"
         mode="md"
-        autocapitalize="off"
-        :spellcheck="false"
-        :disabled="working"
-      />
-      <ion-input
-        v-model="password"
-        data-testid="printing-setup-password"
-        name="password"
-        type="password"
-        autocomplete="off"
-        :label="$t('printing.setUp.wifi.password')"
-        label-placement="stacked"
-        fill="outline"
-        mode="md"
-        :disabled="working"
+        interface="popover"
+        :value="brand"
+        :disabled="searching || working"
+        @ion-change="chooseBrand(String($event.detail.value))"
       >
-        <ion-input-password-toggle
-          slot="end"
-          :show-label="$t('printing.setUp.wifi.showPassword')"
-          :hide-label="$t('printing.setUp.wifi.hidePassword')"
-        />
-      </ion-input>
-      <ion-input
-        v-if="needsKey"
-        v-model="printerKey"
-        data-testid="printing-setup-printer-key"
-        name="printer_key"
-        type="password"
-        autocomplete="off"
-        :label="$t('printing.setUp.wifi.printerKey')"
-        :helper-text="$t('printing.setUp.wifi.printerKeyHint')"
-        label-placement="stacked"
-        fill="outline"
-        mode="md"
-        :disabled="working"
-      >
-        <ion-input-password-toggle
-          slot="end"
-          :show-label="$t('printing.setUp.wifi.showPassword')"
-          :hide-label="$t('printing.setUp.wifi.hidePassword')"
-        />
-      </ion-input>
-      <PrinterDetailsFields
-        v-if="manual"
-        v-model:details="details"
-        :brand="brand"
-        :with-password="!needsKey"
-        :photo="!needsKey"
-        :disabled="working"
-      />
-    </template>
-    <ion-item
-      v-if="view === 'searching' || view === 'working'"
-      lines="none"
-    >
-      <ion-spinner
-        slot="start"
-        name="crescent"
-        aria-hidden="true"
-      />
-      <ion-label class="ion-text-wrap">
-        <span
-          :data-testid="`printing-setup-${view}`"
-          role="status"
+        <ion-select-option
+          v-for="option in brands"
+          :key="option.id"
+          :value="option.id"
         >
-          {{ progress }}
-        </span>
-      </ion-label>
-    </ion-item>
-    <InlineFeedback
-      v-else-if="notice"
-      :tone="notice.tone"
-      :icon="notice.icon"
-      :heading="notice.heading && t(notice.heading)"
-      :data-testid="`printing-setup-${notice.testid}`"
-    >
-      {{ t(noticeText, { address }) }}
-      <PrinterButtonSteps v-if="buttonSteps" />
-    </InlineFeedback>
-    <EmptyState
-      v-else-if="view === 'empty'"
-      data-testid="printing-setup-empty"
-      icon="search-outline"
-      :heading="t('printing.setUp.empty', { brand: brandName })"
-      :message="t('printing.setUp.emptyHint')"
-    />
-    <ion-list
-      v-else-if="view === 'list'"
-      lines="full"
-    >
-      <ion-item
-        v-for="(printer, index) in printers"
-        :key="printer.mac"
-        data-testid="printing-setup-row"
-      >
-        <ion-label class="ion-text-wrap">
-          <h3>{{ brandName }} · {{ printer.ip }}</h3>
-          <p>{{ t(printer.automatic ? 'printing.setUp.automatic' : 'printing.setUp.fixed', { mac: printer.mac }) }}</p>
-        </ion-label>
-        <ion-note
-          v-if="printer.added"
-          slot="end"
-          :data-testid="`printing-setup-row-${index}-added`"
-        >
-          {{ $t('printing.discover.added') }}
-        </ion-note>
-        <ion-button
-          v-else
-          slot="end"
-          size="small"
+          {{ option.name }}
+        </ion-select-option>
+      </ion-select>
+      <template v-if="wifi">
+        <ion-input
+          v-model="ssid"
+          data-testid="printing-setup-ssid"
+          name="ssid"
+          :error-text="fieldErrors.ssid"
+          :class="invalid(fieldErrors.ssid)"
+          :label="$t('printing.setUp.wifi.network')"
+          label-placement="stacked"
           fill="outline"
-          :data-testid="`printing-setup-row-${index}-setup`"
-          @click="setUp(printer)"
+          mode="md"
+          autocapitalize="off"
+          :spellcheck="false"
+          :disabled="working"
+        />
+        <ion-input
+          v-model="password"
+          data-testid="printing-setup-password"
+          name="password"
+          :error-text="fieldErrors.password"
+          :class="invalid(fieldErrors.password)"
+          type="password"
+          autocomplete="off"
+          :label="$t('printing.setUp.wifi.password')"
+          label-placement="stacked"
+          fill="outline"
+          mode="md"
+          :disabled="working"
         >
-          {{ $t(printer.automatic ? 'printing.discover.add' : 'printing.setUp.setUp') }}
-        </ion-button>
+          <ion-input-password-toggle
+            slot="end"
+            :show-label="$t('printing.setUp.wifi.showPassword')"
+            :hide-label="$t('printing.setUp.wifi.hidePassword')"
+          />
+        </ion-input>
+        <ion-input
+          v-if="needsKey"
+          v-model="printerKey"
+          data-testid="printing-setup-printer-key"
+          name="printer_key"
+          :error-text="fieldErrors.printer_key"
+          :class="invalid(fieldErrors.printer_key)"
+          type="password"
+          autocomplete="off"
+          :label="$t('printing.setUp.wifi.printerKey')"
+          :helper-text="$t('printing.setUp.wifi.printerKeyHint')"
+          label-placement="stacked"
+          fill="outline"
+          mode="md"
+          :disabled="working"
+        >
+          <ion-input-password-toggle
+            slot="end"
+            :show-label="$t('printing.setUp.wifi.showPassword')"
+            :hide-label="$t('printing.setUp.wifi.hidePassword')"
+          />
+        </ion-input>
+        <PrinterDetailsFields
+          v-if="manual"
+          v-model:details="details"
+          :brand="brand"
+          :with-password="!needsKey"
+          :photo="!needsKey"
+          :disabled="working"
+        />
+      </template>
+      <ion-item
+        v-if="view === 'searching' || view === 'working'"
+        lines="none"
+      >
+        <ion-spinner
+          slot="start"
+          name="crescent"
+          aria-hidden="true"
+        />
+        <ion-label class="ion-text-wrap">
+          <span
+            :data-testid="`printing-setup-${view}`"
+            role="status"
+          >
+            {{ progress }}
+          </span>
+        </ion-label>
       </ion-item>
-    </ion-list>
-    <ion-button
-      v-if="wifi && !manual"
-      class="ion-margin-top"
-      fill="outline"
-      size="small"
-      data-testid="printing-setup-details"
-      :disabled="working"
-      @click="manual = true"
-    >
-      {{ t('printing.setUp.wifi.details') }}
-    </ion-button>
+      <InlineFeedback
+        v-else-if="notice"
+        :tone="notice.tone"
+        :icon="notice.icon"
+        :heading="notice.heading && t(notice.heading)"
+        :data-testid="`printing-setup-${notice.testid}`"
+      >
+        {{ t(noticeText, { address }) }}
+        <PrinterButtonSteps v-if="buttonSteps" />
+      </InlineFeedback>
+      <EmptyState
+        v-else-if="view === 'empty'"
+        data-testid="printing-setup-empty"
+        icon="search-outline"
+        :heading="t('printing.setUp.empty', { brand: brandName })"
+        :message="t('printing.setUp.emptyHint')"
+      />
+      <ion-list
+        v-else-if="view === 'list'"
+        lines="full"
+      >
+        <ion-item
+          v-for="(printer, index) in printers"
+          :key="printer.mac"
+          data-testid="printing-setup-row"
+        >
+          <ion-label class="ion-text-wrap">
+            <h3>{{ brandName }} · {{ printer.ip }}</h3>
+            <p>{{ t(printer.automatic ? 'printing.setUp.automatic' : 'printing.setUp.fixed', { mac: printer.mac }) }}</p>
+          </ion-label>
+          <ion-note
+            v-if="printer.added"
+            slot="end"
+            :data-testid="`printing-setup-row-${index}-added`"
+          >
+            {{ $t('printing.discover.added') }}
+          </ion-note>
+          <ion-button
+            v-else
+            slot="end"
+            size="small"
+            fill="outline"
+            :data-testid="`printing-setup-row-${index}-setup`"
+            @click="setUp(printer)"
+          >
+            {{ $t(printer.automatic ? 'printing.discover.add' : 'printing.setUp.setUp') }}
+          </ion-button>
+        </ion-item>
+      </ion-list>
+      <ion-button
+        v-if="wifi && !manual"
+        class="ion-margin-top"
+        fill="outline"
+        size="small"
+        data-testid="printing-setup-details"
+        :disabled="working"
+        @click="manual = true"
+      >
+        {{ t('printing.setUp.wifi.details') }}
+      </ion-button>
+    </template>
   </FormModal>
 </template>

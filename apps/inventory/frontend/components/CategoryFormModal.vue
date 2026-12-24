@@ -5,7 +5,7 @@
 // («— (default)» or a tax category of Taxes). An edit sends only what changed, so what the screen
 // does not show (description, icon, colour, order) stays as it is. A refusal stays in the dialog, each field's reason
 // until that field is corrected.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -100,7 +100,7 @@ const canDismiss = useUnsavedFormOnOpen('inventory-category-form', form, open);
     :cancel-label="editing ? $t('inventory.categories.form.cancelEdit') : $t('inventory.common.cancel')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!form.name.trim()"
+    :missing="missingOf({ name: form.name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

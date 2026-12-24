@@ -55,7 +55,8 @@ test('INVENTORY-F13/F14/F16: receiving and counting change the stock and show up
   const count = dialog(page, 'inventory-stock-form');
   await fill(count, 'inventory-stock-qty', '6');
   await expect(count.locator('[data-testid=inventory-stock-diff] ion-note')).toHaveText('-2');
-  await expect(count.locator('[data-testid=inventory-stock-form-submit]')).toHaveJSProperty('disabled', true);
+  await count.locator('[data-testid=inventory-stock-form-submit]').click();
+  await expect(count.locator('[data-testid=inventory-stock-reason]')).toHaveClass(/ion-invalid/);
   await fill(count, 'inventory-stock-reason', 'E2E monthly count');
   await page.screenshot({ path: shot('inventory-count-1280') });
   await shootFlow(page, 'INVENTORY-F14');

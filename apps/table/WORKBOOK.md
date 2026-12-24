@@ -342,7 +342,7 @@ Pasos:
    zona no se guarda como su descripción. La descripción solo va si se pide («con la descripción…»).
 Entra: el nombre, la descripción, el color y el orden.
 Sale: la zona (avisa: `table.zone.created`).
-Si falla: sin nombre, el botón no se activa. Un nombre que ya tiene otra zona: «Ya hay una zona con
+Si falla: sin nombre, el botón marca el campo y no crea nada. Un nombre que ya tiene otra zona: «Ya hay una zona con
 ese nombre.». El motivo de un campo sale debajo de él y se quita en cuanto se corrige ese campo. Un
 empleado no ve el «+»; si lo pide por la API, se rechaza por permiso.
 Implicados: TABLE-F06, TABLE-F09
@@ -359,7 +359,7 @@ Pasos:
 2. En **Plano de sala → Editar plano**, elige la zona y pulsa «+».
 3. En «Número de mesa» escribe el número o nombre (S1, Terraza A) o déjalo vacío: «Se numera sola»
    con el primer número libre de esa zona.
-4. Pulsa «Añadir mesa» (apagado mientras no haya ninguna zona).
+4. Pulsa «Añadir mesa» (sin ninguna zona, la ventana dice que añadas una primero).
 5. La mesa aparece en la zona, en el primer hueco libre, cuadrada, para 4 y Disponible.
 6. Otra forma: en **Mesas → Mesas**, «+» con Número, Aforo, Ancho y Alto (vacíos, «Estándar»: la mesa
    de siempre, 72 × 72) y Zona y «Añadir mesa»; también nace en el primer hueco libre de su zona, del

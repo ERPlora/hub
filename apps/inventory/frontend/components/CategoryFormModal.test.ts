@@ -6,6 +6,7 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { category, flush, mountInventory, ok, refusal, TAX_CATEGORIES } from '../__tests__/mount-inventory';
 import CategoryFormModal from './CategoryFormModal.vue';
@@ -50,7 +51,7 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
 }
 
 describe('CategoryFormModal', () => {
-  it('«New category»: Name, Slug (optional), Tax rate with «— (default)»; Save off without a name', async () => {
+  it('«New category»: Name, Slug (optional), Tax rate with «— (default)»; Save marks a missing name', async () => {
     const s = await setup();
     expect(s.el('inventory-category-form')?.getAttribute('aria-label')).toBe('New category');
     expect([(s.el('inventory-category-name') as Control).label, (s.el('inventory-category-slug') as Control).label]).toEqual([
@@ -60,7 +61,7 @@ describe('CategoryFormModal', () => {
     expect((await s.offers())[0]).toEqual(['', '— (default)']);
     expect(s.combo().props('modelValue')).toEqual({ id: '', label: '— (default)' });
     expect(s.el('inventory-category-form-submit')?.textContent?.trim()).toBe('Save');
-    expect((s.el('inventory-category-form-submit') as Control).disabled).toBe(true);
+    expect(await markedOnPress(s.el('inventory-category-form-submit'))).toEqual(['name']);
   });
 
   it('creates it with what was typed, an empty tax as none, and closes', async () => {

@@ -12,7 +12,7 @@
 // symbol, and Save waits in grey (the rate is read in its money; hub#921); if that read fails, the dialog says so with «Retry»
 // (hub#938). If it answers with the dialog open, the rate
 // as loaded is rewritten in its decimals and what was typed is read in it when saving.
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
 import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption, IonText, IonTextarea, IonToggle } from '@ionic/vue';
@@ -67,7 +67,6 @@ const error = computed(() => (editing.value ? update.error.value : creation.erro
 const title = computed(() =>
   props.member ? t('staff.members.form.titleEdit', { name: props.member.full_name }) : t('staff.members.form.titleNew'),
 );
-const complete = computed(() => form.value.first_name.trim() !== '' && form.value.last_name.trim() !== '');
 
 /** Each opening retires the reads of the previous one: a late answer never lands on another record. */
 let opening = 0;
@@ -215,10 +214,9 @@ async function save(): Promise<void> {
     testid="staff-member-form"
     :copy-link="copyLink"
     :phone-layout="copyLink ? 'fullscreen' : 'sheet'"
-    :title="title"
-    :pending="pending"
-    :error="error"
-    :submit-disabled="!money || !complete || loading || !!loadError"
+    v-bind="{ title, pending, error }"
+    :missing="missingOf({ first_name: form.first_name, last_name: form.last_name })"
+    :submit-disabled="!money || loading || !!loadError"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

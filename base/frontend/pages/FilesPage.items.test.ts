@@ -17,6 +17,7 @@ vi.mock('@ionic/vue', async (importOriginal) => (await import('../__tests__/file
 freshEachTest();
 
 const EXISTS = 'There is already a file or folder with that name here.';
+const said = (testid: string) => (byTestid(testid) as (HTMLElement & { errorText?: string }) | null)?.errorText;
 /** The Hub's answer to a name another file has, about the datum `field` of what was asked. */
 const taken = (field: string) => reply(409, { error: { code: 'base.file_exists', message: EXISTS, fields: { [field]: EXISTS } } });
 
@@ -113,11 +114,10 @@ describe('FilesPage · rename and move', () => {
     await input('files-rename-name', 'foto.png');
     byTestid('files-rename-dialog-submit')?.click();
     await flush();
-    expect(byTestid('files-rename-dialog-error')?.textContent).toContain(EXISTS);
-    expect(byTestid('files-rename-name')).not.toBeNull();
+    expect(said('files-rename-name')).toBe(EXISTS);
     byTestid('files-rename-name')?.dispatchEvent(new Event('input', { bubbles: true }));
     await input('files-rename-name', 'foto-2.png');
-    expect(byTestid('files-rename-dialog-error')).toBeNull();
+    expect(said('files-rename-name')).toBeFalsy();
   });
 
   it('a new folder refused for its name says why until another is typed', async () => {
@@ -127,10 +127,10 @@ describe('FilesPage · rename and move', () => {
     await input('files-new-folder-name', 'Facturas');
     byTestid('files-new-folder-dialog-submit')?.click();
     await flush();
-    expect(byTestid('files-new-folder-dialog-error')?.textContent).toContain(EXISTS);
+    expect(said('files-new-folder-name')).toBe(EXISTS);
     byTestid('files-new-folder-name')?.dispatchEvent(new Event('input', { bubbles: true }));
     await input('files-new-folder-name', 'Facturas 2');
-    expect(byTestid('files-new-folder-dialog-error')).toBeNull();
+    expect(said('files-new-folder-name')).toBeFalsy();
   });
 
   it('a move refused says why until another folder is chosen', async () => {

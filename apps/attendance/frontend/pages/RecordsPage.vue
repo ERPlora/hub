@@ -139,8 +139,8 @@ const columns = computed<DataTableColumn<RecordOut>[]>(() => [
   { key: 'work_date', label: t('attendance.records.columns.date'), sortable: true, cell: 'day', format: (_, row) => dayOf(row) },
   ...(team.value
     ? [
-        // A whole name, so two people of the team never read the same («María G…»).
-        { key: 'member_name', label: t('attendance.records.columns.person'), sortable: true, priority: 1, minWidth: '10rem' } as DataTableColumn<RecordOut>,
+        // Fits beside the day on a 360 px phone; a longer name goes onto a second line there, never cut.
+        { key: 'member_name', label: t('attendance.records.columns.person'), sortable: true, priority: 1, minWidth: '8rem' } as DataTableColumn<RecordOut>,
       ]
     : []),
   { key: 'clock_in_at', label: t('attendance.records.columns.in'), sortable: true, priority: 3, minWidth: '6.5rem', format: (_, row) => timeOfDay(row.clock_in_at, row.work_date, clock.value) },

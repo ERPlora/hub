@@ -3,7 +3,7 @@
 // «Add» for a new one and «Save» for one that exists, whose Key is shown but never changes. The server validates; the
 // dialog closes only when it saved, and the live list paints the row by itself. A refusal stays in the dialog, under
 // its field.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -24,7 +24,6 @@ const editing = computed(() => props.category !== null);
 const command = computed(() => (editing.value ? update : creation));
 const pending = computed(() => command.value.pending.value);
 
-const complete = computed(() => form.value.key.trim() !== '' && form.value.name.trim() !== '');
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 watch(
@@ -72,7 +71,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-category-form', form, open);
     :submit-label="editing ? t('tax.save') : t('tax.add')"
     :pending="pending"
     :error="command.error.value"
-    :submit-disabled="!complete"
+    :missing="missingOf({ key: form.key, name: form.name })"
     @submit="save"
     @cancel="cancel"
   >

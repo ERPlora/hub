@@ -12,8 +12,8 @@ Estado de la app: completa (2026-10-21)
 Tarifas guarda otros precios para tus productos y servicios, y los descuentos automáticos. Una tarifa es un precio
 distinto del de la ficha: para un grupo de clientes, entre unas fechas o a partir de una cantidad. Una regla de
 descuento baja el importe de una línea, como un 10 % o «compra 2 y llévate 1». Con ellas, Tarifas calcula el precio
-que toca: el más bajo, con el mejor descuento. Hoy se lo piden el asistente y la API; el TPV todavía cobra el precio
-de la ficha.
+que toca: el más bajo, con el mejor descuento. Hoy se lo piden Pedidos de venta, el asistente y la API; el TPV
+todavía cobra el precio de la ficha.
 
 ### En detalle
 
@@ -31,14 +31,14 @@ Tarifas guarda **otros precios** para tus artículos y servicios y los **descuen
 
 Tarifas **calcula el precio** de una línea: con el artículo o el servicio, el cliente, la cantidad y el
 día, dice qué precio le toca, de qué tarifa sale, qué regla le quita cuánto y cuánto queda. Lo usan las
-apps que venden (Ventas, cuando lo pida: ver «Contrato con Ventas»), el asistente («¿cuánto le cuesta
+apps que venden (Pedidos de venta; Ventas, cuando lo pida: ver «Contrato con Ventas»), el asistente («¿cuánto le cuesta
 un corte a un cliente del grupo VIP?») y la API.
 
 Quién la usa:
 
 - El **propietario**, el **administrador** y el **responsable** crean y cambian tarifas, precios y
   reglas, eligen la tarifa general y desactivan lo que ya no vale.
-- El **empleado** ve las tarifas y las reglas y consulta precios.
+- El **empleado** no abre sus pantallas (por su dirección, «Sin acceso» (BASE-F118)); Pedidos de venta y el asistente le dicen los precios.
 
 ## Referencia adoptada
 
@@ -148,7 +148,7 @@ de clientes y la vigencia.
 - Acciones de fila: **Abrir** (también pulsando la fila), **Editar**, **Hacer general** (en el menú «⋮»;
   solo en una activa, sin grupo, en la divisa del negocio y que no lo sea; pide confirmación),
   **Desactivar** (en el menú «⋮»; pide confirmación; no en la general), **Activar** (en las inactivas) y **Borrar** (en
-  el menú «⋮»; pide confirmación; no en la general). El empleado solo ve **Abrir**.
+  el menú «⋮»; pide confirmación; no en la general).
 
 #### Reglas de descuento
 
@@ -163,7 +163,7 @@ lo último en salir son el valor y a qué se aplica.
 
 - **+** abre **Nueva regla de descuento** (PRICING-F10).
 - Acciones de fila: **Editar** (también pulsando la fila), **Desactivar** (pide confirmación) o
-  **Activar** (en las inactivas), y **Borrar** (en el menú «⋮»; pide confirmación). El empleado no tiene acciones.
+  **Activar** (en las inactivas), y **Borrar** (en el menú «⋮»; pide confirmación).
 
 Una regla se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
 también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
@@ -240,7 +240,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 
 ### PRICING-F01 Ver las tarifas
 Estado: hecho (servidor y pantalla)
-Actor: propietario, administrador, responsable, empleado, asistente
+Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifas
 Pasos:
 1. Abre **Tarifas** en el menú: en la pestaña **Tarifas**, las listas de precios activas.
@@ -320,7 +320,7 @@ Implicados: ninguno
 
 ### PRICING-F06 Ver los precios de una tarifa
 Estado: hecho (servidor y pantalla)
-Actor: propietario, administrador, responsable, empleado, asistente
+Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifa (detalle)
 Pasos:
 1. Pulsa una tarifa en la tabla: se abre su detalle.
@@ -340,7 +340,9 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifa (detalle)
 Pasos:
 1. **+** en «Precios»: **Nuevo precio**.
-2. En **Tipo**, elige **Producto** (búscalo por nombre o SKU) o **Servicio** (búscalo por nombre).
+2. En **Tipo**, elige **Producto** (búscalo por nombre o SKU) o **Servicio** (búscalo por nombre). **Tipo** solo
+   sale mientras Servicios esté activa en el negocio y la persona pueda ver sus servicios; si no, la ventana pide
+   directamente el producto.
 3. **Desde la cantidad**: la cantidad mínima a partir de la que vale (1 por defecto; en la unidad del
    producto, «0,5» kg, y en su escalón). Para precios por volumen, repite el producto con otra cantidad
    mínima.
@@ -382,7 +384,7 @@ Implicados: ninguno
 
 ### PRICING-F09 Ver las reglas de descuento
 Estado: hecho (servidor y pantalla)
-Actor: propietario, administrador, responsable, empleado, asistente
+Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
 1. En **Tarifas**, pulsa la pestaña **Descuentos**: las reglas de descuento activas.
@@ -407,7 +409,8 @@ Pasos:
    - **Por tramos**: hasta 10 tramos, cada uno con **Desde la cantidad** y **Porcentaje (%)** («Añadir
      tramo», «Quitar tramo»).
 4. **Se aplica a**: Todo, Todos los productos, Todos los servicios, Una categoría, Un producto o Un
-   servicio (con su buscador).
+   servicio (con su buscador). «Un servicio» solo sale mientras Servicios esté activa en el negocio y la persona
+   pueda ver sus servicios (o si la regla que se edita ya es de un servicio).
 5. Si quieres: **Grupo de clientes** (solo para ellos; sin elegir, «Todos los clientes»), **Cantidad
    mínima**, **Desde**, **Hasta** y **Prioridad** (100 por defecto; a igual descuento, gana la de número
    menor).
@@ -459,8 +462,8 @@ antes de activarla.»: sin grupo valdría para todos.
 Implicados: Clientes
 
 ### PRICING-F13 Consultar el precio de una línea
-Estado: hecho (no tiene pantalla propia: lo pide quien vende o el asistente; Ventas aún no lo pide, ver «Contrato con Ventas»)
-Actor: sistema (Ventas), asistente, empleado por la API
+Estado: hecho (no tiene pantalla propia: lo piden Pedidos de venta y el asistente; Ventas aún no lo pide, ver «Contrato con Ventas»)
+Actor: sistema (Pedidos de venta), asistente, empleado por la API
 Pantalla: ninguna
 Pasos:
 1. Quien pregunta da el **producto** o el **servicio** (por id, nombre o SKU), y si quiere el
@@ -489,7 +492,7 @@ Si falla: un producto o un cliente que no existe (404), un nombre que vale para 
 lista), una tarifa concreta que no existe, está desactivada o no está vigente ese día (409
 `pricing.price_list_unavailable`), Servicios apagada (409 `pricing.services_unavailable`), una
 cantidad que no es mayor que 0.
-Implicados: Inventario, Servicios, Clientes, Ventas
+Implicados: Inventario, Servicios, Clientes, Pedidos de venta, Ventas
 
 ### PRICING-F14 Cuando se borra o vuelve un producto, se borra una categoría o un grupo, o cambia un servicio
 Estado: hecho (no tiene pantalla: lo hace la app sola, unos segundos después del cambio de la otra)
@@ -853,8 +856,8 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
 
 ## Contradicciones señaladas (no se resuelven aquí)
 
-- **Ventas no llama a Tarifas** (pricing#9 sigue abierto): ninguna app llama a `pricing.price.resolve`
-  (`git grep` en `origin/main`); el `pricing` de Ventas es su propia valoración (`apps/sale/pricing.py`). El
+- **Ventas no llama a Tarifas** (pricing#9 sigue abierto): la única app que llama a `pricing.price.resolve` es
+  Pedidos de venta (`apps/sales_order/prices.py`); el `pricing` de Ventas es su propia valoración (`apps/sale/pricing.py`). El
   TPV cobra el precio de la ficha. PRICING-F13 es `hecho` como consulta (su test y `pricing-lists.spec.ts`);
   engancharla es de Ventas, con «Contrato con Ventas» como encargo.
 

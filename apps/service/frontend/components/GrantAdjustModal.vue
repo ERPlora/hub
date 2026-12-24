@@ -4,7 +4,7 @@
 // expiry (only one that expires; up to 366 days), with a required Reason and the preview «After the
 // adjustment: 3 sessions left · expires {when}» (one session in the singular). Adjust sends `service.grant.adjust` with
 // the sessions signed (removing is negative) and closes; a refusal stays in the dialog.
-import { DecimalInput, FormModal, InlineFeedback, serverWhole } from '@erplora/ui/components';
+import { DecimalInput, FormModal, InlineFeedback, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -97,7 +97,8 @@ async function confirm(): Promise<void> {
     :cancel-label="t('service.cancel')"
     :pending="adjusting.pending.value"
     :error="adjusting.error.value"
-    :submit-disabled="!moves || !reason.trim()"
+    :missing="missingOf({ uses_delta: !limited || moves, days_delta: limited || !expires || moves, reason })"
+    :submit-disabled="!limited && !expires"
     @submit="confirm"
   >
     <template #default="{ fieldErrors }">
@@ -154,6 +155,7 @@ async function confirm(): Promise<void> {
           auto-grow
           :maxlength="500"
           :error-text="fieldErrors.reason"
+          :class="{ 'ion-invalid': !!fieldErrors.reason, 'ion-touched': !!fieldErrors.reason }"
           @ion-input="reason = String($event.detail.value ?? '')"
         />
         <InlineFeedback

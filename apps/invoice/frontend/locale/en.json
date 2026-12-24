@@ -238,6 +238,7 @@
       "total": "Total",
       "submit": "Request full invoice",
       "issuing": "Requesting your invoice…",
+      "fillIn": "Fill in this field.",
       "ready": "Your invoice is ready.",
       "already": "You already requested this invoice. This is the same invoice, with your original details.",
       "loadFailed": "The receipt could not be loaded. Try again.",

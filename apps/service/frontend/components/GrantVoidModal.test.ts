@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { business, click, ionValue, JAPANESE, type MountOptions, mountService, POLISH, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import GrantVoidModal from './GrantVoidModal.vue';
 
 type Control = HTMLElement & { label?: string; disabled?: boolean; helperText?: string };
@@ -37,7 +38,7 @@ describe('GrantVoidModal', () => {
       'Reason',
       'Required. It stays on the voucher\'s record, e.g. “sold to the wrong customer”.',
     ]);
-    expect(s.el('service-grant-void-submit').disabled).toBe(true);
+    expect(await markedOnPress(s.el('service-grant-void-submit'))).toEqual(['reason']);
   });
 
   it('voids with the reason and closes', async () => {

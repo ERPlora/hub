@@ -6,12 +6,13 @@
 // what was typed and not saved) and Delete, asked first; the project's tasks in a server-side table, the most recent
 // first, and «Add task», which creates it inside the project. The project and its tasks are followed live; a refusal is
 // painted inside the sheet, which stays open. The sheet is at its project's address, which «Copy link» copies.
-import { ConfirmDialog, CopyLinkButton, DataTable, type DataTableColumn, EmptyState, InlineFeedback, StatusPill, useLiveList, useServerTable } from '@erplora/ui/components';
+import { ConfirmDialog, CopyLinkButton, DataTable, type DataTableColumn, EmptyState, InlineFeedback, missingOf, StatusPill, useLiveList, useMissingFields, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { bringMarkedIntoView } from '../../../../base/frontend/lib/marked-in-view';
 import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
 import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -45,6 +46,10 @@ const editColor = ref('');
 /** The name and colour the inputs started from: what Save compares with. */
 const base = ref({ name: '', color: '' });
 const newTask = ref('');
+/** «Save» with a blank name marks it and sends nothing. */
+const toSave = useMissingFields(() => missingOf({ name: editName.value }), null, () => t('base.missing.fillIn'));
+const fields = ref<HTMLElement>();
+const nameMissing = computed(() => toSave.stillMissing(toSave.refusal.value?.fields ?? {}).name);
 /** «Close», Escape and a tap outside ask «Discard changes?» while a change or a new task is not saved (hub#1233). */
 const { canDismiss, close } = useSheetWaysOut(
   useUnsavedForm(
@@ -64,6 +69,7 @@ watch(
     editColor.value = project.value?.color ?? '';
     base.value = { name: editName.value, color: editColor.value };
     newTask.value = '';
+    toSave.forget();
   },
   { immediate: true },
 );
@@ -82,6 +88,7 @@ watch(open, (isOpen) => {
   editName.value = base.value.name;
   editColor.value = base.value.color;
   newTask.value = '';
+  toSave.forget();
 });
 
 async function send(changes: Omit<ProjectPatchIn, 'id' | 'project'>): Promise<void> {
@@ -97,13 +104,14 @@ async function send(changes: Omit<ProjectPatchIn, 'id' | 'project'>): Promise<vo
 }
 
 /** Sends only what this person changed since the inputs started. */
-function save(): void {
+async function save(): Promise<void> {
   const name = editName.value.trim();
-  if (!project.value || !name) return;
+  if (!project.value || busy.value) return;
+  if (toSave.stops()) return bringMarkedIntoView(fields.value);
   const changes: Omit<ProjectPatchIn, 'id' | 'project'> = {};
   if (name !== base.value.name.trim()) changes.name = name;
   if (editColor.value.trim() !== base.value.color.trim()) changes.color = editColor.value.trim();
-  if (Object.keys(changes).length) void send(changes);
+  if (Object.keys(changes).length) await send(changes);
 }
 
 function toggleActive(): void {
@@ -202,7 +210,10 @@ const text = (value: unknown): string => (value === null || value === undefined 
           >{{ t('task.projects.sheet.code', { code: project.code }) }}</span>
         </div>
         <template v-if="canManage">
-          <div class="task-project-sheet__fields">
+          <div
+            ref="fields"
+            class="task-project-sheet__fields"
+          >
             <ion-input
               data-testid="task-project-sheet-name"
               :value="editName"
@@ -211,6 +222,8 @@ const text = (value: unknown): string => (value === null || value === undefined 
               fill="outline"
               mode="md"
               :maxlength="200"
+              :error-text="nameMissing"
+              :class="{ 'ion-invalid ion-touched': nameMissing }"
               @ion-input="editName = text($event.detail.value)"
             />
             <ion-input
@@ -229,7 +242,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             <ion-button
               data-testid="task-project-sheet-save"
               size="small"
-              :disabled="busy || !editName.trim()"
+              :disabled="busy"
               @click="save"
             >
               {{ update.pending.value ? t('task.saving') : t('task.actions.save') }}

@@ -90,7 +90,8 @@
       "empty": "Tu pedido está vacío",
       "emptyMessage": "Añade platos de la carta.",
       "offline": "Sin conexión. Compruébala y vuelve a enviar el pedido.",
-      "failed": "No se ha podido enviar el pedido."
+      "failed": "No se ha podido enviar el pedido.",
+      "choose": "Elige tus opciones en «{name}» para añadirlo."
     },
     "sent": {
       "title": "Tus pedidos",

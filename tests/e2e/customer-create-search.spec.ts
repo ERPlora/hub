@@ -22,7 +22,8 @@ test('add a customer with a Spanish phone (saved in E.164), refuse an invalid on
   await shown(page).locator('[data-testid=customer-list-add]').click();
   const dialog = page.locator('ion-modal[data-testid=customer-create]');
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('[data-testid=customer-create-submit]')).toHaveJSProperty('disabled', true);
+  await dialog.locator('[data-testid=customer-create-submit]').click();
+  await expect(dialog.locator('[data-testid=customer-form-name]')).toHaveClass(/ion-invalid/);
   const name = e2eName('Ana García');
   const phone = spanishMobile();
   const email = `${name.replace(/[^a-z0-9]/gi, '').toLowerCase()}@example.com`;

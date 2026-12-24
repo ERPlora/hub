@@ -5,6 +5,7 @@
 // with the server's words on top, a failure without words as «The quick note could not be saved.».
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionValue, mountSale, settle } from '../../__tests__/mount-sale';
 import type { QuickNoteOut } from '../../operations/settings';
@@ -57,9 +58,9 @@ describe('QuickNoteFormModal: «New quick note»', () => {
 
   it('«Add» waits for a note', async () => {
     const s = await setup();
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['text']);
     await s.type('text', '   ');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['text']);
     await s.type('text', 'no ice');
     expect(s.submit().disabled).toBe(false);
   });
