@@ -915,8 +915,8 @@ grupo: `reservation_id` o `walk_in`; `.restore`) o suelta
 (`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`);
 Pedidos online acepta o rechaza el pedido (`online_order.order.accept`, `.reject`), también con la
 sesión de quien atiende.
-Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
-esa mesa…», «Esa cuenta ya está en la mesa N.»…; tras «¿De quién es el grupo?», la pregunta se cierra y el
+Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Ocupada: ya hay una cuenta en esta
+mesa.», «Mesa fuera de servicio…», «Esa cuenta ya está en la mesa N.»…; tras «¿De quién es el grupo?», la pregunta se cierra y el
 rechazo queda en «Elegir mesa» para tocar otra), y el de Pedidos online en la ventana del pedido
 («Este pedido ya está decidido.», la mesa fuera de servicio, un plato que ya no se vende); un fallo sin
 palabras dice «No se pudo decidir el pedido.». Si no se pueden leer las mesas o las zonas,
@@ -1357,7 +1357,8 @@ Pasos:
    número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «Ya
    devuelto: 1 de 2» («Ya devuelto: 1 kg de 3 kg» si se vende al peso); la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
-4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no
+4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte; se lee como en cualquier campo de importe del
+   Hub, también con los miles, «1.234,50». Si el medio original ya no
    está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV. Si la devolución deja la
    venta devuelta del todo y la venta tiene propina, la propina vuelve con ella: «Se devuelve» y el botón
    la suman y debajo sale «1,50 € de la venta + 0,50 € de propina», con el botón «Devolver 2,00 €», lo mismo que

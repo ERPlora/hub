@@ -5,6 +5,8 @@ import { type ShellSidebar, type ShellSidebarItem, useSession } from '@erplora/u
 import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, shallowRef, watch } from 'vue';
 
+import { MY_APPS } from './apps';
+
 /** An entry of the Hub's side menu: the shell's, with the permission its screen asks in place of a `visible`. */
 export interface HubSidebarItem extends Omit<ShellSidebarItem, 'visible'> {
   /** The permission of the operation its screen reads: only whoever holds it has the entry. */
@@ -24,7 +26,7 @@ export const SIDEBAR: HubSidebar = {
       { id: 'files', labelKey: 'sidebar.files', icon: 'ion:folder-outline', to: '/files', permission: 'base.view_files' },
     ],
     [
-      { id: 'apps', labelKey: 'sidebar.apps', icon: 'ion:storefront-outline', to: '/apps', permission: 'base.view_home' },
+      { id: 'apps', labelKey: 'sidebar.apps', icon: 'ion:storefront-outline', to: MY_APPS, permission: 'base.view_home' },
       { id: 'system', labelKey: 'sidebar.system', icon: 'ion:hardware-chip-outline', to: '/system', permission: 'base.administer_hub' },
       {
         id: 'api',

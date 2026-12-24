@@ -2,8 +2,6 @@
 // A free block of the sheet, written where it prints: its title and its plain text, which keeps its line breaks (a
 // list is a dash at the start of each line). An annex shows the page break it starts on paper. Once the quote can no
 // longer change, it reads as the paper prints it.
-import { nextTick, onMounted, shallowRef, watch } from 'vue';
-
 import type { FreeSheetBlock } from '../lib/sheetBlocks';
 import './sheet-pieces.css';
 
@@ -20,25 +18,10 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{ 'update:block': [block: FreeSheetBlock] }>();
-const body = shallowRef<HTMLTextAreaElement>();
 
 function set(field: 'title' | 'body', value: string): void {
   emit('update:block', { ...props.block, [field]: value });
 }
-
-/** The text area grows with its text, as the paper does. */
-function fit(): void {
-  const area = body.value;
-  if (!area) return;
-  area.style.height = 'auto';
-  area.style.height = `${area.scrollHeight}px`;
-}
-
-onMounted(fit);
-watch(
-  () => props.block.body,
-  () => void nextTick(fit),
-);
 </script>
 
 <template>
@@ -80,7 +63,6 @@ watch(
         @input="set('title', ($event.target as HTMLInputElement).value)"
       >
       <textarea
-        ref="body"
         class="sheet-text__body sheet-text__field"
         rows="2"
         maxlength="20000"

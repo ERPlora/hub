@@ -123,6 +123,12 @@ export interface QuoteNumberingIn {
   format?: string;
 }
 
+/** What «Quote numbering» has typed, for the number it would give before it is saved. */
+export interface QuoteNumberingPreviewIn {
+  prefix: string;
+  format: string;
+}
+
 export interface QuoteNumberingOut {
   year: number;
   prefix: string;
@@ -142,5 +148,6 @@ declare module '@erplora/ui/sdk' {
     'invoice.quote.convert': { input: QuoteConvertIn; output: QuoteOut };
     'invoice.quote_numbering.get': { input: Record<string, never>; output: QuoteNumberingOut };
     'invoice.quote_numbering.update': { input: QuoteNumberingIn; output: QuoteNumberingOut };
+    'invoice.quote_numbering.preview': { input: QuoteNumberingPreviewIn; output: QuoteNumberingOut };
   }
 }
