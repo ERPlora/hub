@@ -383,7 +383,10 @@ def test_a_hold_needs_a_table_in_service():
     make_table("6", is_active=False)
     with pytest.raises(Conflict) as refused:
         run("table.hold.place", hold_data())
-    assert refused.value.code == "table.table_not_available"
+    assert (refused.value.code, str(refused.value.message)) == (
+        "table.table_not_available",
+        "That table is no longer in use: it is turned off, or its zone is.",
+    )
     with pytest.raises(NotFound):
         run("table.hold.place", hold_data(table_ref="99"))
 
