@@ -6,7 +6,7 @@ import { computed, shallowRef } from 'vue';
 
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
 import { click, ionValue, mountFlow, saleCharged, whatsappReceived } from '../__tests__/mount-flow';
-import { EVENT_SAMPLE } from '../composables/useEventSample';
+import { EVENT_SAMPLE, type SampleState } from '../composables/useEventSample';
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
 import type { CatalogOut } from '../operations/catalog';
 import ConditionRows from './ConditionRows.vue';
@@ -287,7 +287,7 @@ describe('ConditionRows', () => {
 
   // hub#4342: with an event that never happened here, «Data» opened an empty list without a word.
   describe('without data of the event to choose', () => {
-    const NEVER = { [EVENT_SAMPLE as symbol]: { sample: shallowRef(null), state: shallowRef('missing'), error: shallowRef(null), reload: async () => undefined } };
+    const NEVER = { [EVENT_SAMPLE as symbol]: { sample: shallowRef(null), state: shallowRef<SampleState>('missing'), error: shallowRef(null), reload: async () => undefined } };
     const rows = (props: Record<string, unknown>) =>
       mountFlow(ConditionRows, { locale: 'es', provide: NEVER, props: { modelValue: undefined, choices: [], steps: [], catalog: null, testid: 'cond', ...props } });
     const dataList = (m: Awaited<ReturnType<typeof rows>>) => m.find('cond-path-0').element as unknown as { disabled: boolean };

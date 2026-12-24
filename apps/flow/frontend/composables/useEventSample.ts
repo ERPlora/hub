@@ -63,5 +63,5 @@ export function provideEventSample(event: () => string): EventSample {
 
 /** The one the editor provides; outside it, none. */
 export function useEventSample(): EventSample {
-  return inject(EVENT_SAMPLE, () => ({ sample: shallowRef(null), state: shallowRef('none'), error: shallowRef(null), reload: async () => {} }), true);
+  return inject(EVENT_SAMPLE, () => ({ sample: shallowRef(null), state: shallowRef<SampleState>('none'), error: shallowRef(null), reload: async () => {} }), true);
 }

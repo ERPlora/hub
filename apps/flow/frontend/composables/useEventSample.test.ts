@@ -64,6 +64,17 @@ describe('useEventSample', () => {
     expect(given(m)).toBe('null');
   });
 
+  it('drops a failure that arrives once the event has changed', async () => {
+    let refuse: (response: Response) => void = () => {};
+    event.value = 'sale.sale.completed';
+    const m = await mountFlow(Host, { answers: { '/api/flow/events/sample': () => new Promise<Response>((resolve) => (refuse = resolve)) } });
+    event.value = '';
+    await settle();
+    refuse(new Response(JSON.stringify({ error: { code: 'base.hub_busy', message: 'Busy' } }), { status: 503, headers: { 'Content-Type': 'application/json' } }));
+    await settle();
+    expect(state(m)).toBe('none');
+  });
+
   it('reads it again when the event changes', async () => {
     const m = await mounted([200, CHARGED]);
     m.answerBy({ '/api/flow/events/sample': [200, { found: true, event: 'task.task.created', at: null, payload: { id: 't1' }, amounts: {} }] });
