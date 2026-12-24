@@ -456,13 +456,13 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
 - **Precio**: el de `pricing.price.resolve` con el cliente, `tax_included=false` y la cantidad de la línea: sus cajas o,
   en uno al peso, sus kilos por el peso aproximado de la caja, en la unidad del producto. Así vale el precio por volumen
   de la tarifa desde su cantidad. El precio de una caja (o un kilo) es el `line_amount` de una sola; si las cajas llegan
-  a otro precio, el `line_amount` de todas repartido entre ellas, redondeado al céntimo. La pantalla vuelve a pedir el
-  precio de las líneas (`sales_order.order.prices`, con sus cajas) al cambiar de cliente o las cajas de una línea; si el
-  negocio está ocupado (503 `base.hub_busy`), los vuelve a pedir hasta tres veces, con un segundo entre una y otra. Si
-  ese precio lleva el IVA (su tarifa lo dice o, si sigue al negocio, el negocio vende con IVA incluido), se le quita con
-  `tax.rate.calculate`. Las líneas van sin
-  IVA, como en todo programa de venta a negocios. Importe de una línea = la cantidad × el precio con su descuento,
-  redondeado al céntimo; el IVA, una vez por tipo sobre la base de ese tipo: lo mismo que cierra la factura.
+  a otro precio, el `line_amount` de todas repartido entre ellas, redondeado al céntimo. Si ese precio lleva el IVA (su
+  tarifa lo dice o, si sigue al negocio, el negocio vende con IVA incluido), se le quita con `tax.rate.calculate`. Las
+  líneas van sin IVA, como en todo programa de venta a negocios. Importe de una línea = la cantidad × el precio con su
+  descuento, redondeado al céntimo; el IVA, una vez por tipo sobre la base de ese tipo: lo mismo que cierra la factura.
+  La pantalla vuelve a pedir el precio de las líneas (`sales_order.order.prices`, con sus cajas) al cambiar de cliente o
+  las cajas de una línea; si el negocio está ocupado (503 `base.hub_busy`), lo vuelve a pedir hasta tres veces, con un
+  segundo entre una y otra.
 - **Al peso**: un producto con unidad de peso (kg, g o t) cuyo precio va por una unidad de peso. La línea guarda las
   cajas, el peso aproximado por caja (el de Inventario, o un kilo si no dice ninguno) y, al entregar, los kilos reales.
   Mientras falte el peso, su importe y el total son estimados (`estimated`).
