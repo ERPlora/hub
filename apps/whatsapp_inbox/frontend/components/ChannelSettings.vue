@@ -222,6 +222,7 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
       <InlineFeedback
         v-if="retry.error.value"
         tone="danger"
+        answers
         data-testid="whatsapp-inbox-templates-retry-error"
         :heading="retry.error.value.message"
       />

@@ -91,6 +91,8 @@ defineExpose({
   /** Before the page leaves it: kept now; whether nothing written is lost, and whether there was anything. */
   flush: async (): Promise<boolean> => (composer.value ? composer.value.flush() : true),
   written: () => !!composer.value?.written,
+  /** Brings into view what is being written. */
+  showWritten: async () => composer.value?.show(),
 });
 </script>
 

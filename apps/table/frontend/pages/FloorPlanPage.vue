@@ -330,6 +330,7 @@ function onZoneSaved(zone: ZoneOut): void {
       <InlineFeedback
         v-if="failure && !sheetOpen && !formOpen && !addOpen && !zoneOpen"
         tone="danger"
+        answers
         dismissible
         data-testid="table-floor-error"
         @dismiss="failure = ''"

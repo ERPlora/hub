@@ -6,7 +6,7 @@
 // reloads after each save, also one made elsewhere (`website.site.preview`, in a frame). «Publish» and «Take offline» ask first; «Share and
 // QR» opens the address's QR, and, with a catalog on the page, «Catalog QR» beside it opens the catalog's. Where the screen has room for both, the form and the preview stand side by side;
 // elsewhere a segment switches between them. Squarespace's, Wix's and Shopify's editors, reduced to fixed sections.
-import { ImageUpload, InlineFeedback, useConfirm, useFormRefusal } from '@erplora/ui/components';
+import { ImageUpload, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import {
@@ -39,6 +39,7 @@ import SaveNotice from '../components/SaveNotice.vue';
 import TemplatePicker from '../components/TemplatePicker.vue';
 import WebsiteShare from '../components/WebsiteShare.vue';
 import { usePreviewReload } from '../composables/usePreviewReload';
+import { useRefusedSave } from '../composables/useRefusedSave';
 import { useT } from '../composables/useT';
 import { copyOf, errorUnder, sameDraft, toDraft, toSaveIn } from '../lib/draft';
 import { defaultHours } from '../lib/hours';
@@ -92,7 +93,7 @@ const mistyped = computed(() => {
 // written wrong, which it is asked about at once instead of two seconds later.
 useUnsavedScreen(() => dirty.value && (!!save.error.value || mistyped.value));
 /** A field's reason goes as soon as that field changes, and the notice of a refusal by fields with the first change. */
-const { fieldErrors: fields, showsError } = useFormRefusal(useTemplateRef('editor'), save.error);
+const { fields, showsError, showWhy } = useRefusedSave(useTemplateRef<HTMLElement>('editor'), save.error, { openSections, view });
 const state = computed(() => {
   if (!site.value) return null;
   if (!site.value.published_version) return 'never';
@@ -157,6 +158,10 @@ async function saveNow(): Promise<boolean> {
   return true;
 }
 
+async function saveOnPress(): Promise<void> {
+  if (!(await saveNow())) await showWhy();
+}
+
 function flushPending(): void {
   if (dirty.value && canManage.value) void saveNow();
 }
@@ -178,7 +183,7 @@ async function publishSite(): Promise<void> {
   if (!asked) return;
   if (!(await saveNow())) {
     toastError(t('website.saveError'));
-    return;
+    return showWhy();
   }
   try {
     await publish.run({});
@@ -308,7 +313,7 @@ function setHoursShown(shown: boolean): void {
             fill="outline"
             data-testid="website-save"
             :disabled="!dirty || saving"
-            @click="saveNow"
+            @click="saveOnPress"
           >
             {{ t('website.actions.save') }}
           </ion-button>
@@ -720,7 +725,7 @@ function setHoursShown(shown: boolean): void {
                     <HoursEditor
                       v-if="draft.content.contact.hours.length"
                       v-model="draft.content.contact.hours"
-                      :error="err('content.contact.hours')"
+                      :fields="fields"
                     />
                   </template>
 

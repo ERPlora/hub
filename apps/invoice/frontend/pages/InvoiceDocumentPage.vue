@@ -212,6 +212,7 @@ function onSubstituted(full: InvoiceOut): void {
         <InlineFeedback
           v-if="paid.refused.value"
           tone="danger"
+          answers
           data-testid="invoice-document-refusal"
         >
           {{ paid.refused.value }}

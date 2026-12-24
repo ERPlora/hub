@@ -92,11 +92,18 @@ async function answer(mode: Answering | 'forward', message?: MessageOut): Promis
   if (mode === 'forward') {
     forwardAccount.value = conversation.value?.account_id ?? '';
     forwarding.value = message ?? thread.value.find((one) => one.direction === 'inbound') ?? thread.value[0] ?? null;
-    return;
+  } else {
+    forwarding.value = null;
+    await nextTick();
+    await composer.value?.answer(mode, message?.id);
   }
-  forwarding.value = null;
+  await showWritten();
+}
+
+/** Brings into view what is being written. */
+async function showWritten(): Promise<void> {
   await nextTick();
-  await composer.value?.answer(mode, message?.id);
+  await composer.value?.show();
 }
 
 /** The forward was sent or scheduled: the composer replies again, and the page says it. */
@@ -126,7 +133,7 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
 
 /** Before the page leaves it: the reply is kept now; whether nothing written is lost. */
 const flush = async (): Promise<boolean> => (composer.value ? composer.value.flush() : true);
-defineExpose({ flush });
+defineExpose({ flush, showWritten });
 </script>
 
 <template>
@@ -201,6 +208,7 @@ defineExpose({ flush });
       <InlineFeedback
         v-if="noting.deleteError.value"
         tone="danger"
+        answers
         dismissible
         data-testid="email-inbox-note-error"
         :heading="t('email_inbox.conversation.actionError')"
@@ -211,6 +219,7 @@ defineExpose({ flush });
       <InlineFeedback
         v-if="actionError"
         tone="danger"
+        answers
         dismissible
         data-testid="email-inbox-action-error"
         :heading="t('email_inbox.conversation.actionError')"

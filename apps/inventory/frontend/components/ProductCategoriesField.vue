@@ -146,6 +146,7 @@ function remove(id: string): void {
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       :data-testid="`${testid}-error`"
       :heading="t('inventory.form.categoriesLoadError')"
     >

@@ -81,11 +81,28 @@ describe('HoursEditor', () => {
   });
 
   it('shows the server’s refusal and, disabled, changes nothing', async () => {
-    const { wrapper } = await editor({ error: 'The opening and the closing time cannot be the same.', disabled: true });
+    const { wrapper } = await editor({ fields: { 'content.contact.hours': 'The opening and the closing time cannot be the same.' }, disabled: true });
     expect(wrapper.get('[data-testid="website-hours-error"]').text()).toContain('cannot be the same');
     const times = wrapper.findAllComponents(TimeField);
     expect([times.length > 0, times.every((field) => field.props('disabled'))]).toEqual([true, true]);
     await wrapper.get('[data-testid="website-hours-add-mon"]').trigger('click');
     expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+  });
+
+  it('says why under the day it is about: an interval under when it closes, the day under its own hours', async () => {
+    const hours = 'content.contact.hours';
+    const { wrapper } = await editor({ fields: { [`${hours}.1.intervals.0`]: 'Opening and closing times must differ.', [`${hours}.3.intervals`]: 'Too many.' } });
+    const day = (name: string) => wrapper.get(`[data-testid="website-hours-day-${name}"]`);
+    const closes = (name: string) => wrapper.get(`[data-testid="website-hours-${name}-0-closes"]`).element as HTMLElement & { errorText?: string };
+    expect([closes('tue').errorText, closes('tue').classList.contains('ion-invalid')]).toEqual(['Opening and closing times must differ.', true]);
+    expect(closes('mon').errorText).toBeFalsy();
+    expect(day('thu').get('[role="alert"]').text()).toBe('Too many.');
+    expect(day('tue').find('[role="alert"]').exists(), 'said once').toBe(false);
+    expect(wrapper.find('[data-testid="website-hours-error"]').exists()).toBe(false);
+  });
+
+  it('says a refusal of the whole week after its days', async () => {
+    const { wrapper } = await editor({ fields: { 'content.contact.hours': 'Each day at most once.' } });
+    expect(wrapper.get('[data-testid="website-hours-error"]').text()).toBe('Each day at most once.');
   });
 });
