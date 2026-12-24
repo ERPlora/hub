@@ -28,8 +28,8 @@ function linkedCard(quote: QuoteOut | null): CustomerSnapshot | null {
 }
 
 /** What cannot be sent yet: the rows and blocks (`rowsProblems`) and, by `customer_name`, a quote without customer. */
-function sheetProblems(sheet: { customerName: string; lines: readonly DraftLine[]; blocks: readonly SheetBlock[] }, t: Say): Record<string, string> {
-  const found = rowsProblems(sheet, t);
+function sheetProblems(sheet: { customerName: string; lines: readonly DraftLine[]; blocks: readonly SheetBlock[] }, t: Say, locale: string): Record<string, string> {
+  const found = rowsProblems(sheet, t, locale);
   return sheet.customerName.trim() ? found : { customer_name: t('invoice.sheet.problems.customer'), ...found };
 }
 
@@ -84,7 +84,7 @@ export function useQuoteDraft() {
     take();
   }
 
-  const problems = () => sheetProblems({ customerName: customerName.value, lines: lines.lines.value, blocks: blocks.value }, t);
+  const problems = () => sheetProblems({ customerName: customerName.value, lines: lines.lines.value, blocks: blocks.value }, t, locale.value);
 
   /** The command's body (a change always sends its card: an empty one unlinks it); `null` while a price is no amount
    *  or the money is unknown (`lines.refused` says which). */

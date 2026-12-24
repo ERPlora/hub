@@ -209,7 +209,7 @@ elegir un día posterior; es también la de la operación), el «Vencimiento» (
 «Forma de pago» y el «IBAN» (de entrada, los datos de cobro del negocio; se cambian o se vacían). Debajo, el emisor y el
 cliente: el buscador de clientes de Clientes, «Nombre o razón social», «País», «Tipo de documento» (solo fuera de España),
 «NIF» y «Dirección», y «A la atención de». La tabla, como en el presupuesto: «Partida», «Sección», «Nota» y «Añadir del catálogo» añaden filas, y
-cada partida lleva su descripción, «Cant.» (1 de entrada; admite decimales), «Precio» (sin impuesto, en la moneda del
+cada partida lleva su descripción, «Cant.» (1 de entrada; admite decimales y el separador de los miles, «1.250,5»), «Precio» (sin impuesto, en la moneda del
 negocio y con sus decimales; se lee como en cualquier campo de importe del Hub, también con el separador de los miles,
 «1.234,50», y su símbolo o su código alrededor de la cifra no cuentan, como en 12,50 zł) y el tipo, cuya
 columna lleva el nombre del impuesto del territorio fiscal del negocio: «IVA %» (21 de entrada), «IGIC %» en Canarias o
@@ -596,7 +596,8 @@ guarda nada: no hay borradores de factura.
 Si falla: antes de enviar nada, encima de la hoja, «Hay partes de la factura sin completar.», y cada falta bajo su sitio:
 en una serie de facturas, sin el nombre del cliente «Escribe el nombre del cliente o elige su ficha.», sin su NIF «Una
 factura necesita el NIF del cliente.» y sin su dirección «Una factura necesita la dirección del cliente.»; una partida a
-medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; y sin ninguna partida, «Añade al menos una
+medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; una cantidad como «2.500», «Esta cantidad se puede
+leer de dos maneras: «2.500» tanto puede ser 2500 como 2,5…»; y sin ninguna partida, «Añade al menos una
 partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
 Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2, precio: Esto no es un importe…», una línea con precio que sale a 0,00, una serie
@@ -1359,7 +1360,9 @@ total; avisa `invoice.quote.created`. Pasa a «Pendiente» al enviarlo por corre
 Si falla: en la hoja, «Guardar» no envía nada mientras falta algo: arriba dice «Hay partes del presupuesto sin
 completar.» y cada falta sale en su sitio: sin nombre ni ficha, «Escribe el nombre del cliente o elige su ficha.» bajo
 «Cliente»; una partida a medias (sin descripción, con cantidad 0, sin precio o sin tipo), «Escribe su descripción, su
-cantidad, su precio y su tipo.» bajo ella; sin ninguna partida, «Añade al menos una partida.». Una partida en blanco, sin
+cantidad, su precio y su tipo.» bajo ella; una cantidad que solo lleva el separador de los miles de la página y tres cifras
+detrás («2.500»), «Esta cantidad se puede leer de dos maneras: «2.500» tanto puede ser 2500 como 2,5…» bajo su partida;
+sin ninguna partida, «Añade al menos una partida.». Una partida en blanco, sin
 descripción ni precio, como la que trae la hoja nueva, no cuenta: «Guardar» la quita de la hoja y guarda lo demás. Un
 precio que no se puede leer dice cuál y por qué, con las palabras del campo de importe («Línea 2, precio: Esto no es un
 importe…» o, con «1.250» en euros, «Línea 2, precio: Este importe se puede leer de dos maneras…»). Una validez anterior a la fecha, «La validez no puede ser

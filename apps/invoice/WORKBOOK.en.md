@@ -207,7 +207,7 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The receipt could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:af2e528cafcd -->
+<!-- from WORKBOOK.md sha256:c23e84718ecf -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
@@ -217,7 +217,7 @@ not offer a later day; it is also the operation date), the "Due date" (empty at 
 "Payment method" and the "IBAN" (at first, the business's payment details; they can be changed or emptied). Below, the
 issuer and the customer: the customer search of Customers, "Name or company name", "Country", "Document type" (only
 abroad), "Tax ID" and "Address", and "Attention of". The table, as on the quote: "Item", "Section", "Note" and "Add from the catalog" add rows,
-and each item carries its description, "Qty" (1 at first; it takes decimals), "Price" (without tax, in the business's
+and each item carries its description, "Qty" (1 at first; it takes decimals and the thousands separator, "1,250.5"), "Price" (without tax, in the business's
 currency and with its decimals; it is read as in any amount field of the Hub, also with the thousands separator,
 "1.234,50", and its symbol or its code around the figure do not count, as in 12,50 zł) and the rate,
 whose column carries the name of the tax of the business's tax territory: "VAT %" (21 at first), "IGIC %" in the Canary
@@ -562,7 +562,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:450136618509 -->
+<!-- from WORKBOOK.md sha256:22a785e89184 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -621,7 +621,8 @@ and without them. Nothing is kept until it is issued: there are no draft invoice
 If it fails: before anything is sent, above the sheet, "Some parts of the invoice are not complete yet.", and each gap
 under its place: in an invoice series, without the customer's name "Enter the customer’s name or choose their card.",
 without their tax ID "An invoice needs the customer’s tax ID." and without their address "An invoice needs the customer’s
-address."; a half-written item, "Write its description, quantity, price and rate."; and without any item, "Add at least
+address."; a half-written item, "Write its description, quantity, price and rate."; a quantity like "2,500", "This quantity can be read in
+two ways: “2,500” could be 2500 or 2.5…"; and without any item, "Add at least
 one item." under the table. A blank item, with neither a description nor a price, does not count: issuing takes it
 off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
 field: "That tax ID is not valid.", "Line 2, price: This is not an amount…", a line with a price that comes to 0.00, a
@@ -1392,7 +1393,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:8ee6ffd5c819 -->
+<!-- from WORKBOOK.md sha256:fd06fc190414 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1417,7 +1418,9 @@ it spends no number of any invoice series, carries no QR and does not go to Veri
 If it fails: on the sheet, "Save" sends nothing while something is missing: on top it says "Some parts of the quote are
 not complete yet." and each gap shows in its place: without a name or a card, "Enter the customer's name or choose their
 card." under "Customer"; a half-written item (without a description, with quantity 0, without a price or without a
-rate), "Write its description, quantity, price and rate." under it; without any item, "Add at least one item.". A blank item, with neither a
+rate), "Write its description, quantity, price and rate." under it; a quantity with only the page's thousands separator
+and three digits after it ("2,500"), "This quantity can be read in two ways: “2,500” could be 2500 or 2.5…" under its item;
+without any item, "Add at least one item.". A blank item, with neither a
 description nor a price, like the one a new sheet starts with, does not count: "Save" takes it off the sheet and saves
 the rest. A price that cannot be read says which one and why, in the words of the amount field ("Line 2, price: This is
 not an amount…" or, with "1.250" in euros, "Line 2, price: This amount can be read in two ways…"). A validity before the date, "The validity

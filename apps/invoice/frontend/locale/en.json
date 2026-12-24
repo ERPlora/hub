@@ -546,6 +546,7 @@
         "note": "Write the text of the note.",
         "block": "Write the text of the block.",
         "item": "Write its description, quantity, price and rate.",
+        "quantityTwoWays": "This quantity can be read in two ways: “{typed}” could be {grouped} or {decimal}. Write one of the two so there is no doubt.",
         "noItem": "Add at least one item.",
         "fix": "Some parts of the quote are not complete yet.",
         "fixInvoice": "Some parts of the invoice are not complete yet.",
