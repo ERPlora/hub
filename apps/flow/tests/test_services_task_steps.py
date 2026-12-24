@@ -8,11 +8,12 @@ every task. Whoever grants it needs the permission over any task, so nobody reac
 import pytest
 from live.errors import PermissionDenied
 
+from apps.flow import queries, recipes
 from apps.flow.models import Flow
 from apps.task.models import Comment, Task
 from apps.task.tests.conftest import make_member, make_task
 
-from .conftest import HUB_DB, ctx_for, make_flow, run
+from .conftest import A, HUB_DB, ctx_for, make_flow, run
 
 pytestmark = HUB_DB
 
@@ -75,3 +76,22 @@ def test_only_who_may_change_any_task_grants_changing_them(operation):
     run("flow.flow.grant", data, ctx_for(permissions=MANAGES_FLOWS | {"task.change_all"}))
     flow.refresh_from_db()
     assert flow.grants == [operation]
+
+
+def test_only_who_may_change_any_task_turns_on_a_recipe_that_changes_them(monkeypatch):
+    declared = {
+        "id": "chase",
+        "name": "Chase a task",
+        "summary": "Comments on a task.",
+        "description": "Leaves a comment on a task.",
+        "trigger": {"kind": "manual"},
+        "steps": [step(COMMENT, task="input.number", text="Any news?")],
+        "grants": {COMMENT: "Leaves the comment."},
+    }
+    tasks = queries.catalog.active_apps(A)["task"]
+    monkeypatch.setattr(recipes, "declarations", lambda _scope=None: [(tasks, declared)])
+    with pytest.raises(PermissionDenied):
+        run("flow.recipe.enable", {"recipe": "task/chase"}, ctx_for(permissions=MANAGES_FLOWS))
+    assert not Flow.objects.exists()
+    done = run("flow.recipe.enable", {"recipe": "task/chase"}, ctx_for(permissions=MANAGES_FLOWS | {"task.change_all"}))
+    assert done.flow.grants == [COMMENT]
