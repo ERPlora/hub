@@ -82,6 +82,27 @@ describe('FieldPicker', () => {
     expect(internalCodesIn(said, catalogNames(catalog))).toEqual([]);
   });
 
+  // hub#4327 (FLOW-F11): «Product» gave the internal id of the last product as its example.
+  it('gives no example of the reference of a record: the row keeps its name, and it is still picked', async () => {
+    const id = '01a2a748-e608-71f1-99bb-e3872f12a695';
+    const m = await setup(
+      [
+        { path: 'input.product_id', group: 'input', example: id },
+        { path: 'input.source.id', group: 'input', example: id.toUpperCase() },
+        { path: 'input.reference', group: 'input', example: `Pedido ${id.slice(0, 8)}` },
+      ],
+      { locale: 'es' },
+    );
+    const row = m.find('flow-picker-input.product_id');
+    expect(screenText(row)).toBe('Producto');
+    expect(row.find('ion-note').exists()).toBe(false);
+    expect(m.find('flow-picker-input.source.id').find('ion-note').exists()).toBe(false);
+    expect(m.find('flow-picker-input.reference').text()).toContain('p. ej. Pedido 01a2a748');
+    expect(internalCodesIn(screenText(m.find('flow-picker')), catalogNames(TASK_CATALOG))).toEqual([]);
+    await click(row.element);
+    expect(m.wrapper.emitted('pick')).toEqual([['input.product_id']]);
+  });
+
   it('a tap picks the datum and closes', async () => {
     const m = await setup([{ path: 'input.total', group: 'input', example: 1 }]);
     await click(m.find('flow-picker-input.total').element);

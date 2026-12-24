@@ -447,7 +447,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:42fa5de26c89 -->
+<!-- from WORKBOOK.md sha256:bc28fe35390c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -494,7 +494,8 @@ Steps:
    business beside it (the last notice of that kind; a yes or a no as "Yes" or "No", a date and a time at the
    business's hour, an amount in the currency the notice brings or, if it brings none, in the business's, as in a
    question or a WhatsApp ("Total e.g. €1.50", never in cents), a value of a list by the name its app gives it ("Document type
-   e.g. Invoice"), never as it keeps it, and an empty piece of data without an example), and the data the previous steps leave: the first-level
+   e.g. Invoice"), never as it keeps it, and an empty piece of data, or one that is
+   the reference of a record ("Product"), without an example), and the data the previous steps leave: the first-level
    ones and also those a step leaves inside another piece of data, right below that piece of data and with its
    name in front ("1. Find a sale by its key › Sale › Total", the number and
    the total of a sale's invoice), never those inside a list; it is chosen, not typed. Each piece of data is there only
@@ -580,7 +581,7 @@ her rules (the minimum notice, the opening hours and never a time already past).
 Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:c35b6c68463f -->
+<!-- from WORKBOOK.md sha256:e09dca9f32a7 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -591,7 +592,8 @@ Steps:
    last time: …") or "This has not happened in your business lately…".
 3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
    High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"; a number with decimals with
-   the mark of the language, except in what goes to another system), and points out: if
+   the mark of the language, except in what goes to another system; the reference of a record, which is only its
+   identifier, is not shown), and points out: if
    it would not even start because of its "Only when…", what would come out empty, what the action would
    refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
    automation working"), what cannot be known because it comes from a step that has not run (by the field of the

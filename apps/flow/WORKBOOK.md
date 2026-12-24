@@ -486,8 +486,8 @@ Pasos:
    negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
    negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
    WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), un valor de una lista por el nombre que le da su app («Tipo de
-   documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío sin
-   ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
+   documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío
+   o que es la referencia de un registro («Producto») sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
    y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Buscar
    una venta por su clave › Venta › Total», el número y el total de la factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Cada dato sale una sola vez y
    con un nombre suyo, distinto del de los demás que deja ese paso o trae ese aviso: en un mensaje de WhatsApp, «Quién lo
@@ -582,7 +582,8 @@ Pasos:
    que …») o «Esto no ha pasado en tu negocio últimamente…».
 3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»; un sí
    o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»; un número con decimales, con la
-   marca del idioma, salvo en lo que va a otro sistema), y señala: si ni siquiera
+   marca del idioma, salvo en lo que va a otro sistema; la referencia de un registro, que solo es su
+   identificador, no se enseña), y señala: si ni siquiera
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
    …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
    puede saber porque sale de un paso que no ha corrido (por el campo del paso, como lo nombra el editor: «Qué

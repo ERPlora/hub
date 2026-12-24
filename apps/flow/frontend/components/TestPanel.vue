@@ -17,6 +17,7 @@ import { choiceLabel, yesNoLabel } from '../lib/choices';
 import { cleanTrigger, type FlowDocument } from '../lib/document';
 import { figureText } from '../lib/figures';
 import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, type FlowWords, quoted } from '../lib/phrasing';
+import { isRecordId } from '../lib/recordId';
 import type { CatalogOut } from '../operations/catalog';
 import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
 
@@ -67,12 +68,12 @@ function stepOf(id: string) {
   return props.document.steps.find((step) => step.id === id);
 }
 
-/** What a step would send; a call's host is already in its verdict. */
+/** What a step would send, without the references of records; a call's host is already in its verdict. */
 function shownParams(step: TestStepOut): Record<string, unknown> {
   // What it would ask is its verdict; the names of what it may use are not words for a person.
   if (step.outcome === 'would_ask_assistant') return {};
   if (step.outcome === 'would_ask') return Object.fromEntries(Object.entries(step.params).filter(([field]) => field === 'title' || field === 'details'));
-  if (step.kind !== 'http') return step.params;
+  if (step.kind !== 'http') return Object.fromEntries(Object.entries(step.params).filter(([, value]) => !isRecordId(value)));
   // A call in words: its host is in the verdict, each header is «Name: value», nothing empty.
   const out: Record<string, unknown> = {};
   for (const [field, value] of Object.entries(step.params)) {

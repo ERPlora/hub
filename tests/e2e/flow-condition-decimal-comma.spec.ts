@@ -3,11 +3,11 @@
 // stock of 1 «Probar» says the task would be created, and with 9,75 that it would stop there. Saved and opened again it
 // reads «2,5», in its field and in the line of the step, as the example of «¿Qué dato?» does («9,75»). A condition saved
 // before with the text «2,5» holds the same. At the three sizes; everything is named «E2E Coma …» and removed.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { openWhenFree } from './busy-page';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import { choose, deleteFlowsNamed, idFromUrl } from './flow-helpers';
+import { choose, deleteFlowsNamed, idFromUrl, openedWithItsEvent, triedStep } from './flow-helpers';
 import { api } from './hub-api';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
@@ -32,29 +32,6 @@ async function automation(context: BrowserContext, name: string, limit: unknown)
   const made = await api<{ id: string }>(context, A, 'POST', '/flow/flows', { name, trigger: { kind: 'event', event: 'inventory.stock.changed' }, steps });
   expect(made.status, JSON.stringify(made.data)).toBe(201);
   return made.data.id;
-}
-
-/** The automation `id` open with the last stock that changed read: a business that is busy refuses that read, and the
- *  editor then offers no data of the event. */
-async function openedWithItsEvent(page: Page, id: string): Promise<void> {
-  await expect(async () => {
-    const sample = page.waitForResponse((answer) => answer.url().includes('/api/flow/events/sample'), { timeout: 20_000 });
-    await openWhenFree(page, `${A}/flow/automations/${id}`);
-    expect((await sample).status()).toBe(200);
-  }).toPass({ timeout: 60_000 });
-}
-
-/** What «Probar» says of the condition of the automation on view, tried again while the business is busy. */
-async function tried(page: Page) {
-  await shown(page).locator('[data-testid=flow-editor-test]').click();
-  const condition = shown(page).locator('[data-testid=flow-test-step-s1]');
-  const refused = shown(page).locator('[data-testid=flow-test-error]');
-  await expect(async () => {
-    await expect(condition.or(refused)).toBeVisible();
-    if (await refused.isVisible()) await shown(page).locator('[data-testid=flow-test-again]').click();
-    await expect(condition).toBeVisible({ timeout: 5_000 });
-  }).toPass({ timeout: 60_000 });
-  return condition;
 }
 
 function cleanUp(): void {
@@ -106,7 +83,7 @@ for (const size of THREE_SIZES) {
       await expect(line).toContainText('uno de 2,5; 3');
       await choose(page, 'flow-step-cond-s1-op-0', 'menor que');
 
-      await expect(await tried(page)).toContainText('Se pararía aquí');
+      await expect(await triedStep(page, 's1')).toContainText('Se pararía aquí');
       await capturedFitting(page, `${KEY}-stops-${at}`, at);
       await saveSessionForTheSweep(context);
       await stockIs(context, '1');
@@ -114,7 +91,7 @@ for (const size of THREE_SIZES) {
         await openWhenFree(page, `${A}/flow/automations/${saved}`);
         expect(idFromUrl(page)).toBe(saved);
         await expect(shown(page).locator('[data-testid=flow-step-open-s1]')).toContainText('menor que 2,5');
-        await expect(await tried(page)).not.toContainText('Se pararía aquí');
+        await expect(await triedStep(page, 's1')).not.toContainText('Se pararía aquí');
       }
     } finally {
       await turnOffTurnedOn(context, A, turnedOn);
