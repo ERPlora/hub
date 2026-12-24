@@ -455,9 +455,12 @@ function onEnter(event: KeyboardEvent): void {
 .expense-review__actions ion-button:first-child {
   margin-inline-end: auto;
 }
+/* Above each other, the document and the form keep their own heights and the screen scrolls past both: sharing the
+   screen's height, the document's box shrank below what it shows and the document lay over the form. */
 @container (max-width: 700px) {
   .expense-review__layout {
     display: flex;
+    flex: none;
     flex-direction: column;
     overflow: visible;
   }
