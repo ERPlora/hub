@@ -1784,17 +1784,18 @@ Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F
 MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Read what was sold line by line
-<!-- from WORKBOOK.md sha256:96f38a755607 -->
+<!-- from WORKBOOK.md sha256:0f05a6a84b18 -->
 Status: done
 Vertical: common
 Actor: employee (the lines of their sales), manager (everyone's)
 Screen: none (Reports and the API read it)
 Steps:
 1. Reports, to answer "which products sell the most and which the least?" (REPORTS-F01), or an integration through
-   the API ask for the lines of the sales with the same filters as the sales list: search by number or customer,
-   status, payment, customer, professional, business days (inclusive) and the sale's total. The assistant does not read
-   them on their own: that question is asked in the Reports notebook, which calculates over every line and not over a
-   page.
+   the API ask for the lines of the sales with the same filters as the sales list: status, payment, customer,
+   professional, business days (inclusive) and the sale's total. The search finds lines, not sales: by what was sold
+   (the name the receipt prints), only the lines of that product or service, to answer "how many coffees did I sell?";
+   by the sale's number or its customer, every line of that sale. The assistant does not read them on their own: that
+   question is asked in the Reports notebook, which calculates over every line and not over a page.
 2. Each line says its sale (number, business day, time of the charge and status), what was sold (the product, the name
    the receipt prints it with and the product's category; a service or an open price has no product), the quantity,
    the price per unit, the line's discount in %, the line's total and who served the sale.
@@ -1934,12 +1935,12 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:4121ab43392d -->
+<!-- from WORKBOOK.md sha256:67991653559d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending | see sales | F28, F29 | `sale.sale.list` |
-| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
+| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
 | A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, it is no tool of the assistant (which reprints the receipt) | see sales | F29, F44, F45 | `sale.sale.pdf` |

@@ -306,6 +306,11 @@ class SaleListIn(SaleFiltersIn):
 class SaleLineListIn(SaleFiltersIn):
     """The lines of the sales these filters find."""
 
+    search: str | None = Field(
+        None,
+        max_length=200,
+        description="Part of what was sold (the name on the receipt), of the sale's number or of the customer's name.",
+    )
     sort: Literal["created_at", "number"] = Field(
         "created_at", description="Sort by when the sale was charged or by its number; a sale's lines, as its receipt."
     )

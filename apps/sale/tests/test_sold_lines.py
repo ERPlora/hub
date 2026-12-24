@@ -104,6 +104,18 @@ def test_the_filters_of_the_sales_list_find_the_lines_of_the_sales_they_find(men
     assert listed(status="voided").total == 0
 
 
+def test_the_search_finds_the_lines_of_what_was_sold_by_its_name_and_still_those_of_a_sale_by_its_number(menu):
+    """«How many Coffee did I sell?» reads the lines searched by the product's name: only its lines, not the rest of
+    the sales it was sold in. The sale's number and customer still find all the lines of that sale."""
+    both = charge("lines-search-0001", customer_name="Ana López")
+    lunch = charge("lines-search-0002", {"product": "LUN"})
+    assert sold(listed(search="coffee")) == [(both.number, "Coffee")]
+    assert sold(listed(search="Lunch", sort="created_at", dir="asc")) == [(both.number, "Lunch"), (lunch.number, "Lunch")]
+    assert sold(listed(search=lunch.number)) == [(lunch.number, "Lunch")]
+    assert sold(listed(search="lopez", sort="created_at", dir="asc")) == [(both.number, "Coffee"), (both.number, "Lunch")]
+    assert listed(search="Tea").total == 0
+
+
 # Paged and ordered as a list
 
 

@@ -401,6 +401,17 @@ def products() -> None:
         run("inventory.product.create", data, system_context(A))
 
 
+def test_a_block_asked_how_much_of_a_product_was_sold_reads_its_lines_instead_of_finding_no_data(function, ana, factory_data):
+    """«How many Coffee did I sell today and for how much?»: the chat searches the lines of the sales by its name."""
+    products()
+    charge("one-product-0001", ("COF", "3"), ("LUN", "2"))
+    charge("one-product-0002", ("WAT", "1"))
+    fn = function(done())
+    block = ask(notebook(period="today"), person_ctx(ana), key="sale_lines", params={"search": "Coffee"})
+    assert block.result.status == "done"
+    assert [(row["name"], row["line_total"]) for row in fn.table(source="sale_lines")] == [("Coffee", "4.50")]
+
+
 def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_the_sales(function, ana, factory_data):
     products()
     charge("top-products-0001", ("COF", "3"), ("LUN", "2"))
