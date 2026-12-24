@@ -13,7 +13,7 @@ import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { cleanSales, drawerOff, expectTakes, linesOf, openTillCart, restoreDrawer, stamp, tillIsPhone } from './sale-helpers';
+import { asOwnerAtTheTill, cleanSales, expectTakes, linesOf, openTillCart, restoreDrawer, stamp, tillIsPhone } from './sale-helpers';
 import { cleanUp as cleanServices, named, post } from './service-helpers';
 import { cleanUp as cleanTaxes, createRule } from './tax-helpers';
 
@@ -59,24 +59,20 @@ async function openTill(page: Page): Promise<void> {
   await serviceTile(page).waitFor({ state: 'visible' });
 }
 
-test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: A });
-  const page = await context.newPage();
-  await login(page, A, '/sale/pos');
-  // The till opens without a cash session: the drawer's lock is sale-cash-gate.spec.ts's.
-  await drawerOff(context);
-  const created = await api(context, A, 'POST', '/tax/categories', { key: KEY, name: `E2E switch ${RUN}` });
-  expect(created.status, JSON.stringify(created.data)).toBe(201);
-  // With a rule in force, what carries the category sells once it is active.
-  await createRule(context, { country_code: 'ES', tax_category_key: KEY, rate_pct: '21' });
-  wine = await createProduct(context, { name: `E2E Wine ${RUN}`, sku: `E2E-SW-W-${RUN}`, price: 450, tax_category_key: KEY });
-  massage = await post<{ id: string; name: string }>(context, '/service/services', {
-    name: named('Massage'),
-    price: 3000,
-    tax_category_key: KEY,
-  });
-  await context.close();
-});
+test.beforeAll(({ browser }) =>
+  asOwnerAtTheTill(browser, async (context) => {
+    const created = await api(context, A, 'POST', '/tax/categories', { key: KEY, name: `E2E switch ${RUN}` });
+    expect(created.status, JSON.stringify(created.data)).toBe(201);
+    // With a rule in force, what carries the category sells once it is active.
+    await createRule(context, { country_code: 'ES', tax_category_key: KEY, rate_pct: '21' });
+    wine = await createProduct(context, { name: `E2E Wine ${RUN}`, sku: `E2E-SW-W-${RUN}`, price: 450, tax_category_key: KEY });
+    massage = await post<{ id: string; name: string }>(context, '/service/services', {
+      name: named('Massage'),
+      price: 3000,
+      tax_category_key: KEY,
+    });
+  }),
+);
 
 test.afterAll(() => {
   cleanSales();
