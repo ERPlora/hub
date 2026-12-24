@@ -1,7 +1,7 @@
 // The window of a table in «Service» (WORKBOOK «Plano de sala»; TABLE-F10 to F17, F21, F32):
 // - free or reserved, or Occupied only by an order from its QR that waits (no check yet): the guests prompt (or «Seat»
-//   with the prompt off) and the customer; seating opens its check; a table another device just took says so and
-//   stays to pick another;
+//   with the prompt off) and the customer; seating opens its check; a table that cannot be seated says why, in the
+//   words of the server, and stays to pick another;
 // - blocked: why it cannot be seated;
 // - occupied: guests, since when, who serves, the customer, Transfer, Merge (pick the destination on the
 //   plan), Split check, Guests, Remove table and Close table; with two checks, which one first. Opened to
@@ -122,11 +122,11 @@ describe('TableSheet · a free or reserved table', () => {
     expect(s.sent().map((call) => call.body)).toEqual([{ table_id: 't1' }]);
   });
 
-  it('a table another device just took says so and stays open to pick another', async () => {
-    const taken = { error: { code: 'table.table_not_available', message: 'That table cannot be seated right now.' } };
-    const s = await sheet(tableRow(), { answers: { '/api/table/sessions/open': [409, taken] } });
+  it('a table that cannot be seated says why, in the words of the server, and stays open to pick another', async () => {
+    const refused = { error: { code: 'table.table_not_available', message: 'Table out of service.' } };
+    const s = await sheet(tableRow(), { answers: { '/api/table/sessions/open': [409, refused] } });
     await click(s.guest('quick-2'));
-    expect(s.el('error')?.textContent).toContain('Another device has just taken that table. The floor plan has been refreshed.');
+    expect(s.el('error')?.textContent).toContain('Table out of service.');
     expect(s.closed()).toBe(false);
   });
 
@@ -153,6 +153,18 @@ describe('TableSheet · a free or reserved table', () => {
     expect(s.el('blocked')?.textContent).toContain('Table out of service: it cannot be seated until it is unblocked.');
     expect(s.inDoc('table-guests')).toBeNull();
     expect(s.el('seat')).toBeNull();
+  });
+
+  it('a table blocked elsewhere while it was being seated says why once, not twice', async () => {
+    const words = 'Table out of service: it cannot be seated until it is unblocked.';
+    const refused = { error: { code: 'table.table_not_available', message: words } };
+    const s = await sheet(tableRow(), { answers: { '/api/table/sessions/open': [409, refused] } });
+    await click(s.guest('quick-2'));
+    expect(s.el('error')?.textContent).toContain(words);
+    await s.wrapper.setProps({ table: tableRow({ status: 'blocked', blocked: true }) });
+    await settle();
+    expect(s.el('blocked')?.textContent).toContain(words);
+    expect(s.el('error')).toBeNull();
   });
 });
 
