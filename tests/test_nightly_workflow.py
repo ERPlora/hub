@@ -155,6 +155,14 @@ def test_the_smoke_and_the_nightly_set_the_stack_up_with_the_same_action(nightly
                        for step in steps(job) for needle in ("clone-repo.sh", "docker compose", "setup-uv"))
 
 
+def test_every_night_reaches_github_as_the_token_of_its_job(nightly):
+    # GitHub refuses with a 403 some of the anonymous downloads from its runners.
+    nights = [step for job in (*load(WORKFLOWS / "test.yml")["jobs"].values(), *nightly["jobs"].values())
+              for step in steps(job) if re.search(r"nightly_e2e\.py|smoke-e2e\.sh", str(step.get("run", "")))]
+    assert len(nights) == 3
+    assert [step["env"].get("GH_TOKEN") for step in nights] == ["${{ github.token }}"] * 3
+
+
 def test_the_stack_clones_the_private_saas_with_its_deploy_key_which_it_takes_as_an_input(action):
     # A composite action sees no secrets: the deploy key of ERPlora/saas comes in as an input.
     assert action["inputs"]["saas-read-key"]["required"] is True

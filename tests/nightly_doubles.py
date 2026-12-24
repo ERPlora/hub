@@ -101,6 +101,7 @@ case "${1:-}" in
       "E2E_FAKE_MICROSOFT_PORT=${E2E_FAKE_MICROSOFT_PORT:-}" \
       "DJANGO_SETTINGS_MODULE=${DJANGO_SETTINGS_MODULE:-} SSL_CERT_FILE=${SSL_CERT_FILE:-}" \
       "QA_REAL_PROVIDER=${QA_REAL_PROVIDER:-} E2E_OUTPUT_DIR=${E2E_OUTPUT_DIR:-}" >> "$FAKE_CALLS"
+    echo "e2e sees GH_TOKEN=${GH_TOKEN:-}" >> "$FAKE_CALLS"
     [ -f .env ] && echo "e2e sees .env $(cat .env)" >> "$FAKE_CALLS"
     while read -r pid; do
       kill -0 "$pid" 2> /dev/null && echo "e2e sees a server alive" >> "$FAKE_CALLS"
@@ -186,9 +187,18 @@ done
 case "$call" in *"issue list"*) printf '%s\n' "${OPEN_ISSUES:-[]}" ;; esac
 exit "${FAKE_GH_EXIT:-0}"
 """
-# git: the real one, each call recorded; FAKE_PRUNE_EXIT makes `worktree prune` fail.
+# git: the real one, each call recorded; FAKE_PRUNE_EXIT makes `worktree prune` fail. A call that reaches GitHub also
+# records the Authorization header it goes with; FAKE_GITHUB_REFUSALS=<n> answers the first n of them with a 403.
 FAKE_GIT = r"""#!/usr/bin/env bash
 echo "git $*" >> "$FAKE_CALLS"
+case "${3:-}" in
+  fetch | submodule)
+    echo "github $3 $2 header=$("$REAL_GIT" config --get http.https://github.com/.extraheader)" >> "$FAKE_CALLS"
+    if [ "$(grep -c '^github ' "$FAKE_CALLS")" -le "${FAKE_GITHUB_REFUSALS:-0}" ]; then
+      echo "fatal: unable to access 'https://github.com/ERPlora/hub/': The requested URL returned error: 403" >&2
+      exit 128
+    fi ;;
+esac
 if [ -n "${FAKE_PRUNE_EXIT:-}" ] && [ "${*: -2}" = "worktree prune" ]; then exit "$FAKE_PRUNE_EXIT"; fi
 exec "$REAL_GIT" "$@"
 """
@@ -273,9 +283,9 @@ class World:
     def environment(self, settings: dict) -> dict:
         """Red by default (the e2e exits 1 with one red spec), no issue open, nothing of the caller's night."""
         env = {name: value for name, value in os.environ.items()
-               if name != "GITHUB_ACTIONS" and not name.startswith(("NIGHTLY_", "FAKE_"))}
+               if name not in ("GITHUB_ACTIONS", "GH_TOKEN") and not name.startswith(("NIGHTLY_", "FAKE_"))}
         env.update(PATH=f"{self.root / 'bin'}:{os.environ['PATH']}", HOME=str(self.home), HUB_REPO=str(self.hub),
-                   ERPLORA_ROOT=str(self.erplora), NIGHTLY_START_SECONDS="5",
+                   ERPLORA_ROOT=str(self.erplora), NIGHTLY_START_SECONDS="5", NIGHTLY_RETRY_SECONDS="0",
                    FAKE_E2E_EXIT="1", FAKE_RESULTS=str(self.root / "red.json"), FAKE_CALLS=str(self.logs["calls"]),
                    FAKE_PIDS=str(self.logs["pids"]), CALLS_LOG=str(self.logs["gh"]),
                    BODIES_LOG=str(self.logs["bodies"]), REAL_GIT=shutil.which("git"),

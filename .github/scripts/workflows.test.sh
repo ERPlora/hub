@@ -295,8 +295,9 @@ check("Vitest runs only through test-shard.sh, and no other job runs it",
       not any(name in job_runs for name in ("pnpm test", "vitest ") for job_runs in (
           frontend_runs, vitest_runs.replace(str(vitest_step.get("run")), ""))))
 # Vitest checks the scripts the e2e runs inside the SaaS against the SaaS of main (tests/e2e/saas-names.ts), so the SaaS
-# is beside the Hub, with its live submodule and its dependencies, before Vitest.
-for setup in ("clone-repo.sh ERPlora/saas ../saas", "submodule update --init", "uv sync --locked --directory ../saas"):
+# is beside the Hub, with live at the commit it records and its dependencies, before Vitest.
+for setup in ("clone-repo.sh ERPlora/saas ../saas", 'live="$(git -C ../saas rev-parse HEAD:packages/live)"',
+              'clone-repo.sh "ERPlora/live@$live" ../saas/packages/live', "uv sync --locked --directory ../saas"):
     check(f"vitest runs {setup} before its tests", before(vitest_job, setup, "test-shard.sh"))
 check("scripts runs actionlint, shellcheck and the script tests",
       all(needle in scripts_runs for needle in ("actionlint", "shellcheck", ".test.sh")))
@@ -323,8 +324,9 @@ check("every curl of the workflows retries a passing error (--retry-all-errors)"
 # clone goes through clone-repo.sh, which retries a failed attempt. A public repository goes as the job's token, which
 # only reads. ERPlora/saas is private and that token reads only this repository: it goes over SSH with its read-only
 # deploy key (the secret SAAS_READ_KEY), in a step of its own, whether the repository is public or private.
-bare_clones = [found for found in all_steps if "git clone" in str(found[2].get("run", ""))]
-check("no workflow runs git clone itself: clones go through clone-repo.sh" + listed(bare_clones), not bare_clones)
+bare_clones = [found for found in all_steps
+               if any(command in str(found[2].get("run", "")) for command in ("git clone", "submodule update"))]
+check("no workflow runs git clone or git submodule update itself: clones go through clone-repo.sh" + listed(bare_clones), not bare_clones)
 clones = [found for found in all_steps if "clone-repo.sh" in str(found[2].get("run", ""))]
 saas_clones = [found for found in clones if "clone-repo.sh ERPlora/saas " in str(found[2].get("run", ""))]
 keyless = [found for found in saas_clones if (found[2].get("env") or {}) != {"SSH_KEY": "${{ secrets.SAAS_READ_KEY }}"}

@@ -39,6 +39,7 @@ git init --quiet -b main "$root/source"
 mkdir -p "$root/source/public/declaracion" "$root/source/other"
 echo v1 > "$root/source/public/declaracion/v1"
 git -C "$root/source" add . && git -C "$root/source" -c user.name=t -c user.email=t@t commit --quiet -m one
+FIRST="$(git -C "$root/source" rev-parse HEAD)"
 echo other > "$root/source/other/file"
 git -C "$root/source" add . && git -C "$root/source" -c user.name=t -c user.email=t@t commit --quiet -m two
 git clone --quiet --bare "$root/source" "$root/server/ERPlora/saas.git"
@@ -83,12 +84,12 @@ set -euo pipefail
 SHEOF
 chmod +x "$root/bin/ssh-agent"
 
-# clone <plan> [<path>...]: runs clone-repo.sh ERPlora/saas into $work/saas with 3 attempts, no wait between
+# clone <plan> [<path>...]: runs clone-repo.sh ERPlora/saas (at $commit, when set) into $work/saas with 3 attempts, no wait between
 # them, each cut at 3 s, and the job's token; $key is its SSH_KEY, and $settings (VAR=value words) overrides
 # that environment. No ssh-agent of the machine's reaches it. Sets status (its exit code), elapsed (its
 # seconds) and work: $work/out.log (its output), $work/calls (the fake git's log), $work/github_env and
 # $work/agents (what the ssh-agents it started printed).
-settings="" key=""
+settings="" key="" commit=""
 clone() {
   local plan="$1"
   shift
@@ -103,9 +104,9 @@ clone() {
   env -u SSH_AUTH_SOCK -u SSH_AGENT_PID -u GIT_SSH_COMMAND PATH="$root/bin:$PATH" PLAN="$work/plan" \
     CALLS="$work/calls" AGENTS="$work/agents" GITHUB_SERVER_URL="$SERVER" GITHUB_ENV="$work/github_env" \
     GH_TOKEN="$TOKEN" SSH_KEY="$key" ATTEMPTS=3 RETRY_DELAY_SECONDS=0 ATTEMPT_TIMEOUT_SECONDS=3 $settings \
-    bash "$here/clone-repo.sh" ERPlora/saas "$work/saas" "$@" > "$work/out.log" 2>&1 || status=$?
+    bash "$here/clone-repo.sh" "ERPlora/saas$commit" "$work/saas" "$@" > "$work/out.log" 2>&1 || status=$?
   elapsed=$((SECONDS - started))
-  settings="" key=""
+  settings="" key="" commit=""
 }
 
 # later <git args>: runs git (the fake one) as a later step of the job would, with the variables the clone
@@ -231,6 +232,41 @@ check "by default it tries 5 times" 'refused "ERPlora/saas" && [ "$(calls clone)
 settings="RETRY_DELAY_SECONDS=2"
 clone "fail ok"
 check "it waits RETRY_DELAY_SECONDS before trying again" 'cloned && took_at_least 2'
+
+# --- one commit, as the submodule of another repository records it ---------------------------------
+commit="@$FIRST"
+clone "ok"
+check "with @<commit>, it checks out that commit and not the newest, at depth 1, as the job's token" \
+  'cloned && [ "$(git -C "$work/saas" rev-parse HEAD)" = "$FIRST" ] && [ ! -e "$work/saas/other" ] &&
+   [ "$(calls fetch)" = 1 ] && every_call_has_the_token'
+check "and the token is in neither git's arguments nor the clone's config" \
+  '[ -f "$work/saas/.git/config" ] && ! grep -qF "$TOKEN" "$work/calls" && ! grep -qiE "extraheader|basic" "$work/saas/.git/config"'
+
+commit="@$FIRST"
+clone "fail ok"
+check "a commit GitHub refuses (403) is retried from an empty folder and ends in green" \
+  'cloned && [ "$(calls fetch)" = 2 ] && [ -f "$work/saas/public/declaracion/v1" ]'
+
+commit="@$FIRST"
+clone "hang ok"
+check "a hung download of a commit is cut at the attempt's timeout and retried" \
+  'cloned && [ "$(calls fetch)" = 2 ] && took_under 8'
+
+commit="@$FIRST"
+clone "fail"
+check "a commit that never comes ends in red with an ::error:: that names the repository, and no folder" \
+  'refused "ERPlora/saas" && [ "$(calls fetch)" = 3 ]'
+
+for commit in "@" "@main" "@${FIRST:0:12}"; do
+  asked="$commit"
+  clone "ok"
+  check "ERPlora/saas$asked is refused before any call to GitHub: it takes a whole commit" \
+    'refused "commit" && [ ! -s "$work/calls" ]'
+done
+
+commit="@$FIRST"
+clone "ok" public/declaracion
+check "a commit with paths is refused before any call to GitHub" 'refused "paths" && [ ! -s "$work/calls" ]'
 
 # --- a private repository, over SSH with its deploy key -----------------------------------------
 key="$KEY" settings="GH_TOKEN="
