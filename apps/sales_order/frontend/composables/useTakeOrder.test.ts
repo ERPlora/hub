@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { type Answers, COLA, customerRow, flush, lineOut, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
@@ -120,6 +120,25 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     ]);
   });
 
+  it('repeats an order while the business is busy, once its prices come', async () => {
+    const busy = () => Response.json({ error: { code: 'base.hub_busy', message: 'Este negocio está ocupado.' } }, { status: 503 });
+    const answers = [busy, () => Response.json({ rows: [productRow({ price: 1490 })] })];
+    const s = await setup({
+      '/api/sales_order/orders/detail': [200, orderOut({ number: 'P-2026-0137', lines: [lineOut({ boxes: 12 })] })],
+      '/api/sales_order/customers': [200, { ...page([customerRow()]), recent: [] }],
+      '/api/sales_order/prices': () => Promise.resolve(answers.shift()!()),
+    });
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      const repeated = s.take().repeat('o137');
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(await repeated).toBe('P-2026-0137');
+      expect(s.draft().items.value.map((item) => [item.boxes, item.price])).toEqual([[12, 1490]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('prices the lines on screen again for the customer chosen instead, the way the order will be saved', async () => {
     const s = await setup({ '/api/sales_order/prices': [200, { rows: [productRow({ price: 1680 })] }] });
     s.draft().customer.value = customerRow();
@@ -151,6 +170,39 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     s.draft().setLineBoxes('p1', 9);
     await flush();
     expect(asked()).toHaveLength(2);
+  });
+
+  it('asks again for the prices a moment later while the business is busy, and says so if it stays busy', async () => {
+    const busy = () => Response.json({ error: { code: 'base.hub_busy', message: 'Este negocio está ocupado.' } }, { status: 503 });
+    const answers = [busy, () => Response.json({ rows: [productRow({ price: 1490 })] }), busy, busy, busy];
+    const s = await setup({ '/api/sales_order/prices': () => Promise.resolve(answers.shift()!()) });
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      s.draft().customer.value = customerRow();
+      s.draft().setBoxes(productRow(), 12);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect([s.take().pricing.value, s.draft().items.value[0].price]).toEqual(['ready', 1490]);
+
+      s.draft().setLineBoxes('p1', 9);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect([s.take().pricing.value, s.take().pricingFailure.value, answers]).toEqual(['error', 'Este negocio está ocupado.', []]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says at once a failure of the prices that is not the business being busy', async () => {
+    const answers = [() => Response.json({ error: { code: 'server_error', message: 'Inténtalo de nuevo.' } }, { status: 500 }), () => Response.json({ rows: [productRow()] })];
+    const s = await setup({ '/api/sales_order/prices': () => Promise.resolve(answers.shift()!()) });
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      s.draft().customer.value = customerRow();
+      s.draft().setBoxes(productRow(), 12);
+      await vi.advanceTimersByTimeAsync(0);
+      expect([s.take().pricing.value, answers.length]).toEqual(['error', 1]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('says when the lines could not be priced for the customer chosen instead, until they are', async () => {
