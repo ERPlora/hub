@@ -16,6 +16,8 @@ T = TypeVar("T")
 
 Status = Literal["pending", "invoiced", "cancelled"]
 Payment = Literal["credit", "cash", "transfer"]
+#: How an order's invoice is paid today, as Invoicing says it.
+PaymentStatus = Literal["due", "overdue", "paid", "cancelled"]
 #: The days an invoice on credit falls due in.
 Terms = Literal[15, 30, 60]
 Number = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
@@ -224,6 +226,10 @@ class OrderOut(OrderRow):
     invoice_id: UUID | None
     payment: Payment | Literal[""]
     due_date: dt.date | None
+    payment_status: PaymentStatus | None = Field(
+        description="How its invoice is paid today, as Invoicing says it: due (by due_date), overdue, paid, or "
+        "cancelled (rectified whole). None before it is invoiced, or for whoever does not see its invoice."
+    )
     updated_at: dt.datetime
     lines: list[LineOut]
     rates: list[RateOut]

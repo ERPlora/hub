@@ -165,6 +165,8 @@
       "payment": "Cobro",
       "paid": "Cobrada",
       "dueOn": "Vence el {date}",
+      "overdueSince": "Vencida el {date}",
+      "cancelled": "Cancelada",
       "note": "Nota",
       "lines": "Líneas del pedido",
       "product": "Producto",

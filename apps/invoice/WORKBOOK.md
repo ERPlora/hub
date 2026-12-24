@@ -1971,7 +1971,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las facturas, con búsqueda, filtros (también las vencidas sin cobrar), orden y páginas (hasta 100) | ver | F16 | `invoice.invoice.list` |
-| Una factura con sus líneas, desglose y enlaces, por su id o su número | ver | F17 | `invoice.invoice.get` |
+| Una factura con sus líneas, desglose y enlaces, por su id o su número | ver | F17, SALES_ORDER-F09 | `invoice.invoice.get` |
 | Las facturas que deja la búsqueda y los filtros de la lista, en un Excel (una fila por factura y tipo de impuesto) | ver las de todos | F24 | `invoice.invoice.export` |
 | Los ingresos de un periodo: base, IVA y total, facturas y tiques, documentos y su media, pendiente de cobro, el acumulado por día y la comparación con el periodo anterior | ver las de todos | F44, F45, F46 | `invoice.invoice.revenue` |
 | El desglose de los ingresos de un periodo: los últimos 12 meses, la base por tipo de IVA y los cinco mejores clientes | ver las de todos | F45, F46 | `invoice.invoice.revenue_breakdown` |

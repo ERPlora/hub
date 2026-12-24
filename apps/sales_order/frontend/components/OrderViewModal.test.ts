@@ -2,7 +2,11 @@ import { FormModal, StatusPill } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { flush, lineOut, mountSalesOrder, orderOut } from '../__tests__/mount-sales-order';
+import type { OrderOut } from '../operations';
 import OrderViewModal from './OrderViewModal.vue';
+
+const onCredit = (overrides: Partial<OrderOut> = {}) =>
+  orderOut({ status: 'invoiced', invoice_id: 'i1', invoice_number: 'FACT-2026-000871', payment: 'credit', due_date: '2027-01-09', ...overrides });
 
 async function setup(order = orderOut()) {
   const m = await mountSalesOrder(OrderViewModal, { props: { open: true, order }, locale: 'es' });
@@ -26,14 +30,28 @@ describe('OrderViewModal (SALES_ORDER-F09)', () => {
   });
 
   it('says an invoiced order’s invoice and when it falls due, and offers nothing more', async () => {
-    const s = await setup(orderOut({ status: 'invoiced', invoice_id: 'i1', invoice_number: 'FACT-2026-000871', payment: 'credit', due_date: '2027-01-09', note: 'Por la tarde' }));
+    const s = await setup(onCredit({ payment_status: 'due', note: 'Por la tarde' }));
     expect(s.meta().slice(4)).toEqual(['Factura: FACT-2026-000871', 'Cobro: Vence el 9 de enero', 'Nota: Por la tarde']);
     expect(s.find('sales-order-view-deliver').exists()).toBe(false);
   });
 
+  it.each([
+    ['paid', 'Cobro: Cobrada'],
+    ['overdue', 'Cobro: Vencida el 9 de enero'],
+    ['cancelled', 'Cobro: Cancelada'],
+  ] as const)('says what Invoicing says today of an invoice on credit that is %s', async (status, said) => {
+    const s = await setup(onCredit({ payment_status: status }));
+    expect(s.meta().slice(4)).toEqual(['Factura: FACT-2026-000871', said]);
+  });
+
+  it('says nothing of the payment to whoever cannot see the invoice', async () => {
+    const s = await setup(onCredit({ payment_status: null }));
+    expect(s.meta().slice(4)).toEqual(['Factura: FACT-2026-000871']);
+  });
+
   it('says one paid on the spot is paid, and the kilos of a line sold by weight', async () => {
     const loin = lineOut({ id: 'l2', product_id: 'p17', name: 'Lomo de cerdo caja', unit: 'kg', boxes: 2, weighed: true, box_weight: '5.000', kilos: '10.350', unit_price: 810, amount: 8384 });
-    const s = await setup(orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000872', payment: 'cash', lines: [loin] }));
+    const s = await setup(orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000872', payment: 'cash', payment_status: 'paid', lines: [loin] }));
     expect(s.meta()).toContain('Cobro: Cobrada');
     expect(s.line()).toBe('Lomo de cerdo caja 10,35 kg · 8,10 €/kg | 2 | 83,84 €');
   });
