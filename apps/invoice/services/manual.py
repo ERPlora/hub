@@ -22,6 +22,7 @@ from apps.invoice.queries.manual_figures import (
     within_ticket_limit,
 )
 from apps.invoice.schemas.invoices import InvoiceCreateIn, InvoiceOut, ManualLineIn
+from apps.invoice.services.attempts import issued_before
 from apps.invoice.services.issuer import _configured_issuer, _issuer_copy
 from apps.invoice.services.issuing import _issue, _line_values
 from apps.invoice.services.numbering import series_of_year
@@ -30,6 +31,7 @@ from apps.invoice.services.recipient import _chosen_card, _recipient
 from apps.invoice.services.writes import _detail, _today
 from apps.invoice.withholding import columns
 from base import operations as base_operations
+from base.attempts import attempt_of
 
 DESCRIPTION_MAX_LENGTH = 500
 ZERO_FIGURES = dict.fromkeys(INVOICE_FIGURES, 0)
@@ -102,12 +104,19 @@ def _follows_the_last(series: InvoiceSeries, issue_date: dt.date) -> None:
     },
 )
 def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
+    already = issued_before(data)
+    if already is not None:
+        return _detail(ctx, already)
     card = _chosen_card(ctx, data)
     issuer = _configured_issuer()
     start = new_document(data.template_id, data.blocks, data.notes)
     issue_date = issue_date_of(data, _today())
     series = _manual_series(data, issue_date.year, ctx)
     _follows_the_last(series, issue_date)
+    # The same attempt may have issued it while this one waited for its series.
+    already = issued_before(data)
+    if already is not None:
+        return _detail(ctx, already)
     recipient = _recipient(ctx, data, full=series.invoice_type == "F1", card=card)
     closed = closed_items(data.lines, issue_date)
     within_ticket_limit(series, closed.total)
@@ -130,6 +139,7 @@ def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
         currency=base_operations.business_currency(ctx.scope),
         customer_contact=data.customer_contact,
         **start,
+        **attempt_of(data),
         description=_operation_text(row.description for row in data.lines if row.kind == LineKind.ITEM),
     )
     return _detail(ctx, invoice)

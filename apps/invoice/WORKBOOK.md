@@ -611,10 +611,14 @@ sin regla vigente en el territorio del negocio se rechaza en el campo de esa lí
 da Impuestos en el idioma de quien mira (p. ej. «Producto — general») y «Crea su regla en Impuestos › Reglas.». No se
 emite nada ni se gasta número, y lo escrito se queda en la hoja. El mensaje de un campo se va en cuanto se corrige ese
 campo (también si lo rellena la tarjeta de un cliente, y el del NIF si cambia el país o el tipo de documento), el aviso
-que solo señala campos en cuanto se cambia algo, y los dos vuelven si el siguiente intento también se rechaza. Si el
-servidor no contesta, encima de la hoja sale «No se pudo crear la factura», que lo escrito sigue en la hoja y
-«Reintentar». Si no se puede leer el territorio fiscal, la columna del tipo se llama «Imp. %», la partida sale sin tipo y
-encima de la hoja se avisa «No se pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea.»; la
+que solo señala campos en cuanto se cambia algo, y los dos vuelven si el siguiente intento también se rechaza. Si la
+respuesta del servidor no llega (la conexión se corta), encima de la hoja sale «No hemos podido confirmar si la factura
+se emitió», «Si pulsas Reintentar no se duplicará.», que lo escrito sigue en la hoja y «Reintentar»: si la factura ya
+había salido, se abre esa, sin emitir otra ni gastar número; si no, se emite. Si antes de volver a emitir se cambia algo
+y la factura ya había salido, no se emite nada y la hoja dice cuál es: «La factura FACT-2026-000004 ya está emitida, tal
+como estaba antes de tus últimos cambios. Ábrela en Facturas: si vuelves a emitir, saldrá otra factura.». Si no se puede
+leer el territorio fiscal, la columna del tipo se llama «Imp. %», la partida sale sin tipo y encima de
+la hoja se avisa «No se pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea.»; la
 factura se emite igual, con el impuesto del territorio. Si la moneda no se puede leer, la hoja lo dice («No se ha podido
 leer la moneda del negocio», con el motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Emitir
 factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?». Pedida al asistente,
@@ -1570,7 +1574,10 @@ salir de algo que no es una partida de ese presupuesto, «Esa fila no es una par
 como al emitir una factura a mano: en una serie de facturas, sin el nombre, el NIF o la dirección del cliente, «Hay partes
 de la factura sin completar.» y cada falta bajo su campo; una serie inactiva, una fecha posterior a hoy o la falta de los
 datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir
-facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue como estaba.
+facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue como estaba. Si la respuesta del
+servidor no llega, «Reintentar» abre la factura que ya había salido, igual que en una factura a mano: esa
+parte del presupuesto no se
+factura dos veces.
 Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
@@ -1622,7 +1629,11 @@ Cada falta se quita en cuanto se cambia lo que señala, sin volver a pulsar «Gu
 la tabla al escribir una partida, la de una fila o un bloque al cambiarlo; el aviso de encima se va con el primer cambio,
 y un nuevo «Guardar» con algo a medias vuelve a decir lo que falte. Lo que rechaza el servidor sale y se quita igual.
 Lo demás, como al hacer un presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar el presupuesto», el motivo y «Tus cambios
-siguen en la hoja.», con «Reintentar», y lo escrito se queda. Salir con cambios sin guardar pregunta «¿Descartar los
+siguen en la hoja.», con «Reintentar», y lo escrito se queda. Si a un presupuesto nuevo no le llega la respuesta del
+servidor (la conexión se corta), sale «No hemos podido confirmar si el presupuesto se guardó» y «Si pulsas Reintentar no
+se duplicará.»: si ya se había guardado, se abre ese, sin gastar otro número. Si antes se cambia algo y ya se había
+guardado, no se guarda otro y la hoja dice cuál es: «El presupuesto PRE-2026-000004 ya está guardado, tal como estaba
+antes de tus últimos cambios. Ábrelo en Presupuestos: si vuelves a guardar, saldrá otro presupuesto.». Salir con cambios sin guardar pregunta «¿Descartar los
 cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
 mientras está en borrador o pendiente.».
 Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
@@ -2422,6 +2433,12 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   comparten todos, en `writes`), `events.py`, `live.py`, `api.py`, `admin.py`,
   `templates/invoice/invoice.html`, `locale/`, `frontend/` y un `tests/test_<fichero>.py` por fichero,
   más integración con Ventas y Clientes y concurrencia con hilos.
+- **Un reintento no emite dos veces** (INVOICE-F03, F35): la hoja manda con la factura la clave de su intento
+  (`attempt_key`, `base/attempts.py`) y el reintento lleva la misma. La factura guarda la clave, única, y la huella de lo
+  que mandó; con la misma clave y lo mismo se contesta la factura ya emitida, y con otra cosa, 409
+  `invoice.attempt_key_reused`. Se mira antes de nada y otra vez con la serie (o el presupuesto) bloqueada, por si el
+  primer intento aún no había terminado. Un presupuesto nuevo (F36), la entrega de un pedido de venta y el alta de un
+  cliente usan la misma pieza en su registro.
 - **Numeración**: `InvoiceSeries.current_number` se sube con `UPDATE … RETURNING` (Django 6 refresca el
   campo asignado con `F()`) dentro de la transacción del documento: la fila queda bloqueada hasta el
   COMMIT, así que dos emisiones de la misma serie se ponen en cola y un rechazo deshace el número. Nunca

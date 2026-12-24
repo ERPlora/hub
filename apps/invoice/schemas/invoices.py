@@ -50,6 +50,7 @@ from apps.invoice.schemas.fields import (
     check_tax_id,
 )
 from apps.invoice.withholding import RATES
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
 
 RATE_OR_CATEGORY = _("Enter the VAT % of the line, or its tax category.")
@@ -242,7 +243,7 @@ ManualLines = Annotated[
 ]
 
 
-class InvoiceCreateIn(ManualTermsIn):
+class InvoiceCreateIn(AttemptIn, ManualTermsIn):
     """A manual invoice: VAT on top of each price, closed once per rate."""
 
     customer_contact: _text(NAME_MAX_LENGTH) = Field("", description=CONTACT, json_schema_extra=IN_OWN_WORDS)

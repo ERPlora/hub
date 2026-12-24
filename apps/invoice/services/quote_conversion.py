@@ -22,7 +22,9 @@ from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.quote_rows import rows_left
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
 from apps.invoice.schemas.quotes import ConvertLineIn, QuoteConvertIn, QuoteOut
+from apps.invoice.services.attempts import issued_before
 from apps.invoice.services.writes import actor
+from base.attempts import attempt_of
 
 ISSUE_BY_HAND = "invoice.invoice.create"
 CONVERTIBLE = (Quote.Status.ACCEPTED, Quote.Status.PARTIALLY_INVOICED)
@@ -169,6 +171,8 @@ def give_back(ctx: OperationContext, rectified: Invoice, quotes: list[Quote]) ->
 )
 def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
     quote = find_quote(data.quote_id, data.number, lock=True)
+    if issued_before(data) is not None:
+        return quote_detail(quote)
     if quote.status not in CONVERTIBLE:
         raise Conflict(str(NOT_ACCEPTED), code="invoice.quote_not_accepted")
     lines = list(quote.lines.order_by("position", "id"))
@@ -176,6 +180,7 @@ def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
     rows = _rows(data, lines, items)
     _checked(rows, items)
     invoice = get(ISSUE_BY_HAND)(ctx, _manual_invoice(quote, data, rows))
+    Invoice.objects.filter(pk=invoice.id).update(**attempt_of(data))
     _count(rows, items, invoice.id)
     quote.invoices.add(invoice.id)
     _settle(ctx, quote, items.values())

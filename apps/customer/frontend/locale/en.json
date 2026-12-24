@@ -97,7 +97,8 @@
     },
     "create": {
       "title": "New customer",
-      "created": "Customer {name} created"
+      "created": "Customer {name} created",
+      "unknown": "We couldn’t confirm whether the customer was created. Saving again won’t create them twice."
     },
     "form": {
       "name": "Name",

@@ -17,7 +17,7 @@ from apps.appointment.schemas import booking as diary_booking
 from apps.customer.models import Customer
 from apps.customer.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country
-from apps.customer.schemas.cards import CustomerIn
+from apps.customer.schemas.cards import CustomerCreateIn
 from apps.customer.search import normalize
 from apps.online_booking.events import BOOKING_CREATED
 from apps.online_booking.models import Booking, Settings
@@ -109,7 +109,7 @@ def _card_for(ctx: OperationContext, name: str, phone: str, email: str) -> Custo
         return card
     create = get("customer.customer.create")
     created = create(
-        ctx, CustomerIn(name=name, phone=phone, email=email, source="website")
+        ctx, CustomerCreateIn(name=name, phone=phone, email=email, source="website")
     )
     return Customer.objects.get(pk=created.id)
 

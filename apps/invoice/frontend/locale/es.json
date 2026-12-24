@@ -270,6 +270,8 @@
       "submit": "Emitir factura",
       "done": "Factura {number} emitida",
       "failed": "No se pudo crear la factura",
+      "unknown": "No hemos podido confirmar si la factura se emitió",
+      "retryIsSafe": "Si pulsas Reintentar no se duplicará.",
       "notAnAmount": "Línea {line}: el precio no es un importe. Escribe una cifra, por ejemplo 12,50.",
       "defaultsFailed": "No se pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea."
     },
@@ -560,6 +562,8 @@
       },
       "sent": "Presupuesto {number} marcado como enviado",
       "saveFailed": "No se pudo guardar el presupuesto",
+      "unknown": "No hemos podido confirmar si el presupuesto se guardó",
+      "retryIsSafe": "Si pulsas Reintentar no se duplicará.",
       "keptOnSheet": "Tus cambios siguen en la hoja.",
       "answered": {
         "accepted": "Aceptado el {date}",

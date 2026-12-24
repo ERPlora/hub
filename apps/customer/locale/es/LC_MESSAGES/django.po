@@ -669,3 +669,20 @@ msgstr "el campo personalizado «%(field)s» no está"
 msgctxt "file name"
 msgid "customers"
 msgstr "clientes"
+
+#: services/cards.py
+#, python-format
+msgid ""
+"The card of %(name)s was already created, as it was before your latest "
+"changes. Open it in Customers: saving again makes another card."
+msgstr ""
+"La ficha de %(name)s ya está creada, tal como estaba antes de tus últimos "
+"cambios. Ábrela en Clientes: si vuelves a guardar, saldrá otra ficha."
+
+#: models.py
+msgid "attempt key"
+msgstr "clave del intento"
+
+#: models.py
+msgid "attempt content"
+msgstr "contenido del intento"

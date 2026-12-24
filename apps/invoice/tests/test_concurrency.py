@@ -17,9 +17,11 @@ from live.errors import OperationError
 
 from apps.customer.models import Customer
 from apps.customer.tests.conftest import card_protected, reads, writes
-from apps.invoice.models import Invoice, InvoiceSeries, Issuer
+from apps.invoice.models import Invoice, InvoiceSeries, Issuer, Quote, QuoteSeries
 from apps.invoice.tests.conftest import HUB_DB_COMMITTED, ISSUER, deliver, run
 from apps.invoice.tests.manual import manual
+from apps.invoice.tests.quoted import make_quote
+from apps.invoice.tests.test_attempts import KEY, accepted, convert, issued
 from apps.sale.models.sales import Sale
 from base.tenancy import context
 from base.tenancy.tests import hubs
@@ -305,3 +307,23 @@ def test_a_statement_run_while_the_card_is_deleted_reaches_the_next_wrapper_with
             Customer.objects.filter(pk=card.pk).exists()
     assert seen
     assert all(context["connection"].alias == hubs.HUB_A_ALIAS for context in seen)
+
+
+def test_the_same_attempt_twice_at_once_is_one_invoice_and_one_number():
+    results = at_once(*[partial(manual, attempt_key=KEY)] * 3)
+    assert len({result.number for result in results}) == 1
+    assert issued() == (1, 1)
+
+
+def test_the_same_conversion_twice_at_once_is_one_invoice():
+    quote = accepted()
+    results = at_once(*[partial(convert, quote, attempt_key=KEY)] * 2)
+    assert [len(result.invoices) for result in results] == [1, 1]
+    assert issued() == (1, 1)
+
+
+def test_the_same_quote_twice_at_once_is_one_quote_and_one_number():
+    results = at_once(*[partial(make_quote, attempt_key=KEY)] * 3)
+    assert len({result.id for result in results}) == 1
+    assert Quote.objects.count() == 1
+    assert QuoteSeries.objects.get().current_number == 1

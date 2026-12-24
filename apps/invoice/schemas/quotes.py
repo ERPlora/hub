@@ -52,6 +52,7 @@ from apps.invoice.schemas.document_templates import (
     StartingTemplate,
 )
 from apps.invoice.schemas.invoices import ManualTermsIn
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
@@ -122,7 +123,7 @@ class QuoteCustomerIn(Schema):
     )
 
 
-class QuoteCreateIn(QuoteCustomerIn):
+class QuoteCreateIn(AttemptIn, QuoteCustomerIn):
     """A quote: the customer's name (or their card) and free lines; the tax on top of each price, closed once per
     rate."""
 
@@ -210,7 +211,7 @@ class ConvertLineIn(QuoteLineIn):
     )
 
 
-class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
+class QuoteConvertIn(AttemptIn, QuoteRefIn, ManualTermsIn):
     """An accepted or partially invoiced quote and what its invoice says: what is left out is the quote's (the rows,
     what is left to invoice of it)."""
 

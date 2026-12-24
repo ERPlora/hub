@@ -112,7 +112,7 @@ useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
         <SheetFailure
           v-if="issue.failure.value"
           :failure="issue.failure.value"
-          :heading="$t('invoice.create.failed')"
+          :heading="$t('invoice.create.unknown')"
           testid="invoice-sheet"
           @retry="issue.run()"
         />

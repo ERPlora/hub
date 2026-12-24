@@ -14,6 +14,8 @@ export interface QuoteRefIn {
 }
 
 export interface QuoteCreateIn {
+  /** As a manual invoice's. */
+  attempt_key?: string;
   customer_id?: string;
   customer?: string;
   customer_name: string;
@@ -107,6 +109,8 @@ export interface ConvertLineIn extends ManualLineIn {
 
 /** An accepted or partially invoiced quote and what its invoice says; what is left out is the quote's. */
 export interface QuoteConvertIn extends QuoteRefIn, ManualTermsIn {
+  /** As a manual invoice's. */
+  attempt_key?: string;
   /** Empty: the invoice goes to no card; left out, to the quote's. */
   customer_id?: string;
   /** The blocks the invoice carries, as the quote's `blocks` says them; left out, all of the quote's. */

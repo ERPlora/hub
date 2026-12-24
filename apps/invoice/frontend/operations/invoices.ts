@@ -218,6 +218,8 @@ export interface ManualTermsIn extends RecipientIn, InvoiceDatesIn, WithholdingI
 }
 
 export interface InvoiceCreateIn extends ManualTermsIn {
+  /** Of the attempt: the same on a retry, which answers with the invoice the first try issued. */
+  attempt_key?: string;
   notes?: string;
   /** Left out, the one for new documents. */
   template_id?: string;

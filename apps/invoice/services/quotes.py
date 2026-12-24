@@ -15,17 +15,19 @@ from live.outbox import record_event
 from apps.customer.queries.reads import find_customer
 from apps.invoice import assistant_cards, events, fiscal
 from apps.invoice.line_kinds import QUOTE_FIGURES, LineKind
-from apps.invoice.models_quote import Quote, QuoteLine
+from apps.invoice.models_quote import Quote, QuoteLine, QuoteSeries
 from apps.invoice.queries.document_templates import find_template, new_document
 from apps.invoice.queries.manual_figures import item_key
 from apps.invoice.queries.quotes import find_quote, quote_detail
 from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteLineIn, QuoteOut, QuoteUpdateIn
+from apps.invoice.services.attempts import quoted_before
 from apps.invoice.services.quote_numbering import quote_series_of_year, take_quote_number
 from apps.invoice.services.writes import _now, _today, actor
 from apps.tax.queries.calculation import round_half_up
 from apps.tax.queries.jurisdiction import business_tax_kind
 from base import operations as base_operations
+from base.attempts import attempt_of
 
 #: How long a quote is valid when it does not say (Odoo's default validity, Stripe's default expiry).
 VALIDITY = dt.timedelta(days=30)
@@ -150,7 +152,11 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
     valid_until = data.valid_until or date + VALIDITY
     _in_order(date, valid_until)
     start = new_document(data.template_id, data.blocks, data.notes)
-    series = quote_series_of_year(date.year, ctx)
+    series = QuoteSeries.objects.select_for_update().get(pk=quote_series_of_year(date.year, ctx).pk)
+    # Looked for with the series held: the same attempt may be saving it at the same time.
+    already = quoted_before(data)
+    if already is not None:
+        return quote_detail(already)
     sequence, number = take_quote_number(series)
     quote = Quote(
         series=series,
@@ -165,6 +171,7 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
         currency=base_operations.business_currency(ctx.scope),
         created_by=actor(ctx),
         updated_by=actor(ctx),
+        **attempt_of(data),
     )
     quote.base_amount = quote.tax_amount = quote.total_amount = 0
     quote.save(force_insert=True)
