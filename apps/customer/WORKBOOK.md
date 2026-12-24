@@ -359,11 +359,11 @@ Estado: hecho
 Actor: todos los que gestionan fichas
 Pantalla: Ficha de cliente
 Pasos:
-1. En «Grupos», marca o desmarca las casillas. Los grupos salen en el «Orden» que tienen en Grupos (CUSTOMER-F27), el
-   más bajo primero, y los que tienen el mismo, en el orden en que se crearon.
+1. En «Grupos», marca o desmarca las casillas. Los grupos salen en el «Orden» que tienen en Grupos, el más bajo
+   primero, y los que tienen el mismo, en el orden en que se crearon.
 2. Pulsa **Guardar grupos**. Sale «Grupos asignados».
 3. Igual con «Etiquetas» y **Guardar etiquetas** («Etiquetas asignadas»). Las etiquetas salen por su nombre, cada una
-   con el punto de su color (CUSTOMER-F28), como en la lista de Etiquetas.
+   con el punto de su color, como en la lista de Etiquetas.
 Entra: la selección completa de grupos o de etiquetas.
 Sale: la selección SUSTITUYE a la anterior (no se añade), y el aviso de grupos o etiquetas cambiados
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`) si algo cambió. El recuento
@@ -375,7 +375,7 @@ Si falla: un grupo o una etiqueta que otra persona acaba de eliminar: «Ese grup
 «Esa etiqueta ya no existe.», y no se guarda nada; lo que se borró sale de tu selección (lo demás que
 marcaste se queda, aunque la búsqueda lo esconda) y el siguiente **Guardar grupos** o **Guardar
 etiquetas** funciona. Sin grupos o etiquetas: «No hay grupos.» / «No hay etiquetas.».
-Implicados: CUSTOMER-F01, CUSTOMER-F33, BASE-F114
+Implicados: CUSTOMER-F01, CUSTOMER-F27, CUSTOMER-F28, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Eliminar una ficha
 Estado: hecho
@@ -820,7 +820,7 @@ Grupos: por su dirección, «Sin acceso» (BASE-F118)
 Pantalla: Grupos
 Pasos:
 1. En **Grupos** pulsa **Añadir** («Nuevo grupo»): «Nombre» (obligatorio), «Descripción» y «Orden», que es el lugar
-   del grupo en la ficha de cada cliente, el más bajo primero (CUSTOMER-F06). **Guardar** → «Grupo creado». Un grupo
+   del grupo en la ficha de cada cliente, el más bajo primero. **Guardar** → «Grupo creado». Un grupo
    no lleva color: el que ya tenía guardado uno lo conserva.
 2. Para cambiarlo, toca la fila («Editar · Socios»), que añade la casilla «Activo». **Guardar** →
    «Grupo actualizado». Un grupo desactivado deja de ofrecerse en las fichas (las que lo tienen lo
@@ -840,7 +840,7 @@ falta una aprobación» se pulsa «Cancelar», el formulario sigue abierto con l
 necesita la aprobación de un encargado.». El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 El enlace de un grupo que ya no existe dice «Ese grupo ya no existe.» y deja la lista; a quien no puede cambiar
 grupos, su dirección le dice «Sin acceso».
-Implicados: BASE-F84
+Implicados: CUSTOMER-F06, BASE-F84
 
 ### CUSTOMER-F28 Crear, cambiar y eliminar etiquetas de clientes
 Estado: hecho

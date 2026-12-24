@@ -369,16 +369,16 @@ typed again; "This customer is no longer available." if the card no longer exist
 Involved: CUSTOMER-F32
 
 ### CUSTOMER-F06 Put groups and tags on a card
-<!-- from WORKBOOK.md sha256:307ab03e68ca -->
+<!-- from WORKBOOK.md sha256:0117ded52791 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
 Steps:
-1. In "Groups", tick or untick the checkboxes. The groups show in the "Order" they have in Groups (CUSTOMER-F27),
-   the lowest first, and those with the same one in the order they were created.
+1. In "Groups", tick or untick the checkboxes. The groups show in the "Order" they have in Groups, the lowest
+   first, and those with the same one in the order they were created.
 2. Tap **Save groups**. "Groups assigned" shows.
-3. The same with "Tags" and **Save tags** ("Tags assigned"). The tags show by name, each with the dot of its color
-   (CUSTOMER-F28), as in the Tags list.
+3. The same with "Tags" and **Save tags** ("Tags assigned"). The tags show by name, each with the dot of its color,
+   as in the Tags list.
 In: the full selection of groups or of tags.
 Out: the selection REPLACES the previous one (it is not added), and the groups- or tags-changed notice
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`) if something changed. The
@@ -390,7 +390,7 @@ If it fails: a group or a tag another person has just deleted: "That group no lo
 tag no longer exists.", and nothing is saved; what was deleted leaves your selection (the rest you ticked
 stays, even if the search hides it) and the next **Save groups** or **Save tags** works. With no groups
 or tags: "No groups." / "No tags.".
-Involved: CUSTOMER-F01, CUSTOMER-F33, BASE-F114
+Involved: CUSTOMER-F01, CUSTOMER-F27, CUSTOMER-F28, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Delete a card
 <!-- from WORKBOOK.md sha256:d2caae585e8c -->
@@ -857,14 +857,14 @@ none.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
-<!-- from WORKBOOK.md sha256:128844dd1070 -->
+<!-- from WORKBOOK.md sha256:654916990fa5 -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Groups: by its address, "No access" (BASE-F118)
 Screen: Groups
 Steps:
 1. In **Groups** tap **Add** ("New group"): "Name" (required), "Description" and "Order", which is the group's
-   place on each customer's card, the lowest first (CUSTOMER-F06). **Save** → "Group created". A group has no
+   place on each customer's card, the lowest first. **Save** → "Group created". A group has no
    color: one that already had one saved keeps it.
 2. To change it, tap the row ("Edit · Members"), which adds the "Active" checkbox. **Save** → "Group
    updated". A deactivated group stops being offered on the cards (those that have it keep it) and stays
@@ -884,7 +884,7 @@ tapped in "An approval is needed", the form stays open with what was typed and s
 manager's approval.". A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 The link of a group that no longer exists says "That group no longer exists." and leaves the list; to whoever cannot
 change groups, its address says "No access".
-Involved: BASE-F84
+Involved: CUSTOMER-F06, BASE-F84
 
 ### CUSTOMER-F28 Create, change and delete customer tags
 <!-- from WORKBOOK.md sha256:d796876efb37 -->
