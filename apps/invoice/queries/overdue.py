@@ -5,14 +5,17 @@ replaced it). Overdue: still to be collected once its due date has passed on the
 invoice and asked of the list, never kept: an overdue invoice stays issued until it is paid or rectified."""
 
 from django.db.models import Q
+from django.utils.translation import pgettext_lazy
 
 from apps.invoice.models import RECTIFYING_TYPES, Invoice
-from apps.invoice.queries.platform_reading import with_status
+from apps.invoice.queries.platform_reading import status_of, with_status
 from apps.tax.queries.jurisdiction import business_today
 
 #: What the list's status filter takes for them, beside the statuses an invoice keeps.
 OVERDUE = "overdue"
 PENDING = "pending"
+#: Each status an invoice is shown in, the overdue one too.
+SHOWN_STATUSES = (*Invoice.Status.choices, (OVERDUE, pgettext_lazy("invoice status", "Overdue")))
 
 
 def is_overdue(invoice: Invoice, *, substituted: bool) -> bool:
@@ -23,6 +26,11 @@ def is_overdue(invoice: Invoice, *, substituted: bool) -> bool:
         and not substituted
         and invoice.due_date < business_today()
     )
+
+
+def shown_status(invoice: Invoice, *, substituted: bool) -> str:
+    """Its status as the list, its files and the invoice itself say it: overdue when it is, else the one it is read as."""
+    return OVERDUE if is_overdue(invoice, substituted=substituted) else status_of(invoice)
 
 
 def pending() -> Q:

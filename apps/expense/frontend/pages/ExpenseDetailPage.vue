@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { fieldErrors, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
-import { IonButton, IonSpinner } from '@ionic/vue';
+import { IonButton, IonFooter, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { CopyLinkButton, InlineFeedback, useConfirm } from '@erplora/ui/components';
@@ -348,7 +348,7 @@ function onEnter(event: KeyboardEvent): void {
       v-if="canManage && !complete && (current?.status === 'to_review' || editing)"
       #footer
     >
-      <div class="expense-review__actions">
+      <ion-footer class="ion-no-border expense-review__actions">
         <ion-button
           v-if="current?.status === 'to_review'"
           fill="clear"
@@ -384,7 +384,7 @@ function onEnter(event: KeyboardEvent): void {
         >
           {{ $t('expense.review.confirm') }}
         </ion-button>
-      </div>
+      </ion-footer>
     </template>
   </AppPage>
 </template>
@@ -440,7 +440,7 @@ function onEnter(event: KeyboardEvent): void {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  width: 100%;
+  padding: 8px var(--ion-padding, 16px) calc(8px + env(safe-area-inset-bottom, 0px));
 }
 .expense-review__actions ion-button:first-child {
   margin-inline-end: auto;

@@ -15,7 +15,7 @@ from apps.invoice.line_kinds import with_subtotals
 from apps.invoice.models import Invoice, InvoiceLine, Quote
 from apps.invoice.payment_details import printed_iban
 from apps.invoice.queries.document_templates import template_link
-from apps.invoice.queries.overdue import is_overdue
+from apps.invoice.queries.overdue import is_overdue, shown_status
 from apps.invoice.queries.ownership import INVOICES
 from apps.invoice.queries.platform_reading import source_of, status_of
 
@@ -38,6 +38,7 @@ def _flags(invoice: Invoice, *, substituted: bool, rectified: bool) -> dict:
     return {
         "substituted": substituted,
         "overdue": is_overdue(invoice, substituted=substituted),
+        "shown_status": shown_status(invoice, substituted=substituted),
         "can_mark_paid": ordinary and status_of(invoice) == Invoice.Status.ISSUED,
         "can_rectify": by_hand
         and ordinary

@@ -983,7 +983,8 @@ Pasos:
    de lo que enseña la lista. En el teléfono cada cifra va en su propia fila, con el importe entero. Quien no ve los
    totales del negocio (un empleado) suma solo las suyas.
 5. Pulsa «Ver», o la fila, para abrirla. **Descargar** guarda la lista en Excel, PDF o CSV: en los tres, la
-   columna «Total» suma lo que dice «Facturado», salvo que filtres por estado, que esa cifra no lo cuenta.
+   columna «Total» suma lo que dice «Facturado», salvo que filtres por estado, que esa cifra no lo cuenta. En el PDF y
+   el CSV, la columna «Estado» dice lo mismo que la tabla: una factura vencida es «Vencida» también allí.
 Entra: las facturas del hub que la persona ve.
 Sale: nada; solo se lee. Las cifras se mueven solas al emitir, cobrar o rectificar una factura.
 Si falla: sin resultados, «Sin resultados»; con un error, el mensaje y «Reintentar»; si las cifras no se pueden leer,
@@ -2396,7 +2397,8 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
     que «cobro real ⇒ factura en la AEAT real» la cumple el código, no la infraestructura. En `pre` no mira
     el envío real.
   - **PDF**: `pdf.py` (WeasyPrint ≥ 66) imprime el A4 fuera de la transacción; solo lee `data:` (nada de
-    red). La imagen lleva Pango, HarfBuzz y DejaVu, y la caché de Fontconfig en `/tmp`.
+    red). La imagen lleva Pango, HarfBuzz y las fuentes (DejaVu con su cursiva, emojis y
+    chino, japonés y coreano; lo comprueba `docker/image.test.sh`), y la caché de Fontconfig en `/tmp`.
 - **Alta del hub de plataforma**: `manage.py create_platform_hub` (ensayo; con `--execute` escribe),
   idempotente como el `ensure_platform_hub` del SaaS antiguo. Desde S5 el hub de plataforma es una fila del
   registro (`is_platform`) con su propia BD, como cualquier negocio: si falta, la hace como un alta

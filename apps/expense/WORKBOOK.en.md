@@ -89,7 +89,7 @@ or a due date, its expense. The expenses by month, the latest to review and the 
 that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:040a03b3f190 -->
+<!-- from WORKBOOK.md sha256:514fa5a9dba4 -->
 The list of what was received, newest first: Supplier, Register, Number, Date ("Nov 30, 2026",
 or "11/30/26" when its column is narrow), Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
@@ -104,12 +104,12 @@ the list (EXPENSE-F10). Search by supplier, tax ID or number, and filters by sta
 data". Icon buttons to **upload** (pick one or several PDFs or
 images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the screen: while they are
 dragged, the whole screen darkens as behind a window and a card in the middle shows an icon, "Drop your invoices and
-receipts here" and the formats; on a phone or a tablet there is no dragging. With no expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
-duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review;
+receipts here" and the formats; on a phone or a tablet there is no dragging. With no expenses, the list invites to drop them or to use the upload button. An expense to review that may be a duplicate carries the mark
+"Possible duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review;
 after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:89ee38fb8a4a -->
+<!-- from WORKBOOK.md sha256:e3e7303eb3b3 -->
 The document on one side and the form on the other (on a phone, or on the tablet with the assistant beside it, the
 document folded on top). Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
@@ -117,8 +117,9 @@ Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" o
 date). With VAT rows, the total is worked out by the program: the sum of bases and VAT less the
 withholding. While the
 document is being read, it is already in view and the data show in grey with "This expense is still being
-read"; when the reading ends, the form fills in by itself, without reloading. If the reading could not be done, the reason shows on top and the form stays empty to
-fill in by hand. If it may be a duplicate, the warning shows on top with the expenses it matches.
+read"; when the reading ends, the form fills in by itself, without reloading. While the expense is to review, if the reading could not be done, the reason shows on top and
+the form stays empty to fill in by hand, and if it may be a duplicate, the warning shows on top with the expenses it
+matches; a confirmed expense shows neither.
 Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (if the assistant did not
 answer or the messages ran out) and opening the document. If the expense goes with a charge of the bank statement,
 "Payment seen in the statement" shows under the form with the charge's date and description.
@@ -340,18 +341,19 @@ it. Tapping "Confirm" again says again what is still missing. If it may be a dup
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
-<!-- from WORKBOOK.md sha256:b1c094aee679 -->
+<!-- from WORKBOOK.md sha256:01c2a75ff060 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. An invoice from the same supplier (by its tax ID; without tax ID, by its name), with the same number
-   and of the same year as another expense, or a receipt without number with the same supplier, date
+1. An invoice to review from the same supplier (by its tax ID; without tax ID, by its name), with the same
+   number and of the same year as another expense, or a receipt without number with the same supplier, date
    and total, shows with the warning "Possible duplicate" and the expenses it matches.
 2. The person picks "Discard" (EXPENSE-F07) or "It's another invoice", which confirms the expense all
    the same.
-In: the expense and those that match it, confirmed or to review.
-Out: that of EXPENSE-F07 or that of EXPENSE-F04.
+In: the expense to review and those that match it, confirmed or to review.
+Out: that of EXPENSE-F07 or that of EXPENSE-F04. Once confirmed, neither it nor the confirmed expenses it matched
+carry the mark or the warning, also after reloading; one to review that matches keeps it until it is decided on.
 If it fails: the same as EXPENSE-F04 and EXPENSE-F07.
 Involved: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
 
@@ -389,12 +391,13 @@ exists, "This expense no longer exists".
 Involved: EXPENSE-F05
 
 ### EXPENSE-F08 Correct a confirmed expense
-<!-- from WORKBOOK.md sha256:8d9ba69c5068 -->
+<!-- from WORKBOOK.md sha256:3ecc2e9eaf7c -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. Open a confirmed expense and change what is needed.
+1. Open a confirmed expense and change what is needed. It no longer shows why it could not be read, "Read
+   again" or the possible duplicate warning.
 2. Tap "Save". The expense keeps its register number; the balance, Files and the supplier update.
 In: the confirmed expense.
 Out: the corrected expense; Expenses announces it (`expense.expense.updated`). If the corrected supplier
