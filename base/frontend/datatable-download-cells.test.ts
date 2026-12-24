@@ -62,12 +62,6 @@ function slotStandsIn(root: TemplateNode | undefined, name: string, scope: Scope
   });
 }
 
-/** Whether the file writes `column` in the words of a closed list: its `exportOptions`, or its select filter's. */
-function closedList(column: Column): boolean {
-  const filter = filterOf(column);
-  return column.props.has('exportOptions') || (textOf(filter.get('type')) === 'select' && !filter.has('key'));
-}
-
 /** How the catalogue keys of a closed list's words start (`invoice.status.`), when its options name them in place. */
 function wordsHead(column: Column): string | undefined {
   const options = column.props.get('exportOptions') ?? filterOf(column).get('options');
@@ -78,6 +72,14 @@ function wordsHead(column: Column): string | undefined {
   };
   if (options) visit(options);
   return head;
+}
+
+/** Whether the file writes `column` in the words of a closed list of codes: its select filter's, or `exportOptions` that
+ *  name each code (`t(`expense.bank.${…}`)`), not only the words of an empty value. */
+function closedList(column: Column): boolean {
+  const filter = filterOf(column);
+  if (textOf(filter.get('type')) === 'select' && !filter.has('key')) return true;
+  return column.props.has('exportOptions') && wordsHead(column) !== undefined;
 }
 
 /** The words a person reads of an element: what it paints and the texts it is bound. */
@@ -186,7 +188,7 @@ describe('guardrail: the file of a list says in each cell what its table shows',
     "  { key: 'status', exportKey: 'shown_status', label: 'Status', cell: 'status', filter: { type: 'select', options } },",
     "  { key: 'status', exportKey: 'shown_status', label: 'Status', format: (_, row) => t(`bill.status.${row.shown_status}`), filter: { type: 'select', options } },",
     "  { key: 'status', label: 'Status', format: (value) => t(`bill.status.${String(value)}`), filter: { type: 'select', options } },",
-    "  { key: 'guest', label: 'Guest', format: (_, row) => guestOf(row), exportOptions: [{ value: '', label: t('bill.nobody') }] },",
+    "  { key: 'guest', label: 'Guest', format: (_, row) => `${guestOf(row)} · ${t(`bill.every.${row.every}`)}`, exportOptions: [{ value: '', label: t('bill.nobody') }] },",
     "  { key: 'number', label: 'Number', format: (_, row) => `${row.number} · ${shownOf(row)}` },",
     "  { key: 'every', label: 'Every', format: (_, row) => `${t(`bill.every.${row.every}`)} · ${t(`bill.day.${row.day}`)}`, filter: { type: 'select', options: EVERY.map((value) => ({ value, label: t(`bill.every.${value}`) })) } },",
     "  { key: 'status', exportKey: 'shown_status', label: 'Status', cell: 'pill', format: (_, row) => t(`bill.status.${shownOf(row)}`), filter: { type: 'select', options } },",
