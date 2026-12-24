@@ -2223,7 +2223,8 @@ como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo d
 El tamaño de la interfaz se queda en el navegador de este dispositivo, para quien entre después, también tras cerrar
 la sesión; «Cambiar de negocio» en la app lo borra con lo demás que el negocio guardaba en él.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
-conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: el motivo bajo su campo o, sin campo, «No se pudo guardar el perfil» encima del botón; foto rechazada:
+conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: el motivo bajo su campo o,
+sin campo, «No se pudo guardar el perfil» encima del botón; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
 preferencias. Comprueba la conexión e inténtalo de nuevo.»; un navegador que no deja guardar el tamaño: «Este
 dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.», y el tamaño

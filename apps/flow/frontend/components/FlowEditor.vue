@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// The editor of an automation: «Save» sends the whole document and the server's refusals show next to their step, which
-// opens. «Insert data» offers what the last real event brought and what the earlier steps leave.
+// The editor of an automation: «Save» sends the whole document, and a refusal shows next to its step, which opens.
 import { InlineFeedback, StatusPill, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
@@ -30,6 +29,7 @@ import {
   patchStep,
   removeStep,
   requiredGrants,
+  snapshot,
   toPayload,
 } from '../lib/document';
 import { statePill } from '../lib/phrasing';
@@ -71,7 +71,6 @@ const runNow = useCommand('flow.flow.run');
 const switching = useCommand('flow.flow.set_enabled');
 
 const TABS: readonly Tab[] = ['steps', 'test', 'permissions', 'history'];
-/** What «Run now» says of a run that did not end at once. */
 const RAN_NOTICE: Partial<Record<string, string>> = {
   waiting: 'flow.editor.ranWaiting',
   calling: 'flow.editor.ranCalling',
@@ -82,12 +81,12 @@ const ADDERS: readonly Adder[] = ['command', 'query', 'condition', 'delay', 'mes
 /** «Send a message» only where the WhatsApp inbox is (its narrow send is in the catalog, FLOW-F31). */
 const adders = computed(() => ADDERS.filter((kind) => kind !== 'message' || !!catalog.value?.actions.some((action) => action.name === NOTIFY_OPERATION)));
 
-/** What is compared to know whether something is unsaved: the document and its switch. */
-const snapshot = (value: FlowDocument): string => JSON.stringify({ ...toPayload(value), enabled: value.enabled });
 const doc = ref<FlowDocument>(JSON.parse(JSON.stringify(props.written ?? props.initial)) as FlowDocument);
 const saved = ref(snapshot(props.initial));
 const dirty = computed(() => snapshot(doc.value) !== saved.value);
-useUnsavedScreen(dirty);
+/** A new one just created goes on in its own page, which takes what is not saved: this one has nothing to ask. */
+const created = ref(false);
+useUnsavedScreen(() => dirty.value && !created.value);
 
 // The live automation changes elsewhere (another tab, the switch of the list): taken when nothing here is unsaved.
 watch(
@@ -262,6 +261,7 @@ async function save(): Promise<void> {
     if (flow.enabled !== sent.enabled) flow = await switching.run({ id: flow.id, enabled: sent.enabled });
     saved.value = snapshot({ ...sent, enabled: flow.enabled });
     notice.value = phrasing.value.t('flow.editor.saved');
+    created.value = !props.flow;
     emit('saved', flow, () => (dirty.value ? doc.value : null));
   } catch (failure) {
     refused.value = failure as ApiError;

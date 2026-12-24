@@ -328,7 +328,8 @@ extranjero puede no traer ninguno. El motivo de un campo se quita en cuanto se c
 pasar de «Factura» a «Tique» se quitan los del número y de las líneas de IVA, y al pasar a «Factura», el
 del total; al añadir una línea de IVA se quita «Añade al menos una línea de IVA», y al quitar una línea,
 los motivos de esa línea y de las que vienen detrás. Volver a pulsar «Confirmar» vuelve a decir lo que
-siga faltando. Si «Confirmar» se rechaza, lo que se cambió mientras tanto sigue en el formulario. Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
+siga faltando. Si «Confirmar» se rechaza, lo que se cambió mientras tanto sigue en el formulario.
+Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado

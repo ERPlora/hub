@@ -1,10 +1,12 @@
 // What is typed while a screen saves stays as typed and is still to save (hub#4353). The Hub's answer is held at the
 // edge while the person types; the save itself is the real one.
-// flow: INVOICE-F21, BASE-F64, EXPENSE-F06
+// flow: INVOICE-F21, BASE-F64, EXPENSE-F06, FLOW-F14
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { forgetExpenses } from './expense-helpers';
+import { newAutomationIn } from './flow-helpers';
 import { cleanInvoices, issuerNow, restoreIssuer } from './invoice-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
@@ -16,10 +18,11 @@ const KEY = `typed-while-saving-${Date.now()}`;
 const DESKTOP = { width: 1440, height: 900 };
 
 test.describe.configure({ mode: 'serial' });
-appsOnForTheFile(['invoice', 'expense']);
+appsOnForTheFile(['invoice', 'expense', 'flow']);
 test.afterAll(() => {
   forgetExpenses([KEY]);
   cleanInvoices();
+  psql(`delete from flow_flow where name like '%${KEY}'`);
 });
 
 /** The next POST to `path` is saved by the Hub, but its answer waits for `release`; `saved` ends once the Hub answered. */
@@ -40,9 +43,19 @@ async function holdTheAnswer(page: Page, path: string): Promise<{ saved: Promise
   return { saved, release };
 }
 
+interface SavingScreen {
+  path: string;
+  /** Where the second save goes, when it is not `path`: what the first one created is updated. */
+  updatePath?: string;
+  field: Locator;
+  save: Locator;
+  first: string;
+  second: string;
+  name: string;
+}
+
 /** Types `first`, saves, types `second` before the answer arrives, and expects `second` kept until it is saved too. */
-async function typesWhileSaving(page: Page, screen: { path: string; field: Locator; save: Locator; first: string; second: string; name: string }): Promise<void> {
-  const { path, field, save, first, second, name } = screen;
+async function typesWhileSaving(page: Page, { path, updatePath = path, field, save, first, second, name }: SavingScreen): Promise<void> {
   const answer = await holdTheAnswer(page, path);
   await field.fill(first);
   await save.click();
@@ -61,10 +74,10 @@ async function typesWhileSaving(page: Page, screen: { path: string; field: Locat
     await capture(page, `typed-while-saving-${name}-${size.label}`);
   }
   await page.setViewportSize(DESKTOP);
-  const again = page.waitForResponse((response) => response.url().endsWith(`/api${path}`));
+  const again = page.waitForResponse((response) => response.url().endsWith(`/api${updatePath}`));
   await save.click();
   expect((await again).status()).toBe(200);
-  await page.reload();
+  await openWhenFree({ goto: () => page.reload() }, page.url());
   await expect(field).toHaveValue(second);
 }
 
@@ -128,6 +141,24 @@ test('EXPENSE-F06: the number changed while an expense is saved stays, and the n
       first: 'F-1',
       second: 'F-12',
       name: 'expense',
+    });
+  } finally {
+    await context.close();
+  }
+});
+
+test('FLOW-F14: the name changed while a new automation is created stays in its editor, and the next «Guardar» saves it', async ({ browser }) => {
+  const { context, page } = await signedInSpanish(browser, DESKTOP, '/flow/automations');
+  try {
+    const editor = await newAutomationIn(page, 'es');
+    await typesWhileSaving(page, {
+      path: '/flow/flows',
+      updatePath: '/flow/flows/update',
+      field: editor.locator('[data-testid=flow-editor-name] input'),
+      save: editor.getByTestId('flow-editor-save'),
+      first: `Aviso ${KEY}`,
+      second: `Aviso de la tarde ${KEY}`,
+      name: 'automation',
     });
   } finally {
     await context.close();
