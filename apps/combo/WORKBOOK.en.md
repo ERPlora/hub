@@ -6,7 +6,7 @@ price. Each menu has its courses (Starter, Main, Drink…) and each course, the 
 supplement if one costs more. The till charges it with the right VAT and the kitchen gets each dish at its station.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:196845ed7974 -->
+<!-- from WORKBOOK.md sha256:87f3797f9a4f -->
 
 Menus and combos keeps the composite items that are sold at a **closed price**: the menu of the day
 ("starter + main + dessert + drink for €13.50"), the kids' menu or the "sandwich + drink" to take
@@ -18,7 +18,7 @@ Who uses it:
 
 - The **owner**, the **administrator** and the **manager** set up the menus: price, how it is
   sold, courses, choices, supplements, order and what is sold out today.
-- The **employee** looks them up and, at the till, sells them (the till's sheet belongs to Sales).
+- The **employee** does not open its screens (by its address, "No access" (BASE-F118)); they sell them at the till (the till's sheet belongs to Sales).
 - The **assistant**, by voice or by text and with the session of whoever speaks: "create the menu of
   the day at 13.50 to eat in", "add a Starters course to the menu of the day", "put the lentils in
   Starters", "the hake has a 2-euro supplement", "no flan today".
@@ -203,9 +203,9 @@ With the window as it opened, Back closes it without asking (BASE-F05); a price 
 | COMBO-F20 | Change the dishes of the menu of the day with a photo | done |
 
 ### COMBO-F01 Look up and search the menus
-<!-- from WORKBOOK.md sha256:539f57014097 -->
+<!-- from WORKBOOK.md sha256:270c17a5c46a -->
 Status: done
-Actor: owner, administrator, manager, employee, assistant
+Actor: owner, administrator, manager, assistant
 Screen: Menus
 Steps:
 1. Open **Menus**.
@@ -699,9 +699,9 @@ published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16, WEBSITE-F02, WEBSITE-F07, WEBSITE-F10
 
 ### COMBO-F18 Share the menus page: its link and its QR code
-<!-- from WORKBOOK.md sha256:8ad53077bb27 -->
+<!-- from WORKBOOK.md sha256:84fa2f0f0333 -->
 Status: done
-Actor: owner, administrator, manager, employee
+Actor: owner, administrator, manager
 Screen: Menu builder
 Steps:
 1. Open a published menu: under the "Publish online" switch is the address of the menus page and, beside
