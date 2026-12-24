@@ -4,11 +4,11 @@ already collected), not a rectifying invoice, and not a ticket replaced by a ful
 replaced it). Overdue: still to be collected once its due date has passed on the business's clock. Both are said of an
 invoice and asked of the list, never kept: an overdue invoice stays issued until it is paid or rectified."""
 
-from django.db.models import Q
+from django.db.models import Case, Q, Value, When
 from django.utils.translation import pgettext_lazy
 
 from apps.invoice.models import RECTIFYING_TYPES, Invoice
-from apps.invoice.queries.platform_reading import status_of, with_status
+from apps.invoice.queries.platform_reading import READ_STATUS, status_of, with_status
 from apps.tax.queries.jurisdiction import business_today
 
 #: What the list's status filter takes for them, beside the statuses an invoice keeps.
@@ -41,6 +41,11 @@ def pending() -> Q:
 def overdue() -> Q:
     """The overdue invoices, to filter by."""
     return pending() & Q(due_date__lt=business_today())
+
+
+def shown_status_order() -> Case:
+    """``shown_status`` in the database, to sort by."""
+    return Case(When(overdue(), then=Value(OVERDUE)), default=READ_STATUS)
 
 
 def status_filter(status: str) -> Q:

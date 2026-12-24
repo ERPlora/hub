@@ -2,7 +2,7 @@
 pending quote whose validity has passed."""
 
 from babel.numbers import get_currency_precision
-from django.db.models import F, Q
+from django.db.models import Case, F, Q, Value, When
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
@@ -26,6 +26,11 @@ def is_expired(quote: Quote) -> bool:
 
 def expired() -> Q:
     return Q(status=Quote.Status.PENDING, valid_until__lt=business_today())
+
+
+def shown_status_order() -> Case:
+    """``shown_status`` in the database, to sort by."""
+    return Case(When(expired(), then=Value(EXPIRED)), default=F("status"))
 
 
 def quote_row(quote: Quote) -> dict:
@@ -125,7 +130,8 @@ def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
         quotes = quotes.filter(status=params.status)
     exact = {"customer_id": params.customer_id, "date__gte": params.date_from, "date__lte": params.date_to}
     quotes = quotes.filter(**{field: value for field, value in exact.items() if value is not None})
-    column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
+    column = shown_status_order() if params.sort == "status" else F(params.sort)
+    column = column.desc() if params.dir == "desc" else column.asc()
     return _page(quotes.order_by(column, "-date", "-sequence", "-id"), params, quote_row)
 
 

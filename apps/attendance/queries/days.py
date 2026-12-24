@@ -5,6 +5,7 @@ import datetime as dt
 from uuid import UUID
 
 from django.db.models import (
+    Case,
     CharField,
     Count,
     DateTimeField,
@@ -17,6 +18,7 @@ from django.db.models import (
     Subquery,
     Sum,
     Value,
+    When,
 )
 from django.db.models.functions import Coalesce, Concat
 from django.utils import timezone
@@ -98,6 +100,12 @@ def is_stale(record: Record, hours: int, now: dt.datetime) -> bool:
 
 def effective_status(record: Record, hours: int, as_of: dt.datetime) -> str:
     return Record.Status.NEEDS_REVIEW if is_stale(record, hours, as_of) else record.status
+
+
+def shown_status(hours: int, as_of: dt.datetime) -> Case:
+    """``effective_status`` in the database, for the list's filter and its order."""
+    stale = Q(status=Record.Status.OPEN, clock_in_at__lt=as_of - dt.timedelta(hours=hours))
+    return Case(When(stale, then=Value(Record.Status.NEEDS_REVIEW)), default=F("status"))
 
 
 def durations(record: Record, as_of: dt.datetime, hours: int) -> tuple[int, int | None]:
@@ -190,7 +198,7 @@ def _kept_to_own(ctx: OperationContext, records: QuerySet, own: Q | None, *, min
 def scoped_records(ctx: OperationContext, params: RecordListIn, as_of: dt.datetime, hours: int) -> QuerySet:
     """The days of the list and the CSV: the caller's own unless they see the team, then the filters.
 
-    The status filter reads the status a day shows: a forgotten open day is «needs review».
+    The status filter and the order by status read the status a day shows: a forgotten open day is «needs review».
     """
     records = Record.objects.all()
     own = _own_days(ctx)
@@ -203,16 +211,9 @@ def scoped_records(ctx: OperationContext, params: RecordListIn, as_of: dt.dateti
             raise PermissionDenied(str(OWN_DAYS_ONLY))
         records = records.filter(member=member)
     records = _kept_to_own(ctx, records, own, mine=params.mine)
+    records = records.alias(shown_status=shown_status(hours, as_of))
     if params.status:
-        limit = as_of - dt.timedelta(hours=hours)
-        if params.status == Record.Status.OPEN:
-            records = records.filter(status=Record.Status.OPEN, clock_in_at__gte=limit)
-        elif params.status == Record.Status.NEEDS_REVIEW:
-            records = records.filter(
-                Q(status=Record.Status.NEEDS_REVIEW) | Q(status=Record.Status.OPEN, clock_in_at__lt=limit)
-            )
-        else:
-            records = records.filter(status=params.status)
+        records = records.filter(shown_status=params.status)
     if params.date_from:
         records = records.filter(work_date__gte=params.date_from)
     if params.date_to:
@@ -220,4 +221,4 @@ def scoped_records(ctx: OperationContext, params: RecordListIn, as_of: dt.dateti
     records = annotated(records)
     if params.search:
         records = records.filter(contains_text(params.search, "member_name"))
-    return records.order_by(*list_order_for(params.sort))
+    return records.order_by(*list_order_for(params.sort, columns={"status": ("shown_status",)}))
