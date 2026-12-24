@@ -10,6 +10,7 @@ import datetime as dt
 import logging
 
 from django.db import IntegrityError
+from django.db.models import QuerySet
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -20,7 +21,7 @@ from pydantic import ValidationError
 
 from apps.customer.queries.contact import masked_address, sees_contact
 from apps.email_inbox import events
-from apps.email_inbox.models import Conversation, Draft, Message, OutgoingFile
+from apps.email_inbox.models import Account, Conversation, Draft, Message, OutgoingFile
 from apps.email_inbox.models.drafts import ACTIVE, LATER
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.drafts import DUE, RECEIVE, answered_by_reply, draft_out, reachable_draft
@@ -356,17 +357,33 @@ def _send_one(ctx: OperationContext, draft: Draft) -> int:
 )
 def record_delivery(ctx: OperationContext, data: DeliveryRefIn) -> dict:
     """The scheduled draft the email ``data.id`` was, handed: it goes once the server took the email; if the server did
-    not, the email never left and the draft is «Not sent» again. Nothing for any other email."""
-    rows = Draft.objects.select_for_update(of=("self",)).select_related("account")
-    draft = rows.filter(pk=data.id, status=Draft.Status.HANDED).first()
-    message = Message.objects.filter(pk=data.id).first()
-    if draft is None or message is None:
+    not, the email never left and the draft is «Not sent» again. Nothing for any other email, but when the refusal
+    stopped its account, the scheduled ones still waiting for that account's server are «Not sent» again as well."""
+    message = Message.objects.select_related("account").filter(pk=data.id).first()
+    if message is None:
         return {"back": False}
-    if message.status == Message.Status.SENT:
+    failed, account = message.status == Message.Status.FAILED, message.account
+    draft = _handed().filter(pk=data.id).first()
+    if draft is not None and message.status == Message.Status.SENT:
         draft.delete()
-    elif message.status == Message.Status.FAILED:
+    elif draft is not None and failed:
         _unsent(ctx, draft, message)
-    return {"back": message.status == Message.Status.FAILED}
+    if failed and stopped(account):
+        _unsent_waiting(ctx, account)
+    return {"back": draft is not None and failed}
+
+
+def _handed() -> QuerySet[Draft]:
+    return Draft.objects.select_for_update(of=("self",)).select_related("account").filter(status=Draft.Status.HANDED)
+
+
+def _unsent_waiting(ctx: OperationContext, account: Account) -> None:
+    """Nothing is handed to the server of an account that stopped: its scheduled emails still in the sending queue,
+    which nobody is handing over, never left either."""
+    for draft in _handed().filter(account=account).order_by("send_at", "id"):
+        waiting = Message.objects.select_for_update(of=("self",), skip_locked=True)
+        if (message := waiting.filter(pk=draft.pk, status=Message.Status.QUEUED).first()) is not None:
+            _unsent(ctx, draft, message)
 
 
 def _unsent(ctx: OperationContext, draft: Draft, message: Message) -> None:

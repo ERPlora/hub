@@ -91,6 +91,50 @@ def test_a_new_email_comes_back_without_the_conversation_it_had_started(fake_mai
     assert list(Conversation.objects.values_list("pk", flat=True)) == [lucia.id]
 
 
+def test_the_others_of_the_account_handed_at_the_same_time_come_back_with_it(fake_mail, at_its_time, citas, lucia, luis):
+    reply = schedule(luis, written(luis, lucia), AT)
+    new = save(luis, account_id=str(citas.id), to=[{"address": "toallas@proveedor.example"}], subject="Pedido de toallas")
+    order = schedule(luis, new, AT, language="es")
+    fake_mail.refuse_smtp_login(WRONG_PASSWORD)
+
+    assert at_its_time() == 2
+
+    # The first refusal stops the account and nothing else is handed to its server: none is left waiting out of sight.
+    rows = {row.pk: (row.status, row.error_message) for row in Draft.objects.all()}
+    assert rows == {reply.id: ("failed", STOPPED["en"]), order.id: ("failed", STOPPED["es"])}
+    assert {one.id for one in scheduled(luis)} == {reply.id, order.id}
+    assert run("email_inbox.draft.count_failed", {}, as_person(luis)).count == 2
+    assert not Message.objects.filter(direction="outbound").exists()
+    assert list(Conversation.objects.values_list("pk", flat=True)) == [lucia.id]
+
+
+def test_a_scheduled_one_handed_with_one_sent_with_undo_that_stops_the_account_comes_back(
+    fake_mail, at_its_time, citas, lucia, luis
+):
+    going = send(luis, written(luis, lucia))
+    new = save(luis, account_id=str(citas.id), to=[{"address": "toallas@proveedor.example"}], subject="Pedido de toallas")
+    order = schedule(luis, new, AT)
+    fake_mail.refuse_smtp_login(WRONG_PASSWORD)
+
+    assert at_its_time() == 2
+
+    assert Message.objects.get(pk=going.id).status == "failed"
+    assert [(one.id, one.status, one.error) for one in scheduled(luis)] == [(order.id, "failed", STOPPED["en"])]
+    assert not Message.objects.filter(pk=order.id).exists()
+
+
+def test_one_refused_for_another_reason_leaves_the_others_on_their_way(fake_mail, at_its_time, citas, lucia, luis):
+    reply = schedule(luis, written(luis, lucia), AT)
+    new = save(luis, account_id=str(citas.id), to=[{"address": "toallas@proveedor.example"}], subject="Pedido de toallas")
+    order = schedule(luis, new, AT)
+    fake_mail.reject_recipient("lucia@cliente.example", "552 5.3.4 Message size exceeds fixed limit")
+
+    assert at_its_time() == 2
+
+    assert [one.id for one in scheduled(luis)] == [reply.id]
+    assert Message.objects.get(pk=order.id).status == "sent"
+
+
 def test_why_it_came_back_is_in_the_language_it_was_scheduled_in(fake_mail, at_its_time, citas, lucia, luis):
     later = schedule(luis, written(luis, lucia), AT, language="es")
     fake_mail.refuse_smtp_login(WRONG_PASSWORD)
