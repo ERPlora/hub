@@ -204,8 +204,8 @@ La abre **+** en **Facturas** (`/invoice/invoices/new`): una página completa qu
 presupuesto, y lo que se ve es lo que sale en el papel, con el logo y el color de su modelo. El modelo se elige y se guarda
 como en la hoja del presupuesto. Arriba, el negocio y «Factura» («Factura simplificada» en una serie
 de tiques), «Nº» con «—» hasta que se emite, la «Serie» (cada serie que emite F1 o F2, una vez, mientras la fila de su
-último año esté activa; de entrada, la predeterminada del año o FACT), la «Fecha» (hoy de entrada; el calendario no deja
-elegir un día posterior; es también la de la operación), el «Vencimiento» (vacío de entrada; no antes que la fecha), la
+último año esté activa; de entrada, la predeterminada del año o FACT), la «Fecha» (hoy de entrada, y si la hoja sigue
+abierta al cambiar de día pasa sola al nuevo mientras no se elija otra; el calendario no deja elegir un día posterior; es también la de la operación), el «Vencimiento» (vacío de entrada; no antes que la fecha), la
 «Forma de pago» y el «IBAN» (de entrada, los datos de cobro del negocio; se cambian o se vacían). Debajo, el emisor y el
 cliente: el buscador de clientes de Clientes, «Nombre o razón social», «País», «Tipo de documento» (solo fuera de España),
 «NIF» y «Dirección», y «A la atención de». La tabla, como en el presupuesto: «Partida», «Sección», «Nota» y «Añadir del catálogo» añaden filas, y
@@ -273,7 +273,7 @@ el que salió sin ella, como en la ficha de factura.
 
 La hoja es un papel blanco centrado; en el teléfono, a todo el ancho. Arriba, el logo de su modelo o, sin modelos, el del
 negocio, si lo hay; el negocio, «Presupuesto», «Nº» («—»
-mientras es nuevo), «Fecha» (hoy si no se elige) y «Válido hasta» (vacío, dice «30 días desde su fecha»; no antes que la
+mientras es nuevo), «Fecha» (hoy si no se elige, también si la hoja sigue abierta al cambiar de día) y «Válido hasta» (vacío, dice «30 días desde su fecha»; no antes que la
 fecha). Debajo, «Emisor», con el nombre fiscal, el NIF y la dirección del negocio, y «Cliente», con su nombre escrito a
 mano o elegido con el buscador de Clientes, cuya ficha pone el nombre, el NIF y la dirección, y «A la atención de». La
 tabla lleva «Partida», «Cant.», «Precio», el tipo con el nombre del impuesto del territorio fiscal del negocio («IVA %»,

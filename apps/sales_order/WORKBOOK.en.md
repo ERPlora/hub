@@ -218,7 +218,7 @@ If it fails: a product that is no longer sold does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
-<!-- from WORKBOOK.md sha256:62c42cbd497b -->
+<!-- from WORKBOOK.md sha256:3ec4907d3274 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -226,7 +226,7 @@ Operations: none
 Steps:
 1. In the order, change the quantity of a line or remove it with the bin.
 2. The tag opens "Discount (%)" of that line: the line goes down and the tag is filled.
-3. Choose the "Delivery" day (not before today) and write the "Order note" if needed.
+3. Choose the "Delivery" day (at first, the next one from Monday to Friday; not before today) and write the "Order note" if needed.
 4. The breakdown says the base of each VAT rate, the total without VAT, the VAT and the total. With products sold by
    weight still to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to
    weigh".

@@ -24,10 +24,11 @@ import { computed, ref, shallowRef } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import WaitlistFormModal from '../components/WaitlistFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
-import { formatDay, formatDayInSentence, formatShortDate, formatTime, todayIn } from '../lib/clock';
+import { formatDay, formatDayInSentence, formatShortDate, formatTime } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import type { WaitlistOut } from '../operations/waitlist';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useWallNow } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('reservation');
 
@@ -146,7 +147,7 @@ const overbookMessage = ref('');
 const removing = shallowRef<WaitlistOut | null>(null);
 
 const { data: settings } = useLive('reservation.settings.get', {});
-const today = computed(() => todayIn(settings.value?.timezone ?? FALLBACK_ZONE));
+const { today } = useWallNow(() => settings.value?.timezone ?? FALLBACK_ZONE);
 const when = (row: WaitlistOut): string => `${formatDay(row.date, locale.value)} · ${formatTime(row.preferred_time, locale.value)}`;
 
 async function attempt(work: () => Promise<void>): Promise<boolean> {
