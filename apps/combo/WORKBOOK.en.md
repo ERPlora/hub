@@ -111,13 +111,14 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:1000bdb0d48b -->
+<!-- from WORKBOOK.md sha256:7394d467b921 -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus. It is the
 menu's own address: in the bar, **Copy link** (the icon alone; on a phone, inside the "⋮"), also for whoever only sees
 the menus, copies it and says "Link copied". A withdrawn menu does not offer it.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
-billed as goods: its price will be split across the components you add, one line each.". Below, if
+billed as goods: if all the dishes are taxed the same, one line at that rate; if not, one line per dish,
+each at its own rate, with the price split across them.". Below, if
 the menu is not on the till yet, another notice, "Not on the till yet", says why, one reason per line.
 
 Under the notices, the "Publish online" switch (COMBO-F16), saved when it is tapped: on, it says below the address of

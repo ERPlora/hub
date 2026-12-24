@@ -12,14 +12,15 @@
 // origin —; one that does not load says so and, like a video or a document, offers «Open the attachment» there. Both
 // links leave the Hub by `openExternalLink` (the installed app opens nothing on a `_blank` link).
 // «View earlier» asks the page for the previous page; the page owns the data.
-import { InboxNote, InlineFeedback } from '@erplora/ui/components';
+import { InboxNote, InlineFeedback, useThreadScroll } from '@erplora/ui/components';
 import { openExternalLink, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, reactive, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { useThreadInView } from '../composables/useThreadInView';
 import { formatMessageTime, headerFileKind, mediaKind, safeMediaUrl } from '../lib/format';
 import { kindLabel, reactionsByMessage, timeline } from '../lib/thread';
 import type { MessageOut } from '../operations/messages';
@@ -51,7 +52,12 @@ const router = useRouter();
 const session = useSession();
 const items = computed(() => timeline(props.messages, props.notes));
 const reactions = computed(() => reactionsByMessage(props.messages));
-const log = ref<HTMLElement | null>(null);
+const log = useTemplateRef<HTMLElement>('log');
+const content = useTemplateRef<HTMLElement>('content');
+const { stick } = useThreadScroll(log, content, () => items.value.map((item) => item.id));
+useThreadInView(log, () => items.value.length > 0);
+/** Goes to the end and follows it: the person just wrote. */
+defineExpose({ stick });
 
 function when(value: string): string {
   return formatMessageTime(value, { locale: locale.value, yesterday: t('whatsapp_inbox.yesterday'), withTime: true, now: props.now ?? new Date(), timeZone: zone.value });
@@ -115,15 +121,6 @@ function offersReconnect(message: MessageOut): boolean {
 function statusLabel(message: MessageOut): string {
   return notSent(message) ? t('whatsapp_inbox.thread.messageStatus.notSent') : t(`whatsapp_inbox.thread.messageStatus.${message.status}`);
 }
-
-// The newest message is the one to read: keep the end of the thread in view when one arrives.
-watch(
-  () => items.value.at(-1)?.id,
-  async () => {
-    await nextTick();
-    if (log.value) log.value.scrollTop = log.value.scrollHeight;
-  },
-);
 </script>
 
 <template>
@@ -135,202 +132,210 @@ watch(
     :aria-label="$t('whatsapp_inbox.thread.label')"
     data-testid="whatsapp-inbox-thread"
   >
-    <ion-button
-      v-if="hasMore"
-      class="wa-thread__earlier"
-      size="small"
-      fill="clear"
-      data-testid="whatsapp-inbox-thread-earlier"
-      @click="emit('earlier')"
+    <div
+      ref="content"
+      class="wa-thread__content"
     >
-      {{ $t('whatsapp_inbox.thread.earlier') }}
-    </ion-button>
-    <InlineFeedback
-      v-if="error"
-      tone="danger"
-      data-testid="whatsapp-inbox-thread-error"
-    >
-      {{ error }}
-    </InlineFeedback>
-    <p
-      v-if="loading && !items.length"
-      class="wa-thread__quiet"
-      data-testid="whatsapp-inbox-thread-loading"
-    >
-      {{ $t('whatsapp_inbox.loading') }}
-    </p>
-    <p
-      v-else-if="!items.length && !error"
-      class="wa-thread__quiet"
-      data-testid="whatsapp-inbox-thread-empty"
-    >
-      {{ $t('whatsapp_inbox.thread.empty') }}
-    </p>
-    <template
-      v-for="item in items"
-      :key="`${item.type}-${item.id}`"
-    >
-      <article
-        v-if="item.type === 'message'"
-        class="wa-bubble"
-        :class="`wa-bubble--${item.message.direction}`"
-        :data-side="item.message.direction"
-        data-testid="whatsapp-inbox-message"
+      <ion-button
+        v-if="hasMore"
+        class="wa-thread__earlier"
+        size="small"
+        fill="clear"
+        data-testid="whatsapp-inbox-thread-earlier"
+        @click="emit('earlier')"
       >
-        <span
-          v-if="item.message.kind === 'template'"
-          class="wa-bubble__kind"
-        >{{ $t('whatsapp_inbox.thread.template', { name: item.message.template_name }) }}</span>
-        <span
-          v-if="item.message.kind === 'template' && item.message.media_filename && !item.message.media_url"
-          class="wa-bubble__kind"
-          data-testid="whatsapp-inbox-message-header-file"
-        >{{ $t(`whatsapp_inbox.thread.kinds.${headerFileKind(item.message.media_mime_type)}`) }} · {{ item.message.media_filename }}</span>
-        <div
-          v-if="mediaKind(item.message)"
-          class="wa-bubble__media"
-          data-testid="whatsapp-inbox-message-media"
+        {{ $t('whatsapp_inbox.thread.earlier') }}
+      </ion-button>
+      <InlineFeedback
+        v-if="error"
+        tone="danger"
+        data-testid="whatsapp-inbox-thread-error"
+      >
+        {{ error }}
+      </InlineFeedback>
+      <p
+        v-if="loading && !items.length"
+        class="wa-thread__quiet"
+        data-testid="whatsapp-inbox-thread-loading"
+      >
+        {{ $t('whatsapp_inbox.loading') }}
+      </p>
+      <p
+        v-else-if="!items.length && !error"
+        class="wa-thread__quiet"
+        data-testid="whatsapp-inbox-thread-empty"
+      >
+        {{ $t('whatsapp_inbox.thread.empty') }}
+      </p>
+      <template
+        v-for="item in items"
+        :key="`${item.type}-${item.id}`"
+      >
+        <article
+          v-if="item.type === 'message'"
+          class="wa-bubble"
+          :class="`wa-bubble--${item.message.direction}`"
+          :data-side="item.message.direction"
+          data-testid="whatsapp-inbox-message"
         >
-          <span class="wa-bubble__kind">
-            {{ $t(`whatsapp_inbox.thread.kinds.${mediaKind(item.message)}`) }}<template v-if="item.message.media_filename"> · {{ item.message.media_filename }}</template>
-          </span>
-          <a
-            v-if="inline(item.message) === 'image'"
-            class="wa-bubble__photo"
-            :href="safeMediaUrl(item.message.media_url) ?? undefined"
-            target="_blank"
-            rel="noopener noreferrer"
-            @click="openMedia(item.message, $event)"
+          <span
+            v-if="item.message.kind === 'template'"
+            class="wa-bubble__kind"
+          >{{ $t('whatsapp_inbox.thread.template', { name: item.message.template_name }) }}</span>
+          <span
+            v-if="item.message.kind === 'template' && item.message.media_filename && !item.message.media_url"
+            class="wa-bubble__kind"
+            data-testid="whatsapp-inbox-message-header-file"
+          >{{ $t(`whatsapp_inbox.thread.kinds.${headerFileKind(item.message.media_mime_type)}`) }} · {{ item.message.media_filename }}</span>
+          <div
+            v-if="mediaKind(item.message)"
+            class="wa-bubble__media"
+            data-testid="whatsapp-inbox-message-media"
           >
-            <img
-              data-testid="whatsapp-inbox-message-image"
-              :src="safeMediaUrl(item.message.media_url) ?? undefined"
-              :alt="item.message.media_caption || $t(`whatsapp_inbox.thread.kinds.${mediaKind(item.message)}`)"
-              loading="lazy"
-              decoding="async"
-              @error="unloaded.add(mediaKey(item.message))"
-            >
-          </a>
-          <audio
-            v-else-if="inline(item.message) === 'audio'"
-            class="wa-bubble__audio"
-            data-testid="whatsapp-inbox-message-audio"
-            :src="safeMediaUrl(item.message.media_url) ?? undefined"
-            :aria-label="$t('whatsapp_inbox.thread.kinds.audio')"
-            controls
-            preload="metadata"
-            @error="unloaded.add(mediaKey(item.message))"
-          />
-          <template v-else-if="safeMediaUrl(item.message.media_url)">
-            <span
-              v-if="unloaded.has(mediaKey(item.message))"
-              class="wa-bubble__error"
-              role="status"
-              data-testid="whatsapp-inbox-message-media-error"
-            >{{ unloadedText(item.message) }}</span>
+            <span class="wa-bubble__kind">
+              {{ $t(`whatsapp_inbox.thread.kinds.${mediaKind(item.message)}`) }}<template v-if="item.message.media_filename"> · {{ item.message.media_filename }}</template>
+            </span>
             <a
+              v-if="inline(item.message) === 'image'"
+              class="wa-bubble__photo"
               :href="safeMediaUrl(item.message.media_url) ?? undefined"
               target="_blank"
               rel="noopener noreferrer"
               @click="openMedia(item.message, $event)"
-            >{{ $t('whatsapp_inbox.thread.openAttachment') }}</a>
-          </template>
+            >
+              <img
+                data-testid="whatsapp-inbox-message-image"
+                :src="safeMediaUrl(item.message.media_url) ?? undefined"
+                :alt="item.message.media_caption || $t(`whatsapp_inbox.thread.kinds.${mediaKind(item.message)}`)"
+                loading="lazy"
+                decoding="async"
+                @error="unloaded.add(mediaKey(item.message))"
+              >
+            </a>
+            <audio
+              v-else-if="inline(item.message) === 'audio'"
+              class="wa-bubble__audio"
+              data-testid="whatsapp-inbox-message-audio"
+              :src="safeMediaUrl(item.message.media_url) ?? undefined"
+              :aria-label="$t('whatsapp_inbox.thread.kinds.audio')"
+              controls
+              preload="metadata"
+              @error="unloaded.add(mediaKey(item.message))"
+            />
+            <template v-else-if="safeMediaUrl(item.message.media_url)">
+              <span
+                v-if="unloaded.has(mediaKey(item.message))"
+                class="wa-bubble__error"
+                role="status"
+                data-testid="whatsapp-inbox-message-media-error"
+              >{{ unloadedText(item.message) }}</span>
+              <a
+                :href="safeMediaUrl(item.message.media_url) ?? undefined"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click="openMedia(item.message, $event)"
+              >{{ $t('whatsapp_inbox.thread.openAttachment') }}</a>
+            </template>
+            <p
+              v-if="item.message.media_caption && item.message.media_caption !== item.message.body"
+              class="wa-bubble__body"
+            >
+              {{ item.message.media_caption }}
+            </p>
+          </div>
+          <span
+            v-if="bodiless(item.message)"
+            class="wa-bubble__kind"
+            data-testid="whatsapp-inbox-message-kind"
+          >{{ kindLabel(item.message.kind, t) }}</span>
           <p
-            v-if="item.message.media_caption && item.message.media_caption !== item.message.body"
+            v-if="item.message.body"
             class="wa-bubble__body"
           >
-            {{ item.message.media_caption }}
+            {{ item.message.body }}
           </p>
-        </div>
-        <span
-          v-if="bodiless(item.message)"
-          class="wa-bubble__kind"
-          data-testid="whatsapp-inbox-message-kind"
-        >{{ kindLabel(item.message.kind, t) }}</span>
-        <p
-          v-if="item.message.body"
-          class="wa-bubble__body"
-        >
-          {{ item.message.body }}
-        </p>
-        <span class="wa-bubble__meta">
+          <span class="wa-bubble__meta">
+            <span
+              v-if="item.message.origin === 'phone_app'"
+              data-testid="whatsapp-inbox-message-from-phone"
+            >{{ $t('whatsapp_inbox.thread.fromPhone') }}</span>
+            <span v-if="item.message.sent_by_name">{{ item.message.sent_by_name }}</span>
+            <time :datetime="item.message.sent_at">{{ when(item.message.sent_at) }}</time>
+            <span
+              v-if="item.message.direction === 'outbound'"
+              class="wa-bubble__status"
+              :class="`wa-bubble__status--${notSent(item.message) ? 'failed' : item.message.status}`"
+              data-testid="whatsapp-inbox-message-status"
+            >{{ statusLabel(item.message) }}</span>
+            <span
+              v-if="item.message.wa_message_id && reactions.get(item.message.wa_message_id)"
+              class="wa-bubble__reaction"
+              data-testid="whatsapp-inbox-message-reaction"
+            >{{ reactions.get(item.message.wa_message_id)?.join(' ') }}</span>
+          </span>
           <span
-            v-if="item.message.origin === 'phone_app'"
-            data-testid="whatsapp-inbox-message-from-phone"
-          >{{ $t('whatsapp_inbox.thread.fromPhone') }}</span>
-          <span v-if="item.message.sent_by_name">{{ item.message.sent_by_name }}</span>
-          <time :datetime="item.message.sent_at">{{ when(item.message.sent_at) }}</time>
-          <span
-            v-if="item.message.direction === 'outbound'"
-            class="wa-bubble__status"
-            :class="`wa-bubble__status--${notSent(item.message) ? 'failed' : item.message.status}`"
-            data-testid="whatsapp-inbox-message-status"
-          >{{ statusLabel(item.message) }}</span>
-          <span
-            v-if="item.message.wa_message_id && reactions.get(item.message.wa_message_id)"
-            class="wa-bubble__reaction"
-            data-testid="whatsapp-inbox-message-reaction"
-          >{{ reactions.get(item.message.wa_message_id)?.join(' ') }}</span>
-        </span>
-        <span
-          v-if="item.message.status === 'failed' && item.message.error_message"
-          class="wa-bubble__error"
-          data-testid="whatsapp-inbox-message-error"
-          :data-code="item.message.error_code"
-        >
-          {{ failedText(item.message) }}
-          <ion-button
-            v-if="offersReconnect(item.message)"
-            size="small"
-            fill="clear"
-            class="wa-bubble__retry"
-            data-testid="whatsapp-inbox-message-reconnect"
-            @click="router.push(SETTINGS)"
+            v-if="item.message.status === 'failed' && item.message.error_message"
+            class="wa-bubble__error"
+            data-testid="whatsapp-inbox-message-error"
+            :data-code="item.message.error_code"
           >
-            {{ $t('whatsapp_inbox.settings.connection.reconnect') }}
-          </ion-button>
-        </span>
-        <span
-          v-if="notSent(item.message)"
-          class="wa-bubble__error"
-        >
-          {{ item.message.error_message }}
-          <ion-button
-            size="small"
-            fill="clear"
-            class="wa-bubble__retry"
-            data-testid="whatsapp-inbox-message-retry"
-            @click="emit('retry', item.message)"
+            {{ failedText(item.message) }}
+            <ion-button
+              v-if="offersReconnect(item.message)"
+              size="small"
+              fill="clear"
+              class="wa-bubble__retry"
+              data-testid="whatsapp-inbox-message-reconnect"
+              @click="router.push(SETTINGS)"
+            >
+              {{ $t('whatsapp_inbox.settings.connection.reconnect') }}
+            </ion-button>
+          </span>
+          <span
+            v-if="notSent(item.message)"
+            class="wa-bubble__error"
           >
-            {{ $t('whatsapp_inbox.thread.retry') }}
-          </ion-button>
-        </span>
-      </article>
-      <InboxNote
-        v-else
-        testid="whatsapp-inbox-note"
-        :text="item.note.text"
-        :author="item.note.author_name"
-        :at="item.note.created_at"
-        :time="when(item.note.created_at)"
-        :can-delete="item.note.can_delete"
-        @delete="emit('deleteNote', item.note)"
-      />
-    </template>
+            {{ item.message.error_message }}
+            <ion-button
+              size="small"
+              fill="clear"
+              class="wa-bubble__retry"
+              data-testid="whatsapp-inbox-message-retry"
+              @click="emit('retry', item.message)"
+            >
+              {{ $t('whatsapp_inbox.thread.retry') }}
+            </ion-button>
+          </span>
+        </article>
+        <InboxNote
+          v-else
+          testid="whatsapp-inbox-note"
+          :text="item.note.text"
+          :author="item.note.author_name"
+          :at="item.note.created_at"
+          :time="when(item.note.created_at)"
+          :can-delete="item.note.can_delete"
+          @delete="emit('deleteNote', item.note)"
+        />
+      </template>
+    </div>
   </section>
 </template>
 
 <style scoped>
 .wa-thread {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
   margin: 0.6rem 0;
+  scroll-margin-block: 0.6rem;
   /* A share of the page's content (AppPage's ion-content), never of the screen: in Chrome on a tablet `vh` also counts
      the address bar. */
   max-height: min(55cqh, 34rem);
   overflow-y: auto;
   padding: 0.25rem;
+}
+.wa-thread__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 .wa-thread__earlier {
   align-self: center;
