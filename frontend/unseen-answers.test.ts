@@ -15,11 +15,13 @@ const NOBODY_PRESSED: Record<string, string> = {
   'apps/email_inbox/frontend/components/ThreadView.vue#error': 'the thread could not be read',
   'apps/expense/frontend/components/ExpensePeriodPicker.vue#error': 'the dates just picked, said right under them',
   'apps/flow/frontend/components/CatalogError.vue#error': 'the catalogue could not be read',
+  'apps/inventory/frontend/components/ProductCategoriesField.vue#failure': 'the names of the categories already chosen could not be read',
   'apps/invoice/frontend/pages/PublicInvoicePage.vue#loadFailure': 'the receipt could not be read',
   'apps/online_booking/frontend/components/PersonalBooking.vue#loadError': 'the booking could not be read',
   'apps/online_booking/frontend/pages/PreviewPage.vue#slotsError': 'the free times could not be read',
   'apps/sale/frontend/components/pos/PosLoadState.vue#error': 'the till could not be read',
   'apps/website/frontend/components/SaveNotice.vue#error': 'the draft also saves itself; a press is answered by the page (useRefusedSave)',
+  'apps/whatsapp_inbox/frontend/components/NumberConnection.vue#prepare.error': 'how to connect the number could not be read; «Retry» is on the notice itself',
   'apps/whatsapp_inbox/frontend/components/ThreadView.vue#error': 'the thread could not be read',
   'base/frontend/components/PageFrame.vue#refusal': 'the page could not be read',
 };
