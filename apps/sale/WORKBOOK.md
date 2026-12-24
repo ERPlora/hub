@@ -939,9 +939,9 @@ Pasos:
 2. Revisa cantidades y quién atiende («Comanda actual» deja solo lo pendiente) y pulsa «Enviar comanda (N)»
    desde cualquiera de las dos pestañas. Para que salga urgente, arma antes la llama de su lado: el botón se
    pone rojo y pasa a llamarse «Enviar URGENTE (N)». Sale arriba de la pantalla «Comanda N enviada a cocina.», para poder pulsar
-   «Cobrar» sin esperar a que se vaya; las líneas quedan marcadas con su ronda («Comanda N») y la hora de
-   envío, y la llama se desarma. Un doble envío no manda nada dos veces. En una pantalla baja, la cuenta se
-   desplaza para que se lea al menos una línea entera.
+   «Cobrar» sin esperar a que se vaya; las líneas quedan marcadas con su ronda («Comanda N»), y la llama se
+   desarma. La hora de envío de cada ronda se lee en «Comandas de la cuenta» (paso 8). Un doble envío
+   no manda nada dos veces. En una pantalla baja, la cuenta se desplaza para que se lea al menos una línea entera.
 3. Al pulsar «Cobrar» con algo pendiente, se envía primero a cocina y después se abre el cobro: nadie paga
    un plato que no se va a preparar. El aviso de la comanda también sale arriba, para poder tocar el teclado
    del cobro desde el primer momento. Si el envío falla, no se abre el cobro y se dice por qué. Un cobro
@@ -961,8 +961,8 @@ Pasos:
    que lo deje anular. «Cancelar» deja la línea y la hoja dice «Esto necesita la aprobación de un encargado.».
 7. La línea sale de la cuenta, el total baja y la línea guarda el motivo, quién lo autorizó y cuándo.
 8. Para seguir lo enviado, en «Cuenta» pulsa «Comandas · N», junto a la cabecera de lo enviado: se abre
-   «Comandas de la cuenta», una tarjeta por ronda (la más reciente arriba) con su estado en cocina, y desde
-   ella se marca urgente una ronda que se cocina.
+   «Comandas de la cuenta», una tarjeta por ronda (la más reciente arriba) con su hora de envío y su estado en
+   cocina, y desde ella se marca urgente una ronda que se cocina.
 Entra: las líneas pendientes de la cuenta.
 Sale: las líneas con su ronda y la comanda abierta en Cocina, urgente si se armó la llama (avisa: comanda
 enviada, con las líneas, sus notas, sus suplementos, los platos de cada menú y quién atiende); al anular una
