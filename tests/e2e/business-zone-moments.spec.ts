@@ -7,7 +7,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { cleanInvoices, invoiceOf, issueManualInvoice, openInvoice, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, issueManualInvoice, openInvoice, readyToInvoice } from './invoice-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
@@ -31,7 +31,7 @@ test.beforeAll(async ({ browser }) => {
   invoice = await issueManualInvoice(context, 'e2e Hora del negocio');
   const paid = await api(context, A, 'POST', '/invoice/invoices/mark_paid', { invoice_id: invoice.id });
   expect(paid.status, JSON.stringify(paid.data)).toBe(200);
-  paidAt = (await invoiceOf(context, invoice.id)).paid_at ?? '';
+  paidAt = (await api<{ paid_at: string | null }>(context, A, 'GET', `/invoice/invoices/detail?invoice_id=${invoice.id}`)).data.paid_at ?? '';
   zone = (await api<{ timezone: string }>(context, A, 'GET', '/business')).data.timezone;
   expect(paidAt).not.toBe('');
   expect(zone).not.toBe('');

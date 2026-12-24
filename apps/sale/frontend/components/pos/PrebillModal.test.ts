@@ -4,7 +4,6 @@
 // works out —, «Bill — this is not an invoice…», and the print and close buttons. No number, no QR.
 // «Print» asks the printing queue first (PRINTING-F09): queued, a toast names the printer; else the
 // browser prints the screen's paper, and the check notes its bill as asked for (TABLE-F34).
-import { formatDateTime } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
