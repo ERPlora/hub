@@ -1845,6 +1845,7 @@
       "expense__balance__breakdown": "Read the expenses by category and the next due dates",
       "expense__balance__payable": "Read what is owed to suppliers and the next due dates",
       "expense__expense__totals": "Read what the expenses of a search add up to",
+      "expense__expense__statuses": "Read how far the reading of some expenses has got",
       "expense__balance__summary": "Read the balance of income and expenses",
       "expense__charge__candidates": "Look for the expenses a bank charge can be linked with",
       "expense__charge__link": "Link a bank charge with an expense",

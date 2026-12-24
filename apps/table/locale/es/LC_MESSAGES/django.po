@@ -345,8 +345,14 @@ msgstr "Estos números ya están en esta zona: %(numbers)s."
 msgid "That table has an open check. Close it or move it before deleting the table."
 msgstr "Esa mesa tiene una cuenta abierta. Ciérrala o trasládala antes de borrar la mesa."
 
-msgid "That table cannot be seated right now: it is taken, out of service or no longer in use."
-msgstr "Esa mesa no se puede sentar ahora mismo: está ocupada, fuera de servicio o ya no está en uso."
+msgid "Occupied: another check is at this table."
+msgstr "Ocupada: ya hay una cuenta en esta mesa."
+
+msgid "Table out of service: it cannot be seated until it is unblocked."
+msgstr "Mesa fuera de servicio: no se puede sentar hasta que se desbloquee."
+
+msgid "That table is no longer in use: it is turned off, or its zone is."
+msgstr "Esa mesa ya no está en uso: está desactivada, o lo está su zona."
 
 msgid "That check is not parked: it does not exist in this business, or it is already seated at a table."
 msgstr "Esa cuenta no está aparcada: no existe en este negocio, o ya está sentada en una mesa."

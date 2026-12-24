@@ -4,7 +4,7 @@
 // one whose invoice is uploaded with another amount and is linked by hand, a bank fee, a payroll and a charge whose
 // invoice is missing; imported, matched, linked, counted on the Dashboard, justified and deleted, at four sizes
 // and in both themes; and a statement in PDF, which waits «Reading» (the stack relays no reading) and then says how it
-// was read. A PDF over 25 MB is refused with that limit there and in the list of Expenses. The expenses and the
+// was read; and both files dropped on the screen with the list of statements open. A PDF over 25 MB is refused with that limit there and in the list of Expenses. The expenses and the
 // statements are its own and are wiped after it.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,6 +15,7 @@ import { expect, type Page, test, type ViewportSize } from '@playwright/test';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { documentPdf } from './expense-helpers';
+import { dragFiles, middleOf, watchDrops } from './file-drop';
 import { hostPage, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
@@ -284,6 +285,36 @@ test('EXPENSE-F27: a statement in PDF waits to be read and then says why it coul
     await expect(shown(page).getByTestId('expense-bank-statements').getByText('No leído')).toBeVisible();
     await expect(shown(page).getByText('la lectura llegó cortada; súbelo por partes o en Excel')).toBeVisible();
     await snapAtSizes(page, 'expense-bank-not-read', [SIZES[0], SIZES[1], SIZES[3]]);
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F20/F27: with the list of statements open, a statement dropped on the list or on the top bar is taken', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[1], `${BANK}?view=statements`);
+  context.setDefaultTimeout(30_000);
+  const notice = page.getByTestId('expense-bank-statements-table-file-drop');
+  const name = 'extracto-soltado.pdf';
+  try {
+    const statements = shown(page).getByTestId('expense-bank-statements');
+    const list = statements.locator('.data-table');
+    await expect(list).toBeVisible();
+    const drops = await watchDrops(page);
+    const pdf = { name, buffer: await documentPdf(context, name) };
+    const dragged = await dragFiles(page, [pdf], await middleOf(list));
+    await expect(notice).toContainText('Suelta aquí el extracto del banco para importarlo');
+    await expect(notice).toContainText('Excel (.xlsx), CSV, PDF o una foto');
+    await snapAtSizes(page, 'expense-bank-statements-dragging', [SIZES[2], SIZES[1]]);
+    await dragged.drop();
+    await expect(page.getByText('Extracto subido: se está leyendo.')).toBeVisible();
+    await expect(notice).toHaveCount(0);
+    await expect(statements.getByTestId('expense-bank-statements-table-row').filter({ hasText: name })).toContainText('Leyendo');
+
+    const csv = { name: 'soltado.csv', buffer: Buffer.from(STATEMENT) };
+    await (await dragFiles(page, [csv], await middleOf(shown(page).locator('ion-header')))).drop();
+    await expect(page.getByTestId('bank-import-summary')).toHaveText('6 cargos, del 3/10/2026 al 28/10/2026');
+    expect((await drops()).every((event) => event.taken)).toBe(true);
   } finally {
     await context.close();
   }
