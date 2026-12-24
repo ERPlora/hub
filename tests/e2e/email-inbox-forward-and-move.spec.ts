@@ -158,6 +158,7 @@ test('a reply already written stays when «Reply all» opens it again, also from
   await writeReply(page, words);
   const awayAndBack = async () => {
     await openContact(page, 'Nerea Gil');
+    await expect(opened(page)).toContainText(`Presupuesto ${RUN}`);
     await openContact(page, 'Lucía');
     await expect(text(page)).toHaveValue(words, { timeout: 15_000 });
   };
