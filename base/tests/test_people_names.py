@@ -9,6 +9,7 @@ own in «My profile» goes first; without either, the account's, as before.
 
 import ast
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -421,6 +422,17 @@ def test_only_the_common_piece_names_a_person_of_the_team_from_their_account():
 WITHOUT_THE_RECORD = frozenset({"face_name", "preferred_name"})
 
 
+def outside_the_piece(check: Callable[[str], list[int]]) -> list[str]:
+    """``path:line`` of what ``check`` finds in the hub's own code (its apps and its platform) but the piece."""
+    return [
+        f"{path.relative_to(HUB)}:{number}"
+        for folder in ("apps", "base")
+        for path in sorted((HUB / folder).rglob("*.py"))
+        if path != THE_PIECE and not {"tests", "migrations"} & set(path.parts)
+        for number in check(path.read_text())
+    ]
+
+
 def _called(node: ast.Call) -> str:
     """The name ``node`` calls, bare or through a module (``face_name(…)``, ``queries.people.face_name(…)``)."""
     return node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
@@ -482,26 +494,10 @@ def test_the_check_finds_whoever_acts_named_on_every_call():
 def test_outside_the_piece_whoever_acts_is_named_once_per_operation():
     """Creating ten services, booking a year of weekly appointments or cancelling the unconfirmed reservations signs
     every row: whoever acts is read from Staff once for the whole operation, not once a row."""
-    found = [
-        f"{path.relative_to(HUB)}:{number}"
-        for folder in ("apps", "base")
-        for path in sorted((HUB / folder).rglob("*.py"))
-        if path != THE_PIECE and not {"tests", "migrations"} & set(path.parts)
-        for number in signs_on_every_call(path.read_text())
-    ]
-
-    assert found == []
+    assert outside_the_piece(signs_on_every_call) == []
 
 
 def test_outside_the_piece_nobody_names_a_person_without_their_staff_record():
     """A person whose only name is their Staff record (an invited account erplora.com named by its address) is called
     by it on every screen: a ``face_name(user)`` of its own would sign them with what goes before the «@»."""
-    found = [
-        f"{path.relative_to(HUB)}:{number}"
-        for folder in ("apps", "base")
-        for path in sorted((HUB / folder).rglob("*.py"))
-        if path != THE_PIECE and not {"tests", "migrations"} & set(path.parts)
-        for number in calls_without_the_record(path.read_text())
-    ]
-
-    assert found == []
+    assert outside_the_piece(calls_without_the_record) == []
