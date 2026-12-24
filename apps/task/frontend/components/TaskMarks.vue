@@ -62,9 +62,14 @@ const t = useT();
   min-width: 0;
   max-width: 100%;
 }
+/* At the size of the status and priority beside them: a tag names the task, it does not outweigh its state. */
 .task-marks__tags ion-chip {
-  margin: 0;
+  min-height: 0;
   max-width: 100%;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  font-size: 12px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
   cursor: default;
 }
