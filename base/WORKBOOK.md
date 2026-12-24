@@ -1475,9 +1475,10 @@ Caja, los cajones en uso; de Demo, sus elementos con sus líneas; de Página web
 (la plantilla, los colores y lo que dice cada sección), con sus imágenes propias dentro, como WebP de 2560 px de lado
 como mucho, y las categorías de su catálogo por su nombre: llega como borrador sin publicar y lo que Google dice de las
 reseñas se vuelve a leer (una web que el negocio nunca ha guardado no viaja ni cuenta, una web guardada no la pisa un
-archivo, y una imagen o una categoría que no entra lo dice el informe); y, solo en una copia de seguridad, los clientes, con lo
-que cada ficha guarda en sus campos propios (un valor cuyo campo no está en el negocio que carga no entra y el informe lo
-dice). Nunca el historial (ventas, cobros, sesiones
+archivo, y una imagen o una categoría que no entra lo dice el informe); y, solo en una copia de seguridad, los clientes,
+cada ficha con su cumpleaños, su aniversario, su canal preferido, si está activa, los grupos y las etiquetas en los que
+está y lo que guarda en sus campos propios (un grupo, una etiqueta o un campo que el negocio que carga no tiene no entra, y el informe
+lo dice). Nunca el historial (ventas, cobros, sesiones
 de caja, reservas y citas, fichajes, comandas, tareas hechas, ejecuciones), las personas y sus accesos, los PIN, los datos
 fiscales, los ajustes de cada app (como los medios de pago de Ventas) ni lo ligado a algo de fuera del negocio (WhatsApp, impresoras, códigos QR ya impresos,
 secretos). Cargado en otro negocio, o en este mismo (BASE-F30), devuelve lo que lleva tal como era. En el

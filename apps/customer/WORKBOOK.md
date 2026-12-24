@@ -444,10 +444,13 @@ Pasos:
    mismo fichero que da **Descargar**; el asistente no pega las fichas en el chat.
 Entra: la búsqueda y los filtros de la tabla.
 Sale: un fichero con las columnas `name`, `email`, `phone`, `tax_id`, `company_name`, `address`,
-`city`, `postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `is_active`,
-`total_purchases`, `total_spent` (en la moneda del negocio, con sus decimales: dos en euros o en złoty,
+`city`, `postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `preferred_channel`, `birthday`,
+`anniversary`, `avatar`, `is_active`, `total_purchases`, `total_spent` (en la moneda del negocio, con sus decimales: dos en euros o en złoty,
 ninguno en yenes), `last_purchase_at`, `created_at`,
-`groups` y `tags`. Un valor que empieza por `=`, `+`, `-` o `@` (un teléfono, por ejemplo) sale con
+`groups` y `tags`. Lleva todas las columnas que lee la importación (CUSTOMER-F08): al volver a importarlo, cada ficha
+recupera su cumpleaños y su aniversario (como `AAAA-MM-DD`, o `--MM-DD` si no se sabe el año), su canal preferido y su
+foto; los grupos y las etiquetas no se leen al importar. Un valor que empieza por `=`, `+`, `-` o `@` (un teléfono, por
+ejemplo) sale con
 un apóstrofo delante para que la hoja de cálculo no lo lea como una fórmula; la importación lo quita. A quien no
 ve el contacto de los clientes (BASE-F119) le sale sin las columnas `email` ni `phone`.
 Si falla: sin permiso de exportar, el servidor lo rechaza aunque se llame por la API, y el CSV de **Descargar** es el de
