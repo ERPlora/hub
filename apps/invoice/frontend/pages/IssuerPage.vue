@@ -5,19 +5,18 @@
 // its EU VAT number (the server composes it) —, followed live: «Without the issuer no invoice can be issued.» until it is
 // complete, and «Received from your ERPlora account on <date>.» when the SaaS sent it. The owner and the
 // admin save it (`invoice.issuer.update`) and are told so; a refusal goes under its field until that field
-// is changed; anyone else only looks. What is typed is never overwritten by a new result while it differs
-// from what was saved.
-import { formatDateTime, InlineFeedback, useRefusal } from '@erplora/ui/components';
+// is changed; anyone else only looks.
+import { formatDateTime, InlineFeedback, SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { AppPage, useSession } from '@erplora/ui/shell';
+import { IonInput, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
+import { computed } from 'vue';
 
 import { countryOptions } from '../../../customer/frontend/components/CustomerSearch.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import PaymentDetailsForm from '../components/PaymentDetailsForm.vue';
 import { useLocale, useT } from '../composables/useT';
-import { refusal } from '../lib/refusal';
+import { invalidMarks, refusal } from '../lib/refusal';
 import type { IssuerIn, IssuerOut } from '../operations/issuer';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -30,7 +29,7 @@ const locale = useLocale();
 const countries = computed(() => countryOptions(locale.value));
 
 const { data: issuer, status, error } = useLive('invoice.issuer.get', () => ({}));
-const save = useCommand('invoice.issuer.update');
+const update = useCommand('invoice.issuer.update');
 
 type Field = 'legal_name' | 'tax_id' | 'address' | 'postal_code' | 'city' | 'province' | 'country';
 const FIELDS: readonly { key: Field; hook: string; label: string; max: number }[] = [
@@ -42,64 +41,33 @@ const FIELDS: readonly { key: Field; hook: string; label: string; max: number }[
   { key: 'province', hook: 'province', label: 'invoice.issuer.fields.province', max: 100 },
 ];
 
-type Form = IssuerIn & Record<Field, string> & { intra_eu_operator: boolean };
-const blank = (): Form => ({ legal_name: '', tax_id: '', address: '', postal_code: '', city: '', province: '', country: 'ES', intra_eu_operator: false });
-const form = ref(blank());
-/** What the form started from: a new result replaces the form only while nothing differs from it. */
-const synced = ref<string>(JSON.stringify(blank()));
-useUnsavedScreen(() => JSON.stringify(form.value) !== synced.value);
-
-function take(saved: IssuerOut): void {
-  const next = {
-    legal_name: saved.legal_name,
-    tax_id: saved.tax_id,
-    address: saved.address,
-    postal_code: saved.postal_code,
-    city: saved.city,
-    province: saved.province,
-    country: saved.country || 'ES',
-    intra_eu_operator: saved.intra_eu_operator,
-  };
-  form.value = next;
-  synced.value = JSON.stringify(next);
-}
-
-watch(
+type Form = Required<IssuerIn>;
+const toForm = (issuer: IssuerOut): Form => ({
+  legal_name: issuer.legal_name,
+  tax_id: issuer.tax_id,
+  address: issuer.address,
+  postal_code: issuer.postal_code,
+  city: issuer.city,
+  province: issuer.province,
+  country: issuer.country || 'ES',
+  intra_eu_operator: issuer.intra_eu_operator,
+});
+const settings = useSettingsForm<IssuerOut, Form, Partial<Form>>(
   issuer,
-  (saved) => {
-    if (saved && JSON.stringify(form.value) === synced.value) take(saved);
+  {
+    // The server takes the whole issuer: what it has, with what changed.
+    run: (changes): Promise<IssuerOut> => update.run({ ...settings.original.value!, ...changes }),
+    pending: update.pending,
+    error: computed(() => refusal(update.error.value, t('invoice.issuer.failed'))),
   },
-  { immediate: true },
+  { toForm },
 );
+const { form, fieldErrors } = settings;
+/** A refusal by fields is said under them, not above «Save» too. */
+const footer = { ...settings, showsError: computed(() => settings.showsError.value && !settings.error.value?.fields) };
 
 const blocked = computed(() => blockingError(error.value));
 const loadError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message ?? '' : null));
-const refused = computed(() => refusal(save.error.value, t('invoice.issuer.failed')));
-const { refusedFields, fieldErrors, showsError, changed } = useRefusal(refused);
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
-
-function set(field: Field, value: unknown): void {
-  form.value = { ...form.value, [field]: String(value ?? '') };
-  changed(field);
-}
-
-function setRegistered(checked: boolean): void {
-  form.value = { ...form.value, intra_eu_operator: checked };
-  changed('intra_eu_operator');
-}
-
-async function submit(): Promise<void> {
-  if (!canManage.value || save.pending.value) return;
-  const values = Object.fromEntries(Object.entries(form.value).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])) as unknown as IssuerIn;
-  let saved;
-  try {
-    saved = await save.run(values);
-  } catch {
-    return; // The page shows the refusal.
-  }
-  take(saved);
-  toastSuccess(t('invoice.issuer.saved'));
-}
 </script>
 
 <template>
@@ -148,17 +116,11 @@ async function submit(): Promise<void> {
         {{ $t('invoice.issuer.fromSaas', { date: formatDateTime(issuer.synced_at, locale) }) }}
       </InlineFeedback>
       <form
+        v-if="form"
         class="invoice-issuer__form"
         novalidate
-        @submit.prevent="submit"
+        @submit.prevent="settings.save()"
       >
-        <InlineFeedback
-          v-if="refused && showsError && !Object.keys(refusedFields).length"
-          tone="danger"
-          data-testid="invoice-issuer-error"
-        >
-          {{ refused.message }}
-        </InlineFeedback>
         <ion-input
           v-for="field in FIELDS"
           :key="field.key"
@@ -171,8 +133,8 @@ async function submit(): Promise<void> {
           :readonly="!canManage"
           :value="form[field.key]"
           :error-text="fieldErrors[field.key]"
-          :class="invalid(fieldErrors[field.key])"
-          @ion-input="set(field.key, $event.detail.value)"
+          :class="invalidMarks(fieldErrors[field.key])"
+          @ion-input="settings.set(field.key, String($event.detail.value ?? ''))"
         />
         <ion-select
           data-testid="invoice-issuer-country"
@@ -184,7 +146,7 @@ async function submit(): Promise<void> {
           :disabled="!canManage"
           :value="form.country"
           :error-text="fieldErrors.country"
-          @ion-change="set('country', $event.detail.value)"
+          @ion-change="settings.set('country', String($event.detail.value))"
         >
           <ion-select-option
             v-for="country in countries"
@@ -200,19 +162,17 @@ async function submit(): Promise<void> {
           :checked="form.intra_eu_operator"
           :disabled="!canManage"
           :helper-text="$t('invoice.issuer.fields.intraEuOperatorHelp')"
-          @ion-change="setRegistered(!!$event.detail.checked)"
+          @ion-change="settings.set('intra_eu_operator', !!$event.detail.checked)"
         >
           {{ $t('invoice.issuer.fields.intraEuOperator') }}
         </ion-toggle>
-        <ion-button
-          v-if="canManage"
-          class="invoice-issuer__save"
-          data-testid="invoice-issuer-save"
-          :disabled="save.pending.value"
-          @click="submit"
-        >
-          {{ $t('invoice.issuer.save') }}
-        </ion-button>
+        <SettingsFormFooter
+          :settings="footer"
+          testid="invoice-issuer"
+          :save-label="$t('invoice.issuer.save')"
+          :saved-label="$t('invoice.issuer.saved')"
+          :readonly="!canManage"
+        />
       </form>
       <section class="ion-margin-top">
         <h2
@@ -240,9 +200,5 @@ async function submit(): Promise<void> {
   display: grid;
   gap: 14px;
   margin-top: 0.75rem;
-}
-.invoice-issuer__save {
-  justify-self: start;
-  min-height: 44px;
 }
 </style>

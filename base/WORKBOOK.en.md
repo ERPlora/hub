@@ -2268,7 +2268,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:dd53d345c685 -->
+<!-- from WORKBOOK.md sha256:3559017c8445 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2281,6 +2281,8 @@ Steps:
      or theirs is renamed, while the screen is open, the screen says so at once, without reloading.
   2. In "Account details" they change "First name", "Last name" or "Email" ("Only to contact you: it is not the
      email you sign in with.") and tap "Save my details": "Profile saved", and the side menu already says the new name, without reloading.
+     The button turns on when something changes, and what is changed while it saves stays as typed, unsaved until
+     it is tapped again.
      If their erplora.com account has no name, "First name" brings what goes before the @ of their email, never the
      whole address.
   3. "Choose image" uploads a JPG, PNG or WebP photo of up to 2 MB ("Photo updated"); "Remove" deletes it
@@ -2313,7 +2315,7 @@ also when the business changes it (BASE-F51). The email is only for contact: it 
 The interface size stays in the browser of this device, for whoever enters next, also after signing out; "Change
 business" in the app erases it with the rest of what the business kept on it.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
-the connection and try again." with "Retry". On saving: "Could not save the profile"; a refused photo: "Could not
+the connection and try again." with "Retry". On saving: the reason under its field or, with no field, "Could not save the profile" above the button; a refused photo: "Could not
 save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences. Check the
 connection and try again."; a browser that does not let the size be kept: "This device could not keep the interface
 size: it applies until the page is reloaded.", and the chosen size shows all the same.

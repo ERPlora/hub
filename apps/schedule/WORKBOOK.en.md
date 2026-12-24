@@ -370,13 +370,14 @@ without a name, is refused whole (422) before creating anything.
 Involved: none
 
 ### SCHEDULE-F08 Choose which day the week starts on
-<!-- from WORKBOOK.md sha256:1dd1e4f1dc19 -->
+<!-- from WORKBOOK.md sha256:e65aecdc5b5e -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Settings
 Steps:
 1. In **Settings**, choose Monday or Sunday in **Week starts**.
-2. Tap **Save**.
+2. Tap **Save**, which turns on when something changes. Another day chosen while it saves stays chosen, unsaved until
+   the next **Save**.
 3. The **Hours** table opens on the chosen day.
 4. Asked of the assistant, its card says the day by its name ("Week starts on: Monday"), never its number.
 In: the start day (the screen offers Monday or Sunday; the server accepts from 1, Monday, to 7, Sunday,

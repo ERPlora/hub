@@ -2190,6 +2190,8 @@ Pasos:
      abierta, la pantalla lo dice al momento, sin recargar.
   2. En «Datos de la cuenta» cambia «Nombre», «Apellidos» o «Correo electrónico» («Solo para contactarte: no es el
      correo con el que entras.») y pulsa «Guardar mis datos»: «Perfil guardado», y el menú lateral ya dice el nombre nuevo, sin recargar.
+     El botón se enciende al cambiar algo, y lo que se cambia mientras se guarda se queda como se escribió, sin
+     guardar hasta que se pulse otra vez.
      Si su cuenta de erplora.com no tiene nombre, «Nombre» trae lo que va antes de la @ de su correo, nunca el correo
      entero.
   3. «Elegir imagen» sube una foto JPG, PNG o WebP de hasta 2 MB («Foto actualizada»); «Quitar» la borra («Foto
@@ -2221,7 +2223,7 @@ como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo d
 El tamaño de la interfaz se queda en el navegador de este dispositivo, para quien entre después, también tras cerrar
 la sesión; «Cambiar de negocio» en la app lo borra con lo demás que el negocio guardaba en él.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
-conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: «No se pudo guardar el perfil»; foto rechazada:
+conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: el motivo bajo su campo o, sin campo, «No se pudo guardar el perfil» encima del botón; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
 preferencias. Comprueba la conexión e inténtalo de nuevo.»; un navegador que no deja guardar el tamaño: «Este
 dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.», y el tamaño

@@ -3,6 +3,7 @@
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { ionValue, mountWebsite, settle } from '../__tests__/mount-website';
 import { SITE } from '../__tests__/site';
 import WebsitePage from './WebsitePage.vue';
@@ -16,7 +17,7 @@ async function setup() {
   const call = await m.live();
   await m.result(call, 'website.site.get', SITE, 1);
   const field = (id: string) => m.wrapper.get(`[data-testid="website-field-${id}"]`).element as HTMLElement & { errorText?: string };
-  return { ...m, field };
+  return { ...m, call, field };
 }
 
 describe('WebsitePage: a refused save', () => {
@@ -61,5 +62,21 @@ describe('WebsitePage: a refused save', () => {
     await settle();
     await ionValue(colour, saved, 'ionInput');
     expect([state(), holds()]).toEqual(['All changes saved', false]);
+  });
+
+  // Anything else typed saves itself: a colour written wrong is what stays unsaved.
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await setup();
+    const colour = () => s.wrapper.get('[data-testid="website-colour-primary"]').element as HTMLElement & { value?: string };
+    await ionValue(s.field('hero-tagline'), 'Since 1999', 'ionInput');
+    return {
+      ...s,
+      answer: {},
+      save: () => s.wrapper.get('[data-testid="website-save"]').trigger('click'),
+      type: () => ionValue(colour(), '#12zz', 'ionInput'),
+      live: () => s.result(s.call, 'website.site.get', { ...SITE, content: { ...SITE.content, hero: { ...SITE.content.hero, tagline: 'Since 1999' } } }, 2),
+      shown: () => [colour().value, (s.field('hero-tagline') as HTMLElement & { value?: string }).value],
+      typed: ['#12zz', 'Since 1999'],
+    };
   });
 });

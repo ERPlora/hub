@@ -946,7 +946,8 @@ Actor: responsable, asistente
 Pantalla: Servicios (Editando servicio)
 Pasos:
 1. En «Profesionales que lo hacen», cambia los «Minutos (opcional)» o el precio propio («Precio (EUR,
-   opcional)» en España) de una persona y pulsa **Guardar**.
+   opcional)» en España) de una persona y pulsa **Guardar**. Lo que se cambia mientras se guarda se
+   queda como se escribió, sin guardar.
 2. Pulsa «Hacerlo su servicio principal»: sale «Servicio principal» (uno por persona, el anterior deja
    de serlo).
 3. Apaga «Lo hace» para que deje de hacerlo sin quitarla, o pulsa «Quitar».

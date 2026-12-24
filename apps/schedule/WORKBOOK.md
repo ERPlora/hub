@@ -364,7 +364,8 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Ajustes
 Pasos:
 1. En **Ajustes**, elige en **Semana empieza** Lunes o Domingo.
-2. Pulsa **Guardar**.
+2. Pulsa **Guardar**, que se enciende al cambiar algo. Si se elige otro día mientras se guarda, se queda elegido, sin
+   guardar hasta el siguiente **Guardar**.
 3. La tabla de **Horario** abre por el día elegido.
 4. Pedido al asistente, su tarjeta dice el día por su nombre («La semana empieza: Lunes»), nunca su número.
 Entra: el día de inicio (la pantalla ofrece lunes o domingo; el servidor acepta de 1, lunes, a 7,

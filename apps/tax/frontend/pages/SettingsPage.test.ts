@@ -8,6 +8,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountTax } from '../__tests__/mount-tax';
 import SettingsPage from './SettingsPage.vue';
 
@@ -112,6 +113,22 @@ describe('SettingsPage', () => {
     await s.choose('');
     await s.save();
     expect(s.sent().filter((c) => c.path === '/api/tax/settings').at(-1)!.body).toEqual({ region_code: null });
+  });
+
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    await s.choose('ES-CN');
+    const saved = { ...SETTINGS, region_code: 'ES-CN' };
+    return {
+      ...s,
+      answer: saved,
+      save: s.save,
+      type: () => s.choose('ES-CE'),
+      live: () => s.show(saved, 2),
+      shown: () => s.select().props('modelValue'),
+      typed: 'ES-CE',
+    };
   });
 
   it('a refused save says «The tax region could not be saved.» and paints the message under the picker', async () => {

@@ -7,6 +7,7 @@ import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
 import { mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
+import { emptyDocument } from '../lib/document';
 import { takeSaved } from '../lib/justSaved';
 import NewFlowPage from './NewFlowPage.vue';
 
@@ -67,9 +68,9 @@ describe('NewFlowPage', () => {
   it('once saved, the address is the automation’s', async () => {
     const m = await setup('/flow/automations/new');
     await settle();
-    m.wrapper.findComponent(FlowEditor).vm.$emit('saved', { id: 'f9' } as FlowOut);
+    m.wrapper.findComponent(FlowEditor).vm.$emit('saved', { id: 'f9' } as FlowOut, () => ({ ...emptyDocument(), name: 'Typed meanwhile' }));
     await settle();
     expect(m.router.currentRoute.value.fullPath).toBe('/flow/automations/f9');
-    expect(takeSaved('f9')).toBe(true);
+    expect(takeSaved('f9')?.written?.name).toBe('Typed meanwhile');
   });
 });

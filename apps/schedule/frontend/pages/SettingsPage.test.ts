@@ -6,13 +6,14 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { EMPLOYEE, errorFrame, flush, ionValue, type MountOptions, mountSchedule, settle } from '../__tests__/mount-schedule';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'schedule.settings.get';
 const SETTINGS = { week_starts_on: 1, hours_confirmed: false, timezone: 'Europe/Madrid' };
 
-type Control = HTMLElement & { value?: unknown; label?: string; disabled?: boolean };
+type Control = HTMLElement & { value?: unknown; label?: string; disabled?: boolean; errorText?: string };
 
 async function setup(options: MountOptions = {}) {
   const m = await mountSchedule(SettingsPage, { path: '/schedule/settings', ...options });
@@ -46,10 +47,26 @@ describe('SettingsPage', () => {
     await s.show(SETTINGS);
     s.answer(200, { ...SETTINGS, week_starts_on: 7 });
     await ionValue(s.control(), 7);
-    await s.find('schedule-settings-submit').trigger('click');
+    await s.find('schedule-settings-save').trigger('click');
     await settle();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/schedule/settings', query: {}, body: { week_starts_on: 7 } }]);
     expect(s.find('schedule-settings-saved').text()).toBe('Saved');
+  });
+
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    await ionValue(s.control(), 7);
+    const saved = { ...SETTINGS, week_starts_on: 7 };
+    return {
+      ...s,
+      answer: saved,
+      save: () => s.find('schedule-settings-save').trigger('click'),
+      type: () => ionValue(s.control(), 1),
+      live: () => s.result(OP, saved, {}, 2),
+      shown: () => [s.control().value, s.find('schedule-settings-saved').exists()],
+      typed: [1, false],
+    };
   });
 
   it('a refused save is said, and what was chosen stays', async () => {
@@ -57,12 +74,12 @@ describe('SettingsPage', () => {
     await s.show(SETTINGS);
     s.answer(422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { week_starts_on: 'Ensure this value is less than or equal to 7.' } } });
     await ionValue(s.control(), 7);
-    await s.find('schedule-settings-submit').trigger('click');
+    await s.find('schedule-settings-save').trigger('click');
     await settle();
-    expect(s.find('schedule-settings-save-error').text()).toContain('Ensure this value is less than or equal to 7.');
+    expect(s.control().errorText).toBe('Ensure this value is less than or equal to 7.');
     expect(s.control().value).toBe(7);
     await ionValue(s.control(), 1);
-    expect(s.find('schedule-settings-save-error').exists()).toBe(false);
+    expect(s.control().errorText || '').toBe('');
   });
 
   it('a failure to read says so with «Retry», and no value to save', async () => {
@@ -78,7 +95,7 @@ describe('SettingsPage', () => {
     const s = await setup({ session: EMPLOYEE });
     await s.show(SETTINGS);
     expect(s.control().disabled).toBe(true);
-    expect(s.find('schedule-settings-submit').exists()).toBe(false);
+    expect(s.find('schedule-settings-save').exists()).toBe(false);
     expect(s.wrapper.findAllComponents(InlineFeedback)).toHaveLength(0);
   });
 
@@ -87,6 +104,6 @@ describe('SettingsPage', () => {
     await s.show(SETTINGS);
     expect(s.find('schedule-settings-timezone').text()).toContain('Zona horaria del negocio');
     expect(s.control().label).toBe('Semana empieza');
-    expect(s.find('schedule-settings-submit').text()).toBe('Guardar');
+    expect(s.find('schedule-settings-save').text()).toBe('Guardar');
   });
 });
