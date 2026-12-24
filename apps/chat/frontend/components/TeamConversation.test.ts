@@ -230,6 +230,7 @@ describe('TeamConversation', () => {
     await ionValue(s.inDoc('chat-team-status'), 'closed');
     await settle();
     expect(s.text('chat-team-status-error')).toBe('The chat is not reachable.');
+    expect((s.inDoc('chat-team-status') as HTMLElement & { value?: string }).value).toBe('open');
   });
 
   it('says «Blocked» beside the email of a blocked visitor (CHAT-F22)', async () => {
