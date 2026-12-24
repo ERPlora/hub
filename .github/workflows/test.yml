@@ -9,7 +9,8 @@ name: test
 # server's own files, and screens on one that changes no interface, as on main, pre and the merge queue. The job `test`
 # waits for them all: called as the job `test`, its check is "test / test", the one main and pre require.
 # Every job but python, smoke and screens asks for ubuntu-latest, a label GitHub's machines and ERPlora's self-hosted
-# runners both carry: whichever is free first takes it, and without the self-hosted runners everything runs on GitHub's
+# runners both carry: whichever is free first takes it, and without the self-hosted runners everything runs on GitHub's.
+# python asks for the big self-hosted runners in the merge queue and for GitHub's machines everywhere else
 # (tests/test_ci_runners.py).
 
 on:
@@ -34,10 +35,10 @@ permissions:
 
 jobs:
   # Which tests python runs and in how many shards: the whole suite, or for a branch whose changes stay inside the apps'
-  # folders, its own test modules and the few files only some tests read (the size allow list, the e2e specs, the
-  # WORKBOOKs), the tests of those apps and of the apps that depend on them, those test modules and the tests that read
-  # those files, in the whole suite's shards (no more than the test files chosen). Anything it cannot work out runs the
-  # whole suite, with a warning in the log.
+  # folders, its own test modules, the frontend outside the apps and the few files only some tests read (the size allow
+  # list, the e2e specs, the WORKBOOKs, the QA journeys), the tests of those apps and of the apps that depend on them,
+  # those test modules and the tests that read those files or name the frontend, in the whole suite's shards (no more
+  # than the test files chosen). Anything it cannot work out runs the whole suite, with a warning in the log.
   # And whether frontend, vitest and smoke run: not on a branch that changes only the server's own files, which the frontend
   # never reads; the merge queue, main and pre give no base, so they run them. And the groups of apps whose screens the text
   # walk measures (scripts/affected_screens.py): none without a base.
@@ -76,8 +77,12 @@ jobs:
   # needs them all.
   python:
     needs: [select]
-    # Only on GitHub's machines: a shard reaches 10 GB, more than a self-hosted runner gives a job.
-    runs-on: ubuntu-24.04
+    # A shard reaches 10 GB, more than a small self-hosted runner gives a job. The merge queue's shards ask for the big
+    # self-hosted runners, which only they ask for: landing goes one entry after another, and its shards no longer wait
+    # behind every branch's for one of GitHub's 20 jobs at a time. Every other run's shards stay on GitHub's machines.
+    # Without a big runner free the merge queue's wait; the repository variable BIG_RUNNERS set to off sends them back
+    # to GitHub's machines.
+    runs-on: ${{ github.event_name == 'merge_group' && vars.BIG_RUNNERS != 'off' && fromJSON('["self-hosted", "erplora-big"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -233,16 +238,21 @@ jobs:
           cache-dependency-glob: uv.lock
       - run: uv sync --locked
       # tests/e2e/saas-names.ts checks the scripts the e2e runs inside the SaaS, as the real-provider seed, against the
-      # SaaS of main, cloned beside the Hub (../saas) as in the erplora-next tree: with its live submodule, the .env of a
+      # SaaS of main, cloned beside the Hub (../saas) as in the erplora-next tree: with live, the .env of a
       # new checkout and its dependencies.
       - name: The SaaS beside the Hub
         env:
           SSH_KEY: ${{ secrets.SAAS_READ_KEY }}
         run: bash .github/scripts/clone-repo.sh ERPlora/saas ../saas
-      # The SaaS's own setup; its submodules are public and come over HTTPS.
+      # live, at the commit the SaaS records for its submodule. It is public and goes as the job's token.
+      - name: The SaaS's live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          live="$(git -C ../saas rev-parse HEAD:packages/live)"
+          bash .github/scripts/clone-repo.sh "ERPlora/live@$live" ../saas/packages/live
       - name: The SaaS's dependencies
         run: |
-          git -C ../saas submodule update --init --depth 1 packages/live
           cp ../saas/.env.example ../saas/.env
           uv sync --locked --directory ../saas
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -314,6 +324,7 @@ jobs:
       - name: The browser smoke
         env:
           NIGHTLY_DIR: ${{ runner.temp }}/hub-smoke-e2e
+          GH_TOKEN: ${{ github.token }}
         run: >-
           bash .github/scripts/smoke-e2e.sh
           --spec tests/e2e/login-and-shell.spec.ts
@@ -385,6 +396,7 @@ jobs:
       - name: The texts and the numbers of the screens of these apps
         env:
           NIGHTLY_DIR: ${{ runner.temp }}/hub-screens-e2e
+          GH_TOKEN: ${{ github.token }}
           NIGHTLY_HUB_REF: ${{ github.sha }}
           NIGHTLY_GREP: "@screens"
           NIGHTLY_MAX_MINUTES: "25"

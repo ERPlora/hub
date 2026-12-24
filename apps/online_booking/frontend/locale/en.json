@@ -131,7 +131,14 @@
       "noCancel": "It can no longer be cancelled online.",
       "again": "Book another",
       "policy": "Cancellation policy",
-      "minutes": "{n} min"
+      "minutes": "{n} min",
+      "missing": {
+        "service": "Choose a service.",
+        "time": "Choose a day and a free time.",
+        "name": "Write your name.",
+        "phone": "Write your mobile.",
+        "email": "Write your email."
+      }
     },
     "door": {
       "title": "Book online",

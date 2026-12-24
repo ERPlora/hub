@@ -153,9 +153,9 @@ Cada mesa tiene su forma (redonda, cuadrada o rectangular) y sillas según su af
 los comensales sentados. Se dibujan doce sillas como mucho: con más aforo, las llenas se reparten en
 proporción, y la cifra exacta siempre va escrita. Dentro de la mesa van su número en grande y un dato: el
 tiempo que lleva ocupada («1:08»), la hora en una reservada o el estado en las demás. Debajo, el estado
-escrito con su icono, los comensales («3/4 pax») o el aforo, y el nombre y la hora de la reserva
-(«Ana · 21:00»; «Cliente borrado» si se borraron los datos de esa clienta). Quién atiende una mesa
-ocupada se ve en su ventana.
+escrito con su icono, los comensales («3/4 pax») o el aforo, y el nombre de la reserva, con su hora si no
+va ya dentro («Ana · 21:00»; «Cliente borrado» si se borraron los datos de esa clienta). Una mesa ocupada
+dice solo la hora de su próxima reserva; de quién es y quién atiende la mesa se ven en su ventana.
 
 El color de cada mesa dice su estado:
 
@@ -184,7 +184,7 @@ sienta, cobra, mueve o edita una mesa. Tiene dos modos:
     del 1 al 8 que sientan de un toque, el aviso «Supera el aforo de la mesa (4)» y «Sentar N»), y el
     cliente opcional («Asignar cliente»). Con el ajuste de comensales apagado, «Sentar» sienta con el
     aforo (o los comensales de la reserva).
-  - ocupada: comensales, desde cuándo, quién atiende, el cliente de la cuenta (asignar o quitar) y
+  - ocupada: su próxima reserva, si la tiene, comensales, desde cuándo, quién atiende, el cliente de la cuenta (asignar o quitar) y
     las acciones **Transferir**, **Fusionar**, **Dividir cuenta**, **Comensales**, **Quitar mesa** y
     **Cerrar mesa**. Con dos cuentas en la mesa, se elige primero cuál («Cuenta 1», «Cuenta 2»).
   - bloqueada: «Mesa fuera de servicio: no se puede sentar hasta que se desbloquee.».
@@ -342,7 +342,7 @@ Pasos:
    zona no se guarda como su descripción. La descripción solo va si se pide («con la descripción…»).
 Entra: el nombre, la descripción, el color y el orden.
 Sale: la zona (avisa: `table.zone.created`).
-Si falla: sin nombre, el botón no se activa. Un nombre que ya tiene otra zona: «Ya hay una zona con
+Si falla: sin nombre, el botón marca el campo y no crea nada. Un nombre que ya tiene otra zona: «Ya hay una zona con
 ese nombre.». El motivo de un campo sale debajo de él y se quita en cuanto se corrige ese campo. Un
 empleado no ve el «+»; si lo pide por la API, se rechaza por permiso.
 Implicados: TABLE-F06, TABLE-F09
@@ -359,7 +359,7 @@ Pasos:
 2. En **Plano de sala → Editar plano**, elige la zona y pulsa «+».
 3. En «Número de mesa» escribe el número o nombre (S1, Terraza A) o déjalo vacío: «Se numera sola»
    con el primer número libre de esa zona.
-4. Pulsa «Añadir mesa» (apagado mientras no haya ninguna zona).
+4. Pulsa «Añadir mesa» (sin ninguna zona, la ventana dice que añadas una primero).
 5. La mesa aparece en la zona, en el primer hueco libre, cuadrada, para 4 y Disponible.
 6. Otra forma: en **Mesas → Mesas**, «+» con Número, Aforo, Ancho y Alto (vacíos, «Estándar»: la mesa
    de siempre, 72 × 72) y Zona y «Añadir mesa»; también nace en el primer hueco libre de su zona, del
@@ -515,7 +515,7 @@ Pasos:
 3. Una mesa ocupada enseña el tiempo («0:35») y los comensales («3/4 pax»); una compacta, el arco del tiempo
    y, si cabe, el tiempo. El tiempo avanza solo y, al pasar los avisos de los Ajustes, solo cambian de color el
    tiempo y su arco. Una mesa con reserva hoy, o en la primera hora tras la medianoche, dice
-   el nombre y la hora. Quién la atiende se ve en su ventana: quien atiende su cuenta en Ventas (el chip
+   el nombre y la hora; si está ocupada, solo la hora, y de quién es se ve en su ventana. Quién la atiende se ve en su ventana: quien atiende su cuenta en Ventas (el chip
    «Atiende» del TPV) o, si nadie lo ha cambiado, quien la sentó, por su nombre o, si no tiene ninguno,
    por lo que va antes de la @ de su correo, nunca el correo entero.
 4. El plano cambia solo cuando alguien sienta, traslada, junta, divide, cobra o anula, y cuando llega o se decide
@@ -550,10 +550,12 @@ Sale: la cuenta de mesa abierta con sus comensales, la hora y el camarero (avisa
 `table.session.opened`); su cuenta en Ventas (avisa: `sale.order.opened`), con su cliente si lo hay
 (avisa: `customer.order.linked`); las retenciones que ya pintaban la mesa Reservada, gastadas según de quién
 es el grupo (TABLE-F28).
-Si falla: si otro dispositivo la acaba de ocupar, «Otro dispositivo acaba de ocupar esa mesa. Se ha
-actualizado el plano.» y la mesa no se sienta. **Dos camareros que sientan la misma mesa a la vez
-dejan una sola cuenta**: el segundo recibe ese mismo aviso. Una mesa bloqueada, desactivada o borrada
-no se sienta. Sentar se hace en la sala, con el grupo delante: una automatización no puede hacerlo.
+Si falla: la mesa no se sienta y el aviso dice por qué, con las mismas palabras en el plano, en el
+asistente y en la API. Si ya está ocupada, «Ocupada: ya hay una cuenta en esta mesa.»: **dos camareros
+que sientan la misma mesa a la vez dejan una sola cuenta** y el segundo recibe ese aviso. Si está
+bloqueada, «Mesa fuera de servicio: no se puede sentar hasta que se desbloquee.». Si está desactivada, o
+lo está su zona, «Esa mesa ya no está en uso: está desactivada, o lo está su zona.». Una mesa borrada, «Esa
+mesa no existe en este negocio.». Sentar se hace en la sala, con el grupo delante: una automatización no puede hacerlo.
 Implicados: TABLE-F08, TABLE-F28, TABLE-F32, SALE-F19, FLOW-F12, BASE-F119
 
 ### TABLE-F11 Volver a una mesa ocupada para pedir más o cobrarla
@@ -653,8 +655,8 @@ Pasos:
 Entra: la cuenta de origen y la mesa de destino.
 Sale: la cuenta de origen «Trasladada» y una cuenta de mesa nueva en el destino con la misma cuenta
 de Ventas (avisa: `table.session.transferred`).
-Si falla: «Otro dispositivo acaba de ocupar esa mesa. Se ha actualizado el plano.» si el destino ya no
-está libre; «Esa cuenta no está abierta…» si otro ya la movió.
+Si falla: si el destino está ocupado, bloqueado o desactivado, el mismo aviso que al sentar un grupo en
+él; «Esa cuenta no está abierta…» si otro ya la movió.
 Implicados: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Juntar las cuentas de dos mesas ocupadas (fusionar)
@@ -1240,7 +1242,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   estado por el reloj (cada 30 s) y, cuando lo cambia, vuelve a pedir el plano al servidor.
 - **Concurrencia**: sentar, trasladar, volver a sentar y dividir bloquean la fila de la mesa
   (`select_for_update`) antes de comprobar que sigue libre; dos camareros sobre la misma mesa van en
-  fila y el segundo recibe `table.table_not_available`. Fusionar bloquea las dos mesas en orden de id
+  fila y el segundo recibe `table.table_not_available`, el mismo
+  código para una mesa ocupada, bloqueada o desactivada: el motivo va en el mensaje. Fusionar bloquea las dos mesas en orden de id
   (sin interbloqueos). Cerrar, comensales, aparcar y borrar bloquean la cuenta de mesa. Traer una
   cuenta de Ventas a una mesa bloquea antes esa cuenta (dos mesas a la vez: la segunda recibe
   `table.order_elsewhere`); dos zonas con el mismo nombre a la vez dan 409 `table.zone_name_taken`, y

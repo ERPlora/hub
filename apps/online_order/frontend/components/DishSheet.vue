@@ -5,7 +5,7 @@
 // menu's as the page shows it, and the server prices the order again. A dish sold by a measure says what its price is
 // for («€32.00 / kg») and its quantity is typed in its unit, as the till sells it (0.5 kg). In a set menu, a dish picked
 // whose product has options asks them right under its course, with the till's rules (SALE-F42): «Add» waits for them too.
-import { AllergenRow, FormModal, formatMoney, InlineFeedback, type Money, QuantityStepper } from '@erplora/ui/components';
+import { AllergenRow, formatMoney, FormModal, InlineFeedback, missingOf, type Money, QuantityStepper } from '@erplora/ui/components';
 import { IonButton, IonImg, IonInput, IonItem, IonLabel, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -91,12 +91,12 @@ watch(dishes, (picked) => {
   const kept = new Set(picked.map((dish) => dish.id));
   dishChoices.value = Object.fromEntries(Object.entries(dishChoices.value).filter(([id]) => kept.has(id)));
 });
-const dishesReady = computed(
-  () => dishes.value.every((dish) => groupsOf(dish.product_id)) && !dishShort(dishes.value, dishOptions.value),
-);
-
-const ready = computed(
-  () => !props.loading && !props.error && !missingGroup(props.groups, choice.value) && dishesReady.value,
+/** The dish and the options of what was picked in it have been read. */
+const ready = computed(() => !props.loading && !props.error && dishes.value.every((dish) => groupsOf(dish.product_id)));
+/** The first group still short of its minimum, the dish's own or one of a dish picked in it. */
+const short = computed(() => props.groups.find((group) => group === missingGroup(props.groups, choice.value)) ?? dishShort(dishes.value, dishOptions.value)?.group);
+const missing = computed(() =>
+  missingOf({ options: !short.value }, { options: t('online_order.order.choose', { name: short.value?.name ?? '' }) }),
 );
 const measured = computed(() => props.dish.unit !== PORTION_UNIT);
 const price = computed(() =>
@@ -138,6 +138,7 @@ function add(): void {
     v-model:open="open"
     :title="dish.name"
     :submit-label="t('online_order.order.add', { price: formatMoney(price, locale, money) })"
+    :missing="missing"
     :submit-disabled="!ready"
     size="md"
     testid="oo-menu-sheet"

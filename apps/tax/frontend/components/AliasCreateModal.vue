@@ -3,10 +3,10 @@
 // meet), the Category in a Combo searching the server among all the business's and the Origin («Learned» to
 // begin with), in a dialog (the old table's create panel). The server keeps the alias lowercase with
 // single spaces and refuses a repeated one under Alias; the dialog closes when it is saved.
-import { Combo, type ComboOption, FormModal } from '@erplora/ui/components';
+import { Combo, type ComboOption, FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -25,7 +25,6 @@ const { run, error, pending } = useCommand('tax.alias.create');
 const category = ref<ComboOption | null>(null);
 const searchCategories = categoryCombo(useLiveClient());
 
-const complete = computed(() => form.value.alias.trim() !== '' && form.value.category !== '');
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 function set<K extends keyof ReturnType<typeof blank>>(field: K, value: unknown): void {
@@ -69,7 +68,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-alias-form', form, open);
     :submit-label="$t('tax.add')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!complete"
+    :missing="missingOf({ alias: form.alias, tax_category_key: form.category })"
     @submit="save"
     @cancel="cancel"
   >

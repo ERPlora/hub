@@ -10,6 +10,7 @@ from django.utils import translation
 from live.errors import Conflict, OperationError, PermissionDenied
 
 from apps.invoice.models import Invoice, InvoiceSeries
+from apps.invoice.services.numbering import NUMBER_TAKEN
 from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
 from apps.invoice.tests.test_services import MADRID, at, events, manual
 
@@ -123,6 +124,8 @@ def test_a_number_that_exists_in_the_series_is_refused_and_the_counter_does_not_
     with pytest.raises(Conflict) as refused:
         manual()
     assert refused.value.code == "invoice.number_taken"
+    said = refused.value.message
+    assert (said.template, said.params) == (NUMBER_TAKEN, {"number": "F-1", "code": "FACT"})
     assert InvoiceSeries.objects.get(code="FACT", year=2027).current_number == 0
 
 

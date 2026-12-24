@@ -902,7 +902,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:141f6d120015 -->
+<!-- from WORKBOOK.md sha256:856e38fc4f31 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -959,8 +959,8 @@ party it is: `reservation_id` or `walk_in`; `.restore`) or releases
 (`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`);
 Online orders accepts or rejects the order (`online_order.order.accept`, `.reject`), also with the
 session of whoever serves.
-If it fails: Tables' refusal inside the window, in its words ("Another device has just taken that
-table…", "That check is already at table N."…; after "Whose party is it?", the question closes and the
+If it fails: Tables' refusal inside the window, in its words ("Occupied: another check is at this
+table.", "Table out of service…", "That check is already at table N."…; after "Whose party is it?", the question closes and the
 refusal stays in "Choose table" to tap another), and Online orders' in the order's window ("This order
 has already been decided.", the table out of service, a dish no longer sold); a failure with no words
 says "The order could not be decided.". If the tables or the zones cannot be read, "The tables
@@ -1487,7 +1487,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:da7f48bbb942 -->
+<!-- from WORKBOOK.md sha256:947f688acd80 -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1511,7 +1511,8 @@ business, not per device.
 If it fails: "Could not save settings." and, if the refusal is of a field, its reason under it. As in the
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
-change. Without permission, the fields are locked, there is no "Save" and "You do not have permission to
+change. With the largest discount empty, **Save** saves nothing and marks it ("Fill in this field.").
+Without permission, the fields are locked, there is no "Save" and "You do not have permission to
 change these settings. Ask an administrator if you need to." shows. If every payment method the POS
 offers is turned off, it goes back to accepting them all: "Online payment", which is not one of them, does not count as
 a method turned on.

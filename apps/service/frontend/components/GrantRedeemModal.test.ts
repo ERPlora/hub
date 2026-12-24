@@ -14,6 +14,7 @@ import { pkg } from '../__tests__/package';
 import type { RedeemCheckOut } from '../operations/grant_checks';
 import type { GrantOut } from '../operations/grants';
 import type { PackageOut } from '../operations/packages';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import GrantRedeemModal from './GrantRedeemModal.vue';
 
 const CHECK = '/api/service/grants/redeem_check';
@@ -93,7 +94,7 @@ describe('GrantRedeemModal', () => {
   it('a voucher of several services asks which one, and checks the one chosen', async () => {
     const s = await setup({ pkg: TWO_SERVICES });
     expect(s.el('service-grant-redeem-service').value).toBe('');
-    expect(s.el('service-grant-redeem-submit').disabled).toBe(true);
+    expect(await markedOnPress(s.el('service-grant-redeem-submit'))).toEqual(['service_id']);
     expect(s.checks().map((call) => call.query)).toEqual([{ id: 'g1' }]);
     await ionValue(s.el('service-grant-redeem-service'), 's2');
     await settle();

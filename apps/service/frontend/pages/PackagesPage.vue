@@ -253,13 +253,16 @@ function onRowClick(row: PackageOut): void {
       v-model:open="formOpen"
       :pkg="editing"
     />
+    <!-- One sheet per package: while it loads its own rows it never shows the package opened before. -->
     <GrantsSheet
       v-if="salesOf"
+      :key="salesOf.id"
       v-model:open="salesOpen"
       :pkg="salesOf"
     />
     <MovementsSheet
       v-if="movementsOf"
+      :key="movementsOf.id"
       v-model:open="movementsOpen"
       :pkg="movementsOf"
     />

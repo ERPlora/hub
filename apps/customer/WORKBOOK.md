@@ -239,7 +239,7 @@ Pasos:
    «Dirección», «Ciudad», «Código postal», «País», «Foto» (su dirección), «Cumpleaños»,
    «Aniversario», «Origen» («En el local» de entrada), «Etapa» («Contacto» de entrada), «Canal
    preferido» («Ninguno» de entrada) y «Notas internas».
-3. Solo el nombre es obligatorio: hasta que no lo hay, **Guardar** no se puede pulsar.
+3. Solo el nombre es obligatorio: si falta al pulsar **Guardar**, el campo sale marcado con «Rellena este campo.».
 4. Pulsa **Guardar**: el panel se cierra y la ficha aparece en la lista; las cifras se recalculan.
 Entra: lo que se teclea. El país se guarda con su código de dos letras (`ES`, `FR`). El teléfono se
 guarda en formato internacional (`+34` y las cifras seguidas, CUSTOMER-F11); el email y el NIF, sin los
@@ -326,7 +326,7 @@ Sale: la ficha y sus campos guardados en una sola escritura, y el aviso de ficha
 (`customer.customer.updated`), que escucha WhatsApp para unir conversaciones de un teléfono recién
 corregido. Guardar sin cambiar nada no avisa a nadie. El consentimiento queda anotado con la
 dirección para la que se dio: cambiar el teléfono o el email no lo traslada (CUSTOMER-F14).
-Si falla: un campo obligatorio vacío («Este campo es obligatorio.»), un valor que no encaja con su
+Si falla: sin nombre, **Guardar** no guarda: marca «Nombre» («Rellena este campo.») y lo lleva a la vista. Un campo obligatorio vacío («Este campo es obligatorio.»), un valor que no encaja con su
 tipo («Introduce un número.» si se escribe «tres» en un número, «Elige una de las opciones.»), un
 campo que ya no existe o un teléfono que no es de su país rechazan TODO el guardado:
 el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. La casilla «Activo»
@@ -662,7 +662,7 @@ Pasos:
 Entra: nombre y teléfono.
 Sale: la ficha con origen «En el local», el teléfono en E.164, el aviso de ficha creada y la venta
 con cliente.
-Si falla: sin nombre no se puede pulsar; un teléfono que no es de su país sale dentro del formulario;
+Si falla: sin nombre, el botón no crea nada y marca «Nombre» («Rellena este campo.»); un teléfono que no es de su país sale dentro del formulario;
 si no se puede consultar quién tiene ese teléfono, o quien la crea no ve el contacto de los clientes (BASE-F119),
 la ficha se crea sin preguntar (la venta no se bloquea; si era la misma persona se juntan con CUSTOMER-F13).
 Implicados: SALE-F05, WHATSAPP_INBOX-F04

@@ -49,6 +49,7 @@ jobs:
       - name: This job's share of the specs
         env:
           NIGHTLY_DIR: ${{ runner.temp }}/hub-nightly-e2e
+          GH_TOKEN: ${{ github.token }}
           NIGHTLY_HUB_REF: ${{ github.sha }}
           NIGHTLY_MAX_MINUTES: "120"
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}

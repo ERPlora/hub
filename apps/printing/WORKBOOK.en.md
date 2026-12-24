@@ -202,14 +202,15 @@ printer cut off halfway and nobody knows whether the paper came out) waits for s
 one of the two.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:61e062b99788 -->
+<!-- from WORKBOOK.md sha256:1f4481bf7569 -->
 Menu **Printing → Queue**. Title "Print queue". The table of jobs, from the most recent to the
 oldest, 50 per page: Document ("Receipt T-000123", or "Receipt · 14/10/26 23:05" if it carries no number),
 Role, Printer, Status ("Pending", "Sent", "Printed", "Failed", "Unknown: check the paper", "Cancelled"), Attempts,
 Asked on
 and Detail ("Last error: …", "No answer from the device", "Cancelled by Ana · Reason: …", "Sent again
-by Ana"); on the phone the document, its status and when it was asked show, and the rest shows when the row opens,
-each value with its name before it ("Role Receipt", "Attempts 1"). Filters by status,
+by Ana"); on the phone the document and its status show, and the rest shows when the row opens, each value with its
+name before it ("Asked on Dec 23, 2026, 9:04 PM", "Role Receipt", "Attempts 1"); with more room, the first to come back
+to the table is when it was asked. Filters by status,
 role and printer (the status one offers "Unknown: check the paper" too), and a search by document number. If the
 list has any "Unknown" job, a notice above it says "Nobody knows whether it came out: check the printer, then try it
 again or cancel it.". Whoever may
@@ -815,9 +816,9 @@ anybody could pretend to be the till.
 Involved: PRINTING-F03, PRINTING-F05, PRINTING-F07, PRINTING-F14, PRINTING-F21, PRINTING-F22, BASE-F57
 
 ### PRINTING-F19 See the state of a printer
-<!-- from WORKBOOK.md sha256:51b3bb8a3a82 -->
+<!-- from WORKBOOK.md sha256:bbcbb9379453 -->
 Status: done
-Actor: administrator, manager, employee
+Actor: administrator, manager; the employee, from the assistant
 Screen: Printers
 Steps:
 1. The "Status" column of each printer says "Ready", "Waiting", "With errors" or "Inactive", with
@@ -924,9 +925,9 @@ Involved: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, 
 PRINTING-F18, PRINTING-F26
 
 ### PRINTING-F23 Test the drawer of a printer
-<!-- from WORKBOOK.md sha256:51a7fcc6641c -->
+<!-- from WORKBOOK.md sha256:1558b16effb2 -->
 Status: done
-Actor: administrator, manager, employee
+Actor: administrator, manager; the employee, from the assistant
 Screen: Printers, Assistant
 Steps:
 1. Press "Test the drawer" on the row of the receipt printer the drawer is connected to, or ask the assistant ("test

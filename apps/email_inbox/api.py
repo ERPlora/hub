@@ -96,13 +96,22 @@ async def agent_list(request, params: Query[EmailAgentListIn]):
 # Sending
 
 
-@bind(router, "email_inbox.message.send", "/email_inbox/messages/send", status=201)
+@bind(
+    router, "email_inbox.message.send", "/email_inbox/messages/send", status=201,
+    description="Sends an email from one of the business's accounts: a reply in a conversation (conversation_id) or a "
+    "new email (account_id, with its recipients and subject), with its files. It really goes out, once per send_key: "
+    "the same key on a retry never sends twice.",
+)
 @decorate_view(accept_body_up_to(MAX_SEND_BODY))
 async def message_send(request, data: SendIn):
     return await run_operation(request, services.sending.send_message, data)
 
 
-@bind(router, "email_inbox.message.retry", "/email_inbox/messages/retry")
+@bind(
+    router, "email_inbox.message.retry", "/email_inbox/messages/retry",
+    description="Sends again an email sent from the Hub that did not leave: it goes back to the queue. One that left, "
+    "or that did not start in the Hub, is refused.",
+)
 async def message_retry(request, data: RetryIn):
     return await run_operation(request, services.sending.retry_message, data)
 
@@ -120,12 +129,21 @@ async def message_move_back(request, data: MoveBackIn):
 # Conversations
 
 
-@bind(router, "email_inbox.conversation.list", "/email_inbox/conversations")
+@bind(
+    router, "email_inbox.conversation.list", "/email_inbox/conversations",
+    description="Lists the email conversations of the accounts one has access to, latest activity first: by account "
+    "and view (important or other), searched by contact, subject or text, filtered by status, assignment, unread, "
+    "customer card, awaiting a reply or received since a day.",
+)
 async def conversation_list(request, params: Query[ConversationListIn]):
     return await run_operation(request, queries.conversations.list_conversations, params)
 
 
-@bind(router, "email_inbox.conversation.detail", "/email_inbox/conversations/detail")
+@bind(
+    router, "email_inbox.conversation.detail", "/email_inbox/conversations/detail",
+    description="One email conversation, named by its id, its contact, its customer card or its subject: its account, "
+    "its customer card, who has it, its status and its view.",
+)
 async def conversation_detail(request, params: Query[ConversationRefIn]):
     return await run_operation(request, queries.conversations.conversation_detail, params)
 
@@ -155,7 +173,11 @@ async def conversation_link_customer(request, data: LinkCustomerIn):
     return await run_operation(request, services.conversations.link_customer, data)
 
 
-@bind(router, "email_inbox.message.list", "/email_inbox/messages")
+@bind(
+    router, "email_inbox.message.list", "/email_inbox/messages",
+    description="The emails of an email conversation (named by its id, contact or subject), newest first: who sent "
+    "each one, to whom and when, its text, its files, and whether each one sent from the Hub went out.",
+)
 async def message_list(request, params: Query[MessageListIn]):
     return await run_operation(request, queries.messages.list_messages, params)
 

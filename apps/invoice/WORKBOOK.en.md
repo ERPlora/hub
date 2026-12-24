@@ -165,10 +165,10 @@ Error when opening: "Invoice not found" or "The invoice could not be loaded"; if
 could not be loaded", the server's reason if it gives one, and "Retry".
 
 #### Send by email
-<!-- from WORKBOOK.md sha256:41c4e34d31e0 -->
+<!-- from WORKBOOK.md sha256:15d84e9df900 -->
 Window opened by "Send by email" on the detail. It has the drop-down "Send to", with the business's people who have an
 email ("Name · email"), whoever sends first and already chosen, and the note "Invoice … goes attached as a PDF to the
-person of the business you choose, who forwards it to the customer."; "Send" (grey while there is nobody to send it to)
+person of the business you choose, who forwards it to the customer."; "Send" (with nobody to send it to, it marks the field and sends nothing)
 and "Cancel". With some account of the Email inbox, "Send from" on top; once an account is chosen, "Send to" becomes the
 field "Customer's email", with the email on the customer's card already there (empty if it has none), which can be
 changed, and the note says which address the replies reach. On sending it closes and a notice says "Sending the invoice
@@ -192,11 +192,11 @@ type" (only outside Spain), "Tax ID" and "Address", all mandatory except the typ
 and "Cancel". On issuing, the window closes and the detail opens the new F3.
 
 #### Ask for the receipt's invoice (public page)
-<!-- from WORKBOOK.md sha256:1eb5eba4e55f -->
+<!-- from WORKBOOK.md sha256:8f60b7484dd9 -->
 The customer opens it, without an account, with their receipt's code (`/p/<business>/invoice/<code>`, INVOICE-F04).
 Title "Request your invoice". At the top, "Receipt {number}" with "Business", "Date" and "Total". Below,
 "Enter your tax details to get the full invoice for this receipt.", the same fields as in "Full invoice" without the
-customer search, and "Request full invoice", grey until the name, the tax ID and the address are there. On asking,
+customer search, and "Request full invoice"; if the name, the tax ID or the address is missing when it is pressed, each says so in its field. On asking,
 "Your invoice is ready." and "Invoice {number}" with "Issuer", "Issue date", "Customer" and "Customer tax ID", the
 lines and the totals as in the detail, and the icon-only button "Print / PDF", which prints the invoice in A4 with its VeriFactu QR; if
 they had already asked for it, opening it shows that same invoice with "You already requested this invoice. This is
@@ -403,9 +403,10 @@ at the POS already leaves its receipt or its invoice, so everything is here with
 everyone's invoices sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:5f4a2d0112b3 -->
+<!-- from WORKBOOK.md sha256:2906d361fd7d -->
 Menu **Invoicing → Income** (also from the Home's panel «Income in {month}»). On top, the period: «This month», «Last
-month», «Quarter» and «Year», and under it the days it counts («December 1 – 18, 2026»). In the row in colour,
+month», «Quarter» and «Year», which stays in the address (a reload or its link shows the same one), and under it the
+days it counts («December 1 – 18, 2026»). In the row in colour,
 «Income» (without VAT, with «12% vs November» and its arrow), «VAT charged» («Total with VAT …»), «Still to collect»
 («3 invoices, with VAT») and «Documents issued» («Average ticket …»). Below, «Income by month» for the last 12 months with
 the period's own highlighted, «By VAT rate» (taxable base) and «Best customers» (the five with the most income without
@@ -1505,7 +1506,7 @@ already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
 
 ### INVOICE-F33 Download a quote in PDF
-<!-- from WORKBOOK.md sha256:19e06762df50 -->
+<!-- from WORKBOOK.md sha256:b66788b14fa2 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1519,12 +1520,13 @@ Steps:
 3. It is an A4 with the layout of an invoice's PDF, with the logo and the colour of its template or, without templates,
    the business's logo and the usual colour: on top, the logo and the business with the name, the address and the tax ID of its
    fiscal details (without them, the business's name); on the right, "Quote", its number, its date and "Valid until";
-   below, "Customer" with their name and "Attention of"; the blocks and the rows in the order of the sheet: the items
+   below, "Customer" with their name, "Attention of" and, if the quote is linked to a card that has them, their address
+   and their tax ID; the blocks and the rows in the order of the sheet: the items
    with their quantity, their price without tax, their rate and their amount, the sections with their subtotal and the
    notes; the breakdown by rate, the taxable base and the total; its footnote; and each annex on a new page. It carries
    no QR and says "Invoice" nowhere.
 4. It comes out in the language of whoever downloads it, and it is downloaded in any status.
-In: the quote, its rows, its blocks and the issuer.
+In: the quote, its rows, its blocks, its customer's card and the issuer.
 Out: the file; the quote does not change and the file is not kept in the Hub. While it is being made, the button is called
 "Preparing…".
 If it fails: a notice says "The PDF could not be downloaded" and why, and it can be pressed again. If the server cannot
@@ -1533,7 +1535,7 @@ is downloaded and the sheet says why. One that does not exist, "Quote not found.
 Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134, INVOICE-F43
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:96eabc06402f -->
+<!-- from WORKBOOK.md sha256:9bc53dfd5f6c -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1560,7 +1562,7 @@ Out: an email and its line on the sheet. A draft becomes "Pending" when the send
 does not leave, and announces `invoice.quote.sent`; any other does not change. Announces `invoice.quote_email.requested`
 and, once it ends, `invoice.quote_email.sent` or `invoice.quote_email.failed`. If the same request is sent again after a
 network failure, the customer does not get it twice.
-If it fails: with nobody to send it to, "Send" stays grey; to the assistant or through the API, "Enter the email to send
+If it fails: with nobody to send it to, "Send" marks the field and sends nothing; to the assistant or through the API, "Enter the email to send
 the quote to.". A mistyped address shows under its field and nothing is sent, and from ERPlora's address one that is
 nobody's of the business is not either, as with an invoice.
 If what was written on the sheet cannot be saved, the window does not open and the sheet says why. If the email cannot
@@ -1917,13 +1919,13 @@ says «Nothing issued this month yet» and offers «New invoice» to whoever may
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
 ### INVOICE-F45 See the income report
-<!-- from WORKBOOK.md sha256:a378f468cbf8 -->
+<!-- from WORKBOOK.md sha256:1a67191e5e8c -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Income
 Steps:
 1. In **Invoicing → Income**, or from the Home's panel, choose the period: this month (by default), last month, the
-   quarter or the year.
+   quarter or the year. The period is in the address: a reload or its link shows the same one.
 2. See the days it counts, its income without VAT compared with the same stretch of the period before, the VAT charged
    with the total with VAT, what is still to be collected of its documents and how many documents were issued, with the
    average ticket.

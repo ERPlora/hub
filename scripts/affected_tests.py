@@ -7,9 +7,10 @@ through every app in between, and the ones whose files import any of those, beca
 helpers beyond what their app requires. Outside the apps, a test module runs itself, unless another file imports it as a
 helper, and a file only some tests read (READ_BY) runs those tests. A change to any app also runs the tests outside the
 apps whose own code, or a helper of a tests folder they import, walks every app at once (EVERY_APP), the checks that
-sweep every app's operations, models, routes or files. Any other change runs the whole suite, and so does a branch whose
-changes cannot be worked out, with a warning that says why. main, pre and the merge queue run the whole suite: they give
-no base.
+sweep every app's operations, models, routes or files. A change to the frontend outside the apps (FRONTEND), which
+pytest only reads as files, runs the tests whose own code, or a helper of a tests folder they import, names the frontend
+(NAMES_FRONTEND). Any other change runs the whole suite, and so does a branch whose changes cannot be worked out, with a
+warning that says why. main, pre and the merge queue run the whole suite: they give no base.
 
 The frontend jobs (lint, typecheck and the build in one, Vitest in shards) and the browser smoke run on every branch but
 one that changes only the server's own files (SERVER_ONLY), none of which the frontend reads (FRONTEND_READS); the merge
@@ -29,7 +30,7 @@ import json
 import re
 import subprocess
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 APPS = "apps"
@@ -69,7 +70,20 @@ READ_BY = (
     (re.compile(rf"(?:base|config|control|shared|tests)/(?:\w+/)*(?:{TEST_MODULE.pattern})"), (
         "tests/test_affected_tests.py",
     )),
+    # The QA journeys and their order, which the coverage of the flows and the assistant's QA report walk.
+    (re.compile(r"qa/(?:journeys/.+\.md|journey-order\.txt)"), (
+        "base/tests/test_qa_assistant.py", "tests/test_qa_coverage.py",
+    )),
 )
+#: The frontend outside the apps' folders, which pytest's tests only read as files: base's, the shell's but its
+#: generated/ (the server reads it, and builds it from its registries), @erplora/ui and ESLint's files.
+FRONTEND = re.compile(r"packages/ui|(?:base/)?frontend/(?!generated/).+|eslint[^/]*")
+#: How a test names the frontend in its strings: a frontend folder or a path under one, a file of the frontend,
+#: @erplora/ui, ESLint's files or git's list or search of the repository's files. Inside an app only @erplora/ui and
+#: base's frontend count: a frontend folder there is the app's own, which runs when the app changes. @erplora/ui by its
+#: two folders, packages and ui, counts everywhere.
+NAMES_FRONTEND = re.compile(r"(?:.+/)?frontend(?:/.*)?|.*packages/ui.*|.+\.(?:vue|tsx?|scss)|.*eslint.*|ls-files|grep")
+NAMES_SHARED_FRONTEND = re.compile(r".*(?:packages/ui|base/frontend).*")
 #: The server's own files besides its Python where pytest looks for tests: Django's catalogs and the WORKBOOKs.
 SERVER_ONLY = re.compile(r"(?:.+/)?locale/.+\.(?:po|mo)|(?:base|apps/\w+)/WORKBOOK(?:\.[a-z]{2})?\.md")
 #: The server's files the frontend jobs read all the same, by a pattern of their path, with the Vitest tests that read
@@ -87,6 +101,15 @@ FRONTEND_READS = (
 )
 FRONTEND_TITLE = "Frontend and browser smoke"
 Graph = dict[str, tuple[set[str], set[str]]]
+#: What a test's code is looked at for, from the module's path, its code and the names its imports bind.
+Reach = Callable[[str, list[ast.AST], dict[str, str]], bool]
+DEFINITION = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+#: The code of a module outside its functions and classes, which runs when anything is imported from it.
+MODULE_LEVEL = "*"
+#: A module of a tests folder as the selection reads it: each of its pieces (its functions and classes by name, and its
+#: module-level code), with whether its code, with what it names of the module, reaches what ``reach`` looks for and the
+#: names that code uses; and each name the module imports, with where it may come from (``imported``).
+Helper = tuple[dict[str, tuple[bool, set[str]]], dict[str, set[tuple[str, str]]]]
 
 
 class WholeSuite(Exception):
@@ -228,6 +251,7 @@ def walks_the_apps_folder(nodes: list[ast.AST]) -> bool:
     return named and any(isinstance(node, ast.Attribute) and node.attr in WALK for node in nodes)
 
 
+@functools.cache
 def parsed(source: str, filename: str) -> ast.Module:
     try:
         return ast.parse(source, filename=filename)
@@ -235,35 +259,37 @@ def parsed(source: str, filename: str) -> ast.Module:
         raise ValueError(f"{filename}: {error}") from error
 
 
-def reaches_every_app(nodes: list[ast.AST], names: dict[str, str]) -> bool:
+def walks_every_app(path: str, nodes: list[ast.AST], names: dict[str, str]) -> bool:
     """Whether code reads one of the collections of every app (EVERY_APP) or walks the apps' folder."""
     reached = {dotted(node, names) for node in nodes if isinstance(node, (ast.Name, ast.Attribute))} - {None}
     return (any(name == every or name.startswith(f"{every}.") for name in reached for every in EVERY_APP)
             or walks_the_apps_folder(nodes))
 
 
-def walks_every_app(source: str, filename: str) -> bool:
-    """Whether a module's own code walks every app at once."""
+def names_the_frontend(path: str, nodes: list[ast.AST], names: dict[str, str]) -> bool:
+    """Whether code names the frontend in its strings (NAMES_FRONTEND; inside an app, NAMES_SHARED_FRONTEND)."""
+    texts = {node.value for node in nodes if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+    pattern = NAMES_SHARED_FRONTEND if app_of(path) else NAMES_FRONTEND
+    return {"packages", "ui"} <= texts or any(pattern.fullmatch(text) for text in texts)
+
+
+def reaches(source: str, filename: str, reach: Reach) -> bool:
+    """Whether a module's own code reaches what ``reach`` looks for."""
     nodes = list(ast.walk(parsed(source, filename)))
-    return reaches_every_app(nodes, imported_names(nodes))
+    return reach(filename, nodes, imported_names(nodes))
 
 
-def with_its_constants(node: ast.AST, constants: dict[str, ast.AST]) -> list[ast.AST]:
-    """A definition's code, and that of the module's constants it names."""
-    own = list(ast.walk(node))
-    named = {child.id for child in own if isinstance(child, ast.Name)} & constants.keys()
-    return own + [child for name in sorted(named) for child in ast.walk(constants[name])]
-
-
-def walking_definitions(source: str, filename: str) -> set[str]:
-    """The functions and classes a module defines whose own code, with the module's constants it names, walks every app
-    at once, by name."""
-    tree = parsed(source, filename)
-    names = imported_names(list(ast.walk(tree)))
-    constants = {target.id: node.value for node in tree.body if isinstance(node, ast.Assign)
-                 for target in node.targets if isinstance(target, ast.Name)}
-    return {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-            and reaches_every_app(with_its_constants(node, constants), names)}
+def with_what_it_names(node: ast.AST, module: dict[str, ast.AST]) -> list[ast.AST]:
+    """A definition's code, and that of the module's constants, functions and classes it names, through any of them in
+    between."""
+    code, pending, seen = [], [node], {getattr(node, "name", None)}
+    while pending:
+        own = list(ast.walk(pending.pop()))
+        code += own
+        named = {child.id for child in own if isinstance(child, ast.Name)} & module.keys() - seen
+        seen |= named
+        pending += [module[name] for name in sorted(named)]
+    return code
 
 
 def imported_from(node: ast.ImportFrom, filename: str) -> list[Path]:
@@ -275,42 +301,100 @@ def imported_from(node: ast.ImportFrom, filename: str) -> list[Path]:
     return [Path(*parts), Path(filename).parent.joinpath(*parts)]
 
 
-def imports_a_walker(source: str, filename: str, walkers: dict[str, set[str]]) -> bool:
-    """Whether a module imports one of the ``walkers``, the definitions that walk every app of each module by its
-    path."""
-    for node in ast.walk(parsed(source, filename)):
+def imported(tree: ast.Module, filename: str) -> dict[str, set[tuple[str, str]]]:
+    """Each name a module's ``from ... import`` binds, with the modules it may come from, by path, and its name
+    there."""
+    bound = {}
+    for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module:
-            names = {alias.name for alias in node.names}
-            if any(names & walkers.get(f"{module}.py", set()) for module in imported_from(node, filename)):
-                return True
+            for alias in node.names:
+                sources = {(f"{module}.py", alias.name) for module in imported_from(node, filename)}
+                bound.setdefault(alias.asname or alias.name, set()).update(sources)
+    return bound
+
+
+def helper_of(source: str, filename: str, reach: Reach) -> Helper:
+    """A module of a tests folder as the selection reads it (``Helper``)."""
+    tree = parsed(source, filename)
+    names = imported_names(list(ast.walk(tree)))
+    definitions = {node.name: node for node in tree.body if isinstance(node, DEFINITION)}
+    module = {target.id: node.value for node in tree.body if isinstance(node, ast.Assign)
+              for target in node.targets if isinstance(target, ast.Name)} | definitions
+    pieces = definitions | {MODULE_LEVEL: ast.Module([node for node in tree.body if not isinstance(node, DEFINITION)])}
+    code = {name: with_what_it_names(node, module) for name, node in pieces.items()}
+    return ({name: (reach(filename, nodes, names), {node.id for node in nodes if isinstance(node, ast.Name)})
+             for name, nodes in code.items()}, imported(tree, filename))
+
+
+def through_imports(helper: Helper, reaching: dict[str, set[str]]) -> set[str]:
+    """The pieces of a helper that use a name it imports from a reaching piece of another helper, or that run one: its
+    module-level code runs the module-level code of every module it imports from."""
+    own, imports = helper
+    found = {bound for bound, sources in imports.items()
+             if any(name in reaching.get(path, ()) or MODULE_LEVEL in reaching.get(path, ()) for path, name in sources)}
+    runs = any(MODULE_LEVEL in reaching.get(path, ()) for sources in imports.values() for path, _ in sources)
+    return {name for name, (_, used) in own.items() if used & found} | ({MODULE_LEVEL} if runs else set())
+
+
+def reaching_pieces(helpers: dict[str, Helper]) -> dict[str, set[str]]:
+    """The pieces of each helper, by its path, that reach what ``reach`` looks for, by their own code or through what
+    they import from another helper."""
+    reaching = {path: {name for name, (hit, _) in own.items() if hit} for path, (own, _) in helpers.items()}
+    while more := {path: new for path, helper in helpers.items()
+                   if (new := through_imports(helper, reaching) - reaching[path])}:
+        for path, new in more.items():
+            reaching[path] |= new
+    return reaching
+
+
+def imports_one_of(source: str, filename: str, reaching: dict[str, set[str]]) -> bool:
+    """Whether a module imports one of the ``reaching`` pieces, or anything of a module whose module-level code
+    reaches."""
+    for sources in imported(parsed(source, filename), filename).values():
+        if any(name in reaching.get(path, ()) or MODULE_LEVEL in reaching.get(path, ()) for path, name in sources):
+            return True
     return False
 
 
-def every_app_tests(root: Path, roots: tuple[str, ...]) -> set[str]:
-    """The test modules outside the apps whose own code walks every app at once, or that import a function or a class
-    of a tests folder whose code does: a test's helpers are its own code. The platform's code is not: it walks every app
-    for its own reasons, and nearly every test imports some of it."""
-    files = python_files(root, tuple(folder for folder in roots if folder != APPS))
-    walkers = {path: walking_definitions(text, path) for path, text in files if "tests" in Path(path).parts[:-1]}
+def chosen_tests(files: tuple[tuple[str, str], ...], reach: Reach) -> set[str]:
+    """The test modules among files whose own code reaches what ``reach`` looks for, or that import a piece of a tests
+    folder that does: a test's helpers are its own code."""
+    reaching = reaching_pieces({path: helper_of(text, path, reach) for path, text in files
+                                if "tests" in Path(path).parts[:-1]})
     return {path for path, text in files if TEST_MODULE.fullmatch(Path(path).name)
-            and (walks_every_app(text, path) or imports_a_walker(text, path, walkers))}
+            and (reaches(text, path, reach) or imports_one_of(text, path, reaching))}
+
+
+def every_app_tests(root: Path, roots: tuple[str, ...]) -> set[str]:
+    """The test modules outside the apps that walk every app at once (``walks_every_app``). The platform's code is not
+    a test's own: it walks every app for its own reasons, and nearly every test imports some of it."""
+    return chosen_tests(python_files(root, tuple(folder for folder in roots if folder != APPS)), walks_every_app)
+
+
+def frontend_tests(root: Path, roots: tuple[str, ...]) -> set[str]:
+    """The test modules, inside the apps too, that name the frontend (``names_the_frontend``)."""
+    return chosen_tests(python_files(root, roots), names_the_frontend)
 
 
 def narrowed(root: Path, changed: list[str], graph: Graph) -> tuple[set[str], set[str]]:
     """The apps the branch changes and the tests outside them it runs; WholeSuite when a change reaches further."""
-    roots, apps, tests = testpaths(root), set(), set()
+    roots, apps, tests, frontend = testpaths(root), set(), set(), False
     for path in changed:
         read = readers(root, path)
         tests |= read
         if (app := app_of(path)) in graph:
             apps.add(app)
+        elif FRONTEND.fullmatch(path):
+            frontend = True
         elif (own := own_tests(root, roots, path)) is not None:
             tests |= own
         elif not read:
-            raise WholeSuite("notice", f"{path} is not inside an app's folder, a test module or a file only some "
-                                       "tests read")
+            raise WholeSuite("notice", f"{path} is not inside an app's folder, a test module, the frontend or a file "
+                                       "only some tests read")
     if apps:
         tests |= every_app_tests(root, roots)
+    if frontend:
+        tests |= frontend_tests(root, roots)
     return apps, tests
 
 
