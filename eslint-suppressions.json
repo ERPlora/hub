@@ -91,9 +91,6 @@
     }
   },
   "apps/invoice/frontend/lib/format.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }
