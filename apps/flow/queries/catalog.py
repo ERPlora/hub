@@ -144,8 +144,9 @@ def asks_first(op: Operation) -> bool:
 
 
 def yes_permission(op: Operation) -> str | None:
-    """What a person's yes to ``op``'s change needs (``ASK_FIRST``): its own permission or, when that one only reaches
-    what is theirs, the one over everybody's that its app names (``ai.yes_permission``, a key of the ``ai=`` dictionary).
+    """What a person needs to let an automation make ``op``'s change, granting it (FLOW-F12) or saying yes to it
+    (``ASK_FIRST``): its own permission or, when that one only reaches what is theirs, the one over everybody's that its
+    app names (``ai.yes_permission``, a key of the ``ai=`` dictionary).
     The automation's change reaches anybody's (Appointments' ``is_own``), and the yes lends nothing."""
     declared = op.ai.get("yes_permission") if isinstance(op.ai, dict) else None
     return declared or op.permission

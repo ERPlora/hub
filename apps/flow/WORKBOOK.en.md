@@ -545,7 +545,7 @@ another action.") and saving from it is refused with that same reason. After tur
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F12 Grant and withdraw the permissions
-<!-- from WORKBOOK.md sha256:5649e9baf731 -->
+<!-- from WORKBOOK.md sha256:6382ecdc471e -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -571,8 +571,11 @@ up. Booking with only the name and phone of whoever books finds or creates their
 allowing anything of Customers. What is allowed on appointments (booking, moving, confirming or editing them)
 counts for those of any professional, also after the **Approve** of "Ask me first": an automation is nobody
 of the team, so Appointments treats it as the customer, who books with whoever she likes, and judges it by
-her rules (the minimum notice, the opening hours and never a time already past).
-Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
+her rules (the minimum notice, the opening hours and never a time already past). What is allowed on tasks
+(commenting, editing, changing the status, completing or assigning) counts for any task of the business, and only
+whoever can change them all grants it.
+Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04, TASK-F05,
+TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
 <!-- from WORKBOOK.md sha256:40fa5f4a0857 -->
