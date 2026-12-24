@@ -146,7 +146,10 @@ async def message_get(request, params: Query[MessageRefIn]):
 
 
 @bind(
-    router, "whatsapp_inbox.message.send", "/whatsapp_inbox/messages/send", status=201
+    router, "whatsapp_inbox.message.send", "/whatsapp_inbox/messages/send", status=201,
+    description="Sends a WhatsApp message to a customer: free text only within 24 hours of the customer's last "
+    "message, otherwise an approved template with its variables; marketing templates only to customers who consented. "
+    "client_message_id is new for each message and the same on a retry: it really goes out, once.",
 )
 async def message_send(request, data: SendIn):
     return await run_operation(request, services.sending.send_message, data)
@@ -220,12 +223,22 @@ async def agent_list(request, params: Query[AgentListIn]):
     return await run_operation(request, queries.agents.list_agents, params)
 
 
-@bind(router, "whatsapp_inbox.template.create", "/whatsapp_inbox/templates", status=201)
+@bind(
+    router, "whatsapp_inbox.template.create", "/whatsapp_inbox/templates", status=201,
+    description="Creates a WhatsApp message template (name, language, utility or marketing, header, text with {{1}}… "
+    "and an example of each, footer, buttons) and sends it to Meta for review. submit_key is new for each save and the "
+    "same on a retry: it is registered once.",
+)
 async def template_create(request, data: TemplateCreateIn):
     return await run_operation(request, services.templates.create_template, data)
 
 
-@bind(router, "whatsapp_inbox.template_sample.upload", "/whatsapp_inbox/templates/samples", status=201)
+@bind(
+    router, "whatsapp_inbox.template_sample.upload", "/whatsapp_inbox/templates/samples", status=201,
+    description="Keeps the file of a WhatsApp template's header (a JPEG or PNG photo up to 5 MB, an MP4 video up to "
+    "16 MB or a PDF up to 25 MB) and answers its id, to give as header_sample when creating or changing the template: "
+    "Meta reviews the template with it.",
+)
 @decorate_view(accept_body_up_to(MAX_SAMPLE_BODY))
 async def template_upload_sample(request, data: TemplateSampleUploadIn):
     return await run_operation(request, services.template_samples.upload_sample, data)

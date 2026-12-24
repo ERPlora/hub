@@ -70,8 +70,8 @@ describe('ExpenseList', () => {
     expect(columnHeaders(s.wrapper), 'one column more: the status').toEqual(['Supplier', 'Total', 'Status']);
   });
 
-  it('on a phone keeps the total beside a name of one long word, as a document still named by its file', async () => {
-    layOutPhone();
+  it.each([390, 375, 360])('on a phone %i px wide keeps the total beside a name of one long word, as a document still named by its file', async (windowPx) => {
+    layOutPhone(windowPx);
     measureWords();
     const s = await setup();
     const file = 'IMG_20261209_204133_ticket.jpg';

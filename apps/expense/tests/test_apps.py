@@ -165,6 +165,7 @@ def test_the_operations_of_the_app():
     assert {name for name, op in operations.items() if op.kind == "query"} == {
         "expense.expense.list",
         "expense.expense.totals",
+        "expense.expense.statuses",
         "expense.expense.get",
         "expense.expense.file",
         "expense.supplier.list",
@@ -241,6 +242,7 @@ NOT_TOOLS = {
     "expense.settings.get",
     "expense.balance.payable",
     "expense.expense.totals",
+    "expense.expense.statuses",
     "expense.period_email.next_due",
     "expense.period_email.send_due",
     "expense.period_email.claim",

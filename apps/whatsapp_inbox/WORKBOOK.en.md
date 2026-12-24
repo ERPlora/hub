@@ -320,7 +320,7 @@ If it fails: if two cards have the same number, it is linked to neither and the 
 Involved: Customers, CUSTOMER-F33
 
 ### WHATSAPP_INBOX-F05 Read a conversation
-<!-- from WORKBOOK.md sha256:0a6fe927cf28 -->
+<!-- from WORKBOOK.md sha256:6c6c4c3b0ba4 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -332,8 +332,11 @@ Steps:
 3. The thread shows up on top of the list, from the oldest to the newest; a message with no text or attachment shows
    its type in the reader's language ("Location", "Button reply"…), one of a type the screen does not know says "A
    message WhatsApp does not show here", in the list too, and a reaction (👍) shows on the message it answers,
-   without counting in **Unread**.
-4. On opening it, **Unread** goes back to "—"; a message that arrives with the thread open is left read too.
+   without counting in **Unread**. Opened from the list or by its link, the last message is in sight, also while the
+   photos finish loading; whoever goes up to read is not moved when another arrives, and what is sent or noted shows
+   at the end.
+4. On opening it, **Unread** goes back to "—"; a message that arrives with the thread open is left read too, even when
+   several come in a row.
 5. **Close**, or back, goes back to the list. The conversation has its own address: with **Copy link**, in the panel,
    it is sent to another person on the team, who opens it as it is.
 In: the search, the filters and the chosen conversation. Whoever does not see the customers' contact details

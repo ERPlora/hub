@@ -2,7 +2,7 @@
 // the earlier ones read back, opened = read for the whole team (also when a message arrives while it is open), answered
 // with a key of its own per answer, and closed or reopened.
 import { ApiError, useLive } from '@erplora/ui/sdk';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Component, defineComponent, h, ref } from 'vue';
 
 import { errorFrame, mountTeam, settle } from '../__tests__/mount-chat';
@@ -36,6 +36,8 @@ async function setup(row = conversationRow(), messages = [message('m1'), message
 const posted = (s: Awaited<ReturnType<typeof setup>>, path: string) => s.sent().filter((call) => call.path === path);
 
 describe('useTeamConversation', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('follows the conversation and its newest messages', async () => {
     const s = await setup();
     expect(s.params(GET)).toEqual([{ conversation_id: CONVERSATION }]);
@@ -79,6 +81,30 @@ describe('useTeamConversation', () => {
   it('a message arriving while it is open is read too', async () => {
     const s = await setup();
     await s.result(GET, conversationRow({ unread: true }), {}, 2);
+    expect(posted(s, READ)).toHaveLength(1);
+  });
+
+  it('a message of a burst that comes while the mark is on its way is read too', async () => {
+    const s = await setup();
+    let answer: (response: Response) => void = () => undefined;
+    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
+    await s.result(GET, conversationRow({ unread: true }), {}, 2);
+    await s.result(GET, conversationRow({ unread: true, last_message_preview: 'Y otra cosa' }), {}, 3);
+    expect(posted(s, READ)).toHaveLength(1);
+    answer(Response.json(conversationRow()));
+    await settle();
+    expect(posted(s, READ)).toHaveLength(2);
+  });
+
+  it('with its tab out of sight nothing is read, until the person comes back to it', async () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    const s = await setup();
+    await s.result(GET, conversationRow({ unread: true }), {}, 2);
+    await s.result(GET, conversationRow({ unread: true, last_message_preview: 'Y otra cosa' }), {}, 3);
+    expect(posted(s, READ)).toEqual([]);
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
     expect(posted(s, READ)).toHaveLength(1);
   });
 

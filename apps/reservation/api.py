@@ -78,7 +78,11 @@ async def reservation_no_show(request, data: ReservationRefIn):
     return await run_operation(request, services.lifecycle.no_show_reservation, data)
 
 
-@bind(router, "reservation.reservation.delete", "/reservation/reservations/delete")
+@bind(
+    router, "reservation.reservation.delete", "/reservation/reservations/delete",
+    description="Deletes a reservation from the book for good (by id, or by its guest and day); its table is freed. "
+    "Cancelling it (reservation.reservation.cancel) keeps it in the book with its reason.",
+)
 async def reservation_delete(request, data: ReservationRefIn):
     return await run_operation(request, services.lifecycle.delete_reservation, data)
 
