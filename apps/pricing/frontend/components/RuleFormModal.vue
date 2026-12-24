@@ -2,10 +2,10 @@
 // PRICING-F10, F11: «New discount rule» asks for Code and Name, the Type with its value (Percent; Amount
 // per unit, typed as a person does; Buy and Free units; or up to 10 tiers «from quantity, percent»), what
 // it Applies to (Everything, All products, All services, or one category, product or service searched in
-// Inventory or Services), and Customer group (empty = every customer), Minimum quantity, From, Until and
-// Priority (100). A row's Edit opens «Editing rule — {name}» and «Save» sends only what changed: a new
-// type with its value, a new scope with its target (the server empties the old ones). Refusals stay in
-// the dialog, under their field. The amount, and the catalog prices beside the products and services, are in
+// Inventory or Services; one service only while Services is on and the person reads its services), and Customer
+// group (empty = every customer), Minimum quantity, From, Until and Priority (100). A row's Edit opens «Editing
+// rule — {name}» and «Save» sends only what changed: a new type with its value, a new scope with its target (the
+// server empties the old ones). Refusals stay in the dialog, under their field. The amount, and the catalog prices beside the products and services, are in
 // the business's currency (its country's; a dash until it answers, and then an untouched amount takes its
 // decimals). «Create» and «Save» wait in grey until the business has answered its money (the amount is read in it;
 // hub#921); if that read fails, the dialog says so with «Retry» (hub#938).
@@ -18,6 +18,7 @@ import BusinessMoneyError from '../../../../base/frontend/components/BusinessMon
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { type Money, quantityFieldText, readDecimal } from '../lib/format';
@@ -67,6 +68,9 @@ const locale = useLocale();
 const client = useLiveClient();
 const money = useBusinessMoney();
 const searchGroup = searchGroups(client);
+const servicesOn = useAppOn('service', 'service.view_service');
+/** A rule already made for one service keeps its scope on show when edited without Services. */
+const scopes = computed(() => SCOPES.filter((scope) => scope !== 'service' || servicesOn.value || form.value.scope === 'service'));
 const searchTarget = computed(() => {
   if (form.value.scope === 'category') return searchCategories(client);
   if (form.value.scope === 'product') return searchProducts(client, locale.value, money.value);
@@ -466,7 +470,7 @@ const canDismiss = useUnsavedFormOnOpen(
           @ion-change="setScope($event.detail.value as RuleScope)"
         >
           <ion-select-option
-            v-for="scope in SCOPES"
+            v-for="scope in scopes"
             :key="scope"
             :value="scope"
           >

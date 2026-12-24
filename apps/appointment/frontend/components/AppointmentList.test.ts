@@ -48,12 +48,17 @@ describe('AppointmentList', () => {
     expect(charge.attributes('aria-label')).toBe('Charge: 10:00 AM · Lucía Pérez');
   });
 
+  it.each([375, 360])('on a phone %i px wide keeps the time and the customer', async (windowPx) => {
+    layOutPhone(windowPx);
+    expect(columnHeaders((await setup()).wrapper)).toEqual(['Time', 'Customer']);
+  });
+
   it('on a phone keeps the time and the customer; the rest waits under the row, and a wider box adds the status', async () => {
     layOutPhone();
     const s = await setup();
     expect(columnHeaders(s.wrapper)).toEqual(['Time', 'Customer']);
     expect(Object.keys(await openRow(s.wrapper, '1'))).toEqual(['No.', 'Service', 'Professional', 'Status']);
-    await resize(PHONE_BOX_PX + 200);
+    await resize(PHONE_BOX_PX + 150);
     const roomier = await setup();
     expect(columnHeaders(roomier.wrapper), 'one column more: the status').toEqual(['Time', 'Customer', 'Status']);
   });

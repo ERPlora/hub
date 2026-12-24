@@ -120,8 +120,9 @@ const addedWords = (leg: Leg) =>
 .tender-edit {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.1rem 0.5rem;
   min-width: 0;
   padding: 0.4rem 0.65rem;
   color: var(--ion-text-color, #1c1b18);
@@ -135,11 +136,9 @@ const addedWords = (leg: Leg) =>
   color: var(--ion-color-medium, #8b897f);
 }
 
+/* No word of the name gives way to the figures: what does not fit beside them goes under it. */
 .tender-name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1 1 min-content;
 }
 
 .tender-amount {
@@ -149,6 +148,7 @@ const addedWords = (leg: Leg) =>
 
 .tender-added,
 .tender-change {
+  margin-inline-start: auto;
   color: var(--ion-color-medium, #8b897f);
   font-size: 0.78rem;
   white-space: nowrap;

@@ -92,7 +92,14 @@ async def appointment_notices(request, params: Query[NoticesIn]):
 # Appointments: writes
 
 
-@bind(router, "appointment.appointment.create", "/appointment/appointments", status=201)
+@bind(
+    router, "appointment.appointment.create", "/appointment/appointments", status=201,
+    description="Books an appointment: a customer (by name, phone or email), one or more services (by name) and a "
+    "professional (by name) at a wall-clock time of the business. Names, prices and lengths are frozen from the "
+    "catalog. It is refused with its reason when the business is shut, the professional does not work then or is off, "
+    "the time is blocked, or too far ahead; and when it overlaps another appointment of the professional, unless "
+    "confirm_overlap is true. source is online or whatsapp when the customer books herself.",
+)
 async def appointment_create(request, data: AppointmentCreateIn):
     return await run_operation(request, services.booking.create_appointment, data)
 
@@ -205,7 +212,11 @@ async def blocked_time_update(request, data: BlockedTimeUpdateIn):
     return await run_operation(request, services.blocked_times.update_blocked_time, data)
 
 
-@bind(router, "appointment.blocked_time.delete", "/appointment/blocked_times/delete")
+@bind(
+    router, "appointment.blocked_time.delete", "/appointment/blocked_times/delete",
+    description="Removes a blocked period, whose id appointment.blocked_time.list gives: its time can be booked "
+    "again. A period that repeats goes from the day chosen on when the scope is «following».",
+)
 async def blocked_time_delete(request, data: BlockedTimeDeleteIn):
     return await run_operation(request, services.blocked_times.delete_blocked_time, data)
 

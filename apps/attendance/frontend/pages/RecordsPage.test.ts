@@ -175,8 +175,8 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     });
   });
 
-  it('on a phone, the day and the person; the rest waits under the row', async () => {
-    layOutPhone();
+  it.each([390, 375, 360])('on a phone %i px wide, the day and the person; the rest waits under the row', async (windowPx) => {
+    layOutPhone(windowPx);
     const s = await setup();
     await s.show(page(ROWS));
     expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Person']);
@@ -266,8 +266,8 @@ describe('RecordsPage for an employee (ATTENDANCE-F06)', () => {
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['history']);
   });
 
-  it('on a phone, the day and its status; the rest waits under the row', async () => {
-    layOutPhone();
+  it.each([390, 375, 360])('on a phone %i px wide, the day and its status; the rest waits under the row', async (windowPx) => {
+    layOutPhone(windowPx);
     const s = await setup({ session: EMPLOYEE });
     await s.show(page([ROWS[1]]));
     expect(columnHeaders(s.wrapper)).toEqual(['Date', 'Status']);

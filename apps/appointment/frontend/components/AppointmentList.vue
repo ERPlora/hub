@@ -88,7 +88,8 @@ const columns = computed<DataTableColumn<AppointmentRow>[]>(() => [
   // The cell paints the time; this text names the appointment for its row actions.
   { key: 'start', label: t('appointment.list.columns.time'), cell: 'when', minWidth: timeWidth.value, format: (_, row) => `${when(row)} · ${customerLabel(row, t)}` },
   { key: 'number', label: t('appointment.list.columns.number'), priority: 6, minWidth: '11rem' },
-  { key: 'customer_name', label: t('appointment.list.columns.customer'), priority: 2, format: (_, row) => customerLabel(row, t), exportOptions: [{ value: '', label: t('appointment.list.erasedCustomer') }] },
+  // Stays beside the time on a 360 px phone; a longer name goes onto a second line there, never cut.
+  { key: 'customer_name', label: t('appointment.list.columns.customer'), priority: 2, minWidth: '5rem', format: (_, row) => customerLabel(row, t), exportOptions: [{ value: '', label: t('appointment.list.erasedCustomer') }] },
   { key: 'service_names', label: t('appointment.list.columns.service'), priority: 4 },
   {
     key: 'staff_name',
