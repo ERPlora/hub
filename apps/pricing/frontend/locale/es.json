@@ -74,6 +74,8 @@
         "validUntil": "Hasta",
         "isDefault": "Tarifa general",
         "isDefaultHelper": "Para todos los clientes. Una tarifa con grupo de clientes no puede ser la general.",
+        "generalNoGroup": "Una tarifa con grupo de clientes no puede ser la general.",
+        "generalCurrency": "La tarifa general va en la moneda del negocio ({currency}).",
         "create": "Crear",
         "save": "Guardar"
       }

@@ -186,7 +186,7 @@ async function nextOf(id: string): Promise<BookingPreset | null> {
 }
 
 function openRow(row: AppointmentRow): void {
-  void actions.run(canChange.value && allows('edit', row, clock.value) ? 'edit' : 'history', row);
+  void actions.run(canChange.value && allows('edit', row) ? 'edit' : 'history', row);
 }
 
 // Blocked time
@@ -299,7 +299,6 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
 
     <ToConfirmList
       v-if="onlyToConfirm"
-      :now="clock"
       :can-delete="canDelete"
       @action="actions.run($event.actionId, $event.row)"
       @back="onlyToConfirm = false"
@@ -308,7 +307,6 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       v-else-if="view === 'list'"
       :rows="list.rows.value"
       :list-query="{ operation: 'appointment.appointment.list', params: listParams }"
-      :now="clock"
       :can-add="canAdd"
       :can-delete="canDelete"
       :loading="list.status.value === 'loading'"

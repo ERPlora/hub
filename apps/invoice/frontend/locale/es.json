@@ -311,6 +311,7 @@
         "active": "Activa",
         "default": "Serie predeterminada",
         "codeHint": "Identificador interno de la serie (no cambia tras crearla). Las ventas numeran en TICKET, FACT y RECT.",
+        "fixedHint": "El código, el tipo y el año no cambian una vez creada la serie.",
         "prefixHint": "Texto antepuesto al número (ej. FAC → FAC-2026-000001); vacío toma el código.",
         "formatHint": "Marcadores: {'{prefix}'}, {'{code}'}, {'{year}'}, {'{seq}'} y {'{seq:01d}'}…{'{seq:09d}'}. El año y una secuencia son obligatorios, sin tildes ni símbolos como º. Déjalo vacío para PREFIJO-AAAA-NNNNNN. Lo demás se escribe literal (p. ej. VFT{'{year}'}-A-{'{seq:04d}'}). La anchura es un mínimo: un número más largo nunca se recorta.",
         "formatOther": "Otro formato",

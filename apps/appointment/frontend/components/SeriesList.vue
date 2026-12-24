@@ -135,7 +135,8 @@ const actions = computed<DataTableAction<RecurringOut>[]>(() =>
   props.canChange
     ? [
         { id: 'edit', label: t('appointment.series.actions.edit'), icon: 'create-outline', color: 'primary' },
-        { id: 'materialize', label: t('appointment.series.actions.materialize'), icon: 'calendar-outline', color: 'success', disabled: (row) => !row.is_active },
+        // A paused series still offers it: the server says it is paused and asks to reactivate it.
+        { id: 'materialize', label: t('appointment.series.actions.materialize'), icon: 'calendar-outline', color: 'success' },
         { id: 'delete', label: t('appointment.series.actions.delete'), icon: 'trash-outline', color: 'danger' },
       ]
     : [],

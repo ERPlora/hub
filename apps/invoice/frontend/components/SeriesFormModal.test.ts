@@ -60,6 +60,7 @@ describe('SeriesFormModal: creating', () => {
     ]);
     expect([prop(s.field('type'), 'value'), prop(s.field('year'), 'value'), prop(s.field('next-number'), 'value')]).toEqual(['F1', '2026', '1']);
     expect([prop(s.field('format'), 'value'), s.field('format-other')]).toEqual(['', null]);
+    expect(prop(s.field('type'), 'helperText') || 'no helper text').toBe('no helper text');
     expect(s.inDoc('invoice-series-form-submit')?.textContent?.trim()).toBe('Create series');
   });
 
@@ -236,6 +237,8 @@ describe('SeriesFormModal: editing', () => {
     const s = await setup(SERIES);
     expect(s.inDoc('invoice-series-form')?.getAttribute('aria-label')).toBe('Edit series FACT');
     expect(['code', 'type', 'year'].map((key) => prop(s.field(key), 'disabled'))).toEqual([true, true, true]);
+    // Locked, they say why: under the type, between the code and the year.
+    expect(prop(s.field('type'), 'helperText')).toBe('The code, the type and the year do not change once the series is created.');
     expect(prop(s.field('format'), 'disabled')).toBe(false);
     expect(s.inDoc('invoice-series-preview')?.textContent).toContain('FACT-2026-000001');
     expect(s.inDoc('invoice-series-form-submit')?.textContent?.trim()).toBe('Save');

@@ -311,6 +311,7 @@
         "active": "Active",
         "default": "Default series",
         "codeHint": "Internal identifier of the series (it cannot change once created). Sales number in TICKET, FACT and RECT.",
+        "fixedHint": "The code, the type and the year do not change once the series is created.",
         "prefixHint": "Text before the number (for example FAC → FAC-2026-000001); empty takes the code.",
         "formatHint": "Placeholders: {'{prefix}'}, {'{code}'}, {'{year}'}, {'{seq}'} and {'{seq:01d}'}…{'{seq:09d}'}. The year and a sequence are required, in letters without accents or symbols such as º. Leave it empty for PREFIX-YYYY-NNNNNN. Anything else is written as it is (for example VFT{'{year}'}-A-{'{seq:04d}'}). The width is a minimum: a longer number is never cut.",
         "formatOther": "Other format",
