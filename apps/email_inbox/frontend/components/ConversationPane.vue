@@ -13,6 +13,7 @@ import { useSession } from '@erplora/ui/shell';
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useConversation } from '../composables/useConversation';
+import { once } from '../composables/useDraft';
 import { useNotes } from '../composables/useNotes';
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
@@ -74,6 +75,7 @@ const writing = computed(() => replying.value || noteText.value.trim() !== '');
 watch(writing, (now) => emit('dirty', now));
 const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
 const thread = computed(() => messages.data.value?.rows ?? []);
+const threadRead = computed(() => !!messages.data.value);
 const kept = useLive('email_inbox.draft.for_conversation', { conversation_id: props.conversationId });
 const scheduled = computed(() => kept.data.value?.scheduled ?? []);
 const scheduling = useScheduledSend(() => props.zone);
@@ -90,6 +92,7 @@ const moving = ref(false);
 /** Answer ``message`` (or the email a reply answers) as ``mode`` says: a reply in the composer, a forward in its place. */
 async function answer(mode: Answering | 'forward', message?: MessageOut): Promise<void> {
   if (mode === 'forward') {
+    await once(threadRead);
     forwardAccount.value = conversation.value?.account_id ?? '';
     forwarding.value = message ?? thread.value.find((one) => one.direction === 'inbound') ?? thread.value[0] ?? null;
   } else {

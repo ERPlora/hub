@@ -297,6 +297,15 @@ describe('ConversationPane: reply to all, forward and move', () => {
     expect(m.wrapper.findComponent(EmailComposer).props('forwardOf'), 'thrown away, the reply is back').toBeUndefined();
   });
 
+  it('opens the forward pressed before the emails of the conversation have come, once they do', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    m.wrapper.findComponent(ConversationHead).vm.$emit('answer', 'forward');
+    await flush();
+    await m.result('email_inbox.message.list', ROWS);
+    expect(m.wrapper.findComponent(EmailComposer).props('forwardOf')?.id).toBe('m2');
+  });
+
   it.each(['forward', 'reply'])('brings the composer into view for a %s: the button pressed may be a whole thread away', async (mode) => {
     const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
     const m = await opened();
