@@ -932,12 +932,14 @@ Pasos:
    retención; unos comensales a 0, que son sin decir, no salen.
 2. Desde una hora antes la mesa sale Reservada, con el nombre y la hora; pedirlo otra vez con la misma
    referencia cambia la misma retención.
-3. Para soltarla, pide soltarla con la misma referencia.
+3. Para soltarla, pide soltarla («suelta la mesa que guardamos para Pedro»). Su tarjeta dice la retención por su
+   mesa con su zona, el nombre y las horas («Liberar en Mesas: 12 (Sala) · Pedro · 27 nov 2026, 21:00–23:00»), nunca
+   su referencia.
 Entra: mesa, referencia, desde, hasta, comensales y nombre.
 Sale: la retención (avisa: `table.table.held`) o su liberación, que borra el nombre (avisa:
 `table.table.hold_released`).
-Si falla: «Esa mesa no existe en este negocio.»; soltar una retención que ya no está: «Esa retención
-ya no está: se soltó, ha vencido, o esa reserva nunca llegó a retener una mesa.».
+Si falla: «Esa mesa no existe en este negocio.»; soltar una retención que ya no está no saca tarjeta, y el asistente
+dice: «Esa retención ya no está: se soltó, ha vencido, o esa reserva nunca llegó a retener una mesa.».
 Implicados: TABLE-F09, TABLE-F28
 
 ### TABLE-F31 Olvidar el nombre de un cliente cuyos datos se borran (RGPD)

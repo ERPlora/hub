@@ -976,7 +976,7 @@ back.
 Involved: TABLE-F09, TABLE-F25
 
 ### TABLE-F30 Hold or release a table by hand
-<!-- from WORKBOOK.md sha256:90630c0169c0 -->
+<!-- from WORKBOOK.md sha256:3e2b36f0b371 -->
 Status: done
 Actor: manager, employee, assistant
 Screen: assistant and API
@@ -986,12 +986,15 @@ Steps:
    hold; guests at 0, which is not said, do not show.
 2. From an hour before, the table shows Reserved, with the name and the time; asking for it again with
    the same reference changes the same hold.
-3. To release it, ask to release it with the same reference.
+3. To release it, ask to release it ("release the table we kept for Pedro"). Its card says the hold by its table
+   with its zone, the name and the hours ("Release in Tables: 12 (Sala) · Pedro · Nov 27, 2026, 9:00 – 11:00 PM"),
+   never its reference.
 In: table, reference, from, until, guests and name.
 Out: the hold (announces: `table.table.held`) or its release, which erases the name (announces:
 `table.table.hold_released`).
-If it fails: "That table does not exist in this business."; releasing a hold that is no longer there:
-"That hold is not there any more: it was released, it expired, or that booking never held a table.".
+If it fails: "That table does not exist in this business."; releasing a hold that is no longer there draws no card,
+and the assistant says: "That hold is not there any more: it was released, it expired, or that booking never held a
+table.".
 Involved: TABLE-F09, TABLE-F28
 
 ### TABLE-F31 Forget the name of a customer whose data are erased (GDPR)

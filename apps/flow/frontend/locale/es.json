@@ -1657,6 +1657,7 @@
       "table__hold__place": "Retener una mesa",
       "table__hold__release": "Liberar una mesa retenida",
       "table__hold__by_reservation": "Buscar la mesa retenida para una reserva",
+      "table__hold__find": "Buscar una mesa retenida",
       "table__session__by_order": "Buscar la mesa de una cuenta",
       "table__session__by_orders": "Buscar las mesas de varias cuentas",
       "table__session__customer": "Buscar el cliente de una mesa",
