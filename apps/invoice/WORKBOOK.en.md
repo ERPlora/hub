@@ -1425,7 +1425,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:7b6c9224d620 -->
+<!-- from WORKBOOK.md sha256:93e42313460e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1437,6 +1437,8 @@ Steps:
    what is said changes: the customer, "Attention of", the date, the validity, the footnote, the free blocks or the rows
    of the table (the rows go all at once, as the blocks do: the ones sent replace the ones it had); the card stays unless
    another one is said, and through the API an empty card unlinks it.
+3. If the card was merged into another in Customers, the quote goes on with the one that stays; if it was deleted, it goes
+   on with the name written and no card, and is changed all the same.
 In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39).
 Out: the quote with its changes and its amounts added up again, in the same status; its number does not change, even if
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it
@@ -1445,7 +1447,7 @@ If it fails: only a draft or pending one is changed (also once it has expired: t
 accepted, rejected or invoiced one shows as its A4, without it being possible to change it, and to the assistant or
 through the API, "This quote can no longer be changed: a quote is changed only while it is a draft or pending.". What is
 missing or not valid, as when making it. One that does not exist, "Quote not found.". Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
 <!-- from WORKBOOK.md sha256:85c3348815d2 -->
@@ -1586,7 +1588,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:ce1eaa8a279a -->
+<!-- from WORKBOOK.md sha256:4982189a3a3e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1602,7 +1604,9 @@ Steps:
    IRPF withholding.
 4. The customer comes from the quote, with the tax ID and the address of their Customers card; if it lacks them, type
    them: a full invoice needs them. Another card can be chosen, or the card taken away: without a card, the invoice goes
-   to the customer written and is linked to no card.
+   to the customer written and is linked to no card. If the card was merged into another in Customers, the details of the
+   one that stays come out; if it was deleted, it is as if it had been taken away: the quote's name comes out, and the tax
+   ID and the address are typed.
 5. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
    comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. Until then nothing is
    kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
@@ -1640,7 +1644,7 @@ issuing a manual invoice: on an invoice series, without the customer's name, tax
 invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
 details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
 issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was.
-Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F36 Write a quote on its sheet
 <!-- from WORKBOOK.md sha256:b4227081a569 -->
@@ -2171,7 +2175,7 @@ document, which carries its logo and its colour. The page of an invoice and the 
 template, also with "template saved" and "template deleted".
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:c8d40aea4301 -->
+<!-- from WORKBOOK.md sha256:5c9c43d84efd -->
 
 | Notice | From | What it does | Service |
 |---|---|---|---|
