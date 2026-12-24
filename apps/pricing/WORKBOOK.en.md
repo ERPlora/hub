@@ -346,7 +346,7 @@ If it fails: "This price list does not exist".
 Involved: Inventory, Services
 
 ### PRICING-F07 Put the price of a product or a service in a price list
-<!-- from WORKBOOK.md sha256:d87664bd0340 -->
+<!-- from WORKBOOK.md sha256:a0f517dfb513 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price list (detail)
@@ -354,7 +354,7 @@ Steps:
 1. **+** in "Prices": **New price**.
 2. In **Type**, choose **Product** (search it by name or SKU) or **Service** (search it by name).
 3. **From quantity**: the minimum quantity from which it applies (1 by default; in the product's
-   unit, "0.5" kg, and in its step). For volume prices, repeat the product with another minimum
+   unit, "0.5" kg, and in its step; it can be typed with its thousands, "1,250.5"). For volume prices, repeat the product with another minimum
    quantity.
 4. **Price**: in the price list's currency, as a person types it ("12.50"; also with its sign or its code,
    "12.50 zł" in a price list in zlotys, never with another currency's). It is the price for the same quantity as the
@@ -367,7 +367,8 @@ Out: the price and `pricing.price_item.added`.
 If it fails: under its field and without saving anything: "That price list is not available: it does not exist in this
 business or it is deactivated.", "That article already has a price in this list from that quantity.", a
 product that does not exist or is deleted, a quantity that does not fit the product's unit or is not
-greater than 0, a negative price. Without Services in the business: "Services is not active in this
+greater than 0, one that can be read in two ways, such as "1,250" ("This figure can be read in two ways…"), a
+negative price. Without Services in the business: "Services is not active in this
 business.". The reason that compares the article and the quantity goes when either changes.
 Involved: Inventory, Services
 
@@ -407,7 +408,7 @@ If it fails: the table's notice with "Retry".
 Involved: Inventory, Customers
 
 ### PRICING-F10 Create a discount rule
-<!-- from WORKBOOK.md sha256:bf5c61886efb -->
+<!-- from WORKBOOK.md sha256:2bcb3ed00a5e -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists (Discounts tab)
@@ -432,7 +433,8 @@ Steps:
 In: the form.
 Out: the active rule and `pricing.rule.created`.
 If it fails: under its field: "A discount rule with that code already exists. Pick a different code.", a value that is missing or
-out of range for its type, repeated or unordered tiers, a category, a product or a service
+out of range for its type, a quantity that can be read in two ways, such as "1,250" ("This figure can be read in
+two ways…"), repeated or unordered tiers, a category, a product or a service
 that does not exist, "Until" before "From". The tiers' one, shown under all of them, goes away as soon as
 any tier changes (typed in, one added or one removed), without saving again. **Create** (and **Save** when editing it) is grey
 while the business has not yet said its currency, because the amount per unit is read in it (without it,

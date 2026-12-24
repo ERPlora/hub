@@ -322,7 +322,7 @@ was erased.
 Involved: CUSTOMER-F24, BASE-F119
 
 ### CUSTOMER-F04 Edit the card and its custom fields
-<!-- from WORKBOOK.md sha256:4bee59049076 -->
+<!-- from WORKBOOK.md sha256:1c8de8106057 -->
 Status: done
 Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
@@ -332,7 +332,8 @@ Steps:
    "Active" checkbox.
 2. Change what is needed. Emptying a field is also a change. Whoever does not see the customers' contact
    details has no "Email" or "Phone" in the form: they do not change what they do not see, and saving leaves
-   them as they were.
+   them as they were. A number is typed with a comma or a point ("12.5", "12,5") and also with its thousands
+   ("1,250.75").
 3. Tap **Save**. "Customer updated" shows.
 In: the changed details and the value of each custom field. The phone is stored in the international
 format, as when adding.
@@ -341,7 +342,8 @@ Out: the card and its fields saved in a single write, and the card-updated notic
 corrected. Saving without changing anything notifies nobody. The consent stays recorded with the address
 it was given for: changing the phone or the email does not carry it over (CUSTOMER-F14).
 If it fails: without a name, **Save** saves nothing: it marks "Name" ("Fill in this field.") and brings it into view. An empty required field ("This field is required."), a value that does not fit its type
-("Enter a number." if "three" is written in a number, "Choose one of the options."), a field that no longer
+("Enter a number." if "three" is written in a number, "Choose one of the options."), a number that can be read in two ways, such as "1,250" ("This figure can be
+read in two ways…"), a field that no longer
 exists or a phone that is not of its country reject the WHOLE save: the reason shows next to its field,
 until that field is corrected, and the card keeps what it had saved. The "Active" checkbox unticked only changes the "Active" figure:
 the card still shows in searches, at the till and on WhatsApp.

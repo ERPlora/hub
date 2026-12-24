@@ -6,7 +6,7 @@
 // «Orders»: one table each, filling the page. Everything is live: what someone else changes shows without reloading; a
 // card deleted, merged or erased meanwhile says «This customer is no longer available.». The card is at its own address,
 // which «Copy link» in the bar copies.
-import { CopyLinkButton, InlineFeedback, missingOf, serverDecimal, useFormRefusal, useMissingFields, useViewQuery, ViewTabs } from '@erplora/ui/components';
+import { CopyLinkButton, decimalFieldText, InlineFeedback, missingOf, readFigure, useFormRefusal, useMissingFields, useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -44,7 +44,7 @@ const canDelete = computed(() => session.can('customer.delete'));
 // Whoever manages cards sees it too: without the permission, a manager approves it with their PIN (BASE-F84).
 const canMerge = computed(() => session.can('customer.merge') || session.can('customer.manage'));
 const canErase = computed(() => session.can('customer.erase'));
-const { t } = useCustomerI18n();
+const { t, locale } = useCustomerI18n();
 
 // The tables keep their parameters in the address under their view's id («purchases.page=2»).
 const { view } = useViewQuery(['details', 'purchases', 'orders'] as const);
@@ -99,15 +99,19 @@ function startEdit(): void {
   panel.value = null;
   original.value = fieldsFromDetail(customer.value);
   form.value = { ...original.value };
-  fieldValues.value = Object.fromEntries(customer.value.custom_fields.map((f) => [f.field_id, f.value]));
+  fieldValues.value = Object.fromEntries(customer.value.custom_fields.map((f) => [f.field_id, f.field_type === 'number' ? decimalFieldText(f.value, locale.value) : f.value]));
   update.error.value = null;
   toSave.forget();
   opened.value = edited();
   editing.value = true;
 }
 
-/** A custom field's value as the server takes it: a number with a comma («1,5») as it reads it («1.5»). */
-const typedValue = (field: CustomFieldValueOut, typed: string): string => (field.field_type === 'number' ? (serverDecimal(typed) ?? '') : typed);
+/** A custom field's value as the server takes it: a number («1.250,5») as it reads it («1250.5»). */
+function typedValue(field: CustomFieldValueOut, typed: string): string {
+  if (field.field_type !== 'number') return typed;
+  const read = readFigure(typed, locale.value);
+  return read.ok ? (read.value ?? '') : typed;
+}
 
 async function save(): Promise<void> {
   if (!original.value || !form.value || !customer.value || update.pending.value) return;
@@ -115,8 +119,8 @@ async function save(): Promise<void> {
     sayItAllAgain();
     return bringMarkedIntoView(editForm.value);
   }
-  // A number or a date the browser could not read would go as "" and empty its field: told under it, not sent.
-  if (cardForm.value && !cardForm.value.readable()) return;
+  // A number the browser could not read, or that reads two ways, is told under its field and not sent.
+  if (cardForm.value && !cardForm.value.readable()) return bringMarkedIntoView(editForm.value);
   try {
     await update.run({
       id: props.id,

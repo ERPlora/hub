@@ -346,6 +346,28 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     expect(s.wrapper.findComponent(CustomerForm).props('errors')).toEqual({ email: 'Enter a valid email address.' });
   });
 
+  it('a number goes with its thousands read, one that reads two ways is not sent, and a stored one is edited in the page’s marks', async () => {
+    const s = await setup({ locale: 'es' });
+    const surface = { field_id: 'f4', name: 'Superficie', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '1.250' } as const;
+    await s.show({ ...DETAIL, custom_fields: [...DETAIL.custom_fields, surface] });
+    await s.click('customer-detail-edit');
+    const host = document.querySelector('ion-input[data-testid="customer-form-field-f4"]') as HTMLElement & { value?: string };
+    expect(host.value).toBe('1,25');
+    s.net.onApi(() => json(DETAIL));
+    const save = async (typed: string) => {
+      host.value = typed;
+      host.dispatchEvent(new CustomEvent('ionInput', { detail: { value: typed } }));
+      await flush();
+      await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
+      await flush();
+    };
+    await save('1.250');
+    expect(s.net.api).toHaveLength(0);
+    await save('1.250,75');
+    const sent = JSON.parse(String(s.net.api[0].init.body)) as { field_values: { field_id: string; value: string }[] };
+    expect(sent.field_values.find((f) => f.field_id === 'f4')?.value).toBe('1250.75');
+  });
+
   it('a refusal of no field is said over the form until something is typed (CUSTOMER-F04)', async () => {
     const s = await setup();
     await s.show(DETAIL);

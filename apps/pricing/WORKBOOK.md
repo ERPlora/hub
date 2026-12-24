@@ -342,7 +342,7 @@ Pasos:
 1. **+** en «Precios»: **Nuevo precio**.
 2. En **Tipo**, elige **Producto** (búscalo por nombre o SKU) o **Servicio** (búscalo por nombre).
 3. **Desde la cantidad**: la cantidad mínima a partir de la que vale (1 por defecto; en la unidad del
-   producto, «0,5» kg, y en su escalón). Para precios por volumen, repite el producto con otra cantidad
+   producto, «0,5» kg, y en su escalón; se puede escribir con sus miles, «1.250,5»). Para precios por volumen, repite el producto con otra cantidad
    mínima.
 4. **Precio**: en la divisa de la tarifa, como lo escribe una persona («12,50»; también con su símbolo o su
    código, «12,50 zł» en una tarifa en eslotis, nunca con el de otra divisa). Es el precio por la misma
@@ -355,7 +355,8 @@ Sale: el precio y `pricing.price_item.added`.
 Si falla: debajo de su campo y sin guardar nada: «Esa tarifa no está disponible: no existe en este
 negocio o está desactivada.», «Ese artículo ya tiene precio en esta tarifa desde esa cantidad.», un
 producto que no existe o está borrado, una cantidad que no encaja en la unidad del producto o que no es
-mayor que 0, un precio negativo. Sin Servicios en el negocio: «Servicios no está activa en este
+mayor que 0, una que se puede leer de dos maneras, como «1.250» («Esta cifra se puede leer de dos
+maneras…»), un precio negativo. Sin Servicios en el negocio: «Servicios no está activa en este
 negocio.». El motivo que compara el artículo y la cantidad se quita al cambiar cualquiera de los dos.
 Implicados: Inventario, Servicios
 
@@ -417,7 +418,8 @@ Pasos:
 Entra: el formulario.
 Sale: la regla activa y `pricing.rule.created`.
 Si falla: debajo de su campo: «Ya existe una regla con ese código. Elige otro.», un valor que falta o
-fuera de rango para su tipo, tramos repetidos o desordenados, una categoría, un producto o un servicio
+fuera de rango para su tipo, una cantidad que se puede leer de dos maneras, como «1.250» («Esta cifra se puede
+leer de dos maneras…»), tramos repetidos o desordenados, una categoría, un producto o un servicio
 que no existe, «Hasta» antes que «Desde». El de los tramos, que sale debajo de todos ellos, se quita en
 cuanto se cambia cualquier tramo (se escribe en él, se añade o se quita uno), sin volver a guardar.
 **Crear** (y **Guardar** al editarla) está en gris

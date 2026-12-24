@@ -6,13 +6,14 @@
 // (`v-model`, `v-model:field-values`) and the submit; the server validates and its 422 comes back in
 // `errors`, painted under its field («More details» opens when the field is in there). A custom number is
 // typed in a text box with the decimal keyboard (a number box drops the comma), and one that holds no number
-// («tres») is told by `readable()` under its field, worded as the server's refusal, and the parent does not save;
-// the page sends it as the server reads it (`serverDecimal`, «1,5» → «1.5»). The birthday and the
+// («tres») is told by `readable()` under its field, worded as the server's refusal, and the parent does not save, nor
+// one that reads two ways («1.250»), which the field itself tells; the page sends it as the server reads it
+// (`readFigure`, «1.250,5» → «1250.5»). The birthday and the
 // anniversary are typed as a day and a month, the year only if known (AnnualDateField); the custom date fields are
 // picked in the app's calendar.
 // The country is the shared Combo (the product's `ok-combo`): typing its name, or its code, filters
 // the ~250 countries; the card keeps the ISO code, and clearing the field leaves it without one.
-import { Combo, type ComboOption, DateField, DecimalInput, serverDecimal } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, readFigure } from '@erplora/ui/components';
 import { IonCheckbox, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -164,18 +165,22 @@ const fieldLabel = (field: CustomFieldValueOut): string =>
   field.is_required ? t('customer.form.required', { name: field.name }) : field.name;
 const fieldError = (field: CustomFieldValueOut): string | undefined => shown.value[`field_values.${field.field_id}`];
 
-/** Whether a custom number holds no figure (empty is none: the field is cleared). */
-const noNumber = (typed: string): boolean => !Number.isFinite(Number(serverDecimal(typed) ?? 0));
+/** A save was tried: a custom number that reads two ways says so. */
+const tried = ref(false);
 
-/** Whether every custom number holds a number; if not, each one is told under its field. */
+/** Whether every custom number can be sent (an empty one clears its field); if not, each one is told under its field. */
 function readable(): boolean {
-  const numbers = (props.mode === 'edit' ? props.customFields : []).filter((field) => field.field_type === 'number');
+  const refused = (props.mode === 'edit' ? props.customFields : [])
+    .filter((field) => field.field_type === 'number')
+    .map((field) => ({ field, read: readFigure(fieldValues.value[field.field_id] ?? '', locale.value) }))
+    .filter(({ read }) => !read.ok);
   unread.value = Object.fromEntries(
-    numbers
-      .filter((field) => noNumber(fieldValues.value[field.field_id] ?? ''))
-      .map((field) => [`field_values.${field.field_id}`, t('customer.form.invalidNumber')]),
+    refused
+      .filter(({ read }) => !read.ok && read.reason === 'not_figure')
+      .map(({ field }) => [`field_values.${field.field_id}`, t('customer.form.invalidNumber')]),
   );
-  return Object.keys(unread.value).length === 0;
+  tried.value = true;
+  return refused.length === 0;
 }
 
 defineExpose({ readable });
@@ -366,10 +371,12 @@ defineExpose({ readable });
           </div>
           <DecimalInput
             v-else-if="field.field_type === 'number'"
+            thousands
             :testid="`customer-form-field-${field.field_id}`"
             :model-value="fieldValues[field.field_id] ?? ''"
             :label="fieldLabel(field)"
             :error-text="fieldError(field)"
+            :show-error="tried"
             @update:model-value="setFieldValue(field.field_id, $event)"
           />
           <ion-input

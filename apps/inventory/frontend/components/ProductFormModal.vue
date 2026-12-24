@@ -199,9 +199,9 @@ const text = (value: unknown): string => (value === null || value === undefined 
 function read(money: Money) {
   const price = parseMoney(form.value.price, { money });
   const cost = parseMoney(form.value.cost, { money });
-  const initial = readQuantity(form.value.initialStock);
-  const threshold = readQuantity(form.value.threshold);
-  const box = readQuantity(form.value.boxWeight, { positive: true });
+  const initial = readQuantity(form.value.initialStock, locale.value);
+  const threshold = readQuantity(form.value.threshold, locale.value);
+  const box = readQuantity(form.value.boxWeight, locale.value, { positive: true });
   if (!price.ok || !cost.ok || !initial.ok || !threshold.ok || !box.ok) return null;
   return { price: price.cents ?? 0, cost: cost.cents ?? 0, initial: initial.value ?? '0', threshold: threshold.value ?? DEFAULT_THRESHOLD, box: box.value ?? null };
 }

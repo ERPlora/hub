@@ -4,15 +4,15 @@
 // person does); «Add» needs an article and a price. A row's Edit opens «Editing price — {name}» with its
 // quantity and price, and «Save» sends only what changed. Refusals stay in the dialog, under their field.
 // The price is typed in the list's `currency`; the catalog prices beside the articles, in the business's.
-import { Combo, type ComboOption, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { IonInput, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
+import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useLocale, useT } from '../composables/useT';
-import { listMoney, quantityFieldText, readDecimal, useBusinessMoney } from '../lib/format';
+import { listMoney, quantityFieldText, sentQuantity, useBusinessMoney } from '../lib/format';
 import { searchProducts, searchServices } from '../lib/pickers';
 import type { Kind } from '../operations/fields';
 import type { PriceItemIn, PriceItemOut, PriceItemPatchIn } from '../operations/prices';
@@ -70,10 +70,7 @@ watch(
   { immediate: true },
 );
 
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
-/** What the quantity field holds as the server reads it; as typed when unreadable (the server says why). */
-const quantity = computed(() => readDecimal(form.value.quantity, 3) ?? form.value.quantity.trim());
+const quantity = computed(() => sentQuantity(form.value.quantity, locale.value));
 
 function setKind(kind: Kind): void {
   if (kind !== form.value.kind) form.value = { ...form.value, kind, article: null };
@@ -82,19 +79,19 @@ function setKind(kind: Kind): void {
 function added(): PriceItemIn {
   const f = form.value;
   const article = f.kind === 'product' ? { product_id: f.article!.id } : { service_id: f.article!.id };
-  return { price_list_id: props.priceListId, ...article, min_quantity: quantity.value, price: cents.value! };
+  return { price_list_id: props.priceListId, ...article, min_quantity: quantity.value!, price: cents.value! };
 }
 
 function patch(item: PriceItemOut): PriceItemPatchIn {
   const out: PriceItemPatchIn = { id: item.id };
   if (cents.value !== item.price) out.price = cents.value!;
-  if (Number(quantity.value) !== Number(item.min_quantity)) out.min_quantity = quantity.value;
+  if (Number(quantity.value) !== Number(item.min_quantity)) out.min_quantity = quantity.value!;
   return out;
 }
 
 async function save(): Promise<void> {
   tried.value = true;
-  if (cents.value === null) return; // Its field says why.
+  if (cents.value === null || quantity.value === null) return; // Its field says why.
   try {
     if (props.item) await update.run(patch(props.item));
     else await addition.run(added());
@@ -151,19 +148,16 @@ const canDismiss = useUnsavedFormOnOpen('pricing-item-form', form, open);
             @update:model-value="form = { ...form, article: $event }"
           />
         </template>
-        <ion-input
-          data-testid="pricing-item-form-min_quantity"
+        <DecimalInput
+          thousands
+          testid="pricing-item-form-min_quantity"
           name="min_quantity"
-          inputmode="decimal"
-          :value="form.quantity"
+          :model-value="form.quantity"
           :label="$t('pricing.items.form.minQuantity')"
           :helper-text="$t('pricing.items.form.minQuantityHelper')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.min_quantity"
-          :class="invalid(fieldErrors.min_quantity)"
-          @ion-input="form = { ...form, quantity: text($event.detail.value) }"
+          :show-error="tried"
+          @update:model-value="form = { ...form, quantity: $event }"
         />
         <MoneyInput
           testid="pricing-item-form-price"

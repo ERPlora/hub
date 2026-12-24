@@ -25,6 +25,7 @@
       "saving": "Guardando…",
       "loading": "Cargando…",
       "noQuantity": "Esto no es una cantidad. Escribe una cifra con hasta tres decimales, por ejemplo 2,5.",
+      "quantityTwoWays": "Esta cantidad se puede leer de dos maneras: «{typed}» tanto puede ser {grouped} como {decimal}. Escribe una de las dos para que no haya duda.",
       "notPositive": "Escribe una cantidad mayor que 0.",
       "stepHint": "En {unit}, de {step} en {step}"
     },

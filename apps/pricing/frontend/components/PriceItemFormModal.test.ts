@@ -53,6 +53,21 @@ describe('PriceItemFormModal', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
+  it('a quantity that reads two ways («1.250») says so and is not sent; written plainly it is added', async () => {
+    const s = await setup({}, 'es');
+    s.answer(201, priceItem());
+    s.article().vm.$emit('update:modelValue', { id: 'p1', label: 'Shampoo' });
+    await settle();
+    await ionValue(s.field('price'), '12,50', 'ionInput');
+    await ionValue(s.field('min_quantity'), '1.250', 'ionInput');
+    await click(s.save());
+    expect(s.sent()).toEqual([]);
+    expect(s.field('min_quantity').errorText).toContain('«1.250» tanto puede ser 1250 como 1,25');
+    await ionValue(s.field('min_quantity'), '1250', 'ionInput');
+    await click(s.save());
+    expect(s.sent()[0].body).toMatchObject({ min_quantity: '1250' });
+  });
+
   it('a price is typed in the list’s currency: «12,50 zł» in a list in zlotys, and a euro amount is not one', async () => {
     const s = await setup({ currency: 'PLN' });
     s.answer(201, priceItem());
