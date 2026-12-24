@@ -17,20 +17,28 @@ describe('the number format of a cell', () => {
 });
 
 describe('the formats of a workbook', () => {
+  const xml = (text: string) => new TextEncoder().encode(text);
+  const type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const workbook = (rows: string) => ({
+    'xl/_rels/workbook.xml.rels': xml(
+      `<Relationships><Relationship Id="rId1" Type="${type}/worksheet" Target="/xl/worksheets/hoja.xml"/><Relationship Id="rId2" Type="${type}/styles" Target="styles.xml"/></Relationships>`,
+    ),
+    'xl/workbook.xml': xml('<workbook><sheets><sheet name="Comisiones" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+    'xl/styles.xml': xml(
+      '<styleSheet><numFmts><numFmt numFmtId="164" formatCode="&quot;Comisión &quot;0%"/></numFmts><cellXfs><xf numFmtId="0"/><xf numFmtId="164"/></cellXfs></styleSheet>',
+    ),
+    'xl/worksheets/hoja.xml': xml(`<worksheet><sheetData>${rows}</sheetData></worksheet>`),
+  });
+
   it('reads each cell’s format from the workbook’s XML, with the escapes XML writes in a code', () => {
-    const xml = (text: string) => new TextEncoder().encode(text);
-    const type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-    const parts = {
-      'xl/_rels/workbook.xml.rels': xml(
-        `<Relationships><Relationship Id="rId1" Type="${type}/worksheet" Target="/xl/worksheets/hoja.xml"/><Relationship Id="rId2" Type="${type}/styles" Target="styles.xml"/></Relationships>`,
-      ),
-      'xl/workbook.xml': xml('<workbook><sheets><sheet name="Comisiones" sheetId="1" r:id="rId1"/></sheets></workbook>'),
-      'xl/styles.xml': xml(
-        '<styleSheet><numFmts><numFmt numFmtId="164" formatCode="&quot;Comisión &quot;0%"/></numFmts><cellXfs><xf numFmtId="0"/><xf numFmtId="164"/></cellXfs></styleSheet>',
-      ),
-      'xl/worksheets/hoja.xml': xml('<worksheet><sheetData><row r="1"><c r="A1"><v>1</v></c><c r="B1" s="1"><v>0.1</v></c></row></sheetData></worksheet>'),
-    };
+    const parts = workbook('<row r="1"><c r="A1"><v>1</v></c><c r="B1" s="1"><v>0.1</v></c></row>');
     expect(sheetFormats(parts)).toEqual([[[undefined, 'percent']]]);
+  });
+
+  it('places a cell past the ninth row and the twenty-sixth column where the sheet has it', () => {
+    const [grid] = sheetFormats(workbook('<row r="12"><c r="AB12" s="1"><v>0.21</v></c></row>'));
+    expect(grid).toHaveLength(12);
+    expect(grid[11]?.[27]).toBe('percent');
   });
 });
 
