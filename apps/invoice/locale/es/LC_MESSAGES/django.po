@@ -1618,8 +1618,11 @@ msgstr "Añade al menos una partida."
 
 #: schemas/blocks.py
 #, python-format
-msgid "At most %(most)s rows fit, counting items, sections and notes, and there are %(rows)s."
-msgstr "Caben %(most)s filas como máximo entre partidas, secciones y notas, y hay %(rows)s."
+msgid "At most %(most)s row fits, counting items, sections and notes, and there are %(rows)s."
+msgid_plural "At most %(most)s rows fit, counting items, sections and notes, and there are %(rows)s."
+msgstr[0] "Cabe %(most)s fila como máximo entre partidas, secciones y notas, y hay %(rows)s."
+msgstr[1] "Caben %(most)s filas como máximo entre partidas, secciones y notas, y hay %(rows)s."
+msgstr[2] "Caben %(most)s filas como máximo entre partidas, secciones y notas, y hay %(rows)s."
 
 #: schemas/blocks.py
 msgid "The lines go in one place only: send at most one block of kind lines."
