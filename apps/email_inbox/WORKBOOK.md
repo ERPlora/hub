@@ -626,7 +626,8 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Abre la conversación; al pie del hilo, toca «Escribe una respuesta…». **Para** ya trae la dirección de respuesta del
    correo al que contestas (la que pide el correo, si la trae; si no, la de quien lo envió); en **Para** y en **Cc** se
-   puede añadir a alguien más.
+   puede añadir a alguien más. Una dirección pegada de otro programa de correo con su nombre, «Ana López
+   <ana@…>», queda en una sola ficha con ese nombre, y el correo le llega con él.
 2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
    Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro), o el reloj para que salga más tarde (EMAIL_INBOX-F28).
    Mientras escribes, lo escrito se guarda solo como borrador (EMAIL_INBOX-F24).

@@ -379,7 +379,8 @@ Pasos:
    una impresora sin escribir su dirección.
 2. Escribe el «Nombre» («Caja», «Cocina»), elige la «Conexión» y escribe su dirección: la IP (o el
    nombre en la red) y el puerto para una de red (la IP sale en la hoja de configuración que imprime
-   la impresora al encenderla con el botón de avance pulsado); la MAC para una Bluetooth emparejada; el
+   la impresora al encenderla con el botón de avance (FEED) pulsado, que se suelta en cuanto empieza a imprimir); la
+   MAC para una Bluetooth emparejada; el
    nombre de la cola del sistema para una USB. La «Impresora del sistema (A4)» no lleva dirección: es
    la del ordenador.
 3. Elige el «Ancho de papel» y la «Función», y pulsa «Guardar».
@@ -452,7 +453,8 @@ Pasos:
    bien hace falta el modo texto, y su juego de caracteres se elige mirando el papel, sin saber de tablas: la prueba
    por letras saca, en vez de la hoja de prueba, una línea por cada juego posible (de la A a la E) con el «€» y las
    tildes. «¿Qué línea muestra bien el €?»: la que se elige deja la impresora en texto con el juego y la tabla de esa
-   línea («La impresora imprime en texto con la línea B.»); «Ninguna» la deja en imagen. Se pide con «Editar» en la fila
+   línea («La impresora imprime en texto con la línea B.»); «Ninguna» la deja en imagen («La impresora imprime como
+   imagen.»), también si antes se había elegido una línea. Se pide con «Editar» en la fila
    de la impresora, «Avanzado» e «Imprimir la prueba por letras» («Prueba por letras enviada a la cola de Caja: mira el
    papel.»), o pidiéndosela al asistente.
 Entra: la impresora y, para la prueba por letras, que se pide así.
