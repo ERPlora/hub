@@ -78,6 +78,17 @@ def test_the_card_of_releasing_a_hold_says_its_table_whom_and_when_but_not_the_r
 
 
 def test_a_hold_no_longer_there_draws_no_card_and_the_model_hears_why():
+    """Released already with that reference, or held by a reservation under it: nothing of the person's is on."""
+    released = hold_for_pedro()
+    Hold.objects.filter(pk=released.pk).update(status="released", label="")
+    Hold.objects.create(
+        table=released.table,
+        source="reservation",
+        source_ref=REFERENCE,
+        held_from=released.held_from,
+        held_until=released.held_until,
+        label="Luis",
+    )
     permissions = {"base.view_home", "table.view_table", "table.change_session"}
     drawn = turn(call("table.hold.release", RELEASE), permissions=permissions)
     assert (drawn["confirm"], drawn["pending"]) == (None, [])
