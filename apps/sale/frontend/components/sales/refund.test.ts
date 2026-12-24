@@ -137,6 +137,12 @@ describe('amounts as typed', () => {
     expect(parseAmount('12.5')).toBe(1250);
   });
 
+  it('are read with their thousands grouped, as any money field (hub#4234)', () => {
+    const euro = { currency: 'EUR', decimals: 2 };
+    expect(['1.234,50', '1,234.50', '1 234,50 €'].map((text) => parseAmount(text, euro))).toEqual([123450, 123450, 123450]);
+    expect(parseAmount('1.250', euro)).toBeNaN();
+  });
+
   it('blank is nothing; anything that is not an amount is not one', () => {
     expect(parseAmount('  ')).toBe(0);
     expect(Number.isNaN(parseAmount('12,5,0'))).toBe(true);

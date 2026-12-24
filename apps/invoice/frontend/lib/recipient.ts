@@ -3,7 +3,7 @@
 // passport, 05 residence certificate, 06 other, 07 not registered). Prefilled from a customer card of
 // Customers (its snapshot); the server checks a Spanish tax ID and refuses a full invoice without the
 // three, whatever the screen says.
-import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
+import { countryName, type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { IdType, RecipientIn } from '../operations/fields';
 
 /** The business's country while the platform has no setting for it (WORKBOOK «Antes de empezar»). */
@@ -57,6 +57,13 @@ export function recipientProblems(recipient: Recipient, t: (key: string) => stri
     ['address', 'customer_address', 'invoice.sheet.problems.address'],
   ];
   return Object.fromEntries(needed.filter(([part]) => recipient[part].trim() === '').map(([, field, key]) => [field, t(key)]));
+}
+
+/** The line of the customer's country on the paper: its name in `locale`; nothing at home, nor when the address already
+ *  ends in it, as the one a customer's card fills in does. */
+export function countryLine(address: string, country: string, locale: string): string {
+  const name = countryName(country, locale);
+  return address.split(',').at(-1)?.trim() === name ? '' : name;
 }
 
 /** The recipient as the commands take it: trimmed, the business's own country as an empty code. */
