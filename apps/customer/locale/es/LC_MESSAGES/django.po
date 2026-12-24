@@ -665,6 +665,15 @@ msgstr "su ficha no está"
 msgid "the custom field “%(field)s” is not there"
 msgstr "el campo personalizado «%(field)s» no está"
 
+msgid "Groups and tags of each customer"
+msgstr "Grupos y etiquetas de cada cliente"
+
+msgid "the group “%(name)s” is not there"
+msgstr "el grupo «%(name)s» no está"
+
+msgid "the tag “%(name)s” is not there"
+msgstr "la etiqueta «%(name)s» no está"
+
 #: queries/exports.py
 msgctxt "file name"
 msgid "customers"

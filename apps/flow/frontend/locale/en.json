@@ -1178,6 +1178,7 @@
       "customer__health__grant": "Record a customer's health data consent",
       "customer__health__update": "Change a customer's health data",
       "customer__health__withdraw": "Withdraw a customer's health data consent",
+      "customer__membership__list": "Look for the groups and tags each customer is in",
       "customer__order__customer": "Read the customer of a sale",
       "customer__order__get": "Read the name of a sale",
       "customer__order__link": "Link a sale to a customer",
