@@ -16,6 +16,7 @@ import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonToggle } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money, useBusinessMoney } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
@@ -92,12 +93,10 @@ function changed(row: AssignmentOut): boolean {
   return draft.minutes.trim() !== own.minutes || draft.price.trim() !== own.price;
 }
 
-/** Bumped after a refusal: Ionic keeps a switch where it was moved, so they are painted again with what the server has. */
-const repaint = ref(0);
+const { backIfRefused, repaint } = useBackIfRefused();
 
-async function setActive(row: AssignmentOut, active: boolean): Promise<void> {
-  if (!(await act(() => update.run({ id: row.id, is_active: active }), () => update.error.value))) repaint.value += 1;
-}
+const setActive = (row: AssignmentOut, active: boolean): Promise<void> =>
+  backIfRefused(act(() => update.run({ id: row.id, is_active: active }), () => update.error.value));
 
 /** Whole minutes as the server takes them (empty = none); anything else as typed, for the server to refuse. */
 const minutes = (value: string): number | null => serverWhole(value) as number | null;

@@ -15,6 +15,7 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useConversation } from '../composables/useConversation';
 import { useNotes } from '../composables/useNotes';
 import { useScheduledSend } from '../composables/useScheduledSend';
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useTeamSearch } from '../composables/useTeamSearch';
 import { threadTime } from '../lib/time';
@@ -57,12 +58,10 @@ const session = useSession();
 const canReply = computed(() => session.can('email_inbox.reply'));
 const view = useConversation(() => props.conversationId);
 const { conversation, detailError, noAccess, messages, notes, actionError } = view;
-/** Bumped after a refusal: Ionic keeps the button that was pressed, so they are painted again with the real status. */
-const statusRepaint = ref(0);
+const { backIfRefused, repaint: statusRepaint } = useBackIfRefused();
 
-async function changeStatus(status: InboxStatus): Promise<void> {
-  if (!(await view.act('email_inbox.conversation.set_status', { status }))) statusRepaint.value += 1;
-}
+const changeStatus = (status: InboxStatus): Promise<void> =>
+  backIfRefused(view.act('email_inbox.conversation.set_status', { status }));
 
 const noting = useNotes(() => props.conversationId);
 const { text: noteText } = noting;

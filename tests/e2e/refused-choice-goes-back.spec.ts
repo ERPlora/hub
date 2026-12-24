@@ -16,16 +16,18 @@ import { OWNER } from './saas-sign-in';
 import { ownerPage, post, rowAction } from './service-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
-import { cleanUp as forgetConversations, e2ePhone, receive } from './whatsapp-helpers';
+import { cleanUp as forgetConversations, e2ePhone, keepPhoto, receive, restorePhoto } from './whatsapp-helpers';
 
 const TAG = 'E2E Rcb';
 
 appsOnForTheFile(['customer', 'staff', 'schedule', 'service', 'appointment', 'flow', 'whatsapp_inbox']);
 
+test.beforeAll(keepPhoto);
 test.afterAll(() => {
   cleanSalonAndCards(TAG);
   deleteFlowsNamed(TAG);
   forgetConversations();
+  restorePhoto();
 });
 
 const isChecked = (toggle: Locator): Promise<boolean> => toggle.evaluate((element) => (element as HTMLElement & { checked: boolean }).checked);
