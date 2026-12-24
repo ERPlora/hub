@@ -99,7 +99,9 @@
       "numberPlaceholder": "Se numera sola",
       "addTable": "Añadir mesa",
       "zoneError": "No se pudo crear la zona",
-      "tableError": "No se pudo crear la mesa"
+      "tableError": "No se pudo crear la mesa",
+      "zoneMissing": "Escribe el nombre de la zona.",
+      "zoneFirst": "Añade antes una zona: cada mesa está en una."
     },
     "form": {
       "titleEdit": "Editar mesa",

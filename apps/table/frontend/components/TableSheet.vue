@@ -332,6 +332,13 @@ function splitCheck(): void {
 
       <!-- Occupied -->
       <template v-else-if="table.status === 'occupied'">
+        <p
+          v-if="holdLine"
+          class="table-sheet__hold"
+          data-testid="table-sheet-hold"
+        >
+          {{ $t('table.sheet.reservation') }}: {{ holdLine }}
+        </p>
         <div
           v-if="!check"
           class="table-sheet__checks"

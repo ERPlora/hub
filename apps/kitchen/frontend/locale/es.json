@@ -104,7 +104,7 @@
       "actionError": "No se pudo actualizar la comanda",
       "passPrintFailed": "No se ha podido imprimir el pase. Revisa la impresora de la estación.",
       "rushNoticeFailed": "No se ha podido imprimir el aviso de urgencia. Avisa a cocina de viva voz y revisa su impresora.",
-      "truncated": "Solo se enseñan las 200 primeras comandas.",
+      "truncated": "Se enseñan las primeras comandas: {shown} de {total}.",
       "colDish": "Plato",
       "colStation": "Estación",
       "colLeft": "Faltan"
@@ -193,7 +193,8 @@
       "removeDish": "Quitar plato",
       "noDish": "Añade al menos un plato.",
       "submit": "Crear comanda",
-      "error": "No se pudo crear la comanda"
+      "error": "No se pudo crear la comanda",
+      "dishesMissing": "Añade al menos un plato."
     },
     "stations": {
       "title": "Estaciones de producción",

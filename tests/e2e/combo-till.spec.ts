@@ -27,7 +27,7 @@ import { A } from './stack';
 import { untilStill } from './still';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { chargeByCard } from './sale-charge-helpers';
-import { cleanSales, drawerOff, expectFirstTile, restoreDrawer, stamp, tillGrid } from './sale-helpers';
+import { addTheMenu, cleanSales, drawerOff, expectFirstTile, restoreDrawer, stamp, tillGrid } from './sale-helpers';
 import { toastSaying } from './toast-helpers';
 
 const RUN = stamp();
@@ -230,8 +230,7 @@ test('COMBO-F07, COMBO-F08: the menu goes first in «All», its sheet asks every
   await shots(page, 'COMBO-F07', async () => {
     await expect(add).toBeVisible();
   });
-  await add.click();
-  await expect(sheet).toBeHidden();
+  await addTheMenu(sheet);
   const line = lineOf(page, MENU);
   await expect(line).toContainText(products.LEN.name);
   await expect(line).toContainText(/16[.,]50/);
@@ -256,8 +255,7 @@ test('COMBO-F09: a pack to take away is split per dish on the receipt, each at i
   await sheet.locator(`[data-testid=pos-menu-dish-${picks.SAN}]`).click();
   await sheet.locator(`[data-testid=pos-menu-dish-${picks.BEE}]`).click();
   await expect(sheet.locator('[data-testid=pos-menu-add]')).toContainText(/6[.,]00/);
-  await sheet.locator('[data-testid=pos-menu-add]').click();
-  await expect(sheet).toBeHidden();
+  await addTheMenu(sheet);
 
   const receipt = await chargeByCard(page, card);
   await expect(receipt.locator('[data-testid=sale-receipt-menu-head]')).toHaveText(PACK);
@@ -291,8 +289,7 @@ test('COMBO-F11: a menu sent to the kitchen reaches it dish by dish, under its k
   const sheet = page.locator('ion-modal[data-testid=pos-menu]');
   await sheet.locator(`[data-testid=pos-menu-dish-${picks.SAL}]`).click();
   await sheet.locator(`[data-testid=pos-menu-dish-${picks.HAK}]`).click();
-  await sheet.locator('[data-testid=pos-menu-add]').click();
-  await expect(sheet).toBeHidden();
+  await addTheMenu(sheet);
   await expect(lineOf(page, MENU)).toBeVisible();
   await shown(page).locator('[data-testid=pos-cart-tab-round]').click();
   await shown(page).locator('[data-testid=pos-kitchen-send]').click();

@@ -5,7 +5,7 @@
 // name, tax ID and address are there. It runs `invoice.invoice.substitute` by the ticket's id, says so,
 // closes and hands the new F3 to the page. A refusal is read inside the window; one of a field, under it,
 // until that field is corrected (FormModal's `fieldErrors`, hub#461).
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { computed, shallowRef, watch } from 'vue';
@@ -67,7 +67,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-substitute', recipient, open);
     :cancel-label="$t('invoice.cancel')"
     :pending="command.pending.value"
     :error="error"
-    :submit-disabled="!recipientComplete(recipient)"
+    :missing="missingOf({ customer_name: recipient.name, customer_tax_id: recipient.taxId, customer_address: recipient.address })"
     @submit="issue"
   >
     <template #default="{ fieldErrors }">

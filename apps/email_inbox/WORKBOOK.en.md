@@ -351,13 +351,14 @@ and what was written stays.
 | EMAIL_INBOX-F34 | Send with a blind copy (Bcc) | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:83d1d11565ce -->
+<!-- from WORKBOOK.md sha256:8e1117d31909 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
-Screen: Settings
+Screen: Settings, Inbox
 Steps:
-1. In **Email inbox → Settings**, press **Connect an account**.
+1. In **Email inbox → Settings**, press **Connect an account**. While there is none, the button is also in the
+   empty **Inbox** itself.
 2. Type the mailbox's address. The Hub finds on its own where its email is, like Thunderbird, and keeps the first thing
    it finds: the settings the domain itself publishes, Mozilla's public database by the domain, the same database by
    the provider the domain delivers its email to (its preferred MX record) and, last, the usual server names (`imap.`,
@@ -373,7 +374,8 @@ Steps:
    incoming and outgoing server and port are typed; it also opens by hand to correct what was found.
 5. The Hub tries to sign in to the mailbox and to send with that password. If the server accepts, the account is
    "Connected" and the window moves on to **Who sees it**: whoever connects it always sees it, and ticks the other
-   people.
+   people. **Save**, or the "×", closes the window and leaves the new account in view: in Settings, its row; in the
+   inbox, its list instead of the notice that there is none.
 6. The account starts being read: Settings says "Reading the last 30 days…" and, within a few minutes, its emails of
    the last 30 days are in the inbox, already closed, to have the history without filling it with pending ones.
 In: the address, the password and, if needed, the incoming and outgoing server, port, security and user.
@@ -630,7 +632,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:f23f330567d1 -->
+<!-- from WORKBOOK.md sha256:683d56b13c5e -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -640,9 +642,8 @@ Steps:
    the email you are answering (the one the email asks for, if it has one; if not, the sender's); in **To** and in
    **Cc** someone else can be added. An address pasted from another email program with its name, "Ana López
    <ana@…>", stays in a single chip with that name, and the email reaches them with it.
-2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept; if
-   they weigh more, they are not uploaded and sending says "The attachments may weigh 25 MB at most.") and press
-   **Send** (or Ctrl+Enter), or the clock so it leaves later (EMAIL_INBOX-F28). While you write, what is
+2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept) and
+   press **Send** (or Ctrl+Enter), or the clock so it leaves later (EMAIL_INBOX-F28). While you write, what is
    written is kept by itself as a draft (EMAIL_INBOX-F24).
 3. In the composer's place comes "Sending…" with **Undo**, and the notice "Sent" with **Undo** for 10 seconds
    (EMAIL_INBOX-F27); after them, the email shows up in the thread, "Sending…", and as soon as the server accepts it,
@@ -656,8 +657,10 @@ retrying).
 Out: the email stored and, after it is stored, sent through the account's server; notices `email_inbox.message.sent`
 and, when done, `email_inbox.message.delivered` or `email_inbox.message.failed`.
 If it fails: if it cannot even be stored (the account asks to check the password, there is no longer access to it, an
-address is mistyped, and then it says which one and marks it, or **To** was left empty, "Enter who it goes to."), the
-composer keeps the text with "Could not send. What you wrote is still here.", the reason and **Retry**. Whoever does not
+address is mistyped, and then it says which one and marks it, **To** was left empty, "Enter who it goes to.", or the
+attachments weigh over 25 MB in all, "The attachments may weigh 25 MB at most.", whatever they weigh: the composer
+weighs them before sending them), the composer keeps the text with "Could not send. What you wrote is still here.", the
+reason and **Retry**. Whoever does not
 see contact details does not see the addresses: their reply goes to the ones it already had, and a mistyped one is named
 to them masked ("a•••@gmail.com"). If the server does not answer, it is tried again on its own and,
 meanwhile, the email says "Sending…". If the server refuses it, the email says "Not sent" with what the server says

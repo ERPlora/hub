@@ -76,9 +76,9 @@ one tap away. Then, "Customers": a table with Customer (their name and their tow
 they owe; if they have overdue invoices, "Overdue" with its amount, in red). Tapping a customer starts their order.
 
 #### Take the order
-<!-- from WORKBOOK.md sha256:9d976f8b50d8 -->
-The header says the customer, their tax ID, their price list ("Tarifa Hostelería") if they have one and "Pending" with
-what they owe; if they have overdue invoices, a red notice says how many and how much they add up to. The two-arrows
+<!-- from WORKBOOK.md sha256:eee8da50b088 -->
+The header says the customer, their tax ID, their price list ("Tarifa Hostelería") if they have one, which stays in view
+even when a search finds nothing, and "Pending" with what they owe; if they have overdue invoices, a red notice says how many and how much they add up to. The two-arrows
 button ("Change customer") chooses again and keeps what was put down, at the new customer's prices; on changing a
 pending order it does not show. Below, "Usual" ("Repeat the last order", with the
 date and the lines of that order, and what the customer has ordered, the most ordered first, with "Last time: N"),
@@ -112,10 +112,13 @@ row, the eye ("View"), the receipt ("Deliver and invoice", on a pending one) and
 "Cancel" (these two, only on a pending one). The list downloads in Excel, PDF or CSV as it is filtered.
 
 #### Order
-<!-- from WORKBOOK.md sha256:c099bc7a127b -->
+<!-- from WORKBOOK.md sha256:c4a98c8e3d34 -->
 The window of an order: its number and its state; Customer, Date, Delivery, Sales rep and, if it is invoiced, Invoice
 and Payment ("Paid" or "Due on …"), and the Note if it has one. The lines (Product, Boxes and Amount; sold by weight,
-their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice".
+their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice". It has its own address:
+on a reload or when its link is opened, also in another tab, it comes back open, and on a phone it takes the whole
+screen. At the top, beside close, **Copy link** (the icon alone) copies that address and says "Link copied". The
+browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
 <!-- from WORKBOOK.md sha256:f1ab518fb599 -->
@@ -310,7 +313,7 @@ If it fails: "The orders could not be loaded" with "Retry".
 Involved: SALES_ORDER-F05, SALES_ORDER-F06
 
 ### SALES_ORDER-F09 See an order
-<!-- from WORKBOOK.md sha256:6a6efc117926 -->
+<!-- from WORKBOOK.md sha256:f222bafb55e3 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Orders
@@ -319,13 +322,15 @@ Steps:
 2. The window says its number, its state, the customer, the dates, the sales rep, the invoice and its payment if it is
    invoiced, the note, the lines and the breakdown.
 3. On a pending one, "Deliver and invoice" invoices it from there.
+4. The window has its own address: on a reload it comes back open, and with **Copy link** it goes to someone else, who
+   opens it as it is.
 In: the order.
 Out: nothing changes.
 If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:58d768b2ea82 -->
+<!-- from WORKBOOK.md sha256:d3757c0ed3f3 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -333,7 +338,8 @@ Steps:
 1. In **Orders**, "⋮" → "Change" of a pending order: the taking of the order opens with "Change P-2026-0142", its
    customer, its lines with their discounts, its delivery and its note. Each line comes at today's price, the one it
    is saved with, even if the order was taken at another. The customer does not change: for another one, it is
-   cancelled and a new order is taken.
+   cancelled and a new order is taken. The order is in the screen's address: on a reload it opens again, as it was
+   saved.
 2. Change what is needed and press "Save order": "Order P-2026-0142 updated" comes out. Or "Deliver and invoice" saves
    it and invoices it at once.
 In: the pending order.
@@ -341,7 +347,8 @@ Out: the order with its new lines, each one with today's price; Sales orders tel
 (`sales_order.order.updated`).
 If it fails: an order no longer pending is not changed: "This order is no longer pending delivery". If today's prices
 do not load, the order says "The prices for this customer could not be loaded" with "Retry", and until they are it is
-neither saved nor delivered.
+neither saved nor delivered. The link of an order that no longer exists says so, "This order no longer exists", and
+leaves the screen on a new order.
 Involved: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancel a pending order

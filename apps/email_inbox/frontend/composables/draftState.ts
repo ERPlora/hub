@@ -34,7 +34,7 @@ interface Kept {
 
 export interface Draft {
   client: LiveClient;
-  /** For what the composer says itself, not the Hub. */
+  /** What the composer says by itself, in the app's language. */
   t: Translate;
   target: DraftTarget;
   read: KeptDraft;

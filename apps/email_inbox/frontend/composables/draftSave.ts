@@ -1,12 +1,12 @@
 // Keeping a draft in the Hub, from the version it starts from: what a save sends, what its answer leaves (the files
 // taken off or picked while it was on its way stay as the person left them), a refusal said, and a draft emptied of
 // everything thrown away instead of kept.
-import type { ApiError } from '@erplora/ui/sdk';
+import { ApiError } from '@erplora/ui/sdk';
 
-import { MAX_UPLOAD_BYTES, tooLarge } from '../../../../base/frontend/lib/files';
 import { blank, type DraftForm, formOf, saveFields } from '../lib/draftForm';
 import type { DraftOut } from '../operations/drafts';
 import { accountOf, type Draft, type DraftTarget, keptIds, keptNow, type SaveAsk } from './draftState';
+import { MAX_ATTACHMENTS } from './useDraftFiles';
 
 /** Refusals of a save that mean the draft here is not the one kept: said, with «Load the latest». */
 const NOT_THE_ONE_KEPT = new Set(['email_inbox.draft_changed', 'email_inbox.draft_not_yours', 'email_inbox.draft_gone']);
@@ -20,12 +20,21 @@ interface Sent {
   kept: readonly string[];
 }
 
-export function refused(d: Draft, failure: Pick<ApiError, 'code' | 'message'>, asked: SaveAsk | null = null): void {
+export function refused(d: Draft, failure: ApiError, asked: SaveAsk | null = null): void {
   // What the save asked of the Hub is forgotten: it never applies later, unseen.
   if (asked && d.ask.value === asked) d.ask.value = null;
   d.state.value = 'failed';
   d.saveError.value = failure.message;
   if (NOT_THE_ONE_KEPT.has(failure.code)) d.conflict.value = failure.message;
+}
+
+/** Nothing is left unsaved after a save that failed, as when the file it refused is taken off: the draft shown is the
+ *  one the Hub keeps, and why that save failed is no longer said. */
+export function nothingLeftUnsaved(d: Draft): void {
+  if (d.state.value !== 'failed' || d.conflict.value) return;
+  if (d.error.value === d.saveError.value) d.error.value = '';
+  d.saveError.value = '';
+  d.state.value = d.base.value ? 'saved' : undefined;
 }
 
 /** The files the Hub keeps now that the person still wants: those taken off during the save stay off (the next save
@@ -68,9 +77,18 @@ function afterSave(d: Draft, out: DraftOut, sent: Sent): void {
   d.onSaved?.(out);
 }
 
-/** Everything written was taken away: the draft kept is thrown away and nothing new is kept. */
+/** Files over the limit are refused here, as the Hub refuses them: in base64 they would pass what the save's route
+ *  reads, and the Hub would say how much a request may weigh instead of how much the attachments may. */
+function tooHeavy(d: Draft): ApiError {
+  const message = d.t('email_inbox.composer.tooHeavy', { mb: MAX_ATTACHMENTS / (1024 * 1024) });
+  return new ApiError(422, 'invalid_payload', message);
+}
+
+/** Everything written was taken away: the draft kept is thrown away and nothing new is kept. A draft the Hub did not
+ *  throw away is still the one kept: emptied here, it is unsaved, and the next change tries again. */
 async function dropBlank(d: Draft): Promise<boolean> {
   const was = d.base.value;
+  const before = { snapshot: d.snapshot.value, savedAt: d.savedAt.value };
   d.snapshot.value = keptNow(d);
   d.base.value = null;
   d.state.value = undefined;
@@ -79,10 +97,14 @@ async function dropBlank(d: Draft): Promise<boolean> {
   try {
     await d.client.api.call('email_inbox.draft.discard', { id: was.id });
     d.key.value = crypto.randomUUID();
+    return true;
   } catch (failure) {
+    d.base.value = was;
+    d.snapshot.value = before.snapshot;
+    d.savedAt.value = before.savedAt;
     refused(d, failure as ApiError);
+    return false;
   }
-  return true;
 }
 
 /** What a save says of the form: the addresses it may not show stay as they are while none is written. */
@@ -101,9 +123,8 @@ export async function keep(d: Draft): Promise<boolean> {
   if (!d.dirty.value || d.locked.value) return !d.dirty.value;
   const asked = d.ask.value;
   if (!asked && blank(d.form.value, d.start.value, d.file.count.value)) return dropBlank(d);
-  if (tooLarge(d.file.weight(d.file.added.value))) {
-    // Refused here: in base64 the files make the request too big for the Hub to say what they may weigh.
-    refused(d, { code: '', message: d.t('email_inbox.composer.tooHeavy', { mb: MAX_UPLOAD_BYTES / (1024 * 1024) }) }, asked);
+  if (d.file.tooHeavy.value) {
+    refused(d, tooHeavy(d), asked);
     return false;
   }
   const kept = keptIds(d).split(',').filter(Boolean);

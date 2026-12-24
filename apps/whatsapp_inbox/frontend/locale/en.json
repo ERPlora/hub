@@ -58,6 +58,7 @@
       "customer": "Customer",
       "noCustomer": "Not linked to a customer card",
       "viewCard": "View card",
+      "linkCard": "Link to a card",
       "createCard": "Create card",
       "unlink": "Unlink",
       "linked": "Conversation linked to the card",
@@ -234,7 +235,8 @@
         "send": "Send to Meta for review",
         "save": "Save and send to Meta",
         "approvedKept": "Until Meta approves the changes, the approved one keeps being sent.",
-        "categoryFixed": "Meta only lets you change the category of a template it rejected."
+        "categoryFixed": "Meta only lets you change the category of a template it rejected.",
+        "buttonsMissing": "Complete each button: its text and its address (https://…) or number (+34…)."
       },
       "actions": {
         "edit": "Edit",
@@ -255,7 +257,9 @@
         "unfillable": "Can't be sent or edited here: it is managed in WhatsApp Manager.",
         "editedInManager": "Edited in WhatsApp Manager.",
         "headerFile": "{kind}: {name}"
-      }
+      },
+      "pickOne": "Choose a template.",
+      "fileMissing": "Choose the file of the header."
     },
     "settings": {
       "number": "Your number",

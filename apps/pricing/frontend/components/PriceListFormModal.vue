@@ -7,7 +7,7 @@
 // group or another currency is chosen, or the business has not answered). A row's Edit opens «Editing price list — {name}» without
 // the general switch (its own action) and «Save» sends only what changed (no group =
 // `customer_group_id: null`, an emptied day = `null`).
-import { Combo, type ComboOption, DateField, FormModal } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -164,7 +164,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :pending="pending"
     :error="error"
     :ranges="[['valid_from', 'valid_until']]"
-    :submit-disabled="!form.code.trim() || !form.name.trim()"
+    :missing="missingOf({ code: form.code, name: form.name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

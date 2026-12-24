@@ -8,6 +8,7 @@
 // Quantities in the product's unit and its step; a refusal stays in the dialog under its field.
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import {
   expectAmountLeftWaitsForMoney,
   expectSaveWaitsForMoney,
@@ -54,14 +55,16 @@ async function setup(
 }
 
 describe('StockModal: goods receipt', () => {
-  it('«Goods receipt — Coffee» with the current stock; «Record receipt» off without a quantity', async () => {
+  it('«Goods receipt — Coffee» with the current stock; «Record receipt» marks a missing quantity', async () => {
     const s = await setup('receive');
     expect(s.el('inventory-stock-form')?.getAttribute('aria-label')).toBe('Goods receipt — Coffee');
     expect(s.el('inventory-stock-current')?.textContent).toMatch(/Current stock\s*5/);
     expect([s.el('inventory-stock-qty')?.label, s.el('inventory-stock-cost')?.label]).toEqual(['Quantity received', 'Unit cost (EUR)']);
     expect(s.el('inventory-stock-qty')?.helperText).toBe('In ud, in steps of 1');
     expect(s.el('inventory-stock-form-submit')?.textContent?.trim()).toBe('Record receipt');
-    expect(s.el('inventory-stock-form-submit')?.disabled).toBe(true);
+    expect(await markedOnPress(s.el('inventory-stock-form-submit'))).toEqual(['items.0.qty']);
+    expect(s.el('inventory-stock-qty')?.errorText).toBe('Fill in this field.');
+    expect(s.calls('/api/inventory/stock/receive')).toEqual([]);
   });
 
   it('records it: the quantity exact, the cost in cents (none when empty), and closes', async () => {
@@ -193,15 +196,14 @@ describe('StockModal: a business whose money cannot be read (hub#946)', () => {
 });
 
 describe('StockModal: stock count', () => {
-  it('says what is missing, then the difference against the current stock', async () => {
+  it('marks what is missing, and says the difference against the current stock', async () => {
     const s = await setup('count');
     expect(s.el('inventory-stock-form')?.getAttribute('aria-label')).toBe('Stock count — Coffee');
-    expect(s.el('inventory-stock-form-hint')?.textContent?.trim()).toBe('Enter the counted stock to continue.');
+    expect(await markedOnPress(s.el('inventory-stock-form-submit'))).toEqual(['stock', 'reason']);
     expect(s.el('inventory-stock-diff')).toBeNull();
     await s.type('inventory-stock-qty', '7');
     expect(s.el('inventory-stock-diff')?.textContent).toMatch(/Difference\s*\+2/);
-    expect(s.el('inventory-stock-form-hint')?.textContent?.trim()).toBe('A reason is required to apply the count.');
-    expect(s.el('inventory-stock-form-submit')?.disabled).toBe(true);
+    expect(await markedOnPress(s.el('inventory-stock-form-submit'))).toEqual(['reason']);
     await s.type('inventory-stock-qty', '4,5');
     expect(s.el('inventory-stock-diff')?.textContent).toMatch(/Difference\s*-0\.5/);
   });
@@ -211,7 +213,6 @@ describe('StockModal: stock count', () => {
     s.net.onApi(() => ok(product({ stock: '7.000' })));
     await s.type('inventory-stock-qty', '7');
     await s.type('inventory-stock-reason', ' Monthly count ');
-    expect(s.el('inventory-stock-form-hint')).toBeNull();
     await s.submit();
     expect(s.sent('/api/inventory/stock/count')).toEqual({ product_id: 'p1', stock: '7', reason: 'Monthly count' });
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
@@ -234,11 +235,10 @@ describe('StockModal: write-off', () => {
     expect(s.el('inventory-stock-form-submit')?.textContent?.trim()).toBe('Write off');
     const message = 'There is not enough stock to complete the operation.';
     s.net.onApi(() => refusal(409, 'inventory.insufficient_stock', message, { qty: message }));
-    expect(s.el('inventory-stock-form-hint')?.textContent?.trim()).toBe('Enter the quantity written off to continue.');
+    expect(await markedOnPress(s.el('inventory-stock-form-submit'))).toEqual(['qty', 'reason']);
     await s.type('inventory-stock-qty', '9');
-    expect(s.el('inventory-stock-form-hint')?.textContent?.trim()).toBe('A reason is required to write off stock.');
+    expect(await markedOnPress(s.el('inventory-stock-form-submit'))).toEqual(['reason']);
     await s.type('inventory-stock-reason', 'Broken bottle');
-    expect(s.el('inventory-stock-form-hint')).toBeNull();
     await s.submit();
     expect(s.sent('/api/inventory/stock/write_off')).toEqual({ product_id: 'p1', qty: '9', reason: 'Broken bottle' });
     expect(s.el('inventory-stock-qty')?.errorText).toBe(message);

@@ -349,9 +349,10 @@ se abre al lado y lo escrito sigue ahí.
 Estado: hecho
 Vertical: común
 Actor: propietario, administrador
-Pantalla: Ajustes
+Pantalla: Ajustes, Bandeja de entrada
 Pasos:
-1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta**.
+1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta**. Mientras no hay ninguna, el botón está
+   también en la propia **Bandeja de entrada**, vacía.
 2. Escribe la dirección del buzón. El Hub busca solo dónde está su correo, como Thunderbird, y se queda con lo primero
    que encuentra: la configuración que publica el propio dominio, la base pública de Mozilla por el dominio, la misma
    base por el proveedor al que el dominio entrega su correo (su registro MX preferido) y, por último, los nombres
@@ -366,7 +367,9 @@ Pasos:
 4. Pulsa **Conectar**. Si el Hub no ha encontrado la configuración, lo dice y abre **Configuración avanzada**, donde se
    escriben el servidor y el puerto de entrada y de salida; también se abre a mano para corregir lo encontrado.
 5. El Hub prueba a entrar en el buzón y a enviar con esa contraseña. Si el servidor acepta, la cuenta queda
-   «Conectada» y la ventana pasa a **Quién la ve**: quien la conecta la ve siempre, y marca a las demás personas.
+   «Conectada» y la ventana pasa a **Quién la ve**: quien la conecta la ve siempre, y marca a las demás personas. Al pulsar
+   **Guardar**, o con la «×», la ventana se cierra y queda a la vista la cuenta nueva: en Ajustes, su fila; en la
+   bandeja, su lista en lugar del aviso de que no hay ninguna.
 6. La cuenta empieza a leerse: en Ajustes dice «Leyendo los últimos 30 días…» y, en unos minutos, sus correos de los
    últimos 30 días están en la bandeja, ya cerrados, para tener el historial sin llenarla de pendientes.
 Entra: la dirección, la contraseña y, si hace falta, el servidor, el puerto, la seguridad y el usuario de entrada y de
@@ -626,8 +629,7 @@ Pasos:
    puede añadir a alguien más. Una dirección pegada de otro programa de correo con su nombre, «Ana López
    <ana@…>», queda en una sola ficha con ese nombre, y el correo le llega con él.
 2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
-   Outlook y Yahoo; si pasan, no se suben y al enviar dice «Los adjuntos pueden pesar como mucho 25 MB.») y pulsa
-   **Enviar** (o Ctrl+Intro), o el reloj para que salga más tarde (EMAIL_INBOX-F28).
+   Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro), o el reloj para que salga más tarde (EMAIL_INBOX-F28).
    Mientras escribes, lo escrito se guarda solo como borrador (EMAIL_INBOX-F24).
 3. En el lugar del redactor sale «Enviando…» con **Deshacer**, y el aviso «Enviado» con **Deshacer** durante 10
    segundos (EMAIL_INBOX-F27); pasados, el correo aparece en el hilo, «Enviando…», y en cuanto el servidor lo acepta
@@ -642,8 +644,10 @@ reintentar).
 Sale: el correo guardado y, tras el guardado, enviado por el servidor de la cuenta; avisos `email_inbox.message.sent`
 y, al acabar, `email_inbox.message.delivered` o `email_inbox.message.failed`.
 Si falla: si no se puede ni guardar (la cuenta pide revisar la contraseña, ya no se tiene acceso a ella, una dirección
-está mal escrita, y entonces dice cuál y la marca, o **Para** se ha quedado vacío, «Escribe a quién va.»), el redactor
-conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.», el motivo y **Reintentar**. Quien no ve los datos de
+está mal escrita, y entonces dice cuál y la marca, **Para** se ha quedado vacío, «Escribe a quién va.», o los adjuntos
+pasan de 25 MB entre todos, «Los adjuntos pueden pesar como mucho 25 MB.», pesen lo que pesen: el redactor los pesa
+antes de enviarlos), el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.», el motivo y
+**Reintentar**. Quien no ve los datos de
 contacto no ve las direcciones: su respuesta va a las que ya tenía, y una mal escrita se la dice enmascarada
 («a•••@gmail.com»). Si el servidor no contesta, se vuelve a intentar solo y, mientras tanto, el correo dice
 «Enviando…». Si el servidor lo rechaza, el correo dice «No enviado» con lo que dice el servidor (por ejemplo, que los

@@ -243,7 +243,7 @@ Entra: el grupo, nombre, nombre de comanda, suplemento, categoría fiscal propia
 defecto.
 Sale: la opción (avisa: opción creada, cambiada o borrada). Borrarla la retira del catálogo: lo ya
 pedido conserva su copia congelada, también en la comanda.
-Si falla: «Crear» y «Guardar» están en gris mientras falte el nombre y mientras el negocio no haya dicho
+Si falla: si falta el nombre al pulsar «Crear» o «Guardar», el campo lo dice («Rellena este campo.»). Los dos están en gris mientras el negocio no haya dicho
 todavía su moneda, porque el suplemento se lee en ella (sin ella, «150» yenes se guardaría como 15 000); hasta
 entonces, salir del suplemento lo deja como se escribió, sin inventarle decimales ni juzgarlo: «¥150» o «-0,50 zł» no
 salen en rojo como «Esto no es un importe», y en cuanto llega la moneda se leen en ella. Si la moneda no se puede

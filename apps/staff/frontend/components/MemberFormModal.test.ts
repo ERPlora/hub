@@ -10,6 +10,7 @@
 // Hub user already linked to someone else) on top, and the dialog stays open with what was typed.
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { type Control, setup } from '../__tests__/member-form';
@@ -107,9 +108,9 @@ describe('MemberFormModal: New (STAFF-F01)', () => {
     expect(s.inDoc('staff-member-form-hub-user-hint')).toBeNull();
   });
 
-  it('keeps Save off until first and last name are typed, then sends staff.member.create and closes', async () => {
+  it('marks the first and last name until they are typed, then sends staff.member.create and closes', async () => {
     const s = await setup();
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['first_name', 'last_name']);
     await ionValue(s.field('first_name'), 'Bea', 'ionInput');
     await ionValue(s.field('last_name'), 'Ruiz', 'ionInput');
     await s.choose('user_id', '9');

@@ -202,7 +202,7 @@ profesional (por orden de nombre) que tiene libre esa hora. Nada de lo que respo
 de la ficha de ese móvil. Quien reserva desde dentro (propietario o administrador), con la vista previa o
 pidiéndoselo al asistente («resérvale por internet, como lo haría la clienta…»: su tarjeta es la
 confirmación), reserva con las mismas reglas que la clienta: nunca con las excepciones del mostrador.
-Si falla: no se escribe nada. La página apagada («Este negocio no acepta reservas online ahora mismo.»); un
+Si falla: no se escribe nada. Lo que falta al pulsar **Reservar** (el servicio, la hora, el nombre, el móvil o el email) se dice en su sitio; la página apagada («Este negocio no acepta reservas online ahora mismo.»); un
 servicio que no se reserva online; elegir profesional cuando el negocio no lo permite; la hora ya no está
 libre o no cumple las reglas (el motivo de Citas); el móvil que no es un número válido; falta el email
 obligatorio; una nota cuando el negocio no las admite; **límites anti-abuso**: más de 5 reservas en una hora

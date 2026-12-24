@@ -143,7 +143,6 @@
       "cc": "Cc",
       "removeFile": "Remove {name}",
       "removeRecipient": "Remove {name}",
-      "tooHeavy": "The attachments may weigh {mb} MB at most.",
       "fromLabel": "From",
       "toLabel": "To",
       "bcc": "Bcc",
@@ -156,7 +155,8 @@
       "forwardedDate": "Date: {date}",
       "forwardedSubject": "Subject: {subject}",
       "forwardedTo": "To: {addresses}",
-      "forwardSubject": "Fwd: {subject}"
+      "forwardSubject": "Fwd: {subject}",
+      "tooHeavy": "The attachments may weigh {mb} MB at most."
     },
     "compose": {
       "title": "New email",

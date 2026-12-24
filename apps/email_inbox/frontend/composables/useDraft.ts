@@ -9,7 +9,7 @@ import { computed, onBeforeUnmount, readonly, type Ref, ref, watch } from 'vue';
 
 import { blank, formOf, refusedIn } from '../lib/draftForm';
 import type { DraftOut, DraftSentOut } from '../operations/drafts';
-import { keep } from './draftSave';
+import { keep, nothingLeftUnsaved } from './draftSave';
 import { accountOf, adopt, type Draft, draftOf, type DraftTarget, type SaveAsk, startAgain } from './draftState';
 import { type DraftSaver, useDraftSaver } from './useDraftSaver';
 import { useMinuteClock } from './useKeptDraft';
@@ -134,11 +134,20 @@ function askBeforeTheBrowserLeaves(d: Draft): void {
   onBeforeUnmount(() => window.removeEventListener('beforeunload', ask));
 }
 
-/** Kept a while after each change: of the form, the files, or the account a new email goes from. */
+/** Kept a while after each change: of the form, the files, or the account a new email goes from. A change that leaves
+ *  nothing unsaved after a save that failed says it is kept again. */
 function keepWhileWriting(d: Draft): DraftSaver {
   const saver = useDraftSaver(() => keep(d));
   const changes = [d.form, () => d.file.added.value, () => d.file.kept.value, () => accountOf(d.target)];
-  watch(changes, () => d.dirty.value && !d.locked.value && saver.schedule(), { deep: true });
+  watch(
+    changes,
+    () => {
+      if (d.locked.value) return;
+      if (d.dirty.value) saver.schedule();
+      else nothingLeftUnsaved(d);
+    },
+    { deep: true },
+  );
   onBeforeUnmount(() => d.dirty.value && void saver.flush());
   askBeforeTheBrowserLeaves(d);
   return saver;

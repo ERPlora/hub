@@ -19,7 +19,7 @@ import { A } from './stack';
 import { untilStill } from './still';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { ionicLabelStylesLast } from './kitchen-helpers';
-import { cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
+import { addTheMenu, cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { toastSaying } from './toast-helpers';
 
 const RUN = stamp();
@@ -180,8 +180,7 @@ test('KITCHEN-F06 y KITCHEN-F07: the round sent from the till reaches the displa
     offer.data.rows.find((row) => row.id === comboId)!.groups.flatMap((group) => group.options).find((option) => option.product_id === product.id)!.id;
   await sheet.locator(`[data-testid=pos-menu-dish-${optionOf(lentils)}]`).click();
   await sheet.locator(`[data-testid=pos-menu-dish-${optionOf(hake)}]`).click();
-  await sheet.locator('[data-testid=pos-menu-add]').click();
-  await expect(sheet).toBeHidden();
+  await addTheMenu(sheet);
   await expect(lineOf(page, MENU)).toBeVisible();
 
   // SALE-F20: «Current order» → «Send».

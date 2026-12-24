@@ -2,14 +2,14 @@
 // PRICING-F10, F11: «New discount rule» asks for Code and Name, the Type with its value (Percent; Amount
 // per unit, typed as a person does; Buy and Free units; or up to 10 tiers «from quantity, percent»), what
 // it Applies to (Everything, All products, All services, or one category, product or service searched in
-// Inventory or Services), and Customer group (empty = every customer), Minimum quantity, From, Until and
-// Priority (100). A row's Edit opens «Editing rule — {name}» and «Save» sends only what changed: a new
-// type with its value, a new scope with its target (the server empties the old ones). Refusals stay in
-// the dialog, under their field. The amount, and the catalog prices beside the products and services, are in
+// Inventory or Services; one service only while Services is on and the person reads its services), and Customer
+// group (empty = every customer), Minimum quantity, From, Until and Priority (100). A row's Edit opens «Editing
+// rule — {name}» and «Save» sends only what changed: a new type with its value, a new scope with its target (the
+// server empties the old ones). Refusals stay in the dialog, under their field. The amount, and the catalog prices beside the products and services, are in
 // the business's currency (its country's; a dash until it answers, and then an untouched amount takes its
 // decimals). «Create» and «Save» wait in grey until the business has answered its money (the amount is read in it;
 // hub#921); if that read fails, the dialog says so with «Retry» (hub#938).
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -18,6 +18,7 @@ import BusinessMoneyError from '../../../../base/frontend/components/BusinessMon
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { type Money, quantityFieldText, readDecimal } from '../lib/format';
@@ -67,6 +68,9 @@ const locale = useLocale();
 const client = useLiveClient();
 const money = useBusinessMoney();
 const searchGroup = searchGroups(client);
+const servicesOn = useAppOn('service', 'service.view_service');
+/** A rule already made for one service keeps its scope on show when edited without Services. */
+const scopes = computed(() => SCOPES.filter((scope) => scope !== 'service' || servicesOn.value || form.value.scope === 'service'));
 const searchTarget = computed(() => {
   if (form.value.scope === 'category') return searchCategories(client);
   if (form.value.scope === 'product') return searchProducts(client, locale.value, money.value);
@@ -77,11 +81,12 @@ const update = useCommand('pricing.rule.update');
 const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => (props.rule ? update.error.value : creation.error.value));
 const title = computed(() => (props.rule ? t('pricing.rules.form.titleEdit', { name: props.rule.name }) : t('pricing.rules.form.titleNew')));
-/** The window's head: its title and, for a rule that exists, «Copy link» to its address and the whole screen on a phone. */
+/** The window's head: its title, its button and, for a rule that exists, «Copy link» to its address and the whole screen on a phone. */
 const head = computed(
   () =>
     ({
       title: title.value,
+      submitLabel: t(props.rule ? 'pricing.rules.form.save' : 'pricing.rules.form.create'),
       copyLink: !!props.rule,
       phoneLayout: props.rule ? 'fullscreen' : 'sheet',
       ranges: [['valid_from', 'valid_until']],
@@ -202,20 +207,17 @@ function body(f: Form, currency: Money): RuleIn {
   };
 }
 
-const filled = (value: string): boolean => value.trim() !== '';
-const ready = computed(() => {
-  // Nothing is ready before the business answers its money: «1500» would be read with two decimals, whatever its
-  // currency counts (in yen, 150000; hub#921).
-  const currency = money.value;
-  if (!currency) return false;
+/** The fields of the rule's type, as its window names them. */
+function valuesOf(f: Form): Record<string, string> {
+  if (f.type === 'percent') return { percent: f.percent };
+  if (f.type === 'fixed') return { amount: f.amount };
+  if (f.type === 'buy_x_get_y') return { buy_quantity: f.buy, get_quantity: f.get };
+  return Object.fromEntries(f.tiers.flatMap((tier, i) => [[`tiers.${i}.min_quantity`, tier.min], [`tiers.${i}.percent`, tier.percent]]));
+}
+const missing = computed(() => {
   const f = form.value;
-  const valued = {
-    percent: filled(f.percent),
-    fixed: (cents(f.amount, currency) ?? 0) > 0,
-    buy_x_get_y: filled(f.buy) && filled(f.get),
-    tiered: f.tiers.length > 0 && f.tiers.every((tier) => filled(tier.min) && filled(tier.percent)),
-  }[f.type];
-  return filled(f.code) && filled(f.name) && valued && (!TARGETS[f.scope] || f.target !== null);
+  const target = TARGETS[f.scope];
+  return missingOf({ code: f.code, name: f.name, ...valuesOf(f), ...(target ? { [target]: f.target } : {}) });
 });
 
 function setScope(scope: RuleScope): void {
@@ -258,7 +260,7 @@ async function save(): Promise<void> {
   const currency = money.value;
   if (!currency) return;
   tried.value = true;
-  if (!ready.value) return;
+  if (form.value.type === 'fixed' && cents(form.value.amount, currency) === null) return; // Its field says why.
   try {
     if (props.rule) await update.run(patch(props.rule, currency));
     else await creation.run(body(form.value, currency));
@@ -285,10 +287,10 @@ const canDismiss = useUnsavedFormOnOpen(
     :can-dismiss="canDismiss"
     testid="pricing-rule-form"
     v-bind="head"
-    :submit-label="rule ? $t('pricing.rules.form.save') : $t('pricing.rules.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!ready"
+    :missing="missing"
+    :submit-disabled="!money"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -468,7 +470,7 @@ const canDismiss = useUnsavedFormOnOpen(
           @ion-change="setScope($event.detail.value as RuleScope)"
         >
           <ion-select-option
-            v-for="scope in SCOPES"
+            v-for="scope in scopes"
             :key="scope"
             :value="scope"
           >

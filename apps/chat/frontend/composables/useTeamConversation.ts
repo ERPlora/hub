@@ -10,9 +10,10 @@ import {
   withSent,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { computed, onScopeDispose, shallowRef, watch } from 'vue';
+import { computed, onScopeDispose, type Ref, shallowRef, watch } from 'vue';
 
-import type { ConversationStatus, MessageOut } from '../operations';
+import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
+import type { ConversationOut, ConversationStatus, MessageOut } from '../operations';
 
 type Thread = SupportChatThread<MessageOut>;
 
@@ -54,13 +55,13 @@ function useThread(conversationId: string) {
 
 /** Reads the conversation while it is on screen and has something unread; a refusal leaves it unread, and the bell
  *  goes on saying so until the next look. */
-function useReadWhileShown(conversationId: string, unread: () => boolean): void {
+function useReadWhileShown(conversation: Readonly<Ref<ConversationOut | undefined>>): void {
   const read = useCommand('chat.conversation.read');
-  function markRead(): void {
-    if (!unread() || read.pending.value || document.visibilityState === 'hidden') return;
-    read.run({ conversation_id: conversationId }).catch(() => undefined);
-  }
-  watch(unread, markRead);
+  const markRead = useReadWhileOpen(conversation, {
+    unread: (row) => row.unread,
+    read: (row) => read.run({ conversation_id: row.id }),
+    onScreen: () => document.visibilityState !== 'hidden',
+  });
   document.addEventListener('visibilitychange', markRead);
   onScopeDispose(() => document.removeEventListener('visibilitychange', markRead));
 }
@@ -73,7 +74,7 @@ export function useTeamConversation(conversationId: string, newKey: () => string
   const status = useCommand('chat.conversation.set_status');
   let clientKey = newKey();
 
-  useReadWhileShown(conversationId, () => !!conversation.value?.unread);
+  useReadWhileShown(conversation);
 
   async function send(draft: SupportChatDraft): Promise<void> {
     const message = await api.call('chat.message.send', { conversation_id: conversationId, ...draft, client_key: clientKey });

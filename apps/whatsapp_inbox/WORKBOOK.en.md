@@ -320,7 +320,7 @@ If it fails: if two cards have the same number, it is linked to neither and the 
 Involved: Customers, CUSTOMER-F33
 
 ### WHATSAPP_INBOX-F05 Read a conversation
-<!-- from WORKBOOK.md sha256:0a6fe927cf28 -->
+<!-- from WORKBOOK.md sha256:6c6c4c3b0ba4 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -332,8 +332,11 @@ Steps:
 3. The thread shows up on top of the list, from the oldest to the newest; a message with no text or attachment shows
    its type in the reader's language ("Location", "Button reply"…), one of a type the screen does not know says "A
    message WhatsApp does not show here", in the list too, and a reaction (👍) shows on the message it answers,
-   without counting in **Unread**.
-4. On opening it, **Unread** goes back to "—"; a message that arrives with the thread open is left read too.
+   without counting in **Unread**. Opened from the list or by its link, the last message is in sight, also while the
+   photos finish loading; whoever goes up to read is not moved when another arrives, and what is sent or noted shows
+   at the end.
+4. On opening it, **Unread** goes back to "—"; a message that arrives with the thread open is left read too, even when
+   several come in a row.
 5. **Close**, or back, goes back to the list. The conversation has its own address: with **Copy link**, in the panel,
    it is sent to another person on the team, who opens it as it is.
 In: the search, the filters and the chosen conversation. Whoever does not see the customers' contact details
@@ -861,7 +864,7 @@ If it fails: it never overwrites a Hub template still on its way to Meta nor bri
 Involved: erplora.com, WhatsApp Manager
 
 ### WHATSAPP_INBOX-F29 Create a template and send it for review
-<!-- from WORKBOOK.md sha256:0a01ef31e598 -->
+<!-- from WORKBOOK.md sha256:a5ec79b5510b -->
 Status: done
 Actor: owner, administrator
 Screen: Settings, Template (sheet)
@@ -874,7 +877,7 @@ Steps:
    press **Choose file** (a JPEG or PNG photo up to 5 MB, an MP4 video up to 16 MB or a PDF up to 25 MB): it is saved
    at once in the business's files and the sheet shows its thumbnail (the photo, or the video's first frame with the
    play sign; a document, its icon) next to its name and its size. Meta reviews the template with that file; without
-   it, it cannot be sent for review.
+   it, it is not sent for review.
 4. Press **Send to Meta for review**: the template shows in the list as "Not sent to Meta" with "Sending to Meta…"
    and turns "In review" as soon as Meta receives it. One with a file in its header names its file ("Photo: …").
 5. When Meta decides, it turns by itself to "Approved" (it can be sent from the inbox now) or to "Rejected" with its reason.
@@ -883,7 +886,7 @@ a saving key (the same one when retrying).
 Out: the header's file saved in the business's files when it is chosen (notice
 `whatsapp_inbox.template_sample.uploaded`); the template saved and, after saving, handed to erplora.com with its file
 for it to register it in Meta; notice `whatsapp_inbox.template.created`.
-If it fails: what Meta would not accept is said under its field (a name with capital letters or spaces, variables not
+If it fails: what is missing when **Send to Meta for review** is pressed is marked in its field ("Fill in this field.") or said on top ("Choose the file of the header."), and nothing is sent; what Meta would not accept is said under its field (a name with capital letters or spaces, variables not
 numbered in order or with a name, a variable without an example, a variable in the header or the footer, more than
 60 characters in the header or the footer, mixed buttons or too many); the same name in the same language: "There is
 already a template “…” in that language.", which goes when the name or the language changes. A file that is not of the chosen type is said underneath and not saved

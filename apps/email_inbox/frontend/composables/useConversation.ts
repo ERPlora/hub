@@ -5,6 +5,7 @@ import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { useLiveList } from '@erplora/ui/components';
 import { computed, ref, watch } from 'vue';
 
+import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
 import type { AssignIn, LinkCustomerIn, MoveIn, SetStatusIn } from '../operations/conversations';
 
 const PAGE = 50;
@@ -69,14 +70,7 @@ export function useConversation(id: () => string) {
   const { data: conversation, error: detailError, status: detailStatus } = useLive('email_inbox.conversation.detail', () => ({ id: id() }));
 
   const markRead = useCommand('email_inbox.conversation.mark_read');
-  watch(
-    () => conversation.value?.unread_count,
-    (unread) => {
-      // A failed read is said by nothing: the next email, or opening it again, reads it.
-      if (unread && !markRead.pending.value) markRead.run({ id: id() }).catch(() => undefined);
-    },
-    { immediate: true },
-  );
+  useReadWhileOpen(conversation, { unread: (row) => row.unread_count > 0, read: (row) => markRead.run({ id: row.id }) });
 
   return {
     conversation,
