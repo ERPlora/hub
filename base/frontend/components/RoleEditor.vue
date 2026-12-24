@@ -37,8 +37,6 @@ const settings = useSettingsForm<RoleDetail, RoleForm, RoleForm>(
 const { form, fieldErrors, set } = settings;
 
 const stateOf = (permission: string): RoleState => form.value?.[permission] as RoleState;
-const shownStates = (): Record<string, RoleState> =>
-  Object.fromEntries(Object.keys(statesOf(props.role)).map((permission) => [permission, stateOf(permission)]));
 
 // A role with permissions left to review is saved as it is too: «Save» stays on with nothing changed and sends
 // everything the role allows, which leaves it reviewed. Nothing changed is nothing to discard on leaving.
@@ -48,7 +46,7 @@ async function submit(): Promise<void> {
   if (!props.role.to_review || settings.dirty.value) return settings.save();
   if (update.pending.value) return;
   try {
-    await update.run({ role: props.role.key, states: shownStates() });
+    await save({});
     settings.saved.value = true;
   } catch {
     settings.saved.value = false; // The footer paints the command's error.
@@ -58,11 +56,11 @@ async function submit(): Promise<void> {
 async function save(changes: RoleForm): Promise<RoleDetail> {
   const { name, description, ...allowed } = changes;
   const role = props.role;
-  const states = shownStates();
+  const states = Object.fromEntries(Object.keys(statesOf(role)).map((permission) => [permission, stateOf(permission)]));
   const change: RoleChange = { role: role.key };
   if (typeof name === 'string') change.name = name;
   if (typeof description === 'string') change.description = description;
-  if (Object.keys(allowed).length > 0) change.states = states;
+  if (Object.keys(allowed).length > 0 || role.to_review) change.states = states;
   const row = await update.run(change);
   const apps = role.apps.map((app) => ({
     ...app,

@@ -158,6 +158,14 @@ describe('RoleEditor', () => {
     expect(saveIsOff(m)).toBe(true);
   });
 
+  it('with new permissions and only a new name, saving it leaves them reviewed too', async () => {
+    const m = await open(withNews());
+    m.answerBy({ [SAVE]: [200, answerOf({ label: 'Caja de tarde' })] });
+    await ionValue(el(m, 'role-name'), 'Caja de tarde', 'ionInput');
+    await save(m);
+    expect(bodies(m)).toEqual([{ role: KEY, name: 'Caja de tarde', states: { ...ALL, 'table.view': 'on' } }]);
+  });
+
   it('saved as it is and refused, says why next to Save and may be saved again', async () => {
     const m = await open(withNews());
     const message = 'Un rol no puede permitir más de lo que puedes hacer tú.';
