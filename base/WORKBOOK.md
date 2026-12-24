@@ -2636,7 +2636,9 @@ Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Personal
 Pasos:
   1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (sus iniciales y
-     su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea), **Email** (solo para quien ve el
+     su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea). El nombre es el de su Mi perfil,
+     si no el de su ficha de Personal vinculada, si no el de su cuenta y, sin ninguno, lo que va antes de la @ de su
+     correo; la API dice el mismo, **Email** (solo para quien ve el
      contacto del equipo: propietario, administrador y encargado), **Rol** (el que manda en este negocio: el propio del
      negocio, por su nombre, si se le ha dado uno, y si no el de su invitación; la gestoría, la última), **Acceso** y
      **Estado**.
@@ -4434,8 +4436,8 @@ Pasos:
      negocio, aunque llegue a ella porque la caja cambió de usuario con la ficha abierta (BASE-F60).
   2. En lugar de la pantalla, en la misma dirección, sale «Sin acceso»: «No tienes acceso a esta pantalla» — «Tu rol en
      este negocio no la abre.». Mientras busca a quién pedirlo: «Buscando quién puede darte acceso…».
-  3. Debajo, «Pide acceso a una de estas personas:» y el nombre de cada una, con su avatar: quien le puede cambiar el
-     rol en erplora.com (HUBS-F26). Un empleado ve al propietario y a los administradores; un responsable, solo al
+  3. Debajo, «Pide acceso a una de estas personas:» y el nombre de cada una, el mismo que en **Empleados › Personal**
+     (BASE-F81), con su avatar: quien le puede cambiar el rol en erplora.com (HUBS-F26). Un empleado ve al propietario y a los administradores; un responsable, solo al
      propietario. Solo el nombre: ni el email ni el teléfono. Cuentan también los invitados que aún no han entrado.
   4. «Ir al Inicio» lleva al Inicio.
 Entra: la sesión de la persona, que dice qué pantallas de cada app tiene cerradas por su rol y qué permisos tiene,

@@ -542,8 +542,9 @@ Pasos:
 3. Si quieres, antes de sentar «Asignar cliente» le pone la ficha a la cuenta. Si el grupo es de una
    reserva y no eliges ninguna, la cuenta lleva el cliente de la reserva.
 4. La mesa pasa a Ocupada y en Ventas nace su cuenta abierta con el título «Mesa N» (la ve **Cuentas
-   abiertas** del TPV). Quien sienta es el camarero de la cuenta: su nombre o, si no tiene ninguno, lo que
-   va antes de la @ de su correo, nunca el correo entero.
+   abiertas** del TPV). Quien sienta es el camarero de la cuenta: su nombre (el de Mi perfil, si no el de su
+   ficha de Personal vinculada, si no el de su cuenta) o, si no tiene ninguno, lo que va antes de la @ de su correo,
+   nunca el correo entero.
 5. Con el asistente: «sienta a tres en la mesa 4» (con su zona si el número se repite).
 Entra: la mesa y los comensales; si el grupo es de una reserva, sus comensales y su cliente.
 Sale: la cuenta de mesa abierta con sus comensales, la hora y el camarero (avisa:
