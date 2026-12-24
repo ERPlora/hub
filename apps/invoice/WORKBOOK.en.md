@@ -562,7 +562,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:22a785e89184 -->
+<!-- from WORKBOOK.md sha256:eed23d778ca0 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -609,7 +609,8 @@ without it. Without blocks or a footer note, through the API or the assistant it
 (INVOICE-F39). Through the API or the assistant a line can also carry
 the tax category of Taxes: then its rate and its qualification are those of the rule in force on the day of the
 invoice, not the typed rate. The typed rate belongs to the tax of the business's tax territory (Taxes → Settings,
-TAX-F11): in the Canary Islands it is declared as IGIC and in Ceuta and Melilla as IPSI.
+TAX-F11): in the Canary Islands it is declared as IGIC and in Ceuta and Melilla as IPSI. The invisible characters that a
+text copied from a PDF brings are taken out by themselves: the invoice is issued as if they were not there.
 Out: the invoice (F1 in an invoice series, F2 in a receipt series), numbered in the series of the year of its date, with
 that same date as its operation date and with the tax computed on top of the
 price, closed once per rate and spread over the lines by largest remainder (the items add up to the
@@ -1393,7 +1394,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:fd06fc190414 -->
+<!-- from WORKBOOK.md sha256:dc1daa483251 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1410,7 +1411,7 @@ Steps:
 5. On the sheet, "Save"; the assistant shows the card with the customer and the lines and waits for you to confirm. The
    quote is "Draft" with its number, PRE-2026-000001 to begin with, and shows in the list.
 In: what the person says; through the API or to the assistant, the blocks and the footnote they do not say are those of
-its template (INVOICE-F39).
+its template (INVOICE-F39). The invisible characters of a pasted text are taken out, as in INVOICE-F03.
 Out: the quote, "Draft", numbered in the quote numbering of the year of its date (INVOICE-F32), with the tax computed on
 top of the price and closed once per rate, as the manual invoice: its base, its tax and its total; announces
 `invoice.quote.created`. It becomes "Pending" when it is emailed or marked as sent (INVOICE-F37). It is not an invoice:

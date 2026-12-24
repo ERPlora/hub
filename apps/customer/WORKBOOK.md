@@ -243,7 +243,7 @@ Pasos:
 4. Pulsa **Guardar**: el panel se cierra y la ficha aparece en la lista; las cifras se recalculan.
 Entra: lo que se teclea. El país se guarda con su código de dos letras (`ES`, `FR`). El teléfono se
 guarda en formato internacional (`+34` y las cifras seguidas, CUSTOMER-F11); el email y el NIF, sin los
-espacios de los extremos. «Cumpleaños» y «Aniversario» se escriben en tres casillas, «Día», «Mes» y «Año» (en el
+espacios de los extremos; y todo texto, sin los caracteres invisibles que trae al copiarlo de un PDF. «Cumpleaños» y «Aniversario» se escriben en tres casillas, «Día», «Mes» y «Año» (en el
 orden en que el idioma escribe una fecha), y el año solo si se sabe: «12» y «3» sin año guardan el 12 de marzo.
 Sale: la ficha nueva, activa y sin consentimiento de ningún tipo (CUSTOMER-F14), y el aviso de ficha
 creada (`customer.customer.created`), que escucha WhatsApp para unir a la ficha las conversaciones

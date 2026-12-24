@@ -14,6 +14,7 @@ from pydantic_core import InitErrorDetails, PydanticCustomError, ValidationError
 from apps.customer.tax_ids import IdTypeRequired, InvalidTaxId, normalize_tax_id
 from apps.invoice.models import ForeignIdType, InvoiceType
 from apps.tax.choices import COUNTRY_CODES
+from base.printable_text import PRINTABLE
 from base.schemas.assistant import names
 
 T = TypeVar("T")
@@ -70,6 +71,7 @@ def _text(max_length: int, *, min_length: int = 0):
         StringConstraints(
             strip_whitespace=True, min_length=min_length, max_length=max_length
         ),
+        PRINTABLE,
     ]
 
 
