@@ -212,7 +212,7 @@ Operaciones: ninguna
 Pasos:
 1. En el pedido, cambia la cantidad de una línea o quítala con la papelera.
 2. La etiqueta abre «Descuento (%)» de esa línea: la línea baja y la etiqueta se rellena.
-3. Elige el día de «Entrega» (no antes de hoy) y escribe la «Nota del pedido» si hace falta.
+3. Elige el día de «Entrega» (de entrada, el siguiente a hoy de lunes a viernes; no antes de hoy) y escribe la «Nota del pedido» si hace falta.
 4. El desglose dice la base de cada tipo de IVA, el total sin IVA, el IVA y el total. Con productos al peso sin pesar,
    las cifras que dependen de ellos salen con «≈» y abajo «Estimado: N líneas sin pesar».
 Entra: las líneas en pantalla.

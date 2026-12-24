@@ -207,13 +207,14 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The receipt could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:04ffb4c52d25 -->
+<!-- from WORKBOOK.md sha256:59e903948a5f -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
 receipt series), "No." with "—" until it is issued, the "Series" (each series that issues F1 or F2, once, while the row
-of its latest year is active; at first, the year's default one or FACT), the "Date" (today at first; the calendar does
-not offer a later day; it is also the operation date), the "Due date" (empty at first; not before the date), the
+of its latest year is active; at first, the year's default one or FACT), the "Date" (today at first, and
+with the sheet still open when the day changes it moves on to the new one by itself while no other is chosen; the calendar
+does not offer a later day; it is also the operation date), the "Due date" (empty at first; not before the date), the
 "Payment method" and the "IBAN" (at first, the business's payment details; they can be changed or emptied). Below, the
 issuer and the customer: the customer search of Customers, "Name or company name", "Country", "Document type" (only
 abroad), "Tax ID" and "Address", and "Attention of". The table, as on the quote: "Item", "Section", "Note" and "Add from the catalog" add rows,
@@ -254,7 +255,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:618e748aac26 -->
+<!-- from WORKBOOK.md sha256:da4ce9a5d524 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: once the quote is saved, "Copy
@@ -281,7 +282,7 @@ one that went out without it, as on the invoice page.
 
 The sheet is a white paper in the middle; on the phone, full width. On top, its template's logo or, without templates, the
 business's, if there is one; the business, "Quote", "No." ("—" while it is
-new), "Date" (today unless another is chosen) and "Valid until" (empty, it says "30 days after its date"; never before
+new), "Date" (today unless another is chosen, also with the sheet still open when the day changes) and "Valid until" (empty, it says "30 days after its date"; never before
 the date). Below, "Issuer", with the business's legal name, tax ID and address, and "Customer", with their name typed by
 hand or chosen with the Customers search, whose card fills in the name, the tax ID and the address, and "Attention of".
 The table has "Item", "Qty", "Price", the rate named by the tax of the business's tax territory ("VAT %", "IGIC %" or

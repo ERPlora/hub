@@ -27,7 +27,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
-import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useBusinessZone, useWallNow } from '../../../../base/frontend/lib/zone';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
 import { useOrderColumns } from '../composables/useOrderColumns';
@@ -70,7 +70,8 @@ const { record, shown: viewing, open: viewOpen, show: view } = useRecordWindow<P
 });
 const { mounted: viewMounted, dismissed: viewDismissed } = useWindowMount(viewOpen);
 
-const draft = useOrderDraft(todayIn(zone.value));
+const { today } = useWallNow(() => zone.value);
+const draft = useOrderDraft(today);
 const delivering = ref<OrderRow | OrderOut | null>(null);
 const deliverOpen = computed({ get: () => delivering.value !== null, set: (open) => (delivering.value = open ? delivering.value : null) });
 const deliverCommand = useCommand('sales_order.order.deliver');
@@ -204,7 +205,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       :draft="draft"
       :customer-name="delivering?.customer_name ?? ''"
       :number="delivering?.number ?? ''"
-      :today="todayIn(zone)"
+      :today="today"
       :pending="deliverCommand.pending.value"
       :error="deliverCommand.error.value"
       @confirm="deliver"
