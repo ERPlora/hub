@@ -98,7 +98,6 @@ async function toggle(): Promise<void> {
       :search="search"
       :label="t('invoice.sheet.catalog.field')"
       :placeholder="t('invoice.sheet.catalog.placeholder')"
-      :empty-label="t('invoice.sheet.catalog.empty')"
       :clearable="false"
       testid="sheet-catalog"
       @update:model-value="take"

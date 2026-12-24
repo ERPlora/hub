@@ -110,6 +110,9 @@ describe('snapshotOf: the tax copy the sale keeps', () => {
   });
 });
 
+/** The name a screen reader reads: Ionic hands the host's aria-label to its native button. */
+const nameOf = (button: HTMLElement) => button.shadowRoot?.querySelector('button')?.getAttribute('aria-label') ?? button.getAttribute('aria-label');
+
 describe('CustomerSearch: the button', () => {
   it('says «Assign customer» with no customer, and the customer\'s name once chosen', async () => {
     const none = await setup();
@@ -120,18 +123,23 @@ describe('CustomerSearch: the button', () => {
     expect(chosen.el('customer-search-trigger')!.textContent?.trim()).toBe('Ana García');
   });
 
+  it('says what the screen that mounts it does with the customer, when it is not to assign them', async () => {
+    const m = await mountCustomer(CustomerSearch, { attachTo: document.body, props: { modelValue: null, assignLabel: 'Link to a card' } });
+    const trigger = m.wrapper.get<HTMLElement>('[data-testid="customer-search-trigger"]');
+    expect(trigger.text()).toBe('Link to a card');
+    expect(nameOf(trigger.element)).toBe('Link to a card');
+  });
+
   it('keeps its name when a narrow bar shows only its icon: the text is a label of its own, and the button is named by it', async () => {
     const none = await setup();
     const trigger = none.el('customer-search-trigger')!;
     expect(trigger.querySelector('.customer-search__label')?.textContent?.trim()).toBe('Assign customer');
-    // Ionic hands the host's aria-label to its native button: the name a screen reader reads.
-    const name = (button: HTMLElement) => button.shadowRoot?.querySelector('button')?.getAttribute('aria-label') ?? button.getAttribute('aria-label');
-    expect(name(trigger)).toBe('Assign customer');
+    expect(nameOf(trigger)).toBe('Assign customer');
     document.body.innerHTML = '';
     const chosen = await setup(SNAPSHOT);
     const named = chosen.el('customer-search-trigger')!;
     expect(named.querySelector('.customer-search__label')?.textContent?.trim()).toBe('Ana García');
-    expect(name(named)).toBe('Ana García');
+    expect(nameOf(named)).toBe('Ana García');
   });
 
   it('opens the search («Choose customer») over the first 20 cards; the sale can open it too', async () => {

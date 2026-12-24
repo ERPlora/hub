@@ -28,6 +28,9 @@ const props = withDefaults(
   { channel: null, now: undefined },
 );
 
+/** A reply, a template or a note was kept: the thread shows it. */
+const emit = defineEmits<{ written: [] }>();
+
 const t = useT();
 const locale = useLocale();
 const zone = useBusinessZone();
@@ -109,6 +112,7 @@ async function reply(): Promise<void> {
     if (id !== props.conversation.id) return;
     text.value = '';
     key = crypto.randomUUID();
+    emit('written');
   } catch {
     // The text stays, with why.
     if (id === props.conversation.id) sendError.value = send.error.value?.message ?? '';
@@ -123,7 +127,9 @@ async function note(body: string): Promise<void> {
   noteError.value = '';
   try {
     await addNote.run({ id, text: body });
-    if (id === props.conversation.id) noteText.value = '';
+    if (id !== props.conversation.id) return;
+    noteText.value = '';
+    emit('written');
   } catch {
     if (id === props.conversation.id) noteError.value = addNote.error.value?.message ?? '';
   } finally {
@@ -231,6 +237,7 @@ watch(
       v-if="templatesUsed"
       v-model:open="choosing"
       :conversation-id="conversation.id"
+      @sent="emit('written')"
     />
   </div>
 </template>

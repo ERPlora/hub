@@ -583,7 +583,7 @@ On the Employees screens and the API documentation:
 | BASE-F142 | Choose where a file comes from on Android | done |
 
 ### BASE-F01 See what the business still has to set up
-<!-- from WORKBOOK.md sha256:d16981332772 -->
+<!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, The "You cannot issue invoices yet" notice
@@ -594,9 +594,9 @@ Steps:
      "Important" ones, each group in the order the apps set, also on a narrow screen, where only two rows fit. The
      "Recommended" ones show folded only if nothing else is left. "View all" shows every step, the done ones
      too, in the order the apps set.
-  3. The platform's are "Your apps" (turn on at least one business app; Taxes, which every business is born
-     with, does not count, since with it alone there is nothing to sell or invoice) and "Your team" (add the
-     people who work with you); the rest come from each app that is on.
+  3. The platform's are "Your apps" (turn on at least one business app: "Set up" takes you to **Apps**, to "Add
+     apps"; Taxes, which every business is born with, does not count, since with it alone there is nothing to sell or
+     invoice) and "Your team" (add the people who work with you); the rest come from each app that is on.
   4. Besides, for each app mandatory in the business's country that is off, an "Important" step of the
      platform: "Turn on VeriFactu" with "It is mandatory for businesses in Spain." (VeriFactu, in Spain) or
      "Turn on Taxes" with the business's country (Taxes, in every one). Only whoever runs the business sees it,
@@ -688,7 +688,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:5264152ef890 -->
+<!-- from WORKBOOK.md sha256:a2125aef56ea -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -706,7 +706,7 @@ Steps:
      "Activating…" and opens nothing.
   4. On a narrow screen (a phone, or a tablet with the assistant's panel open), with six apps or more, the first four
      show and "View all apps", which shows the rest.
-     "Add apps", the last one, leads to Apps.
+     "Add apps", the last one, leads to Apps, to "Add apps", where the apps that are off are, to turn them on.
   5. To leave an app, the bar's back arrow: it is on every screen but the Home, also on the main screen of each app,
      always at the left end of the bar and only as its icon (its name, "Back", on hover and for the screen reader); on
      a tablet and a phone the menu's hamburger sits beside it. It goes back to the screen the person came down from;
@@ -1777,7 +1777,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: BASE-F39
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:5c25738a90c8 -->
+<!-- from WORKBOOK.md sha256:dc7448df0011 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1788,8 +1788,9 @@ Steps:
      instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (on
      one line; a long one ends in "…" and reads whole on hovering over it, on tapping it or under the opened row) and
      Internal name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
-     business (for instance, "Set up the issuer…") reads in their language; an unexpected failure shows as it is,
-     with the error's name.
+     business reads in their language, with the data it names (for instance, "Set up the issuer…" or "The sale
+     20261223-0003 has no invoice yet: its rectification waits for it."), and so does that of a notice past the
+     deepest level of events; an unexpected failure shows as it is, with the error's name.
   3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
      discarding it ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the event says
      it cannot be resent until it is turned on, with no "Resend".
@@ -1883,7 +1884,7 @@ with more than 30 reports a minute from the same person, the hub does not note i
 Involved: none
 
 ### BASE-F48 Open Settings and move through its tabs
-<!-- from WORKBOOK.md sha256:9c94834ba542 -->
+<!-- from WORKBOOK.md sha256:9bfbea0bd0b6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Settings · General, Settings · Business, Settings · Printing, Settings · Data and backups
@@ -1900,7 +1901,7 @@ Steps:
      the first.
   4. In "Printing", "Printers and ticket" ("Add your printer and set up the printed and digital ticket") opens
      the Printing app; when it is not there, it says "Install the Printing app to add your printer and set up the
-     ticket" and takes you to "Apps".
+     ticket" and takes you to Apps, to "Add apps".
 In: the business's apps.
 Out: nothing saved.
 If it fails: it does not fail: it is navigation. Each tab says in itself when it could not load its own.

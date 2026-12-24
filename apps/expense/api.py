@@ -80,7 +80,12 @@ async def expense_update(request, data: ExpensePatchIn):
     return await run_operation(request, services.edits.update, data)
 
 
-@bind(router, "expense.expense.confirm", "/expense/expenses/confirm")
+@bind(
+    router, "expense.expense.confirm", "/expense/expenses/confirm",
+    description="Confirms a received invoice or receipt that was reviewed, by its id: it gets its place in the year's "
+    "register, the card of who issued it is filed and from then on it counts. One that looks like an expense already "
+    "there is refused unless other_invoice is true: it is a different one.",
+)
 async def expense_confirm(request, data: ConfirmIn):
     return await run_operation(request, services.confirmation.confirm, data)
 
