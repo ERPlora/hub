@@ -211,8 +211,8 @@ pantalla» — «Tu rol en este negocio no la abre.», los nombres de quien pued
 ### Ajustes · Negocio
 La segunda pestaña de las de abajo de «Ajustes» («General», «Negocio», «Impresión» y «Datos y copias»). La
 tarjeta «Tu negocio» enseña, sin campos que rellenar, «Nombre del negocio», «País», «Zona
-horaria» (con la hora que es allí), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué
-sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
+horaria» (con el nombre con que se elige en erplora.com y la hora que es allí: «Canarias (hora de Europa
+occidental) · 15:38»), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
 la tarjeta «Logo», con el logo del negocio y cómo sale en el papel, y «Datos fiscales», que abre el emisor de
 Facturación.
 

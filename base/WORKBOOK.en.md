@@ -208,11 +208,11 @@ screen" — "Your role in this business does not open it.", the names of who can
 avatar, and "Go to Home".
 
 ### Settings · Business
-<!-- from WORKBOOK.md sha256:97405cf7748c -->
+<!-- from WORKBOOK.md sha256:4cc196daca61 -->
 The second of the tabs at the bottom of "Settings" ("General", "Business", "Printing" and "Data and backups").
 The "Your business" card shows, with no fields to fill in, "Business name", "Country", "Time
-zone" (with the time it is there), "Currency" and "Business language", each with a line that says what it is
-for. Below, where they are changed and, for the owner and the administrator, "Change on erplora.com" (in the installed app, in the device's browser; the Google Play copy does not have it). Further
+zone" (with the name it is picked by on erplora.com and the time it is there: "Canaries (Western European
+Time) · 3:38 PM"), "Currency" and "Business language", each with a line that says what it is for. Below, where they are changed and, for the owner and the administrator, "Change on erplora.com" (in the installed app, in the device's browser; the Google Play copy does not have it). Further
 down, the "Logo" card, with the business's logo and how it prints, and "Fiscal data", which opens Invoicing's
 issuer.
 
