@@ -5716,8 +5716,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, `database=False`, `ai=AI(…)`, en
   `base/queries/app_help.py`; su ruta, `GET /api/help`, en `base/api_help.py`, que monta `config/api.py`) lee la parte
   del cliente del WORKBOOK del módulo con `base/workbook_help.py`, sin tocar la base de datos. Con `offset` deja fuera los
-  primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez; la
-  ventana de ayuda no lo manda. Un módulo tiene la ayuda
+  primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez, y las
+  pantallas, que llegaron en la primera página: repetidas en cada una, las de base no dejaban sitio a un flujo largo y la
+  lectura no seguía; la ventana de ayuda no lo manda. Un módulo tiene la ayuda
   lista cuando declara `help = Help(…)` (`live.meta.Help`, con un vídeo de YouTube opcional por idioma, que valida
   `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública, con los vídeos
   cortos de cada tarea, para su documentación pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpButton.vue`
