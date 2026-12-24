@@ -1,7 +1,7 @@
 // flow: BASE-F64, FLOW-F02
 // Choosing a language in «My profile» changes the open app at once, without reloading, and a select says its chosen
 // option in the new language too: the order of the Automations list, left open behind «My profile» and come back to
-// with the browser's Back (the back gesture of the Android app), follows the screen in both directions, at a phone, a
+// with the browser's Back (the same list, never painted again), follows the screen in both directions, at a phone, a
 // tablet and a desk. Its automations are named «E2E LiveLanguageSelect …».
 import { expect, type Page, test } from '@playwright/test';
 
