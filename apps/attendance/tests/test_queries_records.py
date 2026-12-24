@@ -213,6 +213,8 @@ def test_sorted_by_status_a_forgotten_open_day_goes_with_the_ones_to_review(pers
 
     ascending = ["closed", "needs_review", "needs_review", "open"]
     assert (shown("status"), shown("-status")) == (ascending, ascending[::-1])
+    kept = {status: run("attendance.record.list", {"status": status}, ctx).total for status in set(ascending)}
+    assert kept == {"closed": 1, "needs_review": 2, "open": 1}
 
 
 def test_days_without_a_clock_out_stay_where_the_database_puts_them(person, clock):
