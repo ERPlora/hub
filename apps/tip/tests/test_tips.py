@@ -90,6 +90,19 @@ def test_a_tip_to_the_pool_has_no_sale_nor_person_and_is_cash():
     assert tips_lines(session)["Tips in cash"] == 500
 
 
+def test_an_employee_records_the_tip_of_a_sale_charged_before_but_none_to_the_pool(coffee):
+    """The jar's cash belongs to the team: only whoever manages the tips puts it in the pool."""
+    open_session()
+    sale = charge(payments=CARD)
+    employee = ctx_for("hub_employee")
+    assert add_tip(300, "card", employee, sale=sale.number).sale_id == sale.id
+    with pytest.raises(PermissionDenied) as refused:
+        run("tip.tip.add", {"amount": 500, "pool": True}, employee)
+    assert refused.value.code == "permission_denied"
+    assert not Tip.objects.filter(sale=None).exists()
+    assert run("tip.tip.add", {"amount": 500, "pool": True}, ctx_for("hub_manager")).pool is True
+
+
 def test_a_voided_sale_takes_no_tip(coffee):
     sale = charge(payments=CARD)
     void(sale)

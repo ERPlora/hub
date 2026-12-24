@@ -172,13 +172,15 @@ cargando: «Cargando el informe…».
 
 ### Mis propinas
 Tus propinas de hoy y de la semana, con tarjeta, en efectivo y de otras formas, y lo que el negocio ya te ha pagado y
-lo que aún te debe. Con **+** declaras las propinas en efectivo que te dieron en mano durante el turno.
+lo que aún te debe. Con **+** anotas la propina de una venta que no se puso al cobrar, y con «Declarar propinas del
+turno», las que te dieron en mano en efectivo durante el turno.
 
 #### Detalle
 Las propias, de hoy y de la semana (TIP-F14): para cada una, «Total», «Con tarjeta», «En efectivo» y «Otras formas».
 Debajo, «Pagos»: «Pagado» y «Pendiente», lo que el negocio ya le pagó y lo que aún le debe (TIP-F12). En la barra,
-**+** «Declarar propinas del turno» (TIP-F07); en el teléfono va en el «⋮» de la barra, como una fila con su **+** y su
-nombre. Vacía: «Todavía no tienes propinas esta semana.».
+**+** «Anotar propina», solo de una venta (TIP-F03, TIP-F04), y «Declarar propinas del turno», con su icono y su texto
+(TIP-F07); en el teléfono van en el «⋮» de la barra, cada una como una fila con su icono y su nombre. Vacía: «Todavía no
+tienes propinas esta semana.».
 
 ### Ajustes
 Aquí decides si la hoja Cobro pide propina y qué propone. Cada forma de pago que ofrece el TPV lleva tres sugerencias,
@@ -289,12 +291,13 @@ Implicados: SALE-F39, SALE-F16, CASH_REGISTER-F18
 Estado: hecho
 Vertical: común
 Actor: empleado, responsable, asistente
-Pantalla: Cobro, Propinas
+Pantalla: Cobro, Propinas, Mis propinas
 Pasos:
 1. En el cobro con tarjeta, con la propina elegida, la hoja dice cuánto cobrar en el datáfono, el total más la
    propina, y pide confirmarlo: el datáfono cobra la cuenta y la propina juntas.
-2. Si el cliente la añade en el datáfono después (o se olvidó en el cobro), en **Propinas** pulsa **+** «Anotar
-   propina», elige la venta por su número, «Tarjeta» y el importe que el datáfono cobró de más, y «Guardar».
+2. Si el cliente la añade en el datáfono después (o se olvidó en el cobro), en **Propinas** (el empleado, en
+   **Mis propinas**) pulsa **+** «Anotar propina», elige la venta por su número, «Tarjeta» y el importe que el
+   datáfono cobró de más, y «Guardar».
 Entra: la venta y lo que el datáfono cobró de más (ERPlora no habla con el datáfono).
 Sale: la propina con tarjeta. En la caja abierta sale como «Propinas con tarjeta», sin tocar el efectivo esperado
 (CASH_REGISTER-F18).
@@ -306,7 +309,7 @@ Implicados: CASH_REGISTER-F18
 Estado: hecho
 Vertical: común
 Actor: empleado, responsable, asistente
-Pantalla: Cobro, Propinas
+Pantalla: Cobro, Propinas, Mis propinas
 Pasos:
 1. En el cobro en efectivo con propina, lo entregado tiene que cubrir el total más la propina; el cambio es lo
    entregado menos los dos. Al repartir el cobro, si lo entregado no llega a lo que falta, la propina sale de lo
@@ -315,7 +318,8 @@ Pasos:
    se mueve), y se puede pulsar en cuanto lo entregado deja cambio. Púlsalo si el cliente deja el cambio: la propina
    es todo lo que sobra sobre el total y el cambio queda en 0. Al repartir el cobro, vale para el cobro en efectivo que
    se está tomando.
-3. Después del cobro, en **Propinas**, **+** «Anotar propina», la venta, «Efectivo» y el importe.
+3. Después del cobro, en **Propinas** (el empleado, en **Mis propinas**), **+** «Anotar propina», la venta,
+   «Efectivo» y el importe.
 Entra: la venta, lo entregado y la propina.
 Sale: la propina en efectivo, que entra en el cajón: en la caja abierta sale como «Propinas en efectivo» y sube
 el esperado (CASH_REGISTER-F18).
@@ -331,13 +335,14 @@ Actor: responsable
 Pantalla: Propinas
 Pasos:
 1. Al final del servicio, cuenta el bote de la barra y, en **Propinas**, pulsa **+** «Anotar propina» y elige
-   «Al bote, sin tique».
+   «Al bote, sin tique». Solo se le ofrece a quien gestiona las propinas.
 2. Escribe el importe y pulsa «Guardar».
 Entra: el importe en efectivo.
 Sale: una propina sin venta ni persona, del turno abierto, que entra en el cajón (CASH_REGISTER-F18) y se reparte
 con las reglas del día (TIP-F08); sin reglas, queda «Sin asignar» hasta que se asigna (TIP-F06).
 Si falla: con «Activar caja» encendido y la caja cerrada, «La caja está cerrada: abre una sesión de caja para anotar una
-propina en efectivo.».
+propina en efectivo.»; un empleado que lo pide por el asistente o la API, «Solo quien gestiona las propinas anota una al
+bote.».
 Implicados: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Ajustar o anular una propina
@@ -365,7 +370,7 @@ Vertical: restaurante
 Actor: empleado, asistente
 Pantalla: Mis propinas
 Pasos:
-1. Antes de fichar la salida, en **Propinas → Mis propinas** pulsa **+** «Declarar propinas del turno».
+1. Antes de fichar la salida, en **Propinas → Mis propinas** pulsa «Declarar propinas del turno».
 2. Escribe las propinas en efectivo que recibiste en mano (las que no pasaron por el TPV) y pulsa «Declarar»: sale
    «Propinas del turno declaradas.».
 3. Si te equivocas, vuelve a declarar en la misma jornada: cuenta lo último que declaraste.
@@ -585,7 +590,7 @@ propina, no se toca nada.
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Guarda los ajustes | ajustes | F01 | `tip.settings.update` |
-| Anota una propina (de una venta o al bote) | anotar | F02–F05 | `tip.tip.add` |
+| Anota una propina (de una venta o, quien gestiona, al bote) | anotar; al bote, gestionar | F02–F05 | `tip.tip.add` |
 | Ajusta una propina | gestionar | F06 | `tip.tip.update` |
 | Anula una propina | gestionar | F06 | `tip.tip.void` |
 | Declara las propinas en efectivo del turno | anotar | F07 | `tip.declaration.add` |
@@ -630,8 +635,8 @@ confirmar.
 | Permiso | Propietario | Administrador | Responsable | Empleado | Servicio |
 |---|---|---|---|---|---|
 | Ver propinas (las propias el empleado) | sí | sí | sí | sí | `tip.view_tip` |
-| Anotar y declarar | sí | sí | sí | sí | `tip.add_tip` |
-| Ajustar, anular, reparto, aprobar, pagar e informe | sí | sí | sí | no | `tip.manage` |
+| Anotar la propina de una venta y declarar | sí | sí | sí | sí | `tip.add_tip` |
+| Anotar al bote, ajustar, anular, reparto, aprobar, pagar e informe | sí | sí | sí | no | `tip.manage` |
 | Ajustes | sí | sí | no | no | `tip.manage_settings` |
 
 ## Para quien lo mantiene

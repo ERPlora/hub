@@ -1933,7 +1933,7 @@ la factura con su producto (`product_id`) o su servicio (`service_id`) y su cate
 factura que sale de una venta lleva también el servicio de cada línea, como ya lleva su producto. No descuenta
 existencias, no aplica los precios de Tarifas y no cambia el producto ni el servicio.
 Si falla: sin Inventario ni Servicios encendidas, o sin permiso para ver sus productos ni sus servicios, el botón no sale y
-la hoja queda como ahora. Si nada coincide, «No hay productos ni servicios con ese nombre.». Si el catálogo no contesta,
+la hoja queda como ahora. Si nada coincide, «Sin coincidencias». Si el catálogo no contesta,
 el buscador dice «No se han podido cargar las opciones», con «Reintentar», y la partida se sigue escribiendo a mano. Un producto o un
 servicio sin categoría fiscal no sale: se completa en su ficha. Si después se borra o se archiva el producto o el
 servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.
