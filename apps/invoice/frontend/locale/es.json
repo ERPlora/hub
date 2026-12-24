@@ -545,6 +545,7 @@
         "note": "Escribe el texto de la nota.",
         "block": "Escribe el texto del bloque.",
         "item": "Escribe su descripción, su cantidad, su precio y su tipo.",
+        "quantityTwoWays": "Esta cantidad se puede leer de dos maneras: «{typed}» tanto puede ser {grouped} como {decimal}. Escribe una de las dos para que no haya duda.",
         "noItem": "Añade al menos una partida.",
         "fix": "Hay partes del presupuesto sin completar.",
         "fixInvoice": "Hay partes de la factura sin completar.",

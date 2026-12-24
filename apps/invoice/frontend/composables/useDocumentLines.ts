@@ -38,7 +38,7 @@ export function useDocumentLines() {
 
   /** One blank line at the territory's rate known now. */
   const blank = (): DraftLine[] => [blankLine(1, defaultRate.value)];
-  const ready = computed(() => !!money.value && linesReady(lines.value));
+  const ready = computed(() => !!money.value && linesReady(lines.value, locale.value));
   /** Without the territory's general rate a line starts blank: the person types it. */
   const territoryUnknown = computed(() => (defaults.error.value ? t('invoice.create.defaultsFailed') : null));
 
@@ -66,7 +66,7 @@ export function useDocumentLines() {
     if (!business) return null;
     if (lines.value.some(blankItem)) lines.value = lines.value.filter((line) => !blankItem(line));
     refused.value = priceRefusal(business);
-    return refused.value ? null : lines.value.map((line) => linePayload(line, business));
+    return refused.value ? null : lines.value.map((line) => linePayload(line, locale.value, business));
   }
 
   return { tax, defaultRate, money, lines, refused, ready, territoryUnknown, blank, reset, payload };
