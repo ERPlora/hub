@@ -39,7 +39,8 @@ def test_it_leaves_at_its_time_and_not_before(clock, citas, lucia, luis):
 
     message = Message.objects.get(pk=later.id)
     assert (message.send_key, message.sent_by_id, message.conversation_id) == (later.send_key, luis.person.pk, lucia.id)
-    assert not Draft.objects.exists()
+    # Kept, in no list, until its server answers (test_draft_scheduled_refused).
+    assert list(Draft.objects.values_list("status", flat=True)) == ["handed"]
     assert next_due() is None
     assert due() == 0
 
@@ -114,7 +115,7 @@ def test_a_reply_being_written_in_the_conversation_never_stops_it(clock, citas, 
     assert due() == 1
 
     assert Message.objects.filter(pk=later.id).exists()
-    assert Draft.objects.get(conversation=lucia).text == "La de Ana, a medias"
+    assert Draft.objects.get(conversation=lucia, status="draft").text == "La de Ana, a medias"
 
 
 #: Why a scheduled email did not leave, in English and in Spanish: what whoever scheduled it reads.

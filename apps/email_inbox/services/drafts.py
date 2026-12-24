@@ -88,8 +88,9 @@ def _refuse_a_second_reply(conversation) -> None:
 def keep_written(ctx: OperationContext, conversation) -> None:
     """Before ``conversation`` leaves the Hub, what somebody wrote in it stays as a new email of its account: its
     recipients, its subject (a reply's, «Re:» of the conversation's, as it is sent), its text, its files, its state and
-    its time. A scheduled one still leaves at its time."""
-    for draft in Draft.objects.select_for_update().filter(conversation=conversation).order_by("id"):
+    its time. A scheduled one still leaves at its time; one whose email is with its server goes with that email."""
+    rows = Draft.objects.select_for_update().filter(conversation=conversation).exclude(status=Draft.Status.HANDED)
+    for draft in rows.order_by("id"):
         draft.subject = draft.subject or composing.reply_subject(conversation.subject)
         draft.conversation, draft.answers = None, None
         draft.version += 1
