@@ -165,5 +165,9 @@ def _failed_event(ctx: OperationContext, delivery_id: UUID) -> EventDelivery:
 def _requeue(ids: list[UUID]) -> None:
     """Back to the queue, due now, with their attempts at zero and no error."""
     EventDelivery.objects.filter(pk__in=ids).update(
-        status=EventDelivery.Status.PENDING, attempts=0, next_attempt_at=timezone.now(), last_error=""
+        status=EventDelivery.Status.PENDING,
+        attempts=0,
+        next_attempt_at=timezone.now(),
+        last_error="",
+        last_error_params={},
     )

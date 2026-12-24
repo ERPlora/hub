@@ -1719,8 +1719,10 @@ Pasos:
      Evento (lo que pasó, en su idioma: «Se cobra una venta»), Apps (de qué app a cuál iba, por ejemplo, de «Ventas /
      TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error (en una línea; uno
      largo acaba en «…» y se lee entero al pasar por encima, al tocarlo o bajo la fila abierta) y Nombre interno; lo
-     que no cabe espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
-     emisor…») se lee en su idioma; un fallo inesperado sale tal cual, con el nombre del error.
+     que no cabe espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio se lee en su
+     idioma, con los datos que nombra (por ejemplo, «Configura el emisor…» o «La venta 20261223-0003 aún no tiene
+     factura: su rectificativa espera a que la tenga.»), y también el de un aviso que pasó del nivel más profundo de
+     eventos; un fallo inesperado sale tal cual, con el nombre del error.
   3. En la fila, «Reenviar» y «Descartar». El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se
      cobra una venta»). Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, el evento dice que no se
      puede reenviar hasta activarla, sin «Reenviar».
