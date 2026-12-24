@@ -35,13 +35,14 @@ def _said(sent, kept):
 
 
 def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> InvoiceCreateIn:
-    """The manual invoice of ``quote`` with ``rows`` and the quote's template: what ``data`` says, else the quote's.
-    Without a card it goes to the quote's; an empty one issues it to the customer written, without any card."""
+    """The manual invoice of ``quote`` with ``rows`` and the quote's template: what ``data`` says, else the quote's;
+    an empty name was said, and stays empty. Without a card it goes to the quote's; an empty one issues it to the
+    customer written, without any card."""
     terms = data.model_dump(include=set(ManualTermsIn.model_fields), exclude_unset=True)
     quotes_card = data.customer_id is None and not data.customer
     if quotes_card or data.customer_id == "":
         terms["customer_id"] = quote.customer_id if quotes_card else None
-        terms["customer_name"] = data.customer_name or quote.customer_name
+        terms["customer_name"] = _said(data.customer_name, quote.customer_name)
     blocks = None if data.blocks is None else [block.model_dump() for block in data.blocks]
     said = {
         "notes": _said(data.notes, quote.notes),

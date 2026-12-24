@@ -270,10 +270,12 @@ class FromSaleIn(SaleRefIn, RecipientFieldsIn):
 
     @model_validator(mode="after")
     def _valid_tax_id(self):
+        if self.customer_tax_id is None:
+            return self
         try:
             self.customer_tax_id = check_tax_id(
                 self.customer_tax_id,
-                country=self.customer_country,
+                country=self.customer_country or "",
                 id_type=self.customer_id_type,
             )
         except ValueError as refusal:

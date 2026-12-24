@@ -552,7 +552,8 @@ Pasos:
    factura se paga más adelante. La «Forma de pago» y el «IBAN» vienen con los datos de cobro del negocio: cámbialos o
    vacíalos si esta factura se cobra de otra manera.
 4. Si quieres, busca al cliente en Clientes: rellena nombre, NIF, dirección y país. Escribe o corrige el nombre, el NIF y
-   la dirección y, si la factura va dirigida a una persona, «A la atención de».
+   la dirección y, si la factura va dirigida a una persona, «A la atención de». La factura sale con lo que dice la hoja:
+   lo que borras no vuelve de la ficha, y el «País» que eliges, también España, gana al de la ficha.
 5. Rellena cada partida de la tabla: la descripción, «Cant.» (1 de entrada; hasta tres decimales), «Precio» sin impuesto
    y en la moneda del negocio, y el tipo, cuya columna lleva el nombre del impuesto del territorio fiscal del negocio:
    «IVA %» (21 de entrada), «IGIC %» en Canarias o «IPSI %» en Ceuta y Melilla. Empieza en el tipo general de su regla de
@@ -577,7 +578,8 @@ Pasos:
    y, si lleva retención, la «Retención de IRPF» y el «Total a pagar». Escribe «CONFIRMAR» y pulsa «Ejecutar»: se emite
    esa misma factura. Si otra factura toma ese número antes, no se emite nada y la tarjeta vuelve a salir con el
    siguiente.
-Entra: lo que escribe la persona; el emisor configurado. La fecha, el vencimiento y la retención se pueden decir
+Entra: lo que escribe la persona; el emisor configurado. Por la API o el asistente, el nombre, el NIF, la dirección y el
+país que no se dicen son los de la ficha del cliente; uno que llega vacío se queda vacío, y un país vacío es España. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una
 factura a Carpintería Lema con retención del 15») y por la API; sin fecha, la factura es de hoy, y sin retención, se
 cobra su total. Sin forma de pago ni IBAN, lleva los datos de cobro del negocio; uno vacío la deja sin él. Sin bloques
@@ -663,7 +665,8 @@ Pasos:
    pulsa «Emitir factura completa».
 4. Se abre la F3 nueva: «Factura», «Origen» «Sustituye a una factura simplificada» y «Sustituye a» con
    el número del tique; el tique dice «Sustituida por» con el de la F3.
-Entra: el tique (F2) que se sustituye y los datos fiscales del cliente.
+Entra: el tique (F2) que se sustituye y los datos fiscales del cliente, tal como quedan en la ventana: la ficha solo
+rellena lo que no se dice, como en INVOICE-F03.
 Sale: la F3 en la serie «FACT» del año, con las líneas y los importes del tique copiados al céntimo
 (misma operación) y la misma fecha de operación y, si lo tenía, el mismo vencimiento; el tique no se toca. Si el tique estaba pagado, la F3
 nace pagada. Avisa `invoice.invoice.issued`. Desde entonces, rectificar o devolver esa venta rectifica
@@ -1558,7 +1561,8 @@ Pasos:
    vuelve a traerlo, o a «Aceptado» si ya no le queda ninguna factura sin cancelar. Sigue diciendo el número de cada una
    de sus facturas, también de la cancelada.
 Entra: el presupuesto aceptado o facturado en parte y lo que la factura necesita y el presupuesto no lleva. Sin ficha de
-cliente, la de su presupuesto; con `customer_id` vacío (lo que manda la hoja al quitarla), ninguna. Sin filas, lo que
+cliente, la de su presupuesto; con `customer_id` vacío (lo que manda la hoja al quitarla), ninguna. Sin nombre
+de cliente, el del presupuesto; con uno vacío, ninguno. Sin filas, lo que
 queda por facturar del presupuesto; sin «A la atención de», nota al pie o bloques, los del presupuesto. La hoja manda
 siempre lo suyo, y cada partida que sale de una del presupuesto lleva su posición en él (`quote_position`).
 Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las filas,
@@ -1662,7 +1666,7 @@ Pasos:
    vencimiento, la forma de pago y el IBAN (de entrada, los datos de cobro del negocio) y, bajo los totales, la retención
    de IRPF.
 2. El cliente se busca en Clientes, y su ficha pone el nombre, el NIF y la dirección que una factura completa necesita;
-   «A la atención de» es opcional.
+   lo que se corrige o se borra en la hoja es lo que sale en la factura. «A la atención de» es opcional.
 3. Las partidas, las secciones con su subtotal, las notas y los bloques libres (texto con título, nota al pie y anexo) se
    añaden, se mueven y se quitan como en el presupuesto. La forma de pago no es un bloque del «+»: es la de la factura.
 4. Pulsa «Emitir factura»: se emite y se abre su ficha. Hasta entonces no se guarda nada, y salir con cambios pregunta

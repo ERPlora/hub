@@ -121,14 +121,15 @@ INVOICE_ID = "Id of the invoice (from a list or a lookup)."
 INVOICE_NUMBER = "Number of the invoice as printed, such as FACT-2026-000012. Either this or invoice_id."
 SEARCH = "Free text to search."
 DIRECTION = "Sort direction: asc or desc."
-CUSTOMER_ID = "Id of a customer card of the Customers app: fills the recipient's data that is not sent."
+CUSTOMER_ID = "Id of a customer card of the Customers app: fills in the recipient's data that is left out."
+NOT_SAID = " Leave it out for the one on their card; empty = none."
 CUSTOMER_REF = (
     "A customer card by its name (or a part of it), phone or email (for voice); same as customer_id."
 )
-CUSTOMER_NAME = "Recipient's name or company name."
-CUSTOMER_TAX_ID = "Recipient's tax ID: a Spanish NIF, NIE or CIF (checked), or the foreign document's number."
-CUSTOMER_ADDRESS = "Recipient's address, in one line."
-CUSTOMER_COUNTRY = "Recipient's country, ISO 3166-1 alpha-2; empty or ES = Spain."
+CUSTOMER_NAME = "Recipient's name or company name." + NOT_SAID
+CUSTOMER_TAX_ID = "Recipient's tax ID: a Spanish NIF, NIE or CIF (checked), or the foreign document's number." + NOT_SAID
+CUSTOMER_ADDRESS = "Recipient's address, in one line." + NOT_SAID
+CUSTOMER_COUNTRY = "Recipient's country, ISO 3166-1 alpha-2; empty or ES = Spain. Leave it out for the one on their card."
 CUSTOMER_ID_TYPE = (
     "Kind of document of a foreign recipient (AEAT IDType): 02 EU VAT number, 03 passport, 04 tax ID of their "
     "country, 05 residence certificate, 06 other document, 07 not registered; empty = a Spanish NIF."
@@ -208,33 +209,30 @@ def _none_to_blank(value: Any) -> Any:
 
 class RecipientFieldsIn(Schema):
     """A recipient as typed, checked one way for every document (``apps.customer.tax_ids``): a Spanish tax ID
-    must be valid, an EU VAT number too, and a foreign tax ID says its kind of document (422 per field)."""
+    must be valid, an EU VAT number too, and a foreign tax ID says its kind of document (422 per field).
+    ``None`` is what was not said, which the customer's card fills in; an empty text was said, and stays empty."""
 
-    customer_name: Annotated[_text(NAME_MAX), BeforeValidator(_none_to_blank)] = Field(
-        "", description=CUSTOMER_NAME
-    )
-    customer_country: str = Field("", description=CUSTOMER_COUNTRY)
+    customer_name: _text(NAME_MAX) | None = Field(None, description=CUSTOMER_NAME)
+    customer_country: str | None = Field(None, description=CUSTOMER_COUNTRY)
     customer_id_type: Annotated[IdType, BeforeValidator(_none_to_blank)] = Field(
         "", description=CUSTOMER_ID_TYPE
     )
-    customer_tax_id: Annotated[_text(TAX_ID_MAX), BeforeValidator(_none_to_blank)] = Field(
-        "", description=CUSTOMER_TAX_ID
-    )
-    customer_address: Annotated[_text(500), BeforeValidator(_none_to_blank)] = Field(
-        "", description=CUSTOMER_ADDRESS
-    )
+    customer_tax_id: _text(TAX_ID_MAX) | None = Field(None, description=CUSTOMER_TAX_ID)
+    customer_address: _text(500) | None = Field(None, description=CUSTOMER_ADDRESS)
 
     @field_validator("customer_country", mode="before")
     @classmethod
-    def _iso_country(cls, value: Any) -> str:
-        return _country(value, home_is_empty=True)
+    def _iso_country(cls, value: Any) -> str | None:
+        return None if value is None else _country(value, home_is_empty=True)
 
     @model_validator(mode="after")
     def _valid_tax_id(self):
+        if self.customer_tax_id is None:
+            return self
         try:
             self.customer_tax_id = check_tax_id(
                 self.customer_tax_id,
-                country=self.customer_country,
+                country=self.customer_country or "",
                 id_type=self.customer_id_type,
             )
         except ValueError as refusal:
