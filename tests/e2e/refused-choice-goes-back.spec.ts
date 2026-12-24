@@ -7,13 +7,15 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { capture } from './captures';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
+import { openedRow } from './opened-row';
 import { appsOnForTheFile } from './local-owner-apps';
 import { login } from './login';
-import { chosen, scrolledTo, shown, THREE_SIZES } from './page-on-view';
+import { chosen, scrolledTo, shown, FLEET_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { OWNER } from './saas-sign-in';
-import { openedRow, ownerPage, post, rowAction } from './service-helpers';
+import { ownerPage, post, rowAction } from './service-helpers';
 import { A } from './stack';
+import { toastSaying } from './toast-helpers';
 import { cleanUp as forgetConversations, e2ePhone, receive } from './whatsapp-helpers';
 
 const TAG = 'E2E Rcb';
@@ -39,7 +41,7 @@ async function withoutConnection(context: BrowserContext, touch: () => Promise<v
 }
 
 async function capturedAtEachSize(page: Page, name: string, target: Locator): Promise<void> {
-  for (const { label, width, height } of THREE_SIZES) {
+  for (const { label, width, height } of FLEET_SIZES) {
     await page.setViewportSize({ width, height });
     if (await target.isVisible()) await scrolledTo(target);
     await capture(page, `${name}-${label}`);
@@ -95,7 +97,7 @@ test('the switches of a repeating appointment, an automation and a professional 
       const toggle = shown(page).getByTestId(`appointment-series-toggle-${series}`);
       await withoutConnection(context, async () => {
         await toggle.click();
-        await expect.poll(() => isChecked(toggle)).toBe(false);
+        await expect(toastSaying(page, 'Could not connect to the server.')).toBeVisible();
         await expect.poll(() => isChecked(toggle)).toBe(true);
         await capturedAtEachSize(page, 'APPOINTMENT-F15-refused', toggle);
       });
@@ -108,7 +110,7 @@ test('the switches of a repeating appointment, an automation and a professional 
       await expect(toggle).toBeVisible();
       await withoutConnection(context, async () => {
         await toggle.click();
-        await expect.poll(() => isChecked(toggle)).toBe(false);
+        await expect(toastSaying(page, 'It could not be done right now.')).toBeVisible();
         await expect.poll(() => isChecked(toggle)).toBe(true);
         await capturedAtEachSize(page, 'FLOW-F03-refused', toggle);
       });
