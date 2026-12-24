@@ -1776,7 +1776,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: BASE-F39
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:5c25738a90c8 -->
+<!-- from WORKBOOK.md sha256:dc7448df0011 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1787,8 +1787,9 @@ Steps:
      instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (on
      one line; a long one ends in "…" and reads whole on hovering over it, on tapping it or under the opened row) and
      Internal name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
-     business (for instance, "Set up the issuer…") reads in their language; an unexpected failure shows as it is,
-     with the error's name.
+     business reads in their language, with the data it names (for instance, "Set up the issuer…" or "The sale
+     20261223-0003 has no invoice yet: its rectification waits for it."), and so does that of a notice past the
+     deepest level of events; an unexpected failure shows as it is, with the error's name.
   3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
      discarding it ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the event says
      it cannot be resent until it is turned on, with no "Resend".

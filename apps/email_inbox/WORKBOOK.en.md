@@ -632,7 +632,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:cf833a2370a2 -->
+<!-- from WORKBOOK.md sha256:30d0e7c0cd75 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -656,8 +656,10 @@ retrying).
 Out: the email stored and, after it is stored, sent through the account's server; notices `email_inbox.message.sent`
 and, when done, `email_inbox.message.delivered` or `email_inbox.message.failed`.
 If it fails: if it cannot even be stored (the account asks to check the password, there is no longer access to it, an
-address is mistyped, and then it says which one and marks it, or **To** was left empty, "Enter who it goes to."), the
-composer keeps the text with "Couldn't send. What you wrote is still here.", the reason and **Retry**. Whoever does not
+address is mistyped, and then it says which one and marks it, **To** was left empty, "Enter who it goes to.", or the
+attachments weigh over 25 MB in all, "The attachments may weigh 25 MB at most.", whatever they weigh: the composer
+weighs them before sending them), the composer keeps the text with "Couldn't send. What you wrote is still here.", the
+reason and **Retry**. Whoever does not
 see contact details does not see the addresses: their reply goes to the ones it already had, and a mistyped one is named
 to them masked ("a•••@gmail.com"). If the server does not answer, it is tried again on its own and,
 meanwhile, the email says "Sending…". If the server refuses it, the email says "Not sent" with what the server says

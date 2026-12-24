@@ -31,6 +31,7 @@ from apps.invoice.withholding import columns
 from apps.tax.models import TaxRule
 from apps.tax.queries.calculation import round_half_up
 from base.business import business_zone
+from base.interpolated import Interpolated
 
 SALE_NOT_INVOICED = _(
     "The sale %(number)s has no invoice yet: its rectification waits for it."
@@ -153,10 +154,7 @@ def _sale_document(sale_id, number: str) -> Invoice:
     """The document in force of the sale, locked; a 409 to retry while it has none (INVOICE-F06)."""
     document = document_of_sale(sale_id)
     if document is None:
-        raise Conflict(
-            str(SALE_NOT_INVOICED) % {"number": number},
-            code="invoice.sale_not_invoiced",
-        )
+        raise Conflict(Interpolated(SALE_NOT_INVOICED, number=number), code="invoice.sale_not_invoiced")
     return Invoice.objects.select_for_update().get(pk=document.pk)
 
 
@@ -280,10 +278,7 @@ def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
 def rectify_from_void(ctx: OperationContext, data: FromVoidIn) -> dict:
     sale = _ask_sales(ctx, SALE_INVOICE_SOURCE, {"sale_id": data.sale_id})
     if sale.status != VOIDED:
-        raise Conflict(
-            str(SALE_NOT_VOIDED) % {"number": sale.number},
-            code="invoice.sale_not_voided",
-        )
+        raise Conflict(Interpolated(SALE_NOT_VOIDED, number=sale.number), code="invoice.sale_not_voided")
     existing = Invoice.objects.filter(
         source_sale_id=sale.id, source_type=Invoice.Source.VOID
     ).first()

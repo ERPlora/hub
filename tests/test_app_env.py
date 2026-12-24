@@ -60,6 +60,14 @@ def test_the_repository_file_keeps_the_settings_the_tasks_run_with_today():
     assert data == {"prod": PROD, "pre": PRE}
 
 
+def test_recaptcha_checks_the_public_sends_in_production_and_not_in_pre():
+    # QA drives pre from hidden browsers and servers, which reCAPTCHA scores as bots.
+    data = json.loads(SETTINGS_FILE.read_text())
+
+    assert data["prod"]["hub"]["RECAPTCHA_ENABLED"] == "true"
+    assert data["pre"]["hub"]["RECAPTCHA_ENABLED"] == "false"
+
+
 def test_a_task_without_its_name_names_the_platform_hub_as_every_environment_does():
     assert app_env.SETTINGS["PLATFORM_HUB_SLUG"].default == deployed_settings.PLATFORM_HUB_SLUG
     assert {family["PLATFORM_HUB_SLUG"] for section in (PROD, PRE) for family in section.values()} == {

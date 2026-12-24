@@ -157,17 +157,31 @@ async def session_park(request, data: SessionRefIn):
     return await run_operation(request, services.check_changes.park_session, data)
 
 
-@bind(router, "table.session.restore", "/table/sessions/restore")
+@bind(
+    router, "table.session.restore", "/table/sessions/restore",
+    description="Seats a parked check at a free table again, with its guests, waiter and opening time; its check of "
+    "Sales takes the table's title. The parked check goes by its id, from table.session.list (status=parked).",
+)
 async def session_restore(request, data: SessionRestoreIn):
     return await run_operation(request, services.check_changes.restore_session, data)
 
 
-@bind(router, "table.session.link_order", "/table/sessions/link_order")
+@bind(
+    router, "table.session.link_order", "/table/sessions/link_order",
+    description="Links an open check of Sales (opened apart, at the till or the bar) to a table's open check that has "
+    "none yet; it takes the table's title. The check of Sales goes by its id, from sale.order.list; at a table with "
+    "two checks, the table's check goes by its own, from table.table.get. A party at a free table with a check of the "
+    "till is seated with table.session.open.",
+)
 async def session_link_order(request, data: SessionLinkOrderIn):
     return await run_operation(request, services.check_changes.link_order, data)
 
 
-@bind(router, "table.session.delete", "/table/sessions/delete")
+@bind(
+    router, "table.session.delete", "/table/sessions/delete",
+    description="Deletes a finished table check from the history (an open or parked one is refused). It is kept as "
+    "deleted, with its trail through the tables. It goes by its id, from table.session.list (status=closed).",
+)
 async def session_delete(request, data: ByIdIn):
     return await run_operation(request, services.check_changes.delete_session, data)
 
