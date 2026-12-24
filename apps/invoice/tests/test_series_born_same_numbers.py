@@ -74,3 +74,19 @@ def test_a_rectification_and_its_preview_are_refused_too(at):
             run(name, asked)
         assert error.value.code == "invoice.series_numbers_taken"
     assert Invoice.objects.count() == before
+
+
+def test_a_charge_is_still_taken_and_its_ticket_waits_for_a_prefix_of_its_own(at, product, charge):
+    at(NEW_YEAR)
+    product("Shampoo", "SHA", 1210, "product.generic")
+    series("EVENTOS", 2026, "E")
+    series("EVENTOS", 2027, "T")
+    run("invoice.series.create", {"code": "TICKET", "invoice_type": "F2", "year": 2026, "prefix": "T"})
+    sale = charge("born-same-0001", [{"product": "SHA"}])
+    assert (sale.status, sale.invoice_status, sale.invoice_number) == ("completed", "pending", "")
+    with pytest.raises(Conflict) as error:
+        run("sale.sale.issue_documents", {"sale_id": str(sale.id)})
+    assert error.value.code == "invoice.series_numbers_taken"
+    run("invoice.series.create", {"code": "TICKET", "invoice_type": "F2", "year": 2027, "prefix": "TK"})
+    assert run("sale.sale.issue_documents", {"sale_id": str(sale.id)}).invoice_number == "TK-2027-000001"
+    assert charge("born-same-0002", [{"product": "SHA"}]).invoice_number == "TK-2027-000002"
