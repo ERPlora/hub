@@ -138,7 +138,8 @@ barra, **Copiar enlace** (solo el icono; en el teléfono, dentro del «⋮») co
 
 ### Grupos
 Los grupos ordenan a tus clientes, por ejemplo «Socios» o «Empresas». Aquí los creas, les cambias el nombre o el
-color, los desactivas y los eliminas; después, en la ficha de cada cliente, marcas a qué grupos pertenece.
+orden en que salen en la ficha, los desactivas y los eliminas; después, en la ficha de cada cliente, marcas a qué
+grupos pertenece.
 
 #### Detalle
 Tabla «Nombre», «Descripción», «Clientes» (cuántas fichas vivas tiene), «Orden» y «Activo»; buscador
@@ -236,7 +237,7 @@ Pantalla: Clientes
 Pasos:
 1. En **Clientes** pulsa **Añadir**: se abre el diálogo «Nuevo cliente».
 2. A la vista: «Nombre», «Teléfono», «Email», «NIF/CIF» y «Empresa». Detrás de «Más datos»:
-   «Dirección», «Ciudad», «Código postal», «País», «Foto» (su dirección), «Cumpleaños»,
+   «Dirección», «Ciudad», «Código postal», «País», «Cumpleaños»,
    «Aniversario», «Origen» («En el local» de entrada), «Etapa» («Contacto» de entrada), «Canal
    preferido» («Ninguno» de entrada) y «Notas internas».
 3. Solo el nombre es obligatorio: si falta al pulsar **Guardar**, el campo sale marcado con «Rellena este campo.».
@@ -358,9 +359,11 @@ Estado: hecho
 Actor: todos los que gestionan fichas
 Pantalla: Ficha de cliente
 Pasos:
-1. En «Grupos», marca o desmarca las casillas.
+1. En «Grupos», marca o desmarca las casillas. Los grupos salen en el «Orden» que tienen en Grupos (CUSTOMER-F27), el
+   más bajo primero, y los que tienen el mismo, en el orden en que se crearon.
 2. Pulsa **Guardar grupos**. Sale «Grupos asignados».
-3. Igual con «Etiquetas» y **Guardar etiquetas** («Etiquetas asignadas»).
+3. Igual con «Etiquetas» y **Guardar etiquetas** («Etiquetas asignadas»). Las etiquetas salen por su nombre, cada una
+   con el punto de su color (CUSTOMER-F28), como en la lista de Etiquetas.
 Entra: la selección completa de grupos o de etiquetas.
 Sale: la selección SUSTITUYE a la anterior (no se añade), y el aviso de grupos o etiquetas cambiados
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`) si algo cambió. El recuento
@@ -414,7 +417,8 @@ Entra: el fichero, que la pantalla envía en bloques de 50 filas. Cabeceras que 
 `email`/«Email»/«correo», `phone`/«Teléfono»/«tel», `tax_id`/«NIF»/«CIF», `company_name`/«Empresa»,
 `address`/«Dirección», `city`/«Ciudad», `postal_code`/«CP»/«Código postal», `country`/«País»,
 `lifecycle_stage`/«Etapa» y `notes`/«Notas» (las mismas columnas que da la exportación, CUSTOMER-F09), y además
-`source`, `preferred_channel`, `birthday`, `anniversary` y `avatar`. Un cumpleaños o un aniversario va como
+`source`, `preferred_channel`, `birthday` y `anniversary`. Una columna de foto («avatar», «foto») no se lee: la foto
+no sale en ninguna pantalla. Un cumpleaños o un aniversario va como
 `AAAA-MM-DD`, o como `--MM-DD` si no se sabe el año (`--03-12`, el 12 de marzo); otro, omite la fila con «Introduce
 una fecha válida.».
 Sale: las fichas creadas, con origen «Importación», el teléfono en formato internacional y sin
@@ -815,8 +819,9 @@ Actor: propietario, administrador, responsable (eliminar: propietario y administ
 Grupos: por su dirección, «Sin acceso» (BASE-F118)
 Pantalla: Grupos
 Pasos:
-1. En **Grupos** pulsa **Añadir** («Nuevo grupo»): «Nombre» (obligatorio), «Descripción», «Color» y
-   «Orden». **Guardar** → «Grupo creado».
+1. En **Grupos** pulsa **Añadir** («Nuevo grupo»): «Nombre» (obligatorio), «Descripción» y «Orden», que es el lugar
+   del grupo en la ficha de cada cliente, el más bajo primero (CUSTOMER-F06). **Guardar** → «Grupo creado». Un grupo
+   no lleva color: el que ya tenía guardado uno lo conserva.
 2. Para cambiarlo, toca la fila («Editar · Socios»), que añade la casilla «Activo». **Guardar** →
    «Grupo actualizado». Un grupo desactivado deja de ofrecerse en las fichas (las que lo tienen lo
    conservan) y sigue en la lista con el filtro de inactivos, desde donde se vuelve a activar. Esa ventana tiene su

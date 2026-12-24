@@ -39,7 +39,6 @@ const COLUMN_LABELS: Record<string, string> = {
   city: 'customer.form.city',
   postal_code: 'customer.form.postalCode',
   country: 'customer.form.country',
-  avatar: 'customer.form.avatar',
   birthday: 'customer.form.birthday',
   anniversary: 'customer.form.anniversary',
   source: 'customer.form.source',

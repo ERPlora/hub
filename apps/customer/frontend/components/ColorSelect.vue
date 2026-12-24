@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The colour of a group or a tag (CUSTOMER-F27, F28): the theme's colours by their names, and a colour stored before
+// The colour of a tag (CUSTOMER-F28): the theme's colours by their names, and a colour stored before
 // that is not one of them as one more option. The window's `name` lands on the select, where FormModal hears it.
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';

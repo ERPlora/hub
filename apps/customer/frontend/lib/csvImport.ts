@@ -54,8 +54,6 @@ const HEADERS: Record<string, Field> = {
   cumpleanos: 'birthday',
   anniversary: 'anniversary',
   aniversario: 'anniversary',
-  avatar: 'avatar',
-  foto: 'avatar',
 };
 
 function normalize(header: string): string {

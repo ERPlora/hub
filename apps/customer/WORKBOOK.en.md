@@ -136,9 +136,10 @@ The card has its own address: on a reload or when its link is opened, also in an
 bar, **Copy link** (the icon alone; on a phone, inside the "⋮") copies that address and says "Link copied".
 
 ### Groups
-<!-- from WORKBOOK.md sha256:f7d9b7be1427 -->
-Groups sort your customers, for example "Members" or "Companies". Here you create them, change their name or
-color, deactivate them and delete them; then, on each customer's card, you tick which groups they belong to.
+<!-- from WORKBOOK.md sha256:a50730d94f7f -->
+Groups sort your customers, for example "Members" or "Companies". Here you create them, change their name or the
+order they show in on the card, deactivate them and delete them; then, on each customer's card, you tick which
+groups they belong to.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:2b15ab403de1 -->
@@ -236,14 +237,14 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:0d3a5717a37d -->
+<!-- from WORKBOOK.md sha256:c976a42caab9 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
 Steps:
 1. In **Customers** tap **Add**: the "New customer" dialog opens.
 2. In sight: "Name", "Phone", "Email", "Tax ID" and "Company". Behind "More details": "Address", "City",
-   "Postal code", "Country", "Photo" (its address), "Birthday", "Anniversary", "Source" ("Walk-in" to
+   "Postal code", "Country", "Birthday", "Anniversary", "Source" ("Walk-in" to
    begin with), "Stage" ("Lead" to begin with), "Preferred channel" ("None" to begin with) and "Internal
    notes".
 3. Only the name is required: if it is missing when **Save** is tapped, its field is marked with "Fill in this field.".
@@ -368,14 +369,16 @@ typed again; "This customer is no longer available." if the card no longer exist
 Involved: CUSTOMER-F32
 
 ### CUSTOMER-F06 Put groups and tags on a card
-<!-- from WORKBOOK.md sha256:b7aa7000448c -->
+<!-- from WORKBOOK.md sha256:307ab03e68ca -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
 Steps:
-1. In "Groups", tick or untick the checkboxes.
+1. In "Groups", tick or untick the checkboxes. The groups show in the "Order" they have in Groups (CUSTOMER-F27),
+   the lowest first, and those with the same one in the order they were created.
 2. Tap **Save groups**. "Groups assigned" shows.
-3. The same with "Tags" and **Save tags** ("Tags assigned").
+3. The same with "Tags" and **Save tags** ("Tags assigned"). The tags show by name, each with the dot of its color
+   (CUSTOMER-F28), as in the Tags list.
 In: the full selection of groups or of tags.
 Out: the selection REPLACES the previous one (it is not added), and the groups- or tags-changed notice
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`) if something changed. The
@@ -411,7 +414,7 @@ notifies again.
 Involved: SERVICE-F29, CUSTOMER-F33 (the deleted card can come back as it was)
 
 ### CUSTOMER-F08 Import cards from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:c7f491f27f04 -->
+<!-- from WORKBOOK.md sha256:b627f4d0a230 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customers
@@ -430,7 +433,8 @@ In: the file, which the screen sends in blocks of 50 rows. Headers it understand
 `email`/"Email"/"correo", `phone`/"Teléfono"/"tel", `tax_id`/"NIF"/"CIF", `company_name`/"Empresa",
 `address`/"Dirección", `city`/"Ciudad", `postal_code`/"CP"/"Código postal", `country`/"País",
 `lifecycle_stage`/"Etapa" and `notes`/"Notas" (the same columns the export gives, CUSTOMER-F09), and also
-`source`, `preferred_channel`, `birthday`, `anniversary` and `avatar`. A birthday or an anniversary goes as
+`source`, `preferred_channel`, `birthday` and `anniversary`. A photo column ("avatar", "foto") is not read: the
+photo shows on no screen. A birthday or an anniversary goes as
 `YYYY-MM-DD`, or as `--MM-DD` when the year is not known (`--03-12`, the 12th of March); anything else skips the row
 with "Enter a valid date.".
 Out: the cards created, with source "Import", the phone in the international format and without consent
@@ -853,14 +857,15 @@ none.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
-<!-- from WORKBOOK.md sha256:440c055321a9 -->
+<!-- from WORKBOOK.md sha256:128844dd1070 -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Groups: by its address, "No access" (BASE-F118)
 Screen: Groups
 Steps:
-1. In **Groups** tap **Add** ("New group"): "Name" (required), "Description", "Color" and "Order".
-   **Save** → "Group created".
+1. In **Groups** tap **Add** ("New group"): "Name" (required), "Description" and "Order", which is the group's
+   place on each customer's card, the lowest first (CUSTOMER-F06). **Save** → "Group created". A group has no
+   color: one that already had one saved keeps it.
 2. To change it, tap the row ("Edit · Members"), which adds the "Active" checkbox. **Save** → "Group
    updated". A deactivated group stops being offered on the cards (those that have it keep it) and stays
    in the list with the inactive filter, from where it is activated again. That window has its own address: with
