@@ -209,7 +209,7 @@ test('INVOICE-F47: a service whose tax category has no rule is found and says wh
   const { sheet, input } = await searchOnNewQuote(page);
   const option = page.locator(`[data-testid=sheet-catalog-option-${advice.id}]`);
   await expect(page.locator(OPTIONS).first()).toBeVisible();
-  const missing = sheet.getByText(`“${ADVICE}” cannot be added yet: the tax category “${NO_RULE_CATEGORY}” has no rule. Create its rule in Taxes › Rules.`);
+  const missing = sheet.getByText(`“${ADVICE}” cannot be added yet: no tax rule applies to its tax category “${NO_RULE_CATEGORY}” here. Create its rule in Taxes › Rules.`);
 
   await inEachSize(page, 'no-rule-listed', async () => {
     await listed(page);

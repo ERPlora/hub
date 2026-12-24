@@ -32,7 +32,8 @@ CATALOGS = (
 )
 ONE_UNIT = (Decimal(1), "ud")
 NO_RULE_YET = _(
-    "“%(name)s” cannot be added yet: the tax category “%(category)s” has no rule. Create its rule in Taxes › Rules."
+    "“%(name)s” cannot be added yet: no tax rule applies to its tax category “%(category)s” here. "
+    "Create its rule in Taxes › Rules."
 )
 
 
@@ -56,7 +57,7 @@ NO_RULE_YET = _(
         },
         "description": "Search the products (Inventory) and services (Services) a quote or a manual invoice can take "
         "as an item line: each with its description, its unit_price without tax in cents and the rate and key of its "
-        "tax category, as they go into a line; one whose tax category has no rule comes without price or rate, and "
+        "tax category, as they go into a line; one no tax rule applies to comes without price or rate, and "
         "no_tax_rule says what is missing. sources says which of the two catalogs this person can take from.",
     },
 )
