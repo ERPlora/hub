@@ -1,6 +1,7 @@
 // What a table's cell says when its row holds no value, read from the code that paints it: the words of the catalogue
 // («Unassigned») or another field of the row (the file's name for an expense with no supplier yet). A dash says nothing.
-// It follows the functions a cell calls, in its component or in the modules of its app.
+// And which fields of its row it paints from. It follows the functions a cell calls, in its component or in the modules
+// of its app.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
@@ -132,3 +133,77 @@ export function saidByFormat(format: ts.Expression, scope: Scope): Said[] {
 
 /** Whether a cell that may say `outcomes` says something where its row holds no value. */
 export const standsInForNothing = (outcomes: readonly Said[]): boolean => outcomes.includes('words') && outcomes.includes('value');
+
+const isRow = (node: ts.Expression, row: string): boolean => {
+  const expression = bare(node);
+  return ts.isIdentifier(expression) && expression.text === row;
+};
+
+/** The fields of the row a function reads when it is handed the whole row as its argument `at`; what it cannot follow
+ *  (no function of the component or its app, or one that takes the row apart), by its name. */
+function readByCall(call: ts.CallExpression, at: number, scope: Scope, depth: number): string[] {
+  const name = calledAs(call);
+  const found = name && depth > 0 ? functionNamed(name, scope) : undefined;
+  const parameter = found?.[0].parameters[at]?.name;
+  if (!found?.[0].body || !parameter || !ts.isIdentifier(parameter)) return [`${name || 'a function'}(…)`];
+  return fieldsRead(found[0].body, parameter.text, found[1], depth - 1);
+}
+
+/** The fields of the row named `row` that `node` reads (`row.status`), also through the functions it hands the whole row
+ *  to (`shownStatus(row)`). */
+export function fieldsRead(node: ts.Node, row: string, scope: Scope, depth = FOLLOWED): string[] {
+  const found = new Set<string>();
+  const visit = (current: ts.Node): void => {
+    if (ts.isPropertyAccessExpression(current) && isRow(current.expression, row)) {
+      found.add(current.name.text);
+      return;
+    }
+    if (ts.isCallExpression(current)) {
+      current.arguments.forEach((argument, at) => {
+        if (isRow(argument, row)) readByCall(current, at, scope, depth).forEach((field) => found.add(field));
+      });
+    }
+    ts.forEachChild(current, visit);
+  };
+  visit(node);
+  return [...found];
+}
+
+/** The template of the key of a translation `node` makes, if it is one: `t(`invoice.status.${code}`)`. */
+export function keyTemplate(node: ts.Node): ts.TemplateExpression | undefined {
+  if (!ts.isCallExpression(node) || !['t', '$t'].includes(calledAs(node))) return undefined;
+  const [key] = node.arguments;
+  return key && ts.isTemplateExpression(key) ? key : undefined;
+}
+
+/** The fields of the row named `row` the key of a translation is worked out from in `node` (`row.status` in
+ *  `t(`invoice.status.${row.status}`)`), also inside the functions it hands the whole row to: what picks the words, not a
+ *  detail painted beside them. With `head`, only the keys that start so: the words of one closed list. */
+export function keyedBy(node: ts.Node, row: string, scope: Scope, head?: string, depth = FOLLOWED): string[] {
+  const found = new Set<string>();
+  const visit = (current: ts.Node): void => {
+    const key = keyTemplate(current);
+    if (key && (head === undefined || key.head.text === head)) {
+      key.templateSpans.forEach((span) => fieldsRead(span.expression, row, scope, depth).forEach((field) => found.add(field)));
+    } else if (!key && ts.isCallExpression(current) && depth > 0) {
+      const there = functionNamed(calledAs(current), scope);
+      current.arguments.forEach((argument, at) => {
+        const parameter = there?.[0].parameters[at]?.name;
+        if (!isRow(argument, row) || !there?.[0].body || !parameter || !ts.isIdentifier(parameter)) return;
+        keyedBy(there[0].body, parameter.text, there[1], head, depth - 1).forEach((field) => found.add(field));
+      });
+    }
+    ts.forEachChild(current, visit);
+  };
+  visit(node);
+  return [...found];
+}
+
+/** The fields of its row the `format` of a column works its words out from: those its second argument picks them by. */
+export function keyedByFormat(format: ts.Expression, scope: Scope, head?: string): string[] {
+  const value = bare(format);
+  const found: [ts.FunctionLikeDeclaration, Scope] | undefined =
+    ts.isArrowFunction(value) || ts.isFunctionExpression(value) ? [value, scope] : ts.isIdentifier(value) ? functionNamed(value.text, scope) : undefined;
+  const row = found?.[0].parameters[1]?.name;
+  return found?.[0].body && row && ts.isIdentifier(row) ? keyedBy(found[0].body, row.text, found[1], head) : [];
+}

@@ -24,11 +24,6 @@ export function statusTone(status: InvoiceStatusFilter): StatusPillTone {
   return TONES[status] ?? 'neutral';
 }
 
-/** The status a person reads: an overdue invoice says so instead of issued. */
-export function shownStatus(invoice: Pick<InvoiceOut, 'status' | 'overdue'>): InvoiceStatusFilter {
-  return invoice.overdue ? 'overdue' : invoice.status;
-}
-
 /** A ticket (F2) or its rectification (R5): it identifies no customer. */
 export function isSimplified(type: string): boolean {
   return type === 'F2' || type === 'R5';

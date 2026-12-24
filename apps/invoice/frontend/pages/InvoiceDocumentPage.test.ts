@@ -63,7 +63,7 @@ describe('InvoiceDocumentPage: what it shows', () => {
 
   it('says «Overdue» instead of «Issued» once its due date has passed', async () => {
     const s = await setup();
-    await s.show({ ...INVOICE, due_date: '2026-11-13', overdue: true });
+    await s.show({ ...INVOICE, due_date: '2026-11-13', overdue: true, shown_status: 'overdue' });
     expect(s.field('status')).toBe('Overdue');
     expect(s.find('invoice-document-status').attributes('data-tone')).toBe('warning');
   });
