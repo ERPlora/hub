@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setThemeScale, themeScale } from '@erplora/ui/shell';
 
 import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
+import { ionValue } from '../__tests__/mount-in-shell';
 import { onSessionChanged } from '../lib/access';
 import type { Profile } from '../operations/profile';
 import ProfilePage from './ProfilePage.vue';
@@ -192,12 +193,6 @@ describe('ProfilePage — preferences', () => {
         ? Response.json({ error: { code: 'unexpected', message: 'The server is not answering.' } }, { status: 500 })
         : ok(url, body);
     const shownValue = (element: Element) => (element as HTMLElement & { value: string }).value;
-    /** What the person touches: Ionic moves the control's own value before it tells. */
-    const touch = async (element: Element, value: string) => {
-      (element as HTMLElement & { value: string }).value = value;
-      element.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
-      await flush();
-    };
 
     it.each([
       ['profile-language', 'es', 'en'],
@@ -205,7 +200,7 @@ describe('ProfilePage — preferences', () => {
     ])('«%s» goes back to the saved choice and nothing is applied', async (testid, wanted, kept) => {
       const { wrapper } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light' }, refuse);
       shell.applyUserThemePreferences.mockClear();
-      await touch(wrapper.get(`[data-testid="${testid}"]`).element, wanted);
+      await ionValue(wrapper.get(`[data-testid="${testid}"]`).element, wanted);
       expect(shownValue(wrapper.get(`[data-testid="${testid}"]`).element)).toBe(kept);
       expect(wrapper.vm.$i18n.locale).toBe('en');
       expect(shell.applyUserThemePreferences).not.toHaveBeenCalled();
@@ -221,11 +216,11 @@ describe('ProfilePage — preferences', () => {
 
     it('says the preferences were not saved, with the reason under it, until something else is chosen', async () => {
       const { wrapper } = await profile(PROFILE, refuse, 'es');
-      await touch(wrapper.get('[data-testid="profile-mode"]').element, 'dark');
+      await ionValue(wrapper.get('[data-testid="profile-mode"]').element, 'dark');
       const error = wrapper.get('[data-testid="profile-prefs-error"]');
       expect(error.get('.heading').text()).toBe('No se pudieron guardar tus preferencias');
       expect(error.text()).toContain('The server is not answering.');
-      await touch(wrapper.get('[data-testid="profile-scale"]').element, '80');
+      await ionValue(wrapper.get('[data-testid="profile-scale"]').element, 80);
       expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(false);
     });
   });

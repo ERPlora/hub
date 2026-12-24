@@ -79,6 +79,7 @@ test('BASE-F62: «This device» goes back to the saved choice, and takes the cha
 test('BASE-F64: the theme, the palette and the language of «My profile» go back to the saved ones, and the notice says so', async ({ page }) => {
   await login(page, A, '/profile', OWNER);
   const mode = shown(page).getByTestId('profile-mode');
+  const modeButton = (value: string) => mode.locator('ion-segment-button').nth(['system', 'light', 'dark'].indexOf(value));
   const language = shown(page).getByTestId('profile-language');
   const palettes = shown(page).locator('[data-testid^=profile-palette-]');
   const marked = () => palettes.evaluateAll((all) => all.map((one) => one.getAttribute('aria-checked')));
@@ -93,10 +94,10 @@ test('BASE-F64: the theme, the palette and the language of «My profile» go bac
   const refusal = spoken === 'es' ? 'No se pudieron guardar tus preferencias' : 'Could not save your preferences';
 
   await withoutConnection(page.context(), async () => {
-    await mode.locator(`ion-segment-button[value=${otherMode}]`).click();
+    await modeButton(otherMode).click();
     await expect(notice).toContainText(refusal);
     await expect(mode).toHaveJSProperty('value', saved.mode);
-    await expect(mode.locator(`ion-segment-button[value=${saved.mode}]`)).toHaveClass(/segment-button-checked/);
+    await expect(modeButton(String(saved.mode))).toHaveClass(/segment-button-checked/);
 
     await palettes.nth(saved.palettes[1] === 'true' ? 2 : 1).click();
     await expect(notice).toContainText(refusal);
@@ -111,11 +112,11 @@ test('BASE-F64: the theme, the palette and the language of «My profile» go bac
     await capturedAtEachSize(page, 'BASE-F64-refused', notice);
   });
 
-  await mode.locator(`ion-segment-button[value=${otherMode}]`).click();
+  await modeButton(otherMode).click();
   await expect(notice).toHaveCount(0);
   await expect(mode).toHaveJSProperty('value', otherMode);
   const restored = page.waitForResponse((response) => response.url().endsWith('/api/me/preferences') && response.ok());
-  await (followedTheBusiness ? business : mode.locator(`ion-segment-button[value=${saved.mode}]`)).click();
+  await (followedTheBusiness ? business : modeButton(String(saved.mode))).click();
   await restored;
   await expect(mode).toHaveJSProperty('value', saved.mode);
 });
