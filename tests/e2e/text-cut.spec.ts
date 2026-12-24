@@ -191,6 +191,8 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     });
     expect(await pageOf(page, box('hyphens: auto')), `this browser ${hyphenates ? 'draws' : 'cannot draw'} its hyphen`).toEqual(hyphenates ? [] : split);
     expect(await pageOf(page, '<div style="width: 90px">Transferencia</div>'), 'one line past its box is not a split').toEqual([]);
+    const answer = `<div class="assistant-md" lang="zxx"><table><tr><td style="width: 40px; hyphens: auto; overflow-wrap: anywhere">Transferencia</td></tr></table></div>`;
+    expect(await pageOf(page, answer), 'a table of the assistant’s answer shares its bubble out, breaking its words').toEqual([]);
   });
 
   // The till's tile of a service of variable pricing squeezed its duration beside «Variable · 60,00 €».

@@ -410,8 +410,9 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
   color: var(--ion-color-medium);
 }
 
+/* A checkbox's touch target, 48px: at 56px a 320px phone left «Automatizaciones» 6px short of its name's room. */
 .export-col {
-  flex: 0 0 56px;
+  flex: 0 0 48px;
   text-align: center;
 }
 
