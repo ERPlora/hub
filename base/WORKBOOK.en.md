@@ -2341,7 +2341,7 @@ to change the PIN." and the minutes they have to wait. The notice goes as soon a
 Involved: BASE-F54
 
 ### BASE-F66 Choose how many digits the business's PIN has
-<!-- from WORKBOOK.md sha256:4967d6876c4c -->
+<!-- from WORKBOOK.md sha256:8161b885e2e4 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2352,7 +2352,7 @@ Steps:
      them.".
   3. From then on, the screen where each person creates their PIN and **My profile** ask for that length for a new
      PIN. Whoever already has a PIN keeps typing it with its digits until they change it: their keypad, on
-     **Access**, on **Switch user** and in "An approval is needed", has as many circles as their PIN.
+     **Access**, on **Switch user** and when approving something with their PIN, has as many circles as their PIN.
 In: the choice.
 Out: the length of the business's new PINs. It does not touch the PINs there are.
 If it fails: "Could not change it. Check the connection and try again.".

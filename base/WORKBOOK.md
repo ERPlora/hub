@@ -2260,7 +2260,7 @@ Pasos:
      dueño los cambie.».
   3. Desde ese momento, la pantalla donde cada persona crea su PIN y **Mi perfil** piden esa longitud para un PIN
      nuevo. Quien ya tiene PIN lo sigue tecleando con sus dígitos hasta que lo cambie: su teclado, en **Acceso**, en
-     **Cambiar de usuario** y en «Hace falta una aprobación», tiene tantos círculos como su PIN.
+     **Cambiar de usuario** y al aprobar algo con su PIN, tiene tantos círculos como su PIN.
 Entra: la elección.
 Sale: la longitud de los PIN nuevos del negocio. No toca los PIN que ya hay.
 Si falla: «No se pudo cambiar. Comprueba la conexión e inténtalo de nuevo.».

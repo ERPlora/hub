@@ -5,11 +5,10 @@ from django.db import migrations, models
 
 
 def a_pin_chosen_before_has_the_business_s_length(apps, schema_editor):
-    alias = schema_editor.connection.alias
-    settings = apps.get_model("base", "AccessSettings").objects.using(alias).first()
+    settings = apps.get_model("base", "AccessSettings").objects.using(schema_editor.connection.alias).first()
     if settings is None or settings.pin_length not in (4, 6):
         return
-    credentials = apps.get_model("base", "Credential").objects.using(alias)
+    credentials = apps.get_model("base", "Credential").objects.using(schema_editor.connection.alias)
     credentials.exclude(pin_hash="").update(pin_length=settings.pin_length)
 
 
