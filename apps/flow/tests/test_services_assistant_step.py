@@ -542,10 +542,11 @@ def test_trying_it_says_what_it_would_ask_and_asks_nothing(gateway):
 )
 def test_trying_it_names_a_prompt_that_cannot_be_known_or_misses_a_datum(prompt, outcome, empty, unknown):
     look_up = {"id": "s0", "kind": "query", "operation": "customer.customer.list", "params": {}, "result": "first"}
-    document = {"trigger": {"kind": "manual"}, "steps": [look_up, step(prompt=prompt)]}
+    document = {"trigger": {"kind": "manual"}, "steps": [look_up, step(prompt=prompt, pinned={"task.task.create": {"title": "Call"}})]}
     tried = run("flow.flow.test", {"document": json.dumps(document)}).steps[1]
     assert (tried.outcome, tried.empty, tried.unknown) == (outcome, empty, unknown)
     assert ("prompt" in tried.params) == (not unknown)
+    assert [(row.field, row.state) for row in tried.pinned] == [("title", "filled")]
 
 
 def test_saving_a_tool_the_business_lacks_or_the_assistant_may_not_use_is_refused_next_to_the_step():
