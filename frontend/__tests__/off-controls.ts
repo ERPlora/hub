@@ -12,8 +12,12 @@ const squeeze = (text: string): string => text.replace(/\s+/g, ' ').trim();
 const entries = (file: string, script: string, held: readonly string[]): string[] =>
   [...new Set(held.filter((why) => why && !onlyRuns(why, script)).map((why) => `${file}#${inFull(why, script)}`))];
 
-/** The names and the paths an expression reads, outside its texts: `!data.live_allowed` → `data.live_allowed`. */
-const paths = (text: string): string[] => [...text.replace(/'[^']*'/g, "''").matchAll(/(?<![\w$.])[A-Za-z_$][\w$.]*/g)].map((m) => m[0]);
+const LANGUAGE = new Set(['undefined', 'null', 'true', 'false']);
+
+/** The names and the paths an expression reads, outside its texts and the language's own words: `!data.live_allowed` →
+ *  `data.live_allowed`. */
+const paths = (text: string): string[] =>
+  [...text.replace(/'[^']*'/g, "''").matchAll(/(?<![\w$.])[A-Za-z_$][\w$.]*/g)].map((m) => m[0]).filter((path) => !LANGUAGE.has(path));
 
 /** Whether the helper text `said` is worked out from what the condition `held` reads: `fixed ? $t('…') : undefined`. */
 const saysWhy = (held: string, said: string | undefined): boolean => said !== undefined && paths(held).some((path) => paths(said).includes(path));

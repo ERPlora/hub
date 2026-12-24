@@ -38,6 +38,14 @@ describe('offChoices', () => {
     expect(choices('<ion-select :disabled="props.locked" :helper-text="props.hint" />')).toEqual(['W.vue#props.locked']);
   });
 
+  it('does not take a word of the language they both use for the reason: undefined, null, true or false', () => {
+    expect(choices('<ion-select :disabled="rows === undefined" :helper-text="other ? $t(\'a\') : undefined" />')).toEqual([
+      'W.vue#rows === undefined',
+    ]);
+    expect(choices('<ion-toggle :disabled="picked === null" :helper-text="hint ?? null" />')).toEqual(['W.vue#picked === null']);
+    expect(choices('<ion-toggle :disabled="ready !== true" :helper-text="open === true ? hint : \'\'" />')).toEqual(['W.vue#ready !== true']);
+  });
+
   it('reads nothing in a file without a template', () => {
     expect(offChoices('w.ts', () => 'export const x = 1;')).toEqual([]);
   });
