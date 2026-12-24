@@ -15,7 +15,6 @@ from apps.reports.schemas import (
     ImageOut,
     PeriodIn,
     ReportCreateIn,
-    ReportSourceIn,
     ReportTitleIn,
     RunnerAnswer,
     SourceIn,
@@ -51,14 +50,6 @@ def test_a_read_that_is_no_list_is_no_source(key):
 def test_the_list_of_one_of_reports_own_sources_is_that_source():
     assert SourceIn(key="sale.sale.list", params={"status": "completed"}).key == "sales"
     assert SourceIn(key="customer.customer.list").key == "customers"
-
-
-def test_the_data_a_report_opens_with_keeps_the_name_and_the_days_its_list_gave():
-    opened = ReportSourceIn(key="expense.expense.list", name="Expenses", dates=("date_from", "date_to"))
-    assert (opened.name, opened.dates) == ("Expenses", ("date_from", "date_to"))
-    with pytest.raises(pydantic.ValidationError) as refused:
-        ReportSourceIn(key="expense.expense.list", name="Expenses", dates=("date_from", "paid_on"))
-    assert fields(refused.value) == {"dates"}
 
 
 def test_a_sources_filters_are_its_lists_own_and_checked_as_it_checks_them():

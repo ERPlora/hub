@@ -3,6 +3,7 @@ import { expect, type Browser, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { testid } from './page-on-view';
+import { SALES_SOURCE } from './reports-blocks';
 import { localOwner } from './reports-local-auth';
 import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shots';
 import { A } from './stack';
@@ -17,7 +18,7 @@ function salesBlock(reportId: string, period: string): Record<string, unknown> {
     report_id: reportId,
     position: 1,
     request: 'Sales',
-    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
+    sources: [SALES_SOURCE],
     chart: '',
     pinned: false,
     result: {
@@ -36,7 +37,7 @@ function savedReport(id: string, period: string): Record<string, unknown> {
     id,
     title: 'Sales review',
     saved: true,
-    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
+    sources: [SALES_SOURCE],
     period,
     period_from: null,
     period_to: null,
