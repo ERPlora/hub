@@ -194,7 +194,9 @@ incluido, se ve al abrir la fila. El «⋮» ofrece «Abrir» y, cuando toca, «
 
 #### La cuenta de apps y los avisos
 Cuentan las de «Mis apps», también las que nacen activadas, como Impuestos, y las que llegaron con otra. Sin límite:
-«27 apps activadas · Sin límite». Un negocio recién dado de alta: «1 app activada · 0 de 20 de tu plan» (hub#1286).
+«27 apps activadas · Sin límite». También es sin límite un tope que las apps de ERPlora no alcanzan, porque nunca frena a
+nadie: el de Starter, con menos apps que su tope, como lo dice erplora.com. Un negocio recién dado de alta: «1 app
+activada · 0 de 20 de tu plan» (hub#1286).
 El aviso del límite del plan y el de por qué no se ha cambiado una app flotan sobre la pantalla, sin mover la tabla;
 mientras las apps elegidas llenan el plan, el contador ofrece «Mejorar plan» al propietario en el navegador.
 
@@ -1633,8 +1635,9 @@ Pasos:
      tope, cualquiera dice «Completo».
   4. Personas, dispositivos y apps al tope no cambian el color de arriba: un negocio Gratis con 1 de 1 dispositivo está
      bien. Debajo de la línea verde se lee «Personas al completo: para añadir más, amplía el plan.».
-  5. Con tope 0, «3 · Sin límite», sin barra. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no
-     incluye asistente», sin barra, y no son motivo de nada.
+  5. Con tope 0, «3 · Sin límite», sin barra; las apps, también con un tope que las apps de ERPlora no alcanzan, como
+     en Apps. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no incluye asistente», sin barra, y
+     no son motivo de nada.
   6. Al final de la lista, «Capacidad»: «2 de 5 conexiones», el máximo medido hoy frente a lo que de verdad
      tiene (lo que incluye su plan o, si es menos, lo que da el servicio), con su barra. Nunca va por porcentaje, porque
      con tope 1 la primera operación del día ya es el 100 %, sino por las veces que a alguien le salió «Demasiadas
