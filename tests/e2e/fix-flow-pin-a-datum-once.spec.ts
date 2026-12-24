@@ -20,7 +20,6 @@ const SIZES = [
   { label: '820x1180', width: 820, height: 1180 },
   { label: '375x667', width: 375, height: 667 },
 ];
-const SLOTS = 'appointment.availability.slots';
 const CANCEL = 'appointment.appointment.cancel';
 
 interface Datum {

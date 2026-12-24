@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
+import type { AssistantStep, Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';
@@ -315,7 +315,7 @@ describe('AssistantStepPanel «Fix a datum» (hub#4355)', () => {
 
   async function mount(step: Step, fixedByApp: FixedByAppOut | null = null) {
     const m = await mountFlow(AssistantStepPanel, { locale: 'es', props: { step, index: 0, steps: [step], catalog: APPOINTMENTS, errors: {}, pick: async () => null, fixedByApp } });
-    const emitted = () => (m.wrapper.emitted('update:step') ?? []).map(([value]) => value as Step);
+    const emitted = () => (m.wrapper.emitted('update:step') ?? []).map(([value]) => value as AssistantStep);
     const offered = () =>
       (m.wrapper.findAllComponents({ name: 'Combo' }).find((candidate) => candidate.props('testid') === 'flow-assistant-addpin-s1')!.props('options') as { id: string; label: string; hint: string }[]).map(
         ({ id, label, hint }) => [id, label, hint],
@@ -347,6 +347,9 @@ describe('AssistantStepPanel «Fix a datum» (hub#4355)', () => {
     expect(card.offered().map(([id]) => id)).not.toContain(`${CANCEL}|customer`);
     card.box('customer_id').vm.$emit('update:modelValue', 'Ana');
     expect(card.emitted().at(-1)!.pinned).toEqual({ [CANCEL]: { customer: 'Ana' } });
+    // The appointment fixed by its id reads as its words say it, never «Id».
+    const byItsId = await mount({ ...BOTH, pinned: { [CANCEL]: { id: 'input.appointment_id' } } });
+    expect(byItsId.box('id').props('label')).toBe('Anular una cita › Número');
   });
 
   it('a customer its app fixes by the card stays under the card, whatever is written in it (FLOW-F36)', async () => {

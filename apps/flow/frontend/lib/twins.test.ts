@@ -24,6 +24,10 @@ const COMPLETE_TASK: FieldOut[] = [field('id', { type: 'uuid' }), field('task', 
 const names = (fields: readonly FieldOut[]): string[] => fields.map((one) => one.name);
 
 describe('«Add information»', () => {
+  it('never offers a datum the action requires: it has its own field', () => {
+    expect(names(offeredFields(CREATE_TASK, {}))).not.toContain('title');
+  });
+
   it('offers a record the action takes by its id or by its words once, by its words (hub#2729)', () => {
     expect(names(offeredFields(CREATE_TASK, { title: 'Hi' }))).toEqual(['priority', 'project', 'parent', 'assignee', 'description']);
   });
