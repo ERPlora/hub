@@ -25,6 +25,9 @@ export function useProducts(customerId: Ref<string | null>) {
   const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const error = shallowRef<ApiError | null>(null);
   const query = ref<CatalogQuery>({});
+  /** The price list of the customer, as the first of their products priced by one said it: it is theirs, so a search or
+   *  a category that shows none of those products does not take it away. */
+  const priceList = ref<string | null>(null);
 
   /** What `reading` answers, or `null` once it failed and said why. */
   async function read<T>(reading: () => Promise<T>): Promise<T | null> {
@@ -40,6 +43,7 @@ export function useProducts(customerId: Ref<string | null>) {
     const customer = customerId.value;
     usual.value = null;
     catalog.value = null;
+    priceList.value = null;
     status.value = customer ? 'loading' : 'idle';
     error.value = null;
     if (!customer) return;
@@ -48,6 +52,7 @@ export function useProducts(customerId: Ref<string | null>) {
     if (customer !== customerId.value || !found || !first) return;
     usual.value = found;
     catalog.value = first;
+    priceList.value = found.price_list ?? first.price_list;
     status.value = 'ready';
   }
 
@@ -59,12 +64,12 @@ export function useProducts(customerId: Ref<string | null>) {
     if (!customer || (more && !shown)) return;
     const found = await page(customer, more && shown ? shown.rows.length : 0);
     if (!found || customer !== customerId.value) return;
+    priceList.value ??= found.price_list;
     catalog.value = more && shown ? { ...found, rows: [...shown.rows, ...found.rows] } : found;
   }
 
   watch(customerId, () => void load(), { immediate: true });
 
-  const priceList = computed(() => usual.value?.price_list ?? catalog.value?.price_list ?? null);
   const hasMore = computed(() => !!catalog.value && catalog.value.rows.length < catalog.value.total);
 
   return { usual, catalog, status, error, query, priceList, hasMore, find, more: () => find(query.value, true), retry: load };

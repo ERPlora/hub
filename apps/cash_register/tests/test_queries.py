@@ -606,13 +606,13 @@ def test_the_close_summary_of_a_busy_kitchen_counts_every_ticket_and_fits_in_a_l
     from live.sse import MAX_RESULT_BYTES
 
     open_session(10000)
-    items = [{"name": f"Grilled sea bass with potatoes {n}", "notes": "No salt, sauce on the side"} for n in range(35)]
-    for n in range(40):
+    items = [{"name": f"Grilled sea bass with potatoes {n}", "notes": "No salt, sauce on the side"} for n in range(10)]
+    for n in range(60):
         run("kitchen.ticket.create", {"label": f"Table {n}", "items": items})
-    # The kitchen's whole board does not fit: the close window must never follow it for its count.
-    assert len(run("kitchen.ticket.board", {}).model_dump_json()) > MAX_RESULT_BYTES
+    # The kitchen's board shows only the first ones: the close counts them all.
+    assert run("kitchen.ticket.board", {}).truncated
     seen = summarize(closing_balance=10000)
-    assert (seen.pending.unserved, len(seen.pending.unserved_labels), seen.pending.incomplete) == (40, 20, False)
+    assert (seen.pending.unserved, len(seen.pending.unserved_labels), seen.pending.incomplete) == (60, 20, False)
     assert len(seen.model_dump_json()) < MAX_RESULT_BYTES // 10
 
 
