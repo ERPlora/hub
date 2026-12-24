@@ -102,7 +102,7 @@ const actions = computed<DataTableAction<DraftRowOut>[]>(() =>
     : [{ id: 'open', label: t('email_inbox.inbox.open'), icon: 'ion:open-outline', pinned: true }],
 );
 const columns = computed<DataTableColumn<DraftRowOut>[]>(() => [
-  { key: 'to', label: words.value.to, cell: 'to', exportKey: 'recipients' },
+  { key: 'recipients', label: words.value.to, cell: 'to' },
   { key: 'subject', label: words.value.subject, priority: later ? 3 : 2, cell: 'subject' },
   { key: 'account_address', label: words.value.account, priority: later ? 5 : 4, format: (v) => localPart(String(v)) },
   ...(later
