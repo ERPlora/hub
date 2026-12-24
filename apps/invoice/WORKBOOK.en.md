@@ -66,7 +66,7 @@ Here the official specification prevails over the market:
   pre-bill carry no series number.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:44ffaf891eae -->
+<!-- from WORKBOOK.md sha256:f5f4868bb2c9 -->
 
 - Turning Invoicing on also turns on **Taxes** and **Customers** (it requires them). **Sales & POS** does not: a
   business that only makes quotes and invoices by hand does not carry the POS or the cash drawer. The other way
@@ -89,7 +89,8 @@ Here the official specification prevails over the market:
   "FACT" (full and replacing invoices, F1 and F3) and "RECT" (rectifying invoices, R1–R5), with the code
   as prefix (`TICKET-2026-000001`). The one of a new year inherits the name, the prefix and the format of
   the previous year's one with the same code, and the one of a year before the series was created (a manual invoice
-  of December in a series created in January), those of its first year. The sale **always** numbers in those three; a series with
+  of December in a series created in January), those of its first year. The default series is still the default one in the
+  new year until the business marks another. The sale **always** numbers in those three; a series with
   another code is for invoices made by hand (INVOICE-F12). While the business has no series, Home
   recommends reviewing them with the step "Your invoice numbering" (INVOICE-F14).
 
@@ -208,12 +209,12 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The receipt could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:04ffb4c52d25 -->
+<!-- from WORKBOOK.md sha256:45f7ade23f5b -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
 receipt series), "No." with "—" until it is issued, the "Series" (each series that issues F1 or F2, once, while the row
-of its latest year is active; at first, the year's default one or FACT), the "Date" (today at first; the calendar does
+of its latest year is active; at first, the default one or FACT), the "Date" (today at first; the calendar does
 not offer a later day; it is also the operation date), the "Due date" (empty at first; not before the date), the
 "Payment method" and the "IBAN" (at first, the business's payment details; they can be changed or emptied). Below, the
 issuer and the customer: the customer search of Customers, "Name or company name", "Country", "Document type" (only
@@ -560,7 +561,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:1f8b529f7358 -->
+<!-- from WORKBOOK.md sha256:939049be736d -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -570,7 +571,8 @@ Steps:
    with the name of its latest year and while that row is active, even if the new year has not opened it yet (it opens
    by itself with its first invoice, with the name, type and format of last year's, or of its first year's if the date
    is before it was created); "FACT" and "TICKET" appear even if
-   the business does not have them yet. It starts at the year's default one or at "FACT". The sheet is headed "Invoice"
+   the business does not have them yet. It starts at the default one, also in January, when the new year has not opened it
+   yet, or at "FACT" if there is none. The sheet is headed "Invoice"
    in an invoice series and "Simplified invoice" in a receipt series.
 3. Leave the "Date" on today or choose an earlier day (it is also the operation date), and set the "Due date" if the
    invoice is paid later on. The "Payment method" and the "IBAN" come with the business's payment details: change or
@@ -861,7 +863,7 @@ original is rectified.
 Involved: SALE-F31, SALE-F28
 
 ### INVOICE-F11 Number each document in its series and its year
-<!-- from WORKBOOK.md sha256:7e6138f0b1b1 -->
+<!-- from WORKBOOK.md sha256:af857f4493d3 -->
 Status: done
 Actor: system
 Screen: none
@@ -870,7 +872,8 @@ Steps:
    series of its code and of the year of its date (the business day or, in a manual invoice, the one chosen); if it
    does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the
    previous year's one with that code, or from the series' first year's if the date is before it (or, the first time,
-   with the code as prefix).
+   with the code as prefix). If the previous year's one was the default one, so is the new year's, unless the business
+   has already marked another.
 2. It raises that series' counter by one and writes the number with the series' format (without format,
    `TICKET-2026-000001`) in the same operation that saves the document. A series without a prefix of its own numbers
    with its code: a number never starts with the hyphen ("-2026-000001").
@@ -930,7 +933,7 @@ refused too.
 Involved: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:0c1e3e23d9e3 -->
+<!-- from WORKBOOK.md sha256:3577eb502b99 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -948,7 +951,8 @@ Steps:
    without using it up.
 4. Tap "Save"; the window closes and the table updates.
 In: the chosen series and the changes.
-Out: the changed series; the numbers already issued do not change. An inactive series is no longer
+Out: the changed series; the numbers already issued do not change. The default one is still it in the following years,
+until another one is marked or it is unmarked. An inactive series is no longer
 offered (and is refused) in the manual entry; sales keep numbering in TICKET, FACT and RECT.
 If it fails: with the series already used, prefix, format and next number are locked and "This series has
 already issued invoices, so its prefix, its format and its next number can no longer change: the number
@@ -1583,7 +1587,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:ce1eaa8a279a -->
+<!-- from WORKBOOK.md sha256:07ee4213ac09 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1594,7 +1598,7 @@ Steps:
    their sections and notes, the free blocks and the footnote.
 3. Change what is needed before issuing it, as on a manual invoice: the text, the quantity or the price of an item, the
    title of a section, a note, "Attention of" or the footnote; remove with "⋮ › Remove" the row or the block that should
-   not go to the invoice, or add others. Choose the series (to begin with, the year's default or "FACT"), the date (today
+   not go to the invoice, or add others. Choose the series (to begin with, the default one or "FACT"), the date (today
    to begin with), the due date, the payment method and the IBAN (to begin with, the business's payment details) and the
    IRPF withholding.
 4. The customer comes from the quote, with the tax ID and the address of their Customers card; if it lacks them, type

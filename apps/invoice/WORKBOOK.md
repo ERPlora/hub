@@ -90,7 +90,8 @@ Aquí manda la especificación oficial sobre el mercado:
   (facturas completas y sustitutivas, F1 y F3) y «RECT» (rectificativas, R1–R5), con el código como
   prefijo (`TICKET-2026-000001`). La de un año nuevo hereda el nombre, el prefijo y el formato de la del
   año anterior con el mismo código, y la de un año anterior a la creación de la serie (una factura a mano de
-  diciembre en una serie creada en enero), los de su primer año. La venta numera **siempre** en esas tres; una serie
+  diciembre en una serie creada en enero), los de su primer año. La serie predeterminada lo sigue siendo en el año
+  nuevo mientras el negocio no marque otra. La venta numera **siempre** en esas tres; una serie
   con otro código sirve para las facturas hechas a mano (INVOICE-F12). Mientras el negocio no tiene ninguna serie, el Inicio
   recomienda revisarlas con el paso «Tu numeración de facturas» (INVOICE-F14).
 
@@ -205,7 +206,7 @@ La abre **+** en **Facturas** (`/invoice/invoices/new`): una página completa qu
 presupuesto, y lo que se ve es lo que sale en el papel, con el logo y el color de su modelo. El modelo se elige y se guarda
 como en la hoja del presupuesto. Arriba, el negocio y «Factura» («Factura simplificada» en una serie
 de tiques), «Nº» con «—» hasta que se emite, la «Serie» (cada serie que emite F1 o F2, una vez, mientras la fila de su
-último año esté activa; de entrada, la predeterminada del año o FACT), la «Fecha» (hoy de entrada; el calendario no deja
+último año esté activa; de entrada, la predeterminada o FACT), la «Fecha» (hoy de entrada; el calendario no deja
 elegir un día posterior; es también la de la operación), el «Vencimiento» (vacío de entrada; no antes que la fecha), la
 «Forma de pago» y el «IBAN» (de entrada, los datos de cobro del negocio; se cambian o se vacían). Debajo, el emisor y el
 cliente: el buscador de clientes de Clientes, «Nombre o razón social», «País», «Tipo de documento» (solo fuera de España),
@@ -547,7 +548,8 @@ Pasos:
    de su último año y mientras esa fila esté activa, aunque el año nuevo aún no la haya abierto (se abre sola con su
    primera factura, con el nombre, el tipo y el formato de la del año anterior, o de la de su primer año si la fecha es de
    antes de que se creara); «FACT» y «TICKET» salen aunque el negocio
-   aún no las tenga. Empieza en la predeterminada del año o en «FACT». La hoja se llama «Factura» en una serie de facturas
+   aún no las tenga. Empieza en la predeterminada, también en enero, cuando el año nuevo aún no la ha abierto, o en
+   «FACT» si no hay ninguna. La hoja se llama «Factura» en una serie de facturas
    y «Factura simplificada» en una de tiques.
 3. Deja la «Fecha» en hoy o elige un día anterior (es también la fecha de la operación), y pon el «Vencimiento» si la
    factura se paga más adelante. La «Forma de pago» y el «IBAN» vienen con los datos de cobro del negocio: cámbialos o
@@ -839,7 +841,8 @@ Pasos:
    la serie de su código y del año de su fecha (el día del negocio o, en una factura manual, el que se haya elegido);
    si no existe, la crea en ese momento con el contador a 0, heredando nombre, prefijo y formato de la del año anterior
    con ese código, o de la del primer año de la serie si la fecha es de antes (o, la
-   primera vez, con el código como prefijo).
+   primera vez, con el código como prefijo). Si la del año anterior era la predeterminada, la del año nuevo también lo
+   es, salvo que el negocio ya haya marcado otra.
 2. Sube el contador de esa serie en uno y escribe el número con el formato de la serie (sin formato,
    `TICKET-2026-000001`) en la misma operación que guarda el documento. Una serie sin prefijo propio numera con su
    código: un número nunca empieza por el guion («-2026-000001»).
@@ -912,7 +915,8 @@ Pasos:
    servidor sin gastarlo.
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
 Entra: la serie elegida y los cambios.
-Sale: la serie cambiada; los números ya emitidos no cambian. Una serie inactiva deja de ofrecerse (y se
+Sale: la serie cambiada; los números ya emitidos no cambian. La predeterminada lo sigue siendo los años siguientes,
+hasta que se marque otra o se le quite. Una serie inactiva deja de ofrecerse (y se
 rechaza) en el alta manual; las ventas siguen numerando en TICKET, FACT y RECT.
 Si falla: con la serie ya usada, prefijo, formato y siguiente número están bloqueados y lo dice «Esta
 serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente número ya no se pueden
@@ -1535,7 +1539,7 @@ Pasos:
    partidas con sus secciones y sus notas, los bloques libres y la nota al pie.
 3. Cambia lo que haga falta antes de emitir, como en una factura a mano: el texto, la cantidad o el precio de una
    partida, el título de una sección, una nota, «A la atención de» o la nota al pie; quita con «⋮ › Quitar» la fila o el
-   bloque que no deba ir a la factura, o añade otros. Elige la serie (de entrada, la predeterminada del año o «FACT»), la
+   bloque que no deba ir a la factura, o añade otros. Elige la serie (de entrada, la predeterminada o «FACT»), la
    fecha (hoy de entrada), el vencimiento, la forma de pago y el IBAN (de entrada, los datos de cobro del negocio) y la
    retención de IRPF.
 4. El cliente sale del presupuesto, con el NIF y la dirección de su ficha de Clientes; si no los tiene, escríbelos: una
@@ -2676,7 +2680,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
    usado.
 7. **La serie del año nuevo hereda** nombre, prefijo y formato de la del año anterior con su código; la de un año
    anterior a su creación, los de su primer año: la factura se numera en la serie del año de su fecha, como en Odoo,
-   que empieza la numeración de ese año en el mismo diario, en vez de rechazarla.
+   que empieza la numeración de ese año en el mismo diario, en vez de rechazarla. La predeterminada
+   lo sigue siendo en el año nuevo, como el diario de Odoo, que no cambia con el año, salvo que ya haya otra marcada.
 8. **«Activa» gobierna el alta manual** (una inactiva no se ofrece y se rechaza); «Predeterminada» es
    la serie que el alta manual propone.
 9. **El empleado emite a mano y marca pagada**.
