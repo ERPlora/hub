@@ -25,7 +25,8 @@ def series_of_year(
     code: str, year: int, ctx: OperationContext | None = None
 ) -> InvoiceSeries:
     """The series ``code`` of ``year``, born on first use: it inherits name, type, prefix and format from
-    the latest earlier year's (or is a factory one: the code as prefix). ``NotFound`` for an unknown code."""
+    its nearest year's, the earlier one first (or is a factory one: the code as prefix). ``NotFound`` for an unknown
+    code."""
     existing = InvoiceSeries.objects.filter(code=code, year=year).first()
     if existing is not None:
         return existing
