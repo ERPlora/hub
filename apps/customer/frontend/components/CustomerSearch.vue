@@ -39,8 +39,8 @@ export function snapshotOf(card: SnapshotCard, locale: string): CustomerSnapshot
   };
 }
 
-/** The countries a sale's recipient picks from (the sale app's invoice details): Customers' own list. */
-export { countryOptions, type CountryOption };
+/** The countries a sale's recipient picks from (the sale app's invoice details), and the name of one: Customers' own list. */
+export { countryName, countryOptions, type CountryOption };
 </script>
 
 <script setup lang="ts">
