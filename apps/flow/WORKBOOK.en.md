@@ -581,7 +581,7 @@ her rules (the minimum notice, the opening hours and never a time already past).
 Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:e09dca9f32a7 -->
+<!-- from WORKBOOK.md sha256:51a3730648ea -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -597,7 +597,9 @@ Steps:
    it would not even start because of its "Only when…", what would come out empty, what the action would
    refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
    automation working"), what cannot be known because it comes from a step that has not run (by the field of the
-   step, as the editor names it: "What it sends"), a wait and a step without permission ("They would refuse it: you have not allowed it "…" yet").
+   step, as the editor names it: "What it sends", "The question", "What to ask it"), without showing that text cut
+   short, a wait and a step without permission
+   ("They would refuse it: you have not allowed it "…" yet").
 4. In an **Ask the assistant** step, below "Would ask the assistant: …", each fixed piece of data of the step
    with the value it would have, said as the "Waiting for your answer" card says it, read as
    whoever is trying it: a card by its name ("Cancel a reservation › On behalf of the customer" · "Lucía
@@ -971,7 +973,7 @@ to 30 are not saved: the reason shows under the field, which still says what was
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:727b1e05fbfb -->
+<!-- from WORKBOOK.md sha256:d03aa28aa324 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -992,8 +994,9 @@ Out: the step. When it runs, the question waits in "Waiting for your answer" (FL
 filled in, each inserted piece of data in words (FLOW-F11: "Yes", "Nov 2, 2026, 10:00 AM"), and the run stops
 there (`flow.question.asked`); the history says "Asked managers; waiting for an answer until the …".
 Changing the automation afterwards does not change a question already asked. **Try it** says "Would ask …
-and wait up to … hours" with the question filled in as it will go out, without asking. A yes to this question
-does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
+and wait up to … hours" with the question filled in as it will go out, without asking; if the
+question or its details carry a datum of a step that has not run, it points that out instead (FLOW-F13). A yes
+to this question does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
 erase. To cancel a reservation or an appointment when someone says yes, ask the assistant for it with "Ask me first"
 (FLOW-F37, F38).
 If it fails: an empty question, or a wait of less than an hour or more than 30 days, is not saved, with the

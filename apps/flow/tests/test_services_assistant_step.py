@@ -533,6 +533,21 @@ def test_trying_it_says_what_it_would_ask_and_asks_nothing(gateway):
     assert gateway.sent(CHAT) == []
 
 
+@pytest.mark.parametrize(
+    ("prompt", "outcome", "empty", "unknown"),
+    [
+        ("Write to {{steps.s0.name}}", "cannot_tell", [], ["prompt"]),
+        ("Write to {{input.name}}", "would_ask_assistant", ["prompt"], []),
+    ],
+)
+def test_trying_it_names_a_prompt_that_cannot_be_known_or_misses_a_datum(prompt, outcome, empty, unknown):
+    look_up = {"id": "s0", "kind": "query", "operation": "customer.customer.list", "params": {}, "result": "first"}
+    document = {"trigger": {"kind": "manual"}, "steps": [look_up, step(prompt=prompt)]}
+    tried = run("flow.flow.test", {"document": json.dumps(document)}).steps[1]
+    assert (tried.outcome, tried.empty, tried.unknown) == (outcome, empty, unknown)
+    assert ("prompt" in tried.params) == (not unknown)
+
+
 def test_saving_a_tool_the_business_lacks_or_the_assistant_may_not_use_is_refused_next_to_the_step():
     from live.errors import InvalidPayload
 
