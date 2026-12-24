@@ -42,6 +42,7 @@ import { ApiError, createLiveClient, provideLiveClient, type SubListener } from 
 import { assistantConfig, assistantMessages, configureAssistant } from '@erplora/ui/components';
 import { approvalPass } from '../base/frontend/lib/approval';
 import { installBrowserBack } from '../base/frontend/lib/browser-back';
+import { gateOf } from '../base/frontend/lib/history-gate';
 import { HUB_ASSISTANT } from '../base/frontend/lib/assistant-hub';
 
 import { sessionChanged } from '../base/frontend/lib/access';
@@ -458,6 +459,8 @@ describe('main.ts', () => {
     });
     await main.boot({});
     expect(installBrowserBack).toHaveBeenLastCalledWith(router);
+    // The router listens from the moment it is made: the gate the Back goes through is there before.
+    expect(gateOf(vi.mocked(createShell).mock.calls.at(-1)![0].history!).lets).toBeTypeOf('function');
   });
 
   it('lets any other boot failure surface', async () => {

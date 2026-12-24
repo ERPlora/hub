@@ -1,11 +1,13 @@
 // The browser's own Back (Chrome's on an Android tablet, the arrow on a computer) with a window open on top (BASE-F05,
 // hub#3912): the screen stays and the window closes, as the installed app's Back does (`closeTopOverlay`); one holding
-// what the person typed asks «Discard changes?» first. The Back is a history step the router has already taken, so it
-// is turned down in a route guard, which puts the address back; @ionic/vue-router, patched in @erplora/ui, drops the
-// direction it had staged for it.
+// what the person typed asks «Discard changes?» first. The Back is a history step the browser has already taken, so it
+// is put back, and neither the router nor Ionic hears of it (`history-gate.ts`).
 //
 // With no window open, the same Back closes the layer the screen itself has open on top (the till's check drawer on a
 // phone, «Open checks»), asked through `erplora:back` (hub#3990).
+//
+// With nothing open, a screen with unsaved changes asks in its own route guard, and the browser waits for the answer on
+// the screen's entry (`pending-back.ts`).
 //
 // A step back the page itself asks for is not the browser's button, and it goes through closing nothing: the topbar's
 // arrow, or a window that closes by its own way and takes its own step back in the history (a record over its list, the
@@ -17,6 +19,8 @@ import { askSystemBack, BACK_LAYER_EVENT } from '@erplora/ui/shell';
 import type { Router, RouterHistory } from 'vue-router';
 
 import { createBackStep } from './back-step';
+import { gateOf } from './history-gate';
+import { createPendingBack } from './pending-back';
 import { type BackOutcome, closeShownMenu, closeTopOverlay, IONIC_OVERLAYS } from './system-back';
 
 /** Ionic's events on every overlay as it starts closing, and as it opens again (an inline one is reused). */
@@ -60,13 +64,14 @@ function watchOpenings(doc: Document, opened: () => void): () => void {
   };
 }
 
-/** Tells the steps the page asks the history for from the ones the browser's buttons take: only the page calls `go`. */
-function watchOwnSteps(history: RouterHistory): { take: () => boolean; stop: () => void } {
+/** Tells the steps the page asks the history for from the ones the browser's buttons take: only the page calls `go`.
+ *  A silent step is the router putting back one it turned down, which `alreadyBack` says is put back already. */
+function watchOwnSteps(history: RouterHistory, alreadyBack: () => boolean): { take: () => boolean; stop: () => void } {
   const { go } = history;
   let asked = false;
   history.go = (delta, triggerListeners) => {
-    // A silent step puts back a refused one: no listener hears it.
     if (triggerListeners !== false) asked = true;
+    else if (alreadyBack()) return;
     go.call(history, delta, triggerListeners);
   };
   return {
@@ -98,35 +103,39 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
   const watch = watchLeavingOverlays(doc);
   const closeTop = opts.closeTop ?? (() => closeTopOverlay(doc, (overlay) => !watch.leaving(overlay)));
   const step = createBackStep(history);
-  const stopWatchingOpenings = watchOpenings(doc, step.add);
+  const move: RouterHistory['go'] = history.go.bind(history);
+  const pending = createPendingBack(history, () => router.currentRoute.value.fullPath, move);
+  // What opens while the router decides on a step is a question about it, and the history is on the page under it: the
+  // page's own step has no place there.
+  const stopWatchingOpenings = watchOpenings(doc, () => (pending.waiting() ? pending.hold() : step.add()));
 
-  const ownSteps = watchOwnSteps(history);
+  const ownSteps = watchOwnSteps(history, pending.held);
   const closesSomething = () => closeTop() !== 'none' || closeShownMenu(doc) !== 'none' || askSystemBack({ from: 'browser' });
 
-  // The history says it was a Back before the router's guards run: it calls its listeners on the step itself.
-  let wentBack = false;
-  let byPage = false;
   let stepUndone = false;
-  const stopListening = history.listen((_to, _from, info) => {
-    wentBack = info.delta < 0;
-    byPage = ownSteps.take();
+  const gate = gateOf(history);
+  gate.lets = (info) => {
+    const byPerson = !ownSteps.take() && info.delta < 0;
+    // One question at a time: a Back while it waits closes it, or finds it closing.
+    if (byPerson && (closesSomething() || pending.held())) {
+      move(-info.delta, false);
+      return false;
+    }
     stepUndone = step.undone(info);
-  });
+    pending.told(info);
+    return true;
+  };
   const stopGuarding = router.beforeEach((to, from) => {
-    const back = wentBack;
-    wentBack = false;
-    if (back && !byPage && closesSomething()) return false;
     // The address changed on the step (a window it opened closed, a list was searched): the entry under it takes it too,
     // or going out would bring the old one back, and its window with it.
     const stale = stepUndone && to.fullPath !== from.fullPath;
     return stale ? { path: from.path, query: from.query, hash: from.hash, replace: true } : true;
   });
-  // A Back another guard turned down first (a screen asked to keep its unsaved changes) never reaches the guard above:
-  // forgotten here, or the next way forward would be taken for it.
-  const stopForgetting = router.afterEach((_to, _from, failure) => {
+  const stopReleasing = router.beforeResolve(() => pending.release());
+  const stopForgetting = router.afterEach((to, _from, failure) => {
     const goesOn = stepUndone && !failure;
-    wentBack = false;
     stepUndone = false;
+    pending.ended(to.fullPath);
     // One turned down is put back where it was.
     if (!failure) step.settled();
     if (goesOn) leave();
@@ -134,8 +143,9 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
 
   return () => {
     stopForgetting();
+    stopReleasing();
     stopGuarding();
-    stopListening();
+    gate.lets = () => true;
     stopWatchingOpenings();
     ownSteps.stop();
     watch.stop();

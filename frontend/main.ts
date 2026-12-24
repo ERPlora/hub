@@ -20,7 +20,7 @@ import {
 import { assistantMessages, configureAssistant } from '@erplora/ui/components';
 import { createLiveClient, type LiveClient, provideLiveClient, readSpaConfig } from '@erplora/ui/sdk';
 import { defineAsyncComponent, ref, watch } from 'vue';
-import { isNavigationFailure, type RouteRecordRaw } from 'vue-router';
+import { createWebHistory, isNavigationFailure, type RouteRecordRaw } from 'vue-router';
 
 import { onSessionChanged, readAccess, startWayIn } from '../base/frontend/lib/access';
 import { useHubActionNotices } from '../base/frontend/lib/action-notices';
@@ -35,6 +35,7 @@ import { boardComponents } from '../base/frontend/lib/board-components';
 import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
 import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
 import { doorScriptOrigins } from '../base/frontend/lib/public-door';
+import { gated } from '../base/frontend/lib/history-gate';
 import { openReportProblem } from '../base/frontend/lib/report-problem';
 import { screenTitle } from '../base/frontend/lib/screen-title';
 import { shellSidebar, SIDEBAR } from '../base/frontend/lib/sidebar';
@@ -217,6 +218,7 @@ export async function boot(
   let screen = (): string => '';
   const { app, router } = await createShell({
     ...session,
+    history: gated(createWebHistory()),
     routes: appRoutes(routeFiles),
     messages: appMessages(catalogues),
     // The hub has no login of its own: the SaaS's, for this hub (Django fills it in spa-config).

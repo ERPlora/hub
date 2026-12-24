@@ -8,13 +8,14 @@ import { createMemoryHistory, createRouter, type Router, type RouterHistory } fr
 
 import type { FakeOverlay } from '../__tests__/system-back-layers';
 import { installBrowserBack } from './browser-back';
+import { gated } from './history-gate';
 import { type BackOutcome, holdUnsavedChanges } from './system-back';
 
 const screens = ['/home', '/service/categories', '/service/packages'];
 
 /** A router on the categories, Home behind it in the history. */
 async function onCategories(): Promise<Router> {
-  const router = createRouter({ history: createMemoryHistory(), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
+  const router = createRouter({ history: gated(createMemoryHistory()), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
   // Kept before the guard watches the page's own steps.
   const { history } = router.options;
   historyGo.set(router, history.go.bind(history));
@@ -108,6 +109,7 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
     expect(onScreen()).toBe('/service/categories');
     keepsTheScreen = false;
     outcome = 'closed';
+    closeTop.mockClear();
 
     await router.push('/service/packages');
 
