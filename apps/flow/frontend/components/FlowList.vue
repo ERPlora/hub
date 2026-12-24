@@ -23,6 +23,7 @@ import { toastError, toastInfo, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
@@ -106,11 +107,10 @@ async function setEnabled(flow: Pick<FlowOut, 'id'>, enabled: boolean): Promise<
   if (saved.enabled && saved.missing_grants.length) toastInfo(phrasing.value.t('flow.list.enabledMissing'));
 }
 
-/** Bumped after a refusal: Ionic keeps a switch where it was moved, so they are painted again with what each one is. */
-const repaint = ref(0);
+const { backIfRefused, repaint } = useBackIfRefused();
 
 async function toggle(flow: FlowOut, enabled: boolean): Promise<void> {
-  if (enabled !== flow.enabled && !(await attempt(() => setEnabled(flow, enabled)))) repaint.value += 1;
+  if (enabled !== flow.enabled) await backIfRefused(attempt(() => setEnabled(flow, enabled)));
 }
 
 async function bulk(enabled: boolean): Promise<void> {

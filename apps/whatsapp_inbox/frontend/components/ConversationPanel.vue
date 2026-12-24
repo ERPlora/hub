@@ -26,6 +26,7 @@ import { RouterLink } from 'vue-router';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
@@ -91,12 +92,10 @@ async function act(job: () => Promise<unknown>): Promise<boolean> {
   }
 }
 
-/** Bumped after a refusal: Ionic keeps the button that was pressed, so they are painted again with the real status. */
-const statusRepaint = ref(0);
+const { backIfRefused, repaint: statusRepaint } = useBackIfRefused();
 
-async function changeStatus(status: InboxStatus): Promise<void> {
-  if (!(await act(() => setStatus.run({ id: props.conversationId, status })))) statusRepaint.value += 1;
-}
+const changeStatus = (status: InboxStatus): Promise<void> =>
+  backIfRefused(act(() => setStatus.run({ id: props.conversationId, status })));
 
 // A conversation on screen is a conversation read, also when a message arrives while it is open.
 watch(
