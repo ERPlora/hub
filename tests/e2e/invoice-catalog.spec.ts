@@ -191,7 +191,7 @@ async function searchOnNewQuote(page: Page): Promise<{ sheet: Locator; input: Lo
 
 const SIZES = [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 375, height: 667 }];
 
-/** The page in each of `SIZES`, captured as `APP-INVOICE-F47-<name>-<size>` once `ready` says it painted. */
+/** The page captured in each of `SIZES` once `ready` says it painted, the file named by `name` and the size. */
 async function inEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
   for (const size of SIZES) {
     await page.setViewportSize(size);
