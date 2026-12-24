@@ -112,12 +112,14 @@ FAILED_EVENTS = [
 ]
 
 #: What changes whether a conversation of «Important» the person reaches waits for an answer (EMAIL_INBOX-F05; the
-#: bell's count): an email in, out or moved to a conversation of its own, its status, a move between «Important» and
-#: «Other», its erasure, and which accounts the person reaches (an account connected, its access, its disconnection, a
-#: reading that drops what was deleted in the mailbox). Never a read, a note nor a card joined.
+#: bell's count): an email in, out, back as a scheduled one its server did not take, or moved to a conversation of its
+#: own, its status, a move between «Important» and «Other», its erasure, and which accounts the person reaches (an
+#: account connected, its access, its disconnection, a reading that drops what was deleted in the mailbox). Never a read,
+#: a note nor a card joined.
 AWAITING_REPLY_EVENTS = [
     MESSAGE_RECEIVED,
     MESSAGE_SENT,
+    MESSAGE_FAILED,
     MESSAGE_MOVED,
     STATUS_CHANGED,
     MOVED,
