@@ -114,13 +114,31 @@ def test_a_product_sold_by_weight_reaches_a_volume_price_by_the_kilos_of_its_box
     assert [(each.price, each.price_list) for each in pricer.priced([loin, ham])] == [(810, None), (2500, None)]
     assert [pricer.price(ham, boxes).price for boxes in (1, 2)] == [2500, 2200]
 
-def test_boxes_that_reach_no_other_price_keep_the_price_of_one_also_under_a_kilo():
+def test_a_box_under_a_kilo_keeps_the_price_of_its_price_list():
     prices_with_tax(False)
     cheese = product("Queso fresco caja", "QUE-01", 799, unit="kg", box_weight="0.5")
+    group, listed = hospitality()
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "QUE-01", "price": 720})
+    huerta = customer("Restaurante La Huerta")
+    in_group(huerta, group)
+
+    pricer = Pricer(ctx_for(), huerta.id)
+
+    assert [each.price for each in pricer.priced([cheese])] == [720]
+    assert [(pricer.price(cheese, boxes).price, pricer.price(cheese, boxes).price_list) for boxes in (1, 2, 3)] == [
+        (720, "Tarifa Hostelería")
+    ] * 3
+
+def test_boxes_that_reach_no_other_price_keep_the_price_of_one():
+    prices_with_tax(False)
+    cheese = product("Queso fresco caja", "QUE-01", 799, unit="kg", box_weight="0.5")
+    screws = product("Tornillo", "TOR-01", 225, unit="ud", price_quantity="100", pricing_unit="ud")
 
     pricer = Pricer(ctx_for(), customer("Restaurante La Huerta").id)
 
     assert [pricer.price(cheese, boxes).price for boxes in (1, 3)] == [799, 799]
+    # Rounded per unit as before (2,25 € the hundred, 2 cents each), not shared out from the amount of two (5 cents).
+    assert [pricer.price(screws, boxes).price for boxes in (1, 2)] == [2, 2]
 
 def test_a_product_whose_vat_cannot_be_resolved_is_left_out():
     prices_with_tax(False)

@@ -179,7 +179,8 @@ Pasos:
 2. En **Catálogo**, elige una categoría o «Todo»; con la lupa, busca en todo el catálogo.
 3. Pon la cantidad de cajas de cada producto con − y + o tecleándola: la línea sale en el pedido con su importe. Su
    precio es el de la tarifa para esas cajas: con un precio por volumen («desde 10»), la línea pasa a él al llegar a esa
-   cantidad y vuelve al de antes si se baja de ella. Un producto al peso cuenta sus cajas por su peso aproximado.
+   cantidad y vuelve al de antes si se baja de ella. Un producto al peso cuenta sus cajas por su peso aproximado; si no
+   llegan a un kilo, su precio es el de un kilo.
 4. Un producto al peso enseña el peso aproximado de la caja y el precio por kilo, y su importe sale con «≈».
 5. En la tableta y el teléfono, la barra de abajo va sumando; «Revisar pedido» abre el pedido.
 6. Con líneas apuntadas, «Cambiar de cliente» y elige otro: cada línea pasa al precio del cliente nuevo, el que dice su
@@ -454,15 +455,14 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   "inventory", "pricing", "invoice"]`; Impuestos llega con ellas y se llama por su nombre. Ventas no se requiere: si
   está, se lee su ajuste de IVA con `answer_if_on` como la plataforma.
 - **Precio**: el de `pricing.price.resolve` con el cliente, `tax_included=false` y la cantidad de la línea: sus cajas o,
-  en uno al peso, sus kilos por el peso aproximado de la caja, en la unidad del producto. Así vale el precio por volumen
-  de la tarifa desde su cantidad. El precio de una caja (o un kilo) es el `line_amount` de una sola; si las cajas llegan
-  a otro precio, el `line_amount` de todas repartido entre ellas, redondeado al céntimo. Si ese precio lleva el IVA (su
-  tarifa lo dice o, si sigue al negocio, el negocio vende con IVA incluido), se le quita con `tax.rate.calculate`. Las
-  líneas van sin IVA, como en todo programa de venta a negocios. Importe de una línea = la cantidad × el precio con su
-  descuento, redondeado al céntimo; el IVA, una vez por tipo sobre la base de ese tipo: lo mismo que cierra la factura.
-  La pantalla vuelve a pedir el precio de las líneas (`sales_order.order.prices`, con sus cajas) al cambiar de cliente o
-  las cajas de una línea; si el negocio está ocupado (503 `base.hub_busy`), lo vuelve a pedir hasta tres veces, con un
-  segundo entre una y otra.
+  en uno al peso, sus kilos por el peso aproximado de la caja, en la unidad del producto, nunca menos de una caja o de un
+  kilo. Así vale el precio por volumen de la tarifa desde su cantidad. El precio de una caja (o un kilo) es el
+  `line_amount` de una sola; si las cajas llegan a otro precio, el `line_amount` de todas repartido entre ellas,
+  redondeado al céntimo. Si ese precio lleva el IVA (su tarifa lo dice o, si sigue al negocio, el negocio vende con IVA
+  incluido), se le quita con `tax.rate.calculate`. Las líneas van sin IVA, como en todo programa de venta a negocios.
+  Importe de una línea = la cantidad × el precio con su descuento, redondeado al céntimo; el IVA, una vez por tipo sobre
+  la base de ese tipo: lo mismo que cierra la factura. La pantalla vuelve a pedir el precio de las líneas
+  (`sales_order.order.prices`, con sus cajas) al cambiar de cliente o las cajas de una línea.
 - **Al peso**: un producto con unidad de peso (kg, g o t) cuyo precio va por una unidad de peso. La línea guarda las
   cajas, el peso aproximado por caja (el de Inventario, o un kilo si no dice ninguno) y, al entregar, los kilos reales.
   Mientras falte el peso, su importe y el total son estimados (`estimated`).

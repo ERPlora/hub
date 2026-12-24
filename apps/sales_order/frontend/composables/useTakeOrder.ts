@@ -11,32 +11,6 @@ import type { OrderDraft } from './useOrderDraft';
 
 const said = (failure: unknown) => (failure instanceof Error && failure.message ? failure.message : String(failure));
 
-// A business on a small plan reads one thing at a time: while another read (the catalog) holds it, the server answers
-// 503 `base.hub_busy` and asks to come back in a second. The prices are asked up to three times, a second apart, before
-// saying so; any other failure is said at once.
-const BUSY_TRIES = 3;
-const BUSY_WAIT_MS = 1000;
-const busy = (error: unknown) => error instanceof ApiError && error.code === 'base.hub_busy';
-const pause = () => new Promise((resolve) => setTimeout(resolve, BUSY_WAIT_MS));
-
-interface PricesQuestion {
-  customer_id: string;
-  product_ids: string[];
-  boxes: number[];
-}
-
-/** The prices of `question`, asked again while the business is busy and the answer is still `wanted`. */
-async function pricesOf(client: LiveClient, question: PricesQuestion, wanted: () => boolean = () => true) {
-  for (let tries = 1; ; tries++) {
-    try {
-      return await client.api.call('sales_order.order.prices', question);
-    } catch (error) {
-      if (!busy(error) || tries >= BUSY_TRIES || !wanted()) throw error;
-      await pause();
-    }
-  }
-}
-
 function refusalOf(error: unknown): FormModalError {
   return error instanceof ApiError ? { code: error.code, message: error.message, status: error.status } : { code: 'client_error', message: said(error), status: 0 };
 }
@@ -66,7 +40,7 @@ function orderLoaders(client: LiveClient, draft: OrderDraft, { reprice, priced }
     draft.reset();
     draft.customer.value = customer;
     const lines = order.lines.map((line) => ({ product_id: line.product_id, boxes: line.boxes }));
-    const found = await pricesOf(client, {
+    const found = await client.api.call('sales_order.order.prices', {
       customer_id: customer.id,
       product_ids: lines.map((line) => line.product_id),
       boxes: lines.map((line) => line.boxes),
@@ -100,9 +74,12 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
       return;
     }
     pricing.value = 'loading';
-    const question = { customer_id: customer.id, product_ids: lines.map((item) => item.productId), boxes: lines.map((item) => item.boxes) };
     try {
-      const found = await pricesOf(client, question, () => mine === asked);
+      const found = await client.api.call('sales_order.order.prices', {
+        customer_id: customer.id,
+        product_ids: lines.map((item) => item.productId),
+        boxes: lines.map((item) => item.boxes),
+      });
       if (mine !== asked) return;
       draft.reprice(found.rows);
       pricedFor = asking;

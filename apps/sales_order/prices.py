@@ -86,7 +86,8 @@ class Pricer:
         all of them is shared out among them."""
         one = priced_quantity(product)
         single = self.resolve(product, one)
-        quantity = one if boxes is None else ordered_quantity(product, boxes)
+        # Never less than what the price is for: a box of half a kilo is priced as a kilo, as its price list says.
+        quantity = one if boxes is None else max(one, ordered_quantity(product, boxes))
         if quantity == one:
             return single, single.line_amount
         reached = self.resolve(product, quantity)
