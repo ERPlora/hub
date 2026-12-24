@@ -253,3 +253,9 @@ class DueIn(Schema):
 
 class DueOut(Schema):
     emails: int = Field(description="Emails handed to the sending queue.")
+
+
+class HandedOut(Schema):
+    back: bool = Field(
+        description="Whether the scheduled draft the email was is «Not sent» again: its server did not take the email."
+    )
