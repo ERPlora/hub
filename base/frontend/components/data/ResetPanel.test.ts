@@ -246,7 +246,18 @@ describe('ResetPanel', () => {
     expect(m.sent.slice(asked).map((call) => call.body)).toEqual([{ dry_run: true }]);
   });
 
-  it('tells how a reset found under way ends', async () => {
+  it('tells how a reset found under way fails', async () => {
+    const m = await panel(plan(), [], progress({ state: 'emptying' }));
+    const asked = m.sent.length;
+    await m.result(m.call, 'base.hub.dumps', progress({ state: 'failed', error: 'emptying_failed', finished_at: '2026-10-30T10:16:00Z' }), 2);
+    await settle();
+    // Nothing was emptied: no result, and the plan is as it was.
+    expect(m.wrapper.find('[data-testid="reset-failed"]').exists()).toBe(true);
+    expect(m.wrapper.find('[data-testid="reset-result"]').exists()).toBe(false);
+    expect(m.sent.length).toBe(asked);
+  });
+
+  it('tells how a reset found under way ends well', async () => {
     const m = await panel(plan(), [], progress({ state: 'emptying' }));
     await m.result(m.call, 'base.hub.dumps', done(14, '2026-10-31T10:16:00Z'), 2);
     await settle();
