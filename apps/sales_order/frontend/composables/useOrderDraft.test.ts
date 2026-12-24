@@ -199,6 +199,16 @@ describe('an order left on screen from one day to the next (SALES_ORDER-F04)', (
     expect(draft.delivery.value).toBe('2026-12-14');
   });
 
+  it('keeps the day chosen for an order being changed, also when it is the one a new order would offer', () => {
+    const today = ref(THURSDAY);
+    const draft = useOrderDraft(today);
+    draft.load(orderOut({ delivery_date: '2026-12-15' }), customerRow());
+    draft.setDelivery('2026-12-11');
+    expect(draft.unsaved.value).toBe(true);
+    today.value = FRIDAY;
+    expect(draft.delivery.value).toBe('2026-12-11');
+  });
+
   it('choosing the day it offered again leaves nothing to save', () => {
     const draft = useOrderDraft(THURSDAY);
     draft.setDelivery('2026-12-15');
