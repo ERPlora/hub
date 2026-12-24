@@ -91,11 +91,13 @@ const duplicating = useCommand('flow.flow.duplicate');
 const copying = ref('');
 const deleting = useCommand('flow.flow.delete');
 
-async function attempt(work: () => Promise<void>): Promise<void> {
+async function attempt(work: () => Promise<void>): Promise<boolean> {
   try {
     await work();
+    return true;
   } catch (failure) {
     toastError(wording(failure as ApiError, phrasing.value.t('flow.errors.action')));
+    return false;
   }
 }
 
@@ -104,8 +106,11 @@ async function setEnabled(flow: Pick<FlowOut, 'id'>, enabled: boolean): Promise<
   if (saved.enabled && saved.missing_grants.length) toastInfo(phrasing.value.t('flow.list.enabledMissing'));
 }
 
-function toggle(flow: FlowOut, enabled: boolean): void {
-  if (enabled !== flow.enabled) void attempt(() => setEnabled(flow, enabled));
+/** Bumped after a refusal: Ionic keeps a switch where it was moved, so they are painted again with what each one is. */
+const repaint = ref(0);
+
+async function toggle(flow: FlowOut, enabled: boolean): Promise<void> {
+  if (enabled !== flow.enabled && !(await attempt(() => setEnabled(flow, enabled)))) repaint.value += 1;
 }
 
 async function bulk(enabled: boolean): Promise<void> {
@@ -297,6 +302,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
         >
           <StatusPill v-bind="statePill(row, phrasing)" />
           <IonToggle
+            :key="repaint"
             :checked="row.enabled"
             :aria-label="$t('flow.list.enable', { name: row.name })"
             :data-testid="`flow-list-toggle-${row.id}`"

@@ -92,6 +92,13 @@ function changed(row: AssignmentOut): boolean {
   return draft.minutes.trim() !== own.minutes || draft.price.trim() !== own.price;
 }
 
+/** Bumped after a refusal: Ionic keeps a switch where it was moved, so they are painted again with what the server has. */
+const repaint = ref(0);
+
+async function setActive(row: AssignmentOut, active: boolean): Promise<void> {
+  if (!(await act(() => update.run({ id: row.id, is_active: active }), () => update.error.value))) repaint.value += 1;
+}
+
 /** Whole minutes as the server takes them (empty = none); anything else as typed, for the server to refuse. */
 const minutes = (value: string): number | null => serverWhole(value) as number | null;
 
@@ -262,11 +269,12 @@ const setDraft = (id: string, part: Partial<Draft>) => {
             {{ $t('service.professionals.save') }}
           </ion-button>
           <ion-toggle
+            :key="repaint"
             :data-testid="`service-professionals-active-${row.id}`"
             label-placement="end"
             justify="start"
             :checked="row.is_active"
-            @ion-change="act(() => update.run({ id: row.id, is_active: $event.detail.checked }), () => update.error.value)"
+            @ion-change="setActive(row, $event.detail.checked)"
           >
             {{ $t('service.professionals.active') }}
           </ion-toggle>

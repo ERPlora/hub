@@ -11,6 +11,7 @@ import {
   CopyLinkButton,
   InboxAssignee,
   type InboxPerson,
+  type InboxStatus,
   InboxStatusChoice,
   InlineFeedback,
   StatusPill,
@@ -88,6 +89,13 @@ async function act(job: () => Promise<unknown>): Promise<boolean> {
     actionError.value = error as ApiError;
     return false;
   }
+}
+
+/** Bumped after a refusal: Ionic keeps the button that was pressed, so they are painted again with the real status. */
+const statusRepaint = ref(0);
+
+async function changeStatus(status: InboxStatus): Promise<void> {
+  if (!(await act(() => setStatus.run({ id: props.conversationId, status })))) statusRepaint.value += 1;
 }
 
 // A conversation on screen is a conversation read, also when a message arrives while it is open.
@@ -243,9 +251,10 @@ async function removeNote(note: NoteOut): Promise<void> {
         @unassign="act(() => assign.run({ id: conversationId, unassign: true }))"
       />
       <InboxStatusChoice
+        :key="statusRepaint"
         testid="whatsapp-inbox-detail-status"
         :status="conversation.status"
-        @change="(status) => act(() => setStatus.run({ id: conversationId, status }))"
+        @change="changeStatus"
       />
 
       <InlineFeedback

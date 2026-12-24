@@ -141,11 +141,15 @@ const actions = computed<DataTableAction<RecurringOut>[]>(() =>
     : [],
 );
 
+/** Bumped after a refusal: Ionic keeps a switch where it was moved, so they are painted again with what each series is. */
+const repaint = ref(0);
+
 async function toggle(row: RecurringOut, active: boolean): Promise<void> {
   try {
     await (active ? activate : deactivate).run({ id: row.id });
   } catch (error) {
     toastError((error as ApiError)?.message || t('appointment.series.toggleError'));
+    repaint.value += 1;
   }
 }
 
@@ -236,6 +240,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       </template>
       <template #active="{ row }">
         <ion-toggle
+          :key="repaint"
           :checked="(row as RecurringOut).is_active"
           :disabled="!canChange"
           :aria-label="$t('appointment.series.columns.active')"

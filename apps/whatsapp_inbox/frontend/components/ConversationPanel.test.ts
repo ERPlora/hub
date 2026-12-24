@@ -242,6 +242,14 @@ describe('ConversationPanel: assignment and status (WHATSAPP_INBOX-F07, F35)', (
     expect(s.sent().at(-1)).toEqual({ method: 'POST', path: '/api/whatsapp_inbox/conversations/set_status', query: {}, body: { id: 'c1', status: 'pending' } });
   });
 
+  it('a refused status goes back to the one the conversation has', async () => {
+    const s = await setup();
+    s.answer(409, { error: { code: 'internal_error', message: 'Not now.' } });
+    await ionValue(s.inDoc('whatsapp-inbox-detail-status-choice'), 'pending');
+    expect(s.find('whatsapp-inbox-action-error').text()).toContain('Not now.');
+    expect((s.inDoc('whatsapp-inbox-detail-status-choice') as HTMLElement & { value?: string }).value).toBe('open');
+  });
+
   it('a refused change says why', async () => {
     const s = await setup({}, { session: EMPLOYEE });
     s.answer(409, { error: { code: 'whatsapp_inbox.already_assigned', message: 'This conversation is already with Marta.' } });
