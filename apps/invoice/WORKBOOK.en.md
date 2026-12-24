@@ -1149,7 +1149,7 @@ answers about a sale they see: someone else's, for an employee, "That sale does 
 Involved: SALE-F29
 
 ### INVOICE-F21 Set up the issuer
-<!-- from WORKBOOK.md sha256:5f5b72916024 -->
+<!-- from WORKBOOK.md sha256:4ae360ffcdc5 -->
 Status: done
 Actor: owner, administrator
 Screen: Home, Invoices, Series, Issuer
@@ -1174,8 +1174,9 @@ In: what the person types.
 Out: the issuer, which is copied into every document issued from now on (those already issued do not
 change); announces `invoice.issuer.updated`. With "Registered in the ROI" on, the invoice on screen, its A4 (PDF),
 the receipt and the bill print the tax ID with the issuer's country prefix ("Tax ID: ESB12345674"), domestic sales
-too; off, the tax ID as it is. A document already issued is reprinted as it came out. VeriFactu's record and the QR
-always keep the tax ID without the prefix.
+too, and the sheets of a quote and of a new invoice show it the same way in the issuer; off, the tax ID as it is. A
+document already issued is reprinted as it came out. VeriFactu's record and the QR always keep the tax ID without the
+prefix.
 If it fails: without legal name, tax ID or address, "This field is required." under its field; a Spanish tax ID
 that is not valid, "That tax ID is not valid.". A field's reason goes as soon as that field is corrected and comes
 back if the next try is refused too; a refusal that names no field shows above the form and goes with the first
