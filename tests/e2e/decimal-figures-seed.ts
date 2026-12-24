@@ -1,8 +1,8 @@
 // The figures with decimals numbers-in-language.spec.ts puts in the business before it walks the screens, through each
 // app's own API: an article by the kilo with its stock, sold, refunded, ordered, invoiced, quoted and in the kitchen; a
-// tax rate, a commission, a price list, discounts and a split of tips; and a customer with a
-// number of the business's own on the card. The quantities are under a whole: «0.750» is always a decimal, where «1.750»
-// could be Spanish thousands.
+// tax rate, a commission, a price list, discounts and a split of tips; and a customer whose card has a
+// number field of the business's own. The quantities are under a whole: «0.750» is always a decimal, where «1.750» could
+// be Spanish thousands.
 import type { BrowserContext, Page } from '@playwright/test';
 
 import { cleanUp as cleanCustomers, createCard, PREFIX } from './customer-helpers';
