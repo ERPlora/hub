@@ -870,8 +870,9 @@ Sale: la serie; si se marcó predeterminada, la que lo era ese año deja de serl
 ventas y las devoluciones, el código tiene que ser TICKET, FACT o RECT; con otro código, sirve para el
 alta manual (si su tipo es F1 o F2).
 Si falla: un código vacío o con otra forma, un formato sin el año o sin marcador de secuencia, con un
-salto de línea, o un prefijo o formato con tildes o símbolos como º o ª, salen bajo su campo (el número
-viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos); el código con otra forma («E2E-?»)
+salto de línea, o un prefijo o formato con tildes, con símbolos como º o ª o con los signos " ' < > = (el prefijo
+«L'ALZ»), salen bajo su campo (el número viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos,
+y ninguno de esos cinco); el código con otra forma («E2E-?»)
 dice qué admite, «Usa solo letras sin tilde, números, guiones (-) y guiones bajos (_), empezando por una letra o un
 número.», también al asistente, que no saca tarjeta; unos números que con la secuencia más ancha
 pasarían de 60 caracteres, «Los números de esta serie no cabrían en 60 caracteres…» bajo el prefijo o el
@@ -1443,7 +1444,8 @@ Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
 Avisa `invoice.quote_numbering.updated`.
-Si falla: un formato sin año o sin secuencia o un prefijo con acentos se rechazan con el mensaje de las series;
+Si falla: un formato sin año o sin secuencia, o un prefijo o un formato con tildes, con símbolos como º o ª o con los
+signos " ' < > = («D'O»), se rechazan con el mensaje de las series;
 unos números que no caben en 60 caracteres, «Los números no cabrían en 60 caracteres: acorta el prefijo o el formato.».
 Si un número ya lo tiene otro presupuesto, no se hace el presupuesto: «El número PRE-2026-000001 ya existe: cambia el
 formato de la numeración de los presupuestos.».
@@ -2520,7 +2522,7 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   CuotaRepercutida, TipoRecargoEquivalencia, CuotaRecargoEquivalencia), `tax_amount` (CuotaTotal),
   `total_amount` (ImporteTotal) y `description` (DescripcionOperacion, en **todos** los documentos:
   «Venta {número}» en los de una venta y su F3, los conceptos en una manual y el motivo en una R). El
-  número cabe siempre en `NumSerieFactura` (≤ 60 caracteres ASCII imprimibles: se comprueba al crear o
+  número cabe siempre en `NumSerieFactura` (≤ 60 caracteres ASCII imprimibles sin `" ' < > =`: se comprueba al crear o
   cambiar la serie con su secuencia más ancha, y el formato exige el año). El QR, la huella y la
   remisión son suyos; Facturación no los guarda ni los simula.
 - **Límites del registro de VeriFactu** (`SuministroInformacion.xsd`): el nombre del cliente y el del
@@ -2639,7 +2641,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo de «Otro formato»; la lista de formatos habituales, con
   el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; las tarjetas del asistente dicen el formato por
   su primer número en `numbering_cards.py`, con `fiscal.render_number`; el número es el `NumSerieFactura` de
-  VeriFactu, solo ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
+  VeriFactu, solo ASCII imprimible sin `" ' < > =` (`fiscal.is_number_text`, hub#4270), y el código rechazado sin tarjeta
+  del asistente es hub#872 (INVOICE-F12).
 - En INVOICE-F03, la categoría fiscal se nombra por su nombre y nunca por su clave (`product.generic`, hub#1149) y el
   botón se enciende al llegar la moneda (hub#938); el filtro de total lee el importe como el resto del Hub
   (hub#1196, INVOICE-F16); un rechazo sin campo del emisor se quita con el primer cambio (hub#854,
@@ -2689,7 +2692,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 17. **Una rectificativa por diferencias no inventa un «tipo efectivo»**: una línea por clave fiscal, a su
     tipo; si la devolución trae artículos, solo sus claves.
 18. **El formato de una serie exige el año** (si no, la serie del año siguiente, que nace de esta,
-    repetiría sus números) y el número es ASCII imprimible de 60 caracteres como mucho.
+    repetiría sus números) y el número es ASCII imprimible de 60 caracteres como mucho, sin `" ' < > =`, que la AEAT
+    rechaza en `NumSerieFactura`.
 19. **Un tique manual respeta el límite de Ventas** (3.000 € en España, RD 1619/2012 art. 4) y una
     factura manual solo se numera en una serie del año de su fecha.
 20. **Un rechazo de VeriFactu deshace la emisión** (revisión fiscal de VeriFactu, 2026-10-15): una

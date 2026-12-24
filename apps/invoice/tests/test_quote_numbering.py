@@ -61,6 +61,8 @@ def test_each_year_starts_at_one_with_the_last_prefix_and_format(today):
         ({"format": "{prefix}-{seq}"}, "format"),
         ({"format": "{prefix}-{year}"}, "format"),
         ({"prefix": "PRÉ"}, "prefix"),
+        ({"prefix": "D'O"}, "prefix"),
+        ({"format": "{prefix}<{year}>-{seq}"}, "format"),
     ],
 )
 def test_a_format_or_a_prefix_the_series_refuse_is_refused(data, field):

@@ -259,7 +259,7 @@ def test_by_its_number_too(issuer):
     [
         ("FACT/{year}/{seq:04d}", "FACT-2026-0001.pdf"),
         ("../{prefix} {year}:{seq:03d}", "X 2026-001.pdf"),
-        ('<{year}>"{seq:03d}"|?*', "2026-001.pdf"),
+        ("|{year}?{seq:03d}*", "2026-001.pdf"),
         ("{year}\\{seq}.", "2026-1.pdf"),
     ],
 )

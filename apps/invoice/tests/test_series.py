@@ -4,7 +4,13 @@ in a number is printable ASCII. Each refusal names its field before anything run
 import pytest
 from pydantic import ValidationError
 
-from apps.invoice.schemas.series import SERIES_CODE_INVALID, SeriesCreateIn, SeriesUpdateIn
+from apps.invoice.schemas.series import (
+    FORMAT_INVALID,
+    PREFIX_INVALID,
+    SERIES_CODE_INVALID,
+    SeriesCreateIn,
+    SeriesUpdateIn,
+)
 from apps.invoice.tests.conftest import fields
 
 
@@ -84,3 +90,23 @@ def test_a_prefix_and_a_format_are_printable_ascii():
         {**base, "prefix": "F/A", "format": "{prefix} {year}#{seq:04d}"}
     )
     assert (ok.prefix, ok.format) == ("F/A", "{prefix} {year}#{seq:04d}")
+
+
+@pytest.mark.parametrize(
+    ("field", "wrong", "message"),
+    [
+        ("prefix", "L'ALZ", PREFIX_INVALID),
+        ("prefix", 'F"1', PREFIX_INVALID),
+        ("format", '{prefix}="{year}"<{seq:04d}>', FORMAT_INVALID),
+        ("format", "{prefix}'{year}-{seq}", FORMAT_INVALID),
+    ],
+)
+def test_a_sign_the_aeat_refuses_in_a_number_is_refused_under_its_field(field, wrong, message):
+    """hub#4270: the AEAT does not take " ' < > = in a number; the series says so before numbering anything."""
+    created = {"code": "APOS", "invoice_type": "F1", "year": 2026}
+    changed = {"series_id": "01999999-0000-7000-8000-000000000000"}
+    for schema, base in ((SeriesCreateIn, created), (SeriesUpdateIn, changed)):
+        with pytest.raises(ValidationError) as refused:
+            schema.model_validate({**base, field: wrong})
+        [error] = refused.value.errors()
+        assert (error["loc"], str(error["ctx"]["error"])) == ((field,), str(message))

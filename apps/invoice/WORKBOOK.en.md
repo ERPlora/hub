@@ -882,7 +882,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:c99275cee56c -->
+<!-- from WORKBOOK.md sha256:b4b26d7fa5d9 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -904,8 +904,9 @@ Out: the series; if it was marked default, the one that was default that year st
 and refunds to use it, the code has to be TICKET, FACT or RECT; with another code, it is for the manual
 entry (if its type is F1 or F2).
 If it fails: an empty code or one with another shape, a format without the year or without a sequence
-placeholder, with a line break, or a prefix or format with accents or symbols such as º or ª, show under
-their field (the number travels to VeriFactu, which only takes letters without accents, digits and plain signs);
+placeholder, with a line break, or a prefix or format with accents, with symbols such as º or ª or with the signs
+" ' < > = (the prefix "L'ALZ"), show under their field (the number travels to VeriFactu, which only takes letters
+without accents, digits and plain signs, and none of those five);
 a code of another shape ("E2E-?") says what it takes, "Use only letters without accents, digits, hyphens (-) and underscores (_),
 starting with a letter or a digit.", to the assistant too, which shows no card; numbers that with
 the widest sequence would go over 60 characters, "The numbers of this series would not fit in 60 characters…"
@@ -1484,7 +1485,7 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:69595bee343c -->
+<!-- from WORKBOOK.md sha256:b6f034e30369 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1499,8 +1500,8 @@ In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them
 changes. Announces `invoice.quote_numbering.updated`.
-If it fails: a format without the year or without the sequence, or a prefix with accents, is refused with the series'
-message; numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
+If it fails: a format without the year or without the sequence, or a prefix or a format with accents, with symbols such
+as º or ª or with the signs " ' < > = ("D'O"), is refused with the series' message; numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
 the prefix or the format.". If a number is already another quote's, the quote is not made: "The number PRE-2026-000001
 already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
