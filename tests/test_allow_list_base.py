@@ -47,6 +47,15 @@ def test_a_branch_is_compared_with_where_it_left_origin_main(scratch_repo):
     assert file_at_base(ALLOW_FILE, scratch_repo) == "1200 base/x.py hub#1\n"
 
 
+def test_a_branch_that_left_develop_is_compared_with_develop_and_not_with_the_older_main(scratch_repo, monkeypatch):
+    monkeypatch.delenv("COMPARE_WITH", raising=False)
+    run_git(scratch_repo, "update-ref", "refs/remotes/origin/main", commit(scratch_repo, "1300 base/x.py hub#1\n"))
+    left_at = commit(scratch_repo, "1200 base/x.py hub#1\n")
+    run_git(scratch_repo, "update-ref", "refs/remotes/origin/develop", left_at)
+    commit(scratch_repo, "1300 base/x.py hub#1\n")
+    assert file_at_base(ALLOW_FILE, scratch_repo) == "1200 base/x.py hub#1\n"
+
+
 def test_on_origin_main_itself_the_list_is_compared_with_the_parent_commit(scratch_repo):
     parent = commit(scratch_repo, "1200 base/x.py hub#1\n")
     head = commit(scratch_repo, "1300 base/x.py hub#1\n")
