@@ -40,6 +40,13 @@ def test_that_role_takes_items_from_the_catalog():
     assert [row.description for row in run(CATALOG, {}, sales_rep()).rows] == ["Shampoo"]
 
 
+def test_the_catalog_keeps_from_that_role_what_it_may_not_see_in_its_own_app():
+    a_product()
+    sees_no_products = ctx_with("invoice.add_quote", "service.view_service")
+    answer = run(CATALOG, {}, sees_no_products)
+    assert (answer.sources, answer.rows) == (["service"], [])
+
+
 def test_whoever_sees_the_quotes_reads_the_issuer_their_paper_prints():
     run("invoice.issuer.update", ISSUER)
     issuer = run(PAPER_ISSUER, {}, ctx_with("invoice.view_quote"))
