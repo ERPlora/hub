@@ -1985,8 +1985,9 @@ Pasos:
      ficha de Personal vinculada (STAFF-F03), y si tampoco la tiene, el de su cuenta. Es igual para todos los roles, y
      lo que va antes de la @ de su correo no cuenta como nombre mientras haya otro. Con una sola persona, ya sale
      elegida.
-  2. Toca tu nombre: sale «PIN de {name}» y el teclado con tantos círculos como dígitos tenga el PIN del negocio.
-     La flecha («Cambiar usuario») vuelve a las caras. El teclado se ve entero, hasta el 0 y el de borrar, sin
+  2. Toca tu nombre: sale «PIN de {name}» y el teclado con tantos círculos como dígitos tenga tu PIN, también si lo
+     elegiste antes de que el negocio cambiara los dígitos del PIN (BASE-F66). La flecha («Cambiar usuario») vuelve a
+     las caras. El teclado se ve entero, hasta el 0 y el de borrar, sin
      desplazar la pantalla: en una tablet en horizontal (también dentro de su navegador), un portátil o un móvil
      bajo, el nombre sale sin la cara grande y las teclas se juntan algo, siempre del tamaño de un dedo.
   3. Teclea el PIN: entra solo al último dígito, sin botón.
@@ -2237,7 +2238,8 @@ Pasos:
      nadie más; si aún no tienes uno, lo estableces aquí para poder entrar también desde la caja.
   2. Si ya tiene PIN, escribe «PIN actual».
   3. Escribe «PIN nuevo» y «Repite el PIN nuevo» y pulsa «Cambiar PIN» (o «Establecer PIN»): «PIN actualizado».
-Entra: la sesión; los dígitos del PIN del negocio.
+Entra: la sesión; los dígitos del PIN del negocio, para el PIN nuevo. El «PIN actual» se escribe con los dígitos que
+tenga, aunque el negocio los haya cambiado después (BASE-F66).
 Sale: el PIN nuevo, guardado cifrado; las cajas lo aceptan al momento.
 Si falla: longitud distinta: «El PIN debe tener 4 dígitos.»; los dos no coinciden: «Los dos PIN no
 coinciden.»; fácil de adivinar: «Ese PIN es demasiado fácil de adivinar: evita dígitos repetidos (1111) y
@@ -2256,11 +2258,13 @@ Pasos:
   2. Se guarda al momento. Debajo: «Todo el mundo teclea el mismo número de dígitos, que es lo que permite que el
      teclado entre al último en vez de pedirte confirmar. Los PIN que ya se usan siguen funcionando hasta que su
      dueño los cambie.».
-  3. Desde ese momento, el pinpad, la pantalla donde cada persona crea su PIN y **Mi perfil** piden esa longitud.
+  3. Desde ese momento, la pantalla donde cada persona crea su PIN y **Mi perfil** piden esa longitud para un PIN
+     nuevo. Quien ya tiene PIN lo sigue tecleando con sus dígitos hasta que lo cambie: su teclado, en **Acceso**, en
+     **Cambiar de usuario** y en «Hace falta una aprobación», tiene tantos círculos como su PIN.
 Entra: la elección.
-Sale: la longitud del PIN del negocio. No toca los PIN que ya hay.
+Sale: la longitud de los PIN nuevos del negocio. No toca los PIN que ya hay.
 Si falla: «No se pudo cambiar. Comprueba la conexión e inténtalo de nuevo.».
-Implicados: BASE-F67
+Implicados: BASE-F55, BASE-F60, BASE-F65, BASE-F67, BASE-F84
 
 ### BASE-F67 Decidir si se pide PIN en la caja y cuándo se vuelve a pedir
 Estado: hecho

@@ -9,9 +9,9 @@ import SwitchUserPage from './SwitchUserPage.vue';
 const access = vi.hoisted(() => ({ enterWith: vi.fn(), replaceWith: vi.fn(), announceSwitch: vi.fn() }));
 vi.mock('../lib/access', async (original) => ({ ...(await original<typeof import('../lib/access')>()), ...access }));
 
-const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL' };
-const BEA = { id: 'c-bea', name: 'Bea', initials: 'B' };
-const FACES: AccessDoor = { pin: true, pin_length: 4, people: [ANA, BEA], wait: 0, plan_url: '' };
+const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL', pin_length: 4 };
+const BEA = { id: 'c-bea', name: 'Bea', initials: 'B', pin_length: 4 };
+const FACES: AccessDoor = { pin: true, people: [ANA, BEA], wait: 0, plan_url: '' };
 
 async function switchUser(faces: AccessDoor | null = FACES, locale: 'en' | 'es' = 'en') {
   const mounted = await mountBase(SwitchUserPage, { path: '/sale/pos', routes: ['/sale/pos', '/switch-user'], locale });
@@ -118,6 +118,15 @@ describe('SwitchUserPage', () => {
     expect(access.enterWith).toHaveBeenCalledWith('/auth/pin', { person: 'c-bea', pin: '9071', next: '/sale/pos' });
     expect(access.announceSwitch).toHaveBeenCalledWith('Bea');
     expect(access.replaceWith).toHaveBeenCalledWith('/sale/pos');
+  });
+
+  it('whoever takes over types the digits of their own PIN, also one kept after the business changed its length', async () => {
+    access.enterWith.mockResolvedValue('/sale/pos');
+    const { wrapper, press } = await switchUser({ ...FACES, people: [ANA, { ...BEA, pin_length: 6 }] });
+    await wrapper.findAll('[data-testid="pin-face"]')[1].trigger('click');
+    expect(wrapper.findAll('[data-testid="pinpad-dot"]')).toHaveLength(6);
+    await press('907113');
+    expect(access.enterWith).toHaveBeenCalledWith('/auth/pin', { person: 'c-bea', pin: '907113', next: '/sale/pos' });
   });
 
   it('a badge takes over too', async () => {

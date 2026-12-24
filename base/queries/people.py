@@ -331,15 +331,17 @@ def face_in(scope: Scope, user: Any) -> str:
     return face_name(user, staff_names(scope, [username]).get(username, ""))
 
 
-def faces_of(scope: Scope, people: Iterable[tuple[Any, Any]]) -> list[dict[str, str]]:
-    """The faces of ``people`` (each, their way in and their user) on a grid of the till: id, name and initials,
-    sorted by name."""
+def faces_of(scope: Scope, people: Iterable[tuple[Any, Any]]) -> list[dict[str, Any]]:
+    """The faces of ``people`` (each, their way in and their user) on a grid of the till: id, name, initials and how
+    many digits their PIN has, sorted by name."""
     people = list(people)
     names = staff_names(scope, (user.get_username() for _, user in people))
     found = []
     for credential, user in people:
         name = face_name(user, names.get(user.get_username(), ""))
-        found.append({"id": str(credential.pk), "name": name, "initials": access.initials(name)})
+        found.append(
+            {"id": str(credential.pk), "name": name, "initials": access.initials(name), "pin_length": credential.pin_length}
+        )
     return sorted(found, key=lambda face: face["name"].casefold())
 
 

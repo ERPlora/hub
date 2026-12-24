@@ -20,6 +20,7 @@ const PROFILE: Profile = {
   palette: '',
   role: 'Owner',
   has_pin: true,
+  current_pin_length: 4,
   pin_length: 4,
 };
 
@@ -244,6 +245,12 @@ describe('ProfilePage — my PIN', () => {
     await flush();
     expect(calls('/api/me/pin')).toEqual([{ pin: '9071', current: '4826' }]);
     expect(wrapper.get('[data-testid="profile-pin-saved"]').text()).toBe('PIN updated');
+  });
+
+  it('the current PIN takes the digits it has, also after the business changed the length a new one needs', async () => {
+    const { wrapper } = await profile({ ...PROFILE, current_pin_length: 6, pin_length: 4 });
+    const most = (testid: string) => (wrapper.get(`[data-testid="${testid}"]`).element as HTMLElement & { maxlength?: number }).maxlength;
+    expect([most('profile-pin-current'), most('profile-pin-new'), most('profile-pin-repeat')]).toEqual([6, 4, 4]);
   });
 
   it('without one: «Set PIN», no current PIN asked', async () => {

@@ -65,6 +65,8 @@ export interface Approver {
   id: string;
   name: string;
   initials: string;
+  /** How many digits their PIN has: their pad enters at the last one. */
+  pin_length: number;
 }
 
 /** `base.ApprovalIn`: their person and PIN, or their badge. */
@@ -86,7 +88,7 @@ export interface ApprovalPass {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.approval.list': { input: ApprovalListQuery; output: ApprovalPage };
-    'base.approval.approvers': { input: { operation: string }; output: { people: Approver[]; pin_length: number } };
+    'base.approval.approvers': { input: { operation: string }; output: { people: Approver[] } };
     'base.approval.export': { input: ApprovalExportQuery; output: ApprovalExport };
     'base.approval.approve': { input: ApprovalInput; output: ApprovalPass };
   }
