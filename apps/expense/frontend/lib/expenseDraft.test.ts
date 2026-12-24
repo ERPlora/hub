@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
-import { draftOf, expectedTotal, inputOf, totalMismatch, unplacedErrors, withTotal, withVat } from './expenseDraft';
+import { draftOf, expectedTotal, inputOf, refusesAmount, totalMismatch, unplacedErrors, withTotal, withVat } from './expenseDraft';
 
 const MONEY = { currency: 'EUR', decimals: 2 };
 
@@ -141,6 +141,18 @@ describe('the total of a draft being typed', () => {
     expect(relined.total).toBe('363,00');
     expect(totalMismatch(relined, MONEY)).toBe(false);
     expect(draftOf(expenseDetail({ vat_breakdown: [], total: 1500 }), 'es', MONEY).total_typed).toBe(true);
+  });
+});
+
+describe('the amounts a draft cannot be sent with', () => {
+  const draft = draftOf(expenseDetail(), 'es', MONEY);
+  const line = (base: string) => ({ ...draft, vat_breakdown: [{ base, rate: '21', tax: '' }] });
+
+  it('are those its fields refuse, judged only once the money is known; one left empty goes, for the server to ask for', () => {
+    expect(refusesAmount(line('-20'), MONEY)).toBe(true);
+    expect(refusesAmount({ ...draft, total: '-5' }, MONEY)).toBe(true);
+    expect(refusesAmount(line(''), MONEY)).toBe(false);
+    expect(refusesAmount(line('-20'), undefined)).toBe(false);
   });
 });
 

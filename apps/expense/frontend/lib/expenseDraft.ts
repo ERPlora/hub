@@ -116,6 +116,13 @@ export function withTotal(draft: ExpenseDraft, change: Partial<ExpenseDraft>, { 
   return { ...changed, total: total < 0 ? '' : moneyFieldText(total, locale, money) };
 }
 
+/** Whether an amount of `draft` is typed in a way its field refuses, below zero or no amount: the field says why, and the
+ *  server would only hear it left empty. Without the money nothing is judged, as in the field. */
+export function refusesAmount(draft: ExpenseDraft, money?: Money): boolean {
+  const typed = [...draft.vat_breakdown.flatMap((line) => [line.base, line.tax]), draft.withholding_amount, draft.total];
+  return !!money && typed.some((text) => !parseMoney(text, { money }).ok);
+}
+
 export function totalMismatch(draft: ExpenseDraft, money?: Money): boolean {
   if (!draft.vat_breakdown.length) return false;
   const total = cents(draft.total, money);
