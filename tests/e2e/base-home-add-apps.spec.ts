@@ -9,14 +9,8 @@ import { turnOn } from './app-commands';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { hostPage } from './login';
-import { horizontalOverflow, shown, testid } from './page-on-view';
+import { FLEET_SIZES, horizontalOverflow, shown, testid } from './page-on-view';
 import { A } from './stack';
-
-const VIEWPORTS = [
-  { width: 375, height: 667 },
-  { width: 820, height: 1180 },
-  { width: 1440, height: 900 },
-] as const;
 
 async function snap(page: Page, key: string, width: number): Promise<void> {
   await expect(shown(page).locator('ion-skeleton-text:visible, [data-testid="apps-loading"]:visible')).toHaveCount(0);
@@ -26,7 +20,7 @@ async function snap(page: Page, key: string, width: number): Promise<void> {
 
 test.describe.configure({ mode: 'serial' });
 
-for (const viewport of VIEWPORTS) {
+for (const viewport of FLEET_SIZES) {
   test(`BASE-F05 — «Add apps» on Home opens «Add apps», where the Chat that is off is, at ${viewport.width}`, async ({
     browser,
   }) => {
