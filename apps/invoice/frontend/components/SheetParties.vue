@@ -13,7 +13,7 @@ import './quote-sheet.css';
 
 withDefaults(
   defineProps<{
-    issuer: { legal_name: string; tax_id: string; address_line: string } | null;
+    issuer: { legal_name: string; vat_number: string; address_line: string } | null;
     /** What the issuer is called while its details are not set: the business's name. */
     businessName?: string;
     card: CustomerSnapshot | null;
@@ -44,7 +44,7 @@ const choosing = shallowRef(false);
       </p>
       <strong>{{ issuer?.legal_name || businessName }}</strong>
       <template v-if="issuer">
-        <span v-if="issuer.tax_id">{{ issuer.tax_id }}</span>
+        <span v-if="issuer.vat_number">{{ issuer.vat_number }}</span>
         <span v-if="issuer.address_line">{{ issuer.address_line }}</span>
       </template>
     </div>

@@ -9,6 +9,7 @@ import { HubIcon, openExternalLink, useSession } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonSpinner } from '@ionic/vue';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
+import { ADD_APPS } from '../../lib/apps';
 import { useBaseI18n } from '../../lib/i18n';
 import { managementOffered } from '../../lib/management';
 import BusinessLogoField from './BusinessLogoField.vue';
@@ -56,7 +57,7 @@ const invoiceOn = computed(() => session.me.value?.apps.some((app) => app.label 
 /** Invoicing's issuer for whoever may write it; Apps to install it while it is not on; nothing otherwise. */
 const fiscal = computed(() => {
   if (invoiceOn.value) return session.can('invoice.manage_issuer') ? { to: '/invoice/issuer', hint: 'fiscalHint' } : null;
-  return { to: '/apps', hint: 'fiscalInstall' };
+  return { to: ADD_APPS, hint: 'fiscalInstall' };
 });
 
 const shown = (text: string | undefined) => text || t('base.settingsBusiness.none');

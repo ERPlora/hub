@@ -11,6 +11,7 @@ import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { ADD_APPS, MY_APPS } from '../lib/apps';
 import { useBaseI18n } from '../lib/i18n';
 import { useMayBuy } from '../lib/plan-link';
 import type { AppRow } from '../operations/apps';
@@ -32,12 +33,12 @@ const mayBuy = computed(() => buyer.value && storeUrl.value !== '');
 const title = computed(() => row.value?.name ?? t('base.appsPage.title'));
 
 function toApps(): void {
-  void router.push({ path: '/apps', hash: '#all' });
+  void router.push(ADD_APPS);
 }
 
 /** «My apps», where an app that could not be set up is tried again. */
 function toMyApps(): void {
-  void router.push({ path: '/apps' });
+  void router.push(MY_APPS);
 }
 </script>
 
