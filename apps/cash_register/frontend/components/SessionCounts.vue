@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The counts of a session (CASH_REGISTER-F06, F11): a short list beside the session's summary, from the first to the
-// last, with no search and no pages (a session has one to three). Each count with its icon, its type, when and its
-// notes, and the total counted at the end of the row. They re-run by themselves when a count is recorded.
+// last, with no search and no pages (a session has one to three). Each count with its icon, its type, when, who made it
+// and its notes, and the total counted at the end of the row. They re-run by themselves when a count is recorded.
 import { EmptyState, formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
@@ -34,7 +34,8 @@ const failed = computed(() => status.value === 'error');
 const loading = computed(() => !data.value && !failed.value);
 
 const ICONS: Record<CountOut['type'], string> = { opening: 'ion:log-in-outline', closing: 'ion:log-out-outline' };
-const detail = (count: CountOut): string => [formatDateTime(count.counted_at, locale.value, { timeZone: zone.value }), count.notes].filter(Boolean).join(' · ');
+const detail = (count: CountOut): string =>
+  [formatDateTime(count.counted_at, locale.value, { timeZone: zone.value }), count.counted_by, count.notes].filter(Boolean).join(' · ');
 const total = (count: CountOut): string => formatMoney(count.total, locale.value, business.value);
 </script>
 

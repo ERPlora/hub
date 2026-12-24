@@ -1,6 +1,6 @@
-// Tips → My tips (TIP-F14, TIP-F07): an employee's own tips of today and of the week, from Monday, live
+// Tips → My tips (TIP-F14, TIP-F03, TIP-F07): an employee's own tips of today and of the week, from Monday, live
 // (`tip.report.mine`), each as its figures in all, by card, in cash and other ways, what was paid to them and what is
-// still owed to them, and «Declare shift tips»; nothing of managing the tips is offered. Every state: loading, none
+// still owed to them, «Record tip» and «Declare shift tips»; nothing of managing the tips is offered. Every state: loading, none
 // this week, a user with no record of the team, an error with Retry, reconnecting and the app off.
 import { StatCard } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
@@ -12,6 +12,7 @@ import { BYE, errorFrame, flush, tabsOf } from '../../../../base/frontend/__test
 import { EMPLOYEE, MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
 import DeclareTipsModal from '../components/DeclareTipsModal.vue';
 import TipFigures from '../components/TipFigures.vue';
+import TipFormModal from '../components/TipFormModal.vue';
 import type { MineOut } from '../operations';
 import MyTipsPage from './MyTipsPage.vue';
 
@@ -42,7 +43,8 @@ async function setup(locale: 'en' | 'es' = 'en', session = EMPLOYEE_WITH_MENU) {
       .filter((card) => String(card.testid).startsWith('tip-mine-p'))
       .map((card) => [card.label, card.value, card.testid]);
   const declaring = () => m.wrapper.findComponent(DeclareTipsModal).props('open');
-  return { ...m, figures, payouts, declaring };
+  const recording = () => m.wrapper.findComponent(TipFormModal).props('open');
+  return { ...m, figures, payouts, declaring, recording };
 }
 
 describe('MyTipsPage', () => {
@@ -72,40 +74,49 @@ describe('MyTipsPage', () => {
     expect(s.find('tip-mine-week-heading').text()).toBe('This week, since 11/23/2026');
   });
 
-  it('offers nothing of managing the tips: no list, no report, no recording, adjusting, voiding nor export', async () => {
+  it('offers nothing of managing the tips: no list, no report, no adjusting, voiding nor export', async () => {
     const s = await setup();
     await s.result(OP, MINE);
     const buttons = (page: typeof s) => page.wrapper.findAll('ion-button').map((button) => button.attributes('data-testid'));
-    expect(buttons(s)).toEqual(['tip-mine-declare']);
+    expect(buttons(s)).toEqual(['tip-mine-record', 'tip-mine-declare']);
     expect(s.wrapper.find('[data-testid^="tip-list"]').exists()).toBe(false);
     expect(s.wrapper.find('[data-testid^="tip-report"]').exists()).toBe(false);
     const manager = await setup('en', MANAGER);
     await manager.result(OP, MINE);
-    expect(buttons(manager)).toEqual(['tip-mine-declare']);
+    expect(buttons(manager)).toEqual(['tip-mine-record', 'tip-mine-declare']);
   });
 
-  it('«Declare shift tips» is an icon in the bar that opens its window', async () => {
+  it('«Record tip» is the «+» of the bar and opens the window that records the tip of a sale', async () => {
+    const s = await setup();
+    await s.result(OP, MINE);
+    const button = s.find('tip-mine-record');
+    expect([button.attributes('aria-label'), button.attributes('title'), button.text()]).toEqual(['Record tip', 'Record tip', '']);
+    expect(s.recording()).toBe(false);
+    await button.trigger('click');
+    expect([s.recording(), s.declaring()]).toEqual([true, false]);
+  });
+
+  it('«Declare shift tips» says its words beside its icon, apart from the «+», and opens its window', async () => {
     const s = await setup();
     await s.result(OP, MINE);
     const button = s.find('tip-mine-declare');
-    expect([button.attributes('aria-label'), button.attributes('title'), button.text()]).toEqual([
-      'Declare shift tips',
-      'Declare shift tips',
-      '',
-    ]);
+    expect(button.text()).toBe('Declare shift tips');
     expect(s.declaring()).toBe(false);
     await button.trigger('click');
-    expect(s.declaring()).toBe(true);
+    expect([s.recording(), s.declaring()]).toEqual([false, true]);
   });
 
-  it('whoever cannot record tips, or has no record of the team, is not offered to declare', async () => {
+  it('whoever cannot record tips is offered neither to record nor to declare', async () => {
     const viewer = await setup('en', { ...EMPLOYEE_WITH_MENU, permissions: ['tip.view_tip'] });
     await viewer.result(OP, MINE);
-    expect(viewer.find('tip-mine-declare').exists()).toBe(false);
-    const unlinked = await setup();
-    unlinked.net.lastStream().push(errorFrame(unlinked.subId(OP), 'tip.member_not_linked'));
+    expect([viewer.find('tip-mine-record').exists(), viewer.find('tip-mine-declare').exists()]).toEqual([false, false]);
+  });
+
+  it('with no record of the team, a sale’s tip can still be recorded, but there is no shift to declare in', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(s.subId(OP), 'tip.member_not_linked'));
     await flush();
-    expect(unlinked.find('tip-mine-declare').exists()).toBe(false);
+    expect([s.find('tip-mine-record').exists(), s.find('tip-mine-declare').exists()]).toEqual([true, false]);
   });
 
   it('says what was paid to them and what is still owed to them, even with no tip this week', async () => {
@@ -178,6 +189,7 @@ describe('MyTipsPage', () => {
     off.net.lastStream().push(errorFrame(off.subId(OP), 'app_inactive'));
     await flush();
     expect(off.find('tip-mine-inactive').exists()).toBe(true);
+    expect(off.find('tip-mine-record').exists()).toBe(false);
     expect(off.figures()).toEqual([]);
   });
 
@@ -187,7 +199,8 @@ describe('MyTipsPage', () => {
     expect(tabsOf(s.wrapper)).toEqual([['mine', 'My tips']]);
     expect(s.find('tip-mine-day-heading').text()).toBe('Hoy');
     expect(s.find('tip-mine-week-heading').text()).toBe('Esta semana, desde el 23/11/2026');
-    expect(s.find('tip-mine-declare').attributes('aria-label')).toBe('Declarar propinas del turno');
+    expect(s.find('tip-mine-record').attributes('aria-label')).toBe('Anotar propina');
+    expect(s.find('tip-mine-declare').text()).toBe('Declarar propinas del turno');
     await s.result(OP, { ...MINE, paid: 1000 });
     expect(s.find('tip-mine-payouts-heading').text()).toBe('Pagos');
     expect(s.payouts().map(([label]) => label)).toEqual(['Pagado', 'Pendiente']);

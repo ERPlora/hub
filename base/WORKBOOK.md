@@ -560,9 +560,9 @@ Pasos:
      luego los «Importante», cada grupo en el orden que fijan las apps, también en una pantalla estrecha, donde
      solo caben dos filas. Los «Recomendado» salen plegados solo si no queda otra cosa. «Ver todo» enseña todos los pasos,
      también los hechos, en el orden que fijan las apps.
-  3. Los de la plataforma son «Tus apps» (encender al menos una app de negocio; Impuestos, con la que nace todo
-     negocio, no cuenta, porque con ella sola no hay nada que vender ni que facturar) y «Tu equipo» (añadir a las
-     personas que trabajan contigo); el resto los trae cada app encendida.
+  3. Los de la plataforma son «Tus apps» (encender al menos una app de negocio: «Configurar» lleva a **Apps**, a
+     «Añadir apps»; Impuestos, con la que nace todo negocio, no cuenta, porque con ella sola no hay nada que vender ni
+     que facturar) y «Tu equipo» (añadir a las personas que trabajan contigo); el resto los trae cada app encendida.
   4. Además, por cada app obligatoria en el país del negocio que está desactivada, un paso «Importante» de la
      plataforma: «Activa VeriFactu» con «Es obligatoria para los negocios de España.» (VeriFactu, en España) o «Activa
      Impuestos» con el país del negocio (Impuestos, en todos). Solo lo ve quien administra el negocio, que es quien
@@ -666,7 +666,8 @@ Pasos:
   3. Toca una baldosa: se abre la primera pantalla de la app que la persona puede abrir. Una app que se está
      encendiendo dice «Activando…» y no abre nada.
   4. En una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto), con seis apps o más, se ven
-     las cuatro primeras y «Ver todas las apps», que enseña el resto. «Añadir apps», la última, lleva a Apps.
+     las cuatro primeras y «Ver todas las apps», que enseña el resto. «Añadir apps», la última, lleva a Apps, a
+     «Añadir apps», donde están las apps apagadas para encenderlas.
   5. Para salir de una app, la flecha atrás de la barra: está en todas las pantallas salvo el Inicio, también en la
      pantalla principal de cada app, siempre en el extremo izquierdo de la barra y solo con su icono (su nombre,
      «Atrás», al pasar por encima y para el lector de pantalla); en la tableta y el móvil, la hamburguesa del menú va
@@ -1827,7 +1828,7 @@ Pasos:
      primera.
   4. En «Impresión», «Impresoras y tique» («Da de alta tu impresora y configura el tique impreso y digital»)
      abre la app Impresión; si no está, dice «Instala la app Impresión para dar de alta tu impresora y configurar
-     el tique» y lleva a «Apps».
+     el tique» y lleva a Apps, a «Añadir apps».
 Entra: las apps del negocio.
 Sale: nada guardado.
 Si falla: no falla: es navegación. Cada pestaña dice en ella misma si no ha podido cargar lo suyo.

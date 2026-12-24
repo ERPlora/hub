@@ -1,6 +1,7 @@
 // The counts of a session (CASH_REGISTER-F06, F11): a short list beside the session's summary, from the first to the
-// last, with no search and no pages; each count with its icon, its type, when and its notes, and the total counted at
-// the end of the row. They re-run by themselves when a count is recorded.
+// last, with no search and no pages; each count with its icon, its type, when, who and its notes, and the total counted at
+// the end of the row. Each count names who made it, as the server names them. They re-run by themselves when a count is
+// recorded.
 import { formatDateTime } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
@@ -11,7 +12,7 @@ import SessionCounts from './SessionCounts.vue';
 
 const OP = 'cash_register.count.list';
 const OPENING = { id: 'c0', session_id: 's1', type: 'opening', total: 15000, denominations: {}, notes: '', counted_at: '2026-10-14T08:02:00Z', counted_by: 'ana' };
-const CLOSING = { id: 'c1', session_id: 's1', type: 'closing', total: 10015, denominations: {}, notes: 'evening', counted_at: '2026-10-14T20:00:00Z', counted_by: 'ana' };
+const CLOSING = { id: 'c1', session_id: 's1', type: 'closing', total: 10015, denominations: {}, notes: 'evening', counted_at: '2026-10-14T20:00:00Z', counted_by: 'Luis Gómez' };
 const page = (rows: object[]) => ({ rows, total: rows.length, limit: 100, offset: 0 });
 
 async function setup(locale: 'en' | 'es' = 'en', money = business()) {
@@ -36,20 +37,29 @@ describe('SessionCounts', () => {
     expect(s.params(OP)).toEqual([{ session_id: 's1', sort: 'counted_at', dir: 'asc', limit: 100 }]);
   });
 
-  it('lists each count with its icon, its type, when · its notes and the total counted, with no search and no pages', async () => {
+  it('lists each count with its icon, its type, when · who · its notes and the total counted, with no search and no pages', async () => {
     const s = await setup();
     await s.result(OP, page([OPENING, CLOSING]));
     expect(s.find('cash-register-session-counts').element.tagName).toBe('ION-LIST');
     expect(s.items()).toHaveLength(2);
-    expect(s.row(0)).toEqual({ icon: 'ion:log-in-outline', type: 'Opening', detail: formatDateTime(OPENING.counted_at, 'en', { timeZone: 'Europe/Madrid' }), total: '€150.00' });
+    expect(s.row(0)).toEqual({ icon: 'ion:log-in-outline', type: 'Opening', detail: `${formatDateTime(OPENING.counted_at, 'en', { timeZone: 'Europe/Madrid' })} · ana`, total: '€150.00' });
     expect(s.row(1)).toEqual({
       icon: 'ion:log-out-outline',
       type: 'Closing',
-      detail: `${formatDateTime(CLOSING.counted_at, 'en', { timeZone: 'Europe/Madrid' })} · evening`,
+      detail: `${formatDateTime(CLOSING.counted_at, 'en', { timeZone: 'Europe/Madrid' })} · Luis Gómez · evening`,
       total: '€100.15',
     });
     expect(s.wrapper.find('ion-searchbar').exists()).toBe(false);
     expect(s.wrapper.find('table').exists()).toBe(false);
+  });
+
+  it('two closing counts of the same session say who made each one (F11)', async () => {
+    const s = await setup('es');
+    await s.result(OP, page([{ ...CLOSING, id: 'c2', counted_by: 'Marta Ruiz', notes: '' }, { ...CLOSING, id: 'c3', counted_by: 'Paula Gómez', notes: '' }]));
+    expect([s.row(0).detail, s.row(1).detail]).toEqual([
+      `${formatDateTime(CLOSING.counted_at, 'es', { timeZone: 'Europe/Madrid' })} · Marta Ruiz`,
+      `${formatDateTime(CLOSING.counted_at, 'es', { timeZone: 'Europe/Madrid' })} · Paula Gómez`,
+    ]);
   });
 
   it('writes the total in the business’s money', async () => {
