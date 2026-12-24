@@ -1968,7 +1968,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:084504d9525a -->
+<!-- from WORKBOOK.md sha256:6bf67a87dec9 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -1981,8 +1981,8 @@ Steps:
    the products and the services that match, each with its price without tax and whether it is a product or a service;
    with only one
    of the two apps, only its own. Those on sale with their tax category come up; a sold-out product too, because a quote
-   or an invoice does not depend on today's stock. If that category has no rule in Taxes yet (in the Canary Islands, Ceuta
-   or Melilla, until theirs are created), it comes up all the same, with "Tax rule missing" in the place of its price.
+   or an invoice does not depend on today's stock. If no rule of Taxes applies to that category yet (in the Canary
+   Islands, Ceuta or Melilla, until theirs are created), it comes up all the same, with "Tax rule missing" in the place of its price.
 3. Choose one: an item is added at the end of the table with its name, quantity 1, its price without tax and the rate of
    its tax category. If its price is for a quantity ("100 g", "1 kg"), the description says it. If the price on its card
    includes the tax (as the Sales settings say in "Prices include VAT"; without Sales, it does, as at a till), the tax is
@@ -2005,8 +2005,8 @@ If it fails: without Inventory or Services on, or without permission to see thei
 is not there and the sheet stays as now. If nothing matches, "No products or services with that name.". If the catalog
 does not answer, the search says "Could not load the options", with "Retry", and the item is still written by hand. A product or
 a service without a tax category does not come up: it is completed on its card. Choosing one whose tax rule is missing adds
-nothing and the search says why: "“Tax advice” cannot be added yet: the tax category “Product — general” has no rule.
-Create its rule in Taxes › Rules."; the notice goes away when something else is searched. If the product or the service is later
+nothing and the search says why: "“Tax advice” cannot be added yet: no tax rule applies to its tax category “Product —
+general” here. Create its rule in Taxes › Rules."; the notice goes away when something else is searched. If the product or the service is later
 deleted or archived, the item stays in the quote and the invoice as it was saved.
 Involved: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 

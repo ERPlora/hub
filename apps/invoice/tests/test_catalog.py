@@ -162,7 +162,8 @@ def test_an_item_whose_category_has_no_rule_today_comes_out_without_figures_and_
     assert (candle.id, candle.description, candle.tax_category_key) == (made.id, "Candle", "product.candles")
     assert (candle.unit_price, candle.tax_rate) == (None, None)
     assert candle.no_tax_rule == (
-        "“Candle” cannot be added yet: the tax category “Candles” has no rule. Create its rule in Taxes › Rules."
+        "“Candle” cannot be added yet: no tax rule applies to its tax category “Candles” here. "
+        "Create its rule in Taxes › Rules."
     )
     assert (shampoo.unit_price, shampoo.tax_rate, shampoo.no_tax_rule) == (1000, Decimal("21.00"), "")
 
@@ -174,8 +175,8 @@ def test_in_the_canary_islands_a_service_without_its_rule_yet_is_found_by_its_na
         [found] = catalog(ctx_for(language="es"), search="asesoria fiscal").rows
     assert (found.description, found.unit_price, found.tax_rate) == ("Asesoría fiscal mensual", None, None)
     assert found.no_tax_rule == (
-        "«Asesoría fiscal mensual» no se puede añadir todavía: la categoría fiscal «Producto — general» no tiene regla. "
-        "Crea su regla en Impuestos › Reglas."
+        "«Asesoría fiscal mensual» no se puede añadir todavía: ninguna regla fiscal se aplica aquí a su categoría fiscal "
+        "«Producto — general». Crea su regla en Impuestos › Reglas."
     )
 
 

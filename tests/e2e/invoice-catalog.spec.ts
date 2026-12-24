@@ -191,7 +191,7 @@ async function searchOnNewQuote(page: Page): Promise<{ sheet: Locator; input: Lo
 
 const SIZES = [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 375, height: 667 }];
 
-/** The page in each of `SIZES`, captured as `APP-INVOICE-F47-<name>-<size>` once `ready` says it painted. */
+/** The page captured in each of `SIZES` once `ready` says it painted, the file named by `name` and the size. */
 async function inEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
   for (const size of SIZES) {
     await page.setViewportSize(size);
@@ -209,7 +209,7 @@ test('INVOICE-F47: a service whose tax category has no rule is found and says wh
   const { sheet, input } = await searchOnNewQuote(page);
   const option = page.locator(`[data-testid=sheet-catalog-option-${advice.id}]`);
   await expect(page.locator(OPTIONS).first()).toBeVisible();
-  const missing = sheet.getByText(`“${ADVICE}” cannot be added yet: the tax category “${NO_RULE_CATEGORY}” has no rule. Create its rule in Taxes › Rules.`);
+  const missing = sheet.getByText(`“${ADVICE}” cannot be added yet: no tax rule applies to its tax category “${NO_RULE_CATEGORY}” here. Create its rule in Taxes › Rules.`);
 
   await inEachSize(page, 'no-rule-listed', async () => {
     await listed(page);

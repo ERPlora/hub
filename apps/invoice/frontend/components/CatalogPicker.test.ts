@@ -16,7 +16,7 @@ const EUR = { currency: 'EUR', decimals: 2 };
 const PATH = '/api/invoice/catalog_items';
 const SHAMPOO: CatalogItemOut = { source: 'product', id: 'p1', description: 'Shampoo', sku: 'SH-1', unit_price: 1000, tax_rate: '21.00', tax_category_key: 'product.generic', no_tax_rule: '' };
 const HAIRCUT: CatalogItemOut = { source: 'service', id: 's1', description: 'Haircut', sku: '', unit_price: 1500, tax_rate: '21.00', tax_category_key: 'service.generic', no_tax_rule: '' };
-const MISSING = '“Tax advice” cannot be added yet: the tax category “Service — general” has no rule. Create its rule in Taxes › Rules.';
+const MISSING = '“Tax advice” cannot be added yet: no tax rule applies to its tax category “Service — general” here. Create its rule in Taxes › Rules.';
 const ADVICE: CatalogItemOut = { ...HAIRCUT, id: 's2', description: 'Tax advice', unit_price: null, tax_rate: null, no_tax_rule: MISSING };
 const BOTH: CatalogItemsOut = { sources: ['product', 'service'], rows: [HAIRCUT, SHAMPOO] };
 
