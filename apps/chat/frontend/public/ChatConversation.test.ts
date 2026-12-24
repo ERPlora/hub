@@ -56,6 +56,40 @@ async function open(api: ApiClient, locale = 'en', link: ConversationLink = NO_L
   return { ...m, texts, email, emailError, box, canSend, asking, follows };
 }
 
+/** The page's audio as Safari on the iPhone gives it: it starts only when it is asked to inside a touch, an earlier
+ *  touch does not count, and each note it plays is counted. */
+function safariAudio(): { touch: () => void; notes: () => number } {
+  let touching = false;
+  let notes = 0;
+  class SafariContext {
+    state = 'suspended';
+    currentTime = 0;
+    destination = {};
+    resume(): Promise<void> {
+      if (touching) this.state = 'running';
+      return this.state === 'running' ? Promise.resolve() : new Promise(() => undefined);
+    }
+    createGain() {
+      return { gain: { setValueAtTime: () => undefined, linearRampToValueAtTime: () => undefined }, connect: () => undefined };
+    }
+    createOscillator() {
+      notes += 1;
+      const node = () => undefined;
+      return { type: '', frequency: { setValueAtTime: node }, connect: node, start: node, stop: node };
+    }
+  }
+  vi.stubGlobal('AudioContext', SafariContext);
+  const touch = () => {
+    touching = true;
+    try {
+      document.dispatchEvent(new Event('pointerup'));
+    } finally {
+      touching = false;
+    }
+  };
+  return { touch, notes: () => notes };
+}
+
 const opsOf = (calls: { op: string }[]) => calls.map(({ op }) => op);
 const said = (text: string) => text.replace(/\s+/g, ' ').trim();
 
@@ -205,6 +239,23 @@ describe('ChatConversation: coming back', () => {
     await settle();
     expect(s.texts()).toHaveLength(3);
     expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it('on the iPhone, a touch on the page before the answer lets the answer ring when it comes', async () => {
+    localStorage.setItem(STORED, KEY);
+    const marta = { author: 'agent' as const, author_name: 'Marta' };
+    const first = [message('m1')];
+    const answer = message('m2', { ...marta, created_at: '2030-03-05T10:05:00Z' });
+    const { api } = door({ 'chat.public.messages': [READ(true, first), READ(true, [...first, answer])] });
+    const audio = safariAudio();
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await open(api);
+
+    audio.touch();
+    await vi.advanceTimersByTimeAsync(REREAD_MS);
+    await settle();
+
+    expect(audio.notes()).toBe(2);
   });
 
   it('opens a personal link’s conversation having confirmed its email, and keeps its key', async () => {
