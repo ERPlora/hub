@@ -2043,7 +2043,7 @@ asks which one. The "yes" holds only for what the card showed: if before confirm
 better, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:6820204da6a8 -->
+<!-- from WORKBOOK.md sha256:4a78421c08db -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -2063,6 +2063,8 @@ better, nothing is touched and the new card comes up.
 | The rectifying invoice that rectifying an invoice would issue, without issuing it or using a number (what the assistant shows before its confirmation and inside it) | rectify | F08 | `invoice.invoice.rectification_preview` |
 | The rate a typed line starts with: the territory's general rate, from its own rule in Taxes (empty without it) | issue | F03 | `invoice.invoice.line_defaults` |
 | The products of Inventory and the services of Services an item can carry, with search and up to 50: its description, its price without tax, the rate and the tax category; and which catalogs whoever writes may take them from | issue | F47 | `invoice.catalog_item.search` |
+| The rate a typed line starts with on a quote's sheet, the same as on a manual invoice; not an assistant tool | make quotes | F36 | `invoice.quote.line_defaults` |
+| The products and the services an item of a quote can carry, the same as on an invoice; not an assistant tool | make quotes | F47 | `invoice.quote.catalog` |
 | The series, with search, filters and pages | view | F12, F13 | `invoice.series.list` |
 | The next number of a series, without using it up | view | F13 | `invoice.series.peek_next` |
 | A series, by its id or its code, and how it is named outside its screen: its code, its year and its name | view | F13 | `invoice.series.get` |
@@ -2077,6 +2079,7 @@ better, nothing is touched and the new card comes up.
 | The gaps of the numbering | view | F15 | `invoice.numbering.gaps` |
 | The book of numbers given | view | F15 | `invoice.numbering.allocations` |
 | The issuer and the payment details | view | F21, F27 | `invoice.issuer.get` |
+| The issuer and the payment details a quote's sheet prints, the same; not an assistant tool | view the quotes | F36 | `invoice.quote.issuer` |
 | The quotes, with search, filters (also the expired ones), sorting and pages (up to 100) | view the quotes | F31 | `invoice.quote.list` |
 | A quote with its rows, its blocks and its amounts, by its id or its number | view the quotes | F31, F36 | `invoice.quote.get` |
 | The numbering of the year's quotes: prefix, format and the number the next one will carry, without spending it | view the quotes | F32 | `invoice.quote_numbering.get` |

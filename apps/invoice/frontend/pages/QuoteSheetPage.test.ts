@@ -28,7 +28,12 @@ beforeEach(() => mocks.confirm.mockReset());
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
 /** A role of the business's own that makes quotes and issues no invoices, as a sales rep's. */
-const SALES_REP = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_quote', 'invoice.add_quote', 'tax.view'] });
+const SALES_REP = withMenu('invoice', {
+  ...OWNER,
+  apps: [{ label: 'inventory', state: 'on' }],
+  permissions: ['invoice.view_quote', 'invoice.add_quote', 'tax.view', 'inventory.view_product'],
+});
+const QUOTE_CATALOG = '/api/invoice/quotes/catalog';
 const DRAFT: QuoteOut = { ...QUOTE, status: 'draft', customer_id: null };
 const ACCEPTED: QuoteOut = { ...QUOTE, status: 'accepted', customer_id: null, decided_at: '2026-11-25T09:30:00Z' };
 
@@ -56,12 +61,14 @@ describe('QuoteSheetPage: a new quote', () => {
     expect(s.find('quote-sheet-status').exists()).toBe(false);
   });
 
-  it('whoever makes quotes and issues no invoices starts an item at the general rate, under the issuer', async () => {
-    const s = await setup(undefined, { session: SALES_REP });
+  it('whoever makes quotes and issues no invoices starts an item at the general rate, under the issuer and with the catalog', async () => {
+    const s = await setup(undefined, { session: SALES_REP, answers: { [QUOTE_CATALOG]: [200, { sources: ['product'], rows: [] }] } });
     await s.result('invoice.quote.issuer', { configured: true, legal_name: 'Peluquería Ana SL', vat_number: 'B12345674', address_line: 'Calle Mayor 1' });
     expect((s.find('sheet-row-1-rate').element as HTMLInputElement).value).toBe('21');
     const issuer = s.find('sheet-issuer').findAll('strong, span').map((part) => part.text());
     expect(issuer).toEqual(['Peluquería Ana SL', 'B12345674', 'Calle Mayor 1']);
+    expect(s.sent().map((sent) => sent.path)).toContain(QUOTE_CATALOG);
+    expect(s.find('sheet-add-catalog').exists()).toBe(true);
   });
 
   it('adds up what is typed as it is typed', async () => {
