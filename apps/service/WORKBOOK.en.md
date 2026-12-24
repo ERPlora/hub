@@ -281,7 +281,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SERVICE-F36 | Say later which sale charged a voucher | done (assistant and API); in **Sold vouchers**, not (see "What is left out") |
 
 ### SERVICE-F01 Add a service
-<!-- from WORKBOOK.md sha256:e01664127426 -->
+<!-- from WORKBOOK.md sha256:c8ff097201e7 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Home, Services
@@ -298,8 +298,8 @@ Steps:
    if the duration was not said, the one of the Settings.
 4. Choose the Tax category (they are the ones of Taxes, by their name and their rate; the one of the
    Settings comes chosen if there is one). Without it, tapping **Create service** marks the Tax category
-   with "Fill in this field." and creates nothing. **Create service** cannot be tapped while the
-   business has not yet said its currency, because the price is read in it (without it, "1500" yen would be
+   with "Fill in this field." and creates nothing. **Create service** cannot be tapped while Taxes has no
+   tax category yet (its notice shows) nor while the business has not yet said its currency, because the price is read in it (without it, "1500" yen would be
    saved as 150,000); until then, leaving the price keeps it as typed, without inventing decimals for it or judging it: "¥1500" or "12,50 zł" are not marked red as "This is not an amount", and
    as soon as the currency arrives they are read in it.
    If the currency cannot be read, the window says so ("The business's currency could not be read", with the

@@ -290,8 +290,8 @@ Pasos:
    se dijo la duración, la de los Ajustes.
 4. Elige la Categoría fiscal (son las de Impuestos, por su nombre y su tipo; viene la de los Ajustes
    si hay una). Sin ella, al pulsar **Crear servicio** la Categoría fiscal sale marcada con «Rellena este
-   campo.» y no se crea nada. **Crear servicio** no se puede pulsar mientras el negocio no haya dicho
-   todavía su moneda, porque el precio se lee en ella (sin ella, «1500» yenes se guardaría como 150 000);
+   campo.» y no se crea nada. **Crear servicio** no se puede pulsar si Impuestos aún no tiene ninguna
+   categoría fiscal (sale su aviso) ni mientras el negocio no haya dicho todavía su moneda, porque el precio se lee en ella (sin ella, «1500» yenes se guardaría como 150 000);
    hasta entonces, salir del precio lo deja como se escribió, sin inventarle decimales ni juzgarlo: «¥1500» o «12,50 zł» no salen en rojo como «Esto no es un importe», y en
    cuanto llega la moneda se leen en ella.
    Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
