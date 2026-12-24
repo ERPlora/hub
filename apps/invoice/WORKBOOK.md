@@ -1127,7 +1127,8 @@ Entra: lo que escribe la persona.
 Sale: el emisor, que se copia en cada documento que se emita desde ahora (los ya emitidos no cambian);
 avisa `invoice.issuer.updated`. Con «Inscrito en el ROI» encendido, la factura en pantalla, su A4 (PDF), el tique
 y la cuenta imprimen el NIF con el prefijo del país del emisor («NIF: ESB12345674»), también en las ventas
-nacionales; apagado, el NIF tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriFactu y
+nacionales, y la hoja de un presupuesto y la de una factura nueva lo enseñan igual en el emisor; apagado, el NIF
+tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriFactu y
 el QR siguen siempre con el NIF sin prefijo.
 Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» bajo su campo; un NIF español que no
 es válido, «Ese NIF no es válido.». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
