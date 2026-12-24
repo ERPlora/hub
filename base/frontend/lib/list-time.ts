@@ -2,7 +2,7 @@
 // «Yesterday», or the day and the month, with the year when it is not this year, on the business's clock, so a tablet on
 // another zone does not move a message by a day. The time of day is the library's (`formatTimeOfDay`), the same a time
 // field shows.
-import { formatTimeOfDay } from '@erplora/ui/components';
+import { dayBefore, formatTimeOfDay } from '@erplora/ui/components';
 
 import { todayIn, wallClockIn } from './zone';
 
@@ -17,12 +17,6 @@ export interface ListTimeOptions {
 }
 
 export type DayOptions = Pick<ListTimeOptions, 'locale' | 'timeZone'>;
-
-/** The calendar day before `day` (`YYYY-MM-DD`), month and year boundaries included. */
-function dayBefore(day: string): string {
-  const [year, month, date] = day.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, date - 1)).toISOString().slice(0, 10);
-}
 
 /** The time of day of `instant` on the business's clock, in the reader's language. */
 export function timeOfDay(instant: Date, options: DayOptions): string {

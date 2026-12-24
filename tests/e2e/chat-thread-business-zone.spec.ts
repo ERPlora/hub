@@ -89,6 +89,15 @@ async function hourOf(page: Page, time: Locator): Promise<{ business: string; de
   );
 }
 
+/** `time` shows the business's hour, which on this device is not the device's; answers that hour. */
+async function saysTheBusinessHour(page: Page, time: Locator): Promise<string> {
+  const hour = await hourOf(page, time);
+  expect(hour.deviceZone).toBe(DEVICE);
+  expect(hour.business).not.toBe(hour.device);
+  await expect(time).toHaveText(hour.business);
+  return hour.business;
+}
+
 async function snap(page: Page, name: string, size: (typeof THREE_SIZES)[number]): Promise<void> {
   expect(await horizontalOverflow(page), `${name} at ${size.label}: no sideways scroll`).toBeLessThanOrEqual(0);
   await capture(page, `chat-thread-zone-${name}-${size.label}`);
@@ -108,24 +117,17 @@ for (const size of THREE_SIZES) {
     await expect(row).toBeVisible();
     await row.locator('th').click();
     const time = messagesBy(conversationWindow(page), 'customer').filter({ hasText: QUESTION }).locator('time');
-    const hour = await hourOf(page, time);
-    expect(hour.deviceZone).toBe(DEVICE);
-    expect(hour.business).not.toBe(hour.device);
-    await expect(time).toHaveText(hour.business);
+    const hour = await saysTheBusinessHour(page, time);
     await snap(page, 'conversation', size);
     await saveSessionForTheSweep(page.context());
     await conversationWindow(page).getByTestId('chat-window-close').click();
-    await expect(row).toContainText(hour.business);
+    await expect(row).toContainText(hour);
   });
 
   test(`at ${size.label}: Support says the hour of each message on the business's clock`, async ({ browser }) => {
     const { page } = await teamAt(browser, '/support', size);
     for (const text of [TO_SUPPORT, ANSWER]) {
-      const time = testid(page, 'support-chat-message').filter({ hasText: text }).locator('time');
-      const hour = await hourOf(page, time);
-      expect(hour.deviceZone).toBe(DEVICE);
-      expect(hour.business).not.toBe(hour.device);
-      await expect(time).toHaveText(hour.business);
+      await saysTheBusinessHour(page, testid(page, 'support-chat-message').filter({ hasText: text }).locator('time'));
     }
     await snap(page, 'support', size);
   });
