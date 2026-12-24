@@ -54,7 +54,10 @@ const menu = useTemplateMenu(templates);
 
 const readonly = computed(() => !editable.value);
 const status = computed(() => (quote.value ? quoteStatus(quote.value) : null));
-const title = computed(() => (quote.value ? t('invoice.quotes.detail.title', { number: quote.value.number }) : t('invoice.quotes.form.newTitle')));
+const title = computed(() => {
+  if (quote.value) return t('invoice.quotes.detail.title', { number: quote.value.number });
+  return props.id ? t('invoice.title') : t('invoice.quotes.form.newTitle');
+});
 const open = computed(() => canAdd.value && (quote.value?.status === 'draft' || quote.value?.status === 'pending'));
 const convertible = computed(() => canInvoice.value && (quote.value?.status === 'accepted' || quote.value?.status === 'partially_invoiced'));
 const totals = computed(() =>
