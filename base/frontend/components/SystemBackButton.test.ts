@@ -4,7 +4,7 @@
 // signs out (the component goes); in a browser no button is registered. With the assistant's panel open a press only
 // closes it: the panel is no Ionic overlay, so nothing else would (BASE-F92). The browser's Back does the same on a phone.
 import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
-import { askSystemBack } from '@erplora/ui/shell';
+import { askSystemBack, BACK_LAYER_EVENT } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeMedia } from '../__tests__/fake-media';
@@ -116,6 +116,29 @@ describe('SystemBackButton (the installed app\'s Back button)', () => {
     setOpen(true);
     expect(askSystemBack({ from: 'browser' })).toBe(false);
     expect(state.open).toBe(true);
+  });
+
+  it('a panel open beside the screen that comes to cover it (a phone turned upright) says so to the browser\'s Back', async () => {
+    installAssistant(createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined }));
+    const phone = fakeMedia(false);
+    vi.stubGlobal('matchMedia', phone.matchMedia);
+    await mountBase(SystemBackButton, { path: '/' });
+    const said = vi.fn();
+    window.addEventListener(BACK_LAYER_EVENT, said);
+    const turn = async (upright: boolean) => {
+      phone.change(upright);
+      await flush();
+    };
+
+    await turn(true);
+    await turn(false);
+    expect(said).not.toHaveBeenCalled();
+    useAssistant().setOpen(true);
+    await turn(true);
+    await turn(false);
+    window.removeEventListener(BACK_LAYER_EVENT, said);
+
+    expect(said).toHaveBeenCalledOnce();
   });
 
   it('lets go of the button when it goes (the person signs out)', async () => {

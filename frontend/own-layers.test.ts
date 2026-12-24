@@ -27,6 +27,7 @@ describe('the Back closes every layer a screen draws itself (hub#4096)', () => {
   it('one closed only by the installed app\'s Back, not the browser\'s, is left open', () => {
     const appOnly = 'useSystemBack(open, close, { browser: false })';
     expect(layersBackLeavesOpen({ 'a/Panel.vue': `${appOnly};${PANEL}` })).toEqual(['a/Panel.vue']);
+    expect(layersBackLeavesOpen({ 'a/Panel.vue': `useSystemBack(open, close, {browser:false});${PANEL}` })).toEqual(['a/Panel.vue']);
     expect(layersBackLeavesOpen({ 'a/Panel.vue': PANEL, 'a/Page.vue': `import Panel from './Panel.vue'; ${appOnly}` })).toEqual(['a/Panel.vue']);
   });
 

@@ -10,7 +10,7 @@ import { frontendFiles, HUB_DIR } from './frontend-files';
 const OWN_DIALOG = /<(?!ion-|FormModal\b)[A-Za-z][\w-]*\b(?:"[^"]*"|[^">])*?\srole="(?:alert)?dialog"/;
 const HANDS_IT = /\buseSystemBack\(/;
 /** Handed over for the installed app's Back only. */
-const NOT_THE_BROWSERS = /\bbrowser: false\b/;
+const NOT_THE_BROWSERS = /\bbrowser:\s*false\b/;
 
 const LIBRARY = 'packages/ui/src';
 

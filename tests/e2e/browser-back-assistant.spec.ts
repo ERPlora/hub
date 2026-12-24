@@ -1,6 +1,6 @@
 // flow: BASE-F05, BASE-F92 — the browser's Back (Chrome's on a phone) with the assistant's panel open. On a phone the
 // panel covers the screen: Back closes it and the screen under it stays, also on the first page of a visit and after a
-// reload that finds it open; the next press is the usual one. On a tablet or a computer it sits beside the screen, and
+// reload that finds it open or once a phone on its side is turned upright; the next press is the usual one. On a tablet or a computer it sits beside the screen, and
 // Back changes the screen with the panel open. The installed app's Back is in fix-back-closes-assistant.spec.ts.
 import { expect, type Page, test } from '@playwright/test';
 
@@ -18,6 +18,8 @@ const PRODUCTS = '/inventory/products';
 /** The page the visit comes from, no page of the Hub: a press that leaves the Hub lands on it. */
 const BEFORE = 'about:blank';
 const [DESK, TABLET, PHONE] = FLEET_SIZES;
+/** A phone on its side, wide enough for the panel to sit beside the screen. */
+const ON_ITS_SIDE = { width: 844, height: 390 };
 
 appsOnForTheFile(['customer', 'inventory']);
 ownerSignedInForTheFile();
@@ -67,6 +69,22 @@ test.describe('on a phone', () => {
     await openPanel(page);
     await page.reload();
     await expect(panel(page)).toBeVisible();
+    await backClosesThePanel(page);
+
+    await browserBack(page);
+    await expect(page).toHaveURL(BEFORE);
+  });
+
+  test('BASE-F92: opened beside the first page with the phone on its side, turned upright, Back closes the panel', async ({ page }) => {
+    await login(page, A);
+    await page.setViewportSize(ON_ITS_SIDE);
+    await page.goto(BEFORE);
+    await page.goto(`${A}${PRODUCTS}`);
+    await openPanel(page);
+    await untilStill(page);
+
+    await page.setViewportSize(PHONE);
+    await captureStill(page, 'HUB-4096-ASSISTANT-TURNED-375x667');
     await backClosesThePanel(page);
 
     await browserBack(page);

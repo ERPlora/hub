@@ -7,9 +7,9 @@
 // closes the panel only on a phone, where it covers the screen: on a wider one it sits beside the screen as it changes.
 // It paints nothing.
 import { useAssistant } from '@erplora/ui/components';
-import { useShellConfig, useSystemBack } from '@erplora/ui/shell';
+import { BACK_LAYER_EVENT, useShellConfig, useSystemBack } from '@erplora/ui/shell';
 import { useIonRouter } from '@ionic/vue';
-import { onBeforeUnmount, onMounted } from 'vue';
+import { onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useMediaQuery } from '../lib/media-query';
@@ -27,6 +27,11 @@ useSystemBack(
   () => assistant.setOpen(false),
   { browser: panelCoversScreen },
 );
+
+// Opened beside the screen, the panel did not count for the browser's Back; it does once the phone is turned upright.
+watch(panelCoversScreen, (covers) => {
+  if (covers && assistant.state.open) window.dispatchEvent(new CustomEvent(BACK_LAYER_EVENT));
+});
 
 let release: (() => void) | null = null;
 let gone = false;
