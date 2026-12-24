@@ -241,6 +241,25 @@ describe('SeriesFormModal: editing', () => {
     expect(s.inDoc('invoice-series-form-submit')?.textContent?.trim()).toBe('Save');
   });
 
+  it('«Next number» follows the next number and the format typed, as the server writes it without using it', async () => {
+    const evt: SeriesOut = { ...SERIES, code: 'EVT', prefix: 'EV', format: '{prefix}/{year}/{seq:04d}', current_number: 119, next_number: 'EV/2026/0120' };
+    const s = await setup(evt);
+    await s.live();
+    const line = () => s.inDoc('invoice-series-preview')?.textContent?.trim();
+    expect(line()).toBe('Next number: EV/2026/0120');
+    await ionValue(s.field('next-number'), '125', 'ionInput');
+    await ionValue(s.field('format'), '{prefix}-{year}-{seq:04d}');
+    expect(s.params('invoice.series.preview')).toEqual([{ series_id: 's1', prefix: 'EV', format: '{prefix}-{year}-{seq:04d}', next_number: 125 }]);
+    await s.reopen();
+    await s.result('invoice.series.preview', { series_id: 's1', code: 'EVT', year: 2026, next_sequence: 125, next_number: 'EV-2026-0125', format_locked: false });
+    expect(line()).toBe('Next number: EV-2026-0125');
+  });
+
+  it('a new series asks the server for no next number: it has none until it is created', async () => {
+    const s = await setup();
+    expect([s.params('invoice.series.preview'), s.inDoc('invoice-series-preview')]).toEqual([[], null]);
+  });
+
   it('once it numbered a document, prefix, format and next number are locked and it says why', async () => {
     const s = await setup({ ...SERIES, current_number: 3, format_locked: true, next_number: 'FACT-2026-000004' });
     expect(['prefix', 'format', 'next-number'].map((key) => prop(s.field(key), 'disabled'))).toEqual([true, true, true]);

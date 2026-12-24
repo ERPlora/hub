@@ -11,6 +11,7 @@ from apps.invoice import fiscal
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.queries.series import born_series
 from apps.invoice.services.writes import actor
+from base.interpolated import Interpolated
 
 SERIES_NOT_FOUND = _("This numbering series does not exist.")
 
@@ -50,7 +51,7 @@ def _take_number(series: InvoiceSeries) -> tuple[int, str]:
     )
     if Invoice.objects.filter(series_code=series.code, number=number).exists():
         raise Conflict(
-            str(NUMBER_TAKEN) % {"number": number, "code": series.code},
+            Interpolated(NUMBER_TAKEN, number=number, code=series.code),
             code="invoice.number_taken",
         )
     return sequence, number

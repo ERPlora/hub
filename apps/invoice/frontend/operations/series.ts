@@ -57,6 +57,14 @@ export interface SeriesPeekIn {
   year?: number;
 }
 
+/** What the edit window of a series has typed, for the number it would give before it is saved. */
+export interface SeriesPreviewIn {
+  series_id: string;
+  prefix: string;
+  format: string;
+  next_number: number;
+}
+
 /** One series as the Series screen shows it, and how it is named outside it. */
 export interface SeriesDetailOut extends SeriesOut {
   /** In the reader's language: «FACT · 2026 · Invoices». */
@@ -77,6 +85,7 @@ declare module '@erplora/ui/sdk' {
     'invoice.series.list': { input: SeriesListIn; output: Page<SeriesOut> };
     'invoice.series.peek_next': { input: SeriesPeekIn; output: SeriesPeekOut };
     'invoice.series.get': { input: SeriesPeekIn; output: SeriesDetailOut };
+    'invoice.series.preview': { input: SeriesPreviewIn; output: SeriesPeekOut };
     'invoice.series.create': { input: SeriesCreateIn; output: SeriesOut };
     'invoice.series.update': { input: SeriesUpdateIn; output: SeriesOut };
   }

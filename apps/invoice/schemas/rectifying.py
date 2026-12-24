@@ -85,10 +85,10 @@ class PreviewLineOut(Schema):
 
 
 class RectificationPreviewOut(WithholdingOut):
-    """The rectifying invoice that rectifying would issue now, before it is issued: nothing is written.
-    ``invoice.invoice.rectify`` shows its type, next number and amounts on the card the assistant asks to confirm it
-    with: their titles are the names the Invoicing screens give them, its type a closed list said by its name, and an
-    amount says «in cents» to be shown as money."""
+    """The rectifying invoice that rectifying would issue now, before it is issued: nothing is written."""
+
+    # The card that confirms ``invoice.invoice.rectify`` shows its type, next number and amounts by their titles, the
+    # names the Invoicing screens give them.
 
     original: RectifiedOut = Field(description="The invoice it rectifies.")
     invoice_type: InvoiceTypeCode = Field(
@@ -100,8 +100,7 @@ class RectificationPreviewOut(WithholdingOut):
     next_number: str = Field(
         title=NEXT_NUMBER,
         description="The number it would carry if issued now: the series' next one, NOT reserved — it is taken only "
-        "when the rectification is issued, so another one issued before takes it. Say it as the next number, never as "
-        "its own."
+        "when the rectification is issued, so another one issued before takes it."
     )
     issue_date: dt.date = Field(description="Its date: today, the day it is issued.")
     whole: bool = Field(

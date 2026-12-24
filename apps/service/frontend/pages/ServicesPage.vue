@@ -117,7 +117,8 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     sortable: true,
     priority: 2,
     align: 'right',
-    minWidth: '5rem',
+    // Stays beside the name on a 360 px phone; the price itself is never cut.
+    minWidth: '4.5rem',
     format: (_, row) => formatMoney(row.price, locale.value, money.value),
     filter: { type: 'range' },
   },

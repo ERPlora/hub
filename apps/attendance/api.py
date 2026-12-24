@@ -30,12 +30,20 @@ router = Router(tags=["attendance"])
 # Working days
 
 
-@bind(router, "attendance.record.current", "/attendance/current")
+@bind(
+    router, "attendance.record.current", "/attendance/current",
+    description="The caller's working day today: their staff record, whether they are clocked in or on a break and "
+    "since when, today's worked and break time and their last ten days.",
+)
 async def record_current(request):
     return await run_operation(request, queries.records.current)
 
 
-@bind(router, "attendance.record.list", "/attendance/records")
+@bind(
+    router, "attendance.record.list", "/attendance/records",
+    description="Lists working days (clock-in, clock-out, breaks, worked time, status) with filters by person (id or "
+    "name), dates and status, and «mine» for the caller's; an employee only sees their own.",
+)
 async def record_list(request, params: Query[RecordListIn]):
     return await run_operation(request, queries.records.list_records, params)
 
@@ -101,7 +109,11 @@ async def person_list(request, params: Query[PersonListIn]):
     return await run_operation(request, queries.person_filter.list_people, params)
 
 
-@bind(router, "attendance.person.detail", "/attendance/people/detail")
+@bind(
+    router, "attendance.person.detail", "/attendance/people/detail",
+    description="One person of the time clock by id, as its filter of people names them: their name and the staff "
+    "record's status. Whoever clocks reads their own; whoever sees the team, clocks others or corrects days, anyone's.",
+)
 async def person_detail(request, params: Query[PersonRefIn]):
     return await run_operation(request, queries.person_filter.person_detail, params)
 
