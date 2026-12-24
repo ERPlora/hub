@@ -99,7 +99,9 @@
       "numberPlaceholder": "Auto-numbered",
       "addTable": "Add table",
       "zoneError": "Could not create the zone",
-      "tableError": "Could not create the table"
+      "tableError": "Could not create the table",
+      "zoneMissing": "Type the name of the zone.",
+      "zoneFirst": "Add a zone first: every table is in one."
     },
     "form": {
       "titleEdit": "Edit table",

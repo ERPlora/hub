@@ -208,7 +208,27 @@ describe('PreviewPage', () => {
     expect([picked(day), day.value, day.readonly]).toEqual(['2030-03-05', '03/05/2030', true]);
     expect(s.wrapper.getComponent(DateField).props('required')).toBeFalsy();
     await pick(day, '');
-    expect([s.el('time-10:00'), (s.el('book') as (HTMLElement & { disabled?: boolean }) | null)?.disabled]).toEqual([null, true]);
+    expect([s.el('time-10:00'), (s.el('book') as (HTMLElement & { disabled?: boolean }) | null)?.disabled]).toEqual([null, false]);
+  });
+
+  it('«Book» stays on: pressed too soon it books nothing and says what is missing, each until it is given', async () => {
+    const s = await setup({}, { ...ROUTES, '/api/online_booking/public/page': [200, { ...PAGE, require_email: true }] });
+    await click(s.el('book'));
+    expect(s.el('form-error')?.textContent?.trim()).toBe('Choose a service.');
+    expect([s.says('name'), s.says('phone'), s.says('email')]).toEqual(['Write your name.', 'Write your mobile.', 'Write your email.']);
+    expect(s.marked('name')).toBe(true);
+    await ionChecked(s.el('service-v1'), true);
+    expect(s.el('form-error')?.textContent?.trim()).toBe('Choose a day and a free time.');
+    await ionValue(s.el('name'), 'Marta', 'ionInput');
+    expect([s.says('name'), s.says('phone')]).toEqual(['', 'Write your mobile.']);
+    await ionValue(s.el('phone'), '612345678', 'ionInput');
+    await ionValue(s.el('email'), 'marta@example.com', 'ionInput');
+    await click(s.el('book'));
+    expect(s.el('form-error')?.textContent?.trim()).toBe('Choose a day and a free time.');
+    await pick(s.el('day'), '2030-03-05');
+    await settle();
+    await click(s.el('time-10:00'));
+    expect([s.notice(), s.el('booked')]).toEqual([false, null]);
   });
 
   it('books with the time, the name and the mobile, and shows the number, the message and the link', async () => {

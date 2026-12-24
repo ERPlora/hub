@@ -103,8 +103,6 @@
       "sku": "SKU",
       "skuIdentity": "The SKU is the product's identity: it is not edited",
       "skuAuto": "Leave it empty to number it automatically (10000, 10001…).",
-      "needsName": "Enter the name to continue.",
-      "needsTax": "Choose the tax category to continue.",
       "price": "Price",
       "cost": "Cost",
       "costIn": "Cost ({currency})",
@@ -143,14 +141,10 @@
       "countQty": "Counted stock",
       "countReason": "Reason (required)",
       "countSubmit": "Apply count",
-      "countNeedsQty": "Enter the counted stock to continue.",
-      "countNeedsReason": "A reason is required to apply the count.",
       "writeOffTitle": "Write-off — {name}",
       "writeOffQty": "Quantity written off",
       "writeOffReason": "Reason: waste, breakage, own consumption… (required)",
-      "writeOffSubmit": "Write off",
-      "writeOffNeedsQty": "Enter the quantity written off to continue.",
-      "writeOffNeedsReason": "A reason is required to write off stock."
+      "writeOffSubmit": "Write off"
     },
     "import": {
       "previewTitle": "Check the import",

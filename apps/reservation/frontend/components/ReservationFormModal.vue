@@ -9,7 +9,7 @@
 // one); once seated, completed, cancelled or not shown, only its notes change, as the server says — and a
 // cancelled one says why on top (F09, F13). A phone or an email that came without it (null: to whoever does not see the
 // customers' contact details) is neither shown nor sent, so saving keeps it; a card picked so books with the card's.
-import { Combo, type ComboOption, ConfirmDialog, DateField, DecimalInput, FormModal, InlineFeedback, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
+import { Combo, type ComboOption, ConfirmDialog, DateField, DecimalInput, FormModal, InlineFeedback, isoTime, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -68,7 +68,6 @@ const partySize = computed(() => serverWhole(party.value) as number | null);
 const minutes = computed(() => serverWhole(duration.value) as number | null);
 /** The party as a count of guests, for the table's seats; none while it is no whole number. */
 const guests = computed(() => (typeof partySize.value === 'number' ? partySize.value : null));
-const ready = computed(() => (!!customer.value || !!name.value.trim()) && !!date.value && !!time.value && !!partySize.value);
 const title = computed(() => (editing.value ? t('reservation.form.titleEdit') : t('reservation.form.titleNew')));
 const small = computed(() => {
   const chosen = table.value;
@@ -235,7 +234,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
     :submit-label="editing ? $t('reservation.form.submitEdit') : $t('reservation.form.submitNew')"
     :pending="pending"
     :error="failure"
-    :submit-disabled="!ready"
+    :missing="missingOf({ guest_name: !!customer || name, date, time, party_size: partySize })"
     @submit="save()"
   >
     <template #default="{ fieldErrors }">

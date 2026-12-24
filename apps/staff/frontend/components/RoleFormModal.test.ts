@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { RoleOut } from '../operations/roles';
 import { click, ionChecked, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import RoleFormModal from './RoleFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; placeholder?: string; errorText?: string; disabled?: boolean };
@@ -35,7 +36,7 @@ describe('RoleFormModal: New', () => {
     ]);
     expect(s.field('order')).toBeNull();
     expect(s.field('is_active')).toBeNull();
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['name']);
   });
 
   it('sends staff.role.create with what was typed, trimmed, and closes', async () => {

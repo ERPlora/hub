@@ -338,7 +338,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | TABLE-F34 | See which tables have asked for the bill | done |
 
 ### TABLE-F01 Create and order the zones of the room
-<!-- from WORKBOOK.md sha256:36821e62de43 -->
+<!-- from WORKBOOK.md sha256:a07699949493 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Zones; assistant
@@ -355,14 +355,14 @@ Steps:
    ("with the description…").
 In: the name, the description, the colour and the order.
 Out: the zone (announces: `table.zone.created`).
-If it fails: without a name, the button does not turn on. A name another zone already has: "There is
+If it fails: without a name, the button marks the field and creates nothing. A name another zone already has: "There is
 already a zone with that name.". The reason of a field shows under it and goes away as soon as that field
 is corrected. An employee does not see the "+"; if they ask for it through the API, it is refused for lack
 of permission.
 Involved: TABLE-F06, TABLE-F09
 
 ### TABLE-F02 Add tables
-<!-- from WORKBOOK.md sha256:02193fae837d -->
+<!-- from WORKBOOK.md sha256:11d5b44399a3 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Home, Floor plan (Edit plan), Tables; assistant
@@ -374,7 +374,7 @@ Steps:
 2. In **Floor plan → Edit plan**, choose the zone and tap "+".
 3. In "Table number" type the number or name (S1, Terrace A) or leave it empty: "Auto-numbered", with
    the first free number of that zone.
-4. Tap "Add table" (off while there is no zone).
+4. Tap "Add table" (with no zone, the window says to add one first).
 5. The table appears in the zone, in the first free spot, square, for 4 and Available.
 6. Another way: in **Tables → Tables**, "+" with Number, Capacity, Width and Height (empty, "Standard":
    the usual table, 72 × 72) and Zone and "Add table"; it is also born in the first free spot of its
