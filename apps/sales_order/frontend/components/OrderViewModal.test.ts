@@ -52,7 +52,7 @@ describe('OrderViewModal (SALES_ORDER-F09)', () => {
   it('says one paid on the spot is paid, and the kilos of a line sold by weight', async () => {
     const loin = lineOut({ id: 'l2', product_id: 'p17', name: 'Lomo de cerdo caja', unit: 'kg', boxes: 2, weighed: true, box_weight: '5.000', kilos: '10.350', unit_price: 810, amount: 8384 });
     const s = await setup(orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000872', payment: 'cash', payment_status: 'paid', lines: [loin] }));
-    expect(s.meta()).toContain('Cobro: Cobrada');
+    expect(s.meta().slice(4)).toEqual(['Factura: FACT-2026-000872', 'Cobro: Cobrada']);
     expect(s.line()).toBe('Lomo de cerdo caja 10,35 kg · 8,10 €/kg | 2 | 83,84 €');
   });
 });
