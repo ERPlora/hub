@@ -8,6 +8,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
 import { unsetFields } from '../../apps/flow/frontend/lib/twins';
@@ -90,7 +91,7 @@ for (const size of SIZES) {
       await editor.locator(`[data-testid="${pin}-customer-insert"]`).click();
       await page.locator('[data-testid="flow-picker-steps.s1.id"]').click();
       const byId = editor.locator(`[data-testid="${pin}-customer_id"]`);
-      await expect(byId.locator(`[data-testid="${pin}-customer_id-label"]`)).toHaveText('Anular una cita › Cliente');
+      await expect(byId.locator(`[data-testid="${pin}-customer_id-label"]`)).toHaveText('Anular una cita › Cliente · obligatorio');
       await expect(byId.locator(`[data-testid="${pin}-customer_id-pill-1"]`)).toBeVisible();
       expect(await pinnable(page)).not.toContain('Cliente Anular una cita');
       await page.keyboard.press('Escape');
@@ -101,8 +102,9 @@ for (const size of SIZES) {
       await byId.locator(`[data-testid="${pin}-customer_id-unpill-1"]`).click();
       const byWords = editor.locator(`[data-testid="${pin}-customer"]`);
       await byWords.locator(`[data-testid="${pin}-customer-text-0"]`).fill('Ana');
-      await expect(byWords.locator(`[data-testid="${pin}-customer-label"]`)).toHaveText('Anular una cita › Cliente');
+      await expect(byWords.locator(`[data-testid="${pin}-customer-label"]`)).toHaveText('Anular una cita › Cliente · obligatorio');
       await expect(editor.locator(`[data-testid="${pin}-customer_id"]`)).toHaveCount(0);
+      await saveSessionForTheSweep(context);
     });
   });
 }
