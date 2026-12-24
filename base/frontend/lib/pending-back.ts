@@ -4,6 +4,8 @@
 // lets go (`release`).
 import type { RouterHistory } from 'vue-router';
 
+import type { QuietSteps } from './quiet-steps';
+
 export interface PendingBack {
   /** The router was told of this step. */
   told: (move: { delta: number }) => void;
@@ -18,23 +20,9 @@ export interface PendingBack {
   ended: (address: string) => void;
 }
 
-/** `current` is the address of the screen on view; `go` moves the history. */
-export function createPendingBack(history: RouterHistory, current: () => string, go: RouterHistory['go']): PendingBack {
+/** `current` is the address of the screen on view. */
+export function createPendingBack(history: RouterHistory, current: () => string, steps: QuietSteps): PendingBack {
   let step: { to: string; delta: number; back?: Promise<void> } | null = null;
-
-  /** A step nobody hears of; the browser takes it a moment later, the history in memory at once. */
-  function moved(delta: number): Promise<void> {
-    const from = history.location;
-    return new Promise((resolve) => {
-      const done = () => {
-        window.removeEventListener('popstate', done);
-        resolve();
-      };
-      window.addEventListener('popstate', done);
-      go(delta, false);
-      if (history.location !== from) done();
-    });
-  }
 
   return {
     told: ({ delta }) => {
@@ -42,7 +30,7 @@ export function createPendingBack(history: RouterHistory, current: () => string,
     },
     waiting: () => step !== null && (step.back !== undefined || history.location !== current()),
     hold() {
-      if (step) step.back ??= moved(-step.delta);
+      if (step) step.back ??= steps.take(-step.delta);
     },
     held: () => step?.back !== undefined,
     async release() {
@@ -50,7 +38,7 @@ export function createPendingBack(history: RouterHistory, current: () => string,
       if (!released?.back) return;
       await released.back;
       released.back = undefined;
-      await moved(released.delta);
+      await steps.take(released.delta);
     },
     ended(address) {
       if (step?.to === address) step = null;

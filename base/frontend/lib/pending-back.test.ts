@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { RouterHistory } from 'vue-router';
 
 import { createPendingBack, type PendingBack } from './pending-back';
+import { createQuietSteps } from './quiet-steps';
 
 const [LIST, SHEET] = ['/list', '/sheet'];
 
@@ -32,7 +33,8 @@ describe('a step the router is still deciding on', () => {
   let pending: PendingBack;
   beforeEach(() => {
     history = new SlowHistory();
-    pending = createPendingBack(history as unknown as RouterHistory, () => SHEET, history.go);
+    const asRouter = history as unknown as RouterHistory;
+    pending = createPendingBack(asRouter, () => SHEET, createQuietSteps(asRouter, history.go));
     history.press(-1);
     pending.told({ delta: -1 });
   });

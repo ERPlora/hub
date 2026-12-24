@@ -21,6 +21,7 @@ import type { Router, RouterHistory } from 'vue-router';
 import { createBackStep } from './back-step';
 import { gateOf } from './history-gate';
 import { createPendingBack } from './pending-back';
+import { createQuietSteps } from './quiet-steps';
 import { type BackOutcome, closeShownMenu, closeTopOverlay, IONIC_OVERLAYS } from './system-back';
 
 /** Ionic's events on every overlay as it starts closing, and as it opens again (an inline one is reused). */
@@ -65,14 +66,27 @@ function watchOpenings(doc: Document, opened: () => void): () => void {
 }
 
 /** Tells the steps the page asks the history for from the ones the browser's buttons take: only the page calls `go`.
- *  A silent step is the router putting back one it turned down, which `alreadyBack` says is put back already. */
-function watchOwnSteps(history: RouterHistory, alreadyBack: () => boolean): { take: () => boolean; stop: () => void } {
+ *  One waits for the step on its way (`landed`). A silent one is the router putting back a step it turned down, which
+ *  `alreadyBack` says is put back already. */
+function watchOwnSteps(
+  history: RouterHistory,
+  landed: () => Promise<void> | null,
+  alreadyBack: () => boolean,
+): { take: () => boolean; stop: () => void } {
   const { go } = history;
   let asked = false;
+  const ask = (delta: number) => {
+    asked = true;
+    go.call(history, delta);
+  };
   history.go = (delta, triggerListeners) => {
-    if (triggerListeners !== false) asked = true;
-    else if (alreadyBack()) return;
-    go.call(history, delta, triggerListeners);
+    if (triggerListeners === false) {
+      if (!alreadyBack()) go.call(history, delta, false);
+      return;
+    }
+    const onItsWay = landed();
+    if (onItsWay) void onItsWay.then(() => ask(delta));
+    else ask(delta);
   };
   return {
     take: () => {
@@ -103,13 +117,13 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
   const watch = watchLeavingOverlays(doc);
   const closeTop = opts.closeTop ?? (() => closeTopOverlay(doc, (overlay) => !watch.leaving(overlay)));
   const step = createBackStep(history);
-  const move: RouterHistory['go'] = history.go.bind(history);
-  const pending = createPendingBack(history, () => router.currentRoute.value.fullPath, move);
+  const quiet = createQuietSteps(history, history.go.bind(history));
+  const pending = createPendingBack(history, () => router.currentRoute.value.fullPath, quiet);
   // What opens while the router decides on a step is a question about it, and the history is on the page under it: the
   // page's own step has no place there.
   const stopWatchingOpenings = watchOpenings(doc, () => (pending.waiting() ? pending.hold() : step.add()));
 
-  const ownSteps = watchOwnSteps(history, pending.held);
+  const ownSteps = watchOwnSteps(history, quiet.landed, pending.held);
   const closesSomething = () => closeTop() !== 'none' || closeShownMenu(doc) !== 'none' || askSystemBack({ from: 'browser' });
 
   let stepUndone = false;
@@ -118,7 +132,7 @@ export function installBrowserBack(router: Router, opts: BrowserBackOptions = {}
     const byPerson = !ownSteps.take() && info.delta < 0;
     // One question at a time: a Back while it waits closes it, or finds it closing.
     if (byPerson && (closesSomething() || pending.held())) {
-      move(-info.delta, false);
+      void quiet.take(-info.delta);
       return false;
     }
     stepUndone = step.undone(info);
