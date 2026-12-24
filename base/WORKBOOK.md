@@ -1534,7 +1534,8 @@ Pasos:
      de esta pantalla: sigue sola.», y luego «Vaciando: Inventario, Clientes…». Mientras tanto no se ofrece otro: «Se
      está restableciendo el negocio: espera a que termine.».
   6. Sale «Negocio restablecido:» con una línea por sección («Inventario — 85 filas borradas») y «Se guarda una copia
-     completa de los datos de antes en «Copias».», y la lista se recalcula.
+     completa de los datos de antes en «Copias».», y la lista se recalcula. Sale solo si acaba con la pestaña abierta: al
+     volver a abrirla ya no sale, y queda su copia, con su fecha, en «Copias de los datos».
   7. Abajo, «Copias de los datos»: una fila por copia, con por qué se hizo («Antes de restablecer» o «Al eliminar el
      negocio»), su fecha, lo que ocupa y «Descargar». Sin ninguna: «Todavía no hay copias: se hace una antes de cada
      restablecimiento.». Una copia guarda 90 días todos los datos del negocio tal como estaban: se descarga para
@@ -1545,9 +1546,9 @@ Sale: una copia de todos los datos del negocio, guardada 90 días, y después el
 (`base.hub.data_reset`).
 Si falla: el motivo sale en la ventana, que no se cierra: un nombre que no es el del negocio, «El nombre no
 coincide.». Si la copia no se puede hacer, no se vacía nada: «No se ha vaciado nada», con «No se ha podido hacer la
-copia de los datos, así que no se ha vaciado nada.» y «Volver a intentarlo», con las mismas secciones. Si lo que falla
-es vaciar, la copia se guarda: «No se han podido vaciar las secciones, así que no se ha quitado nada. La copia de los
-datos de antes se guarda.». Quien no administra el negocio lee «Solo un administrador puede deshacer importaciones o
+copia de los datos, así que no se ha vaciado nada.» y «Volver a intentarlo», con las mismas secciones; sale con la fecha
+y la hora del intento y se queda hasta que se pide otro. Si lo que falla es vaciar, la copia se guarda: «No se han podido
+vaciar las secciones, así que no se ha quitado nada. La copia de los datos de antes se guarda.». Quien no administra el negocio lee «Solo un administrador puede deshacer importaciones o
 restablecer el negocio.». Un administrador deshace importaciones, pero en lugar de «Restablecer el negocio»
 y «Copias de los datos» lee «Solo el propietario del negocio puede restablecerlo o descargar las copias de sus datos.»:
 restablecer, ver las copias y descargarlas es solo del propietario, también por la API y desde el asistente, que le

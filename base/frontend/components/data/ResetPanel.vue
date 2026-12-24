@@ -95,19 +95,26 @@ const progress = computed<ResetProgress | null>(() =>
 );
 const busy = computed(() => progress.value?.state === 'copying' || progress.value?.state === 'emptying');
 const sectionNames = computed(() => (progress.value?.sections ?? []).map((section) => section.label).join(', '));
-const reset = computed(() => (progress.value?.state === 'done' ? removalLines(progress.value.removed) : []));
+// When the last reset had ended as this visit began: the server keeps it for good, and only one that ends now is news.
+const endedBefore = ref<string | null>();
+const justDone = (last: ResetProgress | null | undefined): boolean =>
+  last?.state === 'done' && last.finished_at !== endedBefore.value;
+const reset = computed(() => (progress.value && justDone(progress.value) ? removalLines(progress.value.removed) : []));
 const FAILURES = ['dumps_unavailable', 'dump_failed', 'emptying_failed', 'hub_not_ready'];
 const failure = computed(() => {
   const error = progress.value?.state === 'failed' ? progress.value.error : '';
-  return t(`base.data.reset.failed.${FAILURES.includes(error) ? error : 'dump_failed'}`);
+  const why = t(`base.data.reset.failed.${FAILURES.includes(error) ? error : 'dump_failed'}`);
+  // It stays until another reset is asked, so it says when it was.
+  return progress.value?.finished_at ? `${when(progress.value.finished_at)} · ${why}` : why;
 });
 
 watch(
   () => copies?.data.value,
   (now, before) => {
     if (now !== before) asked.value = null;
+    if (now && endedBefore.value === undefined) endedBefore.value = now.reset?.finished_at ?? null;
     // Done: what each section has now.
-    if (now?.reset?.state === 'done' && before !== undefined && before.reset?.state !== 'done') void readPlan();
+    if (justDone(now?.reset) && now?.reset?.finished_at !== before?.reset?.finished_at) void readPlan();
   },
 );
 
