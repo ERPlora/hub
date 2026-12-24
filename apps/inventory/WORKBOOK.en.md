@@ -600,7 +600,7 @@ A product without a category is sold all the same: it shows under "All".
 Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Import products from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:e68c3b862cbb -->
+<!-- from WORKBOOK.md sha256:c548beff2465 -->
 Status: done
 Actor: administrator, manager
 Screen: Import products
@@ -626,7 +626,8 @@ Steps:
 7. When it ends, "Import result": "Rows", "Created", "Skipped (already existed)", "Failed", a line per
    failure and "Copy report".
 In: the file; the tax categories, their names (the translated ones too) and the learnt texts, from
-Taxes; the units.
+Taxes; the units, by their code (`kg`) or by the name the app shows in Spanish or English, with or without accents
+("Kilogram (kg)").
 Out: an active "Physical" product per ready row, which follows the business's stock control and carries
 no till categories; Inventory tells of each new product. Through the assistant or the API, a row can also say that it
 is a "Service" and which quantity and unit its price refers to (INVENTORY-F26). The stock each row brings stays in
