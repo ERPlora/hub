@@ -66,7 +66,7 @@ Here the official specification prevails over the market:
   pre-bill carry no series number.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:b0933a4561f4 -->
+<!-- from WORKBOOK.md sha256:44ffaf891eae -->
 
 - Turning Invoicing on also turns on **Taxes** and **Customers** (it requires them). **Sales & POS** does not: a
   business that only makes quotes and invoices by hand does not carry the POS or the cash drawer. The other way
@@ -88,7 +88,8 @@ Here the official specification prevails over the market:
 - The series are created by themselves the first time they are used in the year: "TICKET" (receipts, F2),
   "FACT" (full and replacing invoices, F1 and F3) and "RECT" (rectifying invoices, R1–R5), with the code
   as prefix (`TICKET-2026-000001`). The one of a new year inherits the name, the prefix and the format of
-  the previous year's one with the same code. The sale **always** numbers in those three; a series with
+  the previous year's one with the same code, and the one of a year before the series was created (a manual invoice
+  of December in a series created in January), those of its first year. The sale **always** numbers in those three; a series with
   another code is for invoices made by hand (INVOICE-F12). While the business has no series, Home
   recommends reviewing them with the step "Your invoice numbering" (INVOICE-F14).
 
@@ -559,7 +560,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:94ae6d12cafe -->
+<!-- from WORKBOOK.md sha256:12de9cbf40db -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -567,7 +568,8 @@ Steps:
 1. In **Invoices**, tap **+**: the sheet of a new invoice opens, the invoice itself as it will come out on paper.
 2. At the top, under the number, choose the "Series": each series that issues invoices, F1, or receipts, F2, appears once,
    with the name of its latest year and while that row is active, even if the new year has not opened it yet (it opens
-   by itself with its first invoice, with the name, type and format of last year's); "FACT" and "TICKET" appear even if
+   by itself with its first invoice, with the name, type and format of last year's, or of its first year's if the date
+   is before it was created); "FACT" and "TICKET" appear even if
    the business does not have them yet. It starts at the year's default one or at "FACT". The sheet is headed "Invoice"
    in an invoice series and "Simplified invoice" in a receipt series.
 3. Leave the "Date" on today or choose an earlier day (it is also the operation date), and set the "Due date" if the
@@ -622,8 +624,8 @@ address."; a half-written item, "Write its description, quantity, price and rate
 one item." under the table. A blank item, with neither a description nor a price, does not count: issuing takes it
 off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
 field: "That tax ID is not valid.", "Line 2: the price is not an amount…", a line with a price that comes to 0.00, a
-series that is inactive, does not issue invoices or belongs to another year than the date ("That series numbers another
-year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
+series that is inactive, does not issue invoices or, asked for by its id in the API, belongs to another year than the
+date ("That series numbers another year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
 ("An invoice cannot be dated before the last one of its series, which is of 11/24/2026."), a due date before the date
 ("The due date cannot be before the invoice's date."), an IBAN that is not valid ("That IBAN is not valid."), a
 withholding on a receipt, asked for through the API or the assistant ("A receipt carries no IRPF withholding: issue an
@@ -858,15 +860,16 @@ original is rectified.
 Involved: SALE-F31, SALE-F28
 
 ### INVOICE-F11 Number each document in its series and its year
-<!-- from WORKBOOK.md sha256:87f39aa36111 -->
+<!-- from WORKBOOK.md sha256:4cce434ea30f -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. Every time a document is issued (receipt, invoice, replacing or rectifying invoice), Invoicing takes the
    series of its code and of the year of its date (the business day or, in a manual invoice, the one chosen); if it
-   does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the previous year's one with
-   that code (or, the first time, with the code as prefix).
+   does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the
+   previous year's one with that code, or from the series' first year's if the date is before it (or, the first time,
+   with the code as prefix).
 2. It raises that series' counter by one and writes the number with the series' format (without format,
    `TICKET-2026-000001`) in the same operation that saves the document. A series without a prefix of its own numbers
    with its code: a number never starts with the hyphen ("-2026-000001").
@@ -882,7 +885,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:c99275cee56c -->
+<!-- from WORKBOOK.md sha256:c19a6cc1ebb5 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -912,7 +915,8 @@ the widest sequence would go over 60 characters, "The numbers of this series wou
 under the prefix or the format; numbers another series already gives that year (the same prefix with the same
 format, even if the sequence has other digits), "The TIENDA series already numbers like this (F-2026-000001): choose
 another prefix or another format." under the prefix or the format, also when that series has not been born that year
-yet (TICKET, FACT and RECT are born with their code as prefix; another, with its previous year's); a code that already
+yet (TICKET, FACT and RECT are born with their code as prefix; another, with its previous year's or, in a year before
+it was created, with its first year's); a code that already
 exists that year, "There is already a series with
 that code that year.". Each refused field, the invoice type too, is marked red with its message under it
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is

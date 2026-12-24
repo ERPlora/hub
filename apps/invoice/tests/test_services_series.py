@@ -273,16 +273,20 @@ def test_a_series_is_not_changed_to_the_numbers_another_series_of_its_year_gives
 
 
 def test_a_series_that_will_be_born_that_year_numbers_like_it_already(db):
-    """The till's series are born with their code as prefix on their first sale; a series of the business continues in
-    the next year with what it had: their numbers are taken before they are born."""
+    """The till's series are born with their code as prefix on their first sale; a series of the business is born in
+    another year with what it had, also in a year before it was created: their numbers are taken before they are born."""
     run("invoice.series.create", {"code": "OBRAS", "invoice_type": "F1", "year": 2026, "prefix": "O"})
-    for code, prefix, number in (("FACT", "FACT", "FACT-2027-000001"), ("OBRAS", "O", "O-2027-000001")):
+    cases = (
+        (2027, "FACT", "FACT", "FACT-2027-000001"),
+        (2027, "OBRAS", "O", "O-2027-000001"),
+        (2025, "OBRAS", "O", "O-2025-000001"),
+    )
+    for year, code, prefix, number in cases:
         refused = refused_as_shared(
-            "invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2027, "prefix": prefix}
+            "invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": year, "prefix": prefix}
         )
         assert refused.message == SAME_NUMBERS["en"].format(code=code, number=number)
-    # A year before OBRAS existed, «O» numbers nothing yet.
-    run("invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2025, "prefix": "O"})
+    run("invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2025, "prefix": "E"})
 
 
 def test_a_series_numbers_with_what_it_has_that_year_not_with_what_it_had_before(db):

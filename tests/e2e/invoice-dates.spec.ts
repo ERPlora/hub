@@ -11,13 +11,13 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { madridToday, shifted } from './assistant-setup';
 import { dayAsShown, pickDay } from './date-time-fields';
-import { a4, cleanInvoices, flowShots, issueSheet, readyToInvoice } from './invoice-helpers';
+import { a4, cleanInvoices, flowShots, issueSheet, readyToInvoice, runSeriesCode } from './invoice-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { stamp } from './sale-helpers';
 import { choose } from './task-helpers';
 
 const RUN = stamp();
-const SERIES = `E2E-${RUN}`.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+const SERIES = runSeriesCode(RUN);
 const TODAY = madridToday(new Date());
 const YESTERDAY = shifted(TODAY, -1);
 const BEFORE = shifted(TODAY, -2);

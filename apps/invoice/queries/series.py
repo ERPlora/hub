@@ -2,7 +2,8 @@
 with on its first use.
 """
 
-from django.db.models import Case, Exists, F, OuterRef, Q, QuerySet
+from django.db.models import BooleanField, Case, Exists, ExpressionWrapper, F, OuterRef, Q, QuerySet
+from django.db.models.functions import Abs
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -198,13 +199,17 @@ def get_series(ctx: OperationContext, params: SeriesPeekIn) -> dict:
     return {**row, "label": " · ".join(part for part in (row["code"], str(row["year"]), row["display_name"]) if part)}
 
 
+def _nearest_years_first(year: int) -> tuple:
+    """The order a code's rows are born from in ``year``: its own, then the latest earlier year's, then the earliest
+    later one's, so that a series created this year also numbers an invoice dated last year."""
+    return ExpressionWrapper(Q(year__gt=year), output_field=BooleanField()).asc(), Abs(F("year") - year).asc()
+
+
 def born_series_values(code: str, year: int) -> dict:
     """What the series ``code`` of ``year`` is born with on its first use: name, type, prefix and format (and
-    whether it is active), inherited from the latest earlier year's, or a factory one's (the code as prefix).
+    whether it is active), inherited from its nearest year's, or a factory one's (the code as prefix).
     ``NotFound`` for an unknown code."""
-    previous = (
-        InvoiceSeries.objects.filter(code=code, year__lt=year).order_by("-year").first()
-    )
+    previous = InvoiceSeries.objects.filter(code=code).order_by(*_nearest_years_first(year)).first()
     if previous is not None:
         return {
             "name": previous.name,
@@ -224,13 +229,13 @@ def born_series_values(code: str, year: int) -> dict:
 
 def numbering_in(year: int) -> list[InvoiceSeries]:
     """The series each code numbers with in ``year``: its own of that year, or the one it will be born from on its
-    first use (the latest earlier year's, or a factory one with its code as prefix)."""
-    latest = {
+    first use (its nearest year's, or a factory one with its code as prefix)."""
+    nearest = {
         series.code: series
-        for series in InvoiceSeries.objects.filter(year__lte=year).order_by("code", "-year").distinct("code")
+        for series in InvoiceSeries.objects.order_by("code", *_nearest_years_first(year)).distinct("code")
     }
-    factory = (InvoiceSeries(code=code, prefix=code, year=year) for code in FACTORY_TYPES if code not in latest)
-    return [*latest.values(), *factory]
+    factory = (InvoiceSeries(code=code, prefix=code, year=year) for code in FACTORY_TYPES if code not in nearest)
+    return [*nearest.values(), *factory]
 
 
 def next_number_of(code: str, year: int) -> str:
