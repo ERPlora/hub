@@ -3,7 +3,7 @@
 // screen draws itself has to say how it closes, with `useSystemBack`, or the Back leaves the screen with it open.
 import { describe, expect, it } from 'vitest';
 
-import { layersBackLeavesOpen, layersBackLeavesOpenInTheHub } from './__tests__/own-layers';
+import { CLOSED_BY, hubAndLibrarySources, layersBackLeavesOpen, layersBackLeavesOpenInTheHub } from './__tests__/own-layers';
 
 const PANEL = '<template><div class="panel" :data-open="a > b" role="dialog" /></template>';
 
@@ -22,6 +22,24 @@ describe('the Back closes every layer a screen draws itself (hub#4096)', () => {
   it('one that closes itself, or that the component mounting it closes, is fine', () => {
     expect(layersBackLeavesOpen({ 'a/Panel.vue': `useSystemBack(() => true, close);${PANEL}` })).toEqual([]);
     expect(layersBackLeavesOpen({ 'a/Panel.vue': PANEL, 'a/Page.vue': "import Panel from './Panel.vue'; useSystemBack(open, close)" })).toEqual([]);
+  });
+
+  it('one closed only by the installed app\'s Back, not the browser\'s, is left open', () => {
+    const appOnly = 'useSystemBack(open, close, { browser: false })';
+    expect(layersBackLeavesOpen({ 'a/Panel.vue': `${appOnly};${PANEL}` })).toEqual(['a/Panel.vue']);
+    expect(layersBackLeavesOpen({ 'a/Panel.vue': PANEL, 'a/Page.vue': `import Panel from './Panel.vue'; ${appOnly}` })).toEqual(['a/Panel.vue']);
+  });
+
+  it('one of the library is closed by the file said to close it, and only while that file does', () => {
+    const closedBy = { 'ui/Panel.vue': 'base/Back.vue' };
+    expect(layersBackLeavesOpen({ 'ui/Panel.vue': PANEL, 'base/Back.vue': 'useSystemBack(open, close)' }, closedBy)).toEqual([]);
+    expect(layersBackLeavesOpen({ 'ui/Panel.vue': PANEL, 'base/Back.vue': 'useSystemBack(open, close, { browser: false })' }, closedBy)).toEqual(['ui/Panel.vue']);
+    expect(layersBackLeavesOpen({ 'ui/Panel.vue': PANEL, 'base/Back.vue': '' }, closedBy)).toEqual(['ui/Panel.vue']);
+  });
+
+  it('looks at the library\'s own layers too', () => {
+    const sources = Object.keys(hubAndLibrarySources());
+    for (const [layer, closer] of Object.entries(CLOSED_BY)) expect(sources).toEqual(expect.arrayContaining([layer, closer]));
   });
 
   it('an Ionic window is not one of its own', () => {

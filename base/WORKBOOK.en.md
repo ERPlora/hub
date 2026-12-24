@@ -688,7 +688,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:5264152ef890 -->
+<!-- from WORKBOOK.md sha256:11fc9ec5ce96 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -732,8 +732,9 @@ Steps:
      first "Discard changes?" ("Keep editing", or back again, leaves it as it was, and "Discard changes" closes only the
      window) and with nothing typed it closes. It also closes, one at a time, what the screen itself has open on top: the
      side menu, the check's drawer, the product search and "Open checks" in the till, or a list's filters panel. It is
-     the same on the first screen opened (a bookmark, a link or a QR) and on the customers' pages. The assistant's panel,
-     which goes along with the screen, stays open. With nothing open, it goes back to the previous screen, as always in the browser.
+     the same on the first screen opened (a bookmark, a link or a QR) and on the customers' pages. On a phone it
+     also closes the assistant's panel, which covers the screen; on a tablet or a computer the panel sits beside the
+     screen and stays open. With nothing open, it goes back to the previous screen, as always in the browser.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:
@@ -3154,7 +3155,7 @@ it.".
 Involved: BASE-F90
 
 ### BASE-F92 Open and close the assistant's panel
-<!-- from WORKBOOK.md sha256:7e6098ed98f6 -->
+<!-- from WORKBOOK.md sha256:1f8d28d1927d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3170,8 +3171,10 @@ Steps:
   3. It closes with the "Close" ×, with the Esc key (wherever the cursor is), by tapping the veil on a phone, by
      tapping the sparkles again or with "Go to …" in an answer (BASE-F96). Esc first closes what is over the panel:
      with a menu (such as "⋮") or a window open, even while the menu is still opening, it closes only that and the
-     panel stays open; the next Esc closes the panel. In the Android app the phone's back button closes it too, in the
-     same order, and the screen stays as it was; the next back, with no panel, does what it always does (BASE-F05).
+     panel stays open; the next Esc closes the panel. In the Android app, and in a phone's browser, the back
+     button closes it too, in the same order, and the screen stays as it was; the next back, with no panel, does what it
+     always does (BASE-F05). In the browser of a tablet or a computer, with the panel beside the screen, back changes the
+     screen and the panel stays open.
   4. If it is left open, it stays open on changing screen and on reloading: the device only remembers whether it was
      open or closed.
 In: the session.

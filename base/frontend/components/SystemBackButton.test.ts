@@ -2,11 +2,12 @@
 // person is signed in. Its layers are pinned in `lib/system-back.test.ts`; here, the wiring: on the root of an app a
 // press goes Home the way the menu's «Home» does, on Home it leaves the app, and the button is let go when the person
 // signs out (the component goes); in a browser no button is registered. With the assistant's panel open a press only
-// closes it: the panel is no Ionic overlay, so nothing else would (BASE-F92).
+// closes it: the panel is no Ionic overlay, so nothing else would (BASE-F92). The browser's Back does the same on a phone.
 import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
 import { askSystemBack } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeMedia } from '../__tests__/fake-media';
 import { flush, memoryStorage, mountBase } from '../__tests__/mount-base';
 import BackgroundChrome from './BackgroundChrome.vue';
 import SystemBackButton from './SystemBackButton.vue';
@@ -17,6 +18,7 @@ type BackHandler = (payload: unknown) => Promise<void>;
 afterEach(() => {
   delete (window as TauriWindow).__TAURI__;
   installAssistant(undefined);
+  vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
 
@@ -98,14 +100,22 @@ describe('SystemBackButton (the installed app\'s Back button)', () => {
     expect(app.invoke).not.toHaveBeenCalledWith('plugin:erplora-android|leave_app');
   });
 
-  it('the browser\'s own Back leaves the assistant\'s panel open beside the screen', async () => {
+  it('the browser\'s own Back closes the assistant\'s panel where it covers the screen, a phone, and leaves it open beside a wider one', async () => {
     installAssistant(createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined }));
+    const phone = fakeMedia(true);
+    vi.stubGlobal('matchMedia', phone.matchMedia);
     await mountBase(SystemBackButton, { path: '/' });
-    useAssistant().setOpen(true);
-    await flush();
+    const { state, setOpen } = useAssistant();
 
+    setOpen(true);
+    expect(askSystemBack({ from: 'browser' })).toBe(true);
+    expect(state.open).toBe(false);
     expect(askSystemBack({ from: 'browser' })).toBe(false);
-    expect(useAssistant().state.open).toBe(true);
+
+    phone.change(false);
+    setOpen(true);
+    expect(askSystemBack({ from: 'browser' })).toBe(false);
+    expect(state.open).toBe(true);
   });
 
   it('lets go of the button when it goes (the person signs out)', async () => {

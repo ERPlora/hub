@@ -697,8 +697,9 @@ Pasos:
      «Descartar cambios» cierra solo la ventana) y sin nada escrito se cierra. También cierra, de una en una, lo que la
      propia pantalla tiene abierto encima: el menú lateral, el cajón de la cuenta, el buscador de productos y «Cuentas
      abiertas» en el TPV, o el panel de filtros de una lista. Vale igual en la primera pantalla que se abre (un marcador,
-     un enlace o un QR) y en las páginas de los clientes. El panel del asistente, que acompaña a la pantalla, se queda
-     abierto. Sin nada abierto, vuelve a la pantalla anterior, como siempre en el navegador.
+     un enlace o un QR) y en las páginas de los clientes. En un móvil cierra también el panel del asistente, que tapa la
+     pantalla; en una tableta o un ordenador el panel va al lado de la pantalla y se queda abierto. Sin nada abierto,
+     vuelve a la pantalla anterior, como siempre en el navegador.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:
@@ -3055,9 +3056,10 @@ Pasos:
   3. Se cierra con la × «Cerrar», con la tecla Esc (esté donde esté el cursor), tocando el velo en el móvil, volviendo
      a pulsar los destellos o con «Ir a …» en una respuesta (BASE-F96). Esc cierra primero lo que está encima del
      panel: con un menú (como «⋮») o una ventana abiertos, aunque el menú aún se esté abriendo, cierra solo eso y el
-     panel sigue abierto; el siguiente Esc cierra el panel. En la aplicación de Android también lo cierra el botón atrás
-     del móvil, con el mismo orden, y la pantalla se queda como estaba; el siguiente atrás, ya sin panel, hace lo de
-     siempre (BASE-F05).
+     panel sigue abierto; el siguiente Esc cierra el panel. En la aplicación de Android, y en el navegador
+     de un móvil, también lo cierra el botón atrás, con el mismo orden, y la pantalla se queda como estaba; el siguiente
+     atrás, ya sin panel, hace lo de siempre (BASE-F05). En el navegador de una tableta o un ordenador, con el panel al
+     lado, atrás cambia de pantalla y el panel sigue abierto.
   4. Si se deja abierto, sigue abierto al cambiar de pantalla y al recargar: el dispositivo recuerda solo si estaba
      abierto o cerrado.
 Entra: la sesión.
