@@ -323,7 +323,9 @@ def test_the_same_conversion_twice_at_once_is_one_invoice():
 
 
 def test_the_same_quote_twice_at_once_is_one_quote_and_one_number():
+    # The year's counter exists already: being born in the same step would make the attempts wait for each other.
+    make_quote()
     results = at_once(*[partial(make_quote, attempt_key=KEY)] * 3)
     assert len({result.id for result in results}) == 1
-    assert Quote.objects.count() == 1
-    assert QuoteSeries.objects.get().current_number == 1
+    assert Quote.objects.count() == 2
+    assert QuoteSeries.objects.get().current_number == 2
