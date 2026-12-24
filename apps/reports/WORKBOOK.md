@@ -88,8 +88,8 @@ dirección: en la barra, **Copiar enlace** (solo el icono; en el teléfono, dent
 copiado»; un cuaderno sin guardar, que es solo de quien lo abrió, no lo lleva.
 
 Al pie, la caja «¿Qué quieres ver?». Con el cuaderno vacío, encima salen hasta
-tres preguntas sugeridas: las de los datos de partida si vino de una lista y, si no, las de todos los datos que puedes
-ver; al tocar una, se pide.
+tres preguntas sugeridas: las de los datos de partida si vino de una lista («Resume estos datos» si esa lista no tiene
+preguntas propias, como la de Gastos) y, si no, las de todos los datos que puedes ver; al tocar una, se pide.
 
 En una pantalla ancha, a un lado de los bloques, la **conversación** de este informe: lo que se pidió en este cuaderno y
 lo que contestó el asistente. Es solo de este informe: no sale en otro informe ni en el panel del asistente, y un
@@ -338,7 +338,9 @@ Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que
 ventas, se calcula solo con las filas que enseñaba la lista, también al calcularlo otra vez, al duplicar el informe y al
 abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. No gasta mensajes hasta que se pide algo.
 Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale. Si no se puede abrir el
-informe: «No se ha podido abrir el informe: <motivo>» y la lista sigue como estaba.
+informe: «No se ha podido abrir el informe: <motivo>» y la lista sigue como estaba. Si después se elige un periodo que
+la lista no admite (las citas de la Agenda se leen de 62 días en 62 días como mucho, nunca en «Todo»), el bloque dice
+«Agenda no se puede calcular para este periodo: elige uno más corto.».
 Implicados: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Exportar el informe a PDF y a Excel
@@ -492,9 +494,8 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 
 - `Report` (en la BD de cada negocio): `title`, `saved_at` y `saved_by` (vacío = cuaderno sin guardar, solo de quien lo
   abrió, `created_by`), `sources` (los datos de partida que trajo **Analizar**: `[{key, params, shown, name, dates}]`, con
-  `shown` los filtros como los enseñaba la lista y `name` y `dates` el nombre y los dos filtros de días que le dio su
-  tabla), `period` con
-  `period_from` y `period_to` para «Personalizado» (vacío = «Todo»), `created_at` y `updated_at`. Al abrir un cuaderno
+  `shown` los filtros como los enseñaba la lista, `name` el nombre que le dio su tabla y `dates` sus dos filtros de
+  días), `period` con `period_from` y `period_to` para «Personalizado» (vacío = «Todo»), `created_at` y `updated_at`. Al abrir un cuaderno
   nuevo se borran los que esa persona tenía sin guardar: nunca hay más de uno por persona.
 - `Block`: el informe, `position`, `request` (lo que se pidió, con el cambio), `code` (el cálculo en Python), `sources`
   (`[{key, params}]`: una lista y sus filtros), `chart` (`line`, `bar`, `list`, `table` o vacío, lo que dio el cálculo),
@@ -503,12 +504,15 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - Claves UUIDv7. Las personas son `base.HubUser`. Ninguna clave ajena a otra app: una fuente es una clave de
   `apps/reports/sources.py`, que dice la operación de lista de su app, o el nombre de la operación de cualquier otra
   lista (`expense.expense.list`). Los datos de partida de un cuaderno (`Report.sources`) guardan además, de una lista
-  que no es de las seis, el nombre (`name`) y los dos filtros de sus días (`dates`) que le dio su tabla.
+  que no es de las seis, el nombre (`name`) que le dio su tabla y los dos filtros de sus días
+  (`dates`).
 
 - «Analizar» es `frontend/components/AnalyzeButton.vue`, la pieza que Informes pone en la barra de toda tabla con su
   consulta de lista (`table_tools` de `apps.py`, `base/table_tools.py`): la carcasa la monta donde Informes está
   encendida y para quien tiene `reports.manage`, con la consulta, el título y los filtros de la tabla; manda la lectura
-  de la lista como `key` y los días de su filtro de fechas como periodo (`frontend/lib/report-period.ts`).
+  de la lista como `key` y sus filtros tal como los tiene la lista. Al abrir el informe, el servidor hace periodo los
+  días de la lista, vengan de un filtro de la tabla o de un selector de fuera (`opening.py`): la propia lista dice cuáles
+  de sus filtros son su primer y su último día.
 
 ### Reglas que no se rompen
 

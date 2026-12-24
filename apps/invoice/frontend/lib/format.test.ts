@@ -96,13 +96,17 @@ describe('centsFromAmount', () => {
     expect(centsFromAmount('12,5')).toBe(1250);
     expect(centsFromAmount(' 12.50 ')).toBe(1250);
     expect(centsFromAmount('0,01')).toBe(1);
-    expect(centsFromAmount(7)).toBe(700);
+  });
+
+  it('reads the thousands as any money field does, with a dot, a comma or a space (hub#4234)', () => {
+    expect(['1.234,50', '1.234,5', '1,234.50', '1 234,50', '1234,50', '1.250,00 €', '1.234.567'].map((typed) => centsFromAmount(typed, EUR))).toEqual([
+      123450, 123450, 123450, 123450, 123450, 125000, 123456700,
+    ]);
   });
 
   it('empty, negative or not an amount is nothing', () => {
     expect(centsFromAmount('')).toBeUndefined();
-    expect(centsFromAmount(null)).toBeUndefined();
-    expect(centsFromAmount('12,345')).toBeUndefined();
+    expect(centsFromAmount('12,3456')).toBeUndefined();
     expect(centsFromAmount('-3')).toBeUndefined();
     expect(centsFromAmount('abc')).toBeUndefined();
   });

@@ -5,7 +5,7 @@ import { api } from './hub-api';
 import { testid } from './page-on-view';
 import { A } from './stack';
 import { asks, call, playedTurn, says } from './played-turn';
-import { askNotebook } from './reports-blocks';
+import { askNotebook, SALES_SOURCE } from './reports-blocks';
 import { localOwner } from './reports-local-auth';
 import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shots';
 
@@ -38,7 +38,7 @@ function stateBlock(id: string, position: number, outcome: Record<string, unknow
     report_id: 'report',
     position,
     request: names[id],
-    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
+    sources: [SALES_SOURCE],
     chart: '',
     result: outcome,
   };
@@ -63,7 +63,7 @@ function detail(id: string): Record<string, unknown> {
     id,
     title: 'States of the notebook',
     saved: true,
-    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
+    sources: [SALES_SOURCE],
     period: 'this_month',
     period_from: null,
     period_to: null,

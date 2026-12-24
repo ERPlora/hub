@@ -10,6 +10,7 @@ import { expectRowShows } from './opened-row';
 import { horizontalOverflow, testid } from './page-on-view';
 import { A } from './stack';
 import { asks, call, playedTurn, says } from './played-turn';
+import { SALES_SOURCE } from './reports-blocks';
 import { inBusinessA, localOwner } from './reports-local-auth';
 
 const SIZES = [
@@ -30,7 +31,7 @@ function tableBlock(reportId: string, id: string, position: number) {
     report_id: reportId,
     position,
     request: REQUEST,
-    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
+    sources: [SALES_SOURCE],
     chart: '',
     pinned: false,
     result: {
@@ -65,7 +66,7 @@ function detail(reportId: string) {
     id: reportId,
     title: 'Sales review',
     saved: true,
-    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
+    sources: [SALES_SOURCE],
     period: 'this_month',
     period_from: null,
     period_to: null,

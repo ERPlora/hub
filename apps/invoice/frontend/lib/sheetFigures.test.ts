@@ -19,6 +19,11 @@ describe('sheetFigures', () => {
     expect([figures.base, figures.tax, figures.total]).toEqual([2010, 202, 2212]);
   });
 
+  it('counts a price written with its thousands grouped (hub#4234)', () => {
+    const figures = sheetFigures([item(1, '2', '1.234,50'), item(2, '1', '1,000.00 €')], EUR);
+    expect([figures.bases.get(1), figures.bases.get(2), figures.base]).toEqual([246900, 100000, 346900]);
+  });
+
   it('rounds a base half up, from the quantity with its three decimals', () => {
     expect(sheetFigures([item(1, '1,005', '1', '0')], EUR).base).toBe(101);
     expect(sheetFigures([item(1, '0.333', '0,10', '0')], EUR).base).toBe(3);

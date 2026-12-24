@@ -7,7 +7,7 @@
 // and writes the reply in it. Each email answers, answers all or forwards from its own buttons, and the conversation's
 // from its top: a forward opens in the composer's place, from the conversation's account, until a reply is picked
 // again. An email moved to a new conversation is told to the page, which opens it.
-import { InboxAssignee, InboxNote, type InboxPerson, InboxStatusChoice, InlineFeedback } from '@erplora/ui/components';
+import { InboxAssignee, InboxNote, type InboxPerson, type InboxStatus, InboxStatusChoice, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
@@ -15,6 +15,7 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useConversation } from '../composables/useConversation';
 import { useNotes } from '../composables/useNotes';
 import { useScheduledSend } from '../composables/useScheduledSend';
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useTeamSearch } from '../composables/useTeamSearch';
 import { threadTime } from '../lib/time';
@@ -57,6 +58,11 @@ const session = useSession();
 const canReply = computed(() => session.can('email_inbox.reply'));
 const view = useConversation(() => props.conversationId);
 const { conversation, detailError, noAccess, messages, notes, actionError } = view;
+const { backIfRefused, repaint: statusRepaint } = useBackIfRefused();
+
+const changeStatus = (status: InboxStatus): Promise<void> =>
+  backIfRefused(view.act('email_inbox.conversation.set_status', { status }));
+
 const noting = useNotes(() => props.conversationId);
 const { text: noteText } = noting;
 const teamSearch = useTeamSearch(() => conversation.value?.account_id ?? '');
@@ -192,9 +198,10 @@ defineExpose({ flush });
         </template>
         <template #status>
           <InboxStatusChoice
+            :key="statusRepaint"
             testid="email-inbox-detail-status"
             :status="conversation.status"
-            @change="(status) => view.act('email_inbox.conversation.set_status', { status })"
+            @change="changeStatus"
           />
         </template>
       </ConversationFacts>

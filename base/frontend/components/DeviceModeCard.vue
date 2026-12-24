@@ -9,6 +9,7 @@ import { IonItem, IonLabel, IonList, IonNote, IonRadio, IonRadioGroup } from '@i
 import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
+import { useSavedSwitch } from '../lib/saved-switch';
 import type { DeviceMode } from '../operations/devices';
 import DeviceAutostart from './DeviceAutostart.vue';
 import '../settings.css';
@@ -17,7 +18,7 @@ const { t } = useBaseI18n();
 const session = useSession();
 const canChange = computed(() => session.can('base.administer_hub'));
 const { data, status } = useLive('base.device.current', {});
-const { run, pending, error } = useCommand('base.device.mode_set');
+const { run, pending } = useCommand('base.device.mode_set');
 
 const mode = ref<DeviceMode | null>(null);
 watch(
@@ -28,16 +29,9 @@ watch(
   { immediate: true },
 );
 
-async function choose(value: unknown): Promise<void> {
-  const wanted = value === 'personal' ? 'personal' : 'shared';
-  const before = mode.value;
-  if (!canChange.value || wanted === before || pending.value) return;
-  try {
-    mode.value = (await run({ mode: wanted })).mode;
-  } catch {
-    mode.value = before; // The card says it failed; the mark stays where the Hub has it.
-  }
-}
+const { change, failed, repaint } = useSavedSwitch<DeviceMode | null>(mode, async (wanted) => {
+  mode.value = (await run({ mode: wanted === 'personal' ? 'personal' : 'shared' })).mode;
+});
 
 const MODES: DeviceMode[] = ['shared', 'personal'];
 </script>
@@ -68,9 +62,10 @@ const MODES: DeviceMode[] = ['shared', 'personal'];
       lines="none"
     >
       <ion-radio-group
+        :key="repaint"
         data-testid="device-mode"
         :value="mode"
-        @ion-change="choose($event.detail.value)"
+        @ion-change="change($event.detail.value)"
       >
         <ion-item
           v-for="option in MODES"
@@ -100,7 +95,7 @@ const MODES: DeviceMode[] = ['shared', 'personal'];
       {{ t('base.device.adminOnly') }}
     </p>
     <InlineFeedback
-      v-if="error"
+      v-if="failed"
       tone="danger"
       data-testid="device-mode-error"
       :heading="t('base.device.failed')"
