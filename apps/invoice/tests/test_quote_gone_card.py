@@ -123,6 +123,17 @@ def test_the_accepted_quote_of_a_merged_card_is_invoiced_to_the_card_that_stays(
     )
 
 
+@pytest.mark.parametrize("told_first", [True, False], ids=["after the notice", "before the notice"])
+def test_the_invoice_of_a_merged_card_keeps_the_name_written_by_hand_on_its_quote(cards, told_first):
+    stays, absorbed = cards
+    quote = accepted(customer_name="Obra del puerto", customer_id=str(absorbed.id))
+    merge(stays, absorbed)
+    if told_first:
+        deliver(MERGED)
+    invoice = invoice_of(convert(quote))
+    assert (invoice.customer_id, invoice.customer_name) == (stays.id, "Obra del puerto")
+
+
 def test_the_accepted_quote_of_a_deleted_card_is_invoiced_to_the_customer_written(customer):
     card = customer("Reformas Lema", **KEPT)
     quote = quoted_to(card)

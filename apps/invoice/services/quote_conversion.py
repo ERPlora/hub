@@ -22,6 +22,7 @@ from apps.invoice.queries.quotes import find_quote, live_card, quote_detail
 from apps.invoice.quote_rows import rows_left
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
 from apps.invoice.schemas.quotes import ConvertLineIn, QuoteConvertIn, QuoteOut
+from apps.invoice.services.quotes import card_name
 from apps.invoice.services.writes import actor
 
 ISSUE_BY_HAND = "invoice.invoice.create"
@@ -44,8 +45,9 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> Inv
     if unsaid or data.customer_id in ("", quote.customer_id):
         card = None if data.customer_id == "" else live_card(quote)
         merged = card is not None and card.id != quote.customer_id
+        renamed = merged and quote.customer_name == card_name(quote.customer)
         terms["customer_id"] = card.id if card is not None else None
-        terms["customer_name"] = data.customer_name or ("" if merged else quote.customer_name)
+        terms["customer_name"] = data.customer_name or ("" if renamed else quote.customer_name)
     blocks = None if data.blocks is None else [block.model_dump() for block in data.blocks]
     said = {
         "notes": _said(data.notes, quote.notes),
