@@ -67,6 +67,8 @@ for (const size of SIZES) {
     try {
       await expect(page.getByTestId('website-editor')).toBeVisible({ timeout: 30_000 });
       await openSection(page, 'contact');
+      // Shown again, the hours start as the usual week, whatever was kept.
+      await setToggle(page, 'website-show-hours', false);
       await setToggle(page, 'website-show-hours', true);
       const closes = page.getByTestId('website-hours-tue-0-closes');
       await pickTime(page, closes, '09:00');
