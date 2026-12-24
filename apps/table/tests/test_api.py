@@ -172,9 +172,19 @@ def test_a_limit_over_100_is_422(admin_client):
 
 
 @HUB_DB
-def test_a_taken_table_is_a_409_with_its_own_code_in_the_readers_language(admin_client):
-    table = make_table("4", zone=make_zone())
-    make_session(table)
+@pytest.mark.parametrize(
+    ("state", "message"),
+    [
+        ({}, "Ocupada: ya hay una cuenta en esta mesa."),
+        ({"blocked": True}, "Mesa fuera de servicio: no se puede sentar hasta que se desbloquee."),
+        ({"is_active": False}, "Esa mesa ya no está en uso: está desactivada, o lo está su zona."),
+    ],
+    ids=["taken", "blocked", "inactive"],
+)
+def test_a_table_that_cannot_be_seated_is_a_409_that_says_why_in_the_readers_language(admin_client, state, message):
+    table = make_table("4", zone=make_zone(), **state)
+    if not state:
+        make_session(table)
     response = admin_client.post(
         "/api/table/sessions/open",
         json.dumps({"table_id": str(table.id)}),
@@ -182,10 +192,8 @@ def test_a_taken_table_is_a_409_with_its_own_code_in_the_readers_language(admin_
         HTTP_HOST=HOST,
         HTTP_ACCEPT_LANGUAGE="es",
     )
-    assert response.status_code == 409
     error = response.json()["error"]
-    assert error["code"] == "table.table_not_available"
-    assert error["message"].startswith("Esa mesa no se puede sentar")
+    assert (response.status_code, error["code"], error["message"]) == (409, "table.table_not_available", message)
 
 
 @HUB_DB
