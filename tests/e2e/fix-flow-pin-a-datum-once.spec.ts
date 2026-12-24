@@ -9,17 +9,12 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
-import { horizontalOverflow, shown } from './page-on-view';
+import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import { unsetFields } from '../../apps/flow/frontend/lib/twins';
 import { expectInWords, lookUp, newAutomationIn, withAppsOn } from './flow-helpers';
 import { pick } from './task-helpers';
 
-const SIZES = [
-  { label: '1440x900', width: 1440, height: 900 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '375x667', width: 375, height: 667 },
-];
 const CANCEL = 'appointment.appointment.cancel';
 
 interface Datum {
@@ -62,7 +57,7 @@ async function askingWithTwoTools(page: Page) {
 }
 
 test('FLOW-F37: no tool of the assistant offers a record twice in «Fix a datum», by its id beside its words', async ({ browser }) => {
-  await withAppsOn({ browser, viewport: SIZES[0], apps: ['appointment', 'customer'] }, async (_page: Page, context: BrowserContext) => {
+  await withAppsOn({ browser, viewport: THREE_SIZES[2], apps: ['appointment', 'customer'] }, async (_page: Page, context: BrowserContext) => {
     const catalog = await api<Catalog>(context, A, 'GET', '/flow/catalog');
     expect(catalog.status, JSON.stringify(catalog.data)).toBe(200);
     expect(beside(catalog.data, (all) => unsetFields(all, {}))).toEqual([]);
@@ -71,7 +66,7 @@ test('FLOW-F37: no tool of the assistant offers a record twice in «Fix a datum�
   });
 });
 
-for (const size of SIZES) {
+for (const size of THREE_SIZES) {
   test(`FLOW-F37: «Fix a datum» offers each datum once and by its name, at ${size.label}`, async ({ browser }) => {
     await withAppsOn({ browser, viewport: size, apps: ['appointment', 'customer'] }, async (page: Page, context: BrowserContext) => {
       const editor = await askingWithTwoTools(page);
@@ -94,6 +89,7 @@ for (const size of SIZES) {
       await expect(byId.locator(`[data-testid="${pin}-customer_id-pill-1"]`)).toBeVisible();
       expect(await pinnable(page)).not.toContain('Cliente Anular una cita');
       await page.keyboard.press('Escape');
+      await byId.scrollIntoViewIfNeeded();
       expect(await horizontalOverflow(page), `no sideways scroll at ${size.label}`).toBeLessThanOrEqual(0);
       await expectInWords(page, context);
       await capture(page, `FLOW-F37-customer-by-their-id-${size.label}`);

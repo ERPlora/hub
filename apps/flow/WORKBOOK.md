@@ -1231,7 +1231,7 @@ Pasos:
    **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior). Cada dato sale una sola vez y con su
    nombre, con la consulta o la acción debajo: un registro que se toma por su id o por sus palabras (el «Cliente»
    y la «Profesional» de una cita, los «Servicios» de «Buscar horas libres») es un solo dato, como en **Añadir
-   información** (FLOW-F11), y un dato insertado solo que es un id vale como el registro por su id, sin que cambie
+   información**, y un dato insertado solo que es un id vale como el registro por su id, sin que cambie
    de nombre. Uno de sí o no se elige entre «Sí» y «No», y uno de lista cerrada por sus nombres («Origen»:
    «WhatsApp»). Sale como «Anular una reserva › En nombre del cliente», y uno por el id de su registro, con el
    nombre de este («Anular una cita › Cliente»); × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la

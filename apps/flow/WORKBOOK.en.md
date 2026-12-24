@@ -1239,7 +1239,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:3b28bebacf49 -->
+<!-- from WORKBOOK.md sha256:237083234f2e -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1260,7 +1260,7 @@ Steps:
    reservation") and fill it in, with **Insert data** if you want (the "Card" a previous step read). Each datum
    shows once and by its name, with the query or the action beneath: a record taken by its id or by its words (the
    "Customer" and the "Staff" of an appointment, the "Services" of "Look for free times") is a single datum, as in
-   **Add information** (FLOW-F11), and an inserted datum alone that is an id counts as the record by its id, without
+   **Add information**, and an inserted datum alone that is an id counts as the record by its id, without
    changing its name. One of yes or no is chosen between "Yes" and "No", and one of a closed list by its names
    ("Source": "WhatsApp"). It shows as "Cancel a reservation › On behalf of the customer", and one by the id of
    its record, by the record's name ("Cancel an appointment › Customer"); × removes it, and removing something from
