@@ -203,6 +203,11 @@ def test_a_corrected_day_counts_only_the_part_of_each_break_inside_its_new_hours
     early = day(ana, "2026-10-04T07:00", "2026-10-04T16:00", breaks=[("2026-10-04T07:30", "2026-10-04T08:30")])
     out = correct(early, "2026-10-04T08:00", "2026-10-04T16:00")
     assert (out.break_count, out.break_seconds, out.worked_seconds) == (1, 1800, 27000)
+    # A day left open: a finished break is cut only at the new clock-in, and the running one still counts.
+    breaks = [("2026-10-07T07:15", "2026-10-07T07:45"), ("2026-10-07T08:30", None)]
+    still_open = day(ana, "2026-10-07T07:00", breaks=breaks)
+    out = correct(still_open, "2026-10-07T07:30", None)
+    assert (out.break_count, out.break_seconds, out.worked_seconds) == (2, 2700, 2700)
 
 
 class TestOverlap:
