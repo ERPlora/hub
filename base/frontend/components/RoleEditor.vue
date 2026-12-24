@@ -4,15 +4,15 @@
 import { InlineFeedback, SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonList, IonTextarea } from '@ionic/vue';
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
 import type { RoleChange, RoleDetail, RoleState } from '../operations/people';
 import RolePermissionRow from './RolePermissionRow.vue';
 import '../settings.css';
 
-/** `name`, `description`, `reviewed` and the state of each permission by its name, which carries a dot. */
-type RoleForm = Record<string, string | boolean>;
+/** `name`, `description` and the state of each permission by its name, which carries a dot. */
+type RoleForm = Record<string, string>;
 
 const props = defineProps<{ role: RoleDetail }>();
 
@@ -26,7 +26,7 @@ function statesOf(role: RoleDetail): Record<string, RoleState> {
 }
 
 function toForm(role: RoleDetail): RoleForm {
-  return { name: role.label, description: role.description, reviewed: !role.to_review, ...statesOf(role) };
+  return { name: role.label, description: role.description, ...statesOf(role) };
 }
 
 const settings = useSettingsForm<RoleDetail, RoleForm, RoleForm>(
@@ -36,21 +36,29 @@ const settings = useSettingsForm<RoleDetail, RoleForm, RoleForm>(
 );
 const { form, fieldErrors, set } = settings;
 
-// What is left to review is saved with the rest, so «Save» is on for it even with nothing changed.
-watch(
-  () => props.role.to_review,
-  (left) => {
-    if (left) set('reviewed', true);
-  },
-  { immediate: true },
-);
-
 const stateOf = (permission: string): RoleState => form.value?.[permission] as RoleState;
+const shownStates = (): Record<string, RoleState> =>
+  Object.fromEntries(Object.keys(statesOf(props.role)).map((permission) => [permission, stateOf(permission)]));
+
+// A role with permissions left to review is saved as it is too: «Save» stays on with nothing changed and sends
+// everything the role allows, which leaves it reviewed. Nothing changed is nothing to discard on leaving.
+const footer = { ...settings, save: submit };
+
+async function submit(): Promise<void> {
+  if (!props.role.to_review || settings.dirty.value) return settings.save();
+  if (update.pending.value) return;
+  try {
+    await update.run({ role: props.role.key, states: shownStates() });
+    settings.saved.value = true;
+  } catch {
+    settings.saved.value = false; // The footer paints the command's error.
+  }
+}
 
 async function save(changes: RoleForm): Promise<RoleDetail> {
   const { name, description, ...allowed } = changes;
   const role = props.role;
-  const states = Object.fromEntries(Object.keys(statesOf(role)).map((permission) => [permission, stateOf(permission)]));
+  const states = shownStates();
   const change: RoleChange = { role: role.key };
   if (typeof name === 'string') change.name = name;
   if (typeof description === 'string') change.description = description;
@@ -72,7 +80,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid ion-touched': !
     v-if="form"
     data-testid="role-form"
     novalidate
-    @submit.prevent="settings.save()"
+    @submit.prevent="submit()"
   >
     <section class="settings-card">
       <p
@@ -138,7 +146,8 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid ion-touched': !
       <SettingsFormFooter
         testid="role"
         spinner
-        :settings="settings"
+        :settings="footer"
+        :allow-unchanged="role.to_review"
         :save-label="t('base.role.save')"
         :saved-label="t('base.role.saved')"
         :error-heading="t('base.role.saveError')"
