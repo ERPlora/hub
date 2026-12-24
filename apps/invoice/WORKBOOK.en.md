@@ -255,7 +255,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:618e748aac26 -->
+<!-- from WORKBOOK.md sha256:14cbb9c91121 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: once the quote is saved, "Copy
@@ -323,7 +323,8 @@ attached as a PDF to the person of the business you choose, who forwards it to t
 sheet comes its A4, the
 one the server makes, the same as its PDF, centred and on white paper (on a narrow screen, shrunk to the width), and it
 cannot be changed. While there are no unsaved changes, the sheet updates by itself; what comes from the server never
-overwrites what was typed.
+overwrites what was typed. What is written while it is being saved stays on the sheet as an unsaved change, also in a new
+one when it moves to its page: the next "Save" sends it, and Back asks first.
 Loading: the shape of the sheet with grey lines. Error on opening: "Quote not found" or "The quote could not be loaded"; on
 a new one, "The templates could not be read", with "Retry".
 

@@ -9,6 +9,7 @@ import { computed, watch } from 'vue';
 
 import { snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { takeSavedQuote } from '../lib/savedQuote';
 import type { QuoteOut } from '../operations/quotes';
 import { useCustomerMatch } from './useCustomerMatch';
 import { useQuoteDraft } from './useQuoteDraft';
@@ -29,7 +30,8 @@ export function useQuoteSheet(id: () => string | undefined) {
   const zone = useBusinessZone();
   const canAdd = computed(() => session.can('invoice.add_quote'));
   const live = id() ? useLive('invoice.quote.get', () => ({ quote_id: id() as string })) : null;
-  const quote = computed<QuoteOut | null>(() => live?.data.value ?? null);
+  const justMade = takeSavedQuote(id());
+  const quote = computed<QuoteOut | null>(() => live?.data.value ?? justMade?.quote ?? null);
   const draft = useQuoteDraft();
   const { issuer, brand, logo, figures, rateLabel } = useSheetPaper(draft.lines);
   const actions = useQuoteSheetActions(draft, quote);
@@ -65,7 +67,7 @@ export function useQuoteSheet(id: () => string | undefined) {
     quote,
     (doc, before) => {
       if (!doc || (before && draft.dirty.value)) return;
-      draft.load(doc);
+      draft.load(doc, before ? [] : justMade?.written());
       void readCard(doc);
     },
     { immediate: true },

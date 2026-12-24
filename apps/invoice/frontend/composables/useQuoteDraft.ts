@@ -18,6 +18,7 @@ import { useChanges } from './useSheetChanges';
 import type { TakenCustomer } from './useSheetProposals';
 import { useSheetTexts } from './useSheetTexts';
 import { useLocale, useT } from './useT';
+import { useWritten, type Written } from './useWritten';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
 
@@ -66,8 +67,10 @@ export function useQuoteDraft() {
     JSON.stringify([card.value?.customer_id ?? null, customerName.value, contact.value, date.value, validUntil.value, ...texts.written()]);
   const { dirty, take } = useChanges(fields, lines.lines, lines.defaultRate);
 
-  /** Starts again with `quote` as it is, or with a blank sheet. */
-  function load(quote: QuoteOut | null): void {
+  const { written, writtenSince, write } = useWritten([[card, customerName], [contact], [date], [validUntil], [templateId], [notes, noteShown], [blocks], [lines.lines]]);
+
+  /** Starts again with `quote` as it is, or with a blank sheet; what was `typed` since it was sent stays, not saved yet. */
+  function load(quote: QuoteOut | null, typed: Written = []): void {
     card.value = linkedCard(quote);
     customerName.value = quote?.customer_name ?? '';
     contact.value = quote?.customer_contact ?? '';
@@ -76,6 +79,7 @@ export function useQuoteDraft() {
     lines.reset(quote ? draftLinesOf(quote.lines, locale.value, moneyOf(quote)) : undefined);
     texts.write(quote);
     take();
+    write(typed);
   }
 
   /** What is on the sheet starts with the texts of `template`, or with none. */
@@ -103,7 +107,7 @@ export function useQuoteDraft() {
     };
   }
 
-  return { lines, card, customerName, contact, date, validUntil, templateId, notes, noteShown, blocks, texts, dirty, load, start, pick, takeCustomer, problems, payload };
+  return { lines, card, customerName, contact, date, validUntil, templateId, notes, noteShown, blocks, texts, dirty, load, written, writtenSince, start, pick, takeCustomer, problems, payload };
 }
 
 export type QuoteDraft = ReturnType<typeof useQuoteDraft>;
