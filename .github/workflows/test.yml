@@ -81,8 +81,9 @@ jobs:
     # self-hosted runners, which only they ask for: landing goes one entry after another, and its shards no longer wait
     # behind every branch's for one of GitHub's 20 jobs at a time. Every other run's shards stay on GitHub's machines.
     # Without a big runner free the merge queue's wait; the repository variable BIG_RUNNERS set to off sends them back
-    # to GitHub's machines.
-    runs-on: ${{ github.event_name == 'merge_group' && vars.BIG_RUNNERS != 'off' && fromJSON('["self-hosted", "erplora-big"]') || 'ubuntu-24.04' }}
+    # to GitHub's machines. The variable QUEUE_GITHUB_SHARDS sends the first of them to GitHub's machines (none when
+    # unset): GitHub starts a run's queued jobs one after another, so a shard there only pays off while its queue is short.
+    runs-on: ${{ github.event_name == 'merge_group' && vars.BIG_RUNNERS != 'off' && strategy.job-index >= fromJSON(vars.QUEUE_GITHUB_SHARDS || '0') && fromJSON('["self-hosted", "erplora-big"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
