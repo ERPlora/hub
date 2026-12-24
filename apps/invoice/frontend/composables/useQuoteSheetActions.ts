@@ -11,7 +11,7 @@ import { useRouter } from 'vue-router';
 
 import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { refusal } from '../lib/refusal';
-import { placed } from '../lib/sheetProblems';
+import { refusedOnSheet } from '../lib/sheetProblems';
 import type { QuoteOut } from '../operations/quotes';
 import type { QuoteDraft } from './useQuoteDraft';
 import { useSheetStop } from './useSheetStop';
@@ -52,8 +52,7 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
 
   /** What the server said, on the sheet; `retry` offers to save again, which only helps a refused save. */
   function refused(error: unknown, fallback: string, retry = true): void {
-    const said = refusal(error, fallback);
-    stop(said?.message ?? fallback, placed(said?.fields ?? {}, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), retry);
+    stop(...refusedOnSheet(refusal(error, fallback), fallback, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), retry);
   }
 
   /** The body to send, or `null` after saying on the sheet what cannot be sent yet. */

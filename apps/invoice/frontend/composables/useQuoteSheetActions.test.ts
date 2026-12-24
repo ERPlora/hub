@@ -82,6 +82,15 @@ describe('useQuoteSheetActions: Save', () => {
     expect(s.draft.contact.value).toBe('Coral Verde');
     expect(s.draft.dirty.value).toBe(true);
   });
+
+  it('more rows than fit: the reason is above the sheet and under the table (hub#4300)', async () => {
+    const s = await setup(DRAFT);
+    const lines = 'At most 100 rows fit, counting items, sections and notes, and there are 101.';
+    s.answerBy({ '/api/invoice/quotes/update': [422, { error: { code: 'validation_error', message: 'Check the lines.', fields: { lines } } }] });
+    await s.actions.save();
+    expect(s.actions.failure.value).toEqual({ message: lines, retry: true });
+    expect(s.actions.problems.value).toEqual({ lines });
+  });
 });
 
 describe('useQuoteSheetActions: what a refusal leaves on the sheet while it is corrected (hub#3322)', () => {

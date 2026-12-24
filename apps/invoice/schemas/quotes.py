@@ -17,6 +17,7 @@ from apps.invoice.schemas.blocks import (
     CONTACT,
     KIND,
     MAX_BLOCKS,
+    MAX_ROWS,
     BlockOut,
     Blocks,
     DocumentLineOut,
@@ -146,7 +147,7 @@ class QuoteCreateIn(QuoteCustomerIn):
     )
     lines: with_an_item(QuoteLineIn) = Field(
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The rows, 1 to 100, at least one an item.",
     )
@@ -181,7 +182,7 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
     lines: with_an_item(QuoteLineIn) | None = Field(
         None,
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="All its rows, 1 to 100, at least one an item: the rows given replace the ones it had.",
     )
@@ -235,7 +236,7 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
     lines: with_an_item(ConvertLineIn) | None = Field(
         None,
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The invoice's rows, 1 to 100, at least one an item, each item that invoices one of the quote's "
         "with its quote_position: send them to invoice only part of the quote. Leave it out to invoice what is left: "

@@ -17,6 +17,7 @@ from apps.invoice.models import NAME_MAX_LENGTH, SERIES_CODE_MAX_LENGTH, Invoice
 from apps.invoice.schemas.blocks import (
     CONTACT,
     KIND,
+    MAX_ROWS,
     BlockOut,
     DocumentLineOut,
     Kind,
@@ -235,7 +236,7 @@ ManualLines = Annotated[
     with_an_item(ManualLineIn),
     Field(
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The rows, 1 to 100, at least one an item.",
     ),

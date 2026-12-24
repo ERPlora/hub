@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { say } from '../__tests__/sheet';
 import type { DraftLine } from '../components/lines';
-import { placed, rowsProblems } from './sheetProblems';
+import { refusedOnSheet, rowsProblems } from './sheetProblems';
 import type { SheetBlock } from './sheetBlocks';
 
 const item = (uid: number, fields: Partial<DraftLine> = {}): DraftLine => ({ uid, kind: 'item', description: 'Course', quantity: '1', price: '10', taxRate: '21', ...fields });
@@ -42,14 +42,23 @@ describe('rowsProblems', () => {
   });
 });
 
-describe('placed', () => {
+describe('refusedOnSheet', () => {
   const sheet = { lines: [{ uid: 7 }, { uid: 9 }], blocks: [{ uid: 1 }, { uid: 3 }] };
+  const CHECK = 'Check the highlighted details.';
 
   it('puts a refused row or block under it by its place in the body, and any other field under its own name', () => {
-    expect(placed({ 'lines.1.tax_rate': 'Enter a number.', 'blocks.1.body': 'Too long.', customer_tax_id: 'Not valid.' }, sheet)).toEqual({
-      'row-9': 'Enter a number.',
-      'block-3': 'Too long.',
-      customer_tax_id: 'Not valid.',
-    });
+    const fields = { 'lines.1.tax_rate': 'Enter a number.', 'blocks.1.body': 'Too long.', customer_tax_id: 'Not valid.' };
+    expect(refusedOnSheet({ message: CHECK, fields }, 'Not saved.', sheet)).toEqual([
+      CHECK,
+      { 'row-9': 'Enter a number.', 'block-3': 'Too long.', customer_tax_id: 'Not valid.' },
+    ]);
+  });
+
+  it.each(['lines', 'blocks'])('says a refusal of all the %s together above the sheet, and keeps it under their own name (hub#4300)', (list) => {
+    expect(refusedOnSheet({ message: CHECK, fields: { [list]: 'At most 100 fit.' } }, 'Not saved.', sheet)).toEqual(['At most 100 fit.', { [list]: 'At most 100 fit.' }]);
+  });
+
+  it('says the screen’s own sentence when the server said nothing', () => {
+    expect(refusedOnSheet(null, 'Not saved.', sheet)).toEqual(['Not saved.', {}]);
   });
 });

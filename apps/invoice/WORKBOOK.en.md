@@ -559,7 +559,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:94ae6d12cafe -->
+<!-- from WORKBOOK.md sha256:8d6b91616cef -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -620,7 +620,8 @@ under its place: in an invoice series, without the customer's name "Enter the cu
 without their tax ID "An invoice needs the customer’s tax ID." and without their address "An invoice needs the customer’s
 address."; a half-written item, "Write its description, quantity, price and rate."; and without any item, "Add at least
 one item." under the table. A blank item, with neither a description nor a price, does not count: issuing takes it
-off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
+off the sheet. With more than 100 rows it is not issued, and it says so above the sheet and under the table: "At most 100 rows fit, counting items, sections and notes, and there are 101.".
+What the server refuses shows above the sheet and, when it is about a field, under that
 field: "That tax ID is not valid.", "Line 2: the price is not an amount…", a line with a price that comes to 0.00, a
 series that is inactive, does not issue invoices or belongs to another year than the date ("That series numbers another
 year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
@@ -1630,7 +1631,7 @@ issue invoices does not see the button. Nothing is issued, no number is spent an
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:b4227081a569 -->
+<!-- from WORKBOOK.md sha256:70fe60b71b45 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1675,7 +1676,8 @@ quantity, price and rate."; a section without a title, "Write the title of the s
 of the note."; a block without text, "Write the text of the block."; without a customer, "Enter the customer's name or
 choose their card."; and without any item, "Add at least one item." under the table. A blank item, with neither a description nor a price
 (the one a new sheet starts with or the one "Item" adds), does not count: "Save" takes it off the sheet and saves the
-rest. Each gap goes as soon as what it points at changes, without pressing "Save" again: the customer's when it is
+rest. With more than 100 rows it is not saved, and it says so above the sheet and under the table: "At most 100 rows fit, counting items, sections and notes, and there are 101.".
+Each gap goes as soon as what it points at changes, without pressing "Save" again: the customer's when it is
 written, the table's when an item is written, a row's or a block's when it changes; the notice above goes with the first
 change, and a new "Save" with something half done says again what is missing. What the server refuses shows and goes
 the same way. The rest, as when making a quote.

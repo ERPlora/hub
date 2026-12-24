@@ -1617,6 +1617,11 @@ msgid "Add at least one item."
 msgstr "Añade al menos una partida."
 
 #: schemas/blocks.py
+#, python-format
+msgid "At most %(most)s rows fit, counting items, sections and notes, and there are %(rows)s."
+msgstr "Caben %(most)s filas como máximo entre partidas, secciones y notas, y hay %(rows)s."
+
+#: schemas/blocks.py
 msgid "The lines go in one place only: send at most one block of kind lines."
 msgstr "Las líneas van en un solo sitio: envía como mucho un bloque de clase lines."
 

@@ -597,6 +597,7 @@ en una serie de facturas, sin el nombre del cliente «Escribe el nombre del clie
 factura necesita el NIF del cliente.» y sin su dirección «Una factura necesita la dirección del cliente.»; una partida a
 medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; y sin ninguna partida, «Añade al menos una
 partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
+Con más de 100 filas no se emite, y lo dice encima de la hoja y bajo la tabla: «Caben 100 filas como máximo entre partidas, secciones y notas, y hay 101.».
 Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2: el precio no es un importe…», una línea con precio que sale a 0,00, una serie
 inactiva, que no emite facturas o de otro año que la fecha («Esa serie numera otro año…»), una fecha posterior a hoy («La
@@ -1617,6 +1618,7 @@ cantidad, su precio y su tipo.»; una sección sin título, «Escribe el título
 texto de la nota.»; un bloque sin texto, «Escribe el texto del bloque.»; sin cliente, «Escribe el nombre del cliente o
 elige su ficha.»; y sin ninguna partida, «Añade al menos una partida.» bajo la tabla. Una partida en blanco, sin descripción ni
 precio (la que trae la hoja nueva o la que añade «Partida»), no cuenta: «Guardar» la quita de la hoja y guarda lo demás.
+Con más de 100 filas no se guarda, y lo dice encima de la hoja y bajo la tabla: «Caben 100 filas como máximo entre partidas, secciones y notas, y hay 101.».
 Cada falta se quita en cuanto se cambia lo que señala, sin volver a pulsar «Guardar»: la del cliente al escribirlo, la de
 la tabla al escribir una partida, la de una fila o un bloque al cambiarlo; el aviso de encima se va con el primer cambio,
 y un nuevo «Guardar» con algo a medias vuelve a decir lo que falte. Lo que rechaza el servidor sale y se quita igual.

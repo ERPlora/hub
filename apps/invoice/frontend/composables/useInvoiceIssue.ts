@@ -9,7 +9,7 @@ import { shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { refusal } from '../lib/refusal';
-import { placed } from '../lib/sheetProblems';
+import { refusedOnSheet } from '../lib/sheetProblems';
 import type { InvoiceCreateIn } from '../operations/invoices';
 import type { InvoiceDraft } from './useInvoiceDraft';
 import { useSheetStop } from './useSheetStop';
@@ -66,7 +66,7 @@ export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
       const fallback = t('invoice.create.failed');
       const answer = refusal(error, fallback);
       const retry = !answer?.status || answer.status >= 500;
-      stop(answer?.message ?? fallback, placed(answer?.fields ?? {}, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), retry);
+      stop(...refusedOnSheet(answer, fallback, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), retry);
     } finally {
       busy.value = false;
     }
