@@ -1,7 +1,7 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of every app
 // of the Hub (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at
-// the three sizes, on a phone of 320 and on one of 360 with the interface at its largest (text-fits-sizes.ts), in Roboto, the font the
-// tablets draw it in, reads its texts whole (text-cut.ts), and so does the
+// the three sizes, on a phone of 320 and, every screen, on one of 360 with the interface at its largest (text-fits-sizes.ts), in Roboto,
+// the font the tablets draw it in, reads its texts whole (text-cut.ts), and so does the
 // window each «+» of its lists opens (text-fits-windows.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no word split over two lines with no hyphen, and nothing past the right edge of the page. Every screen
 // of one record of every app, its id in the address, opens a record of the seed's, in Spanish and in English, and one
@@ -44,7 +44,7 @@ import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './tex
 import { type Language, TABLE_ROWS, TABLE_TURN } from './text-fits-table';
 import { visitorCuts } from './text-fits-website';
 import { openSection } from './website-helpers';
-import { atSize, LARGEST_INTERFACE, NIGHT_SIZES, ONE_SHORT, SIDEWAYS, SIDEWAYS_ASSISTANT, type Size, SIZES } from './text-fits-sizes';
+import { atSize, NIGHT_SIZES, ONE_SHORT, SIDEWAYS, SIDEWAYS_ASSISTANT, type Size, SIZES, WALK_SIZES } from './text-fits-sizes';
 import { addButtons, backClosesTheWindow, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
@@ -280,7 +280,7 @@ test('the sheet of a record says whose it is, the email inbox its texts and an u
   try {
     const sheets = (await seedRecords(context)).filter((record) => measures(record.address));
     test.skip(!sheets.length, 'none of the apps measured has a sheet of the seed');
-    expect((await recordCuts(sheets, [...SIZES, SIDEWAYS, LARGEST_INTERFACE])).map(described), 'texts cut').toEqual([]);
+    expect((await recordCuts(sheets, [...SIZES, SIDEWAYS])).map(described), 'texts cut').toEqual([]);
   } finally {
     await removeRecords(context);
   }
@@ -446,15 +446,15 @@ async function windowCuts(address: string, screen: string): Promise<SeenCut[]> {
 }
 
 for (const language of LANGUAGES) {
-  test(`every screen of every app, and the window each «+» of its lists opens, reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant @screens`, async () => {
+  test(`every screen of every app, and the window each «+» of its lists opens, reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320, beside the assistant and with the interface at 120 % @screens`, async () => {
     test.setTimeout(300_000);
     await speaking(language.code);
     const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
     test.setTimeout(300_000 + 30_000 * screens.length);
-    const seen = MEASURED.includes('appointment') ? await agendaCuts(NIGHT_SIZES) : [];
+    const seen = MEASURED.includes('appointment') ? await agendaCuts(WALK_SIZES) : [];
     for (const screen of screens) {
       await opened(addressOf(screen));
-      seen.push(...(await measured(page, screen, { whole: WHOLE[screen], sizes: NIGHT_SIZES })));
+      seen.push(...(await measured(page, screen, { whole: WHOLE[screen], sizes: WALK_SIZES })));
       const pickers = await pickersIn(shown(page)).count();
       seen.push(...(await windowCuts(addressOf(screen), screen)));
       if (!pickers) continue;

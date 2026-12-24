@@ -27,16 +27,14 @@ export const SIZES: readonly Size[] = [
  *  the phone's own rules, those of 340 px and under, do not apply. «Sistema (auto)» was cut there and nowhere else. */
 export const LARGEST_INTERFACE: Size = { label: '360-120', width: 360, height: 800, zoom: 120 };
 
-/** The sizes of the nightly walk: those, a tablet of 820, each tablet with the assistant docked beside the screen, and the
- *  largest interface. No window rule changes between 800 and 820, but a box's do: a table shows one more column, the
- *  kitchen's bar leaves its narrow layout. */
+/** The sizes of the nightly walk: those, a tablet of 820, and each tablet with the assistant docked beside the screen. No
+ *  window rule changes between 800 and 820, but a box's do: a table shows one more column, the kitchen's bar leaves its
+ *  narrow layout. */
 const besideAssistant = (size: Size): Size[] => [size, { ...size, label: `${size.label}-assistant`, assistant: true }];
-export const NIGHT_SIZES: readonly Size[] = [
-  SIZES[0],
-  ...[SIZES[1], { label: '820', width: 820, height: 1180 }].flatMap(besideAssistant),
-  ...SIZES.slice(2),
-  LARGEST_INTERFACE,
-];
+export const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '820', width: 820, height: 1180 }].flatMap(besideAssistant), ...SIZES.slice(2)];
+
+/** The sizes every screen of every app is walked at: those of the night and the largest interface. */
+export const WALK_SIZES: readonly Size[] = [...NIGHT_SIZES, LARGEST_INTERFACE];
 
 /** A tablet turned sideways, where the windows of the till lay out in two columns narrower than a desk's. */
 export const SIDEWAYS: Size = { label: '1280', width: 1280, height: 800 };
