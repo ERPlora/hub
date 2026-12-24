@@ -47,6 +47,18 @@ describe('useConversation', () => {
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([['/api/email_inbox/conversations/read', { id: 'c1' }]]);
   });
 
+  it('an email that comes while the mark is on its way is left read too', async () => {
+    const s = await setup();
+    let answer: (response: Response) => void = () => undefined;
+    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
+    await s.result('email_inbox.conversation.detail', conversation({ unread_count: 1 }));
+    await s.result('email_inbox.conversation.detail', conversation({ unread_count: 2 }), {}, 2);
+    expect(s.sent()).toHaveLength(1);
+    answer(Response.json(conversation()));
+    await flush();
+    expect(s.sent().map((call) => call.path)).toEqual(['/api/email_inbox/conversations/read', '/api/email_inbox/conversations/read']);
+  });
+
   it('says «No access» when the account is not the person’s', async () => {
     const s = await setup();
     s.net.lastStream().push(errorFrame(s.subId('email_inbox.conversation.detail'), 'email_inbox.no_access'));

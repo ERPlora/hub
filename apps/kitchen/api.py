@@ -111,7 +111,11 @@ async def ticket_set_rush(request, data: TicketRushIn):
     return await run_operation(request, services.journey.set_rush, data)
 
 
-@bind(router, "kitchen.ticket.reprint", "/kitchen/tickets/reprint")
+@bind(
+    router, "kitchen.ticket.reprint", "/kitchen/tickets/reprint",
+    description="Prints a kitchen ticket again, as a copy, on its stations' printers. waits_for_device tells whether "
+    "it waits in the queue for a device to print it.",
+)
 async def ticket_reprint(request, data: TicketRefIn):
     return await run_operation(request, services.journey.reprint_ticket, data)
 
@@ -147,7 +151,14 @@ async def station_printers(request, params: Query[StationPrintersIn]):
     return await run_operation(request, queries.station_printers.list_station_printers, params)
 
 
-@bind(router, "kitchen.station.create", "/kitchen/stations", status=201)
+@bind(
+    router, "kitchen.station.create", "/kitchen/stations", status=201,
+    description="Creates a kitchen station (grill, bar, desserts) with its colour, whether it goes to the screen, to "
+    "paper or both, and its printer: the kitchen or bar function prints it on the active printer of that function; "
+    "printer_name only for one of the business's printers, by its name as Printing lists it. A new station gets "
+    "nothing until products or categories are routed to it (kitchen.routing.replace): whatever has no route goes to no "
+    "station.",
+)
 async def station_create(request, data: StationIn):
     return await run_operation(request, services.stations.create_station, data)
 
@@ -177,7 +188,13 @@ async def routing_clear(request, data: RoutingClearIn):
     return await run_operation(request, services.routing.clear_route, data)
 
 
-@bind(router, "kitchen.routing.replace", "/kitchen/routing/replace")
+@bind(
+    router, "kitchen.routing.replace", "/kitchen/routing/replace",
+    description="Sets everything a station receives at once: exactly the categories and products listed go to it; "
+    "what it had and is not listed stops going to it (it goes by its category, or to no station), and what went to "
+    "another station moves to it. Both lists go in full, by the ids Inventory gives them. Only the rounds sent from "
+    "now on follow it. A station switched off takes nothing new.",
+)
 async def routing_replace(request, data: RoutingReplaceIn):
     return await run_operation(request, services.routing.replace_routing, data)
 

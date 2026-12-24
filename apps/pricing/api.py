@@ -90,7 +90,13 @@ async def price_item_update(request, data: PriceItemPatchIn):
     return await run_operation(request, services.prices.update_price_item, data)
 
 
-@bind(router, "pricing.price_item.remove", "/pricing/price_items/remove")
+@bind(
+    router, "pricing.price_item.remove", "/pricing/price_items/remove",
+    description="Removes a price from a price list: by its id, or by the list (code or name), the product (SKU or "
+    "name) or the service (name) and its from quantity (1 if not given). It answers what the article costs on that "
+    "list now, read after removing it: price_now in cents, from the list price_now_list or, when that is null, the "
+    "catalog's (price_now null: not known).",
+)
 async def price_item_remove(request, data: PriceItemRefIn):
     return await run_operation(request, services.prices.remove_price_item, data)
 
@@ -136,7 +142,13 @@ async def rule_delete(request, data: RuleRefIn):
 # The price of a line
 
 
-@bind(router, "pricing.price.resolve", "/pricing/prices/resolve")
+@bind(
+    router, "pricing.price.resolve", "/pricing/prices/resolve",
+    description="The price of a line: the product (by its name or SKU) or the service (by its name) and, when known, "
+    "the customer (name, phone or email), the quantity and the moment. It answers the catalog price, the price that "
+    "applies and the price list it comes from (the general list or the customer's group's; the lowest wins), the "
+    "automatic discount of the best rule and the total, in cents. It changes nothing.",
+)
 async def price_resolve(request, params: Query[ResolveIn]):
     return await run_operation(request, queries.resolution.resolve_price, params)
 

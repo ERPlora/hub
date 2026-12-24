@@ -34,10 +34,10 @@ class ShiftReviewOut(Schema):
 
 
 class ClosingSummaryOut(Schema):
-    """What closing a session would give, before it closes: nothing is written. ``cash_register.session.close``
-    shows its number, drawer, expected and difference on the card the assistant asks to confirm it with: their
-    titles are the names the Cash register screens give them (the difference's is its model's), an amount says «in
-    cents» to be shown as money and the difference is signed, to be shown with its sign as the screens write it."""
+    """What closing a session would give, before it closes: nothing is written."""
+
+    # The card that confirms ``cash_register.session.close`` shows its number, drawer, expected and difference by their
+    # titles, the names the Cash register screens give them (the difference's is its model's).
 
     session_id: UUID = Field(description="The session that would close.")
     number: str = Field(
