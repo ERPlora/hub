@@ -17,7 +17,7 @@ import { psql } from './psql';
 import { THREE_SIZES } from './screen';
 import { A } from './stack';
 import { ownerPage, post, rowAction } from './service-helpers';
-import { cleanUp as cleanTaxes, createRule, freshCategory, listReady, pickCombo, pickSelect } from './tax-helpers';
+import { cleanUp as cleanTaxes, createRule, freshCategory, listReady, typeSpanishSurcharge } from './tax-helpers';
 import { toastSaying } from './toast-helpers';
 
 const STAMP = Date.now().toString(36);
@@ -83,10 +83,7 @@ test('TAX-F06: with no root that takes a component, «Root rule» says why under
   await shown(page).locator('[data-testid=tax-rules-add]').click();
   const root = dialog.locator('[data-testid=tax-rule-form-parent_id]');
   await expect(root.getByText('Choose the country and the category first: the root rules are theirs.')).toBeVisible();
-  await pickCombo(page, dialog, 'tax-rule-form-country_code', 'Spain', 'ES');
-  await pickCombo(page, dialog, 'tax-rule-form-tax_category_key', key, key);
-  await dialog.locator('[data-testid=tax-rule-form-rate_pct] input').fill('5.2');
-  await pickSelect(page, dialog.locator('[data-testid=tax-rule-form-tax_type]'), /^Surcharge$/);
+  await typeSpanishSurcharge(page, dialog, key);
   await expect(root).toHaveJSProperty('disabled', true);
   const why = root.getByText(/^There is no root rule to hang a component from: .* admits no component with a rate\.$/);
   await expect(why).toBeVisible();
