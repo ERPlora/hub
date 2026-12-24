@@ -1130,7 +1130,7 @@ y la cuenta imprimen el NIF con el prefijo del país del emisor («NIF: ESB12345
 nacionales; apagado, el NIF tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriFactu y
 el QR siguen siempre con el NIF sin prefijo.
 Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» bajo su campo; un NIF español que no
-es válido, «Ese NIF no es válido.». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
+es válido, «Ese NIF no es válido.». La página va al primer campo marcado, aunque quede lejos de «Guardar». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
 siguiente intento también se rechaza; un rechazo sin campo sale encima del formulario y se quita con el primer
 cambio.
 Implicados: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97

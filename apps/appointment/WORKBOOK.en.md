@@ -285,7 +285,7 @@ for those of any professional, just as the customer books with whoever she likes
 they do not do (APPOINTMENT-F01 and F04).
 
 ### APPOINTMENT-F01 Book an appointment from the agenda
-<!-- from WORKBOOK.md sha256:91ad1c4477a4 -->
+<!-- from WORKBOOK.md sha256:6357555d94d7 -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Agenda
@@ -302,7 +302,8 @@ Steps:
    time in **Enter another time**.
 4. Tap **Add appointment**. If the business allows overlaps and that time clashes with another appointment
    of the professional, answer "Overlapping appointment".
-5. The appointment shows as **Confirmed** with its number (for example, APT-20261116-0001).
+5. "Appointment APT-20261116-0001 booked: Monday, November 16, 10:00 AM." comes, also when the agenda shows another
+   day, and the appointment shows on its day as **Confirmed** with its number.
 6. Through the assistant, the confirmation card puts first the customer, the day and the time and the service; then
    the professional.
 In: the customer's card (Customers), the services with their price and duration (Services), the

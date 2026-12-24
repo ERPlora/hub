@@ -115,7 +115,7 @@ field and nothing is saved.
 Involved: none
 
 ### DEMO-F02 Edit an item
-<!-- from WORKBOOK.md sha256:17fcd342b9bb -->
+<!-- from WORKBOOK.md sha256:01f23ab3137b -->
 Status: done
 Actor: administrator, manager
 Screen: Item page
@@ -123,8 +123,8 @@ Steps:
 1. On the item page, tap "Edit": "Edit item" opens with the saved data.
 2. Change what you need and tap "Save". Only what you touched changes; the rest stays as it was.
 3. You are back on the item page with the new data, and the item moves to the top of the list.
-4. Without opening the form, on the same page: "Mark done" (or "Reopen") changes the status, and
-   "Save note" saves the note written.
+4. Without opening the form, on the same page: "Mark done" (or "Reopen") changes the status and
+   "Marked as done." (or "Reopened.") comes, and "Save note" saves the note written.
 In: the item as it is saved.
 Out: the changed item; Demo announces the change (`demo.item.updated`). Saving without changing
 anything notifies nobody.

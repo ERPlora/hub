@@ -746,6 +746,8 @@ Pasos:
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.
 Entra: el texto de la nota.
 Sale: aviso `email_inbox.note.added` / `email_inbox.note.deleted`.
+Salir con la nota a medias pregunta antes «¿Descartar los cambios?»; «Seguir editando» deja a la vista la nota que se
+estaba escribiendo.
 Si falla: el motivo en la conversación; el empleado no borra la nota de otra persona.
 Implicados: ninguna otra app
 
@@ -1115,7 +1117,7 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. En la cabecera de un correo del hilo, pulsa **Reenviar**.
-2. Se abre el redactor de un correo nuevo con el aviso «Se enviará en una conversación nueva con quien lo reciba.»:
+2. Se abre, a la vista aunque el hilo sea largo, el redactor de un correo nuevo con el aviso «Se enviará en una conversación nueva con quien lo reciba.»:
    **Desde** la cuenta de la conversación (se puede elegir otra de las tuyas), **Para** vacío, **Asunto** «Fwd: …», el
    correo reenviado debajo (se ve con **…**) y sus adjuntos en fichas, que se quitan con su aspa. Se guarda solo como
    borrador (EMAIL_INBOX-F24).
