@@ -28,6 +28,12 @@ def test_each_query_and_its_events():
         "expense.expense.list": set(events.EXPENSE_EVENTS),
         "expense.expense.totals": set(events.EXPENSE_EVENTS),
         "expense.expense.get": read_or_changed | {events.SUPPLIER_UPDATED},
+        "expense.expense.statuses": {
+            events.EXPENSE_READ,
+            events.EXPENSE_UPDATED,
+            events.EXPENSE_CONFIRMED,
+            events.EXPENSE_DISCARDED,
+        },
         "expense.supplier.list": counted,
         "expense.supplier.get": counted,
         "expense.balance.summary": sums,

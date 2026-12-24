@@ -142,7 +142,9 @@ test('TABLE-F25, F26, F27, F28: a reservation holds its table, moves it, frees i
       await post(context, '/reservation/reservations/confirm', { id: made.id }, 200);
       return made.id;
     };
-    const hour = tile(page, one.id).locator('[data-part=hold-time]');
+    // Under the table while it is free until then; inside it once it is Reserved.
+    const table = tile(page, one.id);
+    const hour = table.locator('[data-part=hold-time]').or(table.and(page.locator('[data-status=reserved]')).locator('[data-part=line]'));
 
     // TABLE-F25: a reservation of tonight paints its hour on the plan in the page's language («8:00 PM» in
     // English). Always an afternoon one of today, whatever the time of the run (before noon an hour reads the

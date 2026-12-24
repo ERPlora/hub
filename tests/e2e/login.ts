@@ -21,10 +21,10 @@ const saasSessions = new Map<string, Cookie[]>();
 /** Django's session cookie, the Hub's and the SaaS's (`SESSION_COOKIE_NAME`, left at its default by both). */
 const SESSION_COOKIE = 'sessionid';
 /**
- * A hub's cookies that a browser coming back to it still has: its session and the language the jump set
- * (`LANGUAGE_COOKIE_NAME`, the Hub's default). Not its `csrftoken`, which the SPA's page sets in every context.
+ * A hub's cookies that a browser coming back to it still has: its session, the device the jump made it (`DEVICE_COOKIE`,
+ * without which the Hub offers no PIN on it) and the language the jump set (`LANGUAGE_COOKIE_NAME`, the Hub's default). Not its `csrftoken`, which the SPA's page sets in every context.
  */
-const HUB_SESSION_COOKIES = new Set([SESSION_COOKIE, 'django_language']);
+const HUB_SESSION_COOKIES = new Set([SESSION_COOKIE, 'hub_device', 'django_language']);
 
 /**
  * The hub's session of each account this worker signed in, by account and hub (`hubSessionKey`). Every jump to a

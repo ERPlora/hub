@@ -1,7 +1,7 @@
 // The window of a table in «Service» (WORKBOOK «Plano de sala»; TABLE-F10 to F17, F21, F32):
 // - free or reserved, or Occupied only by an order from its QR that waits (no check yet): the guests prompt (or «Seat»
-//   with the prompt off) and the customer; seating opens its check; a table another device just took says so and
-//   stays to pick another;
+//   with the prompt off) and the customer; seating opens its check; a table that cannot be seated says why, in the
+//   words of the server, and stays to pick another;
 // - blocked: why it cannot be seated;
 // - occupied: guests, since when, who serves, the customer, Transfer, Merge (pick the destination on the
 //   plan), Split check, Guests, Remove table and Close table; with two checks, which one first. Opened to
@@ -122,11 +122,11 @@ describe('TableSheet · a free or reserved table', () => {
     expect(s.sent().map((call) => call.body)).toEqual([{ table_id: 't1' }]);
   });
 
-  it('a table another device just took says so and stays open to pick another', async () => {
-    const taken = { error: { code: 'table.table_not_available', message: 'That table cannot be seated right now.' } };
-    const s = await sheet(tableRow(), { answers: { '/api/table/sessions/open': [409, taken] } });
+  it('a table that cannot be seated says why, in the words of the server, and stays open to pick another', async () => {
+    const refused = { error: { code: 'table.table_not_available', message: 'Table out of service.' } };
+    const s = await sheet(tableRow(), { answers: { '/api/table/sessions/open': [409, refused] } });
     await click(s.guest('quick-2'));
-    expect(s.el('error')?.textContent).toContain('Another device has just taken that table. The floor plan has been refreshed.');
+    expect(s.el('error')?.textContent).toContain('Table out of service.');
     expect(s.closed()).toBe(false);
   });
 
@@ -154,9 +154,31 @@ describe('TableSheet · a free or reserved table', () => {
     expect(s.inDoc('table-guests')).toBeNull();
     expect(s.el('seat')).toBeNull();
   });
+
+  it('a table blocked elsewhere while it was being seated says why once, not twice', async () => {
+    const words = 'Table out of service: it cannot be seated until it is unblocked.';
+    const refused = { error: { code: 'table.table_not_available', message: words } };
+    const s = await sheet(tableRow(), { answers: { '/api/table/sessions/open': [409, refused] } });
+    await click(s.guest('quick-2'));
+    expect(s.el('error')?.textContent).toContain(words);
+    await s.wrapper.setProps({ table: tableRow({ status: 'blocked', blocked: true }) });
+    await settle();
+    expect(s.el('blocked')?.textContent).toContain(words);
+    expect(s.el('error')).toBeNull();
+  });
 });
 
 describe('TableSheet · an occupied table', () => {
+  it('says whose the next reservation of the table is, also while a check is chosen, and nothing without one', async () => {
+    const hold = { label: 'Maximiliana Fernández de la Concepción', erased: false, held_from: '2026-10-14T20:30:00Z', held_until: '2026-10-14T22:30:00Z', party_size: 4, reserving: false };
+    for (const table of [occupied({ hold }), { ...split(), hold }]) {
+      const s = await sheet(table);
+      expect(s.el('hold')?.textContent).toContain('Reservation: Maximiliana Fernández de la Concepción · 10:30 PM · 4 pax');
+      s.wrapper.unmount();
+    }
+    expect((await sheet(occupied())).el('hold')).toBeNull();
+  });
+
   it('says the guests, since when and who serves, with the table’s actions and no Charge: a tap on the table opens its check', async () => {
     const s = await sheet(occupied());
     expect(s.el('summary')?.textContent).toContain('3 guests');

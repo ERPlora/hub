@@ -104,7 +104,6 @@ async function toggle(): Promise<void> {
       :search="search"
       :label="t('invoice.sheet.catalog.field')"
       :placeholder="t('invoice.sheet.catalog.placeholder')"
-      :empty-label="t('invoice.sheet.catalog.empty')"
       :error-text="refusal"
       :clearable="false"
       testid="sheet-catalog"

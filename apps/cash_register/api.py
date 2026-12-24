@@ -72,7 +72,14 @@ async def session_get(request, params: Query[SessionGetIn]):
     return await run_operation(request, queries.sessions.get_session, params)
 
 
-@bind(router, "cash_register.session.closing_summary", "/cash_register/sessions/closing_summary")
+@bind(
+    router, "cash_register.session.closing_summary", "/cash_register/sessions/closing_summary",
+    description="What closing a cash session (the open one unless its number is given) would give with the cash "
+    "counted, in cents, before closing it: its number, the counted cash and, unless a blind count hides them from the "
+    "reader, the expected cash and the difference (negative = short); and what is still pending at the close (open "
+    "checks, kitchen tickets not served, prints that did not come out). It changes nothing: "
+    "cash_register.session.close closes. When the settings require the count and none is given, it is refused.",
+)
 async def session_closing_summary(request, params: Query[ClosingSummaryIn]):
     return await run_operation(request, queries.closing.closing_summary, params)
 
@@ -82,7 +89,13 @@ async def session_open(request, data: SessionOpenIn):
     return await run_operation(request, services.sessions.open_session, data)
 
 
-@bind(router, "cash_register.session.close", "/cash_register/sessions/close")
+@bind(
+    router, "cash_register.session.close", "/cash_register/sessions/close",
+    description="Closes a cash session (the open one unless its number is given) with the cash counted in the drawer, "
+    "in cents, and closing notes: the expected cash, the counted one and their difference (negative = short) are "
+    "frozen for good. The count is required unless the settings do not ask for it. A closed session is never reopened. "
+    "cash_register.session.closing_summary gives the same figures without closing.",
+)
 async def session_close(request, data: SessionCloseIn):
     return await run_operation(request, services.sessions.close_session, data)
 
@@ -92,7 +105,14 @@ async def session_auto_close(request):
     return await run_operation(request, services.sessions.auto_close)
 
 
-@bind(router, "cash_register.session.print", "/cash_register/sessions/print")
+@bind(
+    router, "cash_register.session.print", "/cash_register/sessions/print",
+    description="Prints the report of a cash session (by its id or number) on the receipt printer: the partial report "
+    "(X) while it is open, the closing (Z) once closed, with its float, sales by payment method, refunds, cash in and "
+    "out, tips, comps, expected, counted and difference. Without an active receipt printer it fails with the reason "
+    "and nothing is printed. A blind count keeps an open session's report from whoever may not see the expected cash. "
+    "waits_for_device tells whether it waits in the queue for a device to print it.",
+)
 async def session_print(request, data: SessionGetIn):
     return await run_operation(request, services.reports.print_session, data)
 

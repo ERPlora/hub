@@ -3,7 +3,7 @@
 // and services, each with its price without tax and what it is, and the one chosen becomes an item at the end.
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import type { SessionMe } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
@@ -91,7 +91,7 @@ describe('CatalogPicker', () => {
     const s = await setup();
     await click(s.find('sheet-add-catalog').element);
     expect(s.find('sheet-add-catalog').attributes('aria-expanded')).toBe('true');
-    expect(s.combo().props()).toMatchObject({ label: 'Product or service', emptyLabel: 'No products or services with that name.' });
+    expect(s.combo().props()).toMatchObject({ label: 'Product or service' });
     expect(await s.search(' cut ')).toEqual([
       { id: 's1', label: 'Haircut', hint: '€15.00 · Service' },
       { id: 'p1', label: 'Shampoo', hint: '€10.00 · Product' },
@@ -99,6 +99,17 @@ describe('CatalogPicker', () => {
     expect(s.asked().at(-1)?.query).toEqual({ search: 'cut' });
     await s.search('');
     expect(s.asked().at(-1)?.query).toEqual({});
+  });
+
+  it('says «No matches», like every search of the Hub, for a name nothing has and for a catalog with nothing in it', async () => {
+    const said = () => document.querySelector('[data-testid="sheet-catalog-empty"]')?.textContent?.trim();
+    const s = await setup({ attachTo: document.body, answers: { [PATH]: [200, { sources: ['service'], rows: [] }] } });
+    await click(s.find('sheet-add-catalog').element);
+    await vi.waitFor(() => expect(said()).toBe('No matches'));
+    s.combo().get('ion-input').element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'zzz' } }));
+    await vi.waitFor(() => expect(s.asked().at(-1)?.query).toEqual({ search: 'zzz' }));
+    await vi.waitFor(() => expect(said()).toBe('No matches'));
+    s.wrapper.unmount();
   });
 
   it('a search the catalog cannot answer fails, for the search to say so', async () => {

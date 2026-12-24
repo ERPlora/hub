@@ -485,7 +485,6 @@
         "add": "Add from the catalog",
         "field": "Product or service",
         "placeholder": "Name or SKU",
-        "empty": "No products or services with that name.",
         "product": "Product",
         "service": "Service",
         "noRule": "Tax rule missing"

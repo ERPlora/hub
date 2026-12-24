@@ -22,8 +22,9 @@ class ComboConfig(LiveAppConfig):
         "Menus and combos sells the menu of the day, the kids' menu or a sandwich with a drink at one "
         "closed price: each menu has its courses, each course the products the customer picks from, "
         "with a supplement when a choice costs more. Mark a dish as sold out, reorder courses and "
-        "choices, and the till charges the menu with the right VAT: one line when it is eaten in, split "
-        "per dish when it is sold to take away, while the stock of every dish goes down."
+        "choices, and the till charges the menu with the right VAT: one line when it is eaten in or "
+        "all its dishes are taxed the same, split per dish when it is sold to take away and they are not, "
+        "while the stock of every dish goes down."
     )
     verticals = ["restaurant"]
     # A choice is a product of Inventory; a menu eaten in has a tax category of Taxes.

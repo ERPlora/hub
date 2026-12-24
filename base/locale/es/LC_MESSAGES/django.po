@@ -3371,3 +3371,12 @@ msgstr "No hay ninguna impresora de tiques: añade una en Impresión para imprim
 
 msgid "From ERPlora's address the email only goes to someone of the business, who forwards it."
 msgstr "Desde la dirección de ERPlora el correo solo va a alguien del negocio, que lo reenvía."
+
+#: base/services/relay_runs.py
+#, python-format
+msgid "Not delivered: its depth, %(depth)s, is past the deepest level of events (%(limit)s)."
+msgstr "No se ha entregado: su profundidad, %(depth)s, supera el nivel más profundo de eventos (%(limit)s)."
+
+#: base/models/relay.py
+msgid "data of the last error"
+msgstr "datos del último error"
