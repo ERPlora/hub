@@ -79,7 +79,8 @@ test('ONLINE_ORDER-F04: the dish of a menu ordered by QR asks its options, is se
   const options = sheet.locator(`[data-testid=oo-menu-dish-options-${ids.steak}]`);
   await expect(options).toContainText(DONENESS);
   const add = sheet.locator('[data-testid=oo-menu-sheet-submit]');
-  await expect(add).toHaveJSProperty('disabled', true);
+  await add.click();
+  await expect(sheet).toContainText(`Choose your options in “${DONENESS}” to add it.`);
   await options.locator(`[data-testid=oo-pick-check-${ids.rare}]`).click();
   await options.locator(`[data-testid=oo-pick-check-${ids.cheese}]`).click();
   // 13,50 + 2,00 (the steak) + 1,00 (its cheese).

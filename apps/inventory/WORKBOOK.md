@@ -184,8 +184,8 @@ para numerarlo solo (10000, 10001…).»; bloqueado al editar: «El SKU es la id
 crear), «Umbral stock bajo», «EAN-13», «Descripción», «Tipo» («Físico» o «Servicio», solo al
 crear), la casilla «Controlar stock de este artículo» con su nota, «Unidad de medida», «Peso aproximado
 por caja (kg)» (solo con una unidad de peso), «Categoría fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna) y la casilla «Mostrar en la página web»
-(marcada en un alta), y «Guardar» / «Guardar cambios» («Guardando…»). Mientras falta el nombre o la categoría
-fiscal, el botón está apagado y encima de los botones sale qué falta, una cosa cada vez.
+(marcada en un alta), y «Guardar» / «Guardar cambios» («Guardando…»). Si al pulsarlo falta el nombre o la categoría
+fiscal, cada uno sale marcado («Rellena este campo.»).
 
 La foto del artículo (INVENTORY-F30 a F32): la tabla lleva delante del nombre, en su misma celda, la
 miniatura de la foto o, sin foto, el icono de Inventario; la ficha la enseña arriba, más grande. Para quien puede cambiar productos, el formulario lleva al final «Foto»: la foto (o
@@ -218,13 +218,12 @@ Ventana «Recepción — <producto>»: «Stock actual», «Cantidad recibida», 
 
 #### Recuento
 Ventana «Recuento — <producto>»: «Stock actual», «Diferencia» (en cuanto hay cifra), «Stock
-contado», «Motivo (obligatorio)» y «Aplicar recuento», con la nota de lo que falta («Escribe el
-stock contado para continuar.» / «Hace falta un motivo para aplicar el recuento.»). Un rechazo
+contado», «Motivo (obligatorio)» y «Aplicar recuento», que marca lo que falta («Rellena este campo.»). Un rechazo
 sale dentro de la ventana.
 
 #### Baja
 Ventana «Baja — <producto>»: «Stock actual», «Cantidad que se da de baja», «Motivo: merma, rotura,
-consumo propio… (obligatorio)» y «Dar de baja», con la nota de lo que falta. Un rechazo sale dentro
+consumo propio… (obligatorio)» y «Dar de baja», que marca lo que falta. Un rechazo sale dentro
 de la ventana.
 
 #### Importar productos
@@ -400,9 +399,8 @@ TPV y el paso «Tu catálogo» de la puesta en marcha queda hecho (INVENTORY-F28
 se puede dar de alta ya desactivado, fuera del TPV hasta que se active (INVENTORY-F03), como vuelve uno
 que estaba desactivado al recuperarse desde una copia aparte (BASE-F114). Una copia de seguridad o una plantilla de
 «Datos y copias» (BASE-F35) guarda qué productos son «Servicio», y al cargarla (BASE-F31) lo siguen siendo.
-Si falla: «Guardar» está apagado mientras falten Nombre o categoría fiscal, y encima de los botones dice qué
-falta, una cosa cada vez: «Escribe el nombre para continuar.» y después «Elige la categoría fiscal para
-continuar.». También está apagado, sin frase, mientras el negocio no
+Si falla: si falta el Nombre o la categoría fiscal al pulsar «Guardar», cada uno lo dice en su campo («Rellena este
+campo.») y no se guarda nada. «Guardar» está apagado mientras el negocio no
 haya dicho todavía su moneda: el precio y el coste se leen en ella, y sin ella «1500» yenes se guardaría
 como 150 000; hasta entonces, salir del precio o del coste lo deja como se escribió, sin inventarle decimales ni juzgarlo: «¥1500» o «12,50 zł» no salen en rojo como «Esto no es un importe», y en cuanto llega la moneda se leen en ella. Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Guardar» se enciende. Sin categorías
@@ -440,7 +438,7 @@ Sale: el producto cambiado, con sus categorías, en un solo paso. Inventario avi
 cada categoría añadida o quitada. El precio nuevo vale para lo que se añada a una cuenta desde
 ahora: una cuenta abierta conserva el precio de cuando se pidió (lo decide Ventas).
 Si falla: los mismos rechazos que el alta, dentro del panel, y no se guarda nada. Con el nombre borrado, o con
-la categoría fiscal que Impuestos desactivó todavía puesta, «Guardar cambios» está apagado y dice qué falta,
+la categoría fiscal que Impuestos desactivó todavía puesta, «Guardar cambios» marca ese campo,
 como en el alta.
 Pedido al asistente, un producto que el negocio no tiene, o un nombre que vale para varios, no saca tarjeta: el
 asistente dice cuál no está o pregunta cuál es (como en toda acción de Inventario, ver «Servicios»).
@@ -526,7 +524,7 @@ que la pantalla no enseña: la descripción, el icono, el color y el orden que s
 asistente o la API se conservan.
 Ventas la lee para la tira de categorías del TPV, y Cocina para elegir qué envía a cada estación.
 Una categoría no se desactiva: se crea, se edita o se elimina.
-Si falla: «Guardar» está apagado sin Nombre. Un rechazo sale dentro del panel, con su
+Si falla: sin Nombre, «Guardar» marca el campo y no guarda nada. Un rechazo sale dentro del panel, con su
 motivo. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 El enlace de una categoría que ya no existe dice «Esta categoría ya no existe.» y deja la lista; quien no puede cambiar
 categorías ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
@@ -723,7 +721,7 @@ Sale: el stock sube y queda el movimiento «Recepción» con cantidad, saldo, co
 albarán. Si se escribió coste, pasa a ser el coste del producto. Se aplica aunque el artículo no
 lleve control de stock. Si un artículo con control sube por encima de su umbral, avisa del cruce
 (INVENTORY-F18). Inventario avisa de que el stock cambió.
-Si falla: «Registrar recepción» está apagado sin cantidad, y mientras el negocio no haya dicho todavía su
+Si falla: sin cantidad, «Registrar recepción» marca el campo («Rellena este campo.») y no registra nada. Está apagado mientras el negocio no haya dicho todavía su
 moneda: el coste se lee en ella, y sin ella «1500» yenes se guardaría como 150 000; hasta entonces, salir del
 coste lo deja como se escribió, sin inventarle decimales ni juzgarlo: «¥1500» o «12,50 zł» no salen en rojo como «Esto no es un importe», y en cuanto llega la moneda se leen en ella. Si la moneda no se
 puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el motivo) y ofrece
@@ -753,8 +751,8 @@ Sale: el saldo pasa a ser lo contado y queda el movimiento «Recuento» con la d
 diferencia, no se apunta nada). Inventario avisa de que el stock cambió. Se aplica aunque el
 artículo no lleve control de stock. Si cruza el umbral de un artículo con control, en cualquier
 sentido, avisa del cruce (INVENTORY-F18).
-Si falla: «Aplicar recuento» está apagado y dice qué falta: «Escribe el stock contado para
-continuar.» o «Hace falta un motivo para aplicar el recuento.». Una cantidad negativa o que no
+Si falla: sin el stock contado o sin el motivo, «Aplicar recuento» marca el campo que falta («Rellena este
+campo.») y no apunta nada. Una cantidad negativa o que no
 encaja en la unidad: «La cantidad no respeta el incremento permitido para esta unidad». Un motivo de
 menos de 3 caracteres: «Debe tener al menos 3 caracteres.». Un servicio no se cuenta: no tiene el
 botón, y por el asistente o la API se rechaza con «Un servicio no lleva stock.». Todo sale dentro

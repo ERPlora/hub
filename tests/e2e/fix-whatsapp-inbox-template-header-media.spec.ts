@@ -81,7 +81,8 @@ test('WHATSAPP_INBOX-F29, F33: a template with a photo header is kept with its f
   await expect(field(page, 'header-file-rules')).toContainText('JPEG or PNG, up to 5 MB.');
   await expect(field(page, 'header-file-empty')).toContainText('No file chosen');
   await field(page, 'body').locator('textarea').fill('¡Llega el otoño! Ven a ver la carta nueva.');
-  await expect(field(page, 'submit')).toHaveAttribute('aria-disabled', 'true');
+  await field(page, 'submit').click();
+  await expect(editor(page).getByText('Choose the file of the header.')).toBeVisible();
 
   // A file of another type is said under the field and never uploaded.
   await field(page, 'header-file-input').setInputFiles({ name: 'e2e-carta.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\n') });

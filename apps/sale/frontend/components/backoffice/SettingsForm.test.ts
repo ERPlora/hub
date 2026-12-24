@@ -136,11 +136,16 @@ describe('SettingsForm: saving', () => {
     expect(s.sent().at(-1)?.body).toEqual({ max_discount_percent: '5,5' });
   });
 
-  it('a blank largest discount cannot be saved', async () => {
+  it('a blank largest discount is marked on «Save» and nothing is sent', async () => {
     const s = await setup();
     await s.show(SETTINGS);
     await s.type('max_discount_percent', '');
-    expect(s.save().disabled).toBe(true);
+    await click(s.save());
+    expect(s.control('max_discount_percent').errorText).toBe('Fill in this field.');
+    expect(s.sent()).toEqual([]);
+    expect(s.wrapper.find('[data-testid="sale-settings-save-error"]').exists()).toBe(false);
+    await s.type('max_discount_percent', '10');
+    expect(s.control('max_discount_percent').errorText).toBeFalsy();
   });
 
   it('a refusal: «Could not save settings.» with the server’s words, and the field it names', async () => {

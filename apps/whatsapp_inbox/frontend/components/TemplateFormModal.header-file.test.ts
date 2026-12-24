@@ -2,6 +2,7 @@ import { FilePicker } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, flush, settle } from '../__tests__/mount-inbox';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { approved, setup } from '../__tests__/template-form';
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
@@ -31,7 +32,8 @@ describe('TemplateFormModal: a header with a file (WHATSAPP_INBOX-F29)', () => {
     expect(s.field('header-file-input').getAttribute('accept')).toBe('image/jpeg,image/png');
     await s.type('name', 'promo_otono');
     await s.type('body', '¡Oferta de otoño!');
-    expect(s.submit().disabled).toBe(true); // no file yet
+    expect(await markedOnPress(s.submit())).toEqual([]); // no file yet
+    expect(s.field('header-file-error').textContent).toContain('Choose the file of the header.');
     s.answer(201, SAMPLE);
     await pick(s, photo());
     expect(s.field('header-file-name').textContent).toContain('carta.jpg');

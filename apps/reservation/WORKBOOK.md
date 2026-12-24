@@ -527,7 +527,8 @@ Pasos:
 Entra: cliente (o nombre y teléfono), fecha, hora preferida, comensales, notas. El teléfono se guarda en
 formato internacional, como en una reserva (RESERVATION-F06), también con la ficha ya elegida.
 Sale: la entrada (avisa: `reservation.waitlist.created`).
-Si falla: sin nombre ni cliente: lo dice el formulario; un teléfono que no es de su país: el motivo de
+Si falla: el botón está siempre encendido; si al pulsarlo falta la hora, o el nombre y no hay cliente elegido, ese
+campo sale marcado con «Rellena este campo.» y no se apunta a nadie; un teléfono que no es de su país: el motivo de
 Clientes, «No es un teléfono válido de su país: revisa las cifras o escríbelo con su prefijo
 internacional (+44…).», en el campo Teléfono, y no se apunta a nadie ni se crea la ficha. El motivo de
 un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.

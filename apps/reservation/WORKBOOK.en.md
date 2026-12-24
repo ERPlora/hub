@@ -543,7 +543,7 @@ If it fails: a pass that fails changes nothing and the next one tries again.
 Involved: RESERVATION-F03
 
 ### RESERVATION-F14 Put someone on the waitlist
-<!-- from WORKBOOK.md sha256:8433fe55db88 -->
+<!-- from WORKBOOK.md sha256:173673c78a7f -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Waitlist ("Add guest")
@@ -558,7 +558,8 @@ Steps:
 In: customer (or name and phone), date, preferred time, guests, notes. The phone is saved in
 international format, as in a reservation (RESERVATION-F06), also with the card already chosen.
 Out: the entry (announces: `reservation.waitlist.created`).
-If it fails: without a name nor a customer: the form says so; a phone that is not of its country:
+If it fails: the button is always on; if the time is missing when it is pressed, or the name with no customer chosen,
+that field is marked with "Fill in this field." and nobody is added; a phone that is not of its country:
 Customers' reason, "This is not a valid phone number of its country: check the digits or write it with
 its international prefix (+44…).", in the Phone field, and nobody is added nor is the card created. The
 reason of a field goes away as soon as that field is corrected, even if another one says the same.

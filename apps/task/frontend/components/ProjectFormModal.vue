@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // TASK-F12 «Crear un proyecto»: «New project» asks for the old panel's Code («Code (q3-audit)», unique),
 // Name and Color («Color (optional)», #RRGGBB). Refusals stay in the dialog, under their field.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { ref, watch } from 'vue';
@@ -44,7 +44,7 @@ const canDismiss = useUnsavedFormOnOpen('task-project-form', form, open);
     :submit-label="$t('task.projects.form.create')"
     :pending="creation.pending.value"
     :error="creation.error.value"
-    :submit-disabled="!form.code.trim() || !form.name.trim()"
+    :missing="missingOf({ code: form.code, name: form.name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

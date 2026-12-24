@@ -218,9 +218,9 @@ closes the window without saving. With the window as it opened, Back closes it w
 | TAX-F21 | Deactivate and restore a custom tax category | done |
 
 ### TAX-F01 View the tax categories
-<!-- from WORKBOOK.md sha256:963c4ccdac38 -->
+<!-- from WORKBOOK.md sha256:c256b1566a9f -->
 Status: done
-Actor: owner, administrator, manager, employee
+Actor: owner, administrator, manager
 Screen: Categories
 Steps:
 1. Open **Taxes**, on the **Categories** tab.
@@ -255,9 +255,9 @@ If it fails: a key with another shape or an empty name show below their field; a
 Involved: INVENTORY-F09
 
 ### TAX-F03 View and filter the rules
-<!-- from WORKBOOK.md sha256:d6a424686078 -->
+<!-- from WORKBOOK.md sha256:94967bc254e1 -->
 Status: done
-Actor: owner, administrator, manager, employee
+Actor: owner, administrator, manager
 Screen: Rules
 Steps:
 1. Open **Taxes**, on the **Rules** tab: the active ones show.
@@ -440,9 +440,9 @@ they are created one by one (TAX-F06), because they need their root already save
 Involved: none
 
 ### TAX-F13 View the category aliases
-<!-- from WORKBOOK.md sha256:ec7b494a9a65 -->
+<!-- from WORKBOOK.md sha256:3d37ea86cae5 -->
 Status: done
-Actor: owner, administrator, manager, employee
+Actor: owner, administrator, manager
 Screen: Aliases
 Steps:
 1. Open **Taxes**, on the **Aliases** tab.

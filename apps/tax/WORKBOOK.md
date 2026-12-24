@@ -213,7 +213,7 @@ atrás la cierra sin preguntar (BASE-F05).
 
 ### TAX-F01 Ver las categorías fiscales
 Estado: hecho
-Actor: propietario, administrador, responsable, empleado
+Actor: propietario, administrador, responsable
 Pantalla: Categorías
 Pasos:
 1. Abre **Impuestos**, en la pestaña **Categorías**.
@@ -249,7 +249,7 @@ Implicados: INVENTORY-F09
 
 ### TAX-F03 Ver y filtrar las reglas
 Estado: hecho
-Actor: propietario, administrador, responsable, empleado
+Actor: propietario, administrador, responsable
 Pantalla: Reglas
 Pasos:
 1. Abre **Impuestos**, en la pestaña **Reglas**: salen las activas.
@@ -430,7 +430,7 @@ Implicados: ninguno
 
 ### TAX-F13 Ver los alias de categoría
 Estado: hecho
-Actor: propietario, administrador, responsable, empleado
+Actor: propietario, administrador, responsable
 Pantalla: Alias
 Pasos:
 1. Abre **Impuestos**, en la pestaña **Alias**.

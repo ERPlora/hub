@@ -5,6 +5,7 @@
 import { DateField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { OverrideOut } from '../operations';
@@ -56,7 +57,7 @@ describe('OverrideFormModal (SCHEDULE-F05, F13)', () => {
     const s = await setup();
     s.answer(201, { ...SUMMER, id: 'o9' });
     await s.fill({ start_date: '2026-08-01', end_date: '2026-08-15' });
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['reason']);
     await s.fill({ reason: ' Holidays ' });
     expect(s.submit().disabled).toBe(false);
     await click(s.submit());

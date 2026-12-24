@@ -5,8 +5,8 @@
 // «Track stock for this item» (physical only; follows the hub until touched), «Unit of measure» (with, for a
 // unit of weight, «Approximate weight per box (kg)»),
 // «Tax category» (required, none chosen in advance), «Categories» (when there are any; both search
-// the server, TaxCategorySelect and ProductCategoriesField) and «Show on website» (INVENTORY-F36), saved in one go. While
-// a name or a tax category is missing, «Save» is off and says which. «Save» also waits in grey until the business
+// the server, TaxCategorySelect and ProductCategoriesField) and «Show on website» (INVENTORY-F36), saved in one go. «Save»
+// marks a name or a tax category still missing. It waits in grey until the business
 // has answered its money (the price and the cost are read in it; hub#918), and says so with «Retry» if that read fails
 // (hub#938). Editing: the SKU is locked, there is no initial stock nor type, and only what changed is sent
 // (the stock is never edited here: it is received or counted). Amounts and quantities are read as
@@ -18,7 +18,7 @@
 // of the dialog — «Cancel» («Cancel editing»), its «×», Escape, a tap outside and, on the installed app, Android's Back —
 // asks «Discard changes?» («Keep editing» / «Discard changes») instead of closing it (hub#1015, hub#1023:
 // `useUnsavedChanges` of base, its question as the FormModal's `canDismiss`); as it opened, they close it at once.
-import { AllergenSelect, type AllergenCode, decimalFieldText, FormModal, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { AllergenSelect, type AllergenCode, decimalFieldText, FormModal, InlineFeedback, missingOf, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonInput, IonNote, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
@@ -174,12 +174,6 @@ const title = computed(() =>
 );
 /** No tax category, or still the one Taxes deactivated (a «Not configured» product keeps it until changed). */
 const taxMissing = computed(() => !form.value.tax || (!!props.product?.needs_tax_setup && form.value.tax === original.value.tax));
-const complete = computed(() => !!business.value && !!form.value.name.trim() && !taxMissing.value);
-/** What «Save» waits for, one thing at a time, or `''`; the business's money says its own. */
-const needs = computed(() => {
-  if (!form.value.name.trim()) return t('inventory.form.needsName');
-  return taxMissing.value ? t('inventory.form.needsTax') : '';
-});
 const tracksNow = computed(() => form.value.track ?? (props.product ? props.product.tracks_stock : props.hubTracksStock));
 const step = computed(() => props.units.find((unit) => unit.code === form.value.unit)?.increment);
 
@@ -256,7 +250,7 @@ async function save(): Promise<void> {
   const money = business.value;
   if (!money) return;
   const values = read(money);
-  if (!values || !complete.value) return;
+  if (!values) return;
   const now = form.value;
   let saved: { id: string };
   try {
@@ -303,8 +297,8 @@ function retryPhoto(): void {
     :cancel-label="editing ? $t('inventory.form.cancelEdit') : $t('inventory.common.cancel')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!complete || !!photo.failure.value"
-    :submit-hint="needs"
+    :missing="missingOf({ name: form.name, tax_category_key: !taxMissing })"
+    :submit-disabled="!business || !!photo.failure.value"
     :can-dismiss="canDismiss"
     @submit="save"
   >
