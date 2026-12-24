@@ -50,7 +50,7 @@ export function linesReady(lines: readonly DraftLine[]): boolean {
   return lines.length > 0 && lines.every((line) => line.description.trim() !== '' && (line.kind !== 'item' || figuresReady(line)));
 }
 
-/** The 1-based number of the first line whose price is not an amount of the business's `money`, or `null`. */
+/** The 1-based number of the first line whose price cannot be read in the business's `money`, or `null`. */
 export function unreadablePrice(lines: readonly DraftLine[], money?: Money): number | null {
   const index = lines.findIndex((line) => line.kind === 'item' && centsFromAmount(line.price, money) === undefined);
   return index === -1 ? null : index + 1;

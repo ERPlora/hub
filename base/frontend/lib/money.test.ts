@@ -7,7 +7,7 @@ import moneyFieldEs from '../../../packages/ui/src/components/MoneyInput/locales
 import { business, errorFrame, flush, mountBase, POLISH, subId } from '../__tests__/mount-base';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import { amountFilterErrors, filterCents, formatMoney, perUnitPrice, pricePer, useBusinessMoney, useBusinessMoneyRead } from './money';
+import { amountFilterErrors, amountProblem, filterCents, formatMoney, perUnitPrice, pricePer, useBusinessMoney, useBusinessMoneyRead } from './money';
 
 /** `pieces` pieces of one screen, each asking for the business's currency. */
 const Probe = defineComponent({
@@ -133,6 +133,18 @@ describe('amountFilterErrors', () => {
       field(moneyFieldEs, 'notAmount', { amount: '12,500' }),
     ]);
     expect(field(moneyFieldEs, 'notAmount', { amount: '12' })).toBe('Esto no es un importe. Escribe una cifra, por ejemplo 12.');
+  });
+
+  it('says it of one amount outside a table, such as the price of a line of an invoice (hub#4234)', () => {
+    const { t, locale, money } = say('es');
+    expect(['1.234,50', '', 'doce', '-5'].map((typed) => amountProblem(typed, { t, locale, money }))).toEqual([
+      undefined,
+      undefined,
+      field(moneyFieldEs, 'notAmount', { amount: '12,50' }),
+      field(moneyFieldEs, 'negative'),
+    ]);
+    expect(amountProblem('-5', { t, locale, money, signed: true })).toBeUndefined();
+    expect(amountProblem('doce', { t, locale })).toBeUndefined();
   });
 
   it('a signed end (a difference) reads its minus; the same minus on another end cannot be negative', () => {
