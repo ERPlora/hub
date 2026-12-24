@@ -2,7 +2,7 @@
 // The card's data, read-only (CUSTOMER-F03), with the birthday, anniversary, internal notes and custom
 // fields shown without opening Edit; money in the business's currency. The email and the phone come empty (null) to
 // whoever does not see the customers' contact details: then they have no line.
-import { formatDateTime, formatMoney } from '@erplora/ui/components';
+import { decimalMark, formatDateTime, formatMoney } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { countryName } from '../lib/countries';
@@ -45,6 +45,8 @@ function fieldValue(field: CustomFieldValueOut): string {
   if (!field.value) return '—';
   if (field.field_type === 'boolean') return field.value === 'true' ? t('customer.common.yes') : t('customer.common.no');
   if (field.field_type === 'date') return formatDay(field.value, locale.value);
+  // Only the mark changes: `formatQuantity` would round to three decimals.
+  if (field.field_type === 'number') return field.value.replace('.', decimalMark(locale.value));
   return field.value;
 }
 </script>
