@@ -76,7 +76,6 @@
       "mergeTitle": "Fusionar {number} con…",
       "pickFree": "Elige una mesa libre",
       "pickOccupied": "Elige una mesa ocupada",
-      "taken": "Otro dispositivo acaba de ocupar esa mesa. Se ha actualizado el plano.",
       "transferError": "No se pudo transferir la mesa",
       "mergeError": "No se pudieron fusionar las mesas",
       "summary": {
