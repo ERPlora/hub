@@ -76,14 +76,15 @@ one tap away. Then, "Customers": a table with Customer (their name and their tow
 they owe; if they have overdue invoices, "Overdue" with its amount, in red). Tapping a customer starts their order.
 
 #### Take the order
-<!-- from WORKBOOK.md sha256:eee8da50b088 -->
+<!-- from WORKBOOK.md sha256:ad3a3d728105 -->
 The header says the customer, their tax ID, their price list ("Tarifa Hostelería") if they have one, which stays in view
 even when a search finds nothing, and "Pending" with what they owe; if they have overdue invoices, a red notice says how many and how much they add up to. The two-arrows
 button ("Change customer") chooses again and keeps what was put down, at the new customer's prices; on changing a
 pending order it does not show. Below, "Usual" ("Repeat the last order", with the
 date and the lines of that order, and what the customer has ordered, the most ordered first, with "Last time: N"),
 "Catalog" (the categories of Inventory) and the magnifier ("Search everything"). Each row says the product, its price
-without VAT for that customer (sold by weight, "≈ 5 kg/box · €8.10/kg"), "N left" if it is at its minimum or below,
+without VAT for that customer (sold by weight, "≈ 5 kg/box · €8.10/kg"; with boxes put down, the one for those
+boxes, which changes on reaching a volume price of its price list), "N left" if it is at its minimum or below,
 "Out of stock" if none is left, and the quantity with − and + (it can be typed) with the line's amount. A product out
 of stock can be ordered.
 
@@ -121,7 +122,7 @@ screen. At the top, beside close, **Copy link** (the icon alone) copies that add
 browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:f1ab518fb599 -->
+<!-- from WORKBOOK.md sha256:2cf08a4d91fb -->
 
 | State | What the person sees |
 |---|---|
@@ -135,7 +136,7 @@ browser's or the phone's Back closes it and leaves the list as it was.
 | Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
 | Loading failed | "The customers", "the products" or "the orders could not be loaded", with "Retry". |
-| Prices failed | "The prices for this customer could not be loaded" with "Retry" on changing the customer or opening a pending order; until they are, the order is not saved. |
+| Prices failed | "The prices for this customer could not be loaded" with "Retry" on changing the customer, changing the boxes of a line or opening a pending order; until they are, the order is not saved. |
 | App inactive | "This app is not available in this business" (BASE-F26). |
 
 ## Flows
@@ -178,7 +179,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:74af777dad74 -->
+<!-- from WORKBOOK.md sha256:e18442f0bee0 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -187,18 +188,20 @@ Steps:
    says "Nothing ordered yet" with "See the catalog".
 2. In **Catalog**, choose a category or "All"; with the magnifier, search the whole catalog.
 3. Put the number of boxes of each product with − and + or by typing it: the line comes out in the order with its
-   amount.
+   amount. Its price is the price list's for those boxes: with a volume price ("from 10"), the line moves to it on
+   reaching that quantity and back to the one before if it goes below it. A product sold by weight counts its boxes by
+   their approximate weight.
 4. A product sold by weight shows the approximate weight of the box and the price per kilo, and its amount comes with
    "≈".
 5. On a tablet and a phone, the bar at the bottom keeps adding up; "Review order" opens the order.
 6. With lines put down, "Change customer" and choose another: each line takes the new customer's price, the one its row
    says, and the bar, the breakdown and the total follow it. It is the price the order is saved with.
 In: the active products of Inventory with their tax category, their stock, their unit and their weight per box; each
-one's price for that customer, from Price lists (their group's price list or, without one, the catalog's), without VAT;
+one's price for that customer and those boxes, from Price lists (their group's price list or, without one, the catalog's), without VAT;
 each product's VAT rate, from Taxes.
 Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
 If it fails: "The products could not be loaded" with "Retry". A product without a tax category, or with one that was
-deactivated in Taxes, does not come out: it could not be invoiced. If the new customer's prices do not load, the order says "The prices for this customer could not
+deactivated in Taxes, does not come out: it could not be invoiced. If the prices of the new customer or of the boxes changed do not load, the order says "The prices for this customer could not
 be loaded" with "Retry", and until they are it is neither saved nor delivered.
 Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
@@ -238,14 +241,14 @@ removed. While it says so, "Save order" and "Deliver and invoice" do not go on: 
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F05 Save the order to deliver it later
-<!-- from WORKBOOK.md sha256:ddade8dd7f8e -->
+<!-- from WORKBOOK.md sha256:7bf41be767e0 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Steps:
 1. Press "Save order".
 2. The order is saved **pending delivery**, with its number (P-2026-0142: the year and the next of the year), whoever
-   took it as the sales rep and today's price on each line. With products sold by weight, it is saved with the
+   took it as the sales rep and today's price of each line for its boxes. With products sold by weight, it is saved with the
    estimated total, without asking for anything else.
 3. "Order P-2026-0142 saved" comes out and the screen goes back to choosing the customer.
 In: the customer, the lines, the delivery and the note.
@@ -413,7 +416,7 @@ Involved: CUSTOMER-F16
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:0dc97d9323ce -->
+<!-- from WORKBOOK.md sha256:745a1a142c1f -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -422,7 +425,7 @@ Involved: CUSTOMER-F16
 | The customers to choose from, with their last order and what they owe, and the three recent ones | view | F01 | `sales_order.order.customers` |
 | A customer's usual (what they have ordered, with the quantity of the last time) and their last order, with today's prices | view | F02, F03 | `sales_order.order.usual` |
 | The catalog for a customer: products by category or search, with their price without VAT, their VAT and their stock | view | F02 | `sales_order.order.catalog` |
-| Some products at a customer's price, as the catalog has them, for the lines already put down on changing the customer | view | F02 | `sales_order.order.prices` |
+| Some products at a customer's price for their boxes, as the catalog has them, for the lines already put down on changing the customer or the boxes | view | F02 | `sales_order.order.prices` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:bd4bdda0d75a -->
@@ -453,13 +456,13 @@ Involved: CUSTOMER-F16
 | Data erased (`customer.customer.erased`) | Customers | Erases the name copied on the card's orders | F14 | `sales_order.order.forget_customer` |
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:23bd4b970bba -->
+<!-- from WORKBOOK.md sha256:cefaa68e66b3 -->
 
 | From | What for | Flows | Service |
 |---|---|---|---|
 | Customers | The customers to choose from and the customer's card | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
 | Inventory | The active products, with their category, their stock, their unit and their weight per box; the categories | F02 | `inventory.product.list`, `inventory.category.list` |
-| Price lists | The price of each product for the customer | F02, F05 | `pricing.price.resolve` |
+| Price lists | The price of each product for the customer and its boxes | F02, F05 | `pricing.price.resolve` |
 | Taxes | Each product's VAT rate and, if its price carries VAT, the price without it | F02, F05 | `tax.rate.calculate` |
 | Sales | Whether the business's prices carry VAT ("Prices include VAT"); without Sales, yes | F02 | `sale.settings.get` |
 | Invoicing | What each customer owes and what is overdue | F01 | `invoice.invoice.owed` |

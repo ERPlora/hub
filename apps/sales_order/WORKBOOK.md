@@ -83,7 +83,8 @@ vuelve a elegirlo y conserva lo apuntado, con los precios del cliente nuevo; al 
 Debajo, «Habitual» («Repetir el último pedido», con la fecha y las líneas de
 ese pedido, y lo que el cliente ha pedido, lo más pedido primero, con «Última vez: N»), «Catálogo» (las categorías de
 Inventario) y la lupa («Buscar en todo»). Cada fila dice el producto, su precio sin IVA para ese cliente (en uno al
-peso, «≈ 5 kg/caja · 8,10 €/kg»), «Quedan N» si está en su mínimo o por debajo, «Sin stock» si no queda, y la cantidad
+peso, «≈ 5 kg/caja · 8,10 €/kg»; con cajas puestas, el de esas cajas, que cambia al llegar a un precio por volumen de
+su tarifa), «Quedan N» si está en su mínimo o por debajo, «Sin stock» si no queda, y la cantidad
 con − y + (se puede teclear) con el importe de la línea. Un producto sin stock se puede pedir.
 
 #### El pedido
@@ -129,7 +130,7 @@ del teléfono la cierra y deja la lista como estaba.
 | Falta pesar | «Falta pesar N líneas» y cada campo sin kilos dice «Escribe los kilos»: la factura espera. |
 | Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
 | Error al cargar | «No se pudieron cargar los clientes», «los productos» o «los pedidos», con «Reintentar». |
-| Error en los precios | «No se pudieron cargar los precios de este cliente» con «Reintentar» al cambiar de cliente o al abrir un pedido pendiente; hasta tenerlos, el pedido no se guarda. |
+| Error en los precios | «No se pudieron cargar los precios de este cliente» con «Reintentar» al cambiar de cliente, al cambiar las cajas de una línea o al abrir un pedido pendiente; hasta tenerlos, el pedido no se guarda. |
 | App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 
 ## Flujos
@@ -176,18 +177,21 @@ Pasos:
 1. Con el cliente elegido, **Habitual** enseña lo que suele pedir con la cantidad de la última vez; un cliente nuevo
    dice «Aún no ha pedido nada» con «Ver el catálogo».
 2. En **Catálogo**, elige una categoría o «Todo»; con la lupa, busca en todo el catálogo.
-3. Pon la cantidad de cajas de cada producto con − y + o tecleándola: la línea sale en el pedido con su importe.
+3. Pon la cantidad de cajas de cada producto con − y + o tecleándola: la línea sale en el pedido con su importe. Su
+   precio es el de la tarifa para esas cajas: con un precio por volumen («desde 10»), la línea pasa a él al llegar a esa
+   cantidad y vuelve al de antes si se baja de ella. Un producto al peso cuenta sus cajas por su peso aproximado.
 4. Un producto al peso enseña el peso aproximado de la caja y el precio por kilo, y su importe sale con «≈».
 5. En la tableta y el teléfono, la barra de abajo va sumando; «Revisar pedido» abre el pedido.
 6. Con líneas apuntadas, «Cambiar de cliente» y elige otro: cada línea pasa al precio del cliente nuevo, el que dice su
    fila, y la barra, el desglose y el total lo siguen. Es el precio con el que se guarda.
 Entra: los productos activos de Inventario con su categoría fiscal, su stock, su unidad y su peso por caja; el precio
-de cada uno para ese cliente, de Tarifas (la tarifa de su grupo o, sin ella, el del catálogo), sin IVA; el tipo de IVA
-de cada producto, de Impuestos.
+de cada uno para ese cliente y esas cajas, de Tarifas (la tarifa de su grupo o, sin ella, el del catálogo), sin IVA; el
+tipo de IVA de cada producto, de Impuestos.
 Sale: las líneas en pantalla, sin guardar todavía. Un producto sin stock se puede pedir, con su aviso.
 Si falla: «No se pudieron cargar los productos» con «Reintentar». Un producto sin categoría fiscal, o con una que se
-desactivó en Impuestos, no sale: no se podría facturar. Si no se cargan los precios del cliente nuevo, el pedido dice «No se pudieron cargar los precios de
-este cliente» con «Reintentar», y hasta tenerlos no se guarda ni se entrega.
+desactivó en Impuestos, no sale: no se podría facturar. Si no se cargan los precios del cliente nuevo o de las cajas
+cambiadas, el pedido dice «No se pudieron cargar los precios de este cliente» con «Reintentar», y hasta tenerlos no se
+guarda ni se entrega.
 Implicados: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
 ### SALES_ORDER-F03 Repetir el último pedido con los precios de hoy
@@ -229,7 +233,7 @@ Pantalla: Nuevo pedido
 Pasos:
 1. Pulsa «Guardar pedido».
 2. El pedido se guarda **pendiente de entrega**, con su número (P-2026-0142: el año y el siguiente del año), quien lo
-   tomó como comercial y el precio de hoy en cada línea. Con productos al peso, se guarda con el total estimado, sin
+   tomó como comercial y el precio de hoy de cada línea para sus cajas. Con productos al peso, se guarda con el total estimado, sin
    pedir nada más.
 3. Sale «Pedido P-2026-0142 guardado» y la pantalla vuelve a elegir cliente.
 Entra: el cliente, las líneas, la entrega y la nota.
@@ -394,7 +398,7 @@ Implicados: CUSTOMER-F16
 | Los clientes para elegir, con su último pedido y lo que deben, y los tres recientes | ver | F01 | `sales_order.order.customers` |
 | Lo habitual de un cliente (lo que ha pedido, con la cantidad de la última vez) y su último pedido, con los precios de hoy | ver | F02, F03 | `sales_order.order.usual` |
 | El catálogo para un cliente: productos por categoría o búsqueda, con su precio sin IVA, su IVA y su stock | ver | F02 | `sales_order.order.catalog` |
-| Unos productos con el precio de un cliente, como el catálogo, para las líneas ya apuntadas al cambiar de cliente | ver | F02 | `sales_order.order.prices` |
+| Unos productos con el precio de un cliente para sus cajas, como el catálogo, para las líneas ya apuntadas al cambiar de cliente o de cajas | ver | F02 | `sales_order.order.prices` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -427,7 +431,7 @@ Implicados: CUSTOMER-F16
 |---|---|---|---|
 | Clientes | Los clientes para elegir y la ficha del cliente | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
 | Inventario | Los productos activos, con su categoría, su stock, su unidad y su peso por caja; las categorías | F02 | `inventory.product.list`, `inventory.category.list` |
-| Tarifas | El precio de cada producto para el cliente | F02, F05 | `pricing.price.resolve` |
+| Tarifas | El precio de cada producto para el cliente y sus cajas | F02, F05 | `pricing.price.resolve` |
 | Impuestos | El tipo de IVA de cada producto y, si su precio lleva IVA, el precio sin él | F02, F05 | `tax.rate.calculate` |
 | Ventas | Si los precios del negocio llevan IVA («Los precios incluyen el IVA»); sin Ventas, sí | F02 | `sale.settings.get` |
 | Facturación | Lo que debe cada cliente y lo que tiene vencido | F01 | `invoice.invoice.owed` |
@@ -449,9 +453,13 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   las demás por sus operaciones con `base.operations.call`, sin importar sus modelos. `requires = ["customer",
   "inventory", "pricing", "invoice"]`; Impuestos llega con ellas y se llama por su nombre. Ventas no se requiere: si
   está, se lee su ajuste de IVA con `answer_if_on` como la plataforma.
-- **Precio**: el de `pricing.price.resolve` con el cliente y `tax_included=false`, para una caja (o un kilo en uno al
-  peso, convertido a la unidad del producto), tomado de su `line_amount`. Si ese precio lleva el IVA (su tarifa lo dice
-  o, si sigue al negocio, el negocio vende con IVA incluido), se le quita con `tax.rate.calculate`. Las líneas van sin
+- **Precio**: el de `pricing.price.resolve` con el cliente, `tax_included=false` y la cantidad de la línea: sus cajas o,
+  en uno al peso, sus kilos por el peso aproximado de la caja, en la unidad del producto. Así vale el precio por volumen
+  de la tarifa desde su cantidad. El precio de una caja (o un kilo) es el `line_amount` de una sola; si las cajas llegan
+  a otro precio, el `line_amount` de todas repartido entre ellas, redondeado al céntimo. La pantalla vuelve a pedir el
+  precio de las líneas (`sales_order.order.prices`, con sus cajas) al cambiar de cliente o las cajas de una línea. Si
+  ese precio lleva el IVA (su tarifa lo dice o, si sigue al negocio, el negocio vende con IVA incluido), se le quita con
+  `tax.rate.calculate`. Las líneas van sin
   IVA, como en todo programa de venta a negocios. Importe de una línea = la cantidad × el precio con su descuento,
   redondeado al céntimo; el IVA, una vez por tipo sobre la base de ese tipo: lo mismo que cierra la factura.
 - **Al peso**: un producto con unidad de peso (kg, g o t) cuyo precio va por una unidad de peso. La línea guarda las
