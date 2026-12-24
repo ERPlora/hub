@@ -182,12 +182,12 @@ describe('BusinessPanel', () => {
     expect(m.router.currentRoute.value.path).toBe('/invoice/issuer');
   });
 
-  it('without Invoicing on, «Fiscal data» says to install it and opens Apps', async () => {
+  it('without Invoicing on, «Fiscal data» says to install it and opens Apps on «Add apps», where an app that is off is', async () => {
     const m = await panel({ session: OWNER });
     expect(part(m.wrapper, 'fiscal', 'hint')).toBe('Instala la app Facturación para escribir los datos fiscales');
     await m.wrapper.get('[data-testid="business-fiscal"]').trigger('click');
     await flush();
-    expect(m.router.currentRoute.value.path).toBe('/apps');
+    expect(m.router.currentRoute.value.fullPath).toBe('/apps#all');
   });
 
   it('whoever may not write the issuer is not offered it', async () => {

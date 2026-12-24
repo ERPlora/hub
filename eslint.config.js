@@ -30,6 +30,14 @@ const boxlessField = {
   message: 'A field with `fill` carries mode="md": in the ios mode of the shell Ionic draws no box.',
 };
 const WALL_CLOCK = 'base/frontend/lib/zone.ts';
+// «My apps», the tab a bare `/apps` opens, lists only the apps that are on: a link that meant to turn one on left the
+// person searching a tab where it is not. A link names the tab it opens.
+const appsMessage =
+  'Apps is reached through MY_APPS or ADD_APPS (base/frontend/lib/apps.ts): an app that is off is only in «Add apps», so a way to turn one on goes to ADD_APPS.';
+const appsAddress = { selector: 'Literal[value=/^.apps(#[a-z]*)?$/]', message: appsMessage };
+const appsAddressInTemplate = { selector: 'VLiteral[value=/^.apps(#[a-z]*)?$/]', message: appsMessage };
+// The module that names those addresses, and the route that defines the screen.
+const APPS_NAMES = ['base/frontend/lib/apps.ts', 'base/frontend/routes.ts'];
 
 export default [
   {
@@ -78,16 +86,20 @@ export default [
   {
     files: SCREENS,
     ignores: ['**/*.{test,spec}.ts', '**/__tests__/**'],
-    rules: { 'no-restricted-syntax': ['error', cutTime, forcedCycle] },
+    rules: { 'no-restricted-syntax': ['error', cutTime, forcedCycle, appsAddress] },
   },
   {
     files: [WALL_CLOCK],
-    rules: { 'no-restricted-syntax': ['error', cutTime] },
+    rules: { 'no-restricted-syntax': ['error', cutTime, appsAddress] },
+  },
+  {
+    files: APPS_NAMES,
+    rules: { 'no-restricted-syntax': ['error', cutTime, forcedCycle] },
   },
   {
     // The same in a template, where `no-restricted-syntax` does not look, and the fields that would draw no box.
     files: SCREENS.map((glob) => glob.replace('{ts,vue}', 'vue')),
-    rules: { 'vue/no-restricted-syntax': ['error', cutTime, forcedCycle, boxlessField] },
+    rules: { 'vue/no-restricted-syntax': ['error', cutTime, forcedCycle, boxlessField, appsAddress, appsAddressInTemplate] },
   },
   {
     // Functions small enough for a person to follow. What already broke a limit when it came in is in

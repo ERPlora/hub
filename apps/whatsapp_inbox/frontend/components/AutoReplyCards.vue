@@ -16,6 +16,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { ADD_APPS } from '../../../../base/frontend/lib/apps';
 import { useT } from '../../../../base/frontend/lib/translate';
 import AutoReplyRule from './AutoReplyRule.vue';
 
@@ -253,7 +254,7 @@ async function update(card: Card): Promise<void> {
             fill="outline"
             size="small"
             :data-testid="`whatsapp-inbox-autoreply-${card.key}-apps`"
-            @click="router.push('/apps')"
+            @click="router.push(ADD_APPS)"
           >
             {{ t('whatsapp_inbox.autoReplies.seeApps') }}
           </IonButton>

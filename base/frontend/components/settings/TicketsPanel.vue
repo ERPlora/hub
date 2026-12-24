@@ -5,6 +5,7 @@ import { useSession } from '@erplora/ui/shell';
 import { IonList } from '@ionic/vue';
 import { computed } from 'vue';
 
+import { ADD_APPS } from '../../lib/apps';
 import { useBaseI18n } from '../../lib/i18n';
 import SettingsRow from './SettingsRow.vue';
 
@@ -22,7 +23,7 @@ const printingOn = computed(() => session.me.value?.apps.some((app) => app.label
         icon="ion:ticket-outline"
         :title="t('base.settingsTickets.printers')"
         :hint="printingOn ? t('base.settingsTickets.printersHint') : t('base.settingsTickets.install')"
-        :to="printingOn ? '/printing/printers' : '/apps'"
+        :to="printingOn ? '/printing/printers' : ADD_APPS"
       />
     </ion-list>
   </section>

@@ -270,7 +270,7 @@
       "submit": "Emitir factura",
       "done": "Factura {number} emitida",
       "failed": "No se pudo crear la factura",
-      "notAnAmount": "Línea {line}: el precio no es un importe. Escribe una cifra, por ejemplo 12,50.",
+      "unreadablePrice": "Línea {line}, precio: {problem}",
       "defaultsFailed": "No se pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea."
     },
     "series": {
@@ -485,7 +485,6 @@
         "add": "Añadir del catálogo",
         "field": "Producto o servicio",
         "placeholder": "Nombre o SKU",
-        "empty": "No hay productos ni servicios con ese nombre.",
         "product": "Producto",
         "service": "Servicio"
       },
