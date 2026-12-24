@@ -606,7 +606,8 @@ Pasos:
 7. Al acabar, «Resultado de la importación»: «Filas», «Creadas», «Omitidas (ya existían)»,
    «Fallidas», una línea por fallo y «Copiar informe».
 Entra: el fichero; las categorías fiscales, sus nombres (también los traducidos) y los textos
-aprendidos, de Impuestos; las unidades.
+aprendidos, de Impuestos; las unidades, por su código (`kg`) o por el nombre que enseña la app en español o en
+inglés, con o sin tildes («Kilogramo (kg)»).
 Sale: un producto activo y «Físico» por fila lista, que sigue el control de stock del negocio y no
 lleva categorías de TPV; Inventario avisa de cada producto nuevo. Por el asistente o la API, una fila puede decir
 además que es un «Servicio» y a qué cantidad y unidad se refiere su precio (INVENTORY-F26). El stock que trae cada

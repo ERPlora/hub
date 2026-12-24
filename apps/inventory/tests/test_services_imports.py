@@ -3,11 +3,12 @@
 from decimal import Decimal
 
 import pytest
+from django.utils import translation
 from live.errors import PermissionDenied
 from live.operations import get
 
 from apps.inventory import events
-from apps.inventory.models import Category, Product
+from apps.inventory.models import Category, Product, Unit
 from apps.inventory.schemas.categories import CategoryIn
 from apps.inventory.schemas.fields import ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ProductImportIn
@@ -213,6 +214,20 @@ def test_a_row_says_its_type_and_what_its_price_refers_to():
         "SAF": ("physical", "g", 1, "kg"),
         "OIL": ("physical", "ml", Decimal("0.5"), "l"),
     }
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_a_row_says_its_unit_and_its_type_by_the_names_the_app_shows(language):
+    with translation.override(language):
+        report = import_products(
+            *(row(code, unit=str(label), pricing_unit=str(label)) for code, label in Unit.choices),
+            *(row(code, product_type=str(label)) for code, label in Product.Type.choices),
+        )
+
+    assert [one.reason for one in report.rows] == [""] * len(report.rows)
+    products = {product.sku: product for product in Product.objects.all()}
+    assert [(products[code].unit, products[code].pricing_unit) for code in Unit.values] == [(code, code) for code in Unit.values]
+    assert [products[code].product_type for code in Product.Type.values] == Product.Type.values
 
 
 @pytest.mark.parametrize(

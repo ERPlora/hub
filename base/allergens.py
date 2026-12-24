@@ -8,13 +8,12 @@ language. The list is closed and its order is the regulation's: every screen, fi
 from functools import cache
 from typing import Annotated
 
-from django.conf import settings
-from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints, WithJsonSchema
 
+from base.choice_names import codes_by_name
 from base.text_search import plain_text
 
 ALLERGENS = (
@@ -135,10 +134,5 @@ def read_into(cell: str, fields: dict) -> dict | str:
 
 @cache
 def _by_name() -> dict[str, str]:
-    """Each code by itself and by its name in every language of the Hub, written plain."""
-    known = {plain_text(code): code for code in CODES}
-    for language, _label in settings.LANGUAGES:
-        with translation.override(language):
-            known.update({plain_text(str(name)): code for code, name in ALLERGENS})
-    return known
+    return codes_by_name(ALLERGENS)
 
