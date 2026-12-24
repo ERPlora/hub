@@ -820,7 +820,7 @@
           "dark": "Dark"
         },
         "business": "Use the business’s appearance",
-        "failed": "Could not save your preferences. Check the connection and try again."
+        "failed": "Could not save your preferences"
       },
       "pin": {
         "title": "PIN",

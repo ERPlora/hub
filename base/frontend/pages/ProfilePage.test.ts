@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setThemeScale, themeScale } from '@erplora/ui/shell';
 
 import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
+import { ionValue } from '../__tests__/mount-in-shell';
 import { onSessionChanged } from '../lib/access';
 import type { Profile } from '../operations/profile';
 import ProfilePage from './ProfilePage.vue';
@@ -165,7 +166,7 @@ describe('ProfilePage — preferences', () => {
       const select = wrapper.get('[data-testid="profile-language"]');
       select.element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'es' } }));
       await flush();
-      expect(calls('/api/me/preferences')).toEqual([{ language: 'es', theme_mode: '', palette: '' }]);
+      expect(calls('/api/me/preferences')).toEqual([{ language: 'es' }]);
       expect(wrapper.vm.$i18n.locale).toBe('es');
       expect(changed).toHaveBeenCalledOnce();
     } finally {
@@ -180,10 +181,64 @@ describe('ProfilePage — preferences', () => {
     await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
     await flush();
     expect(calls('/api/me/preferences')).toEqual([
-      { language: '', theme_mode: 'dark', palette: '' },
-      { language: '', theme_mode: 'dark', palette: 'forest' },
+      { theme_mode: 'dark' },
+      { palette: 'forest' },
     ]);
     expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('dark', 'forest');
+  });
+
+  describe('a preference that is not saved', () => {
+    const refuse: Answer = (url, body) =>
+      url.startsWith('/api/me/preferences')
+        ? Response.json({ error: { code: 'unexpected', message: 'The server is not answering.' } }, { status: 500 })
+        : ok(url, body);
+    const shownValue = (element: Element) => (element as HTMLElement & { value: string }).value;
+
+    it.each([
+      ['profile-language', 'es', 'en'],
+      ['profile-mode', 'dark', 'light'],
+    ])('«%s» goes back to the saved choice and nothing is applied', async (testid, wanted, kept) => {
+      const { wrapper } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light' }, refuse);
+      shell.applyUserThemePreferences.mockClear();
+      await ionValue(wrapper.get(`[data-testid="${testid}"]`).element, wanted);
+      expect(shownValue(wrapper.get(`[data-testid="${testid}"]`).element)).toBe(kept);
+      expect(wrapper.vm.$i18n.locale).toBe('en');
+      expect(shell.applyUserThemePreferences).not.toHaveBeenCalled();
+    });
+
+    it('the palette’s mark stays on the saved one', async () => {
+      const { wrapper } = await profile({ ...PROFILE, palette: 'ocean' }, refuse);
+      await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
+      await flush();
+      expect(wrapper.get('[data-testid="profile-palette-forest"]').attributes('aria-checked')).toBe('false');
+      expect(wrapper.get('[data-testid="profile-palette-ocean"]').attributes('aria-checked')).toBe('true');
+    });
+
+    it('says the preferences were not saved, with the reason under it, until something else is chosen', async () => {
+      const { wrapper } = await profile(PROFILE, refuse, 'es');
+      await ionValue(wrapper.get('[data-testid="profile-mode"]').element, 'dark');
+      const error = wrapper.get('[data-testid="profile-prefs-error"]');
+      expect(error.get('.heading').text()).toBe('No se pudieron guardar tus preferencias');
+      expect(error.text()).toContain('The server is not answering.');
+      expect(error.get('.box').attributes('role'), 'a screen reader says it at once').toBe('alert');
+      await ionValue(wrapper.get('[data-testid="profile-scale"]').element, 80);
+      expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(false);
+    });
+
+    it('of two changes in a row, the refused one goes back and says so, and the other one stays', async () => {
+      const { wrapper, calls } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light', palette: 'ocean' }, (url, body) =>
+        (body && 'theme_mode' in body ? refuse : ok)(url, body),
+      );
+      const mode = wrapper.get('[data-testid="profile-mode"]').element;
+      mode.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'dark' } }));
+      await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
+      await flush();
+      expect(calls('/api/me/preferences')).toEqual([{ theme_mode: 'dark' }, { palette: 'forest' }]);
+      expect(shownValue(wrapper.get('[data-testid="profile-mode"]').element)).toBe('light');
+      expect(wrapper.get('[data-testid="profile-palette-forest"]').attributes('aria-checked')).toBe('true');
+      expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('light', 'forest');
+      expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(true);
+    });
   });
 
   it('the interface size goes from 60 % to 120 % and says it is kept on this device', async () => {
@@ -222,7 +277,7 @@ describe('ProfilePage — preferences', () => {
     const { wrapper, calls } = await profile({ ...PROFILE, theme_mode: 'dark', palette: 'forest' });
     await wrapper.get('[data-testid="profile-appearance-business"]').trigger('click');
     await flush();
-    expect(calls('/api/me/preferences')).toEqual([{ language: '', theme_mode: '', palette: '' }]);
+    expect(calls('/api/me/preferences')).toEqual([{ theme_mode: '', palette: '' }]);
     expect(shell.resetUserThemePreferences).toHaveBeenCalled();
     expect(themeScale.value).toBe(120);
   });
