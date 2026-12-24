@@ -1,5 +1,5 @@
 // The SaaS's demo door as demo.spec.ts reads it (hub#1048): where «Try the demo» lands when the SaaS opens no demo,
-// and what the run says then. A refused try comes back to the door itself as `/demo/?state=<outcome>` (public/demo.py
+// and what the run says then. A refused try comes back to the door itself as `/en/demo/?state=<outcome>` (public/demo.py
 // of the SaaS, drawn with `data-testid="demo-state-<outcome>"`); the spec only waited for the demo's host, and a door
 // that said «throttled» failed the run as a demo too slow to be ready. Since hub#1061 the spec has no clock of its own
 // for the demo, and the door's own 30 s (`not_ready`, PUBLIC-F29 of the SaaS) is waited past with its «Try again».
@@ -11,12 +11,17 @@ import type { DemoRow } from './demo-born';
  *  memory of its runserver), refused the second pass of the hour. The production limit does not change. */
 export const E2E_DEMO_SPAWN_RATELIMIT = '100/h';
 
-/** The outcome the door answered «Try the demo» with: `throttled` for `<door>?state=throttled`; `null` anywhere else,
- *  the demo's host or the door without one, where a demo being prepared is waited for. */
+/** The language the SaaS's public web puts before an address without one, sending the visitor to `/en/demo/` or
+ *  `/es/demo/` with what follows the `?` kept. */
+const LANGUAGE_PREFIX = /^\/[a-z]{2}(?=\/)/;
+
+/** The outcome the door answered with: `throttled` for `<door>?state=throttled`, with or without the visitor's
+ *  language before it; `null` anywhere else, the demo's host or the door without one, where a demo being prepared is
+ *  waited for. */
 export function doorOutcome(url: string, door: string): string | null {
   const at = new URL(url);
   const expected = new URL(door);
-  if (at.origin !== expected.origin || at.pathname !== expected.pathname) return null;
+  if (at.origin !== expected.origin || at.pathname.replace(LANGUAGE_PREFIX, '') !== expected.pathname) return null;
   return at.searchParams.get('state') || null;
 }
 
