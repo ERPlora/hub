@@ -10,7 +10,7 @@ import { uniqueName, usernameOf } from './business';
 import { api } from './hub-api';
 import { readyToInvoice, flowShots, issuerNow } from './invoice-helpers';
 import { cleanInventory, createProduct, GENERIC, stamp } from './inventory-helpers';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
@@ -63,6 +63,7 @@ test('INVOICE-F36: a sales rep who issues no invoices writes a quote at the gene
   const issuer = await issuerNow(owner as BrowserContext);
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/invoice/quotes/new', EMPLOYEE);
+  await saveSessionForTheSweep(page.context());
   const sheet = shown(page);
   await expect(sheet.locator('[data-testid=sheet-heading]')).toHaveText('Quote');
 

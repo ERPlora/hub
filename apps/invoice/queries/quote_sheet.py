@@ -1,9 +1,7 @@
 """What the sheet of a quote reads to be written (INVOICE-F36, INVOICE-F47), with the permissions of quotes.
 
-The rate a typed line starts with, the catalog and the issuer are the manual invoice's reads, which ask for issuing or
-seeing invoices: a role of the business's own that makes quotes and issues no invoices, as a sales rep's, would write
-its quotes without them. Each one here answers with the very same body. They are no assistant tools: those of the
-invoice's sheet already are.
+The manual invoice's reads of the same things ask for issuing or seeing invoices, which a role of the business's own that
+only makes quotes lacks. Each read here answers with their very same body; none is an assistant tool.
 """
 
 from live.context import OperationContext
