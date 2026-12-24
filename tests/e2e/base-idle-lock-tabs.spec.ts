@@ -7,25 +7,17 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { pressPin, userMenu } from './access-door';
 import { api } from './hub-api';
-import { login } from './login';
 import { shown } from './page-on-view';
-import { businessOnSaas, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
-import { STACK } from './stack';
+import { ownerByPin, type SaasOwner } from './saas-owner';
 
 const OWNER_PIN = '4826';
 const AT_PIN_PAD = /\/login(\?|$)/;
 
 let owner: SaasOwner;
-let business: SaasBusiness;
 let origin: string;
 
 test.beforeAll(async ({ browser }) => {
-  owner = await signUpOnSaas(browser, 'idle-tabs-owner');
-  business = await businessOnSaas(owner, { name: `Idle tabs ${Date.now().toString(36)}`, country: 'ES' });
-  origin = STACK.hub(business.slug);
-  await login(owner.page, origin, '/', owner.credentials);
-  const pin = await api<{ set: boolean }>(owner.context, origin, 'POST', '/me/pin', { pin: OWNER_PIN });
-  expect(pin.status, JSON.stringify(pin.data)).toBe(200);
+  ({ owner, origin } = await ownerByPin(browser, 'idle-tabs', OWNER_PIN));
   const always = await api(owner.context, origin, 'POST', '/access/settings/update', { pin_policy: 'always', pin_inactivity_minutes: 1 });
   expect(always.status, JSON.stringify(always.data)).toBe(200);
   // On a shared till people enter with their PIN.
@@ -37,8 +29,6 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async () => {
-  // The till's session, for a sweep of its screens (as base-access-pinpad-fit.spec.ts saves it).
-  if (process.env.E2E_SAVE_STORAGE_STATE) await owner?.context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
   await owner?.context.close();
 });
 
