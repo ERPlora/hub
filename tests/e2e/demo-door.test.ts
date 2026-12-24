@@ -32,6 +32,11 @@ describe('doorOutcome(): where «Try the demo» lands when the SaaS opens no dem
     expect(doorOutcome(`${DOOR}?state=full`, DOOR)).toBe('full');
   });
 
+  it('reads it at the door in the visitor’s language, where the SaaS sends an address without one', () => {
+    expect(doorOutcome('http://localhost:30481/en/demo/?state=expired', DOOR)).toBe('expired');
+    expect(doorOutcome('http://localhost:30481/es/demo/?state=throttled', DOOR)).toBe('throttled');
+  });
+
   it('is null on the door without an outcome: a demo being prepared is waited for there', () => {
     expect(doorOutcome(DOOR, DOOR)).toBeNull();
     expect(doorOutcome(`${DOOR}?state=`, DOOR)).toBeNull();
@@ -41,6 +46,8 @@ describe('doorOutcome(): where «Try the demo» lands when the SaaS opens no dem
     expect(doorOutcome('http://demo-0a1b2c3d.localhost:30480/auth/login?code=x&state=throttled', DOOR)).toBeNull();
     expect(doorOutcome('http://localhost:8001/demo/?state=throttled', DOOR)).toBeNull();
     expect(doorOutcome('http://localhost:30481/demo/start/?state=throttled', DOOR)).toBeNull();
+    expect(doorOutcome('http://localhost:30481/en/demo/start/?state=throttled', DOOR)).toBeNull();
+    expect(doorOutcome('http://localhost:30481/demo/en/?state=throttled', DOOR)).toBeNull();
   });
 });
 
