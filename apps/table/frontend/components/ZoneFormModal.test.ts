@@ -4,6 +4,7 @@
 // A zone with tables cannot be deleted: «Delete zone» is off and says why.
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { ApiHandler } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
 import { click, ionChecked, ionValue, mountTable, page, settle } from '../__tests__/mount-table';
@@ -28,7 +29,7 @@ describe('ZoneFormModal', () => {
     const created = zoneRow({ id: 'z9', name: 'Terrace' });
     const f = await form(null, {}, { '/api/table/zones': [201, created] });
     expect(f.inDoc('table-zone-form')?.getAttribute('aria-label')).toBe('New zone');
-    expect(f.field('submit').disabled).toBe(true);
+    expect(await markedOnPress(f.field('submit'))).toEqual(['name']);
     await ionValue(f.field('name'), ' Terrace ', 'ionInput');
     await ionValue(f.field('color'), 'success');
     await ionValue(f.field('sort_order'), '3', 'ionInput');

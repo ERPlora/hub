@@ -2,10 +2,10 @@
 // RESERVATION-F01: «Add slot» — the Day of the week (the weekday of the day on screen first), From, To,
 // Max reservations (10) and, optionally, Max guests; «Create slot». The slots of a day never overlap: the
 // server says which one it overlaps, on top and under «From».
-import { DecimalInput, FormModal, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
+import { DecimalInput, FormModal, isoTime, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -28,7 +28,6 @@ const failure = ref<ApiError | null>(null);
 
 /** A typed count as the server takes it: a whole number, or what was typed for it to refuse; `null` empty. */
 const number = (value: string): number | null => serverWhole(value) as number | null;
-const ready = computed(() => !!start.value && !!end.value && !!number(max.value));
 
 watch(
   open,
@@ -72,7 +71,7 @@ async function save(): Promise<void> {
     :pending="create.pending.value"
     :error="failure"
     :ranges="[['start_time', 'end_time'], ['day_of_week', 'start_time']]"
-    :submit-disabled="!ready"
+    :missing="missingOf({ start_time: start, end_time: end, max_reservations: !!number(max) })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

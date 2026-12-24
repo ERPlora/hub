@@ -6,7 +6,7 @@
 // An edit sends only what changed (nothing changed: it just closes). It closes once the server saved it
 // — the live list paints the department with the rate its category charges —; a refusal keeps it open
 // with what was typed (`refusal`).
-import { FormModal, serverWhole } from '@erplora/ui/components';
+import { FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -27,7 +27,6 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-
 const t = useT();
 const taxName = useTaxName();
 const locale = useLocale();
@@ -45,7 +44,6 @@ const noCategories = ref(false);
 const editing = computed(() => props.department !== null);
 const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => refusal(create.error.value ?? update.error.value, t('sale.departments.saveFailed')));
-const complete = computed(() => name.value.trim() !== '' && !noCategories.value);
 /** How the department's VAT reads in its row: the picker shows it until another one is chosen. */
 const currentTax = computed(() =>
   props.department ? taxLabel(props.department.tax_category_name, props.department.tax_rate_pct, locale.value, props.department.tax_category_key) : undefined,
@@ -114,7 +112,8 @@ const canDismiss = useUnsavedFormOnOpen('sale-department-form', () => ({ name: n
     :submit-label="editing ? $t('sale.departments.form.save') : $t('sale.departments.form.add')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!complete"
+    :missing="missingOf({ name })"
+    :submit-disabled="noCategories"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

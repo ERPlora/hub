@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, ionValue, mountTask, settle } from '../__tests__/mount-task';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import ProjectFormModal from './ProjectFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; placeholder?: string };
@@ -26,7 +27,7 @@ describe('ProjectFormModal', () => {
     expect([s.field('code').placeholder, s.field('color').placeholder]).toEqual(['Code (q3-audit)', 'Color (optional)']);
     expect(s.save().textContent).toContain('Create project');
     await ionValue(s.field('code'), 'q3', 'ionInput');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['name']);
     await ionValue(s.field('name'), 'Audit', 'ionInput');
     expect(s.save().disabled).toBe(false);
   });

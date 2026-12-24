@@ -1,5 +1,8 @@
 {
   "base": {
+    "missing": {
+      "fillIn": "Rellena este campo."
+    },
     "home": {
       "title": "Inicio",
       "greeting": {
@@ -396,6 +399,7 @@
         "templateHint": "Para dar a otro negocio. Nunca lleva clientes, personas, PIN ni datos fiscales.",
         "appsTitle": "Apps",
         "appsHint": "Elige qué apps registra el archivo y si sus datos viajan con él.",
+        "appsRequired": "Elige al menos una app.",
         "colApp": "App",
         "colData": "Datos",
         "nothingToCopy": "Nada propio que copiar",

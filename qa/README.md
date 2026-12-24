@@ -111,7 +111,8 @@ uv run python manage.py qa_coverage --assistant
 | `model_result` | `ok`, `partial` o `fail`: si el modelo entendió, preguntó cuando debía o mandó a la pantalla correcta; vacía en pantalla |
 
 El comando se para si al registro le falta una columna y, diciendo la línea, si una fecha no es `AAAA-MM-DD` o un canal
-no es uno de los tres.
+no es uno de los tres. Una fila cuyo `result` no es `ok`, `partial` ni `fail` no cuenta como pasada: ni quita al flujo de
+los que no se han recorrido nunca ni cambia la fecha de su última pasada.
 
 - Con `--assistant` dice, por flujo hecho con pantalla, su grupo, lo que se espera al pedirlo hablando y las operaciones
   que lo respaldan, con las que son herramientas del asistente marcadas (`tool`). No hay lista escrita a mano: las

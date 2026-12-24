@@ -9,7 +9,6 @@ import { useT } from '../composables/useT';
 const props = defineProps<{
   businessName: string;
   privacyPolicyUrl: string;
-  ready: boolean;
   pending: boolean;
   /** reCAPTCHA's site key: Google's script loads with the button; empty while it is off. */
   recaptchaSiteKey: string;
@@ -56,7 +55,7 @@ function typed(event: Event): void {
       class="ob-public-submit__button"
       data-testid="ob-preview-book"
       type="button"
-      :disabled="!ready || pending"
+      :disabled="pending"
       @click="emit('submit')"
     >
       <ion-spinner

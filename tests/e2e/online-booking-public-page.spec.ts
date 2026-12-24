@@ -96,6 +96,13 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       // A customer is no member of the team: no side menu, and no button to open one.
       await expect(page.locator('ion-menu-button')).toBeHidden();
       await page.locator(`[data-testid=ob-preview-service-${who.service.id}]`).click();
+      // «Reservar» is on from the start: pressed with something missing, it says what and books nothing.
+      const book = page.locator('[data-testid=ob-preview-book]');
+      await book.click();
+      await expect(page.locator('[data-testid=ob-preview-form-error]')).toContainText('Elige un día y una hora libre.');
+      await expect(page.locator('[data-testid=ob-preview-name]')).toContainText('Escribe tu nombre.');
+      await expect(page.locator('[data-testid=ob-preview-phone]')).toContainText('Escribe tu móvil.');
+      await shoot('missing');
       await pickDay(page, page.locator('[data-testid=ob-preview-day]'), day);
       await page.locator('[data-testid="ob-preview-time-10:00"]').click();
       const marta = named(`Marta ${vp.label}`);

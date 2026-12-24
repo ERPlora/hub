@@ -3,7 +3,7 @@
 // it the day before the new one starts (Oracle E-Business Tax, Dynamics 365, SAP). This dialog asks
 // for that last day (the old `ion-alert` with a date) and sends `tax.rule.end`. A refusal (an end
 // before the start, an overlap with another active rule) stays here, under the date.
-import { DateField, FormModal } from '@erplora/ui/components';
+import { DateField, FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { ref, watch } from 'vue';
 
@@ -57,7 +57,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-end', validTo, open);
     submit-icon="ion:calendar-outline"
     :pending="pending"
     :error="error"
-    :submit-disabled="!validTo"
+    :missing="missingOf({ valid_to: validTo })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

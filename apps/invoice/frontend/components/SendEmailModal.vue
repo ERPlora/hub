@@ -3,7 +3,7 @@
 // the business's people, who forwards it (whoever sends it, by default): an address typed freely would let anyone send as
 // ERPlora to strangers. «Send from» an address of the business's own (EMAIL_INBOX-F20) sends it to the customer's email,
 // editable. A retry goes with the key of the email it retries, so nobody gets it twice.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { computed, shallowRef, watch } from 'vue';
@@ -124,7 +124,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-email', () => ({ to: to.value, 
     :cancel-label="$t('invoice.cancel')"
     :pending="command.pending.value"
     :error="error"
-    :submit-disabled="!address"
+    :missing="missingOf({ to: address })"
     @submit="send"
   >
     <template #default="{ fieldErrors }">

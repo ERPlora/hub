@@ -209,8 +209,9 @@ antiguo, 50 por página: Documento («Recibo T-000123», o «Recibo · 14/10/26 
 Función, Impresora, Estado («Pendiente», «Enviado», «Impreso», «Fallido», «Desconocido: revisa el papel»,
 «Cancelado»), Intentos, Pedido el
 y Detalle («Último error: …», «El dispositivo no contestó», «Cancelado por Ana · Motivo: …», «Reenviado
-por Ana»); en el móvil se ven el documento, su estado y cuándo se pidió, y lo demás sale al abrir la fila, cada dato con
-su nombre delante («Función Recibo», «Intentos 1»). Filtros por estado,
+por Ana»); en el móvil se ven el documento y su estado, y lo demás sale al abrir la fila, cada dato con su nombre
+delante («Pedido el 23 dic 2026, 21:04», «Función Recibo», «Intentos 1»); con más sitio, lo primero que vuelve a la
+tabla es cuándo se pidió. Filtros por estado,
 función e impresora (el de estado ofrece también «Desconocido: revisa el papel»), y buscador por número de
 documento. Si la lista tiene algún trabajo «Desconocido», un aviso encima dice «No se sabe si salió: mira la
 impresora y reinténtalo o cancélalo.». Quien puede

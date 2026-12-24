@@ -139,7 +139,7 @@ describe('ExportPanel', () => {
     expect(m.wrapper.get('[data-testid="export-tables-customer"]').text()).toContain('Only in a backup');
   });
 
-  it('«Select all» marks every app and its data; «Deselect all» leaves none, and then there is nothing to export', async () => {
+  it('«Select all» marks every app and its data; «Deselect all» leaves none, and «Export» says to choose one', async () => {
     const m = await panel();
     await m.wrapper.get('[data-testid="export-select-all"]').trigger('click');
     await settle();
@@ -147,7 +147,13 @@ describe('ExportPanel', () => {
     await m.wrapper.get('[data-testid="export-deselect-all"]').trigger('click');
     await settle();
     expect(box(m, 'export-app-inventory').checked).toBe(false);
-    expect(box(m, 'export-submit').disabled).toBe(true);
+    expect(m.wrapper.text()).not.toContain('Choose at least one app.');
+    await m.wrapper.get('[data-testid="export-submit"]').trigger('click');
+    await settle();
+    expect(m.wrapper.text()).toContain('Choose at least one app.');
+    expect(clicked).toEqual([]);
+    await change(m, 'export-app-inventory', { checked: true });
+    expect(m.wrapper.text()).not.toContain('Choose at least one app.');
   });
 
   it('«Select all» leaves unticked the data that does not travel, and paints no empty card for it', async () => {
@@ -169,8 +175,11 @@ describe('ExportPanel', () => {
     const m = await panel();
     m.wrapper.get('[data-testid="export-name"]').element.dispatchEvent(new CustomEvent('ionInput', { detail: { value: '  ' } }));
     await settle();
-    expect(box(m, 'export-submit').disabled).toBe(true);
-    expect(m.wrapper.text()).toContain('Write a name for the file.');
+    const name = m.wrapper.get('[data-testid="export-name"]');
+    expect([name.classes('ion-invalid'), (name.element as HTMLElement & { errorText?: string }).errorText]).toEqual([true, 'Write a name for the file.']);
+    await m.wrapper.get('[data-testid="export-submit"]').trigger('click');
+    await settle();
+    expect(clicked).toEqual([]);
   });
 
   it('says why an export failed', async () => {

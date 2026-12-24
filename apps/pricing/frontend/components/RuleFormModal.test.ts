@@ -6,6 +6,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { expectSaveWaitsForMoney, expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
@@ -59,7 +60,7 @@ describe('RuleFormModal', () => {
     // The days are the app's own calendar (never the device's), and either can be emptied.
     expect(['valid_from', 'valid_until'].map((name) => [s.field(name).readonly, s.field(name).required])).toEqual([[true, false], [true, false]]);
     await named(s);
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['percent']);
     await ionValue(s.field('percent'), '12,5', 'ionInput');
     expect(s.save().disabled).toBe(false);
   });
@@ -71,7 +72,7 @@ describe('RuleFormModal', () => {
     await ionValue(s.field('percent'), '10', 'ionInput');
     await ionValue(s.field('applies_to'), 'category');
     expect(s.combo('target').props('label')).toBe('Category');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['category_id']);
     await s.pick('target', { id: 'c1', label: 'Colour' });
     await s.pick('group', { id: 'g1', label: 'VIP' });
     await ionValue(s.field('min_quantity'), '2', 'ionInput');
@@ -149,7 +150,7 @@ describe('RuleFormModal', () => {
     await named(s, 'FIX', 'Fifty off');
     await ionValue(s.field('rule_type'), 'fixed');
     await ionValue(s.field('amount'), '0,50 €', 'ionInput');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['amount']);
     await ionValue(s.field('amount'), '0,50 zł', 'ionInput');
     await click(s.save());
     expect(s.sent()[0].body).toMatchObject({ rule_type: 'fixed', amount: 50 });
@@ -240,7 +241,7 @@ describe('RuleFormModal: the business answers after the form opened', () => {
     await s.live();
     await s.result('base.business.get', business(JAPANESE));
     expect(s.field('amount').value).toBe('1,75');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['amount']);
     await click(s.save());
     expect(s.sent()).toEqual([]);
     s.field('amount').dispatchEvent(new CustomEvent('ionBlur'));

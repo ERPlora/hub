@@ -193,7 +193,8 @@
       "removeDish": "Remove dish",
       "noDish": "Add at least one dish.",
       "submit": "Create ticket",
-      "error": "Could not create the ticket"
+      "error": "Could not create the ticket",
+      "dishesMissing": "Add at least one dish."
     },
     "stations": {
       "title": "Production stations",

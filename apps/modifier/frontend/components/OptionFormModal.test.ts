@@ -6,6 +6,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { Business } from '../../../../base/frontend/operations/business';
 import type { GroupOut, OptionOut } from '../operations';
@@ -77,7 +78,7 @@ describe('OptionFormModal: New option', () => {
       "Only if it taxes differently from the dish; empty = the dish's.",
     ]);
     expect(s.field('is_default').textContent).toContain('Chosen by default');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['name']);
   });
 
   it('sends modifier.option.create in its group, the supplement in signed cents, and closes', async () => {

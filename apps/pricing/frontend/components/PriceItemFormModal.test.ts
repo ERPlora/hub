@@ -5,6 +5,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { priceItem } from '../__tests__/fixtures';
 import { click, ionValue, mountPricing, settle } from '../__tests__/mount-pricing';
@@ -30,10 +31,10 @@ describe('PriceItemFormModal', () => {
     expect(s.field('kind').value).toBe('product');
     expect([s.article().props('label'), s.article().props('placeholder')]).toEqual(['Product', 'Search by name or SKU']);
     expect([s.field('min_quantity').value, s.field('min_quantity').label]).toEqual(['1', 'From quantity']);
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['product_id', 'price']);
     s.article().vm.$emit('update:modelValue', { id: 'p1', label: 'Shampoo' });
     await settle();
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['price']);
     await ionValue(s.field('price'), '12,50', 'ionInput');
     expect(s.save().disabled).toBe(false);
   });
@@ -58,7 +59,7 @@ describe('PriceItemFormModal', () => {
     s.article().vm.$emit('update:modelValue', { id: 'p1', label: 'Shampoo' });
     await settle();
     await ionValue(s.field('price'), '12,50 €', 'ionInput');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['price']);
     await ionValue(s.field('price'), '12,50 zł', 'ionInput');
     await click(s.save());
     expect(s.sent()[0].body).toEqual({ price_list_id: 'l1', product_id: 'p1', min_quantity: '1', price: 1250 });

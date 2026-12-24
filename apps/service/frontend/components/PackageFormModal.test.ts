@@ -11,6 +11,7 @@ import {
   expectSaveWaitsForMoney,
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { business, click, ionValue, JAPANESE, type MountOptions, mountService, POLISH, settle } from '../__tests__/mount-service';
 import { PACKAGE, pkg } from '../__tests__/package';
@@ -49,7 +50,7 @@ describe('PackageFormModal: New package', () => {
     ]);
     expect(s.lines().map((line) => line.props('label'))).toEqual(['Service']);
     expect(s.save().textContent).toContain('Create package');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['name']);
     const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'service-package-form-no-lines');
     expect(banner?.text()).toContain('Add at least one service: a package with no lines cannot be redeemed.');
   });

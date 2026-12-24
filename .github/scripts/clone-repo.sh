@@ -2,12 +2,13 @@
 # Clones a GitHub repository at depth 1, retrying a failed attempt:
 #   GH_TOKEN=<token> bash .github/scripts/clone-repo.sh <owner/name> <dir> [<path>...]
 #   SSH_KEY=<deploy key> bash .github/scripts/clone-repo.sh <owner/name> <dir> [<path>...]
-# With paths, only those are checked out, and only their files are downloaded.
+# With paths, only those are checked out, and only their files are downloaded. <owner/name>@<commit>, the whole hash
+# and no paths, checks that commit out instead of the newest: a submodule, at the one its parent repository records.
 # A public repository goes as the job's token. GitHub limits anonymous clones from its shared runners and refuses
 # them with a 403. git only offers credentials after a 401, which a public repository never asks for, so the token
-# goes up front in an Authorization header, on every call that reaches GitHub: the clone and, in a sparse one, the
-# checkout that fetches the paths' files. It goes through git's environment, so it is in neither the arguments nor
-# the clone's config.
+# goes up front in an Authorization header, on every call that reaches GitHub: the clone, the fetch of a commit and, in
+# a sparse clone, the checkout that fetches the paths' files. It goes through git's environment, so it is in neither
+# the arguments nor the clone's config.
 # A private repository, which the job's token cannot read, goes over SSH with its read-only deploy key, which works
 # the same while the repository is public. The key goes into an ssh-agent through a pipe, never into a file, an
 # argument, git's environment or the clone's config, and ssh accepts only the github.com host keys in known_hosts.
@@ -26,10 +27,13 @@ fail() {
   exit 1
 }
 
-if [ "$#" -lt 2 ]; then
-  fail "usage: clone-repo.sh <owner/name> <dir> [<path>...]"
+[ "$#" -ge 2 ] || fail "usage: clone-repo.sh <owner/name>[@<commit>] <dir> [<path>...]"
+repo="${1%%@*}" dir="$2" commit=""
+if [[ "$1" == *@* ]]; then
+  commit="${1#*@}"
+  [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || fail "$repo is asked for at '$commit', which is not a whole commit hash"
+  [ "$#" -eq 2 ] || fail "$repo is asked for at a commit and with paths: it takes one or the other"
 fi
-repo="$1" dir="$2"
 shift 2
 if [ -z "${SSH_KEY:-}${GH_TOKEN:-}" ]; then
   fail "neither SSH_KEY nor GH_TOKEN is set: GitHub refuses anonymous clones from its runners, so $repo is cloned" \
@@ -67,10 +71,14 @@ else
   export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$server/.extraheader"
   export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $credentials"
 fi
-echo "cloning $url into $dir"
+echo "cloning $url${commit:+ at $commit} into $dir"
 
 clone() {
-  if [ "$#" -eq 0 ]; then
+  if [ -n "$commit" ]; then
+    git init --quiet "$dir" &&
+      timeout "$timeout" git -C "$dir" fetch --quiet --depth 1 "$url" "$commit" &&
+      git -C "$dir" checkout --quiet --detach FETCH_HEAD
+  elif [ "$#" -eq 0 ]; then
     timeout "$timeout" git clone --quiet --depth 1 "$url" "$dir"
   else
     timeout "$timeout" git clone --quiet --depth 1 --filter=blob:none --sparse "$url" "$dir" &&

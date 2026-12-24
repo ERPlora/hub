@@ -385,14 +385,23 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Customer updated');
   });
 
-  it('«Save» waits for a name; «Cancel» goes back to the data without saving', async () => {
+  it('«Save» without a name marks it and saves nothing, until it is written; «Cancel» goes back to the data', async () => {
     const s = await setup();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
     const form = s.wrapper.findComponent(CustomerForm);
     form.vm.$emit('update:modelValue', { ...form.props('modelValue'), name: '  ' });
     await flush();
-    expect((s.wrapper.get('[data-testid="customer-edit-save"]').element as HTMLElement & { disabled?: boolean }).disabled).toBe(true);
+    const errors = () => s.wrapper.findComponent(CustomerForm).props('errors');
+    expect(errors()).toEqual({});
+    expect((s.wrapper.get('[data-testid="customer-edit-save"]').element as HTMLElement & { disabled?: boolean }).disabled).toBe(false);
+    await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
+    await flush();
+    expect(errors()).toEqual({ name: 'Fill in this field.' });
+    expect(s.wrapper.find('[data-testid="customer-edit-error"]').exists()).toBe(false);
+    form.vm.$emit('update:modelValue', { ...form.props('modelValue'), name: 'Ana' });
+    await flush();
+    expect(errors()).toEqual({});
     await s.click('customer-edit-cancel');
     expect(s.wrapper.findComponent(CustomerFacts).exists()).toBe(true);
     expect(s.net.api).toHaveLength(0);
