@@ -340,7 +340,9 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Tarifa (detalle)
 Pasos:
 1. **+** en «Precios»: **Nuevo precio**.
-2. En **Tipo**, elige **Producto** (búscalo por nombre o SKU) o **Servicio** (búscalo por nombre).
+2. En **Tipo**, elige **Producto** (búscalo por nombre o SKU) o **Servicio** (búscalo por nombre). **Tipo** solo
+   sale mientras Servicios esté activa en el negocio y la persona pueda ver sus servicios; si no, la ventana pide
+   directamente el producto.
 3. **Desde la cantidad**: la cantidad mínima a partir de la que vale (1 por defecto; en la unidad del
    producto, «0,5» kg, y en su escalón). Para precios por volumen, repite el producto con otra cantidad
    mínima.
@@ -407,7 +409,8 @@ Pasos:
    - **Por tramos**: hasta 10 tramos, cada uno con **Desde la cantidad** y **Porcentaje (%)** («Añadir
      tramo», «Quitar tramo»).
 4. **Se aplica a**: Todo, Todos los productos, Todos los servicios, Una categoría, Un producto o Un
-   servicio (con su buscador).
+   servicio (con su buscador). «Un servicio» solo sale mientras Servicios esté activa en el negocio y la persona
+   pueda ver sus servicios (o si la regla que se edita ya es de un servicio).
 5. Si quieres: **Grupo de clientes** (solo para ellos; sin elegir, «Todos los clientes»), **Cantidad
    mínima**, **Desde**, **Hasta** y **Prioridad** (100 por defecto; a igual descuento, gana la de número
    menor).
