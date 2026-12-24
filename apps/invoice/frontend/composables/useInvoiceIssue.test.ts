@@ -61,7 +61,7 @@ describe('useInvoiceIssue', () => {
     s.draft.lines.lines.value = [{ ...ITEM, price: 'ten' }];
     await s.run();
     expect(s.issued()).toEqual([]);
-    expect(s.issue.failure.value?.message).toBe('Line 1: the price is not an amount. Type a figure, such as 12.50.');
+    expect(s.issue.failure.value?.message).toBe('Line 1, price: This is not an amount. Type a figure, for example 12.50.');
   });
 
   it('a refusal stays, each field under where it is written: a row under its row', async () => {
