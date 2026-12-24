@@ -167,7 +167,7 @@ test('RESERVATION-F06: «Reserve» without a customer or a name says that a cust
 
 test('INVOICE-F13: editing a series, its locked type says that code, type and year stay as created', async () => {
   const { context, page } = owner;
-  const created = await api<{ id: string }>(context, A, 'POST', '/invoice/series', { code: SERIES, invoice_type: 'F1', year: 2026, name: TAG });
+  const created = await api<{ id: string }>(context, A, 'POST', '/invoice/series', { code: SERIES, invoice_type: 'F1', year: new Date().getFullYear(), name: TAG });
   expect(created.status, JSON.stringify(created.data)).toBe(201);
   await page.goto(`${A}/invoice/series`);
   await shown(page).locator('[data-testid=invoice-series-search] input').fill(SERIES);
