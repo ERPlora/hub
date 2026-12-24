@@ -21,6 +21,9 @@ class Draft(UUIDModel):
         SCHEDULED = "scheduled", pgettext_lazy("email draft", "Scheduled")
         # Scheduled, and it could not leave at its time: why, in ``error_message``.
         FAILED = "failed", pgettext_lazy("email draft", "Not sent")
+        # Scheduled, and its email (which took its id) is in the sending queue: in no list, kept until the server takes
+        # that email, or «Not sent» again if the server does not.
+        HANDED = "handed", pgettext_lazy("email draft", "Handed to the server")
 
     account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="drafts", verbose_name=_("account"))
     conversation = models.ForeignKey(

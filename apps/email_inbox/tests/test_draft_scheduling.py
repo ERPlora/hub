@@ -199,7 +199,7 @@ def test_send_now_sends_it_at_once_with_its_id_and_key(state, clock, citas, luci
 
     message = Message.objects.get(pk=later.id)
     assert (out.left, out.message_id, message.send_key) == (True, later.id, later.send_key)
-    assert not Draft.objects.exists()
+    assert list(Draft.objects.values_list("status", flat=True)) == ["handed"]
     assert leave_now(luis, later).message_id == later.id
 
 
