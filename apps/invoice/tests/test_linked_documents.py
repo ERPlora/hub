@@ -15,7 +15,7 @@ from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
 from apps.invoice.tests.test_queries_ownership import RECIPIENT, get, issue, post
 from base.only_theirs import hearing
 
-pytestmark = HUB_DB
+pytestmark = [HUB_DB, pytest.mark.usefixtures("nothing_leaves")]
 
 WORK = {"description": "Course", "quantity": "2", "unit_price": 10000, "tax_rate": "21"}
 
