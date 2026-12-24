@@ -2086,7 +2086,9 @@ Pantalla: Acceso
 Pasos:
   1. El negocio eligió en **Ajustes › General**, bajo «Volver a preguntar tras inactividad», unos minutos (1, 5,
      10, 15 o 30) y este dispositivo es compartido.
-  2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos.
+  2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos en ninguna de las pestañas del negocio
+     abiertas en ese navegador; abrir una también cuenta. Con el negocio en dos pestañas, la que nadie toca no cierra
+     la sesión de la que se está usando.
   3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad.
 Entra: los minutos del negocio, que llegan con la propia página. Si el negocio los cambia con la caja ya abierta, o
 este dispositivo deja de ser compartido, la caja cuenta con los nuevos desde ese momento, sin recargar: con «1 min»
@@ -2094,7 +2096,8 @@ se cierra al minuto sin tocarla y con «Hasta cerrar sesión» deja de cerrarse.
 Sale: la sesión cerrada en el negocio. La cuenta abierta la conserva su app.
 Si falla: con «Hasta cerrar sesión», en un dispositivo personal o donde no se pide PIN no se cierra nada; aunque
 la pantalla se quede colgada, una sesión abierta mientras el negocio pide siempre el PIN no dura más de 1 hora. Si
-la caja no consigue leer los minutos nuevos, sigue con los que tenía.
+la caja no consigue leer los minutos nuevos, sigue con los que tenía. Si el navegador no deja guardar datos de la
+página, cada pestaña cuenta sus propios minutos.
 Implicados: BASE-F67
 
 ### BASE-F60 Cambiar de usuario sin perder la venta
@@ -5380,7 +5383,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `ShellChrome.test.ts`, `lib/management.test.ts`; e2e
   `tests/e2e/base-chrome.spec.ts` y `base-access.spec.ts` (BASE-G56). En `frontend/main.ts`, el menú de usuario lleva «Perfil» y «Cambiar de usuario», y `startWayIn`
   (`base/frontend/lib/access.ts`) arma el bloqueo por inactividad con esos minutos (gh:hub#2537, #2677: no hay
-  lectura aparte que pueda fallar), pinta la apariencia propia y, tras un cambio de usuario (anunciado en
+  lectura aparte que pueda fallar), contados desde la última actividad de cualquier pestaña del navegador, que cada
+  una deja en `localStorage` (`erplora.base.lastActivity`; gh:hub#4400), pinta la apariencia propia y, tras un cambio de usuario (anunciado en
   `sessionStorage`), dice «Ahora atiende {name}» y olvida la apariencia anterior. Cambiar de usuario abre la sesión
   nueva sobre la vieja y recarga la pantalla en curso (`location.replace`): nada de quien se fue queda en memoria
   (gh:hub#2538, #2539); la cuenta abierta de Ventas la recuerda su app (`useCurrentCheck`). Guardar el nombre en Mi
