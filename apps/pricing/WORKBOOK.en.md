@@ -346,13 +346,15 @@ If it fails: "This price list does not exist".
 Involved: Inventory, Services
 
 ### PRICING-F07 Put the price of a product or a service in a price list
-<!-- from WORKBOOK.md sha256:d87664bd0340 -->
+<!-- from WORKBOOK.md sha256:5f971ce44dbc -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price list (detail)
 Steps:
 1. **+** in "Prices": **New price**.
-2. In **Type**, choose **Product** (search it by name or SKU) or **Service** (search it by name).
+2. In **Type**, choose **Product** (search it by name or SKU) or **Service** (search it by name). **Type** only
+   shows while Services is active in the business and the person can see its services; otherwise the window asks
+   for the product straight away.
 3. **From quantity**: the minimum quantity from which it applies (1 by default; in the product's
    unit, "0.5" kg, and in its step). For volume prices, repeat the product with another minimum
    quantity.
@@ -407,7 +409,7 @@ If it fails: the table's notice with "Retry".
 Involved: Inventory, Customers
 
 ### PRICING-F10 Create a discount rule
-<!-- from WORKBOOK.md sha256:bf5c61886efb -->
+<!-- from WORKBOOK.md sha256:10c4018ce8c7 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists (Discounts tab)
@@ -422,7 +424,8 @@ Steps:
    - **Tiered**: up to 10 tiers, each one with **From quantity** and **Percent (%)** ("Add
      tier", "Remove tier").
 4. **Applies to**: Everything, All products, All services, A category, A product or A
-   service (with its search box).
+   service (with its search box). "A service" only shows while Services is active in the business and the person
+   can see its services (or when the rule being edited is already for a service).
 5. If you want: **Customer group** (only for them; when none is chosen, "Every customer"), **Minimum
    quantity**, **From**, **Until** and **Priority** (100 by default; with equal discounts, the lower number
    wins).

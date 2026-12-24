@@ -1,15 +1,31 @@
-// flow: CHAT-F06 CHAT-F20
+// flow: CHAT-F06 CHAT-F07 CHAT-F20
 // The chat page under the business's published website, and the website's chat window, around the website's own bar,
 // footer and round button, as a visitor without a session sees them in Spanish, with the website's chat button on:
 //   - on a phone, the website's menu opened from the bar pushes the chat card down with the height it had, the thread
 //     included, and the page scrolls to the rest; closed again, the card fills the screen under the bar once more;
+//   - on a low phone, a file with a long name sent in the conversation keeps the page as wide as the screen, with its
+//     name cut short inside its bubble, also once the page is loaded again;
 //   - in the footer, «Chat», the page on view, reads apart from the other links, as it does in the bar;
 //   - on a computer whose scrollbar takes room (Bootstrap hides it under its window), the round button stays where it
 //     is while the window opens and once it closes.
-import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, devices, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { androidPhone, DESK, openChat, PHONE, teamAt, websiteChatSpec } from './chat-helpers';
+import {
+  androidPhone,
+  chatPage,
+  composerBox,
+  DESK,
+  emailField,
+  expectRoomInFrame,
+  messagesBy,
+  openChat,
+  PHONE,
+  sendButton,
+  teamAt,
+  websiteChatSpec,
+} from './chat-helpers';
+import { FOUR_SIZES, horizontalOverflow } from './page-on-view';
 import { A } from './stack';
 import { baseline, forgetWebsiteAnswer, publishSite } from './website-helpers';
 
@@ -62,6 +78,55 @@ test('CHAT-F06: on a phone the website’s menu pushes the chat card down with i
     expect(await heightOf(card)).toBeGreaterThanOrEqual(closed.card - 1);
     const footer = (await page.locator('footer[data-ep-section=footer]').boundingBox())!;
     expect(footer.y, 'the footer below the first screen').toBeGreaterThanOrEqual(PHONE.height - 1);
+  } finally {
+    await context.close();
+  }
+});
+
+const LOW_PHONE = FOUR_SIZES[0];
+const LONG_NAMED_PDF = {
+  name: 'presupuesto-otra-peluqueria.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from(`%PDF-1.4\n%${'0'.repeat(400)}\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n`),
+};
+
+/** The page as wide as the low phone: the bar's menu button whole in sight, the card inside the screen with the sent
+ *  message and the send button clear of its edges, and the file's name cut short inside its bubble. */
+async function fitsTheLowPhone(page: Page, where: string): Promise<void> {
+  await expect.poll(() => horizontalOverflow(page), { message: `${where}: no sideways scroll` }).toBeLessThanOrEqual(0);
+  await expect(page.locator('.navbar-toggler'), `${where}: the bar's menu button`).toBeInViewport({ ratio: 1 });
+  const card = (await chatPage(page).getByTestId('chat-door').boundingBox())!;
+  expect(card.x + card.width, `${where}: the card's right edge on the screen`).toBeLessThanOrEqual(LOW_PHONE.width);
+  const sent = messagesBy(page, 'customer').last();
+  await expectRoomInFrame(page, [sent, sendButton(page)]);
+  const file = sent.getByTestId('support-chat-file');
+  await expect(file, `${where}: the file's size`).toContainText('kB');
+  const name = file.getByText(LONG_NAMED_PDF.name);
+  const cut = await name.evaluate((el) => el.scrollWidth > el.clientWidth);
+  expect(cut, `${where}: the file's name cut short`).toBe(true);
+}
+
+test('CHAT-F07: on a low phone a file with a long name keeps the chat page as wide as the screen, also loaded again', async ({ browser }) => {
+  const context = await browser.newContext({ ...devices['Pixel 7'], viewport: LOW_PHONE, locale: 'es-ES' });
+  try {
+    const page = await context.newPage();
+    await openChat(page);
+    await emailField(page).fill(`lucia.${Date.now()}@cliente.example`);
+    await composerBox(page).fill('Hola, os mando el presupuesto que me han dado.');
+    await sendButton(page).tap();
+    await expect(emailField(page)).toHaveCount(0);
+    await expect.poll(() => horizontalOverflow(page), { message: 'a text alone fits' }).toBeLessThanOrEqual(0);
+
+    await chatPage(page).getByTestId('support-chat-attach-input').setInputFiles(LONG_NAMED_PDF);
+    await composerBox(page).fill('¿Lo podéis mejorar?');
+    await sendButton(page).tap();
+    await expect(messagesBy(page, 'customer').last().getByTestId('support-chat-file')).toBeVisible({ timeout: 30_000 });
+    await fitsTheLowPhone(page, 'just sent');
+    await capture(page, 'chat-page-site-chrome-long-file-375');
+
+    await page.reload();
+    await expect(messagesBy(page, 'customer').last().getByTestId('support-chat-file')).toBeVisible();
+    await fitsTheLowPhone(page, 'loaded again');
   } finally {
     await context.close();
   }
