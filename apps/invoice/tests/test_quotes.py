@@ -150,6 +150,20 @@ def test_an_empty_card_unlinks_the_quote_and_a_change_that_sends_none_keeps_it(c
     ]
 
 
+@pytest.mark.parametrize("moved", [0, -23, 48], ids=["same date", "earlier date", "date after the old validity"])
+def test_an_empty_validity_is_30_days_after_its_date_as_when_it_is_made(today, moved):
+    """The sheet sends the validity it shows: an empty one says «30 days after its date», also on the date it is
+    changed to in the same change, which may be after the validity it had."""
+    quote = make_quote(valid_until=str(today + dt.timedelta(days=40)))
+    date = today + dt.timedelta(days=moved)
+    changed = change(quote, valid_until="", **({"date": str(date)} if moved else {}))
+    assert (changed.date, changed.valid_until) == (date, date + dt.timedelta(days=30))
+    assert stored(quote).valid_until == date + dt.timedelta(days=30)
+    assert [event["fields"] for event in events("invoice.quote.updated")] == [
+        ["date", "valid_until"] if moved else ["valid_until"]
+    ]
+
+
 def test_a_change_keeps_its_date_and_validity_in_order(today):
     quote = make_quote()
     with pytest.raises(Conflict) as refused:

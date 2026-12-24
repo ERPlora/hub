@@ -19,7 +19,7 @@ export interface QuoteCreateIn {
   customer_name: string;
   /** `YYYY-MM-DD`; none is today. */
   date?: string;
-  /** `YYYY-MM-DD`; none is 30 days after its date. */
+  /** `YYYY-MM-DD`; none is 30 days after its date, and on a change an empty one is too. */
   valid_until?: string;
   notes?: string;
   /** «Attention of»: the person it is addressed to; empty, none. */

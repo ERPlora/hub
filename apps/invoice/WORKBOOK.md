@@ -1382,10 +1382,12 @@ Pasos:
    («cambia la validez del presupuesto PRE-2026-000001 al 31 de diciembre») o por la API, con el presupuesto por su
    número.
 2. La hoja abre con lo que dice el presupuesto, también la ficha de Clientes a la que está enlazado, y «Guardar» lo
-   envía entero: si se quita la ficha, el presupuesto conserva el nombre y deja de estar enlazado a ella. Al asistente o
+   envía entero: si se quita la ficha, el presupuesto conserva el nombre y deja de estar enlazado a ella, y si se borra
+   «Válido hasta», vale 30 días desde su fecha, también la que se le acaba de poner. Al asistente o
    por la API cambia solo lo que se dice: el cliente, «A la atención de», la fecha, la validez, la nota al pie, los
    bloques libres o las filas de la tabla (las filas van todas a la vez, como los bloques: las que se envían sustituyen
-   a las que tenía); la ficha sigue igual si no se dice otra, y por la API una ficha vacía lo desenlaza.
+   a las que tenía); la ficha sigue igual si no se dice otra, y por la API una ficha vacía lo desenlaza y una validez
+   vacía lo deja en 30 días desde su fecha.
 Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39).
 Sale: el presupuesto con sus cambios y sus importes recalculados, en el mismo estado; su número no cambia, aunque la
 fecha pase a otro año. Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
