@@ -642,7 +642,7 @@ vouchers" with the reason.
 Involved: SERVICE-F17, SERVICE-F18, SERVICE-F21
 
 ### SERVICE-F17 Void a voucher sold by mistake
-<!-- from WORKBOOK.md sha256:9b28e73309c6 -->
+<!-- from WORKBOOK.md sha256:e2d96abf1328 -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -657,13 +657,14 @@ In: the purchase and the reason.
 Out: the voucher can no longer be spent and stays as a trace, with who (by their name or, if they have
 none, by what goes before the @ of their email, never the whole email), when and the reason (`service.grant.voided`). It moves no money and issues no document. If a line of a sale paid for it, that part
 counts for whoever sold it again, until a refund says otherwise (SALE-F28).
-If it fails: "That voucher was already used: it cannot be voided.", "That voucher was already voided." or
-"Say why this voucher is being voided: the reason stays on its record.". If another till spends a session
-at the same time, the void waits and gets the real reason.
+If it fails: without a reason, tapping **Void** marks the Reason with "Fill in this field." and voids
+nothing; "That voucher was already used: it cannot be voided." or "That voucher was already voided.". If
+another till spends a session at the same time, the void waits and gets the real reason. The assistant and
+the API, without a reason, get "Say why this voucher is being voided: the reason stays on its record.".
 Involved: SERVICE-F16, SALE-F28, SALE-F32, BASE-F119
 
 ### SERVICE-F18 Give sessions, extend the expiry or correct the balance
-<!-- from WORKBOOK.md sha256:76dd970dd62f -->
+<!-- from WORKBOOK.md sha256:30efc660f984 -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -680,9 +681,14 @@ Out: a separate movement with who, when, how much and why (`service.grant.adjust
 **Movements** as **Courtesy** or **Correction**; the purchase is not rewritten. It revives an expired or
 used-up voucher. The sessions already delivered keep their value; the ones left share what is left of the
 price (SERVICE-F24).
-If it fails: "Say why this voucher is being adjusted…", "Add or remove at least one session, or add at
-least one day.", "You cannot take away more sessions than the customer has left.", "That voucher has no
-session limit…", "That voucher never expires…" or "That voucher was already voided.". The reason of a field goes as soon as that field is corrected, even if another one says the same.
+If it fails: tapping **Adjust** with something not filled in adjusts nothing and marks each missing field
+with "Fill in this field.": an empty Reason and, with no sessions nor days, "Sessions to add" ("Sessions to
+remove" when removing; on a voucher with no session limit, "Days to extend"). Removing more than it has
+left, "You cannot take away more sessions than the customer has left."; a voucher voided meanwhile, "That
+voucher was already voided.". The assistant and the API also get "Say why this voucher is being adjusted…",
+"Add or remove at least one session, or add at least one day.", "That voucher has no session limit…" and
+"That voucher never expires…": the window offers no sessions to a voucher with no limit nor days to one
+that never expires. The reason of a field goes as soon as that field is corrected, even if another one says the same.
 What is said on top of the window goes with the first change.
 Involved: SERVICE-F16, SERVICE-F20
 

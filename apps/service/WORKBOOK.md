@@ -625,9 +625,10 @@ Entra: la compra y el motivo.
 Sale: el bono deja de poder gastarse y queda como rastro, con quién (por su nombre o, si no tiene ninguno,
 por lo que va antes de la @ de su correo, nunca el correo entero), cuándo y el motivo (`service.grant.voided`). No mueve dinero ni emite documento. Si una línea de una venta lo pagó, esa parte
 vuelve a contar para quien la vendió, hasta que una devolución diga otra cosa (SALE-F28).
-Si falla: «Ese bono ya se ha usado: no se puede anular.», «Ese bono ya estaba anulado.» o «Indica
-por qué se anula este bono: el motivo queda en su registro.». Si otra caja gasta una sesión a la vez,
-la anulación espera y recibe el motivo real.
+Si falla: sin motivo, al pulsar **Anular** el Motivo sale marcado con «Rellena este campo.» y no se
+anula nada; «Ese bono ya se ha usado: no se puede anular.» o «Ese bono ya estaba anulado.». Si otra
+caja gasta una sesión a la vez, la anulación espera y recibe el motivo real. El asistente y la API, sin
+motivo, reciben «Indica por qué se anula este bono: el motivo queda en su registro.».
 Implicados: SERVICE-F16, SALE-F28, SALE-F32, BASE-F119
 
 ### SERVICE-F18 Regalar sesiones, alargar la caducidad o corregir el saldo
@@ -647,9 +648,14 @@ Sale: un movimiento aparte con quién, cuándo, cuánto y por qué (`service.gra
 **Movimientos** como **Cortesía** o **Corrección**; la compra no se reescribe. Revive un bono caducado
 o agotado. Las sesiones ya entregadas conservan su valor; las que quedan se reparten lo que queda del
 precio (SERVICE-F24).
-Si falla: «Indica por qué se ajusta este bono…», «Añade o quita al menos una sesión, o añade al menos
-un día.», «No puedes quitar más sesiones de las que le quedan al cliente.», «Ese bono no tiene límite
-de sesiones…», «Ese bono no caduca…» o «Ese bono ya estaba anulado.». El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+Si falla: al pulsar **Ajustar** con algo sin rellenar, no se ajusta nada y cada campo que falta sale
+marcado con «Rellena este campo.»: el Motivo vacío y, sin sesiones ni días, «Sesiones que se añaden»
+(«Sesiones que se quitan» al quitar; en un bono sin límite de sesiones, «Días que se alarga»). Quitando
+más de las que le quedan, «No puedes quitar más sesiones de las que le quedan al cliente.»; un bono
+anulado mientras tanto, «Ese bono ya estaba anulado.». El asistente y la API reciben además «Indica por
+qué se ajusta este bono…», «Añade o quita al menos una sesión, o añade al menos un día.», «Ese bono no
+tiene límite de sesiones…» y «Ese bono no caduca…»: la ventana no ofrece sesiones a un bono sin límite
+ni días a uno que no caduca. El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
 Lo que se dice arriba de la ventana se quita con el primer cambio.
 Implicados: SERVICE-F16, SERVICE-F20
 
