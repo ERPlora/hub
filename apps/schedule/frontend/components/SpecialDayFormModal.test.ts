@@ -6,6 +6,7 @@
 import { DateField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { SpecialDayOut } from '../operations';
 import { click, ionChecked, ionValue, mountSchedule, settle } from '../__tests__/mount-schedule';
@@ -50,11 +51,11 @@ describe('SpecialDayFormModal (SCHEDULE-F04, F13)', () => {
 
   it('«Add day» waits for a date and a name', async () => {
     const s = await setup();
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['date', 'name']);
     await pick(s.field('date'), '2026-12-25');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['name']);
     await ionValue(s.field('name'), '   ', 'ionInput');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['name']);
     await ionValue(s.field('name'), 'Christmas', 'ionInput');
     expect(s.submit().disabled).toBe(false);
   });

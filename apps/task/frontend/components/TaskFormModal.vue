@@ -6,7 +6,7 @@
 // opened, never against the live task (another person's save meanwhile is never overwritten; the
 // assignee has its own buttons in the task's sheet). Refusals stay in the dialog, under their field;
 // what was typed stays.
-import { Combo, type ComboOption, DateField, FormModal } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -126,7 +126,7 @@ const canDismiss = useUnsavedForm('task-form', () => (open.value ? form.value : 
     :submit-label="task ? $t('task.form.save') : $t('task.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!form.title.trim()"
+    :missing="missingOf({ title: form.title })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

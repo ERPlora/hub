@@ -5,6 +5,7 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
@@ -79,7 +80,7 @@ describe('AliasCreateModal (TAX-F14)', () => {
   it('waits for an alias and a category, then sends tax.alias.create and closes', async () => {
     const s = await setup();
     s.answer(201, { id: 'a1' });
-    expect(s.add().disabled).toBe(true);
+    expect(await markedOnPress(s.add())).toEqual(['alias', 'tax_category_key']);
     await ionValue(s.field('alias'), ' Comida ', 'ionInput');
     await s.chooseCategory('restaurant.food');
     expect(s.add().disabled).toBe(false);

@@ -6,6 +6,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { TaskOut } from '../operations';
@@ -53,7 +54,7 @@ async function setup(task: TaskOut | null = null, locale: 'en' | 'es' = 'en') {
 }
 
 describe('TaskFormModal: New task', () => {
-  it('asks for the fields of a task, Medium chosen, and cannot be created without a title', async () => {
+  it('asks for the fields of a task, Medium chosen, and marks a missing title', async () => {
     const s = await setup();
     expect(s.inDoc('task-form')?.getAttribute('aria-label')).toBe('New task');
     expect(['title', 'description', 'priority', 'due_date', 'tags'].map((name) => s.field(name).label)).toEqual([
@@ -75,7 +76,7 @@ describe('TaskFormModal: New task', () => {
       'No project',
     ]);
     expect(s.save().textContent).toContain('Create task');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['title']);
   });
 
   it('creates the task with what was filled in, and closes', async () => {

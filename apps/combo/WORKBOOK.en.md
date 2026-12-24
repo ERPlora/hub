@@ -220,7 +220,7 @@ first one with the + button.".
 Involved: none
 
 ### COMBO-F02 Create a menu at a closed price
-<!-- from WORKBOOK.md sha256:de1267f330e5 -->
+<!-- from WORKBOOK.md sha256:7c2d2d11e062 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menus
@@ -242,7 +242,7 @@ Steps:
 In: name, kitchen name, price, way of selling, VAT category, order and "On sale"; it reads the VAT
 categories from Taxes.
 Out: the menu (announces: new menu).
-If it fails: "Save" is grey while the name is missing and while the business has not yet said its
+If it fails: if the name is missing when "Save" is pressed, its field says so ("Fill in this field.") and nothing is saved. "Save" is grey while the business has not yet said its
 currency, because the price is read in it (without it, "1500" yen would be saved as 150,000); until then, leaving the price
 keeps it as typed, without inventing decimals for it or judging it: "¥1500" or "12,50 zł" are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it. If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, "Save" lights up. Next to the

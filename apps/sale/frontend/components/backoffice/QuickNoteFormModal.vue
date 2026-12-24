@@ -3,7 +3,7 @@
 // table's create panel: Note (up to 80 characters) and Position, «Add» or «Save». An edit sends only
 // what changed (nothing changed: it just closes). It closes once the server saved it — the live list
 // paints the note —; a refusal keeps it open with what was typed (`refusal`).
-import { FormModal, serverWhole } from '@erplora/ui/components';
+import { FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -22,7 +22,6 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-
 const t = useT();
 const create = useCommand('sale.quick_note.create');
 const update = useCommand('sale.quick_note.update');
@@ -33,7 +32,6 @@ const order = ref('0');
 const editing = computed(() => props.note !== null);
 const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => refusal(create.error.value ?? update.error.value, t('sale.quickNotes.saveFailed')));
-const complete = computed(() => text.value.trim() !== '');
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 // Every opening starts from the note being edited (or blank) and with no refusal left over.
@@ -86,7 +84,7 @@ const canDismiss = useUnsavedFormOnOpen('sale-quick-note-form', () => ({ text: t
     :submit-label="editing ? $t('sale.quickNotes.form.save') : $t('sale.quickNotes.form.add')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!complete"
+    :missing="missingOf({ text })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

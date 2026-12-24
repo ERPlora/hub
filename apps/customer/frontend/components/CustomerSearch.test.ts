@@ -325,6 +325,20 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
     expect([s.el('customer-search-quick-phone')!.errorText || '', s.el('customer-search-quick-name')!.errorText]).toEqual(['', 'Too long.']);
   });
 
+  it('«Create» with a searched phone and no name marks the name and creates nothing, until it is written', async () => {
+    const s = await setup(null, undefined, true);
+    await s.results([]);
+    await s.type('customer-picker-search', '600 111 222');
+    await s.click('customer-search-quick-add');
+    expect(s.el('customer-search-quick-submit')!.disabled).toBeFalsy();
+    await s.click('customer-search-quick-submit');
+    expect(s.el('customer-search-quick-name')!.errorText).toBe('Fill in this field.');
+    expect(s.el('customer-search-quick-error')).toBeNull();
+    expect(s.value.value).toBeNull();
+    await s.type('customer-search-quick-name', 'Marta');
+    expect(s.el('customer-search-quick-name')!.errorText || '').toBe('');
+  });
+
   it('a refusal that names no field is said above the quick add until something is typed', async () => {
     const s = await setup(null, undefined, true);
     await s.quickAdd('600 000 103');

@@ -4,6 +4,7 @@
 // Adjust sends `service.grant.adjust` with signed sessions and closes; a refusal stays in the dialog.
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionValue, mountService, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
@@ -32,7 +33,7 @@ describe('GrantAdjustModal', () => {
       'Days to extend',
       'Expires Mar 30, 2027 now. Up to 366.',
     ]);
-    expect(s.el('service-grant-adjust-submit').disabled).toBe(true);
+    expect(await markedOnPress(s.el('service-grant-adjust-submit'))).toEqual(['uses_delta', 'reason']);
   });
 
   it('gives sessions and days with a reason, previewing the balance after', async () => {
