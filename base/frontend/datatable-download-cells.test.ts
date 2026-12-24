@@ -98,14 +98,15 @@ function slotReads(root: TemplateNode | undefined, name: string, scope: Scope, h
   return [...new Set(words.flatMap((expression) => keyedBy(expression, 'row', scope, head)))];
 }
 
-/** What the table of a closed list paints its words from, beside the field `written` the file writes. */
+/** What the table of a closed list paints its words from, in its cell and in its text, beside the field `written` the
+ *  file writes. */
 function paintedFromOthers(column: Column, written: string, root: TemplateNode | undefined, scope: Scope): string[] {
   if (!closedList(column)) return [];
   const cell = textOf(column.props.get('cell'));
   const format = column.props.get('format');
   const head = wordsHead(column);
-  const reads = cell ? slotReads(root, cell, scope, head) : format ? keyedByFormat(format, scope, head) : [];
-  return reads.filter((field) => field !== written);
+  const reads = [...(cell ? slotReads(root, cell, scope, head) : []), ...(format ? keyedByFormat(format, scope, head) : [])];
+  return [...new Set(reads)].filter((field) => field !== written);
 }
 
 /** The columns of `text` (the component `path`) the file would leave out or write empty, as `<line> <key>: <why>`.
@@ -188,12 +189,17 @@ describe('guardrail: the file of a list says in each cell what its table shows',
     "  { key: 'guest', label: 'Guest', format: (_, row) => guestOf(row), exportOptions: [{ value: '', label: t('bill.nobody') }] },",
     "  { key: 'number', label: 'Number', format: (_, row) => `${row.number} · ${shownOf(row)}` },",
     "  { key: 'every', label: 'Every', format: (_, row) => `${t(`bill.every.${row.every}`)} · ${t(`bill.day.${row.day}`)}`, filter: { type: 'select', options: EVERY.map((value) => ({ value, label: t(`bill.every.${value}`) })) } },",
+    "  { key: 'status', exportKey: 'shown_status', label: 'Status', cell: 'pill', format: (_, row) => t(`bill.status.${shownOf(row)}`), filter: { type: 'select', options } },",
+    "  { key: 'status', exportKey: 'shown_status', label: 'Status', cell: 'pill', format: (_, row) => t(`bill.status.${row.shown_status}`), filter: { type: 'select', options } },",
     ']);',
     '</script>',
     '<template>',
     '  <DataTable :table="table" :columns="columns">',
     '    <template #status="{ row }">',
     '      <StatusPill :tone="toneOf(row)" :label="t(`bill.status.${shownOf(row)}`)" />',
+    '    </template>',
+    '    <template #pill="{ row }">',
+    '      <StatusPill :label="t(`bill.status.${row.shown_status}`)" />',
     '    </template>',
     '  </DataTable>',
     '</template>',
@@ -206,6 +212,7 @@ describe('guardrail: the file of a list says in each cell what its table shows',
       '7 status: another value in the file, painted from overdue',
       '8 status: another value in the file, painted from overdue',
       '9 status: another value in the file, painted from overdue, status',
+      '15 status: another value in the file, painted from overdue, status',
     ]);
   });
 
