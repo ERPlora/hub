@@ -37,6 +37,7 @@ describe('FieldPicker', () => {
       [
         { path: 'input.tax_included', group: 'input', example: true },
         { path: 'input.is_test', group: 'input', example: false },
+        { path: 'input.stock_after', group: 'input', example: '9.750' },
         { path: 'input.appointment_id', group: 'input', example: null },
         { path: 'input.created_at', group: 'input', example: '2026-11-27T23:38:51.945538+00:00' },
       ],
@@ -44,6 +45,7 @@ describe('FieldPicker', () => {
     );
     expect(m.find('flow-picker-input.tax_included').text()).toContain('p. ej. Sí');
     expect(m.find('flow-picker-input.is_test').text()).toContain('p. ej. No');
+    expect(m.find('flow-picker-input.stock_after').text()).toMatch(/p\. ej\. 9,75$/);
     expect(m.find('flow-picker-input.appointment_id').text()).not.toContain('p. ej.');
     expect(m.find('flow-picker-input.created_at').text()).toMatch(/p\. ej\. 2\d nov 2026, \d{1,2}:38$/);
     expect(m.wrapper.text()).not.toMatch(/true|false|null|T23:38/);

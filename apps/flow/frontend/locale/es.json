@@ -347,7 +347,7 @@
       "data": "Dato",
       "is": "Es",
       "value": "Valor",
-      "inHint": "Separa los valores con comas.",
+      "inHint": "Separa los valores con comas; si alguno lleva decimales, con punto y coma (2,5; 3).",
       "notInList": "{value} (no está en la lista)",
       "yes": "sí",
       "no": "no",

@@ -13,6 +13,7 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoLabel } from '../lib/choices';
 import type { DataChoice } from '../lib/document';
+import { figureText } from '../lib/figures';
 import { eventChoices, formatDate, pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
@@ -63,7 +64,7 @@ function example({ path, example: value }: DataChoice): string {
   if (listed) said = listed.label;
   else if (typeof value === 'boolean') said = yesNoLabel(value, p);
   else if (typeof value === 'string' && MOMENT.test(value)) said = formatDate(value, p.locale, p.timeZone);
-  else said = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  else said = typeof value === 'object' ? JSON.stringify(value) : figureText(value, p.locale);
   return p.t('flow.picker.example', { value: said });
 }
 

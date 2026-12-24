@@ -98,6 +98,7 @@ const pins = computed(() =>
         value,
         label: `${label(tool)} › ${fieldLabel(field, phrasing.value, tool)}`,
         options: known ? fieldOptions(tool, known, phrasing.value) : undefined,
+        figure: known?.type === 'number',
         locked: byApp(tool, field),
       };
     }),
@@ -245,6 +246,7 @@ async function addTool(option: ComboOption | null): Promise<void> {
           :label="pin.label"
           :required="true"
           :options="pin.options"
+          :figure="pin.figure"
           :steps="steps"
           :catalog="catalog"
           :pick="pick"
