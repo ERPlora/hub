@@ -238,14 +238,14 @@ describe('TaskSheet', () => {
   });
 });
 
-
 // Deleted from the sheet, the live notice that the task is gone may arrive before the answer or while the sheet closes:
-// it is this deletion, so the sheet never says that the task no longer exists.
+// it is this deletion, so the sheet says neither that the task no longer exists nor that it could not be loaded.
 describe('TaskSheet: deleted from the sheet itself', () => {
   async function deleteHere(s: Awaited<ReturnType<typeof setup>>, id: string, first: 'notice' | 'answer') {
     return raceRemoval(first, {
       net: s.net,
       saysGone: () => s.inDoc('task-sheet-gone') !== null,
+      root: s.wrapper.element.parentElement!,
       remove: async () => {
         await click(s.el('task-sheet-delete'));
         s.wrapper.findAllComponents(ConfirmDialog).at(-1)!.vm.$emit('confirm');
@@ -264,6 +264,22 @@ describe('TaskSheet: deleted from the sheet itself', () => {
     const s = await setup();
     expect(await deleteHere(s, 't1', first)).toBe(false);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('not deleted here, a read that fails says the task could not be loaded, with why; its absence, only that it no longer exists', async () => {
+    const s = await setup();
+    s.net.lastStream().push(errorFrame(s.subId(DETAIL, { id: 't1' }), 'permission_denied'));
+    await settle();
+    const failure = s.inDoc('task-sheet-load-error');
+    expect([failure?.querySelector('.heading')?.textContent?.trim(), failure?.querySelector('.body')?.textContent?.trim()]).toEqual([
+      'The task could not be loaded.',
+      'msg permission_denied',
+    ]);
+    expect(s.inDoc('task-sheet-gone')).toBeNull();
+    s.net.lastStream().push(errorFrame(s.subId(DETAIL, { id: 't1' }), 'not_found'));
+    await settle();
+    expect(s.text('task-sheet-gone')).toBe('This task no longer exists.');
+    expect(s.inDoc('task-sheet-load-error')).toBeNull();
   });
 
   it('a subtask deleted there goes back to its parent, which still says so when someone else deletes it', async () => {
