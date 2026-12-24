@@ -221,6 +221,15 @@ describe('FilePreview', () => {
     expect(inDoc('file-preview-none')).toBeNull();
   });
 
+  it('shows a percentage, a time and a duration of a sheet as its cells’ formats do, in the person’s language', async () => {
+    // One row: 1500 as euros, 0.1 and 0.21 as «0%», 9:30 as «hh:mm», 25:30 as «[h]:mm» and 7.5 as «0.0" h"».
+    arrives(sample('formats.xlsx'), 'horario.xlsx');
+    await show(item('horario.xlsx', '', XLSX), 'es');
+    await settled();
+    const cells = [...(inDoc('file-preview-table')?.querySelectorAll('td') ?? [])].map((cell) => cell.textContent?.replace(/\s/g, ' '));
+    expect(cells).toEqual(['1500', '10 %', '21 %', '9:30', '25:30', '7,5']);
+  });
+
   it('shows a real .docx as its formatted text, and nothing of it runs', async () => {
     arrives(sample('sample.docx'), 'informe.docx');
     await show(item('informe.docx', '', DOCX));
