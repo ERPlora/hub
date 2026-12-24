@@ -3708,7 +3708,8 @@ Pasos:
      su navegador. Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»).
      Con teclado y ratón el cursor se queda en el cuadro para escribir el siguiente; en una pantalla táctil el teclado
      se cierra y el cuadro queda abajo, con el mensaje a la vista.
-  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y lee hacia atrás con «Ver mensajes
+  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta y cada mensaje con su hora,
+     separados por días («Hoy», «Ayer» o la fecha) en el reloj del negocio, y lee hacia atrás con «Ver mensajes
      anteriores». Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga. En la app de ERPlora, una
      foto o un archivo, al tocarlo, se guarda en la carpeta de descargas del dispositivo, y un aviso dice dónde.
   4. Cuando soporte contesta, sube sin recargar a su campana «1 respuesta nueva de soporte», con «Leer la respuesta», y

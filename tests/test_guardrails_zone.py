@@ -153,6 +153,131 @@ def test_no_screen_writes_a_zone_by_hand_but_the_known_ones():
     assert too_many == {}, "read the business's zone with useBusinessZone or its app's settings (hub#687): " + str(too_many)
 
 
+
+#: The library the screens are painted with: what it writes is on the clock its page names, or on none.
+LIBRARY = Path("packages/ui/src")
+#: The hour or the day of an instant read off the device's clock by hand.
+DEVICE_CLOCK = re.compile(r"\.(?:getHours|getMinutes|toDateString|toTimeString|toLocaleDateString|toLocaleTimeString)\(")
+DATE_FORMAT = re.compile(r"new Intl\.DateTimeFormat\(")
+#: A piece of the library that writes instants on the clock its page gives it, and on the device's without one.
+OPTIONAL_ZONE = re.compile(r"\btimeZone\?:")
+ZONE_GIVEN = re.compile(r"\s(?::|v-bind:)?(?:time-zone|timeZone)=")
+
+
+def _line(source: str, position: int) -> int:
+    return source.count("\n", 0, position) + 1
+
+
+def _arguments(source: str, opening: int) -> str:
+    """The arguments of the call whose parenthesis opens at ``opening``."""
+    depth = 0
+    for index in range(opening, len(source)):
+        depth += {"(": 1, ")": -1}.get(source[index], 0)
+        if depth == 0:
+            return source[opening : index + 1]
+    return source[opening:]
+
+
+def _tag(source: str, start: int) -> str:
+    """The opening tag written at ``start``, up to its ``>`` outside the quotes of its attributes."""
+    quote = ""
+    for index in range(start, len(source)):
+        char = source[index]
+        if quote:
+            quote = "" if char == quote else quote
+        elif char in "\"'":
+            quote = char
+        elif char == ">":
+            return source[start : index + 1]
+    return source[start:]
+
+
+def library_device_clock(source: str) -> list[str]:
+    """Each hour or day the library writes on the device's clock with no way for its page to name another."""
+    found = [(match.start(), match.group()) for match in DEVICE_CLOCK.finditer(source)]
+    found += [
+        (match.start(), match.group())
+        for match in DATE_FORMAT.finditer(source)
+        if "timeZone" not in _arguments(source, match.end() - 1)
+    ]
+    return [f"{_line(source, position)}: {what}" for position, what in sorted(found)]
+
+
+def pieces_without_the_zone(source: str, pieces: set[str]) -> list[str]:
+    """Each tag of one of ``pieces`` that the template of ``source`` writes without a zone: the piece then reads the
+    device's clock."""
+    template = re.compile(r"<template[\s>].*</template>", re.DOTALL).search(source)
+    if not template:
+        return []
+    found = []
+    for piece in sorted(pieces):
+        kebab = re.sub(r"(?<!^)(?=[A-Z])", "-", piece).lower()
+        for match in re.compile(rf"<(?:{piece}|{kebab})(?=[\s/>])").finditer(source, template.start(), template.end()):
+            if not ZONE_GIVEN.search(_tag(source, match.start())):
+                found.append(f"{_line(source, match.start())}: {match.group()}")
+    return found
+
+
+def _library():
+    root = HUB_DIR / LIBRARY
+    for pattern in ("*.ts", "*.vue"):
+        for path in sorted(root.rglob(pattern)):
+            parts = path.relative_to(root).parts
+            if path.name.endswith(".test.ts") or "__tests__" in parts or "testing" in parts:
+                continue
+            yield path.relative_to(root).as_posix(), path.read_text(encoding="utf-8")
+
+
+def test_the_check_catches_the_devices_clock_in_the_library():
+    assert library_device_clock("const hour = date.getHours();\n") == ["1: .getHours("]
+    assert library_device_clock("\nif (date.toDateString() === now.toDateString()) return today;") == [
+        "2: .toDateString(",
+        "2: .toDateString(",
+    ]
+    assert library_device_clock("new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(date)") == [
+        "1: new Intl.DateTimeFormat("
+    ]
+
+
+def test_the_check_leaves_the_library_writing_on_a_clock_it_names():
+    assert library_device_clock("new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: words.timeZone })") == []
+    assert library_device_clock("new Intl.DateTimeFormat('en-CA', { ...digits, timeZone })") == []
+    assert library_device_clock("formatDateTime(createdAt, locale, { only: 'time', timeZone })") == []
+    assert library_device_clock("amount.toLocaleString(locale)") == []
+
+
+def test_no_piece_of_the_library_writes_an_hour_or_a_day_on_the_devices_clock():
+    found = dict(_library())
+    assert "components/SupportChat/thread.ts" in found, "the library is not checked out: git submodule update --init"
+    on_the_device = {path: places for path, source in found.items() if (places := library_device_clock(source))}
+    assert on_the_device == {}, "write it with formatDateTime or Intl and the timeZone the page gives:\n" + "\n".join(
+        f"{LIBRARY}/{path}:{place}" for path, places in on_the_device.items() for place in places
+    )
+
+
+def test_the_check_catches_a_piece_of_the_library_left_without_the_zone():
+    tag = '<template>\n  <SupportChat\n    :messages="thread.messages"\n    :send="(draft) => draft.text.length > 0"\n  />\n</template>'
+    assert pieces_without_the_zone(tag, {"SupportChat"}) == ["2: <SupportChat"]
+    assert pieces_without_the_zone('<template>\n<support-chat :messages="m" />\n</template>', {"SupportChat"}) == [
+        "2: <support-chat"
+    ]
+
+
+def test_the_check_leaves_a_piece_given_a_zone_and_what_is_no_tag_of_it():
+    given = '<template><SupportChat :send="(d) => d > 0" :time-zone="zone" /></template>'
+    assert pieces_without_the_zone(given, {"SupportChat"}) == []
+    assert pieces_without_the_zone('<template><SupportChatMessage :message="m" /></template>', {"SupportChat"}) == []
+    assert pieces_without_the_zone("const sent = ref<SupportChat[]>([]);\n", {"SupportChat"}) == []
+    script = '<script setup lang="ts">\nconst sent = ref<SupportChat[]>([]);\n</script>\n<template><p /></template>'
+    assert pieces_without_the_zone(script, {"SupportChat"}) == []
+
+
+def test_every_piece_of_the_library_that_takes_a_zone_is_given_the_businesss():
+    pieces = {PurePosixPath(path).stem for path, source in _library() if path.endswith(".vue") and OPTIONAL_ZONE.search(source)}
+    assert "SupportChat" in pieces, "the library is not checked out, or its chat takes no zone"
+    left = {path: places for path, source in _screens() if (places := pieces_without_the_zone(source, pieces))}
+    assert left == {}, "give it the business's zone (useBusinessZone) as time-zone: " + str(left)
+
 def test_the_known_readings_name_only_what_still_reads_the_deployments_clock():
     """A reading that left the list leaves no room behind: an entry older than the code would let a new reading of
     the deployment's clock into that file unseen (review of hub#687)."""

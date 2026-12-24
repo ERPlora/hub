@@ -15,6 +15,7 @@ import { RouterLink } from 'vue-router';
 import FilePreview from '../../../../base/frontend/components/FilePreview.vue';
 import { openAttachment, saveAttachment } from '../../../../base/frontend/lib/attachments';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useAttachments } from '../composables/useAttachments';
 import { useBlocking } from '../composables/useBlocking';
 import { useTeamConversation } from '../composables/useTeamConversation';
@@ -37,6 +38,7 @@ const { api } = useLiveClient();
 const team = useTeamConversation(props.conversationId);
 const { conversation, thread, loading, failed, gone, statusPending, statusError } = team;
 const blocking = useBlocking(props.conversationId);
+const zone = useBusinessZone();
 const { pending: blockPending, error: blockError } = blocking;
 const bring = (attachment: SupportChatAttachment) =>
   api.call('chat.attachment.get', { conversation_id: props.conversationId, attachment_id: attachment.id });
@@ -193,6 +195,7 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
         empty-message=""
         :agent-name="$t('chat.team.agentName')"
         :customer-name="name"
+        :time-zone="zone"
         :attachment-url="attachmentUrl"
         :can-send="repliesLeft > 0"
         :send="team.send"
