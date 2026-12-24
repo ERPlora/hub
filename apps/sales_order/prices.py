@@ -56,8 +56,9 @@ class Pricer:
         as it could not be invoiced either."""
         return [found for product in products if (found := self.price(product)) is not None]
 
-    def price(self, product, boxes: int = 1) -> Priced | None:
-        """The price of a box (or a kilo) of ``product`` when ``boxes`` of it are ordered."""
+    def price(self, product, boxes: int | None = None) -> Priced | None:
+        """The price of a box (or a kilo) of ``product`` when ``boxes`` of it are ordered; without them, the price of
+        one, as the catalog shows it."""
         # Inventory's own flag: no tax category, or one Taxes deactivated, is not sold, as at the till.
         if product.needs_tax_setup or not product.tax_category_key:
             return None
@@ -79,13 +80,13 @@ class Pricer:
             price_list=resolved.price_list_name,
         )
 
-    def resolved(self, product, boxes: int):
+    def resolved(self, product, boxes: int | None):
         """Price lists' answer for ``boxes`` of ``product`` and what one box (or kilo) comes to at its price: the
         amount Price lists gives for one, unless the boxes reach another price (a volume price), whose amount for
         all of them is shared out among them."""
         one = priced_quantity(product)
         single = self.resolve(product, one)
-        quantity = ordered_quantity(product, boxes)
+        quantity = one if boxes is None else ordered_quantity(product, boxes)
         if quantity == one:
             return single, single.line_amount
         reached = self.resolve(product, quantity)

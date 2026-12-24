@@ -109,7 +109,9 @@ def test_a_product_sold_by_weight_reaches_a_volume_price_by_the_kilos_of_its_box
     pricer = Pricer(ctx_for(), huerta.id)
 
     assert [pricer.price(loin, boxes).price for boxes in (1, 2)] == [720, 720]
-    assert (pricer.price(loin, 1).price_list, pricer.priced([loin])[0].price_list) == ("Tarifa Hostelería", "Tarifa Hostelería")
+    assert pricer.price(loin, 1).price_list == "Tarifa Hostelería"
+    # A row of the catalog is no line yet: its price is a kilo's, asked once.
+    assert [(each.price, each.price_list) for each in pricer.priced([loin, ham])] == [(810, None), (2500, None)]
     assert [pricer.price(ham, boxes).price for boxes in (1, 2)] == [2500, 2200]
 
 def test_boxes_that_reach_no_other_price_keep_the_price_of_one_also_under_a_kilo():

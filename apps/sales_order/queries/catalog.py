@@ -69,13 +69,13 @@ def _row(product, priced: Priced, last: int | None) -> dict:
 def _priced_rows(
     ctx: OperationContext, customer_id: UUID, products: list, boxes: dict[UUID, int] | None = None
 ) -> tuple[list[dict], str | None]:
-    """The rows of ``products`` that can be priced for the customer, each for its ``boxes`` (one without them), and
-    the price list that priced any of them."""
+    """The rows of ``products`` that can be priced for the customer, each for its ``boxes`` (a box, or a kilo of one sold
+    by weight, without them), and the price list that priced any of them."""
     pricer = Pricer(ctx, customer_id)
     last = _last_boxes(customer_id, [product.id for product in products])
     rows, price_list = [], None
     for product in products:
-        priced = pricer.price(product, (boxes or {}).get(product.id, 1))
+        priced = pricer.price(product, (boxes or {}).get(product.id))
         if priced is None:
             continue
         price_list = price_list or priced.price_list
