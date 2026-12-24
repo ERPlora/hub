@@ -1240,14 +1240,14 @@ could not be saved. Try again.".
 Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F04, INVENTORY-F32, BASE-F40
 
 ### INVENTORY-F32 The photo on the till's tile
-<!-- from WORKBOOK.md sha256:c53bd7e7774a -->
+<!-- from WORKBOOK.md sha256:fe9e61be4804 -->
 Status: done
 Actor: employee, cashier
 Screen: Sales: Sell; Products; Product card
 Steps:
 1. On the till (Sales), each item's tile shows its photo above the name, the unit and the price; what is
    sold out shows in grey with "Sold out", also with a photo. The till's search is a list without
-   photos: each item's name, SKU (or "Sold out") and price.
+   photos: each item's name, SKU (or "Sold out", or why it cannot be sold) and price.
 2. An item without a photo, or whose photo cannot load, shows its initials over its colour, as until now:
    never a gap or a broken image.
 3. The menus' tiles (Menus) follow the same rule: their photo if they have one and, if not, their

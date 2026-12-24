@@ -1206,7 +1206,7 @@ Pantalla: Ventas: Vender; Productos; Ficha del producto
 Pasos:
 1. En el TPV (Ventas), la baldosa de cada artículo enseña su foto encima del nombre, la unidad y el
    precio; lo agotado sale en gris con «Agotado», también con foto. El buscador del TPV es una
-   lista sin fotos: el nombre, el SKU (o «Agotado») y el precio de cada artículo.
+   lista sin fotos: el nombre, el SKU (o «Agotado», o por qué no se puede vender) y el precio de cada artículo.
 2. Un artículo sin foto, o cuya foto no se puede cargar, enseña sus iniciales sobre su color, como hasta
    ahora: nunca un hueco ni una imagen rota.
 3. Las baldosas de los menús (Menús) siguen la misma regla: su foto si la tienen y, si no, sus
