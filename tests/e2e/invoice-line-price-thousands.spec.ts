@@ -9,11 +9,12 @@ import { deleteQuotes } from './invoice-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown, FLEET_SIZES } from './page-on-view';
 import { psql } from './psql';
+import { cutFigures } from './sheet-figures';
 
 const CUSTOMER = 'e2e Miles agrupados';
 const SHEETS = [
-  { name: 'quote', address: '/invoice/quotes/new', send: 'quote-sheet-save' },
-  { name: 'manual-invoice', address: '/invoice/invoices/new', send: 'invoice-sheet-issue' },
+  { name: 'quote', address: '/invoice/quotes/new', send: 'quote-sheet-save', paper: 'quote-sheet-paper' },
+  { name: 'manual-invoice', address: '/invoice/invoices/new', send: 'invoice-sheet-issue', paper: 'invoice-sheet-paper' },
 ];
 
 test.afterAll(() => deleteQuotes(`select id from invoice_quote where customer_name = '${CUSTOMER}'`));
@@ -79,6 +80,7 @@ for (const sheet of SHEETS) {
         await expect(at(page, 'sheet-row-1-amount')).toHaveText(/100,04/);
         await writeItem(page, '0,09', '2.500');
         await expect(at(page, 'sheet-row-1-amount')).toHaveText('');
+        expect(await cutFigures(at(page, sheet.paper))).toEqual([]);
         await at(page, sheet.send).locator('visible=true').click();
         const error = at(page, 'sheet-row-1-error');
         await expect(error).toContainText('«2.500» tanto puede ser 2500 como 2,5');

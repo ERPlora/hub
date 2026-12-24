@@ -20,6 +20,7 @@ describe('readQuantity', () => {
     expect(readQuantity('2.500', 'es')).toEqual({ ok: false, reason: 'two_ways', grouped: 2500, decimal: 2.5 });
     expect(readQuantity(' 12.500 ', 'es')).toEqual({ ok: false, reason: 'two_ways', grouped: 12500, decimal: 12.5 });
     expect(readQuantity('2,500', 'en')).toEqual({ ok: false, reason: 'two_ways', grouped: 2500, decimal: 2.5 });
+    expect(['2. 500', '2 .500'].map((text) => thousandths(text))).toEqual(['two_ways', 'two_ways']);
   });
 
   it('reads the decimal mark of the page as decimal, as a stored quantity is written back on the sheet', () => {

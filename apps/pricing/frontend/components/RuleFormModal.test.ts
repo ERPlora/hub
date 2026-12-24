@@ -12,13 +12,13 @@ import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests
 import { expectSaveWaitsForMoney, expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, JAPANESE, KUWAITI, POLISH, rule } from '../__tests__/fixtures';
-import { click, ionValue, mountPricing, settle } from '../__tests__/mount-pricing';
+import { click, ionValue, MANAGER, mountPricing, SERVICES_OUT_OF_REACH, settle, WITHOUT_SERVICES } from '../__tests__/mount-pricing';
 import RuleFormModal from './RuleFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; readonly?: boolean; required?: boolean };
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountPricing(RuleFormModal, { props: { open: false, rule: null, ...props }, locale });
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session = MANAGER) {
+  const m = await mountPricing(RuleFormModal, { props: { open: false, rule: null, ...props }, locale, session });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
   await m.wrapper.setProps({ open: true });
   await settle();
@@ -210,6 +210,29 @@ describe('RuleFormModal', () => {
     const s = await setupAnswered({}, 'es');
     expect(s.inDoc('pricing-rule-form')?.getAttribute('aria-label')).toBe('Nueva regla de descuento');
     expect([s.field('percent').label, s.field('applies_to').label]).toEqual(['Porcentaje (%)', 'Se aplica a']);
+  });
+});
+
+// «A service» is searched in Services: with it off in the business, or its services out of the person's reach, the
+// search could only fail, so it is not offered. «All services» needs no search and stays.
+describe('RuleFormModal: a business without Services (hub#4189)', () => {
+  const scopes = (s: Awaited<ReturnType<typeof setup>>) =>
+    [...s.field('applies_to').querySelectorAll('ion-select-option')].map((option) => (option as HTMLElement & { value?: unknown }).value);
+  it('with Services on, it applies to one service among the rest', async () => {
+    const s = await setup();
+    expect(scopes(s)).toEqual(['all', 'products', 'services', 'category', 'product', 'service']);
+  });
+
+  it.each(SERVICES_OUT_OF_REACH)('%s, «A service» is not offered', async (_, session) => {
+    const s = await setup({}, 'en', session);
+    expect(scopes(s)).toEqual(['all', 'products', 'services', 'category', 'product']);
+  });
+
+  it('a rule already made for one service keeps saying so when it is edited', async () => {
+    const s = await setup({ rule: rule({ applies_to: 'service', service_id: 's1', service_name: 'Haircut' }) }, 'en', WITHOUT_SERVICES);
+    expect(s.field('applies_to').value).toBe('service');
+    expect(scopes(s)).toContain('service');
+    expect(s.combo('target').props('modelValue')).toMatchObject({ id: 's1', label: 'Haircut' });
   });
 });
 
