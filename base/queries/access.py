@@ -80,9 +80,18 @@ def pin_door_open(request: HttpRequest, slug: str) -> bool:
     """Whether this browser enters ``slug`` by the PIN pad: a shared device of the hub, a business that asks, and
     somebody of it with a PIN to choose."""
     device = device_of(request)
-    if device is None or not access.pin_offered(device.mode, access_settings().pin_policy):
-        return False
-    return bool(pin_people(slug))
+    return device is not None and _enters_by_pin(device.mode, slug)
+
+
+def is_till(request: HttpRequest, slug: str) -> bool:
+    """Whether this browser is a till of ``slug``: it enters by the PIN pad, or will once its first entry with an
+    account makes it a device of the hub, which is born shared."""
+    device = device_of(request)
+    return _enters_by_pin(device.mode if device is not None else access.SHARED, slug)
+
+
+def _enters_by_pin(mode: str, slug: str) -> bool:
+    return access.pin_offered(mode, access_settings().pin_policy) and bool(pin_people(slug))
 
 
 @operation(

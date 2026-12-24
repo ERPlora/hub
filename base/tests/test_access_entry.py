@@ -58,6 +58,17 @@ def query(response) -> dict:
     return {key: values[0] for key, values in parse_qs(urlsplit(response["Location"]).query).items()}
 
 
+#: What a till's jump asks of erplora.com: no session kept after it, and from «Enter with your account» the
+#: credentials again (OIDC's ``prompt=login``).
+TILL = {"device": "shared"}
+TILL_ACCOUNT = {"prompt": "login", "device": "shared"}
+
+
+def till_asks(response) -> dict:
+    """What the jump of ``response`` asks of erplora.com as a till's, or nothing."""
+    return {key: value for key, value in query(response).items() if key in TILL_ACCOUNT}
+
+
 @pytest.fixture
 def ana(make_user, saas):
     return make_user("saas:1", host=A, first_name="Ana")
@@ -84,6 +95,11 @@ class TestThePinPadOrTheSaas:
                 with_pin(ana)
         response = through_the_jump(client, page(client), HOST)
         assert response["Location"].startswith(f"{SAAS_LOGIN}?hub={A}&next=/sale/pos&state=")
+        assert till_asks(response) == (TILL if how == "no_device" else {})
+
+    def test_a_new_browser_of_a_business_nobody_of_which_has_a_pin_is_no_till(self, client, ana, hub_a):
+        response = through_the_jump(client, page(client), HOST)
+        assert till_asks(response) == {}
 
     def test_the_access_page_itself_is_the_spa_without_a_session(self, client, ana, spa_manifest, hub_a):
         with use_hub(hub_a):
@@ -100,12 +116,30 @@ class TestThePinPadOrTheSaas:
         response = client.get("/auth/login", {"next": "/sale/pos"}, HTTP_HOST=HOST)
         assert response["Location"].startswith("/login?")
 
-    def test_enter_with_the_account_from_the_access_page_jumps_to_the_saas(self, client, ana, hub_a):
+    def test_enter_with_the_account_from_the_access_page_asks_erplora_com_for_the_credentials(self, client, ana, hub_a):
         with use_hub(hub_a):
             a_device(client)
             with_pin(ana)
         response = client.get("/auth/login", {"next": "/sale/pos", "account": "1"}, HTTP_HOST=HOST)
         assert response["Location"].startswith(f"{SAAS_LOGIN}?hub={A}&next=/sale/pos&state=")
+        assert till_asks(response) == TILL_ACCOUNT
+
+    def test_enter_with_the_account_on_a_personal_device_keeps_erplora_com_s_session(self, client, ana, hub_a):
+        with use_hub(hub_a):
+            a_device(client, mode=access.PERSONAL)
+            with_pin(ana)
+        response = client.get("/auth/login", {"next": "/sale/pos", "account": "1"}, HTTP_HOST=HOST)
+        assert till_asks(response) == {}
+
+    def test_a_till_s_jump_that_failed_is_a_till_s_jump_again(self, client, ana, hub_a, fake_saas):
+        with use_hub(hub_a):
+            a_device(client)
+            with_pin(ana)
+        jump = client.get("/auth/login", {"next": "/", "account": "1"}, HTTP_HOST=HOST)
+        fake_saas(status=400, body={"error": {"code": "invalid_code", "message": "Used"}})
+        retry = client.post("/auth/callback", {"code": "c1", "next": "/", "state": query(jump)["state"]}, HTTP_HOST=HOST)
+        assert query(retry)["error"] == "invalid_code"
+        assert till_asks(retry) == TILL
 
     def test_a_demo_still_jumps_to_its_own_door(self, client, ana, demo):
         response = client.get("/demo/items", HTTP_HOST=host_of(demo), HTTP_ACCEPT="text/html")
