@@ -2220,9 +2220,9 @@ la sesión; «Cambiar de negocio» en la app lo borra con lo demás que el negoc
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
 conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: «No se pudo guardar el perfil»; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
-preferencias. Comprueba la conexión e inténtalo de nuevo.»; un navegador que no deja guardar el tamaño: «Este
-dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.», y el tamaño
-elegido se ve igual.
+preferencias», con el motivo debajo, y el idioma, la paleta o el tema vuelven a lo que había guardado; un navegador
+que no deja guardar el tamaño: «Este dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que
+recargues la página.», y el tamaño elegido se ve igual.
 Implicados: BASE-F51
 
 ### BASE-F65 Cambiar mi PIN desde Mi perfil

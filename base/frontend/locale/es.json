@@ -820,7 +820,7 @@
           "dark": "Oscuro"
         },
         "business": "Usar la apariencia del negocio",
-        "failed": "No se pudieron guardar tus preferencias. Comprueba la conexión e inténtalo de nuevo."
+        "failed": "No se pudieron guardar tus preferencias"
       },
       "pin": {
         "title": "PIN",
