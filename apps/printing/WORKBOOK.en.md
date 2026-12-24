@@ -1106,7 +1106,7 @@ Involved: PRINTING-F03, PRINTING-F25, PRINTING-F28, EXPENSE-F02, EXPENSE-F03, CO
 HUB_APP-F36 (ERPlora/app)
 
 ### PRINTING-F28 Set up an Epson WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:5b54400862ca -->
+<!-- from WORKBOOK.md sha256:035712c51e9c -->
 Status: not done — the ERPlora app for Android and the "Set up my network printer" window set it up following Epson's
 documentation, but we have not tried it with a printer yet (ERPlora/app#153)
 Actor: administrator, manager
@@ -1118,8 +1118,8 @@ Steps:
 2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
 3. Choose "Epson WiFi" in "Brand". The option only shows if the installed app can set it up.
 4. "WiFi network" comes already filled in with the network the tablet is connected to. Type its password in "WiFi
-   password" and, in "Printer's password", the one on the sheet it printed or on the printer's label. "Set up" does not
-   turn on without both. The passwords only travel to the printer: they are not kept in the Hub or in any log. Under
+   password" and, in "Printer's password", the one on the sheet it printed or on the printer's label. Tapping
+   "Set up" marks each of these that is missing with "Fill in this field." and sets up nothing. The passwords only travel to the printer: they are not kept in the Hub or in any log. Under
    them, "Enter my printer's details" shows from the start, as in PRINTING-F27.
 5. Tap "Set up". Android asks whether the tablet connects to the printer's network: accept it. The window says
    "Connecting to the printer…".
