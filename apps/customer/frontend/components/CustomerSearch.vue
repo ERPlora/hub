@@ -39,8 +39,8 @@ export function snapshotOf(card: SnapshotCard, locale: string): CustomerSnapshot
   };
 }
 
-/** The countries a sale's recipient picks from (the sale app's invoice details): Customers' own list. */
-export { countryOptions, type CountryOption };
+/** The countries a sale's recipient picks from (the sale app's invoice details), and the name of one: Customers' own list. */
+export { countryName, countryOptions, type CountryOption };
 </script>
 
 <script setup lang="ts">
@@ -69,6 +69,10 @@ import { useSheetWaysOut, useUnsavedFormOnOpen } from '../../../../base/frontend
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import CustomerPicker from './CustomerPicker.vue';
 
+const props = defineProps<{
+  /** What the button says while nobody is chosen; by default, «Assign customer». */
+  assignLabel?: string;
+}>();
 const value = defineModel<CustomerSnapshot | null>({ default: null });
 const open = defineModel<boolean>('open', { default: false });
 
@@ -76,8 +80,8 @@ const client = useLiveClient();
 const session = useSession();
 const canCreate = computed(() => session.can('customer.manage'));
 const { t, locale } = useCustomerI18n();
-/** What the button says: the chosen customer (the person, F17), or «Assign customer». */
-const triggerLabel = computed(() => value.value?.display_name || value.value?.customer_name || t('customer.pos.assign'));
+/** What the button says: the chosen customer (the person, F17), or what the screen does with one. */
+const triggerLabel = computed(() => value.value?.display_name || value.value?.customer_name || props.assignLabel || t('customer.pos.assign'));
 
 const term = ref('');
 const failure = ref('');

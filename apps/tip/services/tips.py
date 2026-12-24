@@ -20,7 +20,7 @@ from apps.tip.models import Tip
 from apps.tip.queries import changeable_tip, tip_row
 from apps.tip.queries.days import business_today
 from apps.tip.queries.pools import TO_ADD, refuse_on_settled
-from apps.tip.queries.said import tipped_sale
+from apps.tip.queries.said import refuse_pool_to_others, tipped_sale
 from apps.tip.queries.shift_day import shift_day
 from apps.tip.schemas import TipAddIn, TipOut, TipPatchIn, TipVoidIn
 from apps.tip.services import drawer
@@ -77,7 +77,8 @@ def _attempted(key: str | None) -> Tip | None:
             "es": ("apunta una propina de 2 € con tarjeta en la venta 20261114-0007", "echa 5 € del bote a las propinas"),
         },
         "description": "Record a tip in cents: of a sale (by its id or number) with its payment method, for whoever "
-        "served it unless another member of the team is named, or, with pool, cash to the pool of no sale nor person. "
+        "served it unless another member of the team is named, or, with pool, cash to the pool of no sale nor person "
+        "(only whoever manages the tips may). "
         "A tip enters the open drawer as its own line (in cash it raises the expected cash); in cash with the drawer on "
         "and closed it is refused. A voided or wholly refunded sale takes no tip.",
         "risk": "normal",
@@ -85,6 +86,7 @@ def _attempted(key: str | None) -> Tip | None:
     },
 )
 def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
+    refuse_pool_to_others(ctx, data.pool)
     done = _attempted(data.attempt_key)
     if done is not None:
         return tip_row(_the_same(done, data))

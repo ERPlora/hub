@@ -149,13 +149,13 @@ Propinas encendida, además, «Propinas en efectivo», «Propinas con tarjeta» 
 del Esperado (CASH_REGISTER-F18).
 En una sesión abierta Contado y Diferencia salen «—». El resumen va en su tarjeta, «Resumen», y a su lado en el
 ordenador (debajo en la tableta y el teléfono) la tarjeta **Arqueos**: los arqueos de la sesión, del primero al
-último, sin buscador ni páginas, cada uno con su icono, su tipo («Apertura» o «Cierre»), cuándo y sus notas, y el
-total contado al final de la fila. Vacía: «Sin arqueos en esta sesión.». Debajo, una sola tabla, **Movimientos**, de
-lo más reciente a lo más antiguo, 50 por página, que se desplaza con la página; si no caben, se quedan el cuándo y el
-importe, y lo demás espera al abrir la fila: Cuándo, Tipo, Importe con su signo, Método y Concepto (el Tipo de una
-línea que apunta otra app es el nombre de esa app, «Propinas»). Vacía: «Sin movimientos en esta sesión.». El botón
-«Imprimir» saca el informe en papel: «Informe parcial (X)» si la sesión está abierta, «Cierre de caja (Z)» si está
-cerrada (CASH_REGISTER-F16).
+último, sin buscador ni páginas, cada uno con su icono, su tipo («Apertura» o «Cierre»), cuándo, quién lo hizo y sus
+notas, y el total contado al final de la fila. Vacía: «Sin arqueos en esta sesión.». Debajo, una sola tabla,
+**Movimientos**, de lo más reciente a lo más antiguo, 50 por página, que se desplaza con la página; si no caben, se
+quedan el cuándo y el importe, y lo demás espera al abrir la fila: Cuándo, Tipo, Importe con su signo, Método, Concepto
+(el Tipo de una línea que apunta otra app es el nombre de esa app, «Propinas») y Quién la apuntó, o «—» si no consta.
+Vacía: «Sin movimientos en esta sesión.». El botón «Imprimir» saca el informe en papel: «Informe parcial (X)» si la
+sesión está abierta, «Cierre de caja (Z)» si está cerrada (CASH_REGISTER-F16).
 
 ### Ajustes
 Aquí decides cómo funciona la caja en todo el negocio: si hace falta un turno abierto para cobrar en efectivo, si se
@@ -650,7 +650,7 @@ Pasos:
    - con una sesión olvidada pasado su cierre automático: lo de después de esa hora;
    - con una sesión abierta: las rezagadas del turno anterior, confirmadas mientras se cerraba (su Z
      ya no las recoge).
-2. Pulsa «Ver» para ver la lista (cuándo, tipo, importe, método y documento), 50 por página; en el
+2. Pulsa «Ver» para ver la lista (cuándo, tipo, importe, método, documento y quién), 50 por página; en el
    teléfono, las siguientes cargan al llegar al final de la ventana. Es solo de lectura: un único botón,
    **Cerrar**.
 3. Al abrir la sesión, cuenta ese efectivo en el fondo: ya está en el cajón (la ventana de abrir lo
@@ -932,7 +932,10 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `actor_name` de `base.queries.people`, la misma pieza que Mesas y Cocina: el nombre de Mi perfil o
   el de la cuenta o, sin ninguno, lo que va antes de la @ de su correo, porque el correo de un compañero solo llega a
   quien ve el contacto del equipo (BASE-F119). Lo guardado antes con un correo lo limpió una vez la migración
-  `0004_actors_without_address`, en la base de datos de cada negocio.
+  `0004_actors_without_address`, en la base de datos de cada negocio. Las líneas que escribe Ventas (cobro, anulación
+  y devolución, también sus copias al cerrar la sesión) guardan el usuario de la cuenta, como Ventas: la lista de
+  movimientos las nombra al leerlas con `team_names` de `base.queries.people`, como el equipo conoce hoy a esa persona,
+  en la sesión abierta, en la cerrada y en «Cobros fuera de turno».
 - **Asistente**: cada operación declara `ai` (descripción; en las escrituras, `risk`: `high` en abrir,
   cerrar, cerrar sola, apuntar y contar; y sus `asks`, 2–3 frases en `en` y `es` como las diría quien
   la usa: Caja está en `LIVE_ASSISTANT_ASKS_REQUIRED`, `live.E020`, hub#1087) y cada campo de

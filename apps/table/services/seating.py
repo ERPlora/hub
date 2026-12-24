@@ -91,7 +91,7 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     if data.order_id is not None and (parked := _parked_holding(data.order_id)) is not None:
         return _reseat(ctx, parked, data)
     now = timezone.now()
-    table = _seatable_table(data.table_id, data.table, data.zone, now)
+    table = _seatable_table(data.table_id, data.table, data.zone)
     spent = _seating_holds(table, now, data.reservation_id, data.walk_in)
     hold = spent.filter(party_size__gt=0).order_by("held_from", "id").first()
     guests = data.guests_count or (hold.party_size if hold else table.capacity)
@@ -215,7 +215,7 @@ def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
 def transfer_session(ctx: OperationContext, data: SessionTransferIn) -> dict:
     source = _open_session(data)
     now = timezone.now()
-    target = _seatable_table(data.to_table_id, data.to_table, data.to_zone, now)
+    target = _seatable_table(data.to_table_id, data.to_table, data.to_zone)
     order_id = source.order_id
     source.status, source.closed_at, source.order_id = S.TRANSFERRED, now, None
     _stamp(source, ctx)

@@ -58,6 +58,7 @@
       "customer": "Cliente",
       "noCustomer": "Sin ficha de cliente",
       "viewCard": "Ver ficha",
+      "linkCard": "Unir a una ficha",
       "createCard": "Crear ficha",
       "unlink": "Desunir",
       "linked": "Conversación unida a la ficha",

@@ -22,7 +22,8 @@ la caja la enseña en su propia línea.
 - **Ajustes** (F01): pedir propina al cobrar (apagado de fábrica), la sugerencia marcada, «Otra cantidad» y tres
   sugerencias por forma de pago de Ventas, en porcentaje o en importe (3 %, 5 % y 10 % de fábrica).
 - **Anotar** (F03 a F05): una propina sobre su venta, por su id o su número, con su forma de pago, para quien atendió
-  la venta salvo que se diga otra persona del equipo; o al bote, en efectivo, sin venta ni persona. La misma clave del
+  la venta salvo que se diga otra persona del equipo; o, quien gestiona, al bote, en
+  efectivo, sin venta ni persona. El empleado la anota desde «Mis propinas». La misma clave del
   intento del cobro la anota una sola vez.
 - **La caja**: cada propina se apunta en la sesión abierta (`cash_register.movement.add` con `app="tip"`). Con
   «Activar caja» encendido y la caja cerrada, la de efectivo se rechaza; con la caja apagada se guarda solo aquí.
