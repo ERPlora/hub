@@ -11,7 +11,7 @@ import { formatDateTime, InlineFeedback, useRefusal } from '@erplora/ui/componen
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { countryOptions } from '../../../customer/frontend/components/CustomerSearch.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -75,7 +75,7 @@ watch(
 const blocked = computed(() => blockingError(error.value));
 const loadError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message ?? '' : null));
 const refused = computed(() => refusal(save.error.value, t('invoice.issuer.failed')));
-const { refusedFields, fieldErrors, showsError, changed } = useRefusal(refused);
+const { refusedFields, fieldErrors, showsError, changed } = useRefusal(refused, { inView: useTemplateRef('issuerForm') });
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 function set(field: Field, value: unknown): void {
@@ -148,6 +148,7 @@ async function submit(): Promise<void> {
         {{ $t('invoice.issuer.fromSaas', { date: formatDateTime(issuer.synced_at, locale) }) }}
       </InlineFeedback>
       <form
+        ref="issuerForm"
         class="invoice-issuer__form"
         novalidate
         @submit.prevent="submit"

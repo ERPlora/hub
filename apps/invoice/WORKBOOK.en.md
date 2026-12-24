@@ -1153,7 +1153,7 @@ answers about a sale they see: someone else's, for an employee, "That sale does 
 Involved: SALE-F29
 
 ### INVOICE-F21 Set up the issuer
-<!-- from WORKBOOK.md sha256:4ae360ffcdc5 -->
+<!-- from WORKBOOK.md sha256:f875c3216ee7 -->
 Status: done
 Actor: owner, administrator
 Screen: Home, Invoices, Series, Issuer
@@ -1182,7 +1182,8 @@ too, and the sheets of a quote and of a new invoice show it the same way in the 
 document already issued is reprinted as it came out. VeriFactu's record and the QR always keep the tax ID without the
 prefix.
 If it fails: without legal name, tax ID or address, "This field is required." under its field; a Spanish tax ID
-that is not valid, "That tax ID is not valid.". A field's reason goes as soon as that field is corrected and comes
+that is not valid, "That tax ID is not valid.". The page goes to the first marked field, however far it is from
+"Save". A field's reason goes as soon as that field is corrected and comes
 back if the next try is refused too; a refusal that names no field shows above the form and goes with the first
 change.
 Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97

@@ -293,6 +293,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             <InlineFeedback
               v-if="update.error.value"
               tone="danger"
+              answers
               data-testid="profile-save-error"
               :heading="t('base.profile.data.failed')"
             >
@@ -446,6 +447,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <InlineFeedback
             v-if="prefsError"
             tone="danger"
+            answers
             data-testid="profile-prefs-error"
             :heading="prefsError"
           />

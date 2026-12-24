@@ -166,6 +166,7 @@ function appNote(status: string): string {
     <InlineFeedback
       v-if="showsError"
       tone="danger"
+      answers
       data-testid="review-error"
     >
       {{ t('base.data.review.importError', { reason: error }) }}

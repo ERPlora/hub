@@ -753,7 +753,7 @@ If it fails: the reason inside the conversation; the status does not change.
 Involved: no other app
 
 ### EMAIL_INBOX-F17 Leave an internal note
-<!-- from WORKBOOK.md sha256:633b5e321f21 -->
+<!-- from WORKBOOK.md sha256:5ed903df4e35 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -766,6 +766,8 @@ Steps:
 3. Whoever wrote it, the manager, the administrator and the owner can **Delete it**.
 In: the note's text.
 Out: notice `email_inbox.note.added` / `email_inbox.note.deleted`.
+Leaving with the note half written first asks "Discard changes?"; "Keep editing" brings the note being written into
+view.
 If it fails: the reason in the conversation; the employee does not delete someone else's note.
 Involved: no other app
 
@@ -1151,14 +1153,14 @@ reply goes to those the Hub put.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F32 Forward an email
-<!-- from WORKBOOK.md sha256:39790fab95e9 -->
+<!-- from WORKBOOK.md sha256:8c0d5e9edf36 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. In the header of an email of the thread, press **Forward**.
-2. The composer of a new email opens with the notice "It will be sent in a new conversation with whoever receives it.":
+2. The composer of a new email opens, in view however long the thread is, with the notice "It will be sent in a new conversation with whoever receives it.":
    **From** the conversation's account (you can choose another of yours), **To** empty, **Subject** "Fwd: …", the
    forwarded email below (it shows with **…**) and its attachments in chips, which come off with their cross. It is
    kept by itself as a draft (EMAIL_INBOX-F24).

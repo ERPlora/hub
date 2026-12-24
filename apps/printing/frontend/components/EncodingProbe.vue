@@ -80,6 +80,7 @@ async function choose(line: EncodingCandidate): Promise<void> {
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       role="alert"
       class="ion-margin-top"
       data-testid="printing-probe-error"

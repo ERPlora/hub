@@ -370,6 +370,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
         <InlineFeedback
           v-if="actionError"
           tone="danger"
+          answers
           dismissible
           data-testid="task-sheet-error"
           :heading="t('task.tasks.rowError')"

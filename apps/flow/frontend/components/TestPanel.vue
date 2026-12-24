@@ -162,6 +162,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       data-testid="flow-test-error"
     >
       {{ wording(error, $t('flow.errors.read')) }}

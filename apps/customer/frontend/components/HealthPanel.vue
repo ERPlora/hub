@@ -10,7 +10,7 @@ import { ConfirmDialog, DateField, formatDateTime, InlineFeedback, useRefusal } 
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 
 import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { formatDay } from '../lib/dates';
@@ -42,10 +42,13 @@ const failure = computed(() =>
   [grant.error.value, showsError.value ? update.error.value : null].map((err) => refusalOutsideFields(err, FIELDS)).find(Boolean) ?? '',
 );
 // The reasons the fields carry (a 422, or a 409 that names its field): each goes once its field is changed, the panel's with any change.
-const { fieldErrors, showsError, changed } = useRefusal(() => {
-  const err = update.error.value;
-  return err && { message: err.message, fields: refusalFields(err) };
-});
+const { fieldErrors, showsError, changed } = useRefusal(
+  () => {
+    const err = update.error.value;
+    return err && { message: err.message, fields: refusalFields(err) };
+  },
+  { inView: useTemplateRef('panel') },
+);
 const invalid = (key: string) => ({ 'ion-invalid': !!fieldErrors.value[key], 'ion-touched': !!fieldErrors.value[key] });
 
 /** The permission is being asked and not answered yet. */
@@ -144,6 +147,7 @@ const testLine = computed(() => {
 
 <template>
   <div
+    ref="panel"
     class="customer-health"
     data-testid="customer-health"
   >
@@ -167,6 +171,7 @@ const testLine = computed(() => {
       <InlineFeedback
         v-if="failure"
         tone="danger"
+        answers
         data-testid="customer-health-failure"
       >
         {{ failure }}

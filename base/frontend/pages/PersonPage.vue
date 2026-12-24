@@ -231,6 +231,7 @@ onBeforeUnmount(() => stopReader?.());
           <InlineFeedback
             v-if="pinError"
             tone="danger"
+            answers
             data-testid="person-pin-error"
           >
             {{ pinError }}

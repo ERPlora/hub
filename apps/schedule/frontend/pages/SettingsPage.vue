@@ -125,6 +125,7 @@ const saveError = computed(() => {
         <InlineFeedback
           v-if="saveError"
           tone="danger"
+          answers
           data-testid="schedule-settings-save-error"
         >
           {{ saveError }}

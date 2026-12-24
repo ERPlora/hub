@@ -196,7 +196,7 @@ and in Spanish when the browser asks for neither, as a search engine does; what 
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:bed9a065b0e8 -->
+<!-- from WORKBOOK.md sha256:8b622d9a39fd -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -209,8 +209,9 @@ In: the template, the colours and the whole content of the nine sections. Images
 (WEBSITE-F04); where they are served is written by the server.
 Out: the saved draft; customers see nothing until it is published (WEBSITE-F07). Notice `website.site.updated`
 (only if something changed).
-If it fails: «The website could not be saved» and the reason under each field, until that field is corrected, without
-losing what was typed: texts
+If it fails: «The website could not be saved» and the reason under each field (an opening hour's, under its day), until that
+field is corrected, without losing what was typed. On **Save** or **Publish** the page goes to the first refused field
+and unfolds its section if it was folded; when the draft saves on its own, the page does not move. The reasons: texts
 too long, a link that does not start with https, «Enter a phone number: digits, spaces and an optional + in front.»,
 «Enter a valid email address.», «The opening and the closing time cannot be the same.», «Each day can only appear
 once.», «Paste the link of your business on Google Maps, or its Place ID.» or «This image was not uploaded to this

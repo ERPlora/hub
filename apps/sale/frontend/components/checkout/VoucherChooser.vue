@@ -152,6 +152,7 @@ async function spend(): Promise<void> {
       <InlineFeedback
         v-if="failure"
         tone="danger"
+        answers
         :data-testid="`voucher-${lineId}-error`"
       >
         {{ failure }}

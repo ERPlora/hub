@@ -92,6 +92,7 @@ const when = (occurredAt: string, extra: string | null): string =>
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       data-testid="customer-consent-error"
     >
       {{ failure }}
