@@ -59,6 +59,12 @@ def test_a_list_without_days_leaves_the_period_as_a_new_notebook_has_it(ana):
     assert (period, kept["params"], kept["dates"]) == (("this_month", None, None), {"search": "Dr"}, None)
 
 
+def test_a_range_of_moments_is_a_filter_of_the_list_and_never_its_days(ana):
+    since = {"created_from": "2026-12-01T00:00:00+00:00", "created_to": "2026-12-31T23:59:59+00:00"}
+    period, kept = opened_with(ana, "inventory.movement.list", since)
+    assert (period, kept["params"], kept["dates"]) == (("this_month", None, None), since, None)
+
+
 def test_a_period_given_stays_and_so_do_the_filters_of_the_list(ana):
     opened = {"sources": [{"key": "expense.expense.list", "params": DECEMBER}], "period": "today"}
     report = run("reports.report.create", opened, person_ctx(ana))
