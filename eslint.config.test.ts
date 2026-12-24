@@ -120,6 +120,15 @@ const vuePage = (template: number, script: number, style: number) =>
     `<style scoped>\n${lines(style, (n) => `.line${n} { order: ${n}; }`)}\n</style>`,
     '',
   ].join('\n');
+/** Addresses of Apps written by hand, in a script and in a template, which do not say which tab they open. */
+const APPS_ADDRESSES = ["'/apps'", "'/apps#all'"].map((address) => `export const to = ${address};\n`);
+const APPS_IN_TEMPLATE = [
+  '<template><router-link to="/apps">Apps</router-link></template>\n',
+  `<script setup lang="ts">\ndefineProps<{ on: boolean }>();\n</script>\n<template><router-link :to="on ? '/printing' : '/apps'">Apps</router-link></template>\n`,
+];
+const OTHER_ADDRESS = "export const to = '/approvals';\n";
+/** The module that names Apps' tabs, and the route that defines the screen. */
+const APPS_NAMES = ['base/frontend/lib/apps.ts', 'base/frontend/routes.ts'];
 const AT_CAPS = vuePage(250, 300, 150);
 const PAST_CAPS = vuePage(251, 301, 151);
 
@@ -152,6 +161,9 @@ const LINTS: readonly Lint[] = [
   [FIXED_MODAL, PROBE],
   ...[...FIELDS, 'ion-button'].map((tag): Lint => [boxed(tag), PROBE]),
   ...FIELDS.map((tag): Lint => [boxed(tag, 'mode="md" '), PROBE]),
+  ...APPS_ADDRESSES.flatMap((code): Lint[] => [[code, APP_PAGE], [code, APP_TEST], ...APPS_NAMES.map((file): Lint => [code, file])]),
+  ...APPS_IN_TEMPLATE.map((code): Lint => [code, PROBE]),
+  [OTHER_ADDRESS, APP_PAGE],
   [AT_CAPS, PROBE],
   [PAST_CAPS, PROBE],
   ...[branchy(14), branchy(15), nested(4), nested(5), taking(3), taking(4), long(50), long(51)].flatMap((code): Lint[] => [
@@ -257,6 +269,18 @@ describe('eslint config', () => {
       expect(boxless(boxed(tag, 'mode="md" ')), tag).toEqual([]);
     }
     expect(boxless(boxed('ion-button'))).toEqual([]);
+  });
+
+  it('makes a link to Apps choose its tab by name: an app that is off is only in «Add apps»', () => {
+    for (const code of APPS_ADDRESSES) {
+      expect(said(code, APP_PAGE, 'no-restricted-syntax'), code).toEqual([expect.stringContaining('ADD_APPS')]);
+      expect(said(code, APP_TEST, 'no-restricted-syntax'), code).toEqual([]);
+      for (const file of APPS_NAMES) expect(said(code, file, 'no-restricted-syntax'), file).toEqual([]);
+    }
+    for (const code of APPS_IN_TEMPLATE) {
+      expect(said(code, PROBE, 'vue/no-restricted-syntax'), code).toEqual([expect.stringContaining('ADD_APPS')]);
+    }
+    expect(said(OTHER_ADDRESS, APP_PAGE, 'no-restricted-syntax')).toEqual([]);
   });
 
   it('takes slot="…" on ion-* and on HubIcon as the Web Components slot, not on a leftover ok-*', () => {

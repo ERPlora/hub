@@ -65,7 +65,7 @@ test('BASE-F05: after a deploy, «Add apps» on Home opens Apps in a fresh docum
   try {
     const refused = await goneOnce(page, fileOf('AppsPage'));
     await shown(page).getByTestId('home-my-apps-add').click();
-    await expect(page).toHaveURL(`${A}/apps`);
+    await expect(page).toHaveURL(`${A}/apps#all`);
     await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
     expect(refused()).toBe(1);
     expect(await sameDocument(page)).toBe(false);
@@ -107,7 +107,7 @@ for (const size of SIZES) {
 
       await context.setOffline(false);
       await notice.getByRole('button', { name: 'Retry' }).click();
-      await expect(page).toHaveURL(`${A}/apps`);
+      await expect(page).toHaveURL(`${A}/apps#all`);
       await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
       expect(await sameDocument(page)).toBe(false);
       await evidence(page, `2-apps-after-retry-${size.width}x${size.height}`);

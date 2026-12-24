@@ -1015,11 +1015,12 @@ Actor: empleado (sus facturas), responsable y administrador (las de todos)
 Pantalla: Ficha de factura
 Pasos:
 1. En **Facturas**, abre la factura. La que acabas de emitir a mano en su hoja se abre sola al emitirla.
-2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que tenga, el
-   vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en el orden de su
-   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA; la de un producto al
-   peso, con la cantidad en su unidad y el precio de esa unidad: «0,25 kg» a «29,08 € / kg»), el desglose y los
-   totales (y, si lleva retención, lo retenido y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
+2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que
+   tenga, el vencimiento, la forma de pago y el IBAN, a quién se factura (si es de fuera de España, con el nombre de
+   su país, no su código) y a la atención de quién, las filas en el orden de su hoja (con su precio sin IVA y antes de
+   descuentos y, si alguna lo tiene, el descuento sin IVA; la de un producto al peso, con la cantidad en su unidad y
+   el precio de esa unidad: «0,25 kg» a «29,08 € / kg»), el desglose y los totales (y, si lleva retención, lo retenido
+   y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
 3. Con **VeriFactu**, lee encima el «Justificante VeriFactu»: el estado del registro en la AEAT, su «CSV» cuando la
    AEAT ya contestó y «Validar en la Agencia Tributaria ↗», que abre la página de la AEAT de ese registro (en la app
    instalada, en el navegador del dispositivo).
@@ -1143,7 +1144,8 @@ Entra: lo que escribe la persona.
 Sale: el emisor, que se copia en cada documento que se emita desde ahora (los ya emitidos no cambian);
 avisa `invoice.issuer.updated`. Con «Inscrito en el ROI» encendido, la factura en pantalla, su A4 (PDF), el tique
 y la cuenta imprimen el NIF con el prefijo del país del emisor («NIF: ESB12345674»), también en las ventas
-nacionales; apagado, el NIF tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriFactu y
+nacionales, y la hoja de un presupuesto y la de una factura nueva lo enseñan igual en el emisor; apagado, el NIF
+tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriFactu y
 el QR siguen siempre con el NIF sin prefijo.
 Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» bajo su campo; un NIF español que no
 es válido, «Ese NIF no es válido.». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
@@ -1246,15 +1248,15 @@ Pasos:
 2. Se descarga un fichero que se llama como la factura, por ejemplo «FACT-2026-000003.pdf»; si el número lleva una barra
    u otro signo que un fichero no admite, en su lugar va un guion. En la app instalada queda en Descargas y un aviso
    dice dónde.
-3. Es el A4 que enseña la ficha y que saca «Imprimir / PDF», con su logo y su color, y dice lo mismo: emisor, fecha y, los
-   que tenga,
-   «Vencimiento», «Forma de pago» e «IBAN», «Facturar a» con «A la atención de», las filas en el orden de su hoja (las
-   partidas con sus descuentos, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o
-   después de los totales, el desglose por tipo con su recargo, los totales, la retención y «Total a pagar» si la lleva,
-   lo que rectifica y las notas. Con VeriFactu, arriba va el QR del registro, con «QR tributario:» y «VERI*FACTU», que
-   se puede escanear. El texto se puede seleccionar y buscar. Una factura larga sigue en más páginas, con la cabecera de
-   las líneas en cada una y los totales al final; una fila nunca se parte entre dos páginas y el subtotal de una sección
-   va con su última partida, nunca solo al principio de una página.
+3. Es el A4 que enseña la ficha y que saca «Imprimir / PDF», con su logo y su color, y dice lo mismo: emisor, fecha y,
+   los que tenga, «Vencimiento», «Forma de pago» e «IBAN», «Facturar a» con «A la atención de» y, si el cliente es de
+   fuera de España, el nombre de su país en el idioma del documento, las filas en el orden de su hoja (las partidas
+   con sus descuentos, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o después de
+   los totales, el desglose por tipo con su recargo, los totales, la retención y «Total a pagar» si la lleva, lo que
+   rectifica y las notas. Con VeriFactu, arriba va el QR del registro, con «QR tributario:» y «VERI*FACTU», que se
+   puede escanear. El texto se puede seleccionar y buscar. Una factura larga sigue en más páginas, con la cabecera de
+   las líneas en cada una y los totales al final; una fila nunca se parte entre dos páginas y el subtotal de una
+   sección va con su última partida, nunca solo al principio de una página.
 4. Sale en el idioma de quien la descarga, como su A4 en la ficha; la que emitió la cuenta de ERPlora, en el de su
    pagador. Un documento de una venta sale como «Copia», igual que en la ficha y al imprimirla.
 5. Lo mismo se puede pedir al asistente («descárgame el PDF de la FACT-2026-000003»): el fichero queda bajo su
