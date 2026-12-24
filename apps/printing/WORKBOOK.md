@@ -1094,8 +1094,8 @@ Pasos:
 2. En **Impresión → Impresoras**, pulsa «Buscar impresoras» y, en la ventana, «Configurar mi impresora de red».
 3. Elige «Epson WiFi» en «Marca». La opción solo sale si la app instalada sabe configurarla.
 4. «Red WiFi» sale ya rellena con la red a la que está conectada la tableta. Escribe su clave en «Clave de la WiFi» y,
-   en «Contraseña de la impresora», la que trae la hoja que ha impreso o la etiqueta de la impresora. «Configurar» no
-   se enciende sin las dos. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro. Debajo
+   en «Contraseña de la impresora», la que trae la hoja que ha impreso o la etiqueta de la impresora. Al pulsar
+   «Configurar», cada uno de estos datos que falte sale marcado con «Rellena este campo.» y no se configura nada. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro. Debajo
    sale desde el principio «Poner los datos de mi impresora», como en PRINTING-F27.
 5. Pulsa «Configurar». Android pregunta si la tableta se conecta a la red de la impresora: acéptalo. La ventana dice
    «Conectando con la impresora…».
