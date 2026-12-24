@@ -165,7 +165,7 @@ motivo del servidor si lo da, y «Reintentar».
 #### Enviar por correo
 Ventana que abre «Enviar por correo» en la ficha. Lleva el desplegable «Enviar a», con las personas del negocio que
 tienen correo («Nombre · correo»), quien envía la primera y ya elegida, y la nota «La factura … va adjunta en PDF a la
-persona del negocio que elijas, que se la reenvía al cliente.»; «Enviar» (gris mientras no hay a quién) y «Cancelar».
+persona del negocio que elijas, que se la reenvía al cliente.»; «Enviar» (sin nadie a quien, marca el campo y no envía) y «Cancelar».
 Con alguna cuenta de la Bandeja de correo, arriba «Enviar desde»; elegida una cuenta, «Enviar a» pasa a ser el campo
 «Correo del cliente», con el correo de la ficha del cliente ya puesto (vacío si no lo tiene), que se puede cambiar, y la
 nota dice a qué dirección llegan las respuestas. Al enviar se cierra y un aviso dice «Enviando la factura a …».
@@ -190,7 +190,7 @@ Ventana que abre «Factura completa» en la ficha de un tique. Título «Factura
 La abre el cliente, sin cuenta, con el código de su tique (`/p/<negocio>/invoice/<código>`, INVOICE-F04). Título
 «Solicita tu factura». Arriba, «Tique {número}» con «Negocio», «Fecha» y «Total». Debajo, «Escribe tus
 datos fiscales para obtener la factura completa de este tique.», los mismos campos que en «Factura completa» sin el
-buscador de clientes, y «Solicitar factura completa», en gris hasta que están el nombre, el NIF y el domicilio. Al
+buscador de clientes, y «Solicitar factura completa»; si falta el nombre, el NIF o el domicilio al pulsarlo, cada uno lo dice en su campo. Al
 pedirla, «Tu factura está lista.» y «Factura {número}» con «Emisor», «Fecha de emisión», «Cliente» y «NIF
 cliente», las líneas y los totales como en la ficha, y el botón de solo icono «Imprimir / PDF», que saca la factura en A4 con su QR de
 VeriFactu; si ya la había pedido, al abrirla ve esa misma factura con «Ya pediste esta factura. Esta es la misma,
@@ -1463,12 +1463,13 @@ Pasos:
 3. Es un A4 con el diseño del PDF de una factura, con el logo y el color de su modelo o, sin modelos, el logo del negocio y
    el color de siempre: arriba, el logo y el negocio con el nombre, la dirección y el NIF de sus datos
    fiscales (sin ellos, el nombre del negocio); a la derecha, «Presupuesto», su número, su fecha y «Válido hasta»; debajo,
-   «Cliente» con su nombre y «A la atención de»; los bloques y las filas en el orden de la hoja: las partidas con su
+   «Cliente» con su nombre, «A la atención de» y, si el presupuesto está enlazado a una ficha que los tiene, su dirección
+   y su NIF; los bloques y las filas en el orden de la hoja: las partidas con su
    cantidad, su precio sin impuesto, su tipo y su importe, las secciones con su subtotal y las notas; el desglose por
    tipo, la base imponible y el total; su nota al pie; y cada anexo en una página nueva. No lleva QR ni dice «Factura» en
    ningún sitio.
 4. Sale en el idioma de quien lo descarga, y se descarga en cualquier estado.
-Entra: el presupuesto, sus filas, sus bloques y el emisor.
+Entra: el presupuesto, sus filas, sus bloques, la ficha de su cliente y el emisor.
 Sale: el fichero; el presupuesto no cambia y el fichero no se guarda en el Hub. Mientras se hace, el botón se llama
 «Preparando…».
 Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se puede volver a pulsar. Si el servidor no puede
@@ -1503,7 +1504,7 @@ Sale: un correo y su línea en la hoja. Uno en borrador pasa a «Pendiente» al 
 correo no sale, y avisa `invoice.quote.sent`; cualquier otro no cambia. Avisa `invoice.quote_email.requested` y, al
 acabar, `invoice.quote_email.sent` o `invoice.quote_email.failed`. Si se vuelve a enviar la misma petición tras un fallo
 de la red, el cliente no lo recibe dos veces.
-Si falla: sin nadie a quien enviarlo, «Enviar» sigue en gris; al asistente o por la API, «Escribe el correo al que enviar
+Si falla: sin nadie a quien enviarlo, «Enviar» marca el campo y no envía nada; al asistente o por la API, «Escribe el correo al que enviar
 el presupuesto.». Una dirección mal escrita sale bajo su campo y no se envía nada, y desde la dirección de ERPlora una que
 no es de nadie del negocio tampoco, como con una factura. Si lo escrito en
 la hoja no se puede guardar, la ventana no se abre y la hoja dice por qué. Si el correo no puede salir, la hoja no dice

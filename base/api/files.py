@@ -59,7 +59,11 @@ async def file_read(request, params: Query[FileReadIn]):
     )
 
 
-@bind(router, "base.file.upload", "/files/upload")
+@bind(
+    router, "base.file.upload", "/files/upload",
+    description="Keeps a file in the business's files, in a folder by its path (the folder «Facturas»; empty: the "
+    "top). Never overwrites: a taken name becomes «name (1).ext». 25 MB at most; programs are refused.",
+)
 @decorate_view(accept_body_up_to(MAX_FILE_BODY))
 async def file_upload(request, data: FileUploadIn):
     return await run_operation(request, services.files.file_upload, data)

@@ -103,8 +103,6 @@
       "sku": "SKU",
       "skuIdentity": "El SKU es la identidad del producto: no se edita",
       "skuAuto": "Déjalo vacío para numerarlo solo (10000, 10001…).",
-      "needsName": "Escribe el nombre para continuar.",
-      "needsTax": "Elige la categoría fiscal para continuar.",
       "price": "Precio",
       "cost": "Coste",
       "costIn": "Coste ({currency})",
@@ -143,14 +141,10 @@
       "countQty": "Stock contado",
       "countReason": "Motivo (obligatorio)",
       "countSubmit": "Aplicar recuento",
-      "countNeedsQty": "Escribe el stock contado para continuar.",
-      "countNeedsReason": "Hace falta un motivo para aplicar el recuento.",
       "writeOffTitle": "Baja — {name}",
       "writeOffQty": "Cantidad que se da de baja",
       "writeOffReason": "Motivo: merma, rotura, consumo propio… (obligatorio)",
-      "writeOffSubmit": "Dar de baja",
-      "writeOffNeedsQty": "Escribe la cantidad que se da de baja para continuar.",
-      "writeOffNeedsReason": "Hace falta un motivo para dar de baja stock."
+      "writeOffSubmit": "Dar de baja"
     },
     "import": {
       "previewTitle": "Revisa la importación",

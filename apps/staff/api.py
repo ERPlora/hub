@@ -61,7 +61,11 @@ async def member_stats(request):
     return await run_operation(request, queries.members.member_stats)
 
 
-@bind(router, "staff.member.create", "/staff/members", status=201)
+@bind(
+    router, "staff.member.create", "/staff/members", status=201,
+    description="Adds a staff member (a person who works in the business). Their role is one of the business's active "
+    "roles, which staff.role.list gives: with a role the business does not have it is refused and nothing is created.",
+)
 async def member_create(request, data: MemberIn):
     return await run_operation(request, services.members.create_member, data)
 
@@ -91,7 +95,15 @@ async def commission_summary(request, params: Query[CommissionSummaryIn]):
     return await run_operation(request, queries.commissions.commission_summary, params)
 
 
-@bind(router, "staff.commission.report", "/staff/commissions/report")
+@bind(
+    router, "staff.commission.report", "/staff/commissions/report",
+    description="The commission each professional earned in a period of business days: today by default, yesterday, "
+    "this week, this month or two given days. Per person: what they sold (refunds and the vouchers they sold taken "
+    "off, the value of the voucher sessions they did added), their rate and their commission, in cents, and the "
+    "totals. Lists everyone who can earn a commission, also without sales, and whoever sold in the period though no "
+    "longer active; whoever lacks the team's pay or the business's totals gets only their own line. Without Sales in "
+    "the business, sales_available is false and nobody is listed.",
+)
 async def commission_report(request, params: Query[CommissionReportIn]):
     return await run_operation(request, queries.commissions.commission_report, params)
 

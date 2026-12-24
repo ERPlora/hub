@@ -2,7 +2,7 @@
 // Only for whoever administers the hub. The file is named after the business, or after the hub's address when it has
 // no name. A backup carries personal data; a template to share never does. While no table is unmarked, «all» is sent,
 // so a table added later never stays out unseen.
-import { EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { EmptyState, InlineFeedback, missingOf, useMissingFields } from '@erplora/ui/components';
 import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import {
@@ -15,7 +15,7 @@ import {
   IonSelectOption,
   IonSkeletonText,
 } from '@ionic/vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import {
   base64ToBlob,
@@ -33,6 +33,7 @@ import {
 import { saveFile } from '../../lib/download';
 import { type HubHome, readJsonBlock } from '../../lib/embedded';
 import { useBaseI18n } from '../../lib/i18n';
+import { bringMarkedIntoView } from '../../lib/marked-in-view';
 import type { AppDatasets, BlueprintPurpose } from '../../operations/blueprints';
 import '../../data.css';
 
@@ -59,7 +60,13 @@ const input = computed(() =>
   exportInput(choice.value, apps.value ?? [], { name: name.value.trim(), language: language.value, purpose: purpose.value }),
 );
 watch(input, () => (failure.value = ''));
-const canExport = computed(() => !pending.value && name.value.trim() !== '' && input.value.apps.length > 0);
+/** The name says by itself that it is blank; the apps, once «Export» is pressed with none. */
+const toExport = useMissingFields(
+  () => missingOf({ name: name.value, apps: input.value.apps.length > 0 }, { apps: t('base.data.export.appsRequired') }),
+  null,
+);
+const appsMissing = computed(() => toExport.stillMissing(toExport.refusal.value?.fields ?? {}).apps);
+const panel = useTemplateRef<HTMLElement>('panel');
 const withData = computed(() => (apps.value ?? []).filter((app) => choice.value.apps.has(app.id) && choice.value.data.has(app.id)));
 
 async function readApps(): Promise<void> {
@@ -78,7 +85,8 @@ onMounted(() => {
 });
 
 async function run(): Promise<void> {
-  if (!canExport.value) return;
+  if (pending.value) return;
+  if (toExport.stops()) return bringMarkedIntoView(panel.value);
   pending.value = true;
   done.value = '';
   failure.value = '';
@@ -108,6 +116,7 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
 
   <div
     v-else
+    ref="panel"
     class="data-stack"
   >
     <section class="data-card export-file">
@@ -146,12 +155,6 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
         data-testid="export-file-name"
       >
         {{ t('base.data.export.fileName', { file: fileName }) }}
-      </p>
-      <p
-        v-if="name.trim() === ''"
-        class="data-hint export-warning"
-      >
-        {{ t('base.data.export.nameRequired') }}
       </p>
     </section>
 
@@ -301,6 +304,13 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
           />
         </li>
       </ul>
+      <p
+        v-if="appsMissing"
+        data-missing
+        class="export-warning"
+      >
+        {{ appsMissing }}
+      </p>
     </section>
 
     <section
@@ -354,7 +364,7 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
     <div class="data-actions">
       <ion-button
         data-testid="export-submit"
-        :disabled="!canExport"
+        :disabled="pending || !apps?.length"
         @click="run"
       >
         {{ pending ? t('base.data.export.pending') : t('base.data.export.submit') }}

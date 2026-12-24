@@ -60,7 +60,16 @@ describe('PrinterDetailsFields', () => {
       '10.10.100.254',
     ]);
     expect(s.find('printing-setup-details-hint').text()).toBe(
-      'Corrígelos con lo que dice la hoja de configuración de tu impresora: se imprime manteniendo pulsado el botón de avance de papel al encenderla.',
+      'Corrígelos con lo que dice la hoja de configuración de tu impresora. Para imprimirla, enciende la impresora con FEED pulsado y suéltalo en cuanto empiece a imprimir: sale solo la hoja larga.',
+    );
+  });
+
+  // Holding FEED past the long sheet prints the short paper that starts changing the printer's mode, so the hint
+  // says when to let go, in the same words as the notebook.
+  it('says in English to let go of FEED as soon as the configuration sheet starts printing', async () => {
+    const s = await setup({ locale: 'en' });
+    expect(s.find('printing-setup-details-hint').text()).toBe(
+      "Correct them with what your printer's configuration sheet says. To print it, switch the printer on holding FEED down and let go as soon as it starts printing: only the long sheet comes out.",
     );
   });
 

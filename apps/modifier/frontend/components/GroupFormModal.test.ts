@@ -5,6 +5,7 @@
 // its field (a taken name, a maximum below the minimum) and what was typed stays.
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { GroupOut } from '../operations';
@@ -68,7 +69,7 @@ describe('GroupFormModal: New group', () => {
     expect(s.field('allow_repeat').textContent).toContain('An option can be chosen more than once');
     expect([s.field('min_choices').value, s.field('max_choices').value, s.field('sort_order').value]).toEqual(['0', '0', '0']);
     expect(s.save().textContent).toContain('Create');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['name']);
   });
 
   it('sends modifier.group.create with what was typed, and closes', async () => {

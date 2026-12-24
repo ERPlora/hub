@@ -139,12 +139,12 @@ its colour, deactivate it or delete it (its tasks stay, without a project). Crea
 manager's; the employee sees the list.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:32a9bd71e867 -->
+<!-- from WORKBOOK.md sha256:3a9a78177a41 -->
 Table with the search box "Search code or name…", columns **Name, Code, Color** and **Active** (Yes /
 No, list filter; Code, Name and Color filter by "contains"; the filters, behind the funnel of the
 bar); sort by any column, 50 per page. A project's task counters count only the ones whoever is looking can see. **+** opens **New project**:
-**Code** (required, unique: "q3-audit"), **Name** (required) and **Color** (optional,
-#RRGGBB). Row action **Open**; tapping the row does the same. Creating, editing and deleting is for the
+**Code** (required, unique: "q3-audit"), **Name** (required) and **Color**
+(optional, #RRGGBB). Row action **Open**; tapping the row does the same. Creating, editing and deleting is for the
 manager; the employee sees the list.
 
 #### Project (sheet)
@@ -395,7 +395,7 @@ If it fails: "There is already a project with that code." under the field; a col
 Involved: Staff (the owner)
 
 ### TASK-F13 Open and change a project
-<!-- from WORKBOOK.md sha256:758260c7bd92 -->
+<!-- from WORKBOOK.md sha256:53d7bc7b828b -->
 Status: done (server and screen)
 Actor: everyone opens it; the owner, the administrator and the manager change it
 Screen: Project (sheet)
@@ -408,7 +408,7 @@ Steps:
 In: the project, by id or, from the assistant, by its code or its name.
 Out: the project (`task.project.updated`). Saving without changes announces nothing.
 If it fails: "That project does not exist in this business." inside the sheet, which stays open; from the link of a
-project that no longer exists, in a notice, and the list stays; an empty name is not sent.
+project that no longer exists, in a notice, and the list stays; with an empty name, **Save** sends nothing and marks it ("Fill in this field.").
 Involved: BASE-F05
 
 ### TASK-F14 Delete a project

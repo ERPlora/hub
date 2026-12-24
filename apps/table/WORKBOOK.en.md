@@ -128,7 +128,7 @@ The colour of each table says how it is:
 - **Grey stripes**, Blocked: it is out of service and cannot be seated.
 
 #### Details
-<!-- from WORKBOOK.md sha256:d9eb996d1ff5 -->
+<!-- from WORKBOOK.md sha256:7b57300462a4 -->
 Menu **Tables → Floor plan**. At the top are the strip of zones (it slides sideways on the phone and
 fades at an edge with more zones behind it), the **Service / Edit plan** switch (only for whoever can draw
 the plan) and, in "Edit plan", a "+" ("Add zone or table") and a pencil ("Edit zone"). Each tab has a dot
@@ -153,8 +153,9 @@ seats are the seated guests. At most twelve seats are drawn: with a bigger capac
 shared out in proportion, and the exact figure is always written. Inside the table are its number in large
 type and one fact: the time it has been occupied ("1:08"), the time on a reserved one or the status on the
 others. Below, the status written with its icon, the guests ("3/4 pax") or the capacity, and the booking's
-name and time ("Ana · 9:00 PM"; "Deleted customer" if that customer's data were erased). Who serves an
-occupied table is seen in its window.
+name, with its time if it is not already inside ("Ana · 9:00 PM"; "Deleted customer" if that customer's data
+were erased). An occupied table says only the time of its next booking; whose it is and who serves the table
+are seen in its window.
 
 The colour of each table says its status:
 
@@ -183,7 +184,7 @@ charges, moves or edits a table. It has two modes:
     to 8 that seat in one tap, the warning "Above the table capacity (4)" and "Seat N"), and the
     optional customer ("Assign customer"). With the guests setting off, "Seat" seats with the capacity
     (or the booking's guests).
-  - occupied: guests, since when, who serves, the check's customer (assign or remove) and the actions
+  - occupied: its next booking, if it has one, guests, since when, who serves, the check's customer (assign or remove) and the actions
     **Transfer**, **Merge**, **Split check**, **Guests**, **Remove table** and **Close table**. With two
     checks at the table, which one is chosen first ("Check 1", "Check 2").
   - blocked: "Table out of service: it cannot be seated until it is unblocked.".
@@ -338,7 +339,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | TABLE-F34 | See which tables have asked for the bill | done |
 
 ### TABLE-F01 Create and order the zones of the room
-<!-- from WORKBOOK.md sha256:36821e62de43 -->
+<!-- from WORKBOOK.md sha256:a07699949493 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Zones; assistant
@@ -355,14 +356,14 @@ Steps:
    ("with the description…").
 In: the name, the description, the colour and the order.
 Out: the zone (announces: `table.zone.created`).
-If it fails: without a name, the button does not turn on. A name another zone already has: "There is
+If it fails: without a name, the button marks the field and creates nothing. A name another zone already has: "There is
 already a zone with that name.". The reason of a field shows under it and goes away as soon as that field
 is corrected. An employee does not see the "+"; if they ask for it through the API, it is refused for lack
 of permission.
 Involved: TABLE-F06, TABLE-F09
 
 ### TABLE-F02 Add tables
-<!-- from WORKBOOK.md sha256:02193fae837d -->
+<!-- from WORKBOOK.md sha256:11d5b44399a3 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Home, Floor plan (Edit plan), Tables; assistant
@@ -374,7 +375,7 @@ Steps:
 2. In **Floor plan → Edit plan**, choose the zone and tap "+".
 3. In "Table number" type the number or name (S1, Terrace A) or leave it empty: "Auto-numbered", with
    the first free number of that zone.
-4. Tap "Add table" (off while there is no zone).
+4. Tap "Add table" (with no zone, the window says to add one first).
 5. The table appears in the zone, in the first free spot, square, for 4 and Available.
 6. Another way: in **Tables → Tables**, "+" with Number, Capacity, Width and Height (empty, "Standard":
    the usual table, 72 × 72) and Zone and "Add table"; it is also born in the first free spot of its
@@ -522,7 +523,7 @@ notice that belongs to no field goes with the first change.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
-<!-- from WORKBOOK.md sha256:6ea9374ee3b8 -->
+<!-- from WORKBOOK.md sha256:c0faa534c51d -->
 Status: done
 Actor: manager, employee
 Screen: Floor plan
@@ -541,7 +542,7 @@ Steps:
 3. An occupied table shows the time ("0:35") and guests ("3/4 pax"); a compact one, the time arc and, if it
    fits, the time. The time moves forward by itself and past the warnings in Settings only the time and its
    arc change colour. A table with a booking today, or in the first hour after midnight, says
-   its name and time. Who serves it is seen in its window: whoever serves its check in Sales (the till's
+   its name and time; an occupied one only the time, and whose it is is seen in its window. Who serves it is seen in its window: whoever serves its check in Sales (the till's
    "Served by" chip) or, if nobody changed it, whoever seated it, by their name or, if they have
    none, by what goes before the @ of their e-mail, never the whole e-mail.
 4. The plan changes by itself when somebody seats, transfers, joins, splits, charges or voids, and when an order

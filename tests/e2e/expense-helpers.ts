@@ -1,17 +1,48 @@
-// What the Expenses specs share: the documents they upload, waiting for the server to keep them, the review that a
-// document uploaded alone opens by itself, the list searched in Spanish, and a screen captured whole at each size.
-import { type Browser, type BrowserContext, expect, type Page, type ViewportSize } from '@playwright/test';
+// What the Expenses specs share: the hooks of a spec that reads documents, the documents they upload, waiting for the
+// server to keep them, the review that a document uploaded alone opens by itself, the list searched in Spanish, and a
+// screen captured whole at each size.
+import { type Browser, type BrowserContext, expect, type Page, test, type ViewportSize } from '@playwright/test';
 
+import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import type { Provider } from './assistant-provider';
 import { capture } from './captures';
-import { saveSessionForTheSweep } from './login';
+import { hostPage, saveSessionForTheSweep } from './login';
 import { relayPassAndWait } from './outbox-relay';
 import { horizontalOverflow, shown, testid } from './page-on-view';
+import { seededProvider, spend } from './provider-helpers';
 import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { A } from './stack';
 import { settled } from './still';
 
 const READING = 'Este gasto aún se está leyendo';
+
+/** The hooks of a spec that uploads documents and has them read: Invoicing and Expenses on for its tests (off again
+ *  after them, if it turned them on), the assistant's provider started before them, and none of the month's readings of
+ *  `a` spent before each test, so the spec runs again and again without using up the plan's. */
+export function readingSpec(): void {
+  const turnedOn: string[] = [];
+  let provider: Provider | undefined;
+
+  test.beforeAll(async ({ browser }) => {
+    provider = await seededProvider();
+    const { context } = await hostPage(browser, A, { next: '/expense/dashboard' });
+    await turnOnMissing(context, A, ['invoice', 'expense'], turnedOn);
+    await context.close();
+  });
+
+  test.beforeEach(() => spend(0));
+
+  test.afterAll(async ({ browser }) => {
+    try {
+      const { context } = await hostPage(browser, A);
+      await turnOffTurnedOn(context, A, turnedOn);
+      await context.close();
+    } finally {
+      await provider?.close();
+    }
+  });
+}
 
 /** A one-page PDF of an invoice named `name`, printed by the browser: what the fake provider reads as Iberdrola's. */
 export async function documentPdf(context: BrowserContext, name: string): Promise<Buffer> {

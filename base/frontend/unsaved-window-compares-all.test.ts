@@ -184,6 +184,8 @@ const covers = (comparedPaths: Set<string>, path: string): boolean =>
   [...comparedPaths].some((seen) => seen === path || path.startsWith(`${seen}.`) || seen.startsWith(`${path}.`));
 
 const WINDOW = /<(FormModal|ConfirmDialog|ion-modal|IonModal)\b((?:"[^"]*"|[^>"])*)>([\s\S]*?)<\/\1>/g;
+/** The window that only asks for a name: its field is its own `v-model:name`. */
+const NAME_WINDOW = /<NameModal\b((?:"[^"]*"|[^>"])*)\/>/g;
 const TEMPLATE = /<template\b[^>]*>([\s\S]*)<\/template>/;
 
 /** The window a guard asks for: the one whose testid is the guard's first argument or, in a component with a single
@@ -196,11 +198,14 @@ function windowOf(text: string, inside: ts.Expression, declarations: Declaration
     ...(literal === null ? [] : [` testid="${literal}"`, ` data-testid="${literal}"`]),
     ...(ts.isIdentifier(inside) ? [` :testid="${inside.text}"`, ` :data-testid="${inside.text}"`] : []),
   ];
-  const windows = [...text.matchAll(WINDOW)].map((window) => ({
-    attributes: ` ${window[2]}`,
-    body: window[3],
-    at: (window.index ?? 0) + window[0].lastIndexOf(window[3]),
-  }));
+  const windows = [
+    ...[...text.matchAll(WINDOW)].map((window) => ({
+      attributes: ` ${window[2]}`,
+      body: window[3],
+      at: (window.index ?? 0) + window[0].lastIndexOf(window[3]),
+    })),
+    ...[...text.matchAll(NAME_WINDOW)].map((window) => ({ attributes: ` ${window[1]}`, body: window[0], at: window.index ?? 0 })),
+  ];
   const whole = windows.length ? null : TEMPLATE.exec(text);
   if (whole) return { body: whole[1], at: whole.index + whole[0].indexOf(whole[1]) };
   const asked = windows.find(({ attributes }) => wanted.some((testid) => attributes.includes(testid)));
@@ -292,6 +297,13 @@ describe('guardrail: a window that asks before closing with something unsaved co
     expect(uncomparedFields(dialog('ConfirmDialog', 'testid="adjust"'), 'Confirm.vue')).toEqual([{ line: 6, path: 'amount' }]);
     expect(uncomparedFields(dialog('ion-modal', 'data-testid="adjust"'), 'Sheet.vue')).toEqual([{ line: 6, path: 'amount' }]);
     expect(uncomparedFields(dialog('FormModal', ':testid="`adjust-${kind}`"'), 'Step.vue')).toEqual([{ line: 6, path: 'amount' }]);
+  });
+
+  it('reads the name a NameModal asks for, which is its own field', () => {
+    const asks = (compared: string) =>
+      ['<script setup lang="ts">', `useUnsavedFormOnOpen('rename', () => ${compared}, open);`, '</script>', '<template>', '  <NameModal v-model:open="open" v-model:name="title" testid="rename" />', '</template>'].join('\n');
+    expect(uncomparedFields(asks('other.value'), 'Rename.vue')).toEqual([{ line: 5, path: 'title' }]);
+    expect(uncomparedFields(asks('title.value'), 'Rename.vue')).toEqual([]);
   });
 
   it('reads the whole body of a window that lives in its parent, and says the guard whose window it cannot find', () => {

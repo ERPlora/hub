@@ -56,6 +56,11 @@ describe('scan: the fields of a form that is no window carry their name too (hub
 
   it('reads the real ones: a customer’s card, from its page', () => {
     const source = hubFile('apps/customer/frontend/pages/CustomerDetailPage.vue') ?? '';
-    expect(saidByTheForms(source)).toEqual(['errors']);
+    expect(saidByTheForms(source)).toEqual(['refused', 'errors']);
+  });
+
+  it('follows the reasons a page takes and hands on without those of a field filled in since', () => {
+    const script = 'const { fieldErrors: refused } = useFormRefusal(form, toSave.refusal);\nconst errors = computed(() => toSave.stillMissing(refused.value));';
+    expect(saidByTheForms(script)).toEqual(['refused', 'errors']);
   });
 });
