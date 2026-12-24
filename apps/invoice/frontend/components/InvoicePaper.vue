@@ -14,6 +14,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, moneyOf } from '../lib/format';
 import { documentNote, taxRows } from '../lib/invoice';
+import { countryLine } from '../lib/recipient';
 import { splitBlocks } from '../lib/sheet';
 import { withholdingOf } from '../lib/withholding';
 import type { InvoiceOut } from '../operations/invoices';
@@ -51,6 +52,7 @@ const operationDate = computed(() =>
     : '',
 );
 const billTo = computed(() => !!(props.invoice.customer_name || props.invoice.customer_tax_id));
+const country = computed(() => countryLine(props.invoice.customer_address, props.invoice.customer_country, locale.value));
 const blocks = computed(() => splitBlocks(props.invoice.blocks));
 const taxes = computed(() => taxRows(props.invoice.tax_breakdown, t, locale.value));
 const withholding = computed(() => withholdingOf(props.invoice, t, locale.value));
@@ -177,8 +179,11 @@ const note = computed(() => documentNote(props.invoice, t));
         <div v-if="invoice.customer_address">
           {{ invoice.customer_address }}
         </div>
-        <div v-if="invoice.customer_country">
-          {{ invoice.customer_country }}
+        <div
+          v-if="country"
+          data-testid="invoice-paper-country"
+        >
+          {{ country }}
         </div>
         <div v-if="invoice.customer_tax_id">
           {{ $t('invoice.paper.taxId') }}: {{ invoice.customer_tax_id }}

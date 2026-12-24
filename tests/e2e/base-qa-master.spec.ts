@@ -219,13 +219,13 @@ for (const language of LANGUAGES) {
       await check('bell');
       await closeActionCenter(page);
 
-      // BASE-F05: «Add apps», the last tile of «My apps», leads to Apps.
+      // BASE-F05: «Add apps», the last tile of «My apps», leads to Apps on «Add apps», where the apps that are off are.
       await shown(page).locator('[data-testid="home-my-apps-add"]').click();
-      await expect(page).toHaveURL(`${origin}/apps`);
-      await check('apps');
-      await page.screenshot({ path: shot(`APP-BASE-10-BASE-F05-${language}-${size.label}`) });
-      await tab(page, 'all');
+      await expect(page).toHaveURL(`${origin}/apps#all`);
       await check('apps-all');
+      await page.screenshot({ path: shot(`APP-BASE-10-BASE-F05-${language}-${size.label}`) });
+      await tab(page, 'mine');
+      await check('apps');
       // BASE-F14: «Paid» is only there when some app is sold apart; in this seed none is, so Apps
       // has «My apps» and «Add apps» and no «Paid».
       await expect(shown(page).locator('[data-testid="tab-mine"]')).toBeVisible();

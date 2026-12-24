@@ -110,6 +110,14 @@ describe('TaskSheet', () => {
     ]);
   });
 
+  it('a refused status goes back to the one the task has', async () => {
+    const s = await setup();
+    s.answer(404, { error: { code: 'not_found', message: 'That task does not exist in this business.' } });
+    await ionValue(s.el('task-sheet-status'), 'blocked', 'ionChange');
+    expect(s.text('task-sheet-error')).toContain('That task does not exist in this business.');
+    expect(s.el('task-sheet-status').value).toBe(TASK.status);
+  });
+
   it('cannot complete a closed task', async () => {
     const s = await setup({ detail: { ...TASK, status: 'done', completed_at: '2026-10-15T09:00:00Z' } });
     expect(s.el('task-sheet-complete').disabled).toBe(true);

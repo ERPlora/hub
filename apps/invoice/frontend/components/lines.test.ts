@@ -42,7 +42,7 @@ describe('manual invoice lines', () => {
   });
 
   it('names the first line whose price is not an amount', () => {
-    expect(unreadablePrice([line(), line({ price: '12,345' }), line({ price: 'abc' })])).toBe(2);
+    expect(unreadablePrice([line(), line({ price: '12,3456' }), line({ price: 'abc' })])).toBe(2);
     expect(unreadablePrice([line()])).toBeNull();
   });
 
@@ -54,6 +54,13 @@ describe('manual invoice lines', () => {
     expect(unreadablePrice([line({ price: '1.234' })], JPY)).toBeNull();
     expect(linePayload(line({ price: '1.234' }), JPY).unit_price).toBe(1234);
     expect(unreadablePrice([line(), line({ price: '12,50 zł' })])).toBe(2);
+  });
+
+  it('reads a price with its thousands grouped, and names the one that reads two ways (hub#4234)', () => {
+    const EUR = { currency: 'EUR', decimals: 2 };
+    expect(unreadablePrice([line({ price: '1.234,50' }), line({ price: '1,234.50' })], EUR)).toBeNull();
+    expect(linePayload(line({ price: '1.234,50' }), EUR).unit_price).toBe(123450);
+    expect(unreadablePrice([line(), line({ price: '1.250' })], EUR)).toBe(2);
   });
 
   describe('an item taken from the catalog', () => {

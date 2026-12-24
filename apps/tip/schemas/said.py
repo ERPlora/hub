@@ -13,6 +13,7 @@ from apps.tip.schemas.split import PoolRoleIn, RoleName, TipOutIn
 class SaleSaidIn(Closed):
     sale_id: UUID | None = Field(None, description="The sale's id.")
     sale: SaleNumber | None = Field(None, description="The sale's number, when its id is not known.")
+    pool: bool = Field(False, description="Cash to the pool, of no sale.")
 
 
 class MethodSaidIn(Closed):

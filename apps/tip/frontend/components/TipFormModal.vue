@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // «Record tip» (TIP-F03, TIP-F04, TIP-F05): «Of a sale» — its number, the payment method it was paid by (the active
 // ones of Sales, as the tip settings list them) and the amount, for whoever served it — or «To the pool, no ticket»,
-// only the cash counted from the jar. «Save» runs `tip.tip.add`; what is missing, a voided sale or a closed drawer is
-// said by the server, inside the window. The new row comes back through the list's stream.
+// only the cash counted from the jar, offered only to whoever manages the tips.
+// «Save» runs `tip.tip.add`; what is missing, a voided sale or a closed drawer is said by the server, inside the
+// window. What it changes comes back through the page's stream.
 import { FormModal, MoneyInput } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useSession } from '@erplora/ui/shell';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
@@ -20,6 +22,8 @@ const open = defineModel<boolean>('open', { required: true });
 
 const t = useT();
 const money = useBusinessMoney();
+const session = useSession();
+const canPool = computed(() => session.can('tip.manage'));
 const settings = useLive('tip.settings.get', {});
 const methods = computed(() => settings.data.value?.methods ?? []);
 const command = useCommand('tip.tip.add');
@@ -68,6 +72,7 @@ const canDismiss = useUnsavedFormOnOpen('tip-form', form, open);
   >
     <template #default="{ fieldErrors }">
       <ion-segment
+        v-if="canPool"
         data-testid="tip-form-target"
         :value="form.target"
         :aria-label="$t('tip.form.target.label')"

@@ -28,13 +28,13 @@ describe('TicketsPanel', () => {
     expect(m.router.currentRoute.value.path).toBe('/printing/printers');
   });
 
-  it('while Printing is not on, it says to install it and opens Apps', async () => {
+  it('while Printing is not on, it says to install it and opens Apps on «Add apps», where an app that is off is', async () => {
     for (const session of [OWNER, withPrinting('off')]) {
       const m = await panel(session);
       expect(part(m.wrapper, 'hint')).toBe('Instala la app Impresión para dar de alta tu impresora y configurar el tique');
       await m.wrapper.get('[data-testid="tickets-printers"]').trigger('click');
       await flush();
-      expect(m.router.currentRoute.value.path).toBe('/apps');
+      expect(m.router.currentRoute.value.fullPath).toBe('/apps#all');
       m.wrapper.unmount();
     }
   });
