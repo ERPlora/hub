@@ -258,6 +258,7 @@ declare module '@erplora/ui/sdk' {
     'invoice.invoice.document': { input: DocumentIn; output: DocumentOut };
     'invoice.invoice.print': { input: DocumentIn; output: PaperOut };
     'invoice.invoice.line_defaults': { input: LineDefaultsIn; output: LineDefaultsOut };
+    'invoice.quote.line_defaults': { input: LineDefaultsIn; output: LineDefaultsOut };
     'invoice.invoice.create': { input: InvoiceCreateIn; output: InvoiceOut };
     'invoice.invoice.create_from_sale': { input: FromSaleIn; output: IssueOut };
     'invoice.invoice.substitute': { input: SubstituteIn; output: IssueOut };

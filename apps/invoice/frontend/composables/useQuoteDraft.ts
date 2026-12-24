@@ -11,6 +11,7 @@ import { moneyOf } from '../lib/format';
 import { draftLinesOf } from '../lib/quote';
 import type { SheetBlock } from '../lib/sheetBlocks';
 import { rowsProblems } from '../lib/sheetProblems';
+import { QUOTE_SHEET } from '../lib/sheetReads';
 import type { QuoteCreateIn, QuoteOut } from '../operations/quotes';
 import type { TemplateOut } from '../operations/templates';
 import { useDocumentLines } from './useDocumentLines';
@@ -57,7 +58,7 @@ function useQuoteCustomer() {
 export function useQuoteDraft() {
   const t = useT();
   const locale = useLocale();
-  const lines = useDocumentLines();
+  const lines = useDocumentLines(QUOTE_SHEET);
   const { card, customerName, contact, pick, takeCustomer } = useQuoteCustomer();
   const [date, validUntil] = [shallowRef(''), shallowRef('')];
   const texts = useSheetTexts();

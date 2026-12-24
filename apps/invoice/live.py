@@ -46,6 +46,7 @@ live(
 )
 # What a typed line starts with follows the business's territory and Taxes' rules (TAX-F11).
 live("invoice.invoice.line_defaults", on=RULE_EVENTS)
+live("invoice.quote.line_defaults", on=RULE_EVENTS)
 live("invoice.series.list", on=E.SERIES_EVENTS)
 live("invoice.series.peek_next", on=E.SERIES_EVENTS)
 live("invoice.series.preview", on=E.SERIES_EVENTS)
@@ -53,6 +54,7 @@ live("invoice.numbering.status", on=E.SERIES_EVENTS)
 live("invoice.numbering.gaps", on=[E.INVOICE_ISSUED])
 live("invoice.numbering.allocations", on=[E.INVOICE_ISSUED])
 live("invoice.issuer.get", on=[E.ISSUER_UPDATED])
+live("invoice.quote.issuer", on=[E.ISSUER_UPDATED])
 live("invoice.quote.list", on=[*E.QUOTE_EVENTS, E.INVOICE_RECTIFIED])
 live("invoice.quote.get", on=[*E.QUOTE_EVENTS, E.INVOICE_RECTIFIED, *E.TEMPLATE_EVENTS])
 live(

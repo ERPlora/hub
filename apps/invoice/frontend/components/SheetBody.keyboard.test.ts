@@ -5,6 +5,7 @@ import { flush, mountInvoice } from '../__tests__/mount-invoice';
 import { say } from '../__tests__/sheet';
 import { useSheetBlocks } from '../composables/useSheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
+import { INVOICE_SHEET } from '../lib/sheetReads';
 import type { SheetBlock } from '../lib/sheetBlocks';
 import type { DraftLine } from './lines';
 import SheetBody from './SheetBody.vue';
@@ -36,6 +37,7 @@ async function setup() {
         money: MONEY,
         rateLabel: 'VAT %',
         defaultRate: '21',
+        catalog: INVOICE_SHEET.catalog,
         errors: {},
       });
   });

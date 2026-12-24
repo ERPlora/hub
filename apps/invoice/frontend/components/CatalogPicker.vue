@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// «Add from the catalog» on a sheet's table (INVOICE-F47). It is offered while Inventory or Services is on for the person
-// and the catalog names a source they can take from (a first question of one row); a failed first question leaves it
-// offered, for the search to say what fails. The search stays open after each choice, for the next item.
+// «Add from the catalog» on a sheet's table (INVOICE-F47), searched with the read of its sheet (`read`). It is offered
+// while Inventory or Services is on for the person and the catalog names a source they can take from (a first question
+// of one row); a failed first question leaves it offered, for the search to say what fails. The search stays open after
+// each choice, for the next item.
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, vNativeAria } from '@erplora/ui/shell';
@@ -12,10 +13,11 @@ import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 import { useLocale, useT } from '../composables/useT';
 import { catalogLine, catalogOption } from '../lib/catalog';
 import type { Money } from '../lib/format';
+import type { SheetReads } from '../lib/sheetReads';
 import type { CatalogItemOut, CatalogSource } from '../operations/catalog';
 import type { NewLine } from './lines';
 
-const props = defineProps<{ money: Money }>();
+const props = defineProps<{ money: Money; read: SheetReads['catalog'] }>();
 const emit = defineEmits<{ pick: [line: NewLine] }>();
 
 const t = useT();
@@ -36,7 +38,7 @@ watch(
   async (on) => {
     if (!on) return;
     try {
-      sources.value = (await client.api.call('invoice.catalog_item.search', { limit: 1 })).sources;
+      sources.value = (await client.api.call(props.read, { limit: 1 })).sources;
     } catch {
       sources.value = null;
     }
@@ -46,7 +48,7 @@ watch(
 
 async function search(query: string): Promise<ComboOption[]> {
   const text = query.trim();
-  const answer = await client.api.call('invoice.catalog_item.search', text ? { search: text } : {});
+  const answer = await client.api.call(props.read, text ? { search: text } : {});
   found = new Map(answer.rows.map((row) => [row.id, row]));
   const kinds = { product: t('invoice.sheet.catalog.product'), service: t('invoice.sheet.catalog.service') };
   return answer.rows.map((row) => catalogOption(row, { locale: locale.value, money: props.money, kinds }));

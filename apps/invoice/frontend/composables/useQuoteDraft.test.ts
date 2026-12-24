@@ -6,7 +6,7 @@ import { RENOVATIONS } from '../__tests__/template';
 import type { QuoteOut } from '../operations/quotes';
 import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
 
-const DEFAULTS = 'invoice.invoice.line_defaults';
+const DEFAULTS = 'invoice.quote.line_defaults';
 const CARD = { customer_id: 'c9', customer_name: 'Foster Food SL', display_name: 'Foster Food', customer_tax_id: 'B12345678', customer_address: 'C/ Cerrajeros 19, 28830 San Fernando, Spain', customer_country: 'ES' };
 
 const SECTIONED: QuoteOut = {

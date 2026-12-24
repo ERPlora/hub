@@ -90,6 +90,7 @@ def test_each_query_and_its_events():
         "invoice.email.list": EMAILS,
         "invoice.invoice.rectification_preview": PREVIEW,
         "invoice.invoice.line_defaults": TAX_RULES,
+        "invoice.quote.line_defaults": TAX_RULES,
         "invoice.series.list": SERIES,
         "invoice.series.peek_next": SERIES,
         "invoice.series.preview": SERIES,
@@ -97,6 +98,7 @@ def test_each_query_and_its_events():
         "invoice.numbering.gaps": ["invoice.invoice.issued"],
         "invoice.numbering.allocations": ["invoice.invoice.issued"],
         "invoice.issuer.get": ["invoice.issuer.updated"],
+        "invoice.quote.issuer": ["invoice.issuer.updated"],
         "invoice.quote.list": [*QUOTES, "invoice.invoice.rectified"],
         "invoice.quote.get": [*QUOTES, "invoice.invoice.rectified", *TEMPLATE_KEPT],
         "invoice.quote_email.list": QUOTE_EMAILS,
@@ -127,7 +129,7 @@ def test_a_tax_rule_or_the_territory_re_runs_only_what_a_typed_line_starts_with(
         for name in live_registry.affected(["tax.settings.updated"])
         if name.startswith("invoice.")
     }
-    assert affected == {"invoice.invoice.line_defaults"}
+    assert affected == {"invoice.invoice.line_defaults", "invoice.quote.line_defaults"}
 
 
 def test_issuing_re_runs_the_lists_the_series_and_the_book_but_not_the_issuer():
@@ -138,7 +140,9 @@ def test_issuing_re_runs_the_lists_the_series_and_the_book_but_not_the_issuer():
     }
     assert affected == set(invoice_queries()) - {
         "invoice.issuer.get",
+        "invoice.quote.issuer",
         "invoice.invoice.line_defaults",
+        "invoice.quote.line_defaults",
         "invoice.email.list",
         "invoice.quote_email.list",
         "invoice.quote.list",

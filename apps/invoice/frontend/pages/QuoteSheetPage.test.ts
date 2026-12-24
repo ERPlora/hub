@@ -27,6 +27,8 @@ beforeEach(() => mocks.confirm.mockReset());
 
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
+/** A role of the business's own that makes quotes and issues no invoices, as a sales rep's. */
+const SALES_REP = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_quote', 'invoice.add_quote', 'tax.view'] });
 const DRAFT: QuoteOut = { ...QUOTE, status: 'draft', customer_id: null };
 const ACCEPTED: QuoteOut = { ...QUOTE, status: 'accepted', customer_id: null, decided_at: '2026-11-25T09:30:00Z' };
 
@@ -36,7 +38,7 @@ async function setup(id: string | undefined, options: MountOptions = {}) {
   const m = await mountInvoice(QuoteSheetPage, { path: id ? `/invoice/quotes/${id}` : '/invoice/quotes/new', props: id ? { id } : {}, session: MAKER, ...options });
   const call = await m.live();
   await m.result('base.business.get', business());
-  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  await m.result('invoice.quote.line_defaults', { tax_rate: '21.00' });
   if (!id) await m.result('invoice.template.list', NO_TEMPLATES);
   const text = (testid: string) => plain(m.find(testid).text());
   const named = (testid: string) => [accessibleName(m.find(testid).element), plain(m.find(testid).text())];
@@ -52,6 +54,14 @@ describe('QuoteSheetPage: a new quote', () => {
     expect(s.find('quote-sheet-save').text()).toBe('Save');
     expect(s.find('quote-sheet-pdf').exists()).toBe(false);
     expect(s.find('quote-sheet-status').exists()).toBe(false);
+  });
+
+  it('whoever makes quotes and issues no invoices starts an item at the general rate, under the issuer', async () => {
+    const s = await setup(undefined, { session: SALES_REP });
+    await s.result('invoice.quote.issuer', { configured: true, legal_name: 'Peluquería Ana SL', vat_number: 'B12345674', address_line: 'Calle Mayor 1' });
+    expect((s.find('sheet-row-1-rate').element as HTMLInputElement).value).toBe('21');
+    const issuer = s.find('sheet-issuer').findAll('strong, span').map((part) => part.text());
+    expect(issuer).toEqual(['Peluquería Ana SL', 'B12345674', 'Calle Mayor 1']);
   });
 
   it('adds up what is typed as it is typed', async () => {

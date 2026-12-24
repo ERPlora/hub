@@ -158,6 +158,7 @@ useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
           :tax="lines.tax.value"
           :rate-label="rateLabel"
           :default-rate="lines.defaultRate.value"
+          :catalog="lines.reads.catalog"
           :errors="problems"
           :withheld="withheld"
           :proposals="proposals"
