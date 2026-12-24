@@ -688,7 +688,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:a2125aef56ea -->
+<!-- from WORKBOOK.md sha256:b30c63b1992d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -734,6 +734,10 @@ Steps:
      side menu, the check's drawer, the product search and "Open checks" in the till, or a list's filters panel. It is
      the same on the first screen opened (a bookmark, a link or a QR) and on the customers' pages. The assistant's panel,
      which goes along with the screen, stays open. With nothing open, it goes back to the previous screen, as always in the browser.
+  8. In the browser, leaving the page altogether with unsaved changes on the screen in view (Back when that screen is the
+     first one opened, a reload, closing the tab or going to another address) is asked by the browser itself, with its
+     own notice and words: staying leaves the screen as it was, with what was written. With no changes, or once they are
+     saved or discarded, it does not ask.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:
@@ -2165,7 +2169,7 @@ If it fails: without a network, the screen does not take the session as ended.
 Involved: BASE-F13, BASE-F70
 
 ### BASE-F59 Close the session of a till nobody touches
-<!-- from WORKBOOK.md sha256:5172da3679bb -->
+<!-- from WORKBOOK.md sha256:2a290fe5689a -->
 Status: done
 Actor: system
 Screen: Access
@@ -2173,7 +2177,8 @@ Steps:
   1. The business chose in **Settings › General**, under "Ask again after inactivity", some minutes (1, 5, 10,
      15 or 30) and this device is shared.
   2. Nobody touches the screen (no finger, key or wheel) for those minutes.
-  3. The session closes and the till goes back to **Access**, to the PIN pad.
+  3. The session closes and the till goes back to **Access**, to the PIN pad, also with something written and not saved
+     on the screen: nobody is there to answer, so it does not ask.
 In: the business's minutes, which come with the page itself. If the business changes them while the till is already
 open, or this device stops being shared, the till counts with the new ones from that moment, without reloading: with
 "1 min" it closes a minute later without being touched, and with "Until signing out" it stops closing.

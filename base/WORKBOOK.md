@@ -700,6 +700,10 @@ Pasos:
      abiertas» en el TPV, o el panel de filtros de una lista. Vale igual en la primera pantalla que se abre (un marcador,
      un enlace o un QR) y en las páginas de los clientes. El panel del asistente, que acompaña a la pantalla, se queda
      abierto. Sin nada abierto, vuelve a la pantalla anterior, como siempre en el navegador.
+  8. En el navegador, irse de la página entera con cambios sin guardar en la pantalla que se ve (el Atrás cuando esa
+     pantalla es la primera que se abrió, recargar, cerrar la pestaña o ir a otra dirección) lo pregunta el propio
+     navegador, con su aviso y sus palabras: quedarse deja la pantalla como estaba, con lo escrito. Sin cambios, o una
+     vez guardados o descartados, no pregunta.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:
@@ -2087,7 +2091,8 @@ Pasos:
   1. El negocio eligió en **Ajustes › General**, bajo «Volver a preguntar tras inactividad», unos minutos (1, 5,
      10, 15 o 30) y este dispositivo es compartido.
   2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos.
-  3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad.
+  3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad, también con algo escrito sin guardar en la pantalla:
+     no hay nadie delante para contestar, así que no pregunta.
 Entra: los minutos del negocio, que llegan con la propia página. Si el negocio los cambia con la caja ya abierta, o
 este dispositivo deja de ser compartido, la caja cuenta con los nuevos desde ese momento, sin recargar: con «1 min»
 se cierra al minuto sin tocarla y con «Hasta cerrar sesión» deja de cerrarse.

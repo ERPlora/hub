@@ -1,4 +1,5 @@
 import { ApiError, type SubListener } from '@erplora/ui/sdk';
+import { leaveWithoutAsking } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { memoryStorage } from '../__tests__/mount-base';
@@ -17,6 +18,8 @@ import {
   startWayIn,
   takeSwitchAnnouncement,
 } from './access';
+
+vi.mock('@erplora/ui/shell', async (original) => ({ ...(await original<object>()), leaveWithoutAsking: vi.fn() }));
 
 function reply(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -268,6 +271,19 @@ describe('startWayIn — what the shell does with the session’s way in, once m
     const stop = startWayIn(withHome({ access: { ...ACCOUNT, credential: 'pin', idle_minutes: 5 }, preferences: NONE }), d);
     vi.advanceTimersByTime(5 * 60_000);
     expect(d.logout).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  // Nobody is at the till to answer the browser, and its question would keep the session open.
+  it('the idle lock leaves without the browser asking about what was not saved', () => {
+    vi.mocked(leaveWithoutAsking).mockClear();
+    const d = deps();
+    d.logout.mockImplementation(() => expect(leaveWithoutAsking).toHaveBeenCalledOnce());
+    const stop = startWayIn(withHome({ access: { ...ACCOUNT, credential: 'pin', idle_minutes: 5 }, preferences: NONE }), d);
+    expect(leaveWithoutAsking).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(5 * 60_000);
+    expect(d.logout).toHaveBeenCalledOnce();
+    expect(leaveWithoutAsking).toHaveBeenCalledOnce();
     stop();
   });
 

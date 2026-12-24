@@ -5,6 +5,7 @@
 // or is undone. A new email is read back once by its id. Leaving the browser with something not kept yet asks first.
 // Sending it and scheduling it for later both save what is unsaved first and start a new draft once the Hub takes it.
 import type { ApiError } from '@erplora/ui/sdk';
+import { useAskBeforeUnload } from '@erplora/ui/shell';
 import { computed, onBeforeUnmount, readonly, type Ref, ref, watch } from 'vue';
 
 import { blank, formOf, refusedIn } from '../lib/draftForm';
@@ -123,17 +124,6 @@ async function requestIt(d: Draft, saver: DraftSaver, ask: SaveAsk): Promise<boo
   return (await saver.flush()) && d.ask.value === null;
 }
 
-/** Leaving the browser (a reload, the tab closed) with something not kept yet asks first, as the browser asks. */
-function askBeforeTheBrowserLeaves(d: Draft): void {
-  const ask = (event: BeforeUnloadEvent) => {
-    if (!d.dirty.value || d.locked.value) return;
-    event.preventDefault();
-    event.returnValue = '';
-  };
-  window.addEventListener('beforeunload', ask);
-  onBeforeUnmount(() => window.removeEventListener('beforeunload', ask));
-}
-
 /** Kept a while after each change: of the form, the files, or the account a new email goes from. A change that leaves
  *  nothing unsaved after a save that failed says it is kept again. */
 function keepWhileWriting(d: Draft): DraftSaver {
@@ -149,7 +139,7 @@ function keepWhileWriting(d: Draft): DraftSaver {
     { deep: true },
   );
   onBeforeUnmount(() => d.dirty.value && void saver.flush());
-  askBeforeTheBrowserLeaves(d);
+  useAskBeforeUnload(() => d.dirty.value && !d.locked.value);
   return saver;
 }
 

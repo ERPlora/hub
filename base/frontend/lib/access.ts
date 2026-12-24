@@ -2,6 +2,7 @@
 // operations, because they open a session. A USB badge reader types like a keyboard, ten times faster than a person,
 // which is how its burst is told apart from typing.
 import { type StreamManager } from '@erplora/ui/sdk';
+import { leaveWithoutAsking } from '@erplora/ui/shell';
 
 import type { SessionIdle } from '../operations/access';
 
@@ -246,7 +247,11 @@ interface Appearance {
  *  disarms the lock. Only a session in the hub follows the minutes: the live stream refuses a page without one. */
 export function startWayIn(doc: Document, deps: WayInDeps): () => void {
   const home = readJsonBlock<{ access?: ShellAccess; preferences?: Appearance }>('hub-home', doc);
-  const lock = followIdleLock(readAccess(doc).idle_minutes, deps.logout, deps.target);
+  const lock = followIdleLock(readAccess(doc).idle_minutes, () => {
+    // Nobody is at the till: the browser's question about something unsaved would keep the session open.
+    leaveWithoutAsking();
+    deps.logout();
+  }, deps.target);
   const leave = home?.access
     ? deps.stream.subscribe('base.session.idle', {}, (event) => {
         // A read that fails keeps the minutes the till had.
