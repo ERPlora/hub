@@ -17,7 +17,7 @@ export function readQuantity(text: string, locale: string): QuantityRead {
   const read = parseMoney(text, { money: NO_CURRENCY });
   if (!read.ok || read.cents === null) return { ok: false, reason: 'not_quantity' };
   const oneGroup = ONE_GROUP[decimalMark(locale) === ',' ? ',' : '.'];
-  if (oneGroup.test(text.trim())) return { ok: false, reason: 'two_ways', grouped: read.cents, decimal: read.cents / 1000 };
+  if (oneGroup.test(text.replace(/\s/g, ''))) return { ok: false, reason: 'two_ways', grouped: read.cents, decimal: read.cents / 1000 };
   return { ok: true, thousandths: read.cents };
 }
 
