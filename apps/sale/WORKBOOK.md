@@ -915,8 +915,8 @@ grupo: `reservation_id` o `walk_in`; `.restore`) o suelta
 (`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`);
 Pedidos online acepta o rechaza el pedido (`online_order.order.accept`, `.reject`), también con la
 sesión de quien atiende.
-Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
-esa mesa…», «Esa cuenta ya está en la mesa N.»…; tras «¿De quién es el grupo?», la pregunta se cierra y el
+Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Ocupada: ya hay una cuenta en esta
+mesa.», «Mesa fuera de servicio…», «Esa cuenta ya está en la mesa N.»…; tras «¿De quién es el grupo?», la pregunta se cierra y el
 rechazo queda en «Elegir mesa» para tocar otra), y el de Pedidos online en la ventana del pedido
 («Este pedido ya está decidido.», la mesa fuera de servicio, un plato que ya no se vende); un fallo sin
 palabras dice «No se pudo decidir el pedido.». Si no se pueden leer las mesas o las zonas,

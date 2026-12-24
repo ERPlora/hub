@@ -21,7 +21,7 @@ import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankStatement, StatementSort, StatementStatus } from '../operations/bank';
 
-const emit = defineEmits<{ open: [id: string] }>();
+const emit = defineEmits<{ open: [id: string]; files: [files: File[]] }>();
 const PILL: Record<StatementStatus, { label: string; tone: StatusPillTone }> = {
   reading: { label: 'reading', tone: 'info' },
   read: { label: 'read', tone: 'success' },
@@ -80,11 +80,13 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
       :columns="columns"
       :actions="actions"
       row-clickable
+      :file-drop="canManage"
       :loading="!data && status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
-      :labels="{ loadError: $t('expense.bank.statementsError'), retry: $t('expense.live.retry') }"
+      :labels="{ loadError: $t('expense.bank.statementsError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.bank.drop'), fileDropHint: $t('expense.bank.formats') }"
       route-query="statements"
       @row-click="emit('open', $event.id)"
+      @files-drop="emit('files', $event)"
       @action="act"
       @retry="refresh()"
     >

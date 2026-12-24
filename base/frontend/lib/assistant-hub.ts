@@ -19,6 +19,7 @@ import type { AssistantApproval, AssistantConfig } from '@erplora/ui/components'
 import type { SetupStatus } from '../operations/home';
 import en from '../locale/en.json';
 import { type AskApproval, approvalPass, questionOf, withApproval } from './approval';
+import { MY_APPS } from './apps';
 import { base64ToBlob, BLUEPRINT_FILE, MAX_FILE_BYTES } from './data';
 import { saveFile } from './download';
 import { type HubHome, readJsonBlock } from './embedded';
@@ -39,7 +40,7 @@ const SCREENS: Readonly<Record<string, string>> = en.base.assistant.screens;
 /** The platform's screens by their path. */
 const PLATFORM_SCREENS: Readonly<Record<string, string>> = {
   '/': 'home',
-  '/apps': 'apps',
+  [MY_APPS]: 'apps',
   '/settings': 'settings',
   '/system': 'system',
   '/profile': 'profile',

@@ -8,15 +8,14 @@
 //   so a tab its edge runs through is cut there.
 // - Ellipsis: the box that cuts is the text's own block with `text-overflow: ellipsis` (which draws its «…» for a line
 //   past its content by any fraction of a pixel, so the 2 px do not apply), or its line clamp cuts the lines, and
-//   nothing gives the text whole: no `title` around it that holds it, and it is not the value an
-//   `ion-select` shows (opening it shows the options whole). Inside what a screen must show whole (`whole`, such as
-//   an appointment of the agenda) and in a table, a title does not make it whole: a tablet shows none, so the person
-//   has to read it there (a table shows a text whole or puts its column under the row, where it reads whole). Only a
-//   table's text longer than a column grows (20 rem), a description or a message, reads by its title, as a mail list
-//   shortens its preview, and not while the table's other columns are wider than their content by what it misses
-//   (the table gives a column what another does not use). Nor does a title make whole the bar's title of a screen
-//   beside buttons with words (the bar folds them into «⋮» to give it their room); beside icons alone, a title past its
-//   two lines ends in «…» as the market's bars end it.
+//   it is not the value an `ion-select` shows (opening it shows the options whole). A `title` that gives the text does
+//   not make it whole: a tablet and a phone show none, so the person has to read it there. It does only where the text
+//   is shortened on purpose (`SHORTENED`), and never inside what a screen must show whole (`whole`, such as an
+//   appointment of the agenda): what one press opens whole; a table's text longer than a column grows (20 rem), a
+//   description or a message, as a mail list shortens its preview, and not while the table's other columns are wider
+//   than their content by what it misses (the table gives a column what another does not use); and the bar's title of a
+//   screen past its two lines, as the market's bars end it, but not beside buttons with words (the bar folds them into
+//   «⋮» to give it their room).
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
 //   So is a figure and its unit that are a text of their own («120 min»): one datum, unlike the same words inside a
@@ -24,8 +23,9 @@
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
 // - A date or time field without room for the widest day or time of the page's language, whatever it holds.
-// - What a field holds, only inside what a screen must show whole (such as the message a step of an automation sends):
-//   wider than its line, or longer than the lines it shows. Elsewhere a field scrolls to its cursor as any other.
+// - What a field holds, wider than its line or longer than the lines it shows, inside what a screen must show whole
+//   (such as the message a step of an automation sends) and in a field drawn as text, with no box of its own (the title
+//   of a check, edited in place): it is read as any title. Elsewhere a field scrolls to its cursor.
 // - What was chosen in a picker (a combobox with its list closed), on any screen: its name is all that says what was
 //   chosen. Wider than its field, it is cut if the field draws no «…», and with it too while the field leaves its text
 //   less than 10 rem: a field squeezed beside another, not a longer name in one with a row of its own on the narrowest
@@ -46,6 +46,10 @@ export interface CutText {
    *  its name. */
   text: string;
 }
+
+/** What may end in «…» with its text in its title, since one press opens it whole: a tile of the till, which adds it to
+ *  the check, the excerpt of a step of an automation, which opens the step; and the bar's title of a screen. */
+const SHORTENED = '.pos-tile__name, .flow-card__excerpt, .topbar-title';
 
 /** Roboto's Latin letters, every weight: the font the Android tablets draw the Hub in, taken from the package and not
  *  from the machine, whose fonts and their settings differ from one machine to the next. */
@@ -86,12 +90,12 @@ export async function inRoboto(page: Page | Frame): Promise<boolean> {
  *  only the texts inside the first element that matches it; none there fails. Measured once its fonts have loaded. */
 export async function cutTexts(page: Page | Frame, whole = '', within = ''): Promise<CutText[]> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  const cuts = await page.evaluate(scan, { whole, within });
+  const cuts = await page.evaluate(scan, { whole, within, titled: SHORTENED });
   return [...cuts, ...(await buttonsOut(page, within)).map((button) => ({ kind: 'out' as const, ...button }))];
 }
 
 /** Runs in the page: it can only use what it declares. */
-function scan({ whole, within }: { whole: string; within: string }): CutText[] {
+function scan({ whole, within, titled }: { whole: string; within: string; titled: string }): CutText[] {
   interface Edges {
     l: number;
     t: number;
@@ -269,12 +273,14 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     return buttons.some((button) => textsOf(button).some(showsWords));
   };
   const textsOf = (root: Node): Text[] => (root instanceof Text ? [root] : [...root.childNodes].flatMap(textsOf));
-  /** Whether a text that ends in «…» is given whole: a title around it, or it is the value an ion-select shows. Never
-   *  what must show whole there, a table's text its column shows whole, nor the bar's title beside buttons with words. */
+  /** Whether a text that ends in «…» is given whole: a title around it where it is shortened on purpose, or it is the
+   *  value an ion-select shows. Never what must show whole there, a table's text its column shows whole, nor the bar's
+   *  title beside buttons with words. */
   const readable = (node: Text, text: string, rects: DOMRect[]): boolean => {
     if ((whole && node.parentElement?.closest(whole)) || tableShows(node, rects) || besideWords(node)) return false;
+    const byTitle = !!node.parentElement?.closest(`${titled}, tr > [data-column]`);
     for (let el = above(node); el; el = above(el)) {
-      if (words(el.getAttribute('title') ?? '').includes(text)) return true;
+      if (byTitle && words(el.getAttribute('title') ?? '').includes(text)) return true;
       const part = el.getAttribute('part') ?? '';
       const root = el.getRootNode();
       if (/\b(text|placeholder)\b/.test(part) && root instanceof ShadowRoot && root.host.localName === 'ion-select') return true;
@@ -413,12 +419,18 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     const text = picker.querySelector('.ep-picker-field__popover--time') ? widestTime : widestDay;
     if (pen.measureText(text).width > roomOf(field) + 1) note({ kind: 'cut', box: `${pathOf(field)} in ${picker.querySelector('ion-input')?.getAttribute('data-testid')}`, text });
   };
+  /** Whether `field` is drawn as text, with no box of its own nor Ionic's: a title edited in place. */
+  const drawnAsText = (field: Element): boolean => {
+    const cs = style(field);
+    const bare = [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth].every((px) => parseFloat(px) === 0);
+    return bare && cs.backgroundColor === 'rgba(0, 0, 0, 0)' && !field.closest('ion-input, ion-textarea, ion-searchbar');
+  };
   const measureValue = (field: HTMLInputElement | HTMLTextAreaElement): void => {
     const picker = field.closest('.ep-picker-field');
     if (picker && field instanceof HTMLInputElement) return measureMoment(field, picker);
     if (!field.value || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     if (field.scrollWidth <= field.clientWidth + 2 && field.scrollHeight <= field.clientHeight + 2) return;
-    const kind = whole && field.closest(whole) ? 'cut' : pickerCut(field);
+    const kind = (whole && field.closest(whole)) || drawnAsText(field) ? 'cut' : pickerCut(field);
     if (kind) note({ kind, box: pathOf(field), text: words(field.value) });
   };
   const walk = (root: Node): void => {

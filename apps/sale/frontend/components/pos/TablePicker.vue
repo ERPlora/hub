@@ -450,9 +450,7 @@ ion-modal.pos-sheet .pos-table-tile__number,
 ion-modal.pos-sheet .pos-table-tile__zone,
 ion-modal.pos-sheet .pos-table-tile__pax {
   max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 ion-modal.pos-sheet .pos-table-tile__number {
   font-size: 1.05rem;
@@ -474,25 +472,25 @@ ion-modal.pos-sheet .pos-table-tile__status {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* The reservation: the name shrinks with an ellipsis, the time never does. */
+/* The reservation: the name whole, over the lines it asks for, and the time beside it or under it. */
 ion-modal.pos-sheet .pos-table-tile__hold {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 0.2em;
+  gap: 0 0.2em;
   max-width: 100%;
   min-width: 0;
   font-size: 0.65rem;
   font-weight: 600;
   color: var(--ep-warning-text);
-  white-space: nowrap;
 }
 ion-modal.pos-sheet .pos-table-tile__holder {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 ion-modal.pos-sheet .pos-table-tile__time {
   flex: none;
+  white-space: nowrap;
 }
 ion-modal.pos-sheet .pos-table-tile__time::before {
   content: '· ';

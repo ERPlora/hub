@@ -153,6 +153,11 @@ export interface BalanceBreakdown {
   suppliers: { id: string; name: string; amount: number | null; count: number }[];
 }
 
+/** Where some expenses are in their reading: `null` once one no longer exists. */
+export interface ExpenseStatuses {
+  rows: { id: string; status: ExpenseStatus | null }[];
+}
+
 /** What is owed to suppliers today, of any date: it does not depend on the balance's period. */
 export interface Payable {
   payable: number | null;
@@ -165,6 +170,7 @@ declare module '@erplora/ui/sdk' {
     'expense.expense.list': { input: ExpenseListInput; output: ExpensePage };
     'expense.expense.totals': { input: ExpenseFiltersInput; output: ExpenseTotals };
     'expense.expense.get': { input: { id: string }; output: ExpenseDetail };
+    'expense.expense.statuses': { input: { ids: string[] }; output: ExpenseStatuses };
     'expense.expense.file': {
       input: { id: string; inline?: boolean };
       output: { name: string; content_type: string; size: number; preview: PreviewKind; key: string };

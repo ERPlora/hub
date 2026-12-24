@@ -198,7 +198,8 @@
         "type": "Tipo",
         "amount": "Importe",
         "method": "Método",
-        "concept": "Concepto"
+        "concept": "Concepto",
+        "who": "Quién"
       }
     },
     "counts": {
