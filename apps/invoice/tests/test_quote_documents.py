@@ -4,6 +4,7 @@ whoever receives it does. It calls itself a quote, says its validity and its mon
 import dataclasses
 
 import pytest
+from django.utils.html import strip_tags
 from live.errors import NotFound, OperationError, PermissionDenied
 from live import pdf
 
@@ -87,6 +88,65 @@ def test_without_an_issuer_the_business_goes_by_its_name(db):
     assert not Issuer.objects.exists()
 
     assert "Bar Manolo" in on_paper(downloaded(quote))
+
+
+LEMA = {
+    "company_name": "Reformas Lema SL",
+    "tax_id": "B76543214",
+    "address": "Calle Mar 2",
+    "postal_code": "15001",
+    "city": "A Coruña",
+    "country": "ES",
+}
+
+
+def billed_to(quote, language_: str = "en") -> list[str]:
+    """What the page of ``quote`` says in its customer's box, a text per line."""
+    html = run("invoice.quote.page", {"number": quote.number}, ctx_for(language=language_)).html
+    box = html.partition('<div class="bill-to">')[2].partition('<table class="lines">')[0]
+    return [line.strip() for line in strip_tags(box).splitlines() if line.strip()]
+
+
+@pytest.mark.parametrize(
+    ("language_", "said"),
+    [
+        (
+            "en",
+            ["Customer", "Reformas Lema SL", "Attention of: Eva", "Calle Mar 2, 15001 A Coruña, Spain", "Tax ID: B76543214"],
+        ),
+        (
+            "es",
+            ["Cliente", "Reformas Lema SL", "A la atención de: Eva", "Calle Mar 2, 15001 A Coruña, España", "NIF: B76543214"],
+        ),
+    ],
+)
+def test_a_customer_with_a_card_goes_with_its_address_and_its_tax_id(issuer, customer, language_, said):
+    quote = make_quote(customer_name="", customer_id=str(customer(**LEMA).id), customer_contact="Eva")
+
+    assert billed_to(quote, language_) == said
+    paper = on_paper(downloaded(quote, ctx_for(language=language_)))
+    assert said[-2] in paper and said[-1] in paper
+
+
+def test_a_customer_whose_card_has_no_tax_details_goes_by_its_name(issuer, customer):
+    quote = make_quote(customer_name="", customer_id=str(customer("Ana López").id))
+
+    assert billed_to(quote) == ["Customer", "Ana López"]
+
+
+def test_a_customer_typed_without_a_card_goes_by_its_name(issuer, customer):
+    customer("Reformas Lema", tax_id="B76543214")
+
+    assert billed_to(make_quote()) == ["Customer", "Reformas Lema"]
+
+
+def test_a_deleted_card_leaves_the_quote_only_its_name(issuer, customer):
+    card = customer(**LEMA)
+    quote = make_quote(customer_name="", customer_id=str(card.id))
+
+    run("customer.customer.delete", {"id": str(card.id)})
+
+    assert billed_to(quote) == ["Customer", "Reformas Lema SL"]
 
 
 def test_it_changes_nothing_of_the_quote(issuer):
