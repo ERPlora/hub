@@ -2341,15 +2341,15 @@ to change the PIN." and the minutes they have to wait. The notice goes as soon a
 Involved: BASE-F54
 
 ### BASE-F66 Choose how many digits the business's PIN has
-<!-- from WORKBOOK.md sha256:8161b885e2e4 -->
+<!-- from WORKBOOK.md sha256:84b0970697e2 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
 Steps:
   1. With the PIN pad on, under "PIN digits" they choose "4 digits" or "6 digits".
-  2. It is saved at once. Below: "Everyone types the same number of digits, which is what lets the keypad enter
-     at the last one instead of asking you to confirm. The PINs in use keep working until their owner changes
-     them.".
+  2. It is saved at once. Below: "Each person types as many digits as their PIN has, so the keypad enters at the
+     last one instead of asking you to confirm. New PINs take this length; the PINs in use keep theirs until their
+     owner changes them.".
   3. From then on, the screen where each person creates their PIN and **My profile** ask for that length for a new
      PIN. Whoever already has a PIN keeps typing it with its digits until they change it: their keypad, on
      **Access**, on **Switch user** and when approving something with their PIN, has as many circles as their PIN.

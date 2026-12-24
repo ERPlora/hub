@@ -2255,9 +2255,9 @@ Actor: propietario, administrador
 Pantalla: Ajustes · General
 Pasos:
   1. Con el pinpad encendido, bajo «Dígitos del PIN» elige «4 dígitos» o «6 dígitos».
-  2. Se guarda al momento. Debajo: «Todo el mundo teclea el mismo número de dígitos, que es lo que permite que el
-     teclado entre al último en vez de pedirte confirmar. Los PIN que ya se usan siguen funcionando hasta que su
-     dueño los cambie.».
+  2. Se guarda al momento. Debajo: «Cada persona teclea tantos dígitos como tiene su PIN, así que el teclado entra al
+     último en vez de pedirte confirmar. Los PIN nuevos tienen esta longitud; los que ya se usan conservan la suya
+     hasta que su dueño los cambie.».
   3. Desde ese momento, la pantalla donde cada persona crea su PIN y **Mi perfil** piden esa longitud para un PIN
      nuevo. Quien ya tiene PIN lo sigue tecleando con sus dígitos hasta que lo cambie: su teclado, en **Acceso**, en
      **Cambiar de usuario** y al aprobar algo con su PIN, tiene tantos círculos como su PIN.
