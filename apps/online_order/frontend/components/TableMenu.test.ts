@@ -8,6 +8,7 @@ import { ApiError } from '@erplora/ui/sdk';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { h } from 'vue';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { addDish, type Answer, CODE, MENU, type MenuPage, OPTIONS, SENT, setup, setupWithSlots } from '../__tests__/menu-page';
 import { click, ionValue, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
@@ -216,7 +217,7 @@ describe('TableMenu: the order', () => {
     const s = await setup(MENU, required);
     await click(s.inDoc('oo-menu-dish-p1'));
     await settle();
-    expect(disabled(s.inDoc('oo-menu-sheet-submit'))).toBe(true);
+    expect(await markedOnPress(s.inDoc('oo-menu-sheet-submit'))).toEqual(['Choose your options in “Sauces” to add it.']);
     await ionValue(s.inDoc('oo-pick-check-o2'), true);
     expect(disabled(s.inDoc('oo-menu-sheet-submit'))).toBe(false);
   });
@@ -244,7 +245,7 @@ describe('TableMenu: the order', () => {
   it('adds a set menu with a dish of each course', async () => {
     const s = await setup();
     await click(s.inDoc('oo-menu-combo-m1'));
-    expect(disabled(s.inDoc('oo-menu-sheet-submit'))).toBe(true);
+    expect(await markedOnPress(s.inDoc('oo-menu-sheet-submit'))).toEqual(['Choose your options in “Mains” to add it.']);
     await ionValue(s.inDoc('oo-pick-check-c1'), true);
     await click(s.inDoc('oo-menu-sheet-submit'));
     expect(words(s.inDoc('oo-order-view')!)).toBe('View order (1) · €15.50');

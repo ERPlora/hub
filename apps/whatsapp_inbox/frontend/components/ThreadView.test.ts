@@ -4,7 +4,7 @@
 // load, opened there), internal notes in their own colour with
 // «Delete note» for whoever may; «View earlier», «No messages yet.», «Loading…» and the error.
 import type { SessionMe } from '@erplora/ui/shell';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { click, EMPLOYEE, mountInbox } from '../__tests__/mount-inbox';
 import type { MessageOut } from '../operations/messages';
@@ -402,5 +402,72 @@ describe('ThreadView', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ messages: [message({ direction: 'outbound', origin: 'hub', status: 'delivered' })] }, 'es');
     expect(s.find('whatsapp-inbox-message-status').text()).toBe('Entregado');
+  });
+});
+
+describe('ThreadView: where it is looked at (WHATSAPP_INBOX-F05)', () => {
+  const rows = (count: number) =>
+    Array.from({ length: count }, (_, i) => message({ id: `m${i}`, wa_message_id: `wamid.${i}`, sent_at: new Date(NOW.getTime() - (60 - i) * 60_000).toISOString() }));
+
+  /** A thread of `count` messages in a box of 300 px; `grow` makes it `px` tall and tells it, as a photo that loads. */
+  async function looked(count: number) {
+    let height = 0;
+    let told: (() => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly callback: () => void) {}
+        observe() {
+          told.push(this.callback);
+        }
+        disconnect() {
+          told = told.filter((callback) => callback !== this.callback);
+        }
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
+    height = 1000;
+    const s = await setup({ messages: rows(count) });
+    const box = s.find('whatsapp-inbox-thread').element as HTMLElement;
+    const grow = (px: number) => {
+      height = px;
+      told.forEach((tell) => tell());
+    };
+    const goUpTo = (top: number) => {
+      box.scrollTop = top;
+      box.dispatchEvent(new Event('scroll'));
+    };
+    return { ...s, box, grow, goUpTo };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('opens at the last message, also when its messages were there from the start (its link)', async () => {
+    expect((await looked(15)).box.scrollTop).toBe(1000);
+  });
+
+  it('stays at the last message while a photo loads and pushes it down', async () => {
+    const s = await looked(15);
+    s.grow(1400);
+    expect(s.box.scrollTop).toBe(1400);
+  });
+
+  it('leaves whoever went up to read where they are', async () => {
+    const s = await looked(15);
+    s.goUpTo(200);
+    s.grow(1400);
+    expect(s.box.scrollTop).toBe(200);
+  });
+
+  it('what the business just wrote is shown, wherever the person was reading', async () => {
+    const s = await looked(15);
+    s.goUpTo(200);
+    (s.wrapper.vm as unknown as { stick: () => void }).stick();
+    s.grow(1100);
+    expect(s.box.scrollTop).toBe(1100);
   });
 });

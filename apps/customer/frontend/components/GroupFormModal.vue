@@ -4,7 +4,7 @@
 // not active is no longer offered on the cards, which keep it). Saved: «Group created» / «Group
 // updated» and it closes; the live table paints the change. A name taken by another active group is
 // said under «Name»; anything else on top of the form.
-import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
+import { DecimalInput, FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonCheckbox, IonInput } from '@ionic/vue';
@@ -83,7 +83,7 @@ const canDismiss = useUnsavedFormOnOpen('customer-group-form', () => ({ name: na
     :title="title"
     :pending="pending"
     :error="error"
-    :submit-disabled="!name.trim()"
+    :missing="missingOf({ name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

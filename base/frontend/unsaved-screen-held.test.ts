@@ -18,7 +18,7 @@ const SAVE = /<SettingsFormFooter\b|\bt\(\s*['"]([\w.]*\.save)['"]/g;
 const LOSES_NOTHING: Record<string, string> = {
   'reports.notebook.save': 'it keeps the notebook as a report: a notebook not kept stays the person’s own until they start another',
 };
-const WINDOW = /<(FormModal|ion-modal|IonModal)(?=[\s/>])[\s\S]*?<\/\1>/g;
+const WINDOW = /<(FormModal|ion-modal|IonModal)(?=[\s/>])[\s\S]*?<\/\1>|<NameModal\s[\s\S]*?\/>/g;
 const HOLDERS = new Set(['useUnsavedScreen', 'useSettingsForm']);
 
 const holds = (text: string, name: string): boolean =>
@@ -56,6 +56,7 @@ describe('guardrail: every screen with a «Save» of its own asks before it is l
     expect(unheldSaves(component('const s = useSettingsForm<A, B, C>(data, command, options);', SAVE_BUTTON), 'Form.vue')).toEqual([]);
     expect(unheldSaves(component('', '  <FormModal v-model:open="open">', SAVE_BUTTON, '  </FormModal>'), 'Window.vue')).toEqual([]);
     expect(unheldSaves(component('', '  <ion-modal :is-open="open">', SAVE_BUTTON, '  </ion-modal>'), 'Sheet.vue')).toEqual([]);
+    expect(unheldSaves(component('', '  <NameModal', "    :submit-label=\"t('base.files.save')\"", '  />'), 'Name.vue')).toEqual([]);
     expect(unheldSaves(component('', "  <ion-button>{{ $t('combo.saved') }}</ion-button>"), 'Saved.vue')).toEqual([]);
     expect(unheldSaves("const label = t('tax.settings.save');", 'labels.ts')).toEqual([]);
     expect(unheldSaves(component('', "  <TopbarButton :label=\"t('reports.notebook.save')\" />"), 'Kept.vue')).toEqual([]);

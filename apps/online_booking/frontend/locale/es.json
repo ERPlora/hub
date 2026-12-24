@@ -131,7 +131,14 @@
       "noCancel": "Ya no se puede cancelar online.",
       "again": "Reservar otra",
       "policy": "Política de cancelación",
-      "minutes": "{n} min"
+      "minutes": "{n} min",
+      "missing": {
+        "service": "Elige un servicio.",
+        "time": "Elige un día y una hora libre.",
+        "name": "Escribe tu nombre.",
+        "phone": "Escribe tu móvil.",
+        "email": "Escribe tu email."
+      }
     },
     "door": {
       "title": "Reserva online",

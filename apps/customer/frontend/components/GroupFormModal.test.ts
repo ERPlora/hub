@@ -3,6 +3,7 @@
 // by another active group is said under «Name».
 import { toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval, CANCELLED } from '../__tests__/approval-dialog';
@@ -42,13 +43,13 @@ async function setup(group: GroupRow | null = null, locale: 'en' | 'es' = 'en') 
 }
 
 describe('GroupFormModal', () => {
-  it('«New group»: name, description, color and order; no «Active»; «Save» waits for a name', async () => {
+  it('«New group»: name, description, color and order; no «Active»; «Save» marks a missing name', async () => {
     const s = await setup();
     expect(document.querySelector('[data-testid="customer-group-form"]')?.getAttribute('aria-label')).toBe('New group');
     for (const id of ['name', 'description', 'color', 'order']) expect(s.el(`customer-group-form-${id}`), id).not.toBeNull();
     expect(s.el('customer-group-form-active')).toBeNull();
     expect(s.el('customer-group-form-color').value).toBe('primary');
-    expect(s.el('customer-group-form-submit').disabled).toBe(true);
+    expect(await markedOnPress(s.el('customer-group-form-submit'))).toEqual(['name']);
   });
 
   it('an order typed with a comma («1,5») is sent as typed, for the server to refuse under it, never as 0', async () => {

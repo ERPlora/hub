@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { click, ionValue, mountTable, settle } from '../__tests__/mount-table';
 import { tableRow, zoneRow } from '../__tests__/tables';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import AddModal from './AddModal.vue';
 
 type Control = HTMLElement & { placeholder?: string; disabled?: boolean; errorText?: string };
@@ -22,7 +23,7 @@ describe('AddModal', () => {
   it('adds a zone, which becomes the chosen one', async () => {
     const a = await add(null, { '/api/table/zones': [201, zoneRow({ id: 'z7', name: 'Terrace' })] });
     expect(a.inDoc('table-add')?.getAttribute('aria-label')).toBe('Add');
-    expect(a.field('zone-submit').disabled).toBe(true);
+    expect(await markedOnPress(a.field('zone-submit'))).toEqual(['name']);
     await ionValue(a.field('zone-name'), 'Terrace', 'ionInput');
     await click(a.field('zone-submit'));
     expect(a.sent().map((call) => [call.path, call.body])).toEqual([['/api/table/zones', { name: 'Terrace' }]]);
@@ -30,9 +31,9 @@ describe('AddModal', () => {
     expect(a.closed()).toBe(true);
   });
 
-  it('adds a table to the chosen zone, numbered by the server when left empty, and is off without a zone', async () => {
+  it('adds a table to the chosen zone, numbered by the server when left empty, and says so without a zone', async () => {
     const off = await add(null);
-    expect(off.field('table-submit').disabled).toBe(true);
+    expect(await markedOnPress(off.field('table-submit'))).toEqual(['name']);
     const a = await add('z1', { '/api/table/tables': [201, tableRow()] });
     expect(a.field('table-number').placeholder).toBe('Auto-numbered');
     await click(a.field('table-submit'));

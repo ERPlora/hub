@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { BOOKED, fillChoices, READS, setup, type Control } from '../__tests__/appointment-form';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { click, ionValue, settle } from '../__tests__/mount-appointment';
 
 describe('AppointmentFormModal: a new customer without leaving the agenda (CUSTOMER-F25)', () => {
@@ -85,7 +86,7 @@ describe('AppointmentFormModal: a new customer without leaving the agenda (CUSTO
     const typed = (id: string) => (s.inDoc(id) as Control).value;
     expect([typed('customer-search-quick-name'), typed('customer-search-quick-phone')]).toEqual(['Marta Ruiz', '600 999 888']);
     expectChoicesKept(s);
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['customer']);
 
     s.answerBy({
       ...READS,
