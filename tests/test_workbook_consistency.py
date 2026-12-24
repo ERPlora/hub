@@ -349,6 +349,46 @@ def test_a_flow_written_for_who_maintains_the_module_is_not_read(tree):
     assert "THING-F08" not in {flow for _file, _kind, flow, _other in problems(tree)}
 
 
+#: A heading as Python-Markdown, which paints the public documentation of an app, reads it: unlike CommonMark it needs
+#: no space after the ``#``, so a paragraph wrapped right before ``#RRGGBB`` turns its second half into a title.
+UNSPACED_HEADING = re.compile(r"^#[^#\s]")
+
+
+def unspaced_headings(root: Path) -> list[str]:
+    """Each line of a WORKBOOK, in either language and outside code blocks, that starts with ``#`` and no space."""
+    return [
+        f"{_file(root, path)}:{number}: {line}"
+        for book in workbooks(root)
+        for path in (book, book.with_name(WORKBOOK_EN))
+        for number, line in prose_lines(path.read_text(encoding="utf-8"))
+        if UNSPACED_HEADING.match(line)
+    ]
+
+
+def test_a_paragraph_wrapped_right_before_a_hash_is_a_title_to_fix(tmp_path):
+    write(
+        tmp_path,
+        THING,
+        SPANISH + "Color (opcional,\n#RRGGBB). Acción de fila **Abrir**.\n",
+        ENGLISH + "Color (optional,\n#RRGGBB). Row action **Open**.\n",
+    )
+    assert unspaced_headings(tmp_path) == [
+        f"{THING}/{WORKBOOK}:{SPANISH.count(chr(10)) + 2}: #RRGGBB). Acción de fila **Abrir**.",
+        f"{THING}/{WORKBOOK_EN}:{ENGLISH.count(chr(10)) + 2}: #RRGGBB). Row action **Open**.",
+    ]
+
+
+def test_a_spaced_heading_and_a_comment_in_a_code_block_are_not_titles_to_fix(tmp_path):
+    extra = "\n### Notas\n\n```bash\n#!/bin/sh\n#comment\n```\n"
+    write(tmp_path, THING, SPANISH + extra, ENGLISH + extra)
+    assert unspaced_headings(tmp_path) == []
+
+
+def test_no_workbook_of_the_hub_starts_a_line_with_an_unspaced_hash():
+    found = unspaced_headings(REPO)
+    assert found == [], "\n".join(found)
+
+
 def test_every_workbook_of_the_hub_agrees_with_itself():
     found = {path.resolve() for path in workbooks(REPO)}
     expected = {Path(config.path).resolve() / WORKBOOK for config in workbook_configs()}
