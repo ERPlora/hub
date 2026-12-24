@@ -1482,8 +1482,8 @@ de caja, reservas y citas, fichajes, comandas, tareas hechas, ejecuciones), las 
 fiscales, los ajustes de cada app (como los medios de pago de Ventas) ni lo ligado a algo de fuera del negocio (WhatsApp, impresoras, códigos QR ya impresos,
 secretos). Cargado en otro negocio, o en este mismo (BASE-F30), devuelve lo que lleva tal como era. En el
 negocio no se guarda nada.
-Si falla: «La exportación falló:» con el motivo; sin nombre, «Escribe un nombre para el archivo.» y no se puede
-exportar. Quien no administra el negocio lee «Solo un administrador puede exportar el negocio.». El administrador
+Si falla: «La exportación falló:» con el motivo; sin nombre, «Escribe un nombre para el archivo.», y sin ninguna
+app marcada, al pulsar «Exportar», «Elige al menos una app.»: no se exporta nada. Quien no administra el negocio lee «Solo un administrador puede exportar el negocio.». El administrador
 exporta igual que el propietario: lo que es solo del propietario son las copias completas que ERPlora guarda antes de
 restablecer.
 Implicados: BASE-F112 (dentro de la app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
@@ -2718,7 +2718,7 @@ Pasos:
      al aceptarla queda creado igual.
 Entra: el rol del que parte, el nombre (hasta 80 letras) y, si se quiere, la descripción.
 Sale: el rol propio del negocio. Evento `base.role.created`. No sale del negocio: erplora.com no lo conoce.
-Si falla: sin nombre, «Crear rol» no se puede pulsar (el asistente y la API: «Ponle nombre al rol.»); con el nombre de otro rol propio, sin contar mayúsculas, «Ya hay un rol
+Si falla: sin nombre, «Crear rol» marca el campo y no crea nada (el asistente y la API: «Ponle nombre al rol.»); con el nombre de otro rol propio, sin contar mayúsculas, «Ya hay un rol
 con ese nombre. Elige otro.»; un rol que no está, «Este rol no existe en este negocio.». Nadie da lo que no tiene: si
 el rol del que parte permite algo que quien lo crea no puede hacer, o deja «Con aprobación» algo a lo que su propio rol
 le dice «No», «Un rol no puede permitir más de lo que puedes hacer tú.» y no se crea. Lo que se rechaza se dice en
@@ -2943,7 +2943,7 @@ Pasos:
 Entra: el nombre, el ritmo y lo que puede hacer.
 Sale: la llave, de la que el negocio solo guarda lo que permite reconocerla, y quién la creó, que pone su techo
 (BASE-F125). Evento `base.api_key.created`.
-Si falla: sin nombre o sin ninguna casilla marcada, «Crear key» no se puede pulsar; sin ninguna app en la que dar
+Si falla: sin nombre o sin ninguna casilla marcada, «Crear key» no crea nada y dice qué falta; sin ninguna app en la que dar
 nada, «No hay ninguna app a la que puedas dar acceso.». «No se pudo crear la API key.», «Elige al menos una app y qué
 puede hacer la key en ella.», «Esa app no publica lo que la key haría en ella.», «Una key no puede hacer más de lo que
 puedes hacer tú.» o «No se pudo copiar al portapapeles.».
@@ -5931,7 +5931,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con el nombre de la app dueña delante (`table.SettingsOut`, `base.DeviceOut`; un paquete ajeno, con el suyo:
   `pydantic.JsonValue`), puesto en un solo sitio, `config/openapi.py`: así dos apps con un esquema del mismo nombre
   no se pisan y cada ruta enseña el suyo; `tests/test_guardrails_openapi_schema_names.py` cae si dos clases acaban
-  con el mismo nombre o un nombre llega con dos cuerpos distintos. El ajuste es
+  con el mismo nombre o un nombre llega con dos cuerpos distintos. Cada llamada se describe con la `description` de su
+  ruta en `api.py` y, si no trae, con la de `ai=`: una operación cuyo `ai=` da instrucciones al asistente lleva la
+  suya en la ruta (`tests/test_guardrails_api_descriptions.py`). El ajuste es
   `base.models.api_keys.ApiSettings` (`base.api_doc.settings`, `base.api_doc.settings_update`). Sin Swagger UI: producción
   aplica Trusted Types; la página propia la lee y la descarga. La entrada «API» del menú lateral sale con el ajuste
   (`useApiDocsShown` de `base/frontend/lib/sidebar.ts`, que se suscribe a `base.api_doc.settings` solo con sesión).

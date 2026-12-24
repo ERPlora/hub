@@ -6,7 +6,7 @@
 // editing, «Save» with only what changed. The station is saved first and then what it receives, so a station switched
 // off in the same window refuses what is new. A refusal shows in the dialog and what was typed stays; one of what a
 // new station receives leaves the window editing the station just created.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -186,7 +186,7 @@ async function save(): Promise<void> {
     :submit-label="current ? t('kitchen.stations.form.save') : t('kitchen.stations.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!form.name.trim()"
+    :missing="missingOf({ name: form.name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

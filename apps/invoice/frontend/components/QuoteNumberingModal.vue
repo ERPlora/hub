@@ -3,7 +3,7 @@
 // (`invoice.quote_numbering.get`, live), the format chosen as an invoice series' is, and the number the next quote will carry.
 // Save stays grey until something changes; it runs `invoice.quote_numbering.update`, which numbers the quotes made
 // from now on, says the next number and closes. A refusal stays in the window, under its field when it is one.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
@@ -41,11 +41,10 @@ const kept = () => [numbering.data.value?.prefix ?? '', numbering.data.value?.fo
 const written = () => [prefix.value.trim(), format.value.trim()];
 const canDismiss = useUnsavedForm('quote-numbering', written, kept);
 const changed = computed(() => JSON.stringify(written()) !== JSON.stringify(kept()));
-const ready = computed(() => !!numbering.data.value && changed.value && prefix.value.trim() !== '');
 const error = computed(() => refusal(command.error.value, t('invoice.quotes.numbering.failed')));
 
 async function save(): Promise<void> {
-  if (!ready.value || command.pending.value) return;
+  if (command.pending.value) return;
   let saved;
   try {
     saved = await command.run({ prefix: prefix.value.trim(), format: format.value.trim() });
@@ -67,7 +66,8 @@ async function save(): Promise<void> {
     :cancel-label="$t('invoice.cancel')"
     :pending="command.pending.value"
     :error="error"
-    :submit-disabled="!ready"
+    :missing="missingOf({ prefix })"
+    :submit-disabled="!changed"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

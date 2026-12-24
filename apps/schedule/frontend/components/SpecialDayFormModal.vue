@@ -5,7 +5,7 @@
 // «Edit · {name}» with «Save» (`schedule.special_day.update`). «Add day» waits for a date and a name. A
 // line half filled is said in the form; the server's refusal goes under its field and what was typed
 // stays.
-import { DateField, FormModal, type FormModalError } from '@erplora/ui/components';
+import { DateField, FormModal, type FormModalError, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -43,7 +43,6 @@ const error = computed(() => (editing.value ? update.error.value : creation.erro
 const title = computed(() =>
   props.specialDay ? t('schedule.specialDays.form.titleEdit', { name: props.specialDay.name }) : t('schedule.specialDays.form.titleNew'),
 );
-const complete = computed(() => date.value !== '' && name.value.trim() !== '');
 
 watch(
   () => [open.value, props.specialDay?.id] as const,
@@ -67,7 +66,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 async function save(): Promise<void> {
-  if (!complete.value) return;
   const intervals = payloadOf(closed.value, rows.value);
   incomplete.value = judged({ intervals: intervals === null ? t('schedule.intervals.incomplete') : undefined });
   if (intervals === null) return;
@@ -104,7 +102,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :phone-layout="specialDay ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="editing ? $t('schedule.save') : $t('schedule.specialDays.form.submit')"
-    :submit-disabled="!complete"
+    :missing="missingOf({ date, name })"
     :pending="pending"
     :error="incomplete ?? error"
     @submit="save"

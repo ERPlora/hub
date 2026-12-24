@@ -4,7 +4,7 @@
 // editor when open — and «Add override»; a row opens «Edit · {reason}» with «Save»
 // (`schedule.override.update`). It waits for both dates and a reason. The server's refusal goes under
 // its field (another override in those dates under From, an end before the start under To).
-import { DateField, FormModal, type FormModalError } from '@erplora/ui/components';
+import { DateField, FormModal, type FormModalError, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -41,7 +41,6 @@ const error = computed(() => (editing.value ? update.error.value : creation.erro
 const title = computed(() =>
   props.override ? t('schedule.overrides.form.titleEdit', { name: props.override.reason }) : t('schedule.overrides.form.titleNew'),
 );
-const complete = computed(() => startDate.value !== '' && endDate.value !== '' && reason.value.trim() !== '');
 
 watch(
   () => [open.value, props.override?.id] as const,
@@ -64,7 +63,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 async function save(): Promise<void> {
-  if (!complete.value) return;
   const intervals = payloadOf(closed.value, rows.value);
   incomplete.value = judged({ intervals: intervals === null ? t('schedule.intervals.incomplete') : undefined });
   if (intervals === null) return;
@@ -94,7 +92,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :phone-layout="override ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="editing ? $t('schedule.save') : $t('schedule.overrides.form.submit')"
-    :submit-disabled="!complete"
+    :missing="missingOf({ start_date: startDate, end_date: endDate, reason })"
     :pending="pending"
     :error="incomplete ?? error"
     :ranges="[['start_date', 'end_date']]"

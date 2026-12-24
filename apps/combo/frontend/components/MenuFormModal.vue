@@ -8,7 +8,7 @@
 // like an item's): a library image or a photo of its own, sent once the menu is saved (`set_image`, `upload_image`,
 // «Uploading photo…»); if the menu saved and the photo did not, the dialog says so with «Retry» (only the photo goes
 // again) and the menu keeps the photo it had.
-import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -180,7 +180,8 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="photo.uploading.value ? $t('base.imageField.uploading') : $t('combo.save')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!money || !form.name.trim() || !!photo.failure.value"
+    :missing="missingOf({ name: form.name })"
+    :submit-disabled="!money || !!photo.failure.value"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

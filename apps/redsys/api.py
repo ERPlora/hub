@@ -17,7 +17,13 @@ async def settings_get(request):
     return await run_operation(request, queries.settings.get_settings)
 
 
-@bind(router, "redsys.settings.update", "/redsys/settings")
+@bind(
+    router, "redsys.settings.update", "/redsys/settings",
+    description="Changes the Redsys settings, the bank's online terminal customers pay their table's check with: the "
+    "merchant code, the terminal, the test or live environment, and whether customers pay their check by card from "
+    "their table's page. Only what is sent changes. The secret key is not among them: it is typed in Redsys › "
+    "Settings.",
+)
 async def settings_update(request, data: SettingsIn):
     return await run_operation(request, services.settings.update_settings, data)
 
@@ -47,7 +53,13 @@ async def payment_count_to_print(request):
     return await run_operation(request, queries.listing.count_to_print)
 
 
-@bind(router, "redsys.payment.print_receipt", "/redsys/payments/print_receipt")
+@bind(
+    router, "redsys.payment.print_receipt", "/redsys/payments/print_receipt",
+    description="Prints the receipt of an online payment from a table's QR, by its id from redsys.payment.list, on "
+    "the business's receipt device: the original while it is still pending, a duplicate after. Without a receipt "
+    "device, or with its fiscal document still pending, it fails with the reason and nothing is queued. "
+    "waits_for_device tells whether it waits in the queue for a device to print it. It creates no fiscal document.",
+)
 async def payment_print_receipt(request, data: PrintIn):
     return await run_operation(request, services.receipts.print_receipt, data)
 
@@ -72,7 +84,13 @@ async def refund_count_pending(request):
     return await run_operation(request, queries.refunds.count_pending)
 
 
-@bind(router, "redsys.refund.retry", "/redsys/refunds/retry")
+@bind(
+    router, "redsys.refund.retry", "/redsys/refunds/retry",
+    description="Asks Redsys again, once, for one refund of an online payment that Redsys refused or did not answer, "
+    "by its id from the refunds of redsys.payment.get. When Redsys did not answer, the first request may have reached "
+    "it: the money goes back twice if it was already made, which Redsys's portal shows. A refund made or on its way is "
+    "refused.",
+)
 async def refund_retry(request, data: SettleIn):
     return await run_operation(request, services.refund_decisions.retry, data)
 

@@ -4,6 +4,7 @@
 // reason under its field (a phone that is not one of its country: F11).
 import { toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { defineComponent, h, ref } from 'vue';
 
 import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
@@ -45,16 +46,14 @@ afterEach(() => {
 });
 
 describe('CustomerCreateModal', () => {
-  it('opens «New customer» with the card form; «Save» waits for a name', async () => {
+  it('opens «New customer» with the card form; «Save» marks a missing name', async () => {
     const s = await setup();
     expect(document.querySelector('[data-testid="customer-create"]')?.getAttribute('aria-label')).toBe('New customer');
     expect(s.el('customer-form-name')).not.toBeNull();
     expect(s.el('customer-form-more')).not.toBeNull();
-    expect(s.el('customer-create-submit')!.disabled).toBe(true);
-    await s.type('customer-form-name', 'Ana');
-    expect(s.el('customer-create-submit')!.disabled).toBe(false);
+    expect(await markedOnPress(s.el('customer-create-submit'))).toEqual(['name']);
     await s.type('customer-form-name', '   ');
-    expect(s.el('customer-create-submit')!.disabled).toBe(true);
+    expect(await markedOnPress(s.el('customer-create-submit'))).toEqual(['name']);
   });
 
   it('saves the whole card in one call; then closes, says so and hands the card up', async () => {

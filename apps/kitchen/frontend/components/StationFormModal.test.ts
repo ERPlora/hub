@@ -6,6 +6,7 @@
 // shows in the dialog.
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { station } from '../__tests__/kitchen';
@@ -50,7 +51,7 @@ describe('StationFormModal', () => {
     const f = await form(null, { ...ITS_PRINTERS, '/api/kitchen/stations': [201, created] });
     expect(f.inDoc('kitchen-station-form')?.getAttribute('aria-label')).toBe('Add station');
     expect(f.field('name').placeholder).toBe('e.g. Grill');
-    expect(f.field('submit').disabled).toBe(true);
+    expect(await markedOnPress(f.field('submit'))).toEqual(['name']);
     await ionValue(f.field('name'), ' Bar ', 'ionInput');
     await ionValue(f.field('color'), '#1971C2');
     await ionValue(f.field('destination'), 'printer');

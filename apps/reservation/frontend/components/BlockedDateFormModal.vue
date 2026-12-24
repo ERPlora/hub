@@ -2,10 +2,10 @@
 // RESERVATION-F02: «Add blocked date» — the Date (the day on screen first), the Reason and «Whole day»
 // (on); off, From and Until (both included), the old API's window that now has a screen. «Block date».
 // A date already blocked at that time goes on top and under the date.
-import { DateField, FormModal, isoTime, TimeField } from '@erplora/ui/components';
+import { DateField, FormModal, isoTime, missingOf, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -23,8 +23,6 @@ const wholeDay = ref(true);
 const from = ref('');
 const until = ref('');
 const failure = ref<ApiError | null>(null);
-
-const ready = computed(() => !!date.value && (wholeDay.value || (!!from.value && !!until.value)));
 
 watch(
   open,
@@ -69,7 +67,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
     :pending="create.pending.value"
     :error="failure"
     :ranges="[['blocked_from', 'blocked_until'], ['date', 'is_full_day', 'blocked_from']]"
-    :submit-disabled="!ready"
+    :missing="missingOf({ date, blocked_from: wholeDay || from, blocked_until: wholeDay || until })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

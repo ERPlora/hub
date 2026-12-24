@@ -3,13 +3,14 @@
 // base's public door serves): the ticket, her tax details for its full invoice, and that invoice once issued. As in
 // the invoice's own page, the screen shows it in parts that fit a phone and its A4 is only for «Print / PDF». Asking
 // again answers the same invoice, so a reload or a second visit shows it instead of the form.
-import { InlineFeedback, useRefusal } from '@erplora/ui/components';
+import { InlineFeedback, missingOf, useMissingFields, useRefusal } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
 import { useRoute } from 'vue-router';
 
+import { bringMarkedIntoView } from '../../../../base/frontend/lib/marked-in-view';
 import { openPublicDoor } from '../../../../base/frontend/lib/public-door';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../base/frontend/lib/print';
@@ -19,7 +20,7 @@ import InvoiceTotals from '../components/InvoiceTotals.vue';
 import RecipientFields from '../components/RecipientFields.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, type Money, moneyOf } from '../lib/format';
-import { type Recipient, recipientComplete, recipientFrom, recipientPayload } from '../lib/recipient';
+import { type Recipient, recipientFrom, recipientPayload } from '../lib/recipient';
 import { refusal } from '../lib/refusal';
 import type { PublicTicketOut } from '../operations/public';
 
@@ -59,7 +60,6 @@ const invoiceFields = computed(() => {
     { label: t('invoice.detail.fields.customerTaxId'), value: current.customer_tax_id },
   ];
 });
-const canIssue = computed(() => recipientComplete(recipient.value) && !issuing.value);
 /** The ticket's amount in the business's money; a dash if the ticket was charged in another one. */
 const ticketMoney = computed<Money | undefined>(() => {
   const current = ticket.value?.ticket;
@@ -72,7 +72,14 @@ const ticketTotal = computed(() => formatMoney(ticket.value?.ticket.total_amount
 const loadMessage = computed(() => refusal(loadFailure.value, t('invoice.public.loadFailed'))?.message ?? '');
 const canRetry = computed(() => !(loadFailure.value instanceof ApiError && FINAL_REFUSALS.has(loadFailure.value.code)));
 const refused = computed(() => refusal(issueFailure.value, t('invoice.public.issueFailed')));
-const { fieldErrors, showsError, changed } = useRefusal(refused);
+const form = useTemplateRef<HTMLFormElement>('form');
+const toIssue = useMissingFields(
+  () => missingOf({ customer_name: recipient.value.name, customer_tax_id: recipient.value.taxId, customer_address: recipient.value.address }),
+  refused,
+  () => t('invoice.public.fillIn'),
+);
+const { fieldErrors: refusedFields, showsError, changed, sayItAllAgain } = useRefusal(toIssue.refusal);
+const fieldErrors = computed(() => toIssue.stillMissing(refusedFields.value));
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -87,7 +94,11 @@ async function load(): Promise<void> {
 }
 
 async function issue(): Promise<void> {
-  if (!ticket.value || invoice.value || !canIssue.value) return;
+  if (!ticket.value || invoice.value || issuing.value) return;
+  if (toIssue.stops()) {
+    sayItAllAgain();
+    return bringMarkedIntoView(form.value);
+  }
   issuing.value = true;
   issueFailure.value = null;
   try {
@@ -246,6 +257,7 @@ onMounted(load);
       </section>
 
       <form
+        ref="form"
         data-testid="invoice-public-form"
         novalidate
         @submit.prevent="issue"
@@ -259,7 +271,7 @@ onMounted(load);
           :field-errors="fieldErrors"
         />
         <InlineFeedback
-          v-if="refused && showsError"
+          v-if="refused && showsError && !toIssue.stopped.value"
           tone="danger"
           role="alert"
           data-testid="invoice-public-form-error"
@@ -271,7 +283,7 @@ onMounted(load);
           expand="block"
           type="submit"
           data-testid="invoice-public-submit"
-          :disabled="!canIssue"
+          :disabled="issuing"
         >
           <ion-spinner
             v-if="issuing"

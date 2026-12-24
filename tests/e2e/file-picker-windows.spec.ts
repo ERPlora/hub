@@ -97,6 +97,8 @@ async function editProductWithPhoto(page: Page, context: BrowserContext, label: 
   expect((await api(context, A, 'POST', '/inventory/products/image', { id: product.id, image: 'catalog:hospitality/cafe_con_leche' })).status).toBeLessThan(300);
   await productsReady(page);
   await searchProducts(page, product.sku);
+  // The search reaches the address a moment after it is typed, and the tests compare the address from here on.
+  await expect(page).toHaveURL(new RegExp(`search=${product.sku}`));
   await rowAction(page, 'inventory-products', product.id, 'edit');
   const form = dialog(page, 'inventory-product-form');
   await expect(form.locator('[data-testid=inventory-product-image-preview] img')).toBeVisible();

@@ -311,11 +311,11 @@ test('the employee enters on a till, creates their PIN there, and the first devi
   const notice = shown(owner.page).getByTestId('access-notice');
   await expect(notice).toContainText('Session opened on another device');
   await expect(notice.getByTestId('access-upgrade')).toHaveAttribute('href', `${SAAS}/dashboard/store/plans`);
-  // An account without a name shows by the start of its address, on two lines at most however long; and the link closes
+  // An account without a name shows by the start of its address, whole over the lines it asks for; and the link closes
   // the notice's text without a line taller than the rest.
   const faces = shown(owner.page).getByTestId('pin-face');
-  const height = (face: Locator) => face.locator('.pin-door__face-name').evaluate((name) => name.getBoundingClientRect().height);
-  expect(await height(faces.filter({ hasText: 'e2e-access-employee' }))).toBeLessThanOrEqual(2 * (await height(faces.filter({ hasText: 'Ana López' }))));
+  const address = faces.filter({ hasText: 'e2e-access-employee' }).locator('.pin-door__face-name');
+  expect(await address.evaluate((name) => name.scrollHeight <= name.clientHeight && name.scrollWidth <= name.clientWidth), 'the address read whole').toBe(true);
   const gaps = await notice.getByTestId('access-upgrade').evaluate((link) => {
     const range = document.createRange();
     range.selectNodeContents(link.parentElement ?? link);

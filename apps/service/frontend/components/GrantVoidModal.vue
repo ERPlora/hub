@@ -3,7 +3,7 @@
 // much (in the business's currency; a customer whose card is gone, by its reference), that it stays in the list as voided and that
 // the money is refunded in Sales. The Reason is required; Void sends `service.grant.void` and closes.
 // A refusal (used meanwhile, already voided) stays in the dialog.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -63,7 +63,7 @@ async function confirm(): Promise<void> {
     :cancel-label="t('service.cancel')"
     :pending="voiding.pending.value"
     :error="voiding.error.value"
-    :submit-disabled="!reason.trim()"
+    :missing="missingOf({ reason })"
     @submit="confirm"
   >
     <template #default="{ fieldErrors }">
@@ -83,6 +83,7 @@ async function confirm(): Promise<void> {
           auto-grow
           :maxlength="500"
           :error-text="fieldErrors.reason"
+          :class="{ 'ion-invalid': !!fieldErrors.reason, 'ion-touched': !!fieldErrors.reason }"
           @ion-input="reason = String($event.detail.value ?? '')"
         />
       </div>

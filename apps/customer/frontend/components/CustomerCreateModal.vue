@@ -5,7 +5,7 @@
 // paint the new card by themselves. Refused: it stays open with what was typed; a 422 goes under
 // its field (F11: a phone that is not one of its country) until that field is corrected, anything else on top of the
 // form.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { ref, useTemplateRef, watch } from 'vue';
@@ -59,7 +59,7 @@ const canDismiss = useUnsavedFormOnOpen('customer-create', () => form.value, ope
     :title="$t('customer.create.title')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!form.name.trim()"
+    :missing="missingOf({ name: form.name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

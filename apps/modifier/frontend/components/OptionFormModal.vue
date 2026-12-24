@@ -7,7 +7,7 @@
 // dish's again). «Create» / «Save» wait in grey until the business has answered its money (the supplement is read in
 // it; hub#918). A supplement that is not an amount is never sent; the server's refusals (a taken name, too many
 // defaults, an own line worth nothing, an allergen off the list) stay under their field.
-import { type AllergenCode, AllergenSelect, Combo, type ComboOption, DecimalInput, FormModal, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+import { type AllergenCode, AllergenSelect, Combo, type ComboOption, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -174,7 +174,8 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="option ? $t('modifier.options.form.save') : $t('modifier.options.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!money || !form.name.trim()"
+    :missing="missingOf({ name: form.name })"
+    :submit-disabled="!money"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

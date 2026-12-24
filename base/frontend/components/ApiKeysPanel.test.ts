@@ -1,6 +1,7 @@
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { markedOnPress } from '../__tests__/missing';
 import { accessibleName, errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
 import type { ApiAction, ApiKeyList, ApiKeyRow } from '../operations/api_keys';
 import ApiKeysPanel from './ApiKeysPanel.vue';
@@ -65,7 +66,7 @@ async function open(options: Parameters<typeof mountBase>[1] = {}) {
 const byTestId = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
 
 const submit = () => byTestId('api-key-form-submit') as HTMLButtonElement;
-const submitOff = () => submit().hasAttribute('disabled') || submit().getAttribute('disabled') === 'true';
+const NO_BOX = 'Choose at least one app and what the key may do on it.';
 
 /** The box of `action` on `app` (`'*'`: every app), ticked or unticked. */
 async function tick(app: string, action: ApiAction, checked = true): Promise<void> {
@@ -200,20 +201,19 @@ describe('ApiKeysPanel', () => {
 
   it('«New API key» on chosen apps: «Create key» only with a name and a box ticked, and each box gives its own action', async () => {
     const m = await newKeyForm({ onApi: () => Response.json({ key: key({ name: 'Tienda' }), token: TOKEN }) });
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual(['name', NO_BOX]);
     await named('Tienda');
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual([NO_BOX]);
     await tick('reservation', 'create');
     await tick('reservation', 'read');
     await tick('tax', 'read');
-    expect(submitOff()).toBe(false);
     await tick('tax', 'read', false);
     await create();
     expect(posted(m)).toEqual([['/api/keys', { name: 'Tienda', rate_per_minute: 60, scopes: { reservation: ['read', 'create'] } }]]);
   });
 
   it('«Requests per minute» is a text box with the number keyboard: «1,5» stays, marked, and no key is created with 15', async () => {
-    await newKeyForm({ onApi: () => Response.json({ key: key({ name: 'Tienda' }), token: TOKEN }) });
+    const m = await newKeyForm({ onApi: () => Response.json({ key: key({ name: 'Tienda' }), token: TOKEN }) });
     const rate = byTestId('api-key-form-rate') as HTMLElement & { type?: string; inputmode?: string; value?: string };
     expect([rate.type, rate.inputmode]).toEqual(['text', 'numeric']);
     await named('Tienda');
@@ -222,15 +222,17 @@ describe('ApiKeysPanel', () => {
     rate.value = '1,5';
     type(rate, '1,5');
     await flush();
-    expect([rate.value, rate.classList.contains('ion-invalid'), submitOff()]).toEqual(['1,5', true, true]);
+    expect([rate.value, rate.classList.contains('ion-invalid')]).toEqual(['1,5', true]);
+    expect(await markedOnPress(submit())).toEqual(['rate_per_minute']);
+    expect(posted(m)).toEqual([]);
   });
 
   it('a box ticked with no name, or with a name of only spaces, is not enough for «Create key»', async () => {
     await newKeyForm();
     await tick('reservation', 'read');
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual(['name']);
     await named('   ');
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual(['name']);
   });
 
   it('a box is there only for what who asks may give, and an app they may give nothing on is not listed', async () => {
@@ -259,7 +261,7 @@ describe('ApiKeysPanel', () => {
     await where('all');
     expect(byTestId('api-key-form')?.textContent).toContain('also the ones you add later');
     expect([offered('*'), offered('reservation')]).toEqual([['read', 'create', 'update'], []]);
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual([NO_BOX]);
     await tick('*', 'create');
     await tick('*', 'read');
     await create();
@@ -288,7 +290,7 @@ describe('ApiKeysPanel', () => {
     await newKeyForm({ locale: 'es' }, { ...LIST, grantable: {} });
     await named('Tienda');
     expect(byTestId('api-key-form-apps')?.textContent).toContain('No hay ninguna app a la que puedas dar acceso.');
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual(['Elige al menos una app y qué puede hacer la key en ella.']);
   });
 
   it('what who asks may no longer give, while the form is open, is neither offered nor given', async () => {
@@ -297,7 +299,7 @@ describe('ApiKeysPanel', () => {
     await tick('reservation', 'create');
     await tick('reservation', 'read');
     await m.result(m.call, 'base.api_key.list', { ...LIST, grantable: { tax: ['read'] } });
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual([NO_BOX]);
     await m.result(m.call, 'base.api_key.list', { ...LIST, grantable: { reservation: ['read'] } });
     expect(offered('reservation')).toEqual(['read']);
     await create();
@@ -310,7 +312,8 @@ describe('ApiKeysPanel', () => {
     await where('all');
     await tick('*', 'read');
     await m.result(m.call, 'base.api_key.list', { ...LIST, grantable: { tax: ['read'] } });
-    expect([choiceShown(), offered('tax'), submitOff()]).toEqual([false, ['read'], true]);
+    expect([choiceShown(), offered('tax')]).toEqual([false, ['read']]);
+    expect(await markedOnPress(submit())).toEqual([NO_BOX]);
   });
 
   it('the next key starts with nothing written, chosen or ticked', async () => {
@@ -322,9 +325,9 @@ describe('ApiKeysPanel', () => {
     await flush();
     expect(offered('tax')).toEqual(['read']);
     await named('Tienda');
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual([NO_BOX]);
     await where('all');
-    expect(submitOff()).toBe(true);
+    expect(await markedOnPress(submit())).toEqual([NO_BOX]);
   });
 
   it('more than who asks may do is refused in words', async () => {

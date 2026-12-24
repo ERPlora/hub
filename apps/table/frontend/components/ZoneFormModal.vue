@@ -6,7 +6,7 @@
 // - `plan` (the plan's pencil): «Edit zone» with Name and Description, «Delete zone» and «Save».
 // «Delete zone» (whoever may) asks first, and with tables in the zone it is off and says why. A created or
 // saved zone comes back in `saved` (the plan chooses a new one).
-import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
+import { DecimalInput, FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -137,7 +137,6 @@ async function save(): Promise<void> {
   open.value = false;
 }
 
-
 </script>
 
 <template>
@@ -150,7 +149,7 @@ async function save(): Promise<void> {
     :title="title"
     :pending="pending"
     :error="error"
-    :submit-disabled="!form.name.trim()"
+    :missing="missingOf({ name: form.name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -247,7 +246,7 @@ async function save(): Promise<void> {
       </ion-button>
       <ion-button
         data-testid="table-zone-form-submit"
-        :disabled="pending || !form.name.trim()"
+        :disabled="pending"
         @click="submit"
       >
         {{ submitLabel }}

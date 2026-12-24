@@ -394,6 +394,20 @@ class TestTheLedger:
         )
         assert qa_coverage.last_walks(ledger)["SAMPLE-F01"]["screen"].app_version == "1.5.1"
 
+    @pytest.mark.parametrize("result", ["", "OK", "NO RECORRIDO"], ids=["empty", "upper-case", "another-word"])
+    def test_a_row_without_a_result_of_the_contract_is_not_a_walk(self, ledger, result):
+        ledger.write_text(
+            LEDGER_HEADER
+            + "SAMPLE-F01,2026-11-20,tablet,1.5.0,partial,ERPlora/hub#1,screen,,\n"
+            + f"SAMPLE-F01,2026-11-22,phone,1.6.0,{result},,screen,,\n"
+            + f"SAMPLE-F02,2026-11-22,phone,1.6.0,{result},,screen,,\n",
+            encoding="utf-8",
+        )
+        assert qa_coverage.last_walks(ledger) == {
+            "SAMPLE-F01": {"screen": Walk("2026-11-20", "tablet", "1.5.0", "partial", "ERPlora/hub#1", "screen", "", "")},
+            "SAMPLE-F02": {},
+        }
+
     @pytest.mark.parametrize(
         ("header", "missing"),
         [
@@ -467,6 +481,32 @@ class TestTheCommand:
             "  the ledger names flows in no WORKBOOK of the Hub: HUB_APP-F02",
         ]
         assert lines[-1].startswith("total: ")
+
+    def test_a_flow_with_only_rows_without_a_result_was_never_walked(self, tree, ledger, settings):
+        settings.BASE_DIR = tree
+        ledger.write_text(
+            LEDGER_HEADER
+            + "BASE-F01,2026-11-20,tablet,1.5.0,ok,,screen,,\n"
+            + "BASE-F01,2026-11-22,tablet,1.6.0,,,screen,,\n"
+            + "SAMPLE-F01,2026-11-22,tablet,1.6.0,,,screen,,\n"
+            + "SAMPLE-F02,2026-11-22,tablet,1.6.0,,,assistant-es,whole,\n"
+            + "HUB_APP-F02,2026-11-22,tablet,1.6.0,,,screen,,\n",
+            encoding="utf-8",
+        )
+        lines = report_of(ledger=str(ledger))
+        assert lines[lines.index("last walks, screen: 1 walked, 3 never") : -1] == [
+            "last walks, screen: 1 walked, 3 never",
+            "  SAMPLE-F01 never",
+            "  SAMPLE-F02 never",
+            "  SAMPLE-F08 never",
+            "  BASE-F01 screen 2026-11-20 ok tablet 1.5.0",
+            "last walks, assistant: 0 walked, 4 never",
+            "  SAMPLE-F01 never",
+            "  SAMPLE-F02 never",
+            "  SAMPLE-F08 never",
+            "  BASE-F01 never",
+            "  the ledger names flows in no WORKBOOK of the Hub: HUB_APP-F02",
+        ]
 
     def test_without_a_ledger_it_says_nothing_about_walks(self, tree, settings):
         settings.BASE_DIR = tree
