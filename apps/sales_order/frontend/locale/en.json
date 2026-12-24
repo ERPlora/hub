@@ -52,6 +52,7 @@
       "lastTime": "Last time: {boxes}",
       "left": "{stock} left",
       "outOfStock": "Out of stock",
+      "noTaxRule": "Tax rule missing",
       "perKilo": "≈ {kilos} kg/box · {price}/kg",
       "noUsual": "Nothing ordered yet",
       "seeCatalog": "See the catalog",

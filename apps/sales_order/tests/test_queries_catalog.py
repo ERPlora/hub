@@ -4,6 +4,8 @@ with the boxes of the last time and their last order, each product priced for th
 import uuid
 from decimal import Decimal
 
+from django.utils import translation
+
 from .conftest import HUB_DB, ctx_for, product, run, take
 
 pytestmark = HUB_DB
@@ -137,3 +139,60 @@ def test_an_employee_reads_the_catalog(shop):
     page = run("sales_order.order.catalog", {"customer_id": str(shop.plaza.id)}, ctx_for("hub_employee"))
     assert page.total == 4
     assert run("sales_order.order.usual", {"customer_id": str(uuid.uuid7())}, ctx_for("hub_employee")).rows == []
+
+
+def in_the_canary_islands() -> None:
+    """The business moves to where IGIC applies, without its rules yet: no tax category has one."""
+    run("tax.settings.update", {"region_code": "ES-CN"})
+
+
+def test_a_product_without_its_tax_rule_is_still_listed_without_a_price_and_says_what_is_missing(shop):
+    before = catalog(shop.plaza)
+    in_the_canary_islands()
+
+    after = catalog(shop.plaza)
+
+    assert (after.total, [row.name for row in after.rows]) == (before.total, [row.name for row in before.rows])
+    assert {(row.price, row.tax_rate) for row in after.rows} == {(None, None)}
+    beer = next(row for row in after.rows if row.product_id == shop.beer.id)
+    assert (beer.tax_category_key, beer.stock) == ("product.generic", Decimal("140.000"))
+    assert beer.no_tax_rule == (
+        "“Cerveza rubia caja 24 × 33 cl” cannot be added yet: the tax category “Product — generic” has no rule. "
+        "Create its rule in Taxes › Rules."
+    )
+    assert {row.no_tax_rule for row in before.rows} == {""}
+
+
+def test_only_the_products_whose_category_has_no_rule_go_without_a_price(shop):
+    run("tax.category.create", {"key": "shop.own", "name": "Propia"})
+    product("Hielo", "HIE-01", 300, tax="shop.own")
+    figures = {row.name: (row.price, bool(row.no_tax_rule)) for row in catalog(shop.arcos).rows}
+    assert (figures["Hielo"], figures["Cerveza rubia caja 24 × 33 cl"]) == ((None, True), (1680, False))
+
+
+def test_a_product_gets_its_price_once_its_rule_is_created(shop):
+    in_the_canary_islands()
+    run(
+        "tax.rule.create",
+        {"country_code": "ES", "region_code": "ES-CN", "tax_category_key": "product.generic", "tax_type": "igic", "rate_pct": "7"},
+    )
+    beer = next(row for row in catalog(shop.plaza).rows if row.product_id == shop.beer.id)
+    assert (beer.price, beer.tax_rate, beer.no_tax_rule) == (1596, Decimal("7.00"), "")
+
+
+def test_a_usual_product_without_its_tax_rule_is_listed_too_and_says_so_in_spanish(shop):
+    take(shop.plaza, (shop.beer, 10))
+    in_the_canary_islands()
+    with translation.override("es"):
+        [beer] = usual(shop.plaza).rows
+    assert (beer.price, beer.last_boxes) == (None, 10)
+    assert beer.no_tax_rule == (
+        "«Cerveza rubia caja 24 × 33 cl» no se puede añadir todavía: la categoría fiscal «Producto — general» no tiene regla. "
+        "Crea su regla en Impuestos › Reglas."
+    )
+
+
+def test_a_product_of_an_order_without_its_tax_rule_has_no_price_for_another_customer(shop):
+    in_the_canary_islands()
+    [beer] = prices(shop.arcos, shop.beer.id).rows
+    assert (beer.price, beer.tax_rate, bool(beer.no_tax_rule)) == (None, None, True)

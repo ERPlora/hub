@@ -1,6 +1,7 @@
 """What a customer can order (SALES_ORDER-F02, F03): Inventory's products on sale, by category or search, and the ones
 the customer has ordered before, most ordered first, with their last order. Each product is priced for the customer
-(``prices.Pricer``) and says its stock, in boxes or in kilos, and the boxes of it the customer ordered last time."""
+(``prices.Pricer``) and says its stock, in boxes or in kilos, and the boxes of it the customer ordered last time.
+One whose tax category has no rule yet is listed too, without a price and with the reason."""
 
 from collections import Counter
 from decimal import Decimal
@@ -57,6 +58,7 @@ def _row(product, priced: Priced, last: int | None) -> dict:
         "price": priced.price,
         "tax_rate": priced.tax_rate,
         "tax_category_key": priced.tax_category_key,
+        "no_tax_rule": priced.no_tax_rule,
         "tracks_stock": tracked,
         "stock": stock,
         "low_stock": tracked and 0 < stock <= threshold,
@@ -67,7 +69,7 @@ def _row(product, priced: Priced, last: int | None) -> dict:
 
 
 def _priced_rows(ctx: OperationContext, customer_id: UUID, products: list) -> tuple[list[dict], str | None]:
-    """The rows of ``products`` that can be priced for the customer, and the price list that priced any of them."""
+    """The rows of ``products`` on sale, as the customer pays them, and the price list that priced any of them."""
     pricer = Pricer(ctx, customer_id)
     last = _last_boxes(customer_id, [product.id for product in products])
     rows, price_list = [], None

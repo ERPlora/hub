@@ -36,6 +36,12 @@ NO_RULE_YET = _(
 )
 
 
+def no_tax_rule(name: str, category_key: str, named=tax_category_name) -> str:
+    """Why what goes by ``name`` cannot be taken yet, in the active language: its tax category has no rule. Sales
+    orders says it of its products too. ``named`` gives the category's name."""
+    return str(NO_RULE_YET) % {"name": name, "category": named(category_key)}
+
+
 @operation(
     "invoice.catalog_item.search",
     kind="query",
@@ -103,7 +109,7 @@ def _item(source: str, row, priced, named, language: str) -> dict:
         "unit_price": unit_price,
         "tax_rate": tax_rate,
         "tax_category_key": row.tax_category_key,
-        "no_tax_rule": "" if figures else str(NO_RULE_YET) % {"name": row.name, "category": named(row.tax_category_key)},
+        "no_tax_rule": "" if figures else no_tax_rule(row.name, row.tax_category_key, named),
     }
 
 

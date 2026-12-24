@@ -63,7 +63,11 @@ def customer_name(ctx: OperationContext, customer_id: UUID) -> str:
 
 def _gone(index: int, name: str | None) -> Conflict:
     message = str(PRODUCT_GONE) % {"name": name} if name else str(PRODUCT_UNKNOWN)
-    return Conflict(message, code="sales_order.product_gone", fields={f"lines.{index}.product_id": message})
+    return _refused(index, message, "sales_order.product_gone")
+
+
+def _refused(index: int, message: str, code: str) -> Conflict:
+    return Conflict(message, code=code, fields={f"lines.{index}.product_id": message})
 
 
 def _product(ctx: OperationContext, index: int, line: LineIn):
@@ -77,8 +81,8 @@ def _product(ctx: OperationContext, index: int, line: LineIn):
 
 
 def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -> list[SalesOrderLine]:
-    """The lines as they will be kept, each priced for the customer today; a product no longer sold, or that cannot be
-    priced or taxed, refuses the whole order by its line."""
+    """The lines as they will be kept, each priced for the customer today; a product no longer sold, or whose
+    tax category has no rule, refuses the whole order by its line."""
     pricer = Pricer(ctx, customer_id)
     built = []
     for index, line in enumerate(lines):
@@ -86,6 +90,8 @@ def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -
         priced = pricer.price(product)
         if priced is None:
             raise _gone(index, product.name)
+        if priced.no_tax_rule:
+            raise _refused(index, priced.no_tax_rule, "sales_order.no_tax_rule")
         sold_by_weight = weighed(product)
         built.append(
             SalesOrderLine(

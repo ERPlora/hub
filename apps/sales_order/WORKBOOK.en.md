@@ -121,7 +121,7 @@ screen. At the top, beside close, **Copy link** (the icon alone) copies that add
 browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:f1ab518fb599 -->
+<!-- from WORKBOOK.md sha256:d1c09750772a -->
 
 | State | What the person sees |
 |---|---|
@@ -131,6 +131,7 @@ browser's or the phone's Back closes it and leaves the list as it was.
 | No results | "No customer matches "…""; "Nothing matches "…"" with "Clear the search"; "No order matches". |
 | Empty | "There are no orders yet" in the list; "No lines yet" in the order. |
 | Out of stock | "Out of stock" on the row; it can be ordered all the same. |
+| No tax rule | "Tax rule missing" in the place of the price; it cannot be ordered until the rule is created. |
 | Overdue invoices | A red notice in the order's header: "2 overdue invoices · €290.63". |
 | Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
@@ -178,7 +179,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:74af777dad74 -->
+<!-- from WORKBOOK.md sha256:7cd261a9aba1 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -198,12 +199,16 @@ one's price for that customer, from Price lists (their group's price list or, wi
 each product's VAT rate, from Taxes.
 Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
 If it fails: "The products could not be loaded" with "Retry". A product without a tax category, or with one that was
-deactivated in Taxes, does not come out: it could not be invoiced. If the new customer's prices do not load, the order says "The prices for this customer could not
+deactivated in Taxes, does not come out: it could not be invoiced. One whose category has no rule in Taxes yet (in the Canary Islands, Ceuta
+or Melilla, until theirs are created) comes out all the same, in **Usual** and in **Catalog**, with "Tax rule missing" in
+the place of its price. Asking for it does not put it in the order and its row says why: "“Lager” cannot be added yet: the
+tax category “Product — generic” has no rule. Create its rule in Taxes › Rules."; the notice goes away when another
+product is ordered. If the new customer's prices do not load, the order says "The prices for this customer could not
 be loaded" with "Retry", and until they are it is neither saved nor delivered.
 Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
 ### SALES_ORDER-F03 Repeat the last order with today's prices
-<!-- from WORKBOOK.md sha256:33398017fe58 -->
+<!-- from WORKBOOK.md sha256:56ad5210d64d -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -214,7 +219,7 @@ Steps:
 3. Change what is needed and go on.
 In: the customer's last order that is not cancelled.
 Out: the lines on screen.
-If it fails: a product that is no longer sold does not go into the order.
+If it fails: a product that is no longer sold, or whose tax rule is missing, does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note

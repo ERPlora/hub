@@ -2,8 +2,10 @@
 // The products a customer can order (SALES_ORDER-F02): each with its price for them without VAT (per box; a product
 // sold by weight, the approximate kilos of its box and its price per kilo), the boxes of last time, its stock when it is
 // at its minimum or out, and the boxes with − and + (or typed) with the amount of the line, «≈» while it is estimated.
-import { formatMoney, formatQuantity, QuantityStepper, StatusPill } from '@erplora/ui/components';
+// One whose tax category has no rule says so in the place of its price and, asked for, what is missing.
+import { formatMoney, formatQuantity, InlineFeedback, QuantityStepper, StatusPill } from '@erplora/ui/components';
 import { IonItem, IonList } from '@ionic/vue';
+import { nextTick, shallowRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -16,12 +18,16 @@ const props = defineProps<{ rows: ProductRow[]; draft: OrderDraft }>();
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 
+/** The product without a tax rule last asked for, which says what is missing, and the boxes its field shows meanwhile. */
+const refused = shallowRef<string | null>(null);
+const held = shallowRef<number | null>(null);
+
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
 const kilos = (value: string) => formatQuantity(value, locale.value);
 
-function meta(row: ProductRow): string {
-  if (!row.weighed) return price(row.price);
-  return t('sales_order.products.perKilo', { kilos: kilos(row.box_weight ?? '1'), price: price(row.price) });
+function meta(row: ProductRow, cents: number): string {
+  if (!row.weighed) return price(cents);
+  return t('sales_order.products.perKilo', { kilos: kilos(row.box_weight ?? '1'), price: price(cents) });
 }
 
 function stockLeft(row: ProductRow): string {
@@ -35,9 +41,23 @@ function amount(row: ProductRow): string {
   return `${item.weighed && item.kilos === null ? '≈ ' : ''}${price(lineAmount(item))}`;
 }
 
-/** The stepper hands over whole boxes only: what is not one it puts back on screen. */
-function change(row: ProductRow, typed: string): void {
-  props.draft.setBoxes(row, Number(typed));
+function boxesShown(row: ProductRow): number {
+  return refused.value === row.product_id && held.value !== null ? held.value : props.draft.boxesOf(row.product_id);
+}
+
+/** The stepper hands over whole boxes only: what is not one it puts back on screen. More boxes of a product without its
+ *  tax rule are not ordered: its field shows them for one render, so that it goes back to the ones in the order. */
+async function change(row: ProductRow, typed: string): Promise<void> {
+  const boxes = Number(typed);
+  if (!row.no_tax_rule || boxes <= props.draft.boxesOf(row.product_id)) {
+    refused.value = null;
+    props.draft.setBoxes(row, boxes);
+    return;
+  }
+  refused.value = row.product_id;
+  held.value = boxes;
+  await nextTick();
+  held.value = null;
 }
 </script>
 
@@ -57,7 +77,17 @@ function change(row: ProductRow, typed: string): void {
         <div class="product-rows__text">
           <span class="product-rows__name">{{ row.name }}</span>
           <span class="product-rows__meta">
-            <span class="product-rows__price">{{ meta(row) }}</span>
+            <StatusPill
+              v-if="row.price === null"
+              :data-testid="`sales-order-product-${row.product_id}-no-tax-rule`"
+              size="sm"
+              tone="warning"
+              :label="$t('sales_order.products.noTaxRule')"
+            />
+            <span
+              v-else
+              class="product-rows__price"
+            >{{ meta(row, row.price) }}</span>
             <span
               v-if="row.last_boxes"
               class="product-rows__flag"
@@ -78,7 +108,7 @@ function change(row: ProductRow, typed: string): void {
         </div>
         <div class="product-rows__end">
           <QuantityStepper
-            :quantity="draft.boxesOf(row.product_id)"
+            :quantity="boxesShown(row)"
             :max="9999"
             :testid="`sales-order-product-${row.product_id}-quantity`"
             :label="$t('sales_order.products.quantity', { name: row.name })"
@@ -92,6 +122,15 @@ function change(row: ProductRow, typed: string): void {
             class="product-rows__amount"
           >{{ amount(row) }}</span>
         </div>
+        <InlineFeedback
+          v-if="refused === row.product_id"
+          :data-testid="`sales-order-product-${row.product_id}-refused`"
+          class="product-rows__refused"
+          tone="warning"
+          role="alert"
+        >
+          {{ row.no_tax_rule }}
+        </InlineFeedback>
       </div>
     </ion-item>
   </ion-list>
@@ -154,6 +193,10 @@ function change(row: ProductRow, typed: string): void {
   align-items: center;
   gap: 12px;
   margin-inline-start: auto;
+}
+
+.product-rows__refused {
+  flex: 1 0 100%;
 }
 
 .product-rows__amount {
