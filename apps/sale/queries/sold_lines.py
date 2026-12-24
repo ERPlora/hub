@@ -54,7 +54,8 @@ def sold_line_row(line: SaleLine) -> dict:
 )
 def list_sold_lines(ctx: OperationContext, params: SaleLineListIn) -> dict:
     # The search finds lines, not sales: a product's name finds only its lines, a sale's number or customer all of its.
-    sales = filtered_sales(ctx, params.model_copy(update={"search": None}))
+    # The sales list's own search, which finds sales, is ``sale_search``.
+    sales = filtered_sales(ctx, params.model_copy(update={"search": params.sale_search}))
     lines = SaleLine.objects.filter(sale__in=sales)
     if params.search:
         lines = lines.filter(contains_text(params.search.strip(), "name", "sale__number", "sale__customer_name"))

@@ -1722,8 +1722,11 @@ Pasos:
    API piden las líneas de las ventas con los mismos filtros que la lista de ventas: estado, pago, cliente, profesional,
    días del negocio (incluidos) y total de la venta. La búsqueda encuentra líneas, no ventas: por lo vendido (el nombre
    que imprime el tique), solo las líneas de ese producto o servicio, para contestar «¿cuántos cafés he vendido?»; por
-   el número de la venta o por su cliente, todas las líneas de esa venta. El asistente no las lee sueltas: esa pregunta
-   se hace en el cuaderno de Informes, que calcula sobre todas las líneas y no sobre una página.
+   el número de la venta o por su cliente, todas las líneas de esa venta. La búsqueda de la lista de ventas llega aparte,
+   como búsqueda de las ventas: un cuaderno abierto con **Analizar** desde Ventas buscando «Ana» lee las líneas de las
+   ventas que enseñaba la lista, nunca un «Banana split» vendido a otro, y la búsqueda de las líneas busca lo vendido
+   dentro de ellas. El asistente no las lee sueltas: esa pregunta se hace en el cuaderno de Informes, que calcula sobre
+   todas las líneas y no sobre una página.
 2. Cada línea dice su venta (número, día del negocio, hora del cobro y estado), lo vendido (el producto, el nombre con
    que lo imprime el tique y la categoría del producto; un servicio o un precio libre no tiene producto), la cantidad,
    el precio por unidad, el descuento de la línea en %, el total de la línea y quién atendió la venta.

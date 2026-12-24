@@ -1784,7 +1784,7 @@ Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F
 MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Read what was sold line by line
-<!-- from WORKBOOK.md sha256:0f05a6a84b18 -->
+<!-- from WORKBOOK.md sha256:8d8543bf81ff -->
 Status: done
 Vertical: common
 Actor: employee (the lines of their sales), manager (everyone's)
@@ -1794,8 +1794,11 @@ Steps:
    the API ask for the lines of the sales with the same filters as the sales list: status, payment, customer,
    professional, business days (inclusive) and the sale's total. The search finds lines, not sales: by what was sold
    (the name the receipt prints), only the lines of that product or service, to answer "how many coffees did I sell?";
-   by the sale's number or its customer, every line of that sale. The assistant does not read them on their own: that
-   question is asked in the Reports notebook, which calculates over every line and not over a page.
+   by the sale's number or its customer, every line of that sale. The sales list's search arrives apart, as the search
+   of the sales: a notebook opened with **Analyze** from Sales searching for "Ana" reads the lines of the sales the list
+   showed, never a "Banana split" sold to someone else, and the lines' search looks for what was sold within them. The
+   assistant does not read them on their own: that question is asked in the Reports notebook, which calculates over
+   every line and not over a page.
 2. Each line says its sale (number, business day, time of the charge and status), what was sold (the product, the name
    the receipt prints it with and the product's category; a service or an open price has no product), the quantity,
    the price per unit, the line's discount in %, the line's total and who served the sale.

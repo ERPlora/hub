@@ -116,6 +116,18 @@ def test_the_search_finds_the_lines_of_what_was_sold_by_its_name_and_still_those
     assert listed(search="Tea").total == 0
 
 
+def test_the_sales_lists_search_finds_every_line_of_the_sales_it_finds_and_never_by_what_was_sold(menu):
+    """What Reports copies of a sales list searched for «López» when it is analysed: the lines of the sales that list
+    showed, which the lines' own search narrows by what was sold."""
+    ana = charge("lines-sale-search-0001", customer_name="Ana López")
+    charge("lines-sale-search-0002")
+    in_order = {"sort": "created_at", "dir": "asc"}
+    assert sold(listed(sale_search="lopez", **in_order)) == [(ana.number, "Coffee"), (ana.number, "Lunch")]
+    assert sold(listed(sale_search=ana.number, **in_order)) == [(ana.number, "Coffee"), (ana.number, "Lunch")]
+    assert sold(listed(sale_search="lopez", search="Lunch")) == [(ana.number, "Lunch")]
+    assert listed(sale_search="Lunch").total == 0
+
+
 # Paged and ordered as a list
 
 
