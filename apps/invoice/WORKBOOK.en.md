@@ -1117,7 +1117,7 @@ has printed it.
 Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F38, INVOICE-F39, PRINTING-F24, BASE-F134
 
 ### INVOICE-F19 Mark an invoice as paid
-<!-- from WORKBOOK.md sha256:3bb70b44599f -->
+<!-- from WORKBOOK.md sha256:961fac076f44 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's), assistant
 Screen: Invoices, Invoice detail
@@ -1126,7 +1126,7 @@ Steps:
    ("mark invoice FACT-2026-000001 as paid", "Carpintería Lema has paid their invoice") and go on at step 4.
 2. Confirm in "Mark FACT-2026-000001 as paid?" ("The payment is recorded with the current date and time.") with
    "Mark as paid", or go back with "Cancel".
-3. The invoice becomes "Paid" and the detail shows "Paid on" with the date and the time.
+3. The invoice becomes "Paid" and the detail shows "Paid on" with the business's date and time, in its time zone.
 4. With the assistant, "Run this action?" comes with the invoice by its number; tap "Run it" and it becomes
    "Paid" as from the screen, or "Cancel" and nothing changes.
 In: the chosen invoice.
@@ -1552,7 +1552,7 @@ is downloaded and the sheet says why. One that does not exist, "Quote not found.
 Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134, INVOICE-F43
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:9bc53dfd5f6c -->
+<!-- from WORKBOOK.md sha256:603e1780b17b -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1565,7 +1565,7 @@ Steps:
    asks for confirmation. With some account of the Email inbox that whoever sends has access to, the window offers **Send
    from**, as with an invoice, and with an account it proposes the email on the card of the quote's customer.
 3. Press "Send". The window closes and the sheet says "Sending to …" until it leaves; then it says "Sent to …" with the
-   day and the time, without anything else to do. A draft quote becomes "Pending", as sent.
+   business's day and time, without anything else to do. A draft quote becomes "Pending", as sent.
 4. Whoever gets it receives an email in the business's language with "Quote", its number, its date, "Valid until" and the
    total, and with the quote attached as a PDF: the same file as "Download PDF".
 5. ERPlora (noreply@erplora.com) sends it on behalf of the business, unless an account is chosen, and if it is answered,

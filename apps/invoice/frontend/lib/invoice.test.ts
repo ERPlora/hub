@@ -128,12 +128,20 @@ describe('documentNote', () => {
 });
 
 describe('linkedFacts', () => {
+  const MADRID = { locale: 'en', timeZone: 'Europe/Madrid' };
   const LINK = { invoice_type: 'F1', status: 'issued', issue_date: '2026-10-14', total_amount: 1210 } as const;
   const doc = (over: Partial<InvoiceOut>) =>
     ({ quote: null, rectifies: null, substitutes: null, substituted_by: null, rectifications: [], paid_at: null, ...over }) as InvoiceOut;
 
+  it('says when it was paid on the business’s clock, whatever the device’s', () => {
+    const paidAt = (timeZone: string) => linkedFacts(doc({ paid_at: '2026-12-24T06:34:00Z' }), t, { locale: 'en', timeZone })[0].value?.toString().replace(/\s/g, ' ');
+
+    expect(paidAt('Europe/Madrid')).toBe('Dec 24, 2026, 7:34 AM');
+    expect(paidAt('America/Los_Angeles')).toBe('Dec 23, 2026, 10:34 PM');
+  });
+
   it('names nothing of an invoice linked with nothing and not paid', () => {
-    expect(linkedFacts(doc({}), t, 'en')).toEqual([]);
+    expect(linkedFacts(doc({}), t, MADRID)).toEqual([]);
   });
 
   it('names each linked document as a link to its own page, in this order, and when it was paid', () => {
@@ -147,7 +155,7 @@ describe('linkedFacts', () => {
         paid_at: '2026-10-14T10:00:00Z',
       }),
       t,
-      'en',
+      MADRID,
     );
 
     expect(facts.map(({ key, label, links }) => [key, label, links?.map((link) => `${link.number} ${link.to}`)])).toEqual([

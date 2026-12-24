@@ -172,10 +172,10 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
         <span data-testid="sales-order-order-customer">{{ row.customer_name || $t('sales_order.deletedCustomer') }}</span>
       </template>
       <template #date="{ row }">
-        {{ formatDateTime(row.created_at, locale, { only: 'day' }) }}
+        {{ formatDateTime(row.created_at, locale, { only: 'day', timeZone: zone }) }}
       </template>
       <template #delivery="{ row }">
-        {{ formatDateTime(row.delivery_date, locale, { only: 'day' }) }}
+        {{ formatDateTime(row.delivery_date, locale, { only: 'day', timeZone: zone }) }}
       </template>
       <template #total="{ row }">
         <span

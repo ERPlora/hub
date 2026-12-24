@@ -16,6 +16,7 @@ import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { formatDay } from '../lib/dates';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { HealthTestResult } from '../operations/health';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
   customerId: string;
@@ -29,6 +30,7 @@ const NOTICE_VERSION = 'health-v1';
 const FIELDS = ['allergies', 'sensitivity_test_on', 'sensitivity_test_result'] as const;
 
 const { t, locale } = useCustomerI18n();
+const zone = useBusinessZone();
 
 const { data, error, status } = useLive('customer.health.detail', () => ({ customer_id: props.customerId }));
 
@@ -132,7 +134,7 @@ async function takeBack(): Promise<void> {
 const consentLine = computed(() => {
   const block = data.value;
   if (!block?.consent_at) return '';
-  return [t('customer.health.given', { when: formatDateTime(block.consent_at, locale.value) }), block.consent_by]
+  return [t('customer.health.given', { when: formatDateTime(block.consent_at, locale.value, { timeZone: zone.value }) }), block.consent_by]
     .filter(Boolean)
     .join(' · ');
 });
@@ -189,7 +191,7 @@ const testLine = computed(() => {
           class="customer-health__muted"
           data-testid="customer-health-withdrawn"
         >
-          {{ $t('customer.health.withdrawnOn', { when: formatDateTime(data.consent_at, locale) }) }}
+          {{ $t('customer.health.withdrawnOn', { when: formatDateTime(data.consent_at, locale, { timeZone: zone }) }) }}
         </p>
         <template v-if="editable">
           <ion-button

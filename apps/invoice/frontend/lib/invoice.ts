@@ -4,6 +4,7 @@
 // reader's language from what it rectifies and why (the server keeps no sentence).
 import { formatDateTime, type StatusPillTone } from '@erplora/ui/components';
 
+import type { DayOptions } from '../../../../base/frontend/lib/list-time';
 import type { DocumentFact } from '../components/DocumentFacts.vue';
 import type { InvoiceStatusFilter } from '../invoice-dates';
 import type { InvoiceSource, InvoiceType } from '../operations/fields';
@@ -102,14 +103,14 @@ type Linked = Pick<InvoiceOut, 'quote' | 'rectifies' | 'substitutes' | 'substitu
 const toInvoices = (items: readonly InvoiceLinkOut[]) => items.map((item) => ({ ...item, to: `/invoice/invoices/${item.id}` }));
 
 /** What an issued invoice's A4 does not say: the documents it is linked with (each opening its own page) and when it
- *  was paid. */
-export function linkedFacts(doc: Linked, t: Translate, locale: string): DocumentFact[] {
+ *  was paid, on the business's clock. */
+export function linkedFacts(doc: Linked, t: Translate, clock: DayOptions): DocumentFact[] {
   const facts: DocumentFact[] = [];
   if (doc.quote) facts.push({ key: 'quote', label: t('invoice.detail.fields.quote'), links: [{ ...doc.quote, to: `/invoice/quotes/${doc.quote.id}` }] });
   if (doc.rectifies) facts.push({ key: 'rectifies', label: t('invoice.detail.fields.rectifies'), links: toInvoices([doc.rectifies]) });
   if (doc.substitutes) facts.push({ key: 'substitutes', label: t('invoice.detail.fields.substitutes'), links: toInvoices([doc.substitutes]) });
   if (doc.substituted_by) facts.push({ key: 'substituted-by', label: t('invoice.detail.fields.substitutedBy'), links: toInvoices([doc.substituted_by]) });
   if (doc.rectifications.length) facts.push({ key: 'rectifications', label: t('invoice.detail.fields.rectifications'), links: toInvoices(doc.rectifications) });
-  if (doc.paid_at) facts.push({ key: 'paid-at', label: t('invoice.detail.fields.paidAt'), value: formatDateTime(doc.paid_at, locale) });
+  if (doc.paid_at) facts.push({ key: 'paid-at', label: t('invoice.detail.fields.paidAt'), value: formatDateTime(doc.paid_at, clock.locale, { timeZone: clock.timeZone }) });
   return facts;
 }

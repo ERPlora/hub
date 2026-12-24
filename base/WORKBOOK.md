@@ -590,8 +590,8 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Inicio · Resumen
 Pasos:
   1. Tras entrar se abre el Inicio (también desde «Inicio» en el menú lateral).
-  2. Arriba, el nombre del negocio (el de erplora.com) y «Hoy» con la fecha larga en el idioma de la
-     aplicación; mientras el negocio no tiene nombre, «Buenos días», «Buenas tardes» o «Buenas noches». La fecha y
+  2. Arriba, el nombre del negocio (el de erplora.com) y «Hoy» con la fecha larga del negocio, en su zona horaria
+     aunque el dispositivo esté en otra, en el idioma de la aplicación; mientras el negocio no tiene nombre, «Buenos días», «Buenas tardes» o «Buenas noches». La fecha y
      el saludo cambian solos al pasar de día o de franja, aunque la aplicación lleve días abierta sin recargarse.
   3. Para quien administra el negocio, bajo el saludo, una fila con cómo está lo que el negocio necesita para
      trabajar y «Ver sistema», que lleva a Sistema. Cada app encendida que la persona puede ver dice lo suyo en una
@@ -5274,7 +5274,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   conozca (`zone_of`); sin contexto, `HubContextMissing`, como un modelo de hub. La usan la tarjeta del asistente, los
   avisos del Inicio y los textos de las automatizaciones (`base.home.device_notices.moment`), el CSV de autorizaciones y las apps; una
   lectura nueva del reloj del despliegue la para `tests/test_guardrails_zone.py`. En pantalla, `useBusinessZone`
-  (`base/frontend/lib/zone.ts`), que también siguen Fichajes, Tareas y la bandeja de WhatsApp (hub#779). Las fechas de
+  (`base/frontend/lib/zone.ts`), que también siguen Fichajes, Tareas y la bandeja de WhatsApp (hub#779): toda pantalla
+  escribe un instante con esa zona (la `timeZone` de `formatDateTime` o de `Intl.DateTimeFormat`, o el `format` propio de
+  una columna `dateTime`), y una que lo escribe sin nombrar zona la para `tests/test_guardrails_zone.py` (hub#4296). Las fechas de
   la factura, el día y el número de una venta, el «hoy» de Impuestos y las horas de VeriFactu (la de generación de cada
   registro, con su huso) van juntos en ese reloj, porque llegan a un registro fiscal (lo congela
   `tests/test_guardrails_fiscal_clock.py`). Solo Ajustes › Negocio del hub de plataforma dice a propósito la zona del
@@ -5468,7 +5470,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   "<permiso>"}`, un permiso suyo (uno de otra app, o que no declara, no abre nada: la puerta se lo da a cualquiera; ni
   una página que también da otra app; `base.E020` lo dice al arrancar);
   hoy, Reservas online (`{"book": "online_booking.public"}`). `GET /p/<slug>/<página>` es el HTML del shell
-  (`base.spa.shell`), con el dinero del negocio en el bloque `public-door`, y la ruta de la app de ese camino pinta la
+  (`base.spa.shell`), con el dinero y la zona horaria del negocio en el bloque `public-door`, y la ruta de la app de ese camino pinta la
   página; `GET /p/<slug>/<página>/<clave>` (un solo segmento de letras, cifras, `-` y `_`: el enlace personal de una
   clienta) es el mismo HTML, para la ruta de la página que lee la clave; la puerta no la lee ni dice si abre algo, y la
   ruta va antes de las de `/p/media` y `/p/catalog` para que un negocio que se llame así también abra la suya; `POST /p/<slug>/api/<operación>` corre en el proceso una operación de esa app que pide justo ese permiso,

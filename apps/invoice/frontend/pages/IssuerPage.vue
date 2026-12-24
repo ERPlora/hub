@@ -20,6 +20,7 @@ import { useLocale, useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
 import type { IssuerIn, IssuerOut } from '../operations/issuer';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('invoice');
 
@@ -27,6 +28,7 @@ const session = useSession();
 const canManage = computed(() => session.can('invoice.manage_issuer'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const countries = computed(() => countryOptions(locale.value));
 
 const { data: issuer, status, error } = useLive('invoice.issuer.get', () => ({}));
@@ -145,7 +147,7 @@ async function submit(): Promise<void> {
         tone="info"
         data-testid="invoice-issuer-from-saas"
       >
-        {{ $t('invoice.issuer.fromSaas', { date: formatDateTime(issuer.synced_at, locale) }) }}
+        {{ $t('invoice.issuer.fromSaas', { date: formatDateTime(issuer.synced_at, locale, { timeZone: zone }) }) }}
       </InlineFeedback>
       <form
         ref="issuerForm"

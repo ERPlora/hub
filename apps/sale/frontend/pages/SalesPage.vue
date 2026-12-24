@@ -50,6 +50,7 @@ import type { SaleListIn, SaleRow } from '../operations/sales';
 import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('sale');
 
@@ -66,6 +67,7 @@ const voidAccess = useAccess('sale.void_sale');
 const refundAccess = useAccess('sale.refund_sale');
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 /** «Total» is typed in the business's currency; each row is painted in its own sale's (flow business-currency). */
 const business = useBusinessMoney();
 const client = useLiveClient();
@@ -138,7 +140,7 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
     key: 'created_at',
     label: t('sale.sales.columns.date'),
     sortable: true,
-    format: (_, row) => formatDateTime(row.created_at, locale.value),
+    format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
     // Business days, as the period counts them.
     filter: { type: 'daterange', keys: ['date_from', 'date_to'] },
   },
