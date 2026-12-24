@@ -14,6 +14,7 @@ from live.errors import Conflict, NotFound
 from live.models import OutboxEvent
 
 from apps.invoice.models import Invoice, InvoiceSeries
+from apps.invoice.services.rectifying import SALE_NOT_INVOICED, SALE_NOT_VOIDED
 from apps.invoice.tests.conftest import A, HUB_DB, ISSUER, ctx_for, deliver, run
 from apps.invoice.tests.refunded import refund
 from apps.sale import events as sale_events
@@ -461,6 +462,8 @@ def test_a_void_that_comes_before_the_invoice_waits_for_it(shelf, charge):
     with pytest.raises(Conflict) as refused:
         deliver("sale.sale.voided")
     assert refused.value.code == "invoice.sale_not_invoiced"
+    said = refused.value.message
+    assert (said.template, said.params) == (SALE_NOT_INVOICED, {"number": sale.number})
     run("invoice.issuer.update", ISSUER)
     # The ticket was given to the customer: it is invoiced even though the sale is voided now.
     assert deliver("sale.sale.completed").invoice.invoice_type == "F2"
@@ -473,6 +476,8 @@ def test_a_sale_that_is_not_voided_has_no_void_to_rectify(issuer, shelf, charge)
     with pytest.raises(Conflict) as refused:
         run("invoice.invoice.rectify_from_void", {"sale_id": str(sale.id)})
     assert refused.value.code == "invoice.sale_not_voided"
+    said = refused.value.message
+    assert (said.template, said.params) == (SALE_NOT_VOIDED, {"number": sale.number})
 
 
 @pytest.mark.parametrize(

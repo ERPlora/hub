@@ -14,10 +14,10 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
   });
 }
 
-const title = (m: Awaited<ReturnType<typeof setup>>) => m.find('pos-check-title').element as HTMLInputElement;
+const title = (m: Awaited<ReturnType<typeof setup>>) => m.find('pos-check-title').element as HTMLTextAreaElement;
 
 describe('CartHeading: the title', () => {
-  it('is an input with «New check» as placeholder and the check’s title as value', async () => {
+  it('is a field with «New check» as placeholder and the check’s title as value', async () => {
     const m = await setup({ label: 'Ana — terrace' }, 'es');
     expect(title(m).value).toBe('Ana — terrace');
     expect(title(m).placeholder).toBe('Cuenta nueva');
@@ -33,6 +33,21 @@ describe('CartHeading: the title', () => {
     await m.wrapper.setProps({ label: 'Table 4' });
     title(m).dispatchEvent(new Event('change'));
     expect(m.wrapper.emitted('rename')).toHaveLength(1);
+  });
+
+  it('takes the lines a long title asks for, and stays one line of text: Enter leaves it, and a pasted break is a space', async () => {
+    const m = await setup({ label: 'Old' });
+    document.body.append(m.wrapper.element);
+    expect([title(m).tagName, title(m).getAttribute('rows')]).toEqual(['TEXTAREA', '1']);
+    title(m).focus();
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    title(m).dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(document.activeElement).not.toBe(title(m));
+    title(m).value = 'Lucía Fernández\nterrace';
+    title(m).dispatchEvent(new Event('change'));
+    expect(m.wrapper.emitted('rename')).toEqual([['Lucía Fernández terrace']]);
+    m.wrapper.unmount();
   });
 
   it('follows the title the server keeps', async () => {

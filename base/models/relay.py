@@ -1,5 +1,6 @@
 """Each app's delivery of an outbox event (``base.relay``)."""
 
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -37,7 +38,12 @@ class EventDelivery(UUIDModel):
     status = models.CharField(_("status"), max_length=16, choices=Status.choices, default=Status.PENDING)
     attempts = models.PositiveSmallIntegerField(_("attempts"), default=0)
     next_attempt_at = models.DateTimeField(_("next attempt"))
+    #: A refusal of the business keeps its words in English, and the data they name in ``last_error_params``: Failed
+    #: events says them in the language of whoever looks.
     last_error = models.TextField(_("last error"), blank=True)
+    last_error_params = models.JSONField(
+        _("data of the last error"), blank=True, default=dict, db_default={}, encoder=DjangoJSONEncoder
+    )
     delivered_at = models.DateTimeField(_("delivered at"), null=True, blank=True)
     closed_at = models.DateTimeField(_("discarded at"), null=True, blank=True)
     closed_by = models.CharField(_("discarded by"), max_length=128, blank=True, db_default="")
