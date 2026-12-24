@@ -1973,7 +1973,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:45d1067217bf -->
+<!-- from WORKBOOK.md sha256:b2af4f164127 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -2006,7 +2006,7 @@ invoice with its product (`product_id`) or its service (`service_id`) and its ta
 invoice of a sale also carries the service of each line, as it already carries its product. It does not take stock off,
 does not apply the prices of Price Lists and does not change the product or the service.
 If it fails: without Inventory or Services on, or without permission to see their products or their services, the button
-is not there and the sheet stays as now. If nothing matches, "No products or services with that name.". If the catalog
+is not there and the sheet stays as now. If nothing matches, "No matches". If the catalog
 does not answer, the search says "Could not load the options", with "Retry", and the item is still written by hand. A product or
 a service without a tax category does not come up: it is completed on its card. If the product or the service is later
 deleted or archived, the item stays in the quote and the invoice as it was saved.
