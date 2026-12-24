@@ -103,6 +103,15 @@ describe('ConditionRows', () => {
       expect(s.last()).toEqual({ 'input.total': { in: [2.5] } });
     });
 
+    it('what was typed does not come back once the value is another', async () => {
+      const s = await inSpanish({ 'input.total': { lt: 1 } });
+      await s.type('2,5');
+      await s.compare('exists');
+      await s.compare('lt');
+      expect(s.last()).toEqual({ 'input.total': { lt: '' } });
+      expect(s.value()).toBe('');
+    });
+
     it('a text with a comma in it stays a text', async () => {
       const s = await inSpanish({ 'input.total': { eq: 'v 2,5' } });
       expect(s.value()).toBe('v 2,5');
