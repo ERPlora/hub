@@ -3,10 +3,10 @@
 // they follow them to any device, and are applied at once; the interface size is this device's, for whoever uses it.
 // The profile comes live (`base.profile.get`): a change saved elsewhere repaints what the person has not touched. A
 // profile that cannot be read offers nothing to save, only «Retry».
-import { ImageUpload, type ImageUploadValue, InlineFeedback, UserAvatar } from '@erplora/ui/components';
+import { ChoiceButton, ChoiceGroup, ImageUpload, type ImageUploadValue, InlineFeedback, UserAvatar } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, setThemeScale, THEME_PALETTES, THEME_SCALES, type ThemePalette, themeScale, useUnsavedScreen } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonLabel, IonRange, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
+import { IonButton, IonInput, IonRange, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, getCurrentInstance, ref, watch } from 'vue';
 
 import { sessionChanged } from '../lib/access';
@@ -395,21 +395,20 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <h4 class="profile__eyebrow">
             {{ t('base.profile.prefs.mode') }}
           </h4>
-          <ion-segment
-            class="profile__mode"
+          <ChoiceGroup
             data-testid="profile-mode"
-            :value="prefs.theme_mode || 'system'"
-            :aria-label="t('base.profile.prefs.mode')"
-            @ion-change="savePrefs({ theme_mode: text($event.detail.value) as ProfileThemeMode })"
+            :label="t('base.profile.prefs.mode')"
           >
-            <ion-segment-button
+            <ChoiceButton
               v-for="mode in MODES"
               :key="mode"
-              :value="mode"
+              :pressed="(prefs.theme_mode || 'system') === mode"
+              :data-testid="`profile-mode-${mode}`"
+              @click="(prefs.theme_mode || 'system') !== mode && savePrefs({ theme_mode: mode })"
             >
-              <ion-label>{{ t(`base.profile.prefs.modes.${mode}`) }}</ion-label>
-            </ion-segment-button>
-          </ion-segment>
+              {{ t(`base.profile.prefs.modes.${mode}`) }}
+            </ChoiceButton>
+          </ChoiceGroup>
           <h4 class="profile__eyebrow">
             {{ t('base.profile.prefs.scale') }}
           </h4>
@@ -622,11 +621,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
   font-size: 1rem;
   font-weight: 600;
 }
-
-/* Each button as wide as its words (Ionic's equal columns cut «System (auto)»); a choice with no room beside the
-   others, on a narrow phone or with the interface at 120 %, goes to two lines between its words, never «System (au…». */
-.profile__mode { grid-auto-columns: auto; justify-content: start; }
-.profile__mode ion-label { white-space: normal; overflow-wrap: normal; word-break: normal; }
 
 .profile__eyebrow {
   margin: 4px 0 0;

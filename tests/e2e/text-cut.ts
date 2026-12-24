@@ -16,8 +16,10 @@
 //   than their content by what it misses (the table gives a column what another does not use); and the bar's title of a
 //   screen past its two lines, as the market's bars end it, but not beside buttons with words (the bar folds them into
 //   «⋮» to give it their room).
-// - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
-//   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
+// - Split word: a word, a run of letters in a token of at most 16 characters, over two lines with no hyphen (a long
+//   token such as an address may break anywhere; so may a box with `word-break: break-all` or `line-break: anywhere`).
+//   `hyphens: auto` draws the hyphen only where the browser has the dictionary of the text's language: elsewhere the
+//   word breaks at any letter, and is split.
 //   So is a figure and its unit that are a text of their own («120 min»): one datum, unlike the same words inside a
 //   sentence or in the assistant's answer, whose table shares its bubble out among its columns: those may wrap.
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
@@ -336,11 +338,27 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     if (dots && readable(node, text, rects) && !tableCouldShow(node, rects, cut.box)) return;
     note({ kind: dots ? 'ellipsis' : 'cut', box: pathOf(cut.box), text });
   };
+  /** Whether this browser breaks `word` at its syllables with a hyphen in the language of `block`. */
+  const hyphenated = new Map<string, boolean>();
+  const drawsHyphen = (block: Element, word: string): boolean => {
+    const lang = block.closest('[lang]')?.getAttribute('lang') ?? document.documentElement.lang;
+    const key = `${lang}|${word}`;
+    if (!hyphenated.has(key)) {
+      const probe = Object.assign(document.createElement('div'), { lang, textContent: word });
+      probe.style.cssText = 'position: absolute; width: 0; hyphens: auto; overflow-wrap: normal; word-break: normal';
+      document.body.append(probe);
+      const range = document.createRange();
+      range.selectNodeContents(probe);
+      hyphenated.set(key, linesOf(range) > 1);
+      probe.remove();
+    }
+    return hyphenated.get(key) ?? false;
+  };
   const measureSplit = (node: Text, range: Range): void => {
     const block = blockOf(node);
     if (!block) return;
     const cs = style(block);
-    if (cs.wordBreak === 'break-all' || cs.lineBreak === 'anywhere' || cs.hyphens === 'auto') return;
+    if (cs.wordBreak === 'break-all' || cs.lineBreak === 'anywhere') return;
     const content = node.textContent ?? '';
     if (/^\d[\d.,:]*\s\S{1,4}$/.test(content.trim()) && !block.closest('.assistant-md')) {
       note({ kind: 'split-word', box: pathOf(block), text: words(content) });
@@ -348,11 +366,11 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     }
     for (const token of content.matchAll(/\S+/g)) {
       if (token[0].length > 16) continue;
-      for (const run of token[0].matchAll(/(?<![\p{L}\p{N}])[\p{L}\p{N}]{2,12}(?![\p{L}\p{N}])/gu)) {
+      for (const run of token[0].matchAll(/[\p{L}\p{N}]{2,}/gu)) {
         const at = (token.index ?? 0) + (run.index ?? 0);
         range.setStart(node, at);
         range.setEnd(node, at + run[0].length);
-        if (linesOf(range) > 1) note({ kind: 'split-word', box: pathOf(block), text: run[0] });
+        if (linesOf(range) > 1 && !(cs.hyphens === 'auto' && drawsHyphen(block, run[0]))) note({ kind: 'split-word', box: pathOf(block), text: run[0] });
       }
     }
   };

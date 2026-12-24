@@ -21,6 +21,7 @@ import { INTERFACE_SIZE_KEY } from './screen';
 import { collectProblems } from './problems';
 import { psql } from './psql';
 import { settled, untilStill } from './still';
+import { cutTexts } from './text-cut';
 import { MY_APPS_DOOR } from './topbar';
 import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
 import { cleanSales } from './sale-helpers';
@@ -75,13 +76,6 @@ async function toTop(page: Page): Promise<void> {
 
 async function fill(field: Locator, value: string): Promise<void> {
   await field.locator('input').fill(value);
-}
-
-/** The labels of a segment that do not fit their button (its text ends in «…»). */
-async function cutLabels(segment: Locator): Promise<string[]> {
-  return segment
-    .locator('ion-label')
-    .evaluateAll((labels) => labels.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent ?? ''));
 }
 
 /** The name the session gives the person in hand (`base.session.me`). */
@@ -149,7 +143,8 @@ test('the owner enters with the account, names themselves and chooses their PIN 
   await atEverySize(page, 'BASE-G125', async () => {
     await expect(shown(page).getByTestId('profile-summary')).toContainText('Ana López');
     // «System (auto)», «Light» and «Dark» whole at every size, never «System (au…».
-    expect(await cutLabels(shown(page).getByTestId('profile-mode'))).toEqual([]);
+    await expect(shown(page).getByTestId('profile-mode').getByRole('button')).toHaveCount(3);
+    expect(await cutTexts(page, '', '.ion-page:not(.ion-page-hidden) [data-testid=profile-mode]')).toEqual([]);
     await toTop(page);
   });
 });

@@ -175,7 +175,16 @@ describe('ProfilePage — preferences', () => {
 
   it('a mode and a palette are saved and painted', async () => {
     const { wrapper, calls } = await profile();
-    wrapper.get('[data-testid="profile-mode"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'dark' } }));
+    const mode = wrapper.get('[data-testid="profile-mode"]');
+    expect(mode.findAll('button[aria-pressed]').map((button) => [button.text(), button.attributes('aria-pressed')])).toEqual([
+      ['System (auto)', 'true'],
+      ['Light', 'false'],
+      ['Dark', 'false'],
+    ]);
+    await mode.get('[data-testid="profile-mode-system"]').trigger('click');
+    await flush();
+    expect(calls('/api/me/preferences'), 'the mode on view, pressed again, is not saved: the business’s stays').toEqual([]);
+    await mode.get('[data-testid="profile-mode-dark"]').trigger('click');
     await flush();
     await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
     await flush();
