@@ -154,7 +154,7 @@ def test_on_screen_a_lone_card_is_the_whole_sheet_and_on_paper_it_keeps_its_plac
 
 
 def test_on_a_phone_the_sheet_keeps_its_text_at_the_size_written():
-    assert keeps_its_text_size(look_of(run("base.qr_card.page", asked()).html))
+    assert keeps_its_text_size(run("base.qr_card.page", asked()).html)
 
 
 def test_on_a_phone_no_number_of_the_sheet_is_a_call():
