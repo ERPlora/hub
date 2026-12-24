@@ -212,7 +212,19 @@ def _failed_event(delivery: EventDelivery, on: frozenset[str], language: str) ->
         % {"source": system.app_name(source), "target": system.app_name(delivery.app_label)},
         "attempts": delivery.attempts,
         "occurred_at": delivery.event.created_at,
-        # The reason is a translatable key: say it in the viewer's language (the caller overrides it), then cut it.
-        "last_error": gettext(delivery.last_error)[:FAILED_EVENT_ERROR_LENGTH],
+        "last_error": _reason(delivery)[:FAILED_EVENT_ERROR_LENGTH],
         "retryable": delivery.app_label in on,
     }
+
+
+def _reason(delivery: EventDelivery) -> str:
+    """Why the delivery was given up, in the viewer's language (the caller overrides it): its words translated, with
+    the data they name. A reason whose data no longer fit its words is said as it was kept, rather than breaking the
+    list."""
+    said = gettext(delivery.last_error)
+    if not delivery.last_error_params:
+        return said
+    try:
+        return said % delivery.last_error_params
+    except (KeyError, TypeError, ValueError):
+        return delivery.last_error
