@@ -13,7 +13,7 @@ from live.errors import AppInactive, Conflict, NotFound, OperationError, Permiss
 from live.operations import UnknownOperation, registry
 from live import pdf
 
-from apps.invoice.models import Invoice
+from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.queries.documents import render_document
 from apps.invoice.queries.pdf import printed
 from apps.invoice.services import issuing
@@ -269,6 +269,14 @@ def test_its_name_is_one_every_computer_takes(issuer, at, format, called):
     run("invoice.series.create", data)
 
     assert downloaded(manual(series_code="ODD")).filename == called
+
+
+def test_a_series_made_before_the_number_refused_some_signs_still_gets_such_a_name(issuer, at):
+    at(NOON)
+    run("invoice.series.create", {"code": "OLD", "prefix": "X", "invoice_type": "F1", "year": 2026})
+    InvoiceSeries.objects.filter(code="OLD").update(format='<{year}>"{seq:03d}"')
+
+    assert downloaded(manual(series_code="OLD")).filename == "2026-001.pdf"
 
 
 @pytest.mark.parametrize(("language_", "called"), [("en", "Invoice"), ("es", "Factura")])
