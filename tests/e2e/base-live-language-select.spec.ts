@@ -11,6 +11,7 @@ import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
+import { chooseLanguage } from './profile-language';
 import { expectOneLanguage } from './screen-language';
 import { A } from './stack';
 
@@ -27,17 +28,6 @@ async function openProfile(page: Page): Promise<void> {
   await openUserCard(page);
   await page.locator('ion-popover [data-testid="user-menu-profile"]').click();
   await expect(shown(page).getByTestId('profile-language')).toBeVisible();
-}
-
-/** The language `value` chosen by its option `label` (written in the screen's language), saved by the server. */
-async function chooseLanguage(page: Page, label: string): Promise<void> {
-  const saving = page.waitForResponse(
-    (response) => response.url().endsWith('/api/me/preferences') && response.request().method() === 'POST',
-  );
-  await shown(page).getByTestId('profile-language').click();
-  await page.locator('ion-select-popover ion-radio').filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) }).click();
-  expect((await saving).status()).toBe(200);
-  await expect(page.locator('ion-select-popover')).toHaveCount(0);
 }
 
 /** Back from «My profile» to the list it was opened over, still open behind it. */
