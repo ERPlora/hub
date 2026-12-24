@@ -324,7 +324,7 @@ charges no tax: its rate must be 0 %.") and nothing is saved.
 Involved: INVOICE-F01
 
 ### TAX-F06 Add an equivalence surcharge to a rate
-<!-- from WORKBOOK.md sha256:0d00e2b0ca2f -->
+<!-- from WORKBOOK.md sha256:264ce1d56cb5 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Rules
@@ -340,7 +340,10 @@ Out: the component rule (`tax.rule.created`). The sales of that category carry t
 = 26.2) with the breakdown by component; the qualification and the tax family are still the root's.
 If it fails: "The component could not be created: it must hang from a root rule with the same country,
 region and category, and a root that charges no tax admits no component with a rate.", below the root rule.
-A component of a component does not exist: there is only one level.
+If no root admits it, "Root rule" is off and says so below it before "Add" is tapped: "There is no root rule to hang
+a component from: it has to be of the same country, region and category, and a root that charges no tax admits no
+component with a rate."; without a country or a category, "Choose the country and the category first: the root rules
+are theirs.". A component of a component does not exist: there is only one level.
 Involved: INVOICE-F01, SALE-F01
 
 ### TAX-F07 Change a rate from a date

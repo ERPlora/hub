@@ -152,7 +152,7 @@ describe('SeriesList', () => {
   it('«Book appointments» of a paused series can be pressed: the server says it is paused (APPOINTMENT-F13)', async () => {
     const s = await setup();
     await s.result(OP, page([series('r1', { is_active: false })], 1, 100));
-    const actions = s.table().props('actions') as Array<{ id: string; disabled?: (row: RecurringOut) => boolean }>;
+    const actions = (s.table().props() as Record<string, unknown>).actions as Array<{ id: string; disabled?: (row: RecurringOut) => boolean }>;
     expect(actions.filter((action) => action.disabled?.(series('r1', { is_active: false }))).map((action) => action.id)).toEqual([]);
   });
 
