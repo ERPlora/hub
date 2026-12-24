@@ -560,7 +560,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:12de9cbf40db -->
+<!-- from WORKBOOK.md sha256:1f8b529f7358 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -625,7 +625,8 @@ one item." under the table. A blank item, with neither a description nor a price
 off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
 field: "That tax ID is not valid.", "Line 2: the price is not an amount…", a line with a price that comes to 0.00, a
 series that is inactive, does not issue invoices or, asked for by its id in the API, belongs to another year than the
-date ("That series numbers another year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
+date ("That series numbers another year…"), a series that would give another one's numbers that year ("The EVENTOS
+series already numbers like this…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
 ("An invoice cannot be dated before the last one of its series, which is of 11/24/2026."), a due date before the date
 ("The due date cannot be before the invoice's date."), an IBAN that is not valid ("That IBAN is not valid."), a
 withholding on a receipt, asked for through the API or the assistant ("A receipt carries no IRPF withholding: issue an
@@ -860,7 +861,7 @@ original is rectified.
 Involved: SALE-F31, SALE-F28
 
 ### INVOICE-F11 Number each document in its series and its year
-<!-- from WORKBOOK.md sha256:4cce434ea30f -->
+<!-- from WORKBOOK.md sha256:7e6138f0b1b1 -->
 Status: done
 Actor: system
 Screen: none
@@ -881,11 +882,15 @@ Out: the document's number. The number goes into VeriFactu's chained fingerprint
 If it fails: if the issue is refused or fails, nothing is saved and the counter does not go up: no gap is
 left. Two charges at once in the same series wait for each other and get consecutive numbers; two
 documents of the same series cannot carry the same number ("The number {number} already exists in series
-{code}…": it happens if a series of another year uses a format without the year).
-Involved: INVOICE-F35
+{code}…": it happens if a series of another year uses a format without the year). If the series to open would
+give another one's numbers that year (OBRAS numbers with "O" and EVENTOS already uses "O" in the new year), it is
+not opened and nothing is issued, and it says which one gives them, as when creating it (INVOICE-F12): "The EVENTOS
+series already numbers like this (O-2027-000001): choose another prefix or another format.". Create that year's
+series with another prefix and issue again. What shows the next number before issuing says the same.
+Involved: INVOICE-F12, INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:cdf174a62d68 -->
+<!-- from WORKBOOK.md sha256:35eeb7ca5590 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -923,7 +928,7 @@ that code that year.". Each refused field, the invoice type too, is marked red w
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
 corrected (that of a repeated code or numbers, also when the code, the year, the prefix or the format changes), the notice on top as soon as anything is changed, and they come back if the next try is
 refused too.
-Involved: INVOICE-F23, INVOICE-F32
+Involved: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
 <!-- from WORKBOOK.md sha256:5934b78f8655 -->

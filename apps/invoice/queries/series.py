@@ -7,7 +7,7 @@ from django.db.models.functions import Abs
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import NotFound
+from live.errors import Conflict, NotFound
 from live.operations import INTERNAL, operation
 
 from apps.invoice import fiscal
@@ -26,6 +26,11 @@ from apps.tax.queries.jurisdiction import business_today
 from base.text_search import contains_text, shown_text
 
 SERIES_NOT_FOUND = _("This numbering series does not exist.")
+
+
+SAME_NUMBERS = _(
+    "The %(code)s series already numbers like this (%(number)s): choose another prefix or another format."
+)
 
 
 #: The code each kind of document is numbered in, and the type a series born for it takes.
@@ -274,13 +279,28 @@ def numbering_in(year: int) -> list[InvoiceSeries]:
     return [*nearest.values(), *factory]
 
 
+def refuse_same_numbers(series: InvoiceSeries, *, blame: str | None = None) -> None:
+    """The series is what tells two invoices apart: its numbers may not be another series' that year, nor those of one
+    that will be born that year. Series that already share them are left as they are."""
+    year = series.year
+    pattern = fiscal.number_pattern(series.format, prefix=series.prefix, code=series.code, year=year)
+    for other in numbering_in(year):
+        shape = {"prefix": other.prefix, "code": other.code, "year": year}
+        if other.code != series.code and fiscal.number_pattern(other.format, **shape) == pattern:
+            message = str(SAME_NUMBERS) % {"code": other.code, "number": fiscal.render_number(other.format, seq=1, **shape)}
+            raise Conflict(message, code="invoice.series_numbers_taken", fields={blame: message} if blame else None)
+
+
+def born_series(code: str, year: int) -> InvoiceSeries:
+    """The series ``code`` as ``year`` will open it on its first document, not saved. Refused, as one created by hand
+    is, when another series gives its numbers that year."""
+    series = InvoiceSeries(code=code, year=year, **born_series_values(code, year))
+    refuse_same_numbers(series)
+    return series
+
+
 def next_number_of(code: str, year: int) -> str:
     """The number the next document of the series ``code`` of ``year`` will carry, WITHOUT taking it nor creating
     the series: one not born yet starts at 1, written as it will be born."""
     series = InvoiceSeries.objects.filter(code=code, year=year).first()
-    if series is not None:
-        return series_row(series)["next_number"]
-    values = born_series_values(code, year)
-    return fiscal.render_number(
-        values.get("format", ""), prefix=values["prefix"], code=code, year=year, seq=1
-    )
+    return series_row(series or born_series(code, year))["next_number"]
