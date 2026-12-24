@@ -369,13 +369,16 @@ body:has(> .ws-chat-dock) > footer > .container {
 /* Another page of the business worn by the site (the chat's, templates/website/wear.html): it takes the screen under
    the sticky bar, measured by the page's own height (never by the screen's units, which count the address bar), and the
    footer comes below it, reached by scrolling: the body's last row has no height, and the footer overflows it. Its row
-   is at least as tall as the page asks (screen.ts holds it while the bar's menu is open on a phone). */
+   is at least as tall as the page asks (screen.ts holds it while the bar's menu is open on a phone). Its one column is
+   the screen's width: an automatic one would grow to the widest line of the page that cannot wrap (a file's long name
+   cut short with «…»), and the bar, the page and the footer would spill past the screen. */
 html:has(.ws-screen) {
   block-size: 100%;
 }
 
 body:has(> .ws-screen) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(auto, 1fr) 0;
   block-size: 100%;
 }

@@ -223,7 +223,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F29 | See on the Dashboard the bank charges without invoice | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:512d08c7e1c0 -->
+<!-- from WORKBOOK.md sha256:0a483e6506f5 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
@@ -236,7 +236,9 @@ Steps:
 3. With a single file, as soon as it is uploaded its review opens (EXPENSE-F04): the document in view and
    the data in grey while it is read, which fill in by themselves when the reading ends. With several, they
    stay in the list and each one is reviewed from it.
-4. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
+4. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more. While any is left
+   to read, "Reading N of M" shows above the list, and it goes once none is being read any more, also when
+   one of them was discarded meanwhile (EXPENSE-F07).
 In: the files, up to 25 MB each.
 Out: one expense "Reading" per file, with the document kept as it is; Expenses announces each one
 (`expense.expense.uploaded`). A file identical to one already uploaded (the same content, whatever its
@@ -847,13 +849,14 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:3958a225f9db -->
+<!-- from WORKBOOK.md sha256:e8a5fd1616bd -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The expenses, with search, filters and pages (up to 100 per page) | view | F10, F15 | `expense.expense.list` |
 | A whole expense, with its VAT breakdown, its document and its possible duplicates | view | F04–F09, F15 | `expense.expense.get` |
 | An expense's document | view | F04, F14 | `expense.expense.file` |
+| How far the reading of some given expenses has got, or that one no longer exists: what the list follows of the files it just uploaded, whatever its period; it is no tool of the assistant and has no route | view | F01, F07 | `expense.expense.statuses` |
 | The suppliers, with search and pages | view | F11, F15 | `expense.supplier.list` |
 | A supplier and how many expenses it has | view | F11, F15 | `expense.supplier.get` |
 | The balance figures of a period | view the balance | F12, F13, F15 | `expense.balance.summary` |

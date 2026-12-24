@@ -1,7 +1,7 @@
 // The lines of a session (CASH_REGISTER-F11) — or those that fell in none (F17) — in a server-side
 // DataTable, newest first, 50 a page: When, Type, Amount with its sign, Method, Concept (a
-// sale named by its document, a void «Void of …», a refund «Refund of …», a line by hand its concept). A line
-// another app recorded (Tips, CASH_REGISTER-F18) says that app as its type.
+// sale named by its document, a void «Void of …», a refund «Refund of …», a line by hand its concept) and Who
+// recorded it, as the server names them. A line another app recorded (Tips, CASH_REGISTER-F18) says that app as its type.
 // They re-run by themselves on a sale, a movement or a close: nothing here refetches.
 import { DataTable } from '@erplora/ui/components';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
@@ -52,28 +52,35 @@ describe('SessionLines', () => {
     expect(s.table().props()).toMatchObject({ serverSide: true, testid: 'lines', pageSize: 50, loading: true });
   });
 
-  it('names each line: its type, its signed amount, its method and its document', async () => {
+  it('names each line: its type, its signed amount, its method, its document and who recorded it', async () => {
     const s = await setup();
     await s.result(OP, {
       rows: [
         line('sale-p1'),
         line('void-p1', { type: 'void', signed_amount: -300, method_type: 'card', method_name: 'Card' }),
         line('refund-r1', { type: 'refund', signed_amount: -150, method_name: 'Bizum', method_type: 'other', document_type: 'invoice' }),
-        line('m1', { type: 'out', amount: 500, signed_amount: -500, method_name: '', description: 'Bread supplier', sale_id: null, sale_number: '' }),
+        line('m1', { type: 'out', amount: 500, signed_amount: -500, method_name: '', description: 'Bread supplier', sale_id: null, sale_number: '', created_by: 'Marta Ruiz' }),
       ],
       total: 4,
       limit: 50,
       offset: 0,
     });
-    expect(s.cells('sale-p1').slice(1)).toEqual(['Sale', '+€3.00', 'Cash', 'Receipt 20261014-0007']);
-    expect(s.cells('void-p1').slice(1)).toEqual(['Void', '-€3.00', 'Card', 'Void of Receipt 20261014-0007']);
-    expect(s.cells('refund-r1').slice(1)).toEqual(['Refund', '-€1.50', 'Bizum', 'Refund of Invoice 20261014-0007']);
-    expect(s.cells('m1').slice(1)).toEqual(['Cash out', '-€5.00', 'Cash', 'Bread supplier']);
+    expect(s.cells('sale-p1').slice(1)).toEqual(['Sale', '+€3.00', 'Cash', 'Receipt 20261014-0007', 'ana']);
+    expect(s.cells('void-p1').slice(1)).toEqual(['Void', '-€3.00', 'Card', 'Void of Receipt 20261014-0007', 'ana']);
+    expect(s.cells('refund-r1').slice(1)).toEqual(['Refund', '-€1.50', 'Bizum', 'Refund of Invoice 20261014-0007', 'ana']);
+    expect(s.cells('m1').slice(1)).toEqual(['Cash out', '-€5.00', 'Cash', 'Bread supplier', 'Marta Ruiz']);
+    expect(columnHeaders(s.wrapper)).toEqual(['When', 'Type', 'Amount', 'Method', 'Concept', 'Who']);
+  });
+
+  it('a line with nobody recorded on it says «—» under Who', async () => {
+    const s = await setup();
+    await s.result(OP, { rows: [line('sale-p1', { created_by: '' })], total: 1, limit: 50, offset: 0 });
+    expect(s.cells('sale-p1').at(-1)).toBe('—');
   });
 
   it('a line another app recorded says that app as its type, in English and in Spanish', async () => {
     const tip = { type: 'in', amount: 500, signed_amount: 500, method_name: '', description: 'Tip · 20261014-0007', sale_id: null, sale_number: '' } as const;
-    for (const [locale, name, said] of [['en', 'Tips', ['Tips', '+€5.00', 'Cash', 'Tip · 20261014-0007']], ['es', 'Propinas', ['Propinas', '+5,00 €', 'Efectivo', 'Tip · 20261014-0007']]] as const) {
+    for (const [locale, name, said] of [['en', 'Tips', ['Tips', '+€5.00', 'Cash', 'Tip · 20261014-0007', 'ana']], ['es', 'Propinas', ['Propinas', '+5,00 €', 'Efectivo', 'Tip · 20261014-0007', 'ana']]] as const) {
       const s = await setup({ session_id: 's1' }, locale);
       await s.result(OP, { rows: [line('m2', { ...tip, app: 'tip', app_name: name })], total: 1, limit: 50, offset: 0 });
       expect(s.cells('m2').slice(1)).toEqual(said);
@@ -85,7 +92,7 @@ describe('SessionLines', () => {
     const s = await setup({ unassigned: true });
     await s.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
     expect(columnHeaders(s.wrapper)).toEqual(['When', 'Amount']);
-    expect(await openRow(s.wrapper, 'sale-p1')).toEqual({ Type: 'Sale', Method: 'Cash', Concept: 'Receipt 20261014-0007' });
+    expect(await openRow(s.wrapper, 'sale-p1')).toEqual({ Type: 'Sale', Method: 'Cash', Concept: 'Receipt 20261014-0007', Who: 'ana' });
     layOutTables(440);
     const wider = await setup({ unassigned: true });
     await wider.result(OP, { rows: [line('sale-p1')], total: 1, limit: 50, offset: 0 });
@@ -103,6 +110,7 @@ describe('SessionLines', () => {
     const s = await setup({ session_id: 's1' }, 'es');
     // The server says the payment method in the reader's language.
     await s.result(OP, { rows: [line('sale-p1', { method_name: 'Efectivo' })], total: 1, limit: 50, offset: 0 });
-    expect(s.cells('sale-p1').slice(1)).toEqual(['Venta', '+3,00 €', 'Efectivo', 'Tique 20261014-0007']);
+    expect(s.cells('sale-p1').slice(1)).toEqual(['Venta', '+3,00 €', 'Efectivo', 'Tique 20261014-0007', 'ana']);
+    expect(columnHeaders(s.wrapper).at(-1)).toBe('Quién');
   });
 });

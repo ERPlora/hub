@@ -2,8 +2,8 @@
 // The window of a table in «Service» (WORKBOOK «Plano de sala»; TABLE-F10 to F17, F21, F28, F32).
 // - Free or reserved: the reservation it holds, the customer (Customers' search) and the guests prompt —
 //   or, with the room's prompt off, «Seat» with the table's capacity (the reservation's party on a
-//   reserved one). Seating opens the table's check (`table.session.open`); a table another device just
-//   took says so and the window stays open to pick another. At a table its reservations paint Reserved,
+//   reserved one). Seating opens the table's check (`table.session.open`); a table that cannot
+//   be seated says why, in the words of the server, and the window stays open to pick another. At a table its reservations paint Reserved,
 //   whose party it is comes first: one of them, or none (TABLE-F28).
 // - Blocked: why it cannot be seated.
 // - Occupied: with two checks (split), which one first; then its guests, since when, who serves and its
@@ -145,8 +145,11 @@ const checkCustomer = computed<CustomerSnapshot | null>(() =>
     : null,
 );
 
+// Once the window shows the table as blocked it already says why nobody can sit there: the refusal would repeat it.
 const said = computed(() =>
-  refusedWith(refusal.value, refusal.value?.code === 'table.table_not_available' ? t('table.floor.taken') : refusal.value?.message || t('table.sheet.error')),
+  props.table?.status === 'blocked' && refusal.value?.code === 'table.table_not_available'
+    ? null
+    : refusedWith(refusal.value, refusal.value?.message || t('table.sheet.error')),
 );
 
 async function attempt(work: () => Promise<unknown>, done = true): Promise<boolean> {
@@ -332,6 +335,13 @@ function splitCheck(): void {
 
       <!-- Occupied -->
       <template v-else-if="table.status === 'occupied'">
+        <p
+          v-if="holdLine"
+          class="table-sheet__hold"
+          data-testid="table-sheet-hold"
+        >
+          {{ $t('table.sheet.reservation') }}: {{ holdLine }}
+        </p>
         <div
           v-if="!check"
           class="table-sheet__checks"

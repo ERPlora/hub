@@ -11,6 +11,7 @@ from live.models import OutboxEvent
 from live.operations import NAME_RE, registry
 
 from apps.invoice import events
+from apps.invoice.services.rectifying import SALE_NOT_INVOICED
 from apps.invoice.tests.conftest import A, HUB_DB, deliver, run
 from apps.sale.models.sales import Sale
 
@@ -109,6 +110,9 @@ def test_a_refund_of_a_sale_without_its_invoice_waits_for_it(charge, product):
     with pytest.raises(Conflict) as refused:
         deliver("sale.sale.refunded")
     assert refused.value.code == "invoice.sale_not_invoiced"
+    # Its words and the sale's number apart: Failed events says them in the language of whoever looks.
+    said = refused.value.message
+    assert (said.template, said.params) == (SALE_NOT_INVOICED, {"number": sale.number})
 
 
 def deliver_payload(name):

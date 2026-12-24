@@ -105,4 +105,44 @@ describe('BankPage', () => {
     const s = await setup({ ...OWNER, permissions: ['expense.view_bank'] });
     expect(s.wrapper.find('[data-testid="bank-upload"]').exists()).toBe(false);
   });
+
+  describe.each(['charges', 'statements'])('a statement dropped with the list of %s open', (view) => {
+    const tableOf = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findComponent(DataTable as unknown as Component);
+    const prop = (s: Awaited<ReturnType<typeof setup>>, name: string): unknown => (tableOf(s).props() as Record<string, unknown>)[name];
+    const path = `/expense/bank?view=${view}`;
+
+    it('is taken by the page, which says what it takes', async () => {
+      const s = await setup(BANK_OWNER, path);
+      expect(s.wrapper.find(`[data-testid="expense-bank-${view}"]`).exists()).toBe(true);
+      expect(prop(s, 'fileDrop')).toBe(true);
+      expect(prop(s, 'labels')).toMatchObject({
+        fileDrop: 'Drop your bank statement here to import it',
+        fileDropHint: 'Excel (.xlsx), CSV, PDF or a photo',
+      });
+    });
+
+    it('is imported when it is a spreadsheet', async () => {
+      const s = await setup(BANK_OWNER, path);
+      const csv = 'Fecha;Concepto;Importe\n01/10/2026;CAFE;-1,50\n';
+      tableOf(s).vm.$emit('filesDrop', [new File([csv], 'october.csv', { type: 'text/csv' })]);
+      await flush();
+      await flush();
+      expect(s.inDoc('bank-import-summary')?.textContent).toContain('1 charge');
+    });
+
+    it('is sent to be read when it is a PDF', async () => {
+      const s = await setup(BANK_OWNER, path);
+      s.answer(200, { statement: { ...STATEMENT, file_name: 'october.pdf', status: 'reading' }, existing: false });
+      tableOf(s).vm.$emit('filesDrop', [new File(['%PDF-1.4'], 'october.pdf', { type: 'application/pdf' })]);
+      await flush();
+      await flush();
+      expect(s.sent().map((call) => call.path)).toEqual(['/api/expense/bank/statements/upload']);
+      expect(s.wrapper.find('[data-testid="expense-bank-statements"]').exists()).toBe(true);
+    });
+
+    it('is not taken from whoever only sees the bank', async () => {
+      const s = await setup({ ...OWNER, permissions: ['expense.view_bank'] }, path);
+      expect(prop(s, 'fileDrop')).toBe(false);
+    });
+  });
 });

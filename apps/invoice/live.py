@@ -48,6 +48,7 @@ live(
 live("invoice.invoice.line_defaults", on=RULE_EVENTS)
 live("invoice.series.list", on=E.SERIES_EVENTS)
 live("invoice.series.peek_next", on=E.SERIES_EVENTS)
+live("invoice.series.preview", on=E.SERIES_EVENTS)
 live("invoice.numbering.status", on=E.SERIES_EVENTS)
 live("invoice.numbering.gaps", on=[E.INVOICE_ISSUED])
 live("invoice.numbering.allocations", on=[E.INVOICE_ISSUED])
@@ -79,5 +80,6 @@ live(
 )
 # A new quote takes the next number; the numbering's own change, its prefix or its format.
 live("invoice.quote_numbering.get", on=[E.QUOTE_CREATED, E.QUOTE_NUMBERING_UPDATED])
+live("invoice.quote_numbering.preview", on=[E.QUOTE_CREATED, E.QUOTE_NUMBERING_UPDATED])
 live("invoice.template.list", on=[*E.TEMPLATE_EVENTS, BUSINESS_LOGO_CHANGED])
 live("invoice.template.get", on=[*E.TEMPLATE_EVENTS, BUSINESS_LOGO_CHANGED])
