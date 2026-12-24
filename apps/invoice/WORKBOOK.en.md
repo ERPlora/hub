@@ -257,7 +257,7 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:72a3418a5d5e -->
+<!-- from WORKBOOK.md sha256:8a56048e5041 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: once the quote is saved, "Copy
@@ -278,7 +278,8 @@ Above the sheet, the label of its status and its notices: what is missing ("Some
 yet.", and each gap under its row, its block or the customer); the failure to save ("The quote could not be saved", the
 reason and "Your changes are still on the sheet.", with "Retry"); an answered one ("Accepted on {date}", "Rejected on
 {date}", "Partially invoiced in {numbers}" or "Invoiced in {numbers}", these two with a button bearing the number of each
-invoice, which opens it, and "An answered quote can no longer be changed."); if the last email did not leave, "The quote was not sent by email" and why; and, once
+invoice you may see, which opens it, and "An answered quote can no longer be changed."); if the last email did not leave,
+"The quote was not sent by email" and why; and, once
 it has been sent, "Email": to whom and when it was sent each time ("Sent to … on …", "Sending to …" or "Not sent to …"),
 with the button "Download the sent PDF" on each email that kept its copy and "A copy of the PDF was not kept." under the
 one that went out without it, as on the invoice page.
@@ -1042,7 +1043,7 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F19, INVOICE-F24, INVOICE-F45
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:bfc880a04fb4 -->
+<!-- from WORKBOOK.md sha256:d83d573f9e8a -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -1058,7 +1059,8 @@ Steps:
 3. With **VeriFactu**, read above it the "VeriFactu receipt": the status of the record at the AEAT, its "CSV" once the
    AEAT has answered and "Check at the tax agency ↗", which opens the AEAT's page of that record (in the installed app,
    in the device's browser).
-4. "Quote", "Rectifies", "Replaces", "Replaced by" and the rectifying invoices open the linked document.
+4. "Quote", "Rectifies", "Replaces", "Replaced by" and the rectifying invoices open the linked document. If you may not
+   open it (the quote, for the accountancy firm), you read its number without a link.
 5. **Copy link**, in the bar, copies the address of the page to send it to another person, who opens it as it is if
    they may see that invoice.
 6. Back goes back to the list.
@@ -1476,7 +1478,7 @@ marked and the sheet says why.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F35, INVOICE-F37
 
 ### INVOICE-F31 Find and view the quotes
-<!-- from WORKBOOK.md sha256:a9e0c99da743 -->
+<!-- from WORKBOOK.md sha256:25efc4aba239 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1488,7 +1490,7 @@ Steps:
    and dates, sorts by any column and goes in pages (up to 100).
 3. The quote says its number, its customer and "Attention of", its date and its validity, its rows with their amounts,
    its blocks and its footnote, its base, its tax and its total, its status and, once invoiced, the numbers of its
-   invoices; to the assistant or through the API, also who made it and how much of each item has been invoiced.
+   invoices, with a button that opens each one you may see (an employee, theirs); to the assistant or through the API, also who made it and how much of each item has been invoiced.
 In: the search and the filters, or the quote by its id or its number.
 Out: the quotes with their status: "Draft", "Pending", "Accepted", "Rejected", "Partially invoiced" or "Invoiced"; a
 pending one whose validity
@@ -1592,7 +1594,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:ce1eaa8a279a -->
+<!-- from WORKBOOK.md sha256:1ca2beb8c67f -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1610,8 +1612,8 @@ Steps:
    them: a full invoice needs them. Another card can be chosen, or the card taken away: without a card, the invoice goes
    to the customer written and is linked to no card.
 5. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
-   comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. Until then nothing is
-   kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
+   comes from, and the quote becomes "Invoiced" with the number of its invoice and a button that opens it. Until then
+   nothing is kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
    you to confirm; to whoever may make quotes but not issue invoices it shows no card nor names the customer, and
    tells them they lack the permission.
 6. To invoice only a part (a job done in stages), remove on the sheet the items not invoiced yet or lower their quantity,

@@ -265,8 +265,9 @@ no se puede guardar, no siguen y la hoja dice por qué.
 Encima de la hoja, la etiqueta de su estado y sus avisos: lo que falta («Hay partes del presupuesto sin completar.», y
 cada falta bajo su fila, su bloque o el cliente); el fallo al guardar («No se pudo guardar el presupuesto», el motivo y
 «Tus cambios siguen en la hoja.», con «Reintentar»); uno contestado («Aceptado el {fecha}», «Rechazado el {fecha}»,
-«Facturado en parte en {números}» o «Facturado en {números}», estos dos con un botón con el número de cada factura, que
-la abre, y «Un presupuesto contestado ya no se puede cambiar.»); si el último correo no salió, «El presupuesto no se ha enviado por correo» y por qué; y, si se ha
+«Facturado en parte en {números}» o «Facturado en {números}», estos dos con un botón con el número de cada factura que
+puedes ver, que la abre, y «Un presupuesto contestado ya no se puede cambiar.»); si el último correo no salió, «El
+presupuesto no se ha enviado por correo» y por qué; y, si se ha
 enviado alguna vez, «Correo»: a quién y cuándo se ha enviado cada vez («Enviado a … el …», «Enviando a …» o «No enviado
 a …»), con el botón «Descargar el PDF enviado» en cada envío que guardó su copia y «No se guardó una copia del PDF.» bajo
 el que salió sin ella, como en la ficha de factura.
@@ -1013,7 +1014,8 @@ Pasos:
 3. Con **VeriFactu**, lee encima el «Justificante VeriFactu»: el estado del registro en la AEAT, su «CSV» cuando la
    AEAT ya contestó y «Validar en la Agencia Tributaria ↗», que abre la página de la AEAT de ese registro (en la app
    instalada, en el navegador del dispositivo).
-4. «Presupuesto», «Rectifica a», «Sustituye a», «Sustituida por» y las rectificativas abren el documento enlazado.
+4. «Presupuesto», «Rectifica a», «Sustituye a», «Sustituida por» y las rectificativas abren el documento enlazado. Si no
+   puedes abrirlo (el presupuesto, para la gestoría), lees su número sin enlace.
 5. **Copiar enlace**, en la barra, copia la dirección de la ficha para mandarla a otra persona, que la abre tal cual si
    puede ver esa factura.
 6. Atrás regresa a la lista.
@@ -1426,7 +1428,8 @@ Pasos:
    y fechas, se ordena por cualquier columna y va por páginas (hasta 100).
 3. El presupuesto dice su número, su cliente y «A la atención de», su fecha y su validez, sus filas con sus importes, sus
    bloques y su nota al pie, su base, su impuesto y su total, su estado y, si ya se ha facturado, los números de sus
-   facturas; al asistente o por la API, también quién lo hizo y cuánto se ha facturado ya de cada partida.
+   facturas, con un botón que abre cada una que puedes ver (un empleado, las suyas); al asistente o por la API, también
+   quién lo hizo y cuánto se ha facturado ya de cada partida.
 Entra: la búsqueda y los filtros, o el presupuesto por su id o su número.
 Sale: los presupuestos con su estado: «Borrador», «Pendiente», «Aceptado», «Rechazado», «Facturado en parte» o
 «Facturado»; uno pendiente cuya
@@ -1545,8 +1548,8 @@ Pasos:
    factura completa los necesita. Se puede elegir otra ficha o quitarla: sin ficha, la factura va al cliente escrito y no
    queda enlazada a ninguna ficha.
 5. Pulsa «Emitir factura». La factura sale con su número de su serie, se abre su ficha, que dice de qué presupuesto sale, y
-   el presupuesto pasa a «Facturado» con el número de su factura, que la abre. Hasta entonces no se guarda nada, y salir
-   de la hoja con cambios pregunta antes. El asistente enseña antes la tarjeta con el presupuesto y espera a que
+   el presupuesto pasa a «Facturado» con el número de su factura y un botón que la abre. Hasta entonces no se guarda
+   nada, y salir de la hoja con cambios pregunta antes. El asistente enseña antes la tarjeta con el presupuesto y espera a que
    confirmes; a quien puede hacer presupuestos pero no emitir facturas no le saca tarjeta ni le nombra el cliente, y le
    dice que no tiene permiso.
 6. Para facturar solo una parte (un trabajo por fases), quita en la hoja las partidas que aún no se facturan o baja su

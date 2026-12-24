@@ -152,7 +152,7 @@ def list_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
     },
 )
 def get_invoice(ctx: OperationContext, params: InvoiceGetIn) -> dict:
-    return invoice_detail(find_invoice(ctx, params.invoice_id, params.number))
+    return invoice_detail(ctx, find_invoice(ctx, params.invoice_id, params.number))
 
 
 @operation(
@@ -183,7 +183,7 @@ def by_source(ctx: OperationContext, params: BySourceIn) -> dict:
     document = document_of_sale(sale.id)
     return {
         "found": document is not None,
-        "invoice": invoice_detail(document) if document else None,
+        "invoice": invoice_detail(ctx, document) if document else None,
         "sale_number": sale.number,
     }
 

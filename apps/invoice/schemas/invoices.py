@@ -31,6 +31,7 @@ from apps.invoice.schemas.document_templates import ShownTemplate, StartingBlock
 from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetailsOut
 from apps.invoice.schemas.fields import (
     A_SERIES,
+    CAN_OPEN,
     DIRECTION,
     MAX_AMOUNT,
     DocumentAmountsOut,
@@ -329,6 +330,7 @@ class InvoiceLinkOut(Schema):
     status: str
     issue_date: dt.date
     total_amount: int = Field(json_schema_extra={"money": True})
+    can_open: bool = Field(description=CAN_OPEN)
 
 
 class InvoiceRowOut(DocumentAmountsOut):

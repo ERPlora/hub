@@ -11,6 +11,7 @@ from live.operations import operation
 from apps.invoice.line_kinds import with_subtotals
 from apps.invoice.models_quote import Quote
 from apps.invoice.queries.document_templates import template_link
+from apps.invoice.queries.ownership import openable
 from apps.invoice.queries.rows import _page
 from apps.invoice.schemas.quotes import QuoteListIn, QuoteOut, QuotePage, QuoteRefIn
 from apps.tax.queries.jurisdiction import business_today
@@ -48,7 +49,14 @@ def quote_row(quote: Quote) -> dict:
     }
 
 
-def quote_detail(quote: Quote) -> dict:
+def _invoices(ctx: OperationContext, quote: Quote) -> list[dict]:
+    """The invoices issued from a quote, the oldest first, each saying whether the caller may open it."""
+    invoices = list(quote.invoices.order_by("id").values("id", "number"))
+    opens = openable(ctx, [invoice["id"] for invoice in invoices])
+    return [{**invoice, "can_open": invoice["id"] in opens} for invoice in invoices]
+
+
+def quote_detail(ctx: OperationContext, quote: Quote) -> dict:
     lines = quote.lines.order_by("position", "id").values(
         "position",
         "kind",
@@ -74,7 +82,7 @@ def quote_detail(quote: Quote) -> dict:
         "decided_by": quote.decided_by,
         "created_at": quote.created_at,
         "created_by": quote.created_by,
-        "invoices": list(quote.invoices.order_by("id").values("id", "number")),
+        "invoices": _invoices(ctx, quote),
         "template": template_link(quote.template),
     }
 
@@ -151,4 +159,4 @@ def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
     },
 )
 def get_quote(ctx: OperationContext, params: QuoteRefIn) -> dict:
-    return quote_detail(find_quote(params.quote_id, params.number))
+    return quote_detail(ctx, find_quote(params.quote_id, params.number))

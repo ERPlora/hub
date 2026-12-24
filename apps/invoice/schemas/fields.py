@@ -119,6 +119,7 @@ def _refused(model: str, field: str, message: str, value: Any) -> ValidationErro
 
 
 # Descriptions shared by several schemas.
+CAN_OPEN = "Whether whoever asks may open it; if not, only its number is shown."
 INVOICE_ID = "Id of the invoice (from a list or a lookup)."
 INVOICE_NUMBER = "Number of the invoice as printed, such as FACT-2026-000012. Either this or invoice_id."
 SEARCH = "Free text to search."
@@ -160,6 +161,7 @@ class DocumentLinkOut(Schema):
 
     id: UUID
     number: str
+    can_open: bool = Field(description=CAN_OPEN)
 
 
 class Page(Schema, Generic[T]):

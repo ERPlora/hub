@@ -3,8 +3,8 @@
 // prints. The bar holds Back, its title, «Copy link» once saved and what can be done with it (download its PDF,
 // email it, mark it as sent, accepted or rejected, «Save»); an accepted or partially invoiced one opens the sheet of
 // its next invoice (INVOICE-F35). While a draft or pending, whoever makes quotes writes it; answered or invoiced, or
-// for whoever only looks, the page is the A4 the server prints of it, with a button for each of its invoices. While
-// the bar folds its actions into «⋮» (a phone, or a tablet whose title has no room) the total and «Save» stay below.
+// for whoever only looks, the page is the A4 the server prints of it, with a button for each of its invoices they may
+// open. While the bar folds its actions into «⋮» (a phone, or a tablet whose title has no room) the total and «Save» stay below.
 // Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its colour (INVOICE-F39). While it
 // is written, the page offers the assistant its tool, and what the assistant proposes waits on the sheet for the
 // person to accept or undo it (INVOICE-F40).
@@ -71,6 +71,8 @@ const loadError = computed(() => {
   const notFound = error.code === 'invoice.quote_not_found' || error.code === 'not_found';
   return notFound ? t('invoice.quotes.detail.notFound') : t('invoice.quotes.detail.loadError');
 });
+
+const openInvoices = computed(() => quote.value?.invoices.filter((invoice) => invoice.can_open) ?? []);
 
 const answered = computed(() => {
   const doc = quote.value;
@@ -208,11 +210,11 @@ function invoiceIt(): void {
         >
           {{ $t('invoice.sheet.answered.locked') }}
           <template
-            v-if="quote?.invoices.length"
+            v-if="openInvoices.length"
             #actions
           >
             <ion-button
-              v-for="invoice in quote.invoices"
+              v-for="invoice in openInvoices"
               :key="invoice.id"
               fill="outline"
               :router-link="`/invoice/invoices/${invoice.id}`"

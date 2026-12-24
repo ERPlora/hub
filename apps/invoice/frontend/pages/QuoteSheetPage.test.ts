@@ -171,8 +171,8 @@ describe('QuoteSheetPage: a saved quote', () => {
   it('a quote invoiced in part says so with each of its invoices, and still opens the sheet of the next one', async () => {
     const s = await setup('q1');
     const invoices = [
-      { id: 'i1', number: 'FACT-2026-000001' },
-      { id: 'i2', number: 'FACT-2026-000002' },
+      { id: 'i1', number: 'FACT-2026-000001', can_open: true },
+      { id: 'i2', number: 'FACT-2026-000002', can_open: true },
     ];
     await s.result('invoice.quote.get', { ...ACCEPTED, status: 'partially_invoiced', invoices });
     expect(s.text('quote-sheet-status')).toBe('Partially invoiced');
@@ -185,9 +185,21 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.text('quote-sheet-convert')).toBe('Convert into invoice');
   });
 
+  it('names every invoice and offers a button only for the ones whoever looks may open', async () => {
+    const s = await setup('q1');
+    const theirs = { id: 'i1', number: 'FACT-2026-000001', can_open: false };
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [theirs, { id: 'i2', number: 'FACT-2026-000002', can_open: true }] });
+    expect(s.text('quote-sheet-answered')).toContain('Invoiced in FACT-2026-000001 and FACT-2026-000002');
+    expect(s.wrapper.findAll('[data-testid=quote-sheet-invoice-link]').map((link) => plain(link.text()))).toEqual(['FACT-2026-000002']);
+
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [theirs] });
+    expect(s.text('quote-sheet-answered')).toContain('Invoiced in FACT-2026-000001');
+    expect(s.find('quote-sheet-invoice-link').exists()).toBe(false);
+  });
+
   it('a quote invoiced in full names its invoices and is no longer converted', async () => {
     const s = await setup('q1', { locale: 'es' });
-    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i1', number: 'FACT-2026-000001' }] });
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i1', number: 'FACT-2026-000001', can_open: true }] });
     expect([s.text('quote-sheet-status'), s.find('quote-sheet-convert').exists()]).toEqual(['Facturado', false]);
     expect(s.text('quote-sheet-answered')).toContain('Facturado en FACT-2026-000001');
   });
