@@ -64,7 +64,7 @@ const settings = useSettingsForm<IssuerOut, Form, Partial<Form>>(
 );
 const { form, fieldErrors } = settings;
 /** A refusal by fields is said under them, not above «Save» too. */
-const footer = { ...settings, showsError: computed(() => settings.showsError.value && !settings.error.value?.fields) };
+const footer = { ...settings, showsError: computed(() => settings.showsError.value && !Object.keys(fieldErrors.value).length) };
 
 const blocked = computed(() => blockingError(error.value));
 const loadError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message ?? '' : null));
