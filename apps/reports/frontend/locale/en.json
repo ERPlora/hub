@@ -143,7 +143,8 @@
       "products": "Which products are most expensive?",
       "customers": "How many customers do I have?",
       "invoices": "How much did I invoice this month?",
-      "cash": "How much did I take in this cash session?"
+      "cash": "How much did I take in this cash session?",
+      "anyData": "Summarize this data"
     }
   }
 }
