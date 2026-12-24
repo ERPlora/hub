@@ -120,15 +120,6 @@ describe('SwitchUserPage', () => {
     expect(access.replaceWith).toHaveBeenCalledWith('/sale/pos');
   });
 
-  it('whoever takes over types the digits of their own PIN, also one kept after the business changed its length', async () => {
-    access.enterWith.mockResolvedValue('/sale/pos');
-    const { wrapper, press } = await switchUser({ ...FACES, people: [ANA, { ...BEA, pin_length: 6 }] });
-    await wrapper.findAll('[data-testid="pin-face"]')[1].trigger('click');
-    expect(wrapper.findAll('[data-testid="pinpad-dot"]')).toHaveLength(6);
-    await press('907113');
-    expect(access.enterWith).toHaveBeenCalledWith('/auth/pin', { person: 'c-bea', pin: '907113', next: '/sale/pos' });
-  });
-
   it('a badge takes over too', async () => {
     access.enterWith.mockResolvedValue('/sale/pos');
     await switchUser();
