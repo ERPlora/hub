@@ -7,6 +7,7 @@ import { IonChip } from '@ionic/vue';
 import { useT } from '../composables/useT';
 import { PRIORITY_TONE, STATUS_TONE } from '../lib/format';
 import type { TaskOut } from '../operations';
+import './task-marks.css';
 
 defineProps<{ task: Pick<TaskOut, 'status' | 'priority' | 'tags'> }>();
 
@@ -40,37 +41,3 @@ const t = useT();
   </div>
 </template>
 
-<style scoped>
-.task-marks {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.task-marks__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.task-marks__tags li {
-  display: flex;
-  min-width: 0;
-  max-width: 100%;
-}
-/* At the size of the status and priority beside them: a tag names the task, it does not outweigh its state. */
-.task-marks__tags ion-chip {
-  min-height: 0;
-  max-width: 100%;
-  margin: 0;
-  padding: 0.15rem 0.6rem;
-  font-size: 12px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  cursor: default;
-}
-</style>
