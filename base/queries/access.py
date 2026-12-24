@@ -10,7 +10,7 @@ from live.operations import AI, INTERNAL, operation
 
 from base import access, saas_store
 from base.models.access import AccessSettings, Credential
-from base.models import Membership
+from base.models import Hub, Membership
 from base.models.sessions import SessionOwner
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
 from base.schemas.access import (
@@ -74,6 +74,18 @@ def team_member(slug: str, username: str) -> Any | None:
     one)."""
     membership = Membership.objects.team(slug).filter(user__username=username).select_related("user").first()
     return membership.user if membership is not None else None
+
+
+def photo_roles(slug: str) -> tuple[int, dict[str, str] | None]:
+    """The version of the last photo of ``slug`` erplora.com sent and the role it gives each of the business's people,
+    by their account on erplora.com; ``None`` when the photo lists nobody, so it says nothing of them."""
+    hub = Hub.objects.filter(slug=slug).only("state", "state_version").first()
+    if hub is None:
+        return 0, None
+    members = hub.state.get("members") if isinstance(hub.state, dict) else None
+    if not isinstance(members, list):
+        return hub.state_version, None
+    return hub.state_version, {str(member["user_id"]): member["role"] for member in members}
 
 
 def pin_door_open(request: HttpRequest, slug: str) -> bool:

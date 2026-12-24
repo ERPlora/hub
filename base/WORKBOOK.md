@@ -2039,7 +2039,8 @@ Pasos:
   3. «Cancelar» no cierra nada: el otro dispositivo sigue con su sesión y esta pantalla se queda en **Acceso**, desde
      donde se puede volver a entrar. La pregunta espera 5 minutos; pasados, **Acceso** dice «Aquí ya no hay ninguna
      entrada pendiente: vuelve a entrar.».
-  4. «Entrar aquí» entra donde iba, y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
+  4. «Entrar aquí» entra donde iba, con el rol que la persona tiene en el negocio en ese momento (si se lo cambiaron
+     mientras esperaba, con el nuevo), y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
      deja de ponerse al día.
   5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
      — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
@@ -2049,16 +2050,17 @@ Pasos:
      la pantalla: también en una tablet en horizontal (en la app o en su navegador), un portátil o un móvil bajo.
   6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
      erplora.com.
-Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio; lo que cada app dice de un
-dispositivo (Impresión: las impresoras activas en las que imprime).
+Entra: los dispositivos que cubre el plan y las personas del negocio con su rol, que erplora.com le pasa al negocio;
+lo que cada app dice de un dispositivo (Impresión: las impresoras activas en las que imprime).
 Sale: mientras pregunta, nada. Al entrar, las sesiones de los dispositivos que sobran, cerradas, y el motivo guardado
 en cada uno para decírselo. Si el que pierde la sesión es el que imprime, Impresión lo dice en su lista de
 dispositivos y en la cola en vez de «Dispositivo apagado» (PRINTING-F18, PRINTING-F01).
 Si falla: sin tope en el plan, o si entrar no deja fuera a nadie (se vuelve a entrar en el mismo dispositivo, o los
 demás no tienen sesión), se entra sin preguntar. Si no se puede leer qué dispositivo se queda fuera, la pregunta dice
 «No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo.» y deja igualmente entrar o
-cancelar. Una persona que mientras tanto ya no puede entrar: «Esta cuenta ya no puede entrar en este negocio.». La
-entrada del soporte de ERPlora no es un dispositivo del negocio: ni pregunta ni cierra nada.
+cancelar. Una persona que mientras tanto ya no puede entrar, porque la quitaron del negocio o desactivaron su cuenta:
+«Esta cuenta ya no puede entrar en este negocio.». La entrada del soporte de ERPlora no es un dispositivo del negocio:
+ni pregunta ni cierra nada.
 Implicados: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 La sesión termina mientras se trabaja
