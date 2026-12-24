@@ -6,7 +6,7 @@
 // what it applies to (`modifier.link.replace`); refused after creating, the dialog goes on editing the new group. The
 // rules (a maximum below the minimum, a taken name) are the server's: its refusal stays in the dialog, under its field,
 // and what was typed stays.
-import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
+import { DecimalInput, FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -153,7 +153,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="saved ? $t('modifier.groups.form.save') : $t('modifier.groups.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!form.name.trim()"
+    :missing="missingOf({ name: form.name })"
     :ranges="[['min_choices', 'max_choices']]"
     @submit="save"
   >

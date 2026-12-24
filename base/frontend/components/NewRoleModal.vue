@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // «New role»: a role of the business is made from another, basic or its own, and allows the same until it is adjusted.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -60,7 +60,7 @@ const canDismiss = useUnsavedFormOnOpen('role-new', () => ({ name: name.value, b
     :submit-label="t('base.roles.add.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!name.trim()"
+    :missing="missingOf({ name })"
     @submit="create"
   >
     <template #default="{ fieldErrors }">

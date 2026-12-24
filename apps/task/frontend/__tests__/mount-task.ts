@@ -5,6 +5,8 @@ import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { click, ionValue, mountInShell, type MountOptions, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
+import baseEn from '../../../../base/frontend/locale/en.json';
+import baseEs from '../../../../base/frontend/locale/es.json';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -35,7 +37,7 @@ export const EMPLOYEE: SessionMe = withMenu('task', {
 
 /** `provide`: more of what the shell gives app-wide, such as its list tools (`provideListTools`). */
 export async function mountTask(component: Component, options: MountOptions & { provide?: Record<symbol, unknown> } = {}) {
-  return mountInShell(component, options, { path: '/task/tasks', session: OWNER, messages: { en, es }, provide: options.provide });
+  return mountInShell(component, options, { path: '/task/tasks', session: OWNER, messages: { en: { ...baseEn, ...en }, es: { ...baseEs, ...es } }, provide: options.provide });
 }
 
 /** A sheet of this app (`TaskSheet`, `ProjectSheet`), mounted with `open` as the test's prop. */

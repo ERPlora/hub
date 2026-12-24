@@ -3,6 +3,7 @@
 // it asks, its price adds what they cost, the order names them under their dish and sends them with it by their ids.
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { CODE, MENU, setup } from '../__tests__/menu-page';
 import { click, ionValue, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
@@ -39,7 +40,7 @@ describe('TableMenu: the options of a dish of a set menu', () => {
     expect(s.call).toHaveBeenCalledWith('online_order.public.options', { code: CODE, product_id: 'p-hake' });
     expect(words(s.inDoc('oo-menu-dish-options-c1')!)).toContain('Hake');
     expect(words(s.inDoc('oo-menu-dish-options-c1')!)).toContain('Doneness');
-    expect(disabled(s.inDoc('oo-menu-sheet-submit'))).toBe(true);
+    expect(await markedOnPress(s.inDoc('oo-menu-sheet-submit'))).toEqual(['Choose your options in “Doneness” to add it.']);
     await ionValue(s.inDoc('oo-pick-check-o-cheese'), true);
     expect(disabled(s.inDoc('oo-menu-sheet-submit'))).toBe(false);
     expect(words(s.inDoc('oo-menu-sheet-submit')!)).toBe('Add · €16.50');

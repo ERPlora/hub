@@ -4,7 +4,7 @@
 // editing adds «Active» (an inactive field leaves the cards and is not required; its values stay).
 // The server's refusals go under their field until that field is corrected: a name taken, a select without options,
 // a type that cannot change once cards have values.
-import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
+import { DecimalInput, FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -94,7 +94,7 @@ const canDismiss = useUnsavedFormOnOpen('customer-field-form', () => ({ name: na
     :title="title"
     :pending="pending"
     :error="error"
-    :submit-disabled="!name.trim()"
+    :missing="missingOf({ name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

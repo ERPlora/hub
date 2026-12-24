@@ -327,8 +327,11 @@ Pasos:
 3. El hilo aparece encima de la lista, del más antiguo al más reciente; un mensaje sin texto ni
    adjunto enseña su tipo en el idioma de quien lo lee («Ubicación», «Respuesta de botón»…), uno de un
    tipo que la pantalla no conoce dice «Un mensaje que WhatsApp no deja ver aquí», también en la lista, y una
-   reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**.
-4. Al abrirla, **Sin leer** vuelve a «—»; un mensaje que llega con el hilo abierto también queda leído.
+   reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**. Se abra desde la lista o por su
+   enlace, se ve el último mensaje, también mientras terminan de cargar las fotos; quien sube a leer no se mueve de
+   donde está al llegar otro, y lo que se envía o se anota se ve al final.
+4. Al abrirla, **Sin leer** vuelve a «—»; un mensaje que llega con el hilo abierto también queda leído, aunque lleguen
+   varios seguidos.
 5. **Cerrar**, o el atrás, vuelve a la lista. La conversación tiene su propia dirección: con **Copiar enlace**, en el
    panel, se manda a otra persona del equipo, que la abre tal cual.
 Entra: la búsqueda, los filtros y la conversación elegida. Quien no ve el contacto de los clientes (BASE-F119) busca y
@@ -841,7 +844,7 @@ Pasos:
    cabecera** y pulsar **Elegir archivo** (una foto JPEG o PNG hasta 5 MB, un vídeo MP4 hasta 16 MB o un
    PDF hasta 25 MB): se guarda al momento en los archivos del negocio y la hoja enseña su miniatura (la
    foto, o el primer fotograma del vídeo con el signo de reproducir; un documento, su icono) junto a su
-   nombre y su peso. Meta revisa la plantilla con ese archivo; sin él no se puede enviar a revisión.
+   nombre y su peso. Meta revisa la plantilla con ese archivo; sin él no se envía a revisión.
 4. Pulsar **Enviar a revisión de Meta**: la plantilla sale en la lista «Sin enviar a Meta» con
    «Enviándose a Meta…» y pasa a «En revisión» en cuanto Meta la recibe. La de una cabecera con archivo
    nombra el suyo («Foto: …»).
@@ -851,7 +854,7 @@ ejemplos, pie, botones y una clave del guardado (la misma al reintentar).
 Sale: el archivo de la cabecera guardado en los archivos del negocio al elegirlo (aviso
 `whatsapp_inbox.template_sample.uploaded`); la plantilla guardada y, tras el guardado, entregada a
 erplora.com con su archivo para que la registre en Meta; aviso `whatsapp_inbox.template.created`.
-Si falla: lo que Meta no aceptaría se dice debajo de su campo (un nombre con mayúsculas o espacios,
+Si falla: lo que falta al pulsar **Enviar a revisión de Meta** se marca en su campo («Rellena este campo.») o se dice arriba («Elige el archivo del encabezado.»), y no se envía nada; lo que Meta no aceptaría se dice debajo de su campo (un nombre con mayúsculas o espacios,
 variables sin numerar en orden o con nombre, una variable sin ejemplo, una variable en la cabecera o
 el pie, más de 60 caracteres en la cabecera o el pie, botones mezclados o de más); el mismo nombre en el
 mismo idioma: «Ya hay una plantilla «…» en ese idioma.», que se quita al cambiar el nombre o el idioma. Un archivo que no es del tipo elegido se dice

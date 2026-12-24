@@ -81,7 +81,6 @@ function zoomBy(step: number): void {
       </ion-button>
       <span
         class="expense-document__name"
-        :title="expense.document.name"
       >{{ expense.document.name }}</span>
       <ion-button
         fill="clear"
@@ -181,11 +180,9 @@ function zoomBy(step: number): void {
 .expense-document__name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   font-size: 0.75rem;
   font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .expense-document__stage {
   display: flex;

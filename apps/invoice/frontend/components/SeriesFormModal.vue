@@ -9,7 +9,7 @@
 // only what changed, says so and closes; the table catches up by itself. A refusal stays in the window, under its
 // field when it is one until that field is corrected (FormModal's `fieldErrors`, hub#461); each field carries the
 // command's name of its datum, so the window tells the corrected one even when another says the same words (hub#888).
-import { DecimalInput, FormModal, InlineFeedback, serverWhole } from '@erplora/ui/components';
+import { DecimalInput, FormModal, InlineFeedback, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
@@ -169,7 +169,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
     :pending="command.pending.value"
     :error="error"
     :ranges="[['code', 'year', 'prefix', 'format']]"
-    :submit-disabled="!editing && !form.code.trim()"
+    :missing="missingOf({ code: editing || form.code })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

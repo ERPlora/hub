@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { click, flush, ionValue, mountInbox, settle } from '../__tests__/mount-inbox';
 import type { TemplateOut } from '../operations/templates';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import TemplateSendModal from './TemplateSendModal.vue';
 
 const OP = 'whatsapp_inbox.template.list';
@@ -74,13 +75,13 @@ describe('TemplateSendModal (WHATSAPP_INBOX-F33)', () => {
   it('asks for each variable in an outlined box and shows the text as it will go out; Send waits for all', async () => {
     const s = await setup();
     await s.result(OP, PAGE);
-    expect(s.send().disabled).toBe(true);
+    expect(await markedOnPress(s.send())).toEqual(['Choose a template.']);
     await s.pick('t1');
     expect([s.variable(1).label, s.variable(1).fill, s.variable(1).getAttribute('mode')]).toEqual(['Variable 1', 'outline', 'md']);
-    expect(s.send().disabled).toBe(true);
+    expect(await markedOnPress(s.send())).toEqual(['variables.0', 'variables.1']);
     await ionValue(s.variable(1), 'Ana', 'ionInput');
     expect(s.inDoc('whatsapp-inbox-template-preview')?.textContent).toContain('Hola Ana, te esperamos el {{2}}.');
-    expect(s.send().disabled).toBe(true);
+    expect(await markedOnPress(s.send())).toEqual(['variables.1']);
     await ionValue(s.variable(2), 'viernes', 'ionInput');
     expect(s.inDoc('whatsapp-inbox-template-preview')?.textContent).toContain('Hola Ana, te esperamos el viernes.');
     expect(s.send().disabled).toBe(false);
@@ -103,6 +104,7 @@ describe('TemplateSendModal (WHATSAPP_INBOX-F33)', () => {
       },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    expect(s.wrapper.emitted('sent')).toHaveLength(1);
   });
 
   it('a refusal stays on top of the dialog, which keeps what was chosen', async () => {
@@ -174,7 +176,7 @@ describe('TemplateSendModal: a header with a file (WHATSAPP_INBOX-F33)', () => {
     await s.result(OP, PHOTO_TEMPLATES);
     await s.pick('t4');
     expect(s.inDoc('whatsapp-inbox-template-file-empty')?.textContent).toContain('No file chosen');
-    expect(s.send().disabled).toBe(true);
+    expect(await markedOnPress(s.send())).toEqual(['Choose the file of the header.']);
     expect(s.inDoc('whatsapp-inbox-template-file-input')?.getAttribute('accept')).toBe('image/jpeg,image/png');
     s.answer(201, OTHER);
     await choose(s, photo());
@@ -241,7 +243,7 @@ describe('TemplateSendModal: a header with a file (WHATSAPP_INBOX-F33)', () => {
     await choose(s, photo('carta.pdf', 'application/pdf'));
     expect(s.inDoc('whatsapp-inbox-template-file-error')?.textContent).toContain('Elige una foto JPEG o PNG.');
     expect(s.sent()).toHaveLength(before);
-    expect(s.send().disabled).toBe(true);
+    expect(await markedOnPress(s.send())).toEqual(['Elige el archivo del encabezado.']);
   });
 
   it('no space left in the plan for files is said under the field and nothing is chosen', async () => {
@@ -253,7 +255,7 @@ describe('TemplateSendModal: a header with a file (WHATSAPP_INBOX-F33)', () => {
     await choose(s, photo());
     expect(s.inDoc('whatsapp-inbox-template-file-error')?.textContent).toContain(message);
     expect(s.inDoc('whatsapp-inbox-template-file-empty')?.textContent).toContain('Ningún archivo elegido');
-    expect(s.send().disabled).toBe(true);
+    expect(await markedOnPress(s.send())).toEqual(['Elige el archivo del encabezado.']);
   });
 });
 

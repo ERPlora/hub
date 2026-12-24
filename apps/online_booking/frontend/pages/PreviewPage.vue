@@ -5,7 +5,7 @@
 // paints it. It is the public booking page itself when that page gives it base's public door (`PUBLIC_DOOR`: the
 // calls, the money and the customer's words); without it, the team's preview on the dev server (routes.ts; WORKBOOK
 // «Vista previa de la reserva»), through the session.
-import { DateField, EmptyState, InlineFeedback, useRefusal } from '@erplora/ui/components';
+import { DateField, EmptyState, InlineFeedback, missingOf, useMissingFields, useRefusal } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/vue';
@@ -134,9 +134,23 @@ const bookError = ref<ApiError | null>(null);
 const booked = ref<BookedOut | null>(null);
 const bookedLink = computed(() => (booked.value && door ? new URL(`/p/${door.slug}/book/${booked.value.token}`, window.location.origin).href : ''));
 // What is picked or typed is told by the name the server refuses it with (`start` for the day and the time).
-const { fieldErrors, showsError, changed } = useRefusal(bookError);
+const MISSING = { service_ids: 'service', start: 'time', name: 'name', phone: 'phone', email: 'email' } as const;
+const toBook = useMissingFields(
+  () =>
+    missingOf(
+      { service_ids: chosen.value.length > 0, start: start.value, name: name.value, phone: phone.value, email: !info.value?.require_email || email.value },
+      Object.fromEntries(Object.entries(MISSING).map(([field, word]) => [field, t(`online_booking.preview.missing.${word}`)])),
+    ),
+  bookError,
+);
+const { fieldErrors: refusedFields, showsError, changed, sayItAllAgain } = useRefusal(toBook.refusal);
+const fieldErrors = computed(() => toBook.stillMissing(refusedFields.value));
+/** What is said above the button: the service or the time still to choose, which no field marks, or the refusal's message. */
+const notice = computed(() => {
+  if (toBook.stopped.value) return fieldErrors.value.service_ids ?? fieldErrors.value.start ?? '';
+  return showsError.value ? bookError.value?.message : '';
+});
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
-const ready = computed(() => !!start.value && !!name.value.trim() && !!phone.value.trim() && !booking.value);
 
 async function minimumWait(): Promise<void> {
   const remaining = openedAt + MIN_SUBMIT_MS - Date.now();
@@ -144,7 +158,8 @@ async function minimumWait(): Promise<void> {
 }
 
 async function book(): Promise<void> {
-  if (!ready.value) return;
+  if (booking.value) return;
+  if (toBook.stops()) return sayItAllAgain();
   booking.value = true;
   bookError.value = null;
   try {
@@ -398,11 +413,11 @@ const text = (value: unknown): string => (value === null || value === undefined 
               @ion-input="notes = text($event.detail.value); changed('notes')"
             />
             <InlineFeedback
-              v-if="showsError"
+              v-if="notice"
               tone="danger"
               data-testid="ob-preview-form-error"
             >
-              {{ bookError?.message }}
+              {{ notice }}
             </InlineFeedback>
             <PublicBookingSubmit
               v-if="door"
@@ -410,14 +425,13 @@ const text = (value: unknown): string => (value === null || value === undefined 
               :business-name="info.business_name"
               :privacy-policy-url="info.privacy_policy_url"
               :recaptcha-site-key="door.recaptchaSiteKey"
-              :ready="ready"
               :pending="booking"
               @submit="book"
             />
             <ion-button
               v-else
               data-testid="ob-preview-book"
-              :disabled="!ready"
+              :disabled="booking"
               @click="book"
             >
               {{ $t('online_booking.preview.book') }}

@@ -3,7 +3,6 @@ import {
   AssistantWriting,
   CopyLinkButton,
   EmptyState,
-  FormModal,
   InlineFeedback,
   useConfirm,
   usePageAssistant,
@@ -14,6 +13,7 @@ import { IonButton, IonChip, IonFooter, IonInput, IonSkeletonText } from '@ionic
 import { computed, shallowRef } from 'vue';
 
 import HelpMarkdown from '../../../../base/frontend/components/HelpMarkdown.vue';
+import NameModal from '../../../../base/frontend/components/NameModal.vue';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { saveFile } from '../../../../base/frontend/lib/download';
 import { usePlanLink } from '../../../../base/frontend/lib/plan-link';
@@ -403,24 +403,18 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
       @recalculate="notebook.recalculateAll()"
       @download="exportReport"
     />
-    <FormModal
+    <NameModal
       v-model:open="saveOpen"
+      v-model:name="saveTitle"
       :title="$t('reports.notebook.saveTitle')"
       :submit-label="$t('reports.notebook.save')"
-      :submit-disabled="!saveTitle.trim()"
+      :label="$t('reports.notebook.saveName')"
+      :maxlength="120"
       :pending="saving"
       testid="notebook-save-modal"
       :can-dismiss="mayCloseSave"
       @submit="performSave(saveTitle.trim())"
-    >
-      <ion-input
-        v-model="saveTitle"
-        mode="md"
-        fill="outline"
-        :label="$t('reports.notebook.saveName')"
-        :maxlength="120"
-      />
-    </FormModal>
+    />
     <PeriodPicker
       v-if="notebook.report.value"
       v-model:open="periodOpen"

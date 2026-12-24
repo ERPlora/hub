@@ -6,18 +6,19 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { expectSaveWaitsForMoney, expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, JAPANESE, KUWAITI, POLISH, rule } from '../__tests__/fixtures';
-import { click, ionValue, mountPricing, settle } from '../__tests__/mount-pricing';
+import { click, ionValue, MANAGER, mountPricing, SERVICES_OUT_OF_REACH, settle, WITHOUT_SERVICES } from '../__tests__/mount-pricing';
 import RuleFormModal from './RuleFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; readonly?: boolean; required?: boolean };
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountPricing(RuleFormModal, { props: { open: false, rule: null, ...props }, locale });
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session = MANAGER) {
+  const m = await mountPricing(RuleFormModal, { props: { open: false, rule: null, ...props }, locale, session });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
   await m.wrapper.setProps({ open: true });
   await settle();
@@ -59,7 +60,7 @@ describe('RuleFormModal', () => {
     // The days are the app's own calendar (never the device's), and either can be emptied.
     expect(['valid_from', 'valid_until'].map((name) => [s.field(name).readonly, s.field(name).required])).toEqual([[true, false], [true, false]]);
     await named(s);
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['percent']);
     await ionValue(s.field('percent'), '12,5', 'ionInput');
     expect(s.save().disabled).toBe(false);
   });
@@ -71,7 +72,7 @@ describe('RuleFormModal', () => {
     await ionValue(s.field('percent'), '10', 'ionInput');
     await ionValue(s.field('applies_to'), 'category');
     expect(s.combo('target').props('label')).toBe('Category');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['category_id']);
     await s.pick('target', { id: 'c1', label: 'Colour' });
     await s.pick('group', { id: 'g1', label: 'VIP' });
     await ionValue(s.field('min_quantity'), '2', 'ionInput');
@@ -149,7 +150,7 @@ describe('RuleFormModal', () => {
     await named(s, 'FIX', 'Fifty off');
     await ionValue(s.field('rule_type'), 'fixed');
     await ionValue(s.field('amount'), '0,50 €', 'ionInput');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['amount']);
     await ionValue(s.field('amount'), '0,50 zł', 'ionInput');
     await click(s.save());
     expect(s.sent()[0].body).toMatchObject({ rule_type: 'fixed', amount: 50 });
@@ -189,6 +190,29 @@ describe('RuleFormModal', () => {
     const s = await setupAnswered({}, 'es');
     expect(s.inDoc('pricing-rule-form')?.getAttribute('aria-label')).toBe('Nueva regla de descuento');
     expect([s.field('percent').label, s.field('applies_to').label]).toEqual(['Porcentaje (%)', 'Se aplica a']);
+  });
+});
+
+// «A service» is searched in Services: with it off in the business, or its services out of the person's reach, the
+// search could only fail, so it is not offered. «All services» needs no search and stays.
+describe('RuleFormModal: a business without Services (hub#4189)', () => {
+  const scopes = (s: Awaited<ReturnType<typeof setup>>) =>
+    [...s.field('applies_to').querySelectorAll('ion-select-option')].map((option) => (option as HTMLElement & { value?: unknown }).value);
+  it('with Services on, it applies to one service among the rest', async () => {
+    const s = await setup();
+    expect(scopes(s)).toEqual(['all', 'products', 'services', 'category', 'product', 'service']);
+  });
+
+  it.each(SERVICES_OUT_OF_REACH)('%s, «A service» is not offered', async (_, session) => {
+    const s = await setup({}, 'en', session);
+    expect(scopes(s)).toEqual(['all', 'products', 'services', 'category', 'product']);
+  });
+
+  it('a rule already made for one service keeps saying so when it is edited', async () => {
+    const s = await setup({ rule: rule({ applies_to: 'service', service_id: 's1', service_name: 'Haircut' }) }, 'en', WITHOUT_SERVICES);
+    expect(s.field('applies_to').value).toBe('service');
+    expect(scopes(s)).toContain('service');
+    expect(s.combo('target').props('modelValue')).toMatchObject({ id: 's1', label: 'Haircut' });
   });
 });
 
@@ -240,7 +264,7 @@ describe('RuleFormModal: the business answers after the form opened', () => {
     await s.live();
     await s.result('base.business.get', business(JAPANESE));
     expect(s.field('amount').value).toBe('1,75');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['amount']);
     await click(s.save());
     expect(s.sent()).toEqual([]);
     s.field('amount').dispatchEvent(new CustomEvent('ionBlur'));

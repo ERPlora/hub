@@ -63,8 +63,8 @@ describe('QrCodesPage: the list', () => {
   describe('a narrower list', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('on a phone keeps the zone beside the table; the address leaves first', async () => {
-      layOutPhone();
+    it.each([390, 375, 360])('on a phone %i px wide keeps the zone beside the table; the address leaves first', async (windowPx) => {
+      layOutPhone(windowPx);
       const s = await setup();
       await s.show([FOUR, TEN, BARE]);
       expect(columnHeaders(s.wrapper)).toEqual(['Table', 'Zone']);

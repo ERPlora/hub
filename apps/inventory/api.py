@@ -65,7 +65,12 @@ async def product_list_low_stock(request, params: Query[LowStockListIn]):
     return await run_operation(request, queries.products.list_low_stock, params)
 
 
-@bind(router, "inventory.product.export", "/inventory/products/export")
+@bind(
+    router, "inventory.product.export", "/inventory/products/export",
+    description="Exports to CSV every product that matches the search and the filters, with the headers the import "
+    "reads. A CSV takes no photos: a template or a backup of the business, made on Settings › Data and backups › "
+    "Export, takes the products with theirs.",
+)
 async def product_export(request, params: Query[ProductFiltersIn]):
     return await run_operation(request, queries.exports.export_products, params)
 
@@ -95,7 +100,12 @@ async def product_set_sold_out(request, data: ProductSoldOutIn):
     return await run_operation(request, services.products.set_sold_out, data)
 
 
-@bind(router, "inventory.product.print_label", "/inventory/products/print_label")
+@bind(
+    router, "inventory.product.print_label", "/inventory/products/print_label",
+    description="Prints the barcode label of a product (its name, its SKU as the code and its price) on the printer "
+    "of the label function, named by its id, SKU or name; each call prints one label. waits_for_device tells whether "
+    "it waits in the queue for a device to print it.",
+)
 async def product_print_label(request, data: ProductRefIn):
     return await run_operation(request, services.labels.print_label, data)
 
@@ -215,12 +225,20 @@ async def product_image_set(request, data: ProductImageIn):
     return await run_operation(request, services.product_images.set_image, data)
 
 
-@bind(router, "inventory.product.upload_image", "/inventory/products/image/upload")
+@bind(
+    router, "inventory.product.upload_image", "/inventory/products/image/upload",
+    description="Keeps a photo of the product, a JPG, PNG or WebP of 2 MB at most, as its image.",
+)
 @decorate_view(accept_body_up_to(MAX_PHOTO_BODY))
 async def product_image_upload(request, data: ProductImageUploadIn):
     return await run_operation(request, services.product_images.upload_image, data)
 
 
-@bind(router, "inventory.product.suggest_image", "/inventory/products/image/suggest")
+@bind(
+    router, "inventory.product.suggest_image", "/inventory/products/image/suggest",
+    description="Proposes images of ERPlora's shared image library for a product's photo, named by its id, SKU or "
+    "name: the best matches for its name first, each with its title and its reference (catalog:<folder>/<name>). It "
+    "sets none: inventory.product.set_image does, with the reference chosen.",
+)
 async def product_image_suggest(request, params: Query[ProductImageSuggestIn]):
     return await run_operation(request, queries.products.suggest_image, params)

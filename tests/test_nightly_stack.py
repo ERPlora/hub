@@ -3,6 +3,7 @@
 The nights run as GitHub Actions or a person runs them, with the doubles of tests/nightly_doubles.py: real git, fake tools.
 """
 
+import base64
 import os
 import re
 import signal
@@ -205,6 +206,43 @@ def test_the_mail_settings_of_the_shell_that_starts_the_night_never_reach_its_st
     assert world.calls("E2E_FAKE_IMAP_PORT=9773 E2E_FAKE_SMTP_PORT=9774 E2E_FAKE_MAIL_PASSWORD=secreto"
                        " E2E_FAKE_MICROSOFT_PORT=9777") == 1
     assert world.calls("E2E_FAKE_MICROSOFT_PORT=1444") == 0
+
+
+def test_every_call_to_github_goes_as_the_token_of_the_job_and_the_specs_never_see_it(world):
+    world.green(GH_TOKEN="ghs_of-the-job")
+    assert world.status == 0
+    credentials = base64.b64encode(b"x-access-token:ghs_of-the-job").decode()
+    asked = [line for line in world.lines() if line.startswith("github ")]
+    assert [line.rpartition(" header=")[0] for line in asked] == [
+        f"github fetch {world.hub}", f"github fetch {world.saas}",
+        f"github submodule {world.nightly}/hub", f"github submodule {world.nightly}/saas"]
+    assert {line.rpartition(" header=")[2] for line in asked} == {f"AUTHORIZATION: basic {credentials}"}
+    assert world.calls_re("^e2e sees GH_TOKEN=$") == 1
+    assert "ghs_of-the-job" not in world.read("calls") + world.log()
+
+
+def test_without_a_token_the_calls_to_github_go_without_credentials(red):
+    assert red.calls_re(r"^github .* header=$") == 4
+
+
+def test_a_call_github_refuses_is_retried_and_the_night_goes_on(world):
+    world.green(FAKE_GITHUB_REFUSALS="4")
+    assert world.status == 0
+    assert world.calls(f"github fetch {world.hub} ") == 5
+    assert world.calls(f"github fetch {world.saas} ") == 1
+
+
+def test_a_night_github_keeps_refusing_is_red_after_five_attempts(world):
+    world.night(FAKE_GITHUB_REFUSALS="99")
+    assert world.status == 1
+    assert world.calls_re("^github ") == 5
+    assert "falló «traer origin/main»" in world.log()
+
+
+def test_it_waits_before_asking_github_again(world):
+    started = time.monotonic()
+    world.night(FAKE_GITHUB_REFUSALS="99", NIGHTLY_RETRY_SECONDS="1")
+    assert time.monotonic() - started >= 4
 
 
 def test_a_night_that_cannot_fetch_main_is_red(world):

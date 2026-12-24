@@ -3,7 +3,9 @@
 // (Key and Name) or «Skip», and «Confirm & import»; «Cancel» imports nothing.
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { flush, mountInventory, TAX_CATEGORIES } from '../__tests__/mount-inventory';
+import type { UnresolvedText } from '../composables/useProductImport';
 import ImportTaxModal from './ImportTaxModal.vue';
 
 afterEach(() => {
@@ -60,17 +62,20 @@ describe('ImportTaxModal', () => {
     ]);
   });
 
-  it('«Confirm & import» is off while a block is incomplete («Pick» without a category, «Create» without a key) or the import runs', async () => {
-    const submit = (s: Awaited<ReturnType<typeof setup>>) => (s.el('inventory-import-tax-submit') as Control & { disabled?: boolean }).disabled;
-    expect(submit(await setup([{ text: 'Vino', choice: choice('pick', 'Vino') }]))).toBe(true);
+  it('«Confirm & import» marks what an incomplete block lacks («Pick» without a category, «Create» without a key), and is off while the import runs', async () => {
+    const marked = async (row: UnresolvedText) => {
+      const s = await setup([row]);
+      return markedOnPress(s.el('inventory-import-tax-submit'));
+    };
+    expect(await marked({ text: 'Vino', choice: choice('pick', 'Vino') })).toEqual(['key.0']);
     document.body.innerHTML = '';
-    expect(submit(await setup([{ text: 'Vino', choice: { ...choice('pick', 'Vino'), key: 'product.generic' } }]))).toBe(false);
+    expect(await marked({ text: 'Vino', choice: { ...choice('pick', 'Vino'), key: 'product.generic' } })).toEqual([]);
     document.body.innerHTML = '';
-    expect(submit(await setup([{ text: 'Vino', choice: choice('create', 'Vino') }]))).toBe(true);
+    expect(await marked({ text: 'Vino', choice: choice('create', 'Vino') })).toEqual(['new_key.0']);
     document.body.innerHTML = '';
-    expect(submit(await setup([{ text: 'Vino', choice: { ...choice('create', 'Vino'), newKey: 'drinks.wine' } }]))).toBe(false);
+    expect(await marked({ text: 'Vino', choice: { ...choice('create', 'Vino'), newKey: 'drinks.wine' } })).toEqual([]);
     document.body.innerHTML = '';
-    expect(submit(await setup([{ text: 'Vino', choice: choice('skip', 'Vino') }]))).toBe(false);
+    expect(await marked({ text: 'Vino', choice: choice('skip', 'Vino') })).toEqual([]);
     document.body.innerHTML = '';
     const running = await mountInventory(ImportTaxModal, {
       props: { open: true, pending: true, unresolved: [{ text: 'Vino', choice: choice('skip', 'Vino') }] },

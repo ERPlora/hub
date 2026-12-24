@@ -39,7 +39,8 @@ def test_every_tool_that_takes_a_product_by_its_name_asks_for_the_persons_own_wo
     assert len(said) == 1  # one text, wherever a product is named
     text = said.pop().lower()
     assert IN_THEIR_WORDS in text
-    assert "only if none matches" in text and "another language" in text and "which one" in text
+    assert "only if none matches" in text and "another language" in text
+    assert text.endswith("then say which one you took.")  # an order to the model: nothing else tells the person
 
 
 def test_every_search_of_products_asks_for_the_persons_own_words():
