@@ -1,7 +1,7 @@
 // flow: e2e-text-cut — the e2e's measure of a text cut by its box (screens-text-fits.spec.ts walks the screens with it).
 // Each case puts a small page together and expects `cutTexts` to name what a person cannot read whole: a text cut
 // with no «…», one that ends in «…» with no title to read it, and a short word split over two lines; and to leave
-// alone what is whole, what a title gives whole, what scrolls, what is hidden on purpose and a form field's value.
+// alone what is whole, what one press opens whole, what scrolls, what is hidden on purpose and a form field's value.
 import { expect, type Page, test } from '@playwright/test';
 
 import { type CutText, cutTexts, inRoboto, measureInOneFont } from './text-cut';
@@ -40,16 +40,27 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(flex).toEqual([{ kind: 'cut', box: 'div.chip', text: 'Productos de venta' }]);
   });
 
-  test('e2e-text-cut: «…» with no title is cut short; a title with the whole text, on it or above, reads it', async ({ page }) => {
+  test('e2e-text-cut: «…» is cut short, a title that gives the text whole or not: a tablet and a phone show none', async ({ page }) => {
     const ellipsis = `${NOWRAP}; text-overflow: ellipsis; width: 80px`;
     expect(await pageOf(page, `<h1 class="title" style="${ellipsis}">Automatizaciones</h1>`)).toEqual([
       { kind: 'ellipsis', box: 'h1.title', text: 'Automatizaciones' },
     ]);
-    expect(await pageOf(page, `<h1 title="Automatizaciones" style="${ellipsis}">Automatizaciones</h1>`)).toEqual([]);
-    expect(await pageOf(page, `<button title="10:00 ${LONG} — Corte"><span style="display: block; ${ellipsis}">${LONG}</span></button>`)).toEqual([]);
-    expect(await pageOf(page, `<button title="Otra cosa"><span style="display: block; ${ellipsis}">${LONG}</span></button>`)).toEqual([
+    expect(await pageOf(page, `<h1 title="Automatizaciones" style="${ellipsis}">Automatizaciones</h1>`)).toEqual([
+      { kind: 'ellipsis', box: 'h1', text: 'Automatizaciones' },
+    ]);
+    // «Mejores clientes» of the income report and the faces of «¿Quién se pone?» passed the walk by their title.
+    expect(await pageOf(page, `<button title="10:00 ${LONG} — Corte"><span style="display: block; ${ellipsis}">${LONG}</span></button>`)).toEqual([
       { kind: 'ellipsis', box: 'span', text: LONG },
     ]);
+  });
+
+  test('e2e-text-cut: what one press opens whole, a tile of the till or a step of an automation, may end in «…» with its title', async ({ page }) => {
+    const short = (box: string, title: string) =>
+      `<button title="${title}"><span class="${box}" style="display: block; ${NOWRAP}; text-overflow: ellipsis; width: 80px">${LONG}</span></button>`;
+    for (const box of ['pos-tile__name', 'flow-card__excerpt']) {
+      expect(await pageOf(page, short(box, LONG))).toEqual([]);
+      expect(await pageOf(page, short(box, 'Otra cosa')), 'with a title that says something else').toEqual([{ kind: 'ellipsis', box: `span.${box}`, text: LONG }]);
+    }
   });
 
   // A table's day «1 sept 2012» a pixel wider than its cell read «1 sept 20…» on a tablet, and the measure said whole.
@@ -97,11 +108,11 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, low(20))).toEqual([]);
   });
 
-  test('e2e-text-cut: lines past a line clamp are cut short, unless a title gives them', async ({ page }) => {
+  test('e2e-text-cut: lines past a line clamp are cut short, with a title that gives them too', async ({ page }) => {
     const clamp = 'display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 140px';
     const text = 'Corte de mujer con lavado, peinado y tratamiento de brillo';
     expect(await pageOf(page, `<p class="name" style="${clamp}">${text}</p>`)).toEqual([{ kind: 'ellipsis', box: 'p.name', text }]);
-    expect(await pageOf(page, `<p title="${text}" style="${clamp}">${text}</p>`)).toEqual([]);
+    expect(await pageOf(page, `<p title="${text}" style="${clamp}">${text}</p>`)).toEqual([{ kind: 'ellipsis', box: 'p', text }]);
   });
 
   // A tablet shows no title: «1 sept 20…» in a column of Taxes › Rules passed the walk because its cell held the day in one,
@@ -146,12 +157,12 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, bar(380, words))).toEqual([]);
   });
 
-  test('e2e-text-cut: inside what must read whole, «…» is cut short even with a title that gives it whole', async ({ page }) => {
+  test('e2e-text-cut: inside what must read whole, «…» is cut short even in what one press opens whole', async ({ page }) => {
     const clamp = 'display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: break-word';
     const card = (width: number) =>
-      `<button class="appointment" title="10:00 ${LONG} — Corte" style="width: ${width}px"><span class="text" style="${clamp}">${LONG}</span></button>`;
-    expect(await pageOf(page, card(80)), 'elsewhere the title reads it').toEqual([]);
-    expect(await pageOf(page, card(80), '.appointment')).toEqual([{ kind: 'ellipsis', box: 'span.text', text: LONG }]);
+      `<button class="appointment" title="10:00 ${LONG} — Corte" style="width: ${width}px"><span class="pos-tile__name" style="${clamp}">${LONG}</span></button>`;
+    expect(await pageOf(page, card(80)), 'elsewhere its title reads it').toEqual([]);
+    expect(await pageOf(page, card(80), '.appointment')).toEqual([{ kind: 'ellipsis', box: 'span.pos-tile__name', text: LONG }]);
     expect(await pageOf(page, card(360), '.appointment')).toEqual([]);
   });
 
@@ -279,6 +290,21 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
       `<div class="value"><textarea class="part" style="width: 120px; height: ${height}px; font: 16px/20px Arial; overflow: hidden">${text}</textarea></div>`;
     expect(await pageOf(page, overLines(20), '.value')).toEqual([{ kind: 'cut', box: 'textarea.part', text }]);
     expect(await pageOf(page, overLines(140), '.value')).toEqual([]);
+  });
+
+  // The check of an appointment at the till read «Lucía Martín · APT-20261223-(» on a phone: its title is a field with no box.
+  test('e2e-text-cut: a title the person edits in place, a field drawn as text, reads whole on any screen', async ({ page }) => {
+    const title = 'Lucía Fernández · APT-20261223-0014';
+    const field = (width: number, style = 'border: 0; background: transparent') =>
+      `<input class="title" value="${title}" style="width: ${width}px; font: 16px Arial; ${style}">`;
+    expect(await pageOf(page, field(120))).toEqual([{ kind: 'cut', box: 'input.title', text: title }]);
+    expect(await pageOf(page, field(380))).toEqual([]);
+    expect(await pageOf(page, field(120, 'border: 1px solid')), 'a field in its box scrolls to its cursor').toEqual([]);
+    expect(await pageOf(page, `<ion-input>${field(120)}</ion-input>`), 'Ionic draws the box around its field').toEqual([]);
+    const lines = (height: number) =>
+      `<textarea class="title" style="width: 120px; height: ${height}px; border: 0; padding: 0; background: transparent; overflow: hidden; font: 16px/20px Arial">${title}</textarea>`;
+    expect(await pageOf(page, lines(20))).toEqual([{ kind: 'cut', box: 'textarea.title', text: title }]);
+    expect(await pageOf(page, lines(120))).toEqual([]);
   });
 
   test('e2e-text-cut: what was chosen in a picker reads whole, on any screen; «…» is right only where the field gives it room', async ({ page }) => {
