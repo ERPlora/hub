@@ -45,8 +45,7 @@ _SCRIPT = re.compile(r"<\s*script\b", re.IGNORECASE)
 
 WAITS_FOR_DEVICE = (
     "True: nothing has printed it yet, as no device that prints its printer is on now (none is set up in Printing › "
-    "Devices, or the ones there gave no news in the last 90 s): it waits in the queue and prints once one is. Say so, "
-    "never that it printed."
+    "Devices, or the ones there gave no news in the last 90 s): it waits in the queue and prints once one is."
 )
 
 
@@ -179,8 +178,8 @@ class PrinterTestOut(JobOut):
     waits_for_device: bool = Field(description=WAITS_FOR_DEVICE)
     encoding_probe: list[EncodingCandidateOut] | None = Field(
         None,
-        description="With the lettered test, its lines in order: ask which one shows «€» right and set the printer to "
-        "text with its encoding and code_table (printing.printer.update); none of them: it stays graphic. Null "
+        description="With the lettered test, its lines in order: the one that shows «€» right gives the encoding and "
+        "code_table to set the printer to text with (printing.printer.update); with none, it stays graphic. Null "
         "otherwise.",
     )
 

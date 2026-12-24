@@ -155,7 +155,8 @@
       "forwardedDate": "Fecha: {date}",
       "forwardedSubject": "Asunto: {subject}",
       "forwardedTo": "Para: {addresses}",
-      "forwardSubject": "Fwd: {subject}"
+      "forwardSubject": "Fwd: {subject}",
+      "tooHeavy": "Los adjuntos pueden pesar como mucho {mb} MB."
     },
     "compose": {
       "title": "Correo nuevo",

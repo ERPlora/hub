@@ -52,6 +52,13 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
 }
 
 describe('InvoicePaper', () => {
+  it.each([['en', 'Germany'], ['es', 'Alemania']] as const)('says in %s the country of a customer abroad by its name', async (locale, country) => {
+    const german = { ...INVOICE, customer_address: 'Königstraße 5, 70173 Stuttgart', customer_country: 'DE' };
+    const s = await setup({ invoice: german }, locale);
+    expect(s.text('invoice-paper-country')).toBe(country);
+    expect((await setup({}, locale)).find('invoice-paper-country').exists()).toBe(false);
+  });
+
   it('is the A4 sheet: issuer, document block, bill to, lines, breakdown, totals and note', async () => {
     const s = await setup();
     expect(s.text('invoice-paper-issuer')).toContain('Peluquería Ana SL');

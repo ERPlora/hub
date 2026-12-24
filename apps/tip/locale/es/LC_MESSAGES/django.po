@@ -190,6 +190,9 @@ msgstr "La caja está cerrada: abre una sesión de caja para anotar una propina 
 msgid "That sale does not exist."
 msgstr "Esa venta no existe."
 
+msgid "Only whoever manages the tips records one to the pool."
+msgstr "Solo quien gestiona las propinas anota una al bote."
+
 msgid "That sale is voided: it takes no tip."
 msgstr "Esa venta está anulada: no admite propina."
 

@@ -2,11 +2,11 @@
 check may sit at one.
 """
 
-import datetime as dt
 
 from django.db.models import CharField, F, Func, Value
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.operations import operation
 
@@ -21,6 +21,10 @@ from base.text_search import contains_text
 
 #: Width every run of digits of a table number is padded to, to sort numbers as numbers.
 NATURAL_PAD = 12
+
+TABLE_TAKEN = _("Occupied: another check is at this table.")
+TABLE_BLOCKED = _("Table out of service: it cannot be seated until it is unblocked.")
+TABLE_NOT_IN_USE = _("That table is no longer in use: it is turned off, or its zone is.")
 
 TABLE_ORDER = {
     "number": ("number_sort", "number_lower"),
@@ -53,16 +57,21 @@ def natural_key(expression) -> Func:
     )
 
 
-def seatable(table: Table, now: dt.datetime, *, occupied_ok: bool = False) -> bool:
-    """Whether a new check may sit at ``table`` now: in service, not blocked and, unless a split
-    asks for it, without a live check."""
-    if table.is_deleted or not table.is_active or table.blocked:
+def in_use(table: Table) -> bool:
+    """Whether ``table`` and its zone are switched on and not deleted."""
+    if table.is_deleted or not table.is_active:
         return False
-    if table.zone_id is not None and (
-        table.zone.is_deleted or not table.zone.is_active
-    ):
-        return False
-    return occupied_ok or not live_sessions().filter(table=table).exists()
+    return table.zone_id is None or (table.zone.is_active and not table.zone.is_deleted)
+
+
+def seat_refusal(table: Table):
+    """Why a new check cannot sit at ``table`` now, as a person reads it; ``None`` when it can. A table blocked while
+    a party eats there is taken until they pay, as the floor plan paints it."""
+    if not in_use(table):
+        return TABLE_NOT_IN_USE
+    if live_sessions().filter(table=table).exists():
+        return TABLE_TAKEN
+    return TABLE_BLOCKED if table.blocked else None
 
 
 @operation(

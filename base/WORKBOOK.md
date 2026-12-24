@@ -560,9 +560,9 @@ Pasos:
      luego los «Importante», cada grupo en el orden que fijan las apps, también en una pantalla estrecha, donde
      solo caben dos filas. Los «Recomendado» salen plegados solo si no queda otra cosa. «Ver todo» enseña todos los pasos,
      también los hechos, en el orden que fijan las apps.
-  3. Los de la plataforma son «Tus apps» (encender al menos una app de negocio; Impuestos, con la que nace todo
-     negocio, no cuenta, porque con ella sola no hay nada que vender ni que facturar) y «Tu equipo» (añadir a las
-     personas que trabajan contigo); el resto los trae cada app encendida.
+  3. Los de la plataforma son «Tus apps» (encender al menos una app de negocio: «Configurar» lleva a **Apps**, a
+     «Añadir apps»; Impuestos, con la que nace todo negocio, no cuenta, porque con ella sola no hay nada que vender ni
+     que facturar) y «Tu equipo» (añadir a las personas que trabajan contigo); el resto los trae cada app encendida.
   4. Además, por cada app obligatoria en el país del negocio que está desactivada, un paso «Importante» de la
      plataforma: «Activa VeriFactu» con «Es obligatoria para los negocios de España.» (VeriFactu, en España) o «Activa
      Impuestos» con el país del negocio (Impuestos, en todos). Solo lo ve quien administra el negocio, que es quien
@@ -666,7 +666,8 @@ Pasos:
   3. Toca una baldosa: se abre la primera pantalla de la app que la persona puede abrir. Una app que se está
      encendiendo dice «Activando…» y no abre nada.
   4. En una pantalla estrecha (el móvil, o la tableta con el panel del asistente abierto), con seis apps o más, se ven
-     las cuatro primeras y «Ver todas las apps», que enseña el resto. «Añadir apps», la última, lleva a Apps.
+     las cuatro primeras y «Ver todas las apps», que enseña el resto. «Añadir apps», la última, lleva a Apps, a
+     «Añadir apps», donde están las apps apagadas para encenderlas.
   5. Para salir de una app, la flecha atrás de la barra: está en todas las pantallas salvo el Inicio, también en la
      pantalla principal de cada app, siempre en el extremo izquierdo de la barra y solo con su icono (su nombre,
      «Atrás», al pasar por encima y para el lector de pantalla); en la tableta y el móvil, la hamburguesa del menú va
@@ -1719,8 +1720,10 @@ Pasos:
      Evento (lo que pasó, en su idioma: «Se cobra una venta»), Apps (de qué app a cuál iba, por ejemplo, de «Ventas /
      TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error (en una línea; uno
      largo acaba en «…» y se lee entero al pasar por encima, al tocarlo o bajo la fila abierta) y Nombre interno; lo
-     que no cabe espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
-     emisor…») se lee en su idioma; un fallo inesperado sale tal cual, con el nombre del error.
+     que no cabe espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio se lee en su
+     idioma, con los datos que nombra (por ejemplo, «Configura el emisor…» o «La venta 20261223-0003 aún no tiene
+     factura: su rectificativa espera a que la tenga.»), y también el de un aviso que pasó del nivel más profundo de
+     eventos; un fallo inesperado sale tal cual, con el nombre del error.
   3. En la fila, «Reenviar» y «Descartar». El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se
      cobra una venta»). Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, el evento dice que no se
      puede reenviar hasta activarla, sin «Reenviar».
@@ -1825,7 +1828,7 @@ Pasos:
      primera.
   4. En «Impresión», «Impresoras y tique» («Da de alta tu impresora y configura el tique impreso y digital»)
      abre la app Impresión; si no está, dice «Instala la app Impresión para dar de alta tu impresora y configurar
-     el tique» y lleva a «Apps».
+     el tique» y lleva a Apps, a «Añadir apps».
 Entra: las apps del negocio.
 Sale: nada guardado.
 Si falla: no falla: es navegación. Cada pestaña dice en ella misma si no ha podido cargar lo suyo.
@@ -5931,7 +5934,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con el nombre de la app dueña delante (`table.SettingsOut`, `base.DeviceOut`; un paquete ajeno, con el suyo:
   `pydantic.JsonValue`), puesto en un solo sitio, `config/openapi.py`: así dos apps con un esquema del mismo nombre
   no se pisan y cada ruta enseña el suyo; `tests/test_guardrails_openapi_schema_names.py` cae si dos clases acaban
-  con el mismo nombre o un nombre llega con dos cuerpos distintos. El ajuste es
+  con el mismo nombre o un nombre llega con dos cuerpos distintos. Cada llamada se describe con la `description` de su
+  ruta en `api.py` y, si no trae, con la de `ai=`: una operación cuyo `ai=` da instrucciones al asistente lleva la
+  suya en la ruta (`tests/test_guardrails_api_descriptions.py`). El ajuste es
   `base.models.api_keys.ApiSettings` (`base.api_doc.settings`, `base.api_doc.settings_update`). Sin Swagger UI: producción
   aplica Trusted Types; la página propia la lee y la descarga. La entrada «API» del menú lateral sale con el ajuste
   (`useApiDocsShown` de `base/frontend/lib/sidebar.ts`, que se suscribe a `base.api_doc.settings` solo con sesión).

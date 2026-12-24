@@ -170,18 +170,13 @@ function onComplete(pin: string): void {
   outline-offset: 2px;
 }
 
-/* Two lines: a name and its last name read whole, on a tablet that shows no title too. Only a longer one (a name-less
-   account's address) ends in «…», and the button names it whole. */
+/* Whole, over the lines it asks for: a tablet shows no title to read a cut one. */
 .pin-door__face-name {
-  display: -webkit-box;
   max-width: 100%;
-  overflow: hidden;
   font-size: 0.875rem;
   line-height: 1.25;
   text-align: center;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .pin-door__error {

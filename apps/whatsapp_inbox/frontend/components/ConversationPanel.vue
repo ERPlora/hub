@@ -20,11 +20,12 @@ import {
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
+import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
@@ -76,6 +77,8 @@ const erase = useCommand('whatsapp_inbox.conversation.erase');
 const deleteNote = useCommand('whatsapp_inbox.note.delete');
 const retry = useCommand('whatsapp_inbox.message.retry');
 
+const thread = useTemplateRef<InstanceType<typeof ThreadView>>('thread');
+
 /** The last refusal of an action of this panel, said under its actions. */
 const actionError = ref<ApiError | null>(null);
 
@@ -91,13 +94,7 @@ async function act(job: () => Promise<unknown>): Promise<boolean> {
 }
 
 // A conversation on screen is a conversation read, also when a message arrives while it is open.
-watch(
-  () => conversation.value?.unread_count,
-  (unread) => {
-    if (unread && !markRead.pending.value) markRead.run({ id: props.conversationId }).catch(() => undefined);
-  },
-  { immediate: true },
-);
+useReadWhileOpen(conversation, { unread: (row) => row.unread_count > 0, read: (row) => markRead.run({ id: row.id }) });
 watch(
   () => props.conversationId,
   () => (actionError.value = null),
@@ -217,6 +214,7 @@ async function removeNote(note: NoteOut): Promise<void> {
           >{{ $t('whatsapp_inbox.conversation.noCustomer') }}</span>
           <CustomerSearch
             :model-value="null"
+            :assign-label="t('whatsapp_inbox.conversation.linkCard')"
             @update:model-value="linkCard"
           />
           <ion-button
@@ -261,6 +259,8 @@ async function removeNote(note: NoteOut): Promise<void> {
       </InlineFeedback>
 
       <ThreadView
+        :key="conversationId"
+        ref="thread"
         :messages="messages?.rows ?? []"
         :notes="notes?.rows ?? []"
         :loading="messagesStatus === 'loading'"
@@ -274,6 +274,7 @@ async function removeNote(note: NoteOut): Promise<void> {
       <MessageComposer
         :conversation="conversation"
         :channel="props.channel"
+        @written="thread?.stick()"
       />
 
       <div

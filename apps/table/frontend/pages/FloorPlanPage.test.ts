@@ -298,15 +298,15 @@ describe('FloorPlanPage · service', () => {
     expect(s.el('pick').exists()).toBe(false);
   });
 
-  it('a destination another device just took says so', async () => {
+  it('a destination that cannot be seated says why, in the words of the server', async () => {
     const s = await setup();
     await s.show();
     s.wrapper.findComponent(TableSheet).vm.$emit('pick', { mode: 'transfer', table: BUSY, check: BUSY.checks[0] });
     await flush();
-    s.answer(409, { error: { code: 'table.table_not_available', message: 'Taken.' } });
+    s.answer(409, { error: { code: 'table.table_not_available', message: 'Table out of service.' } });
     s.canvas().vm.$emit('select', FREE);
     await flush();
-    expect(s.el('error').text()).toContain('Another device has just taken that table. The floor plan has been refreshed.');
+    expect(s.el('error').text()).toContain('Table out of service.');
   });
 
   it('a reservation entering its window repaints its table by the clock and asks the server again', async () => {

@@ -62,6 +62,8 @@ const columns = computed<DataTableColumn<TemplateOut>[]>(() => [
     label: t('whatsapp_inbox.templates.columns.status'),
     priority: 2,
     sortable: true,
+    // Drawn by its slot, over the lines it asks for: a touch cannot unfold a reason cut by «…» in a row that opens nothing.
+    cell: 'status',
     format: (value, row) => statusText(String(value), row),
   },
   { key: 'body', label: t('whatsapp_inbox.templates.columns.body'), priority: 5, format: (value, row) => bodyText(String(value), row) },
@@ -210,6 +212,9 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         @row-click="(row: TemplateOut) => opens(row) && openForm(row)"
         @action="onAction"
       >
+        <template #status="{ row }">
+          <span>{{ statusText(row.status, row) }}</span>
+        </template>
         <template #empty>
           <EmptyState
             data-testid="whatsapp-inbox-templates-empty"

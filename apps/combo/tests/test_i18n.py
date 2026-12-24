@@ -83,6 +83,26 @@ def test_spanish_texts_are_the_old_modules():
         assert str(queries.reads.COMBO_NOT_FOUND) == "Ese menú no existe en este negocio."
 
 
+@pytest.mark.parametrize(
+    ("language", "rule"),
+    [
+        (
+            "en",
+            "one line when it is eaten in or all its dishes are taxed the same, split per dish when it is sold to "
+            "take away and they are not, while the stock of every dish goes down.",
+        ),
+        (
+            "es",
+            "una línea si se consume en el local o si todos sus platos tributan igual, repartido por plato si se "
+            "vende para llevar y no tributan igual, mientras baja el stock de cada plato.",
+        ),
+    ],
+)
+def test_the_store_says_when_the_till_splits_the_vat_of_a_menu(language, rule):
+    with translation.override(language):
+        assert str(apps.get_app_config("combo").description).endswith(rule)
+
+
 def test_placeholders_survive_the_translation():
     assert placeholders_lost(LOCALE / "django.po") == []
 

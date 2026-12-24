@@ -2,11 +2,11 @@
 born with. Apart from the invoice series: none of them is read."""
 
 from live.context import OperationContext
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.invoice import fiscal
 from apps.invoice.models_quote import DEFAULT_PREFIX, QuoteSeries
-from apps.invoice.schemas.quote_numbering import QuoteNumberingGetIn, QuoteNumberingOut
+from apps.invoice.schemas.quote_numbering import QuoteNumberingGetIn, QuoteNumberingOut, QuoteNumberingPreviewIn
 from apps.tax.queries.jurisdiction import business_today
 
 
@@ -63,3 +63,18 @@ def get_quote_numbering(ctx: OperationContext, params: QuoteNumberingGetIn) -> d
     if series is not None:
         return series_row(series)
     return numbering_row(year, born_quote_series_values(), 0)
+
+
+@operation(
+    "invoice.quote_numbering.preview",
+    kind="query",
+    permission="invoice.manage_series",
+    input=QuoteNumberingPreviewIn,
+    output=QuoteNumberingOut,
+    ai=INTERNAL,
+)
+def preview_quote_numbering(ctx: OperationContext, params: QuoteNumberingPreviewIn) -> dict:
+    """«Quote numbering»'s next number with the prefix and the format typed in it, WITHOUT using it nor saving anything."""
+    year = business_today().year
+    current = QuoteSeries.objects.filter(year=year).values_list("current_number", flat=True).first() or 0
+    return numbering_row(year, {"prefix": params.prefix, "format": params.format}, current)

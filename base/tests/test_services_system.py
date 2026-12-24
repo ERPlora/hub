@@ -50,6 +50,7 @@ def dead(scope=A, app="invoice", name="sale.sale.completed", status=EventDeliver
         status=status,
         attempts=relay.MAX_ATTEMPTS,
         last_error="Conflict: Set up the issuer first.",
+        last_error_params={"number": "20261223-0003"},
         next_attempt_at=timezone.now() - dt.timedelta(days=1),
     )
 
@@ -77,7 +78,7 @@ def test_resending_puts_it_back_in_the_queue_with_its_attempts_at_zero():
     assert run("base.failed_event.retry", id=str(delivery.id)) == {"id": str(delivery.id)}
 
     delivery.refresh_from_db()
-    assert (delivery.status, delivery.attempts, delivery.last_error) == ("pending", 0, "")
+    assert (delivery.status, delivery.attempts, delivery.last_error, delivery.last_error_params) == ("pending", 0, "", {})
     assert delivery.next_attempt_at >= before
     assert recorded(events.FAILED_EVENT_RETRIED) == [(A.key, {"id": str(delivery.id), "count": 1})]
 

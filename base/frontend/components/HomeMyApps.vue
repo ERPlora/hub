@@ -8,6 +8,7 @@ import { IonBadge, IonSkeletonText } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { ADD_APPS } from '../lib/apps';
 import { orderByUse, readUsage, recordUse } from '../lib/home';
 import '../home.css';
 
@@ -28,7 +29,7 @@ const folded = computed(() => phone.value && !expanded.value && ordered.value.le
 const shown = computed(() => (folded.value ? ordered.value.slice(0, PHONE_TILES) : ordered.value));
 const loading = computed(() => session.me.value === undefined && session.status.value !== 'error');
 const failed = computed(() => session.me.value === undefined && session.status.value === 'error');
-const addApps = computed(() => router.resolve('/apps').name !== 'not-found');
+const addApps = computed(() => router.resolve(ADD_APPS).name !== 'not-found');
 
 /** Counts the opening; a browser that refuses to store (private mode, full) only loses the order. */
 function opened(id: string): void {
@@ -143,7 +144,7 @@ function opened(id: string): void {
         </li>
         <li v-if="addApps">
           <router-link
-            to="/apps"
+            :to="ADD_APPS"
             class="my-app my-app--add"
             data-testid="home-my-apps-add"
           >

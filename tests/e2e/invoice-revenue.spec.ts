@@ -86,9 +86,8 @@ test('INVOICE-F45: the revenue report says the month’s figures and the custome
     await expect(report.locator('[data-testid="invoice-revenue-months"] .ep-chart__label[data-highlight]')).toHaveCount(1);
     const name = report.locator('[data-testid="invoice-revenue-customers"] .ep-chart__name', { hasText: CUSTOMER });
     await expect(name).toBeVisible();
-    await expect(name).toHaveAttribute('title', CUSTOMER);
-    // On a phone and a tablet the name has a line of its own and is read whole; a wide row may end it in «…».
-    if (size.width < 1440) expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth), `${CUSTOMER} at ${size.label}`).toBe(true);
+    // Read whole at every size, over the lines it asks for: a touch screen shows no title to read a cut one.
+    expect(await name.evaluate((element) => element.scrollWidth <= element.clientWidth), `${CUSTOMER} at ${size.label}`).toBe(true);
     // No period cut either.
     for (const label of await report.locator('[data-testid="invoice-revenue-periods"] ion-label').all()) {
       expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth), `${await label.innerText()} at ${size.label}`).toBe(true);
