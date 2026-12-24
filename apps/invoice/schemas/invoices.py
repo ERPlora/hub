@@ -208,7 +208,7 @@ class ManualIssueIn(Schema):
     ] = Field(
         None,
         description="Code of the series of its year instead of its id (FACT for invoices, TICKET for tickets). "
-        "Without series, the default series of the year, else FACT.",
+        "Without series, the default one, also when its new year is not open yet, else FACT.",
     )
     issue_date: dt.date | None = Field(
         None,

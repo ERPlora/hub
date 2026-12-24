@@ -210,11 +210,13 @@ def _nearest_years_first(year: int) -> tuple:
     return ExpressionWrapper(Q(year__gt=year), output_field=BooleanField()).asc(), Abs(F("year") - year).asc()
 
 
-def _still_default(previous: InvoiceSeries, year: int) -> bool:
-    """Whether the default series of an earlier year is still it in ``year``: no series has been marked since."""
-    if not previous.is_default or previous.year > year:
-        return False
-    return not InvoiceSeries.objects.filter(is_default=True, year__gt=previous.year, year__lte=year).exists()
+def default_in(rows: QuerySet[InvoiceSeries], year: int) -> InvoiceSeries | None:
+    """The default series of ``year`` among ``rows``: the last one marked up to that year, also while the year has not
+    opened it; none when a later year of that same series is no longer it."""
+    marked = rows.filter(is_default=True, year__lte=year).order_by("-year").first()
+    if marked is None or rows.filter(code=marked.code, year__gt=marked.year, year__lte=year).exists():
+        return None
+    return marked
 
 
 def born_series_values(code: str, year: int) -> dict:
@@ -229,7 +231,7 @@ def born_series_values(code: str, year: int) -> dict:
             "prefix": previous.prefix,
             "format": previous.format,
             "is_active": previous.is_active,
-            "is_default": _still_default(previous, year),
+            "is_default": default_in(InvoiceSeries.objects.all(), year) == previous,
         }
     if code in FACTORY_TYPES:
         return {

@@ -561,7 +561,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:939049be736d -->
+<!-- from WORKBOOK.md sha256:f8b78a93645d -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -597,7 +597,7 @@ Steps:
    €121.00, "IRPF withholding 15%" -€15.00 and "Amount due" €106.00. The list shows the invoice's total.
 10. With the assistant ("make an invoice for Carpintería Lema for two hours of work at 50 €"), before anything is issued
    "Run this action?" comes with the invoice's details and, in "What will happen", the invoice about to come out: the
-   "Next number" of its series (the one said, else the year's default one, else "FACT"; it is not reserved), the "Issue
+   "Next number" of its series (the one said or, if none is, the one the sheet starts at; it is not reserved), the "Issue
    date" (today unless another one was said), the "Tax base", the "Tax" and the "Total", worked out as issuing works
    them out, and, if it carries a withholding, the "IRPF withholding" and the "Amount due". Type "CONFIRM" and tap
    "Run it": that very invoice is issued. If another invoice takes that number first, nothing is issued and the card comes
@@ -605,8 +605,9 @@ Steps:
 In: what the person types; the configured issuer. The date, the due date and the withholding can also be told to the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
 with 15% withholding") and through the API; without a date, the invoice is of today, and without a withholding, its total
-is collected. Without a payment method or an IBAN, it carries the business's payment details; an empty one leaves it
-without it. Without blocks or a footer note, through the API or the assistant it carries those of its template
+is collected. Without a series, it goes in the one the sheet starts at: the default one, also in January, when the new
+year has not opened it yet, or "FACT" if there is none or it is inactive. Without a payment method or an IBAN,
+it carries the business's payment details; an empty one leaves it without it. Without blocks or a footer note, through the API or the assistant it carries those of its template
 (INVOICE-F39). Through the API or the assistant a line can also carry
 the tax category of Taxes: then its rate and its qualification are those of the rule in force on the day of the
 invoice, not the typed rate. The typed rate belongs to the tax of the business's tax territory (Taxes → Settings,
