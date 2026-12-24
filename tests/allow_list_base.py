@@ -7,19 +7,14 @@ is nothing to compare with, and the check fails saying which rather than passing
 compared with itself.
 """
 
-import subprocess
 from pathlib import Path
 
 import pytest
 
-from scripts.branch_base import MAIN, merge_base
+from scripts.branch_base import MAIN, git, merge_base
 
 REPO = Path(__file__).resolve().parent.parent
 FULL_HISTORY = "Fetch the full history (`git fetch --unshallow origin`; in CI, fetch-depth: 0)."
-
-
-def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=False)
 
 
 def is_shallow(repo: Path) -> bool:

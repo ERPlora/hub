@@ -1,32 +1,26 @@
 """The commit a working branch is compared with: where it left origin/develop or origin/main, whichever is nearer."""
 
-import subprocess
 from pathlib import Path
 
 import pytest
+from scratch_git import run_git
 
 from scripts.branch_base import OVERRIDE, merge_base
 
 
-def git(repo: Path, *args: str) -> str:
-    command = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=t"]
-    command += ["-c", "user.email=t@example.com", *args]
-    return subprocess.run(command, cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
-
-
 def commit(repo: Path) -> str:
-    git(repo, "commit", "--allow-empty", "-q", "-m", "change")
-    return git(repo, "rev-parse", "HEAD")
+    run_git(repo, "commit", "--allow-empty", "-q", "-m", "change")
+    return run_git(repo, "rev-parse", "HEAD")
 
 
 def remote(repo: Path, branch: str, at: str) -> None:
-    git(repo, "update-ref", f"refs/remotes/origin/{branch}", at)
+    run_git(repo, "update-ref", f"refs/remotes/origin/{branch}", at)
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     monkeypatch.delenv(OVERRIDE, raising=False)
-    git(tmp_path, "init", "-q", "-b", "work")
+    run_git(tmp_path, "init", "-q", "-b", "work")
     return tmp_path
 
 

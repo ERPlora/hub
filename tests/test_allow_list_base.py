@@ -1,19 +1,12 @@
 """Where the exception lists of the size and function limits are compared with origin/main."""
 
-import subprocess
 from pathlib import Path
 
 import pytest
 from allow_list_base import comparison_point, file_at_base, grep_at_base
+from scratch_git import run_git
 
 ALLOW_FILE = ".file-size-allow"
-
-
-def run_git(repo: Path, *args: str) -> str:
-    """Git in a scratch repository, without the machine's hooks or signing."""
-    command = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=t"]
-    command += ["-c", "user.email=t@example.com", *args]
-    return subprocess.run(command, cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
 
 
 def commit(repo: Path, allow: str | None) -> str:

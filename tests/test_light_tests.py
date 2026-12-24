@@ -7,26 +7,14 @@ import sys
 from pathlib import Path
 
 import pytest
+from scratch_git import commit_files, run_git
 
 ROOT = Path(__file__).resolve().parents[1]
 GUARDRAIL = "tests/test_guardrails_size.py"
 
 
-def git(repo: Path, *args: str) -> None:
-    command = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=t"]
-    subprocess.run([*command, "-c", "user.email=t@example.com", *args], cwd=repo, check=True, capture_output=True)
-
-
 def a_module_of(count: int) -> str:
     return "".join(f"def test_{number}():\n    pass\n\n\n" for number in range(count))
-
-
-def commit(repo: Path, files: dict[str, str]) -> None:
-    for name, text in files.items():
-        (repo / name).parent.mkdir(parents=True, exist_ok=True)
-        (repo / name).write_text(text, encoding="utf-8")
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "change")
 
 
 def app(name: str, requires: list[str], count: int) -> dict[str, str]:
@@ -36,8 +24,8 @@ def app(name: str, requires: list[str], count: int) -> dict[str, str]:
 
 @pytest.fixture
 def repo(tmp_path):
-    git(tmp_path, "init", "-q", "-b", "work")
-    commit(tmp_path, {
+    run_git(tmp_path, "init", "-q", "-b", "work")
+    commit_files(tmp_path, {
         "pytest.ini": "[pytest]\ntestpaths = base apps tests\n",
         **app("tax", [], 10), **app("sale", ["tax"], 3000), **app("invoice", ["tax"], 3000),
         **app("table", ["sale"], 100), **app("website", [], 5),
@@ -46,7 +34,7 @@ def repo(tmp_path):
         "base/tests/test_pages.py": "PAGE = 'frontend/App.vue'\n" + a_module_of(1), "frontend/App.vue": "",
         GUARDRAIL: a_module_of(1), "tests/test_affected_tests.py": a_module_of(1), "uv.lock": "",
     })
-    git(tmp_path, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    run_git(tmp_path, "update-ref", "refs/remotes/origin/develop", "HEAD")
     return tmp_path
 
 
@@ -57,7 +45,7 @@ def run(repo: Path, base: str = "origin/develop") -> subprocess.CompletedProcess
 
 def select(repo: Path, *changed: str) -> tuple[dict, str]:
     if changed:
-        commit(repo, dict.fromkeys(changed, "# changed\n"))
+        commit_files(repo, dict.fromkeys(changed, "# changed\n"))
     done = run(repo)
     assert done.returncode == 0, done.stderr
     outputs = dict(line.split("=", 1) for line in done.stdout.splitlines())
@@ -102,19 +90,19 @@ def test_a_change_to_the_frontend_runs_the_frontend_and_the_tests_that_name_it(r
 
 
 def test_a_changed_test_module_runs_itself_also_when_another_imports_it(repo):
-    commit(repo, {"base/tests/test_more.py": "from test_pages import PAGE\n"})
-    git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    commit_files(repo, {"base/tests/test_more.py": "from test_pages import PAGE\n"})
+    run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
     assert "base/tests/test_pages.py" in select(repo, "base/tests/test_pages.py")[0]["paths"]
 
 
 def test_a_removed_test_module_is_not_named(repo):
     (repo / "base/tests/test_pages.py").unlink()
-    git(repo, "commit", "-aqm", "remove")
+    run_git(repo, "commit", "-aqm", "remove")
     assert "base/tests/test_pages.py" not in select(repo)[0]["paths"]
 
 
 def test_the_shards_never_pass_three(repo):
-    commit(repo, {f"apps/sale/tests/test_more_{number}.py": a_module_of(3000) for number in range(4)})
+    commit_files(repo, {f"apps/sale/tests/test_more_{number}.py": a_module_of(3000) for number in range(4)})
     assert select(repo)[0]["shards"] == [1, 2, 3]
 
 
