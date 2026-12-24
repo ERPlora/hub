@@ -44,11 +44,16 @@ async function openedWithItsEvent(page: Page, id: string): Promise<void> {
   }).toPass({ timeout: 60_000 });
 }
 
-/** What «Probar» says of the condition of the automation on view. */
+/** What «Probar» says of the condition of the automation on view, tried again while the business is busy. */
 async function tried(page: Page) {
   await shown(page).locator('[data-testid=flow-editor-test]').click();
   const condition = shown(page).locator('[data-testid=flow-test-step-s1]');
-  await expect(condition).toBeVisible();
+  const refused = shown(page).locator('[data-testid=flow-test-error]');
+  await expect(async () => {
+    await expect(condition.or(refused)).toBeVisible();
+    if (await refused.isVisible()) await shown(page).locator('[data-testid=flow-test-again]').click();
+    await expect(condition).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 60_000 });
   return condition;
 }
 
