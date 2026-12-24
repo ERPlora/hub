@@ -1,5 +1,6 @@
 // The suggested questions of a notebook: those for the data it was opened with or, opened without any, for all the
-// data the person can see; three at most, as a starting point and not a menu.
+// data the person can see; three at most, as a starting point and not a menu. A list without questions of its own gets
+// one that any data answers.
 import { useLiveClient } from '@erplora/ui/sdk';
 import { toastError } from '@erplora/ui/shell';
 import { computed, shallowRef, watch } from 'vue';
@@ -15,6 +16,7 @@ const SUGGESTIONS = [
   ['invoices', 'invoices'],
   ['cash_sessions', 'cash'],
 ] as const;
+const ANY_DATA = 'anyData';
 const SHOWN = 3;
 
 /** `starting`: the data the notebook was opened with, `undefined` until its report is read; `canAsk`: whether the
@@ -39,8 +41,8 @@ export function useNotebookSuggestions(starting: () => readonly { key: string }[
     const data = starting();
     if (!data) return [];
     const keys = new Set(data.length ? data.map((source) => source.key) : visible.value);
-    return SUGGESTIONS.filter(([key]) => keys.has(key))
-      .slice(0, SHOWN)
-      .map(([, name]) => t(`reports.suggestions.${name}`));
+    const own = SUGGESTIONS.filter(([key]) => keys.has(key)).map(([, name]) => name);
+    const names = own.length || !data.length ? own : [ANY_DATA];
+    return names.slice(0, SHOWN).map((name) => t(`reports.suggestions.${name}`));
   });
 }

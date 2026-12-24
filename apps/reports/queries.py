@@ -262,7 +262,7 @@ def block_out(block: Block, me: HubUser | None) -> dict[str, Any]:
 
 
 def sources_out(items: list[dict], starting: list[dict] | None = None) -> list[dict[str, Any]]:
-    """Each source kept as ``{key, params}`` (and ``shown``, the data a notebook was opened with), with its name in the
+    """Each source kept as ``{key, params}`` (and ``shown`` and ``dates``, the data a notebook was opened with), with its name in the
     reader's language: a list that is not one of Reports' own by the name ``starting`` (the data its notebook was
     opened with) gave it."""
     named = items if starting is None else starting
@@ -272,6 +272,7 @@ def sources_out(items: list[dict], starting: list[dict] | None = None) -> list[d
             "label": _name(item["key"], named),
             "params": item.get("params") or {},
             "shown": item.get("shown") or [],
+            "dates": item.get("dates") or [],
         }
         for item in items
     ]

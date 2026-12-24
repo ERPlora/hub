@@ -367,6 +367,12 @@ msgstr "No puedes ver %(source)s: pide ese permiso a quien lleva el negocio."
 msgid "%(source)s are not available: their app is off."
 msgstr "%(source)s no están disponibles: su app está apagada."
 
+#: sources.py:51
+#, python-format
+msgid "%(source)s cannot be read for this period: choose a shorter one."
+msgstr ""
+"%(source)s no se puede calcular para este periodo: elige uno más corto."
+
 #: sources.py:69
 msgid "the sales"
 msgstr "las ventas"
