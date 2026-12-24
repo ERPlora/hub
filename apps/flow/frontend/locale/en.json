@@ -1655,6 +1655,7 @@
       "table__hold__place": "Hold a table",
       "table__hold__release": "Release a held table",
       "table__hold__by_reservation": "Find the table held for a reservation",
+      "table__hold__find": "Find a held table",
       "table__session__by_order": "Find the table of a check",
       "table__session__by_orders": "Find the tables of several checks",
       "table__session__customer": "Find the customer of a table",
