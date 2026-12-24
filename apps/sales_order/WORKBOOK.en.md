@@ -179,7 +179,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:e18442f0bee0 -->
+<!-- from WORKBOOK.md sha256:0ed7df2cfedf -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
