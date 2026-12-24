@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 
 import { balance, expensePage, payable } from '../__tests__/fixtures';
-import { errorFrame, flush, mountExpense } from '../__tests__/mount-expense';
+import { business, errorFrame, flush, mountExpense } from '../__tests__/mount-expense';
 import { HOME_PERIOD_KEY } from '../composables/useHomePeriod';
 import { changeExpensePeriodKind, currentExpensePeriod, moveExpensePeriod } from '../lib/expensePeriod';
 import ExpensePanel from './ExpensePanel.vue';
@@ -14,11 +14,27 @@ const quarter = changeExpensePeriodKind(month, 'quarter');
 const year = changeExpensePeriodKind(month, 'year');
 const lastYear = moveExpensePeriod(year, -1);
 
-async function setup(locale: 'en' | 'es' = 'es') {
-  const mounted = await mountExpense(ExpensePanel, { path: '/', locale });
+async function setup(locale: 'en' | 'es' = 'es', timezone = 'Europe/Madrid') {
+  const mounted = await mountExpense(ExpensePanel, { path: '/', locale, business: business({ timezone }) });
   await mounted.live();
   return mounted;
 }
+
+type Mounted = Awaited<ReturnType<typeof setup>>;
+
+/** The Home goes under another screen and comes back on view, as Ionic tells the page the panel is in. */
+async function awayAndBack(mounted: Mounted) {
+  const page = (mounted.wrapper.vm as unknown as { $: { proxy: Record<string, Array<() => void> | undefined> } }).$.proxy;
+  for (const hook of ['onIonViewDidLeave', 'onIonViewWillEnter']) for (const run of page[hook] ?? []) run();
+  await flush();
+}
+
+async function chooseKind(mounted: Mounted, kind: string) {
+  await mounted.wrapper.get('[data-testid="expense-period-type"]').trigger('ionChange', { detail: { value: kind } });
+  await flush();
+}
+
+const shownPeriod = (mounted: Mounted) => mounted.wrapper.get('[data-testid="expense-period-current"]').text();
 
 /** The panel loaded on the month in course and moved with the arrow to the next one; returns the id of its balance. */
 async function onNextMonth() {
@@ -98,6 +114,54 @@ describe('ExpensePanel', () => {
     expect(card.props('label')).toBe('Resultado del periodo');
     expect(card.props('to')).toEqual({ path: '/expense/dashboard', query: { period: dates } });
     expect(localStorage.getItem(HOME_PERIOD_KEY)).toBe('quarter');
+  });
+
+  describe('on Thursday the 24th of December 2026', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-12-24T11:00:00Z'));
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('goes back from «Quarter» to «Month» on the month in course, never on the first month of the quarter', async () => {
+      const mounted = await setup();
+      expect(shownPeriod(mounted)).toBe('diciembre de 2026');
+      await chooseKind(mounted, 'quarter');
+      expect(shownPeriod(mounted)).toBe('4.º trimestre de 2026');
+      await chooseKind(mounted, 'month');
+      expect(shownPeriod(mounted)).toBe('diciembre de 2026');
+      expect(mounted.wrapper.getComponent(StatCard).props('to')).toEqual({ path: '/expense/dashboard', query: { period: '2026-12' } });
+    });
+
+    it('opens again on the period in course of the kind chosen last each time the Home comes back', async () => {
+      const mounted = await setup();
+      await chooseKind(mounted, 'quarter');
+      await mounted.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
+      await flush();
+      expect(shownPeriod(mounted)).toBe('3.er trimestre de 2026');
+      await awayAndBack(mounted);
+      expect(shownPeriod(mounted)).toBe('4.º trimestre de 2026');
+      expect(mounted.params('expense.balance.summary')).toContainEqual({ period: '2026-Q4' });
+      await chooseKind(mounted, 'range');
+      await awayAndBack(mounted);
+      expect(shownPeriod(mounted)).toBe('4.º trimestre de 2026');
+    });
+
+    it('comes back on the business\'s day, not the device\'s: a new year already on Christmas Island', async () => {
+      vi.setSystemTime(new Date('2026-12-31T12:00:00Z'));
+      const mounted = await setup('es', 'Pacific/Kiritimati');
+      await awayAndBack(mounted);
+      expect(shownPeriod(mounted)).toBe('enero de 2027');
+    });
+
+    it('changes the kind of period on the business\'s day: a half already over there opens on its first month', async () => {
+      vi.setSystemTime(new Date('2026-12-31T12:00:00Z'));
+      localStorage.setItem(HOME_PERIOD_KEY, 'half');
+      const mounted = await setup('es', 'Pacific/Kiritimati');
+      expect(shownPeriod(mounted)).toBe('2.º semestre de 2026');
+      await chooseKind(mounted, 'month');
+      expect(shownPeriod(mounted)).toBe('julio de 2026');
+    });
   });
 
   it('says the balance of the period chosen could not load, instead of loading for ever', async () => {

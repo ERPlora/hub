@@ -463,8 +463,10 @@ Pasos:
 1. Abre **Gastos** y toca la pestaña **Panel**: sale en el mes en curso. Elige el tipo de periodo (Mes,
    Trimestre, Semestre o Año) y pasa al anterior o al siguiente con las flechas, también a años pasados; o
    elige «Fechas» y escribe la fecha de inicio y la de fin, por ejemplo del 1 de julio al 30 de junio para un
-   año fiscal que no es el natural (al elegirlo, salen las del periodo que tenía). El periodo queda en la
-   dirección: al recargar o compartir el enlace, sale el mismo.
+   año fiscal que no es el natural (al elegirlo, salen las del periodo que tenía). Al pasar a otro tipo, sale el
+   periodo en curso de ese tipo si el que se veía incluye el día de hoy del negocio (del «4.º trimestre» a «Mes»,
+   el mes en curso), y si no, el del principio del que se veía (del «2.º trimestre» a «Mes», abril). El periodo
+   queda en la dirección: al recargar o compartir el enlace, sale el mismo.
 2. Mira las cifras, los gastos por mes, los gastos por categoría, los proveedores con más gasto y los
    próximos vencimientos. Toca una categoría o un proveedor para ver sus gastos del periodo en la lista, en
    las mismas fechas.
@@ -501,8 +503,9 @@ Pasos:
 1. Abre el **Inicio**: el panel del balance da los ingresos, los gastos y el resultado del periodo, con el
    mismo selector que el Panel de la app (EXPENSE-F12): Mes, Trimestre, Semestre o Año, con flechas al
    anterior y al siguiente, o «Fechas», con una fecha de inicio y una de fin.
-2. Elige otro tipo de periodo: el panel lo recuerda en este dispositivo y, al volver al Inicio, abre en el
-   periodo en curso de ese tipo. Las fechas elegidas con «Fechas» valen para esa visita.
+2. Elige otro tipo de periodo: sale como en el Panel (EXPENSE-F12), el panel lo recuerda en este dispositivo y,
+   cada vez que se vuelve al Inicio, también desde otra pantalla, abre en el periodo en curso de ese tipo. Las
+   fechas elegidas con «Fechas» y el periodo al que se llega con las flechas valen para esa visita.
 3. Tócalo para abrir el Panel de la app (EXPENSE-F12) en el mismo periodo.
 Entra: lo mismo que EXPENSE-F12, para el periodo elegido; si nunca se eligió ninguno, el mes en curso.
 Sale: nada guardado en el negocio; el dispositivo recuerda el tipo de periodo, no el periodo al que se llegó
