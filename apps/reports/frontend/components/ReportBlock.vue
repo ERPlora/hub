@@ -104,9 +104,9 @@ function change(): void {
             <ion-segment-button
               v-for="view in views"
               :key="view"
+              v-native-aria="{ 'aria-label': $t(`reports.block.charts.${view}`) }"
               :value="view"
               :data-testid="`block-${block.id}-chart-${view}`"
-              :aria-label="$t(`reports.block.charts.${view}`)"
               :title="$t(`reports.block.charts.${view}`)"
               :aria-pressed="chartView === view"
               @click="emit('chart', block, view)"
