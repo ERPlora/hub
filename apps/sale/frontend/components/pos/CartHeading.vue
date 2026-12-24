@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The heading of the check. The title: a borderless input («New check») that sends a changed title up
-// when it is left, and a pencil that focuses it. The context chips: the table (SALE-F19; Tables tells
+// The heading of the check. The title: a borderless field («New check») that sends a changed title up
+// when it is left and takes the lines a long one asks for, and a pencil that focuses it. The context chips: the table (SALE-F19; Tables tells
 // it), «Online order» when a customer's order from their phone opened it, the customer, «Served by …»
 // (who the next lines are sealed with; «me» = whoever is signed in; a
 // tap opens the picker), «Customer required» when the business demands one and there is none (a tap
@@ -26,7 +26,7 @@ const props = defineProps<{
 const emit = defineEmits<{ rename: [label: string]; staff: []; askCustomer: [] }>();
 
 const t = useT();
-const field = useTemplateRef<HTMLInputElement>('field');
+const field = useTemplateRef<HTMLTextAreaElement>('field');
 
 const served = computed(() => {
   const name = props.staffName ?? (props.staffId ? t('sale.pos.staffAssigned') : t('sale.pos.staffMe'));
@@ -34,7 +34,7 @@ const served = computed(() => {
 });
 
 function onChange(): void {
-  const next = (field.value?.value ?? '').trim();
+  const next = (field.value?.value ?? '').replace(/\s+/g, ' ').trim();
   if (next !== props.label) emit('rename', next);
 }
 
@@ -47,18 +47,18 @@ function edit(): void {
 <template>
   <div class="pos-heading">
     <div class="pos-heading__title">
-      <input
+      <textarea
         ref="field"
         class="pos-heading__input"
         data-testid="pos-check-title"
-        type="text"
+        rows="1"
         maxlength="120"
         :value="label"
         :placeholder="$t('sale.pos.newCheckTitle')"
         :aria-label="$t('sale.pos.checkTitleLabel')"
         @change="onChange"
-        @keydown.enter="($event.target as HTMLInputElement).blur()"
-      >
+        @keydown.enter.prevent="field?.blur()"
+      />
       <ion-button
         fill="clear"
         class="pos-heading__edit"
@@ -140,8 +140,12 @@ function edit(): void {
 }
 .pos-heading__input {
   flex: 1;
+  field-sizing: content;
   min-width: 0;
   padding: 0;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  resize: none;
   font: inherit;
   font-size: 1rem;
   font-weight: 750;

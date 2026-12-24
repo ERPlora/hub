@@ -157,6 +157,16 @@ describe('TableSheet · a free or reserved table', () => {
 });
 
 describe('TableSheet · an occupied table', () => {
+  it('says whose the next reservation of the table is, also while a check is chosen, and nothing without one', async () => {
+    const hold = { label: 'Maximiliana Fernández de la Concepción', erased: false, held_from: '2026-10-14T20:30:00Z', held_until: '2026-10-14T22:30:00Z', party_size: 4, reserving: false };
+    for (const table of [occupied({ hold }), { ...split(), hold }]) {
+      const s = await sheet(table);
+      expect(s.el('hold')?.textContent).toContain('Reservation: Maximiliana Fernández de la Concepción · 10:30 PM · 4 pax');
+      s.wrapper.unmount();
+    }
+    expect((await sheet(occupied())).el('hold')).toBeNull();
+  });
+
   it('says the guests, since when and who serves, with the table’s actions and no Charge: a tap on the table opens its check', async () => {
     const s = await sheet(occupied());
     expect(s.el('summary')?.textContent).toContain('3 guests');
