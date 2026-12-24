@@ -12,6 +12,7 @@ import {
   FormModal,
   type FormModalError,
   InlineFeedback,
+  missingOf,
   StatusPill,
 } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
@@ -114,7 +115,6 @@ const boxRows = computed(() =>
   everyApp.value ? [{ id: EVERY_APP, name: t('base.apiKeys.allApps') }] : apps.value.filter((app) => grantable.value[app.id] !== undefined),
 );
 const asked = computed(() => askedScopes(form.value.ticked, grantable.value, everyApp.value));
-const canCreate = computed(() => form.value.name.trim() !== '' && rateValid.value && Object.keys(asked.value).length > 0);
 
 function choose(where: unknown): void {
   form.value = { ...form.value, where: where === 'all' ? 'all' : 'apps' };
@@ -139,7 +139,7 @@ const canDismiss = useUnsavedFormOnOpen(
 );
 
 async function submitCreate(): Promise<void> {
-  if (!canCreate.value || create.pending.value) return;
+  if (!rateValid.value || create.pending.value) return; // The limit says why under itself.
   createError.value = null;
   try {
     const answer = await create.run({ name: form.value.name.trim(), rate_per_minute: Number(rateText.value), scopes: asked.value });
@@ -274,109 +274,115 @@ async function confirmRevoke(): Promise<void> {
       :submit-label="t('base.apiKeys.form.submit')"
       :cancel-label="t('base.apiKeys.form.cancel')"
       :pending="create.pending.value"
-      :submit-disabled="!canCreate"
+      :missing="missingOf({ name: form.name, scopes: Object.keys(asked).length > 0 }, { scopes: t('base.apiKeys.errors.scopesRequired') })"
       :error="createError"
       @submit="submitCreate()"
       @cancel="creating = false"
     >
-      <div class="api-key-form">
-        <ion-input
-          data-testid="api-key-form-name"
-          :value="form.name"
-          :label="t('base.apiKeys.form.name')"
-          :placeholder="t('base.apiKeys.form.namePlaceholder')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :maxlength="80"
-          @ion-input="form = { ...form, name: String($event.detail.value ?? '') }"
-        />
-        <DecimalInput
-          v-model="rateText"
-          whole
-          testid="api-key-form-rate"
-          :label="t('base.apiKeys.form.rate')"
-          :helper-text="t('base.apiKeys.form.rateHint')"
-          :error-text="rateValid ? undefined : t('base.apiKeys.form.rateHint')"
-        />
-        <FieldGroup class="api-key-scopes">
-          <legend>{{ t('base.apiKeys.form.mode') }}</legend>
-          <ion-segment
-            v-if="grantable[EVERY_APP]"
-            data-testid="api-key-form-where"
-            :value="form.where"
-            :aria-label="t('base.apiKeys.form.mode')"
-            @ion-change="choose($event.detail.value)"
-          >
-            <ion-segment-button
-              value="all"
-              data-testid="api-key-form-where-all"
+      <template #default="{ fieldErrors }">
+        <div class="api-key-form">
+          <ion-input
+            data-testid="api-key-form-name"
+            name="name"
+            :error-text="fieldErrors.name"
+            :class="{ 'ion-invalid': !!fieldErrors.name, 'ion-touched': !!fieldErrors.name }"
+            :value="form.name"
+            :label="t('base.apiKeys.form.name')"
+            :placeholder="t('base.apiKeys.form.namePlaceholder')"
+            label-placement="floating"
+            fill="outline"
+            mode="md"
+            :maxlength="80"
+            @ion-input="form = { ...form, name: String($event.detail.value ?? '') }"
+          />
+          <DecimalInput
+            v-model="rateText"
+            whole
+            testid="api-key-form-rate"
+            name="rate_per_minute"
+            :label="t('base.apiKeys.form.rate')"
+            :helper-text="t('base.apiKeys.form.rateHint')"
+            :error-text="rateValid ? fieldErrors.rate_per_minute : t('base.apiKeys.form.rateHint')"
+          />
+          <FieldGroup class="api-key-scopes">
+            <legend>{{ t('base.apiKeys.form.mode') }}</legend>
+            <ion-segment
+              v-if="grantable[EVERY_APP]"
+              data-testid="api-key-form-where"
+              :value="form.where"
+              :aria-label="t('base.apiKeys.form.mode')"
+              @ion-change="choose($event.detail.value)"
             >
-              <ion-label>{{ t('base.apiKeys.allApps') }}</ion-label>
-            </ion-segment-button>
-            <ion-segment-button
-              value="apps"
-              data-testid="api-key-form-where-apps"
-            >
-              <ion-label>{{ t('base.apiKeys.form.chooseApps') }}</ion-label>
-            </ion-segment-button>
-          </ion-segment>
-          <p class="api-keys-hint">
-            {{ t(everyApp ? 'base.apiKeys.form.allAppsHint' : 'base.apiKeys.form.perAppHint') }}
-          </p>
-        </FieldGroup>
-        <div
-          class="api-key-apps"
-          data-testid="api-key-form-apps"
-        >
-          <p
-            v-if="boxRows.length === 0"
-            class="api-keys-hint"
-          >
-            {{ t('base.apiKeys.form.noApps') }}
-          </p>
-          <table v-else>
-            <thead>
-              <tr>
-                <th scope="col">
-                  {{ t('base.apiKeys.form.app') }}
-                </th>
-                <th
-                  v-for="action in ACTIONS"
-                  :key="action"
-                  scope="col"
-                  class="ion-text-center"
-                >
-                  {{ t(`base.apiKeys.actions.${action}`) }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="row in boxRows"
-                :key="row.id"
+              <ion-segment-button
+                value="all"
+                data-testid="api-key-form-where-all"
               >
-                <th scope="row">
-                  {{ row.name }}
-                </th>
-                <td
-                  v-for="action in ACTIONS"
-                  :key="action"
+                <ion-label>{{ t('base.apiKeys.allApps') }}</ion-label>
+              </ion-segment-button>
+              <ion-segment-button
+                value="apps"
+                data-testid="api-key-form-where-apps"
+              >
+                <ion-label>{{ t('base.apiKeys.form.chooseApps') }}</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+            <p class="api-keys-hint">
+              {{ t(everyApp ? 'base.apiKeys.form.allAppsHint' : 'base.apiKeys.form.perAppHint') }}
+            </p>
+          </FieldGroup>
+          <div
+            class="api-key-apps"
+            data-testid="api-key-form-apps"
+          >
+            <p
+              v-if="boxRows.length === 0"
+              class="api-keys-hint"
+            >
+              {{ t('base.apiKeys.form.noApps') }}
+            </p>
+            <table v-else>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    {{ t('base.apiKeys.form.app') }}
+                  </th>
+                  <th
+                    v-for="action in ACTIONS"
+                    :key="action"
+                    scope="col"
+                    class="ion-text-center"
+                  >
+                    {{ t(`base.apiKeys.actions.${action}`) }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in boxRows"
+                  :key="row.id"
                 >
-                  <ion-checkbox
-                    v-if="grantable[row.id]?.includes(action)"
-                    :data-testid="`api-key-form-${row.id}-${action}`"
-                    :checked="ticked(row.id, action)"
-                    :aria-label="`${row.name} · ${t(`base.apiKeys.actions.${action}`)}`"
-                    @ion-change="tick(row.id, action, Boolean($event.detail.checked))"
-                  />
-                  <span v-else>—</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                  <th scope="row">
+                    {{ row.name }}
+                  </th>
+                  <td
+                    v-for="action in ACTIONS"
+                    :key="action"
+                  >
+                    <ion-checkbox
+                      v-if="grantable[row.id]?.includes(action)"
+                      :data-testid="`api-key-form-${row.id}-${action}`"
+                      :checked="ticked(row.id, action)"
+                      :aria-label="`${row.name} · ${t(`base.apiKeys.actions.${action}`)}`"
+                      @ion-change="tick(row.id, action, Boolean($event.detail.checked))"
+                    />
+                    <span v-else>—</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </template>
     </FormModal>
 
     <FormModal

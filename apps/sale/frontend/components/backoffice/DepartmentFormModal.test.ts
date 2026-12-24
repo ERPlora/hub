@@ -6,6 +6,7 @@
 // does not know under «VAT charged», a department another device deleted on top).
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart, refusedWithTheSameWords, SAME_WORDS } from '../../../../../base/frontend/__tests__/same-words-refusal';
 import { unsavedChangesIn } from '../../../../../base/frontend/lib/system-back';
 import { click, ionValue, mountSale, settle, taxSettings } from '../../__tests__/mount-sale';
@@ -77,7 +78,7 @@ describe('DepartmentFormModal: «New section»', () => {
 
   it('«Add» waits for a name', async () => {
     const s = await setup();
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['name']);
     await s.type('name', 'Butchery');
     expect(s.submit().disabled).toBe(false);
   });

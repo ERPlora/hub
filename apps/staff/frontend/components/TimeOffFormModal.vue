@@ -4,7 +4,7 @@
 // The old form: Type (Vacation to begin with), From, To, Full day and, when off, the hours, and
 // Reason. The server judges (an overlap is its 409; a bad range, its 422 under the field); the dialog
 // keeps what was typed. The new request comes back through the stream, Pending.
-import { Combo, type ComboOption, DateField, FormModal, TimeField } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, FormModal, missingOf, TimeField } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -60,7 +60,6 @@ const forAnyone = computed(() => props.mode === 'create');
 const pending = computed(() => creation.pending.value || request.pending.value);
 const error = computed(() => (forAnyone.value ? creation.error.value : request.error.value));
 const title = computed(() => (forAnyone.value ? t('staff.timeOff.form.titleNew') : t('staff.timeOff.form.titleRequest')));
-const complete = computed(() => (!forAnyone.value || form.value.member_id !== '') && form.value.start_date !== '' && form.value.end_date !== '');
 
 watch(open, (isOpen) => {
   if (!isOpen) return;
@@ -109,7 +108,7 @@ async function save(): Promise<void> {
     :pending="pending"
     :error="error"
     :ranges="[['start_date', 'end_date'], ['start_time', 'end_time']]"
-    :submit-disabled="!complete"
+    :missing="missingOf({ member_id: !forAnyone || form.member_id, start_date: form.start_date, end_date: form.end_date })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

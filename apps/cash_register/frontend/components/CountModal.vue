@@ -6,7 +6,7 @@
 // is typed by hand, in the platform's money field (`MoneyInput`), read with its `parseMoney` as every amount of the Hub
 // (hub#1160). Nothing counted in the boxes is said under them, not sent. A count closes nothing: a closing one
 // tells the page (`counted`), which opens the close.
-import { DecimalInput, FormModal, type FormModalError, InlineFeedback, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+import { DecimalInput, FormModal, type FormModalError, InlineFeedback, missingOf, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -84,9 +84,9 @@ const error = computed<FormModalError | null>(() => refusal(command.error.value,
 
 async function confirm(): Promise<void> {
   const session = props.session;
+  tried.value = true;
   if (!session || !table.value || total.value === null || notWhole.value.length) return;
   if (nothingCounted.value) {
-    tried.value = true;
     await nextTick();
     nothingNotice.value?.$el.scrollIntoView({ block: 'nearest' });
     return;
@@ -130,101 +130,107 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="$t('cash_register.count.submit')"
     :cancel-label="$t('cash_register.count.cancel')"
     :pending="command.pending.value"
-    :submit-disabled="!table || total === null"
+    :missing="missingOf({ total: !table || hasTable || typedTotal })"
+    :submit-disabled="!table"
     :error="error"
     @submit="confirm"
   >
-    <div class="cash-count">
-      <div class="cash-count__row">
-        <ion-select
-          data-testid="cash-register-count-type"
-          :label="$t('cash_register.count.type')"
-          label-placement="stacked"
-          fill="outline"
-          mode="md"
-          interface="popover"
-          :value="type"
-          @ion-change="type = $event.detail.value === 'opening' ? 'opening' : 'closing'"
-        >
-          <ion-select-option value="closing">
-            {{ $t('cash_register.countTypes.closing') }}
-          </ion-select-option>
-          <ion-select-option value="opening">
-            {{ $t('cash_register.countTypes.opening') }}
-          </ion-select-option>
-        </ion-select>
-        <ion-input
-          data-testid="cash-register-count-notes"
-          :label="$t('cash_register.count.notes')"
-          label-placement="stacked"
-          fill="outline"
-          mode="md"
-          :maxlength="500"
-          :value="notes"
-          @ion-input="notes = String($event.detail.value ?? '')"
-        />
-      </div>
-      <p
-        v-if="!table"
-        class="cash-count__hint"
-        data-testid="cash-register-count-loading"
-      >
-        {{ $t('cash_register.count.loading') }}
-      </p>
-      <template v-else-if="hasTable">
-        <template
-          v-for="kind in (['bills', 'coins'] as const)"
-          :key="kind"
-        >
-          <h3 class="cash-count__heading">
-            {{ $t(`cash_register.count.${kind}`) }}
-          </h3>
-          <div
-            class="cash-count__grid"
-            :data-testid="`cash-register-count-${kind}`"
+    <template #default="{ fieldErrors }">
+      <div class="cash-count">
+        <div class="cash-count__row">
+          <ion-select
+            data-testid="cash-register-count-type"
+            :label="$t('cash_register.count.type')"
+            label-placement="stacked"
+            fill="outline"
+            mode="md"
+            interface="popover"
+            :value="type"
+            @ion-change="type = $event.detail.value === 'opening' ? 'opening' : 'closing'"
           >
-            <DecimalInput
-              v-for="face in table[kind]"
-              :key="face"
-              whole
-              :testid="`cash-register-count-denom-${face}`"
-              :label="faceLabel(face)"
-              :model-value="boxes[face] ?? ''"
-              :error-text="notWhole.includes(face) ? $t('cash_register.count.wholePieces') : undefined"
-              @update:model-value="boxes = { ...boxes, [face]: $event }"
-            />
-          </div>
-        </template>
+            <ion-select-option value="closing">
+              {{ $t('cash_register.countTypes.closing') }}
+            </ion-select-option>
+            <ion-select-option value="opening">
+              {{ $t('cash_register.countTypes.opening') }}
+            </ion-select-option>
+          </ion-select>
+          <ion-input
+            data-testid="cash-register-count-notes"
+            :label="$t('cash_register.count.notes')"
+            label-placement="stacked"
+            fill="outline"
+            mode="md"
+            :maxlength="500"
+            :value="notes"
+            @ion-input="notes = String($event.detail.value ?? '')"
+          />
+        </div>
         <p
-          class="cash-count__total"
-          data-testid="cash-register-count-total"
-        >
-          {{ $t('cash_register.count.total', { total: formatMoney(total, locale, table) }) }}
-        </p>
-        <InlineFeedback
-          v-if="tried && nothingCounted"
-          ref="nothingNotice"
-          tone="danger"
-          data-testid="cash-register-count-nothing"
-        >
-          {{ $t('cash_register.count.nothing') }}
-        </InlineFeedback>
-      </template>
-      <template v-else>
-        <p
+          v-if="!table"
           class="cash-count__hint"
-          data-testid="cash-register-count-no-breakdown"
+          data-testid="cash-register-count-loading"
         >
-          {{ $t('cash_register.count.noBreakdown', { currency: table.currency }) }}
+          {{ $t('cash_register.count.loading') }}
         </p>
-        <MoneyInput
-          v-model="typedTotal"
-          testid="cash-register-count-total-input"
-          :label="$t('cash_register.count.totalInput')"
-          :money="table"
-        />
-      </template>
-    </div>
+        <template v-else-if="hasTable">
+          <template
+            v-for="kind in (['bills', 'coins'] as const)"
+            :key="kind"
+          >
+            <h3 class="cash-count__heading">
+              {{ $t(`cash_register.count.${kind}`) }}
+            </h3>
+            <div
+              class="cash-count__grid"
+              :data-testid="`cash-register-count-${kind}`"
+            >
+              <DecimalInput
+                v-for="face in table[kind]"
+                :key="face"
+                whole
+                :testid="`cash-register-count-denom-${face}`"
+                :label="faceLabel(face)"
+                :model-value="boxes[face] ?? ''"
+                :error-text="notWhole.includes(face) ? $t('cash_register.count.wholePieces') : undefined"
+                @update:model-value="boxes = { ...boxes, [face]: $event }"
+              />
+            </div>
+          </template>
+          <p
+            class="cash-count__total"
+            data-testid="cash-register-count-total"
+          >
+            {{ $t('cash_register.count.total', { total: formatMoney(total, locale, table) }) }}
+          </p>
+          <InlineFeedback
+            v-if="tried && nothingCounted"
+            ref="nothingNotice"
+            tone="danger"
+            data-testid="cash-register-count-nothing"
+          >
+            {{ $t('cash_register.count.nothing') }}
+          </InlineFeedback>
+        </template>
+        <template v-else>
+          <p
+            class="cash-count__hint"
+            data-testid="cash-register-count-no-breakdown"
+          >
+            {{ $t('cash_register.count.noBreakdown', { currency: table.currency }) }}
+          </p>
+          <MoneyInput
+            v-model="typedTotal"
+            testid="cash-register-count-total-input"
+            name="total"
+            :label="$t('cash_register.count.totalInput')"
+            :error-text="fieldErrors.total"
+            :show-error="tried"
+            :money="table"
+          />
+        </template>
+      </div>
+    </template>
   </FormModal>
 </template>
 

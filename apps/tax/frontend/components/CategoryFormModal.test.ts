@@ -5,6 +5,7 @@
 // TAX-F20 (correct one): with a category it is «Edit tax category», the Key shown but never changed, and «Save».
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
 import type { CategoryOut } from '../operations/categories';
@@ -38,9 +39,9 @@ describe('CategoryFormModal (TAX-F02)', () => {
 
   it('«Add» waits for a key and a name', async () => {
     const s = await setup();
-    expect(s.add().disabled).toBe(true);
+    expect(await markedOnPress(s.add())).toEqual(['key', 'name']);
     await s.fill({ key: 'product.books' });
-    expect(s.add().disabled).toBe(true);
+    expect(await markedOnPress(s.add())).toEqual(['name']);
     await s.fill({ name: 'Books' });
     expect(s.add().disabled).toBe(false);
   });

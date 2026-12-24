@@ -111,9 +111,19 @@ describe('PublicInvoicePage', () => {
     expect(s.el('ticket')?.textContent).toContain('€12.10');
     expect(s.inDoc('invoice-recipient')).not.toBeNull();
     expect(s.wrapper.find('[data-testid=customer-search-trigger]').exists()).toBe(false);
-    expect((s.el('submit') as { disabled?: boolean }).disabled).toBe(true);
+  });
+
+  it('pressed with the recipient half written it issues nothing and says what is missing under each field', async () => {
+    const s = await open();
+    const said = (field: string) => (s.inDoc(`invoice-recipient-${field}`) as (HTMLElement & { errorText?: string }) | null)?.errorText || undefined;
+    expect((s.el('submit') as { disabled?: boolean }).disabled).toBe(false);
+    await ionValue(s.inDoc('invoice-recipient-name'), 'Ana López', 'ionInput');
     await submit(s);
     expect(posted.map(({ op }) => op)).toEqual(['invoice.public.ticket']);
+    expect([said('name'), said('tax-id'), said('address')]).toEqual([undefined, expect.any(String), expect.any(String)]);
+    expect(s.el('form-error')).toBeNull();
+    await ionValue(s.inDoc('invoice-recipient-tax-id'), 'X1234567X', 'ionInput');
+    expect([said('tax-id'), said('address')]).toEqual([undefined, expect.any(String)]);
   });
 
   it('says it is loading until the ticket answers', async () => {

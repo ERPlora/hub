@@ -392,7 +392,7 @@ Pasos:
 Entra: el proyecto, por id o, desde el asistente, por su código o su nombre.
 Sale: el proyecto (`task.project.updated`). Guardar sin cambios no avisa.
 Si falla: «Ese proyecto no existe en este negocio.» dentro de la hoja, que sigue abierta; desde el enlace de un
-proyecto que ya no existe, en un aviso, y se queda la lista; un nombre vacío no se envía.
+proyecto que ya no existe, en un aviso, y se queda la lista; con el nombre vacío, **Guardar** no envía nada y lo marca («Rellena este campo.»).
 Implicados: BASE-F05
 
 ### TASK-F14 Borrar un proyecto

@@ -2,6 +2,7 @@
 // services and its professional already chosen, so that only the day and the time are picked.
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 
 import { BOOKED, READS, setup } from '../__tests__/appointment-form';
@@ -49,7 +50,7 @@ describe('AppointmentFormModal: the next appointment of the one just charged', (
     expect([s.kept('day'), s.kept('time')]).toEqual(['2026-10-14', '']);
     expect(s.held()).toBe('45');
     expect(s.inDoc('appointment-form-total')?.textContent).toContain('€35.00');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['start']);
   });
 
   it('books with everything it opened with once the time is picked', async () => {

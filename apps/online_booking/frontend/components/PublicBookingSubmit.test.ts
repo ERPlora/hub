@@ -10,7 +10,6 @@ async function setup(locale: 'en' | 'es' = 'en', businessName = 'Salón Lucía',
     props: {
       businessName,
       privacyPolicyUrl: 'https://erplora.com/legal/privacy/',
-      ready: true,
       pending: false,
       website: '',
       recaptchaSiteKey,
