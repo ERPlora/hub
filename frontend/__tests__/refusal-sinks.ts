@@ -46,13 +46,15 @@ export function withoutTheSinks(script: string): string {
 }
 
 /** The names a form that is no FormModal window paints its refusal from: the `fieldErrors` its script takes from
- *  `useFormRefusal(…)` (`{ fieldErrors: errors }`), or a computed value read from them (`saved.fieldErrors.value`). */
+ *  `useFormRefusal(…)` (`{ fieldErrors: errors }`), or a computed value read from
+ *  them (`saved.fieldErrors.value`, or `toSave.stillMissing(errors.value)`, without a missing field filled in since). */
 export function saidByTheForms(script: string): string[] {
   const taken = [...script.matchAll(/\{([^{}]*)\}\s*=\s*useFormRefusal\s*\(/g)].flatMap(([, names]) => {
     const said = /\bfieldErrors\b(?:\s*:\s*(\w+))?/.exec(names);
     return said ? [said[1] ?? 'fieldErrors'] : [];
   });
   const whole = [...script.matchAll(/\bconst\s+(\w+)\s*=\s*useFormRefusal\s*\(/g)].map(([, name]) => `${name}.fieldErrors.value`);
-  const computed = [...script.matchAll(/\bconst\s+(\w+)\s*=\s*computed\b(.*)/g)].filter(([, , text]) => whole.some((read) => text.includes(read)));
+  const reads = [...whole, ...taken.map((name) => `.stillMissing(${name}.value)`)];
+  const computed = [...script.matchAll(/\bconst\s+(\w+)\s*=\s*computed\b(.*)/g)].filter(([, , text]) => reads.some((read) => text.includes(read)));
   return [...taken, ...computed.map(([, name]) => name)];
 }

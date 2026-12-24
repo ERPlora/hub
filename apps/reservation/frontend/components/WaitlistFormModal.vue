@@ -3,7 +3,7 @@
 // guest's Name and, if given, Phone (the server links the card with that phone, or makes one), the Date
 // (the day the list is on), the preferred Time, the Party and notes. No contact is required (market, duda
 // 7). A refusal goes on top, a bad field under it, and what was typed stays.
-import { DateField, FormModal, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
+import { DateField, FormModal, isoTime, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -32,7 +32,6 @@ const failure = ref<ApiError | null>(null);
 
 /** The party as the server takes it: a whole number, or what was typed for it to refuse. */
 const partySize = computed(() => serverWhole(party.value) as number | null);
-const ready = computed(() => (!!customer.value || !!name.value.trim()) && !!date.value && !!time.value && !!partySize.value);
 
 watch(
   open,
@@ -86,7 +85,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
     :submit-label="$t('reservation.waitlist.form.submit')"
     :pending="create.pending.value"
     :error="failure"
-    :submit-disabled="!ready"
+    :missing="missingOf({ guest_name: !!customer || name, date, preferred_time: time, party_size: partySize })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

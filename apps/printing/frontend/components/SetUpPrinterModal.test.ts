@@ -7,6 +7,7 @@
 // printer, and hands the printer over the same way.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { click, flush, ionValue, mountPrinting, words } from '../__tests__/mount-printing';
 import type { SetupBrand } from '../lib/setup';
 import SetUpPrinterModal from './SetUpPrinterModal.vue';
@@ -166,17 +167,17 @@ describe('SetUpPrinterModal with a WiFi printer', () => {
     expect([s.inDoc('printing-setup-submit')?.textContent?.trim(), s.inDoc('printing-setup-cancel')?.textContent?.trim()]).toEqual(['Configurar', 'Cancelar']);
   });
 
-  it('«Set up» is only on with the network and its password', async () => {
+  it('«Set up» marks the network and its password while they are missing', async () => {
     inApp({ erplora_current_wifi: async () => ({ ssid: null }) });
     const s = await onWifi();
-    const submitOn = () => !field(s, 'printing-setup-submit')?.disabled;
-    expect([field(s, 'printing-setup-ssid')?.value, submitOn()]).toEqual(['', false]);
+    const marked = () => markedOnPress(s.inDoc('printing-setup-submit'));
+    expect(field(s, 'printing-setup-ssid')?.value).toBe('');
+    expect(await marked()).toEqual(['ssid', 'password']);
     await ionValue(s.inDoc('printing-setup-ssid'), 'Bar Pepe', 'ionInput');
-    expect(submitOn()).toBe(false);
+    expect(await marked()).toEqual(['password']);
     await ionValue(s.inDoc('printing-setup-password'), 'clave 1', 'ionInput');
-    expect(submitOn()).toBe(true);
     await ionValue(s.inDoc('printing-setup-ssid'), '', 'ionInput');
-    expect(submitOn()).toBe(false);
+    expect(await marked()).toEqual(['ssid']);
   });
 
   it('tells each step while the app works, without closing, and hands over the draft of «New printer»', async () => {
@@ -395,9 +396,8 @@ describe('SetUpPrinterModal with each brand the app sends', () => {
       'Viene en la hoja que imprime la impresora al encenderse y en su etiqueta.',
     ]);
     expect(s.inDoc('printing-setup-details')).not.toBeNull();
-    expect(field(s, 'printing-setup-submit')?.disabled).toBe(true);
+    expect(await markedOnPress(s.inDoc('printing-setup-submit'))).toEqual(['printer_key']);
     await ionValue(s.inDoc('printing-setup-printer-key'), 'k3y-0n-l4bel', 'ionInput');
-    expect(field(s, 'printing-setup-submit')?.disabled).toBe(false);
     await click(s.inDoc('printing-setup-submit'));
     await flush();
     expect(invoke).toHaveBeenCalledWith('erplora_set_up_wifi_printer', {

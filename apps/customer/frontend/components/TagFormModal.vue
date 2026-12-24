@@ -2,7 +2,7 @@
 // «New tag» and «Edit · {name}» (CUSTOMER-F28), the product's panel of the Tags table as the shared
 // FormModal: Name and Color; editing adds «Active». Saved: «Tag created» / «Tag updated». A name taken
 // by another active tag is said under «Name»; anything else on top of the form.
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonCheckbox, IonInput } from '@ionic/vue';
@@ -72,7 +72,7 @@ const canDismiss = useUnsavedFormOnOpen('customer-tag-form', () => ({ name: name
     :title="title"
     :pending="pending"
     :error="error"
-    :submit-disabled="!name.trim()"
+    :missing="missingOf({ name })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

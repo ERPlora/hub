@@ -1,15 +1,14 @@
-// «New product» and «Edit product» (INVENTORY-F01, INVENTORY-F02): the SKU may be left empty, and while «Save» is off
-// the dialog says what is missing, one thing at a time, as the count and the write-off do.
+// «New product» and «Edit product» (INVENTORY-F01, INVENTORY-F02): the SKU may be left empty, and «Save» stays
+// on: pressed with something missing, it marks it.
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { ok, product } from '../__tests__/mount-inventory';
 import { setup } from '../__tests__/product-form';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
-
-const hint = (s: Awaited<ReturnType<typeof setup>>) => s.el('inventory-product-form-hint')?.textContent?.trim() ?? null;
 
 describe('ProductFormModal: what is missing to save', () => {
   it('a new product is saved without a SKU, and the field says it is numbered on its own', async () => {
@@ -25,21 +24,20 @@ describe('ProductFormModal: what is missing to save', () => {
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
-  it('«Save» off says what is missing, one thing at a time, and nothing once it is on', async () => {
+  it('«Save» stays on and, pressed, marks the name and the tax category still missing, and sends nothing', async () => {
     const s = await setup();
-    expect(hint(s)).toBe('Enter the name to continue.');
+    expect(await markedOnPress(s.el('inventory-product-form-submit'))).toEqual(['name', 'tax_category_key']);
+    expect(s.el('inventory-product-name')?.errorText).toBe('Fill in this field.');
     await s.type('inventory-product-name', 'Cheesecake');
-    expect(hint(s)).toBe('Choose the tax category to continue.');
-    await s.choose('inventory-product-tax', 'product.generic');
-    expect(hint(s)).toBeNull();
-    expect(s.el('inventory-product-form-submit')?.disabled).toBe(false);
+    expect(await markedOnPress(s.el('inventory-product-form-submit'))).toEqual(['tax_category_key']);
+    expect(s.calls('/api/inventory/products')).toEqual([]);
   });
 
-  it('editing: an emptied name and a tax category Taxes no longer offers say so too', async () => {
-    const s = await setup({ product: product({ needs_tax_setup: true, tax_category_key: null }) });
-    expect(hint(s)).toBe('Choose the tax category to continue.');
+  it('editing: an emptied name and a tax category Taxes no longer offers are marked too', async () => {
+    const s = await setup({ product: product({ needs_tax_setup: true, tax_category_key: 'old.deactivated' }) });
+    expect(await markedOnPress(s.el('inventory-product-form-submit'))).toEqual(['tax_category_key']);
     await s.type('inventory-product-name', '');
-    expect(hint(s)).toBe('Enter the name to continue.');
+    expect(await markedOnPress(s.el('inventory-product-form-submit'))).toEqual(['name', 'tax_category_key']);
   });
 
   it('while the business has not said its currency, «Save» waits without blaming a field', async () => {
@@ -47,14 +45,13 @@ describe('ProductFormModal: what is missing to save', () => {
     await s.type('inventory-product-name', 'Cheesecake');
     await s.choose('inventory-product-tax', 'product.generic');
     expect(s.el('inventory-product-form-submit')?.disabled).toBe(true);
-    expect(hint(s)).toBeNull();
+    expect(s.el('inventory-product-name')?.errorText).toBeFalsy();
   });
 
   it('speaks Spanish', async () => {
     const s = await setup({}, { locale: 'es' });
     expect(s.el('inventory-product-sku')?.helperText).toBe('Déjalo vacío para numerarlo solo (10000, 10001…).');
-    expect(hint(s)).toBe('Escribe el nombre para continuar.');
-    await s.type('inventory-product-name', 'Tarta de queso');
-    expect(hint(s)).toBe('Elige la categoría fiscal para continuar.');
+    await s.submit();
+    expect(s.el('inventory-product-name')?.errorText).toBe('Rellena este campo.');
   });
 });

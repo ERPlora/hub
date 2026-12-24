@@ -90,7 +90,8 @@
       "empty": "Your order is empty",
       "emptyMessage": "Add dishes from the menu.",
       "offline": "No connection. Check it and send the order again.",
-      "failed": "The order could not be sent."
+      "failed": "The order could not be sent.",
+      "choose": "Choose your options in “{name}” to add it."
     },
     "sent": {
       "title": "Your orders",

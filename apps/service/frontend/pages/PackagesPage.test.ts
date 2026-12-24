@@ -11,11 +11,13 @@ import type { Component } from 'vue';
 import { askToDelete, confirmDeletion } from '../../../../base/frontend/__tests__/table-delete';
 import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
 import { business, click, EMPLOYEE, flush, MANAGER, type MountOptions, mountService, page, POLISH } from '../__tests__/mount-service';
+import { grant } from '../__tests__/grant';
 import { pkg } from '../__tests__/package';
 import GrantsSheet from '../components/GrantsSheet.vue';
 import MovementsSheet from '../components/MovementsSheet.vue';
 import OrphansSheet from '../components/OrphansSheet.vue';
 import PackageFormModal from '../components/PackageFormModal.vue';
+import type { PackageOut } from '../operations/packages';
 import PackagesPage from './PackagesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -122,6 +124,32 @@ describe('PackagesPage', () => {
     s.table().vm.$emit('rowClick', ROWS[1]);
     await flush();
     expect([s.wrapper.findComponent(PackageFormModal).props('open'), s.wrapper.findComponent(PackageFormModal).props('pkg')]).toEqual([true, ROWS[1]]);
+  });
+
+  // hub#4179 (SERVICE-F16, F19): a package's sheet waits for its own rows, never shows those of the package opened before.
+  it.each([
+    { action: 'grants', op: 'service.grant.list' as const, sheet: GrantsSheet, row: (id: string) => grant({ id }) },
+    { action: 'movements', op: 'service.movement.list' as const, sheet: MovementsSheet, row: (id: string) => ({ id, kind: 'consumed', at: '2026-10-10T10:00:00Z', service_name: 'Cut', uses_delta: -1, days_delta: 0 }) },
+  ])('«$action» of a second package loads its own rows, never those of the first', async ({ action, op, sheet, row }) => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    const open = async (target: PackageOut) => {
+      s.table().vm.$emit('action', { actionId: action, row: target });
+      await flush();
+    };
+    const shown = () => {
+      const inner = s.wrapper.findComponent(sheet).findComponent(DataTable as unknown as Component).props() as { rows: Array<{ id: string }>; loading: boolean };
+      return [inner.rows.map((r) => r.id), inner.loading];
+    };
+    await open(ROWS[0]);
+    await s.result(op, page([row('first')]), { package_id: 'p1' });
+    expect(shown()).toEqual([['first'], false]);
+    s.wrapper.findComponent(sheet).vm.$emit('update:open', false);
+    await flush();
+    await open(ROWS[1]);
+    expect(shown()).toEqual([[], true]);
+    await s.result(op, page([row('second')]), { package_id: 'p2' });
+    expect(shown()).toEqual([['second'], false]);
   });
 
   // hub#1147: a package of one line says «its line», one of several «its 2 lines», never «line(s)».

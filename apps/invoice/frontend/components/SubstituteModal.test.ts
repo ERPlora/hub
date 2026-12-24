@@ -10,6 +10,7 @@ import { defineComponent, h } from 'vue';
 import { click, ionValue, mountInvoice, settle } from '../__tests__/mount-invoice';
 import { type Recipient, recipientFrom } from '../lib/recipient';
 import RecipientFields from './RecipientFields.vue';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import SubstituteModal from './SubstituteModal.vue';
 
 const CustomerSearchStub = defineComponent({ name: 'CustomerSearch', setup: () => () => h('div') });
@@ -28,12 +29,12 @@ async function setup(locale: 'en' | 'es' = 'en') {
 }
 
 describe('SubstituteModal', () => {
-  it('is «Full invoice of receipt <number>», with what will happen, grey until the recipient is complete', async () => {
+  it('is «Full invoice of receipt <number>», with what will happen, and marks what the recipient lacks', async () => {
     const s = await setup();
     expect(s.inDoc('invoice-substitute')?.getAttribute('aria-label')).toBe('Full invoice of receipt TICKET-2026-000004');
     expect(s.inDoc('invoice-substitute-intro')?.textContent).toContain('a full invoice (F3) with the same figures replaces it');
     expect(s.submitButton()?.textContent?.trim()).toBe('Issue full invoice');
-    expect((s.submitButton() as unknown as { disabled: boolean }).disabled).toBe(true);
+    expect(await markedOnPress(s.submitButton() as Element | null)).toEqual(['customer_name', 'customer_tax_id', 'customer_address']);
     await s.fill();
     expect((s.submitButton() as unknown as { disabled: boolean }).disabled).toBe(false);
   });

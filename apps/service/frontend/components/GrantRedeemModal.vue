@@ -7,7 +7,7 @@
 // Spend stays off; a check that cannot be made is said, and the server still has the last word. Spend sends
 // `service.grant.redeem` and closes: the sheet's row follows `service.grant.list` live. A refusal stays in the dialog.
 // Something chosen or typed asks «Discard changes?» before any way out throws it away (hub#1023, BASE-F05).
-import { Combo, type ComboOption, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { Combo, type ComboOption, FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -101,7 +101,7 @@ const message = computed(() =>
     : '',
 );
 
-const blocked = computed(() => !props.grant || checking.value || !!refusal.value || (services.value.length > 0 && !service.value));
+const blocked = computed(() => !props.grant || checking.value || !!refusal.value);
 
 const unsaved = computed(() => open.value && (service.value !== openedWith.value || member.value !== null || note.value.trim() !== ''));
 const canDismiss = useUnsavedChanges('service-grant-redeem', unsaved);
@@ -133,6 +133,7 @@ async function spend(): Promise<void> {
     :cancel-label="t('service.cancel')"
     :pending="redeeming.pending.value"
     :error="redeeming.error.value"
+    :missing="missingOf({ service_id: !services.length || service })"
     :submit-disabled="blocked"
     :can-dismiss="canDismiss"
     @submit="spend"
@@ -189,6 +190,7 @@ async function spend(): Promise<void> {
         fill="outline"
         mode="md"
         :error-text="fieldErrors.service_id"
+        :class="{ 'ion-invalid': !!fieldErrors.service_id, 'ion-touched': !!fieldErrors.service_id }"
         @ion-change="service = String($event.detail.value ?? '')"
       >
         <ion-select-option

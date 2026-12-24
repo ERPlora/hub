@@ -38,9 +38,10 @@ msgid ""
 "with a drink at one closed price: each menu has its courses, each course the "
 "products the customer picks from, with a supplement when a choice costs "
 "more. Mark a dish as sold out, reorder courses and choices, and the till "
-"charges the menu with the right VAT: one line when it is eaten in, split per "
-"dish when it is sold to take away, while the stock of every dish goes down."
-msgstr "Menús y combos vende el menú del día, el menú infantil o el bocadillo con bebida a un precio cerrado: cada menú tiene sus platos y cada plato los productos entre los que elige el cliente, con un suplemento cuando una elección cuesta más. Marca un plato como agotado, ordena platos y elecciones, y el TPV cobra el menú con el IVA correcto: una línea si se consume en el local, repartido por plato si se vende para llevar, mientras baja el stock de cada plato."
+"charges the menu with the right VAT: one line when it is eaten in or all its "
+"dishes are taxed the same, split per dish when it is sold to take away and "
+"they are not, while the stock of every dish goes down."
+msgstr "Menús y combos vende el menú del día, el menú infantil o el bocadillo con bebida a un precio cerrado: cada menú tiene sus platos y cada plato los productos entre los que elige el cliente, con un suplemento cuando una elección cuesta más. Marca un plato como agotado, ordena platos y elecciones, y el TPV cobra el menú con el IVA correcto: una línea si se consume en el local o si todos sus platos tributan igual, repartido por plato si se vende para llevar y no tributan igual, mientras baja el stock de cada plato."
 
 #: apps.py:42
 msgid "Menus"

@@ -1451,7 +1451,8 @@ todo el negocio, no por dispositivo.
 Si falla: «No se pudieron guardar los ajustes.» y, si el rechazo es de un campo, su motivo debajo de él. Como
 en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita
-con el primer cambio. Sin permiso, los campos se bloquean, no hay «Guardar» y sale «No tienes permiso
+con el primer cambio. Con el descuento máximo vacío, **Guardar** no guarda y lo marca («Rellena este campo.»).
+Sin permiso, los campos se bloquean, no hay «Guardar» y sale «No tienes permiso
 para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.». Si se apagan todos los medios de
 pago que ofrece el TPV, vuelve a aceptarlos todos: «Pago online», que no es uno de ellos, no cuenta como un medio
 encendido.

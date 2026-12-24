@@ -268,7 +268,7 @@
         "printerNetwork": "Printer's network",
         "printerPassword": "Password of that network",
         "printerAddress": "Printer's address",
-        "detailsHint": "Correct them with what your printer's configuration sheet says: it prints when you switch the printer on holding the feed button.",
+        "detailsHint": "Correct them with what your printer's configuration sheet says. To print it, switch the printer on holding FEED down and let go as soon as it starts printing: only the long sheet comes out.",
         "photo": "Fill in from a photo",
         "pickPhoto": "Choose a photo already taken",
         "clientMode": "Your printer is looking for a WiFi instead of giving out its own. Make it give out its network:",

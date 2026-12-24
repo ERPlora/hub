@@ -396,9 +396,9 @@ def test_none_of_the_lines_puts_a_printer_that_prints_as_text_back_to_an_image()
         "none of them, set it back to graphic (print_mode graphic)."
     )
     assert PrinterTestOut.model_fields["encoding_probe"].description == (
-        "With the lettered test, its lines in order: ask which one shows «€» right and set the printer to text with "
-        "its encoding and code_table (printing.printer.update); none of them: set it back to graphic (print_mode "
-        "graphic). Null otherwise."
+        "With the lettered test, its lines in order: the one that shows «€» right gives the encoding and code_table to "
+        "set the printer to text with (printing.printer.update); with none, the printer goes back to graphic "
+        "(print_mode graphic). Null otherwise."
     )
 
 

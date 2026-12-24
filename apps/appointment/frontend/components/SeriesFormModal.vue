@@ -6,14 +6,17 @@
 // booked and skipped). «Edit repeating appointment»: the change applies from a date on («From») — the
 // panel says how many booked appointments it reaches and how many charged ones it leaves alone — and
 // «Save from this occurrence on» sends only what changed.
-import { type ComboOption, DateField, DecimalInput, FormModal, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
+import { type ComboOption, DateField, DecimalInput, FormModal, isoTime, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
+import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
+import { useCustomerChoice } from '../composables/useCustomerChoice';
 import { useT } from '../composables/useT';
 import { ownTerms, type ServiceFacts } from '../lib/pickers';
 import type { Frequency, MaterializeOut, RecurringCreateIn, RecurringOut, RecurringUpdatedOut, RecurringUpdateIn } from '../operations/series';
@@ -47,7 +50,7 @@ const t = useT();
 const client = useLiveClient();
 const facts = new Map<string, ServiceFacts>();
 
-const customer = ref<CustomerSnapshot | null>(null);
+const { customer, chooseCustomer } = useCustomerChoice(useGroupChange('customerGroup'));
 const services = ref<ComboOption[]>([]);
 const staff = ref<ComboOption | null>(null);
 const frequency = ref<Frequency>('weekly');
@@ -68,11 +71,6 @@ const error = computed(() => (props.series ? update.error.value : create.error.v
 const editing = computed(() => props.series !== null);
 const weekly = computed(() => frequency.value === 'weekly' || frequency.value === 'biweekly');
 const serviceIds = computed(() => services.value.map((option) => option.id));
-
-const ready = computed(
-  () =>
-    (editing.value || (!!customer.value && services.value.length > 0 && !!staff.value && !!startDate.value)) && !!time.value,
-);
 
 /** A typed count as the server takes it: a whole number, or what was typed for the server to refuse; `null` empty. */
 const whole = (value: string): number | null => serverWhole(value) as number | null;
@@ -201,7 +199,7 @@ async function save(): Promise<void> {
     :pending="pending"
     :error="error"
     :ranges="[['start_date', 'end_date']]"
-    :submit-disabled="!ready"
+    :missing="missingOf({ customer: editing || customer, services: editing || services.length > 0, staff: editing || staff, start_date: editing || startDate, time })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -214,10 +212,21 @@ async function save(): Promise<void> {
         >
           {{ series.customer_name || $t('appointment.list.erasedCustomer') }}
         </p>
-        <div v-else>
+        <FieldGroup
+          v-else
+          ref="customerGroup"
+          name="customer"
+        >
           <span class="series-form__label">{{ $t('appointment.form.customer') }}</span>
-          <CustomerSearch v-model="customer" />
-        </div>
+          <CustomerSearch
+            :model-value="customer"
+            @update:model-value="chooseCustomer"
+          />
+          <small
+            v-if="fieldErrors.customer"
+            class="series-form__error"
+          >{{ fieldErrors.customer }}</small>
+        </FieldGroup>
         <ServicesField
           v-model="services"
           :facts="facts"
@@ -352,6 +361,9 @@ async function save(): Promise<void> {
   font-size: 0.85rem;
   color: var(--ion-color-medium, #6b7280);
   margin-bottom: 4px;
+}
+.series-form__error {
+  color: var(--ion-color-danger, #c5000f);
 }
 .series-form__who {
   margin: 0;

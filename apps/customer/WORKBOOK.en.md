@@ -236,7 +236,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:7e1973450b8b -->
+<!-- from WORKBOOK.md sha256:0d3a5717a37d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
@@ -246,7 +246,7 @@ Steps:
    "Postal code", "Country", "Photo" (its address), "Birthday", "Anniversary", "Source" ("Walk-in" to
    begin with), "Stage" ("Lead" to begin with), "Preferred channel" ("None" to begin with) and "Internal
    notes".
-3. Only the name is required: until there is one, **Save** cannot be tapped.
+3. Only the name is required: if it is missing when **Save** is tapped, its field is marked with "Fill in this field.".
 4. Tap **Save**: the panel closes and the card appears in the list; the figures are recalculated.
 In: what is typed. The country is stored with its two-letter code (`ES`, `FR`). The phone is stored in
 the international format (`+34` and the digits together, CUSTOMER-F11); the email and the tax ID, without
@@ -322,7 +322,7 @@ was erased.
 Involved: CUSTOMER-F24, BASE-F119
 
 ### CUSTOMER-F04 Edit the card and its custom fields
-<!-- from WORKBOOK.md sha256:1da5e03c9376 -->
+<!-- from WORKBOOK.md sha256:4bee59049076 -->
 Status: done
 Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
@@ -340,7 +340,7 @@ Out: the card and its fields saved in a single write, and the card-updated notic
 (`customer.customer.updated`), which WhatsApp listens to so as to join the conversations of a phone just
 corrected. Saving without changing anything notifies nobody. The consent stays recorded with the address
 it was given for: changing the phone or the email does not carry it over (CUSTOMER-F14).
-If it fails: an empty required field ("This field is required."), a value that does not fit its type
+If it fails: without a name, **Save** saves nothing: it marks "Name" ("Fill in this field.") and brings it into view. An empty required field ("This field is required."), a value that does not fit its type
 ("Enter a number." if "three" is written in a number, "Choose one of the options."), a field that no longer
 exists or a phone that is not of its country reject the WHOLE save: the reason shows next to its field,
 until that field is corrected, and the card keeps what it had saved. The "Active" checkbox unticked only changes the "Active" figure:
@@ -680,7 +680,7 @@ read. Choose them again if the sale needs one." (or with the reason Customers gi
 Involved: SALE-F04, SALE-F05, SALE-F17, INVOICE-F02
 
 ### CUSTOMER-F18 Create a customer from the till's search
-<!-- from WORKBOOK.md sha256:a070a49cce02 -->
+<!-- from WORKBOOK.md sha256:e391f1f1044e -->
 Status: done — the search is `CustomerSearch` (see "Till customer search · API"); Sales & POS mounts it on its screen
 Actor: everyone who manages cards
 Screen: Till customer search
@@ -696,7 +696,7 @@ Steps:
 In: name and phone.
 Out: the card with source "Walk-in", the phone in E.164, the card-created notice and the sale with a
 customer.
-If it fails: without a name it cannot be tapped; a phone that is not of its country shows inside the
+If it fails: without a name, the button creates nothing and marks "Name" ("Fill in this field."); a phone that is not of its country shows inside the
 form; if it cannot be looked up who has that phone, or whoever creates it does not see the customers' contact
 details (BASE-F119), the card is created without asking (the sale is not blocked; if it was the same person they
 are joined with CUSTOMER-F13).

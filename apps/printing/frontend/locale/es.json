@@ -268,7 +268,7 @@
         "printerNetwork": "Red de la impresora",
         "printerPassword": "Clave de esa red",
         "printerAddress": "Dirección de la impresora",
-        "detailsHint": "Corrígelos con lo que dice la hoja de configuración de tu impresora: se imprime manteniendo pulsado el botón de avance de papel al encenderla.",
+        "detailsHint": "Corrígelos con lo que dice la hoja de configuración de tu impresora. Para imprimirla, enciende la impresora con FEED pulsado y suéltalo en cuanto empiece a imprimir: sale solo la hoja larga.",
         "photo": "Rellenar con una foto",
         "pickPhoto": "Elegir una foto ya hecha",
         "clientMode": "Tu impresora está buscando una WiFi en vez de emitir la suya. Haz que emita su red:",

@@ -65,8 +65,9 @@ test('INVENTORY-F01: a new product with a tax category of Taxes arrives live, ac
   await shown(page).locator('[data-testid=inventory-products-add]').click();
   const form = dialog(page, 'inventory-product-form');
   await expect(form).toBeVisible();
-  await expect(form.locator('[data-testid=inventory-product-form-submit]')).toHaveJSProperty('disabled', true);
   await expect(form.locator('[data-testid=inventory-product-name] input')).toBeFocused();
+  await form.locator('[data-testid=inventory-product-form-submit]').click();
+  await expect(form.locator('[data-testid=inventory-product-name]')).toHaveClass(/ion-invalid/);
   await fill(form, 'inventory-product-name', 'E2E Coffee');
   await fill(form, 'inventory-product-sku', sku);
   await fill(form, 'inventory-product-price', '2,20');
@@ -87,9 +88,9 @@ test('INVENTORY-F01: a new product with a tax category of Taxes arrives live, ac
   expect([saved.tax_category_key, saved.needs_tax_setup, saved.is_active, saved.stock]).toEqual([GENERIC, false, true, '5.000']);
 });
 
-test('INVENTORY-F01: the field a person went to while the form was opening keeps what they type, and «Save» lights up', async ({ page, context }) => {
+test('INVENTORY-F01: the field a person went to while the form was opening keeps what they type', async ({ page, context }) => {
   // hub#700: the dialog says it has opened about half a second after it shows. A person who is already in the SKU by
-  // then stays there; before, the cursor jumped to the name, the text went there and the SKU stayed empty, with «Save» off.
+  // then stays there; before, the cursor jumped to the name, the text went there and the SKU stayed empty.
   const sku = `E2E-OPENING-${stamp()}`;
   await page.setViewportSize({ width: 834, height: 1112 });
   await login(page, A, '/inventory/products');
@@ -128,7 +129,6 @@ test('INVENTORY-F01: the field a person went to while the form was opening keeps
   await fill(form, 'inventory-product-name', 'E2E Opening');
   await pickCombo(page, form.locator('[data-testid=inventory-product-tax]'), 'generic', /(Product — generic|Producto — general).*21/);
   const save = form.locator('[data-testid=inventory-product-form-submit]');
-  await expect(save).toHaveJSProperty('disabled', false);
   await save.click();
   await expect(form).toBeHidden();
   const saved = await productBySku(context, sku);
@@ -249,7 +249,8 @@ test('INVENTORY-F05: a product whose tax category Taxes deactivated is «Not con
     await marker.click();
     const form = dialog(page, 'inventory-product-form');
     await expect(form.locator('[data-testid=inventory-product-tax-unconfigured]')).toBeVisible();
-    await expect(form.locator('[data-testid=inventory-product-form-submit]')).toHaveJSProperty('disabled', true);
+    await form.locator('[data-testid=inventory-product-form-submit]').click();
+    await expect(form.getByText('Fill in this field.')).toHaveCount(1);
     await pickCombo(page, form.locator('[data-testid=inventory-product-tax]'), 'generic', /(Product — generic|Producto — general)/);
     await form.locator('[data-testid=inventory-product-form-submit]').click();
     await expect(form).toBeHidden();
