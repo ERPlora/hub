@@ -10,7 +10,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { flatten } from './__tests__/app-catalogues';
-import { keyedBy, keyedByFormat, keyTemplate, type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
+import { keyedBy, keyedByFormat, keyTemplate, rowIn, type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
 import { frontendSources, HUB, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { rowFields } from './__tests__/row-types';
 import { type Column, columnsOf, downloads, filterOf, textOf } from './__tests__/table-columns';
@@ -97,7 +97,7 @@ function slotReads(root: TemplateNode | undefined, name: string, scope: Scope, h
     (node) => node.tag === 'template' && (node.props ?? []).some((prop) => prop.name === 'slot' && prop.arg?.content === name),
   );
   const words = slots.flatMap((slot) => [...painted(slot), ...[...elements(slot)].flatMap(boundWords)]);
-  return [...new Set(words.flatMap((expression) => keyedBy(expression, 'row', scope, head)))];
+  return [...new Set(words.flatMap((expression) => keyedBy(expression, rowIn('row', scope), head)))];
 }
 
 /** What the table of a closed list paints its words from, in its cell and in its text, beside the field `written` the

@@ -10,7 +10,7 @@ import { madridToday, shifted } from './assistant-setup';
 import { api } from './hub-api';
 import { cleanInvoices, FLOW_VIEWPORTS, issueByHand, readPdf, readyToInvoice } from './invoice-helpers';
 import { downloadFrom } from './list-tools-helpers';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { expectRowShows } from './opened-row';
 import { shown } from './page-on-view';
 import { stamp } from './sale-helpers';
@@ -60,6 +60,7 @@ for (const size of FLOW_VIEWPORTS) {
   test(`at ${size.label}, the list, its PDF and its CSV say «Overdue» of the invoice past its due date`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     await login(page, A, '/invoice/invoices');
+    await saveSessionForTheSweep(page.context());
     await searchForTheRun(page);
     await expectRowShows(page, 'invoice-list', overdue.id, 'Overdue');
     await expectRowShows(page, 'invoice-list', notDue.id, 'Issued');
