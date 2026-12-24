@@ -71,12 +71,26 @@ async def printer_update(request, data: PrinterUpdateIn):
     return await run_operation(request, services.printers.update_printer, data)
 
 
-@bind(router, "printing.printer.test", "/printing/printers/test", status=201)
+@bind(
+    router, "printing.printer.test", "/printing/printers/test", status=201,
+    description="Prints a test page on a printer, named by its name or id: the device next to it prints the sheet "
+    "with the printer's address and the time, or an A4 page on the system printer. waits_for_device tells whether it "
+    "waits in the queue for a device to print it. Printers print as an image; when the image prints wrong, "
+    "encoding_probe prints the lettered test instead (one line per character set, A to E) and the answer lists the "
+    "lines: the line that shows «€» right gives the encoding and code_table to set the printer to text with "
+    "(printing.printer.update).",
+)
 async def printer_test(request, data: PrinterTestIn):
     return await run_operation(request, services.queueing.test_printer, data)
 
 
-@bind(router, "printing.printer.test_drawer", "/printing/printers/test_drawer", status=201)
+@bind(
+    router, "printing.printer.test_drawer", "/printing/printers/test_drawer", status=201,
+    description="Tests the cash drawer connected to a receipt printer, named by its name or id: the device next to it "
+    "opens the drawer and prints nothing. An equipment test, not a cash movement: no amount, no open cash session, "
+    "nothing in the Cash Register session. Not for the system printer, which has no drawer. waits_for_device tells "
+    "whether it waits in the queue for a device to open it.",
+)
 async def printer_test_drawer(request, data: PrinterRefIn):
     return await run_operation(request, services.queueing.test_drawer, data)
 
@@ -125,7 +139,12 @@ async def job_fail(request, data: JobFailIn):
     return await run_operation(request, services.claims.fail_job, data)
 
 
-@bind(router, "printing.job.retry", "/printing/jobs/retry")
+@bind(
+    router, "printing.job.retry", "/printing/jobs/retry",
+    description="Sends a queued, failed or unknown print job (or a sent one with no answer) back to the queue, named "
+    "by its id or the number of its document: its attempts start again, and if its printer is no longer active it goes "
+    "to the printer of its function now. An unknown job may have printed: sending it again may print it twice.",
+)
 async def job_retry(request, data: JobRefIn):
     return await run_operation(request, services.job_actions.retry_job, data)
 

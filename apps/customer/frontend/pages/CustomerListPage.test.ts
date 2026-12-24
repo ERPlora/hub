@@ -22,8 +22,8 @@ afterEach(() => {
 });
 
 describe('CustomerListPage: the screen', () => {
-  it('on a phone, the name and what it spent; the rest waits under the row', async () => {
-    layOutPhone();
+  it.each([390, 375, 360])('on a phone %i px wide, the name and what it spent; the rest waits under the row', async (windowPx) => {
+    layOutPhone(windowPx);
     const s = await setup();
     await s.result(s.call, 'base.business.get', business());
     await s.show(PAGE);

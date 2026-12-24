@@ -170,6 +170,35 @@ describe('ConversationPanel: what it shows', () => {
     expect(s.sent()).toContainEqual({ method: 'POST', path: '/api/whatsapp_inbox/conversations/mark_read', query: {}, body: { id: 'c1' } });
   });
 
+  it('a message of a burst that comes while the mark is on its way is left read too', async () => {
+    const s = await setup();
+    const marks = () => s.sent().filter((call) => call.path.endsWith('/mark_read')).length;
+    let answer: (response: Response) => void = () => undefined;
+    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
+    await s.result(DETAIL, detail({ unread_count: 1 }), {}, 2);
+    await s.result(DETAIL, detail({ unread_count: 1, last_message_preview: 'Ubicación' }), {}, 3);
+    expect(marks()).toBe(1);
+    answer(Response.json(detail()));
+    await settle();
+    expect(marks()).toBe(2);
+  });
+
+  it('another conversation gets a thread of its own, which opens at its end wherever the one before was being read', async () => {
+    const s = await setup();
+    const before = s.find('whatsapp-inbox-thread').element;
+    await s.wrapper.setProps({ conversationId: 'c2' });
+    expect(s.find('whatsapp-inbox-thread').element).not.toBe(before);
+  });
+
+  it('what is sent or noted goes to the end of the thread', async () => {
+    const s = await setup();
+    const thread = s.find('whatsapp-inbox-thread').element as HTMLElement;
+    Object.defineProperty(thread, 'scrollHeight', { value: 1000 });
+    thread.scrollTop = 200;
+    s.wrapper.findComponent(MessageComposer).vm.$emit('written');
+    expect(thread.scrollTop).toBe(1000);
+  });
+
   it('«Close» goes back to the list', async () => {
     const s = await setup();
     await click(s.inDoc('whatsapp-inbox-detail-close'));
@@ -187,6 +216,14 @@ describe('ConversationPanel: what it shows', () => {
 });
 
 describe('ConversationPanel: the card (WHATSAPP_INBOX-F37)', () => {
+  it.each([
+    ['en', 'Link to a card'],
+    ['es', 'Unir a una ficha'],
+  ] as const)('without a card, the button to join one says so, not «assign» (%s)', async (locale, said) => {
+    const s = await setup({}, { locale, stubs: {} });
+    expect(s.inDoc('customer-search-trigger')?.textContent?.trim()).toBe(said);
+  });
+
   it('without a card: link one from Customers’ search or create it', async () => {
     const s = await setup();
     s.answer(200, detail({ customer_id: 'k9', customer_name: 'Marta' }));

@@ -21,6 +21,7 @@ from django.apps import apps as global_apps
 from django.db import connection
 from django.db.backends.base.base import BaseDatabaseWrapper
 from django.utils import timezone, translation
+from django.utils.translation import gettext_lazy
 from live.context import OperationContext, Scope, system_context
 from live.errors import Conflict, NotFound
 from live.meta import all_live_app_configs
@@ -38,6 +39,7 @@ from apps.sale.tests.conftest import db_dsn
 from apps.verifactu.models.records import Record
 from base import activation, relay
 from base.models.activation import AppActivation
+from base.interpolated import Interpolated
 from base.models.relay import EventDelivery
 from base.services import relay_runs
 from base.tenancy.context import use_control, use_hub
@@ -487,8 +489,10 @@ def test_past_the_deepest_level_an_event_is_not_delivered_and_says_why(worker_lo
     assert stock() == Decimal("8")
     row = EventDelivery.objects.get(event=newest("inventory.stock.changed"), app_label="flow")
     assert (row.depth, row.status, row.attempts) == (1, "dead", 0)
-    assert "depth" in row.last_error
-    assert any("depth" in record.getMessage() for record in caplog.records)
+    assert (row.last_error, row.last_error_params) == (relay_runs.TOO_DEEP, {"depth": 1, "limit": 0})
+    assert any(
+        "its depth, 1, is past the deepest level of events (0)" in record.getMessage() for record in caplog.records
+    )
 
 
 # ── A failing reaction: retried a few times, never in a loop, never blocking the others ────────
@@ -644,6 +648,54 @@ def test_a_refusal_given_up_at_the_last_attempt_is_an_error_with_its_code(one_de
         relay.MAX_ATTEMPTS,
         "Set up the issuer first.",
     )
+
+
+@HUB_DB
+def test_a_refusal_with_data_keeps_its_words_and_its_data_apart_whatever_language_it_was_said_in(one_delivery):
+    """Failed events read the words in the language of whoever looks, with the same data."""
+    _event, now = one_delivery
+    words = gettext_lazy("The sale %(number)s has no invoice yet: its rectification waits for it.")
+
+    with translation.override("es"):
+        delivery = deliver_once(
+            Conflict(Interpolated(words, number="20261223-0003"), code="invoice.sale_not_invoiced"), now
+        )
+
+    delivery.refresh_from_db()
+    assert (delivery.last_error, delivery.last_error_params) == (
+        "The sale %(number)s has no invoice yet: its rectification waits for it.",
+        {"number": "20261223-0003"},
+    )
+
+
+@HUB_DB
+def test_delivered_at_last_a_delivery_keeps_no_error_nor_its_data(one_delivery):
+    _event, now = one_delivery
+    refused = deliver_once(Conflict(Interpolated("Sale %(number)s.", number="1"), code="invoice.sale_not_invoiced"), now)
+    later = refused.next_attempt_at
+
+    relay_runs.relay_deliver_next(
+        later,
+        deliver=lambda app_label, event: None,
+        listeners=lambda _: [],
+        carried=relay.carried,
+        max_depth=relay.MAX_EVENT_DEPTH,
+        max_attempts=relay.MAX_ATTEMPTS,
+        backoff=relay.backoff,
+    )
+
+    refused.refresh_from_db()
+    assert (refused.status, refused.last_error, refused.last_error_params) == ("delivered", "", {})
+
+
+@HUB_DB
+def test_a_refusal_without_data_and_a_crash_keep_no_data(one_delivery):
+    _event, now = one_delivery
+
+    delivery = deliver_once(Conflict("Set up the issuer first.", code="invoice.issuer_missing"), now)
+
+    delivery.refresh_from_db()
+    assert (delivery.last_error, delivery.last_error_params) == ("Set up the issuer first.", {})
 
 
 # ── Two hubs and two workers, on committed data ───────────────────────────────────────────────

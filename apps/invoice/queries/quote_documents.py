@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.operations import operation
 
+from apps.customer.addresses import address_line
 from apps.invoice.document_issuer import issuer_vat_number
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import Issuer
@@ -24,6 +25,7 @@ from apps.invoice.queries.quotes import find_quote
 from apps.invoice.schemas.pdf import QuotePdfOut
 from apps.invoice.schemas.quotes import QuoteRefIn
 from apps.tax.queries.jurisdiction import business_tax_kind
+from base.business import country_name
 from base.operations import business_name
 
 DOC_QUOTE = _("Quote")
@@ -38,6 +40,17 @@ def _issuer(ctx: OperationContext) -> dict:
         return {"name": business_name(ctx.scope), "address": "", "vat_number": ""}
     vat_number = issuer_vat_number(issuer.tax_id, issuer.country, intra_eu_operator=issuer.intra_eu_operator)
     return {"name": issuer.legal_name, "address": issuer.address_line, "vat_number": vat_number}
+
+
+def _party(quote: Quote, language: str) -> dict:
+    """The customer's box, as the quote's sheet shows it: its name and, while its card is live, the card's address, with
+    its country named in ``language``, and tax ID."""
+    party = {"label": gettext(CUSTOMER), "name": quote.customer_name, "contact": quote.customer_contact}
+    card = quote.customer
+    if card is None or card.deleted_at:
+        return party
+    address = ", ".join(part for part in (address_line(card), country_name(card.country, language)) if part)
+    return {**party, "address": address, "tax_id": card.tax_id}
 
 
 def _taxes(quote: Quote, language: str) -> list[dict]:
@@ -84,7 +97,7 @@ def render_quote(ctx: OperationContext, quote: Quote) -> str:
         "number": quote.number,
         "kind": "",
         "issuer": _issuer(ctx),
-        "party": {"label": gettext(CUSTOMER), "name": quote.customer_name, "contact": quote.customer_contact},
+        "party": _party(quote, language),
         "facts": quote_facts(quote),
         "language": language,
         "title": gettext(DOC_QUOTE),

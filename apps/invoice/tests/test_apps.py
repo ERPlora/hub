@@ -171,6 +171,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.series.list",
         "invoice.series.peek_next",
         "invoice.series.get",
+        "invoice.series.preview",
         "invoice.refund.get",
         "invoice.record.get",
         "invoice.series.create",
@@ -203,6 +204,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote_email.copy",
         "invoice.quote_numbering.get",
         "invoice.quote_numbering.update",
+        "invoice.quote_numbering.preview",
         "invoice.template.list",
         "invoice.template.get",
         "invoice.template.create",
@@ -238,7 +240,7 @@ def test_every_operation_is_described_for_the_assistant():
     # the name of a line's product or service, what a manual invoice will be and the records a write takes by the words
     # a person said (queries/said.py) are the assistant's card's own; what each customer owes is a read of Sales orders'
     # screen; what the documents of the Invoices list add up to is that list's strip of figures (the assistant asks the
-    # revenue).
+    # revenue); the next number a series or the quotes would give with what is typed is their window's line.
     for internal in (
         "invoice.record.get",
         "invoice.invoice.create_preview",
@@ -255,6 +257,8 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.owed",
         "invoice.invoice.totals",
         "invoice.invoice.downloaded",
+        "invoice.series.preview",
+        "invoice.quote_numbering.preview",
     ):
         assert ops.pop(internal).ai is INTERNAL, internal
     for name, op in ops.items():

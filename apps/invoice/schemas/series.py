@@ -190,6 +190,17 @@ class SeriesPeekIn(Schema):
         return self
 
 
+class SeriesPreviewIn(Schema):
+    """What the edit window of a series has typed, for the number it would give before it is saved."""
+
+    series_id: UUID = Field(description="Id of the series.")
+    prefix: Annotated[_text(20), AfterValidator(_prefix)] = Field("", description="The prefix typed; empty = the code.")
+    format: Annotated[str, AfterValidator(_format)] = Field(
+        "", max_length=fiscal.FORMAT_MAX_LENGTH, description="The format typed; empty = PREFIX-YYYY-NNNNNN."
+    )
+    next_number: int = Field(ge=1, title=NEXT_NUMBER, description="The next number typed.")
+
+
 class SeriesOut(Schema):
     id: UUID
     code: str

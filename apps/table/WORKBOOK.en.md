@@ -128,7 +128,7 @@ The colour of each table says how it is:
 - **Grey stripes**, Blocked: it is out of service and cannot be seated.
 
 #### Details
-<!-- from WORKBOOK.md sha256:d9eb996d1ff5 -->
+<!-- from WORKBOOK.md sha256:7b57300462a4 -->
 Menu **Tables → Floor plan**. At the top are the strip of zones (it slides sideways on the phone and
 fades at an edge with more zones behind it), the **Service / Edit plan** switch (only for whoever can draw
 the plan) and, in "Edit plan", a "+" ("Add zone or table") and a pencil ("Edit zone"). Each tab has a dot
@@ -153,8 +153,9 @@ seats are the seated guests. At most twelve seats are drawn: with a bigger capac
 shared out in proportion, and the exact figure is always written. Inside the table are its number in large
 type and one fact: the time it has been occupied ("1:08"), the time on a reserved one or the status on the
 others. Below, the status written with its icon, the guests ("3/4 pax") or the capacity, and the booking's
-name and time ("Ana · 9:00 PM"; "Deleted customer" if that customer's data were erased). Who serves an
-occupied table is seen in its window.
+name, with its time if it is not already inside ("Ana · 9:00 PM"; "Deleted customer" if that customer's data
+were erased). An occupied table says only the time of its next booking; whose it is and who serves the table
+are seen in its window.
 
 The colour of each table says its status:
 
@@ -183,7 +184,7 @@ charges, moves or edits a table. It has two modes:
     to 8 that seat in one tap, the warning "Above the table capacity (4)" and "Seat N"), and the
     optional customer ("Assign customer"). With the guests setting off, "Seat" seats with the capacity
     (or the booking's guests).
-  - occupied: guests, since when, who serves, the check's customer (assign or remove) and the actions
+  - occupied: its next booking, if it has one, guests, since when, who serves, the check's customer (assign or remove) and the actions
     **Transfer**, **Merge**, **Split check**, **Guests**, **Remove table** and **Close table**. With two
     checks at the table, which one is chosen first ("Check 1", "Check 2").
   - blocked: "Table out of service: it cannot be seated until it is unblocked.".
@@ -522,7 +523,7 @@ notice that belongs to no field goes with the first change.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
-<!-- from WORKBOOK.md sha256:6ea9374ee3b8 -->
+<!-- from WORKBOOK.md sha256:c0faa534c51d -->
 Status: done
 Actor: manager, employee
 Screen: Floor plan
@@ -541,7 +542,7 @@ Steps:
 3. An occupied table shows the time ("0:35") and guests ("3/4 pax"); a compact one, the time arc and, if it
    fits, the time. The time moves forward by itself and past the warnings in Settings only the time and its
    arc change colour. A table with a booking today, or in the first hour after midnight, says
-   its name and time. Who serves it is seen in its window: whoever serves its check in Sales (the till's
+   its name and time; an occupied one only the time, and whose it is is seen in its window. Who serves it is seen in its window: whoever serves its check in Sales (the till's
    "Served by" chip) or, if nobody changed it, whoever seated it, by their name or, if they have
    none, by what goes before the @ of their e-mail, never the whole e-mail.
 4. The plan changes by itself when somebody seats, transfers, joins, splits, charges or voids, and when an order
@@ -555,7 +556,7 @@ If it fails: a failure on loading shows with "Retry".
 Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:26db80a0c10b -->
+<!-- from WORKBOOK.md sha256:f7b7940199dc -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -577,10 +578,12 @@ Out: the table check opened with its guests, the time and the server (announces:
 `table.session.opened`); its check in Sales (announces: `sale.order.opened`), with its customer if there
 is one (announces: `customer.order.linked`); the holds that already painted the table Reserved, spent
 according to whose party it is (TABLE-F28).
-If it fails: if another device has just taken it, "Another device has just taken that table. The floor
-plan has been refreshed." and the table is not seated. **Two servers who seat the same table at the
-same time leave a single check**: the second one gets that same warning. A blocked, deactivated or
-deleted table is not seated. Seating is done on the floor, with the party in front: an automation
+If it fails: the table is not seated and the notice says why, in the same words on the floor plan, in the
+assistant and in the API. If it is already occupied, "Occupied: another check is at this table.": **two
+servers who seat the same table at the same time leave a single check** and the second one gets that
+notice. If it is blocked, "Table out of service: it cannot be seated until it is unblocked.". If it is
+turned off, or its zone is, "That table is no longer in use: it is turned off, or its zone is.". A
+deleted table, "That table does not exist in this business.". Seating is done on the floor, with the party in front: an automation
 cannot do it.
 Involved: TABLE-F08, TABLE-F28, TABLE-F32, SALE-F19, FLOW-F12, BASE-F119
 
@@ -670,7 +673,7 @@ shows as when removing the table ("That check is not open…"). There is always 
 Involved: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Move the check to another table (transfer)
-<!-- from WORKBOOK.md sha256:5bd0c0ca19b8 -->
+<!-- from WORKBOOK.md sha256:ee3a3ac07c91 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -686,8 +689,8 @@ Steps:
 In: the origin check and the destination table.
 Out: the origin check "Transferred" and a new table check at the destination with the same Sales check
 (announces: `table.session.transferred`).
-If it fails: "Another device has just taken that table. The floor plan has been refreshed." if the
-destination is no longer free; "That check is not open…" if someone else already moved it.
+If it fails: if the destination is occupied, blocked or turned off, the same notice as when seating a
+party at it; "That check is not open…" if someone else already moved it.
 Involved: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Join the checks of two occupied tables (merge)
