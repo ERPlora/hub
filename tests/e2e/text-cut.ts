@@ -366,13 +366,14 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
       note({ kind: 'split-word', box: pathOf(block), text: words(content) });
       return;
     }
+    const hyphenates = (word: string): boolean => cs.hyphens === 'auto' && (answer || drawsHyphen(block, word));
     for (const token of content.matchAll(/\S+/g)) {
       if (token[0].length > 16) continue;
       for (const run of token[0].matchAll(/[\p{L}\p{N}]{2,}/gu)) {
         const at = (token.index ?? 0) + (run.index ?? 0);
         range.setStart(node, at);
         range.setEnd(node, at + run[0].length);
-        if (linesOf(range) > 1 && !(cs.hyphens === 'auto' && (answer || drawsHyphen(block, run[0])))) note({ kind: 'split-word', box: pathOf(block), text: run[0] });
+        if (linesOf(range) > 1 && !hyphenates(run[0])) note({ kind: 'split-word', box: pathOf(block), text: run[0] });
       }
     }
   };
