@@ -2674,7 +2674,7 @@ one.
 Involved: BASE-F81, BASE-F55
 
 ### BASE-F79 Give a person a badge
-<!-- from WORKBOOK.md sha256:d2763d7ab27e -->
+<!-- from WORKBOOK.md sha256:23d63267b2d8 -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page
@@ -2689,8 +2689,9 @@ In: the person and their badge.
 Out: the person's badge, kept without its number (only what lets it be recognised). Event `base.person.badge_set`.
 If it fails: "A badge has 4 to 64 characters: letters, digits, “-” and “_”.", "Somebody else already carries that
 badge. A badge says who is at the till: two people cannot share it.", "Too many badges tried. Wait a few minutes
-and try again." or "The badge could not be saved.". Nobody registers their own: "Nobody registers their own badge:
-ask another administrator.".
+and try again." or "The badge could not be saved.". Nobody registers their own ("Nobody registers their own
+badge: ask another administrator."), except the owner, who saves theirs on their own page: only the owner changes the
+owner's way in ("Only the owner changes the owner's way in.").
 Involved: BASE-F56, BASE-F81, BASE-F137
 
 ### BASE-F137 Take a person's badge away

@@ -31,6 +31,8 @@ STEPS = "## Recorrido"
 SCREEN = "screen"
 ASSISTANT_CHANNELS = ("assistant-es", "assistant-en")
 CHANNELS = (SCREEN, *ASSISTANT_CHANNELS)
+#: The results of a walk. A row with no result is a flow nobody got to do, so it is not a walk.
+RESULTS = ("ok", "partial", "fail")
 LEDGER_COLUMNS = ("flow", "date", "device", "app_version", "result", "issue", "channel", "phrase", "model_result")
 
 _FLOW_ID = r"[A-Z][A-Z0-9_]*-F\d+"
@@ -243,7 +245,8 @@ def coverage(flows: Mapping[str, WorkbookFlow], journeys: Iterable[Journey]) -> 
 
 
 def last_walks(path: Path) -> dict[str, dict[str, Walk]]:
-    """The last walk of each flow on each channel in the ledger at ``path``: the one with its latest date there."""
+    """The last walk of each flow on each channel in the ledger at ``path``: the one with its latest date there.
+    A flow whose rows all lack a result is in the answer, with no walk."""
     walks: dict[str, dict[str, Walk]] = {}
     with path.open(encoding="utf-8", newline="") as file:
         rows = csv.DictReader(file)
@@ -255,6 +258,8 @@ def last_walks(path: Path) -> dict[str, dict[str, Walk]]:
             _check_date(walk.date, path, rows.line_num)
             _check_channel(walk.channel, path, rows.line_num)
             by_channel = walks.setdefault(row["flow"], {})
+            if walk.result not in RESULTS:
+                continue
             if walk.channel not in by_channel or walk.date >= by_channel[walk.channel].date:
                 by_channel[walk.channel] = walk
     return walks
