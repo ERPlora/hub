@@ -2,6 +2,7 @@
 reference the assistant makes up for it: «Apartar en Mesas: Mesa: 12 · Zona: Sala · Referencia:
 hold-mesa12-2026-11-27-2100-pedro». The write still gets it as sent: asking again with it changes the same hold."""
 
+import datetime as dt
 import json
 
 import pytest
@@ -42,3 +43,56 @@ def test_the_yes_holds_the_table_with_the_reference_as_sent_and_asking_again_cha
         plan = turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True}, permissions=permissions)
         assert plan["executed"][0]["outcome"] == "ok"
     assert list(Hold.objects.values_list("source_ref", "party_size")) == [(REFERENCE, 4)]
+
+
+RELEASE = {"source": "manual", "source_ref": REFERENCE}
+
+
+def hold_for_pedro() -> Hold:
+    table = make_table("12", zone=make_zone("Sala"))
+    return Hold.objects.create(
+        table=table,
+        source="manual",
+        source_ref=REFERENCE,
+        held_from=dt.datetime.fromisoformat(HOLD["held_from"]),
+        held_until=dt.datetime.fromisoformat(HOLD["held_until"]),
+        party_size=2,
+        label="Pedro",
+    )
+
+
+@pytest.mark.parametrize(
+    ("language", "named", "said"),
+    [
+        ("es", "Retención", "12 (Sala) · Pedro · 27 nov 2026, 21:00–23:00"),
+        # English writes a period of hours with thin spaces around the dash and a narrow one before «PM» (CLDR).
+        ("en", "Hold", "12 (Sala) · Pedro · Nov 27, 2026, 9:00\u2009–\u200911:00\u202fPM"),
+    ],
+)
+def test_the_card_of_releasing_a_hold_says_its_table_whom_and_when_but_not_the_reference(language, named, said):
+    """«Liberar en Mesas: Origen: A mano · Referencia: hold-Z2-ZZQA-2026-12-24-0330» did not say which table was let go."""
+    hold_for_pedro()
+    card = assistant.cards.card(get("table.hold.release"), RELEASE, language, ctx_for(language=language))
+    assert [(field["name"], field["label"], field["value"]) for field in card["fields"]][0] == ("source_ref", named, said)
+    assert REFERENCE not in json.dumps(card, ensure_ascii=False)
+
+
+def test_a_hold_no_longer_there_draws_no_card_and_the_model_hears_why():
+    permissions = {"base.view_home", "table.view_table", "table.change_session"}
+    drawn = turn(call("table.hold.release", RELEASE), permissions=permissions)
+    assert (drawn["confirm"], drawn["pending"]) == (None, [])
+    told = json.loads(drawn["append"][0]["content"])["error"]
+    assert told == {
+        "code": "table.hold_not_found",
+        "message": "That hold is not there any more: it was released, it expired, or that booking never held a table.",
+    }
+
+
+def test_the_yes_releases_the_hold_the_card_named():
+    hold = hold_for_pedro()
+    permissions = {"base.view_home", "table.view_table", "table.change_session"}
+    drawn = turn(call("table.hold.release", RELEASE), permissions=permissions)
+    plan = turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True}, permissions=permissions)
+    assert plan["executed"][0]["outcome"] == "ok"
+    hold.refresh_from_db()
+    assert (hold.status, hold.label) == ("released", "")
