@@ -16,7 +16,7 @@ from live.operations import INTERNAL, get, registry
 from base.qr import qr_image
 from base.queries import qr_cards
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
-from base.tests.framed_pages import keeps_its_text_size
+from base.tests.framed_pages import keeps_its_text_size, turns_no_number_into_a_call
 from base.tests.qr_card_source import SAMPLE, SEE, SOURCE, asked, owner, qr_source, run, url_of
 from base.tests.routes import assert_bound, spa_routes
 
@@ -155,6 +155,10 @@ def test_on_screen_a_lone_card_is_the_whole_sheet_and_on_paper_it_keeps_its_plac
 
 def test_on_a_phone_the_sheet_keeps_its_text_at_the_size_written():
     assert keeps_its_text_size(look_of(run("base.qr_card.page", asked()).html))
+
+
+def test_on_a_phone_no_number_of_the_sheet_is_a_call():
+    assert turns_no_number_into_a_call(run("base.qr_card.page", asked()).html)
 
 
 def test_the_page_the_pdf_and_the_print_are_the_screens_own_and_never_assistant_tools():

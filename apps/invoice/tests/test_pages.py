@@ -15,7 +15,7 @@ from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
 from apps.invoice.tests.manual import manual
 from apps.invoice.tests.printed import unreadable_records
 from apps.invoice.tests.quoted import make_quote
-from base.tests.framed_pages import keeps_its_text_size
+from base.tests.framed_pages import keeps_its_text_size, turns_no_number_into_a_call
 
 pytestmark = HUB_DB
 
@@ -195,6 +195,11 @@ def page_of(kind: str) -> str:
 @pytest.mark.parametrize("kind", ["invoice", "quote"])
 def test_on_a_phone_the_page_keeps_its_text_at_the_size_written(issuer, kind):
     assert keeps_its_text_size(page_of(kind))
+
+
+@pytest.mark.parametrize("kind", ["invoice", "quote"])
+def test_on_a_phone_no_number_of_the_page_is_a_call(issuer, kind):
+    assert turns_no_number_into_a_call(page_of(kind))
 
 
 # The routes the screen frames
