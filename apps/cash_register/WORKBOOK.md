@@ -932,7 +932,10 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `actor_name` de `base.queries.people`, la misma pieza que Mesas y Cocina: el nombre de Mi perfil o
   el de la cuenta o, sin ninguno, lo que va antes de la @ de su correo, porque el correo de un compañero solo llega a
   quien ve el contacto del equipo (BASE-F119). Lo guardado antes con un correo lo limpió una vez la migración
-  `0004_actors_without_address`, en la base de datos de cada negocio.
+  `0004_actors_without_address`, en la base de datos de cada negocio. Las líneas que escribe Ventas (cobro, anulación
+  y devolución, también sus copias al cerrar la sesión) guardan el usuario de la cuenta, como Ventas: la lista de
+  movimientos las nombra al leerlas con `team_names` de `base.queries.people`, como el equipo conoce hoy a esa persona,
+  en la sesión abierta, en la cerrada y en «Cobros fuera de turno».
 - **Asistente**: cada operación declara `ai` (descripción; en las escrituras, `risk`: `high` en abrir,
   cerrar, cerrar sola, apuntar y contar; y sus `asks`, 2–3 frases en `en` y `es` como las diría quien
   la usa: Caja está en `LIVE_ASSISTANT_ASKS_REQUIRED`, `live.E020`, hub#1087) y cada campo de
