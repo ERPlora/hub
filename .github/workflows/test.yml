@@ -9,7 +9,8 @@ name: test
 # server's own files, and screens on one that changes no interface, as on main, pre and the merge queue. The job `test`
 # waits for them all: called as the job `test`, its check is "test / test", the one main and pre require.
 # Every job but python, smoke and screens asks for ubuntu-latest, a label GitHub's machines and ERPlora's self-hosted
-# runners both carry: whichever is free first takes it, and without the self-hosted runners everything runs on GitHub's
+# runners both carry: whichever is free first takes it, and without the self-hosted runners everything runs on GitHub's.
+# python asks for the big self-hosted runners in the merge queue and for GitHub's machines everywhere else
 # (tests/test_ci_runners.py).
 
 on:
@@ -76,8 +77,12 @@ jobs:
   # needs them all.
   python:
     needs: [select]
-    # Only on GitHub's machines: a shard reaches 10 GB, more than a self-hosted runner gives a job.
-    runs-on: ubuntu-24.04
+    # A shard reaches 10 GB, more than a small self-hosted runner gives a job. The merge queue's shards ask for the big
+    # self-hosted runners, which only they ask for: landing goes one entry after another, and its shards no longer wait
+    # behind every branch's for one of GitHub's 20 jobs at a time. Every other run's shards stay on GitHub's machines.
+    # Without a big runner free the merge queue's wait; the repository variable BIG_RUNNERS set to off sends them back
+    # to GitHub's machines.
+    runs-on: ${{ github.event_name == 'merge_group' && vars.BIG_RUNNERS != 'off' && fromJSON('["self-hosted", "erplora-big"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
