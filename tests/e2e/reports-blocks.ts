@@ -4,13 +4,16 @@ import { expect, type Page } from '@playwright/test';
 
 import { testid } from './page-on-view';
 
+/** Sales as a report or a block answers it. */
+export const SALES_SOURCE = { key: 'sales', label: 'Sales', params: {}, shown: [], dates: [] };
+
 export function answerBlock(reportId: string) {
   return {
     id: 'e2e-block',
     report_id: reportId,
     position: 1,
     request: 'Sales this month',
-    sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
+    sources: [SALES_SOURCE],
     chart: '',
     result: {
       status: 'done',

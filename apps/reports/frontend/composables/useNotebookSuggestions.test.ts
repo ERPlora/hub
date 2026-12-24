@@ -51,6 +51,12 @@ describe('useNotebookSuggestions', () => {
     expect(m.read()).toEqual([]);
   });
 
+  it('opened from a list without questions of its own, suggests one that any data answers', async () => {
+    const expenses = [{ key: 'expense.expense.list' }];
+    expect((await setup(expenses)).host()).toEqual(['Summarize this data']);
+    expect((await setup(expenses, { locale: 'es' })).host()).toEqual(['Resume estos datos']);
+  });
+
   it('waits for the report before reading what the person can see', async () => {
     const m = await setup(undefined);
     expect([m.host(), m.read()]).toEqual([[], []]);
