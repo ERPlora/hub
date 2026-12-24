@@ -1,15 +1,19 @@
-// flow: TAX-F06, REDSYS-F01, APPOINTMENT-F09, APPOINTMENT-F13, ONLINE_BOOKING-F04, RESERVATION-F06 — hub#4129: a control
-// is never grey without a word. «Root rule» with no root to hang from and «Live» off this Hub say why under themselves;
-// No-show before its time and «Book appointments» of a paused series can be pressed, and the server's reason shows;
-// «Reserve» without a customer or a name says that a customer is fine too. What a test makes is named `<TAG>…` and taken
-// away after the run, with the apps it turned on.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+// flow: TAX-F06, REDSYS-F01, APPOINTMENT-F09, APPOINTMENT-F13, ONLINE_BOOKING-F04, RESERVATION-F06, INVOICE-F13,
+// PRICING-F02 — hub#4129: a control is never grey without a word. «Root rule» with no root to hang from, «Live» off this
+// Hub, the type of a series being edited and «General list» in another currency say why under themselves; No-show
+// before its time and «Book appointments» of a paused series can be pressed, and the server's reason shows; «Reserve»
+// without a customer or a name says that a customer is fine too. Each reason that stays on screen is captured at the
+// three sizes. What a test makes is named `<TAG>…` and taken away after the run, with the apps it turned on.
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { capture } from './captures';
 import { pickDay, pickTime } from './date-time-fields';
+import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
+import { THREE_SIZES } from './screen';
 import { A } from './stack';
 import { ownerPage, post, rowAction } from './service-helpers';
 import { cleanUp as cleanTaxes, createRule, freshCategory, listReady, pickCombo, pickSelect } from './tax-helpers';
@@ -28,6 +32,7 @@ test.beforeAll(async ({ browser }) => {
   owner = await ownerPage(browser, '/', { width: 1440, height: 900 });
   await turnOnMissing(owner.context, A, ['tax', 'redsys', 'appointment', 'online_booking', 'reservation'], turnedOn);
   salon = await openForACut(owner.context, TAG, DAY);
+  await saveSessionForTheSweep(owner.context);
 });
 
 test.afterAll(async () => {
@@ -39,6 +44,17 @@ test.afterAll(async () => {
     await owner.context.close();
   }
 });
+
+/** `name` captured at the three sizes the fleet checks, with the reason `said` in sight at each. */
+async function atEachSize(page: Page, name: string, said: Locator): Promise<void> {
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await said.scrollIntoViewIfNeeded();
+    await expect(said).toBeInViewport();
+    await capture(page, `${name}-${size.width}x${size.height}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
 
 /** A customer of the spec booked at `time` on DAY for the spec's cut, by Appointments' API. */
 async function bookOnDay(context: BrowserContext, who: string, time: string, source = 'counter') {
@@ -68,8 +84,9 @@ test('TAX-F06: with no root that takes a component, «Root rule» says why under
   await dialog.locator('[data-testid=tax-rule-form-rate_pct] input').fill('5.2');
   await pickSelect(page, dialog.locator('[data-testid=tax-rule-form-tax_type]'), /^Surcharge$/);
   await expect(root).toHaveJSProperty('disabled', true);
-  await expect(root.getByText(/^There is no root rule to hang a component from: .* admits no component with a rate\.$/)).toBeVisible();
-  await capture(page, 'APP-TAX-F06-no-root-says-why');
+  const why = root.getByText(/^There is no root rule to hang a component from: .* admits no component with a rate\.$/);
+  await expect(why).toBeVisible();
+  await atEachSize(page, 'tax-rule-no-root', why);
 });
 
 test('REDSYS-F01: «Live» is off on a Hub that is not production, and says why beside it', async () => {
@@ -77,10 +94,9 @@ test('REDSYS-F01: «Live» is off on a Hub that is not production, and says why 
   await page.goto(`${A}/redsys/settings`);
   const live = shown(page).locator('[data-testid=redsys-settings-environment-live]');
   await expect(live).toHaveJSProperty('disabled', true);
-  await expect(shown(page).locator('[data-testid=redsys-settings-environment-live-why]')).toHaveText(
-    'The live environment can only be chosen in the production Hub.',
-  );
-  await capture(page, 'APP-REDSYS-F01-live-says-why');
+  const why = shown(page).locator('[data-testid=redsys-settings-environment-live-why]');
+  await expect(why).toHaveText('The live environment can only be chosen in the production Hub.');
+  await atEachSize(page, 'redsys-settings-live', why);
 });
 
 test('APPOINTMENT-F09: No-show before the appointment’s time can be pressed, and the agenda says why not', async () => {
@@ -89,8 +105,9 @@ test('APPOINTMENT-F09: No-show before the appointment’s time can be pressed, a
   await page.goto(`${A}/appointment/agenda`);
   await pickDay(page, shown(page).locator('[data-testid=appointment-toolbar-calendar]'), DAY);
   await rowAction(page, 'appointment-list', appointment.id, 'no_show');
-  await expect(shown(page).locator('[data-testid=appointment-agenda-notice]')).toContainText(TOO_EARLY);
-  await capture(page, 'APP-APPOINTMENT-F09-too-early');
+  const notice = shown(page).locator('[data-testid=appointment-agenda-notice]');
+  await expect(notice).toContainText(TOO_EARLY);
+  await atEachSize(page, 'appointment-agenda-too-early', notice);
 });
 
 test('APPOINTMENT-F13: «Book appointments» of a paused series can be pressed, and it says to reactivate it', async () => {
@@ -110,7 +127,7 @@ test('APPOINTMENT-F13: «Book appointments» of a paused series can be pressed, 
   await shown(page).locator('[data-testid=appointment-toolbar-view-series]').click();
   await rowAction(page, 'appointment-series', created.recurring.id, 'materialize');
   await expect(toastSaying(page, PAUSED)).toBeVisible();
-  await capture(page, 'APP-APPOINTMENT-F13-paused');
+  await capture(page, 'appointment-series-paused-1440x900');
 });
 
 test('ONLINE_BOOKING-F04: No-show of a booking whose time has not come can be pressed, and says why not', async () => {
@@ -121,7 +138,7 @@ test('ONLINE_BOOKING-F04: No-show of a booking whose time has not come can be pr
   await expect(shown(page).locator(`[data-testid=ob-bookings-row][data-id="${appointment.id}"]`)).toBeVisible();
   await rowAction(page, 'ob-bookings', appointment.id, 'no_show');
   await expect(toastSaying(page, TOO_EARLY)).toBeVisible();
-  await capture(page, 'APP-ONLINE_BOOKING-F04-too-early');
+  await capture(page, 'online-booking-too-early-1440x900');
 });
 
 test('RESERVATION-F06: «Reserve» without a customer or a name says that a customer is fine too, and sends nothing', async () => {
@@ -137,8 +154,36 @@ test('RESERVATION-F06: «Reserve» without a customer or a name says that a cust
   await pickTime(page, form.locator('[data-testid=reservation-form-time]'), '21:00');
   await form.locator('[data-testid=reservation-form-submit]').click();
   const name = form.locator('[data-testid=reservation-form-guest_name]');
-  await expect(name.getByText("Say who the reservation is for: a customer, or the guest's name.")).toBeInViewport();
+  const why = name.getByText("Say who the reservation is for: a customer, or the guest's name.");
+  await expect(why).toBeInViewport();
   await expect(form.getByText('Fill in this field.')).toHaveCount(0);
   expect(sent).toEqual([]);
-  await capture(page, 'APP-RESERVATION-F06-for-whom');
+  await atEachSize(page, 'reservation-new-for-whom', why);
+});
+
+test('INVOICE-F13: editing a series, its locked type says that code, type and year stay as created', async () => {
+  const { context, page } = owner;
+  const year = new Date().getFullYear();
+  const factory = (await api<{ rows: { id: string }[] }>(context, A, 'GET', `/invoice/series?code=FACT&year=${year}&limit=10`)).data.rows[0];
+  await page.goto(`${A}/invoice/series`);
+  await shown(page).locator('[data-testid=invoice-series-search] input').fill('FACT');
+  await rowAction(page, 'invoice-series', factory.id, 'edit');
+  const type = page.locator('ion-modal[data-testid=invoice-series-form] [data-testid=invoice-series-type]');
+  await expect(type).toHaveJSProperty('disabled', true);
+  const why = type.getByText('The code, the type and the year do not change once the series is created.');
+  await expect(why).toBeVisible();
+  await atEachSize(page, 'invoice-series-type-locked', why);
+});
+
+test('PRICING-F02: «General list» in another currency than the business’s says why it is off', async () => {
+  const { page } = owner;
+  await page.goto(`${A}/pricing/lists`);
+  await shown(page).locator('[data-testid=pricing-lists-add]').click();
+  const form = page.locator('ion-modal[data-testid=pricing-list-form]');
+  await form.locator('[data-testid=pricing-list-form-currency] input').fill('USD');
+  const general = form.locator('[data-testid=pricing-list-form-is_default]');
+  await expect(general).toHaveJSProperty('disabled', true);
+  const why = general.getByText(/^The general list goes in the business's currency \([A-Z]{3}\)\.$/);
+  await expect(why).toBeVisible();
+  await atEachSize(page, 'pricing-list-general-currency', why);
 });
