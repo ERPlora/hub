@@ -71,14 +71,19 @@ describe.each([
   });
   afterEach(() => stop());
 
+  /** `step` asks with the browser on the screen, and «Keep editing» leaves it there. */
+  async function asksAndKeeps(step: () => Promise<void>): Promise<void> {
+    await step();
+    expect(question()).not.toBeNull();
+    expect(location()).toBe(SHEET);
+    await answer(false);
+    expect([screen(), location()]).toEqual([SHEET, SHEET]);
+  }
+
   it('asks every time, and the address stays the screen’s, also while it asks', async () => {
     for (const time of [1, 2, 3]) {
-      await press();
+      await asksAndKeeps(press);
       expect(asked).toBe(time);
-      expect(question()).not.toBeNull();
-      expect(location()).toBe(SHEET);
-      await answer(false);
-      expect([screen(), location()]).toEqual([SHEET, SHEET]);
     }
     expect(leave).not.toHaveBeenCalled();
   });
@@ -148,13 +153,8 @@ describe.each([
     await router.push('/');
     await press();
     dirty = true;
-    for (const step of [press, forward]) {
-      await step();
-      expect(question()).not.toBeNull();
-      expect(location()).toBe(SHEET);
-      await answer(false);
-      expect([screen(), location()]).toEqual([SHEET, SHEET]);
-    }
+    await asksAndKeeps(press);
+    await asksAndKeeps(forward);
     await forward();
     await answer(true);
     expect([screen(), location()]).toEqual(['/', '/']);
