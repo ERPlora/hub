@@ -66,9 +66,10 @@ def test_each_year_starts_at_one_with_the_last_prefix_and_format(today):
     ],
 )
 def test_a_format_or_a_prefix_the_series_refuse_is_refused(data, field):
-    with pytest.raises(ValidationError) as refused:
-        set_numbering(**data)
-    assert fields(refused.value) == {field}
+    for change in (set_numbering, preview):
+        with pytest.raises(ValidationError) as refused:
+            change(**data)
+        assert fields(refused.value) == {field}
 
 
 def test_numbers_that_would_not_fit_are_refused_under_what_was_changed():

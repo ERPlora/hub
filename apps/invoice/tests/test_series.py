@@ -9,6 +9,7 @@ from apps.invoice.schemas.series import (
     PREFIX_INVALID,
     SERIES_CODE_INVALID,
     SeriesCreateIn,
+    SeriesPreviewIn,
     SeriesUpdateIn,
 )
 from apps.invoice.tests.conftest import fields
@@ -102,10 +103,12 @@ def test_a_prefix_and_a_format_are_printable_ascii():
     ],
 )
 def test_a_sign_the_aeat_refuses_in_a_number_is_refused_under_its_field(field, wrong, message):
-    """hub#4270: the AEAT does not take " ' < > = in a number; the series says so before numbering anything."""
+    """hub#4270: the AEAT does not take " ' < > = in a number; the series says so before numbering anything, and the
+    next number of what is typed is not computed."""
     created = {"code": "APOS", "invoice_type": "F1", "year": 2026}
     changed = {"series_id": "01999999-0000-7000-8000-000000000000"}
-    for schema, base in ((SeriesCreateIn, created), (SeriesUpdateIn, changed)):
+    typed = {**changed, "next_number": 1}
+    for schema, base in ((SeriesCreateIn, created), (SeriesUpdateIn, changed), (SeriesPreviewIn, typed)):
         with pytest.raises(ValidationError) as refused:
             schema.model_validate({**base, field: wrong})
         [error] = refused.value.errors()
