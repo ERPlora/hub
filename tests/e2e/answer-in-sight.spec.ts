@@ -105,8 +105,9 @@ for (const size of SIZES) {
 
   test(`an appointment booked for a day the agenda does not show says its number and its day at ${size.label}`, async ({ browser }) => {
     const { context, page } = await at(browser, '/appointment/agenda', size);
+    cleanSalonAndCards(TAG);
     const tag = `${TAG} ${size.label} ${Date.now().toString(36)}`;
-    const day = aMonday();
+    const day = aMonday(SIZES.indexOf(size));
     const { service, member } = await openForACut(context, tag, day);
     const customer = await post<{ id: string; name: string }>(context, '/customer/customers', { name: `${tag} Lucía`, phone: `6${String(Date.now()).slice(-8)}` });
     await login(page, A, '/appointment/agenda');
