@@ -321,6 +321,21 @@ test('VERIFACTU-F21, F10 and F31: without the gateway nothing is presented, and 
   await expect(events.locator('[data-testid=verifactu-events-row]').first()).toContainText('Connection test');
 });
 
+test('VERIFACTU-F10: in Spanish each line of the connection test agrees with its label and does not repeat it', async ({ page, context }) => {
+  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  await login(page, A, '/verifactu/settings');
+  await shown(page).locator('[data-testid=verifactu-settings-test]').click();
+  const result = shown(page).locator('[data-testid=verifactu-settings-result]');
+  await expect(result).toContainText('Todavía no puede enviar:');
+  const texts = (selector: string) => result.locator(selector).evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ''));
+  const values = await texts('dd');
+  const lines = Object.fromEntries((await texts('dt')).map((label, index) => [label, values[index]]));
+  expect(lines).toMatchObject({ 'Pasarela de ERPlora': 'no configurada en este servidor', Emisor: 'listo', Vía: expect.stringMatching(/^(no )?lista$/) });
+  await shots(page, 'verifactu-settings-result-es', async (p) => {
+    await expect(shown(p).locator('[data-testid=verifactu-settings-result]')).toBeVisible();
+  });
+});
+
 /** The widths of the filter panel's screenshots: a phone (the panel is a sheet), a tablet and a desk (two
  *  columns), as the SaaS panel's `VIEWPORTS`. */
 const FILTER_VIEWPORTS = [
