@@ -52,4 +52,9 @@ describe('SheetLineRow', () => {
     expect(s.find('sheet-row-7-price').exists()).toBe(false);
     expect(plain(s.find('sheet-row-7').text())).toBe('Analysis4€45.0021 %€180.00');
   });
+
+  it('reads a price written with its thousands grouped (hub#4234)', async () => {
+    const s = await setup({ ...ITEM, price: '1.234,50' }, { readonly: true });
+    expect(plain(s.find('sheet-row-7').text())).toContain('€1,234.50');
+  });
 });

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from django.utils.html import escape
+from django.utils.html import escape, strip_tags
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import INTERNAL, registry
 from live import pdf
@@ -49,6 +49,55 @@ def test_an_invoices_page_is_the_page_its_pdf_is_printed_from(issuer, monkeypatc
     shown = invoice_page(invoice)
 
     assert shown == printed_from(monkeypatch, lambda: run("invoice.invoice.pdf", {"invoice_id": str(invoice.id)}))
+
+
+GERMAN = {
+    "customer_name": "Stuttgart Handel GmbH",
+    "customer_country": "DE",
+    "customer_id_type": "02",
+    "customer_tax_id": "DE136695976",
+    "customer_address": "Königstraße 5, 70173 Stuttgart",
+}
+
+
+def billed_to(invoice, language: str) -> list[str]:
+    """What the page of ``invoice`` says in its customer's box, a text per line."""
+    box = invoice_page(invoice, ctx_for(language=language)).partition('<div class="bill-to">')[2]
+    lines = strip_tags(box.partition('<table class="lines">')[0]).splitlines()
+    return [line.strip() for line in lines if line.strip()]
+
+
+@pytest.mark.parametrize(("language", "country"), [("en", "Germany"), ("es", "Alemania")])
+def test_a_customer_abroad_goes_with_their_country_by_its_name(issuer, language, country):
+    said = billed_to(manual(**GERMAN), language)
+
+    assert said[1:4] == ["Stuttgart Handel GmbH", "Königstraße 5, 70173 Stuttgart", country]
+    assert "DE" not in said
+
+
+def test_the_rectifying_invoice_of_a_customer_abroad_names_the_country_too(issuer):
+    rectifying = run("invoice.invoice.rectify", {"invoice_id": str(manual(**GERMAN).id), "reason": "Wrong price"}).invoice
+
+    assert billed_to(rectifying, "es")[3] == "Alemania"
+
+
+def test_an_address_that_already_ends_in_its_country_does_not_repeat_it(issuer):
+    # The address a customer's card fills in on the sheet carries the country.
+    invoice = manual(**{**GERMAN, "customer_address": "Königstraße 5, 70173 Stuttgart, Alemania"})
+
+    assert billed_to(invoice, "es")[2:4] == ["Königstraße 5, 70173 Stuttgart, Alemania", "NIF: DE136695976"]
+
+
+def test_a_city_named_as_its_country_does_not_hide_the_country(issuer):
+    invoice = manual(
+        **{**GERMAN, "customer_country": "LU", "customer_tax_id": "LU15027442", "customer_address": "Rue 1, L-1000 Luxembourg"}
+    )
+
+    assert billed_to(invoice, "en")[2:4] == ["Rue 1, L-1000 Luxembourg", "Luxembourg"]
+
+
+def test_a_customer_in_spain_goes_without_a_country(issuer):
+    assert billed_to(manual(), "es")[1:] == ["Talleres Pérez SL", "Calle Luna 3", "NIF: B12345674"]
 
 
 def test_it_carries_the_qr_of_its_record_on_top(issuer):

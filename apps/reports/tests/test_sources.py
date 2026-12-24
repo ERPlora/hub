@@ -278,6 +278,17 @@ def test_the_lists_a_notebook_was_opened_with_are_offered_right_after_reports_ow
     assert "inventory.category.list" not in offered_keys(ctx_with("sale.view_sale"), opened)
 
 
+@pytest.mark.parametrize("period", [WHOLE_TIME, (dt.date(2026, 1, 1), dt.date(2026, 12, 31))])
+def test_a_list_that_only_reads_a_few_days_at_once_refuses_a_period_it_cannot_read(period):
+    days = {"date_from": "2026-12-01", "date_to": "2026-12-07"}
+    opened = [{"key": "appointment.appointment.list", "params": days, "name": "Agenda", "dates": ["date_from", "date_to"]}]
+    asked = SourceIn(key="appointment.appointment.list", params=days)
+    with pytest.raises(sources.SourceRefused) as refused:
+        sources.read(ctx_for("hub_admin"), asked, period, opened)
+    assert refused.value.code == "source_unavailable"
+    assert refused.value.message == "Agenda cannot be read for this period: choose a shorter one."
+
+
 # Every list of an app on: an app added tomorrow brings its lists without Reports naming them
 
 

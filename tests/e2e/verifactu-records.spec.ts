@@ -321,6 +321,31 @@ test('VERIFACTU-F21, F10 and F31: without the gateway nothing is presented, and 
   await expect(events.locator('[data-testid=verifactu-events-row]').first()).toContainText('Connection test');
 });
 
+test('VERIFACTU-F10: in Spanish each line of the connection test agrees with its label and does not repeat it', async ({ page, context }) => {
+  await login(page, A, '/verifactu/settings');
+  // In Spanish (the Hub's language cookie, as the sign-in sets it).
+  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  await saveSessionForTheSweep(context);
+  await page.goto(`${A}/verifactu/settings`);
+  // The last test is on screen until this one answers: its lines are read after the answer.
+  const ran = page.waitForResponse((r) => r.url().endsWith('/api/verifactu/diagnostics/run') && r.request().method() === 'POST');
+  await shown(page).locator('[data-testid=verifactu-settings-test]').click();
+  expect((await ran).status()).toBe(200);
+  const result = shown(page).locator('[data-testid=verifactu-settings-result]');
+  const texts = (selector: string) => result.locator(selector).evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ''));
+  const lines = async () => {
+    const values = await texts('dd');
+    return Object.fromEntries((await texts('dt')).map((label, index) => [label, values[index]]));
+  };
+  await expect.poll(lines).toMatchObject({ 'Pasarela de ERPlora': 'no configurada en este servidor', Emisor: 'listo', Vía: expect.stringMatching(/^(no )?lista$/) });
+  await expect(result).toContainText('Todavía no puede enviar:');
+  await shots(page, 'verifactu-settings-result-es', async (p) => {
+    const onScreen = shown(p).locator('[data-testid=verifactu-settings-result]');
+    await onScreen.scrollIntoViewIfNeeded();
+    await expect(onScreen).toBeInViewport();
+  });
+});
+
 /** The widths of the filter panel's screenshots: a phone (the panel is a sheet), a tablet and a desk (two
  *  columns), as the SaaS panel's `VIEWPORTS`. */
 const FILTER_VIEWPORTS = [

@@ -123,7 +123,7 @@ describe('NotebookPage', () => {
     const m = await setup({
       ...report(),
       blocks: [],
-      sources: [{ key: 'sales', label: 'Sales', params: { payment_method_name: 'Card' }, shown: ['Payment: Card'] }],
+      sources: [{ key: 'sales', label: 'Sales', params: { payment_method_name: 'Card' }, shown: ['Payment: Card'], dates: [] }],
       period: 'custom',
       period_from: '2026-12-01',
       period_to: '2026-12-05',
@@ -137,7 +137,7 @@ describe('NotebookPage', () => {
     const m = await setup({
       ...report(),
       blocks: [],
-      sources: [{ key: 'sale_lines', label: 'Sale lines', params: {}, shown: [] }],
+      sources: [{ key: 'sale_lines', label: 'Sale lines', params: {}, shown: [], dates: [] }],
     });
     expect(m.wrapper.text()).toContain('Sale lines');
     expect(m.find('notebook-suggestion-0').text()).toBe('Which products sell the most and which the least?');
