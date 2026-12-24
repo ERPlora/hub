@@ -15,6 +15,13 @@ import { localOwner } from './reports-local-auth';
 import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shots';
 
 
+interface OpenedReport {
+  period: string;
+  period_from: string | null;
+  period_to: string | null;
+  sources: { key: string; params: Record<string, unknown>; shown: string[] }[];
+}
+
 /** Filters Sales by the business's card method, as the list's funnel does; what the lookup called it. */
 async function filterByCard(page: Page): Promise<{ name: string; label: string }> {
   const methods = await api<{ rows: { type: string; name: string }[] }>(page.context(), A, 'GET', '/sale/payment_methods');
@@ -51,20 +58,30 @@ for (const size of REPORT_SIZES) {
       const card = await filterByCard(page);
       const created = page.waitForRequest((request) => request.method() === 'POST' && new URL(request.url()).pathname === '/api/reports/reports');
       await pressPiece(page, 'sales-table', 'Analizar');
-      const body = (await created).postDataJSON() as {
-        period: string;
-        period_from: string;
-        period_to: string;
-        sources: { key: string; params: Record<string, unknown>; shown: string[] }[];
-      };
-      expect([body.period, body.period_from]).toEqual(['custom', body.period_to]);
-      expect(body.sources[0].key).toBe('sale.sale.list');
-      expect(body.sources[0].params).toEqual({ payment_method_name: card.name });
-      expect(body.sources[0].shown).toEqual([`Pago: ${card.label}`]);
+      const report = (await (await (await created).response())!.json()) as OpenedReport;
+      expect([report.period, report.period_from]).toEqual(['custom', report.period_to]);
+      expect(report.sources[0]).toMatchObject({ key: 'sales', params: { payment_method_name: card.name }, shown: [`Pago: ${card.label}`] });
       await expect(page).toHaveURL(/\/reports\/reports\/[0-9a-f-]+$/);
       await expect(shown(page).locator('.notebook__chips')).toContainText(`Ventas · Pago: ${card.label}`);
       await expect(testid(page, 'notebook-period')).toHaveText(/\d{4}/);
       await captureReports(page, `reports-analyze-${size.width}`, 'light');
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+for (const size of REPORT_SIZES) {
+  test(`REPORTS-F09 — «Analyze» on a month of Expenses opens the notebook on that month, saying its name alone, at ${size.width}`, async ({ browser }) => {
+    const { context, page } = await localOwner(browser, size, { language: 'es' });
+    try {
+      await page.goto(`${A}/expense/expenses?period=2026-12`);
+      await pressPiece(page, 'expense-table', 'Analizar');
+      await expect(page).toHaveURL(/\/reports\/reports\/[0-9a-f-]+$/);
+      await expect(shown(page).locator('.notebook__chips ion-chip').first()).toHaveText('Gastos');
+      await expect(testid(page, 'notebook-period')).toHaveText('1–31 dic 2026');
+      await expect(testid(page, 'notebook-suggestion-0')).toHaveText('Resume estos datos');
+      await captureReports(page, `reports-analyze-expenses-${size.width}`, 'light');
     } finally {
       await context.close();
     }

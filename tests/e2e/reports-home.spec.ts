@@ -8,6 +8,7 @@ import { capture } from './captures';
 import { horizontalOverflow, testid } from './page-on-view';
 import { A } from './stack';
 import { painted } from './still';
+import { SALES_SOURCE } from './reports-blocks';
 import { inBusinessA, localOwner } from './reports-local-auth';
 import { toastSaying } from './toast-helpers';
 
@@ -54,7 +55,7 @@ async function calculated(context: BrowserContext, seeded: Seeded, pinned: () =>
       report_id: seeded.report,
       position: 1,
       request: 'Sales this month',
-      sources: [{ key: 'sales', label: 'Sales', params: {}, shown: [] }],
+      sources: [SALES_SOURCE],
       chart: '',
       pinned: pinned(),
       result: {

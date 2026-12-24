@@ -81,7 +81,7 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:19ac10dc41ef -->
+<!-- from WORKBOOK.md sha256:0cec8474125a -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
@@ -91,7 +91,8 @@ bar, **Copy link** (just the icon; on the phone, inside the "⋮") copies it and
 yet, which is only its own person's, does not carry it.
 
 At the bottom, the box "What do you want to see?". With the notebook empty, up to
-three suggested questions come out above it: those for the starting data if it came from a list and, if not, those for
+three suggested questions come out above it: those for the starting data if it came from a list
+("Summarize this data" if that list has no questions of its own, like that of Expenses) and, if not, those for
 all the data you can see; tapping one asks for it.
 
 On a wide screen, beside the blocks, this report's **conversation**: what was asked in this notebook and what the
@@ -338,7 +339,7 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:6809e5d970c5 -->
+<!-- from WORKBOOK.md sha256:51740c414234 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
@@ -357,7 +358,9 @@ sales, is calculated only with the rows the list showed, also when it is calcula
 duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. It spends no
 messages until something is asked.
 If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out. If
-the report cannot be opened: "The report could not be opened: <reason>" and the list stays as it was.
+the report cannot be opened: "The report could not be opened: <reason>" and the list stays as it was. If a period the
+list does not take is chosen afterwards (the appointments of the Agenda are read at most 62 days at a time, never in
+"All"), the block says "Agenda cannot be read for this period: choose a shorter one.".
 Involved: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
