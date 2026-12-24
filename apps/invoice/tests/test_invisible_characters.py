@@ -1,6 +1,8 @@
 """A text copied from a PDF carries U+0002 where the PDF split a word at the end of a line, and no XML document may
 hold it: the invoice is issued and declared as if it were not there, whichever way the text came in."""
 
+import pytest
+
 from apps.customer.models import Customer
 from apps.inventory.models import Product
 from apps.invoice.models import Invoice, Issuer, Quote, QuoteLine
@@ -10,7 +12,7 @@ from apps.invoice.tests.quoted import decide, make_quote
 from apps.invoice.tests.quoted import stored as stored_quote
 from apps.verifactu.models.records import Record
 
-pytestmark = HUB_DB
+pytestmark = [HUB_DB, pytest.mark.usefixtures("nothing_leaves")]
 
 PASTED, CLEAN = "Placa elec\x02trónica", "Placa electrónica"
 RECIPIENT_PASTED = {
