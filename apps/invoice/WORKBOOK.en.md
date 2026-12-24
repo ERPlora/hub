@@ -1422,7 +1422,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:7b6c9224d620 -->
+<!-- from WORKBOOK.md sha256:f6269b054481 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1430,10 +1430,12 @@ Steps:
 1. In **Quotes**, open the draft or pending quote and write on its sheet, or ask the assistant ("change the validity of
    quote PRE-2026-000001 to 31 December") or use the API, with the quote by its number.
 2. The sheet opens with what the quote says, also the Customers card it is linked to, and "Save" sends it whole: if the
-   card is taken away, the quote keeps the name and is no longer linked to it. To the assistant or through the API only
+   card is taken away, the quote keeps the name and is no longer linked to it, and if "Valid until" is cleared, it is
+   valid 30 days after its date, also the one just given to it. To the assistant or through the API only
    what is said changes: the customer, "Attention of", the date, the validity, the footnote, the free blocks or the rows
    of the table (the rows go all at once, as the blocks do: the ones sent replace the ones it had); the card stays unless
-   another one is said, and through the API an empty card unlinks it.
+   another one is said, and through the API an empty card unlinks it and an empty validity makes it 30 days after its
+   date.
 In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39).
 Out: the quote with its changes and its amounts added up again, in the same status; its number does not change, even if
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it

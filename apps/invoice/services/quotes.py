@@ -175,14 +175,15 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
 
 
 def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[str]:
-    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it."""
+    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it, and an
+    empty validity is 30 days after its date, as when it is made."""
     unlinked = data.customer_id == ""
     card = None if unlinked else _card(ctx, data)
     wanted = {
         "customer_id": card.id if card is not None else None,
         "customer_name": data.customer_name or _card_name(card) or None,
         "date": data.date,
-        "valid_until": data.valid_until,
+        "valid_until": (data.date or quote.date) + VALIDITY if data.valid_until == "" else data.valid_until,
         "customer_contact": data.customer_contact,
         "notes": data.notes,
         "blocks": stored_blocks(data.blocks) if data.blocks is not None else None,

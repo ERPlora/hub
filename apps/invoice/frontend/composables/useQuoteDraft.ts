@@ -86,8 +86,8 @@ export function useQuoteDraft() {
 
   const problems = () => sheetProblems({ customerName: customerName.value, lines: lines.lines.value, blocks: blocks.value }, t);
 
-  /** The command's body (a change always sends its card: an empty one unlinks it); `null` while a price is no amount
-   *  or the money is unknown (`lines.refused` says which). */
+  /** The command's body (a change always sends its card, an empty one unlinks it, and its validity, an empty one is 30
+   *  days after its date); `null` while a price is no amount or the money is unknown (`lines.refused` says which). */
   function payload(change: boolean): QuoteCreateIn | null {
     const rows = lines.payload();
     if (!rows) return null;
@@ -97,7 +97,7 @@ export function useQuoteDraft() {
       customer_name: customerName.value.trim(),
       customer_contact: contact.value.trim(),
       ...(date.value ? { date: date.value } : {}),
-      ...(validUntil.value ? { valid_until: validUntil.value } : {}),
+      ...(validUntil.value || change ? { valid_until: validUntil.value } : {}),
       ...texts.payload(),
       lines: rows,
     };
