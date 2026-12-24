@@ -329,7 +329,8 @@ Pasos:
 1. En la lista, con los filtros que quiera puestos, pulsa **Analizar** (el icono del gráfico, en la barra de la tabla,
    junto a **Descargar**; en el teléfono, en el menú «⋮» de la barra, con su icono y su nombre).
 2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida, que la cabecera dice con el nombre de la
-   lista y sus filtros como los enseña la lista («Ventas · Estado: Anulada»), con las fechas de la lista como periodo
+   lista y sus filtros como los enseña la lista («Ventas · Estado: Anulada»), también los que se eligen fuera de su
+   tabla («Agenda · Estado: Confirmada»), con las fechas de la lista como periodo
    (sus días, «1–5 dic 2026», o «Todo» si no tiene fechas puestas; una lista sin fechas deja «Este mes») y las preguntas
    sugeridas para esos datos, sin conversación: lo hablado en otro informe no sale en este.
 3. Pide lo que quiere ver, como en REPORTS-F02.

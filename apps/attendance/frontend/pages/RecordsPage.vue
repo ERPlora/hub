@@ -13,6 +13,7 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   type DataTableFilters,
   EmptyState,
   StatusPill,
@@ -122,6 +123,13 @@ const searchPeople: ComboSearch = async (text) => {
   return found.rows.map((row) => ({ id: row.id, label: row.name }));
 };
 
+/** The person and the month, picked beside the table. */
+const screenFilters = computed<DataTableFilterField[]>(() => [
+  // Someone the address names is said once their name arrives, never by their id.
+  ...(person.value?.label ? [{ key: 'member_id', type: 'select' as const, label: t('attendance.records.person'), options: [{ value: person.value.id, label: person.value.label }] }] : []),
+  { key: 'date', type: 'daterange', label: t('attendance.records.columns.date') },
+]);
+
 const running = (row: RecordOut): boolean => row.status === 'open';
 const worked = (row: RecordOut): number | null =>
   row.worked_seconds === null ? null : liveSeconds(row.worked_seconds, row.as_of, now.value, running(row) && !row.break_started_at);
@@ -208,6 +216,7 @@ function onCorrected(): void {
       fill
       server-side
       :table="table"
+      :screen-filters="screenFilters"
       :searchable="team"
       :filters="filters"
       :rows="result?.rows ?? []"

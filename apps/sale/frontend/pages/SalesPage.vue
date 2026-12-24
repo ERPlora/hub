@@ -15,6 +15,7 @@
 import {
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   type DataTableFilters,
   DataTable,
   EmptyState,
@@ -209,6 +210,9 @@ async function issue(row: SaleRow): Promise<void> {
   }
 }
 
+/** The days of the period above the table, or those of the Date filter in its place. */
+const screenFilters = computed<DataTableFilterField[]>(() => [{ key: 'date', type: 'daterange', label: t('sale.sales.columns.date') }]);
+
 const actions = computed<DataTableAction<SaleRow>[]>(() => [
   { id: 'document', label: t('sale.sales.actions.document'), icon: 'receipt-outline' },
   ...(receiptsHere.value
@@ -326,6 +330,7 @@ function beginRefund(row: SaleRow): void {
       fill
       server-side
       :table="table"
+      :screen-filters="screenFilters"
       searchable
       :filter-errors="filterErrors"
       row-clickable

@@ -4,10 +4,11 @@
 // first at the top: when it leaves, or «Not sent»; downloaded with each state in words; «Send now» (on one not sent,
 // «Retry»), «Change the time» and, in the three dots, «Cancel the send».
 import { DataTable, EmptyState, SendLaterDialog } from '@erplora/ui/components';
-import { columnHeaders, listQueryOf, offeredRowActions } from '@erplora/ui/testing/data-table';
+import { columnHeaders, downloadList, listQueryOf, offeredRowActions, provideListTools } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { errorFrame, flush, mountInbox, prop, words } from '../__tests__/mount-inbox';
 import type { DraftRowOut } from '../operations/drafts';
 import DraftsTable from './DraftsTable.vue';
@@ -103,6 +104,7 @@ async function mountScheduled() {
   const m = await mountInbox(DraftsTable, {
     locale: 'es',
     props: { zone: 'Europe/Madrid', folder: 'scheduled' },
+    provide: provideListTools({ exportList: vi.fn(async () => undefined) }),
     api: () => Response.json({ left: true, message_id: 's1', conversation_id: 'c1', reason: '' }),
   });
   await m.live();
@@ -116,6 +118,7 @@ describe('DraftsTable: «Scheduled»', () => {
     const m = await mountScheduled();
     expect(m.params('email_inbox.draft.list')).toEqual([{ scheduled: true, limit: 50, offset: 0 }]);
     expect(listQueryOf(m.wrapper)).toEqual({ operation: 'email_inbox.draft.list', params: { scheduled: true } });
+    expect(filtersSaid(await downloadList(m.wrapper, 'pdf'))).toEqual(['Vista: Programados']);
     const columns = prop<{ key: string; exportKey?: string; exportOnly?: boolean; exportOptions?: unknown }[]>(m.table(), 'columns');
     expect(columns.find((column) => column.key === 'to')?.exportKey).toBe('recipients');
     expect(columns.find((column) => column.key === 'status')).toMatchObject({
