@@ -1511,7 +1511,7 @@ already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
 
 ### INVOICE-F33 Download a quote in PDF
-<!-- from WORKBOOK.md sha256:19e06762df50 -->
+<!-- from WORKBOOK.md sha256:b66788b14fa2 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1525,12 +1525,13 @@ Steps:
 3. It is an A4 with the layout of an invoice's PDF, with the logo and the colour of its template or, without templates,
    the business's logo and the usual colour: on top, the logo and the business with the name, the address and the tax ID of its
    fiscal details (without them, the business's name); on the right, "Quote", its number, its date and "Valid until";
-   below, "Customer" with their name and "Attention of"; the blocks and the rows in the order of the sheet: the items
+   below, "Customer" with their name, "Attention of" and, if the quote is linked to a card that has them, their address
+   and their tax ID; the blocks and the rows in the order of the sheet: the items
    with their quantity, their price without tax, their rate and their amount, the sections with their subtotal and the
    notes; the breakdown by rate, the taxable base and the total; its footnote; and each annex on a new page. It carries
    no QR and says "Invoice" nowhere.
 4. It comes out in the language of whoever downloads it, and it is downloaded in any status.
-In: the quote, its rows, its blocks and the issuer.
+In: the quote, its rows, its blocks, its customer's card and the issuer.
 Out: the file; the quote does not change and the file is not kept in the Hub. While it is being made, the button is called
 "Preparing…".
 If it fails: a notice says "The PDF could not be downloaded" and why, and it can be pressed again. If the server cannot

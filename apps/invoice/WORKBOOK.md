@@ -1467,12 +1467,13 @@ Pasos:
 3. Es un A4 con el diseño del PDF de una factura, con el logo y el color de su modelo o, sin modelos, el logo del negocio y
    el color de siempre: arriba, el logo y el negocio con el nombre, la dirección y el NIF de sus datos
    fiscales (sin ellos, el nombre del negocio); a la derecha, «Presupuesto», su número, su fecha y «Válido hasta»; debajo,
-   «Cliente» con su nombre y «A la atención de»; los bloques y las filas en el orden de la hoja: las partidas con su
+   «Cliente» con su nombre, «A la atención de» y, si el presupuesto está enlazado a una ficha que los tiene, su dirección
+   y su NIF; los bloques y las filas en el orden de la hoja: las partidas con su
    cantidad, su precio sin impuesto, su tipo y su importe, las secciones con su subtotal y las notas; el desglose por
    tipo, la base imponible y el total; su nota al pie; y cada anexo en una página nueva. No lleva QR ni dice «Factura» en
    ningún sitio.
 4. Sale en el idioma de quien lo descarga, y se descarga en cualquier estado.
-Entra: el presupuesto, sus filas, sus bloques y el emisor.
+Entra: el presupuesto, sus filas, sus bloques, la ficha de su cliente y el emisor.
 Sale: el fichero; el presupuesto no cambia y el fichero no se guarda en el Hub. Mientras se hace, el botón se llama
 «Preparando…».
 Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se puede volver a pulsar. Si el servidor no puede
