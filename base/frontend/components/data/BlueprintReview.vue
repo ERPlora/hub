@@ -2,11 +2,12 @@
 // One box per app with what it brings, ticked when the app is on here or the load turns it on (`turns_on`). An app left
 // off or that this hub does not have, and personal data in a template, say they stay out. «Import» emits the ticked
 // apps in the file's order; the page imports them and passes back `pending` and the reason it failed.
-import { InlineFeedback, useRefusal } from '@erplora/ui/components';
+import { formatDateTime, InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { IonButton, IonCheckbox, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../lib/i18n';
+import { useBusinessZone } from '../../lib/zone';
 import type { BlueprintSummary } from '../../operations/blueprints';
 import '../../data.css';
 
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{ summary: BlueprintSummary; pending?: bo
 const emit = defineEmits<{ import: [apps: string[]]; back: [] }>();
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 
 /** The statuses of an app that loads: on here, or turned on by the load first. */
 const LOADS = new Set(['on', 'turns_on']);
@@ -49,10 +51,7 @@ function displayName(code: string, type: 'language' | 'region'): string {
 
 const created = computed(() => {
   if (!props.summary.created_at) return '';
-  const date = new Date(props.summary.created_at);
-  return Number.isNaN(date.getTime())
-    ? props.summary.created_at
-    : new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return formatDateTime(props.summary.created_at, locale.value, { timeZone: zone.value });
 });
 
 function appNote(status: string): string {

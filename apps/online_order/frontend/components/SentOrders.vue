@@ -10,6 +10,7 @@ import { IonButton, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonSpinn
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { orderSummary } from '../lib/order-summary';
 import type { PublicOrderOut } from '../operations';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = withDefaults(
   defineProps<{
@@ -41,6 +42,7 @@ const ACCEPTED_AHEAD = {
 } as const;
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 
 function meaning(order: PublicOrderOut): string {
   if (order.status === 'accepted' && order.channel !== 'dine_in') return t(ACCEPTED_AHEAD[order.channel]);
@@ -52,7 +54,7 @@ function deliveredAt(order: PublicOrderOut): string {
 }
 
 function sentAt(order: PublicOrderOut): string {
-  return `${formatMoney(order.total, locale.value, props.money)} · ${formatDateTime(order.created_at, locale.value)}`;
+  return `${formatMoney(order.total, locale.value, props.money)} · ${formatDateTime(order.created_at, locale.value, { timeZone: zone.value })}`;
 }
 </script>
 

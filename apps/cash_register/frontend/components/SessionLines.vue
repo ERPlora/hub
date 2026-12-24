@@ -10,6 +10,7 @@ import { useLocale, useT } from '../composables/useT';
 import { conceptOf, methodOf, typeOf } from '../lib/lines';
 import { formatSignedMoney, useBusinessMoney } from '../lib/money';
 import type { MovementListIn, MovementRow } from '../operations/movements';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
   /** Which lines: `{ session_id }` of a session, or `{ unassigned: true }`. */
@@ -26,6 +27,7 @@ const props = defineProps<{
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const business = useBusinessMoney();
 
 const table = useServerTable({
@@ -37,7 +39,7 @@ const table = useServerTable({
 const { data: result, status, error, refresh } = useLiveList('cash_register.movement.list', () => table.query.value as MovementListIn, () => table.windows.value);
 
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('cash_register.detail.loadError')) : undefined));
-const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value);
+const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value, { timeZone: zone.value });
 
 const columns = computed<DataTableColumn<MovementRow>[]>(() => [
   { key: 'created_at', label: t('cash_register.lines.columns.when'), sortable: true, minWidth: '12rem', format: (_, row) => when(row) },

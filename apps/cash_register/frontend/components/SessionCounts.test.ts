@@ -41,11 +41,11 @@ describe('SessionCounts', () => {
     await s.result(OP, page([OPENING, CLOSING]));
     expect(s.find('cash-register-session-counts').element.tagName).toBe('ION-LIST');
     expect(s.items()).toHaveLength(2);
-    expect(s.row(0)).toEqual({ icon: 'ion:log-in-outline', type: 'Opening', detail: formatDateTime(OPENING.counted_at, 'en'), total: '€150.00' });
+    expect(s.row(0)).toEqual({ icon: 'ion:log-in-outline', type: 'Opening', detail: formatDateTime(OPENING.counted_at, 'en', { timeZone: 'Europe/Madrid' }), total: '€150.00' });
     expect(s.row(1)).toEqual({
       icon: 'ion:log-out-outline',
       type: 'Closing',
-      detail: `${formatDateTime(CLOSING.counted_at, 'en')} · evening`,
+      detail: `${formatDateTime(CLOSING.counted_at, 'en', { timeZone: 'Europe/Madrid' })} · evening`,
       total: '€100.15',
     });
     expect(s.wrapper.find('ion-searchbar').exists()).toBe(false);

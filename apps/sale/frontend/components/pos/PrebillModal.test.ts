@@ -22,7 +22,7 @@ vi.mock('../../../../../base/frontend/lib/print', () => ({ printPaper: vi.fn() }
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date(2026, 9, 14, 21, 30));
+  vi.setSystemTime(new Date('2026-10-14T19:30:00Z'));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -99,7 +99,7 @@ describe('PrebillModal', () => {
     expect(m.wrapper.findAll('[data-testid="pos-prebill-address"]').map((el) => el.text())).toEqual(['Calle Mayor 1', 'Tel. 600 000 000']);
     expect(m.find('pos-prebill-tax-id').text()).toBe('NIF: B12345674');
     expect(paper.find('.pos-bill__label').text()).toBe('Table 4');
-    expect(paper.find('.pos-bill__date').text()).toBe(formatDateTime(new Date(), 'es'));
+    expect(paper.find('.pos-bill__date').text()).toBe('14 oct 2026, 21:30');
     expect(paper.find('.pos-bill__customer').text()).toBe('Cliente: Lucía');
     const rows = paper.findAll('.pos-bill__line').map((row) => row.findAll(':scope > span').map((part) => plain(part.text())).join(' '));
     expect(rows).toEqual(['Steak 2 × 15,00 € 30,00 € Rare', 'Wine (Invitación) 1 × 1,50 € 0,00 €']);

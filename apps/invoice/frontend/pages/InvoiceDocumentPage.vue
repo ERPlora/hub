@@ -32,6 +32,7 @@ import { useMarkPaid } from '../composables/useMarkPaid';
 import { useLocale, useT } from '../composables/useT';
 import { linkedFacts, missingTaxId, shownStatus, statusTone } from '../lib/invoice';
 import type { InvoiceOut } from '../operations/invoices';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ id: string }>();
 
@@ -45,6 +46,7 @@ const canAdd = computed(() => session.can('invoice.add_invoice'));
 const canRectify = computed(() => session.can('invoice.rectify_invoice'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 
 const { data: invoice, status, error } = useLive('invoice.invoice.get', () => ({ invoice_id: props.id }));
 
@@ -86,7 +88,7 @@ const frameKey = computed(() => record.value?.id ?? 'none');
 const readyKey = shallowRef<string | null>(null);
 const paper = useTemplateRef<InstanceType<typeof PageFrame>>('paper');
 
-const facts = computed(() => (invoice.value ? linkedFacts(invoice.value, t, locale.value) : []));
+const facts = computed(() => (invoice.value ? linkedFacts(invoice.value, t, { locale: locale.value, timeZone: zone.value }) : []));
 const { proposed, senders, recipients, fact: emailed, unsent } = useDocumentEmails('invoice', () => props.id);
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────

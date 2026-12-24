@@ -69,7 +69,7 @@ describe('MyTipsPage', () => {
       ['tip-mine-week', MINE.week],
     ]);
     expect(s.find('tip-mine-day-heading').text()).toBe('Today');
-    expect(s.find('tip-mine-week-heading').text()).toBe(`This week, since ${new Date('2026-11-23').toLocaleDateString('en')}`);
+    expect(s.find('tip-mine-week-heading').text()).toBe('This week, since 11/23/2026');
   });
 
   it('offers nothing of managing the tips: no list, no report, no recording, adjusting, voiding nor export', async () => {
@@ -186,7 +186,7 @@ describe('MyTipsPage', () => {
     await s.result(OP, MINE);
     expect(tabsOf(s.wrapper)).toEqual([['mine', 'My tips']]);
     expect(s.find('tip-mine-day-heading').text()).toBe('Hoy');
-    expect(s.find('tip-mine-week-heading').text()).toBe(`Esta semana, desde el ${new Date('2026-11-23').toLocaleDateString('es')}`);
+    expect(s.find('tip-mine-week-heading').text()).toBe('Esta semana, desde el 23/11/2026');
     expect(s.find('tip-mine-declare').attributes('aria-label')).toBe('Declarar propinas del turno');
     await s.result(OP, { ...MINE, paid: 1000 });
     expect(s.find('tip-mine-payouts-heading').text()).toBe('Pagos');

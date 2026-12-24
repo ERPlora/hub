@@ -18,7 +18,7 @@ describe('ClosingReport', () => {
   });
 
   it('says the time it is printed at', async () => {
-    const m = await mountCash(ClosingReport, { props: { session: SESSION, printedAt: new Date(2026, 9, 14, 21, 45) } });
+    const m = await mountCash(ClosingReport, { props: { session: SESSION, printedAt: new Date('2026-10-14T19:45:00Z') } });
     await m.live();
     expect(words(m.find('cash-register-report').element)).toMatch(/Printed Oct 14, 2026, 9:45\sPM/);
   });
