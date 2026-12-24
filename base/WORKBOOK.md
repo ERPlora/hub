@@ -5320,8 +5320,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   cambio): la página abierta se entera del cierre por una llamada (la reconexión de su flujo vivo, cualquier llamada que
   recibe el 401) y recarga, y si la respuesta de esa llamada borrase la cookie, como hace Django, la recarga llegaría sin
   ella y Acceso no diría «Tu sesión ha terminado» (gh:hub#4032). Cerrar la sesión la sigue borrando en su propia
-  respuesta. Lo recorre `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria
-  quita del negocio en erplora.com.
+  respuesta. Dentro de la app instalada, antes de recargar la página pregunta si el negocio ya no existe (HUB_APP-F05 de
+  ERPlora/app) con `GET /api/me`, que no cierra nada (`base/frontend/lib/change-business.ts`): preguntarlo cerrando la
+  sesión borraría la cookie, y la app saldría a Acceso sin el aviso. Lo recorre
+  `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria quita del negocio en
+  erplora.com, en un navegador y dentro de la app.
 - Operaciones (`base/queries/`, `base/services/`; rutas en `base/api/access.py` y `frontend/generated/operations.json`):
   `base.access.door` (sin sesión: la cookie decide; nunca da caras a quien el PIN no dejaría entrar, ni correos:
   `queries.people.face_name`, gh:hub#2536), `base.access.faces` (viva, `base.view_home`), `base.pin.set` (freno
