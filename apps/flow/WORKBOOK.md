@@ -1228,9 +1228,13 @@ Pasos:
    reserva».».
 4. Si quieres que una consulta o una acción reciba siempre un dato que no decide el asistente, en **Datos fijos**
    elige con **Fijar un dato** cuál («En nombre del cliente», de «Anular una reserva») y rellénalo, con
-   **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior); uno de sí o no se elige entre «Sí» y
-   «No», y uno de lista cerrada por sus nombres («Origen»: «WhatsApp»). Sale como «Anular una reserva › En
-   nombre del cliente»; × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la
+   **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior). Cada dato sale una sola vez y con su
+   nombre, con la consulta o la acción debajo: un registro que se toma por su id o por sus palabras (el «Cliente»
+   y la «Profesional» de una cita, los «Servicios» de «Buscar horas libres») es un solo dato, como en **Añadir
+   información** (FLOW-F11), y un dato insertado solo que es un id vale como el registro por su id, sin que cambie
+   de nombre. Uno de sí o no se elige entre «Sí» y «No», y uno de lista cerrada por sus nombres («Origen»:
+   «WhatsApp»). Sale como «Anular una reserva › En nombre del cliente», y uno por el id de su registro, con el
+   nombre de este («Anular una cita › Cliente»); × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la
    app de la receta desde la que la montaste no tiene ×: dice «Lo fija …: puedes cambiarlo, pero no quitarlo.».
    Sin ninguno: «Ninguno: el asistente rellena todos los datos.». La tarjeta lo explica: «El asistente no los ve ni
    puede cambiarlos: se rellenan al pedírselo, y una herramienta con un dato fijo vacío no se usa.».
