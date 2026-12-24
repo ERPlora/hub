@@ -22,7 +22,7 @@ async function unfolded(form: Element | null, sections: readonly string[]): Prom
 export function useRefusedSave(
   form: Readonly<Ref<HTMLElement | null>>,
   error: Readonly<Ref<FormModalError | null>>,
-  shown: { openSections: Ref<string[]>; view: Ref<'edit' | 'preview'> },
+  shown: { openSections: Ref<string[]>; showForm: () => void },
 ) {
   const { fieldErrors: fields, showsError } = useFormRefusal(form, error, { inView: () => null });
 
@@ -30,7 +30,7 @@ export function useRefusedSave(
   async function showWhy(): Promise<void> {
     const wrong = Object.keys(fields.value).flatMap((path) => /^content\.(\w+)/.exec(path)?.[1] ?? []);
     const folded = [...new Set(wrong)].filter((name) => !shown.openSections.value.includes(name));
-    shown.view.value = 'edit';
+    shown.showForm();
     if (folded.length > 0) {
       shown.openSections.value = [...shown.openSections.value, ...folded];
       await unfolded(form.value, folded);

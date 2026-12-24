@@ -93,7 +93,7 @@ const mistyped = computed(() => {
 // written wrong, which it is asked about at once instead of two seconds later.
 useUnsavedScreen(() => dirty.value && (!!save.error.value || mistyped.value));
 /** A field's reason goes as soon as that field changes, and the notice of a refusal by fields with the first change. */
-const { fields, showsError, showWhy } = useRefusedSave(useTemplateRef<HTMLElement>('editor'), save.error, { openSections, view });
+const { fields, showsError, showWhy } = useRefusedSave(useTemplateRef<HTMLElement>('editor'), save.error, { openSections, showForm });
 const state = computed(() => {
   if (!site.value) return null;
   if (!site.value.published_version) return 'never';
@@ -156,6 +156,10 @@ async function saveNow(): Promise<boolean> {
   }
   saved.value = copyOf(sending);
   return true;
+}
+
+function showForm(): void {
+  view.value = 'edit';
 }
 
 async function saveOnPress(): Promise<void> {

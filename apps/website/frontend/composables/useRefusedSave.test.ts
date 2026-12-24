@@ -26,7 +26,7 @@ function setup(open: string[] = ['hero']) {
   mount(
     defineComponent(() => {
       const editor = ref<HTMLElement | null>(null);
-      refused = useRefusedSave(editor, error, { openSections, view });
+      refused = useRefusedSave(editor, error, { openSections, showForm: () => (view.value = 'edit') });
       return () =>
         h('div', { ref: editor }, [
           h('ion-accordion', { 'data-testid': 'website-section-location', class: openSections.value.includes('location') ? 'accordion-expanded' : '' }, [
