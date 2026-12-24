@@ -18,7 +18,7 @@ from apps.invoice.line_kinds import QUOTE_FIGURES, LineKind
 from apps.invoice.models_quote import Quote, QuoteLine
 from apps.invoice.queries.document_templates import find_template, new_document
 from apps.invoice.queries.manual_figures import item_key
-from apps.invoice.queries.quotes import find_quote, quote_detail
+from apps.invoice.queries.quotes import find_quote, live_card, quote_detail
 from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteLineIn, QuoteOut, QuoteUpdateIn
 from apps.invoice.services.quote_numbering import quote_series_of_year, take_quote_number
@@ -50,7 +50,7 @@ def _card(ctx: OperationContext, data):
     return find_customer(ctx, data.customer_id, data.customer)
 
 
-def _card_name(card) -> str:
+def card_name(card) -> str:
     return (card.company_name or card.name) if card is not None else ""
 
 
@@ -159,7 +159,7 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
         date=date,
         valid_until=valid_until,
         customer=card,
-        customer_name=data.customer_name or _card_name(card),
+        customer_name=data.customer_name or card_name(card),
         customer_contact=data.customer_contact,
         **start,
         currency=base_operations.business_currency(ctx.scope),
@@ -175,12 +175,14 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
 
 
 def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[str]:
-    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it."""
+    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it, and
+    the quote's own, deleted since, leaves it with the name written."""
     unlinked = data.customer_id == ""
-    card = None if unlinked else _card(ctx, data)
+    own = data.customer_id is not None and data.customer_id == quote.customer_id
+    card = live_card(quote) if own else None if unlinked else _card(ctx, data)
     wanted = {
         "customer_id": card.id if card is not None else None,
-        "customer_name": data.customer_name or _card_name(card) or None,
+        "customer_name": data.customer_name or card_name(card) or None,
         "date": data.date,
         "valid_until": data.valid_until,
         "customer_contact": data.customer_contact,

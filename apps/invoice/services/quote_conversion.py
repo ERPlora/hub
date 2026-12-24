@@ -18,7 +18,7 @@ from apps.invoice import events
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import Invoice
 from apps.invoice.models_quote import Quote, QuoteLine, QuoteLineInvoicing
-from apps.invoice.queries.quotes import find_quote, quote_detail
+from apps.invoice.queries.quotes import find_quote, live_card, quote_detail
 from apps.invoice.quote_rows import rows_left
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
 from apps.invoice.schemas.quotes import ConvertLineIn, QuoteConvertIn, QuoteOut
@@ -36,12 +36,16 @@ def _said(sent, kept):
 
 def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> InvoiceCreateIn:
     """The manual invoice of ``quote`` with ``rows`` and the quote's template: what ``data`` says, else the quote's.
-    Without a card it goes to the quote's; an empty one issues it to the customer written, without any card."""
+    Without a card, or with the quote's own, it goes to the one the quote goes on with (``live_card``), under that card's
+    name while the quote still names its merged duplicate; an empty one, or a card deleted since, issues it to the
+    customer written, without any card."""
     terms = data.model_dump(include=set(ManualTermsIn.model_fields), exclude_unset=True)
-    quotes_card = data.customer_id is None and not data.customer
-    if quotes_card or data.customer_id == "":
-        terms["customer_id"] = quote.customer_id if quotes_card else None
-        terms["customer_name"] = data.customer_name or quote.customer_name
+    unsaid = data.customer_id is None and not data.customer
+    if unsaid or data.customer_id in ("", quote.customer_id):
+        card = None if data.customer_id == "" else live_card(quote)
+        merged = card is not None and card.id != quote.customer_id
+        terms["customer_id"] = card.id if card is not None else None
+        terms["customer_name"] = data.customer_name or ("" if merged else quote.customer_name)
     blocks = None if data.blocks is None else [block.model_dump() for block in data.blocks]
     said = {
         "notes": _said(data.notes, quote.notes),
