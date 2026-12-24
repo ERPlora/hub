@@ -1190,8 +1190,11 @@ Pasos:
    todos, una vez cada uno y en el orden en que se cobraron: «Efectivo + Tarjeta». Busca con
    «Buscar número o cliente…», filtra por estado, pago, fecha o total, u ordena; el filtro de pago
    encuentra una venta por cualquiera de sus medios, también por uno que el TPV no ofrece («Pago
-   online»). Un empleado solo ve sus ventas: las que cobró él y las que se atribuyeron a su ficha de
-   Personal (el chip «Atiende»). El responsable, el propietario y el administrador ven las de todos.
+   online»), y por el nombre del medio como lo enseña la lista, en cualquier idioma y sin distinguir
+   mayúsculas («Efectivo», «cash»): así lo encuentran también el asistente y un bloque de **Informes**
+   que lo piden con las palabras de la persona. Un empleado solo ve sus ventas: las que cobró él y las
+   que se atribuyeron a su ficha de Personal (el chip «Atiende»). El responsable, el propietario y el
+   administrador ven las de todos.
 4. Toca una fila para ver su documento. La tabla se recarga sola cuando se cobra, anula o
    devuelve una venta.
 5. Las cifras de hoy también están en el **Inicio**, en el tablero: «Ventas
@@ -2316,7 +2319,10 @@ es una línea.
   que cobra por internet lo añade a su propia llamada (`dataclasses.replace`). El id se lo da
   `sale.payment_method.ensure_online`, que bloquea la fila de los ajustes para crearlo una sola vez.
 - **El filtro de pago de Ventas** lee `sale.sale.payment_methods` y no la lista de la hoja de cobro: una venta se
-  encuentra por cualquier medio activo, lo ofrezca o no el TPV.
+  encuentra por cualquier medio activo, lo ofrezca o no el TPV. Compara el nombre que guarda cada pago sin distinguir
+  mayúsculas y, el de un medio de fábrica, que se guarda en inglés, también con su nombre en cada idioma del Hub
+  (`factory_names`): el asistente e Informes lo piden con las palabras de la persona («Efectivo»), y un bloque guardado
+  se vuelve a calcular igual lo lea quien lo lea.
 - **Ajustes por campos**: `sale.settings.update` guarda solo lo que se manda; lo que no se manda no cambia.
 - **Millares**: los importes agrupan los millares desde cuatro cifras (hub#1090): «1.234,56 €» en español,
   también en los avisos del servidor (el tope del efectivo y del tique, el margen de precio de un servicio, lo que
