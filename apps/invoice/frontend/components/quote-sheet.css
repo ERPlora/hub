@@ -130,7 +130,7 @@
   font-style: italic;
 }
 /* A text box of the sheet grows with its text, as the paper prints it. */
-textarea.sheet-cell {
+.sheet-paper textarea {
   width: 100%;
   field-sizing: content;
 }
@@ -241,7 +241,6 @@ textarea.sheet-cell {
     grid-template-areas: 'desc desc desc desc' 'qty times price rate' 'amount amount amount amount';
   }
   .sheet-lines--edit .sheet-row {
-    padding: 6px 44px;
     --sheet-tools-inset: auto 0 2px 0;
   }
   .sheet-row--item .sheet-row__description {
