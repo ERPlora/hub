@@ -308,7 +308,7 @@ Si falla: dentro del formulario, cada motivo debajo de su campo: un importe que 
 «22,50 €» en un negocio de Polonia), uno que se lee de dos maneras o uno negativo; una categoría eliminada («Esa categoría no está disponible: no existe en este negocio o se
 ha eliminado.»); una categoría fiscal que no existe o está desactivada («Esa categoría fiscal no
 existe en Impuestos o está desactivada.»); sin ninguna categoría fiscal, el aviso de Impuestos. Lo
-tecleado se conserva. El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+tecleado se conserva. Si al pulsar **Crear servicio** el primer campo marcado ha quedado fuera de la vista (el formulario bajado hasta el final, en el teléfono), el formulario sube hasta él, también cuando lo marca el propio formulario sin enviar nada (un precio negativo). El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
 El coste interno, que solo se da por el asistente o la API, lo escribe solo quien ve los costes: un alta con coste de
 quien no los ve se rechaza como una operación sin permiso y no se guarda nada; sin coste, el servicio cuesta 0.
 Implicados: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (el personal de ERPlora recupera desde una copia aparte los servicios que se

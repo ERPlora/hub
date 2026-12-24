@@ -281,7 +281,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SERVICE-F36 | Say later which sale charged a voucher | done (assistant and API); in **Sold vouchers**, not (see "What is left out") |
 
 ### SERVICE-F01 Add a service
-<!-- from WORKBOOK.md sha256:e1acd08f3ad9 -->
+<!-- from WORKBOOK.md sha256:91793b5a1b5f -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Home, Services
@@ -317,7 +317,7 @@ not an amount. Type a figure, for example 12.50.", also with another currency's 
 business in Poland), one that reads two ways or a negative one; a deleted
 category ("That category is not available: it does not exist in this business or it has been
 deleted."); a tax category that does not exist or is deactivated ("That tax category does not exist in
-Taxes or is deactivated."); with no tax category at all, the notice of Taxes. What was typed is kept. The reason of a field goes as soon as that field is corrected, even if another one says the same.
+Taxes or is deactivated."); with no tax category at all, the notice of Taxes. What was typed is kept. If, on pressing **Create service**, the first marked field is out of view (the form scrolled down to its end, on a phone), the form scrolls up to it, also when the form marks it itself without sending anything (a negative price). The reason of a field goes as soon as that field is corrected, even if another one says the same.
 The internal cost, given only through the assistant or the API, is written only by whoever sees the costs: a
 creation with a cost by someone who does not see them is refused as an operation they may not run and nothing is
 saved; without a cost, the service costs 0.
