@@ -2,8 +2,9 @@
 // /demo/ → «Try the demo» → an empty `demo-<8 hex>` hub with the shell and the session «Demo», no account, born with
 // every app off but Taxes like any business; the Demo app turned on and something real made in it; `manage.py
 // demo_expire` ends it before its hour (the e2e's clock, as support's) → the host
-// answers 410 «This demo has ended», whose link takes the visitor to the SaaS's /demo/?state=expired, which
-// forgets the demo the session still held as live. Zero CSP violations on the hub's pages.
+// answers 410 «This demo has ended», whose link takes the visitor to the SaaS's /demo/?state=expired, which sends
+// them on to the door in their language (/en/demo/?state=expired) and forgets the demo the session still held as
+// live. Zero CSP violations on the hub's pages.
 //
 // A demo is waited for with no clock of its own (hub#1061): on a machine loaded far beyond its cores one took 15.3 s
 // with nothing broken and failed the 15 s the spec gave it. That clock held two things, each a fact now, however long it
@@ -141,7 +142,7 @@ test('a demo from the SaaS door: empty hub as «Demo», something made, ended no
 
   // The 410's link: the door forgets the demo (its expires_at has not passed) and says once that it ended.
   await back.click();
-  await page.waitForURL(`${DOOR}?state=expired`);
+  await page.waitForURL((url) => doorOutcome(url.href, DOOR) === 'expired');
   await doorSays(page, 'expired');
   await expect(page.getByTestId('demo-start')).toBeVisible();
   // Nothing on it offers the ended demo back, whatever draws the offer: a link, or a button that is not one.
