@@ -9,6 +9,7 @@ from live.outbox import record_event
 
 from apps.reports import events
 from apps.reports.models import Block, Report
+from apps.reports.opening import opening
 from apps.reports.queries import find_report, report_out
 from apps.reports.services.blocks import KEPT
 from apps.reports.schemas import (
@@ -40,13 +41,14 @@ def create_report(ctx: OperationContext, data: ReportCreateIn) -> dict:
     """A notebook, unsaved and its opener's; the one they had left unsaved goes, so each person has one at most."""
     me = acting_hub_user(ctx)
     Report.objects.filter(saved_at__isnull=True, created_by=me).delete()
+    start = opening(data)
     report = Report.objects.create(
         title=data.title.strip(),
         created_by=me,
-        sources=[source.model_dump() for source in data.sources],
-        period=data.period,
-        period_from=data.period_from,
-        period_to=data.period_to,
+        sources=start.sources,
+        period=start.period,
+        period_from=start.period_from,
+        period_to=start.period_to,
     )
     record_event(ctx, events.REPORT_CREATED, {"id": str(report.pk)})
     return report_out(report, me)
