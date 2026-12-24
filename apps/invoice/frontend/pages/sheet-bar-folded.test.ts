@@ -103,10 +103,12 @@ describe('the sheet of a quote whose bar folds its actions on a tablet', () => {
 });
 
 describe('the sheet of a manual invoice whose bar folds its actions on a tablet', () => {
-  it('has the total and «Issue invoice» at the foot, and «Save as template» in «⋮»', async () => {
+  it('has the total and «Issue invoice» at the foot, not in «⋮», and «Save as template» in «⋮»', async () => {
     const s = await setup(InvoiceSheetPage, '/invoice/invoices/new');
     expect(s.placed('invoice-sheet-issue')).toEqual(['foot']);
-    expect((await s.rows()).map((row) => row.id)).toEqual(expect.arrayContaining(['sheet-template', 'sheet-template-keep']));
+    const rows = (await s.rows()).map((row) => row.id);
+    expect(rows).toEqual(expect.arrayContaining(['sheet-template', 'sheet-template-keep']));
+    expect(rows).not.toContain('invoice-sheet-issue');
     expect(s.find('sheet-more').exists()).toBe(false);
   });
 });
