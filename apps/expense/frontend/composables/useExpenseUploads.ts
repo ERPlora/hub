@@ -1,10 +1,13 @@
-import { useCommand, type UseCommand } from '@erplora/ui/sdk';
+import { type LiveClient, useCommand, type UseCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toast } from '@erplora/ui/shell';
-import { computed, readonly, ref, watch, type Ref } from 'vue';
+import { computed, effectScope, type EffectScope, onScopeDispose, readonly, ref, watch, type Ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { uploadContent } from '../lib/uploadContent';
-import type { ExpenseRow } from '../operations/expense';
+import type { ExpenseRow, ExpenseStatuses } from '../operations/expense';
+
+/** The most the server is asked to follow at once (its own limit): the rest follow as the first ones end. */
+const FOLLOWED_AT_ONCE = 100;
 
 export interface UploadFailure {
   id: string;
@@ -20,6 +23,7 @@ export interface UploadLinks {
 
 interface UploadState {
   command: UseCommand<'expense.expense.upload'>;
+  client: LiveClient;
   source: Ref<readonly ExpenseRow[]>;
   links: UploadLinks;
   t: (key: string) => string;
@@ -30,6 +34,8 @@ interface UploadState {
   finished: Ref<string[]>;
   total: Ref<number>;
   queue: Promise<void>;
+  followed: Ref<string[]>;
+  following?: EffectScope;
 }
 
 /** One file on its way: its provisional row, and whether it was uploaded alone. */
@@ -54,21 +60,61 @@ function removeDraft(state: UploadState, id: string): void {
   state.actual.delete(id);
 }
 
-function syncBatch(state: UploadState, rows: readonly ExpenseRow[]): void {
-  for (const [temporary, id] of state.actual) {
-    const row = rows.find((candidate) => candidate.id === id);
-    if (!row) continue;
-    state.drafts.value = state.drafts.value.filter((candidate) => candidate.id !== temporary);
-    if (row.status !== 'reading' && !state.finished.value.includes(id)) {
-      state.finished.value.push(id);
-      state.actual.delete(temporary);
-    }
-  }
+/** An uploaded expense seen with `status`, or `null` once it no longer exists: past its reading, its provisional row
+ *  and its place in the progress go. */
+function settle(state: UploadState, [temporary, id]: [string, string], status: ExpenseRow['status'] | null): void {
+  state.drafts.value = state.drafts.value.filter((candidate) => candidate.id !== temporary);
+  if (status === 'reading') return;
+  if (!state.finished.value.includes(id)) state.finished.value.push(id);
+  state.actual.delete(temporary);
+}
+
+function endBatch(state: UploadState): void {
   if (state.tracked.value.length && state.tracked.value.every((id) => state.finished.value.includes(id))) {
     state.tracked.value = [];
     state.finished.value = [];
     state.total.value = 0;
   }
+}
+
+function syncBatch(state: UploadState, rows: readonly ExpenseRow[]): void {
+  for (const entry of state.actual) {
+    const row = rows.find((candidate) => candidate.id === entry[1]);
+    if (row) settle(state, entry, row.status);
+  }
+  endBatch(state);
+}
+
+/** What the server says of the files the list follows: each one read or discarded leaves the progress, whether the
+ *  list shows it or not (another period, other filters, or a review on top). */
+function heard(state: UploadState, rows: ExpenseStatuses['rows']): void {
+  for (const { id, status } of rows) {
+    if (status === 'reading') continue;
+    for (const entry of state.actual) if (entry[1] === id) settle(state, entry, status);
+  }
+  endBatch(state);
+}
+
+/** One live query for the files of the batch still being read, while there are any: never one per file, never tied
+ *  to what the list shows. */
+function follow(state: UploadState): void {
+  const reading = () => state.tracked.value.filter((id) => !state.finished.value.includes(id)).slice(0, FOLLOWED_AT_ONCE);
+  watch(() => reading().join(), () => {
+    const ids = reading();
+    if (!ids.length) {
+      state.following?.stop();
+      state.following = undefined;
+      return;
+    }
+    state.followed.value = ids;
+    if (state.following) return;
+    state.following = effectScope(true);
+    state.following.run(() => {
+      const live = useLive('expense.expense.statuses', () => ({ ids: state.followed.value }), { client: state.client });
+      watch(live.data, (data) => data && heard(state, data.rows));
+    });
+  });
+  onScopeDispose(() => state.following?.stop());
 }
 
 function existing(state: UploadState, id: string, job: UploadJob): void {
@@ -114,14 +160,16 @@ async function addFiles(state: UploadState, files: File[]): Promise<void> {
 export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, links: UploadLinks) {
   const { t } = useBaseI18n();
   const state: UploadState = {
-    command: useCommand('expense.expense.upload'), source, links, t, drafts: ref([]), failures: ref([]),
-    actual: new Map(), tracked: ref([]), finished: ref([]), total: ref(0), queue: Promise.resolve(),
+    command: useCommand('expense.expense.upload'), client: useLiveClient(), source, links, t, drafts: ref([]),
+    failures: ref([]), actual: new Map(), tracked: ref([]), finished: ref([]), total: ref(0), queue: Promise.resolve(),
+    followed: ref([]),
   };
   const progress = computed(() => {
     const remaining = state.tracked.value.filter((id) => !state.finished.value.includes(id));
     return remaining.length ? { done: Math.min(state.finished.value.length + 1, state.total.value), total: state.total.value } : null;
   });
   watch(source, (rows) => syncBatch(state, rows), { immediate: true });
+  follow(state);
   async function retry(failure: UploadFailure): Promise<void> {
     state.failures.value = state.failures.value.filter((candidate) => candidate.id !== failure.id);
     await addFiles(state, [failure.file]);

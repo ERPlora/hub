@@ -921,7 +921,7 @@ refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:d546d1ec3ca7 -->
+<!-- from WORKBOOK.md sha256:4b622f83d550 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -936,8 +936,9 @@ Steps:
    series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish, "Invoices" in
    English) and, left untouched, saving does not change it. Asked of the assistant, its card says the new format by the
    first number it gives.
-3. Look at "Next number": it is exactly the number the next document will carry, computed by the server
-   without using it up.
+3. Look at "Next number": it is exactly the number the next document will carry with what is written in the window,
+   computed by the server without using it up. It changes as soon as the prefix, the format or the next number
+   change, before saving; with something the series would refuse, it says "—".
 4. Tap "Save"; the window closes and the table updates.
 In: the chosen series and the changes.
 Out: the changed series; the numbers already issued do not change. An inactive series is no longer
@@ -1485,7 +1486,7 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:69595bee343c -->
+<!-- from WORKBOOK.md sha256:39bcb0191c91 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1496,6 +1497,9 @@ Steps:
    number. The format is chosen as a series' is, from the list that says the number it would give with the prefix,
    or written in "Other format", with the year and the sequence: the help under the field says how. The assistant's card
    says the format by the first number it gives, with the new prefix or the one they already have: "OF-2026-0001".
+3. In the window, "Next number" says the number the next quote will carry with the prefix and the format written,
+   computed by the server without using it up, before saving; with an empty prefix or a format that would be refused,
+   it says "—".
 In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them
@@ -1507,7 +1511,7 @@ already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
 
 ### INVOICE-F33 Download a quote in PDF
-<!-- from WORKBOOK.md sha256:19e06762df50 -->
+<!-- from WORKBOOK.md sha256:b66788b14fa2 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1521,12 +1525,13 @@ Steps:
 3. It is an A4 with the layout of an invoice's PDF, with the logo and the colour of its template or, without templates,
    the business's logo and the usual colour: on top, the logo and the business with the name, the address and the tax ID of its
    fiscal details (without them, the business's name); on the right, "Quote", its number, its date and "Valid until";
-   below, "Customer" with their name and "Attention of"; the blocks and the rows in the order of the sheet: the items
+   below, "Customer" with their name, "Attention of" and, if the quote is linked to a card that has them, their address
+   and their tax ID; the blocks and the rows in the order of the sheet: the items
    with their quantity, their price without tax, their rate and their amount, the sections with their subtotal and the
    notes; the breakdown by rate, the taxable base and the total; its footnote; and each annex on a new page. It carries
    no QR and says "Invoice" nowhere.
 4. It comes out in the language of whoever downloads it, and it is downloaded in any status.
-In: the quote, its rows, its blocks and the issuer.
+In: the quote, its rows, its blocks, its customer's card and the issuer.
 Out: the file; the quote does not change and the file is not kept in the Hub. While it is being made, the button is called
 "Preparing…".
 If it fails: a notice says "The PDF could not be downloaded" and why, and it can be pressed again. If the server cannot
@@ -1969,7 +1974,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:45d1067217bf -->
+<!-- from WORKBOOK.md sha256:b2af4f164127 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -2002,7 +2007,7 @@ invoice with its product (`product_id`) or its service (`service_id`) and its ta
 invoice of a sale also carries the service of each line, as it already carries its product. It does not take stock off,
 does not apply the prices of Price Lists and does not change the product or the service.
 If it fails: without Inventory or Services on, or without permission to see their products or their services, the button
-is not there and the sheet stays as now. If nothing matches, "No products or services with that name.". If the catalog
+is not there and the sheet stays as now. If nothing matches, "No matches". If the catalog
 does not answer, the search says "Could not load the options", with "Retry", and the item is still written by hand. A product or
 a service without a tax category does not come up: it is completed on its card. If the product or the service is later
 deleted or archived, the item stays in the quote and the invoice as it was saved.

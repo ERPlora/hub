@@ -900,8 +900,9 @@ Pasos:
    dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
    «Invoices» en inglés) y, si no se toca, guardar no lo cambia. Si se le pide al asistente, su tarjeta dice el formato
    nuevo por el primer número que da.
-3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
-   servidor sin gastarlo.
+3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento con lo que hay escrito en la
+   ventana, calculado por el servidor sin gastarlo. Cambia en cuanto cambias el prefijo, el formato o el siguiente
+   número, antes de guardar; con algo que la serie rechazaría, dice «—».
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
 Entra: la serie elegida y los cambios.
 Sale: la serie cambiada; los números ya emitidos no cambian. Una serie inactiva deja de ofrecerse (y se
@@ -1440,6 +1441,9 @@ Pasos:
    formato se elige como el de una serie, de la lista que dice el número que saldría con el prefijo, o se escribe en
    «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo. La tarjeta del asistente dice el formato
    por el primer número que da, con el prefijo nuevo o el que ya tienen: «OF-2026-0001».
+3. En la ventana, «Siguiente número» dice el número que llevará el próximo presupuesto con el prefijo y el formato
+   escritos, calculado por el servidor sin gastarlo, antes de guardar; con un prefijo vacío o un formato que se
+   rechazaría, dice «—».
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
@@ -1464,12 +1468,13 @@ Pasos:
 3. Es un A4 con el diseño del PDF de una factura, con el logo y el color de su modelo o, sin modelos, el logo del negocio y
    el color de siempre: arriba, el logo y el negocio con el nombre, la dirección y el NIF de sus datos
    fiscales (sin ellos, el nombre del negocio); a la derecha, «Presupuesto», su número, su fecha y «Válido hasta»; debajo,
-   «Cliente» con su nombre y «A la atención de»; los bloques y las filas en el orden de la hoja: las partidas con su
+   «Cliente» con su nombre, «A la atención de» y, si el presupuesto está enlazado a una ficha que los tiene, su dirección
+   y su NIF; los bloques y las filas en el orden de la hoja: las partidas con su
    cantidad, su precio sin impuesto, su tipo y su importe, las secciones con su subtotal y las notas; el desglose por
    tipo, la base imponible y el total; su nota al pie; y cada anexo en una página nueva. No lleva QR ni dice «Factura» en
    ningún sitio.
 4. Sale en el idioma de quien lo descarga, y se descarga en cualquier estado.
-Entra: el presupuesto, sus filas, sus bloques y el emisor.
+Entra: el presupuesto, sus filas, sus bloques, la ficha de su cliente y el emisor.
 Sale: el fichero; el presupuesto no cambia y el fichero no se guarda en el Hub. Mientras se hace, el botón se llama
 «Preparando…».
 Si falla: un aviso dice «No se ha podido descargar el PDF» y por qué, y se puede volver a pulsar. Si el servidor no puede
@@ -1929,7 +1934,7 @@ la factura con su producto (`product_id`) o su servicio (`service_id`) y su cate
 factura que sale de una venta lleva también el servicio de cada línea, como ya lleva su producto. No descuenta
 existencias, no aplica los precios de Tarifas y no cambia el producto ni el servicio.
 Si falla: sin Inventario ni Servicios encendidas, o sin permiso para ver sus productos ni sus servicios, el botón no sale y
-la hoja queda como ahora. Si nada coincide, «No hay productos ni servicios con ese nombre.». Si el catálogo no contesta,
+la hoja queda como ahora. Si nada coincide, «Sin coincidencias». Si el catálogo no contesta,
 el buscador dice «No se han podido cargar las opciones», con «Reintentar», y la partida se sigue escribiendo a mano. Un producto o un
 servicio sin categoría fiscal no sale: se completa en su ficha. Si después se borra o se archiva el producto o el
 servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.
