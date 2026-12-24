@@ -1,7 +1,7 @@
 // What the new order's screen sends (SALES_ORDER-F02, F05, F06, F10, F12): it saves the order on screen (a new one, or
 // the pending one being changed), delivers and invoices it in one step, takes a pending order to change it or an order
-// to repeat it, and prices the lines on screen again when another customer is chosen. A refusal keeps the order on
-// screen and says why.
+// to repeat it, and prices the lines on screen again for their boxes when another customer is chosen or the boxes
+// change, as a volume price depends on them. A refusal keeps the order on screen and says why.
 import type { FormModalError } from '@erplora/ui/components';
 import { ApiError, type LiveClient, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { ref, shallowRef, watch } from 'vue';
@@ -47,8 +47,8 @@ function orderLoaders(client: LiveClient, draft: OrderDraft, reprice: () => Prom
   return { change, repeat };
 }
 
-/** The lines on screen priced again for the customer chosen instead, or a pending order's for today, as the order will be
- *  saved; only the answer for the last customer chosen counts. */
+/** The lines on screen priced again for their boxes, for the customer chosen instead, or a pending order's for today, as
+ *  the order will be saved; only the answer to the last question counts. */
 function linePrices(client: LiveClient, draft: OrderDraft) {
   const pricing = ref<'ready' | 'loading' | 'error'>('ready');
   const pricingFailure = ref<string | null>(null);
@@ -57,15 +57,19 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
   async function reprice(): Promise<void> {
     const mine = ++asked;
     const customer = draft.customer.value;
-    const productIds = draft.items.value.map((item) => item.productId);
+    const lines = draft.items.value;
     pricingFailure.value = null;
-    if (!customer || productIds.length === 0) {
+    if (!customer || lines.length === 0) {
       pricing.value = 'ready';
       return;
     }
     pricing.value = 'loading';
     try {
-      const found = await client.api.call('sales_order.order.prices', { customer_id: customer.id, product_ids: productIds });
+      const found = await client.api.call('sales_order.order.prices', {
+        customer_id: customer.id,
+        product_ids: lines.map((item) => item.productId),
+        boxes: lines.map((item) => item.boxes),
+      });
       if (mine !== asked) return;
       draft.reprice(found.rows);
       pricing.value = 'ready';
@@ -76,6 +80,7 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
     }
   }
 
+  watch(draft.boxEdits, () => void reprice());
   return { pricing, pricingFailure, reprice };
 }
 

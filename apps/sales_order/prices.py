@@ -1,7 +1,8 @@
 """What a customer pays for each product, without VAT: the price Price lists resolves for them (their group's price
-list, else the catalog's), with the VAT Taxes says for the product's category taken out when that price carries it.
-A product sold by weight (a unit of weight and a price by weight, INVENTORY-F26) is priced per kilo; any other, per box,
-which is one of its unit. Both apps are asked by their operations, with the permissions of whoever asks."""
+list, else the catalog's) for the boxes ordered, so a volume price applies from the quantity it starts at, with the VAT
+Taxes says for the product's category taken out when that price carries it. A product sold by weight (a unit of weight
+and a price by weight, INVENTORY-F26) is priced per kilo, its boxes counted by their weight; any other, per box, which
+is one of its unit. Both apps are asked by their operations, with the permissions of whoever asks."""
 
 from dataclasses import dataclass
 from decimal import Decimal
@@ -10,7 +11,7 @@ from uuid import UUID
 from live.context import OperationContext
 from live.errors import OperationError
 
-from apps.sales_order.totals import KILO_IN
+from apps.sales_order.totals import KILO_IN, half_up
 from base.operations import call, prices_carry_tax
 
 
@@ -30,6 +31,18 @@ def weighed(product) -> bool:
     return product.unit in KILO_IN and product.pricing_unit in KILO_IN
 
 
+def priced_quantity(product) -> Decimal:
+    """What the price of ``product`` is for, in its unit: a box, or a kilo of one sold by weight."""
+    return KILO_IN[product.unit] if weighed(product) else Decimal(1)
+
+
+def ordered_quantity(product, boxes: int) -> Decimal:
+    """``boxes`` of ``product`` in its unit: the boxes, or their kilos by the weight of a box (a kilo without one)."""
+    if not weighed(product):
+        return Decimal(boxes)
+    return boxes * (product.box_weight or Decimal(1)) * KILO_IN[product.unit]
+
+
 class Pricer:
     """Prices products for one customer; whether the business's prices carry the tax is read once."""
 
@@ -43,27 +56,18 @@ class Pricer:
         as it could not be invoiced either."""
         return [found for product in products if (found := self.price(product)) is not None]
 
-    def price(self, product) -> Priced | None:
+    def price(self, product, boxes: int = 1) -> Priced | None:
+        """The price of a box (or a kilo) of ``product`` when ``boxes`` of it are ordered."""
         # Inventory's own flag: no tax category, or one Taxes deactivated, is not sold, as at the till.
         if product.needs_tax_setup or not product.tax_category_key:
             return None
-        quantity = KILO_IN[product.unit] if weighed(product) else Decimal(1)
         try:
-            resolved = call(
-                self.ctx,
-                "pricing.price.resolve",
-                {
-                    "product_id": str(product.id),
-                    "customer_id": str(self.customer_id),
-                    "quantity": str(quantity),
-                    "tax_included": False,
-                },
-            )
+            resolved, amount = self.resolved(product, boxes)
             carries = resolved.tax_included if resolved.tax_included is not None else self.business_carries()
             figures = call(
                 self.ctx,
                 "tax.rate.calculate",
-                {"amount": resolved.line_amount, "tax_category_key": product.tax_category_key, "tax_included": carries},
+                {"amount": amount, "tax_category_key": product.tax_category_key, "tax_included": carries},
             )
         except OperationError:
             return None
@@ -73,6 +77,32 @@ class Pricer:
             tax_rate=figures.tax_rate_pct,
             tax_category_key=product.tax_category_key,
             price_list=resolved.price_list_name,
+        )
+
+    def resolved(self, product, boxes: int):
+        """Price lists' answer for ``boxes`` of ``product`` and what one box (or kilo) comes to at its price: the
+        amount Price lists gives for one, unless the boxes reach another price (a volume price), whose amount for
+        all of them is shared out among them."""
+        one = priced_quantity(product)
+        single = self.resolve(product, one)
+        quantity = ordered_quantity(product, boxes)
+        if quantity == one:
+            return single, single.line_amount
+        reached = self.resolve(product, quantity)
+        if (reached.unit_price, reached.price_list_id) == (single.unit_price, single.price_list_id):
+            return single, single.line_amount
+        return reached, half_up(reached.line_amount * one / quantity)
+
+    def resolve(self, product, quantity: Decimal):
+        return call(
+            self.ctx,
+            "pricing.price.resolve",
+            {
+                "product_id": str(product.id),
+                "customer_id": str(self.customer_id),
+                "quantity": str(quantity),
+                "tax_included": False,
+            },
         )
 
     def business_carries(self) -> bool:

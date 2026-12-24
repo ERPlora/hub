@@ -66,13 +66,16 @@ def _row(product, priced: Priced, last: int | None) -> dict:
     }
 
 
-def _priced_rows(ctx: OperationContext, customer_id: UUID, products: list) -> tuple[list[dict], str | None]:
-    """The rows of ``products`` that can be priced for the customer, and the price list that priced any of them."""
+def _priced_rows(
+    ctx: OperationContext, customer_id: UUID, products: list, boxes: dict[UUID, int] | None = None
+) -> tuple[list[dict], str | None]:
+    """The rows of ``products`` that can be priced for the customer, each for its ``boxes`` (one without them), and
+    the price list that priced any of them."""
     pricer = Pricer(ctx, customer_id)
     last = _last_boxes(customer_id, [product.id for product in products])
     rows, price_list = [], None
     for product in products:
-        priced = pricer.price(product)
+        priced = pricer.price(product, (boxes or {}).get(product.id, 1))
         if priced is None:
             continue
         price_list = price_list or priced.price_list
@@ -148,7 +151,8 @@ def usual(ctx: OperationContext, params: UsualIn) -> dict:
     ai=INTERNAL,
 )
 def prices(ctx: OperationContext, params: PricesIn) -> dict:
-    """The products of an order taken for another customer, priced again for this one as the catalog prices them."""
+    """The products of the order on screen priced again for its boxes, for this customer or the one chosen instead, as
+    the catalog prices them."""
     products = [product for product_id in params.product_ids if (product := _on_sale(ctx, product_id))]
-    rows, _price_list = _priced_rows(ctx, params.customer_id, products)
+    rows, _price_list = _priced_rows(ctx, params.customer_id, products, dict(zip(params.product_ids, params.boxes, strict=True)))
     return {"rows": rows}

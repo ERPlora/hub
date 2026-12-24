@@ -5,6 +5,9 @@ import { type Answers, COLA, customerRow, flush, lineOut, LOIN, mountSalesOrder,
 import { useOrderDraft } from './useOrderDraft';
 import { useTakeOrder } from './useTakeOrder';
 
+/** What the lines are priced at once their boxes are put down. */
+const PRICES: Answers = { '/api/sales_order/prices': [200, { rows: [productRow(), LOIN] }] };
+
 async function setup(answers: Answers = {}) {
   let draft!: ReturnType<typeof useOrderDraft>;
   let take!: ReturnType<typeof useTakeOrder>;
@@ -22,10 +25,11 @@ async function setup(answers: Answers = {}) {
 
 describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
   it('saves a new order and starts again with another customer', async () => {
-    const s = await setup({ '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] });
+    const s = await setup({ '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })], ...PRICES });
     s.draft().customer.value = customerRow();
     s.draft().setBoxes(productRow(), 10);
     s.draft().setDiscount('p1', '5');
+    await flush();
 
     expect(await s.take().save()).toBe('P-2026-0143');
     expect(s.sent().at(-1)?.body).toEqual({
@@ -50,10 +54,11 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
   });
 
   it('delivers and invoices the order on screen in one step, with its kilos and how it is paid', async () => {
-    const s = await setup({ '/api/sales_order/orders/deliver': [200, orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000871' })] });
+    const s = await setup({ '/api/sales_order/orders/deliver': [200, orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000871' })], ...PRICES });
     s.draft().customer.value = customerRow();
     s.draft().setBoxes(LOIN, 2);
     s.draft().setKilos('p17', '10,35');
+    await flush();
 
     expect(await s.take().deliver({ payment: 'credit', days: 30 })).toBe('FACT-2026-000871');
     expect(s.sent().at(-1)?.body).toEqual({
@@ -126,6 +131,20 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect([s.take().pricing.value, s.draft().items.value[0].price]).toEqual(['ready', 1680]);
   });
 
+  it('prices the lines again for their boxes when the boxes change, at the volume price they reach', async () => {
+    const s = await setup({ '/api/sales_order/prices': [200, { rows: [productRow({ price: 1490 })] }] });
+    s.draft().customer.value = customerRow();
+    s.draft().setBoxes(productRow(), 12);
+    await flush();
+
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/prices')).toMatchObject([{ query: { customer_id: 'c1', product_ids: 'p1', boxes: '12' } }]);
+    expect([s.take().pricing.value, s.draft().items.value[0].price]).toEqual(['ready', 1490]);
+
+    s.draft().setLineBoxes('p1', 9);
+    await flush();
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/prices').at(-1)).toMatchObject({ query: { boxes: '9' } });
+  });
+
   it('says when the lines could not be priced for the customer chosen instead, until they are', async () => {
     const s = await setup({ '/api/sales_order/prices': [500, { error: { code: 'server_error', message: 'Inténtalo de nuevo.' } }] });
     s.draft().customer.value = customerRow({ id: 'c2' });
@@ -149,12 +168,14 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
   ])('keeps the prices of the last customer chosen when the %s for the one before comes later', async (_said, before) => {
     let late!: (answer: Response) => void;
     const answers = [
+      () => Promise.resolve(Response.json({ rows: [productRow()] })),
       () => new Promise<Response>((resolve) => (late = resolve)),
       () => Promise.resolve(Response.json({ rows: [productRow({ price: 1680 })] })),
     ];
     const s = await setup({ '/api/sales_order/prices': () => answers.shift()!() });
     s.draft().customer.value = customerRow({ id: 'c2' });
     s.draft().setBoxes(productRow(), 10);
+    await flush();
     const first = s.take().reprice();
     s.draft().customer.value = customerRow({ id: 'c3' });
     await s.take().reprice();
