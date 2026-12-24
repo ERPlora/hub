@@ -1,7 +1,7 @@
 // flow: TIP-F07, TIP-F14, TIP-F13 — the employee clocks in and serves a check that leaves her a tip by card, and the owner
 // pays her part of it another way. In Tips → My tips she sees what was paid to her and what is still owed to her, and
 // before clocking out she declares the cash she received in hand, then declares again to correct it from a phone, where
-// «Declare shift tips» is a row of the bar's «⋮» with its «+» and its words (it was a «+» alone there): the last one
+// «Declare shift tips» is a row of the bar's «⋮» with its icon and its words (it was an icon alone there): the last one
 // counts. A negative amount declared first is said under the field and goes as soon as she writes a good one, before
 // declaring again. In Tips → Report → «To pay» the owner sees her line with what was paid and what is pending, and exports it.
 // Each screen seen at a phone, an Android tablet and a desk. What this file makes is deleted after it, and the drawer
@@ -28,7 +28,7 @@ let served: ServedCheck;
 
 const DECLARE_SHIFT_TIPS = /^(Declare shift tips|Declarar propinas del turno)$/;
 
-/** «Declare shift tips» opened from the bar's «⋮» of a phone: a row that reads its words beside its «+». */
+/** «Declare shift tips» opened from the bar's «⋮» of a phone: a row that reads its words beside its icon. */
 async function openedFromThePhoneMenu(page: Page): Promise<void> {
   await page.setViewportSize({ width: 375, height: 667 });
   await topbarMore(page).click();
