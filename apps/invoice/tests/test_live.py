@@ -92,6 +92,7 @@ def test_each_query_and_its_events():
         "invoice.invoice.line_defaults": TAX_RULES,
         "invoice.series.list": SERIES,
         "invoice.series.peek_next": SERIES,
+        "invoice.series.preview": SERIES,
         "invoice.numbering.status": SERIES,
         "invoice.numbering.gaps": ["invoice.invoice.issued"],
         "invoice.numbering.allocations": ["invoice.invoice.issued"],
@@ -100,6 +101,7 @@ def test_each_query_and_its_events():
         "invoice.quote.get": [*QUOTES, "invoice.invoice.rectified", *TEMPLATE_KEPT],
         "invoice.quote_email.list": QUOTE_EMAILS,
         "invoice.quote_numbering.get": ["invoice.quote.created", "invoice.quote_numbering.updated"],
+        "invoice.quote_numbering.preview": ["invoice.quote.created", "invoice.quote_numbering.updated"],
         "invoice.template.list": TEMPLATES,
         "invoice.template.get": TEMPLATES,
     }
@@ -142,6 +144,7 @@ def test_issuing_re_runs_the_lists_the_series_and_the_book_but_not_the_issuer():
         "invoice.quote.list",
         "invoice.quote.get",
         "invoice.quote_numbering.get",
+        "invoice.quote_numbering.preview",
         "invoice.template.list",
         "invoice.template.get",
     }
@@ -151,10 +154,11 @@ def test_a_quote_re_runs_the_quotes_and_a_new_one_their_next_number():
     def affected(event: str) -> set[str]:
         return {name for name in live_registry.affected([event]) if name.startswith("invoice.")}
 
-    assert affected(events.QUOTE_CREATED) == {"invoice.quote.list", "invoice.quote.get", "invoice.quote_numbering.get"}
+    numbering = {"invoice.quote_numbering.get", "invoice.quote_numbering.preview"}
+    assert affected(events.QUOTE_CREATED) == {"invoice.quote.list", "invoice.quote.get", *numbering}
     for event in (events.QUOTE_UPDATED, events.QUOTE_ACCEPTED, events.QUOTE_REJECTED, events.QUOTE_SENT):
         assert affected(event) == {"invoice.quote.list", "invoice.quote.get"}, event
-    assert affected(events.QUOTE_NUMBERING_UPDATED) == {"invoice.quote_numbering.get"}
+    assert affected(events.QUOTE_NUMBERING_UPDATED) == numbering
 
 
 def test_paying_re_runs_only_what_shows_a_document():

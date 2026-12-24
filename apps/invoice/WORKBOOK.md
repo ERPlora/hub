@@ -899,8 +899,9 @@ Pasos:
    dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
    «Invoices» en inglés) y, si no se toca, guardar no lo cambia. Si se le pide al asistente, su tarjeta dice el formato
    nuevo por el primer número que da.
-3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
-   servidor sin gastarlo.
+3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento con lo que hay escrito en la
+   ventana, calculado por el servidor sin gastarlo. Cambia en cuanto cambias el prefijo, el formato o el siguiente
+   número, antes de guardar; con algo que la serie rechazaría, dice «—».
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
 Entra: la serie elegida y los cambios.
 Sale: la serie cambiada; los números ya emitidos no cambian. Una serie inactiva deja de ofrecerse (y se
@@ -1439,6 +1440,9 @@ Pasos:
    formato se elige como el de una serie, de la lista que dice el número que saldría con el prefijo, o se escribe en
    «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo. La tarjeta del asistente dice el formato
    por el primer número que da, con el prefijo nuevo o el que ya tienen: «OF-2026-0001».
+3. En la ventana, «Siguiente número» dice el número que llevará el próximo presupuesto con el prefijo y el formato
+   escritos, calculado por el servidor sin gastarlo, antes de guardar; con un prefijo vacío o un formato que se
+   rechazaría, dice «—».
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
