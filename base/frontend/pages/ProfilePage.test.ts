@@ -220,8 +220,24 @@ describe('ProfilePage — preferences', () => {
       const error = wrapper.get('[data-testid="profile-prefs-error"]');
       expect(error.get('.heading').text()).toBe('No se pudieron guardar tus preferencias');
       expect(error.text()).toContain('The server is not answering.');
+      expect(error.get('.box').attributes('role'), 'a screen reader says it at once').toBe('alert');
       await ionValue(wrapper.get('[data-testid="profile-scale"]').element, 80);
       expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(false);
+    });
+
+    it('of two changes in a row, the refused one goes back and says so, and the other one stays', async () => {
+      const { wrapper, calls } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light', palette: 'ocean' }, (url, body) =>
+        (body && 'theme_mode' in body ? refuse : ok)(url, body),
+      );
+      const mode = wrapper.get('[data-testid="profile-mode"]').element;
+      mode.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'dark' } }));
+      await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
+      await flush();
+      expect(calls('/api/me/preferences')).toEqual([{ theme_mode: 'dark' }, { palette: 'forest' }]);
+      expect(shownValue(wrapper.get('[data-testid="profile-mode"]').element)).toBe('light');
+      expect(wrapper.get('[data-testid="profile-palette-forest"]').attributes('aria-checked')).toBe('true');
+      expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('light', 'forest');
+      expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(true);
     });
   });
 

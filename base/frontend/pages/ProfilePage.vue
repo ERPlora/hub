@@ -453,6 +453,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <InlineFeedback
             v-if="prefsError"
             tone="danger"
+            role="alert"
             data-testid="profile-prefs-error"
             :heading="prefsError.heading"
           >
