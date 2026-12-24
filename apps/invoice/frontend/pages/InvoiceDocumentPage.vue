@@ -5,9 +5,9 @@
 // they apply and for whoever may, «Mark as paid», «Rectify» and «Full invoice». Above the A4, only what it does not
 // say: its status, the warning of a full invoice without the customer's tax ID, why the last email did not leave, a
 // refusal, its VeriFactu receipt (VERIFACTU-F19, asked for by name: Invoicing does not require VeriFactu), the
-// documents it is linked with (each opens), when it was paid and its emails. With VeriFactu on, the A4 waits for its
-// record so that it carries its QR, and is framed again once the record arrives; a record it cannot read shows no A4
-// and prints nothing.
+// documents it is linked with (each opens for whoever may open it), when it was paid and its emails. With VeriFactu
+// on, the A4 waits for its record so that it carries its QR, and is framed again once the record arrives; a record it
+// cannot read shows no A4 and prints nothing.
 // It follows `invoice.invoice.get` live.
 import { CopyLinkButton, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';

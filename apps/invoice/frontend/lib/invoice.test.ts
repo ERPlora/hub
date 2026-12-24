@@ -128,7 +128,7 @@ describe('documentNote', () => {
 });
 
 describe('linkedFacts', () => {
-  const LINK = { invoice_type: 'F1', status: 'issued', issue_date: '2026-10-14', total_amount: 1210 } as const;
+  const LINK = { invoice_type: 'F1', status: 'issued', issue_date: '2026-10-14', total_amount: 1210, can_open: true } as const;
   const doc = (over: Partial<InvoiceOut>) =>
     ({ quote: null, rectifies: null, substitutes: null, substituted_by: null, rectifications: [], paid_at: null, ...over }) as InvoiceOut;
 
@@ -139,7 +139,7 @@ describe('linkedFacts', () => {
   it('names each linked document as a link to its own page, in this order, and when it was paid', () => {
     const facts = linkedFacts(
       doc({
-        quote: { id: 'q1', number: 'PRE-1' },
+        quote: { id: 'q1', number: 'PRE-1', can_open: true },
         rectifies: { ...LINK, id: 'o1', number: 'F-1' },
         substitutes: { ...LINK, id: 't1', number: 'T-1' },
         substituted_by: { ...LINK, id: 'f3', number: 'F-3' },
@@ -159,5 +159,23 @@ describe('linkedFacts', () => {
       ['paid-at', 'invoice.detail.fields.paidAt', undefined],
     ]);
     expect(plain(String(facts[5].value))).toMatch(/^Oct 14, 2026/);
+  });
+
+  it('names a document whoever looks may not open without a page to go to', () => {
+    const facts = linkedFacts(
+      doc({
+        quote: { id: 'q1', number: 'PRE-1', can_open: false },
+        rectifies: { ...LINK, id: 'o1', number: 'F-1', can_open: false },
+        rectifications: [{ ...LINK, id: 'r1', number: 'R-1', can_open: false }, { ...LINK, id: 'r2', number: 'R-2' }],
+      }),
+      t,
+      'en',
+    );
+
+    expect(facts.map(({ links }) => links?.map((link) => [link.number, link.to]))).toEqual([
+      [['PRE-1', undefined]],
+      [['F-1', undefined]],
+      [['R-1', undefined], ['R-2', '/invoice/invoices/r2']],
+    ]);
   });
 });

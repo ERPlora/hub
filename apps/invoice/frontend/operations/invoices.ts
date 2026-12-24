@@ -84,9 +84,7 @@ export interface InvoiceLineOut {
   subtotal: number | null;
 }
 
-export interface InvoiceLinkOut {
-  id: string;
-  number: string;
+export interface InvoiceLinkOut extends DocumentLinkOut {
   invoice_type: InvoiceType;
   status: InvoiceStatus;
   issue_date: string;

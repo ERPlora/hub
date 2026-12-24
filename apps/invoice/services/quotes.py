@@ -171,7 +171,7 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
     _write_lines(quote, _lines(quote, data.lines))
     quote.save(update_fields=["base_amount", "tax_amount", "total_amount"])
     record_event(ctx, events.QUOTE_CREATED, {"quote_id": str(quote.id), "number": number, "total": quote.total_amount})
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)
 
 
 def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[str]:
@@ -246,7 +246,7 @@ def update_quote(ctx: OperationContext, data: QuoteUpdateIn) -> dict:
         record_event(
             ctx, events.QUOTE_UPDATED, {"quote_id": str(quote.id), "number": quote.number, "fields": sorted(changed)}
         )
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)
 
 
 def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: str) -> dict:
@@ -257,7 +257,7 @@ def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: st
     quote.updated_by = actor(ctx)
     quote.save(update_fields=["status", "decided_at", "decided_by", "updated_by", "updated_at"])
     record_event(ctx, event, {"quote_id": str(quote.id), "number": quote.number})
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)
 
 
 @operation(
@@ -357,4 +357,4 @@ def mark_quote_sent(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
     quote = find_quote(data.quote_id, data.number, lock=True)
     if not mark_draft_sent(ctx, quote):
         raise Conflict(str(NOT_DRAFT), code="invoice.quote_not_draft")
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)

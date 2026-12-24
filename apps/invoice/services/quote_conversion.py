@@ -184,4 +184,4 @@ def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
         events.QUOTE_INVOICED,
         {"quote_id": str(quote.id), "number": quote.number, "invoice_id": str(invoice.id), "invoice_number": invoice.number},
     )
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)
