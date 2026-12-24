@@ -41,10 +41,10 @@ async function withoutConnection(context: BrowserContext, touch: () => Promise<v
 }
 
 async function capturedAtEachSize(page: Page, name: string, target: Locator): Promise<void> {
-  for (const { label, width, height } of FLEET_SIZES) {
+  for (const { width, height } of FLEET_SIZES) {
     await page.setViewportSize({ width, height });
     if (await target.isVisible()) await scrolledTo(target);
-    await capture(page, `${name}-${label}`);
+    await capture(page, `${name}-${width}x${height}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 }
