@@ -10,6 +10,8 @@ left into emails of the mailbox, where their copy went, with nothing left to han
 going back brings them again as 0007 left them, each with its default in the database. 0010 lets a conversation
 hold scheduled emails beside its one reply, and back keeps every one of them as a draft. 0011 gives an email and a draft
 their Bcc, and a draft the email it forwards with the files of it that go; the code of before keeps writing meanwhile.
+0012 keeps a scheduled email whose email is with its server until the server answers, and back drops what waits for
+that answer, as the code of before dropped it once its email was in the sending queue.
 
 They run on a business's own database, cloned from the template for each test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -334,3 +336,25 @@ def test_0011_gives_bcc_and_forwards_that_the_code_of_before_writes_around_and_g
     assert not {"bcc"} & columns(database, "email_inbox_message")
     assert not {"bcc", "forward", "forward_of_id", "forward_files", "reply_all"} & columns(database, "email_inbox_draft")
     assert migrate(database, FORWARDS).get_model(APP, "Draft").objects.using(using).count() == 2
+
+
+HANDED = [(APP, "0012_draft_handed")]
+
+
+def test_0012_goes_back_dropping_what_waits_for_its_servers_answer(database):
+    new = migrate(database, HANDED)
+    using = database.alias
+    account = new.get_model(APP, "Account").objects.using(using).create(
+        address="citas@salon.example", password_token="sealed", **SERVERS
+    )
+    drafts = new.get_model(APP, "Draft").objects.using(using)
+    for status in ("handed", "scheduled", "failed"):
+        drafts.create(account=account, status=status, send_at="2026-12-24T08:00Z", send_key=uuid.uuid4())
+
+    old = migrate(database, FORWARDS)
+
+    assert sorted(old.get_model(APP, "Draft").objects.using(using).values_list("status", flat=True)) == [
+        "failed",
+        "scheduled",
+    ]
+    assert migrate(database, HANDED).get_model(APP, "Draft").objects.using(using).count() == 2
