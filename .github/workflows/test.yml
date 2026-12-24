@@ -10,8 +10,8 @@ name: test
 # waits for them all: called as the job `test`, its check is "test / test", the one main and pre require.
 # Every job but python, smoke and screens asks for ubuntu-latest, a label GitHub's machines and ERPlora's self-hosted
 # runners both carry: whichever is free first takes it, and without the self-hosted runners everything runs on GitHub's.
-# python asks for the big self-hosted runners in the merge queue and for GitHub's machines everywhere else
-# (tests/test_ci_runners.py).
+# python, smoke and screens ask for the machine select names: the big self-hosted runners on a working branch and in the
+# merge queue, GitHub's machines before main and pre deploy (tests/test_ci_runners.py).
 
 on:
   workflow_call:
@@ -42,6 +42,11 @@ jobs:
   # And whether frontend, vitest and smoke run: not on a branch that changes only the server's own files, which the frontend
   # never reads; the merge queue, main and pre give no base, so they run them. And the groups of apps whose screens the text
   # walk measures (scripts/affected_screens.py): none without a base.
+  # And the machine of the heavy jobs (pytest's shards, the smoke and the text walk), one JSON value they all read: the
+  # big self-hosted runners for a working branch and for the merge queue, as GitHub's 20 jobs at a time, shared by the
+  # whole organization, kept them waiting for hours; GitHub's for the tests main and pre run before they deploy, so what
+  # reaches production never depends on rented servers. The repository variable BIG_RUNNERS set to off sends them all
+  # back to GitHub's machines, and BRANCH_BIG_RUNNERS set to off only the branches', leaving the big runners to the queue.
   select:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -52,6 +57,7 @@ jobs:
       shards: ${{ steps.affected.outputs.shards }}
       frontend: ${{ steps.affected.outputs.frontend }}
       screens: ${{ steps.screens.outputs.screens }}
+      heavy-runner: ${{ vars.BIG_RUNNERS != 'off' && (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref_name != 'main' && github.ref_name != 'pre' && vars.BRANCH_BIG_RUNNERS != 'off')) && '["self-hosted", "erplora-big"]' || '"ubuntu-24.04"' }}
     steps:
       # The whole history, origin/main included: the branch is compared with where it left it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,13 +83,8 @@ jobs:
   # needs them all.
   python:
     needs: [select]
-    # A shard reaches 10 GB, more than a small self-hosted runner gives a job. The merge queue's shards ask for the big
-    # self-hosted runners, which only they ask for: landing goes one entry after another, and its shards no longer wait
-    # behind every branch's for one of GitHub's 20 jobs at a time. Every other run's shards stay on GitHub's machines.
-    # Without a big runner free the merge queue's wait; the repository variable BIG_RUNNERS set to off sends them back
-    # to GitHub's machines. The variable QUEUE_GITHUB_SHARDS sends the first of them to GitHub's machines (none when
-    # unset): GitHub starts a run's queued jobs one after another, so a shard there only pays off while its queue is short.
-    runs-on: ${{ github.event_name == 'merge_group' && vars.BIG_RUNNERS != 'off' && strategy.job-index >= fromJSON(vars.QUEUE_GITHUB_SHARDS || '0') && fromJSON('["self-hosted", "erplora-big"]') || 'ubuntu-24.04' }}
+    # A shard reaches 10 GB, more than a small self-hosted runner gives a job: select names its machine.
+    runs-on: ${{ fromJSON(needs.select.outputs.heavy-runner) }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -303,10 +304,9 @@ jobs:
   smoke:
     needs: [select]
     if: ${{ needs.select.outputs.frontend == 'true' }}
-    # Its cap was measured on GitHub's machines, and a self-hosted runner shared with other work overruns it. The merge
-    # queue's asks for a big self-hosted runner, as its pytest shards: with GitHub's 20 jobs full of every branch's, the
-    # one job of an entry left there kept the whole entry waiting. BIG_RUNNERS set to off sends it back with them.
-    runs-on: ${{ github.event_name == 'merge_group' && vars.BIG_RUNNERS != 'off' && fromJSON('["self-hosted", "erplora-big"]') || 'ubuntu-24.04' }}
+    # Its cap was measured on GitHub's machines, and a self-hosted runner shared with other work overruns it: it runs
+    # where pytest's shards do, select's choice, a big self-hosted runner apart from the fleet or one of GitHub's.
+    runs-on: ${{ fromJSON(needs.select.outputs.heavy-runner) }}
     # Measured from 14 min 12 s to 16 min 34 s a run, the stack included: twice the slowest, as GitHub's runners vary
     # that much on the same commit. A spec that enters measures it again.
     timeout-minutes: 34
@@ -377,8 +377,8 @@ jobs:
   screens:
     needs: [select]
     if: ${{ needs.select.outputs.screens != '[]' }}
-    # Only on GitHub's machines, like the smoke: its cap was measured there.
-    runs-on: ubuntu-24.04
+    # Its cap was measured on GitHub's machines, like the smoke's, and it runs where the smoke does.
+    runs-on: ${{ fromJSON(needs.select.outputs.heavy-runner) }}
     timeout-minutes: 34
     strategy:
       fail-fast: false

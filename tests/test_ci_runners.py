@@ -1,12 +1,12 @@
 """The machines the Hub's workflows run on.
 
 The test jobs ask for ubuntu-latest, a label that GitHub's machines and ERPlora's self-hosted runners both carry, so
-whichever is free first takes the job: with the self-hosted runners stopped, everything runs on GitHub's. pytest's shards
-reach 10 GB, more than a small self-hosted runner gives a job: the merge queue's shards ask for the big self-hosted
-runners, which carry a label of their own, but for the first QUEUE_GITHUB_SHARDS of them, and so does the merge queue's
-browser smoke. Every other run's shards and smoke, and the text walk, ask for ubuntu-24.04 with the jobs that deploy,
-roll back or run the nightly. No self-hosted runner carries it (nor BUILD_RUNNER's label), so those only run on GitHub's
-machines."""
+whichever is free first takes the job: with the self-hosted runners stopped, everything runs on GitHub's. The heavy
+ones, pytest's shards (they reach 10 GB, more than a small self-hosted runner gives a job), the browser smoke and the
+text walk, ask for the machine select names: the big self-hosted runners, which carry a label of their own, for a
+working branch and for the merge queue, and ubuntu-24.04 for the tests main and pre run before they deploy, or when a
+repository variable sends them back. ubuntu-24.04 is also what the jobs that deploy, roll back or run the nightly ask
+for: no self-hosted runner carries it (nor BUILD_RUNNER's label), so those only run on GitHub's machines."""
 
 import json
 import re
@@ -21,18 +21,16 @@ GITHUB_ONLY_LABEL = "ubuntu-24.04"
 BIG_LABEL = "erplora-big"
 # Every label a self-hosted runner of the Hub registers with, small or big.
 SELF_HOSTED_LABELS = {"self-hosted", "linux", "x64", "erplora", SHARED_LABEL, BIG_LABEL}
-GITHUB_ONLY_TEST_JOBS = ("screens",)
-MERGE_QUEUE_BIG_JOBS = ("python", "smoke")
+HEAVY_JOBS = ("python", "smoke", "screens")
+HEAVY_RUNS_ON = "${{ fromJSON(needs.select.outputs.heavy-runner) }}"
 BIG = ["self-hosted", BIG_LABEL]
 GITHUB = GITHUB_ONLY_LABEL
-SHARDS = 6
-# The contexts the python job's runs-on reads, as the names they take in the Python the expression becomes.
+# The contexts select's heavy-runner output reads, as the names they take in the Python the expression becomes.
 EXPRESSION_NAMES = {
     "github.event_name": "event_name",
+    "github.ref_name": "ref_name",
     "vars.BIG_RUNNERS": "big_runners",
-    "vars.QUEUE_GITHUB_SHARDS": "queue_github_shards",
-    "strategy.job-index": "job_index",
-    "fromJSON": "from_json",
+    "vars.BRANCH_BIG_RUNNERS": "branch_big_runners",
     "&&": " and ",
     "||": " or ",
 }
@@ -55,68 +53,54 @@ def labels_named(runs_on):
     return set(runs_on) if isinstance(runs_on, list) else set(re.findall(r"[\w.-]+", runs_on))
 
 
-def test_every_test_job_but_pytest_and_the_browser_tests_asks_for_the_label_both_kinds_of_runner_share():
-    labels = {job: spec.get("runs-on") for job, spec in jobs("test.yml")}
-    for job in MERGE_QUEUE_BIG_JOBS:
-        labels.pop(job)
-    github_only = {job: labels.pop(job) for job in GITHUB_ONLY_TEST_JOBS}
-    assert github_only == dict.fromkeys(GITHUB_ONLY_TEST_JOBS, GITHUB_ONLY_LABEL)
-    assert labels == dict.fromkeys(labels, SHARED_LABEL)
-
-
-def runner(job, event_name, variables, job_index=0):
-    """The labels a job of test.yml asks for, as GitHub evaluates its runs-on: && and || return the operand that
-    decides, like Python's and and or, and an unset repository variable reads as an empty string."""
-    expression = dict(jobs("test.yml"))[job]["runs-on"].removeprefix("${{").removesuffix("}}")
+def heavy_runner(event_name, ref_name, variables):
+    """The labels the heavy jobs ask for, as GitHub evaluates select's heavy-runner output: && and || return the
+    operand that decides, like Python's and and or, and an unset repository variable reads as an empty string."""
+    expression = dict(jobs("test.yml"))["select"]["outputs"]["heavy-runner"].removeprefix("${{").removesuffix("}}")
     for name, python in EXPRESSION_NAMES.items():
         expression = expression.replace(name, python)
     names = {
         "event_name": event_name,
+        "ref_name": ref_name,
         "big_runners": variables.get("BIG_RUNNERS", ""),
-        "queue_github_shards": variables.get("QUEUE_GITHUB_SHARDS", ""),
-        "job_index": job_index,
-        "from_json": json.loads,
+        "branch_big_runners": variables.get("BRANCH_BIG_RUNNERS", ""),
     }
-    return eval(expression, {"__builtins__": {}}, names)
+    return json.loads(eval(expression, {"__builtins__": {}}, names))
+
+
+def test_every_test_job_but_the_heavy_ones_asks_for_the_label_both_kinds_of_runner_share():
+    labels = {job: spec.get("runs-on") for job, spec in jobs("test.yml")}
+    heavy = {job: labels.pop(job) for job in HEAVY_JOBS}
+    assert heavy == dict.fromkeys(HEAVY_JOBS, HEAVY_RUNS_ON)
+    assert labels == dict.fromkeys(labels, SHARED_LABEL)
 
 
 @pytest.mark.parametrize(
-    ("event_name", "variables", "runners"),
+    ("event_name", "ref_name", "variables", "labels"),
     [
-        ("merge_group", {}, [BIG] * SHARDS),
-        ("merge_group", {"QUEUE_GITHUB_SHARDS": "0"}, [BIG] * SHARDS),
-        ("merge_group", {"QUEUE_GITHUB_SHARDS": "2"}, [GITHUB] * 2 + [BIG] * 4),
-        ("merge_group", {"QUEUE_GITHUB_SHARDS": "6"}, [GITHUB] * SHARDS),
-        ("merge_group", {"BIG_RUNNERS": "off"}, [GITHUB] * SHARDS),
-        ("merge_group", {"BIG_RUNNERS": "off", "QUEUE_GITHUB_SHARDS": "2"}, [GITHUB] * SHARDS),
-        ("push", {}, [GITHUB] * SHARDS),
-        ("push", {"QUEUE_GITHUB_SHARDS": "2"}, [GITHUB] * SHARDS),
+        ("merge_group", "gh-readonly-queue/main/pr-1-abc", {}, BIG),
+        ("merge_group", "gh-readonly-queue/main/pr-1-abc", {"BRANCH_BIG_RUNNERS": "off"}, BIG),
+        ("merge_group", "gh-readonly-queue/main/pr-1-abc", {"BIG_RUNNERS": "off"}, GITHUB),
+        ("push", "fix/1-a-branch", {}, BIG),
+        ("push", "fix/1-a-branch", {"BRANCH_BIG_RUNNERS": "off"}, GITHUB),
+        ("push", "fix/1-a-branch", {"BIG_RUNNERS": "off"}, GITHUB),
+        ("push", "main", {}, GITHUB),
+        ("push", "pre", {}, GITHUB),
+        ("workflow_dispatch", "main", {}, GITHUB),
     ],
 )
-def test_the_merge_queue_runs_pytest_on_the_big_runners_but_its_first_queue_github_shards_and_the_rest_on_githubs(
-    event_name, variables, runners
+def test_a_working_branch_and_the_merge_queue_run_the_heavy_jobs_on_the_big_runners_and_the_deploy_tests_on_githubs(
+    event_name, ref_name, variables, labels
 ):
-    assert [runner("python", event_name, variables, shard) for shard in range(SHARDS)] == runners
+    assert heavy_runner(event_name, ref_name, variables) == labels
 
 
-@pytest.mark.parametrize(
-    ("event_name", "variables", "labels"),
-    [
-        ("merge_group", {}, BIG),
-        ("merge_group", {"QUEUE_GITHUB_SHARDS": "6"}, BIG),
-        ("merge_group", {"BIG_RUNNERS": "off"}, GITHUB),
-        ("push", {}, GITHUB),
-    ],
-)
-def test_the_merge_queue_runs_the_browser_smoke_on_the_big_runners_unless_switched_off_and_the_rest_on_githubs(
-    event_name, variables, labels
-):
-    assert runner("smoke", event_name, variables) == labels
-
-
-def test_only_pytest_and_the_smoke_ask_for_the_big_self_hosted_runners():
-    asking = {where for where, runs_on in every_runs_on().items() if BIG_LABEL in labels_named(runs_on)}
-    assert asking == {f"test.yml › {job}" for job in MERGE_QUEUE_BIG_JOBS}
+def test_only_select_names_the_big_self_hosted_runners_and_only_the_heavy_jobs_read_it():
+    naming = {path.name for path in WORKFLOWS.glob("*.yml") if BIG_LABEL in path.read_text()}
+    assert naming == {"test.yml"}
+    assert BIG_LABEL in dict(jobs("test.yml"))["select"]["outputs"]["heavy-runner"]
+    asking = {where for where, runs_on in every_runs_on().items() if "heavy-runner" in str(runs_on)}
+    assert asking == {f"test.yml › {job}" for job in HEAVY_JOBS}
 
 
 def test_no_job_outside_the_tests_asks_for_a_label_a_self_hosted_runner_carries():
