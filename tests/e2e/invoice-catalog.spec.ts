@@ -178,6 +178,17 @@ test('INVOICE-F47: a product and a service of the catalog go on a quote and stay
   ]);
 });
 
+/** «New quote» from the list, with the search of its catalog open and the focus in it. */
+async function searchOnNewQuote(page: Page): Promise<{ sheet: Locator; input: Locator }> {
+  await shown(page).locator('[data-testid=quote-list-add]').click();
+  await page.waitForURL(/\/invoice\/quotes\/new$/);
+  const sheet = shown(page);
+  await sheet.locator('[data-testid=sheet-add-catalog]').click();
+  const input = sheet.locator('[data-testid=sheet-catalog] input');
+  await expect(input).toBeFocused();
+  return { sheet, input };
+}
+
 const SIZES = [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 375, height: 667 }];
 
 /** The page in each of `SIZES`, captured as `APP-INVOICE-F47-<name>-<size>` once `ready` says it painted. */
@@ -195,11 +206,7 @@ test('INVOICE-F47: a service whose tax category has no rule is found and says wh
   await login(page, A, '/invoice/quotes');
   await post(page.context(), '/tax/categories', { key: NO_RULE_KEY, name: NO_RULE_CATEGORY });
   const advice = await post<{ id: string }>(page.context(), '/service/services', { name: ADVICE, price: 4840, duration_minutes: 60, tax_category_key: NO_RULE_KEY });
-  await shown(page).locator('[data-testid=quote-list-add]').click();
-  await page.waitForURL(/\/invoice\/quotes\/new$/);
-  const sheet = shown(page);
-  await sheet.locator('[data-testid=sheet-add-catalog]').click();
-  const input = sheet.locator('[data-testid=sheet-catalog] input');
+  const { sheet, input } = await searchOnNewQuote(page);
   const option = page.locator(`[data-testid=sheet-catalog-option-${advice.id}]`);
   await expect(page.locator(OPTIONS).first()).toBeVisible();
   const missing = sheet.getByText(`“${ADVICE}” cannot be added yet: the tax category “${NO_RULE_CATEGORY}” has no rule. Create its rule in Taxes › Rules.`);
@@ -235,12 +242,7 @@ for (const size of SIZES) {
     test.setTimeout(120_000);
     await page.setViewportSize(size);
     await login(page, A, '/invoice/quotes');
-    await shown(page).locator('[data-testid=quote-list-add]').click();
-    await page.waitForURL(/\/invoice\/quotes\/new$/);
-    const sheet = shown(page);
-    await sheet.locator('[data-testid=sheet-add-catalog]').click();
-    const input = sheet.locator('[data-testid=sheet-catalog] input');
-    await expect(input).toBeFocused();
+    const { sheet, input } = await searchOnNewQuote(page);
     const offering = (item: Offered): Locator => page.locator(OPTIONS).filter({ hasText: item.description });
     async function typeNext(query: string, item: Offered): Promise<void> {
       await input.pressSequentially(query, { delay: PACE });
