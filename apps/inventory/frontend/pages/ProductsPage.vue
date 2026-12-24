@@ -120,7 +120,8 @@ const columns = computed<DataTableColumn<Product>[]>(() => [
     format: (value, row) => perUnitPrice(formatMoney(Number(value), locale.value, business.value), row, locale.value),
     filter: { type: 'range', amount: true, keys: ['price_min', 'price_max'] },
   },
-  { key: 'stock', label: t('inventory.common.stock'), sortable: true, priority: 2, align: 'right', cell: 'stock', filter: { type: 'range', amount: true, keys: ['stock_min', 'stock_max'] } },
+  // Stays beside the name on a 360 px phone; the figure itself is never cut.
+  { key: 'stock', label: t('inventory.common.stock'), sortable: true, priority: 2, minWidth: '4.5rem', align: 'right', cell: 'stock', filter: { type: 'range', amount: true, keys: ['stock_min', 'stock_max'] } },
   {
     key: 'status',
     label: t('inventory.common.status'),

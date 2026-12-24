@@ -110,7 +110,15 @@ async def sale_line_list(request, params: Query[SaleLineListIn]):
     return await run_operation(request, queries.sold_lines.list_sold_lines, params)
 
 
-@bind(router, "sale.sale.complete", "/sale/sales", status=201)
+@bind(
+    router, "sale.sale.complete", "/sale/sales", status=201,
+    description="Charges a sale: an open check (all its lines, or some for a partial charge) or loose lines (products "
+    "by SKU or name, services by name, open prices by department). What an open check has not sent to the kitchen yet "
+    "goes to it first. The sessions of the lines paid with a voucher are spent with it. Payments: cash with what was "
+    "handed over, others for the exact amount, or split. The server prices, taxes and numbers it: a ticket up to 3,000 "
+    "€; above, or on request, an invoice, which needs the customer's name, tax ID and address. The same "
+    "idempotency_key on a retry never charges twice.",
+)
 async def sale_complete(request, data: CompleteIn):
     return await run_operation(request, services.checkout.complete, data)
 
@@ -130,7 +138,12 @@ async def sale_void(request, data: VoidIn):
     return await run_operation(request, services.voids.void_sale, data)
 
 
-@bind(router, "sale.sale.print", "/sale/sales/print")
+@bind(
+    router, "sale.sale.print", "/sale/sales/print",
+    description="Prints a sale's receipt (or its full invoice) again on the receipt printer, marked as a duplicate, "
+    "by the sale's id or number. When it cannot be printed (no receipt printer, its fiscal document still pending) it "
+    "fails with the reason. waits_for_device tells whether it waits in the queue for a device to print it.",
+)
 async def sale_print(request, data: SalePrintIn):
     return await run_operation(request, services.printouts.print_sale, data)
 
@@ -140,7 +153,13 @@ async def sale_pdf(request, params: Query[SalePrintIn]):
     return await run_operation(request, queries.receipt_pdf.sale_pdf, params)
 
 
-@bind(router, "sale.email.send", "/sale/sales/email")
+@bind(
+    router, "sale.email.send", "/sale/sales/email",
+    description="Emails a sale's receipt, as the original or a copy, to one address: from ERPlora's address only to "
+    "one of the business's people, who forwards it; from one of the business's own, to anybody. It leaves in a moment "
+    "and cannot be called back: sale.email.list tells whether it left. The same attempt_key on a retry never sends "
+    "twice.",
+)
 async def sale_email_send(request, data: SendReceiptEmailIn):
     return await run_operation(request, services.receipt_emails.send_email, data)
 
@@ -198,22 +217,42 @@ async def order_add_open_line(request, data: OrderAddOpenLineIn):
     return await run_operation(request, services.order_lines.add_open_line, data)
 
 
-@bind(router, "sale.order.add_service_line", "/sale/orders/add_service_line")
+@bind(
+    router, "sale.order.add_service_line", "/sale/orders/add_service_line",
+    description="Adds a service of Services (by id or name) to an open check, whose id sale.order.list gives. A "
+    "fixed-price service takes its price; one without it needs the amount charged, within its minimum and maximum.",
+)
 async def order_add_service_line(request, data: OrderAddServiceLineIn):
     return await run_operation(request, services.order_lines.add_service_line, data)
 
 
-@bind(router, "sale.order.add_combo_line", "/sale/orders/add_combo_line")
+@bind(
+    router, "sale.order.add_combo_line", "/sale/orders/add_combo_line",
+    description="Adds a menu of Menus (by id or name) to an open check, whose id sale.order.list gives, with the "
+    "dishes picked in each course. Menus checks the courses and prices it: its closed price plus the supplements, "
+    "frozen on the line; the kitchen receives its dishes.",
+)
 async def order_add_combo_line(request, data: OrderAddComboLineIn):
     return await run_operation(request, services.order_lines.add_combo_line, data)
 
 
-@bind(router, "sale.order.apply_voucher", "/sale/orders/apply_voucher")
+@bind(
+    router, "sale.order.apply_voucher", "/sale/orders/apply_voucher",
+    description="Pays a line of a service of an open check with one session of a customer's voucher, one unit per "
+    "line: the session is held for the line, charged at 0. The check's id comes from sale.order.list, its line's from "
+    "sale.order.get and the voucher's from service.grant.tender_options. The sale must then be charged to the "
+    "voucher's owner.",
+)
 async def order_apply_voucher(request, data: OrderApplyVoucherIn):
     return await run_operation(request, services.line_vouchers.apply_voucher, data)
 
 
-@bind(router, "sale.order.remove_voucher", "/sale/orders/remove_voucher")
+@bind(
+    router, "sale.order.remove_voucher", "/sale/orders/remove_voucher",
+    description="Undoes the voucher of a line of an open check: its session goes back to the voucher and the line is "
+    "charged at its price again. The check's id comes from sale.order.list and its line's from sale.order.get. Only "
+    "before the sale is charged.",
+)
 async def order_remove_voucher(request, data: OrderLineRefIn):
     return await run_operation(request, services.line_vouchers.remove_voucher, data)
 
@@ -253,7 +292,13 @@ async def order_fire(request, data: OrderFireIn):
     return await run_operation(request, services.order_actions.fire, data)
 
 
-@bind(router, "sale.order.print_bill", "/sale/orders/print_bill")
+@bind(
+    router, "sale.order.print_bill", "/sale/orders/print_bill",
+    description="Prints the bill of an open check for the table (not an invoice: no number, no payment) on the "
+    "receipt printer, once per call. When it cannot be printed it fails with the reason. waits_for_device tells "
+    "whether it waits in the queue for a device to print it. Its table shows on the floor plan that the bill was "
+    "requested until the check is charged in full.",
+)
 async def order_print_bill(request, data: OrderRefIn):
     return await run_operation(request, services.printouts.print_bill, data)
 
@@ -418,12 +463,21 @@ async def business_day(request):
     return await run_operation(request, queries.business.business_day)
 
 
-@bind(router, "sale.refund.list", "/sale/refunds")
+@bind(
+    router, "sale.refund.list", "/sale/refunds",
+    description="Lists the refunds of a sale, newest first, with their amount, reason and who made them. "
+    "sale.sale.list finds the sale.",
+)
 async def refund_list(request, params: Query[SaleRefIn]):
     return await run_operation(request, queries.refunds.list_refunds, params)
 
 
-@bind(router, "sale.refund.options", "/sale/refunds/options")
+@bind(
+    router, "sale.refund.options", "/sale/refunds/options",
+    description="What a sale can still give back: for each tender, what it charged, what it already returned, what is "
+    "left and whether it can go back through its own method; for each line, the units returned and left; and what else "
+    "goes back when nothing is left to refund (the sale's tip). sale.sale.refund makes the refund.",
+)
 async def refund_options(request, params: Query[SaleRefIn]):
     return await run_operation(request, queries.refunds.refund_options, params)
 

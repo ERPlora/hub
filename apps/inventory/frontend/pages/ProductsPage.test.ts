@@ -82,16 +82,16 @@ describe('ProductsPage: the list', () => {
   describe('on a phone', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('keeps the name and the stock, the row’s buttons folded into «⋮»; the SKU and the price wait under the row', async () => {
-      layOutPhone();
+    it.each([390, 375, 360])('at %i px keeps the name and the stock, the row’s buttons folded into «⋮»; the SKU and the price wait under the row', async (windowPx) => {
+      layOutPhone(windowPx);
       const s = await setup();
       await s.show(LIST);
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Stock']);
       expect(await openRow(s.wrapper, 'p1')).toMatchObject({ SKU: 'CAF-1', Price: '€2.20' });
     });
 
-    it('whoever only looks keeps the stock in the table too', async () => {
-      layOutPhone();
+    it.each([390, 375, 360])('at %i px whoever only looks keeps the stock in the table too', async (windowPx) => {
+      layOutPhone(windowPx);
       const s = await setup({ session: EMPLOYEE });
       await s.show(LIST);
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Stock']);
@@ -125,7 +125,7 @@ describe('ProductsPage: the list', () => {
 
     await s.show(LIST, 2);
     expect(floor(), 'its icon, «Not configured» whole and «…»').toBe('12rem');
-    expect(columns().filter((c) => c.minWidth).map((c) => c.key), 'no other column asks for more').toEqual(['status']);
+    expect(columns().filter((c) => c.minWidth).map((c) => [c.key, c.minWidth]), 'only the stock says its own, below the common floor').toEqual([['stock', '4.5rem'], ['status', '12rem']]);
 
     // The table judges its box again when the columns change: a live refresh that keeps the chip must not make it.
     const before = columns();

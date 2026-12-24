@@ -104,6 +104,7 @@ describe('TemplateSendModal (WHATSAPP_INBOX-F33)', () => {
       },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    expect(s.wrapper.emitted('sent')).toHaveLength(1);
   });
 
   it('a refusal stays on top of the dialog, which keeps what was chosen', async () => {

@@ -227,7 +227,13 @@ async def grant_tender_options(request, params: Query[TenderOptionsIn]):
     return await run_operation(request, queries.tender.tender_options, params)
 
 
-@bind(router, "service.grant.create", "/service/grants", status=201)
+@bind(
+    router, "service.grant.create", "/service/grants", status=201,
+    description="Grants (sells) a voucher of the catalog to a customer (by name or phone), with the amount paid and "
+    "the sale that charged it (and its line, if the sale charged several): its uses and validity are frozen and its "
+    "expiry counts from the purchase. Without the sale that charged it at the till, its sessions count for nobody's "
+    "commission.",
+)
 async def grant_create(request, data: GrantIn):
     return await run_operation(request, services.grants.create_grant, data)
 
@@ -242,7 +248,13 @@ async def grant_adjust(request, data: AdjustIn):
     return await run_operation(request, services.grants.adjust_grant, data)
 
 
-@bind(router, "service.grant.link", "/service/grants/link")
+@bind(
+    router, "service.grant.link", "/service/grants/link",
+    description="Links a voucher granted without its sale to the sale (and the line, if it charged several) that "
+    "charged it: from now on its sessions count for whoever does them, the ones already done stay at 0, and that much "
+    "of the line stops counting for the seller, on the day of that sale. The voucher's id comes from "
+    "service.grant.list (by its owner's name or phone, or its package).",
+)
 async def grant_link_sale(request, data: GrantSaleIn):
     return await run_operation(request, grant_sales.link_sale, data)
 
@@ -268,12 +280,20 @@ async def service_image_set(request, data: ServiceImageIn):
     return await run_operation(request, services.service_images.set_image, data)
 
 
-@bind(router, "service.service.upload_image", "/service/services/image/upload")
+@bind(
+    router, "service.service.upload_image", "/service/services/image/upload",
+    description="Keeps a photo of the service, a JPG, PNG or WebP of 2 MB at most, as its image.",
+)
 @decorate_view(accept_body_up_to(MAX_PHOTO_BODY))
 async def service_image_upload(request, data: ServiceImageUploadIn):
     return await run_operation(request, services.service_images.upload_image, data)
 
 
-@bind(router, "service.service.suggest_image", "/service/services/image/suggest")
+@bind(
+    router, "service.service.suggest_image", "/service/services/image/suggest",
+    description="Proposes images of ERPlora's shared image library for a service's photo, named by its id or its "
+    "name: the best matches for its name first, each with its title and its reference (catalog:<folder>/<name>). It "
+    "sets none: service.service.set_image does, with the reference chosen.",
+)
 async def service_image_suggest(request, params: Query[ServiceImageSuggestIn]):
     return await run_operation(request, queries.catalog.suggest_image, params)
