@@ -209,7 +209,8 @@ def test_the_list_sorted_by_status_keeps_the_expired_ones_together(today):
     past, valid = str(today - dt.timedelta(days=1)), str(today + dt.timedelta(days=30))
     for days, valid_until in ((5, valid), (4, past), (3, valid), (2, past)):
         mark_sent(make_quote(date=str(today - dt.timedelta(days=days)), valid_until=valid_until))
-    decide("accept", make_quote())
+    # Accepted, it is no longer expired however long ago its validity passed.
+    decide("accept", mark_sent(make_quote(date=str(today - dt.timedelta(days=3)), valid_until=past)))
     make_quote()
 
     def shown(**params) -> list[str]:
