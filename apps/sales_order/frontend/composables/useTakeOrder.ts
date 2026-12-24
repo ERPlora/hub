@@ -16,7 +16,7 @@ function refusalOf(error: unknown): FormModalError {
 }
 
 /** What takes an existing order to the screen: a pending one to change it, any one to repeat it. */
-function orderLoaders(client: LiveClient, draft: OrderDraft, reprice: () => Promise<void>) {
+function orderLoaders(client: LiveClient, draft: OrderDraft, { reprice, priced }: Pick<LinePrices, 'reprice' | 'priced'>) {
   async function customerOf(id: string): Promise<CustomerRow | null> {
     const found = await client.api.call('sales_order.order.customers', { customer_id: id });
     return found.rows[0] ?? null;
@@ -32,15 +32,21 @@ function orderLoaders(client: LiveClient, draft: OrderDraft, reprice: () => Prom
     await reprice();
   }
 
-  /** Takes an order's boxes for its customer at today's prices; its number. */
+  /** Takes an order's boxes for its customer at today's prices for those boxes; its number. */
   async function repeat(id: string): Promise<string | null> {
     const order = await client.api.call('sales_order.order.get', { id });
     const customer = await customerOf(order.customer_id);
     if (!customer) return null;
     draft.reset();
     draft.customer.value = customer;
-    const usual = await client.api.call('sales_order.order.usual', { customer_id: customer.id });
-    draft.repeat(order.lines.map((line) => ({ product_id: line.product_id, boxes: line.boxes })), usual.rows);
+    const lines = order.lines.map((line) => ({ product_id: line.product_id, boxes: line.boxes }));
+    const found = await client.api.call('sales_order.order.prices', {
+      customer_id: customer.id,
+      product_ids: lines.map((line) => line.product_id),
+      boxes: lines.map((line) => line.boxes),
+    });
+    draft.repeat(lines, found.rows);
+    priced();
     return order.number;
   }
 
@@ -53,11 +59,15 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
   const pricing = ref<'ready' | 'loading' | 'error'>('ready');
   const pricingFailure = ref<string | null>(null);
   let asked = 0;
+  // The customer and the boxes of each line the prices on screen are for: boxes put back as they were ask nothing.
+  const onScreen = () => JSON.stringify([draft.customer.value?.id, draft.items.value.map((item) => [item.productId, item.boxes])]);
+  let pricedFor: string | null = null;
 
   async function reprice(): Promise<void> {
     const mine = ++asked;
     const customer = draft.customer.value;
     const lines = draft.items.value;
+    const asking = onScreen();
     pricingFailure.value = null;
     if (!customer || lines.length === 0) {
       pricing.value = 'ready';
@@ -72,6 +82,7 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
       });
       if (mine !== asked) return;
       draft.reprice(found.rows);
+      pricedFor = asking;
       pricing.value = 'ready';
     } catch (error) {
       if (mine !== asked) return;
@@ -80,9 +91,15 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
     }
   }
 
-  watch(draft.boxEdits, () => void reprice());
-  return { pricing, pricingFailure, reprice };
+  watch(draft.boxEdits, () => {
+    if (onScreen() !== pricedFor) void reprice();
+  });
+  /** The lines on screen were just put down at the prices of their boxes. */
+  const priced = () => (pricedFor = onScreen());
+  return { pricing, pricingFailure, reprice, priced };
 }
+
+type LinePrices = ReturnType<typeof linePrices>;
 
 export function useTakeOrder(draft: OrderDraft) {
   const client = useLiveClient();
@@ -133,7 +150,8 @@ export function useTakeOrder(draft: OrderDraft) {
     }
   }
 
-  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices.reprice), ...prices };
+  const { pricing, pricingFailure, reprice } = prices;
+  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices), pricing, pricingFailure, reprice };
 }
 
 export type TakeOrder = ReturnType<typeof useTakeOrder>;

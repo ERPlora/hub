@@ -15,6 +15,8 @@ export interface Shop {
   bar: { id: string; name: string };
   beer: { id: string; name: string };
   loin: { id: string; name: string };
+  /** The bar's group's price list. */
+  priceList: { id: string };
 }
 
 async function made<T extends { id: string }>(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<T> {
@@ -58,7 +60,7 @@ export async function shopFor(context: BrowserContext, tag: string): Promise<Sho
     postal_code: '46001',
   });
   await made(context, '/customer/customers/set_groups', { id: bar.id, group_ids: [group.id] });
-  return { tag, bar, beer, loin };
+  return { tag, bar, beer, loin, priceList: { id: list.id } };
 }
 
 /** What `scope` (the page on screen, a panel or a window) marks with the `data-testid` `id`. */
