@@ -8,13 +8,20 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.invoice import fiscal
 from apps.invoice.models import FACTORY_SERIES_NAMES, Invoice, InvoiceSeries
 from apps.invoice.platform_series import platform_codes, refuse_platform_series
 from apps.invoice.queries.rows import _page
-from apps.invoice.schemas.series import SeriesDetailOut, SeriesListIn, SeriesPage, SeriesPeekIn, SeriesPeekOut
+from apps.invoice.schemas.series import (
+    SeriesDetailOut,
+    SeriesListIn,
+    SeriesPage,
+    SeriesPeekIn,
+    SeriesPeekOut,
+    SeriesPreviewIn,
+)
 from apps.tax.queries.jurisdiction import business_today
 from base.text_search import contains_text, shown_text
 
@@ -160,7 +167,10 @@ def find_series(ctx: OperationContext, series_id, code: str | None, year: int | 
     },
 )
 def peek_next(ctx: OperationContext, params: SeriesPeekIn) -> dict:
-    series = find_series(ctx, params.series_id, params.code, params.year)
+    return peek_of(find_series(ctx, params.series_id, params.code, params.year))
+
+
+def peek_of(series: InvoiceSeries) -> dict:
     row = series_row(series)
     return {
         "series_id": series.id,
@@ -169,6 +179,32 @@ def peek_next(ctx: OperationContext, params: SeriesPeekIn) -> dict:
         "next_sequence": series.current_number + 1,
         "next_number": row["next_number"],
         "format_locked": row["format_locked"],
+    }
+
+
+@operation(
+    "invoice.series.preview",
+    kind="query",
+    permission="invoice.manage_series",
+    input=SeriesPreviewIn,
+    output=SeriesPeekOut,
+    ai=INTERNAL,
+)
+def preview_next(ctx: OperationContext, params: SeriesPreviewIn) -> dict:
+    """The edit window's «Next number» with what is typed in it, WITHOUT using it nor saving anything. A series that
+    already numbered a document says its own: saving would not change it."""
+    series = find_series(ctx, params.series_id, None, None)
+    if series_started(series):
+        return peek_of(series)
+    return {
+        "series_id": series.id,
+        "code": series.code,
+        "year": series.year,
+        "next_sequence": params.next_number,
+        "next_number": fiscal.render_number(
+            params.format, prefix=params.prefix, code=series.code, year=series.year, seq=params.next_number
+        ),
+        "format_locked": False,
     }
 
 
