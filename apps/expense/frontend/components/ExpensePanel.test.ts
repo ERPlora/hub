@@ -154,10 +154,19 @@ describe('ExpensePanel', () => {
       expect(shownPeriod(mounted)).toBe('enero de 2027');
     });
 
+    it('opens on the business\'s day as soon as its zone is known, before anything is chosen', async () => {
+      vi.setSystemTime(new Date('2026-12-31T12:00:00Z'));
+      const mounted = await setup('es', 'Pacific/Kiritimati');
+      expect(shownPeriod(mounted)).toBe('enero de 2027');
+      expect(mounted.params('expense.balance.summary')).toContainEqual({ period: '2027-01' });
+    });
+
     it('changes the kind of period on the business\'s day: a half already over there opens on its first month', async () => {
       vi.setSystemTime(new Date('2026-12-31T12:00:00Z'));
       localStorage.setItem(HOME_PERIOD_KEY, 'half');
       const mounted = await setup('es', 'Pacific/Kiritimati');
+      await mounted.wrapper.get('[data-testid="expense-period-previous"]').trigger('click');
+      await flush();
       expect(shownPeriod(mounted)).toBe('2.º semestre de 2026');
       await chooseKind(mounted, 'month');
       expect(shownPeriod(mounted)).toBe('julio de 2026');

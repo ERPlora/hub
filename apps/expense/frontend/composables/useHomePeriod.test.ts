@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, ref, type Ref } from 'vue';
+import { defineComponent, h, nextTick, ref, type Ref } from 'vue';
 
 import { currentExpensePeriod, expensePeriod, expenseRange } from '../lib/expensePeriod';
 import { HOME_PERIOD_KEY, useHomePeriod } from './useHomePeriod';
@@ -88,6 +88,18 @@ describe('useHomePeriod', () => {
   it('opens on the period in course on the day it is given, the business\'s', () => {
     expect(useHomePeriod(memory(), () => '2027-01-01').selection.value.period).toBe('2027-01');
     expect(useHomePeriod(memory('half'), () => '2027-01-01').selection.value.period).toBe('2027-H1');
+  });
+
+  it('follows the day while nothing is chosen, so it opens on the business\'s once its zone is known', async () => {
+    const today = ref('2026-12-31');
+    const home = useHomePeriod(memory('quarter'), () => today.value);
+    today.value = '2027-01-01';
+    await nextTick();
+    expect(home.selection.value.period).toBe('2027-Q1');
+    home.choose(expensePeriod('quarter', 2025, 2));
+    today.value = '2027-04-01';
+    await nextTick();
+    expect(home.selection.value.period).toBe('2025-Q2');
   });
 
   it('starts a new visit when the Home comes back: the period in course of the kind chosen last', () => {

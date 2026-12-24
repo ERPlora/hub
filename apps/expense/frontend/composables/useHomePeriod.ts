@@ -2,7 +2,7 @@
 // year), not the period itself, so the panel always opens on the one in course of that kind, as the dashboards of
 // accounting apps do; going back with the arrows, or any dates chosen, lasts for the visit.
 import { onPageReturn } from '@erplora/ui/sdk';
-import { readonly, ref } from 'vue';
+import { readonly, ref, watch } from 'vue';
 
 import { todayIn } from '../../../../base/frontend/lib/zone';
 import {
@@ -35,11 +35,19 @@ export function useHomePeriod(
   let kind = rememberedKind(storage);
   const inCourse = () => changeExpensePeriodKind(currentExpensePeriod(today()), kind);
   const selection = ref(inCourse());
+  let chosen = false;
+  function open(): void {
+    chosen = false;
+    selection.value = inCourse();
+  }
+  // The business's zone arrives after the panel is drawn: until something is chosen, the period follows the day.
+  watch(today, () => chosen || open());
   // Ionic keeps the Home mounted under the screens opened from it: coming back to it is a new visit.
-  onPageReturn(() => (selection.value = inCourse()));
+  onPageReturn(open);
 
   function choose(next: ExpensePeriodSelection | null): void {
     if (!next) return;
+    chosen = true;
     selection.value = next;
     if (!KINDS.includes(next.kind)) return;
     kind = next.kind;
