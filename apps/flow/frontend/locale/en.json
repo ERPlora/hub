@@ -416,6 +416,7 @@
       "input": "What brought it",
       "step": "What step {n} left",
       "none": "There is no data to insert here yet: choose what happens first, or add an action before.",
+      "notYet": "What starts this automation has not happened in your business yet. Once it does, you can choose its data here.",
       "example": "e.g. {value}",
       "yes": "Yes",
       "no": "No",

@@ -24,6 +24,7 @@ import { listedValues, pathLabel } from '../lib/phrasing';
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
 import InsertButton from './InsertButton.vue';
+import NoDataNote from './NoDataNote.vue';
 
 const props = defineProps<{
   modelValue: Condition | undefined;
@@ -31,7 +32,7 @@ const props = defineProps<{
   steps: readonly Step[];
   catalog: CatalogOut | null;
   /** Prefix of the hooks: `<testid>-row-<n>`, `-path-<n>`, `-op-<n>`, `-value-<n>`, `-pill-<n>`, `-unpill-<n>`,
-   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`. */
+   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`, and those of `NoDataNote`. */
   testid: string;
   /** The data an app puts a condition on (FLOW-F36): their rows keep their datum and never come off; the value changes. */
   lockedBy?: { app: string; paths: readonly string[] } | null;
@@ -152,6 +153,11 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 
 <template>
   <div class="flow-conditions">
+    <NoDataNote
+      v-if="rows.length"
+      :choices="choices"
+      :testid="testid"
+    />
     <div
       v-for="(row, index) in rows"
       :key="index"
@@ -167,7 +173,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         mode="md"
         interface="popover"
         :interface-options="WRAPPED_LIST"
-        :disabled="locked(row)"
+        :disabled="locked(row) || !paths.length"
         @ion-change="setPath(index, String($event.detail.value))"
       >
         <IonSelectOption

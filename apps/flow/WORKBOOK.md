@@ -421,7 +421,9 @@ Pasos:
      «uno de», nunca escribiendo el valor como lo guarda la app. Un valor ya guardado que no está en la lista (lo que
      alguien escribió a mano antes de que hubiera lista) se conserva: se ve en su fila y en la línea de la condición
      como «Tarjeta (no está en la lista)», para no confundirlo con la «Tarjeta» de la lista; nada lo cambia solo, y
-     desaparece al elegir otro o, con «uno de», al desmarcarlo. Los valores de la lista salen con esas mismas
+     desaparece al elegir otro o, con «uno de», al desmarcarlo. Si el aviso elegido aún no ha pasado nunca en el
+     negocio, no hay datos suyos que elegir: junto a la condición se lee «Lo que arranca esta automatización aún no
+     ha pasado en tu negocio. Cuando pase, podrás elegir aquí sus datos.» y «Dato» no se abre vacía. Los valores de la lista salen con esas mismas
      palabras en «Probar», en la línea de un paso de condición, en el ejemplo de «¿Qué dato?», en el Historial y en la
      tarjeta del asistente.
    - **Según un horario**: «Cada cuánto» (todos los días, todas las semanas, todos los meses), el día de
@@ -535,7 +537,10 @@ de un paso que no va antes, una condición vacía o una espera fuera de rango, j
 «Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. Si «¿Qué dato?» se
 abre antes de que lleguen las acciones de las apps (nada más entrar en el editor), dice «Cargando…» y, en cuanto
 llegan, enseña los datos de los pasos anteriores sin cerrarla; nunca «Todavía no hay datos que insertar aquí» con un
-paso delante. Si no se pueden leer, lo dice dentro, en rojo, con **Reintentar**. Si una ejecución llega a
+paso delante. Si no se pueden leer, lo dice dentro, en rojo, con **Reintentar**. Lo mismo mientras se lee el último
+aviso de ese tipo y si no se puede leer. Si ese aviso aún no ha pasado en el negocio, «¿Qué dato?» y las condiciones
+dicen «Lo que arranca esta automatización aún no ha pasado en tu negocio. Cuando pase, podrás elegir aquí sus datos.»,
+junto a los datos de los pasos anteriores si los hay; pedir que se elija qué pasa queda para cuando no se ha elegido. Si una ejecución llega a
 una acción o consulta cuya app se apagó después de guardar la automatización, se para y Historial dice que
 esa acción ya no está disponible; la automatización y lo que hicieron los pasos anteriores se conservan.
 Mientras esté apagada, el editor lo dice junto al paso («Su app, Tareas, está apagada en este negocio:

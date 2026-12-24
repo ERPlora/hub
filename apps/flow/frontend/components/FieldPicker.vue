@@ -5,6 +5,7 @@
 // leaves — and are chosen, never typed. A list is never offered: a path cannot index one. It follows what the
 // editor knows (hub#969): «Loading…» until the catalog of actions is in, never «nothing to insert» meanwhile; a
 // catalog that could not be read is said here too, with «Retry», since the dialog covers the editor's own notice.
+// Without data of what starts the automation, `NoDataNote` says why.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonItem, IonList, IonModal, IonNote, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed } from 'vue';
@@ -20,6 +21,7 @@ import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import CatalogError from './CatalogError.vue';
 import LoadingNote from './LoadingNote.vue';
+import NoDataNote from './NoDataNote.vue';
 
 const props = defineProps<{
   open: boolean;
@@ -111,13 +113,11 @@ function choose(path: string): void {
           testid="flow-picker"
           @retry="emit('retry')"
         />
-        <p
-          v-else-if="!choices.length"
-          class="flow-picker__none"
-          data-testid="flow-picker-none"
-        >
-          {{ $t('flow.picker.none') }}
-        </p>
+        <NoDataNote
+          v-else
+          :choices="choices"
+          testid="flow-picker"
+        />
         <IonList
           v-for="group in groups"
           :key="group.id"
@@ -160,8 +160,5 @@ function choose(path: string): void {
 }
 .flow-picker__label {
   flex: 1 1 auto;
-}
-.flow-picker__none {
-  color: var(--ep-text-muted);
 }
 </style>

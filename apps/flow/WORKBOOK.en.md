@@ -409,7 +409,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:822d9ba82325 -->
+<!-- from WORKBOOK.md sha256:57c6ccd0f24e -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -427,7 +427,10 @@ Steps:
      choosing from that list by their names ("From the customer", "Live", "Confirmed", "Invoice", "Card"), one or several with "one of", never by typing the value as the app keeps
      it. A saved value that is not in the list (what someone typed before there was a list) is kept: it shows in its
      row and in the line of the condition as "Debit card (not in the list)", so it is not mistaken for one of the list;
-     nothing changes it on its own, and it goes when another is chosen or, with "one of", when it is unticked. "Try it", the line of a condition step, the example in "Which data?", the History and the assistant's card
+     nothing changes it on its own, and it goes when another is chosen or, with "one of", when it is unticked.
+     If the chosen notice has never happened in the business yet, there is none of its data to choose: next to the
+     condition it says "What starts this automation has not happened in your business yet. Once it does, you can
+     choose its data here." and "Data" does not open empty. "Try it", the line of a condition step, the example in "Which data?", the History and the assistant's card
      say it with those same words.
    - **On a schedule**: "How often" (every day, every week, every month), the day of the week or of the
      month when it applies, and the time, in the business's time. A day of the month that does not exist
@@ -447,7 +450,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:bc28fe35390c -->
+<!-- from WORKBOOK.md sha256:07c95f24a68f -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -543,7 +546,11 @@ a step that does not come before, an empty condition or a wait out of range, nex
 "How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. If "Which data?"
 opens before the actions of the apps arrive (right after entering the editor), it says "Loading…" and, as soon as
 they arrive, shows the data of the previous steps without closing it; never "There is no data to insert here yet"
-with a step before it. If they cannot be read, it says so inside, in red, with **Retry**. If a run reaches
+with a step before it. If they cannot be read, it says so inside, in red, with **Retry**. The same while the last
+notice of that kind is being read and if it cannot be read. If that notice has not happened in the business yet,
+"Which data?" and the conditions say "What starts this automation has not happened in your business yet. Once it does,
+you can choose its data here.", beside the data of the previous steps if there are any; asking to choose what happens is
+left for when nothing is chosen. If a run reaches
 an action or query whose app was turned off after the automation was saved, it stops and History says that
 the action is no longer available; the automation and what the previous steps did are kept. While it is off,
 the editor says so next to the step ("Its app, Tasks, is off in this business: turn it on in Apps, or choose

@@ -2,10 +2,11 @@
 // Value —, every one must hold. The data are chosen from what the automation has; «present» asks
 // yes or no; «one of» takes values separated by commas; a number typed is sent as one.
 import { describe, expect, it } from 'vitest';
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
 import { click, ionValue, mountFlow, saleCharged, whatsappReceived } from '../__tests__/mount-flow';
+import { EVENT_SAMPLE } from '../composables/useEventSample';
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
 import type { CatalogOut } from '../operations/catalog';
 import ConditionRows from './ConditionRows.vue';
@@ -283,5 +284,27 @@ describe('ConditionRows', () => {
     });
     expect(m.find('cond-value-0').element.tagName).toBe('ION-INPUT');
   });
-});
 
+  // hub#4342: with an event that never happened here, «Data» opened an empty list without a word.
+  describe('without data of the event to choose', () => {
+    const NEVER = { [EVENT_SAMPLE as symbol]: { sample: shallowRef(null), state: shallowRef('missing'), error: shallowRef(null), reload: async () => undefined } };
+    const rows = (props: Record<string, unknown>) =>
+      mountFlow(ConditionRows, { locale: 'es', provide: NEVER, props: { modelValue: undefined, choices: [], steps: [], catalog: null, testid: 'cond', ...props } });
+    const dataList = (m: Awaited<ReturnType<typeof rows>>) => m.find('cond-path-0').element as unknown as { disabled: boolean };
+
+    it('says why once a condition is added, and the empty list does not open', async () => {
+      const m = await rows({});
+      expect(m.find('cond-not-yet').exists()).toBe(false);
+      await click(m.find('cond-add').element);
+      expect(m.find('cond-not-yet').text()).toContain('aún no ha pasado en tu negocio');
+      expect(dataList(m).disabled).toBe(true);
+    });
+
+    it('keeps open the list with the datum a row already has, or what an earlier step leaves', async () => {
+      expect(dataList(await rows({ modelValue: { 'input.total': { gte: 1 } } })).disabled).toBe(false);
+      const m = await rows({ choices: [{ path: 'steps.s1.number', group: 's1', example: undefined }] });
+      await click(m.find('cond-add').element);
+      expect(dataList(m).disabled).toBe(false);
+    });
+  });
+});

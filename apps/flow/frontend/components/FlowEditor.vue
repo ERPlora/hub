@@ -11,7 +11,7 @@ import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentB
 import { computed, effectScope, type EffectScope, nextTick, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useCatalog } from '../composables/useCatalog';
-import { useEventSample } from '../composables/useEventSample';
+import { provideEventSample } from '../composables/useEventSample';
 import { provideTriggerEvent } from '../composables/useTriggerEvent';
 import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
@@ -127,7 +127,7 @@ watch(() => JSON.stringify(doc.value), () => say(''));
 // ── The last real event, for the picker and «Only when…» ──
 const triggerEvent = (): string => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : '');
 provideTriggerEvent(triggerEvent);
-const sample = useEventSample(triggerEvent);
+const { sample } = provideEventSample(triggerEvent);
 
 const triggerChoices = computed(() => dataChoices([], 0, sample.value, catalog.value));
 const choicesFor = (index: number): DataChoice[] => dataChoices(doc.value.steps, index, sample.value, catalog.value);

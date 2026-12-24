@@ -491,3 +491,20 @@ describe('FlowEditor: «Which data?» while the catalog is being read (hub#969)'
     expect(s.find('flow-picker-secret.STRIPE_KEY').exists()).toBe(true);
   });
 });
+
+// hub#4342 (FLOW-F10, F11): a business that has not charged a sale yet starts an automation on «a sale is charged».
+describe('FlowEditor: what starts it has not happened in this business yet', () => {
+  const NEVER: Answers = { '/api/flow/events/sample': [200, { found: false, event: 'sale.sale.completed', at: null, payload: {}, amounts: {} }] };
+  const onASale = { ...emptyDocument(), trigger: { kind: 'event' as const, event: 'sale.sale.completed' } };
+
+  it('«Only when…» and «Which data?» say so, instead of asking to choose what is already chosen', async () => {
+    const s = await setup({ flow: null, initial: onASale }, NEVER);
+    await click(s.find('flow-trigger-open').element);
+    await click(s.find('flow-trigger-filter-add').element);
+    expect(s.find('flow-trigger-filter-not-yet').exists()).toBe(true);
+    await click(s.find('flow-trigger-filter-insert-0').element);
+    await settle();
+    expect(s.find('flow-picker-not-yet').exists()).toBe(true);
+    expect(s.find('flow-picker-none').exists()).toBe(false);
+  });
+});

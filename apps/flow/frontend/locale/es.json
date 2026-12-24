@@ -416,6 +416,7 @@
       "input": "Lo que la arrancó",
       "step": "Lo que dejó el paso {n}",
       "none": "Todavía no hay datos que insertar aquí: elige primero qué pasa, o añade antes una acción.",
+      "notYet": "Lo que arranca esta automatización aún no ha pasado en tu negocio. Cuando pase, podrás elegir aquí sus datos.",
       "example": "p. ej. {value}",
       "yes": "Sí",
       "no": "No",
