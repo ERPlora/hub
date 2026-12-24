@@ -110,7 +110,8 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   { key: 'issue_date', label: t('expense.list.date'), cellType: 'date', format: () => '—', priority: 3, sortable: true },
   { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 7, minWidth: '4.5rem' },
   { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 8, minWidth: '4.5rem' },
-  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', priority: 1, minWidth: '5.5rem', sortable: true },
+  // Low enough to stay beside the name on a 360 px phone; the amount itself is never cut.
+  { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', priority: 1, minWidth: '4.5rem', sortable: true },
   {
     key: 'status', label: t('expense.list.status'), cell: 'status', priority: 2, minWidth: '6.5rem', sortable: true,
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },

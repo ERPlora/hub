@@ -4,13 +4,15 @@
 import { clearLayout, layOutBox } from '@erplora/ui/testing/data-table';
 import { onTestFinished, vi } from 'vitest';
 
-/** The box a 390 px phone leaves a page's list: the page's 16 px padding on each side and the table's 1 px border. */
-export const PHONE_BOX_PX = 356;
 const PHONE_WINDOW_PX = 390;
+/** What a phone takes from a page's list: the page's 16 px padding and the table's 1 px border, on each side. */
+const PHONE_EDGES_PX = 34;
+/** The box a 390 px phone leaves a page's list. */
+export const PHONE_BOX_PX = PHONE_WINDOW_PX - PHONE_EDGES_PX;
 
-/** Every DataTable in this test is laid out as on a 390 px phone. Undone when the test ends. */
-export function layOutPhone(): void {
-  layOutBox(PHONE_BOX_PX, PHONE_WINDOW_PX);
+/** Every DataTable in this test is laid out as on a phone `windowPx` wide. Undone when the test ends. */
+export function layOutPhone(windowPx = PHONE_WINDOW_PX): void {
+  layOutBox(windowPx - PHONE_EDGES_PX, windowPx);
   onTestFinished(clearLayout);
 }
 

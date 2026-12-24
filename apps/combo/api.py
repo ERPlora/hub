@@ -80,7 +80,13 @@ async def combo_unpublish(request, data: ComboRefIn):
     return await run_operation(request, services.publishing.unpublish, data)
 
 
-@bind(router, "combo.combo.renew", "/combo/combos/renew")
+@bind(
+    router, "combo.combo.renew", "/combo/combos/renew",
+    description="Changes the dishes of a menu to those of today's menu, course by course, with the products of each. "
+    "In those courses the choices always on the menu stay, the others not given go and the new products enter. Courses "
+    "not given do not change. A dish Inventory lacks is created there; when its name is like that of a product on "
+    "sale, or the caller may not add products, the whole change is refused with the most alike name.",
+)
 async def combo_renew(request, data: MenuRenewIn):
     return await run_operation(request, services.renew.renew_menu, data)
 
@@ -149,12 +155,20 @@ async def combo_image_set(request, data: ComboImageIn):
     return await run_operation(request, services.menus.set_image, data)
 
 
-@bind(router, "combo.combo.upload_image", "/combo/combos/image/upload")
+@bind(
+    router, "combo.combo.upload_image", "/combo/combos/image/upload",
+    description="Keeps a photo of the menu, a JPG, PNG or WebP of 2 MB at most, as its image.",
+)
 @decorate_view(accept_body_up_to(MAX_PHOTO_BODY))
 async def combo_image_upload(request, data: ComboImageUploadIn):
     return await run_operation(request, services.menus.upload_image, data)
 
 
-@bind(router, "combo.combo.suggest_image", "/combo/combos/image/suggest")
+@bind(
+    router, "combo.combo.suggest_image", "/combo/combos/image/suggest",
+    description="Proposes images of ERPlora's shared image library for a menu's photo, named by its id or its name: "
+    "the best matches for its name first, each with its title and its reference (catalog:<folder>/<name>). It sets "
+    "none: combo.combo.set_image does, with the reference chosen.",
+)
 async def combo_image_suggest(request, params: Query[ComboImageSuggestIn]):
     return await run_operation(request, queries.images.suggest_image, params)

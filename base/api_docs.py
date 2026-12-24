@@ -46,6 +46,7 @@ def public_document(apps: set[str]) -> dict:
                 continue
             route = copy.deepcopy(route)
             route.pop("security", None)
+            # The assistant's text only stands in for a route that brings none of its own.
             described = description(op)
             if described and "description" not in route:
                 route["description"] = described

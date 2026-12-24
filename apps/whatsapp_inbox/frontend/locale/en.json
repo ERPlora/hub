@@ -58,6 +58,7 @@
       "customer": "Customer",
       "noCustomer": "Not linked to a customer card",
       "viewCard": "View card",
+      "linkCard": "Link to a card",
       "createCard": "Create card",
       "unlink": "Unlink",
       "linked": "Conversation linked to the card",

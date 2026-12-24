@@ -5932,7 +5932,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con el nombre de la app dueña delante (`table.SettingsOut`, `base.DeviceOut`; un paquete ajeno, con el suyo:
   `pydantic.JsonValue`), puesto en un solo sitio, `config/openapi.py`: así dos apps con un esquema del mismo nombre
   no se pisan y cada ruta enseña el suyo; `tests/test_guardrails_openapi_schema_names.py` cae si dos clases acaban
-  con el mismo nombre o un nombre llega con dos cuerpos distintos. El ajuste es
+  con el mismo nombre o un nombre llega con dos cuerpos distintos. Cada llamada se describe con la `description` de su
+  ruta en `api.py` y, si no trae, con la de `ai=`: una operación cuyo `ai=` da instrucciones al asistente lleva la
+  suya en la ruta (`tests/test_guardrails_api_descriptions.py`). El ajuste es
   `base.models.api_keys.ApiSettings` (`base.api_doc.settings`, `base.api_doc.settings_update`). Sin Swagger UI: producción
   aplica Trusted Types; la página propia la lee y la descarga. La entrada «API» del menú lateral sale con el ajuste
   (`useApiDocsShown` de `base/frontend/lib/sidebar.ts`, que se suscribe a `base.api_doc.settings` solo con sesión).

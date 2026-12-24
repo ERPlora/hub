@@ -58,6 +58,8 @@ const columns = computed<DataTableColumn<TableCodeOut>[]>(() => [
     key: 'zone_name',
     label: t('online_order.qrCodes.columns.zone'),
     priority: 1,
+    // Stays beside the table on a 360 px phone, next to the checkbox and the two buttons.
+    minWidth: '4.5rem',
     format: (_, row) => row.zone_name ?? t('online_order.qrCodes.noZone'),
     filter: { type: 'select', key: ZONE_FILTER, options: zoneOptions(rows.value) },
   },
