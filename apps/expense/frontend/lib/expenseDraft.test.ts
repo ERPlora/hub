@@ -107,6 +107,8 @@ describe('the total of a draft being typed', () => {
     expect(withTotal({ ...lined, total: ' ' }, { kind: 'receipt' }, ES).total).toBe('220,00');
     const withheldFirst = { ...unread, withholding_amount: '22,50' };
     expect(withTotal(withheldFirst, { vat_breakdown: [{ base: '150', rate: '21', tax: '31,50' }] }, ES).total).toBe('159,00');
+    const cleared = withTotal(withTotal(lined, { total: '230,00' }, ES), { total: '' }, ES);
+    expect(withTotal(cleared, { withholding_amount: '20' }, ES).total).toBe('200,00');
   });
 
   // «+» adds an empty line: with a withholding already typed the sum is below zero, which the field does not take.
@@ -127,7 +129,18 @@ describe('the total of a draft being typed', () => {
     const typed = withTotal(lined, { total: '230,00' }, ES);
     expect(withTotal(typed, { withholding_amount: '20' }, ES).total).toBe('230,00');
     expect(withTotal(lined, { vat_breakdown: [] }, ES).total).toBe('220,00');
-    expect(withTotal({ ...unread, total: '15,00' }, { vat_breakdown: [{ base: '', rate: '21', tax: '' }] }, ES).total).toBe('15,00');
+    const typedFirst = withTotal(unread, { total: '15,00' }, ES);
+    expect(withTotal(typedFirst, { vat_breakdown: [{ base: '', rate: '21', tax: '' }] }, ES).total).toBe('15,00');
+    const emptied = withTotal(typed, { vat_breakdown: [] }, ES);
+    expect(withTotal(emptied, { vat_breakdown: [{ base: '300', rate: '21', tax: '63,00' }] }, ES).total).toBe('230,00');
+  });
+
+  it('follows the lines again when every line is taken away and another added, while nobody typed it', () => {
+    const lined = withTotal(unread, { vat_breakdown: [{ base: '200', rate: '21', tax: '42,00' }] }, ES);
+    const relined = withTotal(withTotal(lined, { vat_breakdown: [] }, ES), { vat_breakdown: [{ base: '300', rate: '21', tax: '63,00' }] }, ES);
+    expect(relined.total).toBe('363,00');
+    expect(totalMismatch(relined, MONEY)).toBe(false);
+    expect(draftOf(expenseDetail({ vat_breakdown: [], total: 1500 }), 'es', MONEY).total_typed).toBe(true);
   });
 });
 

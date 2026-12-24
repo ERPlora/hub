@@ -20,6 +20,8 @@ export interface ExpenseDraft {
   withholding_rate: string;
   withholding_amount: string;
   total: string;
+  /** The total was typed by hand: it no longer follows the VAT lines, also after they are all taken away. */
+  total_typed: boolean;
   category: ExpenseCategory | '';
   paid: boolean;
   due_date: string;
@@ -27,7 +29,7 @@ export interface ExpenseDraft {
 
 export function draftOf(expense: ExpenseDetail, locale: string, money?: Money): ExpenseDraft {
   const amount = (cents: number) => moneyFieldText(cents, locale, money);
-  return {
+  const draft: ExpenseDraft = {
     id: expense.id,
     kind: expense.kind,
     supplier_name: expense.supplier_name,
@@ -38,10 +40,12 @@ export function draftOf(expense: ExpenseDetail, locale: string, money?: Money): 
     withholding_rate: decimalFieldText(expense.withholding_rate, locale),
     withholding_amount: amount(expense.withholding_amount),
     total: amount(expense.total),
+    total_typed: false,
     category: expense.category,
     paid: expense.paid,
     due_date: expense.due_date ?? '',
   };
+  return { ...draft, total_typed: !totalFollows(draft, money) };
 }
 
 function cents(text: string, money?: Money): number | null {
@@ -96,12 +100,18 @@ export function expectedTotal(draft: ExpenseDraft, money?: Money): number {
   return lines - (cents(draft.withholding_amount, money) ?? 0);
 }
 
-/** `draft` with `change`; with VAT lines, its total follows them until it is typed by hand. Without lines a total of 0 has not been
- *  typed. A sum below zero (a withholding the lines do not cover yet) is no amount for the field: it stays empty, still following. */
+/** Whether a total shown follows the VAT lines rather than having been typed: their sum, or without lines 0, or empty. */
+function totalFollows(draft: ExpenseDraft, money?: Money): boolean {
+  return follows(draft.total, draft.vat_breakdown.length ? expectedTotal(draft, money) : 0, money);
+}
+
+/** `draft` with `change`; with VAT lines, its total follows them until it is typed by hand, and taking every line away
+ *  leaves the last total, still following. A sum below zero (a withholding the lines do not cover yet) is no amount for the
+ *  field: it stays empty, still following. */
 export function withTotal(draft: ExpenseDraft, change: Partial<ExpenseDraft>, { locale, money }: { locale: string; money?: Money }): ExpenseDraft {
   const changed = { ...draft, ...change };
-  const followed = follows(draft.total, draft.vat_breakdown.length ? expectedTotal(draft, money) : 0, money);
-  if (change.total !== undefined || !followed || !changed.vat_breakdown.length) return changed;
+  if (change.total !== undefined) return { ...changed, total_typed: !totalFollows(changed, money) };
+  if (draft.total_typed || !changed.vat_breakdown.length) return changed;
   const total = expectedTotal(changed, money);
   return { ...changed, total: total < 0 ? '' : moneyFieldText(total, locale, money) };
 }
