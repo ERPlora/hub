@@ -2590,8 +2590,10 @@ Entra: la persona y su placa.
 Sale: la placa de la persona, guardada sin su número (solo lo que permite reconocerla). Evento `base.person.badge_set`.
 Si falla: «Una placa tiene entre 4 y 64 caracteres: letras, dígitos, «-» y «_».», «Esa placa ya la lleva otra
 persona. La placa dice quién está en la caja, así que no la pueden compartir dos personas.», «Demasiadas placas
-probadas. Espera unos minutos y vuelve a intentarlo.» o «No se pudo guardar la placa.». Nadie da de alta la suya:
-«Nadie da de alta su propia placa: pídeselo a otro administrador.».
+probadas. Espera unos minutos y vuelve a intentarlo.» o «No se pudo guardar la placa.». Nadie da de alta la suya
+(«Nadie da de alta su propia placa: pídeselo a otro administrador.»), salvo el propietario, que guarda la suya en su
+propia ficha: el acceso del propietario solo lo cambia el propietario («Solo el propietario cambia el acceso del
+propietario.»).
 Implicados: BASE-F56, BASE-F81, BASE-F137
 
 ### BASE-F137 Retirar la placa de una persona

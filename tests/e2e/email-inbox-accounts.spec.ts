@@ -13,7 +13,7 @@ import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A } from './stack';
-import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, ownerAt } from './email-inbox-helpers';
+import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, ownerAt, writeServers } from './email-inbox-helpers';
 import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
 
 const ADDRESS = 'citas@salon.example';
@@ -60,10 +60,7 @@ test('the inbox with no account says so, and Settings connects one with its serv
   // salon.example has no published configuration, no MX and no usual name: «Advanced settings» opens by itself.
   await expect(connect.locator('[data-testid=email-inbox-connect-not-found]')).toBeVisible({ timeout: 30_000 });
   await expect(google).toHaveCount(0);
-  await field(page, 'email-inbox-imap-host').fill(FAKE_MAIL.host);
-  await field(page, 'email-inbox-imap-port').fill(String(FAKE_MAIL.imapPort));
-  await field(page, 'email-inbox-smtp-host').fill(FAKE_MAIL.host);
-  await field(page, 'email-inbox-smtp-port').fill(String(FAKE_MAIL.smtpPort));
+  await writeServers(page);
   await capturedAtSizes(page, 'email-inbox-connect-manual', FLOW_VIEWPORTS, () => expect(connect.locator('[data-testid=email-inbox-imap-host]')).toBeVisible());
 
   await connect.locator('[data-testid=email-inbox-connect-submit]').click();
