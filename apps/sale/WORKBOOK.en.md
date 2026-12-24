@@ -1398,7 +1398,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:d1610c88cd03 -->
+<!-- from WORKBOOK.md sha256:278e32a73d79 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1415,7 +1415,8 @@ Steps:
    number of units.", the line keeps the ones it had and "Refund" waits until it is corrected). A line part of which already came back says "1 of 2
    already returned" ("1 kg of 3 kg already returned" when it is sold by weight); one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
-4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer
+4. Change the "Refund amount" of each method if only part goes back; it is read as in any amount field of the Hub, also
+   with its thousands, "1.234,50". If the original method is no longer
    available, choose another in "Give it back through", among the methods the POS offers. If the refund leaves the
    sale fully refunded and the sale has a tip, the tip goes back with it: "Refunding" and the button add it,
    and under it "€1.50 of the sale + €0.50 tip" shows, with the button "Refund €2.00", the same that leaves the

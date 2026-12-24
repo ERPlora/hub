@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { business, errorFrame, flush, mountComposable } from '../__tests__/mount-invoice';
 import { blankLine } from '../components/lines';
+import { plain } from '../lib/format';
 import { type DocumentLines, useDocumentLines } from './useDocumentLines';
 
 const DEFAULTS = 'invoice.invoice.line_defaults';
@@ -85,7 +86,7 @@ describe('useDocumentLines', () => {
     await s.result('base.business.get', business());
     s.draft().reset([typed('', ''), { ...typed('Course', '12,50'), uid: 2 }, { ...typed('', ''), uid: 3 }, { ...typed('Paint', '12 euros'), uid: 4 }]);
     expect(s.draft().payload()).toBeNull();
-    expect(s.draft().refused.value).toBe('Line 2: the price is not an amount. Type a figure, such as 12.50.');
+    expect(s.draft().refused.value).toBe('Line 2, price: This is not an amount. Type a figure, for example 12.50.');
     expect(s.draft().lines.value.map((line) => line.uid)).toEqual([2, 4]);
   });
 
@@ -94,9 +95,24 @@ describe('useDocumentLines', () => {
     await s.result('base.business.get', business());
     s.draft().reset([typed('Course', '100'), { ...typed('Paint', '12 euros'), uid: 2 }]);
     expect(s.draft().payload()).toBeNull();
-    expect(s.draft().refused.value).toBe('Line 2: the price is not an amount. Type a figure, such as 12.50.');
+    expect(s.draft().refused.value).toBe('Line 2, price: This is not an amount. Type a figure, for example 12.50.');
     s.draft().reset();
     expect(s.draft().refused.value).toBeNull();
+  });
+
+  it('names the line whose price reads two ways or is negative, in the money field’s words (hub#4234)', async () => {
+    const s = await setup();
+    await s.result('base.business.get', business());
+    s.draft().reset([typed('Course', '1.234,50'), { ...typed('Paint', '1.250'), uid: 2 }]);
+    expect(s.draft().payload()).toBeNull();
+    expect(plain(s.draft().refused.value!)).toBe(
+      'Line 2, price: This amount can be read in two ways: “1.250” could be €1,250.00 or €1.25. Write the decimals so there is no doubt.',
+    );
+    s.draft().reset([typed('Course', '-5')]);
+    expect(s.draft().payload()).toBeNull();
+    expect(s.draft().refused.value).toBe('Line 1, price: This amount cannot be negative.');
+    s.draft().reset([typed('Course', '1.234,50')]);
+    expect(s.draft().payload()).toEqual([{ description: 'Course', quantity: '1', unit_price: 123450, tax_rate: '21' }]);
   });
 
   it('says when the territory cannot be read', async () => {

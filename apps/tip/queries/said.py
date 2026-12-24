@@ -8,7 +8,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
+from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import INTERNAL, operation
 
 from apps.sale.models.sales import Sale
@@ -19,6 +19,7 @@ from apps.tip.schemas.said import FoundAllOut, FoundOut, MethodSaidIn, RoleSaidI
 
 SALE_NOT_FOUND = _("That sale does not exist.")
 SALE_VOIDED = _("That sale is voided: it takes no tip.")
+POOL_IS_MANAGED = _("Only whoever manages the tips records one to the pool.")
 
 NOTHING_SAID = {"id": None, "name": ""}
 # A tip takes the sale and the payment method a person says with no permission of Sales: only whoever may record one
@@ -40,6 +41,12 @@ def tipped_sale(sale_id: UUID | None, number: str | None) -> Sale:
     return sale
 
 
+def refuse_pool_to_others(ctx: OperationContext, pool: bool) -> None:
+    """The jar's cash is the whole team's: whoever only records tips records those of a sale."""
+    if pool and not ctx.has("tip.manage"):
+        raise PermissionDenied(str(POOL_IS_MANAGED))
+
+
 @operation(
     "tip.tip.sale",
     kind="query",
@@ -49,7 +56,8 @@ def tipped_sale(sale_id: UUID | None, number: str | None) -> Sale:
     ai=INTERNAL,
 )
 def find_said_sale(ctx: OperationContext, data: SaleSaidIn) -> dict:
-    """The sale a tip is recorded on; none said, none (the tip goes to the pool)."""
+    """The sale a tip is recorded on; none said, none (the tip goes to the pool, if the caller may put it there)."""
+    refuse_pool_to_others(ctx, data.pool)
     if data.sale_id is None and data.sale is None:
         return NOTHING_SAID
     sale = tipped_sale(data.sale_id, data.sale)

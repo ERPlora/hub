@@ -1356,7 +1356,8 @@ Pasos:
    número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «Ya
    devuelto: 1 de 2» («Ya devuelto: 1 kg de 3 kg» si se vende al peso); la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
-4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no
+4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte; se lee como en cualquier campo de importe del
+   Hub, también con los miles, «1.234,50». Si el medio original ya no
    está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV. Si la devolución deja la
    venta devuelta del todo y la venta tiene propina, la propina vuelve con ella: «Se devuelve» y el botón
    la suman y debajo sale «1,50 € de la venta + 0,50 € de propina», con el botón «Devolver 2,00 €», lo mismo que

@@ -278,8 +278,10 @@ Menú **VeriFactu → Ajustes**. Título «Ajustes de VeriFactu». Tres bloques:
   explicación y su confirmación; en producción, «Las ventas y facturas nuevas se rechazan hasta que se resuelva:» y
   el motivo, si no hay ruta a la AEAT, y «Los registros están esperando:» y por qué, si esperan.
 - **«Prueba en vivo»**: «Probar la conexión» y «Crear factura de prueba»; debajo, el resultado de la última
-  prueba («Probado el», «Se remite», «Entorno», «Pasarela de ERPlora», «Emisor», «Vía lista» y «Este negocio puede
-  enviar.» o «Todavía no puede enviar:» con los motivos), o «Aún no has ejecutado ninguna prueba.».
+  prueba («Probado el», «Se remite», «Entorno», «Pasarela de ERPlora», «Emisor», «Vía» y «Este negocio puede
+  enviar.» o «Todavía no puede enviar:» con los motivos), o «Aún no has ejecutado ninguna prueba.». La pasarela sale
+  «lista», «no lista», «sin comprobar» (no se le pregunta si el certificado propio no se puede leer) o «no configurada
+  en este servidor»; el emisor, «listo» o «no listo», y la vía, «lista» o «no lista».
 - **«Declaración responsable»**: «Leer la declaración firmada», «Versión de la declaración» y los «Datos
   identificativos de este sistema» (Productor, NIF del productor, Nombre del sistema, Código del sistema,
   Versión instalada, Número de instalación, Solo VERI\*FACTU, Puede dar servicio a varios obligados, Da

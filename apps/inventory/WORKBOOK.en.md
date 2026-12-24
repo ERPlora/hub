@@ -375,7 +375,7 @@ same, in the browser too (hub#1023).
 All the flows are common to both verticals (restaurant and hair salon).
 
 ### INVENTORY-F01 Create a product
-<!-- from WORKBOOK.md sha256:a120c1bca011 -->
+<!-- from WORKBOOK.md sha256:19391567f0a4 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -421,7 +421,7 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, "Sav
 "There are no tax categories yet. Create them in Taxes: a product cannot be sold until it is known how
 it is taxed.". An unreadable amount: "This is not an amount. Type a figure, for example 12.50." or
 "This amount can be read in two ways…"; a negative one: "This amount cannot be negative.". A quantity that does not fit the unit: "The quantity does not
-respect the step allowed for this unit". A SKU another live product already has: "That SKU already
+respect the step allowed for this unit: use multiples of …". A SKU another live product already has: "That SKU already
 exists in the catalog"; a repeated EAN-13: "Another product of the catalog already has that EAN-13". A
 tax category that is no longer in Taxes is refused, also if it arrives through the assistant or the
 API. Every refusal shows inside the panel and nothing is saved. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. Only whoever sees the costs writes the cost: a
@@ -731,7 +731,7 @@ the report says why. What was loaded can be undone whole (BASE-F34).
 Involved: BASE-F29, BASE-F31, BASE-F32, BASE-F34, BASE-F38, INVENTORY-F05, INVENTORY-F09, INVENTORY-F33
 
 ### INVENTORY-F13 Receive goods
-<!-- from WORKBOOK.md sha256:74cfaf78beab -->
+<!-- from WORKBOOK.md sha256:794aea82c3df -->
 Status: done
 Actor: administrator, manager
 Screen: Goods receipt
@@ -753,7 +753,7 @@ cost keeps it as typed, without inventing decimals for it or judging it: "¥1500
 cannot be read, the window says so ("The business's currency could not be read", with the reason) and
 offers "Retry", which asks for it again; as soon as it arrives, "Record receipt" lights up. The
 count and the write-off read no amounts: they do not wait for it. "The quantity does not respect the step allowed
-for this unit", an unreadable cost ("This is not an amount…") or the reason of any other refusal show
+for this unit: use multiples of …", an unreadable cost ("This is not an amount…") or the reason of any other refusal show
 inside the window. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. A service is not received: it has no button, and through the assistant or the API it
 is refused with "A service has no stock.". A goods receipt with a line without a product, with a product
 that does not exist or with a zero quantity is refused whole, saying which line fails: none goes in. Only
@@ -762,7 +762,7 @@ as an operation they may not run, and without a cost it is recorded and the prod
 Involved: BASE-F119
 
 ### INVENTORY-F14 Count a product's stock
-<!-- from WORKBOOK.md sha256:73e794537341 -->
+<!-- from WORKBOOK.md sha256:4e95490da728 -->
 Status: done
 Actor: administrator, manager
 Screen: Stock count
@@ -779,8 +779,9 @@ is no difference, nothing is recorded). Inventory tells that the stock changed. 
 item has no stock control. If it crosses the threshold of an item with control, in either direction, it
 tells of the crossing (INVENTORY-F18).
 If it fails: without the counted stock or the reason, "Apply count" marks the missing field ("Fill in this field.")
-and records nothing. A negative quantity or one that does not fit the unit: "The
-quantity does not respect the step allowed for this unit". A reason shorter than 3 characters: "Ensure
+and records nothing. A negative quantity: "This is not a quantity. Type a figure with up to three
+decimals, for example 2.5."; one that does not fit the unit: "The quantity does not respect the step allowed for
+this unit: use multiples of …". A reason shorter than 3 characters: "Ensure
 this value has at least 3 characters.". A service is not counted: it has no button, and through the
 assistant or the API it is refused with "A service has no stock.". Everything shows inside the window,
 also the reason of any other refusal. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
@@ -1061,7 +1062,7 @@ barcode: use letters without accents, digits and signs.". Any other refusal show
 Involved: PRINTING-F04, PRINTING-F12
 
 ### INVENTORY-F26 Sell by weight or by measure: units and step
-<!-- from WORKBOOK.md sha256:d9459c666932 -->
+<!-- from WORKBOOK.md sha256:d23096024ecc -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -1084,8 +1085,8 @@ line; the price is per 1 of the unit. Through the
 assistant or the API, the price can refer to another quantity (per 100 g, or per kilo with the stock in
 grams). A backup or a template of "Data and backups" (BASE-F35) keeps which quantity and unit it refers to, and the
 product that comes in when it is loaded (BASE-F31) is charged at the same price.
-If it fails: "The quantity does not respect the step allowed for this unit" on screen; "The quantity
-does not respect the step allowed for this unit: use multiples of …" through the assistant or the API.
+If it fails: "The quantity does not respect the step allowed for this unit: use multiples of …", the same on
+screen, through the assistant and through the API.
 The unit of a product with stock is not changed. A weight per box of zero or with more than three decimals shows
 under its field and is not saved.
 Involved: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35, SALES_ORDER-F02, SALES_ORDER-F07
@@ -1239,13 +1240,14 @@ could not be saved. Try again.".
 Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F04, INVENTORY-F32, BASE-F40
 
 ### INVENTORY-F32 The photo on the till's tile
-<!-- from WORKBOOK.md sha256:35557eff5edf -->
+<!-- from WORKBOOK.md sha256:fe9e61be4804 -->
 Status: done
 Actor: employee, cashier
 Screen: Sales: Sell; Products; Product card
 Steps:
 1. On the till (Sales), each item's tile shows its photo above the name, the unit and the price; what is
-   sold out shows in grey with "Sold out", also with a photo. The till's search shows the same tiles.
+   sold out shows in grey with "Sold out", also with a photo. The till's search is a list without
+   photos: each item's name, SKU (or "Sold out", or why it cannot be sold) and price.
 2. An item without a photo, or whose photo cannot load, shows its initials over its colour, as until now:
    never a gap or a broken image.
 3. The menus' tiles (Menus) follow the same rule: their photo if they have one and, if not, their

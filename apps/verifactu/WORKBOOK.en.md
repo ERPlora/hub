@@ -269,7 +269,7 @@ the AEAT without sending anything, create a test invoice while in testing and re
 ERPlora signs for the version of the system you run, with the identifying data every record carries.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:082815cc9ee5 -->
+<!-- from WORKBOOK.md sha256:528a0ab70d30 -->
 Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
 - **"Sending"**: with ERPlora's route available, a sentence with its icon says which route the records go out by
   and what is missing (VERIFACTU-F04), with "Open Configuration": with your certificate, "You file directly with the
@@ -284,8 +284,10 @@ Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
   and its confirmation; in production, "New sales and invoices are refused until this is fixed:" and the reason, if
   there is no route to the AEAT, and "Records are waiting:" and why, if they wait.
 - **"Live test"**: "Test the connection" and "Create test invoice"; below, the result of the last test ("Tested
-  on", "Filed through", "Environment", "ERPlora's gateway", "Issuer", "Route ready" and "This business can send." or
-  "It cannot send yet:" with the reasons), or "No test run yet.".
+  on", "Filed through", "Environment", "ERPlora's gateway", "Issuer", "Route" and "This business can send." or
+  "It cannot send yet:" with the reasons), or "No test run yet.". The gateway shows "ready", "not ready", "not
+  checked" (it is not asked when the own certificate cannot be read) or "not configured on this server"; the issuer,
+  "ready" or "not ready", and the route, "ready" or "not ready".
 - **"Responsible declaration"**: "Read the signed declaration", "Declaration version" and the "Identifying data of
   this system" (Producer, Producer tax ID, System name, System code, Installed version, Installation number,
   VERI\*FACTU only, Can serve several taxpayers, Serves several taxpayers: always "S").
