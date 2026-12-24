@@ -11,7 +11,6 @@ import {
   linkedFacts,
   missingTaxId,
   rateHeader,
-  shownStatus,
   SOURCE_CODES,
   STATUS_FILTERS,
   statusTone,
@@ -61,14 +60,6 @@ describe('the closed lists the server knows', () => {
 describe('statusTone', () => {
   it('issued in progress, overdue needs attention, paid done, cancelled blocked', () => {
     expect(STATUS_FILTERS.map(statusTone)).toEqual(['info', 'info', 'warning', 'success', 'danger']);
-  });
-});
-
-describe('shownStatus', () => {
-  it('an overdue invoice says so instead of issued; any other, its status', () => {
-    expect(shownStatus({ status: 'issued', overdue: true })).toBe('overdue');
-    expect(shownStatus({ status: 'issued', overdue: false })).toBe('issued');
-    expect(shownStatus({ status: 'paid', overdue: false })).toBe('paid');
   });
 });
 

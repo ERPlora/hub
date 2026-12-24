@@ -1,8 +1,10 @@
 """When an invoice is overdue (INVOICE-F16): issued, not paid, and its due date has passed on the business's clock."""
 
 import base64
+import csv
 import datetime as dt
 import io
+import json
 
 import pytest
 from live.context import OperationContext
@@ -115,3 +117,31 @@ def test_someone_who_sees_only_theirs_filters_only_theirs(due, at, make_user):
     at((ZONE, NEXT_DAY))
     assert [row.number for row in run("invoice.invoice.list", {"status": "overdue"}, employee).rows] == [hers.number]
     assert overdue_numbers() == [hers.number, due.number]
+
+
+def shown(answer) -> tuple[str, str]:
+    """The status the list's row and the invoice itself say, as the screen paints it."""
+    [row] = [row for row in run("invoice.invoice.list", {"limit": 100}).rows if row.id == answer.id]
+    return row.shown_status, run("invoice.invoice.get", {"invoice_id": str(answer.id)}).shown_status
+
+
+def test_the_row_says_overdue_as_the_list_shows_it_and_its_kept_status_otherwise(due, at):
+    at(ON_ITS_DAY)
+    assert shown(due) == ("issued", "issued")
+    at((ZONE, NEXT_DAY))
+    assert shown(due) == ("overdue", "overdue")
+    run("invoice.invoice.mark_paid", {"invoice_id": str(due.id)})
+    assert shown(due) == ("paid", "paid")
+
+
+def test_the_list_s_csv_says_overdue_where_the_list_does(due, at):
+    at(ISSUED)
+    other = manual(customer_name="Bar Pepe", customer_tax_id="12345678Z")
+    at((ZONE, NEXT_DAY))
+    words = {"issued": "Issued", "overdue": "Overdue", "paid": "Paid", "cancelled": "Cancelled"}
+    columns = [{"key": "number", "label": "Number"}, {"key": "shown_status", "label": "Status", "options": words}]
+    asked = {"operation": "invoice.invoice.list", "format": "csv", "title": "Invoices"}
+    asked |= {"columns": json.dumps(columns), "params": json.dumps({})}
+    text = base64.b64decode(run("base.list.export", asked).content_base64).decode("utf-8-sig")
+    _, *rows = csv.reader(io.StringIO(text))
+    assert sorted(rows) == sorted([[due.number, "Overdue"], [other.number, "Issued"]])

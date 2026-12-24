@@ -30,7 +30,7 @@ import { useDocumentEmails } from '../composables/useDocumentEmails';
 import { useInvoicePrint } from '../composables/useInvoicePrint';
 import { useMarkPaid } from '../composables/useMarkPaid';
 import { useLocale, useT } from '../composables/useT';
-import { linkedFacts, missingTaxId, shownStatus, statusTone } from '../lib/invoice';
+import { linkedFacts, missingTaxId, statusTone } from '../lib/invoice';
 import type { InvoiceOut } from '../operations/invoices';
 
 const props = defineProps<{ id: string }>();
@@ -184,8 +184,8 @@ function onSubstituted(full: InvoiceOut): void {
       <div class="sheet-desk__notices">
         <StatusPill
           v-if="invoice"
-          :tone="statusTone(shownStatus(invoice))"
-          :label="$t(`invoice.status.${shownStatus(invoice)}`)"
+          :tone="statusTone(invoice.shown_status)"
+          :label="$t(`invoice.status.${invoice.shown_status}`)"
           data-testid="invoice-document-status"
         />
         <InlineFeedback

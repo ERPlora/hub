@@ -982,7 +982,8 @@ Pasos:
    de lo que enseña la lista. En el teléfono cada cifra va en su propia fila, con el importe entero. Quien no ve los
    totales del negocio (un empleado) suma solo las suyas.
 5. Pulsa «Ver», o la fila, para abrirla. **Descargar** guarda la lista en Excel, PDF o CSV: en los tres, la
-   columna «Total» suma lo que dice «Facturado», salvo que filtres por estado, que esa cifra no lo cuenta.
+   columna «Total» suma lo que dice «Facturado», salvo que filtres por estado, que esa cifra no lo cuenta. En el PDF y
+   el CSV, la columna «Estado» dice lo mismo que la tabla: una factura vencida es «Vencida» también allí.
 Entra: las facturas del hub que la persona ve.
 Sale: nada; solo se lee. Las cifras se mueven solas al emitir, cobrar o rectificar una factura.
 Si falla: sin resultados, «Sin resultados»; con un error, el mensaje y «Reintentar»; si las cifras no se pueden leer,

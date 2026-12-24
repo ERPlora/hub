@@ -277,6 +277,11 @@ msgctxt "invoice status"
 msgid "Cancelled"
 msgstr "Cancelada"
 
+#: queries/overdue.py
+msgctxt "invoice status"
+msgid "Overdue"
+msgstr "Vencida"
+
 #: models.py:209
 msgid "POS sale"
 msgstr "Venta del TPV"
