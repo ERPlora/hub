@@ -218,6 +218,19 @@ describe('StockModal: stock count', () => {
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
+  it('in Spanish a count that reads two ways («1.250») is not applied until it is clear', async () => {
+    const s = await setup('count', {}, 'es');
+    s.net.onApi(() => ok(product({ stock: '1250.500' })));
+    await s.type('inventory-stock-qty', '1.250');
+    await s.type('inventory-stock-reason', 'Recuento mensual');
+    await s.submit();
+    expect(s.calls('/api/inventory/stock/count')).toHaveLength(0);
+    expect(s.el('inventory-stock-diff')).toBeNull();
+    await s.type('inventory-stock-qty', '1.250,5');
+    await s.submit();
+    expect(s.sent('/api/inventory/stock/count')).toEqual({ product_id: 'p1', stock: '1250.5', reason: 'Recuento mensual' });
+  });
+
   it('a short reason is refused under the reason', async () => {
     const s = await setup('count');
     s.net.onApi(() => refusal(422, 'invalid_payload', 'Invalid payload', { reason: 'String should have at least 3 characters' }));

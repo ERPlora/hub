@@ -368,6 +368,21 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     expect(sent.field_values.find((f) => f.field_id === 'f4')?.value).toBe('1250.75');
   });
 
+  it('in Spanish the comma is the decimal mark of a number: «1,250» goes as one and a quarter', async () => {
+    const s = await setup({ locale: 'es' });
+    const surface = { field_id: 'f4', name: 'Superficie', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '' } as const;
+    await s.show({ ...DETAIL, custom_fields: [surface] });
+    await s.click('customer-detail-edit');
+    const host = document.querySelector('ion-input[data-testid="customer-form-field-f4"]') as HTMLElement & { value?: string };
+    host.value = '1,250';
+    host.dispatchEvent(new CustomEvent('ionInput', { detail: { value: '1,250' } }));
+    await flush();
+    s.net.onApi(() => json(DETAIL));
+    await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
+    await flush();
+    expect(String(s.net.api[0].init.body)).toContain('{"field_id":"f4","value":"1.250"}');
+  });
+
   it('a refusal of no field is said over the form until something is typed (CUSTOMER-F04)', async () => {
     const s = await setup();
     await s.show(DETAIL);

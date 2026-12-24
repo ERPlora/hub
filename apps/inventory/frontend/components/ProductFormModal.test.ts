@@ -205,6 +205,18 @@ describe('ProductFormModal: editing', () => {
     expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p1', price: 300 });
   });
 
+  it('in Spanish a threshold that reads two ways («1.250») is not saved until it is clear', async () => {
+    const PRAWNS = product({ unit: 'kg', low_stock_threshold: '0.250' });
+    const s = await setup({ product: PRAWNS }, { locale: 'es' });
+    s.net.onApi(() => ok(PRAWNS));
+    await s.type('inventory-product-threshold', '1.250');
+    await s.submit();
+    expect(s.calls('/api/inventory/products/update')).toHaveLength(0);
+    await s.type('inventory-product-threshold', '1.250,5');
+    await s.submit();
+    expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p1', low_stock_threshold: '1250.5' });
+  });
+
   it('a product without its tax category is marked «Not configured» and cannot be saved until one is picked', async () => {
     const s = await setup({ product: product({ tax_category_key: null, needs_tax_setup: true }) });
     expect(s.el('inventory-product-tax-unconfigured')).not.toBeNull();
