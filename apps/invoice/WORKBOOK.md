@@ -89,8 +89,9 @@ Aquí manda la especificación oficial sobre el mercado:
 - Las series se crean solas la primera vez que se usan en el año: «TICKET» (tiques, F2), «FACT»
   (facturas completas y sustitutivas, F1 y F3) y «RECT» (rectificativas, R1–R5), con el código como
   prefijo (`TICKET-2026-000001`). La de un año nuevo hereda el nombre, el prefijo y el formato de la del
-  año anterior con el mismo código. La venta numera **siempre** en esas tres; una serie con otro código
-  sirve para las facturas hechas a mano (INVOICE-F12). Mientras el negocio no tiene ninguna serie, el Inicio
+  año anterior con el mismo código, y la de un año anterior a la creación de la serie (una factura a mano de
+  diciembre en una serie creada en enero), los de su primer año. La venta numera **siempre** en esas tres; una serie
+  con otro código sirve para las facturas hechas a mano (INVOICE-F12). Mientras el negocio no tiene ninguna serie, el Inicio
   recomienda revisarlas con el paso «Tu numeración de facturas» (INVOICE-F14).
 
 Configuración inicial, paso a paso:
@@ -544,7 +545,8 @@ Pasos:
 1. En **Facturas**, pulsa **+**: se abre la hoja de una factura nueva, la propia factura tal como saldrá en el papel.
 2. Arriba, bajo el número, elige la «Serie»: cada serie que emite facturas, F1, o tiques, F2, sale una vez, con el nombre
    de su último año y mientras esa fila esté activa, aunque el año nuevo aún no la haya abierto (se abre sola con su
-   primera factura, con el nombre, el tipo y el formato de la del año anterior); «FACT» y «TICKET» salen aunque el negocio
+   primera factura, con el nombre, el tipo y el formato de la del año anterior, o de la de su primer año si la fecha es de
+   antes de que se creara); «FACT» y «TICKET» salen aunque el negocio
    aún no las tenga. Empieza en la predeterminada del año o en «FACT». La hoja se llama «Factura» en una serie de facturas
    y «Factura simplificada» en una de tiques.
 3. Deja la «Fecha» en hoy o elige un día anterior (es también la fecha de la operación), y pon el «Vencimiento» si la
@@ -599,7 +601,9 @@ medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; y sin ni
 partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
 Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2: el precio no es un importe…», una línea con precio que sale a 0,00, una serie
-inactiva, que no emite facturas o de otro año que la fecha («Esa serie numera otro año…»), una fecha posterior a hoy («La
+inactiva, que no emite facturas o, pedida por su id en la API, de otro año que la fecha
+(«Esa serie numera otro año…»), una serie que ese año daría los números de otra («La serie EVENTOS ya numera así…»),
+una fecha posterior a hoy («La
 fecha de una factura no puede ser posterior a hoy.») o anterior a la de la última factura de su serie («La fecha de una
 factura no puede ser anterior a la de la última de su serie, que es del 24/11/2026.»), un vencimiento anterior a la fecha
 («El vencimiento no puede ser anterior a la fecha de la factura.»), un IBAN que no es válido («Ese IBAN no es válido.»),
@@ -833,7 +837,8 @@ Pantalla: ninguna
 Pasos:
 1. Cada vez que se emite un documento (tique, factura, sustitutiva o rectificativa), Facturación toma
    la serie de su código y del año de su fecha (el día del negocio o, en una factura manual, el que se haya elegido);
-   si no existe, la crea en ese momento con el contador a 0, heredando nombre, prefijo y formato de la del año anterior con ese código (o, la
+   si no existe, la crea en ese momento con el contador a 0, heredando nombre, prefijo y formato de la del año anterior
+   con ese código, o de la del primer año de la serie si la fecha es de antes (o, la
    primera vez, con el código como prefijo).
 2. Sube el contador de esa serie en uno y escribe el número con el formato de la serie (sin formato,
    `TICKET-2026-000001`) en la misma operación que guarda el documento. Una serie sin prefijo propio numera con su
@@ -846,8 +851,11 @@ Sale: el número del documento. El número entra en la huella encadenada de Veri
 Si falla: si la emisión se rechaza o falla, no se guarda nada y el contador no sube: no queda hueco.
 Dos cobros a la vez en la misma serie esperan uno al otro y reciben números seguidos; dos documentos de
 la misma serie no pueden llevar el mismo número («El número {número} ya existe en la serie {código}…»: pasa si una serie
-de otro año usa un formato sin el año).
-Implicados: INVOICE-F35
+de otro año usa un formato sin el año). Si la serie que tocaría abrir daría los números de otra ese año (OBRAS numera con
+«O» y EVENTOS ya usa «O» en el año nuevo), no se abre ni se emite nada, y se dice cuál los da, como al crearla
+(INVOICE-F12): «La serie EVENTOS ya numera así (O-2027-000001): elige otro prefijo u otro formato.». Crea la serie de ese
+año con otro prefijo y vuelve a emitir. Lo que enseña el siguiente número antes de emitir dice lo mismo.
+Implicados: INVOICE-F12, INVOICE-F35
 
 ### INVOICE-F12 Crear una serie de numeración
 Estado: hecho
@@ -878,12 +886,13 @@ pasarían de 60 caracteres, «Los números de esta serie no cabrían en 60 carac
 formato; unos números que ya da otra serie ese año (el mismo prefijo con el mismo formato, aunque la secuencia lleve
 otras cifras), «La serie TIENDA ya numera así (F-2026-000001): elige otro prefijo u otro formato.» bajo el prefijo o el
 formato, también si esa serie aún no ha nacido ese año (TICKET, FACT y RECT nacen con su código de prefijo; otra, con
-el de su año anterior); un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
+el de su año anterior o, en un año anterior a su creación, con el de su primer año); un código que ya existe ese año,
+«Ya hay una serie con ese código ese año.». Cada campo
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo (el de un
 código o unos números repetidos, también al cambiar el código, el año, el prefijo o el formato), el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
-Implicados: INVOICE-F23, INVOICE-F32
+Implicados: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Cambiar una serie
 Estado: hecho
@@ -2665,7 +2674,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 5. **Serie por TPV o elegible para la venta**: no; la venta numera en TICKET y FACT.
 6. **Continuar la numeración de otro sistema**: sí, con «Siguiente número» mientras la serie no se ha
    usado.
-7. **La serie del año nuevo hereda** nombre, prefijo y formato de la del año anterior con su código.
+7. **La serie del año nuevo hereda** nombre, prefijo y formato de la del año anterior con su código; la de un año
+   anterior a su creación, los de su primer año: la factura se numera en la serie del año de su fecha, como en Odoo,
+   que empieza la numeración de ese año en el mismo diario, en vez de rechazarla.
 8. **«Activa» gobierna el alta manual** (una inactiva no se ofrece y se rechaza); «Predeterminada» es
    la serie que el alta manual propone.
 9. **El empleado emite a mano y marca pagada**.

@@ -16,7 +16,7 @@ from apps.invoice import fiscal
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import InvoiceSeries
 from apps.invoice.platform_series import refuse_platform_series
-from apps.invoice.queries.series import FULL, SERIES_NOT_FOUND, born_series_values, business_series, next_number_of
+from apps.invoice.queries.series import FULL, SERIES_NOT_FOUND, born_series, business_series, next_number_of
 from apps.invoice.schemas.fields import HOME_COUNTRY
 from apps.invoice.schemas.invoices import ManualIssueIn, ManualLineIn
 from apps.invoice.schemas.manual_figures import InvoiceCreatePreviewIn, InvoiceCreatePreviewOut
@@ -183,7 +183,7 @@ def create_preview(ctx: OperationContext, data: InvoiceCreatePreviewIn) -> dict:
     # A series the year has not opened yet is born with the first invoice, as the last year's or the factory one.
     unborn = series is None
     if unborn:
-        series = InvoiceSeries(code=code, year=issue_date.year, **born_series_values(code, issue_date.year))
+        series = born_series(code, issue_date.year)
     issuable(series)
     if not unborn:
         refuse_before_last(series, issue_date)
