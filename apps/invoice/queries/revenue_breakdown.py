@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.core.exceptions import EmptyResultSet
-from django.db.models import F, QuerySet, Sum, TextField, Value
+from django.db.models import Exists, F, OuterRef, Q, QuerySet, Sum, TextField, Value
 from django.db.models.functions import Cast, Coalesce, NullIf, TruncMonth
 from live.context import OperationContext
 from live.operations import operation
@@ -61,13 +61,15 @@ def _rates(documents: QuerySet[Invoice]) -> list[dict]:
     return [{"rate": rate, "base": base} for rate, base in sorted(rows, key=lambda row: Decimal(row[0]), reverse=True) if base]
 
 
-def _customers(documents: QuerySet[Invoice]) -> list[dict]:
+def _customers(own: QuerySet[Invoice], documents: QuerySet[Invoice]) -> list[dict]:
     """The customers with the most revenue, each under the name of its latest document: two cards with the same name stay
-    apart and a renamed card stays one. A rectification of the full invoice that replaced a ticket takes off the ticket,
-    which counted with no customer, so it takes off none."""
+    apart and a renamed card stays one. A ticket replaced by its full invoice counts as that invoice, which repeats its
+    figures and names its customer, so the invoice's rectifications take off from the same customer."""
+    replaced = Exists(own.filter(invoice_type=REPLACEMENT, substitutes=OuterRef("pk")))
+    in_place = own.filter(invoice_type=REPLACEMENT, substitutes__in=documents)
     best = (
-        documents.exclude(customer_name="")
-        .exclude(rectifies__invoice_type=REPLACEMENT)
+        own.filter(Q(pk__in=documents.exclude(replaced)) | Q(pk__in=in_place))
+        .exclude(customer_name="")
         .order_by()
         .annotate(who=WHO)
         .values("who")
@@ -119,5 +121,5 @@ def revenue_breakdown(ctx: OperationContext, params: RevenueIn) -> dict:
         "tax_kind": business_tax_kind(),
         "months": _months(own, period.up_to),
         "rates": _rates(documents),
-        "customers": _customers(documents),
+        "customers": _customers(own, documents),
     }

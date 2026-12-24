@@ -26,8 +26,15 @@ def invoice(day: str, price: int, rate="21", name="Talleres Pérez SL", tax_id="
     return manual(issue_date=day, customer_name=name, customer_tax_id=tax_id, lines=[line(price, rate)])
 
 
-def ticket(day: str, price: int, rate="10"):
-    return run("invoice.invoice.create", {"series_code": "TICKET", "issue_date": day, "lines": [line(price, rate)]})
+def ticket(day: str, price: int, rate="10", name=""):
+    return run("invoice.invoice.create", {"series_code": "TICKET", "issue_date": day, "customer_name": name, "lines": [line(price, rate)]})
+
+
+def replaced(day: str, price: int, ticket_name: str, name: str, tax_id: str):
+    """A ticket of ``price`` made to ``ticket_name``, then replaced by its full invoice to ``name``: that invoice."""
+    number = ticket(day, price, name=ticket_name).number
+    recipient = {"customer_name": name, "customer_tax_id": tax_id, "customer_address": "Calle Mayor 1"}
+    return run("invoice.invoice.substitute", {"number": number, **recipient}).invoice
 
 
 def test_the_last_twelve_months_end_with_the_period_s_month(at):
@@ -105,13 +112,30 @@ def test_without_a_card_the_tax_id_tells_the_customer_and_without_it_the_name(at
     invoice("2026-12-03", 30000, name="Talleres Pérez SL", tax_id=nif(4))
     invoice("2026-12-04", 15000, name="Talleres Pérez, S.L.")
     for day, name in (("2026-12-03", "Luis"), ("2026-12-04", "Luis"), ("2026-12-04", "Marta")):
-        run("invoice.invoice.create", {"series_code": "TICKET", "issue_date": day, "customer_name": name, "lines": [line(4000, "10")]})
+        ticket(day, 4000, name=name)
     assert breakdown()["customers"] == [
         {"name": "Talleres Pérez, S.L.", "base": 35000},
         {"name": "Talleres Pérez SL", "base": 30000},
         {"name": "Luis", "base": 8000},
         {"name": "Marta", "base": 4000},
     ]
+
+
+def test_a_ticket_replaced_by_its_full_invoice_counts_for_the_invoice_s_customer_in_the_ticket_s_period(at):
+    at(DEC_18)
+    invoice("2026-12-02", 20000, name="Reformas Lema SL", tax_id=nif(6))
+    replaced("2026-11-20", 10000, "", "Reformas Lema, S.L.", nif(6))
+    replaced("2026-12-04", 30000, "", "Reformas Lema, S.L.", nif(6))
+    assert breakdown()["customers"] == [{"name": "Reformas Lema, S.L.", "base": 50000}]
+    assert breakdown("last_month")["customers"] == [{"name": "Reformas Lema, S.L.", "base": 10000}]
+
+
+def test_a_ticket_made_to_one_name_and_invoiced_to_another_counts_for_the_invoice_until_it_is_rectified(at):
+    at(DEC_18)
+    full = replaced("2026-12-04", 30000, "Marta Ruiz", "Reformas Lema, S.L.", nif(6))
+    assert breakdown()["customers"] == [{"name": "Reformas Lema, S.L.", "base": 30000}]
+    run("invoice.invoice.rectify", {"number": full.number, "reason": "Wrong amount"})
+    assert breakdown()["customers"] == []
 
 
 def test_an_empty_period_has_twelve_empty_months_and_nothing_else(at):
