@@ -33,8 +33,8 @@ describe('ValueBox', () => {
   });
 
   describe('what an action asks for as a number, with the Hub in Spanish (hub#4309)', () => {
-    async function figure(modelValue: unknown) {
-      const m = await mountFlow(ValueBox, { locale: 'es', props: { modelValue, figure: true, label: 'Cantidad', testid: 'vb', steps: TASK_STEPS, catalog: TASK_CATALOG, pick: async () => null } });
+    async function figure(modelValue: unknown, asked = true) {
+      const m = await mountFlow(ValueBox, { locale: 'es', props: { modelValue, figure: asked, label: 'Cantidad', testid: 'vb', steps: TASK_STEPS, catalog: TASK_CATALOG, pick: async () => null } });
       const box = () => m.find('vb-text-0').element as HTMLTextAreaElement;
       const type = async (text: string) => {
         box().value = text;
@@ -59,8 +59,7 @@ describe('ValueBox', () => {
     });
 
     it('a text is left as it is where no number is asked for', async () => {
-      const s = await setup('2.5');
-      expect(s.texts()).toEqual(['2.5']);
+      expect((await figure('2.5', false)).box().value).toBe('2.5');
     });
   });
 
