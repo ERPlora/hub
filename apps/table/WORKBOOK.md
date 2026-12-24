@@ -656,7 +656,7 @@ Entra: la cuenta de origen y la mesa de destino.
 Sale: la cuenta de origen «Trasladada» y una cuenta de mesa nueva en el destino con la misma cuenta
 de Ventas (avisa: `table.session.transferred`).
 Si falla: si el destino está ocupado, bloqueado o desactivado, el mismo aviso que al sentar un grupo en
-él (TABLE-F10); «Esa cuenta no está abierta…» si otro ya la movió.
+él; «Esa cuenta no está abierta…» si otro ya la movió.
 Implicados: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Juntar las cuentas de dos mesas ocupadas (fusionar)

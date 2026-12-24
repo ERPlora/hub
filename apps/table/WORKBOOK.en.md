@@ -672,7 +672,7 @@ shows as when removing the table ("That check is not open…"). There is always 
 Involved: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Move the check to another table (transfer)
-<!-- from WORKBOOK.md sha256:e5fd2b7d7ea8 -->
+<!-- from WORKBOOK.md sha256:ee3a3ac07c91 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -689,7 +689,7 @@ In: the origin check and the destination table.
 Out: the origin check "Transferred" and a new table check at the destination with the same Sales check
 (announces: `table.session.transferred`).
 If it fails: if the destination is occupied, blocked or turned off, the same notice as when seating a
-party at it (TABLE-F10); "That check is not open…" if someone else already moved it.
+party at it; "That check is not open…" if someone else already moved it.
 Involved: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Join the checks of two occupied tables (merge)
