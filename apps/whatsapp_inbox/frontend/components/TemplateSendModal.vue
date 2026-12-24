@@ -7,7 +7,7 @@
 // (`whatsapp_inbox.template_sample.upload`, checked here first by type and size), shown with its thumbnail (`HeaderFilePreview`). «Send» goes through erplora.com (`whatsapp_inbox.message.send`) with a key
 // of its own, so pressing it again never sends twice; the dialog closes only when it was sent, and a
 // refusal (marketing without consent, erplora.com down) stays on top of it.
-import { FilePicker, FormModal } from '@erplora/ui/components';
+import { FilePicker, FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonItem, IonLabel, IonRadio, IonRadioGroup, IonSpinner } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
@@ -46,9 +46,15 @@ const chosen = computed<TemplateOut | undefined>(() => templates.value?.rows.fin
 const fileKind = computed<FileHeaderFormat | null>(() =>
   chosen.value && FILE_HEADERS.includes(chosen.value.header_format) ? (chosen.value.header_format as FileHeaderFormat) : null,
 );
-const fileReady = computed(() => fileKind.value === null || (sample.value !== null && !uploading.value));
-const complete = computed(
-  () => !!chosen.value && values.value.length === chosen.value.variables && values.value.every((v) => v.trim() !== '') && fileReady.value,
+const missing = computed(() =>
+  missingOf(
+    {
+      template: chosen.value,
+      header_sample: fileKind.value === null || sample.value,
+      ...Object.fromEntries(values.value.map((value, index) => [`variables.${index}`, value])),
+    },
+    { template: t('whatsapp_inbox.templates.pickOne'), header_sample: t('whatsapp_inbox.templates.fileMissing') },
+  ),
 );
 const preview = computed(() => (chosen.value ? renderTemplate(chosen.value.body, values.value.map((v) => v.trim())) : ''));
 
@@ -97,7 +103,7 @@ function setValue(index: number, value: unknown): void {
 
 async function send(): Promise<void> {
   const template = chosen.value;
-  if (!template || !complete.value) return;
+  if (!template) return;
   try {
     await run({
       id: props.conversationId,
@@ -136,128 +142,134 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="t('whatsapp_inbox.templates.send')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!complete"
+    :missing="missing"
+    :submit-disabled="uploading"
     @submit="send"
     @cancel="reset"
   >
-    <div class="wa-template">
-      <p
-        v-if="templates && !templates.rows.length"
-        class="wa-template__none"
-        data-testid="whatsapp-inbox-template-none"
-      >
-        {{ $t('whatsapp_inbox.templates.none') }}
-      </p>
-      <ion-radio-group
-        v-else
-        :value="chosenId"
-        :aria-label="$t('whatsapp_inbox.templates.pick')"
-        data-testid="whatsapp-inbox-template-pick"
-        @ion-change="choose($event.detail.value)"
-      >
-        <ion-item
-          v-for="row in templates?.rows ?? []"
-          :key="row.id"
-          lines="full"
+    <template #default="{ fieldErrors }">
+      <div class="wa-template">
+        <p
+          v-if="templates && !templates.rows.length"
+          class="wa-template__none"
+          data-testid="whatsapp-inbox-template-none"
         >
-          <ion-radio
-            :value="row.id"
-            justify="start"
-            label-placement="end"
+          {{ $t('whatsapp_inbox.templates.none') }}
+        </p>
+        <ion-radio-group
+          v-else
+          :value="chosenId"
+          :aria-label="$t('whatsapp_inbox.templates.pick')"
+          data-testid="whatsapp-inbox-template-pick"
+          @ion-change="choose($event.detail.value)"
+        >
+          <ion-item
+            v-for="row in templates?.rows ?? []"
+            :key="row.id"
+            lines="full"
           >
-            <ion-label class="ion-text-wrap">
-              <div :data-testid="`whatsapp-inbox-template-option-${row.id}`">
-                <strong>{{ row.name }}</strong>
-                <span class="wa-template__meta"> · {{ row.language }} · {{ $t(`whatsapp_inbox.templates.categories.${row.category}`) }}</span>
-                <p>{{ row.body }}</p>
-              </div>
-            </ion-label>
-          </ion-radio>
-        </ion-item>
-      </ion-radio-group>
-      <template v-if="chosen">
-        <div
-          v-if="fileKind"
-          class="wa-template__file"
-          data-testid="whatsapp-inbox-template-file"
-        >
-          <div class="wa-template__file-row">
-            <HeaderFilePreview
-              v-if="sample"
-              :sample="sample"
-              testid="whatsapp-inbox-template-file-preview"
+            <ion-radio
+              :value="row.id"
+              justify="start"
+              label-placement="end"
             >
-              <p data-testid="whatsapp-inbox-template-file-name">
-                {{ t(`whatsapp_inbox.templates.editor.headerFormats.${fileKind}`) }}:
-                <strong>{{ sample.name }}</strong> · <span class="wa-template__size">{{ formatSize(sample.size, locale) }}</span>
+              <ion-label class="ion-text-wrap">
+                <div :data-testid="`whatsapp-inbox-template-option-${row.id}`">
+                  <strong>{{ row.name }}</strong>
+                  <span class="wa-template__meta"> · {{ row.language }} · {{ $t(`whatsapp_inbox.templates.categories.${row.category}`) }}</span>
+                  <p>{{ row.body }}</p>
+                </div>
+              </ion-label>
+            </ion-radio>
+          </ion-item>
+        </ion-radio-group>
+        <template v-if="chosen">
+          <div
+            v-if="fileKind"
+            class="wa-template__file"
+            data-testid="whatsapp-inbox-template-file"
+          >
+            <div class="wa-template__file-row">
+              <HeaderFilePreview
+                v-if="sample"
+                :sample="sample"
+                testid="whatsapp-inbox-template-file-preview"
+              >
+                <p data-testid="whatsapp-inbox-template-file-name">
+                  {{ t(`whatsapp_inbox.templates.editor.headerFormats.${fileKind}`) }}:
+                  <strong>{{ sample.name }}</strong> · <span class="wa-template__size">{{ formatSize(sample.size, locale) }}</span>
+                </p>
+              </HeaderFilePreview>
+              <p
+                v-else
+                class="wa-template__meta"
+                data-testid="whatsapp-inbox-template-file-empty"
+              >
+                {{ $t('whatsapp_inbox.templates.editor.noFile') }}
               </p>
-            </HeaderFilePreview>
+              <ion-button
+                fill="outline"
+                size="small"
+                :disabled="uploading"
+                data-testid="whatsapp-inbox-template-file-choose"
+                @click="picker?.open()"
+              >
+                <ion-spinner
+                  v-if="uploading"
+                  slot="start"
+                  name="crescent"
+                />
+                {{ uploading ? $t('whatsapp_inbox.templates.editor.uploading') : sample ? $t('whatsapp_inbox.templates.editor.changeFile') : $t('whatsapp_inbox.templates.editor.chooseFile') }}
+              </ion-button>
+            </div>
             <p
-              v-else
               class="wa-template__meta"
-              data-testid="whatsapp-inbox-template-file-empty"
+              data-testid="whatsapp-inbox-template-file-rules"
             >
-              {{ $t('whatsapp_inbox.templates.editor.noFile') }}
+              {{ t(`whatsapp_inbox.templates.editor.fileRules.${fileKind}`) }}
+              {{ $t('whatsapp_inbox.templates.sendFile') }}
             </p>
-            <ion-button
-              fill="outline"
-              size="small"
-              :disabled="uploading"
-              data-testid="whatsapp-inbox-template-file-choose"
-              @click="picker?.open()"
+            <p
+              v-if="fileError"
+              class="wa-template__error"
+              role="alert"
+              data-testid="whatsapp-inbox-template-file-error"
             >
-              <ion-spinner
-                v-if="uploading"
-                slot="start"
-                name="crescent"
-              />
-              {{ uploading ? $t('whatsapp_inbox.templates.editor.uploading') : sample ? $t('whatsapp_inbox.templates.editor.changeFile') : $t('whatsapp_inbox.templates.editor.chooseFile') }}
-            </ion-button>
+              {{ fileError }}
+            </p>
+            <FilePicker
+              ref="picker"
+              :title="sample ? $t('whatsapp_inbox.templates.editor.changeFile') : $t('whatsapp_inbox.templates.editor.chooseFile')"
+              :accept="SAMPLE_RULES[fileKind].accept"
+              testid="whatsapp-inbox-template-file-input"
+              @files="onPick"
+            />
           </div>
-          <p
-            class="wa-template__meta"
-            data-testid="whatsapp-inbox-template-file-rules"
-          >
-            {{ t(`whatsapp_inbox.templates.editor.fileRules.${fileKind}`) }}
-            {{ $t('whatsapp_inbox.templates.sendFile') }}
-          </p>
-          <p
-            v-if="fileError"
-            class="wa-template__error"
-            role="alert"
-            data-testid="whatsapp-inbox-template-file-error"
-          >
-            {{ fileError }}
-          </p>
-          <FilePicker
-            ref="picker"
-            :title="sample ? $t('whatsapp_inbox.templates.editor.changeFile') : $t('whatsapp_inbox.templates.editor.chooseFile')"
-            :accept="SAMPLE_RULES[fileKind].accept"
-            testid="whatsapp-inbox-template-file-input"
-            @files="onPick"
+          <ion-input
+            v-for="(value, index) in values"
+            :key="`${chosen.id}-${index}`"
+            :data-testid="`whatsapp-inbox-template-variable-${index + 1}`"
+            :value="value"
+            :name="`variables.${index}`"
+            :error-text="fieldErrors[`variables.${index}`]"
+            :class="{ 'ion-invalid': !!fieldErrors[`variables.${index}`], 'ion-touched': !!fieldErrors[`variables.${index}`] }"
+            :label="t('whatsapp_inbox.templates.variable', { n: index + 1 })"
+            label-placement="floating"
+            fill="outline"
+            mode="md"
+            :maxlength="1024"
+            @ion-input="setValue(index, $event.detail.value)"
           />
-        </div>
-        <ion-input
-          v-for="(value, index) in values"
-          :key="`${chosen.id}-${index}`"
-          :data-testid="`whatsapp-inbox-template-variable-${index + 1}`"
-          :value="value"
-          :label="t('whatsapp_inbox.templates.variable', { n: index + 1 })"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :maxlength="1024"
-          @ion-input="setValue(index, $event.detail.value)"
-        />
-        <section
-          class="wa-template__preview"
-          data-testid="whatsapp-inbox-template-preview"
-        >
-          <span class="wa-template__meta">{{ $t('whatsapp_inbox.templates.preview') }}</span>
-          <p>{{ preview }}</p>
-        </section>
-      </template>
-    </div>
+          <section
+            class="wa-template__preview"
+            data-testid="whatsapp-inbox-template-preview"
+          >
+            <span class="wa-template__meta">{{ $t('whatsapp_inbox.templates.preview') }}</span>
+            <p>{{ preview }}</p>
+          </section>
+        </template>
+      </div>
+    </template>
   </FormModal>
 </template>
 

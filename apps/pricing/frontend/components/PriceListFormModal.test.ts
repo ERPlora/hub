@@ -6,6 +6,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { Business } from '../../../../base/frontend/operations/business';
@@ -47,7 +48,7 @@ describe('PriceListFormModal', () => {
     expect(['valid_from', 'valid_until'].map((name) => [s.field(name).readonly, s.field(name).required])).toEqual([[true, false], [true, false]]);
     expect(s.group().props('label')).toBe('Customer group');
     expect(s.save().textContent).toContain('Create');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['code', 'name']);
     await ionValue(s.field('code'), 'VIP', 'ionInput');
     await ionValue(s.field('name'), 'VIP members', 'ionInput');
     expect(s.save().disabled).toBe(false);

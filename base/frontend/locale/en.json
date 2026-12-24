@@ -1,5 +1,8 @@
 {
   "base": {
+    "missing": {
+      "fillIn": "Fill in this field."
+    },
     "home": {
       "title": "Home",
       "greeting": {
@@ -396,6 +399,7 @@
         "templateHint": "To give to another business. It never takes customers, people, PINs or fiscal data.",
         "appsTitle": "Apps",
         "appsHint": "Choose which apps the file registers and whether their data travels with it.",
+        "appsRequired": "Choose at least one app.",
         "colApp": "App",
         "colData": "Data",
         "nothingToCopy": "Nothing of its own to copy",

@@ -4,6 +4,7 @@
 // for review» waits for what Meta needs and sends it. A refusal stays in the dialog.
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused, refusedWithTheSameWords, SAME_WORDS } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, flush, ionValue, settle } from '../__tests__/mount-inbox';
 import { approved, ID, setup } from '../__tests__/template-form';
@@ -27,9 +28,10 @@ describe('TemplateFormModal: a new template (WHATSAPP_INBOX-F29)', () => {
     await s.type('body', 'Hola {{1}}, te esperamos el {{2}}.');
     expect(s.field('example-1').label).toBe('Example for variable 1');
     expect(s.field('example-2')).toBeTruthy();
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['body_examples']);
     await s.type('example-1', 'Ana');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['body_examples']);
+    expect([s.field('example-1'), s.field('example-2')].map((field) => field.classList.contains('ion-invalid'))).toEqual([false, true]);
     await s.type('example-2', 'viernes');
     expect(s.submit().disabled).toBe(false);
     await s.type('body', 'Hola {{1}}.');
@@ -41,7 +43,7 @@ describe('TemplateFormModal: a new template (WHATSAPP_INBOX-F29)', () => {
     const s = await setup();
     await s.type('name', 'Recordatorio Cita');
     await s.type('body', 'Hola');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['name']);
     expect(s.inDoc(ID)?.textContent).toContain('Use lowercase letters, numbers and underscores only.');
   });
 
@@ -55,7 +57,8 @@ describe('TemplateFormModal: a new template (WHATSAPP_INBOX-F29)', () => {
     await click(s.field('button-add'));
     await s.choose('button-1-type', 'URL');
     await s.type('button-1-text', 'Ver la oferta');
-    expect(s.submit().disabled).toBe(true); // the link has no address yet
+    expect(await markedOnPress(s.submit())).toEqual([]); // the link has no address yet
+    expect(s.inDoc(ID)?.textContent).toContain('Complete each button: its text and its address');
     await s.type('button-1-url', 'https://peluqueria.test/otono');
     await click(s.field('button-add'));
     await s.choose('button-2-type', 'PHONE_NUMBER');

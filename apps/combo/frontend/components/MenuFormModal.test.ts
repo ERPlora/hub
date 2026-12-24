@@ -7,6 +7,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { Business } from '../../../../base/frontend/operations/business';
 import type { ComboOut } from '../operations';
@@ -67,7 +68,7 @@ describe('MenuFormModal: New menu', () => {
     // Both consequences on the table, the chosen one stressed.
     expect(s.field('help-service').dataset.active).toBe('true');
     expect(s.field('help-goods').dataset.active).toBe('false');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['name']);
   });
 
   it('to take away asks for no VAT category of its own', async () => {

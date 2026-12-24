@@ -8,6 +8,7 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';
@@ -170,10 +171,10 @@ describe('RuleCreateModal: the fields of the old panel', () => {
 
   it('«Add» waits for a country, a category and a rate', async () => {
     const s = await setup();
-    expect(s.add().disabled).toBe(true);
+    expect(await markedOnPress(s.add())).toEqual(['country_code', 'tax_category_key', 'rate_pct']);
     await s.choose('country_code', 'ES');
     await s.choose('tax_category_key', 'restaurant.food');
-    expect(s.add().disabled).toBe(true);
+    expect(await markedOnPress(s.add())).toEqual(['rate_pct']);
     await s.type('rate_pct', '10');
     expect(s.add().disabled).toBe(false);
   });

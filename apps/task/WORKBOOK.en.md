@@ -395,7 +395,7 @@ If it fails: "There is already a project with that code." under the field; a col
 Involved: Staff (the owner)
 
 ### TASK-F13 Open and change a project
-<!-- from WORKBOOK.md sha256:758260c7bd92 -->
+<!-- from WORKBOOK.md sha256:53d7bc7b828b -->
 Status: done (server and screen)
 Actor: everyone opens it; the owner, the administrator and the manager change it
 Screen: Project (sheet)
@@ -408,7 +408,7 @@ Steps:
 In: the project, by id or, from the assistant, by its code or its name.
 Out: the project (`task.project.updated`). Saving without changes announces nothing.
 If it fails: "That project does not exist in this business." inside the sheet, which stays open; from the link of a
-project that no longer exists, in a notice, and the list stays; an empty name is not sent.
+project that no longer exists, in a notice, and the list stays; with an empty name, **Save** sends nothing and marks it ("Fill in this field.").
 Involved: BASE-F05
 
 ### TASK-F14 Delete a project

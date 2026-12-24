@@ -76,7 +76,8 @@ async function openNewCard(page: Page): Promise<Locator> {
 // flow: CUSTOMER-F01 — a refused save is told under its field and in sight, also on a phone
 test('CUSTOMER-F01: «Add» creates a card from its name; a refused phone is told under its field at every width', async ({ page }) => {
   const dialog = await openNewCard(page);
-  await expect(dialog.locator('[data-testid=customer-create-submit]')).toHaveJSProperty('disabled', true);
+  await dialog.locator('[data-testid=customer-create-submit]').click();
+  await expect(dialog.locator('[data-testid=customer-form-name]')).toHaveClass(/ion-invalid/);
   const name = e2eName('F01 Ana');
   await inputOf(dialog, 'customer-form-name').fill(name);
   await inputOf(dialog, 'customer-form-phone').fill('600111');

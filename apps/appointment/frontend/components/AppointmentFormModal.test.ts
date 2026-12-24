@@ -8,6 +8,7 @@
 import { ConfirmDialog, FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import { BOOKED, fillNew, READS, SERVICES, setup } from '../__tests__/appointment-form';
@@ -27,7 +28,7 @@ describe('AppointmentFormModal: New appointment', () => {
     expect(s.inDoc('appointment-form-other-time')?.textContent).toContain('Enter another time');
     expect(s.staffPicker().props('label')).toBe('Professional');
     expect(s.submit().textContent).toContain('Add appointment');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['customer', 'services', 'staff', 'start']);
   });
 
   it('says what is missing in the place of the free times, and asks them once services, professional and day are there', async () => {
@@ -265,7 +266,7 @@ describe('AppointmentFormModal: New appointment', () => {
     await s.addService('cut', 'Haircut');
     await s.pickStaff('s1', 'Ana López');
     await s.pick('day', '2026-10-19');
-    expect(s.submit().disabled).toBe(true);
+    expect(await markedOnPress(s.submit())).toEqual(['start']);
     await s.pick('time', '10:00');
     expect([s.field('day').value, s.field('time').value, s.submit().disabled]).toEqual(['10/19/2026', expect.stringMatching(/^10:00\sAM$/), false]);
   });
