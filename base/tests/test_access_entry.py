@@ -15,6 +15,7 @@ read there, inside its context.
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.sessions.models import Session
 from django.utils import timezone
@@ -140,6 +141,17 @@ class TestThePinPadOrTheSaas:
         retry = client.post("/auth/callback", {"code": "c1", "next": "/", "state": query(jump)["state"]}, HTTP_HOST=HOST)
         assert query(retry)["error"] == "invalid_code"
         assert till_asks(retry) == TILL
+
+    def test_a_till_s_jump_sent_back_for_a_deactivated_user_is_a_till_s_jump_again(self, client, ana, hub_a, fake_saas):
+        with use_hub(hub_a):
+            a_device(client)
+            with_pin(ana)
+        get_user_model().objects.create_user("saas:42", is_active=False)
+        jump = client.get("/auth/login", {"next": "/", "account": "1"}, HTTP_HOST=HOST)
+        fake_saas()
+        back = client.post("/auth/callback", {"code": "c1", "next": "/", "state": query(jump)["state"]}, HTTP_HOST=HOST)
+        assert query(back)["error"] == "user_inactive"
+        assert till_asks(back) == TILL
 
     def test_a_demo_still_jumps_to_its_own_door(self, client, ana, demo):
         response = client.get("/demo/items", HTTP_HOST=host_of(demo), HTTP_ACCEPT="text/html")

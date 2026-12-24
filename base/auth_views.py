@@ -179,7 +179,7 @@ def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next
             sessions.open_session_from_saas(request, user, slug)
     except sessions.InactiveUser:
         logger.warning("Login on hub %r refused: the hub's user %r is deactivated.", slug, user.user_id)
-        return auth.login_redirect(slug, next_path, error=USER_INACTIVE)
+        return account_jump(request, slug, next_path, USER_INACTIVE)
     except support_entry.SupportAccessOff:
         logger.info("Support entry on hub %r refused: the business does not let support in.", slug)
         return auth.forget_state(_support_access_off(next_path, user.locale))
