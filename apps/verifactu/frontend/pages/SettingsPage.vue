@@ -402,10 +402,11 @@ const gatewayState = computed(() => {
   gap: 0.25rem 1rem;
   margin: 0.75rem 0;
 }
-.verifactu-settings__fields dt {
+/* :deep reaches the rows a child component lays out, as «Filed through» (DiagnosticRouteRow, with several roots). */
+.verifactu-settings__fields :deep(dt) {
   color: var(--ion-color-medium, #8a8577);
 }
-.verifactu-settings__fields dd {
+.verifactu-settings__fields :deep(dd) {
   margin: 0;
 }
 .verifactu-settings__fields code {
