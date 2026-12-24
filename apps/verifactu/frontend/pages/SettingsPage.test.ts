@@ -159,6 +159,25 @@ describe('SettingsPage', () => {
     expect(s.find('verifactu-settings-result').text()).not.toContain("Producer's details");
   });
 
+  it('each line of the test result reads as a sentence, in Spanish and in English', async () => {
+    const cases = [
+      ['es', { gateway_configured: true, gateway_ready: false, issuer_ready: true, route_ready: true }, { 'Pasarela de ERPlora': 'no lista', Emisor: 'listo', Vía: 'lista' }],
+      ['es', { gateway_configured: true, gateway_ready: true, issuer_ready: false, route_ready: false }, { 'Pasarela de ERPlora': 'lista', Emisor: 'no listo', Vía: 'no lista' }],
+      ['es', { gateway_configured: true, gateway_ready: null }, { 'Pasarela de ERPlora': 'sin comprobar' }],
+      ['es', { gateway_configured: false, gateway_ready: null }, { 'Pasarela de ERPlora': 'no configurada en este servidor' }],
+      ['en', { gateway_configured: true, gateway_ready: false, issuer_ready: true, route_ready: false }, { "ERPlora's gateway": 'not ready', Issuer: 'ready', Route: 'not ready' }],
+      ['en', { gateway_configured: true, gateway_ready: null }, { "ERPlora's gateway": 'not checked' }],
+    ] as const;
+    for (const [locale, diagnostic, expected] of cases) {
+      const s = await setup({}, { locale });
+      await s.result('verifactu.diagnostic.last', { result: { ...DIAGNOSTIC, ...diagnostic } });
+      const lines = s.find('verifactu-settings-result').find('dl');
+      const values = lines.findAll('dd').map((value) => value.text());
+      const shown = Object.fromEntries(lines.findAll('dt').map((label, index) => [label.text(), values[index]]));
+      expect(shown, `${locale} ${JSON.stringify(diagnostic)}`).toMatchObject(expected);
+    }
+  });
+
   it('«Create test invoice» creates it in testing and says where its record is', async () => {
     const s = await setup();
     s.answer(200, { invoice_id: 'i1', number: 'TICKET-2026-000009', record: { id: 'r1' } });

@@ -208,7 +208,7 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The receipt could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:04ffb4c52d25 -->
+<!-- from WORKBOOK.md sha256:1da50b830097 -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
@@ -219,7 +219,8 @@ not offer a later day; it is also the operation date), the "Due date" (empty at 
 issuer and the customer: the customer search of Customers, "Name or company name", "Country", "Document type" (only
 abroad), "Tax ID" and "Address", and "Attention of". The table, as on the quote: "Item", "Section", "Note" and "Add from the catalog" add rows,
 and each item carries its description, "Qty" (1 at first; it takes decimals), "Price" (without tax, in the business's
-currency and with its decimals; its symbol or its code around the figure do not count, as in 12,50 zł) and the rate,
+currency and with its decimals; it is read as in any amount field of the Hub, also with the thousands separator,
+"1.234,50", and its symbol or its code around the figure do not count, as in 12,50 zł) and the rate,
 whose column carries the name of the tax of the business's tax territory: "VAT %" (21 at first), "IGIC %" in the Canary
 Islands or "IPSI %" in Ceuta and Melilla, which start at the general rate of its rule in Taxes and are empty if the
 territory has no rule for its tax yet. The totals are worked out as it is typed; under them, the "IRPF withholding" ("No
@@ -560,7 +561,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:1f8b529f7358 -->
+<!-- from WORKBOOK.md sha256:73e34361104e -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -623,7 +624,7 @@ without their tax ID "An invoice needs the customer’s tax ID." and without the
 address."; a half-written item, "Write its description, quantity, price and rate."; and without any item, "Add at least
 one item." under the table. A blank item, with neither a description nor a price, does not count: issuing takes it
 off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
-field: "That tax ID is not valid.", "Line 2: the price is not an amount…", a line with a price that comes to 0.00, a
+field: "That tax ID is not valid.", "Line 2, price: This is not an amount…", a line with a price that comes to 0.00, a
 series that is inactive, does not issue invoices or, asked for by its id in the API, belongs to another year than the
 date ("That series numbers another year…"), a series that would give another one's numbers that year ("The EVENTOS
 series already numbers like this…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
@@ -1044,18 +1045,19 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F19, INVOICE-F24, INVOICE-F45
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:b95607937d1f -->
+<!-- from WORKBOOK.md sha256:bfc880a04fb4 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
 Steps:
 1. In **Invoices**, open the invoice. The one you just issued by hand on its sheet opens by itself once issued.
-2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date and, the ones it has, the
-   due date, the payment method and the IBAN, whom it is billed to and for whose attention, the rows in the order of
-   its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT; that of
-   a product sold by weight, with the quantity in its unit and the price of that unit: "0.25 kg" at "€29.08 / kg"),
-   the breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
-   VeriFactu, on top, the QR of its record.
+2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date
+   and, the ones it has, the due date, the payment method and the IBAN, whom it is billed to (from outside Spain, with
+   the name of their country, not its code) and for whose attention, the rows in the order of its sheet (with their
+   price without VAT and before discounts and, if any has one, the discount without VAT; that of a product sold by
+   weight, with the quantity in its unit and the price of that unit: "0.25 kg" at "€29.08 / kg"), the breakdown and
+   the totals (and, if it carries a withholding, what is withheld and what is collected), and with VeriFactu, on top,
+   the QR of its record.
 3. With **VeriFactu**, read above it the "VeriFactu receipt": the status of the record at the AEAT, its "CSV" once the
    AEAT has answered and "Check at the tax agency ↗", which opens the AEAT's page of that record (in the installed app,
    in the device's browser).
@@ -1157,7 +1159,7 @@ answers about a sale they see: someone else's, for an employee, "That sale does 
 Involved: SALE-F29
 
 ### INVOICE-F21 Set up the issuer
-<!-- from WORKBOOK.md sha256:5f5b72916024 -->
+<!-- from WORKBOOK.md sha256:4ae360ffcdc5 -->
 Status: done
 Actor: owner, administrator
 Screen: Home, Invoices, Series, Issuer
@@ -1182,8 +1184,9 @@ In: what the person types.
 Out: the issuer, which is copied into every document issued from now on (those already issued do not
 change); announces `invoice.issuer.updated`. With "Registered in the ROI" on, the invoice on screen, its A4 (PDF),
 the receipt and the bill print the tax ID with the issuer's country prefix ("Tax ID: ESB12345674"), domestic sales
-too; off, the tax ID as it is. A document already issued is reprinted as it came out. VeriFactu's record and the QR
-always keep the tax ID without the prefix.
+too, and the sheets of a quote and of a new invoice show it the same way in the issuer; off, the tax ID as it is. A
+document already issued is reprinted as it came out. VeriFactu's record and the QR always keep the tax ID without the
+prefix.
 If it fails: without legal name, tax ID or address, "This field is required." under its field; a Spanish tax ID
 that is not valid, "That tax ID is not valid.". A field's reason goes as soon as that field is corrected and comes
 back if the next try is refused too; a refusal that names no field shows above the form and goes with the first
@@ -1282,7 +1285,7 @@ tapped again.
 Involved: INVOICE-F16, INVOICE-F45, BASE-F112, BASE-F138
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:03052aa46e28 -->
+<!-- from WORKBOOK.md sha256:c14854a0a911 -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -1291,14 +1294,15 @@ Steps:
 2. A file called as the invoice is downloaded, for example "FACT-2026-000003.pdf"; if the number has a slash or another
    sign a file does not take, a dash goes in its place. In the installed app it stays in Downloads and a notice says
    where.
-3. It is the A4 the detail shows and "Print / PDF" prints, with its logo and its colour, and it says the same: issuer, date and, the ones it has, "Due
-   date", "Payment method" and "IBAN", "Bill to" with "Attention of", the rows in the order of its sheet (the items with
-   their discounts, the sections with their subtotal and the notes), the free blocks before the table or after the
-   totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount due" if it carries one,
-   what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR tributario:" and "VERI*FACTU",
-   which can be scanned. The text can be selected and searched. A long invoice goes on in more pages, with the header of
-   the lines on each one and the totals at the end; a row is never split across two pages and a section's subtotal goes
-   with its last item, never alone at the top of a page.
+3. It is the A4 the detail shows and "Print / PDF" prints, with its logo and its colour, and it says the same: issuer,
+   date and, the ones it has, "Due date", "Payment method" and "IBAN", "Bill to" with "Attention of" and, for a
+   customer from outside Spain, the name of their country in the language of the document, the rows in the order of
+   its sheet (the items with their discounts, the sections with their subtotal and the notes), the free blocks before
+   the table or after the totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount
+   due" if it carries one, what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR
+   tributario:" and "VERI*FACTU", which can be scanned. The text can be selected and searched. A long invoice goes on
+   in more pages, with the header of the lines on each one and the totals at the end; a row is never split across two
+   pages and a section's subtotal goes with its last item, never alone at the top of a page.
 4. It comes out in the language of whoever downloads it, as its A4 on the detail; the one the ERPlora account issued, in
    its payer's. A document of a sale comes out as "Copy", as on the detail and when it is printed.
 5. The same can be asked of the assistant ("download FACT-2026-000003 as a PDF"): the file stays under its answer, with
@@ -1393,7 +1397,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:35a190bc925a -->
+<!-- from WORKBOOK.md sha256:8ee6ffd5c819 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1420,7 +1424,8 @@ not complete yet." and each gap shows in its place: without a name or a card, "E
 card." under "Customer"; a half-written item (without a description, with quantity 0, without a price or without a
 rate), "Write its description, quantity, price and rate." under it; without any item, "Add at least one item.". A blank item, with neither a
 description nor a price, like the one a new sheet starts with, does not count: "Save" takes it off the sheet and saves
-the rest. A price that is not an amount says which one ("Line 2: the price is not an amount…"). A validity before the date, "The validity
+the rest. A price that cannot be read says which one and why, in the words of the amount field ("Line 2, price: This is
+not an amount…" or, with "1.250" in euros, "Line 2, price: This amount can be read in two ways…"). A validity before the date, "The validity
 cannot be before the quote's date."; a card that is not found, or a name that fits several, is said by Customers with
 its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
