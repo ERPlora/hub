@@ -47,6 +47,7 @@ describe('doorOutcome(): where «Try the demo» lands when the SaaS opens no dem
     expect(doorOutcome('http://localhost:8001/demo/?state=throttled', DOOR)).toBeNull();
     expect(doorOutcome('http://localhost:30481/demo/start/?state=throttled', DOOR)).toBeNull();
     expect(doorOutcome('http://localhost:30481/en/demo/start/?state=throttled', DOOR)).toBeNull();
+    expect(doorOutcome('http://localhost:30481/demo/en/?state=throttled', DOOR)).toBeNull();
   });
 });
 
