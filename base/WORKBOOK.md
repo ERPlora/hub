@@ -3886,7 +3886,8 @@ Pasos:
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
-     lo elegido como lo dice la lista (la persona o el cliente, por su nombre); la cabecera de la tabla se repite en cada
+     lo elegido como lo dice la lista (la persona o el cliente, por su nombre), también lo que se elige fuera de la
+     tabla (el estado de la Agenda, el periodo de Ventas); la cabecera de la tabla se repite en cada
      página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las fechas van como se escriben en
      su idioma.
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto

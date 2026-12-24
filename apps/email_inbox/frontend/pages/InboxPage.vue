@@ -48,7 +48,7 @@ const accounts = computed(() => accountList.value?.rows);
 const { accountId, view, search, order, filters, windows, filtered, unread, query, data, status, error, refresh: retry } = useInboxList(() => accounts.value);
 const filtering = useInboxFilters(() => accountId.value, () => accounts.value ?? []);
 watch(filtering.query, (now) => (filters.value = now), { immediate: true });
-const { chips, fields: filterFields } = filtering;
+const { chips, fields: filterFields, screenFilters } = filtering;
 
 const blocked = computed(() => blockingError(error.value ?? accountsError.value));
 const noAccounts = computed(() => accounts.value?.length === 0);
@@ -217,6 +217,7 @@ function kept(draft: DraftOut): void {
           :zone="zone"
           :filters="filtering.filters.value"
           :filter-fields="filterFields"
+          :screen-filters="screenFilters"
           :current="pane?.kind === 'conversation' ? pane.id : null"
           @open="openConversation"
           @compose="compose()"

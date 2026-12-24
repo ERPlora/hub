@@ -2,11 +2,12 @@
 // pieces of its toolbar («Analyze») read the whole list of the period with the search, the filters and the order it
 // has set, never the page on screen.
 import type { DataTableColumn, DataTableLookupFilter } from '@erplora/ui/components';
-import { listQueryOf } from '@erplora/ui/testing/data-table';
-import { describe, expect, it } from 'vitest';
+import { downloadList, listQueryOf, provideListTools } from '@erplora/ui/testing/data-table';
+import { describe, expect, it, vi } from 'vitest';
 
 import { MANAGER } from '../__tests__/mount-sale';
 import { filterFromSecondPage, fixedClockEachTest, setup, TODAY } from '../__tests__/sales-page';
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { flush } from '../../../../base/frontend/__tests__/mount-base';
 
 fixedClockEachTest();
@@ -36,6 +37,13 @@ describe('SalesPage: the query of the list', () => {
     const s = await setup({ session: MANAGER });
     await s.filter({ date_from: '2026-10-01', date_to: '2026-10-07' });
     expect(listQueryOf(s.wrapper)?.params).toMatchObject({ date_from: '2026-10-01', date_to: '2026-10-07' });
+  });
+
+  it('says its days once, those of the period above the table or those of its filter', async () => {
+    const s = await setup({ session: MANAGER, provide: provideListTools({ exportList: vi.fn(async () => undefined) }) });
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Date: Oct 14, 2026']);
+    await s.filter({ date_from: '2026-10-01', date_to: '2026-10-07' });
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Date: Oct 1 – 7, 2026']);
   });
 
   it('names the payment it is filtered by with the method’s name, for the heading of a download and of a report', async () => {

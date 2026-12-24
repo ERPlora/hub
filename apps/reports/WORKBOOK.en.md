@@ -339,7 +339,7 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:51740c414234 -->
+<!-- from WORKBOOK.md sha256:cd7947e9392d -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
@@ -348,7 +348,8 @@ Steps:
 1. On the list, with the filters they want set, press **Analyze** (the chart icon, on the table's toolbar, next to
    **Download**; on a phone, in the toolbar's "⋮" menu, with its icon and its name).
 2. A new notebook opens with that list and its filters as starting data, which the header says with the list's name and
-   its filters as the list shows them ("Sales · Status: Voided"), with the list's dates as the period (its days,
+   its filters as the list shows them ("Sales · Status: Voided"), those picked outside its table too
+   ("Agenda · Status: Confirmed"), with the list's dates as the period (its days,
    "Dec 1 – 5, 2026", or "All" if it has no dates set; a list without dates leaves "This month") and the suggested
    questions for that data, with no conversation: what was said in another report does not show in this one.
 3. Ask for what they want to see, as in REPORTS-F02.
