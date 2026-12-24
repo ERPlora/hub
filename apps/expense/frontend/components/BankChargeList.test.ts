@@ -38,8 +38,8 @@ async function setup(path = '/expense/bank', session = BANK_OWNER) {
 }
 
 describe('BankChargeList', () => {
-  it('on a phone keeps the amount beside a concept with a long word, as a bank reference', async () => {
-    layOutPhone();
+  it.each([390, 375, 360])('on a phone %i px wide keeps the amount beside a concept with a long word, as a bank reference', async (windowPx) => {
+    layOutPhone(windowPx);
     measureWords();
     const s = await setup();
     await s.result('expense.charge.list', page([charge(), charge({ id: 'c4', description: 'TRANSF/SEPA/ES1200491500051234567892 ALQUILER' })]));
