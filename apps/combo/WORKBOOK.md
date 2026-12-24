@@ -25,7 +25,7 @@ Quién la usa:
 
 - El **propietario**, el **administrador** y el **responsable** montan los menús: precio, cómo se
   vende, platos, elecciones, suplementos, orden y qué está agotado hoy.
-- El **empleado** los consulta, y en el TPV los vende (la hoja del TPV es de Ventas).
+- El **empleado** no abre sus pantallas (por su dirección, «Sin acceso» (BASE-F118)); los vende en el TPV (la hoja del TPV es de Ventas).
 - El **asistente**, por voz o por texto y con la sesión de quien habla: «crea el menú del día a 13,50
   para tomar en el local», «añade al menú del día un plato Primeros», «pon las lentejas en Primeros»,
   «la merluza lleva 2 euros de suplemento», «hoy no hay flan».
@@ -202,7 +202,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 
 ### COMBO-F01 Consultar y buscar los menús
 Estado: hecho
-Actor: propietario, administrador, responsable, empleado, asistente
+Actor: propietario, administrador, responsable, asistente
 Pantalla: Menús
 Pasos:
 1. Abre **Menús**.
@@ -677,7 +677,7 @@ Implicados: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16, WEBSITE-F02, WEBSITE-F07
 
 ### COMBO-F18 Compartir la página de los menús: su enlace y su código QR
 Estado: hecho
-Actor: propietario, administrador, responsable, empleado
+Actor: propietario, administrador, responsable
 Pantalla: Constructor del menú
 Pasos:
 1. Abre un menú publicado: debajo del interruptor «Publicar en internet» sale la dirección de la página de
