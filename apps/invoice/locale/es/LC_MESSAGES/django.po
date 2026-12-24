@@ -1737,7 +1737,7 @@ msgstr "Ese periodo aún no ha empezado."
 msgid "That range of dates is not valid."
 msgstr "Ese rango de fechas no es válido."
 
-#: services/series.py
+#: queries/series.py
 #, python-format
 msgid ""
 "The %(code)s series already numbers like this (%(number)s): choose another "

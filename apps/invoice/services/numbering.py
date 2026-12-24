@@ -9,7 +9,7 @@ from live.errors import Conflict
 
 from apps.invoice import fiscal
 from apps.invoice.models import Invoice, InvoiceSeries
-from apps.invoice.queries.series import born_series_values
+from apps.invoice.queries.series import born_series
 from apps.invoice.services.writes import actor
 
 SERIES_NOT_FOUND = _("This numbering series does not exist.")
@@ -25,19 +25,13 @@ def series_of_year(
 ) -> InvoiceSeries:
     """The series ``code`` of ``year``, born on first use: it inherits name, type, prefix and format from
     its nearest year's, the earlier one first (or is a factory one: the code as prefix). ``NotFound`` for an unknown
-    code."""
+    code; refused when another series gives its numbers that year."""
     existing = InvoiceSeries.objects.filter(code=code, year=year).first()
     if existing is not None:
         return existing
-    values = born_series_values(code, year)
-    InvoiceSeries.objects.bulk_create(
-        [
-            InvoiceSeries(
-                code=code, year=year, created_by=actor(ctx) if ctx else "", **values
-            )
-        ],
-        ignore_conflicts=True,
-    )
+    series = born_series(code, year)
+    series.created_by = actor(ctx) if ctx else ""
+    InvoiceSeries.objects.bulk_create([series], ignore_conflicts=True)
     return InvoiceSeries.objects.get(code=code, year=year)
 
 

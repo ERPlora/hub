@@ -602,7 +602,8 @@ partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no 
 Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2: el precio no es un importe…», una línea con precio que sale a 0,00, una serie
 inactiva, que no emite facturas o, pedida por su id en la API, de otro año que la fecha
-(«Esa serie numera otro año…»), una fecha posterior a hoy («La
+(«Esa serie numera otro año…»), una serie que ese año daría los números de otra («La serie EVENTOS ya numera así…»),
+una fecha posterior a hoy («La
 fecha de una factura no puede ser posterior a hoy.») o anterior a la de la última factura de su serie («La fecha de una
 factura no puede ser anterior a la de la última de su serie, que es del 24/11/2026.»), un vencimiento anterior a la fecha
 («El vencimiento no puede ser anterior a la fecha de la factura.»), un IBAN que no es válido («Ese IBAN no es válido.»),
@@ -850,8 +851,11 @@ Sale: el número del documento. El número entra en la huella encadenada de Veri
 Si falla: si la emisión se rechaza o falla, no se guarda nada y el contador no sube: no queda hueco.
 Dos cobros a la vez en la misma serie esperan uno al otro y reciben números seguidos; dos documentos de
 la misma serie no pueden llevar el mismo número («El número {número} ya existe en la serie {código}…»: pasa si una serie
-de otro año usa un formato sin el año).
-Implicados: INVOICE-F35
+de otro año usa un formato sin el año). Si la serie que tocaría abrir daría los números de otra ese año (OBRAS numera con
+«O» y EVENTOS ya usa «O» en el año nuevo), no se abre ni se emite nada, y se dice cuál los da, como al crearla
+(INVOICE-F12): «La serie EVENTOS ya numera así (O-2027-000001): elige otro prefijo u otro formato.». Crea la serie de ese
+año con otro prefijo y vuelve a emitir. Lo que enseña el siguiente número antes de emitir dice lo mismo.
+Implicados: INVOICE-F12, INVOICE-F35
 
 ### INVOICE-F12 Crear una serie de numeración
 Estado: hecho
@@ -888,7 +892,7 @@ rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo (el de un
 código o unos números repetidos, también al cambiar el código, el año, el prefijo o el formato), el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
-Implicados: INVOICE-F23, INVOICE-F32
+Implicados: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Cambiar una serie
 Estado: hecho
