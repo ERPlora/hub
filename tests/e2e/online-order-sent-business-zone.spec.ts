@@ -62,8 +62,9 @@ for (const size of THREE_SIZES) {
       const sent = shown(phone).locator('[data-testid^=oo-sent-order-]');
       await expect(sent).toHaveAttribute('data-status', 'pending');
 
-      const at = psql(`select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') from online_order_order where table_id = '${tableId}'`);
-      const when = await bothClocks(phone, at);
+      const seconds = Number(psql(`select extract(epoch from created_at) from online_order_order where table_id = '${tableId}'`));
+      expect(seconds).toBeGreaterThan(0);
+      const when = await bothClocks(phone, new Date(seconds * 1000).toISOString());
       expect(when.business).not.toBe(when.device);
       await expect(sent).toContainText(when.business);
       await expect(sent).not.toContainText(when.device);
