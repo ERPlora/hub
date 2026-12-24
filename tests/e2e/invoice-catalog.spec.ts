@@ -1,7 +1,8 @@
 // Items taken from the catalog in Chrome (apps/invoice/WORKBOOK.md, INVOICE-F47): on the sheet of a new quote, «Add from
 // the catalog» opens a search of the products of Inventory and the services of Services; a product and a service found
 // by part of their name enter as items with their price without tax and their rate, the saved quote keeps where each one
-// came from, and so does the invoice it is converted into, whose sheet offers the same button. Each step is captured in
+// came from, and so does the invoice it is converted into, whose sheet offers the same button. A service whose tax
+// category has no rule is listed too and, chosen, the search says what is missing. Each step is captured in
 // the three sizes. What is typed right after a choice or an Escape stays in the search and finds the next item. What the
 // run makes is deleted after, and the apps it had to turn on are turned off again.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -11,6 +12,7 @@ import { capture } from './captures';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
+import { psql } from './psql';
 import { A } from './stack';
 import { cleanUp as cleanCards, createCard, pickCustomer } from './customer-helpers';
 import { cleanInvoices, convertQuote, deleteQuotes, flowShots, pickInMenu, readyToInvoice } from './invoice-helpers';
@@ -21,6 +23,9 @@ const RUN = stamp();
 const CUSTOMER = `e2e Catálogo ${RUN}`;
 const PAINT = `E2E Pintura plástica ${RUN}`;
 const LABOUR = `${TAG} Horas de pintor ${RUN}`;
+const ADVICE = `${TAG} Asesoría ${RUN}`;
+const NO_RULE_CATEGORY = `e2e Sin regla ${RUN}`;
+const NO_RULE_KEY = `e2e.norule${RUN}`.toLowerCase();
 
 interface Offered {
   id: string;
@@ -67,6 +72,7 @@ test.afterAll(async ({ browser }) => {
   cleanCards();
   cleanInventory();
   cleanServices();
+  psql(`delete from tax_taxcategory where key = '${NO_RULE_KEY}'`);
   const context = await browser.newContext({ baseURL: A });
   await login(await context.newPage(), A, '/invoice/quotes');
   await turnOffTurnedOn(context, A, turnedOn);
@@ -172,12 +178,59 @@ test('INVOICE-F47: a product and a service of the catalog go on a quote and stay
   ]);
 });
 
+const SIZES = [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 375, height: 667 }];
+
+/** The page in each of `SIZES`, captured as `APP-INVOICE-F47-<name>-<size>` once `ready` says it painted. */
+async function inEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await ready();
+    await capture(page, `APP-INVOICE-F47-${name}-${size.width}x${size.height}`);
+  }
+}
+
+test('INVOICE-F47: a service whose tax category has no rule is found and says what is missing instead of going on the quote', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, A, '/invoice/quotes');
+  await post(page.context(), '/tax/categories', { key: NO_RULE_KEY, name: NO_RULE_CATEGORY });
+  const advice = await post<{ id: string }>(page.context(), '/service/services', { name: ADVICE, price: 4840, duration_minutes: 60, tax_category_key: NO_RULE_KEY });
+  await shown(page).locator('[data-testid=quote-list-add]').click();
+  await page.waitForURL(/\/invoice\/quotes\/new$/);
+  const sheet = shown(page);
+  await sheet.locator('[data-testid=sheet-add-catalog]').click();
+  const input = sheet.locator('[data-testid=sheet-catalog] input');
+  const option = page.locator(`[data-testid=sheet-catalog-option-${advice.id}]`);
+  await expect(page.locator(OPTIONS).first()).toBeVisible();
+  const missing = sheet.getByText(`“${ADVICE}” cannot be added yet: the tax category “${NO_RULE_CATEGORY}” has no rule. Create its rule in Taxes › Rules.`);
+
+  await inEachSize(page, 'no-rule-listed', async () => {
+    await listed(page);
+    await input.fill(`asesoría ${RUN}`);
+    await expect(option).toContainText('Tax rule missing · Service');
+    await expect(option).toBeInViewport();
+  });
+  await option.click();
+  await expect(page.locator(OPTIONS)).toHaveCount(0);
+  await expect(input).toHaveValue('');
+  await inEachSize(page, 'no-rule-said', async () => {
+    await missing.scrollIntoViewIfNeeded();
+    await expect(missing).toBeInViewport();
+  });
+  // Only the sheet's blank item is there; the next search takes the notice away and its item goes on the quote.
+  await expect(sheet.locator('[data-testid=sheet-row-2]')).toHaveCount(0);
+  await input.fill(`pintor ${RUN}`);
+  await expect(missing).toHaveCount(0);
+  await page.locator(`[data-testid=sheet-catalog-option-${labour.id}]`).click();
+  await expect(sheet.locator('[data-testid=sheet-row-2-description]')).toHaveValue(LABOUR);
+});
+
 /** A person's typing pace, in ms between keys. */
 const PACE = 80;
 
 // Someone adding several items types the next one at once: the list just closed takes about 300 ms to leave the screen,
 // and what is typed meanwhile opens the next search, which that old list must not close.
-for (const size of [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 375, height: 667 }]) {
+for (const size of SIZES) {
   test(`INVOICE-F47: what is typed right after a choice or an Escape stays and searches (${size.width}x${size.height})`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize(size);
