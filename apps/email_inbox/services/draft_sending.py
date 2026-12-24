@@ -204,7 +204,6 @@ def _locked_or_left(ctx: OperationContext, draft_id, *, own_out_of_reach: bool =
     person = acting_hub_user(ctx)
     if own_out_of_reach and person is not None:
         rows = Draft.objects.select_for_update(of=("self",)).select_related("account", "author")
-        rows = rows.exclude(status=Draft.Status.HANDED)
         if (own := rows.filter(pk=draft_id, author=person).first()) is not None:
             return own
     raise gone()

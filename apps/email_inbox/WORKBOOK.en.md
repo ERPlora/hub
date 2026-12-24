@@ -1068,7 +1068,7 @@ scheduled and it says so. If at its time it cannot leave, EMAIL_INBOX-F30.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, EMAIL_INBOX-F29, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F29 See my scheduled emails, send them now, change their time or cancel them
-<!-- from WORKBOOK.md sha256:7f841636f307 -->
+<!-- from WORKBOOK.md sha256:bebfa8cc0428 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1096,21 +1096,24 @@ while whoever scheduled it has access to the account nobody else takes it. If it
 has already left, "This email has already left.". If the conversation already has another reply half written or on
 its way, cancelling steps on neither: "There is another reply being written in this conversation: send it or throw it
 away first." (or the one of a reply on its way), and the scheduled one stays as it was. If it cannot leave when sent
-now, it says so with the reason and stays scheduled. If it has changed in another tab or on another device, it is not
-written over and it says so. With nothing scheduled, "Nothing is scheduled.".
+now, it says so with the reason and stays scheduled; if the server does not take it when it is sent, it goes back to
+"Scheduled" as "Not sent" (EMAIL_INBOX-F30). If it has changed in another tab or on another device, it is not written
+over and it says so. With nothing scheduled, "Nothing is scheduled.".
 Involved: EMAIL_INBOX-F24, EMAIL_INBOX-F28, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F30 A scheduled email that does not leave
-<!-- from WORKBOOK.md sha256:9f6a66350200 -->
+<!-- from WORKBOOK.md sha256:95e50d3c2f7e -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. At its time, the Hub cannot send it: the account has stopped accepting its password or Microsoft's permission,
-   whoever scheduled it no longer has access to the account, or something else fails.
+1. At its time, the Hub cannot send it: the account has stopped accepting its password or Microsoft's permission
+   (also if the inbox did not know yet and the server refuses it when it is sent), whoever scheduled it no longer has
+   access to the account, the server does not take it (for example, because it is too heavy) or something else fails.
 2. It is not tried again by itself: it stays in "Scheduled" with "Not sent", and in its thread it says "Not sent" with
-   the reason, in the language of whoever scheduled it. The conversation says "Not sent" on its row.
+   the reason, in the language of whoever scheduled it (if the server refused it, what the server said). The
+   conversation says "Not sent" on its row and, if it was waiting for an answer before the email left, it waits again.
 3. Whoever scheduled it gets the notice "1 scheduled email was not sent" on the bell, which opens "Scheduled", and on
    the device "A scheduled email was not sent", with whom it was for and the reason, which opens that email. If they no
    longer have access to the account, or are no longer on the team, they get nothing about an account they do not see:

@@ -9,6 +9,7 @@ import base64
 import datetime as dt
 
 import pytest
+from live.errors import Conflict, NotFound
 
 from apps.email_inbox import credentials
 from apps.email_inbox.models import Account, Conversation, Draft, Message
@@ -16,7 +17,7 @@ from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
 from base.tenancy.context import current_alias
 
 from .conftest import HUB_DB, MAILBOX, MAILBOX_PASSWORD, NOW, as_person, events, make_account, run, system
-from .drafting import leave_now, save, schedule, send, written
+from .drafting import act, leave_now, save, schedule, send, written
 
 __all__ = ["fake_mail", "fake_mail_certificate"]
 
@@ -149,6 +150,11 @@ def test_while_the_server_has_not_answered_it_is_in_no_list_and_once_taken_it_is
     assert scheduled(luis) == []
     assert run("email_inbox.draft.for_conversation", {"conversation_id": str(lucia.id)}, as_person(luis)).scheduled == []
     assert Message.objects.get(pk=later.id).status == "queued"
+    with pytest.raises(Conflict) as already:
+        act("cancel_send", luis, later)
+    assert already.value.code == "email_inbox.already_sent"
+    with pytest.raises(NotFound):
+        act("get", luis, later)
 
     with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
         system("email_inbox.delivery.resume")
