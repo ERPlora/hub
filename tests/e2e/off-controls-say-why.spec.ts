@@ -13,13 +13,16 @@ import { pickDay, pickTime } from './date-time-fields';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
+import { psql } from './psql';
 import { THREE_SIZES } from './screen';
 import { A } from './stack';
 import { ownerPage, post, rowAction } from './service-helpers';
 import { cleanUp as cleanTaxes, createRule, freshCategory, listReady, pickCombo, pickSelect } from './tax-helpers';
 import { toastSaying } from './toast-helpers';
 
-const TAG = `E2E Off ${Date.now().toString(36)}`;
+const STAMP = Date.now().toString(36);
+const TAG = `E2E Off ${STAMP}`;
+const SERIES = `E2EOFF${STAMP.toUpperCase()}`;
 const DAY = aMonday(2);
 const TOO_EARLY = "It is not the appointment's time yet: it cannot be marked as a no-show.";
 const PAUSED = 'That repeating appointment is paused: reactivate it to book its appointments.';
@@ -39,6 +42,7 @@ test.afterAll(async () => {
   try {
     cleanSalonAndCards(TAG);
     cleanTaxes();
+    psql(`delete from invoice_invoiceseries where code = '${SERIES}'`);
     await turnOffTurnedOn(owner.context, A, turnedOn);
   } finally {
     await owner.context.close();
@@ -163,11 +167,11 @@ test('RESERVATION-F06: «Reserve» without a customer or a name says that a cust
 
 test('INVOICE-F13: editing a series, its locked type says that code, type and year stay as created', async () => {
   const { context, page } = owner;
-  const year = new Date().getFullYear();
-  const factory = (await api<{ rows: { id: string }[] }>(context, A, 'GET', `/invoice/series?code=FACT&year=${year}&limit=10`)).data.rows[0];
+  const created = await api<{ id: string }>(context, A, 'POST', '/invoice/series', { code: SERIES, invoice_type: 'F1', year: 2026, name: TAG });
+  expect(created.status, JSON.stringify(created.data)).toBe(201);
   await page.goto(`${A}/invoice/series`);
-  await shown(page).locator('[data-testid=invoice-series-search] input').fill('FACT');
-  await rowAction(page, 'invoice-series', factory.id, 'edit');
+  await shown(page).locator('[data-testid=invoice-series-search] input').fill(SERIES);
+  await rowAction(page, 'invoice-series', created.data.id, 'edit');
   const type = page.locator('ion-modal[data-testid=invoice-series-form] [data-testid=invoice-series-type]');
   await expect(type).toHaveJSProperty('disabled', true);
   const why = type.getByText('The code, the type and the year do not change once the series is created.');
