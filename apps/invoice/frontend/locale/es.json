@@ -487,7 +487,8 @@
         "placeholder": "Nombre o SKU",
         "empty": "No hay productos ni servicios con ese nombre.",
         "product": "Producto",
-        "service": "Servicio"
+        "service": "Servicio",
+        "noRule": "Falta su regla de impuestos"
       },
       "totals": {
         "base": "Base imponible",

@@ -1908,7 +1908,9 @@ Pasos:
    lista enseña los productos y los servicios que coinciden, cada uno con su precio sin impuesto y si es un producto o un
    servicio;
    con una sola de las dos apps, solo lo suyo. Salen los que están a la venta y tienen su categoría fiscal; un producto
-   agotado también, porque un presupuesto o una factura no dependen de las existencias de hoy.
+   agotado también, porque un presupuesto o una factura no dependen de las existencias de hoy. Si esa categoría aún no
+   tiene su regla en Impuestos (en Canarias, Ceuta o Melilla, mientras no se crean las suyas), sale igual, con «Falta su
+   regla de impuestos» en lugar del precio.
 3. Elige uno: al final de la tabla se añade una partida con su nombre, cantidad 1, su precio sin impuesto y el tipo de su
    categoría fiscal. Si su precio es por una cantidad («100 g», «1 kg»), la descripción la dice. Si el precio de la
    ficha lleva el impuesto incluido (lo que digan los ajustes de Ventas en «Precios con IVA incluido»; sin Ventas, lo
@@ -1930,7 +1932,9 @@ existencias, no aplica los precios de Tarifas y no cambia el producto ni el serv
 Si falla: sin Inventario ni Servicios encendidas, o sin permiso para ver sus productos ni sus servicios, el botón no sale y
 la hoja queda como ahora. Si nada coincide, «No hay productos ni servicios con ese nombre.». Si el catálogo no contesta,
 el buscador dice «No se han podido cargar las opciones», con «Reintentar», y la partida se sigue escribiendo a mano. Un producto o un
-servicio sin categoría fiscal no sale: se completa en su ficha. Si después se borra o se archiva el producto o el
+servicio sin categoría fiscal no sale: se completa en su ficha. Al elegir uno al que le falta su regla de impuestos no se
+añade nada y el buscador dice por qué: «“Asesoría fiscal” no se puede añadir todavía: la categoría fiscal “Producto —
+general” no tiene regla. Crea su regla en Impuestos › Reglas.»; el aviso se va al buscar otra cosa. Si después se borra o se archiva el producto o el
 servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.
 Implicados: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 

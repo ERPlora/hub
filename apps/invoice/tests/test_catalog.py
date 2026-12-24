@@ -4,6 +4,7 @@ of Services, each asked by name with the writer's own permissions, priced withou
 from decimal import Decimal
 
 import pytest
+from django.utils import translation
 from live.context import OperationContext, system_context
 from live.errors import PermissionDenied
 from pydantic import ValidationError
@@ -153,11 +154,38 @@ def test_what_taxes_turned_off_does_not_come_out_until_its_category_is_fixed():
     assert [row.description for row in catalog().rows] == ["Shampoo"]
 
 
-def test_an_item_whose_category_has_no_rule_today_does_not_come_out_as_it_could_not_be_invoiced():
+def test_an_item_whose_category_has_no_rule_today_comes_out_without_figures_and_says_what_is_missing():
     run("tax.category.create", {"key": "product.candles", "name": "Candles"})
-    product("Candle", "CAN", tax_category_key="product.candles")
-    product("Shampoo", "SHA")
-    assert [row.description for row in catalog().rows] == ["Shampoo"]
+    made = product("Candle", "CAN", price=1210, tax_category_key="product.candles")
+    product("Shampoo", "SHA", price=1210)
+    [candle, shampoo] = catalog().rows
+    assert (candle.id, candle.description, candle.tax_category_key) == (made.id, "Candle", "product.candles")
+    assert (candle.unit_price, candle.tax_rate) == (None, None)
+    assert candle.no_tax_rule == (
+        "“Candle” cannot be added yet: the tax category “Candles” has no rule. Create its rule in Taxes › Rules."
+    )
+    assert (shampoo.unit_price, shampoo.tax_rate, shampoo.no_tax_rule) == (1000, Decimal("21.00"), "")
+
+
+def test_in_the_canary_islands_a_service_without_its_rule_yet_is_found_by_its_name_and_says_so_in_spanish():
+    service("Asesoría fiscal mensual", tax_category_key="product.generic")
+    run("tax.settings.update", {"region_code": "ES-CN"})
+    with translation.override("es"):
+        [found] = catalog(ctx_for(language="es"), search="asesoria fiscal").rows
+    assert (found.description, found.unit_price, found.tax_rate) == ("Asesoría fiscal mensual", None, None)
+    assert found.no_tax_rule == (
+        "«Asesoría fiscal mensual» no se puede añadir todavía: la categoría fiscal «Producto — general» no tiene regla. "
+        "Crea su regla en Impuestos › Reglas."
+    )
+
+
+def test_items_without_a_rule_keep_their_place_in_a_cut_list():
+    run("tax.category.create", {"key": "product.candles", "name": "Candles"})
+    for name in ("Amber candle", "Beeswax candle"):
+        product(name, name[:3].upper(), tax_category_key="product.candles")
+    product("Comb", "COM")
+    assert [row.description for row in catalog(limit=2).rows] == ["Amber candle", "Beeswax candle"]
+    assert [row.description for row in catalog(limit=3).rows] == ["Amber candle", "Beeswax candle", "Comb"]
 
 
 def test_a_search_finds_by_part_of_the_name_or_the_sku_without_case_or_accents():

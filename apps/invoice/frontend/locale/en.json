@@ -487,7 +487,8 @@
         "placeholder": "Name or SKU",
         "empty": "No products or services with that name.",
         "product": "Product",
-        "service": "Service"
+        "service": "Service",
+        "noRule": "Tax rule missing"
       },
       "totals": {
         "base": "Tax base",

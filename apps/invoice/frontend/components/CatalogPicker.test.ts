@@ -14,8 +14,10 @@ import CatalogPicker from './CatalogPicker.vue';
 
 const EUR = { currency: 'EUR', decimals: 2 };
 const PATH = '/api/invoice/catalog_items';
-const SHAMPOO: CatalogItemOut = { source: 'product', id: 'p1', description: 'Shampoo', sku: 'SH-1', unit_price: 1000, tax_rate: '21.00', tax_category_key: 'product.generic' };
-const HAIRCUT: CatalogItemOut = { source: 'service', id: 's1', description: 'Haircut', sku: '', unit_price: 1500, tax_rate: '21.00', tax_category_key: 'service.generic' };
+const SHAMPOO: CatalogItemOut = { source: 'product', id: 'p1', description: 'Shampoo', sku: 'SH-1', unit_price: 1000, tax_rate: '21.00', tax_category_key: 'product.generic', no_tax_rule: '' };
+const HAIRCUT: CatalogItemOut = { source: 'service', id: 's1', description: 'Haircut', sku: '', unit_price: 1500, tax_rate: '21.00', tax_category_key: 'service.generic', no_tax_rule: '' };
+const MISSING = '“Tax advice” cannot be added yet: the tax category “Service — general” has no rule. Create its rule in Taxes › Rules.';
+const ADVICE: CatalogItemOut = { ...HAIRCUT, id: 's2', description: 'Tax advice', unit_price: null, tax_rate: null, no_tax_rule: MISSING };
 const BOTH: CatalogItemsOut = { sources: ['product', 'service'], rows: [HAIRCUT, SHAMPOO] };
 
 function seller(apps: SessionMe['apps'], permissions: string[]): SessionMe {
@@ -116,6 +118,33 @@ describe('CatalogPicker', () => {
       [{ kind: 'item', description: 'Shampoo', quantity: '1', price: '10', taxRate: '21', taxCategoryKey: 'product.generic', productId: 'p1' }],
     ]);
     expect(s.combo().props('modelValue')).toBeNull();
+  });
+
+  it('shows one whose tax category has no rule yet and, when it is chosen, says what is missing instead of adding it', async () => {
+    const s = await setup({ answers: { [PATH]: [200, { sources: ['service'], rows: [ADVICE, HAIRCUT] }] } });
+    await click(s.find('sheet-add-catalog').element);
+    expect((await s.search('')).map((option) => option.hint)).toEqual(['Tax rule missing · Service', '€15.00 · Service']);
+    s.combo().vm.$emit('update:modelValue', { id: 's2', label: 'Tax advice' });
+    await flush();
+    expect(s.wrapper.emitted('pick')).toBeUndefined();
+    expect(s.combo().props()).toMatchObject({ errorText: MISSING, modelValue: null });
+  });
+
+  it('takes that notice away with the next search', async () => {
+    const s = await setup({ answers: { [PATH]: [200, { sources: ['service'], rows: [ADVICE, HAIRCUT] }] } });
+    await click(s.find('sheet-add-catalog').element);
+    await s.search('');
+    s.combo().vm.$emit('update:modelValue', { id: 's2', label: 'Tax advice' });
+    await flush();
+    await s.search('hair');
+    await flush();
+    expect(s.combo().props('errorText')).toBeUndefined();
+  });
+
+  it('says in Spanish that the tax rule is missing', async () => {
+    const s = await setup({ locale: 'es', answers: { [PATH]: [200, { sources: ['service'], rows: [ADVICE] }] } });
+    await click(s.find('sheet-add-catalog').element);
+    expect((await s.search('')).map((option) => option.hint)).toEqual(['Falta su regla de impuestos · Servicio']);
   });
 
   it('closes the search with its button', async () => {
