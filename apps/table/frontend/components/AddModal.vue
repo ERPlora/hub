@@ -1,17 +1,20 @@
 <script setup lang="ts">
 // The plan's «+» (WORKBOOK «Plano de sala»; TABLE-F01, F02): «Add», where each action owns its field —
 // Zone («New zone…») with «Add zone» (the zone goes last and becomes the chosen one: `zone`), and «Table
-// number» («Auto-numbered» when left empty: the first free number of the zone) with «Add table», off while
-// there is no zone. The new table lands on the first free spot of the plan. A refusal stays here, under its field.
-import { FormModal } from '@erplora/ui/components';
+// number» («Auto-numbered» when left empty: the first free number of the zone) with «Add table», which asks
+// for a zone first while there is none. The new table lands on the first free spot of the plan. A refusal stays here, under its field.
+import { FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
+import { useT } from '../../../../base/frontend/lib/translate';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 const props = defineProps<{ zoneId: string | null }>();
 const open = defineModel<boolean>('open', { default: false });
+const t = useT();
 
 const canDismiss = useUnsavedFormOnOpen('table-add', () => ({ zoneName: zoneName.value, number: number.value }), open);
 const emit = defineEmits<{ zone: [id: string] }>();
@@ -22,12 +25,15 @@ const createZone = useCommand('table.zone.create');
 const createTable = useCommand('table.table.create');
 const last = ref<'zone' | 'table'>('table');
 const pending = computed(() => createZone.pending.value || createTable.pending.value);
-const error = computed(() => (last.value === 'zone' ? createZone.error.value : createTable.error.value));
+/** What the last press could not send for want of a field; each press judges it again. */
+const missing = shallowRef<FormModalError | null>(null);
+const error = computed(() => missing.value ?? (last.value === 'zone' ? createZone.error.value : createTable.error.value));
 
 watch(open, (isOpen) => {
   if (!isOpen) return;
   zoneName.value = '';
   number.value = '';
+  missing.value = null;
   createZone.error.value = null;
   createTable.error.value = null;
 });
@@ -37,7 +43,8 @@ const text = (value: unknown): string => (value === null || value === undefined 
 async function addZone(): Promise<void> {
   last.value = 'zone';
   const name = zoneName.value.trim();
-  if (!name) return;
+  missing.value = judged({ name: name ? undefined : t('table.add.zoneMissing') });
+  if (missing.value) return;
   try {
     const zone = await createZone.run({ name });
     emit('zone', zone.id);
@@ -49,6 +56,7 @@ async function addZone(): Promise<void> {
 
 async function addTable(): Promise<void> {
   last.value = 'table';
+  missing.value = judged({ name: props.zoneId ? undefined : t('table.add.zoneFirst') });
   if (!props.zoneId) return;
   try {
     await createTable.run({ zone_id: props.zoneId, ...(number.value.trim() ? { number: number.value.trim() } : {}) });
@@ -88,7 +96,7 @@ async function addTable(): Promise<void> {
           <ion-button
             fill="outline"
             data-testid="table-add-zone-submit"
-            :disabled="pending || !zoneName.trim()"
+            :disabled="pending"
             @click="addZone"
           >
             {{ $t('table.add.addZone') }}
@@ -111,7 +119,7 @@ async function addTable(): Promise<void> {
         <div class="table-add__row">
           <ion-button
             data-testid="table-add-table-submit"
-            :disabled="pending || !zoneId"
+            :disabled="pending"
             @click="addTable"
           >
             {{ $t('table.add.addTable') }}

@@ -7,6 +7,7 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, EMPLOYEE, ionChecked, ionValue, mountStaff, type MountOptions, page, settle } from '../__tests__/mount-staff';
@@ -76,7 +77,7 @@ describe('TimeOffFormModal: register anyone’s (STAFF-F17)', () => {
     ]);
     expect(s.field('is_full_day').checked).toBe(true);
     expect(s.field('start_time')).toBeNull();
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['member_id', 'start_date', 'end_date']);
   });
 
   it('Member searches the members by name on the server, with no «none» choice and no Clear button', async () => {

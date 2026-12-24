@@ -89,7 +89,8 @@ const columns = computed<DataTableColumn<CustomerRow>[]>(() => [
     sortable: true,
     align: 'right',
     priority: 1,
-    minWidth: '6rem',
+    // Stays beside the name on a 360 px phone; the amount itself is never cut.
+    minWidth: '5rem',
     cell: 'spent',
     filter: { type: 'range', amount: true, keys: ['spent_from', 'spent_to'] },
   },

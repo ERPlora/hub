@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { click, ionValue, mountTable, page, settle } from '../__tests__/mount-table';
 import { occupied, sessionRow, tableRow } from '../__tests__/tables';
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import RestoreModal from './RestoreModal.vue';
 
 const OP = 'table.table.list';
@@ -28,22 +29,21 @@ describe('RestoreModal', () => {
     await settle();
     const options = [...r.field('table').querySelectorAll('ion-select-option')].map((o) => o.textContent?.trim());
     expect(options).toEqual(['6 · Terrace', '7 · Dining room']);
-    expect(r.field('submit').disabled).toBe(true);
+    expect(await markedOnPress(r.field('submit'))).toEqual(['table_id']);
     await ionValue(r.field('table'), 't6');
     await click(r.field('submit'));
     expect(r.sent().map((call) => [call.path, call.body])).toEqual([['/api/table/sessions/restore', { id: 's9', table_id: 't6' }]]);
     expect(r.closed()).toBe(true);
   });
 
-  it('a refused field it does not mark is said on top, with no promise of marks (hub#833)', async () => {
+  it('a refused table is said under it', async () => {
     const refusal = { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { table_id: 'Refused table.' } } };
     const r = await restore({ '/api/table/sessions/restore': [422, refusal] });
     await r.result(OP, page([tableRow({ id: 't6', number: '6' })], 1, 100));
     await settle();
     await ionValue(r.field('table'), 't6');
     await click(r.field('submit'));
-    expect(r.field('error').textContent).toContain('Refused table.');
-    expect(r.field('error').textContent).not.toContain('Check the highlighted details.');
+    expect((r.field('table') as HTMLElement & { errorText?: string }).errorText).toBe('Refused table.');
     expect(r.closed()).toBe(false);
   });
 

@@ -13,6 +13,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { settled } from './still';
+import { cutTexts } from './text-cut';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { chargeByCard } from './sale-charge-helpers';
 import { cleanSales } from './sale-helpers';
@@ -352,7 +353,10 @@ async function glanceRoom(context: BrowserContext): Promise<string[]> {
   const ids = made.rows.map((table) => table.id);
   await post(context, '/table/tables/update', { id: ids[1], shape: 'round' }, 200);
   await post(context, '/table/tables/update', { id: ids[7], shape: 'rectangle', capacity: 6 }, 200);
-  for (const [index, guests] of [[1, 3], [2, 2], [3, 4], [7, 5]]) await post(context, '/table/sessions/open', { table_id: ids[index], guests_count: guests });
+  for (const [index, guests] of [[1, 3], [3, 4], [7, 5]]) await post(context, '/table/sessions/open', { table_id: ids[index], guests_count: guests });
+  const seated = await post<{ order_id: string }>(context, '/table/sessions/open', { table_id: ids[2], guests_count: 2 });
+  const dish = await createProduct(context, { name: `E2E Tbl dish ${STAMP}`, sku: `E2E-TBL-DISH-${STAMP}`, price: 1250 });
+  await post(context, '/sale/orders/add_line', { order_id: seated.order_id, product_id: dish.id, quantity: '2' }, 200);
   const since = (index: number, minutes: number) =>
     `update table_tablesession set opened_at = now() - interval '${minutes} minutes' where table_id = '${ids[index]}' and status = 'open'`;
   psql([since(2, 70), since(3, 100)].join('; '));
@@ -365,6 +369,7 @@ async function glanceRoom(context: BrowserContext): Promise<string[]> {
     label,
   });
   await post(context, '/table/holds', hold(4, 'Maximiliana Fernández de la Concepción', 30));
+  await post(context, '/table/holds', hold(2, 'Concepción Arrieta Benavente', 60));
   await post(context, '/table/tables/update', { id: ids[5], blocked: true }, 200);
   return ids;
 }
@@ -398,10 +403,13 @@ test('The default zone fits the stage with every status apart, and a phone lists
       for (const [index, box] of boxes.entries()) {
         for (const other of boxes.slice(index + (index % 2 ? 1 : 2))) expect(overlaps(box, other), `${viewport.label}: ${JSON.stringify([box, other])}`).toBe(false);
       }
-      // A long name is cut with an ellipsis inside the place of its table; its hour never is.
-      const name = tile(page, ids[4]).locator('[data-part=hold-name]');
-      expect(await name.evaluate((el) => el.scrollWidth > el.clientWidth), `the long name is cut at ${viewport.label}`).toBe(true);
-      await expect(tile(page, ids[4]).locator('[data-part=hold-time]')).toBeVisible();
+      // A reservation's long name reads whole over the lines it needs; an occupied table says only the hour of its next one.
+      for (const id of [ids[4], ids[2]]) {
+        expect(await cutTexts(page, '', `[data-testid=table-floor-tile-${id}]`), `the label of table ${id} at ${viewport.label}`).toEqual([]);
+      }
+      await expect(tile(page, ids[4]).locator('[data-part=hold-name]')).toHaveText('Maximiliana Fernández de la Concepción');
+      await expect(tile(page, ids[2]).locator('[data-part=hold-name]')).toHaveCount(0);
+      await expect(tile(page, ids[2]).locator('[data-part=hold-time]')).toBeVisible();
       for (const theme of ['light', 'dark']) {
         await page.evaluate((dark) => document.documentElement.classList.toggle('ion-palette-dark', dark), theme === 'dark');
         await capture(page, `table-floor-glance-${viewport.label}-${theme}`);

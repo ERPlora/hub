@@ -19,7 +19,7 @@ from apps.table import events
 from apps.table.models import ACTOR_MAX_LENGTH, Hold, SessionMove, Table, TableSession
 from apps.table.queries.lookups import find_session, find_table
 from apps.table.queries.sessions import check_label, order_is_open, session_out
-from apps.table.queries.tables import seatable
+from apps.table.queries.tables import seat_refusal
 from apps.table.queries.floor import ended_orders, reserving_holds
 from base.queries.catalog_images import business_language
 from base.queries.people import acting_name
@@ -28,9 +28,6 @@ S = TableSession.Status
 #: The checks still alive: seated (open) or parked; Sales ending their check ends them.
 LIVE = [S.OPEN, S.PARKED]
 
-TABLE_NOT_AVAILABLE = _(
-    "That table cannot be seated right now: it is taken, out of service or no longer in use."
-)
 SESSION_NOT_ACTIVE = _(
     "That check is not open: it does not exist in this business, or it has already been closed, "
     "transferred, merged or parked."
@@ -127,14 +124,12 @@ def _open_session(data, *, lock: bool = True) -> TableSession:
     return session
 
 
-def _seatable_table(
-    table_id, said, zone_said, now, *, occupied_ok: bool = False
-) -> Table:
-    """The table named, locked; refused unless a check may sit there now."""
+def _seatable_table(table_id, said, zone_said) -> Table:
+    """The table named, locked; refused, saying why, unless a check may sit there now."""
     table = find_table(table_id, said, zone_said, lock=True)
     settle(TableSession.objects.filter(table=table))
-    if not seatable(table, now, occupied_ok=occupied_ok):
-        raise Conflict(str(TABLE_NOT_AVAILABLE), code="table.table_not_available")
+    if (reason := seat_refusal(table)) is not None:
+        raise Conflict(str(reason), code="table.table_not_available")
     return table
 
 
@@ -222,7 +217,7 @@ def _reseat(ctx: OperationContext, session: TableSession, data) -> dict:
     if session.order_id is not None and not order_is_open(session.order_id):
         raise Conflict(str(ORDER_NOT_OPEN), code="table.order_not_open")
     now = timezone.now()
-    table = _seatable_table(data.table_id, data.table, data.zone, now)
+    table = _seatable_table(data.table_id, data.table, data.zone)
     session.status, session.table = S.OPEN, table
     _stamp(session, ctx)
     session.save()

@@ -1,9 +1,10 @@
-// The sheets of a record, the till with a check, the email inbox and the notice of an upload, for
+// The sheets of a record, the till with a check and its windows (text-fits-till.ts), the faces of «Switch user»
+// (text-fits-faces.ts), the email inbox and the notice of an upload, for
 // screens-text-fits.spec.ts: what opens with a press on a row, only with an account connected or only after something is
 // done, filled through each app's own API with names as long as real ones, and how the seed takes them away. A sheet's
 // title is the record's name, and often the only place of the sheet that says it, as the notice is the only one that
 // says why a file was refused.
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 import { upload } from './base-files-helpers';
 import { api } from './hub-api';
@@ -11,9 +12,10 @@ import { connectAccount, fakeMailUp, forgetAccounts } from './email-inbox-helper
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { tillReady } from './sale-helpers';
 import { post, rowAction } from './service-helpers';
 import { A } from './stack';
+import { forgetFaces, seedFaces } from './text-fits-faces';
+import { tillScreens } from './text-fits-till';
 import { toastSaying } from './toast-helpers';
 
 /** A screen of one record: its address, what to press there to have the record on view, and what must read whole.
@@ -25,6 +27,8 @@ export interface RecordScreen {
   open?: (page: Page) => Promise<void>;
   whole?: string;
   says?: string | RegExp;
+  /** What to open again at each size: the check of the till is beside the products, and on a phone behind a button. */
+  atEach?: (page: Page) => Promise<void>;
 }
 
 /** The apps these records need on. */
@@ -37,6 +41,11 @@ const SERVICE = 'Corte, color y peinado para bodas y celebraciones';
 const PACKAGE = 'Bono de cinco cortes con lavado, peinado y tratamiento';
 /** One of the mailboxes of the run's fake mail servers. */
 const MAILBOX = 'citas@salon.example';
+
+/** Whose reservation of today the seed (text-fits-seed.ts) puts at a table: a phone as Customers writes it. */
+export const GUEST = { name: 'Concepción Arrieta Benavente', phone: '+34611100210' };
+/** Whose reservation is the next one of a table whose check is open. */
+export const LATER = 'Maximiliana Fernández de la Concepción';
 
 /** What the till's check holds. */
 const DISH = { name: 'E2E Ración de croquetas caseras de jamón', sku: 'E2E-TEXT-FITS-DISH', price: 1250, tax_category_key: 'restaurant.food' };
@@ -60,14 +69,6 @@ async function uploadWithARefusal(page: Page): Promise<void> {
   await toastSaying(page, PROGRAM.name).focus();
 }
 
-/** The dish `id` twice on the till's check. On a phone the check is behind the cart button, which says its total and how
- *  many items it holds. */
-const checkOfTwo = (id: string) => async (page: Page): Promise<void> => {
-  await tillReady(page);
-  for (let tap = 0; tap < 2; tap++) await shown(page).locator(`[data-testid=pos-product-${id}]`).click();
-  await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: DISH.name }).first()).toContainText('25,00');
-};
-
 /** Takes away what `seedRecords` puts, also what a run that fell left behind. */
 export async function removeRecords(context: BrowserContext): Promise<void> {
   const packages = `select id from service_package where name = '${PACKAGE}'`;
@@ -85,6 +86,7 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
       'delete from sale_order where id in (select id from text_fits_checks)',
     ].join('; '),
   );
+  forgetFaces();
   cleanInventory();
   await forgetAccounts(context);
   await api(context, A, 'POST', '/files/delete', { path: FOLDER });
@@ -115,7 +117,8 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     sheet('a project', '/task/projects', PROJECT, openRow('task-projects', project.id)),
     sheet('a group of extras', '/modifier/groups', GROUP, openRow('modifier-groups', group.id)),
     sheet('the sales of a voucher', '/service/packages', PACKAGE, (page) => rowAction(page, 'service-packages', voucher.id, 'grants')),
-    { screen: 'the till with a check', address: '/sale/pos', open: checkOfTwo(dish.id) },
+    ...(await tillScreens(context, dish, { reserved: GUEST.name, later: LATER })),
+    await seedFaces(context),
     { screen: 'email inbox', address: '/email_inbox/inbox', whole: '[data-testid=email-inbox-search]' },
     {
       screen: 'notice of an upload',

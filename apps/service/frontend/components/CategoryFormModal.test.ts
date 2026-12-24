@@ -5,6 +5,7 @@
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
+import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryOut } from '../operations/categories';
 import { click, ionValue, mountService, page, settle } from '../__tests__/mount-service';
@@ -44,7 +45,7 @@ describe('CategoryFormModal: New category', () => {
     expect([s.field('name').label, s.field('sort_order').label]).toEqual(['Name', 'Order']);
     expect([s.parent().props('label'), s.parent().props('placeholder')]).toEqual(['Parent category', 'No parent (root)']);
     expect(s.save().textContent).toContain('Create category');
-    expect(s.save().disabled).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['name']);
   });
 
   it('sends service.category.create with the parent picked and the order, and closes', async () => {

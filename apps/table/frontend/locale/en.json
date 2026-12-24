@@ -76,7 +76,6 @@
       "mergeTitle": "Merge {number} with…",
       "pickFree": "Pick a free table",
       "pickOccupied": "Pick an occupied table",
-      "taken": "Another device has just taken that table. The floor plan has been refreshed.",
       "transferError": "Could not transfer the table",
       "mergeError": "Could not merge the tables",
       "summary": {
@@ -99,7 +98,9 @@
       "numberPlaceholder": "Auto-numbered",
       "addTable": "Add table",
       "zoneError": "Could not create the zone",
-      "tableError": "Could not create the table"
+      "tableError": "Could not create the table",
+      "zoneMissing": "Type the name of the zone.",
+      "zoneFirst": "Add a zone first: every table is in one."
     },
     "form": {
       "titleEdit": "Edit table",

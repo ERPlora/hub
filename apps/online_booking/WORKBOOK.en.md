@@ -177,7 +177,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:6db4e6e0c785 -->
+<!-- from WORKBOOK.md sha256:e3ae5493078b -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
@@ -211,7 +211,7 @@ the first professional (by name order) who has that time free. Nothing the page 
 of the card of that mobile. Whoever books from inside (owner or administrator), with the preview or by
 asking the assistant ("book her online, as the customer would…": its card is the confirmation), books with
 the same rules as the customer: never with the front desk's exceptions.
-If it fails: nothing is written. The page switched off ("This business does not take online bookings right now."); a
+If it fails: nothing is written. What is missing when **Book** is pressed (the service, the time, the name, the mobile or the email) is said in its place; the page switched off ("This business does not take online bookings right now."); a
 service that is not booked online; picking a professional when the business does not allow it; the time is no longer
 free or does not meet the rules (the reason from Appointments); the mobile that is not a valid number; the required
 email missing; a note when the business does not take them; **anti-abuse limits**: more than 5 bookings in an hour

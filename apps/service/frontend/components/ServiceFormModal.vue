@@ -10,7 +10,7 @@
 // for who may edit services): a library image (Hair and Beauty first) or a photo of its own, sent once the service is
 // saved (`set_image`, `upload_image`, «Uploading photo…»); if the service saved and the photo did not, the form says so
 // with «Retry» (only the photo goes again) and the service keeps the photo it had.
-import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -211,7 +211,8 @@ function retryPhoto(): void {
     :submit-label="photo.uploading.value ? $t('base.imageField.uploading') : service ? $t('service.services.form.save') : $t('service.services.form.create')"
     :pending="pending"
     :error="error"
-    :submit-disabled="!money || !form.name.trim() || !form.tax || (!service && noTaxes) || !!photo.failure.value"
+    :missing="missingOf({ name: form.name, tax_category_key: form.tax })"
+    :submit-disabled="!money || (!service && noTaxes) || !!photo.failure.value"
     @submit="save"
   >
     <template #default="{ fieldErrors }">

@@ -98,7 +98,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(dialog(page, 'api-key-form')).toBeVisible();
     await dialog(page, 'api-key-form-name').locator('input').fill(name);
     await dialog(page, 'api-key-form-rate').locator('input').fill('30');
-    await expect(dialog(page, 'api-key-form-submit')).toHaveAttribute('aria-disabled', 'true');
+    await dialog(page, 'api-key-form-submit').click();
+    await expect(dialog(page, 'api-key-form').getByText('Choose at least one app and what the key may do on it.')).toBeVisible();
     await dialog(page, 'api-key-form-where-all').click();
     await expect(dialog(page, 'api-key-form-apps').locator('tbody tr')).toHaveCount(1);
     await box(page, '*', 'update').click();

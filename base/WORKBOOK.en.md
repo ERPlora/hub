@@ -1495,7 +1495,7 @@ import already undone, "This load was undone already.".
 Involved: BASE-F32
 
 ### BASE-F35 Export a backup or a template
-<!-- from WORKBOOK.md sha256:cdf04ecefceb -->
+<!-- from WORKBOOK.md sha256:2577099da2ff -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
@@ -1544,8 +1544,8 @@ app's settings (like the Sales payment methods) nor what is bound to something o
 secrets). Loaded
 into another business, or into this same one (BASE-F30), it brings back what it takes as it was. Nothing is kept in
 the business.
-If it fails: "The export failed:" with the reason; without a name, "Write a name for the file." and it cannot be
-exported. Who does not administer the business reads "Only an administrator can export the business.". The
+If it fails: "The export failed:" with the reason; without a name, "Write a name for the file.", and with no app
+ticked, on pressing "Export", "Choose at least one app.": nothing is exported. Who does not administer the business reads "Only an administrator can export the business.". The
 administrator exports just like the owner: what is the owner's alone are the full copies ERPlora keeps before a reset.
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
@@ -1777,7 +1777,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: BASE-F39
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:5c25738a90c8 -->
+<!-- from WORKBOOK.md sha256:dc7448df0011 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1788,8 +1788,9 @@ Steps:
      instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (on
      one line; a long one ends in "…" and reads whole on hovering over it, on tapping it or under the opened row) and
      Internal name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
-     business (for instance, "Set up the issuer…") reads in their language; an unexpected failure shows as it is,
-     with the error's name.
+     business reads in their language, with the data it names (for instance, "Set up the issuer…" or "The sale
+     20261223-0003 has no invoice yet: its rectification waits for it."), and so does that of a notice past the
+     deepest level of events; an unexpected failure shows as it is, with the error's name.
   3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
      discarding it ("A sale is charged"). On top, "Resend all". If the app it was for is no longer on, the event says
      it cannot be resent until it is turned on, with no "Resend".
@@ -2810,7 +2811,7 @@ If it fails: whatever erplora.com says.
 Involved: BASE-F82, BASE-F13, BASE-F130
 
 ### BASE-F127 Make a role of your own from another
-<!-- from WORKBOOK.md sha256:b0e382fa3005 -->
+<!-- from WORKBOOK.md sha256:f0fddf43f437 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles; Assistant
@@ -2829,7 +2830,7 @@ Steps:
      once accepted it is made the same way.
 In: the role it comes from, the name (up to 80 letters) and, if wanted, the description.
 Out: the business's own role. Event `base.role.created`. It never leaves the business: erplora.com does not know it.
-If it fails: without a name, "Create role" cannot be pressed (the assistant and the API: "Give the role a name."); with
+If it fails: without a name, "Create role" marks the field and creates nothing (the assistant and the API: "Give the role a name."); with
 the name of another role of your own, capitals aside, "There
 is already a role with that name. Choose another."; a role that is not there, "This role does not exist in this
 business.". Nobody gives what they do not have: if the role it comes from allows something whoever makes it may not do, or
@@ -3035,7 +3036,7 @@ Involved: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F1
 ONLINE_ORDER-F15
 
 ### BASE-F86 Create an API key and copy its token
-<!-- from WORKBOOK.md sha256:cec11afe25f2 -->
+<!-- from WORKBOOK.md sha256:e9b506656959 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · API keys
@@ -3062,7 +3063,7 @@ Steps:
 In: the name, the pace and what it may do.
 Out: the key, of which the business keeps only what lets it be recognised, and who made it, which sets its ceiling
 (BASE-F125). Event `base.api_key.created`.
-If it fails: with no name or no box ticked, "Create key" cannot be tapped; with no app to give anything on, "There is
+If it fails: with no name or no box ticked, "Create key" creates nothing and says what is missing; with no app to give anything on, "There is
 no app you may give access to.". "The API key could not be created.", "Choose at least one app and what the key may do
 on it.", "That app does not publish what the key would do on it.", "A key may not do more than you may do yourself."
 or "It could not be copied to the clipboard.".

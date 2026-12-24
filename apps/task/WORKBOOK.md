@@ -144,8 +144,8 @@ empleado ve la lista.
 Tabla con buscador «Buscar código o nombre…», columnas **Nombre, Código, Color** y **Activo** (Sí /
 No, filtro de lista; Código, Nombre y Color se filtran por «contiene»; los filtros, tras el embudo de la
 barra); orden por cualquier columna, 50 por página. Los contadores de tareas de un proyecto cuentan solo las que quien mira puede ver. **+** abre **Nuevo proyecto**:
-**Código** (obligatorio, único: «q3-audit»), **Nombre** (obligatorio) y **Color** (opcional,
-#RRGGBB). Acción de fila **Abrir**; pulsar la fila hace lo mismo. Crear, editar y borrar es del
+**Código** (obligatorio, único: «q3-audit»), **Nombre** (obligatorio) y **Color**
+(opcional, #RRGGBB). Acción de fila **Abrir**; pulsar la fila hace lo mismo. Crear, editar y borrar es del
 responsable; el empleado ve la lista.
 
 #### Proyecto (hoja)
@@ -392,7 +392,7 @@ Pasos:
 Entra: el proyecto, por id o, desde el asistente, por su código o su nombre.
 Sale: el proyecto (`task.project.updated`). Guardar sin cambios no avisa.
 Si falla: «Ese proyecto no existe en este negocio.» dentro de la hoja, que sigue abierta; desde el enlace de un
-proyecto que ya no existe, en un aviso, y se queda la lista; un nombre vacío no se envía.
+proyecto que ya no existe, en un aviso, y se queda la lista; con el nombre vacío, **Guardar** no envía nada y lo marca («Rellena este campo.»).
 Implicados: BASE-F05
 
 ### TASK-F14 Borrar un proyecto

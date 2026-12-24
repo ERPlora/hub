@@ -97,8 +97,8 @@ describe('ServicesPage', () => {
   describe('on a phone', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('keeps the name and the price in the table; the rest waits under the row', async () => {
-      layOutPhone();
+    it.each([390, 375, 360])('at %i px keeps the name and the price in the table; the rest waits under the row', async (windowPx) => {
+      layOutPhone(windowPx);
       const s = await setup();
       await s.show(page(ROWS));
       expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Price']);

@@ -78,7 +78,8 @@ const columns = computed<DataTableColumn<BankCharge>[]>(() => [
     identity: { icon: () => 'ion:card-outline', subtitle: (row) => row.details || undefined },
   },
   { key: 'date', label: t('expense.bank.date'), cell: 'date', priority: 3, minWidth: '4.5rem', sortable: true, filter: { type: 'daterange' } },
-  { key: 'amount', label: t('expense.bank.amount'), cell: 'amount', align: 'right', priority: 1, minWidth: '5.5rem', sortable: true },
+  // Low enough to stay beside the name on a 360 px phone; the amount itself is never cut.
+  { key: 'amount', label: t('expense.bank.amount'), cell: 'amount', align: 'right', priority: 1, minWidth: '4.5rem', sortable: true },
   {
     key: 'status', label: t('expense.bank.status'), cell: 'status', priority: 2, minWidth: '7.5rem',
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`expense.bank.${PILL[value].label}`) })) },

@@ -6,7 +6,7 @@ price. Each menu has its courses (Starter, Main, Drink…) and each course, the 
 supplement if one costs more. The till charges it with the right VAT and the kitchen gets each dish at its station.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:196845ed7974 -->
+<!-- from WORKBOOK.md sha256:87f3797f9a4f -->
 
 Menus and combos keeps the composite items that are sold at a **closed price**: the menu of the day
 ("starter + main + dessert + drink for €13.50"), the kids' menu or the "sandwich + drink" to take
@@ -18,7 +18,7 @@ Who uses it:
 
 - The **owner**, the **administrator** and the **manager** set up the menus: price, how it is
   sold, courses, choices, supplements, order and what is sold out today.
-- The **employee** looks them up and, at the till, sells them (the till's sheet belongs to Sales).
+- The **employee** does not open its screens (by its address, "No access" (BASE-F118)); they sell them at the till (the till's sheet belongs to Sales).
 - The **assistant**, by voice or by text and with the session of whoever speaks: "create the menu of
   the day at 13.50 to eat in", "add a Starters course to the menu of the day", "put the lentils in
   Starters", "the hake has a 2-euro supplement", "no flan today".
@@ -111,13 +111,14 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:1000bdb0d48b -->
+<!-- from WORKBOOK.md sha256:7394d467b921 -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus. It is the
 menu's own address: in the bar, **Copy link** (the icon alone; on a phone, inside the "⋮"), also for whoever only sees
 the menus, copies it and says "Link copied". A withdrawn menu does not offer it.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
-billed as goods: its price will be split across the components you add, one line each.". Below, if
+billed as goods: if all the dishes are taxed the same, one line at that rate; if not, one line per dish,
+each at its own rate, with the price split across them.". Below, if
 the menu is not on the till yet, another notice, "Not on the till yet", says why, one reason per line.
 
 Under the notices, the "Publish online" switch (COMBO-F16), saved when it is tapped: on, it says below the address of
@@ -203,9 +204,9 @@ With the window as it opened, Back closes it without asking (BASE-F05); a price 
 | COMBO-F20 | Change the dishes of the menu of the day with a photo | done |
 
 ### COMBO-F01 Look up and search the menus
-<!-- from WORKBOOK.md sha256:539f57014097 -->
+<!-- from WORKBOOK.md sha256:270c17a5c46a -->
 Status: done
-Actor: owner, administrator, manager, employee, assistant
+Actor: owner, administrator, manager, assistant
 Screen: Menus
 Steps:
 1. Open **Menus**.
@@ -220,7 +221,7 @@ first one with the + button.".
 Involved: none
 
 ### COMBO-F02 Create a menu at a closed price
-<!-- from WORKBOOK.md sha256:de1267f330e5 -->
+<!-- from WORKBOOK.md sha256:7c2d2d11e062 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menus
@@ -242,7 +243,7 @@ Steps:
 In: name, kitchen name, price, way of selling, VAT category, order and "On sale"; it reads the VAT
 categories from Taxes.
 Out: the menu (announces: new menu).
-If it fails: "Save" is grey while the name is missing and while the business has not yet said its
+If it fails: if the name is missing when "Save" is pressed, its field says so ("Fill in this field.") and nothing is saved. "Save" is grey while the business has not yet said its
 currency, because the price is read in it (without it, "1500" yen would be saved as 150,000); until then, leaving the price
 keeps it as typed, without inventing decimals for it or judging it: "¥1500" or "12,50 zł" are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it. If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, "Save" lights up. Next to the
@@ -699,9 +700,9 @@ published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16, WEBSITE-F02, WEBSITE-F07, WEBSITE-F10
 
 ### COMBO-F18 Share the menus page: its link and its QR code
-<!-- from WORKBOOK.md sha256:8ad53077bb27 -->
+<!-- from WORKBOOK.md sha256:84fa2f0f0333 -->
 Status: done
-Actor: owner, administrator, manager, employee
+Actor: owner, administrator, manager
 Screen: Menu builder
 Steps:
 1. Open a published menu: under the "Publish online" switch is the address of the menus page and, beside

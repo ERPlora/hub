@@ -76,7 +76,6 @@
       "mergeTitle": "Fusionar {number} con…",
       "pickFree": "Elige una mesa libre",
       "pickOccupied": "Elige una mesa ocupada",
-      "taken": "Otro dispositivo acaba de ocupar esa mesa. Se ha actualizado el plano.",
       "transferError": "No se pudo transferir la mesa",
       "mergeError": "No se pudieron fusionar las mesas",
       "summary": {
@@ -99,7 +98,9 @@
       "numberPlaceholder": "Se numera sola",
       "addTable": "Añadir mesa",
       "zoneError": "No se pudo crear la zona",
-      "tableError": "No se pudo crear la mesa"
+      "tableError": "No se pudo crear la mesa",
+      "zoneMissing": "Escribe el nombre de la zona.",
+      "zoneFirst": "Añade antes una zona: cada mesa está en una."
     },
     "form": {
       "titleEdit": "Editar mesa",
