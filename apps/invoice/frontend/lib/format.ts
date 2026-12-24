@@ -1,18 +1,16 @@
 // Numbers and days of the invoice screens: the server keeps money in signed cents, quantities and rates as
 // decimal strings and days as `YYYY-MM-DD`; a person reads them in the page's language and types amounts.
-// Until `@erplora/ui/components/format` has money and number formatters (UI-REQUESTS.md), this is the one
-// place the app turns them into text (`Intl`) and the price of a line into cents (the «Total» filter is read by the
-// platform, as every amount filter of the Hub: `filterCents`, hub#1196). Money is in the invoice's own currency (the
-// business's when it was issued), with the decimals the server counts it in (`currency_decimals`; the browser's
-// Intl gives the forint none): without one, an amount is a dash, never the euro by default nor guessed decimals. A quantity is
-// written with the platform's `formatQuantity` («2.000» → «2», «1500.000» → «1.500»), as every screen writes it.
-import { quantityWithUnit } from '@erplora/ui/components';
+// Money is in the invoice's own currency (the business's when it was issued), with the decimals the server counts it
+// in (`currency_decimals`; the browser's Intl gives the forint none): without one, an amount is a dash, never the euro
+// by default nor guessed decimals. A quantity is written with the platform's `formatQuantity` («2.000» → «2»,
+// «1500.000» → «1.500»), as every screen writes it.
+import { parseMoney, quantityWithUnit } from '@erplora/ui/components';
 
 import type { Money } from '../../../../base/frontend/lib/money';
 import { formatMoney as writeMoney, perUnitPrice } from '../../../../base/frontend/lib/money';
 
 export type { Money };
-export { amountFilterErrors, filterCents, useBusinessMoney } from '../../../../base/frontend/lib/money';
+export { amountFilterErrors, amountProblem, filterCents, useBusinessMoney } from '../../../../base/frontend/lib/money';
 export { formatQuantity } from '@erplora/ui/components';
 
 const FALLBACK_LOCALE = 'en';
@@ -126,39 +124,11 @@ export function formatDate(value: string | null | undefined, locale: string): st
   return format.format(day);
 }
 
-const AMOUNT = /^(\d+)(?:[.,](\d+))?$/;
-const THOUSANDS = /^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/;
-
-/** How `currency` may be written around an amount: its code, its symbol and its narrow symbol («PLN», «zł»). */
-function currencyMarks(currency: string): string[] {
-  const marks = (['code', 'symbol', 'narrowSymbol'] as const).map(
-    (currencyDisplay) =>
-      numberFormat(FALLBACK_LOCALE, `mark-${currency}-${currencyDisplay}`, { style: 'currency', currency, currencyDisplay })
-        .formatToParts(1)
-        .find((part) => part.type === 'currency')?.value ?? currency,
-  );
-  return [...new Set(marks)].sort((a, b) => b.length - a.length);
-}
-
-/** An amount as typed («12,5», «12.50 zł», 7) → minor units of `money`, with the decimals the server counts it in
- *  (none in yen, where a mark only groups thousands: «1.234»); its code or symbol around the figure is no part of
- *  it. Blank, negative or not an amount → `undefined`. While the money is unknown, two decimals and no symbol. */
-export function centsFromAmount(value: string | number | null | undefined, money?: Money): number | undefined {
-  if (value === null || value === undefined) return undefined;
-  let text = String(value).replace(/[\s\u00a0\u202f]/g, '');
-  for (const mark of money ? currencyMarks(money.currency) : []) {
-    const upper = text.toUpperCase();
-    if (upper.startsWith(mark.toUpperCase())) text = text.slice(mark.length);
-    else if (upper.endsWith(mark.toUpperCase())) text = text.slice(0, -mark.length);
-    else continue;
-    break;
-  }
-  const decimals = money?.decimals ?? NO_MONEY_DECIMALS;
-  if (decimals === 0 && THOUSANDS.test(text)) text = text.replace(/[.,]/g, '');
-  const match = AMOUNT.exec(text);
-  const fraction = match?.[2] ?? '';
-  if (!match || fraction.length > decimals) return undefined;
-  return Number(match[1]) * 10 ** decimals + Number(fraction.padEnd(decimals, '0') || '0');
+/** A price as typed («12,5», «1.234,50», «12.50 zł») in minor units of `money`, read as every money field reads it;
+ *  blank, negative, not an amount or one that reads two ways («1.250») → `undefined`. */
+export function centsFromAmount(value: string, money?: Money): number | undefined {
+  const read = parseMoney(value, { money });
+  return read.ok && read.cents !== null ? read.cents : undefined;
 }
 
 /** The text with Intl's no-break spaces as plain ones (what a test or a search compares). */
