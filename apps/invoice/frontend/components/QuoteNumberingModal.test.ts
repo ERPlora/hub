@@ -30,6 +30,16 @@ describe('QuoteNumberingModal', () => {
     expect(s.find('quote-numbering-next').text()).toBe('Next number: PRE-2026-000004');
   });
 
+  it('the next number follows the prefix and the format typed, as the server writes it without using it', async () => {
+    const s = await setup();
+    await ionValue(s.field('prefix'), 'OF', 'ionInput');
+    expect(s.params('invoice.quote_numbering.preview')).toEqual([{ prefix: 'OF', format: '' }]);
+    expect(s.find('quote-numbering-next').text()).toBe('Next number: PRE-2026-000004');
+    await s.reopen();
+    await s.result('invoice.quote_numbering.preview', { ...NUMBERING, prefix: 'OF', next_number: 'OF-2026-000004' });
+    expect(s.find('quote-numbering-next').text()).toBe('Next number: OF-2026-000004');
+  });
+
   it('keeps its two fields and the next number one under another, a gap apart', async () => {
     const s = await setup();
     const block = s.inDoc('quote-numbering')?.querySelector('.ep-form-fields');

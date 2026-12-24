@@ -177,7 +177,7 @@ def test_the_platforms_steps_for_an_administrator(modules, make_user):
         "level": "functional",
         "required": True,
         "actionable": True,
-        "route": "/apps",
+        "route": "/apps#all",
         "order": 10,
     }
     assert {k: team[k] for k in ("state", "level", "required", "route", "order")} == {

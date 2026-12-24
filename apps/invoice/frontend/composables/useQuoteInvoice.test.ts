@@ -98,7 +98,7 @@ describe('useQuoteInvoice', () => {
     s.draft.lines.lines.value = [{ ...s.draft.lines.lines.value[0], description: 'Hours, first week', quantity: '8' }];
     s.draft.noteShown.value = false;
     s.answerBy({ [CONVERT]: [200, INVOICED] });
-    expect(await s.source.convert(s.draft.payload()!)).toMatchObject({ id: 'i9', number: 'FACT-2026-000009' });
+    expect(await s.source.convert(s.draft.payload()!)).toEqual({ id: 'i9', number: 'FACT-2026-000009', can_open: true });
     expect(s.sent().find((sent) => sent.path === CONVERT)?.body).toEqual({
       quote_id: 'q1',
       series_code: 'FACT',
