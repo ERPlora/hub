@@ -10,12 +10,13 @@ import { IonButton, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonSpinn
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { orderSummary } from '../lib/order-summary';
 import type { PublicOrderOut } from '../operations';
-import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = withDefaults(
   defineProps<{
     orders: PublicOrderOut[];
     money: Money | undefined;
+    /** The business's clock, from the public door: a visitor has no session to read it with. */
+    timeZone: string | undefined;
     reconnecting: boolean;
     /** A pending order can be cancelled: on a table's page. */
     cancellable?: boolean;
@@ -42,7 +43,6 @@ const ACCEPTED_AHEAD = {
 } as const;
 
 const { t, locale } = useBaseI18n();
-const zone = useBusinessZone();
 
 function meaning(order: PublicOrderOut): string {
   if (order.status === 'accepted' && order.channel !== 'dine_in') return t(ACCEPTED_AHEAD[order.channel]);
@@ -54,7 +54,7 @@ function deliveredAt(order: PublicOrderOut): string {
 }
 
 function sentAt(order: PublicOrderOut): string {
-  return `${formatMoney(order.total, locale.value, props.money)} · ${formatDateTime(order.created_at, locale.value, { timeZone: zone.value })}`;
+  return `${formatMoney(order.total, locale.value, props.money)} · ${formatDateTime(order.created_at, locale.value, { timeZone: props.timeZone })}`;
 }
 </script>
 

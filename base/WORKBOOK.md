@@ -5470,7 +5470,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   "<permiso>"}`, un permiso suyo (uno de otra app, o que no declara, no abre nada: la puerta se lo da a cualquiera; ni
   una página que también da otra app; `base.E020` lo dice al arrancar);
   hoy, Reservas online (`{"book": "online_booking.public"}`). `GET /p/<slug>/<página>` es el HTML del shell
-  (`base.spa.shell`), con el dinero del negocio en el bloque `public-door`, y la ruta de la app de ese camino pinta la
+  (`base.spa.shell`), con el dinero y la zona horaria del negocio en el bloque `public-door`, y la ruta de la app de ese camino pinta la
   página; `GET /p/<slug>/<página>/<clave>` (un solo segmento de letras, cifras, `-` y `_`: el enlace personal de una
   clienta) es el mismo HTML, para la ruta de la página que lee la clave; la puerta no la lee ni dice si abre algo, y la
   ruta va antes de las de `/p/media` y `/p/catalog` para que un negocio que se llame así también abra la suya; `POST /p/<slug>/api/<operación>` corre en el proceso una operación de esa app que pide justo ese permiso,

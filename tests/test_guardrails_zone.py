@@ -265,6 +265,9 @@ def test_the_check_leaves_an_instant_written_on_a_clock_it_names():
 def test_no_screen_writes_an_instant_without_the_businesss_zone():
     found = {path: moments_without_zone(source) for path, source in _screens() if path != ZONE_OWNER}
     unzoned = {path: places for path, places in found.items() if places}
-    assert unzoned == {}, "write an instant on the business's clock (useBusinessZone, the timeZone of formatDateTime):\n" + "\n".join(
+    assert unzoned == {}, (
+        "write an instant on the business's clock (useBusinessZone, the timeZone of formatDateTime; on a public page,"
+        " which has no session, the public door's timeZone):\n"
+    ) + "\n".join(
         f"{path}:{place}" for path, places in unzoned.items() for place in places
     )
