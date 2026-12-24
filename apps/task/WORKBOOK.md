@@ -89,8 +89,8 @@ subtareas y sus comentarios, donde también la asignas, la editas o la borras. S
 Arriba, las pestañas **Todas / Mis tareas** («Mis tareas» solo sale a quien tiene ficha vinculada). La pestaña
 elegida va en la dirección: al recargar o al abrir su enlace vuelve la misma.
 
-**Todas**: tabla con buscador «Buscar nº o título…» (nº, título, descripción, responsable o
-proyecto), columnas **Título, Nº, Estado, Prioridad, Vence** y **Responsable**; **Proyecto** existe
+**Todas**: tabla con buscador «Buscar nº o título…» (nº, título, descripción, responsable, proyecto o
+etiqueta), columnas **Título, Nº, Estado, Prioridad, Vence** y **Responsable**; **Proyecto** existe
 pero sale al abrir la fila. Es la misma tabla en el teléfono: se ve el título y, si caben, el estado y el
 vencimiento; lo demás sale al abrir la fila con su flecha. Se ordena por cualquier columna (por defecto, las más nuevas primero) y se filtra
 por Nº, Título, Estado, Prioridad (las dos eligiendo de su lista), Vence (un día), Responsable y
@@ -114,8 +114,8 @@ fila. La que completo desde su fila se queda en su sitio, como hecha y sin accio
 cambio de pestaña.
 
 #### Tarea (hoja)
-Se abre sobre la lista con: **TSK-AAAAMMDD-NNNN — Título**, entero en las líneas que necesite; su estado y su
-prioridad; la descripción;
+Se abre sobre la lista con: **TSK-AAAAMMDD-NNNN — Título**, entero en las líneas que necesite; su estado, su
+prioridad y sus etiquetas, una a una (si tiene); la descripción;
 **Vence**, **Completada**, **Asignada a** («Sin asignar»), **Proyecto**, **Creada** y **Creada por**.
 
 - **Estado**: selector con Por hacer, En curso, Bloqueada, Hecha y Cancelada; **Completar**.
@@ -225,9 +225,10 @@ Pantalla: Tareas (Todas)
 Pasos:
 1. Abre **Tareas**: la tabla sale con las más nuevas primero.
 2. Busca, ordena por cualquier columna o pulsa el embudo, elige los filtros y pulsa **Aplicar**.
-Entra: búsqueda y filtros: nº, título, estado, prioridad, abiertas o cerradas, vencidas, proyecto (id,
-código o nombre), responsable (id o nombre), sin responsable, tarea madre, solo las de primer nivel,
-etiqueta, y rangos de vencimiento, de completada y de creación. Hasta 100 por página.
+Entra: búsqueda (nº, título, descripción, responsable, proyecto o etiqueta) y filtros: nº, título, estado,
+prioridad, abiertas o cerradas, vencidas, proyecto (id, código o nombre), responsable (id o nombre), sin responsable,
+tarea madre, solo las de primer nivel, etiqueta, y rangos de vencimiento, de completada y de creación. Hasta 100 por
+página.
 Sale: las tareas con su proyecto, su madre, su responsable, su creador (por su nombre de Mi perfil o, sin él, el
 de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero), cuántas
 subtareas y comentarios tienen y si quien mira puede cambiarlas.
@@ -243,7 +244,8 @@ Pasos:
 2. Salen mis tareas **abiertas** (por hacer, en curso y bloqueadas): con fecha primero, la más
    próxima arriba; luego sin fecha, las más nuevas primero.
 3. La que completo desde su fila se queda en su sitio como hecha hasta que cambio de pestaña.
-Entra: opcionalmente, «las que vencen en los próximos N días» (solo las que tienen fecha).
+Entra: una búsqueda por nº, título o etiqueta y, opcionalmente, «las que vencen en los próximos N días» (solo las que
+tienen fecha).
 Sale: las tareas, como en TASK-F02. Sin ficha vinculada, la lista está vacía.
 Si falla: nada propio.
 Implicados: Personal (mi ficha)
@@ -253,8 +255,9 @@ Estado: hecho (servidor y pantalla)
 Actor: quien la ve
 Pantalla: Tarea (hoja)
 Pasos:
-1. Pulsa la fila (o **Detalle**): se abre la hoja con la cabecera, la descripción y los datos. La hoja tiene su
-   propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
+1. Pulsa la fila (o **Detalle**): se abre la hoja con la cabecera (su estado, su prioridad y sus etiquetas), la
+   descripción y los datos. La hoja tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la
+   abre tal cual, y el atrás la cierra.
 2. Debajo, sus subtareas y sus comentarios. **Abrir** en una subtarea entra en ella; **Volver** sale.
 Entra: la tarea, por id o, desde el asistente, por su número o su título.
 Sale: la tarea, sus subtareas y sus comentarios; todo se sigue en vivo.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// TASK-F04 «Abrir una tarea» and the actions of its sheet (F05–F11): «TSK-… — Title» with its status and
-// priority; the description; Due (red «Overdue», amber «Due today»), Completed, Assigned to, Project,
+// TASK-F04 «Abrir una tarea» and the actions of its sheet (F05–F11): «TSK-… — Title» with its status,
+// priority and tags; the description; Due (red «Overdue», amber «Due today»), Completed, Assigned to, Project,
 // Created and Created by; Status and Complete; Assign to (an active person, searched) with Assign,
 // Assign to me and Unassign; Edit and Delete; the subtasks with Open (Back and the trail of numbers
 // above) and «Add subtask»; the comments, newest first, signed and dated, and «Comment». The task, its
@@ -27,11 +27,12 @@ import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
 import { useSheetWaysOut, useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
-import { dueTone, formatDay, formatMoment, isClosed, PRIORITY_TONE, STATUS_TONE } from '../lib/format';
+import { dueTone, formatDay, formatMoment, isClosed, STATUS_TONE } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
 import type { TaskStatus } from '../operations';
 import ComposeBox from './ComposeBox.vue';
 import TaskFormModal from './TaskFormModal.vue';
+import TaskMarks from './TaskMarks.vue';
 
 const STATUSES: readonly TaskStatus[] = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
 
@@ -244,17 +245,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
         {{ t('task.loading') }}
       </p>
       <template v-if="task && !gone">
-        <div class="task-sheet__pills">
-          <StatusPill
-            :tone="STATUS_TONE[task.status]"
-            :label="t(`task.status.${task.status}`)"
-          />
-          <StatusPill
-            :tone="PRIORITY_TONE[task.priority]"
-            :dot="false"
-            :label="t(`task.priority.${task.priority}`)"
-          />
-        </div>
+        <TaskMarks :task="task" />
         <p
           v-if="task.description"
           class="task-sheet__description"
@@ -483,12 +474,6 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
   margin: 0 0 8px;
   font-size: 0.85rem;
   color: var(--ion-color-medium-shade, #5f5f5f);
-}
-.task-sheet__pills {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
 }
 .task-sheet__description {
   white-space: pre-wrap;

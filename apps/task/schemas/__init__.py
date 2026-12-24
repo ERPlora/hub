@@ -213,7 +213,7 @@ class MemberReleaseIn(In):
 
 class TaskListIn(PageIn):
     search: Search | None = Field(
-        None, description="Text to look for in the number, title, description, assignee or project."
+        None, description="Text to look for in the number, title, description, assignee, project or tags."
     )
     number: Search | None = Field(None, description="Keep the tasks whose number contains this.")
     title: Search | None = Field(None, description="Keep the tasks whose title contains this.")
@@ -257,7 +257,7 @@ class TaskListIn(PageIn):
 
 
 class TaskMineIn(PageIn):
-    search: Search | None = Field(None, description="Text to look for in the number or the title.")
+    search: Search | None = Field(None, description="Text to look for in the number, the title or the tags.")
     due_within_days: int | None = Field(
         None,
         ge=0,

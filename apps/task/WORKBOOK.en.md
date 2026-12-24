@@ -82,12 +82,12 @@ With **+** you create a task; from its row you start it or complete it, and tapp
 its comments, where you also assign it, edit it or delete it. If you are an employee, you only see your own.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:eb869c3a6436 -->
+<!-- from WORKBOOK.md sha256:1bc65d3cb36d -->
 At the top, the **All / My tasks** tabs ("My tasks" only shows to whoever has a linked record). The tab chosen goes
 in the address: on a reload or when its link is opened, the same one comes back.
 
-**All**: table with the search box "Search no. or title…" (number, title, description, assignee or
-project), columns **Title, No., Status, Priority, Due** and **Assignee**; **Project** exists
+**All**: table with the search box "Search no. or title…" (number, title, description, assignee, project or
+tag), columns **Title, No., Status, Priority, Due** and **Assignee**; **Project** exists
 but shows when the row opens. It is the same table on a phone: the title shows and, if they fit, the status and
 the due day; the rest shows when the row opens with its arrow. It sorts by any column (by default, the newest first) and filters
 by No., Title, Status, Priority (both choosing from their list), Due (a day), Assignee and
@@ -111,9 +111,9 @@ row. The one I complete from its row stays in its place, as done and without act
 change tab.
 
 #### Task (sheet)
-<!-- from WORKBOOK.md sha256:d02ef4ec7621 -->
-It opens over the list with: **TSK-YYYYMMDD-NNNN — Title**, whole over the lines it needs; its status and its
-priority; the description;
+<!-- from WORKBOOK.md sha256:0fae9cd0f4b7 -->
+It opens over the list with: **TSK-YYYYMMDD-NNNN — Title**, whole over the lines it needs; its status, its
+priority and its tags, one by one (if it has any); the description;
 **Due**, **Completed**, **Assigned to** ("Unassigned"), **Project**, **Created** and **Created by**.
 
 - **Status**: selector with To Do, In Progress, Blocked, Done and Cancelled; **Complete**.
@@ -223,16 +223,16 @@ active in the team." or, by name, several people or projects that match (it says
 Involved: Staff (the assignee's record)
 
 ### TASK-F02 See and search the tasks
-<!-- from WORKBOOK.md sha256:cab78ca532b7 -->
+<!-- from WORKBOOK.md sha256:39e3d84f118a -->
 Status: done (server and screen)
 Actor: everyone; the employee sees only their own
 Screen: Tasks (All)
 Steps:
 1. Open **Tasks**: the table shows with the newest first.
 2. Search, sort by any column or tap the funnel, choose the filters and tap **Apply**.
-In: search and filters: number, title, status, priority, open or closed, overdue, project (id,
-code or name), assignee (id or name), unassigned, parent task, only the top-level ones,
-tag, and ranges of due date, of completion and of creation. Up to 100 per page.
+In: search (number, title, description, assignee, project or tag) and filters: number, title, status, priority, open
+or closed, overdue, project (id, code or name), assignee (id or name), unassigned, parent task, only the top-level
+ones, tag, and ranges of due date, of completion and of creation. Up to 100 per page.
 Out: the tasks with their project, their parent, their assignee, their creator (by their name in My profile or,
 without it, their account's, or, if they have none, by what goes before the @ of their e-mail, never the whole
 e-mail), how many subtasks and comments they have and whether whoever is looking can change them.
@@ -240,7 +240,7 @@ If it fails: "The tasks could not be loaded." with **Retry**; through the API, a
 Involved: Staff (the assignee's name)
 
 ### TASK-F03 See my tasks
-<!-- from WORKBOOK.md sha256:3c02f2757584 -->
+<!-- from WORKBOOK.md sha256:e78ae8a49279 -->
 Status: done (server and screen)
 Actor: whoever has a record linked to their account, assistant
 Screen: Tasks (My tasks)
@@ -249,19 +249,21 @@ Steps:
 2. My **open** tasks show (to do, in progress and blocked): with a date first, the nearest
    at the top; then without a date, the newest first.
 3. The one I complete from its row stays in its place as done until I change tab.
-In: optionally, "the ones due in the next N days" (only the ones with a date).
+In: a search by number, title or tag and, optionally, "the ones due in the next N days" (only the ones with a
+date).
 Out: the tasks, as in TASK-F02. Without a linked record, the list is empty.
 If it fails: nothing of its own.
 Involved: Staff (my record)
 
 ### TASK-F04 Open a task
-<!-- from WORKBOOK.md sha256:374444d248a6 -->
+<!-- from WORKBOOK.md sha256:dbcba78003e7 -->
 Status: done (server and screen)
 Actor: whoever sees it
 Screen: Task (sheet)
 Steps:
-1. Tap the row (or **Detail**): the sheet opens with the header, the description and the details. The sheet has its
-   own address: with **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
+1. Tap the row (or **Detail**): the sheet opens with the header (its status, its priority and its tags), the
+   description and the details. The sheet has its own address: with **Copy link** it goes to someone else, who opens
+   it as it is, and Back closes it.
 2. Below, its subtasks and its comments. **Open** on a subtask goes into it; **Back** leaves.
 In: the task, by id or, from the assistant, by its number or its title.
 Out: the task, its subtasks and its comments; everything is followed live.
