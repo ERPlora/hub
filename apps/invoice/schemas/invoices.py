@@ -47,7 +47,6 @@ from apps.invoice.schemas.fields import (
     _blank_to_none,
     _refused,
     _text,
-    check_tax_id,
 )
 from apps.invoice.withholding import RATES
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
@@ -268,19 +267,8 @@ class FromSaleIn(SaleRefIn, RecipientFieldsIn):
         """``(field, message)`` of the recipient's tax ID that does not check; ``None`` when it does."""
         return self._tax_id_refusal
 
-    @model_validator(mode="after")
-    def _valid_tax_id(self):
-        if self.customer_tax_id is None:
-            return self
-        try:
-            self.customer_tax_id = check_tax_id(
-                self.customer_tax_id,
-                country=self.customer_country or "",
-                id_type=self.customer_id_type,
-            )
-        except ValueError as refusal:
-            self._tax_id_refusal = (refusal.field, str(refusal))
-        return self
+    def _tax_id_refused(self, field: str, message: str) -> None:
+        self._tax_id_refusal = (field, message)
 
 
 class SubstituteIn(InvoiceRefIn, RecipientIn):

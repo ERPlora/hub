@@ -236,11 +236,12 @@ class RecipientFieldsIn(Schema):
                 id_type=self.customer_id_type,
             )
         except ValueError as refusal:
-            field = getattr(refusal, "field", "customer_tax_id")
-            raise _refused(
-                type(self).__name__, field, str(refusal), getattr(self, field)
-            ) from None
+            self._tax_id_refused(getattr(refusal, "field", "customer_tax_id"), str(refusal))
         return self
+
+    def _tax_id_refused(self, field: str, message: str) -> None:
+        """What a tax ID that does not check does: a 422 under its field."""
+        raise _refused(type(self).__name__, field, message, getattr(self, field)) from None
 
 
 class RecipientIn(RecipientFieldsIn):
