@@ -607,12 +607,12 @@ msgstr "Escribe un código de país ISO 3166-1, como ES o FR."
 #, python-brace-format
 msgid ""
 "The format needs the year ({year}) and a sequence placeholder ({seq} or "
-"{seq:01d}…{seq:09d}), and fits in one line of 60 characters without accents "
-"or symbols such as º or ª."
+"{seq:01d}…{seq:09d}), and fits in one line of 60 characters without accents, "
+"symbols such as º or ª, or the signs \" ' < > =."
 msgstr ""
 "El formato necesita el año ({year}) y un marcador de secuencia ({seq} o "
-"{seq:01d}…{seq:09d}), y cabe en una línea de 60 caracteres sin tildes ni "
-"símbolos como º o ª."
+"{seq:01d}…{seq:09d}), y cabe en una línea de 60 caracteres sin tildes, "
+"símbolos como º o ª ni los signos \" ' < > =."
 
 #: schemas.py:67
 msgid ""
