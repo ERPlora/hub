@@ -1075,7 +1075,7 @@ Pasos:
    y sigue en el paso 4.
 2. Confirma en «¿Marcar FACT-2026-000001 como pagada?» («El cobro se registra con la fecha y la hora de
    ahora.») con «Marcar pagada», o vuelve con «Cancelar».
-3. La factura pasa a «Pagada» y la ficha enseña «Pagada el» con la fecha y la hora.
+3. La factura pasa a «Pagada» y la ficha enseña «Pagada el» con la fecha y la hora del negocio, en su zona horaria.
 4. Con el asistente sale «¿Ejecutar esta acción?» con la factura por su número; pulsa «Ejecutar» y pasa a
    «Pagada» igual que desde la pantalla, o «Cancelar» y no cambia nada.
 Entra: la factura elegida.
@@ -1490,7 +1490,7 @@ Pasos:
    confirmación. Con alguna cuenta de la Bandeja de correo a la que tenga acceso quien envía, la ventana ofrece **Enviar
    desde**, como con una factura, y con una cuenta propone el correo de la ficha del cliente del presupuesto.
 3. Pulsa «Enviar». La ventana se cierra y la hoja dice «Enviando a …» hasta que sale; entonces dice «Enviado a …» con el
-   día y la hora, sin que haya que hacer nada más. Un presupuesto en borrador pasa a «Pendiente», como enviado.
+   día y la hora del negocio, sin que haya que hacer nada más. Un presupuesto en borrador pasa a «Pendiente», como enviado.
 4. A quien lo recibe le llega un correo en el idioma del negocio con «Presupuesto», su número, su fecha, «Válido hasta» y
    el total, y con el presupuesto adjunto en PDF: el mismo fichero de «Descargar PDF».
 5. Lo envía ERPlora (noreply@erplora.com) en nombre del negocio, salvo que se elija una cuenta, y si se contesta, la
