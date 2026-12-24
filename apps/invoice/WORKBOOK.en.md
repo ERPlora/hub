@@ -1926,7 +1926,7 @@ says «Nothing issued this month yet» and offers «New invoice» to whoever may
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
 ### INVOICE-F45 See the income report
-<!-- from WORKBOOK.md sha256:1a67191e5e8c -->
+<!-- from WORKBOOK.md sha256:2d237eac59af -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Income
@@ -1937,7 +1937,9 @@ Steps:
    with the total with VAT, what is still to be collected of its documents and how many documents were issued, with the
    average ticket.
 3. Below, the last 12 months with the period's own highlighted, the taxable base by VAT rate and the five best customers,
-   without VAT.
+   without VAT. Each customer counts by their card and shows the name of their latest document: two customers with the
+   same name show apart and one who changes name shows only once; a document with no card counts by its tax ID and, if
+   it has none, by its name.
 4. «Download in Excel» saves the documents issued on those days, as the invoice list's download does, and its columns
    add up to the figures of this screen: the full invoice that replaces a receipt comes without amounts, with the
    receipt's number, even when the receipt belongs to another period, which is where it counts.

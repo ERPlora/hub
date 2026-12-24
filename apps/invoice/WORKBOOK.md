@@ -1865,7 +1865,9 @@ Pasos:
    repercutido con el total con IVA, lo pendiente de cobro de sus documentos y cuántos documentos se emitieron, con el
    tique medio.
 3. Debajo, los últimos 12 meses con el del periodo resaltado, la base imponible por tipo de IVA y los cinco mejores
-   clientes, sin IVA.
+   clientes, sin IVA. Cada cliente cuenta por su ficha y sale con el nombre de su último documento: dos clientes que se
+   llaman igual salen por separado y el que cambia de nombre sale una sola vez; un documento sin ficha cuenta por su NIF
+   y, si no lo lleva, por su nombre.
 4. «Descargar en Excel» baja los documentos emitidos en esos días, como la descarga de la lista de facturas, y sus
    columnas suman las cifras de esta pantalla: la factura completa que sustituye a un tique sale sin importes, con el
    número del tique, aunque el tique sea de otro periodo, que es donde cuenta.

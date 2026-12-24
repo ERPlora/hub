@@ -18,8 +18,12 @@ def breakdown(period="this_month"):
     return run("invoice.invoice.revenue_breakdown", {"period": period}).model_dump(mode="json")
 
 
-def invoice(day: str, price: int, rate="21", name="Talleres Pérez SL"):
-    return manual(issue_date=day, customer_name=name, lines=[line(price, rate)])
+def nif(number: int) -> str:
+    return f"{number:08}{'TRWAGMYFPDXBNJZSQVHLCKE'[number % 23]}"
+
+
+def invoice(day: str, price: int, rate="21", name="Talleres Pérez SL", tax_id="B12345674"):
+    return manual(issue_date=day, customer_name=name, customer_tax_id=tax_id, lines=[line(price, rate)])
 
 
 def ticket(day: str, price: int, rate="10"):
@@ -57,10 +61,11 @@ def test_the_taxable_base_by_rate_comes_from_each_document_s_breakdown_the_highe
 
 def test_the_best_customers_are_five_by_their_revenue_and_a_ticket_names_none(at):
     at(DEC_18)
-    for name, price in [("Hotel Mirador", 88000), ("Café Plaza", 50000), ("Catering Ruiz", 40500), ("Hostal Brisa", 35000), ("Bar Olivos", 25000), ("Bar Pepe", 100)]:
-        invoice("2026-12-04", price, name=name)
+    best = [("Hotel Mirador", 88000), ("Café Plaza", 50000), ("Catering Ruiz", 40500), ("Hostal Brisa", 35000), ("Bar Olivos", 25000), ("Bar Pepe", 100)]
+    for number, (name, price) in enumerate(best, start=1):
+        invoice("2026-12-04", price, name=name, tax_id=nif(number))
     ticket("2026-12-04", 99000)
-    mirador = invoice("2026-12-05", 60000, name="Hotel Mirador")
+    mirador = invoice("2026-12-05", 60000, name="Hotel Mirador", tax_id=nif(1))
     run("invoice.invoice.rectify", {"number": mirador.number, "reason": "Wrong amount"})
     assert breakdown()["customers"] == [
         {"name": "Hotel Mirador", "base": 88000},
@@ -68,6 +73,44 @@ def test_the_best_customers_are_five_by_their_revenue_and_a_ticket_names_none(at
         {"name": "Catering Ruiz", "base": 40500},
         {"name": "Hostal Brisa", "base": 35000},
         {"name": "Bar Olivos", "base": 25000},
+    ]
+
+
+def test_two_customer_cards_with_the_same_name_are_two_customers(at, customer):
+    at(DEC_18)
+    first = customer("María García", tax_id=nif(1), address="Calle Sol 5")
+    second = customer("María García", tax_id=nif(2), address="Calle Luna 3")
+    run("invoice.invoice.create", {"customer_id": str(first.id), "issue_date": "2026-12-03", "lines": [line(90000)]})
+    run("invoice.invoice.create", {"customer_id": str(second.id), "issue_date": "2026-12-04", "lines": [line(70000)]})
+    assert breakdown()["customers"] == [{"name": "María García", "base": 90000}, {"name": "María García", "base": 70000}]
+
+
+def test_a_card_whose_name_and_tax_id_change_is_one_customer_under_its_latest_name(at, customer):
+    at(DEC_18)
+    card = customer("Talleres Bernat, S.L.", tax_id="B12345674", address="Calle Sol 5")
+    run("invoice.invoice.create", {"customer_id": str(card.id), "issue_date": "2026-12-03", "lines": [line(90200)]})
+    run("customer.customer.update", {"id": str(card.id), "name": "Bernat Motor, S.L.", "tax_id": nif(5)})
+    at(("Europe/Madrid", dt.datetime(2026, 12, 18, 12, 0, tzinfo=dt.UTC)))
+    run("invoice.invoice.create", {"customer_id": str(card.id), "issue_date": "2026-12-03", "lines": [line(50000)]})
+    invoice("2026-12-05", 30000, name="Talleres Bernat, S.L.", tax_id=nif(3))
+    assert breakdown()["customers"] == [
+        {"name": "Bernat Motor, S.L.", "base": 140200},
+        {"name": "Talleres Bernat, S.L.", "base": 30000},
+    ]
+
+
+def test_without_a_card_the_tax_id_tells_the_customer_and_without_it_the_name(at):
+    at(DEC_18)
+    invoice("2026-12-02", 20000, name="Talleres Pérez SL")
+    invoice("2026-12-03", 30000, name="Talleres Pérez SL", tax_id=nif(4))
+    invoice("2026-12-04", 15000, name="Talleres Pérez, S.L.")
+    for day, name in (("2026-12-03", "Luis"), ("2026-12-04", "Luis"), ("2026-12-04", "Marta")):
+        run("invoice.invoice.create", {"series_code": "TICKET", "issue_date": day, "customer_name": name, "lines": [line(4000, "10")]})
+    assert breakdown()["customers"] == [
+        {"name": "Talleres Pérez, S.L.", "base": 35000},
+        {"name": "Talleres Pérez SL", "base": 30000},
+        {"name": "Luis", "base": 8000},
+        {"name": "Marta", "base": 4000},
     ]
 
 
