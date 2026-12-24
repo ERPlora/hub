@@ -583,7 +583,8 @@ cobra su total. Sin forma de pago ni IBAN, lleva los datos de cobro del negocio;
 ni nota al pie, por la API o el asistente lleva los de su modelo (INVOICE-F39). Por la API o el asistente una línea puede
 llevar además la categoría fiscal de Impuestos: entonces su tipo y su calificación son los de la regla
 vigente el día de la factura, no el tipo escrito. El tipo escrito es del impuesto del territorio fiscal del negocio
-(Impuestos → Ajustes, TAX-F11): en Canarias se declara como IGIC y en Ceuta y Melilla como IPSI.
+(Impuestos → Ajustes, TAX-F11): en Canarias se declara como IGIC y en Ceuta y Melilla como IPSI. Los caracteres
+invisibles que trae un texto copiado de un PDF se quitan solos: la factura se emite como si no estuvieran.
 Sale: la factura (F1 en una serie de facturas, F2 en una de tiques), numerada en la serie del año de su fecha, con
 esa misma fecha como fecha de operación y con el impuesto calculado encima del
 precio, cerrado una vez por tipo y repartido entre las líneas por resto mayor (los conceptos suman el
@@ -1346,7 +1347,7 @@ Pasos:
 5. En la hoja, «Guardar»; el asistente enseña la tarjeta con el cliente y las líneas y espera a que confirmes. El
    presupuesto queda «Borrador» con su número, PRE-2026-000001 de entrada, y sale en la lista.
 Entra: lo que dice la persona; por la API o al asistente, los bloques y la nota al pie que no diga son los de su modelo
-(INVOICE-F39).
+(INVOICE-F39). Los caracteres invisibles de un texto pegado se quitan, como en INVOICE-F03.
 Sale: el presupuesto «Borrador», numerado en la numeración de presupuestos del año de su fecha (INVOICE-F32), con el
 impuesto calculado encima del precio y cerrado una vez por tipo, como la factura a mano: su base, su impuesto y su
 total; avisa `invoice.quote.created`. Pasa a «Pendiente» al enviarlo por correo o al marcarlo como enviado
@@ -2530,6 +2531,9 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   columnas, los esquemas y los campos de las pantallas los aplican (migración `0003`, reversible); un
   nombre de ficha más largo (la ficha admite 200) se rechaza bajo «customer_name» en una factura y en un
   tique sale sin nombre. La dirección no viaja en el registro: no tiene tope de la AEAT.
+- **Caracteres de control**: un XML no puede llevar U+0002 (el que deja un PDF donde partía una palabra) ni los demás.
+  Los quita `base/printable_text.py` dos veces: en los esquemas, al entrar el texto, y al emitir cualquier documento
+  (`services/issuing.py`), por lo que ya estaba guardado en un presupuesto, una ficha, el emisor u otro documento.
 - **Precio unitario y descuento** (RD 1619/2012 art. 6.1.f): `InvoiceLine.unit_price` es el precio por
   unidad **sin IVA y antes de descuentos**, en céntimos con dos decimales (0,8264 €), y
   `discount_amount` el descuento sin IVA, con el signo de la línea; `quantity × unit_price −

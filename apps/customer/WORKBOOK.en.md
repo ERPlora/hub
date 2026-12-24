@@ -236,7 +236,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:0d3a5717a37d -->
+<!-- from WORKBOOK.md sha256:9191970cd3f5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
@@ -250,7 +250,7 @@ Steps:
 4. Tap **Save**: the panel closes and the card appears in the list; the figures are recalculated.
 In: what is typed. The country is stored with its two-letter code (`ES`, `FR`). The phone is stored in
 the international format (`+34` and the digits together, CUSTOMER-F11); the email and the tax ID, without
-the spaces at the ends. "Birthday" and "Anniversary" are typed in three boxes, "Day", "Month" and "Year" (in the
+the spaces at the ends; and every text, without the invisible characters it brings when copied from a PDF. "Birthday" and "Anniversary" are typed in three boxes, "Day", "Month" and "Year" (in the
 order the language writes a date), and the year only if it is known: "12" and "3" without a year save the 12th of
 March.
 Out: the new card, active and with no consent of any kind (CUSTOMER-F14), and the card-created notice
