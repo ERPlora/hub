@@ -486,7 +486,8 @@
         "field": "Producto o servicio",
         "placeholder": "Nombre o SKU",
         "product": "Producto",
-        "service": "Servicio"
+        "service": "Servicio",
+        "noRule": "Falta su regla de impuestos"
       },
       "totals": {
         "base": "Base imponible",

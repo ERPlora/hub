@@ -486,7 +486,8 @@
         "field": "Product or service",
         "placeholder": "Name or SKU",
         "product": "Product",
-        "service": "Service"
+        "service": "Service",
+        "noRule": "Tax rule missing"
       },
       "totals": {
         "base": "Tax base",

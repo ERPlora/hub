@@ -878,6 +878,15 @@ msgstr "Esa devolución no existe."
 msgid "There is no tax category “%(category)s”."
 msgstr "No hay ninguna categoría fiscal «%(category)s»."
 
+#: queries/catalog.py
+#, python-format
+msgid ""
+"“%(name)s” cannot be added yet: no tax rule applies to its tax category "
+"“%(category)s” here. Create its rule in Taxes › Rules."
+msgstr ""
+"«%(name)s» no se puede añadir todavía: ninguna regla fiscal se aplica aquí a "
+"su categoría fiscal «%(category)s». Crea su regla en Impuestos › Reglas."
+
 #: queries/manual_figures.py
 #, python-format
 msgid ""
