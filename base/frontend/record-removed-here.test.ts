@@ -13,7 +13,7 @@ import { basename, dirname, join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { findingsByApp, hubFrontends } from './__tests__/frontend-sources';
+import { findingsByApp, HUB, hubFrontends } from './__tests__/frontend-sources';
 import { NO_CLOCK } from '../../vitest.load';
 
 const FOLLOWED = /useLive\(\s*'([a-z_]+)\.([a-z_]+)\.(?:get|detail)'\s*,\s*\(\)\s*=>\s*\(\{\s*id:\s*(?:props\.[A-Za-z]+|[A-Za-z_]+\.value)\b/g;
@@ -59,6 +59,11 @@ function ownTests(file: string): string[] {
   return readdirSync(dirname(file))
     .filter(own)
     .map((entry) => readFileSync(join(dirname(file), entry), 'utf8'));
+}
+
+/** `removedUnraced` with the tests beside `file`, read only when it removes the record it follows. */
+export function removedUnracedBeside(text: string, file: string): number[] {
+  return removedUnraced(text, removalLine(text) === null ? [] : ownTests(file));
 }
 
 const removing = (text: string): number[] => {
@@ -118,8 +123,15 @@ describe('guardrail: a record removed from the screen that follows it goes throu
     expect(removedUnraced("useLive('task.task.list', {});", [])).toEqual([]);
   });
 
+  it('reads the tests beside the source: those of the task sheet race its removal, those of the box beside it do not', () => {
+    const task = "const detail = useLive('task.task.detail', () => ({ id: current.value }));\nconst remove = useCommand('task.task.delete');";
+    const beside = (name: string) => join(HUB, 'apps', 'task', 'frontend', 'components', name);
+    expect(removedUnracedBeside(task, beside('TaskSheet.vue'))).toEqual([]);
+    expect(removedUnracedBeside(task, beside('ComposeBox.vue'))).toEqual([2]);
+  });
+
   it('every source of the Hub that removes the record it follows races that removal in its own tests through the shared race', async () => {
-    const found = Object.values(await findingsByApp(hubFrontends({ ui: false }), (text, file) => removedUnraced(text, removalLine(text) === null ? [] : ownTests(file)))).flat();
+    const found = Object.values(await findingsByApp(hubFrontends({ ui: false }), removedUnracedBeside)).flat();
     expect(found, 'race the removal in <Name>.test.ts with raceRemoval (base/frontend/__tests__/removal-race.ts), which watches every inline notice of the screen').toEqual([]);
   }, NO_CLOCK);
 
