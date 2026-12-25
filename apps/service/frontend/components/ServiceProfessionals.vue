@@ -150,14 +150,10 @@ async function saveOwn(row: AssignmentOut): Promise<void> {
   if (body) await act(() => update.run(body), () => update.error.value);
 }
 
-/** Every row typed and not saved, as its «Save» would send it. `false` with nothing sent while the money is unknown or
- *  a typed price is not an amount; `false` too when the server refuses one, said above the list. */
-async function saveTyped(): Promise<boolean> {
-  const typed = rows.value.filter(changed);
-  if (typed.length === 0) return true;
-  const currency = money.value;
-  if (!currency) return false;
-  const bodies = typed.map((row) => changesOf(row, currency));
+/** Every row typed and not saved, as its «Save» would send it, its prices read in `currency`. `false` with nothing
+ *  sent while a typed price is not an amount; `false` too when the server refuses one, said above the list. */
+async function saveTyped(currency: Money): Promise<boolean> {
+  const bodies = rows.value.filter(changed).map((row) => changesOf(row, currency));
   if (bodies.includes(null)) return false;
   for (const body of bodies) {
     if (body && !(await act(() => update.run(body), () => update.error.value))) return false;

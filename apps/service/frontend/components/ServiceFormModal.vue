@@ -183,7 +183,7 @@ async function save(): Promise<void> {
   if (!read.ok || !f.tax) return;
   const price = read.cents ?? 0;
   // A row that cannot be sent keeps the window open, with the reason in its section and the service not sent yet.
-  if (professionals.value && !(await professionals.value.saveTyped())) return;
+  if (professionals.value && !(await professionals.value.saveTyped(business))) return;
   let saved: { id: string };
   try {
     if (props.service) saved = await update.run(patch(props.service, price));
