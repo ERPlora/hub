@@ -546,6 +546,25 @@ class TestTheRegistryGate:
             "Este hub está en mantenimiento unos minutos; vuelve a intentarlo enseguida."
         )
 
+    # Chromium keeps a 410 without Cache-Control as fresh forever: a business recovered after its deletion would go on
+    # saying «no longer available» in every browser that opened it meanwhile. No refusal is kept, page or API.
+    @pytest.mark.parametrize(
+        "fields",
+        [{"status": "cancelled"}, {"state": {"status": "suspended"}}, {"status": "creating"}, {"moving_to": "next"}],
+        ids=["gone", "suspended", "preparing", "maintenance"],
+    )
+    def test_no_refusal_is_kept_by_the_browser(self, client, hub, fields):
+        from control.models.hubs import Cluster
+
+        if "moving_to" in fields:
+            fields = {"moving_to": Cluster.objects.create(name="next", host="writer-next.example")}
+        hub(**fields)
+        page = browse(client, "/")
+        api = client.get("/api/me", HTTP_HOST=HOST)
+        assert page.status_code in (402, 410, 503) and api.status_code == page.status_code
+        assert "no-store" in page.get("Cache-Control", "")
+        assert "no-store" in api.get("Cache-Control", "")
+
     def test_the_api_of_a_hub_being_prepared_is_the_503_envelope(self, client, hub):
         hub(status="failed")
         response = client.get("/api/me", HTTP_HOST=HOST)
