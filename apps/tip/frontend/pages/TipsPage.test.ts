@@ -1,8 +1,8 @@
 // Tips → Tips (TIP-F03 to TIP-F06; WORKBOOK «Pantallas · Propinas»): the tips of the period — Today to begin with, 7 or
 // 30 days, counted from the business day — live and newest first in a server-side DataTable: Date, Sale, For, Payment
 // method, Amount and Status, «Search sale or person…», filters by person, payment and status, 50 a
-// page. «Record tip» opens its window; an active tip offers «Adjust» and «Void», a voided one nothing. Every state of
-// the screen: loading, empty, no results, error, reconnecting and app inactive.
+// page. «Record tip» opens its window; an active tip offers «Adjust» and «Void»; a voided one and one of an approved split, nothing. Every
+// state of the screen: loading, empty, no results, error, reconnecting and app inactive.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { AppPage } from '@erplora/ui/shell';
@@ -35,6 +35,7 @@ const tip = (id: string, fields: Partial<TipOut> = {}): TipOut =>
     method_type: 'card',
     amount: 250,
     status: 'active',
+    shared_out: false,
     created_at: '2026-11-25T12:30:00Z',
     ...fields,
   }) as TipOut;
@@ -43,8 +44,9 @@ const ROWS = [
   tip('t1'),
   tip('t2', { sale_id: null, sale_number: '', pool: true, member_id: null, member_name: '', method_name: 'Cash', method_type: 'cash', amount: 1200 }),
   tip('t3', { status: 'voided' }),
+  tip('t4', { shared_out: true }),
 ];
-const PAGE = { rows: ROWS, total: 3, limit: 50, offset: 0 };
+const PAGE = { rows: ROWS, total: 4, limit: 50, offset: 0 };
 const EMPTY = { rows: [], total: 0, limit: 50, offset: 0 };
 
 onTheTwentyFifth();
@@ -85,7 +87,7 @@ describe('TipsPage: the list', () => {
     expect(s.params(OP)).toEqual([{ ...TODAY, sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.find('tip-list-loading').text()).toContain('Loading tips…');
     await s.show(PAGE);
-    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tip-list', pageSize: 50, total: 3 });
+    expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'tip-list', pageSize: 50, total: 4 });
     expect([s.prop('searchPlaceholder'), s.prop('entityLabel')]).toEqual(['Search sale or person…', { one: 'tip', many: 'tips' }]);
   });
 
@@ -158,11 +160,12 @@ describe('TipsPage: the list', () => {
 });
 
 describe('TipsPage: what can be done', () => {
-  it('an active tip offers «Adjust» and «Void»; a voided one, nothing', async () => {
+  it('an active tip offers «Adjust» and «Void»; a voided one and one of an approved split, nothing', async () => {
     const s = await setup();
     await s.show(PAGE);
     expect(offeredRowActions(s.wrapper, 't1')).toEqual(['adjust', 'void']);
     expect(offeredRowActions(s.wrapper, 't3')).toEqual([]);
+    expect(offeredRowActions(s.wrapper, 't4')).toEqual([]);
   });
 
   it('«Record tip», «Adjust» and «Void» open their windows on the tip of the row', async () => {

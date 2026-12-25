@@ -4,7 +4,7 @@
 import { computed, type MaybeRefOrGetter, type Ref, ref, toValue } from 'vue';
 
 import { type DraftLine, readKilos, totals } from '../lib/totals';
-import type { CustomerRow, LineIn, OrderOut, ProductRow, WeightIn } from '../operations';
+import { type CustomerRow, isPriced, type LineIn, type OrderOut, type PricedRow, type ProductRow, type WeightIn } from '../operations';
 
 /** The discount the Price lists rule for a line's boxes gives it: its percent, as the API writes it, and the rule's name. */
 export interface Offer {
@@ -16,8 +16,9 @@ export interface DraftItem {
   productId: string;
   name: string;
   unit: string;
-  /** Cents without VAT, per box or per kilo. */
+  /** Cents without VAT, per `priceQuantity` boxes or per kilo. */
   price: number;
+  priceQuantity: string;
   taxRate: string;
   weighed: boolean;
   boxWeight: string | null;
@@ -53,13 +54,14 @@ function takeOffer(item: DraftItem, row: ProductRow): void {
   if (!item.typed) item.discount = item.offer?.discount ?? '0';
 }
 
-function itemOf(row: ProductRow, boxes: number): DraftItem {
+function itemOf(row: PricedRow, boxes: number): DraftItem {
   const offer = offerOf(row);
   return {
     productId: row.product_id,
     name: row.name,
     unit: row.unit,
     price: row.price,
+    priceQuantity: row.price_quantity,
     taxRate: row.tax_rate,
     weighed: row.weighed,
     boxWeight: row.box_weight,
@@ -75,6 +77,7 @@ function itemOf(row: ProductRow, boxes: number): DraftItem {
 const lineOf = (item: DraftItem): DraftLine => ({
   boxes: item.boxes,
   price: item.price,
+  priceQuantity: item.priceQuantity,
   taxRate: item.taxRate,
   discount: item.discount,
   weighed: item.weighed,
@@ -106,7 +109,7 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
     putRight(productId);
   };
 
-  function setBoxes(row: ProductRow, boxes: number): void {
+  function setBoxes(row: PricedRow, boxes: number): void {
     const kept = find(row.product_id);
     if (boxes <= 0) drop(row.product_id);
     else if (kept) kept.boxes = boxes;
@@ -141,12 +144,12 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
     if (kept) kept.kilos = typed === null ? null : readKilos(typed);
   }
 
-  /** An order's boxes at today's prices (`rows`), without the discounts typed in it; what is no longer sold is left
-   *  out. */
+  /** An order's boxes at today's prices (`rows`), without the discounts typed in it; what is no longer sold, or cannot
+   *  be priced yet, is left out. */
   function repeat(lines: { product_id: string; boxes: number }[], rows: ProductRow[]): void {
     for (const line of lines) {
       const row = rows.find((each) => each.product_id === line.product_id);
-      if (!row) continue;
+      if (!row || !isPriced(row)) continue;
       setBoxes(row, line.boxes);
       const kept = find(row.product_id);
       if (kept) takeOffer(Object.assign(kept, { typed: false }), row);
@@ -156,12 +159,12 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
   return { boxesOf: (productId: string) => find(productId)?.boxes ?? 0, setBoxes, setLineBoxes, setDiscount, setKilos, repeat };
 }
 
-/** The lines priced for the customer today from their `rows`, as the catalog prices them; a line they do not bring keeps
- *  its price. */
+/** The lines priced for the customer today from their `rows`, as the catalog prices them; a line they do not bring, or
+ *  bring without a price, keeps its price. */
 function reprice({ items }: DraftState, rows: ProductRow[]): void {
   for (const item of items.value) {
     const row = rows.find((each) => each.product_id === item.productId);
-    if (row) takeOffer(Object.assign(item, { price: row.price, taxRate: row.tax_rate, outOfStock: row.out_of_stock }), row);
+    if (row && isPriced(row)) takeOffer(Object.assign(item, { price: row.price, priceQuantity: row.price_quantity, taxRate: row.tax_rate, outOfStock: row.out_of_stock }), row);
   }
 }
 
@@ -177,6 +180,7 @@ function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void
     name: line.name,
     unit: line.unit,
     price: line.unit_price,
+    priceQuantity: line.price_quantity,
     taxRate: line.tax_rate,
     weighed: line.weighed,
     boxWeight: line.box_weight,

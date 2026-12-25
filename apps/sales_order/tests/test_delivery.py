@@ -13,7 +13,7 @@ from live.models import OutboxEvent
 from apps.invoice.tests.a4_lines import printed_line
 from apps.sales_order.models import SalesOrder
 
-from .conftest import HUB_DB, ctx_for, customer, lines, run, take
+from .conftest import HUB_DB, ctx_for, customer, lines, product, run, take
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
 
@@ -122,6 +122,21 @@ def test_the_invoice_says_the_kilos_of_a_line_sold_by_weight_and_its_price_per_k
     assert printed_line(invoice, "Lomo de cerdo caja", "es") == ("10,35 kg", "8,10\xa0€ / kg")
     assert printed_line(invoice, "Cerveza rubia caja 24 × 33 cl", "es") == ("10", "15,96\xa0€")
 
+
+
+def test_a_product_priced_for_a_hundred_units_is_invoiced_by_the_hundred_as_the_order_says(shop):
+    # Invoicing's own catalog names such an item «Tornillo (100 ud)» and counts it by the hundred, at its price.
+    screws = product("Tornillo", "TOR-01", 350, unit="ud", price_quantity="100", pricing_unit="ud")
+    order = take(shop.arcos, (screws, 250), (shop.beer, 2))
+
+    done = deliver(number=order.number, payment="cash")
+
+    invoice = invoice_of(done)
+    assert [(line.description, line.quantity, line.unit_price, line.base_amount) for line in invoice.lines] == [
+        ("Tornillo (100 ud)", Decimal("2.500"), 350, 875),
+        ("Cerveza rubia caja 24 × 33 cl", Decimal("2.000"), 1680, 3360),
+    ]
+    assert (done.base_amount, [line.amount for line in done.lines]) == (order.base_amount, [875, 3360])
 
 def test_a_line_sold_by_weight_without_its_kilos_keeps_the_invoice_waiting(shop):
     order = take(shop.arcos, (shop.loin, 2), (shop.beer, 1))
