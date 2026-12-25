@@ -20,7 +20,8 @@ reads your words. If it fails you hear its error: correct the code and call `run
 How to write the code:
 - `data["<source>"]` is a pandas DataFrame of each source named in the request, already filtered by its filters, and \
 by the report's period when the source says the period sets its dates. A source that has no dates of the period holds \
-every day: when what is asked is about the period, keep only its rows whose date is within it. Amounts are in units of \
+every day. What is asked is about the report's period, also when the request does not name it: keep only the rows of \
+such a source whose date is within it, unless what is asked is about every day (how many customers there are). Amounts are in units of \
 the currency with their decimals, never in cents. Dates and times are on the business's clock and come as datetimes. \
 `data` holds only the sources of the request: never reach for another. If what is asked needs data that is not in \
 `data`, calculate with what it holds and say in the sentence which data this block does not read.

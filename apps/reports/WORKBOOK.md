@@ -101,7 +101,8 @@ Cada **bloque** lleva lo que se pidió (en pequeño), la frase, sus cifras en un
 su tabla o su imagen. En su fila, con un gráfico, el selector **Líneas**, **Barras** o **Lista** cambia cómo se ve
 (solo los que admiten sus datos); al lado, **Ver los datos** (el icono de la tabla) y **Repetir el cálculo**. En su «⋮»: **Pedir un cambio** (el icono del lápiz), que abre la caja para cambiar ese bloque, **Duplicar**,
 **Subir**, **Bajar**, **Descargar CSV**, **Descargar imagen**, **Poner en Inicio** (o **Quitar de Inicio**) y
-**Eliminar**. En una pantalla estrecha, el selector y **Ver los datos** pasan al «⋮».
+**Eliminar**. En una pantalla estrecha, el selector y **Ver los datos** pasan al «⋮». Una tabla más ancha que el bloque
+se desliza a los lados; con el dedo encima, arriba y abajo se mueve el informe, como en el resto del cuaderno.
 
 #### El bloque como panel de Inicio
 Un bloque puesto en Inicio es un panel más del tablero: su primera cifra y su gráfico o su lista con barras, como se ven
@@ -191,7 +192,9 @@ Pasos:
    datos…», «Analizando los datos…» y «Preparando el resultado…». En la conversación, la respuesta del asistente sale
    cuando la tiene, sin repetir lo pedido. La conversación es la de este informe: lo pedido en otro no sale aquí.
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
-   barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla
+   barras ni una lista con barras. Su título dice lo que contesta, sin el periodo («Ventas», no «Ventas de este mes»):
+   el periodo es el del informe, arriba, y vale para todos sus bloques. Al pasar el dedo o el ratón por el gráfico sale
+   el valor de ese punto. En la tabla
    y en los valores de un gráfico, los importes llevan la moneda del negocio y sus decimales y los porcentajes su
    signo, como las cifras.
 5. Si el cálculo se ajustó solo, el bloque lo dice debajo: «Se ajustó el análisis para obtener este resultado.».
@@ -423,7 +426,9 @@ Pasos:
 2. Todos los bloques se calculan otra vez con ese periodo, y la frase de cada uno nombra el periodo nuevo con sus
    fechas, como se dice dentro de una frase, también la de un bloque pedido para un solo día: con «Hoy», «el 24 de
    diciembre de 2026», y con «Este año», «entre el 1 de enero y el 24 de diciembre de 2026». Un título o una etiqueta
-   lo escriben como fechas sueltas: «1 de enero – 24 de diciembre de 2026».
+   lo escriben como fechas sueltas: «1 de enero – 24 de diciembre de 2026». El título de cada bloque se queda como
+   estaba y sigue valiendo, porque no nombra el periodo (REPORTS-F02); el que la persona pidió con uno («llámalo Ventas
+   de diciembre») se queda como lo pidió.
 Entra: el periodo nuevo; los días se cuentan con el reloj del negocio, la semana empieza el lunes y «Este …» llega hasta
 hoy.
 Sale: el periodo guardado con el informe (`reports.report.updated`) y los resultados nuevos. No gasta mensajes. Los datos
@@ -590,7 +595,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas,
   caja y una lista abierta con «Analizar» con sus días) y llega al código en `params` (`period`, `date_from`, `date_to`
   y `today`): «este mes» se mueve con el tiempo. Una fuente sin días del periodo llega entera, y el código se queda con
-  las filas del periodo cuando lo pedido habla de él («los gastos de este mes»).
+  las filas del periodo, porque lo pedido es del periodo del informe aunque no lo nombre (el título de un bloque no lo
+  nombra): «los gastos» son los del periodo, y solo lo que habla de todos los días («cuántos clientes hay») las lee
+  todas.
   Con él llegan el idioma y la moneda del negocio (`language`, `currency`), con los que el código escribe sus textos,
   sus cabeceras y los importes de la frase.
 - **Los datos de partida** del informe (`Report.sources`) filtran cada bloque que lee esa fuente, o una cuya lista
