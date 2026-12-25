@@ -118,7 +118,8 @@
       "dueOn": "Vence el {date}",
       "issue": "Emitir factura",
       "backToWeigh": "Volver a pesar",
-      "issued": "Factura {number} emitida"
+      "issued": "Factura {number} emitida",
+      "unknown": "No hemos podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no se duplicará."
     },
     "orders": {
       "search": "Buscar pedido o cliente…",

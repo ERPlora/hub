@@ -17,7 +17,7 @@ from apps.customer.queries.reads import (
     lost_since_copy,
     named,
 )
-from apps.customer.schemas.cards import CustomerIn, FieldValueIn
+from apps.customer.schemas.cards import CustomerCreateIn, CustomerIn, FieldValueIn
 from apps.customer.schemas.custom_fields import FieldIn
 from apps.customer.schemas.recovery import (
     CustomerRecoveredOut,
@@ -90,7 +90,7 @@ def recover_customer(ctx: OperationContext, data: CustomerRecoverIn) -> dict:
     """hub#1285: a card of a separate copy the business no longer has, made again by ``customer.customer.create`` with
     what hung from it there (``_hang_from_copy``), all or nothing; the output says the values it came back without,
     and why (``left_out``)."""
-    made = create_customer(ctx, CustomerIn.model_validate(data.model_dump(include=set(CustomerIn.model_fields))))
+    made = create_customer(ctx, CustomerCreateIn.model_validate(data.model_dump(include=set(CustomerIn.model_fields))))
     customer = Customer.objects.get(pk=made.id)
     left_out = _hang_from_copy(ctx, customer, groups=data.groups, tags=data.tags, field_values=data.field_values)
     return load_detail(customer) | {"left_out": left_out}

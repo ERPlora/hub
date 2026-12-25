@@ -213,7 +213,7 @@ Operaciones: ninguna
 Pasos:
 1. En el pedido, cambia la cantidad de una línea o quítala con la papelera.
 2. La etiqueta abre «Descuento (%)» de esa línea: la línea baja y la etiqueta se rellena.
-3. Elige el día de «Entrega» (no antes de hoy) y escribe la «Nota del pedido» si hace falta.
+3. Elige el día de «Entrega» (de entrada, el siguiente a hoy de lunes a viernes; no antes de hoy) y escribe la «Nota del pedido» si hace falta.
 4. El desglose dice la base de cada tipo de IVA, el total sin IVA, el IVA y el total. Con productos al peso sin pesar,
    las cifras que dependen de ellos salen con «≈» y abajo «Estimado: N líneas sin pesar».
 Entra: las líneas en pantalla.
@@ -260,7 +260,11 @@ el pedido facturado con su factura; y el aviso de la entrega (`sales_order.order
 cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
 Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana
 y no se guarda nada de la entrega: el pedido sigue como estaba. Un pedido que ya no está pendiente: «Este pedido ya no
-está pendiente de entrega».
+está pendiente de entrega». Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
+podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no se duplicará.»; si ya había salido, da el
+mismo pedido con su factura, sin otro pedido ni otra factura. Si antes se cambia algo del pedido, dice qué factura es:
+«Este pedido ya se entregó con la factura FACT-2026-000871, tal como estaba antes de tus últimos cambios. Ábrelo en
+Pedidos: si vuelves a facturar, saldrá otro pedido.».
 Implicados: INVOICE-F03, INVENTORY-F39
 
 ### SALES_ORDER-F07 Pesar los productos al peso antes de facturar

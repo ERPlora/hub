@@ -12,6 +12,7 @@ import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { statusTone } from '../lib/status';
 import type { LineOut, OrderOut } from '../operations';
 import OrderBreakdown from './OrderBreakdown.vue';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = withDefaults(defineProps<{ order?: OrderOut | null; orderId?: string }>(), { order: null, orderId: '' });
 const open = defineModel<boolean>('open', { default: false });
@@ -22,9 +23,10 @@ const live = props.orderId ? useLive('sales_order.order.get', () => ({ id: props
 const shown = computed(() => props.order ?? live?.data.value ?? null);
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const money = useBusinessMoney();
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
-const day = (iso: string) => formatDateTime(iso, locale.value, { only: 'day' });
+const day = (iso: string) => formatDateTime(iso, locale.value, { only: 'day', timeZone: zone.value });
 const longDay = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 
 // How its invoice is paid today, as Invoicing says it; nothing for whoever does not see the invoice.

@@ -17,7 +17,7 @@ from apps.redsys.queries.refunds import not_found, unsettled
 from apps.redsys.schemas.refunds import SettledOut, SettleIn
 from apps.redsys.services.refund_sending import ask_after_commit, said, settle
 from base.models.access import ACTOR_MAX_LENGTH
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 ALREADY_SETTLED = _("This refund is already settled.")
 
@@ -96,7 +96,7 @@ def retry(ctx: OperationContext, data: SettleIn) -> dict:
 def mark_done(ctx: OperationContext, data: SettleIn) -> dict:
     payment, refund = _to_settle(data)
     refund.status, refund.resolved_at = Refund.Status.DONE, timezone.now()
-    refund.resolved_by = actor_name(ctx.actor)[:ACTOR_MAX_LENGTH]
+    refund.resolved_by = acting_name(ctx)[:ACTOR_MAX_LENGTH]
     refund.save(update_fields=["status", "resolved_by", "resolved_at"])
     record_event(ctx, events.REFUND_DONE, said(refund))
     settle(payment)

@@ -90,6 +90,26 @@ def test_an_account_without_a_name_is_named_by_what_goes_before_its_at(request_)
     assert (user.first_name, user.email) == ("ana.ruiz+bar", "ana.ruiz+bar@example.com")
 
 
+def test_the_first_and_the_last_name_of_the_account_are_kept_apart_and_follow_it(request_):
+    olga = dataclasses.replace(ANA, name="Olga Propietaria", first_name="Olga", last_name="Propietaria")
+    user = open_session_from_saas(request_, olga, A.key)
+    assert (user.first_name, user.last_name, user.get_full_name()) == ("Olga", "Propietaria", "Olga Propietaria")
+    married = dataclasses.replace(olga, name="Olga Ruiz Díaz", last_name="Ruiz Díaz")
+    assert open_session_from_saas(request_, married, A.key).last_name == "Ruiz Díaz"
+    surname_only = dataclasses.replace(ANA, name="Ruiz", first_name="", last_name="Ruiz")
+    user = open_session_from_saas(request_, surname_only, A.key)
+    assert (user.first_name, user.last_name) == ("", "Ruiz")
+    nameless = dataclasses.replace(ANA, name="olga@example.com", first_name="", last_name="")
+    user = open_session_from_saas(request_, nameless, A.key)
+    assert (user.first_name, user.last_name) == ("olga", "")
+
+
+def test_a_long_first_and_last_name_fit_the_user(request_):
+    long = dataclasses.replace(ANA, name="A" * 300, first_name="F" * 300, last_name="L" * 300)
+    user = open_session_from_saas(request_, long, A.key)
+    assert (user.first_name, user.last_name) == ("F" * 150, "L" * 150)
+
+
 def test_a_user_deactivated_on_the_hub_gets_no_session(request_):
     get_user_model().objects.create_user("saas:42", is_active=False)
     with pytest.raises(InactiveUser):

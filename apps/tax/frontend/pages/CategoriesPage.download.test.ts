@@ -6,7 +6,7 @@ import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { flush, mountTax, page } from '../__tests__/mount-tax';
+import { flush, mountTax, page, saidWithStatus } from '../__tests__/mount-tax';
 import CategoriesPage from './CategoriesPage.vue';
 
 async function setup() {
@@ -29,6 +29,10 @@ describe('CategoriesPage: the query of the list', () => {
       operation: 'tax.category.list',
       params: { is_system: false, key: 'own', search: 'wine', sort: 'key', dir: 'asc' },
     });
+  });
+
+  it('says the status picked beside the table by its name', async () => {
+    expect(await saidWithStatus(await setup(), 'tax-categories-status', 'inactive')).toEqual(['Status: Deactivated']);
   });
 
   it('downloads the origin of each category in the person’s words', async () => {

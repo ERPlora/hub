@@ -370,6 +370,9 @@ const LINKED_TO_THEM =
 const UNREFERENCED =
   'delete from invoice_invoice where id in (select id from e2e_inv) and id not in (select rectifies_id from invoice_invoice where rectifies_id is not null) and id not in (select substitutes_id from invoice_invoice where substitutes_id is not null)';
 
+/** The code of a series of the run's own: `cleanInvoices()` deletes it with what it numbered. */
+export const runSeriesCode = (run: string): string => `E2E-${run}`.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+
 /** Deletes the documents a run issued (and every document that rectifies or replaces one of them), the
  *  run's series and the issuer the run set up, and gives each series' counter back where the snapshot
  *  found it when nothing newer was numbered in it meanwhile (a factory series the run opened goes too).

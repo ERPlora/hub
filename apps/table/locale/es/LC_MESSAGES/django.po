@@ -415,6 +415,9 @@ msgstr "Mesa"
 msgid "Check"
 msgstr "Cuenta"
 
+msgid "Hold"
+msgstr "Retención"
+
 msgid "Customer"
 msgstr "Cliente"
 

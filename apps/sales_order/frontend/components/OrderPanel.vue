@@ -65,6 +65,7 @@ function unlessRefused(then: () => void): void {
         v-if="failure"
         data-testid="sales-order-save-failed"
         tone="danger"
+        answers
         role="alert"
         :heading="$t('sales_order.panel.saveFailed')"
       >

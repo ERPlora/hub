@@ -39,6 +39,8 @@ export interface WeightIn {
 }
 
 export interface DeliverIn extends OrderRefIn {
+  /** Of the attempt: the same on a retry, which answers with the order the first try delivered. */
+  attempt_key?: string;
   customer_id?: string;
   lines?: LineIn[];
   delivery_date?: string | null;

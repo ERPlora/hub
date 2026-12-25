@@ -17,7 +17,6 @@ import { HubIcon, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonList, IonSpinner } from '@ionic/vue';
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
-import { bringMarkedIntoView } from '../../../../../base/frontend/lib/marked-in-view';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useT } from '../../composables/useT';
 import type { SettingsOut, SettingsPatchIn } from '../../operations/settings';
@@ -86,9 +85,9 @@ const canSave = computed(() => props.editable && Object.keys(changes.value).leng
 
 const saveError = computed(() => refusal(update.error.value, ''));
 const toSave = useMissingFields(() => missingOf({ max_discount_percent: valueOf('max_discount_percent') }), saveError, () => t('base.missing.fillIn'));
-const { fieldErrors: refused, showsError, changed, sayItAllAgain } = useRefusal(toSave.refusal);
-const fieldErrors = computed(() => toSave.stillMissing(refused.value));
 const root = useTemplateRef<HTMLElement>('root');
+const { fieldErrors: refused, showsError, changed, sayItAllAgain } = useRefusal(toSave.refusal, { inView: root });
+const fieldErrors = computed(() => toSave.stillMissing(refused.value));
 
 function set(key: SettingsKey, value: Draft): void {
   edits.value = { ...edits.value, [key]: value };
@@ -97,10 +96,7 @@ function set(key: SettingsKey, value: Draft): void {
 
 async function save(): Promise<void> {
   if (!canSave.value) return;
-  if (toSave.stops()) {
-    sayItAllAgain();
-    return bringMarkedIntoView(root.value);
-  }
+  if (toSave.stops()) return sayItAllAgain();
   const sent = edits.value;
   let saved: SettingsOut;
   try {

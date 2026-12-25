@@ -53,7 +53,7 @@ const payouts = computed(() => {
   }));
 });
 const weekHeading = computed(() =>
-  data.value ? t('tip.mine.week', { day: formatDay(data.value.week_from, locale.value) }) : t('tip.mine.thisWeek'),
+  data.value ? t('tip.mine.week', { day: formatDay(data.value.week_from, locale.value, 'UTC') }) : t('tip.mine.thisWeek'),
 );
 </script>
 

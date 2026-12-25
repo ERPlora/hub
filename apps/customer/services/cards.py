@@ -1,20 +1,36 @@
 """A customer's card: creating it and updating it (CUSTOMER-F01, F04)."""
 
+from django.db import IntegrityError
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.errors import Conflict
+from live.operations import AI, atomic, operation
 from live.outbox import record_event
 
 from apps.customer import events
 from apps.customer.models import Customer
 from apps.customer.queries.cards import load_detail
 from apps.customer.queries.reads import find_customer
-from apps.customer.schemas.cards import CustomerDetailOut, CustomerIn, CustomerPatchIn
+from apps.customer.schemas.cards import CustomerCreateIn, CustomerDetailOut, CustomerPatchIn
 from apps.customer.services import assistant_cards
 from apps.customer.services.field_values import _apply_field_values, _validated_field_values
 from apps.customer.services.writes import _changes, _e164
+from base.attempts import attempt_of, done_before
 
 #: The fields a patch may clear by sending ``null``.
 NULLABLE = frozenset({"birthday", "anniversary"})
+KEY_REUSED = _(
+    "The card of %(name)s was already created, as it was before your latest changes. Open it in Customers: saving again "
+    "makes another card."
+)
+
+
+def _reused(customer: Customer) -> Conflict:
+    return Conflict(str(KEY_REUSED) % {"name": customer.name}, code="customer.attempt_key_reused")
+
+
+def _made_before(data: CustomerCreateIn) -> Customer | None:
+    return done_before(data, lambda key: Customer.objects.filter(attempt_key=key).first(), _reused)
 
 
 @operation(
@@ -22,7 +38,7 @@ NULLABLE = frozenset({"birthday", "anniversary"})
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="customer.manage",
-    input=CustomerIn,
+    input=CustomerCreateIn,
     output=CustomerDetailOut,
     ai=AI(
         "Creates a new customer; only the name is required. The phone is saved in international format "
@@ -43,10 +59,21 @@ NULLABLE = frozenset({"birthday", "anniversary"})
         },
     ),
 )
-def create_customer(ctx: OperationContext, data: CustomerIn) -> dict:
-    values = data.model_dump()
+def create_customer(ctx: OperationContext, data: CustomerCreateIn) -> dict:
+    already = _made_before(data)
+    if already is not None:
+        return load_detail(already)
+    values = data.model_dump(exclude={"attempt_key"})
     values["phone"] = _e164(values["phone"], ctx)
-    customer = Customer.objects.create(**values)
+    try:
+        with atomic():
+            customer = Customer.objects.create(**values, **attempt_of(data))
+    except IntegrityError:
+        # The same attempt was making this card at the same time.
+        already = _made_before(data)
+        if already is None:
+            raise
+        return load_detail(already)
     record_event(ctx, events.CUSTOMER_CREATED, {"id": str(customer.id)})
     return load_detail(customer)
 
