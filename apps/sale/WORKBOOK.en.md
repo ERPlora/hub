@@ -1594,7 +1594,7 @@ If it fails: a repeated name is refused: "There is already a payment method with
 Involved: REDSYS-F05
 
 ### SALE-F38 Sell a service from Services
-<!-- from WORKBOOK.md sha256:71724d38e649 -->
+<!-- from WORKBOOK.md sha256:e4c79b9e10ae -->
 Status: done
 Vertical: hair salon
 Actor: employee, manager
@@ -1612,7 +1612,7 @@ Steps:
    Services goes in at that price; without their own price, at the service's. The price is set when the
    line is added: changing the professional afterwards does not change it.
 5. **Booked price**: the check of an appointment charged from the calendar charges each service at the
-   price it was booked at, even if the catalog says another one today. The booked price rules over the
+   price it was booked at, even if the catalog says another one today or the service was archived since. The booked price rules over the
    professional's.
 In: the services on offer, their rate, their minimum and maximum and their tax category, from Services;
 the professional's own price (their assignments, `service.assignment.list`); the appointment and what it
@@ -1628,7 +1628,7 @@ without a tax category shows "VAT missing" and does not go in ("Cannot be sold: 
 be set up."); that notice goes away on its own as soon as the service has a category, without touching
 anything else, and also on leaving **Sell**. One whose category has no VAT rule in the business's country
 goes in, but the check is not charged: the foot says why, with the category's name and where its rule is
-made. An archived one, "That service is no longer offered…"; an amount outside the service's minimum and
+made. An archived one no appointment booked, "That service is no longer offered…"; an amount outside the service's minimum and
 maximum, "That amount is outside what the service allows (€30.00 – €80.00).". A booked price that
 does not match the appointment: "That is not the price the appointment booked for this service: it is
 cancelled, it is another customer's, it did not book this service or it booked it cheaper.". Without

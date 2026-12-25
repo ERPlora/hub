@@ -1547,7 +1547,7 @@ Pasos:
    propio precio en Servicios entra a ese precio; sin precio propio, al del servicio. El precio se fija
    al añadir la línea: cambiar después de profesional no lo cambia.
 5. **Precio reservado**: la cuenta de una cita cobrada desde la agenda cobra cada servicio al precio con
-   que se reservó, aunque hoy el catálogo diga otro. El precio reservado manda sobre el de la
+   que se reservó, aunque hoy el catálogo diga otro o el servicio se haya archivado. El precio reservado manda sobre el de la
    profesional.
 Entra: los servicios en oferta, su tarifa, su mínimo y su máximo y su categoría fiscal, de Servicios;
 el precio propio de la profesional (sus asignaciones, `service.assignment.list`); la cita y lo que
@@ -1563,7 +1563,7 @@ servicio sin categoría fiscal sale «Falta el IVA» y no entra («No se puede v
 Falta configurar el IVA.»); ese aviso se va solo en cuanto el servicio tiene categoría, sin tocar nada más,
 y también al salir de **Vender**. Uno cuya categoría no tiene regla de IVA en el país del negocio entra, pero
 la cuenta no se cobra: el pie dice el motivo, con el nombre de la categoría y dónde se crea su regla. Uno
-archivado, «Ese servicio ya no se ofrece…»; un importe fuera del mínimo y el máximo del servicio, «Ese
+archivado que no viene de una cita, «Ese servicio ya no se ofrece…»; un importe fuera del mínimo y el máximo del servicio, «Ese
 importe está fuera de lo que admite el servicio (30,00 € – 80,00 €).». Un precio reservado que no casa con
 la cita: «Ese no es el precio que reservó la cita para este servicio: está cancelada, es de otra clienta, no
 reservó este servicio o lo reservó más barato.». Sin Servicios activa, «Servicios» no sale en la tira y «Todos»

@@ -676,8 +676,8 @@ Pasos:
 2. Citas abre en el TPV una cuenta enlazada a la cita, titulada con la clienta y el número de la cita («Lucía · APT-20261116-0001»), con una
    línea **de servicio** por cada servicio de la cita (como si se tocara en «Servicios» del TPV),
    con el profesional que lo hizo y **al precio con que se reservó** (el propio de la
-   profesional incluido; 0 si el servicio era «Gratis»), aunque el catálogo haya cambiado desde entonces, y lleva a **Venta** con esa
-   cuenta en pantalla. La cuenta ya lleva **asignada a la clienta** de la cita, como si se hubiera
+   profesional incluido; 0 si el servicio era «Gratis»), aunque el catálogo haya cambiado o el servicio se haya archivado desde
+   entonces, y lleva a **Venta** con esa cuenta en pantalla. La cuenta ya lleva **asignada a la clienta** de la cita, como si se hubiera
    elegido en «Asignar cliente».
 3. En el TPV se añaden productos o descuentos, un servicio se
    puede pagar con un **bono** de la clienta y se cobra como cualquier venta: la venta es de la clienta y
@@ -706,7 +706,7 @@ al anular la cuenta, `sale.order.voided` y aquí `appointment.appointment.check_
 Si falla: «Una cita cancelada o no presentada no se cobra.»; ya cobrada, también si el TPV la acaba de
 cobrar y el aviso aún no ha llegado, «Esta cita ya está cobrada.»; un servicio sin categoría fiscal, el aviso de que
 hay que ponérsela en Servicios antes de cobrar; con Venta apagada, «El TPV (Venta) no está activo en este
-negocio: la cita no se puede cobrar allí.»; un servicio que ya no se ofrece o un precio que no es el de la cita, la
+negocio: la cita no se puede cobrar allí.»; un precio que no es el de la cita, la
 frase de Venta; sin permiso de vender, el aviso de Venta. Si la ficha de la clienta ya no está disponible
 (eliminada, unida a otra o con los datos borrados) o quien cobra no tiene permiso para asignar clientes, la
 cuenta se abre igual, sin cliente, y el TPV sigue ofreciendo «Asignar cliente». Si la cita ya no se pudo

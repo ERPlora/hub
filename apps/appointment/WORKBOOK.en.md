@@ -710,7 +710,7 @@ blocked period does not exist in this business.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
-<!-- from WORKBOOK.md sha256:661137f14358 -->
+<!-- from WORKBOOK.md sha256:29f9c77cdc33 -->
 Status: done
 Actor: manager, employee (their own appointments), with the right to sell in Sales
 Screen: Agenda
@@ -719,7 +719,8 @@ Steps:
 2. Appointments opens at the till a check linked to the appointment, titled with the customer and the
    appointment's number ("Lucía · APT-20261116-0001"), with a **service** line for each service of the appointment (as if it were tapped in "Services"
    of the till), with the professional who performed it and **at the price it was booked at**
-   (the professional's own included; 0 if the service was "Free"), even if the catalogue has changed since then, and takes you to
+   (the professional's own included; 0 if the service was "Free"), even if the catalogue has changed or the service has been archived since then, and
+   takes you to
    **Sales** with that check on screen. The check already has **the appointment's customer assigned**,
    as if she had been chosen in "Assign customer".
 3. At the till products or discounts are added, a service
@@ -750,7 +751,7 @@ on voiding the check, `sale.order.voided` and here `appointment.appointment.chec
 If it fails: "A cancelled or no-show appointment is not charged."; already charged, also if the till has just
 charged it and the event has not arrived yet, "This appointment is already charged."; a service without a tax
 category, the notice that it needs one in Services before charging; with Sales turned off, "The till (Sales) is not
-active in this business: the appointment cannot be charged there."; a service that is no longer offered or a price
+active in this business: the appointment cannot be charged there."; a price
 that is not the appointment's, the Sales sentence; without the right to sell, the Sales notice. If the
 customer's card is no longer available (deleted, merged into another or with its data erased) or whoever
 charges has no right to assign customers, the check opens all the same, without a customer, and the till still

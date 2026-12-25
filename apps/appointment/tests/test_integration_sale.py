@@ -439,3 +439,20 @@ def test_a_sale_never_marks_a_cancelled_or_deleted_appointment_nor_replaces_its_
     with pytest.raises(Conflict) as gone:
         charged(cancelled.id, uuid.uuid7())
     assert gone.value.code == "appointment.cannot_charge"
+
+
+# ── A service archived after booking (F26): its appointment is charged as it was booked ──────────────────────
+
+
+def test_a_booked_appointment_is_charged_after_its_service_is_archived(booked):
+    haircut = Appointment.objects.get(pk=booked.id).lines.get(name="Haircut").service
+    run("service.service.update", {"id": str(haircut.id), "price": 9900})
+    run("service.service.archive", {"id": str(haircut.id)})
+    opened = run("appointment.appointment.charge", {"id": str(booked.id)})
+    lines = Order.objects.get(pk=opened.order_id).lines.order_by("position", "id")
+    assert [(line.name, line.unit_price) for line in lines] == [("Haircut", 2000), ("Colour", 4500)]
+    sale = run(
+        "sale.sale.complete",
+        {"idempotency_key": "appointment-test-0006", "order_id": str(opened.order_id), "payments": [{"method": "card"}]},
+    )
+    assert sale.total == 6500
