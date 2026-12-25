@@ -72,18 +72,24 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # The selection parses the suite, so it runs on the project's Python (.python-version): the runner's own is older
+      # and cannot read a newer syntax.
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - name: The tests a light run runs
         id: light
         if: ${{ inputs.light }}
         env:
           AFFECTED_BASE: ${{ inputs.affected-base }}
-        run: python3 -m scripts.light_tests --base "$AFFECTED_BASE" >> "$GITHUB_OUTPUT"
+        run: uv run --no-project python -m scripts.light_tests --base "$AFFECTED_BASE" --shards 6 >> "$GITHUB_OUTPUT"
       - name: The tests this push runs
         id: affected
         if: ${{ !inputs.light }}
         env:
           AFFECTED_BASE: ${{ inputs.affected-base }}
-        run: python3 scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 6 >> "$GITHUB_OUTPUT"
+        run: uv run --no-project python scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 6 >> "$GITHUB_OUTPUT"
       - name: The screens the text walk measures
         id: screens
         if: ${{ !inputs.light }}

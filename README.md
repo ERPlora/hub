@@ -597,7 +597,8 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
    Vitest si la rama toca algo que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los
    guardarraíles, las apps tocadas, los módulos de prueba tocados y los que llevan el nombre de cada módulo tocado. Con
    ellos van las apps que dependen de las tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos.
-   Lo que se deja fuera sale escrito en el registro del job `select`.
+   Lo que se deja fuera sale escrito en el registro del job `select`; si no puede leer el código para elegir, corre la suite
+   entera.
 3. **`develop` entra en `main` en una promoción**: una rama `release/<sha corto>` en la punta de `develop` y su PR a
    `main`. En esa rama no hay diferencia con `develop`, así que su check solo pasa los lints y los tests sueltos; la batería
    completa la corre una vez para todo el lote la cola de fusión, encima de `main`. La cola fusiona con merge commit, para
