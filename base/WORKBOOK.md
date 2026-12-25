@@ -4491,8 +4491,10 @@ Pasos:
      el propietario, como antes.
   2. Una llave nunca hace más que quien la creó, con lo que esa persona puede hoy en el negocio: abre una operación
      solo si su creador tiene su permiso; recibe un dato delicado (los costes, el contacto, los totales del negocio)
-     solo si su creador lo ve, y si no le llega vacío (BASE-F119); y en lo que tiene dueño (las ventas, las cajas,
-     las facturas, las citas, las comisiones) lee todo solo si su creador lo ve todo, y si no, solo lo de su creador.
+     solo si su creador lo ve, y si no le llega vacío (BASE-F119); en lo que tiene dueño (las ventas, las cajas, las
+     facturas, las citas, las comisiones, las tareas, las jornadas de Control horario, las propinas) lee todo solo si
+     su creador lo ve todo, y si no, solo lo de su creador, que es también lo que la llave llama «lo mío»; y dentro
+     de la app que abre cambia lo que su creador puede cambiar (la tarea de otra persona, solo si su creador puede).
      Lo que la operación que abre lee por dentro de otra app (vender un artículo por su línea lee su ficha de
      Inventario) lo lee si su creador puede leerlo, como en pantalla, y solo ahí: no le abre las llamadas de esa app
      ni le deja cambiar nada en ella. Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta,
