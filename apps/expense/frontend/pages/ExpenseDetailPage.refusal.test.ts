@@ -184,4 +184,21 @@ describe('ExpenseDetailPage: a refused field’s reason goes once corrected', ()
     expect(reasonOf(s, 'expense-form-supplier')).toBeUndefined();
     expect(reasonOf(s, 'expense-form-number')).toBeUndefined();
   });
+
+  // A base below zero went to the server as left empty, and its answer took the place of the field's own reason.
+  it('an amount its field refuses is not sent: the field keeps saying why, on «Confirm» and on Enter (EXPENSE-F04)', async () => {
+    const s = await openReview();
+    const updates = () => s.sent().filter((call) => call.path === '/api/expense/expenses/update');
+    await type(s, 'expense-vat-base-0', '-20');
+    await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+    await flush();
+    expect(updates()).toHaveLength(0);
+    expect(reasonOf(s, 'expense-vat-base-0')).toBe('This amount cannot be negative.');
+    await type(s, 'expense-vat-base-0', '200');
+    await type(s, 'expense-form-withholding-amount', '-5');
+    field(s, 'expense-form-withholding-amount').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await flush();
+    expect(updates()).toHaveLength(0);
+    expect(reasonOf(s, 'expense-form-withholding-amount')).toBe('This amount cannot be negative.');
+  });
 });

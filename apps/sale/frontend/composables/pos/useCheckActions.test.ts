@@ -32,19 +32,20 @@ describe('useTill: the check', () => {
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBeNull();
   });
 
-  it('parked without saying a title, it keeps its own; the time is for one that has none', async () => {
+  it('parked without saying a title, it keeps its own; the time, on the business’s clock, is for one that has none', async () => {
     const s = await setup();
+    await s.live();
     s.reply(order({ id: 'o1', version: 1, label: 'Table 6' }));
     await s.till().addProduct(product({ id: 'p1' }), null);
     expect(s.till().title.value).toBe('Table 6');
     await s.till().park();
     expect(s.calls().at(-1)).toEqual(['/set_label', { order_id: 'o1', label: 'Table 6' }]);
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 14, 13, 7) });
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-14T11:07:00Z') });
     try {
       s.reply(order({ id: 'o2', version: 1, label: '' }));
       await s.till().addProduct(product({ id: 'p1' }), null);
       await s.till().park();
-      expect(s.calls().at(-1)).toEqual(['/set_label', { order_id: 'o2', label: shortTime(new Date(), 'en') }]);
+      expect(s.calls().at(-1)).toEqual(['/set_label', { order_id: 'o2', label: shortTime(new Date(), 'en', 'Europe/Madrid') }]);
     } finally {
       vi.useRealTimers();
     }

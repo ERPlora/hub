@@ -27,7 +27,7 @@ import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { describeTrigger, runStatusPill, statePill } from '../lib/phrasing';
+import { describeTrigger, formatDate, runStatusPill, statePill } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { TriggerKind } from '../operations/fields';
 import type { FlowListIn, FlowOut, FlowState } from '../operations/flows';
@@ -154,7 +154,7 @@ function clearFilters(): void {
 }
 
 function when(iso: string): string {
-  return new Intl.DateTimeFormat(phrasing.value.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return formatDate(iso, phrasing.value.locale, phrasing.value.timeZone);
 }
 
 const STATES: readonly FlowState[] = ['active', 'paused', 'unfinished'];

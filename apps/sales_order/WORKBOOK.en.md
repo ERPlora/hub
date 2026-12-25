@@ -221,7 +221,7 @@ If it fails: a product that is no longer sold does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
-<!-- from WORKBOOK.md sha256:62c42cbd497b -->
+<!-- from WORKBOOK.md sha256:3ec4907d3274 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -229,7 +229,7 @@ Operations: none
 Steps:
 1. In the order, change the quantity of a line or remove it with the bin.
 2. The tag opens "Discount (%)" of that line: the line goes down and the tag is filled.
-3. Choose the "Delivery" day (not before today) and write the "Order note" if needed.
+3. Choose the "Delivery" day (at first, the next one from Monday to Friday; not before today) and write the "Order note" if needed.
 4. The breakdown says the base of each VAT rate, the total without VAT, the VAT and the total. With products sold by
    weight still to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to
    weigh".
@@ -259,7 +259,7 @@ that discount.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:8ac8b4231c35 -->
+<!-- from WORKBOOK.md sha256:23d922808937 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -279,7 +279,11 @@ or paid; the order invoiced with its invoice; and the notice of the delivery (`s
 lines and their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
 window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
-longer pending delivery".
+longer pending delivery". If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
+confirm whether the invoice was issued. Tapping Issue invoice again won’t issue it twice."; if it had already gone out, it
+gives the same order with its invoice, without another order or another invoice. If something of the order is changed
+first, it says which invoice it is: "This order was already delivered with invoice FACT-2026-000871, as it was before your
+latest changes. Open it in Orders: invoicing again makes another order.".
 Involved: INVOICE-F03, INVENTORY-F39
 
 ### SALES_ORDER-F07 Weigh the products sold by weight before invoicing

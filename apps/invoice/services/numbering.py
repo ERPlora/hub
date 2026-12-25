@@ -9,7 +9,7 @@ from live.errors import Conflict
 
 from apps.invoice import fiscal
 from apps.invoice.models import Invoice, InvoiceSeries
-from apps.invoice.queries.series import born_series_values
+from apps.invoice.queries.series import born_series
 from apps.invoice.services.writes import actor
 from base.interpolated import Interpolated
 
@@ -24,21 +24,18 @@ NUMBER_TAKEN = _(
 def series_of_year(
     code: str, year: int, ctx: OperationContext | None = None
 ) -> InvoiceSeries:
-    """The series ``code`` of ``year``, born on first use: it inherits name, type, prefix and format from
-    the latest earlier year's (or is a factory one: the code as prefix). ``NotFound`` for an unknown code."""
+    """The series ``code`` of ``year``, born on first use: it inherits name, type, prefix, format and
+    being the default one from its nearest year's, the earlier one first (or is a factory one: the code as prefix).
+    ``NotFound`` for an unknown code; refused when another series gives its numbers that year."""
     existing = InvoiceSeries.objects.filter(code=code, year=year).first()
     if existing is not None:
         return existing
-    values = born_series_values(code, year)
-    InvoiceSeries.objects.bulk_create(
-        [
-            InvoiceSeries(
-                code=code, year=year, created_by=actor(ctx) if ctx else "", **values
-            )
-        ],
-        ignore_conflicts=True,
-    )
-    return InvoiceSeries.objects.get(code=code, year=year)
+    series = born_series(code, year)
+    series.created_by = actor(ctx) if ctx else ""
+    InvoiceSeries.objects.bulk_create([series], ignore_conflicts=True)
+    opened = InvoiceSeries.objects.filter(code=code, year=year).first()
+    # Not saved: another series was marked the default one of that year meanwhile, so this one opens without being it.
+    return opened or series_of_year(code, year, ctx)
 
 
 def _take_number(series: InvoiceSeries) -> tuple[int, str]:

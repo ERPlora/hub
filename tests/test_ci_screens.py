@@ -27,7 +27,7 @@ def test_selection_hands_on_the_groups_of_apps_whose_screens_the_branch_changes_
     assert step["run"].split() == ["python3", "scripts/affected_screens.py", "--base", '"$AFFECTED_BASE"', ">>",
                                    '"$GITHUB_OUTPUT"']
     assert step["env"] == {"AFFECTED_BASE": "${{ inputs.affected-base }}"}
-    assert select["outputs"]["screens"] == f"${{{{ steps.{step['id']}.outputs.screens }}}}"
+    assert select["outputs"]["screens"] == f"${{{{ inputs.light && '[]' || steps.{step['id']}.outputs.screens }}}}"
 
 
 def test_each_group_is_a_job_of_its_own_and_none_runs_when_selection_names_none():

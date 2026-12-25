@@ -11,9 +11,11 @@ from django.utils import translation
 from live import assistant as shared
 from live.assistant import generated_title, own_title, preview_of, refers_of, verbose_name
 from live.operations import Operation, registry
+from ninja import Field, Schema
 from pydantic import ValidationError
 
 from base import assistant
+from base.schemas.assistant import names
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests import card_values
 from base.tests.card_values import writes
@@ -133,6 +135,86 @@ def test_no_write_shows_an_id_of_ours_on_its_card():
     """A record is said by its name or not at all; a text that carries the id of one says so in its description, and
     its card leaves it out like any other id."""
     assert [found for op in writes() for found in ids_shown(op)] == []
+
+
+# ── Never a key the caller made up ───────────────────────────────────────────────────────────────────────────────────
+
+
+def data_of(op: Operation):
+    """Each datum of ``op``'s input at any depth: its name and its schema."""
+    props, defs = schema_of(op)
+    pending = list(props.items())
+    while pending:
+        name, prop = pending.pop()
+        datum = shared.resolved(prop, defs)
+        yield name, datum
+        items = datum.get("items")
+        pending += [(name, items)] if isinstance(items, dict) else []
+        pending += list(datum.get("properties", {}).items())
+
+
+def keys_said_as_sent(operations) -> list[str]:
+    """The data of a write that take, by its name, the key another write of its app makes up for a record (``attempt_key``)
+    and that name that record by no read (``refers``): the card shows the key as sent, a code nobody can judge."""
+    keys: dict[str, set[str]] = {}
+    for op in operations:
+        keys.setdefault(op.app_label, set()).update(name for name, datum in data_of(op) if datum.get("attempt_key"))
+    return [
+        f"{op.name}:{name}"
+        for op in operations
+        for name, datum in data_of(op)
+        if name in keys[op.app_label] and not datum.get("attempt_key") and refers_of(datum) is None
+    ]
+
+
+def test_a_record_taken_by_the_key_another_write_made_up_is_named_by_a_read():
+    """Releasing a table set aside reached the card as «Liberar en Mesas: Origen: A mano · Referencia:
+    hold-Z2-ZZQA-2026-12-24-0330»: the card of setting it aside leaves that key out, but the release took it back
+    unmarked and painted it as sent, saying nothing of which table, for whom or when. It is no id, so the check above
+    let it through."""
+    assert keys_said_as_sent(writes()) == []
+
+
+class MadeUpIn(Schema):
+    note: str
+    ref: str = Field(json_schema_extra={"attempt_key": True})
+
+
+class TakenBackIn(Schema):
+    ref: str
+
+
+class NamedBackIn(Schema):
+    ref: str = Field(json_schema_extra=names("demo.item.get", by="ref"))
+
+
+class InALineIn(Schema):
+    lines: list[TakenBackIn]
+
+
+def test_the_check_finds_a_made_up_key_taken_back_by_its_name_and_never_named():
+    def write(action: str, schema: type[Schema], app: str = "demo") -> Operation:
+        return Operation(
+            name=f"{app}.item.{action}",
+            kind="command",
+            permission="demo.manage",
+            input=schema,
+            output=schema,
+            expose_api=False,
+            ai={},
+            fn=lambda ctx, data: data,
+        )
+
+    found = keys_said_as_sent(
+        [
+            write("make", MadeUpIn),
+            write("drop", TakenBackIn),
+            write("rename", NamedBackIn),
+            write("fill", InALineIn),
+            write("drop", TakenBackIn, app="other"),
+        ]
+    )
+    assert sorted(found) == ["demo.item.drop:ref", "demo.item.fill:ref"]
 
 
 # ── Every datum by its name ──────────────────────────────────────────────────────────────────────────────────────────

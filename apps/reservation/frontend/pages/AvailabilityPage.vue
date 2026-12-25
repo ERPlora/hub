@@ -8,11 +8,12 @@ import { AppPage } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useWallNow } from '../../../../base/frontend/lib/zone';
 import BlockedDatesTable from '../components/BlockedDatesTable.vue';
 import OccupancyTable from '../components/OccupancyTable.vue';
 import TimeSlotsTable from '../components/TimeSlotsTable.vue';
 import { useT } from '../composables/useT';
-import { todayIn, weekdayOf } from '../lib/clock';
+import { weekdayOf } from '../lib/clock';
 
 const FALLBACK_ZONE = 'Europe/Madrid';
 
@@ -26,7 +27,7 @@ const views = computed(() => [
 ]);
 
 const { data: settings } = useLive('reservation.settings.get', {});
-const today = computed(() => todayIn(settings.value?.timezone ?? FALLBACK_ZONE));
+const { today } = useWallNow(() => settings.value?.timezone ?? FALLBACK_ZONE);
 const day = ref(today.value);
 const dayTouched = ref(false);
 watch(today, (value) => {

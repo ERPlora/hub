@@ -1,10 +1,15 @@
 // What the new order's screen sends (SALES_ORDER-F02, F05, F06, F10, F12): it saves the order on screen (a new one, or
 // the pending one being changed), delivers and invoices it in one step, takes a pending order to change it or an order
 // to repeat it, and prices the lines on screen again for their boxes when another customer is chosen or the boxes
-// change, as a volume price depends on them. A refusal keeps the order on screen and says why.
+// change, as a volume price depends on them. A refusal keeps the order on screen and says why. A delivery whose answer
+// never came goes again with the key of the same attempt, so the server answers with the order it had delivered instead
+// of delivering another.
 import type { FormModalError } from '@erplora/ui/components';
 import { ApiError, type LiveClient, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { ref, shallowRef, watch } from 'vue';
+
+import { attemptAt } from '../../../../base/frontend/lib/attempt';
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 
 import type { CustomerRow, Payment, Terms } from '../operations';
 import type { OrderDraft } from './useOrderDraft';
@@ -102,11 +107,13 @@ function linePrices(client: LiveClient, draft: OrderDraft) {
 type LinePrices = ReturnType<typeof linePrices>;
 
 export function useTakeOrder(draft: OrderDraft) {
+  const { t } = useBaseI18n();
   const client = useLiveClient();
   const prices = linePrices(client, draft);
   const create = useCommand('sales_order.order.create');
   const update = useCommand('sales_order.order.update');
   const delivery = useCommand('sales_order.order.deliver');
+  const attempt = attemptAt('sales-order');
   const saving = ref(false);
   const failure = ref<string | null>(null);
   const refusal = shallowRef<FormModalError | null>(null);
@@ -141,11 +148,13 @@ export function useTakeOrder(draft: OrderDraft) {
     refusal.value = null;
     const order = editing ? { id: editing.id } : { customer_id: customer.id };
     try {
-      const done = await delivery.run({ ...order, ...content(), weights: draft.weightsIn(), ...choice });
+      const done = await delivery.run({ ...order, ...content(), weights: draft.weightsIn(), ...choice, attempt_key: attempt.key() });
+      attempt.done();
       draft.reset();
       return done.invoice_number;
     } catch (error) {
-      refusal.value = refusalOf(error);
+      const refused = refusalOf(error);
+      refusal.value = attempt.lost(error) ? { ...refused, message: t('sales_order.deliver.unknown') } : refused;
       return null;
     }
   }

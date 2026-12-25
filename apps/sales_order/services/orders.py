@@ -20,7 +20,7 @@ from apps.sales_order.schemas.orders import LineIn, OrderIn, OrderOut, OrderPatc
 from apps.sales_order.totals import line_amount, totals
 from base.business import business_zone
 from base.operations import call
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 NOT_PENDING = _("This order is no longer pending delivery.")
 PRODUCT_GONE = _("“%(name)s” is no longer sold: take it out of the order.")
@@ -134,11 +134,11 @@ def _number(year: int) -> str:
 
 def _taken_by(ctx: OperationContext) -> dict:
     username = ctx.actor.get_username() if hasattr(ctx.actor, "get_username") else str(ctx.actor or "")
-    return {"taken_by": username[:150], "taken_by_name": actor_name(ctx.actor)[:255]}
+    return {"taken_by": username[:150], "taken_by_name": acting_name(ctx)[:255]}
 
 
-def new_order(ctx: OperationContext, data: OrderIn) -> SalesOrder:
-    """An order saved pending delivery, with its event; every check first."""
+def new_order(ctx: OperationContext, data: OrderIn, **attempt: str) -> SalesOrder:
+    """An order saved pending delivery, with its event and the ``attempt`` that makes it; every check first."""
     name = customer_name(ctx, data.customer_id)
     day = delivery_day(data.delivery_date)
     lines = built_lines(ctx, data.customer_id, data.lines)
@@ -149,6 +149,7 @@ def new_order(ctx: OperationContext, data: OrderIn) -> SalesOrder:
         delivery_date=day,
         note=data.note,
         **_taken_by(ctx),
+        **attempt,
     )
     order.save()
     save_lines(order, lines)

@@ -22,7 +22,6 @@ const { data, status, refresh } = useLive('base.approval.approvers', { operation
 const approve = useCommand('base.approval.approve');
 
 const people = computed(() => data.value?.people ?? []);
-const pinLength = computed(() => data.value?.pin_length ?? 4);
 const loading = computed(() => data.value === undefined && status.value !== 'error');
 const failed = computed(() => data.value === undefined && status.value === 'error');
 const action = computed(() => props.question.label || t('base.approval.unnamed'));
@@ -125,7 +124,6 @@ onBeforeUnmount(() => stopReader());
       <template v-else-if="people.length > 0">
         <PinDoor
           :people="people"
-          :pin-length="pinLength"
           :choose-label="t('base.approval.who')"
           :back-label="t('base.approval.another')"
           :error="error"

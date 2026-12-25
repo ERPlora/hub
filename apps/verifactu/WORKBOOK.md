@@ -401,8 +401,9 @@ Pasos:
 Entra: el `.p12`/`.pfx` en base64 y su contraseña (`verifactu.certificate.upload`).
 Sale: el certificado guardado (`OwnCertificate`), un evento «Certificado propio de … subido» y el aviso
 `verifactu.config.changed`; cuando la AEAT de pruebas lo acepta o lo rechaza, el evento «La AEAT de pruebas ha aceptado el certificado propio de …: el negocio ya puede pasar a producción
-con él.» o «La AEAT de pruebas ha rechazado el certificado propio de … (motivo): sube otro.» y el mismo aviso. El fichero y la contraseña no se vuelven a mostrar: ni en la API, ni en el admin,
-ni en la foto, ni en los registros del servidor.
+con él.» o «La AEAT de pruebas ha rechazado el certificado propio de … (…): sube otro.», con el motivo, y el mismo
+aviso. El fichero y la contraseña no se vuelven a mostrar: ni en la API, ni en el admin, ni en la foto, ni en los
+registros del servidor.
 Si falla: el certificado no se guarda y la pantalla dice por qué:
 - si este servidor todavía no puede guardar certificados, «Este servidor aún no puede guardar certificados: ERPlora
   tiene que configurar su clave de almacenamiento.»;
@@ -604,7 +605,7 @@ Pasos:
    motivos.
 4. En un negocio de fuera de España, arriba dice «VeriFactu solo es para negocios de España.» y «Probar la conexión» va deshabilitado.
 5. Pedido al asistente («comprueba si ya conecta bien con Hacienda, sin mandar nada»), su tarjeta lo nombra como el
-   botón: «Probar la conexión en VeriFactu.», y tras «Ejecutar» el recibo dice «Hecho: Probar la conexión en
+   botón: «Probar la conexión en VeriFactu», y tras «Ejecutar» el recibo dice «Hecho: Probar la conexión en
    VeriFactu».
 Entra: la configuración del Hub; la respuesta de la sonda de la pasarela.
 Sale: el resultado como evento «Prueba de conexión» (avisa `verifactu.diagnostic.run`), sin crear ningún
@@ -989,7 +990,8 @@ Pasos:
 1. **Registros** y **Contingencia** dicen qué falta por llegar; **Eventos**, qué pasó. Las tres se ponen al día
    solas.
 2. En el **Inicio**, el panel «Pendientes VeriFactu» (encendido de serie) cuenta lo que aún no está en la AEAT
-   (pendiente, enviado sin respuesta o rechazado); desde «Personalizar panel» se añaden «Cola de contingencia» (lo
+   (pendiente, enviado sin respuesta o rechazado); un rechazado ya subsanado no cuenta, porque cuenta su subsanación:
+   una factura subsanada varias veces suma una sola. Desde «Personalizar panel» se añaden «Cola de contingencia» (lo
    que espera en la cola, con «En cola de contingencia» bajo la cifra, en naranja si espera y en rojo si ya ha
    fallado algún intento), «Registros por estado» y «Eventos AEAT recientes» (los ocho últimos, con su hora, su tipo
    y su frase). Todos se ponen al día solos y los ve quien puede consultar los registros.
