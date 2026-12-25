@@ -17,6 +17,7 @@ from apps.invoice.models import NAME_MAX_LENGTH, SERIES_CODE_MAX_LENGTH, Invoice
 from apps.invoice.schemas.blocks import (
     CONTACT,
     KIND,
+    MAX_ROWS,
     BlockOut,
     DocumentLineOut,
     Kind,
@@ -48,7 +49,6 @@ from apps.invoice.schemas.fields import (
     _blank_to_none,
     _refused,
     _text,
-    check_tax_id,
 )
 from apps.invoice.withholding import RATES
 from base.attempt_key import AttemptIn
@@ -237,7 +237,7 @@ ManualLines = Annotated[
     with_an_item(ManualLineIn),
     Field(
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The rows, 1 to 100, at least one an item.",
     ),
@@ -270,17 +270,8 @@ class FromSaleIn(SaleRefIn, RecipientFieldsIn):
         """``(field, message)`` of the recipient's tax ID that does not check; ``None`` when it does."""
         return self._tax_id_refusal
 
-    @model_validator(mode="after")
-    def _valid_tax_id(self):
-        try:
-            self.customer_tax_id = check_tax_id(
-                self.customer_tax_id,
-                country=self.customer_country,
-                id_type=self.customer_id_type,
-            )
-        except ValueError as refusal:
-            self._tax_id_refusal = (refusal.field, str(refusal))
-        return self
+    def _tax_id_refused(self, field: str, message: str) -> None:
+        self._tax_id_refusal = (field, message)
 
 
 class SubstituteIn(InvoiceRefIn, RecipientIn):

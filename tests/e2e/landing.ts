@@ -1,7 +1,8 @@
 // Where a spec's login lands on its way back from the SaaS (`login` of login.ts): on `next`, or on the Access page
 // holding back an entry that would sign another device out because the plan covers no more at a time (BASE-F57). The
 // person a spec signs in means to get in, so a held entry is entered anyway; the spec about that question drives it
-// itself (fix-hub-entry-asks-before-signing-out-the-printing-tablet.spec.ts).
+// itself (fix-hub-entry-asks-before-signing-out-the-printing-tablet.spec.ts). Before the trip, a session kept from an
+// earlier spec may have ended since: the Access page says so, and the login enters again from there.
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Whether two addresses are the same once written the same way (`http://a.localhost:8000` and `…:8000/`). */
@@ -9,6 +10,16 @@ export const sameAddress = (one: string, other: string): boolean => new URL(one)
 
 /** Whether `url` is the Access page holding an entry back (`/login?entry=held`). */
 export const heldEntry = (url: URL): boolean => url.pathname === '/login' && url.searchParams.get('entry') === 'held';
+
+/** Whether `url` is the Access page saying why this browser's session ended (`/login?notice=…`), such as another
+ *  device's entry signing it out because the plan covers no more at a time. */
+const endedHere = (url: URL): boolean => url.pathname === '/login' && url.searchParams.has('notice');
+
+/** A session kept from an earlier spec that has ended since lands on the Access page: the person enters again with
+ *  the account («Enter with your account»), and the trip goes through the SaaS. */
+export async function enterAgainIfEnded(page: Page): Promise<void> {
+  if (endedHere(new URL(page.url()))) await page.getByTestId('access-account').click();
+}
 
 /** «Enter here» of the question an entry held back asks: the hub is up, asking before it lets the person in. */
 export const HELD_QUESTION = '[data-testid=entry-hold-submit]';

@@ -17,6 +17,7 @@ from apps.invoice.schemas.blocks import (
     CONTACT,
     KIND,
     MAX_BLOCKS,
+    MAX_ROWS,
     BlockOut,
     Blocks,
     DocumentLineOut,
@@ -147,7 +148,7 @@ class QuoteCreateIn(AttemptIn, QuoteCustomerIn):
     )
     lines: with_an_item(QuoteLineIn) = Field(
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The rows, 1 to 100, at least one an item.",
     )
@@ -184,7 +185,7 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
     lines: with_an_item(QuoteLineIn) | None = Field(
         None,
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="All its rows, 1 to 100, at least one an item: the rows given replace the ones it had.",
     )
@@ -220,7 +221,7 @@ class QuoteConvertIn(AttemptIn, QuoteRefIn, ManualTermsIn):
     customer_id: UUID | Literal[""] | None = Field(
         None,
         description=CUSTOMER_ID + " An empty text issues it without any card, to the customer written (the quote's name "
-        "if none); leave it out to issue it to the quote's card.",
+        "if none is sent); leave it out to issue it to the quote's card.",
         json_schema_extra=A_CUSTOMER,
     )
     blocks: Blocks | None = Field(
@@ -238,7 +239,7 @@ class QuoteConvertIn(AttemptIn, QuoteRefIn, ManualTermsIn):
     lines: with_an_item(ConvertLineIn) | None = Field(
         None,
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The invoice's rows, 1 to 100, at least one an item, each item that invoices one of the quote's "
         "with its quote_position: send them to invoice only part of the quote. Leave it out to invoice what is left: "

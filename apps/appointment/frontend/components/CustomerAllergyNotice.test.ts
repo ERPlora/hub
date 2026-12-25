@@ -33,6 +33,7 @@ describe('CustomerAllergyNotice', () => {
     expect(s.params(OP)).toEqual([{ customer_id: 'c9' }]);
     await s.result(OP, health('Penicillin'));
     expect(s.find('appointment-allergy-notice').text()).toContain('Allergies: Penicillin');
+    expect(s.find('appointment-allergy-notice').classes()).toContain('written-lines');
   });
 
   it('says nothing when she has none, and while loading', async () => {

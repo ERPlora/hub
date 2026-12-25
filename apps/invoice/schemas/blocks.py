@@ -3,10 +3,11 @@ product or service and the tax category an item names, their free blocks in thei
 addressed to («attention of»)."""
 
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 from ninja import Field, Schema
 from pydantic import AfterValidator, BeforeValidator, model_validator
 
@@ -16,6 +17,11 @@ from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NO_ITEM = _("Add at least one item.")
+TOO_MANY_ROWS = ngettext_lazy(
+    "At most %(most)s row fits, counting items, sections and notes, and there are %(rows)s.",
+    "At most %(most)s rows fit, counting items, sections and notes, and there are %(rows)s.",
+    "most",
+)
 ONE_TABLE = _("The lines go in one place only: send at most one block of kind lines.")
 EMPTY_BLOCK = _("Write the text of the block.")
 ITEM_NEEDS = _("An item needs its quantity, its price and its tax.")
@@ -23,6 +29,7 @@ ITEM_NEEDS = _("An item needs its quantity, its price and its tax.")
 TITLE_MAX_LENGTH = 200
 BODY_MAX_LENGTH = 20000
 MAX_BLOCKS = 50
+MAX_ROWS = 100
 Kind = Literal[*LineKind.values]
 KIND = (
     "item (the default), section (a title that groups the items under it, with their subtotal) or note (a line of "
@@ -120,6 +127,13 @@ def stored_blocks(blocks: list[BlockIn]) -> list[dict]:
     return kept
 
 
+def _rows_that_fit(lines: Any) -> Any:
+    """``lines`` as sent, unless they are too many: said before the list's own limit, which counts «items»."""
+    if isinstance(lines, list) and len(lines) > MAX_ROWS:
+        raise ValueError(str(TOO_MANY_ROWS % {"most": MAX_ROWS, "rows": len(lines)}))
+    return lines
+
+
 def _an_item(lines: list) -> list:
     if not any(line.kind == LineKind.ITEM for line in lines):
         raise ValueError(str(NO_ITEM))
@@ -127,8 +141,8 @@ def _an_item(lines: list) -> list:
 
 
 def with_an_item(line: type):
-    """The rows of a table, 1 to 100, at least one of them an item."""
-    return Annotated[list[line], AfterValidator(_an_item)]
+    """The rows of a table, 1 to ``MAX_ROWS``, at least one of them an item."""
+    return Annotated[list[line], AfterValidator(_an_item), BeforeValidator(_rows_that_fit)]
 
 
 def complete_item(line, *needed: str):

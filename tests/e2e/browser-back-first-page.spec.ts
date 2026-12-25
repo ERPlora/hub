@@ -6,7 +6,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { browserBack } from './browser-back-helpers';
+import { BEFORE, browserBack, firstPage } from './browser-back-helpers';
 import { capture } from './captures';
 import { customerBrowser, websiteChatSpec } from './chat-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
@@ -21,14 +21,6 @@ import { forgetWebsiteAnswer } from './website-helpers';
 const RUN = stamp();
 const DISH = `e2e Caña ${RUN}`;
 const PHONE = { width: 390, height: 844 };
-/** The page the visit comes from, no page of the Hub: a press that leaves the Hub lands on it. */
-const BEFORE = 'about:blank';
-
-/** `address` opened as a QR, a bookmark or a link of another site opens it: the first page of the Hub in the history. */
-async function firstPage(page: Page, address: string): Promise<void> {
-  await page.goto(BEFORE);
-  await page.goto(address);
-}
 
 /** One press closes `sheet` and the page stays on `address`. */
 async function backCloses(page: Page, sheet: Locator, address: string): Promise<void> {

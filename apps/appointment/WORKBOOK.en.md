@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:631e078dc3c4 -->
+<!-- from WORKBOOK.md sha256:f6b0868c07b6 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
@@ -109,7 +109,8 @@ the view and **Day · Week** go in the address too.
   service…" (it also searches the number and the professional) and, on each row, **Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History and
   Delete**. The one that does not apply to the appointment's state is greyed out, not hidden; **Charge** is
   greyed out if the appointment is already charged and is called **Go to the check** while its check is
-  still open at the till (then No-show, Cancel and Delete are greyed out). The actions name the appointment by its
+  still open at the till (then No-show, Cancel and Delete are greyed out). **No-show** can be tapped before the
+  appointment's time, and then it says why not yet (APPOINTMENT-F09). The actions name the appointment by its
   time and its customer ("Charge: 10:00 · Lucía Pérez"); what does not fit on the phone shows when the row opens,
   the customer first.
 - **By professional · Day**: like the day view of hair salon agendas, one column per bookable professional and an
@@ -175,11 +176,12 @@ the view and **Day · Week** go in the address too.
   and **Remove repeating block** (**This one only** / **This and the following ones**).
 
 #### Repeating
-<!-- from WORKBOOK.md sha256:cadd54e1f660 -->
+<!-- from WORKBOOK.md sha256:61b0223ca081 -->
 Third segment of the Agenda. Table: Customer, Service, Professional, Repeats (for example "Every
 week · Monday · 11:00"), Starts, Ends ("No end", "After {n} appointments" or the date; with a number and a date,
 whichever comes first, as the old series does when it is split) and **Active** (switch). On each row: **Edit
-series**, **Book appointments** and **Delete** (asks for confirmation), which name the
+series**, **Book appointments** (on a paused series too, which then asks to reactivate it: APPOINTMENT-F13) and
+**Delete** (asks for confirmation), which name the
 series by its customer and how it repeats ("Edit series: Lucía Pérez · Every week · Monday · 11:00"); what does not
 fit on the phone shows when the row opens, how it repeats first. The
 add button opens **New repeating appointment** (Customer, Services, Professional, Repeats, Day of the
@@ -877,7 +879,7 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: CUSTOMER-F16, ONLINE_BOOKING-F12
 
 ### APPOINTMENT-F25 A professional leaves with upcoming appointments
-<!-- from WORKBOOK.md sha256:b3b4cabce18a -->
+<!-- from WORKBOOK.md sha256:88419810a07d -->
 Status: done
 Actor: system
 Screen: none
@@ -885,7 +887,9 @@ Steps:
 1. In **Staff** someone is marked as having left (`staff.member.terminated`).
 2. Their upcoming pending or confirmed appointments go to the **Unassigned** lane, with "Professional left:
    to be reassigned" in their history, and the agenda warns "{n} appointments have no professional: assign
-   them by editing or dragging them to a professional.". Their series are paused.
+   them by editing or dragging them to a professional.". The notice counts only those that can still be
+   assigned (pending or confirmed and not charged): once cancelled, completed or charged, no longer. Their
+   series are paused.
 3. Deactivating someone or marking them not bookable does not touch their appointments: they stay in their
    column with the notice "… no longer takes new appointments".
 In: the Staff event with the professional who left.
@@ -894,14 +898,15 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: STAFF-F06
 
 ### APPOINTMENT-F26 A service is archived with appointments or series that use it
-<!-- from WORKBOOK.md sha256:2545ec39575c -->
+<!-- from WORKBOOK.md sha256:e6a81a173942 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. In **Services** a service is archived (`service.service.archived`).
 2. Nothing is cancelled or changed (the market: Fresha, Phorest, TimeTap): the appointments already booked
-   keep it (name, price and duration frozen) and can be charged; it is no longer offered for booking.
+   keep it (name, price and duration frozen) and can be charged and moved, with their free times when
+   edited; it is no longer offered for booking.
 3. A series that uses it skips its new dates with the reason "A service of this series can no longer be
    booked." (`service_unavailable`) until it is edited with another service.
 4. Before archiving, Services can ask how many upcoming appointments use it

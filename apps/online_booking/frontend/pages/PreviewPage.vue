@@ -11,13 +11,14 @@ import { AppPage } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed, inject, onMounted, ref, useTemplateRef, watch } from 'vue';
 
-import { dayOf, formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
+import { formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
 import { formatMoney, useBusinessMoney } from '../../../appointment/frontend/lib/format';
 import { useServicePrice } from '../../../service/frontend/composables/useServicePrice';
 import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
 import BookingResult from '../components/BookingResult.vue';
 import PublicBookingSubmit from '../components/PublicBookingSubmit.vue';
 import { useCancelByLink } from '../composables/useCancelByLink';
+import { useFreeTimes, wallOf } from '../composables/useFreeTimes';
 import { useLocale, useT } from '../composables/useT';
 import { PUBLIC_DOOR } from '../lib/door';
 import type {
@@ -26,7 +27,6 @@ import type {
   ProfessionalOut,
   PublicBookingOut,
   PublicServiceOut,
-  PublicSlotOut,
 } from '../operations';
 
 /** The services the preview lists (the server's cap on a page). */
@@ -79,7 +79,6 @@ function priceAndLength(service: PublicServiceOut): string {
 const chosen = ref<string[]>([]);
 const staff = ref('');
 const day = ref('');
-const start = ref('');
 const name = ref('');
 const phone = ref('');
 const email = ref('');
@@ -102,31 +101,18 @@ watch(professionals, (now) => {
 });
 
 // The free times
-const slots = ref<PublicSlotOut[] | null>(null);
-const slotsLoading = ref(false);
-const slotsError = ref<ApiError | null>(null);
+const { start, slots, loading: slotsLoading, error: slotsError, readAgain } = useFreeTimes(api, () =>
+  chosen.value.length && day.value
+    ? { service_ids: chosen.value, date: day.value, ...(staff.value ? { staff_id: staff.value } : {}) }
+    : null,
+);
 
-watch([chosen, staff, day], async () => {
-  start.value = '';
-  slots.value = null;
-  slotsError.value = null;
-  if (!chosen.value.length || !day.value) return;
-  slotsLoading.value = true;
-  try {
-    const answer = await api.call('online_booking.public.slots', {
-      service_ids: chosen.value,
-      date: day.value,
-      ...(staff.value ? { staff_id: staff.value } : {}),
-    });
-    slots.value = answer.slots;
-  } catch (failure) {
-    slotsError.value = asError(failure);
-  } finally {
-    slotsLoading.value = false;
-  }
-});
-
-const wallOf = (moment: string): string => `${dayOf(moment)}T${timeOf(moment)}`;
+/** The same day picked again asks what is free now. */
+function pickDay(picked: string): void {
+  if (picked === day.value) void readAgain();
+  day.value = picked;
+  changed('start');
+}
 
 // Booking
 const booking = ref(false);
@@ -175,7 +161,10 @@ async function book(): Promise<void> {
       ...(door ? { website: website.value } : {}),
     });
   } catch (failure) {
-    bookError.value = asError(failure);
+    const refusal = asError(failure);
+    // The diary refused it: her time may be somebody else's by now. Read before the notice, which then stays in sight.
+    if (refusal.status === 409) await readAgain();
+    bookError.value = refusal;
   } finally {
     booking.value = false;
   }
@@ -266,7 +255,10 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <h3 data-testid="ob-preview-title">
             {{ info.title }}
           </h3>
-          <p v-if="info.welcome_message">
+          <p
+            v-if="info.welcome_message"
+            class="written-lines"
+          >
             {{ info.welcome_message }}
           </p>
         </template>
@@ -319,10 +311,10 @@ const text = (value: unknown): string => (value === null || value === undefined 
             </ion-select>
 
             <DateField
-              v-model="day"
+              :model-value="day"
               testid="ob-preview-day"
               :label="$t('online_booking.preview.day')"
-              @update:model-value="changed('start')"
+              @update:model-value="pickDay"
             />
 
             <template v-if="chosen.length && day">

@@ -109,7 +109,8 @@ dirección.
   servicio…» (busca también el número y el profesional) y, por fila, **Cobrar, Editar, Confirmar, Iniciar, Completar, No-show, Cancelar,
   Historial y Borrar**. La que no aplica al estado de la cita sale en gris, no se esconde; **Cobrar**
   sale en gris si la cita ya está cobrada y se llama **Ir a la cuenta** mientras su cuenta sigue abierta
-  en el TPV (entonces No-show, Cancelar y Borrar salen en gris). Las acciones nombran la cita por su hora y su
+  en el TPV (entonces No-show, Cancelar y Borrar salen en gris). **No-show** se puede pulsar antes de la hora de la cita
+  y entonces dice por qué todavía no (APPOINTMENT-F09). Las acciones nombran la cita por su hora y su
   cliente («Cobrar: 10:00 · Lucía Pérez»); lo que no cabe en el teléfono sale al abrir la fila, primero el cliente.
 - **Por profesional · Día**: como la vista de día de las agendas de peluquería, una columna por profesional
   reservable y una columna «Sin asignar» si hay citas sin profesional (dos citas que se pisan comparten la columna,
@@ -173,7 +174,8 @@ dirección.
 Tercer segmento de la Agenda. Tabla: Cliente, Servicio, Profesional, Repetición (por ejemplo «Cada
 semana · lunes · 11:00»), Empieza, Termina («Sin fin», «Tras {n} citas» o la fecha; con número y fecha, lo que
 llegue antes, como la serie vieja al partirla) y **Activa** (interruptor). Por fila: **Editar serie**, **Reservar
-citas** y **Borrar** (pide confirmación), que nombran la serie
+citas** (también en una serie pausada, que entonces pide reactivarla: APPOINTMENT-F13) y **Borrar** (pide
+confirmación), que nombran la serie
 por su cliente y su repetición («Editar serie: Lucía Pérez · Cada semana · lunes · 11:00»); lo que no cabe en el
 teléfono sale al abrir la fila, primero la repetición. El
 botón de añadir abre **Nueva cita periódica** (Cliente, Servicios, Profesional, Repetición, Día de la
@@ -827,7 +829,8 @@ Pasos:
 1. En **Personal** se da de baja a alguien (`staff.member.terminated`).
 2. Sus citas futuras pendientes o confirmadas pasan al carril **Sin asignar**, con «Profesional dado de
    baja: hay que reasignarla» en su historial, y la agenda avisa «{n} citas no tienen profesional:
-   asígnalas editándolas o arrastrándolas a un profesional.». Sus series se pausan.
+   asígnalas editándolas o arrastrándolas a un profesional.». El aviso cuenta solo las que aún se pueden
+   asignar (pendientes o confirmadas y sin cobrar): cancelada, completada o cobrada, ya no. Sus series se pausan.
 3. Desactivar a alguien o marcarlo no reservable no toca sus citas: siguen en su columna con el aviso
    «… ya no admite citas nuevas».
 Entra: el aviso de Personal con el profesional dado de baja.
@@ -842,7 +845,8 @@ Pantalla: ninguna
 Pasos:
 1. En **Servicios** se archiva un servicio (`service.service.archived`).
 2. Nada se cancela ni se cambia (el mercado: Fresha, Phorest, TimeTap): las citas ya reservadas lo
-   conservan (nombre, precio y duración congelados) y se pueden cobrar; ya no se ofrece para reservar.
+   conservan (nombre, precio y duración congelados) y se pueden cobrar y mover, con sus horas libres al
+   editarlas; ya no se ofrece para reservar.
 3. Una serie que lo usa salta sus fechas nuevas con el motivo «Un servicio de esta serie ya no se puede
    reservar.» (`service_unavailable`) hasta que se edita con otro servicio.
 4. Antes de archivar, Servicios puede preguntar cuántas citas próximas lo usan

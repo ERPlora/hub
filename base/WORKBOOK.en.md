@@ -189,9 +189,11 @@ shows when the row is opened. The "⋮" offers "Open" and, when they apply, "Ret
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
 #### The count of apps and the notices
-<!-- from WORKBOOK.md sha256:2fcb483fa214 -->
+<!-- from WORKBOOK.md sha256:166e1924d40d -->
 It counts those in "My apps", also the ones born on, like Taxes, and the ones that came along with another. With no
-limit: "27 apps turned on · Unlimited". A business just signed up: "1 app turned on · 0 of 20 in your plan" (hub#1286).
+limit: "27 apps turned on · Unlimited". A limit that the apps of ERPlora do not reach is no limit too, because it never
+stops anyone: Starter's, with fewer apps than its limit, as erplora.com says it. A business just signed up: "1 app
+turned on · 0 of 20 in your plan" (hub#1286).
 The notice of the plan's limit and the one saying why an app was not changed float over the screen, without moving the
 table; while the chosen apps fill the plan, the counter offers "Upgrade plan" to the owner in the browser.
 
@@ -440,7 +442,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:054d8804fc30 -->
+<!-- from WORKBOOK.md sha256:f7f1a80bf2be -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -581,6 +583,7 @@ On the Employees screens and the API documentation:
 | BASE-F140 | Collapse and expand the side menu | done |
 | BASE-F141 | See, download and print a QR card | done |
 | BASE-F142 | Choose where a file comes from on Android | done |
+| BASE-F143 | Leave the browser's page with unsaved changes | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
@@ -1673,7 +1676,7 @@ of the tab goes on; a card that does not load is left out and the others show.
 Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 See what the business uses and whether to upgrade the plan
-<!-- from WORKBOOK.md sha256:70e2c9896ddf -->
+<!-- from WORKBOOK.md sha256:9ab534c591ea -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -1697,8 +1700,9 @@ Steps:
      of them says "Full".
   4. People, devices and apps at their limit do not change the colour at the top: a Free business with 1 of 1 device is
      fine. Under the green line it reads "People at the limit: to add more, upgrade the plan.".
-  5. With a limit of 0, "3 · No limit", with no bar. The assistant's messages cannot be that: with 0, "Your plan does
-     not include the assistant", with no bar, and they are no motive for anything.
+  5. With a limit of 0, "3 · No limit", with no bar; the apps, also with a limit that the apps of ERPlora do not
+     reach, as in Apps. The assistant's messages cannot be that: with 0, "Your plan does not include the assistant",
+     with no bar, and they are no motive for anything.
   6. At the end of the list, "Capacity": "2 of 5 connections", the highest measured today against what it
      really has (what its plan includes or, if that is less, what the service gives), with its bar. It never goes by
      percentage, because with a limit of 1 the first operation of the day is already 100 %, but by the times someone got
@@ -2179,22 +2183,26 @@ If it fails: without a network, the screen does not take the session as ended.
 Involved: BASE-F13, BASE-F70
 
 ### BASE-F59 Close the session of a till nobody touches
-<!-- from WORKBOOK.md sha256:5172da3679bb -->
+<!-- from WORKBOOK.md sha256:0a9ed2e8f475 -->
 Status: done
 Actor: system
 Screen: Access
 Steps:
   1. The business chose in **Settings › General**, under "Ask again after inactivity", some minutes (1, 5, 10,
      15 or 30) and this device is shared.
-  2. Nobody touches the screen (no finger, key or wheel) for those minutes.
-  3. The session closes and the till goes back to **Access**, to the PIN pad.
+  2. Nobody touches the screen (no finger, key or wheel) for those minutes in any of the business's tabs open in that
+     browser; opening one counts too. With the business in two tabs, the one nobody touches does not close the
+     session of the one in use.
+  3. The session closes and the till goes back to **Access**, to the PIN pad, also with something written and not saved
+     on the screen: nobody is there to answer, so it does not ask.
 In: the business's minutes, which come with the page itself. If the business changes them while the till is already
 open, or this device stops being shared, the till counts with the new ones from that moment, without reloading: with
 "1 min" it closes a minute later without being touched, and with "Until signing out" it stops closing.
 Out: the session closed in the business. The open check is kept by its app.
 If it fails: with "Until signing out", on a personal device or where no PIN is asked nothing closes; even if the
 screen hangs, a session opened while the business always asks for the PIN lasts no more than 1 hour. If the till
-cannot read the new minutes, it keeps the ones it had.
+cannot read the new minutes, it keeps the ones it had. If the browser does not let the page keep data, each tab
+counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale
@@ -2286,7 +2294,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:06adb7e53bd6 -->
+<!-- from WORKBOOK.md sha256:fbd292154fc6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2299,6 +2307,8 @@ Steps:
      or theirs is renamed, while the screen is open, the screen says so at once, without reloading.
   2. In "Account details" they change "First name", "Last name" or "Email" ("Only to contact you: it is not the
      email you sign in with.") and tap "Save my details": "Profile saved", and the side menu already says the new name, without reloading.
+     The button turns on when something changes, and what is changed while it saves stays as typed, unsaved until
+     it is tapped again.
      Until they change them here, "First name" and "Last name" bring those of their erplora.com account, each in its
      own field. If their erplora.com account has no name, "First name" brings what goes before the @ of their email,
      never the whole address.
@@ -2332,7 +2342,8 @@ also when the business changes it (BASE-F51). The email is only for contact: it 
 The interface size stays in the browser of this device, for whoever enters next, also after signing out; "Change
 business" in the app erases it with the rest of what the business kept on it.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
-the connection and try again." with "Retry". On saving: "Could not save the profile"; a refused photo: "Could not
+the connection and try again." with "Retry". On saving: the reason under its field
+or, with no field, "Could not save the profile" above the button; a refused photo: "Could not
 save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences", with the
 reason under it, and the language, the palette or the theme go back to what was saved; a browser that does not let
 the size be kept: "This device could not keep the interface size: it applies until the page is reloaded.", and the
@@ -4128,6 +4139,24 @@ with none, "No files"; if the search finds nothing, "No file matches “invoice�
 "The file could not be opened. Try again.".
 Involved: BASE-F72, BASE-F73, BASE-F94
 
+### BASE-F143 Leave the browser's page with unsaved changes
+<!-- from WORKBOOK.md sha256:9a83517b8224 -->
+Status: done
+Actor: anyone who has entered the business
+Screen: every screen with its "Save" (some settings, a card, a sheet, an editor), in a browser
+Operations: none
+Steps:
+  1. They change something on the screen and, without saving, leave the page altogether: with the browser's Back when that
+     screen is the first one they opened (a bookmark, a link), on a reload, closing the tab or going to another address.
+  2. The browser itself asks, with its own notice and words. If they stay, the screen is as it was, with what was
+     written, and the next way out asks again; if they leave, what was written is lost.
+  3. With no changes, or once they are saved or discarded, it leaves at once. The other ways out, within the Hub, are
+     asked by the screen itself (BASE-F05).
+In: nothing.
+Out: nothing saved.
+If it fails: if it is the Hub that closes the session (BASE-F58, BASE-F59), it leaves without asking.
+Involved: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
+
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->
 Status: done
@@ -4644,7 +4673,7 @@ not see is refused as if they had no permission, doing nothing.
 Involved: BASE-F06, BASE-F07, BASE-F81, BASE-F82, BASE-F86, BASE-F125, SALE-F28, CUSTOMER-F31
 
 ### BASE-F125 A key stops working when whoever made it no longer may
-<!-- from WORKBOOK.md sha256:5d420b8936d2 -->
+<!-- from WORKBOOK.md sha256:5442c375dcf2 -->
 Status: done
 Actor: API (another program), owner, administrator
 Screen: none (it shows in what the API answers the other program)
@@ -4654,9 +4683,13 @@ Steps:
      owner, as before.
   2. A key never does more than whoever made it, with what that person may do today in the business: it opens an
      operation only if its maker has its permission; it receives a piece of sensitive data (costs, contact details,
-     the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); and in what has an
-     owner (sales, tills, invoices, appointments, commissions) it reads everything only if its maker sees
-     everything, and otherwise only its maker's. What the operation it opens reads inside another app (selling an
+     the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); in what has an owner
+     (sales, tills, invoices, appointments, commissions, tasks, Time clock's working days, tips) it reads everything
+     only if its maker sees everything, and otherwise only its maker's, which is also what the key calls "mine"; and
+     inside the app it opens it changes what its maker may change (someone else's task, only if its maker may). What
+     it creates or signs is its maker's: the task it creates is whoever made it's, who opens it again, and a working
+     day it corrects is corrected by that person, never by the system. What the operation it opens reads inside
+     another app (selling an
      article by its line reads its card in Inventory) it reads if its maker may read it, as on the screen, and only
      there: it opens none of that app's calls and changes nothing in it. When booking an appointment or serving a
      customer, the key stays on the customer's side, as until today.

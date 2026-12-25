@@ -3,11 +3,11 @@
 // they follow them to any device, and are applied at once; the interface size is this device's, for whoever uses it.
 // The profile comes live (`base.profile.get`): a change saved elsewhere repaints what the person has not touched. A
 // profile that cannot be read offers nothing to save, only «Retry».
-import { ImageUpload, type ImageUploadValue, InlineFeedback, UserAvatar } from '@erplora/ui/components';
+import { ImageUpload, type ImageUploadValue, InlineFeedback, SettingsFormFooter, UserAvatar, useSettingsForm } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, setThemeScale, THEME_PALETTES, THEME_SCALES, type ThemePalette, themeScale, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonRange, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
-import { computed, getCurrentInstance, ref, watch } from 'vue';
+import { computed, getCurrentInstance, ref, shallowRef, watch } from 'vue';
 
 import { sessionChanged } from '../lib/access';
 import { paintAppearance } from '../lib/appearance';
@@ -30,48 +30,30 @@ const fullName = computed(() => [profile.value?.first_name, profile.value?.last_
 const roleLabel = computed(() => profile.value?.role ?? '');
 
 // ── Account details ──
-const form = ref<DataForm | null>(null);
-const dirty = ref(false);
-const saved = ref(false);
-
-function fromProfile(value: Profile): DataForm {
-  return { first_name: value.first_name, last_name: value.last_name, contact_email: value.contact_email };
-}
-
-watch(
+const details = useSettingsForm<Profile, DataForm, Partial<DataForm>>(
   profile,
-  (value) => {
-    if (value && !dirty.value) form.value = fromProfile(value);
+  {
+    ...update,
+    run: async (changes) => {
+      // The server takes the three of them: what it has, with what changed.
+      const answer = await update.run({ ...details.original.value!, ...changes });
+      sessionChanged(); // the side menu says the new name without a reload
+      return answer;
+    },
   },
-  { immediate: true },
+  { toForm: ({ first_name, last_name, contact_email }) => ({ first_name, last_name, contact_email }) },
 );
-
-function setField(field: keyof DataForm, value: unknown): void {
-  if (!form.value) return;
-  form.value = { ...form.value, [field]: value === null || value === undefined ? '' : String(value) };
-  dirty.value = true;
-  saved.value = false;
-  update.error.value = null;
-}
-
-async function saveData(): Promise<void> {
-  if (!form.value || update.pending.value) return;
-  try {
-    const answer = await update.run({ ...form.value });
-    form.value = fromProfile(answer);
-    dirty.value = false;
-    saved.value = true;
-    sessionChanged(); // the side menu says the new name without a reload
-  } catch {
-    saved.value = false; // The card paints the error; what was typed stays.
-  }
-}
+const { form, fieldErrors } = details;
+const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 // ── Photo ──
 const photo = computed<ImageUploadValue | null>(() =>
   profile.value?.avatar_url ? { id: 'avatar', url: profile.value.avatar_url } : null,
 );
-const photoNote = ref('');
+// The notes keep what to say, not the words: they are painted in the language chosen here, also after changing it.
+const PHOTO_NOTES = { saved: 'base.profile.photo.saved', removed: 'base.profile.photo.removed', failed: 'base.profile.photo.failed' };
+const photoNote = ref<keyof typeof PHOTO_NOTES | ''>('');
+const photoNoteText = computed(() => (photoNote.value ? t(PHOTO_NOTES[photoNote.value]) : ''));
 
 function asBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -89,7 +71,7 @@ async function uploadPhoto(file: File): Promise<ImageUploadValue> {
       content_type: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
       data_base64: await asBase64(file),
     });
-    photoNote.value = t('base.profile.photo.saved');
+    photoNote.value = 'saved';
     return { id: 'avatar', url: answer.avatar_url };
   } catch (reason) {
     throw new Error(reason instanceof ApiError && reason.message ? reason.message : t('base.profile.photo.failed'));
@@ -101,9 +83,9 @@ async function onPhoto(value: ImageUploadValue | null): Promise<void> {
   photoNote.value = '';
   try {
     await avatarRemove.run({});
-    photoNote.value = t('base.profile.photo.removed');
+    photoNote.value = 'removed';
   } catch {
-    photoNote.value = t('base.profile.photo.failed');
+    photoNote.value = 'failed';
   }
 }
 
@@ -158,26 +140,29 @@ function chooseScale(scale: number): void {
 
 // ── PIN ──
 const pin = ref({ current: '', fresh: '', repeat: '' });
-useUnsavedScreen(() => dirty.value || Object.values(pin.value).some(Boolean));
-const pinError = ref('');
+useUnsavedScreen(() => Object.values(pin.value).some(Boolean));
+/** How the PIN card's notice says itself, asked when it is painted: one of its sentences, or the Hub's refusal as it came. */
+const pinError = shallowRef<(() => string) | null>(null);
+const pinErrorText = computed(() => pinError.value?.() ?? '');
 const pinSaved = ref(false);
 
 function setPin(field: 'current' | 'fresh' | 'repeat', value: unknown): void {
   pin.value = { ...pin.value, [field]: value === null || value === undefined ? '' : String(value) };
   pinSaved.value = false;
-  pinError.value = '';
+  pinError.value = null;
 }
 
 async function savePin(): Promise<void> {
   const current = profile.value;
   if (!current || pinCommand.pending.value) return;
-  pinError.value = '';
+  pinError.value = null;
   if (!new RegExp(`^\\d{${current.pin_length}}$`).test(pin.value.fresh)) {
-    pinError.value = t('base.profile.pin.length', { n: current.pin_length });
+    const n = current.pin_length;
+    pinError.value = () => t('base.profile.pin.length', { n });
     return;
   }
   if (pin.value.fresh !== pin.value.repeat) {
-    pinError.value = t('base.profile.pin.mismatch');
+    pinError.value = () => t('base.profile.pin.mismatch');
     return;
   }
   try {
@@ -185,7 +170,8 @@ async function savePin(): Promise<void> {
     pin.value = { current: '', fresh: '', repeat: '' };
     pinSaved.value = true;
   } catch (reason) {
-    pinError.value = reason instanceof ApiError && reason.message ? reason.message : t('base.profile.data.failed');
+    const refusal = reason instanceof ApiError && reason.message ? reason.message : '';
+    pinError.value = () => refusal || t('base.profile.data.failed');
   }
 }
 
@@ -257,7 +243,8 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <form
             v-if="form"
             class="profile__form"
-            @submit.prevent="saveData"
+            novalidate
+            @submit.prevent="details.save()"
           >
             <ion-input
               data-testid="profile-first-name"
@@ -268,7 +255,9 @@ const text = (value: unknown): string => (value === null || value === undefined 
               mode="md"
               :maxlength="150"
               autocomplete="given-name"
-              @ion-input="setField('first_name', $event.detail.value)"
+              :error-text="fieldErrors.first_name"
+              :class="invalid(fieldErrors.first_name)"
+              @ion-input="details.set('first_name', text($event.detail.value))"
             />
             <ion-input
               data-testid="profile-last-name"
@@ -279,7 +268,9 @@ const text = (value: unknown): string => (value === null || value === undefined 
               mode="md"
               :maxlength="150"
               autocomplete="family-name"
-              @ion-input="setField('last_name', $event.detail.value)"
+              :error-text="fieldErrors.last_name"
+              :class="invalid(fieldErrors.last_name)"
+              @ion-input="details.set('last_name', text($event.detail.value))"
             />
             <ion-input
               data-testid="profile-email"
@@ -292,7 +283,9 @@ const text = (value: unknown): string => (value === null || value === undefined 
               mode="md"
               :maxlength="254"
               autocomplete="email"
-              @ion-input="setField('contact_email', $event.detail.value)"
+              :error-text="fieldErrors.contact_email"
+              :class="invalid(fieldErrors.contact_email)"
+              @ion-input="details.set('contact_email', text($event.detail.value))"
             />
             <p
               v-if="roleLabel"
@@ -300,31 +293,13 @@ const text = (value: unknown): string => (value === null || value === undefined 
             >
               {{ t('base.profile.data.role', { role: roleLabel }) }}
             </p>
-            <InlineFeedback
-              v-if="update.error.value"
-              tone="danger"
-              answers
-              data-testid="profile-save-error"
-              :heading="t('base.profile.data.failed')"
-            >
-              {{ update.error.value.message }}
-            </InlineFeedback>
-            <InlineFeedback
-              v-if="saved"
-              tone="success"
-              data-testid="profile-saved"
-            >
-              {{ t('base.profile.data.saved') }}
-            </InlineFeedback>
-            <ion-button
-              type="submit"
-              expand="block"
-              data-testid="profile-save"
-              :disabled="update.pending.value"
-              @click="saveData"
-            >
-              {{ t('base.profile.data.save') }}
-            </ion-button>
+            <SettingsFormFooter
+              :settings="details"
+              testid="profile"
+              :save-label="t('base.profile.data.save')"
+              :saved-label="t('base.profile.data.saved')"
+              :error-heading="t('base.profile.data.failed')"
+            />
           </form>
           <ImageUpload
             :model-value="photo"
@@ -335,12 +310,12 @@ const text = (value: unknown): string => (value === null || value === undefined 
             @update:model-value="onPhoto"
           />
           <p
-            v-if="photoNote"
+            v-if="photoNoteText"
             class="profile__note"
             role="status"
             data-testid="profile-photo-note"
           >
-            {{ photoNote }}
+            {{ photoNoteText }}
           </p>
         </section>
 
@@ -516,12 +491,12 @@ const text = (value: unknown): string => (value === null || value === undefined 
             @ion-input="setPin('repeat', $event.detail.value)"
           />
           <p
-            v-if="pinError"
+            v-if="pinErrorText"
             class="profile__error"
             role="alert"
             data-testid="profile-pin-error"
           >
-            {{ pinError }}
+            {{ pinErrorText }}
           </p>
           <InlineFeedback
             v-if="pinSaved"

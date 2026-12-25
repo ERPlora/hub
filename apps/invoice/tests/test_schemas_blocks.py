@@ -6,7 +6,8 @@ from ninja import Schema
 from pydantic import ValidationError
 
 from apps.invoice.schemas.blocks import BlockIn, Blocks, stored_blocks, with_an_item
-from apps.invoice.schemas.quotes import QuoteLineIn
+from apps.invoice.schemas.invoices import InvoiceCreateIn
+from apps.invoice.schemas.quotes import QuoteConvertIn, QuoteCreateIn, QuoteLineIn, QuoteUpdateIn
 
 TEXT = {"kind": "text", "title": "Not included", "body": "Hosting"}
 ANNEX = {"kind": "annex", "title": "", "body": "Plans"}
@@ -56,3 +57,20 @@ def test_a_table_needs_an_item_and_an_item_its_figures():
         QuoteLineIn.model_validate({"description": "Hours", "quantity": "1", "unit_price": 100})
     assert [item["loc"] for item in error.value.errors()] == [("tax_rate",)]
     assert QuoteLineIn.model_validate({"kind": "note", "description": "Mind it"}).quantity is None
+
+
+@pytest.mark.parametrize("command", [QuoteCreateIn, QuoteUpdateIn, QuoteConvertIn, InvoiceCreateIn])
+def test_a_table_past_its_100_rows_says_how_many_fit_and_how_many_there_are(command):
+    item = {"description": "Hours", "quantity": "1", "unit_price": 100, "tax_rate": "21"}
+    note = {"kind": "note", "description": "Mind it"}
+
+    def refused_lines(rows: list[dict]) -> list[str]:
+        with pytest.raises(ValidationError) as error:
+            # An unknown date refuses the command in any case: only what is said of the rows is looked at.
+            command.model_validate({"lines": rows, "date": "never", "issue_date": "never"})
+        return [item["msg"] for item in error.value.errors() if item["loc"] == ("lines",)]
+
+    assert refused_lines([item] * 99 + [note]) == []
+    assert refused_lines([item] * 100 + [note]) == [
+        "Value error, At most 100 rows fit, counting items, sections and notes, and there are 101."
+    ]

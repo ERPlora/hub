@@ -33,8 +33,12 @@ test.afterAll(() => {
   forgetExpenses(FLEET_SIZES.map(({ width }) => keyAt(width)));
 });
 
+/** Types into a field as a person does, tapping it first: that tap also ends the double tap of the «+» before it, so
+ *  the next «+» adds another line. */
 async function typeInto(page: Page, id: string, value: string): Promise<void> {
-  await testid(page, id).locator('input').fill(value);
+  const input = testid(page, id).locator('input');
+  await input.click();
+  await input.fill(value);
 }
 
 async function expectTotalWithoutWarning(page: Page, total: string): Promise<void> {

@@ -453,7 +453,8 @@ Pasos:
    si «Emitir factura si el cliente tiene NIF» está encendido y el cliente asignado tiene NIF.
 2. Con «Factura», debajo se piden «Nombre o razón social», «País», «NIF» y «Domicilio», ya rellenos si
    hay cliente asignado. Fuera de España se pide además el «Tipo de documento» (NIF-IVA de la UE,
-   Identificación fiscal de su país, Pasaporte, Otro documento).
+   Identificación fiscal de su país, Pasaporte, Otro documento). El «País» que se elige, también España, gana
+   al de la ficha del cliente.
 3. Si el importe pasa del límite de la factura simplificada (3.000 € en España), no hay botón «Tique»:
    sale «Esta venta no puede ser un tique» y los mismos datos.
 4. Con los tres datos puestos se lee «Esta venta sale como factura completa» y se cobra como siempre.
@@ -1723,9 +1724,14 @@ Actor: empleado (las líneas de sus ventas), responsable (las de todas)
 Pantalla: ninguna (la leen Informes y la API)
 Pasos:
 1. Informes, para contestar «¿qué productos se venden más y cuáles menos?» (REPORTS-F01), o una integración por la
-   API piden las líneas de las ventas con los mismos filtros que la lista de ventas: búsqueda por número o cliente,
-   estado, pago, cliente, profesional, días del negocio (incluidos) y total de la venta. El asistente no las lee
-   sueltas: esa pregunta se hace en el cuaderno de Informes, que calcula sobre todas las líneas y no sobre una página.
+   API piden las líneas de las ventas con los mismos filtros que la lista de ventas: estado, pago, cliente, profesional,
+   días del negocio (incluidos) y total de la venta. La búsqueda encuentra líneas, no ventas: por lo vendido (el nombre
+   que imprime el tique), solo las líneas de ese producto o servicio, para contestar «¿cuántos cafés he vendido?»; por
+   el número de la venta o por su cliente, todas las líneas de esa venta. La búsqueda de la lista de ventas llega aparte,
+   como búsqueda de las ventas: un cuaderno abierto con **Analizar** desde Ventas buscando «Ana» lee las líneas de las
+   ventas que enseñaba la lista, nunca un «Banana split» vendido a otro, y la búsqueda de las líneas busca lo vendido
+   dentro de ellas. El asistente no las lee sueltas: esa pregunta se hace en el cuaderno de Informes, que calcula sobre
+   todas las líneas y no sobre una página.
 2. Cada línea dice su venta (número, día del negocio, hora del cobro y estado), lo vendido (el producto, el nombre con
    que lo imprime el tique y la categoría del producto; un servicio o un precio libre no tiene producto), la cantidad,
    el precio por unidad, el descuento de la línea en %, el total de la línea y quién atendió la venta.
@@ -1861,7 +1867,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las ventas, con búsqueda por número o cliente, filtros (estado, pago, cliente, profesional, días, total), orden y páginas (hasta 100); cada una dice si tiene algún documento fiscal pendiente | ver ventas | F28, F29 | `sale.sale.list` |
-| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total y quién atendió la venta; con los filtros de la lista de ventas, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
+| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total y quién atendió la venta; con los filtros de la lista de ventas, una búsqueda también por lo vendido, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
 | El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo pide la ventana del tique, no es herramienta del asistente (que reimprime el tique) | ver ventas | F29, F44, F45 | `sale.sale.pdf` |

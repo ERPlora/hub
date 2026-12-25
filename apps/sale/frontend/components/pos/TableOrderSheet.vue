@@ -149,7 +149,7 @@ async function decide(order: WaitingOrder, accepting: boolean): Promise<void> {
               >{{ line.picks.join(', ') }}</span>
               <span
                 v-if="line.notes"
-                class="ep-order-ticket__dish-note"
+                class="ep-order-ticket__dish-note written-lines"
               >{{ line.notes }}</span>
             </ion-label>
           </ion-item>

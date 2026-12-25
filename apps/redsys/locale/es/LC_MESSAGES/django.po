@@ -68,7 +68,10 @@ msgstr[2] "%(count)d tiques de pagos online por imprimir"
 
 #: apps.py:70
 msgid "The check is charged but its receipt did not come out: print it when the customer comes to the till."
-msgstr "La cuenta está cobrada, pero su tique no salió: imprímelo cuando el cliente pase por caja."
+msgid_plural "The checks are charged but their receipts did not come out: print them when the customers come to the till."
+msgstr[0] "La cuenta está cobrada, pero su tique no salió: imprímelo cuando el cliente pase por caja."
+msgstr[1] "Las cuentas están cobradas, pero sus tiques no salieron: imprímelos cuando los clientes pasen por caja."
+msgstr[2] "Las cuentas están cobradas, pero sus tiques no salieron: imprímelos cuando los clientes pasen por caja."
 
 #: apps.py:71 apps.py:89
 msgid "See the online payments"
@@ -88,7 +91,10 @@ msgstr[2] "%(count)d devoluciones de pagos online por resolver"
 
 #: apps.py:86
 msgid "The customer is still waiting for their money: check the refund in Redsys's portal, then retry it or mark it as returned."
-msgstr "El cliente sigue esperando su dinero: mira la devolución en el portal de Redsys y reinténtala o dala por devuelta."
+msgid_plural "The customers are still waiting for their money: check the refunds in Redsys's portal, then retry them or mark them as returned."
+msgstr[0] "El cliente sigue esperando su dinero: mira la devolución en el portal de Redsys y reinténtala o dala por devuelta."
+msgstr[1] "Los clientes siguen esperando su dinero: mira las devoluciones en el portal de Redsys y reinténtalas o dalas por devueltas."
+msgstr[2] "Los clientes siguen esperando su dinero: mira las devoluciones en el portal de Redsys y reinténtalas o dalas por devueltas."
 
 #: models.py:24
 msgctxt "redsys environment"

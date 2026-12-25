@@ -6,7 +6,7 @@
 // the business's clock. One or two rows, as the old agenda: on a phone, ‹ the day's field › and «Today», then the
 // filter and the switches; the long date only where it fits.
 import { DateField, formatTimeZone } from '@erplora/ui/components';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -179,9 +179,9 @@ function jump(value: string): void {
         <ion-segment-button
           v-for="option in VIEWS"
           :key="option.id"
+          v-native-aria="{ 'aria-label': t(`appointment.views.${option.id}`) }"
           :value="option.id"
           :data-testid="`appointment-toolbar-view-${option.id}`"
-          :aria-label="t(`appointment.views.${option.id}`)"
         >
           <HubIcon :name="option.icon" />
           <ion-label class="agenda-toolbar__view-label">
@@ -235,7 +235,7 @@ function jump(value: string): void {
   flex-basis: 100%;
   margin: 0;
   font-size: 0.85rem;
-  color: var(--ion-color-warning-shade, #8a6d00);
+  color: var(--ep-warning-text);
 }
 @media (max-width: 640px) {
   .agenda-toolbar {

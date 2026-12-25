@@ -7,9 +7,8 @@ import { appointmentRow } from '../__tests__/rows';
 import type { AppointmentStatus } from '../operations/fields';
 import { ACTIONS, allows, customerLabel, hasOpenCheck, STATUS_TONE } from './states';
 
-const NOW = new Date('2026-10-19T12:00:00+02:00');
 const row = (status: AppointmentStatus, over: Partial<AppointmentRow> = {}): AppointmentRow => appointmentRow({ status, status_label: status, ...over });
-const allowed = (item: AppointmentRow) => ACTIONS.filter((action) => allows(action, item, NOW));
+const allowed = (item: AppointmentRow) => ACTIONS.filter((action) => allows(action, item));
 
 describe('what an appointment allows', () => {
   it('in each state', () => {
@@ -21,8 +20,8 @@ describe('what an appointment allows', () => {
     expect(allowed(row('no_show'))).toEqual(['cancel', 'history', 'delete']);
   });
 
-  it('a no-show only once its time has passed', () => {
-    expect(allows('no_show', row('confirmed', { start: '2026-10-19T13:00:00+02:00' }), NOW)).toBe(false);
+  it('a no-show before its time is still offered: the server answers why not, never a grey option', () => {
+    expect(allows('no_show', row('confirmed', { start: '2999-10-19T13:00:00+02:00' }))).toBe(true);
   });
 
   it('charged is final: only its history', () => {

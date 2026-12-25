@@ -63,7 +63,7 @@ describe('QuoteSheetPage: the saved quote at its own address', () => {
     const m = await mountInvoice(QuoteSheetPage, { path: id ? `/invoice/quotes/${id}` : '/invoice/quotes/new', props: id ? { id } : {}, session });
     await m.live();
     await m.result('base.business.get', business());
-    await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+    await m.result('invoice.quote.line_defaults', { tax_rate: '21.00' });
     return m;
   }
 

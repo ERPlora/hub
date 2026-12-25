@@ -111,7 +111,8 @@ fila abre la revisión; al subir un solo documento, su revisión se abre sola.
 
 ### Revisión del gasto
 El documento a un lado y el formulario al otro (en el móvil, o en la tableta con el asistente al lado, el
-documento plegado arriba). Campos: Tipo
+documento plegado arriba). El documento se amplía y se reduce desde su barra: una foto se ve siempre con su proporción
+y, ampliada, se recorre entera. Campos: Tipo
 («Factura» o «Tique»), Proveedor (nombre y NIF), Número, Fecha, una línea por tipo de IVA (Base, Tipo y
 Cuota), Retención (tipo e importe), Total, Categoría, Pago («Pagada» o «Pendiente» y Vencimiento). Con
 líneas de IVA, el total lo calcula el programa: la suma de bases y cuotas menos la retención. Mientras el
@@ -329,7 +330,8 @@ extranjero puede no traer ninguno. El motivo de un campo se quita en cuanto se c
 pasar de «Factura» a «Tique» se quitan los del número y de las líneas de IVA, y al pasar a «Factura», el
 del total; al añadir una línea de IVA se quita «Añade al menos una línea de IVA», y al quitar una línea,
 los motivos de esa línea y de las que vienen detrás. Volver a pulsar «Confirmar» vuelve a decir lo que
-siga faltando. Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
+siga faltando. Si «Confirmar» se rechaza, lo que se cambió mientras tanto sigue en el formulario.
+Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado
@@ -356,7 +358,8 @@ Pasos:
 1. En **Gastos**, toca un gasto «Por revisar» sin propuesta: arriba sale por qué no se leyó o, si la
    lectura terminó sin leer ningún dato, «No hemos encontrado datos de una factura en este documento.» y
    «Puedes rellenarlo a mano.».
-2. Rellena el formulario mirando el documento y pulsa «Guardar» para seguir más tarde, o «Confirmar».
+2. Rellena el formulario mirando el documento y pulsa «Guardar» para seguir más tarde, o «Confirmar». Lo que se cambia
+   mientras se guarda se queda como se escribió, sin guardar hasta el siguiente «Guardar».
 Entra: el gasto «Por revisar» con su motivo, o sin ningún dato leído.
 Sale: el gasto con los datos escritos; Gastos avisa (`expense.expense.updated`), y al confirmar, lo de
 EXPENSE-F04.

@@ -143,6 +143,7 @@ test('FLOW-F09: an automation refused with two steps to fill in: the box on top 
     for (const step of ['s1', 's2']) {
       await editor.locator('[data-testid=flow-editor-add-command]').click();
       await expect(editor.locator(`[data-testid=flow-step-action-${step}]`)).toBeVisible();
+      await afterADoubleTap(page);
     }
     await refusedUntilChanged(page, 'notice-automation', {
       notice: editor.locator('[data-testid=flow-editor-error]'),

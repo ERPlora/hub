@@ -85,7 +85,8 @@ fecha y la hora; lo demás sale al abrir la fila con su flecha. Las acciones de 
 clienta («Confirmar: APT-20300305-0001 · Lucía Pérez»).
 
 Por fila: **Confirmar**, **Completar**, **No-show**, **Cancelar** y **Borrar** (Borrar solo para quien puede
-borrar). La que no aplica al estado sale en gris, no se esconde. **Cancelar** pide confirmación con un motivo
+borrar). La que no aplica al estado sale en gris, no se esconde; **No-show** se puede pulsar antes de la hora de la
+reserva y entonces dice por qué todavía no (ONLINE_BOOKING-F04). **Cancelar** pide confirmación con un motivo
 opcional; **Borrar** pide confirmación. Vacía: «Aún no hay reservas online.» (con filtros: «Ninguna reserva
 coincide con la búsqueda.»). Se refresca sola cuando cambia una cita online en la agenda.
 
@@ -213,7 +214,9 @@ tiene reservas próximas…», sin decir cuántas); el campo oculto del formular
 («No hemos podido hacer esta reserva. Inténtalo de nuevo o llama al negocio.», sin decir por qué); la comprobación
 invisible de reCAPTCHA, que no ve a una persona («No hemos podido comprobar que eres una persona. Vuelve a
 intentarlo.»; si Google no contesta, la reserva entra igual). Dos clientas que reservan a la vez la misma hora del mismo
-profesional: entra una y la otra recibe «Esa hora ya no está libre».
+profesional: entra una y la otra recibe «Esa hora ya no está libre. Elige otra.». Con ese aviso a la vista, la
+página vuelve a leer las horas libres del día: la ocupada desaparece y se queda lo que ya había escrito (nombre,
+móvil, email y nota). Tocar otra vez el mismo día en el calendario también las vuelve a leer.
 Implicados: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13,
 WEBSITE-F10
 
@@ -362,7 +365,8 @@ Pasos:
 1. Desde su enlace pulsa **Cancelar la reserva**, confirma el número y el momento de la cita y puede escribir un motivo.
 2. Pulsa de nuevo **Cancelar la reserva** en la confirmación. Se aplica la política de Citas: «Permitir que la clienta
    cancele su cita» y «Antelación mínima para cancelar». La cita queda **Cancelada**, la página dice «Esta reserva está
-   cancelada.» y no vuelve a ofrecer la acción; el historial guarda «Lo pidió la clienta».
+   cancelada.», deja de decir que está confirmada o recibida y no vuelve a ofrecer la acción; el historial guarda «Lo
+   pidió la clienta».
 Entra: el enlace de una reserva pendiente o confirmada, sin cobrar.
 Sale: `appointment.appointment.cancelled`.
 Si falla: «La cancelación online no está disponible. Ponte en contacto con el negocio.»; «Esta cita solo se

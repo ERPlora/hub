@@ -2,11 +2,13 @@
 // operations, because they open a session. A USB badge reader types like a keyboard, ten times faster than a person,
 // which is how its burst is told apart from typing.
 import { type StreamManager } from '@erplora/ui/sdk';
+import { leaveWithoutAsking } from '@erplora/ui/shell';
 
 import type { SessionIdle } from '../operations/access';
 
 import { doorRequest } from './door-request';
 import { readJsonBlock } from './embedded';
+import { followIdleLock } from './idle-lock';
 import { sessionDoorFetch } from './sign-out';
 
 // ── Entering ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -90,61 +92,6 @@ export function createBadgeReader(
   return () => {
     target.removeEventListener('keydown', onKeyDown, true);
     buffer = '';
-  };
-}
-
-// ── The idle lock ────────────────────────────────────────────────────────────────────────────────────────────────
-
-/** What counts as somebody using the till: a finger, a key, the wheel. */
-export const IDLE_ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
-
-/** Calls `onIdle` once, after `minutes` without activity on `target`; the returned function disarms it. */
-export function createIdleLock(minutes: number, onIdle: () => void, target: EventTarget = window): () => void {
-  const span = minutes * 60_000;
-  let last = Date.now();
-  let done = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const check = (): void => {
-    if (done) return;
-    const left = span - (Date.now() - last);
-    if (left > 0) {
-      timer = setTimeout(check, left);
-      return;
-    }
-    stop();
-    onIdle();
-  };
-  const activity = (): void => {
-    last = Date.now();
-  };
-  function stop(): void {
-    done = true;
-    if (timer !== undefined) clearTimeout(timer);
-    for (const type of IDLE_ACTIVITY_EVENTS) target.removeEventListener(type, activity, true);
-  }
-  for (const type of IDLE_ACTIVITY_EVENTS) target.addEventListener(type, activity, { capture: true, passive: true });
-  timer = setTimeout(check, span);
-  return stop;
-}
-
-/** The idle lock of `minutes` (none while null), armed again only when `set` brings other minutes: the same ones
- *  answered again (the live stream reconnecting) keep counting from the last touch. Once stopped, it stays so. */
-function followIdleLock(minutes: number | null, onIdle: () => void, target?: EventTarget) {
-  let current = minutes;
-  let stopped = false;
-  const arm = (value: number | null) => (value ? createIdleLock(value, onIdle, target) : () => undefined);
-  let disarm = arm(current);
-  return {
-    set(next: number | null): void {
-      if (stopped || next === current) return;
-      current = next;
-      disarm();
-      disarm = arm(next);
-    },
-    stop(): void {
-      stopped = true;
-      disarm();
-    },
   };
 }
 
@@ -248,7 +195,11 @@ interface Appearance {
  *  disarms the lock. Only a session in the hub follows the minutes: the live stream refuses a page without one. */
 export function startWayIn(doc: Document, deps: WayInDeps): () => void {
   const home = readJsonBlock<{ access?: ShellAccess; preferences?: Appearance }>('hub-home', doc);
-  const lock = followIdleLock(readAccess(doc).idle_minutes, deps.logout, deps.target);
+  const lock = followIdleLock(readAccess(doc).idle_minutes, () => {
+    // Nobody is at the till: the browser's question about something unsaved would keep the session open.
+    leaveWithoutAsking();
+    deps.logout();
+  }, { target: deps.target });
   const leave = home?.access
     ? deps.stream.subscribe('base.session.idle', {}, (event) => {
         // A read that fails keeps the minutes the till had.

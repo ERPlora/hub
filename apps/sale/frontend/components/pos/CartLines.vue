@@ -169,7 +169,7 @@ const sections = computed(() => sent.value.length > 0);
   color: var(--ion-color-primary, #0091ce);
 }
 .pos-sec--sent .pos-sec__h :deep(ion-icon) {
-  color: var(--ion-color-warning-shade, #e0ac08);
+  color: var(--ep-warning-text);
 }
 .pos-sec__body {
   padding: 0 0.4rem;

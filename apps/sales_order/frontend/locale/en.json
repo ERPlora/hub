@@ -166,6 +166,8 @@
       "payment": "Payment",
       "paid": "Paid",
       "dueOn": "Due on {date}",
+      "overdueSince": "Overdue since {date}",
+      "cancelled": "Cancelled",
       "note": "Note",
       "lines": "Order lines",
       "product": "Product",
