@@ -439,10 +439,11 @@ como «Activo» (es un cliente que ya se tenía); la etapa `customer` también s
 sin origen entra como «Importación».
 Si falla: un fichero que no se puede leer (un Excel dañado) dice que no se ha podido leer y no importa nada. Una fila
 mala se omite con su motivo y las demás se crean. Una fila con el mismo nombre,
-teléfono y email que una ficha que ya está (porque ya se importó o porque el fichero la repite) se
-omite con «Ya hay una ficha con este nombre, teléfono y email: no se vuelve a crear.»; así, volver a
-importar el mismo fichero tras un corte a mitad solo crea lo que faltaba. Basta que cambie uno de los
-tres para que se cree (una madre y su hija pueden compartir teléfono).
+teléfono, email y NIF que una ficha que ya está (porque ya se importó o porque el fichero la repite) se
+omite con «Ya hay una ficha con este nombre, teléfono y email, y sin otro NIF: no se vuelve a crear.»;
+así, volver a importar el mismo fichero tras un corte a mitad solo crea lo que faltaba. Basta que cambie uno de
+los cuatro para que se cree: una madre y su hija pueden compartir teléfono, y dos clientes que se llaman igual, sin
+teléfono ni email, son dos si su NIF es distinto. Si a la fila o a la ficha le falta el NIF, deciden los otros tres.
 Implicados: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F09 Descargar las fichas en CSV para volver a importarlas
@@ -1011,8 +1012,8 @@ o `customer.tag.updated` si estaba desactivado) y los de sus grupos y etiquetas 
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`).
 Si falla: una ficha unida a otra (CUSTOMER-F13) o con los datos personales borrados (CUSTOMER-F16) no vuelve nunca:
 su historia sigue en la otra ficha, o sus datos ya no existen («Este cliente ya no está disponible.»). Tampoco vuelve
-si el negocio ya creó otra vez a la misma persona (el mismo nombre, teléfono y email, CUSTOMER-F12): se queda la que
-hizo. Una ficha que el negocio ya no tiene en absoluto se crea de nuevo (CUSTOMER-F01), con sus grupos, etiquetas y
+si el negocio ya creó otra vez a la misma persona (el mismo nombre, teléfono y email, y sin otro NIF, CUSTOMER-F12): se
+queda la que hizo. Una ficha que el negocio ya no tiene en absoluto se crea de nuevo (CUSTOMER-F01), con sus grupos, etiquetas y
 campos propios de la copia: el grupo, la etiqueta o el campo que el negocio tiene con ese nombre es ese, sin hacer
 otro, y el que ya no tiene se vuelve a crear como estaba (CUSTOMER-F06, CUSTOMER-F04, CUSTOMER-F29). Un valor de un
 campo que el negocio desactivó, o que su campo ya no admite (ya no es una de sus opciones o ya no es de su tipo), no
@@ -1257,7 +1258,7 @@ asistente.
   activos o no, y sus valores de los campos activos, por nombre; por SQL sobre los nombres del modelo: la copia no es
   un negocio y no tiene alias), las que el negocio aún guarda eliminadas vuelven las mismas por
   `customer.customer.restore` (`queries.recovery.cards_deleted_in_business`: ni unidas a otra, ni con los datos borrados, ni
-  hechas otra vez, con `has_live_twin`, la misma regla que la importación; CUSTOMER-F33), y las que ya no tiene se
+  hechas otra vez, con `live_twin`, la misma regla que la importación; CUSTOMER-F33), y las que ya no tiene se
   vuelven a crear por `customer.customer.recover` (`queries.recovery.cards_not_in_business`), todo o nada por ficha: encadena
   `customer.customer.create`, `customer.group.create`/`update`, `customer.tag.create`/`update`,
   `customer.field.create`, `set_groups` y `set_tags`, con lo del negocio del mismo nombre (`queries.reads.named`, la misma

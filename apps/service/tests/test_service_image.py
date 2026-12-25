@@ -26,7 +26,7 @@ from PIL import Image as PILImage
 
 from apps.service import events
 from apps.service.models.catalog import Service
-from apps.service.schemas.catalog import ServiceForSaleIn, ServiceIn, ServiceListIn, ServiceOut
+from apps.service.schemas.catalog import ServiceCreateIn, ServiceForSaleIn, ServiceListIn, ServiceOut
 from apps.service.schemas.fields import ServiceRefIn
 from apps.service.schemas.service_images import (
     ServiceImageIn,
@@ -66,7 +66,7 @@ def run(name, data, role="hub_admin", language="en", scope=A):
 
 
 def service(name="Women's cut", scope=A) -> ServiceOut:
-    return run("service.service.create", ServiceIn(name=name, tax_category_key=TAX, price=2500), scope=scope)
+    return run("service.service.create", ServiceCreateIn(name=name, tax_category_key=TAX, price=2500), scope=scope)
 
 
 def set_image(image, service_id, role="hub_admin"):

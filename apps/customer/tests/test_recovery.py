@@ -99,8 +99,8 @@ def test_a_copy_without_the_apps_table_gives_nothing():
 def a_card_of_the_copy(card: Customer | None = None, **fields) -> dict:
     """A card as the copy gives it: its id and the fields compared (``card``'s, or new ones)."""
     if card is not None:
-        return {"id": card.pk, "name": card.name, "phone": card.phone, "email": card.email}
-    return {"id": uuid.uuid7(), "name": "", "phone": "", "email": ""} | fields
+        return {"id": card.pk, "name": card.name, "phone": card.phone, "email": card.email, "tax_id": card.tax_id}
+    return {"id": uuid.uuid7(), "name": "", "phone": "", "email": "", "tax_id": ""} | fields
 
 
 @HUB_DB
@@ -164,7 +164,7 @@ def test_a_card_of_the_copy_is_in_the_business_live_in_the_one_it_was_merged_int
     assert queries.recovery.card_in_business(a_card_of_the_copy(deleted)) is None
     assert queries.recovery.card_in_business(absent) is None
     # Erased (CUSTOMER-F16): never another card, not even one with the name, phone and email the copy still holds.
-    assert queries.recovery.card_in_business({"id": erased.pk, "name": live.name, "phone": live.phone, "email": live.email}) is None
+    assert queries.recovery.card_in_business(a_card_of_the_copy(live) | {"id": erased.pk}) is None
 
 
 @HUB_DB
@@ -180,6 +180,27 @@ def test_of_two_cards_made_again_alike_the_business_card_is_the_oldest():
     again = a_card_of_the_copy(name="Marta Ruiz", phone="+34600555666", email="marta@example.com")
 
     assert queries.recovery.card_in_business(again) == first.pk
+
+
+@HUB_DB
+def test_a_card_of_the_copy_with_another_tax_id_is_another_customer():
+    """The rule the import follows: a card alike but for its tax ID was not made again."""
+    unknown = Customer.objects.create(name="María García")
+    first = Customer.objects.create(name="María García", tax_id="00000001R")
+    deleted = Customer.objects.create(name="María García", tax_id="00000002W", deleted_at=timezone.now(), is_active=False)
+    same = a_card_of_the_copy(name="María García", tax_id="00000001R")
+    other = a_card_of_the_copy(name="María García", tax_id="00000003A")
+
+    # Her own tax ID before the older card without one.
+    assert queries.recovery.card_in_business(same) == first.pk
+    assert queries.recovery.card_in_business(other) == unknown.pk
+
+    unknown.delete()
+
+    assert queries.recovery.card_in_business(other) is None
+    assert queries.recovery.cards_not_in_business([same, other]) == [other]
+    of_deleted = a_card_of_the_copy(deleted)
+    assert queries.recovery.cards_deleted_in_business([of_deleted]) == [of_deleted]
 
 
 @HUB_DB

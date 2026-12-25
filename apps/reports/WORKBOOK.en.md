@@ -281,7 +281,7 @@ longer exists.".
 Involved: REPORTS-F01, REPORTS-F06
 
 ### REPORTS-F06 Save the notebook as a report
-<!-- from WORKBOOK.md sha256:6226e39acb93 -->
+<!-- from WORKBOOK.md sha256:45afca1dd22d -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -291,8 +291,8 @@ Steps:
 2. The report stays in **Reports**. Saving an open report again changes its name if it was changed and tells who saved it
    last.
 In: the name and the notebook with its blocks.
-Out: the report in **Reports**, with who saved it and when (`reports.report.updated`); everyone who may see Reports sees
-it. An unsaved notebook belongs only to whoever opened it and is discarded when that person starts another.
+Out: the report in **Reports**, with who saved it (by their name in My profile, else their Staff record's,
+else their account's) and when (`reports.report.updated`); everyone who may see Reports sees it. An unsaved notebook belongs only to whoever opened it and is discarded when that person starts another.
 If it fails: without a name, or with more than 120 characters, it is not saved and the field says so; if the notebook no
 longer exists, "This report no longer exists.".
 Involved: REPORTS-F07, REPORTS-F08

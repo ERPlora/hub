@@ -10,6 +10,7 @@ from apps.attendance import events
 from apps.attendance.models import Break, Correction, Record
 from apps.staff.models import Member
 from base.models.profile import Profile
+from base.tests.staff_named import named_only_in_staff
 
 from .conftest import HUB_DB, closed_day, ctx_for, day, outbox, run, utc
 
@@ -283,3 +284,17 @@ def test_the_open_day_of_a_terminated_record_is_closed_by_a_correction(person, c
     Member.objects.filter(pk=ana.pk).update(status=Member.Status.TERMINATED)
     corrected = correct(open_day, "2026-10-06T07:00", "2026-10-06T15:00", reason="Closed after leaving")
     assert corrected.status == "closed"
+
+
+def test_who_made_or_corrected_a_day_is_named_by_their_staff_record_when_nothing_else_does(person, clock, make_user):
+    clock("2026-10-07T09:00")
+    ana, _ = person()
+    boss = named_only_in_staff(make_user("saas:9", role="hub_manager"))
+    worked = closed_day(ana, "2026-10-06T07:00", "2026-10-06T07:05")
+    Record.objects.filter(pk=worked.pk).update(created_by=boss.person)
+    as_boss = ctx_for("hub_manager", actor=boss)
+
+    correct(worked, "2026-10-05T06:00", "2026-10-05T14:30", ctx=as_boss)
+
+    assert Correction.objects.get().created_by_name == "Irene Propietaria"
+    assert run("attendance.record.detail", {"id": str(worked.id)}, as_boss).created_by_name == "Irene Propietaria"

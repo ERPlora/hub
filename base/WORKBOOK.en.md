@@ -1386,7 +1386,7 @@ damaged, a newer version of ERPlora made it or it is larger than 20 MB) and it s
 Involved: BASE-F31
 
 ### BASE-F31 Review and load what the file brings
-<!-- from WORKBOOK.md sha256:226b5089a87e -->
+<!-- from WORKBOOK.md sha256:2994cd160776 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1421,7 +1421,9 @@ one app." and it cannot be imported; if none of its apps can be turned on here, 
 load in your business: none of its apps can be turned on here.". An app that could not be turned on (the
 plan's limit of apps, an app the plan does not include) stays off, loads nothing and the report says why;
 the rest loads. A file is not kept: if one of its apps is still being set up, its row says "It is being set up for
-this business. Upload the file again in a minute to bring its data.".
+this business. Upload the file again in a minute to bring its data.". An old backup does not say the customer's tax ID in
+their groups, tags and custom fields: if the business has several cards with that name, phone and email, what none of
+them has yet is given to none and the report says so.
 Involved: BASE-F22, INVENTORY-F01, INVENTORY-F12, INVENTORY-F26, INVENTORY-F36, VERIFACTU-F01, BASE-F32
 
 ### BASE-F32 Read the import report
@@ -4260,7 +4262,7 @@ in the Microsoft Store one, nor to whoever does not run the business.
 Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
-<!-- from WORKBOOK.md sha256:5914a4e947fe -->
+<!-- from WORKBOOK.md sha256:f0e133e38257 -->
 Status: done (the action and the restore, in its place or to a separate copy, and getting back from the separate copy
 the customers that were lost, the deleted ones as they were, the products, the services with their categories, the
 appointments, the repeating appointments, the price list prices, the modifier groups the business deleted, with their
@@ -4329,7 +4331,7 @@ Steps:
       deleted afterwards, just like the new card (hub#1356); what the business still has stays as it is, even if it took
       the card out of a group or removed a value before deleting it, and a value it already has in a field the business
       made again stays. A card whose personal data was erased (GDPR) or one merged into another never
-      comes back, and one the business has already made again (the same name, phone and email) is not repeated. With
+      comes back, and one the business has already made again (the same name, phone and email, and no different tax ID) is not repeated. With
       Products, "Product categories: 1 created; Products: 1 restored, 1 created; Product links to categories: 1
       created" (the categories, the products and the links that came back, each with its own count): first each product category the business no longer has (it deleted or lost it) comes back as a new one,
       created as the Categories screen creates it, with its name, slug, description, icon, colour, order and tax

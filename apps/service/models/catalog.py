@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
 from apps.service.models.settings import ACTOR_MAX_LENGTH
+from base.attempts import Attempted
 
 CATEGORY_CYCLE = _(
     "A category cannot hang from itself or from one of its subcategories."
@@ -90,7 +91,7 @@ class Category(UUIDModel):
         return self.name
 
 
-class Service(UUIDModel):
+class Service(Attempted, UUIDModel):
     """A service of the catalog; archived (``is_active`` off), never deleted."""
 
     class PricingType(models.TextChoices):

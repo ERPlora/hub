@@ -23,6 +23,7 @@ export interface ImportRowIn {
 export interface ImportRowOut {
   index: number;
   id: string | null;
+  already: string | null;
   errors: Record<string, string>;
   warnings: Record<string, string>;
 }

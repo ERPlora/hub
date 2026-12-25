@@ -36,6 +36,7 @@ def list_memberships(ctx: OperationContext, params: PageIn) -> dict:
             "customer": card.name,
             "phone": card.phone,
             "email": card.email,
+            "tax_id": card.tax_id,
             "groups": [group.name for group in card.groups.all()],
             "tags": [tag.name for tag in card.tags.all()],
         }

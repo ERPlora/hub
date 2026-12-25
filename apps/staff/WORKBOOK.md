@@ -555,8 +555,8 @@ Pasos:
    una ventana con su propia dirección: con **Copiar enlace** se manda a otra persona, y el atrás la cierra.
 2. Pulsa **Aprobar** o **Rechazar**: la fila pasa a **Aprobada** o **Rechazada**.
 Entra: la ausencia y las otras aprobadas de la misma persona.
-Sale: el estado nuevo y, al aprobar, quién aprobó (por su nombre de Mi perfil o, sin él, el de su cuenta, o, si
-no tiene ninguno, por lo que va antes de la @ de su correo) y cuándo (`staff.time_off.approved` o
+Sale: el estado nuevo y, al aprobar, quién aprobó (por su nombre de Mi perfil, si no el de su ficha, si no el de su cuenta o,
+sin ninguno, por lo que va antes de la @ de su correo) y cuándo (`staff.time_off.approved` o
 `staff.time_off.rejected`). **Aprobada** resta esas horas de la disponibilidad (STAFF-F16) y cuenta
 en «Ausentes hoy»; Rechazada no cambia nada. No avisa a la persona ni mira sus citas. Quien gestiona
 ausencias puede aprobar también una suya.

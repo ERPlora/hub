@@ -4,7 +4,9 @@
 // live), and a price in the business's money (BASE-F50: «20,00 zł» in Poland, a dash until it is known), as the diary
 // paints it. It is the public booking page itself when that page gives it base's public door (`PUBLIC_DOOR`: the
 // calls, the money and the customer's words); without it, the team's preview on the dev server (routes.ts; WORKBOOK
-// «Vista previa de la reserva»), through the session.
+// «Vista previa de la reserva»), through the session. A booking whose answer is lost on its way (a phone whose coverage
+// comes and goes) says it could not be confirmed, and «Book» again is the same attempt, which the server answers with
+// the booking it had made.
 import { DateField, EmptyState, InlineFeedback, missingOf, useMissingFields, useRefusal } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -15,6 +17,7 @@ import { formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
 import { formatMoney, useBusinessMoney } from '../../../appointment/frontend/lib/format';
 import { useServicePrice } from '../../../service/frontend/composables/useServicePrice';
 import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
+import { attemptAt } from '../../../../base/frontend/lib/attempt';
 import BookingResult from '../components/BookingResult.vue';
 import PublicBookingSubmit from '../components/PublicBookingSubmit.vue';
 import { useCancelByLink } from '../composables/useCancelByLink';
@@ -118,6 +121,7 @@ function pickDay(picked: string): void {
 const booking = ref(false);
 const bookError = ref<ApiError | null>(null);
 const booked = ref<BookedOut | null>(null);
+const attempt = attemptAt('booking');
 const bookedLink = computed(() => (booked.value && door ? new URL(`/p/${door.slug}/book/${booked.value.token}`, window.location.origin).href : ''));
 // What is picked or typed is told by the name the server refuses it with (`start` for the day and the time).
 const MISSING = { service_ids: 'service', start: 'time', name: 'name', phone: 'phone', email: 'email' } as const;
@@ -159,9 +163,11 @@ async function book(): Promise<void> {
       email: email.value.trim(),
       notes: notes.value.trim(),
       ...(door ? { website: website.value } : {}),
+      attempt_key: attempt.key(),
     });
+    attempt.done();
   } catch (failure) {
-    const refusal = asError(failure);
+    const refusal = attempt.lost(failure) ? new ApiError(0, 'answer_lost', t('online_booking.preview.unknown')) : asError(failure);
     // The diary refused it: her time may be somebody else's by now. Read before the notice, which then stays in sight.
     if (refusal.status === 409) await readAgain();
     bookError.value = refusal;

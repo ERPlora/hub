@@ -33,6 +33,7 @@ from base.models import Hub, HubUser, Membership
 from base.models.api_keys import ApiKey
 from base.models.sessions import SessionOwner
 from base.models.access import TrustedDevice
+from base.operations import current_business_scope
 from base.permissions import is_a_person
 from base.registry import internal_only
 from base.schemas.sessions import HubUserSyncIn, HubUserSyncOut, SessionRevokeIn, SessionRevokeOut
@@ -235,8 +236,8 @@ def _entered(device: TrustedDevice, user, now: dt.datetime) -> None:
 
 
 def _label_of(user) -> str:
-    """How a person is named in this hub: its profile's name, else its account's (``base.queries.people.person_label``)."""
-    return queries.people.person_label(user)[:150]
+    """How a person is named in this hub: ``base.queries.people.person_label``."""
+    return queries.people.person_label(user, current_business_scope())[:150]
 
 
 def _end_other_devices(slug: str, device: TrustedDevice) -> None:

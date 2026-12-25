@@ -4,7 +4,7 @@ everywhere in the Hub, a person whose account has no name is called by the Staff
 from django.db import connections
 from django.test.utils import CaptureQueriesContext
 
-from apps.sale.queries.people import person_names
+from apps.sale.queries.people import cashier_name, person_names
 from apps.sale.tests.conftest import HUB_DB
 from apps.staff.models import Member
 from base.tenancy.context import current_alias
@@ -46,3 +46,19 @@ def test_many_people_are_named_with_one_read_of_staff(make_user):
 
 def staff_reads(queries: CaptureQueriesContext) -> int:
     return sum('"staff_member"' in query["sql"] for query in queries.captured_queries)
+
+
+def test_the_cashier_of_a_receipt_is_named_by_their_staff_record_and_never_by_their_address(make_user):
+    irene = nameless(make_user, "irene")
+    nameless(make_user, "luis")
+    Member.objects.create(first_name="Irene", last_name="Propietaria", user=irene.person)
+
+    assert [cashier_name(who) for who in ("irene", "luis", "nobody", "")] == ["Irene Propietaria", "", "", ""]
+
+
+def test_what_goes_before_the_at_of_an_address_is_no_name_for_a_customer_s_paper(make_user):
+    irene = make_user("saas:7")
+    irene.first_name, irene.email = "irene+qa", "irene+qa@example.com"
+    irene.save()
+
+    assert cashier_name("saas:7") == ""
