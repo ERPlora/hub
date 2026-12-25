@@ -270,7 +270,7 @@ class ComboDishOut(AllergyInDishOut):
     group_name: str = Field(description="Its course, when it was ordered.")
     product_id: UUID = Field(description="Its product (Inventory).")
     product_name: str = Field(description="Its name.")
-    category_id: UUID | None = Field(description="Its product's first category (the kitchen's routing).")
+    category_id: UUID | None = Field(description="Its product's first category.")
     is_service: bool = Field(description="A service product never moves stock.")
     quantity: int = Field(description="Picks of it in one menu.")
     price_delta: int = Field(description="Its supplement in cents, frozen when it was ordered.", json_schema_extra={"money": True})
