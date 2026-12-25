@@ -459,6 +459,47 @@ def test_a_block_asked_in_spanish_for_the_sales_in_cash_or_by_card_reads_them_in
     assert [row["total"] for row in fn.table(1, "sales")] == ["1.50", "1.50", "1.50"]
 
 
+# How long the kitchen takes
+
+KITCHEN_TIME = """tickets = data["kitchen.ticket.list"].dropna(subset=["ready_at"])
+minutes = (tickets["ready_at"] - tickets["received_at"]).dt.total_seconds().mean() / 60
+show.figure("Average time to get a ticket out (min)", minutes, format="number")"""
+
+
+def through_the_kitchen(monkeypatch, label: str, received: dt.datetime, started: int, ready: int, served: int) -> None:
+    """A ticket made by hand in Kitchen at ``received``, started, made ready and served that many minutes after it."""
+    with monkeypatch.context() as clock:
+        clock.setattr("django.utils.timezone.now", lambda: received)
+        run("kitchen.ticket.create", {"label": label, "items": [{"name": "Burger"}]})
+        for step, minutes in (("start", started), ("ready", ready), ("serve", served)):
+            moment = received + dt.timedelta(minutes=minutes)
+            clock.setattr("django.utils.timezone.now", lambda moment=moment: moment)
+            run(f"kitchen.ticket.{step}", {"ticket": label})
+
+
+def test_the_average_time_the_kitchen_takes_to_get_a_ticket_out_is_calculated_from_its_tickets(
+    function, door, ana, monkeypatch
+):
+    """«What is the average time the kitchen takes to get the orders out?»: each ticket of Kitchen comes with when it
+    was received, started, made ready and served, so the block calculates it instead of finding no data to answer."""
+    lunch = dt.datetime(2026, 12, 5, 13, 0, tzinfo=dt.UTC)
+    through_the_kitchen(monkeypatch, "Table 1", lunch, 2, 10, 12)
+    through_the_kitchen(monkeypatch, "Table 2", lunch + dt.timedelta(minutes=5), 1, 20, 25)
+    fn = function(done({"type": "figure", "label": "Average time to get a ticket out (min)", "value": 15, "format": "number"}))
+    asked = "Average time the kitchen takes to get the orders out"
+    block = ask(notebook(), person_ctx(ana), code=KITCHEN_TIME, request=asked, key="kitchen.ticket.list")
+    assert block.result.status == "done"
+    [(event, _tenant)] = fn.calls
+    assert (event["code"], list(event["sources"])) == (KITCHEN_TIME, ["kitchen.ticket.list"])
+    tickets = fn.table(source="kitchen.ticket.list")
+    out = [dt.datetime.fromisoformat(row["ready_at"]) - dt.datetime.fromisoformat(row["received_at"]) for row in tickets]
+    assert sum(out, dt.timedelta()) / len(out) == dt.timedelta(minutes=15)
+    assert sorted(row["served_at"][11:16] for row in tickets) == ["14:12", "14:30"]
+    said = door.sent[0]["messages"][0]["content"]
+    for column in ("started_at (date and time)", "ready_at (date and time)", "served_at (date and time)"):
+        assert column in said, column
+
+
 # The data a notebook was opened with («Analyze» on a list)
 
 

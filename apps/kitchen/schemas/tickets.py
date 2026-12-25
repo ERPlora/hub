@@ -174,6 +174,9 @@ class TicketRowOut(Schema):
     )
     total: int = Field(description="Informative total in cents.", json_schema_extra={"money": True})
     received_at: dt.datetime = Field(description="When it was sent.")
+    started_at: dt.datetime | None = Field(description="When the kitchen started it.")
+    ready_at: dt.datetime | None = Field(description="When it was ready.")
+    served_at: dt.datetime | None = Field(description="When it was served.")
     order_id: UUID | None = Field(description="The check of Sales it came from.")
     saved: bool = Field(description="False for a round the kitchen has not saved yet.")
 

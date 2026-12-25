@@ -53,7 +53,8 @@ def log_row(entry: LogEntry, names: dict[str, str] | None = None) -> dict:
         },
         "description": "The kitchen's history, newest first unless sorted by when or by action: what happened (received, dish ready, served, "
         "cancelled…), on which ticket and dish, who did it and when; searching the ticket's number or the notes, "
-        "by action and by days."
+        "by action and by days. Each step has its moment and its ticket, and a dish's its name and station: from a "
+        "ticket's received to its dishes' dish ready is how long each dish or station takes."
     },
 )
 def list_log(ctx: OperationContext, params: LogListIn) -> dict:
