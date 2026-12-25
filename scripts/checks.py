@@ -8,7 +8,8 @@ commit, in a temporary worktree.
    a network or a database, on four workers when they are many: the ones that need a database are skipped
    (scripts/no_database.py), and the CI runs them.
 2. What the change touches: what differs from <since>, uncommitted and untracked files included; by default, where HEAD
-   left origin/main, or HEAD's parent on origin/main itself (the point the guardrails' exception lists compare with).
+   left origin/develop or origin/main, the nearer, or HEAD's parent on that branch itself (the point the guardrails'
+   exception lists compare with, scripts/branch_base.py).
    - ESLint on its TypeScript, JavaScript and Vue files, the typecheck when it touches any, and the Vitest tests related
      to them and to its .json files (``frontend_data``).
    - Every Vitest test that walks the folders of the repository, with any change but one to the server's own files
@@ -39,6 +40,7 @@ import sys
 from pathlib import Path
 
 from scripts.affected_tests import WholeSuite, app_graph, every_app_tests, narrowed, read_by, server_only, testpaths
+from scripts.branch_base import MAIN, merge_base
 
 #: How a Vitest test lists the files of a folder, instead of importing them one by one.
 WALKS = re.compile(r"readdirSync\(|\breaddir\(|opendir\(|globSync\(|import\.meta\.glob[<(]|\bglob\(|fast-glob|tinyglobby|globby")
@@ -60,7 +62,6 @@ NEEDED = {
     "node_modules": (Path("node_modules"), "pnpm install"),
     str(UI): (UI / "package.json", "git submodule update --init"),
 }
-BASE_REF = "origin/main"
 LENDER = "CHECKS_DEPENDENCIES_FROM"
 
 
@@ -74,7 +75,10 @@ def git(*args: str) -> str:
 def comparison_point(since: str | None) -> str:
     if since:
         return since
-    point = git("merge-base", "HEAD", BASE_REF).strip()
+    left = merge_base(Path.cwd())
+    if left.returncode != 0:
+        sys.exit(f"checks: where HEAD left origin/main could not be found: {left.stderr.strip()}")
+    point = left.stdout.strip()
     return point if point != git("rev-parse", "HEAD").strip() else git("rev-parse", "HEAD^").strip()
 
 
@@ -285,7 +289,7 @@ def repository_failed(chosen: set[str], lent: dict[str, str]) -> bool:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scripts/checks.sh", description="The checks a change passes before a push.")
     parser.add_argument("mode", choices=["fast"])
-    parser.add_argument("since", nargs="?", help=f"the commit to compare with (default: where HEAD left {BASE_REF})")
+    parser.add_argument("since", nargs="?", help=f"the commit to compare with (default: where HEAD left {MAIN})")
     args = parser.parse_args(argv)
     point = comparison_point(args.since)
     files = touched(point)
