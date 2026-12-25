@@ -15,11 +15,15 @@ class ComplianceSummaryOut(Schema):
     queued_count: int = Field(
         description="Records in the queue (pending or sent without answer)."
     )
-    rejected_count: int = Field(description="Records the AEAT rejected.")
+    rejected_count: int = Field(
+        description="Records the AEAT rejected that no newer record corrects yet."
+    )
     in_aeat_count: int = Field(
         description="Records in the AEAT (accepted, with or without errors)."
     )
-    total: int = Field(description="Every record.")
+    total: int = Field(
+        description="Every record but the ones a newer record corrects: each counts as its correction."
+    )
     environment: EnvironmentCode = Field(description="The environment now.")
 
 

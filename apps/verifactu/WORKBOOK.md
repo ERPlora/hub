@@ -989,7 +989,8 @@ Pasos:
 1. **Registros** y **Contingencia** dicen qué falta por llegar; **Eventos**, qué pasó. Las tres se ponen al día
    solas.
 2. En el **Inicio**, el panel «Pendientes VeriFactu» (encendido de serie) cuenta lo que aún no está en la AEAT
-   (pendiente, enviado sin respuesta o rechazado); desde «Personalizar panel» se añaden «Cola de contingencia» (lo
+   (pendiente, enviado sin respuesta o rechazado); un rechazado ya subsanado no cuenta, porque cuenta su subsanación:
+   una factura subsanada varias veces suma una sola. Desde «Personalizar panel» se añaden «Cola de contingencia» (lo
    que espera en la cola, con «En cola de contingencia» bajo la cifra, en naranja si espera y en rojo si ya ha
    fallado algún intento), «Registros por estado» y «Eventos AEAT recientes» (los ocho últimos, con su hora, su tipo
    y su frase). Todos se ponen al día solos y los ve quien puede consultar los registros.
