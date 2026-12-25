@@ -63,6 +63,29 @@ describe('RecipientChips', () => {
     expect(m.changes()).toHaveLength(3);
   });
 
+  it('makes one chip with its name of «Name <address>» pasted from a mail program', async () => {
+    const m = await mountChips({ modelValue: [] });
+    await m.type('Ana López <ana.lopez@gmail.com>');
+    await m.key('Enter');
+    await m.type('"Ferrer, Lucía" <lucia@cliente.example>; <pablo@x.example>,');
+    expect(m.changes()).toEqual([
+      [{ address: 'ana.lopez@gmail.com', name: 'Ana López' }],
+      [
+        { address: 'ana.lopez@gmail.com', name: 'Ana López' },
+        { address: 'lucia@cliente.example', name: 'Ferrer, Lucía' },
+        { address: 'pablo@x.example', name: '' },
+      ],
+    ]);
+    expect(words(m.find('to-chip-0').element)).toContain('Ana López');
+  });
+
+  it('waits for the end of a quoted name before a comma in it makes a chip', async () => {
+    const m = await mountChips({ modelValue: [] });
+    await m.type('"Ferrer, Lu');
+    expect(m.changes()).toEqual([]);
+    expect(m.input().value).toBe('"Ferrer, Lu');
+  });
+
   it('takes the last one off with Backspace on the empty field', async () => {
     const m = await mountChips();
     await m.key('Backspace');

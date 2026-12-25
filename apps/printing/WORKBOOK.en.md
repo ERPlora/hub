@@ -376,7 +376,7 @@ that it is on and on the same network, or add it by its address.".
 Involved: PRINTING-F03, PRINTING-F25
 
 ### PRINTING-F03 Add a printer by its address
-<!-- from WORKBOOK.md sha256:da7896639f31 -->
+<!-- from WORKBOOK.md sha256:21255af71ad7 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -385,7 +385,8 @@ Steps:
    on the network without typing its address.
 2. Type the "Name" ("Till", "Kitchen"), choose the "Connection" and type its address: the IP (or the
    network name) and the port for a network one (the IP is on the configuration sheet the printer prints
-   when you switch it on with the feed button held down); the MAC for a paired Bluetooth one; the
+   when you switch it on with the feed button (FEED) held down, let go as soon as it starts printing); the MAC for a
+   paired Bluetooth one; the
    name of the system queue for a USB one. The "System printer (A4)" carries no address: it is
    the computer's.
 3. Choose the "Paper width" and the "Role", and press "Save".
@@ -438,7 +439,7 @@ role or an inactive one is refused: "That printer does not have this role.", "Th
 Involved: PRINTING-F01, PRINTING-F06, INVENTORY-F25, PRINTING-F22
 
 ### PRINTING-F05 Do a test print
-<!-- from WORKBOOK.md sha256:51c0e2ced6a6 -->
+<!-- from WORKBOOK.md sha256:2bdffdbd9b51 -->
 Status: done
 Actor: administrator, manager
 Screen: Printers
@@ -457,9 +458,10 @@ Steps:
    needed if the image does not come out well, and its character set is chosen by looking at the paper, without
    knowing about tables: the lettered test prints, instead of the test page, one line per possible set (from A to E)
    with the "€" and the accents. "Which line shows € correctly?": the one chosen leaves the printer in text with that
-   line's set and table ("The printer prints as text with line B."); "None of them" leaves it as an image. It is asked
-   for with "Edit" on the printer's row, "Advanced" and "Print the lettered test" ("Lettered test sent to the queue
-   of Till: look at the paper."), or by asking the assistant.
+   line's set and table ("The printer prints as text with line B."); "None of them" leaves it as an image ("The
+   printer prints as an image."), also if a line had been chosen before. It is asked for with "Edit" on the printer's
+   row, "Advanced" and "Print the lettered test" ("Lettered test sent to the queue of Till: look at the paper."), or
+   by asking the assistant.
 In: the printer and, for the lettered test, that it is asked for that way.
 Out: a "Test page" job for that printer (announces: `printing.job.queued`).
 If it fails: an inactive printer is not tested: "That printer is inactive: activate it to test it.".
@@ -1106,7 +1108,7 @@ Involved: PRINTING-F03, PRINTING-F25, PRINTING-F28, EXPENSE-F02, EXPENSE-F03, CO
 HUB_APP-F36 (ERPlora/app)
 
 ### PRINTING-F28 Set up an Epson WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:5b54400862ca -->
+<!-- from WORKBOOK.md sha256:035712c51e9c -->
 Status: not done — the ERPlora app for Android and the "Set up my network printer" window set it up following Epson's
 documentation, but we have not tried it with a printer yet (ERPlora/app#153)
 Actor: administrator, manager
@@ -1118,8 +1120,8 @@ Steps:
 2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
 3. Choose "Epson WiFi" in "Brand". The option only shows if the installed app can set it up.
 4. "WiFi network" comes already filled in with the network the tablet is connected to. Type its password in "WiFi
-   password" and, in "Printer's password", the one on the sheet it printed or on the printer's label. "Set up" does not
-   turn on without both. The passwords only travel to the printer: they are not kept in the Hub or in any log. Under
+   password" and, in "Printer's password", the one on the sheet it printed or on the printer's label. Tapping
+   "Set up" marks each of these that is missing with "Fill in this field." and sets up nothing. The passwords only travel to the printer: they are not kept in the Hub or in any log. Under
    them, "Enter my printer's details" shows from the start, as in PRINTING-F27.
 5. Tap "Set up". Android asks whether the tablet connects to the printer's network: accept it. The window says
    "Connecting to the printer…".

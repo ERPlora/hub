@@ -353,7 +353,8 @@ pila propia usan el mismo script, que **nunca escribe en GitHub**: lo que sale e
 Recorre la demo de punta a punta (plan `knowledge/raw/plans/2026-10-17-demo-hubs-fase-1.md` §3, README del Hub «Demo»):
 `/demo/` del SaaS → «Try the demo» → `demo-<hex>.localhost:<puerto>` con la shell y la sesión «Demo» → crea un ítem
 → `manage.py demo_expire <slug>` (por `execFileSync`, desde este checkout y con el `DB_NAME` de la ejecución) → 410
-«This demo has ended» → su enlace → `/demo/?state=expired` del SaaS → otra demo. Pide dos cosas que el resto de
+«This demo has ended» → su enlace → `/demo/?state=expired` del SaaS, que lleva a la puerta en el idioma del navegador
+(`/en/demo/?state=expired`) → otra demo. Pide dos cosas que el resto de
 specs no piden:
 
 - **El SaaS con la puerta de la demo** (`ERPlora/saas` con `/demo/?state=expired`, en `main` desde el 2026-10-17) y
@@ -363,7 +364,7 @@ specs no piden:
 
 Y, como toda spec, el SaaS arrancado como dice la receta, también con `DEMO_SPAWN_RATELIMIT=100/h` (arriba, «Sus límites
 por dirección subidos»): cada pasada abre dos demos desde `127.0.0.1` y, con el tope de 3 por hora del SaaS, la segunda
-pasada de la hora no encuentra su demo. Cuando la puerta contesta a «Try the demo» con `/demo/?state=<resultado>` en vez
+pasada de la hora no encuentra su demo. Cuando la puerta contesta a «Try the demo» con `/en/demo/?state=<resultado>` en vez
 de abrir la demo (`throttled`, `full`, `unavailable`…), la spec cae al momento diciendo ese resultado
 (`demo-door.ts`) y, con `throttled`, esa variable.
 
