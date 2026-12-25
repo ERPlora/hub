@@ -545,7 +545,7 @@ If it fails: see steps 3 to 5; it never says "not charged" without knowing it.
 Involved: none
 
 ### SALE-F07 The POS warns of what cannot be sold today
-<!-- from WORKBOOK.md sha256:39c6e14950bc -->
+<!-- from WORKBOOK.md sha256:fe070b7060a5 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -554,7 +554,9 @@ Steps:
 1. On opening **Sell**, if there are articles without a tax category, "N items cannot be sold: their VAT
    is not set up." shows above the grid and, for whoever can fix it, "Review the catalogue", which leads
    to Inventory.
-2. Those articles show in the grid marked "VAT missing" and do not go into the check.
+2. Those articles show in the grid marked "VAT missing" and do not go into the check. With **Sell** open,
+   the mark and the notice above show as soon as Taxes deactivates the tax category of an article or a
+   service, and go as soon as it restores it, with no reload.
 3. What Inventory has marked as sold out shows in the grid and in the search greyed, with "Sold out":
    tapping it does not add it and says "«…» is sold out." with its name. Asking for it through the
    assistant does not add it either. What was already on a check before it sold out is split, merged,
@@ -572,7 +574,7 @@ If it fails: if the catalog does not load, "The catalogue could not be loaded." 
 price is still available. If VeriFactu cannot be read, there is no notice: the charge itself says why
 it does not go through. If an article sells out with **Sell** open and is tapped before the grid greys
 it, it does not go into the check and the same "«…» is sold out." shows.
-Involved: INVENTORY-F04, INVENTORY-F29, VERIFACTU-F08
+Involved: INVENTORY-F04, INVENTORY-F29, TAX-F21, VERIFACTU-F08
 
 ### SALE-F08 Charge without the cash register open
 <!-- from WORKBOOK.md sha256:521f02166301 -->

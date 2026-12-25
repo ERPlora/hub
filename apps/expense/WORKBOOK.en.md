@@ -472,7 +472,7 @@ whoever only sees the suppliers (the accountant) sees the list, without the wind
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:0dd0802681b2 -->
+<!-- from WORKBOOK.md sha256:84b72793e72a -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard
@@ -480,8 +480,10 @@ Steps:
 1. Open **Expenses** and tap the **Dashboard** tab: it shows the current month. Pick the period type (Month,
    Quarter, Half-year or Year) and move to the previous or the next one with the arrows, also to past years; or
    pick "Dates" and set the start date and the end date, for example from 1 July to 30 June for a fiscal year
-   that is not the calendar one (on choosing it, those of the period you had come up). The period stays in the
-   address: reloading or sharing the link shows the same one.
+   that is not the calendar one (on choosing it, those of the period you had come up). On changing to another
+   type, the current period of that type comes up if the one on view holds the business's today (from "Q4" to
+   "Month", the current month), and otherwise the one where the period on view starts (from "Q2" to "Month",
+   April). The period stays in the address: reloading or sharing the link shows the same one.
 2. Look at the figures, the expenses by month, the expenses by category, the suppliers you spent most on and
    the next due dates. Tap a category or a supplier to see its expenses of the period in the list, on the
    same dates.
@@ -510,7 +512,7 @@ due dates say so with their own "Retry", without touching the rest.
 Involved: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 See the period's balance on the Home
-<!-- from WORKBOOK.md sha256:c8601ff42f1b -->
+<!-- from WORKBOOK.md sha256:d7dc1bc4c59d -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Home
@@ -518,8 +520,9 @@ Steps:
 1. Open the **Home**: the balance panel gives the income, the expenses and the result of the period, with the
    same selector as the app's Dashboard (EXPENSE-F12): Month, Quarter, Half-year or Year, with arrows to the
    previous and the next one, or "Dates", with a start date and an end date.
-2. Choose another kind of period: the panel remembers it on this device and, back on the Home, opens on the
-   current period of that kind. The dates chosen with "Dates" last for that visit.
+2. Choose another kind of period: it comes up as on the Dashboard (EXPENSE-F12), the panel remembers it on this
+   device and, each time you come back to the Home, also from another screen, it opens on the current period of
+   that kind. The dates chosen with "Dates" and the period reached with the arrows last for that visit.
 3. Tap it to open the app's Dashboard (EXPENSE-F12) on the same period.
 In: the same as EXPENSE-F12, for the chosen period; if none was ever chosen, the current month.
 Out: nothing saved in the business; the device remembers the kind of period, not the period reached with the

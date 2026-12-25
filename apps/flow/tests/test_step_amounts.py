@@ -15,7 +15,6 @@ else the business's; and the ratchet looks inside every datum a path names.
 
 import datetime as dt
 import re
-from types import SimpleNamespace
 from typing import Annotated
 from uuid import uuid7
 from zoneinfo import ZoneInfo
@@ -406,6 +405,14 @@ class PriceIn(Schema):
     deposit: Cents | None = None
 
 
+def step_of(app_label: str, kind: str, output: type[Schema]) -> Operation:
+    """A step of ``app_label`` that no app registers, answering ``output``."""
+    return Operation(
+        name=f"{app_label}.sample.step", kind=kind, permission=None, input=PriceIn, output=output, expose_api=False,
+        ai=None, fn=lambda ctx, data: None,
+    )
+
+
 class PricedOut(Schema):
     price: int
     deposit: int | None
@@ -428,7 +435,7 @@ class LinkedOut(Schema):
 def test_the_net_sees_an_amount_inside_a_datum_of_a_step_but_not_inside_a_list():
     """hub#941: an amount inside an object a step leaves (``link.total``) is one a path names, so the net sees it; one
     inside a list is not, since no path names it."""
-    op = SimpleNamespace(app_label="invoice", kind="command", input=PriceIn, output=LinkedOut)
+    op = step_of("invoice", "command", LinkedOut)
     assert unmarked_amounts(op, money_names([op])) == ["link.total"]
 
 
@@ -443,14 +450,14 @@ class TreeOut(Schema):
 
 def test_a_datum_that_holds_one_of_its_own_kind_is_walked_once():
     """A datum that holds another of its own kind (a category and its parent) names its own data once, never forever."""
-    op = SimpleNamespace(app_label="inventory", kind="query", input=PriceIn, output=TreeOut)
+    op = step_of("inventory", "query", TreeOut)
     assert list(step_data(op)) == ["node", "node.name", "node.parent"]
 
 
 def test_the_net_sees_an_amount_by_its_twin_or_by_name_without_any_word():
     """A whole number whose words say nothing is still an amount when its app marks its name elsewhere (here in an
     input, also on a union's branch) or names it; a count is not, and neither is one already marked."""
-    op = SimpleNamespace(app_label="cash_register", kind="command", input=PriceIn, output=PricedOut)
+    op = step_of("cash_register", "command", PricedOut)
     assert unmarked_amounts(op, money_names([op])) == ["price", "deposit", "signed_amount", "total_cents"]
 
 

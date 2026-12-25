@@ -211,8 +211,8 @@ pantalla» — «Tu rol en este negocio no la abre.», los nombres de quien pued
 ### Ajustes · Negocio
 La segunda pestaña de las de abajo de «Ajustes» («General», «Negocio», «Impresión» y «Datos y copias»). La
 tarjeta «Tu negocio» enseña, sin campos que rellenar, «Nombre del negocio», «País», «Zona
-horaria» (con la hora que es allí), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué
-sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
+horaria» (con el nombre con que se elige en erplora.com y la hora que es allí: «Canarias (hora de Europa
+occidental) · 15:38»), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
 la tarjeta «Logo», con el logo del negocio y cómo sale en el papel, y «Datos fiscales», que abre el emisor de
 Facturación.
 
@@ -5717,8 +5717,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, `database=False`, `ai=AI(…)`, en
   `base/queries/app_help.py`; su ruta, `GET /api/help`, en `base/api_help.py`, que monta `config/api.py`) lee la parte
   del cliente del WORKBOOK del módulo con `base/workbook_help.py`, sin tocar la base de datos. Con `offset` deja fuera los
-  primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez; la
-  ventana de ayuda no lo manda. Un módulo tiene la ayuda
+  primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez, y las
+  pantallas, que llegaron en la primera página: repetidas en cada una, las de base no dejaban sitio a un flujo largo y la
+  lectura no seguía; la ventana de ayuda no lo manda. Un módulo tiene la ayuda
   lista cuando declara `help = Help(…)` (`live.meta.Help`, con un vídeo de YouTube opcional por idioma, que valida
   `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública, con los vídeos
   cortos de cada tarea, para su documentación pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpButton.vue`

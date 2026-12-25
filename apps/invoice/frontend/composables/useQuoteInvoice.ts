@@ -27,7 +27,7 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
     if (!doc.customer_id || !session.can('customer.view')) return;
     try {
       const card = await client.api.call('customer.customer.detail', { id: doc.customer_id });
-      draft.terms.startWith(recipientFrom(snapshotOf(card, locale.value)));
+      draft.terms.startWith({ ...recipientFrom(snapshotOf(card, locale.value)), name: doc.customer_name });
     } catch {
       toastError(t('invoice.quotes.convert.cardFailed'));
     }

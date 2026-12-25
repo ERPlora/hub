@@ -528,7 +528,9 @@ Pasos:
 1. Al abrir **Vender**, si hay artículos sin categoría fiscal, sale arriba de la rejilla «N artículos
    no se pueden vender: les falta el IVA.» y, a quien puede arreglarlo, «Revisar el catálogo», que
    lleva a Inventario.
-2. Esos artículos salen en la rejilla marcados «Falta el IVA» y no entran en la cuenta.
+2. Esos artículos salen en la rejilla marcados «Falta el IVA» y no entran en la cuenta. Con **Vender**
+   abierta, la marca y el aviso de arriba salen en cuanto Impuestos desactiva la categoría fiscal de un
+   artículo o de un servicio, y se van en cuanto la reactiva, sin recargar.
 3. Lo que Inventario tiene marcado como agotado sale en la rejilla y en el buscador en gris, con
    «Agotado»: tocarlo no lo añade y dice «… está agotado.» con su nombre. Pedirlo por el asistente
    tampoco lo añade. Lo que ya estaba en una cuenta antes de agotarse se divide, se junta, se
@@ -546,7 +548,7 @@ Si falla: si el catálogo no carga, «No se ha podido cargar el catálogo.» con
 libre sigue disponible. Si VeriFactu no se puede leer, no hay aviso: el propio cobro dice por qué no sale.
 Si un artículo se agota con **Vender** abierto y se toca antes de que la rejilla lo ponga en gris, no
 entra en la cuenta y sale el mismo «… está agotado.».
-Implicados: INVENTORY-F04, INVENTORY-F29, VERIFACTU-F08
+Implicados: INVENTORY-F04, INVENTORY-F29, TAX-F21, VERIFACTU-F08
 
 ### SALE-F08 Cobrar sin la caja abierta
 Estado: hecho

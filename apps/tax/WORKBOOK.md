@@ -601,12 +601,13 @@ del precio libre, un menú o una opción, y lo que todavía la tiene no se vende
 Productos y Servicios lo marcan «Sin configurar», el TPV no añade ese producto, ese servicio, una línea de esa sección
 ni esa opción, ni un menú que se cobra a ese tipo en el local (para llevar, un menú se cobra siempre por plato), y un
 pedido de venta no lleva ese producto.
-Reactivarla lo deja vender otra vez con sus reglas. Lo ya vendido y lo ya enviado a VeriFactu no cambia.
+Reactivarla lo deja vender otra vez con sus reglas. Las dos cosas llegan al momento a un TPV ya abierto, sin recargar.
+Lo ya vendido y lo ya enviado a VeriFactu no cambia.
 Si falla: una de fábrica no se desactiva («Una categoría fiscal de fábrica no se puede cambiar.»); desactivar una ya
 desactivada o reactivar una ya activa: «Esa categoría fiscal ya está desactivada.» / «Esa categoría fiscal ya está
 activa.»; reactivar sale en un aviso.
-Implicados: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F09, SALE-F35, SALES_ORDER-F02,
-SERVICE-F01
+Implicados: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F07, SALE-F09, SALE-F35,
+SALES_ORDER-F02, SERVICE-F01
 
 ## Servicios: lo que entra y lo que sale
 

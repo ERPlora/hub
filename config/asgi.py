@@ -28,11 +28,12 @@ django.setup(set_prefix=False)
 django_application = ConnectionReleasingASGIHandler()
 
 # After Django is set up: the channel imports the registry's models.
-from base import meter  # noqa: E402
+from base import meter, schema_warmup  # noqa: E402
 from base.ws_print.protocol import PATH as PRINT_PATH, print_socket  # noqa: E402
 
 # What each business does during the day is counted where its requests are served: here, never in the worker.
 meter.start()
+schema_warmup.start()
 
 #: The Hub's WebSockets, by path.
 WEBSOCKETS = {PRINT_PATH: print_socket}

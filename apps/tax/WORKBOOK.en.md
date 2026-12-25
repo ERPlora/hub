@@ -603,7 +603,7 @@ changed."); one that no longer exists, "This tax category does not exist.". Noth
 Involved: none
 
 ### TAX-F21 Deactivate and restore a custom tax category
-<!-- from WORKBOOK.md sha256:9ef5689c62b1 -->
+<!-- from WORKBOOK.md sha256:c61f9ba27da8 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Categories
@@ -620,13 +620,13 @@ rules do not change. A deactivated one is no longer offered when choosing the ta
 open-price section, a menu or an option, and whatever still has it is not sold until another one is chosen or it is
 restored: Products and Services mark it "Not configured", the till does not add that product, that service, a line of
 that section or that option, nor a menu charged at that rate on the premises (to take away, a menu is always charged per
-dish), and a sales order does not take that product. Restoring it lets it be sold again with its rules. What was already sold and already sent to VeriFactu does not
-change.
+dish), and a sales order does not take that product. Restoring it lets it be sold again with its rules. Both reach a till already open at once, with no reload. What was
+already sold and already sent to VeriFactu does not change.
 If it fails: a factory one is not deactivated ("A factory tax category cannot be changed."); deactivating one already
 deactivated or restoring one already active: "That tax category is already deactivated." / "That tax category is
 already active."; restoring shows in a notice.
-Involved: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F09, SALE-F35, SALES_ORDER-F02,
-SERVICE-F01
+Involved: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F07, SALE-F09, SALE-F35,
+SALES_ORDER-F02, SERVICE-F01
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:dc2186d804b5 -->
