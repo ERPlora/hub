@@ -73,7 +73,7 @@ const headTappable = computed(() => props.canChange && cooking.value && anyToDo.
         />
         <p
           v-if="ticket.notes"
-          class="ep-order-ticket__notes"
+          class="ep-order-ticket__notes written-lines"
         >
           {{ ticket.notes }}
         </p>
