@@ -66,6 +66,7 @@ describe('DisplayPage', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('says it is loading over grey cards, then paints the tickets being cooked with the views and their counts', async () => {
@@ -163,6 +164,29 @@ describe('DisplayPage', () => {
     s.answer(200, { ...t, priority: 'rush', print_error: 'No printer' });
     await s.more('t1', 'rush');
     expect(s.find('kitchen-display-rush-warning').text()).toContain('The urgent notice could not be printed.');
+  });
+
+  it('brings what answers a press into view each time, above the bar that would cover it', async () => {
+    const seen: (string | null)[] = [];
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+      seen.push(this.getAttribute('data-testid'));
+    });
+    const s = await setup();
+    const t = ticket('t1');
+    await s.show(board({ cooking: [t, ticket('t2')] }));
+    const aboveTheBar = (testid: string): boolean =>
+      !!(s.find(testid).element.compareDocumentPosition(s.find('kitchen-display-views').element) & Node.DOCUMENT_POSITION_FOLLOWING);
+    for (let press = 0; press < 2; press++) {
+      s.answer(200, { ...t, priority: 'normal', print_error: 'No printer' });
+      await s.more('t1', 'rush');
+      s.answer(200, { ...t, status: 'ready', print_error: 'No printer' });
+      await click(s.find('kitchen-card-t1-bump').element);
+    }
+    s.answer(409, { error: { code: 'kitchen.invalid_transition', message: 'No longer.' } });
+    await click(s.find('kitchen-card-t2-bump').element);
+    const [rushed, passed, refused] = ['kitchen-display-rush-warning', 'kitchen-display-pass-warning', 'kitchen-display-action-error'];
+    expect(seen).toEqual([rushed, passed, rushed, passed, refused]);
+    expect([rushed, passed, refused].map(aboveTheBar)).toEqual([true, true, true]);
   });
 
   it('rings for a new ticket or a rush, never for what was there when it opened', async () => {

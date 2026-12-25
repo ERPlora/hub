@@ -1,8 +1,9 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04 — «New appointment» and «Edit appointment» in Chrome at the
 // three sizes: wide in two columns (the whole screen on a phone), the length of one tap, the free times in one tab per
 // span of the professional's day, a booking at a time of the second tab and its edit. Each state of the free times the
-// server gives is captured: something still missing, none left, a day off and the free times that cannot load. The
-// edit warns of the customer's allergies, and her name closes the panel and opens her card, asking first about a change.
+// server gives is captured: something still missing, none left, a day off (with the Day it marks on «Add appointment»)
+// and the free times that cannot load. The edit warns of the customer's allergies, and her name closes the panel and
+// opens her card, asking first about a change.
 // Everything is named «E2E Panel …» and removed before and after.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -10,6 +11,7 @@ import { capture } from './captures';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
+import { THREE_SIZES } from './screen';
 import { A } from './stack';
 import { aMonday, bookFor, salonCleanUp } from './appointment-helpers';
 import { cardDeletes, pickCustomer } from './customer-helpers';
@@ -290,6 +292,21 @@ test('APPOINTMENT-F02: none left, a day off and the free times that cannot load,
     await expect(slots(page).locator('[data-testid=appointment-slots-off]')).toContainText('Pick another day or another professional.');
     await expect(form(page).locator('[data-testid=appointment-form-other-time]')).toHaveCount(0);
     await capture(page, 'APPOINTMENT-F02-off-tablet');
+
+    // «Add appointment» with no time that day marks the Day with why, on view on a low phone, and nothing goes on top.
+    await pickCustomer(page, form(page), who.customer);
+    await page.setViewportSize(THREE_SIZES[0]);
+    await form(page).locator('[data-testid=appointment-form-submit]').click();
+    const why = form(page).locator('[data-testid=appointment-form-day] .error-text');
+    await expect(why).toHaveText('That professional does not work that day. Pick another day or another professional.');
+    await expect(why).toBeInViewport();
+    await expect(form(page).locator('.ep-form-modal__error')).toHaveCount(0);
+    for (const size of THREE_SIZES) {
+      await page.setViewportSize(size);
+      await fitsItsWidth(page, `day off, pressed, at ${size.width}x${size.height}`);
+      await capture(page, `APPOINTMENT-F02-off-pressed-${size.width}x${size.height}`);
+    }
+    await page.setViewportSize(VIEWPORTS.tablet);
 
     await discardChanges(page, () => form(page).locator('[data-testid=appointment-form-cancel]').click());
     await expect(form(page)).toBeHidden();

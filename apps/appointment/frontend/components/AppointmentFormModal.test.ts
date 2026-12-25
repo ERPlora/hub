@@ -5,7 +5,7 @@
 // appointment» books it. An overlap asks first («Book anyway» / «Pick another time»); a refusal goes on top, a bad
 // field under it, and what was typed stays. «Edit appointment» sends only what changed, asks «This appointment only»
 // / «This and all following» for a series and keeps the history folded below.
-import { ConfirmDialog, FormModal } from '@erplora/ui/components';
+import { ConfirmDialog, DateField, FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
@@ -50,6 +50,38 @@ describe('AppointmentFormModal: New appointment', () => {
     s.wrapper.findComponent(FreeSlots).vm.$emit('off', false);
     await settle();
     expect(s.field('time')).not.toBeNull();
+  });
+
+  it.each([
+    ['en', 'That professional does not work that day. Pick another day or another professional.'],
+    ['es', 'Ese profesional no trabaja ese día. Elige otro día u otro profesional.'],
+  ] as const)('a day the professional does not work, with no time, marks the Day with why and books nothing (%s)', async (locale, why) => {
+    const s = await setup({}, locale);
+    await s.pickCustomer();
+    await s.addService('cut', 'Haircut');
+    await s.pickStaff('s1', 'Ana López');
+    await s.pick('day', '2026-10-19');
+    const slots = () => s.wrapper.findComponent(FreeSlots).vm;
+    slots().$emit('off', true);
+    await settle();
+    expect(await markedOnPress(s.submit())).toEqual(['day']);
+    expect(s.wrapper.getComponent(DateField).props('errorText')).toBe(why);
+    expect(s.sent().filter((call) => call.path === '/api/appointment/appointments')).toEqual([]);
+    slots().$emit('off', false);
+    await settle();
+    expect(s.wrapper.getComponent(DateField).props('errorText')).toBeFalsy();
+  });
+
+  it('a day off seen before closing does not mark the Day of the next one: with no free times asked, the Time is missing', async () => {
+    const s = await setup();
+    await s.addService('cut', 'Haircut');
+    await s.pickStaff('s1', 'Ana López');
+    s.wrapper.findComponent(FreeSlots).vm.$emit('off', true);
+    await settle();
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect(await markedOnPress(s.submit())).toEqual(['customer', 'services', 'staff', 'start']);
   });
 
   it('the foot says the time chosen, its length, the day and the professional; nothing without a time', async () => {
@@ -357,6 +389,16 @@ describe('AppointmentFormModal: Edit appointment', () => {
         body: { id: 'a1', start: '2026-10-19T11:00', notes: 'Bring photo', confirm_overlap: false },
       },
     ]);
+  });
+
+  it('booked on a day the professional no longer works, its notes are still saved: the press marks nothing', async () => {
+    const s = await setup({ appointment: BOOKED });
+    s.wrapper.findComponent(FreeSlots).vm.$emit('off', true);
+    await s.unfold('notes');
+    await ionValue(s.field('notes'), 'Bring photo', 'ionInput');
+    s.answer(200, BOOKED);
+    await click(s.submit());
+    expect(s.sent().filter((call) => call.method === 'POST').map((call) => call.body)).toEqual([{ id: 'a1', notes: 'Bring photo', confirm_overlap: false }]);
   });
 
   /** Whether the panel is still open, and the screen the router stands on. */
