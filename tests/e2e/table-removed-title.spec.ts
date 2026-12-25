@@ -10,26 +10,22 @@ import { capture } from './kitchen-helpers';
 import type { Product } from './inventory-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
-import { addToTill, cleanRoom, cleanTill, dishForTheTill, openTillCart, sendRound, shots, stamp, tillReady } from './sale-helpers';
+import { addToTill, cleanRoom, cleanSales, cleanTill, dishForTheTill, openTillCart, sendRound, shots, stamp, tillReady } from './sale-helpers';
 import { post } from './service-helpers';
 import { A } from './stack';
+import { settled } from './still';
 import { zoneWithTable } from './table-zone';
 
 const RUN = stamp();
 const TAG = 'E2E UNT';
 const CURRENT_CHECK_KEY = 'erplora.sale.pos.currentCheck';
 
-interface Room {
-  zoneId: string;
-  tableId: string;
-}
-
 let dish: Product;
 
 const heading = (page: Page): Locator => shown(page).locator('[data-testid=pos-check-title]');
 
 /** The run's table `number`, seated, with a round of its check already in the kitchen and that check on the till. */
-async function seatedWithARound(page: Page, context: BrowserContext, number: string): Promise<Room & { orderId: string }> {
+async function seatedWithARound(page: Page, context: BrowserContext, number: string): Promise<{ zoneId: string; tableId: string; orderId: string }> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/sale/pos');
   const room = await zoneWithTable(context, `${TAG} ${number}`, number);
@@ -64,11 +60,13 @@ async function cardLabels(page: Page, context: BrowserContext, orderId: string):
 test.use({ locale: 'en-US' });
 
 test.beforeAll(async ({ browser }) => {
+  cleanSales();
   cleanRoom(TAG);
   dish = await dishForTheTill(browser, 'UNT', RUN);
 });
 
 test.afterAll(() => {
+  cleanSales();
   cleanRoom(TAG);
   cleanTill();
 });
@@ -83,6 +81,7 @@ test('TABLE-F13: a check taken off its table says it no more at the till, in the
   await shots(page, 'table-removed-till', async () => {
     await openTillCart(page);
     await expect(shown(page).locator('[data-testid=pos-check-context-empty]')).toBeVisible();
+    await settled(page);
   });
 
   await page.setViewportSize({ width: 1440, height: 900 });
