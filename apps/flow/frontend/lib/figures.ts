@@ -2,7 +2,7 @@
 // «2,5» in Spanish. What is typed is read as every amount of the Hub, thousands included («1.000,50»); «1.000», which
 // reads two ways in Spanish, stays as typed and is never saved (`refuseTwoWays`). An app may bring a figure as text
 // («9.750», a stock). The server's twins are `number` (apps/flow/document.py) and `figure_text` (apps/flow/phrasing.py).
-import { decimalFieldText, decimalMark, readFigure, serverDecimal } from '@erplora/ui/components';
+import { decimalFieldText, decimalMark, readFigure, serverDecimal, serverWhole } from '@erplora/ui/components';
 
 import { partsToValue } from './document';
 
@@ -27,6 +27,13 @@ export function readValue(text: string, locale: string): unknown {
   if (read?.ok && read.value !== null) return digits(read.value) > EXACT_DIGITS ? read.value : Number(read.value);
   // Read as a number, «1.000» would be 1.
   return read?.ok === false && read.reason === 'two_ways' ? text : partsToValue([{ kind: 'text', text }]);
+}
+
+/** What a person typed where a whole number goes, in `locale`: read as every whole-number field of the Hub reads it, so
+ *  «1.000» is a thousand; what is no whole number, as `readValue` reads it. */
+export function readWhole(text: string, locale: string): unknown {
+  const read = serverWhole(text, locale);
+  return typeof read === 'number' ? read : readValue(text, locale);
 }
 
 /** A value as a person reads it: a figure with decimals in the mark of `locale`, anything else as it is. */

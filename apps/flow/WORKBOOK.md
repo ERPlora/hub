@@ -459,7 +459,10 @@ Pasos:
    consulta) se elige en una lista por sus nombres («Baja», «Media», «Alta», «Urgente»), y uno de sí o no entre
    «Sí» y «No», nunca escribiendo el valor como lo guarda la acción («true»); **Insertar un dato** pone en su lugar
    un dato de la automatización. Un día, una hora o las dos cosas («Vence» de «Crear una tarea») se eligen con el
-   calendario y la rueda de horas de los demás formularios. Un dato que es un número admite los decimales con coma o con punto («2,5» o «2.5»).
+   calendario y la rueda de horas de los demás formularios. Un dato que es un número admite los decimales con coma o con punto («2,5» o «2.5»)
+   y se lee como los importes del Hub: «1.000,50» es mil con cincuenta. En uno que es un número entero (los comensales de
+   una mesa, unos minutos), «1.000» es mil, como en los demás campos de número entero del Hub. Un dato que es un texto
+   («1.000» en el título de una tarea) se guarda tal como se escribe.
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
@@ -553,7 +556,13 @@ eligieran: «Introduce una fecha válida.»), un texto donde va una lista («Añ
 una condición vacía o una espera fuera de rango, junto al paso. Una fila de
 condición sin su «Dato» queda marcada, con lo escrito («Elige el «Dato» de esta condición.»), y un paso sin ninguna
 fila dice «Añade al menos una condición.». Lo de la espera sale debajo de
-«Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. Si «¿Qué dato?» se
+«Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. En un dato que es un
+número con decimales (las existencias de «Contar el stock de un producto», una cantidad), «1.000», que en español se
+puede leer de dos maneras, no se guarda, ni en **Hacer algo** ni en **Consultar algo**: al pulsar **Guardar** se lee
+«Revisa los datos marcados.» y, bajo el dato, «Esta cifra se puede leer de dos maneras: «1.000» tanto puede ser 1000
+como 1. Escribe una de las dos para que no haya duda.», hasta que se escribe de una sola manera («1000» o «1»), como
+en «Solo cuando…».
+Si «¿Qué dato?» se
 abre antes de que lleguen las acciones de las apps (nada más entrar en el editor), dice «Cargando…» y, en cuanto
 llegan, enseña los datos de los pasos anteriores sin cerrarla; nunca «Todavía no hay datos que insertar aquí» con un
 paso delante. Si no se pueden leer, lo dice dentro, en rojo, con **Reintentar**. Lo mismo mientras se lee el último

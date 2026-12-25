@@ -251,7 +251,7 @@ async function save(): Promise<void> {
   notice.value = '';
   const sent = doc.value;
   try {
-    refuseTwoWays(sent, phrasing.value);
+    refuseTwoWays(sent, phrasing.value, catalog.value);
     const payload = toPayload(sent);
     let flow = props.flow
       ? await update.run({ id: props.flow.id, ...payload })
