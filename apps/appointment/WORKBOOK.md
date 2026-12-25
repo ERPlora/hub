@@ -842,7 +842,8 @@ Pantalla: ninguna
 Pasos:
 1. En **Servicios** se archiva un servicio (`service.service.archived`).
 2. Nada se cancela ni se cambia (el mercado: Fresha, Phorest, TimeTap): las citas ya reservadas lo
-   conservan (nombre, precio y duración congelados) y se pueden cobrar; ya no se ofrece para reservar.
+   conservan (nombre, precio y duración congelados) y se pueden cobrar y mover, con sus horas libres al
+   editarlas; ya no se ofrece para reservar.
 3. Una serie que lo usa salta sus fechas nuevas con el motivo «Un servicio de esta serie ya no se puede
    reservar.» (`service_unavailable`) hasta que se edita con otro servicio.
 4. Antes de archivar, Servicios puede preguntar cuántas citas próximas lo usan

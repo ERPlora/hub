@@ -895,14 +895,15 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: STAFF-F06
 
 ### APPOINTMENT-F26 A service is archived with appointments or series that use it
-<!-- from WORKBOOK.md sha256:2545ec39575c -->
+<!-- from WORKBOOK.md sha256:e6a81a173942 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. In **Services** a service is archived (`service.service.archived`).
 2. Nothing is cancelled or changed (the market: Fresha, Phorest, TimeTap): the appointments already booked
-   keep it (name, price and duration frozen) and can be charged; it is no longer offered for booking.
+   keep it (name, price and duration frozen) and can be charged and moved, with their free times when
+   edited; it is no longer offered for booking.
 3. A series that uses it skips its new dates with the reason "A service of this series can no longer be
    booked." (`service_unavailable`) until it is edited with another service.
 4. Before archiving, Services can ask how many upcoming appointments use it

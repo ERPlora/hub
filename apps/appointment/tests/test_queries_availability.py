@@ -3,9 +3,11 @@
 import datetime as dt
 
 import pytest
+from live.errors import Conflict
 
 from apps.appointment.queries.availability import availability_slots
 from apps.appointment.schemas.availability import SlotsIn
+from apps.service.models.catalog import Service
 from apps.staff.models import Member
 
 from .conftest import (
@@ -318,3 +320,25 @@ def test_a_times_verdict_counts_its_real_end_the_nights_the_clock_changes(salon,
         {"start": wall(day, start), "duration_minutes": minutes, "staff": "Ana"},
     )
     assert (out.available, out.code) == (code is None, code)
+
+
+def test_moving_an_appointment_whose_service_was_archived_still_has_its_free_times(salon):
+    make_settings(slot_interval=30, allow_overlapping=False)
+    make_day(0, ("09:00", "11:00"))
+    moving = make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "09:00"))
+    other = make_appointment(salon.lucia, salon.bea, [salon.colour], at(MONDAY, "09:00"))
+    Service.objects.filter(pk=salon.cut.pk).update(is_active=False)
+    asked = {"service_ids": [str(salon.cut.id)], "staff_id": str(salon.ana.id)}
+    out = run("appointment.availability.slots", {**asked, "date": MONDAY, "exclude_id": str(moving.id)})
+    assert starts(out) == ["09:00", "09:30", "10:00", "10:30"]
+    check = {**asked, "start": wall(MONDAY, "10:00"), "exclude_id": str(moving.id)}
+    assert run("appointment.availability.check", check).available
+    # A new booking, or another appointment, is still refused the archived service.
+    for name, data in (
+        ("appointment.availability.slots", {**asked, "date": MONDAY}),
+        ("appointment.availability.slots", {**asked, "date": MONDAY, "exclude_id": str(other.id)}),
+        ("appointment.availability.check", {**check, "exclude_id": str(other.id)}),
+    ):
+        with pytest.raises(Conflict) as refused:
+            run(name, data)
+        assert refused.value.code == "appointment.service_not_bookable"
