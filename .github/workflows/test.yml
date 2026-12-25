@@ -13,7 +13,7 @@ name: test
 # python asks for the machine select names: the big self-hosted runners on a working branch and in the merge queue,
 # GitHub's machines before main and pre deploy; smoke and screens ask for GitHub's (tests/test_ci_runners.py).
 # A light run (the input light) asks only for ubuntu-latest: python runs the few shards scripts/light_tests.py chooses,
-# and smoke and screens do not run.
+# screens does not run, and smoke runs in one job the specs named after the apps whose screens the branch changes.
 
 on:
   workflow_call:
@@ -28,7 +28,8 @@ on:
       light:
         description: >-
           A run of a few minutes on the small runners, for a branch that enters develop: only the tests close to its
-          changes (scripts/light_tests.py) and no browser test. The merge queue runs everything before main.
+          changes (scripts/light_tests.py) and the browser smoke of the apps whose screens it changes. The merge queue
+          runs everything before main.
         type: boolean
         default: false
     secrets:
@@ -65,6 +66,8 @@ jobs:
       shards: ${{ inputs.light && steps.light.outputs.shards || steps.affected.outputs.shards }}
       frontend: ${{ inputs.light && steps.light.outputs.frontend || steps.affected.outputs.frontend }}
       screens: ${{ inputs.light && '[]' || steps.screens.outputs.screens }}
+      # A light run's smoke specs, space apart: none leaves the smoke out. Any other run gives none and runs them all.
+      smoke: ${{ inputs.light && steps.light.outputs.smoke || '' }}
       heavy-runner: ${{ inputs.light && '"ubuntu-latest"' || vars.BIG_RUNNERS != 'off' && (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref_name != 'main' && github.ref_name != 'pre' && vars.BRANCH_BIG_RUNNERS != 'off')) && '["self-hosted", "erplora-big"]' || '"ubuntu-24.04"' }}
     steps:
       # The whole history, origin/main and origin/develop included: the branch is compared with where it left them.
@@ -335,9 +338,10 @@ jobs:
   # specs already in. Every group is in, so the matrix runs every @smoke test, as on the Mac. In a single job the tests
   # reached the smoke's cap of 20 minutes with none of them failing: each job runs its share of the spec files
   # (Playwright's --shard) on a stack of its own.
+  # A light run's smoke is a single job with the specs select chose, and none without them.
   smoke:
     needs: [select]
-    if: ${{ !inputs.light && needs.select.outputs.frontend == 'true' }}
+    if: ${{ needs.select.outputs.frontend == 'true' && (!inputs.light || needs.select.outputs.smoke != '') }}
     # Only on GitHub's machines: its cap was measured there, and a self-hosted runner shared with other work overruns it;
     # on a big self-hosted runner, beside a run's six pytest shards, it ran 29 of its 37 tests in its 20 minutes.
     runs-on: ubuntu-24.04
@@ -346,7 +350,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(inputs.light && '[1]' || '[1, 2, 3, 4]') }}
     permissions:
       contents: read
     steps:
@@ -362,6 +366,7 @@ jobs:
         with:
           saas-read-key: ${{ secrets.SAAS_READ_KEY }}
       - name: The browser smoke
+        if: ${{ !inputs.light }}
         env:
           NIGHTLY_DIR: ${{ runner.temp }}/hub-smoke-e2e
           GH_TOKEN: ${{ github.token }}
@@ -398,6 +403,17 @@ jobs:
           --spec tests/e2e/demo.spec.ts
           --spec tests/e2e/two-tabs-live.spec.ts
           --spec tests/e2e/screens-text-fits.spec.ts
+      - name: The browser smoke of the apps whose screens the branch changes
+        if: ${{ inputs.light }}
+        env:
+          NIGHTLY_DIR: ${{ runner.temp }}/hub-smoke-e2e
+          GH_TOKEN: ${{ github.token }}
+          SPECS: ${{ needs.select.outputs.smoke }}
+        run: |
+          read -ra specs <<< "$SPECS"
+          selection=()
+          for spec in "${specs[@]}"; do selection+=(--spec "$spec"); done
+          bash .github/scripts/smoke-e2e.sh "${selection[@]}"
       # The run's log, both runservers' logs and Playwright's output (each failed test's trace and screenshot).
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -496,12 +512,12 @@ jobs:
             vitest=${{ needs.vitest.result }} scripts=${{ needs.scripts.result }} smoke=${{ needs.smoke.result }}
             screens=${{ needs.screens.result }} reports_runner=${{ needs.reports_runner.result }}
           # Only once select has passed and said the branch changes only the server's own files, no interface or nothing,
-          # and in a light run.
+          # or, in a light run, no screen of an app with smoke tests.
           SKIPPED_BY_SELECTION: >-
             ${{ format('{0} {1} {2} {3}', needs.select.outputs.frontend == 'false' && 'frontend vitest smoke' || '',
             needs.select.outputs.screens == '[]' && 'screens' || '',
             needs.select.outputs.shards == '[]' && 'python' || '',
-            inputs.light && 'smoke screens' || '') }}
+            inputs.light && needs.select.outputs.smoke == '' && 'smoke' || '') }}
         run: |
           read -ra skipped <<< "$SKIPPED_BY_SELECTION"
           failed=""

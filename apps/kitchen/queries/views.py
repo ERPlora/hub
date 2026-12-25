@@ -214,15 +214,18 @@ def check_title(ticket: Ticket, dishes: list[ItemView], own_check: UUID | None) 
     """Where a ticket on the line goes now: the title of the check that sent it (``own_check``, the one that stayed if
     it was merged), moved to another table or seated again, as long as it holds one of its dishes; otherwise the title
     of the check its dishes went to. A dish voided in the till, or on a check deleted while the round goes on, does not
-    count. A ticket served or cancelled, made by hand, of a check with no title (what the send said stays) or whose
-    dishes went to checks with different titles, none of them its own, keeps its own."""
+    count. With no title on them, as when its table was taken away, it says only the name given when it was sent. A
+    ticket served or cancelled, made by hand or whose dishes went to checks with different titles, none of them its own,
+    keeps its own."""
     if ticket.status not in IN_FLIGHT:
         return ticket.label
     standing = [dish.facts for dish in dishes if dish.facts and not dish.facts.removed_at]
     kept = [facts for facts in standing if not facts.check_deleted] or standing
     ours = [facts for facts in kept if facts.order_id == own_check] or kept
     titles = {facts.order_label for facts in ours} - {""}
-    return titles.pop() if len(titles) == 1 else ticket.label
+    if len(titles) == 1:
+        return titles.pop()
+    return ticket.said_label if ours and not titles else ticket.label
 
 
 def saved_views(tickets: Iterable[Ticket]) -> list[TicketView]:

@@ -616,14 +616,17 @@ Pantalla: Plano de sala (Servicio); también en Ventas → Vender, «Elegir mesa
 Pasos:
 1. En el plano, mantén pulsada la mesa ocupada y, en su ventana, pulsa «Quitar mesa».
 2. La mesa queda Disponible para otros; la cuenta de mesa pasa a «Aparcada», sin mesa, conservando
-   comensales, camarero y hora; la cuenta sigue abierta en Ventas (**Cuentas abiertas**).
+   comensales, camarero y hora; la cuenta sigue abierta en Ventas (**Cuentas abiertas**) y pierde el
+   título que le puso la mesa («Mesa 5»), y con él sus comandas en marcha. Un título escrito
+   por una persona («Ana — terraza») se conserva.
 3. Para seguir con ella en una mesa, **Sesiones → Volver a sentar**.
 Entra: la cuenta de mesa.
 Sale: la cuenta aparcada (avisa: `table.session.parked`) y la mesa libre si no le queda otra cuenta. Si
 luego Ventas la cobra entera o la anula, la cuenta de mesa queda «Cerrada» (sin mesa).
 Si falla: «Esa cuenta no está abierta: no existe en este negocio, o ya se ha cerrado, trasladado,
-fusionado o aparcado.».
-Implicados: TABLE-F24, SALE-F19
+fusionado o aparcado.». Si la cuenta lleva el título de la mesa, quien no puede montar cuentas en Ventas
+tampoco puede quitarle la mesa. Se hace con el grupo delante: una automatización no puede hacerlo.
+Implicados: TABLE-F24, SALE-F19, KITCHEN-F05, FLOW-F12
 
 ### TABLE-F14 Corregir los comensales de una mesa ocupada
 Estado: hecho
@@ -1183,7 +1186,8 @@ como los de cualquier app.
 
 Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`, `hub_employee`).
 Sentar, dividir y juntar piden además «Montar la cuenta» de
-Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
+Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría. También lo piden pasar de mesa, volver
+a sentar y quitar la mesa cuando cambian el título de la cuenta.
 
 ## Para quien lo mantiene
 
@@ -1288,10 +1292,10 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   la tarjeta lleva el id encontrado, así que el «sí» vale solo para él (`tests/test_assistant_said_records.py`). Junto
   al id por el que la escritura toma su registro, la tarjeta no lee ni enseña las palabras (`unless`), tampoco la zona
   dicha: el nombre de la mesa por su id ya la lleva («7 (Terraza)»).
-- **En persona** (`ai.in_person`): sentar, volver a sentar, dividir y enlazar una
-  cuenta (`table.session.open`, `.restore`, `.split` y `.link_order`). Automatizaciones no las ofrece ni
+- **En persona** (`ai.in_person`): sentar, quitar la mesa, volver a sentar, dividir y enlazar una
+  cuenta (`table.session.open`, `.park`, `.restore`, `.split` y `.link_order`). Automatizaciones no las ofrece ni
   las concede, y un paso que se hubiera colado se rechaza al correr (`flow.high_risk`, FLOW-F12): las
-  cuatro abren o retitulan la cuenta en Ventas con la sesión de quien actúa (`sale.add_sale`), y un paso
+  cinco abren o retitulan la cuenta en Ventas con la sesión de quien actúa (`sale.add_sale`), y un paso
   solo lleva el permiso de su operación, así que caían siempre con `permission_denied`. El asistente, con
   una persona delante, las hace sin pedir confirmación (`risk: normal`). Mesas sigue sin ampliar los
   permisos de nadie.

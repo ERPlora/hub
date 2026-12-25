@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Cash register → the sessions (WORKBOOK «Pantallas · Caja»; the old `erp-cashregister-dashboard`): the title
-// «Cash register» and «Open session» (while a session is open, pressing it says why; past the open one's daily
-// cut-off it opens the next, which closes that one), and the live `cash_register.session.list`
-// newest first in a server-side DataTable — Session, Opened on, Status, Opening, Expected (live while open,
+// «Cash register» and «Open session» (while a session is open it looks and is heard unavailable, and pressing
+// it says why; past the open one's daily cut-off it opens the next, which closes that one), and the live
+// `cash_register.session.list` newest first in a server-side DataTable — Session, Opened on, Status, Opening, Expected (live while open,
 // empty when a blind count hides it from this person), Counted, Difference with its sign — with search by
 // number, the filters behind the table's funnel (Session, Status and the four amounts on their columns,
 // the amounts typed in the business's money) and 50 a page. «Detail» on every row (the row opens it too) and, on
@@ -22,7 +22,7 @@ import {
   useServerTable,
 } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage, toastWarning, useSession } from '@erplora/ui/shell';
+import { AppPage, toastWarning, useSession, vNativeAria } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -204,6 +204,8 @@ function onCounted(count: { type: CountType; total: number }): void {
       </h2>
       <ion-button
         v-if="canOpen"
+        v-native-aria="{ 'aria-disabled': openBlocked ? 'true' : undefined }"
+        :class="{ 'cash-sessions__open--blocked': openBlocked }"
         data-testid="cash-register-new-session"
         @click="openTheNext"
       >
@@ -344,6 +346,9 @@ function onCounted(count: { type: CountType; total: number }): void {
 .cash-sessions__header ion-button {
   min-height: 44px;
   margin: 0;
+}
+.cash-sessions__header .cash-sessions__open--blocked {
+  opacity: 0.75;
 }
 .cash-sessions__notice {
   margin-bottom: 0.75rem;

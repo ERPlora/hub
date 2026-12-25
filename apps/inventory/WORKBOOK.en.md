@@ -483,14 +483,14 @@ gives). Without permission to change, "Yes"/"No" shows without a switch.
 Involved: SALE-F01
 
 ### INVENTORY-F04 Delete a product
-<!-- from WORKBOOK.md sha256:492a647d5619 -->
+<!-- from WORKBOOK.md sha256:3a0b099fed70 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
 Steps:
 1. In **Products**, tap "Delete" on the row.
-2. The "Delete product" window says, for example, "White coffee (CAF-01) — will be removed from the
-   catalog (soft delete; its stock movements are kept)".
+2. The "Delete product" window says, for example, "White coffee (CAF-01) — it leaves the catalog and
+   the till. Its stock movements and its sales are kept."
 3. Tap "Delete" (or "Cancel"). The row disappears.
 In: the chosen product.
 Out: the product is deleted and inactive, out of every list and of the till. Its SKU and its EAN-13
