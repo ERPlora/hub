@@ -86,7 +86,7 @@ test('CUSTOMER-F08: importing the same file again lists each row once, as skippe
     await importInto(page, 'customer-list', csv);
     await expect(report.locator('[data-testid=customer-import-summary]')).toHaveText(/^(Import: 1 row — 0 created, 1 skipped\.|Importación: 1 fila — 0 creadas, 1 omitida\.)$/);
     await expect(report.locator('[data-testid=customer-import-skipped] li')).toHaveText([
-      /^(Row 2: Name: There is already a card with this name, phone and email: it is not created again\.|Fila 2: Nombre: Ya hay una ficha con este nombre, teléfono y email: no se vuelve a crear\.)$/,
+      /^(Row 2: Name: There is already a card with this name, phone and email, and no different tax ID: it is not created again\.|Fila 2: Nombre: Ya hay una ficha con este nombre, teléfono y email, y sin otro NIF: no se vuelve a crear\.)$/,
     ]);
     await expect(report.locator('[data-testid=customer-import-warnings]')).toHaveCount(0);
     await capture(page, `customer-import-again-${vp.label}`);

@@ -101,8 +101,9 @@ def _card_of(card: dict | None, row: dict) -> dict:
     kept of her (a series keeps her name alone)."""
     if card is None:
         kept = {field.removeprefix("customer_"): row.get(field, "") for field in KEPT_OF_THE_CUSTOMER}
-        card = {"id": row["customer"]} | kept
-    return {field: card[field] for field in ("id", "name", "phone", "email")}
+        # They keep no tax ID of hers.
+        card = {"id": row["customer"], "tax_id": ""} | kept
+    return {field: card[field] for field in ("id", "name", "phone", "email", "tax_id")}
 
 
 def appointments_deleted_in_business(appointments: list[dict]) -> list[dict]:

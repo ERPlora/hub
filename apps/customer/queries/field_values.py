@@ -26,13 +26,21 @@ def list_field_values(ctx: OperationContext, params: PageIn) -> dict:
             customer_name=F("customer__name"),
             phone=F("customer__phone"),
             email=F("customer__email"),
+            tax_id=F("customer__tax_id"),
             field_name=F("field__name"),
         )
         .order_by("customer__name", "customer_id", "field__sort_order", "field__name", "id")
     )
     found = page(values, params)
     found["rows"] = [
-        {"customer": row.customer_name, "phone": row.phone, "email": row.email, "field": row.field_name, "value": row.value}
+        {
+            "customer": row.customer_name,
+            "phone": row.phone,
+            "email": row.email,
+            "tax_id": row.tax_id,
+            "field": row.field_name,
+            "value": row.value,
+        }
         for row in found["rows"]
     ]
     return found

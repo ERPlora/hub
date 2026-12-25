@@ -293,6 +293,7 @@ describe('ProductsPage: the list', () => {
     const s = await setup();
     await s.show(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No products');
+    expect(s.wrapper.findComponent(EmptyState).props('message')).toBe('Add the first one with “New product” or bring yours with “Import”.');
     await s.filter({ sku: 'zzz' });
     await s.onNewStream(page([]));
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('No product matches the search or the filters.');
