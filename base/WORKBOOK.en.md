@@ -1386,7 +1386,7 @@ damaged, a newer version of ERPlora made it or it is larger than 20 MB) and it s
 Involved: BASE-F31
 
 ### BASE-F31 Review and load what the file brings
-<!-- from WORKBOOK.md sha256:226b5089a87e -->
+<!-- from WORKBOOK.md sha256:2994cd160776 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1421,7 +1421,9 @@ one app." and it cannot be imported; if none of its apps can be turned on here, 
 load in your business: none of its apps can be turned on here.". An app that could not be turned on (the
 plan's limit of apps, an app the plan does not include) stays off, loads nothing and the report says why;
 the rest loads. A file is not kept: if one of its apps is still being set up, its row says "It is being set up for
-this business. Upload the file again in a minute to bring its data.".
+this business. Upload the file again in a minute to bring its data.". An old backup does not say the customer's tax ID in
+their groups, tags and custom fields: if the business has several cards with that name, phone and email, what none of
+them has yet is given to none and the report says so.
 Involved: BASE-F22, INVENTORY-F01, INVENTORY-F12, INVENTORY-F26, INVENTORY-F36, VERIFACTU-F01, BASE-F32
 
 ### BASE-F32 Read the import report

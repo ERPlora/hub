@@ -662,6 +662,9 @@ msgstr "Valores de los campos personalizados"
 msgid "its card is not there"
 msgstr "su ficha no está"
 
+msgid "“%(name)s” is left out: several cards share this name, phone and email, and the file does not say whose it is"
+msgstr "«%(name)s» se queda fuera: varias fichas comparten este nombre, teléfono y email, y el fichero no dice de cuál es"
+
 msgid "the custom field “%(field)s” is not there"
 msgstr "el campo personalizado «%(field)s» no está"
 

@@ -322,16 +322,21 @@ def customers_part(report: dict) -> dict:
     return next(part for part in app_report(report, "customer")["datasets"] if part["key"] == "customer.customer")
 
 
+def loaded_back_without(ctx, file: str, lost: int) -> dict:
+    """The report of loading ``file`` once the last ``lost`` cards by tax ID were deleted."""
+    rows = sorted(call(ctx, "customer.customer.list", limit=100).rows, key=lambda row: row.tax_id, reverse=True)
+    for row in rows[:lost]:
+        call(ctx, "customer.customer.delete", id=row.id)
+    return loaded_back(ctx, file)
+
+
 @pytest.mark.parametrize("lost", [1, 2], ids=["one of them", "both"])
 def test_a_backup_brings_back_two_customers_alike_but_for_their_tax_id(ctx, lost):
     two_customers_alike_but_for_their_tax_id(ctx)
     before = cards_by_tax_id(ctx)
     file = exported(ctx, ["customer"])
-    rows = sorted(call(ctx, "customer.customer.list", limit=100).rows, key=lambda row: row.tax_id, reverse=True)
-    for row in rows[:lost]:
-        call(ctx, "customer.customer.delete", id=row.id)
 
-    report = loaded_back(ctx, file)
+    report = loaded_back_without(ctx, file, lost)
 
     assert cards_by_tax_id(ctx) == before
     assert set(before) == {"00000001R", "00000002W"}
@@ -360,3 +365,43 @@ def test_a_row_the_file_repeats_is_told_and_not_counted_as_already_there(ctx):
 
     part = customers_part(report)
     assert (part["created"], part["already"], part["failed"]) == (1, 0, 1)
+
+
+def a_backup_made_before_the_tax_id_travelled(ctx) -> str:
+    bundle = blueprint.archive.read_base64(exported(ctx, ["customer"]))
+    for key in ("customer.membership", "customer.field_value"):
+        for row in bundle.data.get(key, []):
+            del row["tax_id"]
+    return base64.b64encode(blueprint.archive.write_zip(bundle)).decode()
+
+
+@pytest.mark.parametrize("lost", [0, 1, 2], ids=["none of them", "one of them", "both"])
+def test_a_backup_without_tax_ids_never_gives_one_customer_what_is_of_another(ctx, lost):
+    """What the business holds already is so; the rest is told and left out, for the file does not say whose it is."""
+    two_customers_alike_but_for_their_tax_id(ctx)
+    before = cards_by_tax_id(ctx)
+    file = a_backup_made_before_the_tax_id_travelled(ctx)
+
+    report = loaded_back_without(ctx, file, lost)
+
+    without = sorted(before, reverse=True)[:lost]
+    assert cards_by_tax_id(ctx) == {
+        tax_id: (address, [], [""]) if tax_id in without else (address, groups, values)
+        for tax_id, (address, groups, values) in before.items()
+    }
+    untold = "“María García”: “{}” is left out: several cards share this name, phone and email, and the file does not say whose it is"
+    for part, names in ((members_part(report), ["Freelancers", "VIP"]), (values_part(report), ["Shoe size"] * 2)):
+        assert (part["created"], part["already"], part["failed"]) == (0, 2 - lost, lost)
+        assert sorted(part["problems"]) == [untold.format(name) for name in names[:lost]]
+    assert report["status"] == ("partial" if lost else "complete")
+
+
+def test_a_backup_without_tax_ids_still_finds_the_only_card_of_that_name(ctx):
+    a_card_with_everything(ctx)
+    before = the_cards(ctx)
+    file = a_backup_made_before_the_tax_id_travelled(ctx)
+    no_cards(ctx)
+
+    report = loaded_back(ctx, file)
+
+    assert (the_cards(ctx), report["status"]) == (before, "complete")

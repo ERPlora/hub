@@ -1361,7 +1361,9 @@ menos una app.» y no se puede importar; si ninguna de sus apps se puede activar
 puede cargarse en tu negocio: ninguna de sus apps se puede activar aquí.». Una app que no se pudo activar (el
 tope de apps del plan, una app que el plan no incluye) se queda desactivada, no carga nada y el informe dice
 por qué; el resto se carga. Un fichero no se guarda: si una de sus apps aún se está preparando, su fila dice «Se está
-preparando para este negocio. Vuelve a subir el archivo dentro de un minuto para traer sus datos.».
+preparando para este negocio. Vuelve a subir el archivo dentro de un minuto para traer sus datos.». Una copia antigua no
+dice el NIF del cliente en sus grupos, etiquetas y campos propios: si en el negocio hay varias fichas con ese nombre,
+teléfono y email, lo que ninguna tiene ya no se le pone a ninguna y el informe lo dice.
 Implicados: BASE-F22, INVENTORY-F01, INVENTORY-F12, INVENTORY-F26, INVENTORY-F36, VERIFACTU-F01, BASE-F32
 
 ### BASE-F32 Leer el informe de la importación

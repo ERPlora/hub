@@ -23,6 +23,9 @@ VALUES = "customer.field_value.list"
 VALUE_FIELDS = ("customer", "phone", "email", "tax_id", "field", "value")
 MEMBERS = "customer.membership.list"
 CARD_MISSING = _("its card is not there")
+CARD_UNTOLD = _(
+    "“%(name)s” is left out: several cards share this name, phone and email, and the file does not say whose it is"
+)
 FIELD_MISSING = _("the custom field “%(field)s” is not there")
 #: What a card can be in: the list of them, the change that sets the card's whole selection, the ids of those it holds
 #: on its detail, and what is told of one the business does not have.
@@ -50,29 +53,39 @@ def _alike(name: str, phone: str, email: str) -> tuple[str, str, str]:
     return natural_key(name), phone.strip(), natural_key(email)
 
 
-def _card_finder(ctx: OperationContext) -> Callable[[dict], str | None]:
-    """The id of the business's live card a row speaks of, by its name, phone, email and tax ID; ``None`` without one."""
+def _card_finder(ctx: OperationContext) -> Callable[[dict], list[str]]:
+    """The ids of the business's live cards a row may speak of, by its name, phone, email and tax ID: none, one or, for
+    a row of a backup made before the tax ID travelled, every card alike."""
     cards: dict[tuple[str, str, str], list[tuple[str, str]]] = {}
     for card in pages(ctx, "customer.customer.list"):
         cards.setdefault(_alike(card.name, card.phone or "", card.email or ""), []).append((card.id, card.tax_id))
 
-    def find(row: dict) -> str | None:
+    def find(row: dict) -> list[str]:
         alike = cards.get(_alike(text_of(row, "customer"), text_of(row, "phone"), text_of(row, "email")), [])
-        return same_card(alike, text_of(row, "tax_id"))
+        if "tax_id" not in row:
+            return [card for card, _tax_id in alike]
+        card = same_card(alike, text_of(row, "tax_id"))
+        return [] if card is None else [card]
 
     return find
 
 
-def _pending(rows: list[dict], held: list[dict], card_of: Callable, part: Callable, loaded: Loaded) -> list[tuple]:
+def _pending(rows: list[dict], held: list[dict], cards_of: Callable, part: Callable, loaded: Loaded) -> list[tuple]:
     """Each card with its ``rows`` the business does not hold yet (``held``: the ones it does), those of a card it does
-    not have by the card's name; ``part`` is what a row says of its card."""
-    existing = {(card_of(row), part(row)) for row in held}
+    not have by the card's name; ``part`` is what of its card a row speaks of. A row that may be of several cards is
+    given to none: it is there already if one of them holds just that, and told if not."""
+    existing = {(card, part(row)): text_of(row, "value") for row in held for card in cards_of(row)}
     by_card: dict[tuple, list[dict]] = {}
     for row in rows:
-        card = card_of(row)
-        if card is not None and (card, part(row)) in existing:
+        cards = cards_of(row)
+        holding = [existing[card, part(row)] for card in cards if (card, part(row)) in existing]
+        if len(cards) > 1 and text_of(row, "value") not in holding:
+            name = next((text_of(row, kind) for kind in ("group", "tag", "field") if kind in row), "")
+            loaded.refuse(text_of(row, "customer"), str(CARD_UNTOLD) % {"name": name})
+        elif holding:
             loaded.already += 1
         else:
+            card = next(iter(cards), None)
             by_card.setdefault((card, "" if card else natural_key(text_of(row, "customer"))), []).append(row)
     return [(card, theirs) for (card, _name), theirs in by_card.items()]
 
