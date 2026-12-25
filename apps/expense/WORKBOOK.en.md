@@ -305,7 +305,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:bbd94fdbe3cc -->
+<!-- from WORKBOOK.md sha256:9ca23153a354 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -337,7 +337,8 @@ invoice has no VAT, use 0%.". The supplier's tax ID is not needed: the invoice o
 carry none. A field's reason goes as soon as that field is corrected; going from "Invoice" to "Receipt"
 takes away those of the number and of the VAT rows, and going to "Invoice", the total's; adding a VAT row
 takes away "Add at least one VAT line", and removing a row, the reasons of that row and of the ones after
-it. Tapping "Confirm" again says again what is still missing. If it may be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
+it. Tapping "Confirm" again says again what is still missing. If "Confirm" is refused, what was changed
+meanwhile is still in the form. If it may be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
@@ -358,7 +359,7 @@ If it fails: the same as EXPENSE-F04 and EXPENSE-F07.
 Involved: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
 
 ### EXPENSE-F06 Fill in by hand an expense that could not be read
-<!-- from WORKBOOK.md sha256:7280fb8c3e70 -->
+<!-- from WORKBOOK.md sha256:474e4956f26a -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -366,7 +367,8 @@ Steps:
 1. In **Expenses**, tap an expense "To review" with no proposal: on top it says why it was not read or,
    if the reading ended without reading any datum, "We could not find invoice data in this document." and
    "You can fill it in by hand.".
-2. Fill in the form looking at the document and tap "Save" to go on later, or "Confirm".
+2. Fill in the form looking at the document and tap "Save" to go on later, or "Confirm". What is changed
+   while it saves stays as typed, unsaved until the next "Save".
 In: the expense "To review" with its reason, or with no datum read.
 Out: the expense with the data written; Expenses announces it (`expense.expense.updated`), and on
 confirming, that of EXPENSE-F04.

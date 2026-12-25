@@ -257,6 +257,8 @@ def _refuse(request: HttpRequest, hub: Hub, refusal: registry.Refusal) -> HttpRe
         response = HttpResponse(html, status=refusal.status)
     if refusal.code in (registry.HUB_PREPARING, registry.HUB_MAINTENANCE):
         response["Retry-After"] = str(PREPARING_RETRY_AFTER_SECONDS)
+    # A refusal lasts only until the business opens again, and a browser keeps a 410 forever unless told not to.
+    add_never_cache_headers(response)
     return response
 
 

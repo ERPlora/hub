@@ -1,12 +1,13 @@
 // The page of a saved automation (`/flow/automations/:id`): follows it live and opens the editor on the
 // tab of the link; one that does not exist says so.
 import { CopyLinkButton } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import type { FlowOut } from '../operations/flows';
 import { errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
+import { fromFlow } from '../lib/document';
 import { markSaved } from '../lib/justSaved';
 import FlowEditorPage from './FlowEditorPage.vue';
 
@@ -41,13 +42,21 @@ describe('FlowEditorPage', () => {
   });
 
   it('just created, it opens saying «Saved.», once (FLOW-F09)', async () => {
-    markSaved('f1');
+    markSaved('f1', () => null);
     const s = await setup();
     await s.result('flow.flow.detail', FLOW);
     expect(s.wrapper.findComponent(FlowEditor).props('savedNow')).toBe(true);
     const again = await setup();
     await again.result('flow.flow.detail', FLOW);
     expect(again.wrapper.findComponent(FlowEditor).props('savedNow')).toBe(false);
+  });
+
+  it('just created, it opens with what was typed while it was being created, not saved yet', async () => {
+    markSaved('f1', () => ({ ...fromFlow(FLOW), name: 'Big sale of the day' }));
+    const s = await setup();
+    await s.result('flow.flow.detail', FLOW);
+    expect((s.find('flow-editor-name').element as HTMLElement & { value?: string }).value).toBe('Big sale of the day');
+    expect(unsavedOn(s.wrapper.findComponent(AppPage).element)).toBe(true);
   });
 
   it('one saved without a name is called untitled in the bar', async () => {

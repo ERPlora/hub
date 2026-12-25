@@ -91,7 +91,7 @@ test('SCHEDULE-F08, F09: the business zone, and a week that starts on Sunday', a
   await view.locator('[data-testid=schedule-settings-week-start]').click();
   await page.locator('ion-popover ion-radio', { hasText: 'Sunday' }).click();
   await expect(page.locator('ion-popover.select-popover')).toHaveCount(0);
-  await view.locator('[data-testid=schedule-settings-submit]').click();
+  await view.locator('[data-testid=schedule-settings-save]').click();
   await expect(view.locator('[data-testid=schedule-settings-saved]')).toHaveText('Saved');
   await page.screenshot({ path: shot('schedule-settings-1280') });
   await page.goto(`${A}/schedule/hours`);

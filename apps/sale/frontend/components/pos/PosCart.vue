@@ -9,7 +9,7 @@
 // check opens on offers it too (hub#1017); a send goes up (`send`, with its rush). With
 // the right to see Kitchen's tickets (`kitchenTickets`), «Orders · N» rides beside the head of what was sent
 // (KITCHEN-F19, F20). Android's Back closes the open dropdown.
-import { useSystemBack } from '@erplora/ui/shell';
+import { useSystemBack, vNativeAria } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
@@ -186,10 +186,10 @@ function park(): void {
           <ion-label>{{ t('sale.pos.kitchen.accountTab') }}</ion-label>
         </ion-segment-button>
         <ion-segment-button
+          v-native-aria="{ 'aria-label': roundLabel }"
           value="round"
           class="pos-cart__tab"
           :aria-selected="tab === 'round' ? 'true' : 'false'"
-          :aria-label="roundLabel"
           data-testid="pos-cart-tab-round"
         >
           <ion-label>{{ t('sale.pos.kitchen.roundTab') }}</ion-label>
