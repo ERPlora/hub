@@ -597,7 +597,8 @@ Pasos:
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
    …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
    puede saber porque sale de un paso que no ha corrido (por el campo del paso, como lo nombra el editor: «Qué
-   envía»), una espera y un paso sin permiso («Todavía no le has permitido …»).
+   envía», «La pregunta», «Qué le pides»), sin enseñar ese texto a medias, una espera
+   y un paso sin permiso («Todavía no le has permitido …»).
 4. En un paso **Pedírselo al asistente**, debajo de «Se lo pediría al asistente: …», cada dato fijo del paso
    con el valor que tendría, dicho como lo dice la tarjeta de «Esperan tu respuesta», leído como
    quien prueba: una ficha por su nombre («Anular una reserva › En nombre del cliente» · «Lucía Pérez»), un día
@@ -984,8 +985,9 @@ Entra: la pregunta, sus detalles, a quién, cuánto esperar y qué hacer con un 
 Sale: el paso. Al ejecutarse, la pregunta espera en «Esperan tu respuesta» (FLOW-F29) con su texto ya rellenado,
 cada dato insertado en palabras (FLOW-F11: «Sí», «2 nov 2026, 10:00»), y la ejecución se para ahí (`flow.question.asked`); el historial dice «Preguntó a los responsables; espera una
 respuesta hasta el …». Cambiar después la automatización no cambia una pregunta ya hecha. **Probar** dice
-«Preguntaría a … y esperaría hasta … horas» con la pregunta rellenada como saldrá, sin preguntar. Un sí a esta pregunta
-no abre la puerta a lo que necesita a una persona delante: los pasos de después siguen sin poder anular,
+«Preguntaría a … y esperaría hasta … horas» con la pregunta rellenada como saldrá, sin preguntar; si
+la pregunta o los detalles llevan un dato de un paso que no ha corrido, lo señala en su lugar (FLOW-F13). Un sí a esta
+pregunta no abre la puerta a lo que necesita a una persona delante: los pasos de después siguen sin poder anular,
 devolver ni borrar. Para anular una reserva o una cita cuando alguien dice que sí, pídeselo al asistente con «Que me
 lo pregunte» (FLOW-F37, F38).
 Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días, no se guarda, con el
