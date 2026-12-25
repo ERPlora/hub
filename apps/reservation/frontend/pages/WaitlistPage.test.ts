@@ -53,12 +53,22 @@ describe('WaitlistPage: whom an action is for', () => {
 
 describe('WaitlistPage', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(new Date('2026-10-15T10:00:00Z'));
   });
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('left open past midnight, writes down the next guest for the new day', async () => {
+    const s = await setup();
+    const day = () => s.wrapper.findComponent(WaitlistFormModal).props('day');
+    expect(day()).toBe('2026-10-15');
+    vi.setSystemTime(new Date('2026-10-15T21:59:30Z'));
+    vi.advanceTimersByTime(60_000);
+    await flush();
+    expect(day()).toBe('2026-10-16');
   });
 
   it("adds a guest on the business's today, not the deployment's (hub#687)", async () => {

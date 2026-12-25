@@ -33,6 +33,7 @@ const pay = code ? useTablePay(door.api, code) : undefined;
   <TableMenu
     :api="door.api"
     :money="door.money.value"
+    :time-zone="door.timeZone"
     :code="code"
   >
     <template

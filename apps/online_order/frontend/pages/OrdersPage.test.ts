@@ -54,6 +54,10 @@ beforeEach(() => confirm.mockReset());
 const setup = (options: MountOptions = {}) =>
   mountListPage<WaitingOrderOut>(OrdersPage, { testid: 'online-order-orders', op: OP }, { session: STAFF, ...options });
 
+/** What the row of the order `id` says it orders, line by line. */
+const orderLines = (s: Awaited<ReturnType<typeof setup>>, id: string) =>
+  s.wrapper.findAll(`[data-testid="online-order-orders-row"][data-id="${id}"] [data-testid="online-order-orders-line"]`).map((line) => line.text());
+
 describe('OrdersPage: the list', () => {
   it('follows the waiting orders oldest first with Where, Customer, Order, Total and Sent', async () => {
     const s = await setup();
@@ -69,15 +73,32 @@ describe('OrdersPage: the list', () => {
       ['created_at', 'Sent'],
     ]);
     const four = s.cells(0);
-    expect(four.slice(0, 3)).toEqual([
-      'Table 4 · Terrace',
-      '',
-      '2× Croquettes (Aioli) «No salt» · 1× Menu of the day (Lentils, 2× Hake)',
-    ]);
+    expect(four.slice(0, 2)).toEqual(['Table 4 · Terrace', '']);
+    expect(orderLines(s, FOUR.id)).toEqual(['2× Croquettes (Aioli) «No salt»', '1× Menu of the day (Lentils, 2× Hake)']);
     expect(four[3]).toMatch(/29[.,]50/);
     expect(four[4]).toMatch(/2026/);
-    expect(s.cells(1).slice(0, 3)).toEqual(['Table 10', '', '1× Cola']);
+    expect(s.cells(1).slice(0, 2)).toEqual(['Table 10', '']);
+    expect(orderLines(s, TEN.id)).toEqual(['1× Cola']);
     expect(s.cells(2)[0]).toBe('Deleted table');
+  });
+
+  // What was ordered is what the order is decided by: each line reads whole, one under the other, never cut with «…»
+  // into one line that a tablet gives no title to read.
+  it('says what was ordered line by line, each whole, and a delivery one ends in its charge', async () => {
+    const s = await setup();
+    await s.show([FOUR, DELIVERY]);
+    expect(orderLines(s, FOUR.id)).toEqual(['2× Croquettes (Aioli) «No salt»', '1× Menu of the day (Lentils, 2× Hake)']);
+    expect(orderLines(s, DELIVERY.id)).toEqual(['2× Croquettes', 'Delivery €2.50']);
+    expect(s.wrapper.find(`[data-id="${FOUR.id}"] [data-column=summary] .data-table__text`).exists(), 'no one-line text to cut').toBe(false);
+  });
+
+  // Where a delivery goes is decided by too: the customer's text runs onto more lines rather than end in «…».
+  it('says who ordered it ahead and where it goes whole, never cut into one line', async () => {
+    const s = await setup();
+    await s.show([DELIVERY]);
+    const customer = s.wrapper.find(`[data-id="${DELIVERY.id}"] [data-column=customer]`);
+    expect(customer.text()).toBe('Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001');
+    expect(customer.find('.data-table__text').exists(), 'no one-line text to cut').toBe(false);
   });
 
   it('without orders says so', async () => {
@@ -327,20 +348,20 @@ describe('OrdersPage: a delivery order', () => {
   it('says it is for delivery and when, who ordered it with their phone and address, and ends in its charge', async () => {
     const s = await setup();
     await s.show([DELIVERY]);
-    const [where, customer, summary, total] = s.cells(0);
+    const [where, customer, , total] = s.cells(0);
     expect(where).toMatch(/^Delivery · (12|1):30\sPM$/);
     expect(customer).toBe('Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001');
-    expect(summary).toMatch(/^2× Croquettes · Delivery €2\.50$/);
+    expect(orderLines(s, DELIVERY.id)).toEqual(['2× Croquettes', 'Delivery €2.50']);
     expect(total).toMatch(/17[.,]50/);
   });
 
   it.each([
-    { locale: 'en', summary: '2× Croquettes · Free delivery' },
-    { locale: 'es', summary: '2× Croquettes · Envío gratis' },
+    { locale: 'en', charge: 'Free delivery' },
+    { locale: 'es', charge: 'Envío gratis' },
   ] as const)('a free one says so ($locale)', async (said) => {
     const s = await setup({ locale: said.locale });
     await s.show([{ ...DELIVERY, delivery_fee: 0 }]);
-    expect(s.cells(0)[2]).toBe(said.summary);
+    expect(orderLines(s, DELIVERY.id)).toEqual(['2× Croquettes', said.charge]);
   });
 
   it('of a deleted card still says where it goes', async () => {
@@ -405,8 +426,8 @@ describe('OrdersPage: a delivery order', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show([DELIVERY]);
-    const [where, , summary] = s.cells(0);
+    const [where] = s.cells(0);
     expect(where).toMatch(/^A domicilio · 1[23]:30$/);
-    expect(summary).toMatch(/^2× Croquettes · Envío 2,50\s€$/);
+    expect(orderLines(s, DELIVERY.id)).toEqual(['2× Croquettes', expect.stringMatching(/^Envío 2,50\s€$/)]);
   });
 });

@@ -10,7 +10,6 @@ import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ion
 import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { bringMarkedIntoView } from '../../../../base/frontend/lib/marked-in-view';
 import { openPublicDoor } from '../../../../base/frontend/lib/public-door';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../base/frontend/lib/print';
@@ -78,7 +77,7 @@ const toIssue = useMissingFields(
   refused,
   () => t('invoice.public.fillIn'),
 );
-const { fieldErrors: refusedFields, showsError, changed, sayItAllAgain } = useRefusal(toIssue.refusal);
+const { fieldErrors: refusedFields, showsError, changed, sayItAllAgain } = useRefusal(toIssue.refusal, { inView: form });
 const fieldErrors = computed(() => toIssue.stillMissing(refusedFields.value));
 
 async function load(): Promise<void> {
@@ -95,10 +94,7 @@ async function load(): Promise<void> {
 
 async function issue(): Promise<void> {
   if (!ticket.value || invoice.value || issuing.value) return;
-  if (toIssue.stops()) {
-    sayItAllAgain();
-    return bringMarkedIntoView(form.value);
-  }
+  if (toIssue.stops()) return sayItAllAgain();
   issuing.value = true;
   issueFailure.value = null;
   try {

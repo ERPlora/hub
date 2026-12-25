@@ -6,6 +6,7 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { itKeepsWhatIsTypedWhileSaving } from '../../../../../base/frontend/__tests__/typed-while-saving';
 import { BYE, click, errorFrame, flush, ionValue, mountSale, taxSettings } from '../../__tests__/mount-sale';
 import type { SettingsOut } from '../../operations/settings';
 import { settings } from '../pos/__tests__/fixtures';
@@ -106,17 +107,20 @@ describe('SettingsForm: saving', () => {
     expect([s.control('allow_transfer').checked, s.control('max_discount_percent').value, s.save().disabled]).toEqual([true, '20', true]);
   });
 
-  it('what is written while a save is on its way is kept, not swept away by its answer', async () => {
+  itKeepsWhatIsTypedWhileSaving(async () => {
     const s = await setup();
     await s.show(SETTINGS);
-    let answer!: (response: Response) => void;
-    s.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
     await s.toggle('allow_transfer', true);
-    await click(s.save());
-    await s.type('receipt_footer', 'Thanks!');
-    answer(Response.json({ ...SETTINGS, allow_transfer: true }));
-    await flush();
-    expect([s.control('allow_transfer').checked, s.control('receipt_footer').value, s.save().disabled]).toEqual([true, 'Thanks!', false]);
+    const saved = { ...SETTINGS, allow_transfer: true };
+    return {
+      ...s,
+      answer: saved,
+      save: () => click(s.save()),
+      type: () => s.type('receipt_footer', 'Thanks!'),
+      live: () => s.show(saved, 2),
+      shown: () => [s.control('allow_transfer').checked, s.control('receipt_footer').value, s.save().disabled],
+      typed: [true, 'Thanks!', false],
+    };
   });
 
   it('what is being written survives a change made elsewhere', async () => {

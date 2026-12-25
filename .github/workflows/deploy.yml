@@ -3,6 +3,8 @@ name: deploy
 # Push to main -> test (test.yml) and, side by side, build the hub image (tag = commit SHA) into
 # prod's ECR repository; once both pass, publish the release hub-vYYYY.MM.DD.N and deploy it to prod
 # (scripts/ecs_deploy.py; ERPlora/aws README, "Contrato").
+# The tests do not run again when the merge queue passed them on this very commit (queue-verdict.sh): a promotion enters
+# pre, and later main, through a queue, and its battery runs once in each.
 # Push to pre -> the same into pre's own ECR repository (erplora/hub-pre), deployed to pre, the team's
 # pre-production (hub-pre and worker-pre, hubs.pre.erplora.com), waking it up if its evening stop had
 # put it to sleep. No release: releases are prod's.
@@ -55,8 +57,29 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  queue:
     if: inputs.release == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the merge queue's runs and their jobs
+    outputs:
+      passed: ${{ steps.verdict.outputs.passed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Whether the merge queue passed the battery on this commit
+        id: verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/queue-verdict.sh
+
+  # It also runs when queue failed: only a verdict skips it.
+  test:
+    needs: [queue]
+    if: ${{ !cancelled() && inputs.release == '' && needs.queue.outputs.passed != 'true' }}
     uses: ./.github/workflows/test.yml
     secrets:
       SAAS_READ_KEY: ${{ secrets.SAAS_READ_KEY }}
@@ -187,9 +210,9 @@ jobs:
           fi
 
   deploy:
-    needs: [test, build]
-    # A redeploy (release given) skips test and build on purpose.
-    if: ${{ !cancelled() && ((needs.test.result == 'success' && needs.build.result == 'success') || (inputs.release != '' && needs.test.result == 'skipped' && needs.build.result == 'skipped')) }}
+    needs: [queue, test, build]
+    # A redeploy (release given) skips test and build on purpose, and a verdict of the merge queue only test.
+    if: ${{ !cancelled() && (((needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.queue.outputs.passed == 'true')) && needs.build.result == 'success') || (inputs.release != '' && needs.test.result == 'skipped' && needs.build.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:

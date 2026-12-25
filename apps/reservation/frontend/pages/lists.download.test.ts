@@ -6,6 +6,7 @@ import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { flush, mountReservation, page } from '../__tests__/mount-reservation';
 import { dayOut, settingsOut } from '../__tests__/rows';
 import ReservationsPage from './ReservationsPage.vue';
@@ -51,6 +52,12 @@ describe('ReservationsPage: the query of the list', () => {
     s.table().vm.$emit('update:search', ' ana ');
     await flush();
     expect(listQueryOf(s.wrapper)).toEqual({ operation: 'reservation.reservation.list', params: { search: 'ana', sort: 'starts_at' } });
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual([]);
+  });
+
+  it('says the day of the book, picked above the table', async () => {
+    const s = await setup(ReservationsPage, '/reservation/reservations', 'reservation.reservation.list');
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Date: Oct 15, 2026']);
   });
 });
 

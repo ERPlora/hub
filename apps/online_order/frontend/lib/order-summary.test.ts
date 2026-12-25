@@ -2,7 +2,7 @@
 // note, as the staff's list of orders and the customer's own orders both say it.
 import { describe, expect, it } from 'vitest';
 
-import { orderSummary } from './order-summary';
+import { orderLines, orderSummary } from './order-summary';
 
 describe('orderSummary', () => {
   it('says each line with how many, what goes with it and its note', () => {
@@ -22,5 +22,16 @@ describe('orderSummary', () => {
     expect(orderSummary([{ name: 'Prawns', quantity: '0.750', unit: 'kg', picks: [], notes: '' }], 'es')).toBe(
       '0,75 kg Prawns',
     );
+  });
+});
+
+describe('orderLines', () => {
+  it('says each line on its own, as the staff reads an order to decide it', () => {
+    expect(
+      orderLines([
+        { name: 'Croquettes', quantity: '2.000', unit: 'ud', picks: ['Aioli'], notes: 'No salt' },
+        { name: 'Prawns', quantity: '0.750', unit: 'kg', picks: [], notes: '' },
+      ], 'es'),
+    ).toEqual(['2× Croquettes (Aioli) «No salt»', '0,75 kg Prawns']);
   });
 });

@@ -267,11 +267,12 @@ def check_disable(ctx: OperationContext, data: AppRefIn) -> dict:
 
 
 def app_limit(hub: Hub | None) -> int | None:
-    """The plan's limit of apps the business chooses (``plan.max_apps`` of its last photo); ``None``: no limit (none
-    on a demo, which has no plan, nor on a host without its row)."""
+    """The plan's limit of apps the business chooses (``plan.max_apps`` of its last photo) among those Apps lists;
+    ``None``: no limit (none on a demo, which has no plan, nor on a host without its row, nor a cap those apps never
+    reach, as erplora.com says it)."""
     if hub is None or hub.is_demo:
         return None
-    return activation.plan_limit(hub.state)
+    return activation.plan_limit(hub.state, len(home.shown_modules.shown_modules()))
 
 
 def app_activations(host: str) -> dict[str, activation.Activation]:

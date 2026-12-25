@@ -1,0 +1,2 @@
+/* Safari on an iPhone enlarges the text of a page laid out wider than the screen, as the A4 its frame shrinks. */
+@media screen { html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } }

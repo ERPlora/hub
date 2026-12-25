@@ -67,6 +67,26 @@ msgstr "Nuevo pedido"
 msgid "Orders"
 msgstr "Pedidos"
 
+#: apps.py
+msgctxt "sales order payment"
+msgid "Due"
+msgstr "Pendiente de cobro"
+
+#: apps.py
+msgctxt "sales order payment"
+msgid "Overdue"
+msgstr "Vencida"
+
+#: apps.py
+msgctxt "sales order payment"
+msgid "Paid"
+msgstr "Cobrada"
+
+#: apps.py
+msgctxt "sales order payment"
+msgid "Cancelled"
+msgstr "Cancelada"
+
 #: models.py:22
 msgctxt "sales order status"
 msgid "Pending delivery"
@@ -318,3 +338,21 @@ msgstr "Ese cliente no está en este negocio."
 #: services/orders.py:29
 msgid "The delivery cannot be before today."
 msgstr "La entrega no puede ser antes de hoy."
+
+#: services/delivery.py
+#, python-format
+msgid ""
+"This order was already delivered with invoice %(number)s, as it was before "
+"your latest changes. Open it in Orders: invoicing again makes another order."
+msgstr ""
+"Este pedido ya se entregó con la factura %(number)s, tal como estaba antes de "
+"tus últimos cambios. Ábrelo en Pedidos: si vuelves a facturar, saldrá otro "
+"pedido."
+
+#: models.py
+msgid "attempt key"
+msgstr "clave del intento"
+
+#: models.py
+msgid "attempt content"
+msgstr "contenido del intento"

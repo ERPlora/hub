@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { VueWrapper } from '@vue/test-utils';
 
 import { setThemeScale, themeScale } from '@erplora/ui/shell';
 
 import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
+import { ionValue } from '../__tests__/mount-in-shell';
+import { itKeepsWhatIsTypedWhileSaving } from '../__tests__/typed-while-saving';
 import { onSessionChanged } from '../lib/access';
 import type { Profile } from '../operations/profile';
 import ProfilePage from './ProfilePage.vue';
@@ -20,6 +23,7 @@ const PROFILE: Profile = {
   palette: '',
   role: 'Owner',
   has_pin: true,
+  current_pin_length: 4,
   pin_length: 4,
 };
 
@@ -103,6 +107,22 @@ describe('ProfilePage — who I am', () => {
     expect(wrapper.get('[data-testid="profile-saved"]').text()).toBe('Profile saved');
   });
 
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await profile();
+    await s.type('profile-first-name', 'Ana María');
+    const saved = { ...PROFILE, first_name: 'Ana María' };
+    const value = (testid: string) => (s.wrapper.get(`[data-testid="${testid}"]`).element as HTMLInputElement).value;
+    return {
+      ...s,
+      answer: saved,
+      save: () => s.wrapper.get('[data-testid="profile-save"]').trigger('click'),
+      type: () => s.type('profile-last-name', 'Gil Prado'),
+      live: () => s.result(s.call, 'base.profile.get', saved, 2),
+      shown: () => [value('profile-first-name'), value('profile-last-name'), s.wrapper.find('[data-testid="profile-saved"]').exists()],
+      typed: ['Ana María', 'Gil Prado', false],
+    };
+  });
+
   it('a saved name tells the shell its session changed, so the side menu takes it without a reload', async () => {
     const changed = vi.fn();
     const stop = onSessionChanged(changed);
@@ -165,7 +185,7 @@ describe('ProfilePage — preferences', () => {
       const select = wrapper.get('[data-testid="profile-language"]');
       select.element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'es' } }));
       await flush();
-      expect(calls('/api/me/preferences')).toEqual([{ language: 'es', theme_mode: '', palette: '' }]);
+      expect(calls('/api/me/preferences')).toEqual([{ language: 'es' }]);
       expect(wrapper.vm.$i18n.locale).toBe('es');
       expect(changed).toHaveBeenCalledOnce();
     } finally {
@@ -189,10 +209,75 @@ describe('ProfilePage — preferences', () => {
     await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
     await flush();
     expect(calls('/api/me/preferences')).toEqual([
-      { language: '', theme_mode: 'dark', palette: '' },
-      { language: '', theme_mode: 'dark', palette: 'forest' },
+      { theme_mode: 'dark' },
+      { palette: 'forest' },
     ]);
     expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('dark', 'forest');
+  });
+
+  describe('a preference that is not saved', () => {
+    const refuse: Answer = (url, body) =>
+      url.startsWith('/api/me/preferences')
+        ? Response.json({ error: { code: 'unexpected', message: 'The server is not answering.' } }, { status: 500 })
+        : ok(url, body);
+    const shownValue = (element: Element) => (element as HTMLElement & { value: string }).value;
+    /** The mode its buttons say is the chosen one. */
+    const pressedMode = (wrapper: VueWrapper) =>
+      wrapper.findAll('[data-testid="profile-mode"] button[aria-pressed="true"]').map((button) => button.attributes('data-testid'));
+    const chooseMode = async (wrapper: VueWrapper, mode: string) => {
+      await wrapper.get(`[data-testid="profile-mode-${mode}"]`).trigger('click');
+      await flush();
+    };
+
+    it('«profile-language» goes back to the saved choice and nothing is applied', async () => {
+      const { wrapper } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light' }, refuse);
+      shell.applyUserThemePreferences.mockClear();
+      await ionValue(wrapper.get('[data-testid="profile-language"]').element, 'es');
+      expect(shownValue(wrapper.get('[data-testid="profile-language"]').element)).toBe('en');
+      expect(wrapper.vm.$i18n.locale).toBe('en');
+      expect(shell.applyUserThemePreferences).not.toHaveBeenCalled();
+    });
+
+    it('«profile-mode» goes back to the saved choice and nothing is applied', async () => {
+      const { wrapper } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light' }, refuse);
+      shell.applyUserThemePreferences.mockClear();
+      await chooseMode(wrapper, 'dark');
+      expect(pressedMode(wrapper)).toEqual(['profile-mode-light']);
+      expect(shell.applyUserThemePreferences).not.toHaveBeenCalled();
+    });
+
+    it('the palette’s mark stays on the saved one', async () => {
+      const { wrapper } = await profile({ ...PROFILE, palette: 'ocean' }, refuse);
+      await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
+      await flush();
+      expect(wrapper.get('[data-testid="profile-palette-forest"]').attributes('aria-checked')).toBe('false');
+      expect(wrapper.get('[data-testid="profile-palette-ocean"]').attributes('aria-checked')).toBe('true');
+    });
+
+    it('says the preferences were not saved, with the reason under it, until something else is chosen', async () => {
+      const { wrapper } = await profile(PROFILE, refuse, 'es');
+      await chooseMode(wrapper, 'dark');
+      const error = wrapper.get('[data-testid="profile-prefs-error"]');
+      expect(error.get('.heading').text()).toBe('No se pudieron guardar tus preferencias');
+      expect(error.text()).toContain('The server is not answering.');
+      expect(error.get('.box').attributes('role'), 'a screen reader says it at once').toBe('alert');
+      await ionValue(wrapper.get('[data-testid="profile-scale"]').element, 80);
+      expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(false);
+    });
+
+    it('of two changes in a row, the refused one goes back and says so, and the other one stays', async () => {
+      const { wrapper, calls } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light', palette: 'ocean' }, (url, body) =>
+        (body && 'theme_mode' in body ? refuse : ok)(url, body),
+      );
+      await wrapper.get('[data-testid="profile-mode-dark"]').trigger('click');
+      await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
+      await flush();
+      expect(calls('/api/me/preferences')).toEqual([{ theme_mode: 'dark' }, { palette: 'forest' }]);
+      expect(pressedMode(wrapper)).toEqual(['profile-mode-light']);
+      expect(wrapper.get('[data-testid="profile-palette-forest"]').attributes('aria-checked')).toBe('true');
+      expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('light', 'forest');
+      expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(true);
+    });
   });
 
   it('the interface size goes from 60 % to 120 % and says it is kept on this device', async () => {
@@ -231,7 +316,7 @@ describe('ProfilePage — preferences', () => {
     const { wrapper, calls } = await profile({ ...PROFILE, theme_mode: 'dark', palette: 'forest' });
     await wrapper.get('[data-testid="profile-appearance-business"]').trigger('click');
     await flush();
-    expect(calls('/api/me/preferences')).toEqual([{ language: '', theme_mode: '', palette: '' }]);
+    expect(calls('/api/me/preferences')).toEqual([{ theme_mode: '', palette: '' }]);
     expect(shell.resetUserThemePreferences).toHaveBeenCalled();
     expect(themeScale.value).toBe(120);
   });
@@ -253,6 +338,12 @@ describe('ProfilePage — my PIN', () => {
     await flush();
     expect(calls('/api/me/pin')).toEqual([{ pin: '9071', current: '4826' }]);
     expect(wrapper.get('[data-testid="profile-pin-saved"]').text()).toBe('PIN updated');
+  });
+
+  it('the current PIN takes the digits it has, also after the business changed the length a new one needs', async () => {
+    const { wrapper } = await profile({ ...PROFILE, current_pin_length: 6, pin_length: 4 });
+    const most = (testid: string) => (wrapper.get(`[data-testid="${testid}"]`).element as HTMLElement & { maxlength?: number }).maxlength;
+    expect([most('profile-pin-current'), most('profile-pin-new'), most('profile-pin-repeat')]).toEqual([6, 4, 4]);
   });
 
   it('without one: «Set PIN», no current PIN asked', async () => {

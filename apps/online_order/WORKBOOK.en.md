@@ -122,7 +122,7 @@ sheet's too, and a notice names the printer ("Sent to Till.") or says they wait 
 now. The ✕ closes the window. The QR is drawn inside the card: it asks nothing more of the internet.
 
 #### Table page (the customer, with no session)
-<!-- from WORKBOOK.md sha256:0b375781bf54 -->
+<!-- from WORKBOOK.md sha256:d641f431a245 -->
 The one the customer sees on their phone when they scan their table's QR: the business's menu, with the table they are
 at above it. From here they build their order and send it to the restaurant.
 
@@ -145,7 +145,7 @@ orders in within its opening hours and it is closed now, the top says "Orders ar
 "Ask the staff.", and in the order **Send order** stays off with the same notice. The amounts are the menu's; the
 restaurant prices the order again when it arrives. Once sent, the order shows at the top, under **Your orders**: each
 order that phone has sent, the newest first, with what it asks for ("2× Croquettes (Aioli) · 1× Menu of the day
-(Lentils, Hake)"), its total, the time and its status: **Pending** ("The restaurant will confirm it shortly."),
+(Lentils, Hake)"), its total, the restaurant's time and its status: **Pending** ("The restaurant will confirm it shortly."),
 **Accepted** ("It is on the table's check and on its way to the kitchen."), **Rejected** ("The restaurant did not
 accept it. Ask the staff for help.") or **Cancelled** ("You cancelled it."). A **Pending** one has **Cancel order**
 (the cross icon), which asks first ("Cancel this order?", with **Cancel order** and **Keep it**); once cancelled, what
@@ -164,7 +164,7 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:65615110cb86 -->
+<!-- from WORKBOOK.md sha256:146b7f379f20 -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which counts the
 pickup and delivery orders (not the tables' orders) and leads here while any is left. List: Where ("Table 4 ·
 Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
@@ -173,10 +173,12 @@ sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
 "Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
 (ONLINE_ORDER-F17); nothing for a table's), Order (each line with
-its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)", and that of
-a product by weight with its unit, "0.5 kg Prawns"; for delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
-Sent (the time); on a narrow screen, what does not fit shows when the row is opened (who ordered goes first, then the
-total and then "Sent", rather than cutting the time of an order ahead in "Where"). Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
+its quantity, what goes with it and its note, one under the other: "2× Croquettes (Aioli)" and, under it, "1× Menu of
+the day (Lentils, Hake)", and that of a product by weight with its unit, "0.5 kg Prawns"; for delivery it ends in the
+delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and Sent (the time). The order
+and the customer read whole before deciding, without hovering or touching anything: what does not fit on one line goes
+on in the one below, never cut with "…". On a narrow screen, what does not fit shows when the row is opened (who
+ordered goes first, then the total and then "Sent", rather than cutting the time of an order ahead in "Where"). Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
 for confirmation ("Reject the order of table 4?"; that of a deleted table, "Reject the order of a deleted table?";
 that of a pickup order, "Reject Ana García's pickup order?", or "Reject the pickup order of a deleted customer?", and
 that of a delivery order, "Reject Ana García's delivery order?", or "Reject the delivery order of a deleted
@@ -344,7 +346,7 @@ the tab ("You do not have permission" through the API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09, BASE-F141
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:ecb79fda1e74 -->
+<!-- from WORKBOOK.md sha256:dda681aeb7de -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -364,11 +366,12 @@ In: the menu (Inventory and, if they are on, Modifiers and Menus), the table (Ta
 Out: nothing; it only reads. The page shows no costs, stock, taxes or anything about the staff.
 If it fails: a QR that no longer works (regenerated, or of a deleted table) shows "This QR is no longer active" with
 "Ask the staff for help.", and nothing of the business; with no dishes on sale, "No dishes on the menu yet"; if the
-menu does not load, "The menu could not be loaded." with "Retry".
+menu does not load, "The menu could not be loaded." with "Retry"; a dish removed while the customer was looking at the
+menu says "This dish is no longer on the menu." when tapped, and leaves it.
 Involved: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:ad5f09105ce4 -->
+<!-- from WORKBOOK.md sha256:c6dcccf9e2c0 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -379,7 +382,8 @@ Steps:
    the quantity in its unit, as at the till (0.5 kg), and **Add** says what that quantity costs.
 2. Taps **View order**: checks each line and the total, changes how many or takes one out. The phone's Back, with a
    dish, the order or the check open, closes only that sheet: they stay on the menu and their order is not lost.
-3. Taps **Send order**: the order is saved at the restaurant and shows under **Your orders**. If the table has an open
+3. Taps **Send order**: the order is saved at the restaurant, the page says "Order sent", in sight wherever the customer
+   is on the menu, and the order shows below it, under **Your orders**. If the table has an open
    check, or the business accepts orders automatically, it goes into it; if not, it waits to be accepted, with the
    table «Occupied» meanwhile.
 In: the menu (Inventory and, when they are on, Modifiers and Menus) and the table (Tables).
@@ -387,9 +391,11 @@ Out: the table's order, each dish with its modifiers and each set menu with its 
 the menu's price, and its notice. A set menu is priced with the same rule the till uses when adding it, so what is sent
 can be accepted. A product by weight goes with its quantity in its unit and costs what its line would charge at the till (the
 price for that quantity, rounded once to the cent); once accepted, it goes into the check and the kitchen ticket so.
-If it fails: nothing is saved and the order stays on the phone to be sent again. A dish or a set menu no longer on the
+If it fails: nothing is saved, the order stays on the phone to be sent again and the reason is in sight. A dish's shows
+under its line of the order and goes when that line changes, and the menu is brought up to date. A dish or a set menu no longer on the
 menu (sold out, hidden or removed while ordering: "This is no longer on the menu: take it out of your order and send it
-again."); a modifier group (also that of a dish of the set menu) or a course of the set menu without what it asks, or
+again."); a modifier or a dish of the set menu no longer offered ("“Oat milk” is no longer offered with this dish: take it
+out of your order and add it again."); a modifier group (also that of a dish of the set menu) or a course of the set menu without what it asks, or
 a dish of the set menu sold out (Modifiers' or Menus' reason); too many orders in a row from the same table or in the business ("Too many orders in a
 row. Try again in a few minutes or ask the staff for help."); a QR that no longer works ("This QR is no longer
 active"); outside the opening hours, if the business only lets orders in within them ("Orders are not being taken
@@ -398,7 +404,7 @@ that does not fit the step of its unit is not saved ("The quantity does not fit 
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10, SALE-F42
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:173eed2a0dab -->
+<!-- from WORKBOOK.md sha256:539d097a5185 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders; Sales › Sell, "Choose table"
@@ -426,17 +432,18 @@ Out: the table's check with its lines and the ticket, or the rejected order, wit
 notice.
 If it fails: nothing changes, the order keeps waiting and the notice says why. Another employee already decided it, or
 the customer cancelled it ("This order has already been decided."); Tables or Sales do not let it in (the table is out of service or was deleted,
-a dish is no longer sold: their reason), and then it is rejected; whoever may not accept orders or open a table's check
+a dish is no longer sold: their reason, with the dish; one of its modifiers is no longer offered: "“Oat milk” is no
+longer offered with “Coffee”."), and then it is rejected; whoever may not accept orders or open a table's check
 ("You do not have permission").
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, ONLINE_ORDER-F19, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F19, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 The customer sees whether their order was accepted and their table's check
-<!-- from WORKBOOK.md sha256:59cfaae40065 -->
+<!-- from WORKBOOK.md sha256:b85d2a39e75a -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
 Steps:
-1. After sending their order, the table's page shows it at the top, under **Your orders**, with what it asks for, its
+1. After sending their order, the table's page goes up to "Order sent" and shows it below, under **Your orders**, with what it asks for, its
    total, the time and its status: **Pending** while the restaurant decides it; **Accepted** if the table had an open
    check, if the business accepts orders automatically or when an employee accepts it; **Rejected** if an employee
    rejects it, with "Ask the staff for help."; **Cancelled** if the customer cancelled it themselves.
@@ -509,7 +516,7 @@ If it fails: does not apply; the order itself sets it.
 Involved: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
-<!-- from WORKBOOK.md sha256:b875fea4cab7 -->
+<!-- from WORKBOOK.md sha256:9cea51f447d5 -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -519,8 +526,8 @@ Steps:
 2. Builds their order as at a table: dishes and set menus with their modifiers, how many and a note for the kitchen.
 3. Taps **View order**, checks the lines and the total, and writes their **Name**, their **Phone** and the **Pickup
    time**, today and on the business's clock.
-4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; on the
-   page it shows under **Your orders** as **Pending**.
+4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; the page
+   says "Order sent", in sight, and shows it under **Your orders** as **Pending**.
 In: the menu (as at a table), today's hours (Schedules) and Customers: the customer is looked up by their phone (the
 one with the same name, if several share it) and, if not found, their card is created with the source "Website".
 Out: the order, each dish and set menu at the menu's price, with the customer's card and the pickup time, pending in
@@ -529,7 +536,7 @@ If it fails: nothing is saved and the order stays on the phone to be sent again.
 missing (the field says so); the phone is not a valid number (Customers' reason); the time has already passed ("That
 time has already passed: pick a later one."); the business is closed at that time according to Schedules ("There is no
 pickup at that time: pick a time within today's opening hours."); too many orders in a row from the same phone or in
-the business ("Too many orders in a row…"); a dish or a set menu no longer on the menu; the business turned orders
+the business ("Too many orders in a row…"); a dish, a set menu or a modifier no longer offered (under its line, as at a table); the business turned orders
 ahead for pickup off while ordering ("This business is not taking pickup orders right now"); no connection.
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F12, ONLINE_ORDER-F14,
 SCHEDULE-F10, CUSTOMER-F01

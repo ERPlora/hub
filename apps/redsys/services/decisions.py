@@ -16,7 +16,7 @@ from apps.redsys.queries.listing import found
 from apps.redsys.schemas.listing import DecidedOut, PaymentRefIn
 from apps.redsys.services.charges import authorised
 from base.models.access import ACTOR_MAX_LENGTH
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 DECIDED = _("This payment is already decided.")
 
@@ -26,7 +26,7 @@ def _undecided(ctx: OperationContext, data: PaymentRefIn) -> Payment:
     payment = found(data.id, lock=True)
     if payment.status != Payment.Status.UNCONFIRMED:
         raise Conflict(str(DECIDED), code="redsys.payment_decided")
-    payment.decided_by, payment.decided_at = actor_name(ctx.actor)[:ACTOR_MAX_LENGTH], timezone.now()
+    payment.decided_by, payment.decided_at = acting_name(ctx)[:ACTOR_MAX_LENGTH], timezone.now()
     payment.save(update_fields=["decided_by", "decided_at"])
     return payment
 

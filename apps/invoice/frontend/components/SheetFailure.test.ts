@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
@@ -24,6 +24,15 @@ describe('SheetFailure', () => {
     expect(text).toContain('The server is busy. Your changes are still on the sheet.');
     await m.find('quote-sheet-retry').trigger('click');
     expect(m.wrapper.emitted('retry')).toHaveLength(1);
+  });
+
+  it('comes into view at each try, also when it stops for the same reason', async () => {
+    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    const m = await setup({ message: 'Fix what is marked.', retry: false });
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledTimes(1));
+    await m.wrapper.setProps({ failure: { message: 'Fix what is marked.', retry: false } });
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledTimes(2));
+    seen.mockRestore();
   });
 
   it('does not repeat its heading when the server said nothing else', async () => {

@@ -23,7 +23,6 @@ import { untilStill } from './still';
 import { actionBell, actionPanel, bellSays, bellTotal, closeActionCenter, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
 import { stamp, VIEWPORTS } from './inventory-helpers';
 import { ensureIssuer, parkIssuer, unparkIssuer } from './invoice-helpers';
-import { toastSaying } from './toast-helpers';
 
 const KEY = 'FIX-INVOICE-SETUP-HOOKS';
 /** The captures of Invoices and Series while nothing can be invoiced. */
@@ -143,7 +142,7 @@ test('INVOICE-F21: «Los datos de tu negocio» is the ⛔ while there is no issu
     await expect(form.locator('[data-testid=invoice-issuer-missing]')).toBeVisible();
     for (const [hook, value] of Object.entries(ISSUER)) await form.locator(`[data-testid=invoice-issuer-${hook}] input`).fill(value);
     await form.locator('[data-testid=invoice-issuer-save]').click();
-    await expect(toastSaying(page, 'Emisor guardado.')).toBeVisible();
+    await expect(form.locator('[data-testid=invoice-issuer-saved]')).toHaveText('Emisor guardado.');
     // «Todavía no puedes facturar» leaves the bell with it.
     await bellSays(page, total - 1);
 

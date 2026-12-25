@@ -48,7 +48,7 @@ const accounts = computed(() => accountList.value?.rows);
 const { accountId, view, search, order, filters, windows, filtered, unread, query, data, status, error, refresh: retry } = useInboxList(() => accounts.value);
 const filtering = useInboxFilters(() => accountId.value, () => accounts.value ?? []);
 watch(filtering.query, (now) => (filters.value = now), { immediate: true });
-const { chips, fields: filterFields } = filtering;
+const { chips, fields: filterFields, screenFilters } = filtering;
 
 const blocked = computed(() => blockingError(error.value ?? accountsError.value));
 const noAccounts = computed(() => accounts.value?.length === 0);
@@ -72,7 +72,7 @@ const composeKey = computed(() => {
   if (open?.kind !== 'compose') return '';
   return open.id ? (keptAs.get(open.id) ?? open.id) : `new-${newOnes}`;
 });
-const opened = useTemplateRef<{ flush: () => Promise<boolean> }>('opened');
+const opened = useTemplateRef<{ flush: () => Promise<boolean>; showWritten: () => Promise<void> }>('opened');
 /** What is open: the new email only for whoever may answer. */
 const pane = computed(() => (panes.pane.value?.kind === 'compose' && !session.can('email_inbox.reply') ? null : panes.pane.value));
 const connecting = ref(false);
@@ -95,7 +95,7 @@ watch(
 async function leaveThen(step: () => Promise<void>): Promise<void> {
   if (sending.value) return;
   if (!(await (opened.value?.flush() ?? true))) holding.value = true;
-  if (!(await mayLeave())) return;
+  if (!(await mayLeave())) return opened.value?.showWritten();
   holding.value = false;
   await step();
 }
@@ -217,6 +217,7 @@ function kept(draft: DraftOut): void {
           :zone="zone"
           :filters="filtering.filters.value"
           :filter-fields="filterFields"
+          :screen-filters="screenFilters"
           :current="pane?.kind === 'conversation' ? pane.id : null"
           @open="openConversation"
           @compose="compose()"

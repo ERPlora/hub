@@ -6,6 +6,7 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { click, errorFrame, flush, ionToggle, ionValue, mountCash } from '../__tests__/mount-cash-register';
 import SettingsCard from './SettingsCard.vue';
 
@@ -39,6 +40,22 @@ describe('SettingsCard', () => {
     expect(prop(s.field('require_blind_count'), 'checked')).toBe(false);
     expect(prop(s.field('auto_close_time'), 'value')).toBe('04:00');
     expect(s.field('auto_close_time')?.querySelectorAll('ion-select-option')).toHaveLength(24);
+  });
+
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await setup();
+    await s.result(OP, FACTORY);
+    await ionToggle(s.field('require_blind_count'), true);
+    const saved = { ...FACTORY, require_blind_count: true, updated_at: '2026-10-14T10:00:00Z' };
+    return {
+      ...s,
+      answer: saved,
+      save: () => click(s.inDoc('cash-register-settings-save')),
+      type: () => ionToggle(s.field('allow_negative_balance'), true),
+      live: () => s.result(OP, saved, {}, 2),
+      shown: () => [prop(s.field('require_blind_count'), 'checked'), prop(s.field('allow_negative_balance'), 'checked')],
+      typed: [true, true],
+    };
   });
 
   it('settings never saved can be saved as they come: the business keeps the factory values («Your cash drawer»)', async () => {

@@ -115,7 +115,7 @@ async function mountMenu({ menu, options, locale, code, slots }: MenuSetup) {
     : TableMenu;
   const mounted = await mountInShell(
     component,
-    { props: { api: { call } as unknown as ApiClient, money: MONEY, code: code ?? undefined }, locale, session: VISITOR },
+    { props: { api: { call } as unknown as ApiClient, money: MONEY, timeZone: 'Europe/Madrid', code: code ?? undefined }, locale, session: VISITOR },
     { path: code ? `/p/casa-pepe/order/${code}` : '/p/casa-pepe/order', session: VISITOR, messages: { en, es } },
   );
   await settle();

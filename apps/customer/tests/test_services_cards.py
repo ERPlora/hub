@@ -6,7 +6,7 @@ from live.errors import InvalidPayload, NotFound
 
 from apps.customer import events
 from apps.customer.models import Customer
-from apps.customer.schemas.cards import CustomerIn, CustomerPatchIn
+from apps.customer.schemas.cards import CustomerCreateIn, CustomerPatchIn
 from apps.customer.schemas.importing import ImportIn
 from apps.customer.schemas.merging import MergeIn
 
@@ -16,7 +16,7 @@ pytestmark = HUB_DB
 
 
 def test_a_new_card_keeps_a_birthday_without_its_year():
-    detail = run("customer.customer.create", CustomerIn(name="Lucía", birthday="--03-14", anniversary="2015-06-01"))
+    detail = run("customer.customer.create", CustomerCreateIn(name="Lucía", birthday="--03-14", anniversary="2015-06-01"))
     assert (detail.birthday, detail.anniversary) == ("--03-14", "2015-06-01")
     assert Customer.objects.values_list("birthday", "anniversary").get(pk=detail.id) == ("--03-14", "2015-06-01")
 
@@ -52,7 +52,7 @@ def test_merging_fills_an_empty_day_from_the_duplicate_and_keeps_its_own():
 
 
 def test_a_walk_in_is_created_from_a_name_and_announced():
-    detail = run("customer.customer.create", CustomerIn(name="Ana"), "hub_employee")
+    detail = run("customer.customer.create", CustomerCreateIn(name="Ana"), "hub_employee")
     customer = Customer.objects.get()
     assert (
         detail.id,
@@ -74,7 +74,7 @@ def test_a_walk_in_is_created_from_a_name_and_announced():
 def test_the_full_card_keeps_every_value_and_the_phone_in_e164():
     detail = run(
         "customer.customer.create",
-        CustomerIn(
+        CustomerCreateIn(
             name="Ana",
             phone="600 111 222",
             email="ana@example.com",
@@ -108,7 +108,7 @@ def test_the_full_card_keeps_every_value_and_the_phone_in_e164():
 
 def test_a_phone_that_is_no_number_of_its_country_creates_nothing():
     with pytest.raises(InvalidPayload) as excinfo:
-        run("customer.customer.create", CustomerIn(name="Ana", phone="600111"))
+        run("customer.customer.create", CustomerCreateIn(name="Ana", phone="600111"))
     status, code, fields = invalid(excinfo.value)
     assert (status, code, list(fields)) == (422, "customer.phone_invalid", ["phone"])
     assert fields["phone"].startswith("This is not a valid phone number of its country")

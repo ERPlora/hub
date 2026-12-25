@@ -1,0 +1,72 @@
+name: promote
+
+# Takes develop to pre and what pre has deployed to main (scripts/promote.py), with nobody in front. Each run does one
+# step, in seconds, and waits for nothing: the end of a run of a merge queue or of a deploy of pre wakes it, and the clock
+# catches what they miss. Off until the repository variable PROMOTE is on; PROMOTE_MAIN set to manual keeps main waiting
+# for a run by hand with main.
+# It acts as a GitHub App of its own: what a job's token does starts no workflow (no battery in the queue, no deploy after
+# the merge), and that token can never move a commit that changes a workflow. The App proves who it is with the job's OIDC
+# token, so there is no key to keep: its settings trust only this file, by its name, on main. With an environment, the
+# subject of that token names the environment and not the branch, so the deploy roles of AWS, which trust the branch,
+# refuse it.
+# A push to develop does not start it: that run would be develop's own code.
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_run:
+    workflows: [ci, deploy]
+    types: [completed]
+    branches: [pre, "release/**", "gh-readonly-queue/**"]
+  workflow_dispatch:
+    inputs:
+      now:
+        description: Promote the newest towards this branch at once, instead of what is open (main still needs its deploy of pre in green)
+        type: choice
+        options: [none, pre, main]
+        default: none
+
+# One step at a time. Every run waits its turn: by default a newer one would drop the one waiting, and with it a go-ahead.
+concurrency:
+  group: promote
+  cancel-in-progress: false
+  queue: max
+
+permissions: {}
+
+jobs:
+  step:
+    if: ${{ vars.PROMOTE == 'on' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: promotion
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write # the App's token
+      issues: write # the notice of a promotion that stopped
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: The token of the promotions' App
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.PROMOTE_APP_CLIENT_ID }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+          permission-actions: read
+          permission-checks: read
+          permission-statuses: read
+      - name: One step of each promotion
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          ISSUES_TOKEN: ${{ github.token }}
+          NOW: ${{ inputs.now != 'none' && inputs.now || '' }}
+          PROMOTE_MAIN: ${{ vars.PROMOTE_MAIN }}
+        run: python3 -m scripts.promote

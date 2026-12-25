@@ -95,7 +95,10 @@ msgstr[1] "%(count)d cuentas de correo han dejado de aceptar la contraseña"
 msgstr[2] "%(count)d cuentas de correo han dejado de aceptar la contraseña"
 
 msgid "Until it is corrected, its email does not arrive and nothing is sent from it."
-msgstr "Hasta que se corrija no llega su correo ni sale nada desde ella."
+msgid_plural "Until they are corrected, their email does not arrive and nothing is sent from them."
+msgstr[0] "Hasta que se corrija no llega su correo ni sale nada desde ella."
+msgstr[1] "Hasta que se corrijan no llega su correo ni sale nada desde ellas."
+msgstr[2] "Hasta que se corrijan no llega su correo ni sale nada desde ellas."
 
 msgid "Go to Settings"
 msgstr "Ir a Ajustes"
@@ -658,7 +661,10 @@ msgstr[1] "%(count)d cuentas de correo de Microsoft piden volver a iniciar sesi�
 msgstr[2] "%(count)d cuentas de correo de Microsoft piden volver a iniciar sesión con Microsoft"
 
 msgid "Until someone signs in again, its email does not arrive and nothing is sent from it."
-msgstr "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ella."
+msgid_plural "Until someone signs in again, their email does not arrive and nothing is sent from them."
+msgstr[0] "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ella."
+msgstr[1] "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ellas."
+msgstr[2] "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ellas."
 
 msgid ""
 "The account %(address)s lost its permission at Microsoft: until someone signs in with Microsoft again, no email "
@@ -781,6 +787,10 @@ msgctxt "email draft"
 msgid "Not sent"
 msgstr "No enviado"
 
+msgctxt "email draft"
+msgid "Handed to the server"
+msgstr "Entregado al servidor"
+
 msgid "This email is scheduled: cancel its sending to change it."
 msgstr "Este correo está programado: cancela su envío para cambiarlo."
 
@@ -801,10 +811,16 @@ msgstr[1] "%(count)d correos programados no se han enviado"
 msgstr[2] "%(count)d correos programados no se han enviado"
 
 msgid "It stays in \"Scheduled\" until you send it again or change its time."
-msgstr "Se queda en «Programados» hasta que lo vuelvas a enviar o le cambies la hora."
+msgid_plural "They stay in \"Scheduled\" until you send them again or change their time."
+msgstr[0] "Se queda en «Programados» hasta que lo vuelvas a enviar o le cambies la hora."
+msgstr[1] "Se quedan en «Programados» hasta que los vuelvas a enviar o les cambies la hora."
+msgstr[2] "Se quedan en «Programados» hasta que los vuelvas a enviar o les cambies la hora."
 
 msgid "See the email"
-msgstr "Ver el correo"
+msgid_plural "See the emails"
+msgstr[0] "Ver el correo"
+msgstr[1] "Ver los correos"
+msgstr[2] "Ver los correos"
 
 msgid "A scheduled email was not sent"
 msgstr "Un correo programado no se ha enviado"

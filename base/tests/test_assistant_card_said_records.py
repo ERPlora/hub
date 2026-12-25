@@ -16,7 +16,7 @@ A text of a write takes a record by words when:
 
 What a person writes for a new record, a code or a free text is no record, and a card whose own summary names the
 record found does not say the words (``NOT_COUNTED``, each with why); neither are a person's own words
-(``own_words``). A text that names a record by a word no write has used yet, and does not say it stands for the id, is
+(``own_words``) nor the key a write makes up for its record (``attempt_key``). A text that names a record by a word no write has used yet, and does not say it stands for the id, is
 not seen by its shape: the review sees it.
 
 ``assistant_said_as_said_known.json`` lists, by tool and by path, the ones whose card still says the words (hub#3364):
@@ -37,7 +37,7 @@ from ninja import Field, Schema
 
 from base.assistant.cards import check_of
 from base.schemas.assistant import names
-from base.tests.card_values import writes
+from base.tests.card_values import is_attempt_key, writes
 
 KNOWN_FILE = Path(__file__).with_name("assistant_said_as_said_known.json")
 
@@ -49,6 +49,7 @@ NOT_COUNTED = {
     "expense.expense.update:number": "the supplier's invoice number, as the invoice writes it",
     "inventory.stock.receive:reference": "the delivery note's number",
     "printing.job.create:source_app": "the registry name of the app that asks for the print, a code",
+    "printing.job.create:source_ref": "the number of the document printed, as a person reads it",
     "table.table.create:number": "the new table's own number",
     "table.table.update:number": "the table's new number",
     "verifactu.chain.recover_manual:invoice_number": "the number of the invoice whose record is written back",
@@ -73,7 +74,10 @@ def _objects(prop: dict, defs: dict, path: str = "", depth: int = 0) -> list[tup
 
 
 def _is_text(prop: dict) -> bool:
-    return prop.get("type") == "string" and "format" not in prop and "enum" not in prop and OWN_WORDS not in prop
+    """Whether a datum is a text the card may say as sent: no moment, value of a list, person's own words nor the key a
+    write makes up for its record (``attempt_key``), which the card leaves out."""
+    kind = prop.get("type") == "string" and "format" not in prop and "enum" not in prop
+    return kind and OWN_WORDS not in prop and not is_attempt_key(prop)
 
 
 def _is_record(prop: dict | None) -> bool:
@@ -236,6 +240,10 @@ class FolderIn(Schema):
     parent: str = ""
 
 
+class KeyIn(Schema):
+    station: str = Field(json_schema_extra={"attempt_key": True})
+
+
 SAID = Operation(
     name="demo.item.said",
     kind="command",
@@ -279,6 +287,13 @@ def test_a_free_text_is_not_counted_though_its_shape_says_a_record():
     folder = dataclasses.replace(SAID, name="base.file.create_folder", input=FolderIn)
     named = dataclasses.replace(folder, name="demo.folder.create")
     assert (said_as_said(folder), said_as_said(named)) == ([], ["parent"])
+
+
+def test_an_attempt_key_is_not_counted_though_a_write_takes_a_record_by_its_name():
+    """The key a write makes up for the record it makes (a table set aside by hand) is left out of its card: another
+    write takes that record back by it, but the key says no record of its own."""
+    keyed = dataclasses.replace(SAID, name="demo.item.keyed", input=KeyIn)
+    assert said_as_said(keyed, frozenset({"station"})) == []
 
 
 def test_a_text_read_by_its_mark_is_said_as_found_only_when_its_write_checks_it():

@@ -9,13 +9,13 @@ from apps.online_booking.events import SETTINGS_UPDATED
 from apps.online_booking.models import Settings
 from apps.online_booking.queries.settings import RULE_FIELDS, settings_out
 from apps.online_booking.schemas.settings import SettingsIn, SettingsOut
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 MANAGE = "online_booking.manage_settings"
 
 
 def _actor(ctx: OperationContext) -> str:
-    return actor_name(ctx.actor)[:128]
+    return acting_name(ctx)[:128]
 
 
 @operation(

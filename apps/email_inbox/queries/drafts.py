@@ -76,8 +76,8 @@ def is_without_author(draft: Draft) -> bool:
 
 def _reachable(ctx: OperationContext) -> QuerySet[Draft]:
     """The drafts ``ctx`` sees: the replies of the accounts it reaches, its own new emails and the scheduled ones
-    without their author."""
-    rows = Draft.objects.filter(account__in=access.accounts_of(ctx))
+    without their author; never one whose email is with its server."""
+    rows = Draft.objects.filter(account__in=access.accounts_of(ctx)).exclude(status=Draft.Status.HANDED)
     return rows.filter(Q(conversation__isnull=False) | Q(author_id=actor_id(ctx)) | without_author())
 
 

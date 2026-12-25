@@ -2,7 +2,7 @@
 // Only for whoever administers the hub. The file is named after the business, or after the hub's address when it has
 // no name. A backup carries personal data; a template to share never does. While no table is unmarked, «all» is sent,
 // so a table added later never stays out unseen.
-import { EmptyState, InlineFeedback, missingOf, useMissingFields } from '@erplora/ui/components';
+import { bringMarkIntoView, EmptyState, InlineFeedback, missingOf, useMissingFields } from '@erplora/ui/components';
 import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import {
@@ -33,7 +33,6 @@ import {
 import { saveFile } from '../../lib/download';
 import { type HubHome, readJsonBlock } from '../../lib/embedded';
 import { useBaseI18n } from '../../lib/i18n';
-import { bringMarkedIntoView } from '../../lib/marked-in-view';
 import type { AppDatasets, BlueprintPurpose } from '../../operations/blueprints';
 import '../../data.css';
 
@@ -86,7 +85,7 @@ onMounted(() => {
 
 async function run(): Promise<void> {
   if (pending.value) return;
-  if (toExport.stops()) return bringMarkedIntoView(panel.value);
+  if (toExport.stops()) return bringMarkIntoView(panel.value);
   pending.value = true;
   done.value = '';
   failure.value = '';
@@ -349,6 +348,7 @@ const checked = (event: CustomEvent) => Boolean((event.detail as { checked?: boo
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       data-testid="export-error"
     >
       {{ failure }}

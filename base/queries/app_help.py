@@ -65,7 +65,8 @@ def _language(code: str) -> str:
         description=(
             "The help of one app of the business by its id (e.g. table, sale), as its help window shows it: what the app "
             "is for, what each of its screens shows and the steps of each task it does, in the person's language. Only "
-            "the apps whose help is ready have one."
+            "the apps whose help is ready have one. A page after the first brings only its tasks: the screens come on "
+            "the first."
         ),
         asks={
             "en": (
@@ -85,7 +86,8 @@ def help_get(ctx: OperationContext, data: AppHelpIn) -> dict:
     """An app's help in the person's language while its file is current, else in its base language's, else in the
     source's (``language`` says which); its video and each task's short videos likewise. Without the screens whose
     permission the person does not hold, nor the tasks that are only done there or that their role does not do. With an
-    ``offset``, the tasks from that one on."""
+    ``offset``, the tasks from that one on and no screens: they came on the first page, and repeated on every page they
+    would leave a long task no room."""
     config = _ready(data.app)
     if config is None:
         with translation.override(ctx.language):
@@ -100,7 +102,7 @@ def help_get(ctx: OperationContext, data: AppHelpIn) -> dict:
     ]
     return {
         **read,
-        "screens": [screen for screen in read["screens"] if screen["id"] not in closed],
+        "screens": [] if data.offset else [screen for screen in read["screens"] if screen["id"] not in closed],
         "video": _in_language(config.help.videos, language),
         "flows": flows[data.offset :],
     }
