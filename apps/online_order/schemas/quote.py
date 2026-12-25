@@ -17,4 +17,9 @@ class PublicQuoteIn(PublicCodeIn):
 
 class PublicQuoteOut(Schema):
     dishes: int = Field(description="What the dishes come to, as the till charges them.", json_schema_extra=MONEY)
+    lines: list[int] = Field(
+        description="What each line comes to in the total, in the order's order: the till's share of each, which add up "
+        "to the total with the delivery charge."
+    )
+    delivery_fee: int = Field(description="The delivery charge's share of the total; 0 without one.", json_schema_extra=MONEY)
     total: int = Field(description="What the order comes to with its delivery charge, as the till charges it.", json_schema_extra=MONEY)

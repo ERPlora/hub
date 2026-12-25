@@ -33,21 +33,21 @@ def test_without_vat_in_the_prices_an_order_comes_to_what_the_till_charges(witho
     called = spy_operations()
     # 49,50 € of dishes at 21 %, closed once: 49,50 + 10,40 €; the menu's 15,13 € twice and 29,65 € would be 59,91 €.
     asked = quote(dish(paper["pen"], 2), dish(paper["folios"]))
-    assert (asked.dishes, asked.total) == (5990, 5990)
+    assert (asked.dishes, asked.total, sum(asked.lines), asked.delivery_fee) == (5990, 5990, 5990, 0)
     assert Order.objects.count() == 0
     assert {kind for _name, kind in called} == {"query"}
 
 
 def test_a_delivery_adds_its_zone_s_charge_as_the_till_does(without_vat, delivery_on, paper, centre):
     asked = quote(dish(paper["pen"]), postal_code="28001")
-    assert (asked.dishes, asked.total) == (1513, 1513 + 275)
+    assert (asked.dishes, asked.lines, asked.delivery_fee, asked.total) == (1513, [1513], 275, 1513 + 275)
     elsewhere = quote(dish(paper["pen"]), postal_code="08001")
     assert (elsewhere.dishes, elsewhere.total) == (1513, 1513)
 
 
 def test_with_prices_that_carry_vat_an_order_comes_to_its_dishes(table_code, paper):
-    asked = quote(dish(paper["pen"], 2), code=table_code)
-    assert (asked.dishes, asked.total) == (2500, 2500)
+    asked = quote(dish(paper["pen"], 2), dish(paper["folios"]), code=table_code)
+    assert (asked.dishes, asked.lines, asked.total) == (4950, [2500, 2450], 4950)
 
 
 def test_a_dish_the_menu_no_longer_offers_is_refused_under_its_line(pickup_on, paper, dishes):

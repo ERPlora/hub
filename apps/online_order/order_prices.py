@@ -1,9 +1,10 @@
 """An order the customer sends, priced: each line as the menu prices it today (``priced_lines``), and what they come to
 as the till charges them (``charged``). When the business's prices do not carry the VAT, that is Sales' own valuation
-of the same lines the order puts on its check when it is accepted (``sale.checkout.preview``, which writes nothing): the
-customer is shown what the till charges, to the cent. A delivery's charge is a line of its own."""
+of the same lines the order puts on its check when it is accepted, as ``sale.checkout.preview`` values them, which
+writes nothing: the customer is shown what the till charges, to the cent. A delivery's charge is a line of its own."""
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from decimal import Decimal
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -15,7 +16,10 @@ from apps.online_order.models_delivery import DELIVERY_TAX
 from apps.online_order.refused_line import on_line
 from apps.online_order.sale_check import sale_line_input
 from apps.online_order.schemas import SendLineIn
+from apps.sale.queries.checkout import loose_lines, valuate
+from apps.sale.queries.line_parts import charge_parts
 from apps.sale.queries.order_lines import menu_with_dish_options
+from apps.sale.schemas.lines import ComboLineIn, OpenLineIn, ProductLineIn
 from base.apps_on import active_apps
 from base.catalog_groups import every_row
 from base.operations import call, prices_carry_tax
@@ -23,9 +27,9 @@ from base.printable_text import printable
 
 #: The most menus a page of ``combo.combo.for_sale`` gives.
 COMBO_PAGE = 50
-#: What valuing the lines adds to the caller's: reading Sales' valuation, and a delivery's charge as an open line, the
-#: same that accepting the order puts on the check.
-CHARGE_READS = frozenset({"sale.view_sale", "sale.sell_open_price"})
+#: What valuing the lines adds to the caller's: a delivery's charge as an open-price line, as accepting the order puts it
+#: on the check.
+CHARGE_READS = frozenset({"sale.sell_open_price"})
 
 NOT_ON_MENU = _("This is no longer on the menu: take it out of your order and send it again.")
 
@@ -99,9 +103,9 @@ def _printable_note(note: str) -> str:
     return printable(note).replace("\t", " ")
 
 
-def priced_lines(caller: OperationContext, lines: list[SendLineIn], channel: str) -> tuple[list[OrderLine], int]:
+def priced_lines(caller: OperationContext, lines: list[SendLineIn], channel: str) -> tuple[list[OrderLine], list[int]]:
     """Each line as the menu prices it today, as the till keeps it (without the VAT when the business's prices do not
-    carry it), and what their amounts add up to; the first one the menu does not offer, or whose quantity it does not
+    carry it), and the amount of each; the first one the menu does not offer, or whose quantity it does not
     sell, refuses the order."""
     dishes, known, set_menus = {}, {}, {}
     if any(line.product_id for line in lines):
@@ -109,7 +113,7 @@ def priced_lines(caller: OperationContext, lines: list[SendLineIn], channel: str
         dishes, known = {row.id: row for row in shown}, units(caller)
     if any(line.combo_id for line in lines) and "combo" in active_apps(caller.scope):
         set_menus = {row.id: row for row in every_row(caller, "combo.combo.for_sale", page_size=COMBO_PAGE)}
-    priced, total = [], 0
+    priced, amounts = [], []
     for index, line in enumerate(lines):
         with on_line(index):
             own, measure = (
@@ -117,23 +121,46 @@ def priced_lines(caller: OperationContext, lines: list[SendLineIn], channel: str
                 if line.product_id
                 else _set_menu(caller, index, line, set_menus, channel)
             )
-        total += amount(index, line.quantity, own.unit_price, measure)
+        amounts.append(amount(index, line.quantity, own.unit_price, measure))
         own.position, own.quantity, own.notes = index, line.quantity, _printable_note(line.notes)
         priced.append(own)
-    return priced, total
+    return priced, amounts
 
 
-def charged(caller: OperationContext, lines: list[OrderLine], dishes: int, delivery_fee: int = 0) -> int:
-    """What ``lines``, whose amounts add up to ``dishes``, and ``delivery_fee`` at the delivery tax come to as the till
-    charges them. While the business's prices carry the tax the till charges each line its amount, so it is their sum;
-    otherwise the till adds the tax once on each rate's lines, and Sales values them."""
+@dataclass(frozen=True)
+class Charge:
+    """What an order comes to as the till charges it: each of its lines, in its order, the delivery charge, and all."""
+
+    lines: list[int]
+    delivery_fee: int
+    total: int
+
+
+def charged(caller: OperationContext, lines: list[OrderLine], amounts: list[int], delivery_fee: int = 0) -> Charge:
+    """What ``lines``, of ``amounts``, and ``delivery_fee`` at the delivery tax come to as the till charges them. While
+    the business's prices carry the tax the till charges each line its amount. Otherwise it closes the tax once on each
+    rate's lines and shares it among them by weight, so each line here is the till's share and they add up to the
+    total: Sales values them as it values a charge, without writing anything."""
     if prices_carry_tax(caller):
-        return dishes + delivery_fee
-    asked: dict[str, list] = {"lines": [], "combo_lines": [], "open_lines": []}
-    for line in lines:
-        kind, fields = sale_line_input(line)
-        asked["lines" if kind == "product" else "combo_lines"].append(fields)
-    if delivery_fee:
-        asked["open_lines"].append({"quantity": 1, "unit_price": delivery_fee, "tax_category_key": DELIVERY_TAX})
+        return Charge(list(amounts), delivery_fee, sum(amounts) + delivery_fee)
     valuer = replace(caller, permissions=caller.permissions | CHARGE_READS)
-    return call(valuer, "sale.checkout.preview", asked).total
+    shapes = [sale_line_input(line) for line in lines]
+    # Sales freezes the dishes first and the set menus after them, and an open-price line last.
+    order = [index for index, (kind, _) in enumerate(shapes) if kind == "product"]
+    order += [index for index, (kind, _) in enumerate(shapes) if kind != "product"]
+    delivery = [OpenLineIn(unit_price=delivery_fee, tax_category_key=DELIVERY_TAX)] if delivery_fee else []
+    frozen = loose_lines(
+        valuer,
+        [ProductLineIn.model_validate(fields) for kind, fields in shapes if kind == "product"],
+        delivery,
+        combo_lines=[ComboLineIn.model_validate(fields) for kind, fields in shapes if kind != "product"],
+    )
+    parts = charge_parts(frozen)
+    valuation = valuate(parts, discount_percent=Decimal(0), discount_amount=0, tax_included=False)
+    of_line = {id(line): 0 for line in frozen}
+    for part, out in zip(parts, valuation.lines, strict=True):
+        of_line[id(part.origin)] += out.line_total
+    each = [0] * len(lines)
+    for index, line in zip(order, frozen, strict=False):
+        each[index] = of_line[id(line)]
+    return Charge(each, of_line[id(frozen[-1])] if delivery else 0, valuation.total)

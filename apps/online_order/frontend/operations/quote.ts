@@ -10,6 +10,9 @@ export interface PublicQuoteIn extends PublicCodeIn {
 
 export interface PublicQuoteOut {
   dishes: number;
+  /** Each line's share of the total, in the order's order. */
+  lines: number[];
+  delivery_fee: number;
   /** With the delivery charge, as the till charges it. */
   total: number;
 }

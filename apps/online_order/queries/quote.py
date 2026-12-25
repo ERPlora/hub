@@ -28,5 +28,5 @@ def public_quote(ctx: OperationContext, data: PublicQuoteIn) -> dict:
     lines, amounts = priced_lines(reader, data.lines, channel)
     dishes = charged(reader, lines, amounts)
     zone = delivery_zone(data.postal_code) if data.postal_code else None
-    total = charged(reader, lines, amounts, zone.delivery_fee) if zone and zone.delivery_fee else dishes
-    return {"dishes": dishes, "total": total}
+    charge = charged(reader, lines, amounts, zone.delivery_fee) if zone and zone.delivery_fee else dishes
+    return {"dishes": dishes.total, "lines": charge.lines, "delivery_fee": charge.delivery_fee, "total": charge.total}

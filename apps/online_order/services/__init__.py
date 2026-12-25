@@ -147,8 +147,8 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     if not ordering_open(caller):
         raise Conflict(str(CLOSED), code="online_order.closed")
     _count(ctx, str(table.id))
-    lines, dishes = priced_lines(caller, data.lines, Order.Channel.DINE_IN)
-    order = _saved(caller, lines, charged(caller, lines, dishes), table_id=table.id)
+    lines, amounts = priced_lines(caller, data.lines, Order.Channel.DINE_IN)
+    order = _saved(caller, lines, charged(caller, lines, amounts).total, table_id=table.id)
     open_checks = [check.order_id for check in table.checks if check.order_id]
     if open_checks or current_settings().auto_accept:
         # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
@@ -173,9 +173,9 @@ def _send_ahead(caller: OperationContext, data: PublicSendIn) -> dict:
     pickup_at = pickup_moment(caller, details.time, block)
     _count(caller, f"pickup:{client_key(caller.request) if caller.request else ''}")
     lines, amounts = priced_lines(caller, data.lines, channel)
-    dishes = charged(caller, lines, amounts)
+    dishes = charged(caller, lines, amounts).total
     where = delivery_terms(caller, data.delivery, dishes) if data.delivery else {}
-    total = charged(caller, lines, amounts, where["delivery_fee"]) if where.get("delivery_fee") else dishes
+    total = charged(caller, lines, amounts, where["delivery_fee"]).total if where.get("delivery_fee") else dishes
     customer_id = customer_card(caller, details.name, details.phone, block)
     order = _saved(caller, lines, total, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where)
     return {"id": order.id, "status": order.status, "total": order.total}

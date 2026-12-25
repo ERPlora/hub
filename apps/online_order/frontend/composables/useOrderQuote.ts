@@ -14,6 +14,9 @@ export const QUOTE_DELAY_MS = 250;
 
 export interface OrderFigures {
   dishes: number | null;
+  /** Each line's share of the total, in the order's order. */
+  lines: number[] | null;
+  delivery_fee: number | null;
   total: number | null;
   /** The server could not value it: asked again at the next change. */
   failed: boolean;
@@ -26,7 +29,7 @@ export interface QuoteAsked {
   active: Ref<boolean>;
 }
 
-const UNKNOWN: OrderFigures = { dishes: null, total: null, failed: false };
+const UNKNOWN: OrderFigures = { dishes: null, lines: null, delivery_fee: null, total: null, failed: false };
 
 export function useOrderQuote(api: ApiClient, asked: QuoteAsked): Ref<OrderFigures | null> {
   const figures = ref<OrderFigures | null>(null);
@@ -38,7 +41,7 @@ export function useOrderQuote(api: ApiClient, asked: QuoteAsked): Ref<OrderFigur
     const input = { ...asked.where, lines: toSend(asked.lines.value), ...(postal ? { postal_code: postal } : {}) };
     try {
       const quote = await api.call('online_order.public.quote', input);
-      if (mine === turn) figures.value = { dishes: quote.dishes, total: quote.total, failed: false };
+      if (mine === turn) figures.value = { ...quote, failed: false };
     } catch {
       if (mine === turn) figures.value = { ...UNKNOWN, failed: true };
     }
@@ -50,7 +53,7 @@ export function useOrderQuote(api: ApiClient, asked: QuoteAsked): Ref<OrderFigur
       clearTimeout(timer);
       turn += 1;
       if (!asked.active.value) figures.value = null;
-      else if (!asked.lines.value.length) figures.value = { dishes: 0, total: 0, failed: false };
+      else if (!asked.lines.value.length) figures.value = { dishes: 0, lines: [], delivery_fee: 0, total: 0, failed: false };
       else {
         figures.value = { ...UNKNOWN };
         const mine = turn;

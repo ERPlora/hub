@@ -173,20 +173,21 @@ describe('BasketSheet with the server’s figures', () => {
   const valued = (figures: object, more: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') =>
     setup([CROQUETTES], { figures, ...more }, locale);
 
-  it('shows the server’s total, not the sum of the lines', async () => {
-    const s = await valued({ dishes: 1761, total: 1761, failed: false });
+  it('shows the server’s total and each line’s share of it, not what the lines would add up to', async () => {
+    const s = await valued({ dishes: 1761, lines: [1761], delivery_fee: 0, total: 1761, failed: false });
     expect(s.inDoc('oo-order-total')!.textContent).toContain('€17.61');
+    expect(s.inDoc('oo-order-line-1')!.innerHTML).toContain('€17.61');
     expect(sent(s)).toBe(false);
   });
 
   it('keeps «Send order» waiting while the total is worked out', async () => {
-    const s = await valued({ dishes: null, total: null, failed: false });
+    const s = await valued({ dishes: null, lines: null, delivery_fee: null, total: null, failed: false });
     expect(s.inDoc('oo-order-total-pending')).not.toBeNull();
     expect(sent(s)).toBe(true);
   });
 
   it('says when the total could not be worked out, and still lets the order go: the server prices it', async () => {
-    const s = await valued({ dishes: null, total: null, failed: true }, {}, 'es');
+    const s = await valued({ dishes: null, lines: null, delivery_fee: null, total: null, failed: true }, {}, 'es');
     expect(words(s.inDoc('oo-order-total')!)).toContain('Total no disponible ahora');
     expect(sent(s)).toBe(false);
   });
@@ -194,8 +195,12 @@ describe('BasketSheet with the server’s figures', () => {
   it('reaches the zone’s minimum with the dishes as the server values them', async () => {
     const ahead: AheadDetails = { ...NO_DETAILS, way: 'delivery', postal_code: '28001' };
     // The lines add up to 16,00 €; with their VAT the server says 17,61 €, over the 17,00 € the zone asks.
-    const s = await valued({ dishes: 1761, total: 2036, failed: false }, { ahead, ways: ['delivery'], zones: [CENTRE] });
+    const figures = { dishes: 1761, lines: [1760], delivery_fee: 276, total: 2036, failed: false };
+    const s = await valued(figures, { ahead, ways: ['delivery'], zones: [CENTRE] });
     expect(s.inDoc('oo-order-minimum')).toBeNull();
     expect(s.inDoc('oo-order-total')!.textContent).toContain('€20.36');
+    // The till shares the VAT of the rate among the lines and the charge: each is said at its share.
+    expect(s.inDoc('oo-order-line-1')!.innerHTML).toContain('€17.60');
+    expect(words(s.inDoc('oo-order-delivery')!)).toBe('Delivery · €2.76');
   });
 });

@@ -76,7 +76,7 @@ export type Answer =
 export const SENT: PublicSentOut = { id: 'order-1', status: 'pending', total: 1600 };
 export const SENT_ORDERS: PublicOrdersOut = { orders: [CROQUETTES_SENT] };
 /** What the server says an order comes to while the business's prices do not carry the VAT. */
-export const QUOTE: PublicQuoteOut = { dishes: 1650, total: 1650 };
+export const QUOTE: PublicQuoteOut = { dishes: 1650, lines: [1650], delivery_fee: 0, total: 1650 };
 
 interface MenuSetup {
   menu: Answer;

@@ -50,19 +50,19 @@ afterEach(() => vi.useRealTimers());
 
 describe('useOrderQuote', () => {
   it('asks the server what the order comes to, by its lines, and says nothing until it answers', async () => {
-    const call = vi.fn(async () => ({ dishes: 3025, total: 3025 }));
+    const call = vi.fn(async () => ({ dishes: 3025, lines: [3025], delivery_fee: 0, total: 3025 }));
     const s = host(call, true, 'table-code');
-    expect(s.figures.value).toEqual({ dishes: null, total: null, failed: false });
+    expect(s.figures.value).toEqual({ dishes: null, lines: null, delivery_fee: null, total: null, failed: false });
     await waited();
     expect(call).toHaveBeenCalledWith('online_order.public.quote', {
       code: 'table-code',
       lines: [{ product_id: 'pen', option_ids: [], quantity: 2, notes: '' }],
     });
-    expect(s.figures.value).toEqual({ dishes: 3025, total: 3025, failed: false });
+    expect(s.figures.value).toEqual({ dishes: 3025, lines: [3025], delivery_fee: 0, total: 3025, failed: false });
   });
 
   it('asks again a moment after the order or its postal code changes, once', async () => {
-    const call = vi.fn(async () => ({ dishes: 1513, total: 1788 }));
+    const call = vi.fn(async () => ({ dishes: 1513, lines: [1513], delivery_fee: 275, total: 1788 }));
     const s = host(call);
     await waited();
     s.lines.value = [{ ...PEN, quantity: 1 }];
@@ -74,7 +74,7 @@ describe('useOrderQuote', () => {
       lines: [{ product_id: 'pen', option_ids: [], quantity: 1, notes: '' }],
       postal_code: '28001',
     });
-    expect(s.figures.value).toEqual({ dishes: 1513, total: 1788, failed: false });
+    expect(s.figures.value).toEqual({ dishes: 1513, lines: [1513], delivery_fee: 275, total: 1788, failed: false });
   });
 
   it('never lets an older answer overwrite a newer one', async () => {
@@ -82,14 +82,14 @@ describe('useOrderQuote', () => {
     const call = vi
       .fn()
       .mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)))
-      .mockImplementationOnce(async () => ({ dishes: 1513, total: 1513 }));
+      .mockImplementationOnce(async () => ({ dishes: 1513, lines: [1513], delivery_fee: 0, total: 1513 }));
     const s = host(call);
     await waited();
     s.lines.value = [{ ...PEN, quantity: 1 }];
     await waited();
-    answerFirst({ dishes: 3025, total: 3025 });
+    answerFirst({ dishes: 3025, lines: [3025], delivery_fee: 0, total: 3025 });
     await Promise.resolve();
-    expect(s.figures.value).toEqual({ dishes: 1513, total: 1513, failed: false });
+    expect(s.figures.value).toEqual({ dishes: 1513, lines: [1513], delivery_fee: 0, total: 1513, failed: false });
   });
 
   it('says it could not work the total out when the server does not answer it', async () => {
@@ -98,11 +98,11 @@ describe('useOrderQuote', () => {
     });
     const s = host(call);
     await waited();
-    expect(s.figures.value).toEqual({ dishes: null, total: null, failed: true });
+    expect(s.figures.value).toEqual({ dishes: null, lines: null, delivery_fee: null, total: null, failed: true });
   });
 
   it('asks nothing for an empty order, nor while the prices carry the VAT', async () => {
-    const call = vi.fn(async () => ({ dishes: 0, total: 0 }));
+    const call = vi.fn(async () => ({ dishes: 0, lines: [], delivery_fee: 0, total: 0 }));
     const s = host(call, false);
     await waited();
     expect(s.figures.value).toBeNull();
@@ -110,6 +110,6 @@ describe('useOrderQuote', () => {
     s.lines.value = [];
     await waited();
     expect(call).not.toHaveBeenCalled();
-    expect(s.figures.value).toEqual({ dishes: 0, total: 0, failed: false });
+    expect(s.figures.value).toEqual({ dishes: 0, lines: [], delivery_fee: 0, total: 0, failed: false });
   });
 });

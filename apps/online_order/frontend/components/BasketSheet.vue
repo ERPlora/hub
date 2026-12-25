@@ -58,11 +58,12 @@ const cents = computed(() =>
 );
 const total = computed(() => (cents.value === null ? null : money(cents.value)));
 const working = computed(() => cents.value === null && !props.figures?.failed);
+const fee = computed(() => props.figures?.delivery_fee ?? zone.value?.delivery_fee ?? 0);
 const charge = computed(() =>
-  zone.value?.delivery_fee
-    ? t('online_order.delivery.fee', { amount: money(zone.value.delivery_fee) })
-    : t('online_order.delivery.free'),
+  zone.value?.delivery_fee ? t('online_order.delivery.fee', { amount: money(fee.value) }) : t('online_order.delivery.free'),
 );
+/** A line's amount: its share of the server's total, or what the menu's prices make it. */
+const amountOf = (line: BasketLine, index: number) => props.figures?.lines?.[index] ?? lineAmount(line);
 const belowMinimum = computed(() => !!zone.value && dishes.value !== null && dishes.value < zone.value.min_order);
 
 function picked(line: BasketLine): string {
@@ -109,7 +110,7 @@ function picked(line: BasketLine): string {
       >
         <!-- Each line in a box with its reason, which goes as soon as something of that box changes. -->
         <div
-          v-for="line in lines"
+          v-for="(line, index) in lines"
           :key="line.key"
         >
           <ion-item :data-testid="`oo-order-line-${line.key}`">
@@ -124,7 +125,7 @@ function picked(line: BasketLine): string {
               >
                 {{ line.notes }}
               </p>
-              <p>{{ money(lineAmount(line)) }}</p>
+              <p>{{ money(amountOf(line, index)) }}</p>
             </ion-label>
             <QuantityStepper
               :quantity="line.quantity"
