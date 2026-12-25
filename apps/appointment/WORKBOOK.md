@@ -436,7 +436,8 @@ Pasos:
 2. La cita tiene que ser suya; si no lo es, se contesta igual que si no existiera (no se deja
    averiguar qué citas hay).
 3. Para cancelar se aplica la política: «Permitir que la clienta cancele su cita» y «Antelación mínima
-   para cancelar (horas)».
+   para cancelar (horas)». Una cita cuya hora ya ha llegado ya no la cancela la clienta, tenga la antelación que
+   tenga, y el motivo dice que ya ha empezado.
 4. Para mover se aplican la antelación mínima y las mismas reglas que una reserva de la clienta.
 5. En el historial queda «Lo pidió la clienta» con el motivo, y también quién del equipo lo anotó.
 6. Hacerlo en nombre de la clienta no da más permisos: quien lo anota solo cambia las citas que ya

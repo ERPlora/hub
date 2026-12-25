@@ -6,9 +6,10 @@ An answer can be lost on its way after the record was made: the caller cannot te
 import hashlib
 from collections.abc import Callable
 
-from django.db import models
+from django.db import IntegrityError, models
 from django.utils.translation import gettext_lazy as _
 from live.errors import Conflict
+from live.operations import atomic
 
 from base.attempt_key import AttemptIn
 
@@ -43,3 +44,19 @@ def done_before[Record: Attempted](
     if record is not None and record.attempt_digest != _digest(data):
         raise reused(record)
     return record
+
+
+def saved_once[Record: Attempted](
+    record: Record, before: Callable[[], Record | None], save: Callable[[Record], None]
+) -> tuple[Record, bool]:
+    """``record`` once ``save`` keeps it, and whether it was kept now: the same attempt sent at the same time may have
+    made it meanwhile, and then what counts is the one ``before`` finds."""
+    try:
+        with atomic():
+            save(record)
+    except (Conflict, IntegrityError):
+        already = before()
+        if already is None:
+            raise
+        return already, False
+    return record, True

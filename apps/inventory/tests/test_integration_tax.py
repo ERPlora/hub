@@ -11,10 +11,10 @@ from live.errors import InvalidPayload
 from live.operations import get
 
 from apps.inventory.models import Category, Product
-from apps.inventory.schemas.categories import CategoryIn
+from apps.inventory.schemas.categories import CategoryCreateIn
 from apps.inventory.schemas.fields import ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ProductImportIn
-from apps.inventory.schemas.products import ForSaleListIn, ProductIn, ProductListIn, ProductPatchIn
+from apps.inventory.schemas.products import ForSaleListIn, ProductCreateIn, ProductListIn, ProductPatchIn
 from apps.tax.models import TaxCategory
 
 from .conftest import HUB_DB, ctx_for
@@ -35,7 +35,7 @@ def food():
 
 
 def paella():
-    return run("inventory.product.create", ProductIn(name="Paella", sku="PAE", price=1500, tax_category_key=FOOD))
+    return run("inventory.product.create", ProductCreateIn(name="Paella", sku="PAE", price=1500, tax_category_key=FOOD))
 
 
 def test_a_product_with_a_factory_tax_category_can_be_sold_and_taxes_resolves_its_rate(food):
@@ -62,9 +62,9 @@ def test_a_tax_category_that_taxes_deactivates_leaves_the_product_unsellable_and
     assert [r.id for r in run("inventory.product.list", ProductListIn(status="needs_tax_setup")).rows] == [created.id]
 
     doors = [
-        lambda: run("inventory.product.create", ProductIn(name="Fideuà", sku="FID", price=1400, tax_category_key=FOOD)),
+        lambda: run("inventory.product.create", ProductCreateIn(name="Fideuà", sku="FID", price=1400, tax_category_key=FOOD)),
         lambda: run("inventory.product.update", ProductPatchIn(product="PAE", tax_category_key=FOOD)),
-        lambda: run("inventory.category.create", CategoryIn(name="Rices", tax_category_key=FOOD)),
+        lambda: run("inventory.category.create", CategoryCreateIn(name="Rices", tax_category_key=FOOD)),
     ]
     for door in doors:
         with pytest.raises(InvalidPayload) as excinfo:

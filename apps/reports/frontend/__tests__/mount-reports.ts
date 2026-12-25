@@ -8,7 +8,7 @@ import {
   memoryRouter,
   mountInShell,
   overBase,
-  type MountOptions,
+  type BusinessMountOptions,
   type ShellMountOptions,
 } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
@@ -27,7 +27,7 @@ export const MANAGER: SessionMe = {
 export const VIEWER: SessionMe = { ...MANAGER, permissions: ['base.view_home', 'reports.view'] };
 
 /** `api`: how the API answers from before the mount, as a piece that calls it as it mounts needs. */
-export async function mountReports(component: Component, options: MountOptions & Pick<ShellMountOptions, 'api'> = {}) {
+export async function mountReports(component: Component, options: BusinessMountOptions & Pick<ShellMountOptions, 'api'> = {}) {
   const router = memoryRouter();
   const handleNavigate = (location: RouteLocationRaw, action = 'push') =>
     action === 'replace' ? router.replace(location) : router.push(location);

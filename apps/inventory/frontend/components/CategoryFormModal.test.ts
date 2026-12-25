@@ -15,6 +15,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+const KEY = expect.stringMatching(/^category-[0-9a-f-]{36}$/);
 type Control = HTMLElement & { value?: unknown; errorText?: string; disabled?: boolean; label?: string };
 
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
@@ -73,7 +74,7 @@ describe('CategoryFormModal', () => {
     const [call] = s.calls('/api/inventory/categories');
     expect(call.init.method).toBe('POST');
     // No slug typed: none is sent, and the server makes it from the name.
-    expect(s.body(call)).toEqual({ name: 'Wines', tax_category_key: 'product.generic' });
+    expect(s.body(call)).toEqual({ name: 'Wines', tax_category_key: 'product.generic', attempt_key: KEY });
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
@@ -83,7 +84,7 @@ describe('CategoryFormModal', () => {
     await s.type('inventory-category-name', 'Drinks');
     await s.type('inventory-category-slug', 'bar');
     await s.submit();
-    expect(s.body(s.calls('/api/inventory/categories')[0])).toEqual({ name: 'Drinks', slug: 'bar', tax_category_key: null });
+    expect(s.body(s.calls('/api/inventory/categories')[0])).toEqual({ name: 'Drinks', slug: 'bar', tax_category_key: null, attempt_key: KEY });
   });
 
   it('editing: «Editing category — <name>», its values, and only what changed is sent', async () => {

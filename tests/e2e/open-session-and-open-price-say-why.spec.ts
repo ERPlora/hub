@@ -7,7 +7,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { rowOf } from './cash-register-flows-helpers';
-import { forgetSessions, freshSession } from './cash-session-helpers';
+import { forgetSessions, freshSession, openSessionHeard } from './cash-session-helpers';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -50,8 +50,9 @@ test('CASH_REGISTER-F03: «Open session» with a session open says why, and open
   // The page knows a session is open once it lists it: pressed before, it would still offer the window.
   await expect(rowOf(page, session)).toContainText('Open');
   const button = shown(page).locator('[data-testid=cash-register-new-session]');
-  // The native button Ionic draws inside: the element outside it never says it is off.
-  await expect(button.locator('button')).toBeEnabled();
+  // Heard unavailable, but not off: it still takes the tap that says why.
+  await expect(openSessionHeard(page)).toHaveAttribute('aria-disabled', 'true');
+  await expect(openSessionHeard(page)).not.toHaveAttribute('disabled');
   const said = toastSaying(page, ALREADY_OPEN);
   await atEachSize(page, 'cash-register-open-session-already-open', () => button.click(), said);
   await expect(page.locator('[data-testid=cash-register-open]')).toBeHidden();

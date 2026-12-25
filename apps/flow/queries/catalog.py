@@ -9,7 +9,7 @@ from typing import Any
 
 from django.db.models import Choices
 from django.utils import translation
-from live.assistant import description, input_schema, output_schema, risk
+from live.assistant import description, input_schema, is_attempt_key, output_schema, resolved, risk
 from live.context import OperationContext, Scope
 from live.meta import LiveAppConfig, module_configs
 from live.operations import Operation, operation, registry
@@ -242,13 +242,18 @@ def _list_item(prop: dict, defs: dict) -> dict | None:
 
 def action_fields(op: Operation) -> list[dict]:
     """What an operation asks for: one field each, with its type, whether it is required, its words, for a record
-    it also takes by its id, the datum that does (``by_id``) and, for a list, what each value is (``item``)."""
+    it also takes by its id, the datum that does (``by_id``) and, for a list, what each value is (``item``). A key of
+    the caller's attempt the action does not require is none: made once per write, fixed in an automation it would
+    make every run after the first answer what the first one made. One it requires is what it acts by (``Find a sale
+    by its key``)."""
     schema = input_schema(op)
     defs = schema.get("$defs", {})
     props = schema.get("properties", {})
     optional = set(props) - set(schema.get("required", []))
     fields = []
     for name, prop in props.items():
+        if name in optional and is_attempt_key(resolved(prop, defs)):
+            continue
         declared = op.input.model_fields.get(name)
         kind, choices = _field_type(prop, defs)
         fields.append(

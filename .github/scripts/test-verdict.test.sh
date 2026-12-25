@@ -33,7 +33,7 @@ def check(name, ok):
 for name, condition in {
     "frontend": "needs.select.outputs.frontend == 'true'",
     "vitest": "needs.select.outputs.frontend == 'true'",
-    "smoke": "!inputs.light && needs.select.outputs.frontend == 'true'",
+    "smoke": "needs.select.outputs.frontend == 'true' && (!inputs.light || needs.select.outputs.smoke != '')",
     "python": "needs.select.outputs.shards != '[]'",
 }.items():
     job = jobs.get(name, {})
@@ -47,7 +47,7 @@ check("test lets through only the skips of select and those of a light run",
       (verdict.get("env") or {}).get("SKIPPED_BY_SELECTION")
       == "${{ format('{0} {1} {2} {3}', needs.select.outputs.frontend == 'false' && 'frontend vitest smoke' || '', "
       "needs.select.outputs.screens == '[]' && 'screens' || '', needs.select.outputs.shards == '[]' && 'python' || '', "
-      "inputs.light && 'smoke screens' || '') }}")
+      "inputs.light && needs.select.outputs.smoke == '' && 'smoke' || '') }}")
 pathlib.Path(sys.argv[2]).write_text(str(verdict.get("run", "exit 1")))
 sys.exit(1 if failures else 0)
 PYEOF

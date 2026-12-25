@@ -909,7 +909,7 @@ Pasos:
 4. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
    pedido que un cliente mandó desde su móvil lleva además «Pedido online».
 5. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
-   sigue abierta en **Cuentas abiertas**.
+   sigue abierta en **Cuentas abiertas**, sin el título que le puso la mesa.
 Entra: las mesas, su estado, las zonas y la mesa de la cuenta, de Mesas (`table.table.list`,
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), y los pedidos de las mesas que
 esperan, de Pedidos online (`online_order.order.list`, por su nombre: Ventas no requiere Pedidos online),
@@ -1974,11 +1974,11 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Venta con su documento | Un documento que no se pudo emitir en el cobro, la anulación o la devolución se emite después (reintento del cobro, «Emitir ahora» o la reacción de Facturación) | La venta, el documento, su número, la devolución (`refund_id`) o si es el de la anulación (`void`); uno por documento | `sale.sale.invoiced` |
 | Cuenta abierta | Abrir o dividir | La cuenta | `sale.order.opened` |
 | Cuenta cambiada | Cualquier cambio de líneas, descuentos o título, y su primera precuenta impresa | La cuenta | `sale.order.changed` |
-| Comanda enviada | Enviar a cocina | La cuenta, su título, el canal, la ronda, quién atiende y las líneas con sus notas, los alérgenos de su producto y de sus suplementos (en un menú, los de cada plato) y la alergia del cliente | `sale.order.fired` |
+| Comanda enviada | Enviar a cocina | La cuenta, su título, el nombre dicho para esa ronda si se dio uno, el canal, la ronda, quién atiende y las líneas con sus notas, los alérgenos de su producto y de sus suplementos (en un menú, los de cada plato) y la alergia del cliente | `sale.order.fired` |
 | Cuenta cerrada | Cobrar lo último de una cuenta | La cuenta | `sale.order.completed` |
 | Cuenta anulada | Anular una cuenta abierta | La cuenta | `sale.order.voided` |
 | Cuentas juntadas | Juntar | La absorbida y la que queda | `sale.order.merged` |
-| Cuenta con título nuevo | Cambiar el título de una cuenta abierta, también al pasarla a otra mesa o volver a sentarla | La cuenta | `sale.order.relabeled` |
+| Cuenta con título nuevo | Cambiar el título de una cuenta abierta, también al pasarla a otra mesa, volver a sentarla o quitarle la mesa | La cuenta | `sale.order.relabeled` |
 | Línea quitada | Quitar o anular una línea | La cuenta y la línea | `sale.order.line_removed` |
 | Línea anulada | Anular una línea enviada | La cuenta, la línea y el motivo | `sale.order.line_voided` |
 | Medio de pago, ajustes, sección, nota rápida | Crearlos o cambiarlos | Cuál | `sale.payment_method.created`, `sale.settings.updated`, `sale.department.*`, `sale.quick_note.*` |

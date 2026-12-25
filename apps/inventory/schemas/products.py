@@ -28,6 +28,7 @@ from apps.inventory.schemas.fields import (
     _text,
 )
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
+from base.attempt_key import AttemptIn
 from base.allergens import AllergensIn, AllergensOut, AllergensPatchIn
 from base.recovery import ImageInCopyIn
 from base.schemas.assistant import per_unit
@@ -205,6 +206,10 @@ class ProductIn(AllergensIn):
         True, description="Whether it is on sale; one created inactive stays out of the till until it is activated."
     )
     show_on_website: bool = Field(True, title=SHOW_ON_WEBSITE, description=SHOWN_ON_WEBSITE)
+
+
+class ProductCreateIn(AttemptIn, ProductIn):
+    pass
 
 
 class ProductRecoverIn(ProductIn, ImageInCopyIn):

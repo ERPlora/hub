@@ -14,6 +14,7 @@ from apps.inventory.models import Category, Product, ProductCategory
 from apps.inventory.queries.categories import load_category
 from apps.inventory.queries.reads import find_category, held
 from apps.inventory.schemas.categories import (
+    CategoryCreateIn,
     CategoryIn,
     CategoryOut,
     CategoryPatchIn,
@@ -22,7 +23,9 @@ from apps.inventory.schemas.categories import (
     CategoryReorderOut,
 )
 from apps.inventory.schemas.fields import CategoryRefIn, DeletedOut
+from apps.inventory.services.attempts import category_before
 from apps.inventory.services.writes import SYSTEM, _actor, _next_category_order, _record_link, _tax_category
+from base.attempts import attempt_of, saved_once
 
 
 @operation(
@@ -30,7 +33,7 @@ from apps.inventory.services.writes import SYSTEM, _actor, _next_category_order,
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="inventory.add_category",
-    input=CategoryIn,
+    input=CategoryCreateIn,
     output=CategoryOut,
     expose_api=True,
     ai={
@@ -48,8 +51,14 @@ from apps.inventory.services.writes import SYSTEM, _actor, _next_category_order,
         },
     },
 )
-def create_category(ctx: OperationContext, data: CategoryIn) -> dict:
-    return load_category(_new_category(ctx, data).id)
+def create_category(ctx: OperationContext, data: CategoryCreateIn) -> dict:
+    category = category_before(data)
+    if category is None:
+        new = _new_category(ctx, data, **attempt_of(data))
+        category, now = saved_once(new, lambda: category_before(data), Category.save)
+        if now:
+            _record_created(ctx, category)
+    return load_category(category.id)
 
 
 @operation(
@@ -70,24 +79,30 @@ def recover_category(ctx: OperationContext, data: CategoryRecoverIn) -> dict:
     holds deleted put back in it, so that restoring it (INVENTORY-F34) brings it back inside. A live product stays as
     the business keeps it."""
     category = _new_category(ctx, data)
+    category.save()
+    _record_created(ctx, category)
     for product in held(Product.objects.filter(pk__in=data.product_ids, is_deleted=True).order_by("id")):
         ProductCategory.objects.create(product=product, category=category)
         _record_link(ctx, events.PRODUCT_CATEGORIZED, product.id, category.id)
     return load_category(category.id)
 
 
-def _new_category(ctx: OperationContext, data: CategoryIn) -> Category:
+def _new_category(ctx: OperationContext, data: CategoryIn, **attempt: str) -> Category:
+    """A category as ``data`` says it, still to be saved, with the ``attempt`` that makes it."""
     tax_category = _tax_category(data.tax_category_key) if data.tax_category_key else None
-    category = Category.objects.create(
+    return Category(
         **data.model_dump(include=CategoryIn.model_fields.keys() - {"slug", "order", "tax_category_key"}),
         slug=data.slug or slugify(data.name),
         order=_next_category_order() if data.order is None else data.order,
         tax_category=tax_category,
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
+        **attempt,
     )
+
+
+def _record_created(ctx: OperationContext, category: Category) -> None:
     record_event(ctx, events.CATEGORY_CREATED, {"id": str(category.id), "name": category.name})
-    return category
 
 
 @operation(

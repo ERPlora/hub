@@ -24,6 +24,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+const RECEPTION = expect.stringMatching(/^stock-reception-[0-9a-f-]{36}$/);
 type Control = HTMLElement & { value?: unknown; errorText?: string; disabled?: boolean; label?: string; helperText?: string };
 
 async function setup(
@@ -73,13 +74,13 @@ describe('StockModal: goods receipt', () => {
     await s.type('inventory-stock-qty', '3');
     await s.type('inventory-stock-cost', '0,75');
     await s.submit();
-    expect(s.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '3', unit_cost: 75 }] });
+    expect(s.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '3', unit_cost: 75 }], attempt_key: RECEPTION });
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
     const t = await setup('receive');
     t.net.onApi(() => ok({ rows: [product()] }));
     await t.type('inventory-stock-qty', '2,5');
     await t.submit();
-    expect(t.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '2.5', unit_cost: null }] });
+    expect(t.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '2.5', unit_cost: null }], attempt_key: RECEPTION });
   });
 
   it('a unit cost typed and left before the business answers is read in its currency: «150» in yen is 150', async () => {
@@ -91,7 +92,7 @@ describe('StockModal: goods receipt', () => {
     expect(s.el('inventory-stock-cost')?.value).toBe('150');
     s.net.onApi(() => ok({ rows: [product({ stock: '8.000' })] }));
     await s.submit();
-    expect(s.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '3', unit_cost: 150 }] });
+    expect(s.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '3', unit_cost: 150 }], attempt_key: RECEPTION });
   });
 
   // hub#946 (INVENTORY-F13): the unit cost is read in the business's money, never before it answers: «1500» would be
@@ -111,7 +112,7 @@ describe('StockModal: goods receipt', () => {
     };
     await expectSaveWaitsForMoney(window, () => s.result(s.call, 'base.business.get', business({ currency: 'JPY', currency_decimals: 0 })));
     await s.submit();
-    expect(s.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '3', unit_cost: 1500 }] });
+    expect(s.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '3', unit_cost: 1500 }], attempt_key: RECEPTION });
   });
 
   // hub#945 (INVENTORY-F13): a unit cost typed with its currency's sign and left before the business answers is neither
@@ -127,7 +128,7 @@ describe('StockModal: goods receipt', () => {
     );
     s.net.onApi(() => ok({ rows: [product({ stock: '8.000' })] }));
     await s.submit();
-    expect(s.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '3', unit_cost: cents }] });
+    expect(s.sent('/api/inventory/stock/receive')).toEqual({ items: [{ product_id: 'p1', qty: '3', unit_cost: cents }], attempt_key: RECEPTION });
   });
 
   // INVENTORY-F13, hub#924: the unit cost is judged in the business's money: a euro one is no złoty amount in Poland.
@@ -253,7 +254,7 @@ describe('StockModal: write-off', () => {
     expect(await markedOnPress(s.el('inventory-stock-form-submit'))).toEqual(['reason']);
     await s.type('inventory-stock-reason', 'Broken bottle');
     await s.submit();
-    expect(s.sent('/api/inventory/stock/write_off')).toEqual({ product_id: 'p1', qty: '9', reason: 'Broken bottle' });
+    expect(s.sent('/api/inventory/stock/write_off')).toEqual({ product_id: 'p1', qty: '9', reason: 'Broken bottle', attempt_key: expect.stringMatching(/^stock-write-off-[0-9a-f-]{36}$/) });
     expect(s.el('inventory-stock-qty')?.errorText).toBe(message);
   });
 });

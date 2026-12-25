@@ -274,7 +274,7 @@ something is typed in it, without tapping "Save" again.
 Involved: CASH_REGISTER-F03
 
 ### CASH_REGISTER-F03 Open the cash shift with the starting float
-<!-- from WORKBOOK.md sha256:0e195f3ea9fe -->
+<!-- from WORKBOOK.md sha256:da596fd16430 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -287,8 +287,8 @@ Steps:
 3. Tap "Open session".
 4. "Session opened" shows; the session appears at the top of the table as "Open", with its number (for
    example, S-261014-0001: the business day and a sequence number, set by the system). While it stays open,
-   tapping "Open session" says "There is already an open cash session. Close it before opening another one." in a
-   notice and does not open the window.
+   "Open session" looks dimmed and a screen reader announces it as unavailable; tapping it says "There is already an
+   open cash session. Close it before opening another one." in a notice and does not open the window.
 In: drawer, float and notes; the business's settings.
 Out: the open session, in the name of whoever opens it (announces: `cash_register.session.opened`). The
 float counts towards the expected cash from that moment.

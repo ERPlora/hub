@@ -74,7 +74,7 @@ describe('formatDate', () => {
   it('paints the day of a moment in the page language (no time)', () => {
     expect(formatDate('2026-10-13T10:00:00Z', 'es', 'UTC')).toBe('13 oct 2026');
     expect(formatDate('2026-10-13T10:00:00Z', 'en', 'UTC')).toBe('Oct 13, 2026');
-    expect(formatDate(null, 'en')).toBe('');
+    expect(formatDate(null, 'en', 'UTC')).toBe('');
   });
 });
 

@@ -105,6 +105,7 @@ describe('TaskFormModal: New task', () => {
           assigned_to_id: 'm1',
           project_id: 'p1',
           tags: ['stock', 'opening'],
+          attempt_key: expect.stringMatching(/^task-[0-9a-f-]{36}$/),
         },
       },
     ]);

@@ -455,7 +455,7 @@ charge it or void it there first.".
 Involved: ONLINE_BOOKING-F05
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
-<!-- from WORKBOOK.md sha256:c7b9c2f8da29 -->
+<!-- from WORKBOOK.md sha256:e5957acaaaa0 -->
 Status: done
 Actor: customer (through WhatsApp or online booking)
 Screen: none
@@ -464,7 +464,8 @@ Steps:
 2. The appointment has to be theirs; if it is not, the answer is the same as if it did not exist (it does
    not let anyone find out which appointments there are).
 3. To cancel, the policy applies: "Let customers cancel their appointment" and "Minimum cancellation
-   notice (hours)".
+   notice (hours)". Once an appointment's time has come, the customer can no longer cancel it, whatever the
+   notice, and the reason says it has already started.
 4. To move, the minimum notice and the same rules as a booking made by the customer apply.
 5. The history keeps "Requested by the customer" with the reason, and also who on the team noted it down.
 6. Doing it on behalf of the customer does not give more permissions: whoever notes it down only changes

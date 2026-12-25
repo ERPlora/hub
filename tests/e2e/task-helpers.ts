@@ -80,6 +80,26 @@ export async function pick(page: Page, testid: string, query: string, text: stri
 export const rowOf = (page: Page, table: string, text: string) =>
   shown(page).locator(`[data-testid=${table}-row]`, { hasText: text });
 
+/** A new task called `title`, and its sheet, open from its row. */
+export async function openedTask(context: BrowserContext, page: Page, title: string): Promise<Locator> {
+  await post(context, '/task/tasks', { title });
+  await page.goto('/task/tasks');
+  await rowOf(page, 'task-tasks', title).locator('th').click();
+  const sheet = page.locator('ion-modal[data-testid=task-sheet]');
+  await expect(sheet.locator('[data-testid=task-sheet-title]')).toContainText(title);
+  return sheet;
+}
+
+/** A new project called `name`, and its sheet, open from its row. */
+export async function openedProject(context: BrowserContext, page: Page, name: string): Promise<Locator> {
+  await post(context, '/task/projects', { code: `e2e-${Date.now().toString(36)}`, name });
+  await page.goto('/task/projects');
+  await rowOf(page, 'task-projects', name).locator('th').click();
+  const sheet = page.locator('ion-modal[data-testid=task-project-sheet]');
+  await expect(sheet.locator('[data-testid=task-project-sheet-title]')).toContainText(name);
+  return sheet;
+}
+
 /** Deletes everything a task spec created: tasks (with their comments), projects and staff records. */
 export function cleanUp(): void {
   const members = `select id from staff_member where first_name like '${TAG}%'`;
