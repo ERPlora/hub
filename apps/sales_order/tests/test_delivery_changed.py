@@ -1,6 +1,6 @@
 """Delivering an order that changed since it was taken (SALES_ORDER-F06, F09): a VAT rate that changed in Taxes is the
 one its window shows and its invoice takes, an order changed by someone else while its window was open is not invoiced,
-and a product no longer sold is named."""
+and a product deleted since is named, by the name the order keeps of it."""
 
 import datetime as dt
 from decimal import Decimal
@@ -108,3 +108,37 @@ def test_only_a_change_moves_the_order_s_version(shop):
     assert run("sales_order.order.get", {"id": str(order.id)}).version == order.version
     run("sales_order.order.update", {"id": str(order.id), "note": "Por la tarde"})
     assert run("sales_order.order.get", {"id": str(order.id)}).version == order.version + 1
+
+
+HONEY_GONE = "“Caja de miel” is no longer sold: take it out of the order."
+
+
+def honey_order_deleted(shop):
+    """An order of beer and honey, the honey deleted from Inventory after it was taken."""
+    honey = run("inventory.product.create", {"name": "Caja de miel", "sku": "MIE-01", "price": 1200, "tax_category_key": "product.generic"})
+    order = take(shop.plaza, (shop.beer, 2), (honey, 3))
+    run("inventory.product.delete", {"id": str(honey.id)})
+    return order, honey
+
+
+@pytest.mark.parametrize(
+    "send",
+    [
+        lambda order, shop, honey: ("sales_order.order.update", {"id": str(order.id), "lines": lines((shop.beer, 2), (honey, 3))}),
+        lambda order, shop, honey: ("sales_order.order.deliver", {"id": str(order.id), "lines": lines((shop.beer, 2), (honey, 3)), "payment": "cash"}),
+        lambda order, shop, honey: ("sales_order.order.deliver", {"id": str(order.id), "payment": "cash"}),
+    ],
+    ids=["changed", "changed and delivered", "delivered from the list"],
+)
+def test_a_product_deleted_after_the_order_was_taken_is_named_by_its_line(shop, send):
+    order, honey = honey_order_deleted(shop)
+
+    with pytest.raises(Conflict) as refused:
+        run(*send(order, shop, honey))
+
+    assert (refused.value.code, refused.value.message, refused.value.fields) == (
+        "sales_order.product_gone",
+        HONEY_GONE,
+        {"lines.1.product_id": HONEY_GONE},
+    )
+    assert (run("sales_order.order.get", {"id": str(order.id)}).status, run("invoice.invoice.list", {}).total) == ("pending", 0)

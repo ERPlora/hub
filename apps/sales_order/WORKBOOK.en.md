@@ -279,7 +279,7 @@ is missing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:2049a2cc76c6 -->
+<!-- from WORKBOOK.md sha256:052fe304cf23 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -302,7 +302,9 @@ lines and their quantities delivered), with which Inventory lowers the stock (IN
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
 window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
 longer pending delivery". A product whose tax category was left without a rule is not invoiced: the window says which
-rule is missing. If someone else changes the order while its window is open, nothing is invoiced: the window shows the
+rule is missing. With a product no longer sold, deactivated or deleted in Inventory, it is not invoiced, from the list
+neither: "“Caja de miel” is no longer sold: take it out of the order.", and it is taken out by changing the order. If
+someone else changes the order while its window is open, nothing is invoiced: the window shows the
 total of now and says "This order changed while it was being delivered. Nothing was invoiced: check its total and issue
 the invoice again.". If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
 confirm whether the invoice was issued. Tapping Issue invoice again won’t issue it twice."; if it had already gone out, it
@@ -365,7 +367,7 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06, INVOICE-F08, INVOICE-F19
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:6d4b63b6a534 -->
+<!-- from WORKBOOK.md sha256:2e19200c61d9 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -383,8 +385,9 @@ Out: the order with its new lines, each one with today's price; Sales orders tel
 (`sales_order.order.updated`).
 If it fails: an order no longer pending is not changed: "This order is no longer pending delivery". If today's prices
 do not load, the order says "The prices for this customer could not be loaded" with "Retry", and until they are it is
-neither saved nor delivered. The link of an order that no longer exists says so, "This order no longer exists", and
-leaves the screen on a new order.
+neither saved nor delivered. With a product no longer sold, deactivated or deleted in Inventory, it is not saved and
+it says which, by the name its line keeps: "“Caja de miel” is no longer sold: take it out of the order.". The link of an
+order that no longer exists says so, "This order no longer exists", and leaves the screen on a new order.
 Involved: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancel a pending order

@@ -19,7 +19,7 @@ from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.prices import no_rule, rates_today
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderOut, OrderPatchIn
-from apps.sales_order.services.orders import changed_order, new_order, refresh_totals, today
+from apps.sales_order.services.orders import changed_order, new_order, on_sale, refresh_totals, today
 from apps.sales_order.totals import KILO, delivered_quantity, invoiced_quantity, line_amount, net_price
 from base.attempts import attempt_of, done_before
 from base.business import name_per_quantity
@@ -53,6 +53,10 @@ def _order(ctx: OperationContext, data: DeliverIn) -> SalesOrder:
         raise Conflict(str(CHANGED), code="sales_order.order_changed")
     change = OrderPatchIn(id=order.id, lines=data.lines, delivery_date=data.delivery_date, note=data.note)
     changed_order(ctx, order, change)
+    if data.lines is None:
+        # Its lines are not priced again: each product is checked to be still on sale, as a change checks it.
+        for index, line in enumerate(order.lines.all()):
+            on_sale(ctx, index, line.product_id, line.name)
     for field, value in attempt_of(data).items():
         setattr(order, field, value)
     return order
