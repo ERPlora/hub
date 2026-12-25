@@ -21,13 +21,14 @@ from apps.staff.schemas.members import (
     MemberStatsOut,
     MineIn,
     MineOut,
+    TerminateIn,
 )
 from base.ordering import list_order_for
 from base.permissions import require_any
 from base.sensitive import VIEW_TEAM_CONTACT
 from base.text_search import contains_text
 
-from .reads import _page, business_today, live_members, own_member, resolve_member
+from .reads import _page, business_today, last_day, live_members, own_member, resolve_member
 from .time_off_reads import _away_on, live_time_off
 
 # The model columns behind each sort key of the schemas.
@@ -149,9 +150,24 @@ HOLDER_PERMISSIONS = ("staff.manage_settings", "staff.manage_time_off")
     ai=INTERNAL,
 )
 def find_member(ctx: OperationContext, data: MemberDetailIn) -> Member:
-    """The person a change, a deactivation or a leaving acts on."""
+    """The person a change or a deactivation acts on."""
     require_any(ctx, RECORD_PERMISSIONS)
     return resolve_member(data.id, data.member)
+
+
+@operation(
+    "staff.member.leaving",
+    kind="query",
+    permission="staff.delete_member",
+    input=TerminateIn,
+    output=CurrentMemberRecordOut,
+    ai=INTERNAL,
+)
+def find_leaving(ctx: OperationContext, data: TerminateIn) -> Member:
+    """The person a termination acts on, and its last day: never a later one than today."""
+    member = resolve_member(data.id, data.member)
+    last_day(data.termination_date)
+    return member
 
 
 @operation(

@@ -17,6 +17,9 @@ from live.operations import Operation, get
 
 from apps.combo.tests.conftest import make_combo, make_group, make_option, make_product
 from apps.flow.tests.test_relay import listen
+from apps.modifier.tests.conftest import group as modifier_group
+from apps.modifier.tests.conftest import link as modifier_link
+from apps.modifier.tests.conftest import option as modifier_option
 from apps.sale.tests.conftest import db_dsn, make_user, night_elsewhere
 from apps.table.tests.conftest import make_table, make_zone
 from base.business import business_zone
@@ -179,6 +182,15 @@ def dishes():
     ProductCategory.objects.create(product=staff_meal, category=starters)
     ProductCategory.objects.create(product=gone, category=starters)
     return {"croquettes": croquettes, "cola": cola, "staff_meal": staff_meal, "gone": gone}
+
+
+@pytest.fixture
+def aioli(dishes):
+    """A sauce the croquettes may take, for 0,50 € more."""
+    modifier_group("Sauces", min_choices=0, max_choices=2)
+    sauce = modifier_option("Sauces", "Aioli", price_delta=50)
+    modifier_link("Sauces", product_id=str(dishes["croquettes"].id))
+    return sauce
 
 
 def make_product_named(name: str, price: int):

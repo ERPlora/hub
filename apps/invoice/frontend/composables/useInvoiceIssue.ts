@@ -13,7 +13,7 @@ import { useRouter } from 'vue-router';
 import { attemptAt } from '../../../../base/frontend/lib/attempt';
 
 import { refusal } from '../lib/refusal';
-import { placed } from '../lib/sheetProblems';
+import { refusedOnSheet } from '../lib/sheetProblems';
 import type { InvoiceCreateIn } from '../operations/invoices';
 import type { InvoiceDraft } from './useInvoiceDraft';
 import { useSheetStop } from './useSheetStop';
@@ -72,7 +72,7 @@ export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
       const lost = attempt.lost(error);
       const fallback = t(lost ? 'invoice.create.retryIsSafe' : 'invoice.create.failed');
       const answer = refusal(error, fallback);
-      stop(answer?.message ?? fallback, placed(answer?.fields ?? {}, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), lost);
+      stop(...refusedOnSheet(answer, fallback, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), lost);
     } finally {
       busy.value = false;
     }

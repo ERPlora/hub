@@ -478,3 +478,13 @@ msgstr "QR para encargar"
 msgctxt "file name"
 msgid "pickup-qr"
 msgstr "qr-encargos"
+
+#: refused_line.py
+#, python-format
+msgid "“%(option)s” is no longer offered with “%(dish)s”."
+msgstr "«%(option)s» ya no se ofrece con «%(dish)s»."
+
+#: refused_line.py
+#, python-format
+msgid "“%(dish)s”: %(reason)s"
+msgstr "«%(dish)s»: %(reason)s"

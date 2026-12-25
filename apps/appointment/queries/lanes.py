@@ -11,7 +11,7 @@ from base.only_theirs import only_theirs
 from .access import VIEW_OWN, own_staff_id
 from .business import day_bounds
 from .ownership import APPOINTMENTS
-from .reads import appointments
+from .reads import MOVABLE, appointments
 
 
 def takes_bookings(member: Member) -> bool:
@@ -37,7 +37,8 @@ def takes_bookings(member: Member) -> bool:
             ),
         },
         "description": "The rows of the agenda by professional for some days: the bookable team, then whoever no "
-        "longer takes bookings but still has appointments those days, and how many appointments have no professional."
+        "longer takes bookings but still has appointments those days, and how many pending or confirmed appointments "
+        "not yet charged have no professional."
     },
 )
 def agenda_lanes(ctx: OperationContext, data: LanesIn) -> dict:
@@ -64,7 +65,10 @@ def agenda_lanes(ctx: OperationContext, data: LanesIn) -> dict:
             pk__in=in_range.exclude(staff__isnull=True).values("staff_id")
         ).exclude(pk__in=shown)
         members = bookable + list(kept.order_by("first_name", "last_name", "id"))
-        unassigned = in_range.filter(staff__isnull=True).count()
+        # Only what can still be given a professional: a cancelled, finished or charged one cannot be edited or moved.
+        unassigned = in_range.filter(
+            staff__isnull=True, status__in=MOVABLE, sale_id__isnull=True
+        ).count()
     else:
         only_theirs()
         members = list(Member.objects.filter(pk=own)) if own else []
