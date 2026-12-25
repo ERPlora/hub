@@ -38,10 +38,10 @@ def _said(sent, kept):
 
 
 def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> InvoiceCreateIn:
-    """The manual invoice of ``quote`` with ``rows`` and the quote's template: what ``data`` says, else the quote's.
-    Without a card, or with the quote's own, it goes to the one the quote goes on with (``live_card``), under that card's
-    name while the quote still names its merged duplicate; an empty one, or a card deleted since, issues it to the
-    customer written, without any card."""
+    """The manual invoice of ``quote`` with ``rows`` and the quote's template: what ``data`` says, else the quote's;
+    an empty name was said, and stays empty. Without a card, or with the quote's own, it goes to the one the quote goes
+    on with (``live_card``), under that card's name while the quote still names its merged duplicate; an empty one, or a
+    card deleted since, issues it to the customer written, without any card."""
     terms = data.model_dump(include=set(ManualTermsIn.model_fields), exclude_unset=True)
     unsaid = data.customer_id is None and not data.customer
     if unsaid or data.customer_id in ("", quote.customer_id):
@@ -49,7 +49,7 @@ def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> Inv
         merged = card is not None and card.id != quote.customer_id
         renamed = merged and quote.customer_name == card_name(quote.customer)
         terms["customer_id"] = card.id if card is not None else None
-        terms["customer_name"] = data.customer_name or ("" if renamed else quote.customer_name)
+        terms["customer_name"] = _said(data.customer_name, None if renamed else quote.customer_name)
     blocks = None if data.blocks is None else [block.model_dump() for block in data.blocks]
     said = {
         "notes": _said(data.notes, quote.notes),

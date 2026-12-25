@@ -118,16 +118,6 @@
     ]
   },
   {
-    "path": "apps/invoice/services/recipient.py",
-    "file_name": "recipient.py",
-    "functions": [
-      {
-        "name": "_recipient",
-        "complexity": 26
-      }
-    ]
-  },
-  {
     "path": "apps/kitchen/services/by_hand.py",
     "file_name": "by_hand.py",
     "functions": [

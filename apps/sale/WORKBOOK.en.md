@@ -464,7 +464,7 @@ into: on a check of €1,000 or more no partial payment can carry cash.
 Involved: SALE-F39, CASH_REGISTER-F13
 
 ### SALE-F04 Choose receipt or invoice and the customer's details
-<!-- from WORKBOOK.md sha256:da588f275c55 -->
+<!-- from WORKBOOK.md sha256:aa6c5df654ca -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -474,7 +474,8 @@ Steps:
    if "Issue an invoice when the customer has a tax ID" is on and the assigned customer has a tax ID.
 2. With "Invoice", underneath it asks for "Name or company name", "Country", "Tax ID" and "Address",
    already filled in if there is an assigned customer. Outside Spain it also asks for the "Kind of
-   document" (EU VAT number, Tax ID of their country, Passport, Other document).
+   document" (EU VAT number, Tax ID of their country, Passport, Other document). The "Country" chosen,
+   Spain too, wins over the one on the customer's card.
 3. If the amount goes over the simplified invoice's limit (€3,000 in Spain), there is no "Receipt"
    button: "This sale cannot be a receipt" shows, with the same details.
 4. With the three details in, "This sale goes out as a complete invoice" is read and it is charged as
