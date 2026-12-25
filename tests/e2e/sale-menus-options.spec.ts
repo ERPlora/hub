@@ -220,7 +220,8 @@ test('SALE-F20: «Current order» says what waits and sends it to the kitchen as
   await shown(page).locator(`[data-testid=pos-product-${lentils.id}]`).click();
   await expect(lineOf(page, lentils.name)).toBeVisible();
   const round = shown(page).locator('[data-testid=pos-cart-tab-round]');
-  await expect(round).toHaveAttribute('aria-label', 'Current order, 1 item to send');
+  // The name a screen reader hears is the one on the button Ionic draws inside the tab.
+  await expect(round.locator('button')).toHaveAccessibleName('Current order, 1 item to send');
   await round.click();
   await expect(shown(page).locator('[data-testid=pos-cart-round-hint]')).toBeVisible();
   await shown(page).locator('[data-testid=pos-kitchen-rush]').click();
@@ -237,7 +238,7 @@ test('SALE-F20: «Current order» says what waits and sends it to the kitchen as
   await send.click();
   await expect(toastSaying(page, /Order \d+ sent to the kitchen\./)).toBeVisible();
   await expect(shown(page).locator('[data-testid=pos-cart-round-empty]')).toContainText('Everything is sent');
-  await expect(round).toHaveAttribute('aria-label', 'Current order');
+  await expect(round.locator('button')).toHaveAccessibleName('Current order');
 });
 
 test('SALE-F28: «7 days» shows what was sold each of those days', async ({ page }) => {

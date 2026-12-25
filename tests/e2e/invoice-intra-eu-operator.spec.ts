@@ -9,7 +9,6 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { a4, cleanInvoices, ensureIssuer, flowShots, issueManualInvoice, issuerNow, type IssuerOut, restoreIssuer, snapshotSeries } from './invoice-helpers';
-import { toastSaying } from './toast-helpers';
 
 let original: IssuerOut;
 
@@ -38,7 +37,7 @@ test('INVOICE-F21, F18: the owner marks the ROI on the issuer and the invoice pr
   await roi.click();
   await expect(roi).toHaveJSProperty('checked', true);
   await form.locator('[data-testid=invoice-issuer-save]').click();
-  await expect(toastSaying(page, 'Issuer saved.')).toBeVisible();
+  await expect(form.locator('[data-testid=invoice-issuer-saved]')).toHaveText('Issuer saved.');
   const saved = await issuerNow(context);
   expect([saved.intra_eu_operator, saved.vat_number]).toEqual([true, `ES${saved.tax_id}`]);
   await flowShots(page, 'INVOICE-F21-roi', async (p) => {

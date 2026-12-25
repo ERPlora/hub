@@ -140,7 +140,7 @@ def _delivered(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderL
 def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
     already = _delivered_before(data)
     if already is not None:
-        return load_order(already)
+        return load_order(ctx, already)
     try:
         with atomic():
             order = _order(ctx, data)
@@ -149,7 +149,7 @@ def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
         already = _delivered_before(data)
         if already is None:
             raise
-        return load_order(already)
+        return load_order(ctx, already)
     lines = _weigh(order, data)
     refresh_totals(order, lines)
     invoice = _invoice(ctx, order, lines, data)
@@ -160,4 +160,4 @@ def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
     order.delivered_at = timezone.now()
     order.save()
     _delivered(ctx, order, lines)
-    return load_order(order)
+    return load_order(ctx, order)
