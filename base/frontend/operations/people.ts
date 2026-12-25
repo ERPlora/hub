@@ -124,6 +124,7 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.person.list': { input: { search?: string }; output: { people: Person[]; seats: Seats } };
     'base.person.detail': { input: { person: string }; output: PersonDetail };
+    'base.hub_user.get': { input: { id: string }; output: { id: string; name: string } };
     'base.person.pin_remove': { input: { person: string }; output: PersonDetail };
     'base.person.badge_set': { input: { person: string; badge: string }; output: PersonDetail };
     'base.person.badge_remove': { input: { person: string }; output: PersonDetail };

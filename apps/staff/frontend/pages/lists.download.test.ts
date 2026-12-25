@@ -6,6 +6,7 @@ import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { flush, mountStaff, page } from '../__tests__/mount-staff';
 import MembersPage from './MembersPage.vue';
 import RolesPage from './RolesPage.vue';
@@ -43,6 +44,22 @@ describe('MembersPage: the query of the list', () => {
     const chosen = request.filterColumns.find((column) => column.key === 'user_id')?.filter as DataTableLookupFilter;
     expect(chosen.selected).toEqual({ value: '7', label: 'Ana López' });
   });
+
+  it('names the account and the role a link or a reload brings, which nobody searched for', async () => {
+    const s = await setup(MembersPage, '/staff/members', 'staff.member.list');
+    s.answerBy({ '/api/staff/accounts': [200, page([{ user_id: 7, name: 'Ana López', email: 'ana@example.com' }])] });
+    s.table().vm.$emit('update:filters', { user_id: '7', role_name: 'Stylist' });
+    await flush();
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Role: Stylist', 'Hub user: Ana López']);
+  });
+
+  it('says it has no name to show for an account that left the business', async () => {
+    const s = await setup(MembersPage, '/staff/members', 'staff.member.list');
+    s.answerBy({ '/api/staff/accounts': [200, page([])] });
+    s.table().vm.$emit('update:filters', { user_id: '7' });
+    await flush();
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Hub user: Not available']);
+  });
 });
 
 describe('RolesPage: the query of the list', () => {
@@ -60,6 +77,14 @@ describe('RolesPage: the query of the list', () => {
 });
 
 describe('TimeOffPage: the query of the list', () => {
+  it('names the person a link or a reload brings, whom nobody searched for', async () => {
+    const s = await setup(TimeOffPage, '/staff/time-off', 'staff.time_off.list');
+    s.answerBy({ '/api/staff/members/detail': [200, { id: 'm1', full_name: 'Bea Ruiz' }] });
+    s.table().vm.$emit('update:filters', { member_id: 'm1' });
+    await flush();
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Member: Bea Ruiz']);
+  });
+
   it('offers to download the team’s time off with its filters, the person named; one’s own has none', async () => {
     const s = await setup(TimeOffPage, '/staff/time-off', 'staff.time_off.list');
     s.answerBy({ '/api/staff/members': [200, page([{ id: 'm1', full_name: 'Bea Ruiz' }])] });

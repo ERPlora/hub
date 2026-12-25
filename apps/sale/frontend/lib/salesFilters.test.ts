@@ -5,7 +5,7 @@
 // the business's methods on the server, shown as the reader reads them, sent by their stored name.
 import { describe, expect, it, vi } from 'vitest';
 
-import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES } from './salesFilters';
+import { filterQuery, filtersInUse, hasDateRange, paymentMethodName, paymentMethodSearch, reversedDates, SALE_STATUSES } from './salesFilters';
 
 describe('sales filters', () => {
   it('offer the three statuses of a sale', () => {
@@ -85,11 +85,14 @@ describe('sales filters', () => {
     expect(call).toHaveBeenLastCalledWith('sale.sale.payment_methods', { limit: 20 });
   });
 
-  it('keeps the name the person saw of each method it offered, for «Analyze» to say it', async () => {
-    const call = vi.fn().mockResolvedValue({ rows: [{ name: 'Card', display_name: 'Tarjeta' }], total: 1, limit: 20, offset: 0 });
-    const seen: Record<string, string> = {};
-    await paymentMethodSearch({ api: { call } } as never, seen)('tar');
-    expect(seen).toEqual({ Card: 'Tarjeta' });
+  it('names a method by what a sale keeps, never another whose name holds it; one the business no longer has, as its sales do', async () => {
+    const call = vi.fn().mockResolvedValue({
+      rows: [{ name: 'Gift Card', display_name: 'Gift Card' }, { name: 'Card', display_name: 'Tarjeta' }],
+      total: 2, limit: 20, offset: 0,
+    });
+    const client = { api: { call } } as never;
+    expect(await paymentMethodName(client, 'Card')).toBe('Tarjeta');
+    expect(await paymentMethodName(client, 'Voucher 2024')).toBe('Voucher 2024');
   });
 
   it('a search that fails is the lookup’s error, never a box of free text', async () => {

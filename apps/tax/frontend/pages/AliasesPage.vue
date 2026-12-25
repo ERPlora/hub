@@ -13,7 +13,7 @@ import PageNotices from '../components/PageNotices.vue';
 import SetupNotice from '../components/SetupNotice.vue';
 import { useListErrors } from '../composables/useListErrors';
 import { useT } from '../composables/useT';
-import { categoryFilter } from '../lib/pickers';
+import { useCategoryFilter } from '../lib/pickers';
 import type { AliasListIn, AliasOut, AliasSource } from '../operations/aliases';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -40,7 +40,7 @@ watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 })
 const { data: result, status, error, refresh } = useLiveList('tax.alias.list', () => table.query.value as AliasListIn, () => table.windows.value);
 
 /** The Category filter searches the server: all the business's categories, not a first page. */
-const filterByCategory = categoryFilter(client);
+const byCategory = useCategoryFilter(client, () => filters.value.tax_category_key);
 
 const { blocked, filterErrors, tableError } = useListErrors(error, status);
 const creating = ref(false);
@@ -55,7 +55,7 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
     priority: 1,
     format: (_, row) => row.tax_category_name,
     exportKey: 'tax_category_name',
-    filter: filterByCategory(filters.value.tax_category_key),
+    filter: byCategory.value,
   },
   {
     key: 'source',
