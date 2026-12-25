@@ -114,6 +114,8 @@ for (const [place, size] of THREE_SIZES.entries()) {
       await expect(reason).toHaveAttribute('data-testid', 'oo-order-refused-2');
       await expect(reason).toContainText('This is no longer on the menu: take it out of your order and send it again.');
       await inSight(phone, reason);
+      // With the dish it speaks of above it, not the next one alone.
+      await expect(sheet.locator('[data-testid=oo-order-line-2]')).toBeInViewport({ ratio: 0.95 });
       await expect(onTheMenu(phone, gone)).toHaveCount(0);
       await capturedFitting(phone, `online-order-dish-gone-${label}`, label);
 
@@ -175,6 +177,7 @@ test('ordering ahead, a dish that is gone and a lost connection are said in sigh
     await sendPickup(phone, sheet, NAME, later);
     const reason = sheet.locator('[data-testid=oo-order-refused-1]');
     await inSight(phone, reason);
+    await expect(sheet.locator('[data-testid=oo-order-line-1]')).toBeInViewport({ ratio: 0.95 });
     await capturedFitting(phone, 'online-order-ahead-dish-gone-375x667', '375x667');
 
     await visitor.setOffline(true);

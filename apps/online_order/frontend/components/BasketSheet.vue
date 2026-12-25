@@ -129,6 +129,7 @@ function picked(line: BasketLine): string {
             answers
             tone="danger"
             role="alert"
+            class="refused"
             :data-testid="`oo-order-refused-${line.key}`"
           >
             {{ fieldErrors[lineField(line.key)] }}
@@ -171,3 +172,9 @@ function picked(line: BasketLine): string {
     </template>
   </FormModal>
 </template>
+
+<style scoped>
+.refused {
+  scroll-margin-top: 8rem; /* it comes into view with the dish it speaks of, which is above it */
+}
+</style>
