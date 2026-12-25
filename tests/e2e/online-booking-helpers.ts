@@ -10,7 +10,8 @@ import { openForACut, salonCleanUp } from './appointment-helpers';
 import { hasBusinessLogo, removeBusinessLogo } from './business-logo';
 import { cardDeletes } from './customer-helpers';
 import { pickDay } from './date-time-fields';
-import { ownerPage, post } from './service-helpers';
+import { shown } from './page-on-view';
+import { ownerPage, post, rowAction } from './service-helpers';
 
 /** Removes every row a spec named `tag…`: its bookings, the salon (`salonCleanUp`) and its customers. */
 function cleanUp(tag: string): void {
@@ -65,8 +66,10 @@ async function putBack(browser: Browser, saved: Settings | null): Promise<void> 
   }
 }
 
-/** The spec's hooks: what it named `tag…` removed before and after it, and the business's settings put back after it. */
-export function keepTheBusiness(tag: string): void {
+/** The spec's hooks: what it named `tag…` removed before and after it, and the business's settings put back after it.
+ *  It answers with the mark of this run and how the spec names a row of it. */
+export function keepTheBusiness(tag: string): { run: string; named: (label: string) => string } {
+  const run = Date.now().toString(36);
   let saved: Settings | null = null;
   test.beforeAll(async ({ browser }) => {
     cleanUp(tag);
@@ -76,6 +79,31 @@ export function keepTheBusiness(tag: string): void {
     cleanUp(tag);
     await putBack(browser, saved);
   });
+  return { run, named: (label) => `${tag} ${label} ${run}` };
+}
+
+/** The owner on the agenda and a customer in a browser of her own, both at `viewport`: she has no session, and an
+ *  address of her own so the page's limits per visitor do not add up. `leave` closes both. */
+export async function ownerAndCustomer(browser: Browser, viewport: { width: number; height: number }) {
+  const { context, page } = await ownerPage(browser, '/appointment/agenda', viewport);
+  const byte = () => Math.floor(Math.random() * 250);
+  const address = `10.${200 + (byte() % 50)}.${byte()}.${byte()}`;
+  const hers = await browser.newContext({ viewport, locale: 'en-GB', extraHTTPHeaders: { 'X-Forwarded-For': address } });
+  const leave = async () => {
+    await hers.close();
+    await context.close();
+  };
+  return { context, page, booking: await hers.newPage(), leave };
+}
+
+/** «Charge» on the appointment `number` of `day`, from the agenda: the till opens its check. The price of its line, in cents. */
+export async function chargedAtTheTill(page: Page, number: string, day: string): Promise<string> {
+  const id = psql(`select id from appointment_appointment where number = '${number}'`);
+  await page.goto(`${A}/appointment/agenda`);
+  await pickDay(page, shown(page).locator('[data-testid=appointment-toolbar-calendar]'), day);
+  await rowAction(page, 'appointment-list', id, 'charge');
+  await page.waitForURL(/\/sale\/pos\?order=/);
+  return psql(`select unit_price from sale_orderline where order_id = '${new URL(page.url()).searchParams.get('order')}'`);
 }
 
 export type Cast = Awaited<ReturnType<typeof openForACut>>;
