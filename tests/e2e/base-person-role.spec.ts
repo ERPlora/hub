@@ -1,6 +1,8 @@
 // flow: BASE-F130, BASE-F128 and BASE-F81 (base/WORKBOOK.md)
 // «Role in this business» on a person's page: the owner gives the employee a role of the business by choosing it, and the
-// employee's open screen follows it without a reload; back to the one of their invitation, it closes again. Back in
+// employee's open screen follows it without a reload; back to the one of their invitation, it closes again. A role that
+// cannot charge takes «Charge» away from the employee's till open in two tabs, and the one of their invitation gives it
+// back to both, without a reload. Back in
 // Staff, the employee's «Role» says the role given, by its name. On the owner's own page there is nothing to choose, and
 // it says why. In the three sizes, in Spanish and in English, nothing cut and the choice reached by keyboard. Every role
 // is the run's own, deleted after it, and the employee ends with their invitation's.
@@ -80,6 +82,35 @@ test('BASE-F130: the owner gives the employee a role on their page, and the empl
       expect(await employee.page.evaluate(() => (window as { e2eStillHere?: boolean }).e2eStillHere)).toBe(true);
     });
     expect((await problems()).console).toEqual([]);
+  } finally {
+    await owner.context.close();
+    await employee.context.close();
+  }
+});
+
+test('BASE-F130: a role that cannot charge and back to the invitation’s: the employee’s till open in two tabs follows both ways', async ({
+  browser,
+}) => {
+  const employee = await hostPage(browser, A, { next: '/sale/pos', credentials: EMPLOYEE });
+  const second = await employee.context.newPage();
+  await second.goto(`${A}/sale/pos`);
+  const tills = [employee.page, second];
+  const charge = (page: Page) => shown(page).locator('[data-testid=pos-charge]');
+  const owner = await spanishPerson(browser, SIZES[2]);
+  const name = uniqueName('Cajero');
+  try {
+    await withRole(owner.context, name, async (key) => {
+      for (const till of tills) await expect(charge(till)).toBeVisible();
+      const update = { role: key, states: { 'sale.take_payment': 'off' } };
+      expect((await api(owner.context, A, 'POST', '/roles/update', update)).status).toBe(200);
+      await owner.page.goto(`${A}/employees/${employeeId()}`);
+
+      await choose(owner.page, name);
+      for (const till of tills) await expect(charge(till)).toHaveCount(0);
+
+      await choose(owner.page, 'El de la invitación \\(Empleado\\)');
+      for (const till of tills) await expect(charge(till)).toBeVisible();
+    });
   } finally {
     await owner.context.close();
     await employee.context.close();
