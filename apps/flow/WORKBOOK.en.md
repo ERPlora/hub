@@ -456,7 +456,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:e8532dafd711 -->
+<!-- from WORKBOOK.md sha256:8fbee3496623 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -472,7 +472,9 @@ Steps:
    - **Do something**: "What to do" (an action of the active apps, chosen from a list with a search box:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
      code) and "With this information": a field for each piece of data the action asks for (the required
-     ones marked) and **Add information** for the optional ones, each one only once. A record the action
+     ones marked) and **Add information** for the optional ones, each one only once. The key an action uses
+     not to save the same thing twice after a dropped connection never shows: whoever writes sets it, one each
+     time, and fixed it would make only the first run create anything. A record the action
      takes by its id or by the words it is said by (the project, the parent task and the person who does it
      in "Create a task", the task of "Complete a task", the customer of an appointment, the invoice by its
      number, the cash session) is a single field with the name of its words ("Project", "Who does it",
@@ -1285,7 +1287,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:237083234f2e -->
+<!-- from WORKBOOK.md sha256:aaf30ff6e427 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1307,7 +1309,8 @@ Steps:
    shows once and by its name, with the query or the action beneath: a record taken by its id or by its words (the
    "Customer" and the "Staff" of an appointment, the "Services" of "Look for free times") is a single datum, as in
    **Add information**, and an inserted datum alone that is an id counts as the record by its id, without
-   changing its name. One of yes or no is chosen between "Yes" and "No", and one of a closed list by its names
+   changing its name; the key that avoids saving the same thing twice cannot be fixed either. One of yes or no is
+   chosen between "Yes" and "No", and one of a closed list by its names
    ("Source": "WhatsApp"). It shows as "Cancel a reservation › On behalf of the customer", and one by the id of
    its record, by the record's name ("Cancel an appointment › Customer"); × removes it, and removing something from
    **What it may use** also removes its fixed data. One fixed by the app of the recipe you set it up from has no ×: it
@@ -1320,7 +1323,8 @@ Steps:
 6. Adjust **Most turns** (from 1 to 10; by default, 6) and, if you want, **More options**.
 7. Press **Save** and, in **Permissions**, grant each query or action it may use.
 In: the request, what it may use, its fixed data, how it makes changes and the turns.
-Out: the step. The steps after it can insert "Text", what it answered, and, if a change waited for your
+Out: the step. The steps after it can insert "Text", what it answered, without the chat's formatting marks
+(bold, italics, strikethrough or heading hashes), and, if a change waited for your
 answer, "Approved", "Note" and "Answered by". **Try it** says "Would ask the assistant: …" with the request
 filled in, without asking it, and each fixed piece of data with the value it would have, or what would not be
 used because it is left empty (FLOW-F13). Each query or action it names starts asking for its permission.
@@ -1337,7 +1341,7 @@ step, like the request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:09f0b5593982 -->
+<!-- from WORKBOOK.md sha256:78c2e3b906a1 -->
 Status: done
 Actor: the platform, assistant
 Screen: none (it is seen in History)
@@ -1359,7 +1363,8 @@ Steps:
    currency, as the screens show them (BASE-F93).
 4. What it wants to change:
    - with "Ask me first", it is not done: it waits in **Waiting for your answer** as "The assistant wants to
-     change something in "…"", with what it wants to do right below ("Cancel a reservation"), what it said and
+     change something in "…"", with what it wants to do right below ("Cancel a reservation"), what it said, without
+     formatting marks, and
      the data it would send, said in words and in the language of whoever opens it as on the chat's card
      (FLOW-F29), and the run stops there ("The assistant wants to "…": it waits for a yes until …."). It
      waits for one change at a time: if it asks for several at once, those behind the first are not done. A
