@@ -249,6 +249,6 @@ async function confirmDiscard(): Promise<void> {
 
 .failed-event-stuck {
   font-size: 0.875rem;
-  color: var(--ion-color-warning-shade, #8a6d00);
+  color: var(--ep-warning-text);
 }
 </style>

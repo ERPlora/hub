@@ -551,6 +551,7 @@ En la pantalla Archivos:
 | BASE-F140 | Recoger y desplegar el menú lateral | hecho |
 | BASE-F141 | Ver, descargar e imprimir la tarjeta de un QR | hecho |
 | BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
+| BASE-F143 | Irse de la página del navegador con cambios sin guardar | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -2102,7 +2103,8 @@ Pasos:
   2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos en ninguna de las pestañas del negocio
      abiertas en ese navegador; abrir una también cuenta. Con el negocio en dos pestañas, la que nadie toca no cierra
      la sesión de la que se está usando.
-  3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad.
+  3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad, también con algo escrito sin guardar en la pantalla:
+     no hay nadie delante para contestar, así que no pregunta.
 Entra: los minutos del negocio, que llegan con la propia página. Si el negocio los cambia con la caja ya abierta, o
 este dispositivo deja de ser compartido, la caja cuenta con los nuevos desde ese momento, sin recargar: con «1 min»
 se cierra al minuto sin tocarla y con «Hasta cerrar sesión» deja de cerrarse.
@@ -3999,6 +4001,23 @@ Si falla: si los archivos del negocio no se pueden cargar, la ventana dice «No 
 abierta; si el explorador no da el archivo, «No se pudo abrir el archivo. Inténtalo de nuevo.».
 Implicados: BASE-F72, BASE-F73, BASE-F94
 
+### BASE-F143 Irse de la página del navegador con cambios sin guardar
+Estado: hecho
+Actor: cualquiera que haya entrado en el negocio
+Pantalla: toda pantalla con su «Guardar» (unos ajustes, una ficha, una hoja, un editor), en un navegador
+Operaciones: ninguna
+Pasos:
+  1. Cambia algo en la pantalla y, sin guardar, se va de la página entera: con el Atrás del navegador cuando esa pantalla
+     es la primera que abrió (un marcador, un enlace), al recargar, al cerrar la pestaña o al ir a otra dirección.
+  2. Pregunta el propio navegador, con su aviso y sus palabras. Si se queda, la pantalla sigue como estaba, con lo
+     escrito, y la siguiente salida vuelve a preguntar; si sale, lo escrito se pierde.
+  3. Sin cambios, o una vez guardados o descartados, sale al momento. Las demás salidas, dentro del Hub, las pregunta la
+     propia pantalla (BASE-F05).
+Entra: nada.
+Sale: nada guardado.
+Si falla: si es el Hub quien cierra la sesión (BASE-F58, BASE-F59), sale sin preguntar.
+Implicados: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
+
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho
 Actor: sistema
@@ -4514,8 +4533,12 @@ Pasos:
      el propietario, como antes.
   2. Una llave nunca hace más que quien la creó, con lo que esa persona puede hoy en el negocio: abre una operación
      solo si su creador tiene su permiso; recibe un dato delicado (los costes, el contacto, los totales del negocio)
-     solo si su creador lo ve, y si no le llega vacío (BASE-F119); y en lo que tiene dueño (las ventas, las cajas,
-     las facturas, las citas, las comisiones) lee todo solo si su creador lo ve todo, y si no, solo lo de su creador.
+     solo si su creador lo ve, y si no le llega vacío (BASE-F119); en lo que tiene dueño (las ventas, las cajas, las
+     facturas, las citas, las comisiones, las tareas, las jornadas de Control horario, las propinas) lee todo solo si
+     su creador lo ve todo, y si no, solo lo de su creador, que es también lo que la llave llama «lo mío»; y dentro
+     de la app que abre cambia lo que su creador puede cambiar (la tarea de otra persona, solo si su creador puede).
+     Lo que crea o firma es de su creador: la tarea que crea es de quien la creó y la vuelve a abrir, y una jornada
+     que corrige queda corregida por esa persona, nunca por el sistema.
      Lo que la operación que abre lee por dentro de otra app (vender un artículo por su línea lee su ficha de
      Inventario) lo lee si su creador puede leerlo, como en pantalla, y solo ahí: no le abre las llamadas de esa app
      ni le deja cambiar nada en ella. Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta,

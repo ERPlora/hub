@@ -189,7 +189,7 @@ function confirm(): void {
   margin: 0;
   text-align: center;
   font-size: 0.85rem;
-  color: var(--ion-color-warning-shade, #b06c00);
+  color: var(--ep-warning-text);
 }
 .table-guests__cta {
   display: flex;
