@@ -1,5 +1,5 @@
 // «Record tip» (TIP-F03, TIP-F04, TIP-F05): of a sale, by its number, with the payment method the tip was paid by and
-// the amount; or «To the pool, no ticket», only the amount of cash counted from the jar. It sends `tip.tip.add`; an
+// the amount; or «To the pool, no receipt», only the amount of cash counted from the jar. It sends `tip.tip.add`; an
 // amount it cannot read is said under its field, and the server's refusals stay inside the window. Closing it with
 // anything changed asks first.
 import { toastSuccess } from '@erplora/ui/shell';
@@ -146,7 +146,7 @@ describe('TipFormModal: closing with a change unsaved asks «Discard changes?» 
     await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('tip-form'), change: () => s.pick('method', 'm-card'), restore: () => s.pick('method', '') });
   });
 
-  it('«To the pool, no ticket» alone asks too', async () => {
+  it('«To the pool, no receipt» alone asks too', async () => {
     const s = await setup();
     await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('tip-form'), change: () => s.target('pool'), restore: () => s.target('sale') });
   });

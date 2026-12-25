@@ -15,6 +15,13 @@ import type { Step } from '../operations/document';
 /** A catalog with one action, Tasks' «Create a task», which leaves its «Number». */
 export const TASK_CATALOG = { events: [], actions: [{ name: 'task.task.create', kind: 'command', app: 'task', app_name: 'Tasks', description: '', fields: [], outputs: ['number'] }] } as unknown as CatalogOut;
 
+/** The same, with the values of the priority «Create a task» leaves and their words. */
+const PRIORITY = [
+  { value: 'low', label: 'Low' },
+  { value: 'high', label: 'High' },
+];
+export const TASK_LISTS = { ...TASK_CATALOG, actions: [{ ...TASK_CATALOG.actions[0], outputs: ['number', 'priority'], output_choices: { priority: PRIORITY } }] } as CatalogOut;
+
 /** «A WhatsApp message comes in», whose app lists the values of its direction and source, in `language` as the server
  *  says them. */
 export function whatsappReceived(language: 'en' | 'es' = 'en'): CatalogEventOut {

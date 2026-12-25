@@ -279,6 +279,9 @@ msgstr "«%(path)s» no es un dato de esta automatización."
 msgid "“%(op)s” is no way of comparing."
 msgstr "«%(op)s» no es una forma de comparar."
 
+msgid "Choose the “Data” of this condition."
+msgstr "Elige el «Dato» de esta condición."
+
 msgid "Add at least one comparison."
 msgstr "Añade al menos una condición."
 
@@ -424,6 +427,16 @@ msgid_plural "“%(host)s” did not answer within %(seconds)s seconds."
 msgstr[0] "«%(host)s» no respondió en %(seconds)s segundo."
 msgstr[1] "«%(host)s» no respondió en %(seconds)s segundos."
 msgstr[2] "«%(host)s» no respondió en %(seconds)s segundos."
+
+msgid ""
+"The header “%(header)s” has something that cannot be sent (an accent, a line break, or a space at its start or its "
+"end), so the call was not made."
+msgstr ""
+"La cabecera «%(header)s» lleva algo que no se puede enviar (una tilde, una «ñ», un salto de línea o un espacio al "
+"principio o al final), así que no se hizo la llamada."
+
+msgid "Header it could not send"
+msgstr "Cabecera que no se pudo enviar"
 
 msgid "The address of this step is not a plain https address, so it was not called."
 msgstr "La dirección de este paso no es una dirección https normal, así que no se ha llamado."
@@ -625,6 +638,15 @@ msgstr "«%(name)s» tiene datos fijos, pero el asistente no puede usarla: añá
 
 msgid "“%(field)s” is no datum of “%(name)s”."
 msgstr "«%(field)s» no es un dato de «%(name)s»."
+
+msgid "Add its values one by one."
+msgstr "Añade sus valores uno a uno."
+
+msgid "Only a piece of data of the automation fits here."
+msgstr "Aquí solo cabe un dato de la automatización."
+
+msgid "“%(field)s” of “%(name)s”: %(reason)s"
+msgstr "«%(field)s» de «%(name)s»: %(reason)s"
 
 msgid "Give “%(field)s” of “%(name)s” a value, or remove it."
 msgstr "Dale un valor a «%(field)s» de «%(name)s», o quítalo."

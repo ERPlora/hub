@@ -20,6 +20,8 @@ const props = defineProps<{
   /** The data this step can insert (for its «Only if…»). */
   choices: readonly DataChoice[];
   pick: () => Promise<string | null>;
+  /** Why the last save refused its «Only if…». */
+  error?: string;
 }>();
 const emit = defineEmits<{ 'update:step': [step: Step] }>();
 
@@ -85,6 +87,7 @@ function setOnError(on: boolean): void {
           :pick="pick"
           :steps="steps"
           :catalog="catalog"
+          :error="error"
           @update:model-value="setCondition"
         />
       </template>

@@ -16,6 +16,7 @@ from live.operations import Operation, operation, registry
 
 from base import apps_on
 from base import assistant as hub_assistant
+from apps.flow import phrasing
 from apps.flow.schemas.catalog import CatalogIn, CatalogOut
 
 from .reads import VIEW
@@ -220,9 +221,28 @@ def by_id(name: str, props: dict, optional: set[str]) -> str | None:
     return next((other for other in named if other in optional and other != name), None)
 
 
+def _list_item(prop: dict, defs: dict) -> dict | None:
+    """What each value of the list ``prop`` is: its type and its closed list and, for a record said by its words or by
+    its id (``{service | service_id}``), the datum of each; ``None`` when it is no list."""
+    for branch in prop.get("anyOf", []):
+        if branch.get("type") != "null":
+            return _list_item(branch, defs)
+    prop = _resolve_ref(prop, defs)
+    if prop.get("type") != "array":
+        return None
+    item = prop.get("items", {})
+    kind, choices = _field_type(item, defs)
+    record = _resolve_ref(item, defs)
+    props = record.get("properties", {})
+    optional = set(props) - set(record.get("required", []))
+    said = {name: other for name in props if len(props) == 2 and (other := by_id(name, props, optional))}
+    words, its_id = next(iter(said.items()), (None, None))
+    return {"type": kind, "choices": choices, "words": words, "by_id": its_id}
+
+
 def action_fields(op: Operation) -> list[dict]:
-    """What an operation asks for: one field each, with its type, whether it is required, its words and, for a record
-    it also takes by its id, the datum that does (``by_id``)."""
+    """What an operation asks for: one field each, with its type, whether it is required, its words, for a record
+    it also takes by its id, the datum that does (``by_id``) and, for a list, what each value is (``item``)."""
     schema = input_schema(op)
     defs = schema.get("$defs", {})
     props = schema.get("properties", {})
@@ -240,6 +260,7 @@ def action_fields(op: Operation) -> list[dict]:
                 or prop.get("description", ""),
                 "choices": choices,
                 "by_id": by_id(name, props, optional),
+                "item": _list_item(prop, defs) if kind == "array" else None,
             }
         )
     return fields
@@ -345,6 +366,32 @@ def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
     }
 
 
+def output_lists(op: Operation, said: phrasing.Phrasing) -> dict[str, list[dict[str, Any]]]:
+    """By datum a step of ``op`` leaves, each value of its list with its words in ``said``. A list with a value without
+    words is left out: offered in part it would hide a value, and whole it would show it as the app keeps it."""
+    schema = output_schema(op)
+    found = {}
+    for datum, prop in _step_fields(op, schema).items():
+        values = [value for value in _field_type(prop, schema.get("$defs", {}))[1] if value]
+        labels = [phrasing.choice_words(op.name, datum, value, said) for value in values]
+        if values and all(labels):
+            found[datum] = [{"value": value, "label": label} for value, label in zip(values, labels, strict=True)]
+    return found
+
+
+def step_lists(steps: Iterable[dict], language: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    """``output_lists`` of every action and read of ``steps``, by path (``steps.s1.priority``), in ``language`` or the
+    active one: what a condition on what an earlier step leaves is chosen from and how the assistant's card says it
+    (FLOW-F10, FLOW-F25), as ``event_choices`` does for what an event brings. A read that only counts leaves none."""
+    said = phrasing.Phrasing(language or (translation.get_language() or "en").split("-")[0])
+    found = {}
+    for step in steps:
+        op = registry.get(str(step.get("operation") or ""))
+        if op is not None and step.get("result") != "count":
+            found |= {f"steps.{step.get('id')}.{datum}": values for datum, values in output_lists(op, said).items()}
+    return found
+
+
 def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> dict:
     return {
         "name": name,
@@ -354,6 +401,7 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "description": description(op),
         "fields": action_fields(op),
         "outputs": action_outputs(op),
+        "output_choices": output_lists(op, phrasing.current()),
         "assistant": hub_assistant.tools.is_tool(op),
         "ask_first": asks_first(op),
     }

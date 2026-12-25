@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // «Record tip» (TIP-F03, TIP-F04, TIP-F05): «Of a sale» — its number, the payment method it was paid by (the active
-// ones of Sales, as the tip settings list them) and the amount, for whoever served it — or «To the pool, no ticket»,
+// ones of Sales, as the tip settings list them) and the amount, for whoever served it — or «To the pool, no receipt»,
 // only the cash counted from the jar, offered only to whoever manages the tips.
 // «Save» runs `tip.tip.add`; what is missing, a voided sale or a closed drawer is said by the server, inside the
 // window. What it changes comes back through the page's stream.

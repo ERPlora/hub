@@ -5,3 +5,7 @@ const PATH_RE = /^(input|steps)(\.[A-Za-z_][A-Za-z0-9_]*)+$/;
 export function isPath(text: unknown): boolean {
   return typeof text === 'string' && PATH_RE.test(text);
 }
+
+/** Whether `value` is a datum of the automation that is an id: the last part of its path is `id`, `ids` or ends in
+ *  `_id` or `_ids`. */
+export const isId = (value: unknown): boolean => isPath(value) && /(?:^|[._])ids?$/.test(value as string);

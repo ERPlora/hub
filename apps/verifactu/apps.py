@@ -40,7 +40,7 @@ class VerifactuConfig(LiveAppConfig):
     premium = False
     # The app store's texts, which register_apps writes to shared.app.
     summary = _(
-        "Every invoice and ticket becomes a chained VeriFactu record with its QR, sent to the AEAT."
+        "Every invoice and receipt becomes a chained VeriFactu record with its QR, sent to the AEAT."
     )
     description = _(
         "VeriFactu turns every document Invoicing issues into its billing record for the Spanish tax agency: "

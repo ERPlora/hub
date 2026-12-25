@@ -14,12 +14,13 @@ class RecordCallIn(In):
     """How a call of a run ended (``apps.flow.http.Reply``), its secrets already hidden."""
 
     id: UUID = Field(description="The run's id.")
-    kind: Literal["ok", "status", "blocked", "invalid", "failed", "timeout"] = Field(
+    kind: Literal["ok", "status", "blocked", "invalid", "header", "failed", "timeout"] = Field(
         title=gettext_noop("How it ended"), description="How it ended."
     )
     status: int | None = Field(None, description="The HTTP status it answered.")
     body: Any = Field(None, title=gettext_noop("Body"), description="What it answered: data for JSON, text otherwise.")
     truncated: bool = Field(False, title=gettext_noop("Truncated"), description="Whether the answer was cut at 1 MiB.")
+    header: str = Field("", title=gettext_noop("Header it could not send"), description="The header it could not send, by its name.")
     detail: str = Field(
         "", max_length=2000, title=gettext_noop("Technical text"), description="What went wrong, technically."
     )

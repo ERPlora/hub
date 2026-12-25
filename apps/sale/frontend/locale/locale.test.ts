@@ -12,7 +12,7 @@ const CATALOGUES = appCatalogues('sale', en, es);
 const { ES } = CATALOGUES;
 
 describe('sale catalogues (en source + es)', () => {
-  itChecksAppCatalogues(CATALOGUES, { placeholders: 'and plural forms' });
+  itChecksAppCatalogues(CATALOGUES, { placeholders: 'and plural forms', ticketFigures: ['sale.sales.kpis.tickets', 'sale.sales.kpis.avgTicket'] });
 
   it('keep the old screens’ words (WORKBOOK «Pantallas»)', () => {
     expect(ES.get('sale.title')).toBe('Ventas / TPV');

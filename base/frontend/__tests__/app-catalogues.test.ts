@@ -84,6 +84,7 @@ const NOT_EMPTY = 'have no empty message';
 const NOT_PASTED = 'have no empty message, and no Spanish that is the English pasted across';
 const TIQUE = 'say «tique» in Spanish, never «ticket»';
 const TU = 'address the person as «tú» in Spanish, never «usted»';
+const RECEIPT = 'call the «tique» a receipt in English, never a ticket';
 const PLURALS = 'keep the same placeholders and plural forms in both languages';
 const PLACEHOLDERS = 'keep the same placeholders in both languages';
 const COVERAGE = 'cover every key the app’s sources use, literal or built from a known prefix';
@@ -176,17 +177,18 @@ describe('usedKeys and expectInCatalogue', () => {
 
 describe('the shared tests', () => {
   it('are named as every app’s catalogue test names them', () => {
-    expect(titles({ placeholders: 'and plural forms' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, PLURALS, COVERAGE]);
+    expect(titles({ placeholders: 'and plural forms' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, RECEIPT, PLURALS, COVERAGE]);
     expect(titles({ placeholders: 'only', sameInBoth: {}, coverage: { moreFilesThan: 5, moreKeysThan: 20 } })).toEqual([
       PREFIX,
       SAME_KEYS,
       NOT_PASTED,
       TIQUE,
       TU,
+      RECEIPT,
       PLACEHOLDERS,
       COVERAGE,
     ]);
-    expect(titles({ placeholders: 'own', coverage: 'own' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU]);
+    expect(titles({ placeholders: 'own', coverage: 'own' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, RECEIPT]);
   });
 
   it('let a sound app through', () => {
@@ -243,6 +245,27 @@ describe('the shared tests', () => {
     const english = tickets(EN, { tickets: 'Tickets', avgTicket: 'Avg. ticket', series: 'Sales number in TICKET and FACT.' });
     const spanish = tickets(ES, { tickets: 'Tiques', avgTicket: 'Tique medio', series: 'Las ventas numeran en TICKET y FACT: TICKET-2026-000031.' });
     expect(() => checkNamed(TIQUE)(shop(english, spanish))).not.toThrow();
+  });
+
+  it('catch an English that calls the «tique» a ticket, or does not name it', () => {
+    const check = checkNamed(RECEIPT);
+    const said = (english: string, spanish: string): AppCatalogues =>
+      shop(edited(EN, 'shop.list.title', english), edited(ES, 'shop.list.title', spanish));
+    expect(() => check(said('Ticket settings', 'Ajustes del tique'))).toThrow('shop.list.title: Ticket settings');
+    expect(() => check(said('The receipt header, where the ticket is printed from.', 'El encabezado del tique, de donde sale el tique.'))).toThrow(
+      'shop.list.title: The receipt header',
+    );
+    expect(() => check(said('{n} ticket | {n} tickets', '{n} tique | {n} tiques'))).toThrow('shop.list.title');
+    expect(() => check(said('Cooking count', 'Número de tiques en preparación'))).toThrow('shop.list.title: Cooking count');
+  });
+
+  it('leave a «tique» called a receipt, a ticket that is no «tique», the series code TICKET and the app’s sales figures alone', () => {
+    const tickets = (catalogue: Catalogue, messages: Catalogue): Catalogue => ({ shop: { ...(catalogue.shop as Catalogue), ...messages } });
+    const english = tickets(EN, { copies: 'Receipt copies', kitchen: 'Tickets · {n}', series: 'Receipts number in TICKET.', avgTicket: 'Avg. ticket' });
+    const spanish = tickets(ES, { copies: 'Copias del tique', kitchen: 'Comandas · {n}', series: 'Los tiques numeran en TICKET.', avgTicket: 'Tique medio' });
+    const figures: SharedTests = { placeholders: 'and plural forms', ticketFigures: ['shop.avgTicket'] };
+    expect(() => checkNamed(RECEIPT, figures)(shop(english, spanish))).not.toThrow();
+    expect(() => checkNamed(RECEIPT)(shop(english, spanish))).toThrow('shop.avgTicket: Avg. ticket');
   });
 
   it('catch a Spanish that addresses the person as «usted», in any message', () => {
@@ -314,6 +337,7 @@ describe('itChecksAppCatalogues', () => {
       NOT_EMPTY,
       TIQUE,
       TU,
+      RECEIPT,
       PLURALS,
       COVERAGE,
       'registers one test per shared test in the describe that calls it',

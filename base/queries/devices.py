@@ -39,6 +39,12 @@ def device_of(request: HttpRequest | None, *, for_update: bool = False) -> Trust
     return devices.filter(token_digest=access.token_digest(token)).first()
 
 
+def was_removed(request: HttpRequest) -> bool:
+    """Whether this browser was a device of the hub and is not any more: it still brings the cookie of a device the
+    hub no longer knows. An entry with the account makes it a new one, with a new cookie."""
+    return bool(request.COOKIES.get(access.DEVICE_COOKIE)) and device_of(request) is None
+
+
 def device_of_entry(request: HttpRequest) -> TrustedDevice | None:
     """The device an entry of this request was made on: the token it just left (a new device's) or the cookie's."""
     token = getattr(request, access.DEVICE_TOKEN_ATTR, None)

@@ -103,7 +103,8 @@
   font-size: 0.82rem;
   color: var(--ion-color-danger);
 }
-.flow-icon-btn {
+/* Global: a button painted by a component within the card takes it too. */
+:global(.flow-icon-btn) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -116,7 +117,7 @@
   font: inherit;
   cursor: pointer;
 }
-.flow-icon-btn:hover {
+:global(.flow-icon-btn:hover) {
   background: color-mix(in oklab, var(--ion-text-color) 6%, transparent);
 }
 .flow-handle {

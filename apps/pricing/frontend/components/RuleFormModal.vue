@@ -21,7 +21,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
-import { type Money, quantityFieldText, readDecimal } from '../lib/format';
+import { type Money, quantityFieldText, readDecimal, sentQuantity } from '../lib/format';
 import { searchCategories, searchGroups, searchProducts, searchServices } from '../lib/pickers';
 import { groupName } from '../lib/rules';
 import type { RuleType } from '../operations/fields';
@@ -170,8 +170,12 @@ watch(money, (now, before) => {
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
-/** A decimal as the server reads it; as typed when unreadable (the server says why under its field). */
-const decimal = (value: string, places: number): string => readDecimal(value, places) ?? value.trim();
+/** A percent as the server reads it; as typed when unreadable (the server says why under its field). */
+const percent = (value: string): string => readDecimal(value, 2) ?? value.trim();
+/** A quantity as the server reads it; `save` sends none that reads two ways. */
+const quantity = (value: string): string => sentQuantity(value, locale.value) ?? value.trim();
+const readsTwoWays = (value: string): boolean => sentQuantity(value, locale.value) === null;
+const inDoubt = (f: Form): boolean => readsTwoWays(f.minQuantity) || (f.type === 'tiered' && f.tiers.some((tier) => readsTwoWays(tier.min)));
 /** A whole number as the server reads it; as typed when it is not one (the server says why). */
 const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 const day = (value: string): string | null => value.trim() || null;
@@ -183,10 +187,10 @@ const cents = (value: string, currency: Money): number | null => {
 
 /** The value(s) of the form's type, as the server takes them (an amount in the business's `currency`). */
 function valueOf(f: Form, currency: Money): Partial<RuleIn> {
-  if (f.type === 'percent') return { percent: decimal(f.percent, 2) };
+  if (f.type === 'percent') return { percent: percent(f.percent) };
   if (f.type === 'fixed') return { amount: cents(f.amount, currency) ?? 0 };
   if (f.type === 'buy_x_get_y') return { buy_quantity: whole(f.buy), get_quantity: whole(f.get) };
-  return { tiers: f.tiers.map((tier) => ({ min_quantity: decimal(tier.min, 3), percent: decimal(tier.percent, 2) })) };
+  return { tiers: f.tiers.map((tier) => ({ min_quantity: quantity(tier.min), percent: percent(tier.percent) })) };
 }
 
 /** The whole rule the form says, as the create takes it (its amount in the business's `currency`). */
@@ -200,7 +204,7 @@ function body(f: Form, currency: Money): RuleIn {
     applies_to: f.scope,
     ...(target ? { [target]: f.target?.id ?? null } : {}),
     customer_group_id: f.group?.id ?? null,
-    min_quantity: f.minQuantity.trim() ? decimal(f.minQuantity, 3) : null,
+    min_quantity: f.minQuantity.trim() ? quantity(f.minQuantity) : null,
     valid_from: day(f.validFrom),
     valid_until: day(f.validUntil),
     priority: whole(f.priority),
@@ -260,6 +264,7 @@ async function save(): Promise<void> {
   const currency = money.value;
   if (!currency) return;
   tried.value = true;
+  if (inDoubt(form.value)) return; // Its field says why.
   if (form.value.type === 'fixed' && cents(form.value.amount, currency) === null) return; // Its field says why.
   try {
     if (props.rule) await update.run(patch(props.rule, currency));
@@ -405,18 +410,15 @@ const canDismiss = useUnsavedFormOnOpen(
             :key="index"
             class="pricing-form__tier"
           >
-            <ion-input
-              :data-testid="`pricing-rule-form-tier-${index}-min_quantity`"
+            <DecimalInput
+              thousands
+              :testid="`pricing-rule-form-tier-${index}-min_quantity`"
               :name="`tiers.${index}.min_quantity`"
-              inputmode="decimal"
-              :value="tier.min"
+              :model-value="tier.min"
               :label="$t('pricing.rules.form.tierFrom')"
-              label-placement="floating"
-              fill="outline"
-              mode="md"
               :error-text="fieldErrors[`tiers.${index}.min_quantity`]"
-              :class="invalid(fieldErrors[`tiers.${index}.min_quantity`])"
-              @ion-input="setTier(index, { min: text($event.detail.value) })"
+              :show-error="tried"
+              @update:model-value="setTier(index, { min: $event })"
             />
             <ion-input
               :data-testid="`pricing-rule-form-tier-${index}-percent`"
@@ -501,19 +503,16 @@ const canDismiss = useUnsavedFormOnOpen(
           @update:model-value="form = { ...form, group: $event }"
         />
         <div class="pricing-form__row">
-          <ion-input
-            data-testid="pricing-rule-form-min_quantity"
+          <DecimalInput
+            thousands
+            testid="pricing-rule-form-min_quantity"
             name="min_quantity"
-            inputmode="decimal"
-            :value="form.minQuantity"
+            :model-value="form.minQuantity"
             :label="$t('pricing.rules.form.minQuantity')"
             :helper-text="$t('pricing.rules.form.unitsHelper')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.min_quantity"
-            :class="invalid(fieldErrors.min_quantity)"
-            @ion-input="form = { ...form, minQuantity: text($event.detail.value) }"
+            :show-error="tried"
+            @update:model-value="form = { ...form, minQuantity: $event }"
           />
           <DecimalInput
             whole

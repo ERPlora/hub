@@ -322,13 +322,14 @@ The ten cards of the gallery, with their sector, when they start and what they d
 | Hear about big sales | any | A sale is charged | Only if it is over €100.00: leaves a task |
 
 ### FLOW-F05 Reach a card from somewhere else
-<!-- from WORKBOOK.md sha256:65072f0c7e87 -->
+<!-- from WORKBOOK.md sha256:0810f7bf3c1b -->
 Status: done (screen)
 Actor: owner, administrator
 Screen: Automations
 Steps:
 1. Open a shortcut to an automation of the gallery (a saved link or one another app offers; today no app of
-   the Hub offers one yet): **Automations** opens with that card unfolded and in view.
+   the Hub offers one yet): **Automations** opens with that card unfolded and in view, and it stays there while what is
+   above it finishes loading, until you touch the screen.
 2. If a shortcut is tapped again with the screen already open, the new card unfolds.
 3. A shortcut to a card that does not exist or is hidden shows the gallery without opening anything.
 In: the card the shortcut names.
@@ -409,7 +410,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:822d9ba82325 -->
+<!-- from WORKBOOK.md sha256:20af1559d1ba -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -427,7 +428,10 @@ Steps:
      choosing from that list by their names ("From the customer", "Live", "Confirmed", "Invoice", "Card"), one or several with "one of", never by typing the value as the app keeps
      it. A saved value that is not in the list (what someone typed before there was a list) is kept: it shows in its
      row and in the line of the condition as "Debit card (not in the list)", so it is not mistaken for one of the list;
-     nothing changes it on its own, and it goes when another is chosen or, with "one of", when it is unticked. "Try it", the line of a condition step, the example in "Which data?", the History and the assistant's card
+     nothing changes it on its own, and it goes when another is chosen or, with "one of", when it is unticked.
+     If the chosen notice has never happened in the business yet, there is none of its data to choose: next to the
+     condition it says "What starts this automation has not happened in your business yet. Once it does, you can
+     choose its data here." and "Data" does not open empty. "Try it", the line of a condition step, the example in "Which data?", the History and the assistant's card
      say it with those same words.
    - **On a schedule**: "How often" (every day, every week, every month), the day of the week or of the
      month when it applies, and the time, in the business's time. A day of the month that does not exist
@@ -437,8 +441,8 @@ Steps:
 2. The card sums up what was chosen ("When a sale is charged", "Every Friday at 6:00 PM"…).
 In: the notices of the active apps.
 Out: the trigger, on **Save**.
-If it fails: a notice that does not exist in the business, a schedule without a time or a past date are
-refused by the server on saving, next to the field. The date is only looked at if it changes: a "Once"
+If it fails: a notice that does not exist in the business, a schedule without a time, a past date or a condition of
+"Only when…" without its "Data" are refused by the server on saving, next to the field. The date is only looked at if it changes: a "Once"
 automation that already fired can be renamed or paused. If the app of an already saved notice is turned off
 afterwards, the automation is kept as it was; while it is off, no new notices from that app start it. Once
 the app is on again, its notices can start it again. Meanwhile, the editor says so next to the notice ("Its app,
@@ -447,7 +451,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:bc28fe35390c -->
+<!-- from WORKBOOK.md sha256:e8532dafd711 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -457,7 +461,8 @@ Steps:
 2. Fill in its form. A piece of data that only takes some values (a task's priority, the status a query looks
    for) is chosen from a list by their names ("Low", "Medium", "High", "Urgent"), and one of yes or no between
    "Yes" and "No", never by typing the value as the action keeps it ("true"); **Insert data** puts a piece of data
-   of the automation in its place. A piece of data that is a number takes its decimals after a comma or a point
+   of the automation in its place. A day, a time or both ("Due" in "Create a task") are chosen with the calendar and
+   the time wheel of every other form. A piece of data that is a number takes its decimals after a comma or a point
    ("2,5" or "2.5").
    - **Do something**: "What to do" (an action of the active apps, chosen from a list with a search box:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
@@ -468,7 +473,12 @@ Steps:
      number, the cash session) is a single field with the name of its words ("Project", "Who does it",
      "Task", never "Id"): what is typed ("Marketing") counts as its name, its code or its number, and a
      piece of data inserted alone that is an id (the customer of the event, the one a step before found)
-     counts as the record by its id, without the field changing its name.
+     counts as the record by its id, without the field changing its name. A piece of data that takes several values
+     (a task's tags, the services of an appointment, the allergens of a product) is filled in one by one, each value
+     in its own box, with **Add another value** and × to take it off; if a piece of data that is already a list is
+     inserted, all its values count. What holds rows with several pieces of data inside (the lines of a quote) is not
+     typed: it is not in **Add information** and, if the action asks for it, it only takes inserted data ("Only a
+     piece of data of the automation fits here.").
    - **Look something up**: "What to look up" (a query of the active apps, chosen the same way: "Look for
      WhatsApp conversations", with "WhatsApp inbox" under it), its data and "What to keep"
      ("The first row it finds, field by field" or "Only how many there are"). If it finds nothing, the
@@ -481,7 +491,8 @@ Steps:
      "2.5" are two and a half) and shows again with the mark of the language; in "one of", the values are separated by
      commas or, if one has a decimal comma, by semicolons ("2,5; 3"); "contains" looks for the text as it is typed. A piece of data that is a yes or a no (what a step leaves, such
      as "Failed", or one the notice brings as such, such as "By customer") is compared with "Yes" or "No",
-     chosen; the conditions of the trigger's "Only when…" are the same rows. If not all of them are met, the
+     chosen, and one a step leaves that only takes the values of a list (the priority and the status of a task), by
+     choosing from it by their names ("Priority equal to High"), as those of the notice; the conditions of the trigger's "Only when…" are the same rows. If not all of them are met, the
      automation ends there without an error. Closed, the step says its conditions in one line ("Only continue
      if Total greater than 10000"), as a step's "Only if:" and the assistant's card do, with each value in
      words: a yes or a no as "yes" or "no", a number with decimals with the mark of the language ("Stock less than
@@ -539,11 +550,19 @@ the email conversations and of a category or a role is "Order" (in Spanish «Ord
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of
-a step that does not come before, an empty condition or a wait out of range, next to the step; the wait, under
+a step that does not come before, a day or a time written another way ("15/01/2027", saved before they were chosen:
+"Enter a valid date."), a text where a list goes ("Add its values one by one.") or where rows go, an empty
+condition or a wait out of range, next to the step. A condition row
+without its "Data" is marked, with what was typed ("Choose the "Data" of this condition."), and a step without any
+row says "Add at least one comparison.". What is wrong with the wait shows under
 "How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. If "Which data?"
 opens before the actions of the apps arrive (right after entering the editor), it says "Loading…" and, as soon as
 they arrive, shows the data of the previous steps without closing it; never "There is no data to insert here yet"
-with a step before it. If they cannot be read, it says so inside, in red, with **Retry**. If a run reaches
+with a step before it. If they cannot be read, it says so inside, in red, with **Retry**. The same while the last
+notice of that kind is being read and if it cannot be read. If that notice has not happened in the business yet,
+"Which data?" and the conditions say "What starts this automation has not happened in your business yet. Once it does,
+you can choose its data here.", beside the data of the previous steps if there are any; asking to choose what happens is
+left for when nothing is chosen. If a run reaches
 an action or query whose app was turned off after the automation was saved, it stops and History says that
 the action is no longer available; the automation and what the previous steps did are kept. While it is off,
 the editor says so next to the step ("Its app, Tasks, is off in this business: turn it on in Apps, or choose
@@ -584,7 +603,7 @@ Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APP
 TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:e09dca9f32a7 -->
+<!-- from WORKBOOK.md sha256:a4b5b9efd4b5 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -594,13 +613,16 @@ Steps:
    is only what your automation WOULD do." and with which data it tries ("With what really happened the
    last time: …") or "This has not happened in your business lately…".
 3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
-   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"; a number with decimals with
+   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"; a day or a time as its
+   language writes them; several values, one after another ("Tags: urgent, fiscal"); a number with decimals with
    the mark of the language, except in what goes to another system; the reference of a record, which is only its
    identifier, is not shown), and points out: if
    it would not even start because of its "Only when…", what would come out empty, what the action would
    refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
    automation working"), what cannot be known because it comes from a step that has not run (by the field of the
-   step, as the editor names it: "What it sends"), a wait and a step without permission ("They would refuse it: you have not allowed it "…" yet").
+   step, as the editor names it: "What it sends", "The question", "What to ask it"), without showing that text cut
+   short, a wait and a step without permission
+   ("They would refuse it: you have not allowed it "…" yet").
 4. In an **Ask the assistant** step, below "Would ask the assistant: …", each fixed piece of data of the step
    with the value it would have, said as the "Waiting for your answer" card says it, read as
    whoever is trying it: a card by its name ("Cancel a reservation › On behalf of the customer" · "Lucía
@@ -877,7 +899,7 @@ the free texts of their history.
 Involved: FLOW-F12, FLOW-F15, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F25 "Only if…" and "If it fails, it carries on" on each step
-<!-- from WORKBOOK.md sha256:42adced1c861 -->
+<!-- from WORKBOOK.md sha256:f9c12f34fec1 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -886,7 +908,8 @@ Steps:
 2. Tick **Only if…** and write its conditions, as in an "Only continue if…" ("Total greater than 10000"):
    "When it does not hold, this step is skipped and the automation goes on.".
 3. In **Do something** and **Look something up**, tick **If it fails, carry on with the next steps**: "Its
-   failure is written in this step and the next steps can check whether it failed.".
+   failure is written in this step and the next steps can check whether it failed.". Unticking either takes it
+   away from the step, with its conditions, on saving too.
 4. Closed, the step says it below its title ("Only if: Total greater than 10000 · If it fails, it carries
    on"). A later step can check, with **Insert data**, whether that step was "Skipped" or "Failed" and its
    "Failure code".
@@ -898,7 +921,8 @@ carries on" leaves "…: the reason. It carried on with the next steps." ("Call 
 carried on with the next steps.") and the run finishes well if the rest goes well. The reason says only what failed,
 never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
 fails stops the run, as always.
-If it fails: an "Only if…" that reads data no previous step leaves, with a comparison that does not exist,
+If it fails: an "Only if…" ticked without any condition or with a row without its "Data", that reads data
+no previous step leaves, with a comparison that does not exist,
 or an "If it fails" on a wait or on an "Only continue if…", is not saved. An "Only if…" that can no longer be
 read (written raw in the administration) stops the run with "The "Only if…" of this step can no longer be
 read…", and that run is not resumed: the step has to be corrected.
@@ -939,7 +963,7 @@ do. A secret can only be inserted in **Call another system**: in any other step 
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F27
 
 ### FLOW-F27 Call another system
-<!-- from WORKBOOK.md sha256:d1b87826d45b -->
+<!-- from WORKBOOK.md sha256:f550498c16e4 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -962,8 +986,10 @@ the secrets hidden, without calling.
 If it fails: an address that does not start with "https" and its server, with a user or a password, or with
 data before the name, is not saved ("Write the address by hand…", under the address until it is typed again);
 nor are the headers the system sets
-(Host, Content-Length…). When calling: a header with data that cannot be sent (an accent, an "ñ") stops the
-run with the reason and the header's name, without calling; an address of a private network, of the server
+(Host, Content-Length…). When calling: a header with something that cannot be sent (an accent, an "ñ", a
+line break, a space at its start or its end) stops the run with the reason and the header's name, without calling
+("The header "X-Business" has something that cannot be sent…"), and is not resumed, unless what it carries is a
+secret, which can be saved again; an address of a private network, of the server
 itself or of the cloud's internal data is not called ("…is inside a private network, so it was not
 called."); without permission, "…you have not let it do…"; if it answers an error, does not answer in time
 or cannot be reached, the run stops with the reason and what to do, and can be resumed or carry
@@ -975,7 +1001,7 @@ to 30 are not saved: the reason shows under the field, which still says what was
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:727b1e05fbfb -->
+<!-- from WORKBOOK.md sha256:d03aa28aa324 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -996,8 +1022,9 @@ Out: the step. When it runs, the question waits in "Waiting for your answer" (FL
 filled in, each inserted piece of data in words (FLOW-F11: "Yes", "Nov 2, 2026, 10:00 AM"), and the run stops
 there (`flow.question.asked`); the history says "Asked managers; waiting for an answer until the …".
 Changing the automation afterwards does not change a question already asked. **Try it** says "Would ask …
-and wait up to … hours" with the question filled in as it will go out, without asking. A yes to this question
-does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
+and wait up to … hours" with the question filled in as it will go out, without asking; if the
+question or its details carry a datum of a step that has not run, it points that out instead (FLOW-F13). A yes
+to this question does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
 erase. To cancel a reservation or an appointment when someone says yes, ask the assistant for it with "Ask me first"
 (FLOW-F37, F38).
 If it fails: an empty question, or a wait of less than an hour or more than 30 days, is not saved, with the

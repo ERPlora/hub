@@ -13,10 +13,9 @@ import { computed, onMounted, ref, shallowRef } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { choiceLabel, yesNoLabel } from '../lib/choices';
 import { cleanTrigger, type FlowDocument } from '../lib/document';
-import { figureText } from '../lib/figures';
 import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, type FlowWords, formatDate, quoted } from '../lib/phrasing';
+import { sentText } from '../lib/sent';
 import { isRecordId } from '../lib/recordId';
 import type { CatalogOut } from '../operations/catalog';
 import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
@@ -72,7 +71,7 @@ function stepOf(id: string) {
 function shownParams(step: TestStepOut): Record<string, unknown> {
   // What it would ask is its verdict; the names of what it may use are not words for a person.
   if (step.outcome === 'would_ask_assistant') return {};
-  if (step.outcome === 'would_ask') return Object.fromEntries(Object.entries(step.params).filter(([field]) => field === 'title' || field === 'details'));
+  if (step.outcome === 'would_ask') return Object.fromEntries(Object.entries(step.params).filter(([field, value]) => (field === 'title' || field === 'details') && value !== ''));
   if (step.kind !== 'http') return Object.fromEntries(Object.entries(step.params).filter(([, value]) => !isRecordId(value)));
   // A call in words: its host is in the verdict, each header is «Name: value», nothing empty.
   const out: Record<string, unknown> = {};
@@ -96,17 +95,11 @@ function outcome(step: TestStepOut): string {
   return phrasing.value.t(`flow.test.outcomes.${step.outcome}`, { action });
 }
 
-function shown(value: unknown, asSent: boolean): string {
-  if (typeof value === 'object' && value !== null) return JSON.stringify(value);
-  return asSent ? String(value) : figureText(value, phrasing.value.locale);
-}
-
-/** A value it would send in words: a yes or a no as Yes or No, one of a closed list by its name («High», never «high»),
- *  a figure in the language's decimal mark; the rest, and what a call sends to another system, as it is. */
-function said(step: TestStepOut, field: string, value: unknown): string {
-  if (typeof value === 'boolean') return yesNoLabel(value, phrasing.value);
-  const choices = props.catalog?.actions.find((action) => action.name === step.operation)?.fields.find((candidate) => candidate.name === field)?.choices ?? [];
-  return choices.includes(String(value)) ? choiceLabel({ action: step.operation, field }, String(value), phrasing.value) : shown(value, step.kind === 'http');
+/** A value it would send, in words; a text or a figure a call sends to another system, as it is. */
+function said(step: TestStepOut, name: string, value: unknown): string {
+  if (step.kind === 'http' && (typeof value === 'string' || typeof value === 'number')) return String(value);
+  const field = props.catalog?.actions.find((action) => action.name === step.operation)?.fields.find((candidate) => candidate.name === name);
+  return sentText(value, { operation: step.operation, field }, phrasing.value);
 }
 
 /** What a step does («Create a task»), or its kind if the automation no longer has it: never its id. */
@@ -115,9 +108,14 @@ function stepTitle(step: TestStepOut): string {
   return own ? describeStep(own, words.value) : phrasing.value.t(`flow.steps.add.${step.kind}`);
 }
 
-/** A field of a step by the word the editor gives it: a call's by its own card's («What it sends»), any other by its action's. */
-const label = (step: TestStepOut, field: string): string =>
-  step.kind === 'http' ? phrasing.value.t(`flow.http.${field}`) : fieldLabel(field, phrasing.value, step.operation);
+/** The word its own card gives to a field of a step that is no action's, where the common word is another. */
+const OWN_LABELS: Record<string, string> = { 'ask.title': 'flow.ask.title', 'assistant.prompt': 'flow.assistant.prompt' };
+/** A field of a step by the word the editor gives it: a call's by its own card's («What it sends»), a question's and the
+ *  assistant's by theirs («The question»), any other by its action's. */
+function label(step: TestStepOut, field: string): string {
+  const own = step.kind === 'http' ? `flow.http.${field}` : OWN_LABELS[`${step.kind}.${field}`];
+  return own ? phrasing.value.t(own) : fieldLabel(field, phrasing.value, step.operation);
+}
 const names = (step: TestStepOut, fields: readonly string[]): string => fields.map((field) => label(step, field)).join(', ');
 
 /** Why an action would refuse its data: the reason after its field («Lines › 1 › Title: …»), or alone when it is of all of them. */

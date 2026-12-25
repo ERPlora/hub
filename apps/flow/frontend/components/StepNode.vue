@@ -16,9 +16,9 @@ import { computed, ref } from 'vue';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { catalogOptions } from '../lib/catalogOptions';
-import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
-import { actionLabel, describeClause, describeDelay, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
+import { blankOf } from '../lib/lists';
+import { actionLabel, describeCondition, describeDelay, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
 import { entryName, offeredFields, paramsWith } from '../lib/twins';
 import type { CatalogOut, FieldOut } from '../operations/catalog';
 import type { Condition, Step } from '../operations/document';
@@ -29,9 +29,9 @@ import AssistantStepTitle from './AssistantStepTitle.vue';
 import ConditionRows from './ConditionRows.vue';
 import HttpStepPanel from './HttpStepPanel.vue';
 import MessageStepPanel from './MessageStepPanel.vue';
+import ParamBox from './ParamBox.vue';
 import RemoveButton from './RemoveButton.vue';
 import StepOptions from './StepOptions.vue';
-import ValueBox from './ValueBox.vue';
 
 const props = defineProps<{
   step: Step;
@@ -133,7 +133,7 @@ function setAction(option: ComboOption | null): void {
   const next: Record<string, unknown> = {};
   for (const field of chosen?.fields ?? []) {
     if (field.name in step.params) next[field.name] = step.params[field.name];
-    else if (field.required) next[field.name] = '';
+    else if (field.required) next[field.name] = blankOf(field);
   }
   emit('update:step', { ...step, operation: option?.id ?? '', params: next });
 }
@@ -142,6 +142,8 @@ function setParam(name: string, value: unknown): void {
   const step = props.step;
   if (step.kind === 'command' || step.kind === 'query') emit('update:step', { ...step, params: paramsWith(action.value?.fields ?? [], step.params, { name, value }) });
 }
+
+const addParam = (name: string): void => setParam(name, blankOf(addable.value.find((field) => field.name === name)));
 
 function removeParam(name: string): void {
   const step = props.step;
@@ -155,16 +157,16 @@ function setResult(result: 'first' | 'count'): void {
   if (props.step.kind === 'query') emit('update:step', { ...props.step, result });
 }
 
-/** How a field is painted: its words, whether it is required, its closed list by the words of its values (hub#2729) or
- *  Yes and No and, in English (the language they are written in), its description. */
+/** How a field is painted: its words, whether it is required and, in English (the language they are written in), its
+ *  description. */
 function fieldProps(field: FieldOut) {
   const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
   return {
+    field,
+    operation,
     label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value, operation),
     required: field.required,
     helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
-    options: fieldOptions(operation, field, phrasing.value),
-    figure: field.type === 'number',
   };
 }
 
@@ -177,18 +179,17 @@ const prompt = computed(() => (props.step.kind === 'assistant' && !props.open ? 
 /** «Send a message» (FLOW-F31): the narrow send has its own form, not the list of actions. */
 const message = computed(() => props.step.kind === 'command' && props.step.operation === NOTIFY_OPERATION);
 
+/** What «More options» needs of the editor, whatever the kind of step. */
+const options = computed(() => ({ steps: props.steps, catalog: props.catalog, choices: props.choices, pick: props.pick, error: error('run_if') }));
+
 /** «Only if: … · If it fails, it carries on», for a closed step that has options. */
 const summary = computed(() => {
   const step = props.step;
   if (step.kind === 'condition') return '';
   const parts: string[] = [];
   const t = phrasing.value.t;
-  if (step.run_if && Object.keys(step.run_if).length) {
-    const clauses = Object.entries(step.run_if).flatMap(([path, comparisons]) =>
-      Object.entries(comparisons ?? {}).map(([op, value]) => describeClause({ path, op: op as never, value }, words.value)),
-    );
-    parts.push(t('flow.steps.options.summaryRunIf', { clauses: clauses.join('; ') }));
-  }
+  const clauses = describeCondition(step.run_if, words.value);
+  if (clauses) parts.push(t('flow.steps.options.summaryRunIf', { clauses }));
   if ((step.kind === 'command' || step.kind === 'query' || step.kind === 'http' || step.kind === 'assistant') && step.on_error === 'continue') parts.push(t('flow.steps.options.summaryOnError'));
   return parts.join(' · ');
 });
@@ -263,11 +264,8 @@ const summary = computed(() => {
           </IonSelect>
         </div>
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -310,12 +308,9 @@ const summary = computed(() => {
           :pick="pick"
           :steps="steps"
           :catalog="catalog"
+          :error="error('when')"
           @update:model-value="setCondition"
         />
-        <span
-          v-if="error('when')"
-          class="flow-card__error"
-        >{{ error('when') }}</span>
       </div>
     </template>
 
@@ -366,11 +361,8 @@ const summary = computed(() => {
           @update:step="emit('update:step', $event)"
         />
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -423,11 +415,8 @@ const summary = computed(() => {
           @update:step="emit('update:step', $event)"
         />
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -481,11 +470,8 @@ const summary = computed(() => {
           @update:step="emit('update:step', $event)"
         />
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -583,7 +569,7 @@ const summary = computed(() => {
             :key="field.name"
             class="flow-step__param"
           >
-            <ValueBox
+            <ParamBox
               :testid="`flow-step-param-${id}-${field.name}`"
               :model-value="params[field.name]"
               v-bind="fieldProps(field)"
@@ -609,7 +595,7 @@ const summary = computed(() => {
             fill="outline"
             mode="md"
             interface="popover"
-            @ion-change="$event.detail.value && setParam(String($event.detail.value), '')"
+            @ion-change="$event.detail.value && addParam(String($event.detail.value))"
           >
             <IonSelectOption
               v-for="field in addable"
@@ -621,11 +607,8 @@ const summary = computed(() => {
           </IonSelect>
         </div>
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -645,7 +628,7 @@ const summary = computed(() => {
   align-items: flex-start;
   gap: 0.3rem;
 }
-.flow-step__param > .flow-value {
+.flow-step__param > :first-child {
   flex: 1 1 auto;
 }
 </style>

@@ -50,6 +50,9 @@ export interface SharedTests {
   /** More than `moreFilesThan` sources (none by default) naming more than `moreKeysThan` keys; `'own'` where the app
    *  reads its sources its own way. */
   coverage?: { moreFilesThan?: number; moreKeysThan?: number } | 'own';
+  /** Keys of a sales figure, which keeps the name the trade gives it in English: the average ticket, and the tickets it
+   *  is the average of. */
+  ticketFigures?: readonly string[];
 }
 
 type Check = readonly [title: string, check: (catalogues: AppCatalogues) => void];
@@ -131,6 +134,19 @@ export function anglicisedReceipts(ES: ReadonlyMap<string, string>): string[] {
   return [...ES].filter(([, message]) => saysIt(message)).map(([key, message]) => `${key}: ${message}`);
 }
 
+/** «tique» as a word: what Spanish calls the receipt. */
+const TIQUE = /\btiques?\b/i;
+
+/** Every message whose Spanish says «tique» and whose English does not call it a receipt, or calls it a ticket, as
+ *  «key: English»: in English a «ticket» is the kitchen's. `figures` keep the trade's word, and TICKET, the code of
+ *  the receipts' series, is no word. */
+export function misnamedReceipts({ EN, ES }: Pick<AppCatalogues, 'EN' | 'ES'>, figures: readonly string[] = []): string[] {
+  const callsItATicket = (message: string): boolean => (message.match(/\btickets?\b/gi) ?? []).some((word) => word !== SERIES_CODE);
+  return [...EN]
+    .filter(([key, message]) => TIQUE.test(ES.get(key) ?? '') && !figures.includes(key) && (callsItATicket(message) || !/\breceipts?\b/i.test(message)))
+    .map(([key, message]) => `${key}: ${message}`);
+}
+
 function expectNoEmptyMessage({ EN, ES }: AppCatalogues): void {
   for (const [key, message] of [...EN, ...ES]) expect(message.trim(), key).not.toBe('');
 }
@@ -184,7 +200,10 @@ export function sharedCatalogueChecks(tests: SharedTests): Check[] {
   } else {
     checks.push(['have no empty message', expectNoEmptyMessage]);
   }
-  checks.push(...SPANISH_WORDING);
+  checks.push(...SPANISH_WORDING, [
+    'call the «tique» a receipt in English, never a ticket',
+    (catalogues) => expectNoneFound(misnamedReceipts(catalogues, tests.ticketFigures)),
+  ]);
   if (kind === 'and plural forms') {
     checks.push(['keep the same placeholders and plural forms in both languages', (catalogues) => expectSamePlaceholders(catalogues, { pluralForms: true })]);
   } else if (kind === 'only') {
