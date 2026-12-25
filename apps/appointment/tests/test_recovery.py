@@ -51,7 +51,7 @@ def direct():
 
 
 def card(customer) -> dict:
-    return {"id": customer.pk, "name": customer.name, "phone": customer.phone, "email": customer.email}
+    return {"id": customer.pk, "name": customer.name, "phone": customer.phone, "email": customer.email, "tax_id": customer.tax_id}
 
 
 def test_the_copy_gives_each_appointment_still_to_come_and_booked_with_what_its_create_takes(salon):
@@ -126,6 +126,7 @@ def test_a_customer_whose_card_the_copy_no_longer_has_live_is_named_as_the_appoi
         "name": "Sara Gil",
         "phone": "+34600777888",
         "email": "sara@example.com",
+        "tax_id": "",
     }
 
 
@@ -435,7 +436,7 @@ def test_a_series_whose_customer_the_copy_no_longer_has_live_is_named_as_the_ser
 
     [read] = series_in_copy(direct())
 
-    assert read["customer_card"] == {"id": gone.pk, "name": "Sara Gil", "phone": "", "email": ""}
+    assert read["customer_card"] == {"id": gone.pk, "name": "Sara Gil", "phone": "", "email": "", "tax_id": ""}
 
 
 def test_a_copy_without_the_series_table_gives_none():

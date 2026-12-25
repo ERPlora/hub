@@ -1,7 +1,7 @@
 // What the Online booking specs share: the cast (Appointments' salon, `openForACut`, with the booking page on), the
 // clean-up of a spec's rows by the name they carry, and the settings of Appointments and of the page read before a spec
 // and put back after it, with the business without the logo a spec uploaded.
-import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { psql } from './psql';
@@ -9,6 +9,7 @@ import { A } from './stack';
 import { openForACut, salonCleanUp } from './appointment-helpers';
 import { hasBusinessLogo, removeBusinessLogo } from './business-logo';
 import { cardDeletes } from './customer-helpers';
+import { pickDay } from './date-time-fields';
 import { ownerPage, post } from './service-helpers';
 
 /** Removes every row a spec named `tag…`: its bookings, the salon (`salonCleanUp`) and its customers. */
@@ -85,4 +86,15 @@ export async function cast(context: BrowserContext, tag: string, day: string): P
   const salon = await openForACut(context, tag, day);
   await post(context, '/online_booking/settings', { is_enabled: true, auto_confirm_online: false, allow_customer_cancellation: true, cancellation_notice_hours: 24 }, 200);
   return salon;
+}
+
+/** The booking page of `a` opened and filled as a customer fills it: `who`'s cut on `day` at 10:00 with no preference of
+ *  professional, her `name` and a mobile of the run. «Reservar» is the spec's. */
+export async function fillTheBookingPage(page: Page, who: Cast, day: string, name: string): Promise<void> {
+  await page.goto(`${A}/p/a/book`);
+  await page.locator(`[data-testid=ob-preview-service-${who.service.id}]`).click();
+  await pickDay(page, page.locator('[data-testid=ob-preview-day]'), day);
+  await page.locator('[data-testid="ob-preview-time-10:00"]').click();
+  await page.locator('[data-testid=ob-preview-name] input').fill(name);
+  await page.locator('[data-testid=ob-preview-phone] input').fill(`6${String(Date.now()).slice(-8)}`);
 }

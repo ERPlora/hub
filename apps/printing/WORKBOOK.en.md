@@ -501,7 +501,7 @@ show values and offers "Retry". Without permission, "No access".
 Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, PRINTING-F26, BASE-F134
 
 ### PRINTING-F07 Print the receipt when charging
-<!-- from WORKBOOK.md sha256:f1d4232e5823 -->
+<!-- from WORKBOOK.md sha256:bb6ed344ccaf -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -509,7 +509,7 @@ Steps:
 1. The employee charges in **Sales → Sell**.
 2. Together with the charge, Sales asks Printing for the receipt: the simplified receipt or the full invoice,
    with the VeriFactu QR and the name of whoever charged it ("Cashier: Bea Ruiz"): the one in "My profile" in
-   this business or, if they have not set one, their account's. With no name to print, the paper has no such
+   this business, else their Staff record's, else their account's. With no name to print, the paper has no such
    line: never their email nor an internal id, because the customer takes the receipt away. The receipt states
    each tax rate applied with its quota, one line per rate and with the name of the tax that was charged, the same
    as on screen: "VAT 10% €5.48"; in a business of the Canary Islands, "IGIC 7% €0.10"; in one of Ceuta or

@@ -13,7 +13,7 @@ from apps.customer.countries import country_from_text
 from apps.customer.models import Customer
 from base.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country
-from apps.customer.queries.recovery import has_live_twin
+from apps.customer.queries.recovery import live_twin
 from apps.customer.schemas.cards import CustomerIn
 from apps.customer.schemas.importing import ImportIn, ImportOut, ImportRowIn
 from apps.customer.services.writes import PHONE_INVALID
@@ -24,7 +24,8 @@ COUNTRY_IMPORTED_EMPTY = _(
     "Country not recognised: imported without country, check it on the card."
 )
 ALREADY_IMPORTED = _(
-    "There is already a card with this name, phone and email: it is not created again."
+    "There is already a card with this name, phone and email, and no different tax ID: "
+    "it is not created again."
 )
 #: What the export put in front of a cell a spreadsheet would run (queries.FORMULA_STARTS).
 EXPORT_GUARD = ("'=", "'+", "'-", "'@")
@@ -103,8 +104,10 @@ def import_customers(ctx: OperationContext, data: ImportIn) -> dict:
     rows = []
     for index, row in enumerate(data.rows):
         values, errors, warnings = _import_row(row, ctx)
-        customer_id = None
-        if not errors and has_live_twin(values["name"], values["phone"], values["email"]):
+        customer_id = already = None
+        if not errors:
+            already = live_twin(values["name"], values["phone"], values["email"], values["tax_id"])
+        if already is not None:
             errors = {"name": str(ALREADY_IMPORTED)}
         if errors:
             # What to review is about a card that was created: a skipped row only says why.
@@ -114,7 +117,7 @@ def import_customers(ctx: OperationContext, data: ImportIn) -> dict:
             record_event(ctx, events.CUSTOMER_CREATED, {"id": str(customer.id)})
             customer_id = customer.id
         rows.append(
-            {"index": index, "id": customer_id, "errors": errors, "warnings": warnings}
+            {"index": index, "id": customer_id, "already": already, "errors": errors, "warnings": warnings}
         )
     created = sum(1 for row in rows if row["id"] is not None)
     return {"created": created, "skipped": len(rows) - created, "rows": rows}

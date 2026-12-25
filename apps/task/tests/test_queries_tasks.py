@@ -10,6 +10,7 @@ from django.utils import timezone
 from apps.task.models import Task
 from base.models.profile import Profile
 from base.tenancy.context import current_alias
+from base.tests.staff_named import named_only_in_staff, one_read_of_staff, staff_reads
 
 from .conftest import HUB_DB, ctx_for, make_comment, make_project, make_task
 from .test_queries import as_employee, as_manager, run, titles
@@ -324,3 +325,15 @@ def test_the_creators_of_a_page_are_named_by_its_own_queries_however_many_there_
 
     with django_assert_num_queries(len(one), connection=business):
         assert len(run("task.task.list", {}).rows) == 3
+
+
+def test_a_creator_named_only_in_staff_is_called_by_it_with_one_read_of_staff(make_user):
+    for number, name in enumerate(("Irene", "Bea", "Luis")):
+        make_task(name, created_by=named_only_in_staff(make_user(f"saas:{number}"), name, "QA").person)
+
+    with CaptureQueriesContext(connections[current_alias()]) as queries:
+        rows = run("task.task.list", {}).rows
+
+    assert {row.title: row.created_by_name for row in rows} == {"Irene": "Irene QA", "Bea": "Bea QA", "Luis": "Luis QA"}
+    assert run("task.task.detail", {"id": str(rows[0].id)}).created_by_name == rows[0].created_by_name
+    assert staff_reads(queries) == one_read_of_staff()

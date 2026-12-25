@@ -138,7 +138,8 @@
         "name": "Write your name.",
         "phone": "Write your mobile.",
         "email": "Write your email."
-      }
+      },
+      "unknown": "We couldn’t confirm whether your booking was made. Booking again won’t book it twice."
     },
     "door": {
       "title": "Book online",

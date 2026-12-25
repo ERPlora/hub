@@ -218,6 +218,12 @@ intentarlo.»; si Google no contesta, la reserva entra igual). Dos clientas que 
 profesional: entra una y la otra recibe «Esa hora ya no está libre. Elige otra.». Con ese aviso a la vista, la
 página vuelve a leer las horas libres del día: la ocupada desaparece y se queda lo que ya había escrito (nombre,
 móvil, email y nota). Tocar otra vez el mismo día en el calendario también las vuelve a leer.
+Si la respuesta del servidor no llega (la cobertura del teléfono va y viene): «No hemos podido confirmar si tu reserva se
+hizo. Si vuelves a reservar no se duplicará.», con todo lo elegido y escrito; al volver a pulsar **Reservar**, si la
+reserva ya se había hecho, sale esa, con su número y un enlace que la abre (el de la respuesta perdida deja de valer), con
+«Sin preferencia» o con su profesional, y cuenta una sola vez para los límites. Si antes se cambia algo y ya se había
+hecho, no se hace otra: «Tu reserva APT-… ya está hecha, tal como estaba antes de tus últimos cambios. Si vuelves a
+reservar, tendrás otra; para cambiar esa, llama al negocio.».
 Implicados: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13,
 WEBSITE-F10
 

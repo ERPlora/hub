@@ -25,5 +25,6 @@ from . import (
     grants as grants,
     customer_reactions as customer_reactions,
     sessions as sessions,
+    attempts as attempts,
     writes as writes,
 )

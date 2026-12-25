@@ -19,12 +19,14 @@ from apps.service.queries.settings import current_settings
 from apps.service.schemas.catalog import (
     PRICE_RANGE_UPSIDE_DOWN,
     ServiceBulkIn,
+    ServiceCreateIn,
     ServiceIn,
     ServiceOut,
     ServicePatchIn,
     ServicesOut,
 )
 from apps.service.schemas.fields import CATEGORY, TAX_CATEGORY, ArchivedServiceRefIn, ServiceRefIn
+from apps.service.services.attempts import created_before, save_once
 from apps.service.services.writes import TAX_UNKNOWN, _actor, _apply, _changes, _refuse, _tax_category
 from apps.tax.queries.categories import held_categories
 from base.assistant import file_rows
@@ -143,7 +145,7 @@ def _announce_created(ctx: OperationContext, service: Service) -> None:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="service.add_service",
-    input=ServiceIn,
+    input=ServiceCreateIn,
     output=ServiceOut,
     expose_api=True,
     ai={
@@ -161,12 +163,16 @@ def _announce_created(ctx: OperationContext, service: Service) -> None:
         },
     },
 )
-def create_service(ctx: OperationContext, data: ServiceIn) -> dict:
+def create_service(ctx: OperationContext, data: ServiceCreateIn) -> dict:
+    already = created_before(data)
+    if already is not None:
+        return load_service(already.id, ctx.scope)
     service = _new_service(ctx, data, current_settings())
     if refusals := _hold_named([(service.tax_category, service.category, data, "")]):
         raise refusals[0]
-    service.save()
-    _announce_created(ctx, service)
+    service, now = save_once(service, data)
+    if now:
+        _announce_created(ctx, service)
     return load_service(service.id, ctx.scope)
 
 

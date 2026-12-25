@@ -182,6 +182,8 @@ export interface PublicBookIn {
   email?: string;
   notes?: string;
   website?: string;
+  /** The same on a retry, which answers with the booking the first try made. */
+  attempt_key?: string;
 }
 
 export interface BookedOut {

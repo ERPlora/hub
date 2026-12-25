@@ -5,32 +5,34 @@ a card brought back already."""
 import json
 from uuid import UUID
 
-from django.db.models import QuerySet
 from psycopg import sql
 
 from apps.customer.models import Customer, CustomField, CustomFieldValue
+from apps.customer.same_card import same_card
 from apps.customer.schemas.recovery import FieldValueOfCopyIn, GroupOfCopyIn, TagOfCopyIn
 
 
-def has_live_twin(name: str, phone: str, email: str) -> bool:
-    """A live card with the same name, phone and email, the case of the name and the email aside: the same card made
-    again (an import of a row already imported; a card brought back from a copy already, hub#1257).
+def live_twin(name: str, phone: str, email: str, tax_id: str) -> UUID | None:
+    """The live card with the same name, phone and email, the case of the name and the email aside, and no different tax
+    ID (``same_card``): the same card made again (an import of a row already imported; a card brought back from a copy
+    already). Of several, the oldest.
 
-    Only the three together: two people may share a phone or an email (CUSTOMER-F12).
+    Only all of it together: two people may share a phone or an email (CUSTOMER-F12).
     """
-    return _live_twins(name, phone, email).exists()
+    alike = Customer.objects.live().filter(name__iexact=name, phone=phone, email__iexact=email)
+    return same_card(alike.order_by("created_at", "id").values_list("pk", "tax_id"), tax_id)
 
 
-def _live_twins(name: str, phone: str, email: str) -> QuerySet[Customer]:
-    """The live cards ``has_live_twin`` finds, the oldest first."""
-    return Customer.objects.live().filter(name__iexact=name, phone=phone, email__iexact=email).order_by("created_at", "id")
+def _made_again(card: dict) -> UUID | None:
+    """The business's live card that is ``card`` of a separate copy made again."""
+    return live_twin(card["name"], card["phone"], card["email"], card["tax_id"])
 
 
 def card_in_business(card: dict) -> UUID | None:
-    """hub#1284: the business's live card that is ``card`` of a separate copy (its ``id``, ``name``, ``phone`` and
-    ``email`` there), what another app's recovery matches a record of the copy that points at it by, by the rule
-    ``cards_not_in_business`` tells a card is not lacking by: the same card while live, the one it was merged into since
-    (it lives on in that one, CUSTOMER-F13), or one made again (``has_live_twin``: by hand, or brought back already).
+    """hub#1284: the business's live card that is ``card`` of a separate copy (its ``id``, ``name``, ``phone``,
+    ``email`` and ``tax_id`` there), what another app's recovery matches a record of the copy that points at it by, by
+    the rule ``cards_not_in_business`` tells a card is not lacking by: the same card while live, the one it was merged into since
+    (it lives on in that one, CUSTOMER-F13), or one made again (``live_twin``: by hand, or brought back already).
     ``None`` when the business has none: deleted and not made again, gone, or erased (never another card, CUSTOMER-F16).
     """
     seen: set[UUID] = set()
@@ -45,7 +47,7 @@ def card_in_business(card: dict) -> UUID | None:
         if row["deleted_at"] is None:
             return current
         current = row["merged_into"]
-    return _live_twins(card["name"], card["phone"], card["email"]).values_list("pk", flat=True).first()
+    return _made_again(card)
 
 
 #: What a card of a separate copy gives its create (``CustomerIn``), as the copy's columns hold it since
@@ -164,19 +166,19 @@ def cards_not_in_business(cards: list[dict]) -> list[dict]:
     """hub#1257: the cards of a separate copy (``cards_in_copy``) the business no longer has, in their order, for
     ``customer.customer.create``. Not lacking: any card it still holds, live, deleted (it comes back the same,
     ``cards_deleted_in_business``), merged into another (it lives on in that one, CUSTOMER-F13) or erased (never
-    brought back, CUSTOMER-F16), and one made again (``has_live_twin``: by hand, or brought back already)."""
+    brought back, CUSTOMER-F16), and one made again (``live_twin``: by hand, or brought back already)."""
     held = set(Customer.objects.filter(pk__in=[card["id"] for card in cards]).values_list("pk", flat=True))
     return [
         card
         for card in cards
-        if card["id"] not in held and not has_live_twin(card["name"], card["phone"], card["email"])
+        if card["id"] not in held and _made_again(card) is None
     ]
 
 
 def cards_deleted_in_business(cards: list[dict]) -> list[dict]:
     """hub#1306: the cards of a separate copy (``cards_in_copy``) the business still holds deleted (CUSTOMER-F07), in
     their order, for ``customer.customer.restore``: the same card back with all that hangs from it. Never one merged
-    into another or erased, and never one made again since (``has_live_twin``)."""
+    into another or erased, and never one made again since (``live_twin``)."""
     deleted = set(
         Customer.objects.filter(
             pk__in=[card["id"] for card in cards],
@@ -188,5 +190,5 @@ def cards_deleted_in_business(cards: list[dict]) -> list[dict]:
     return [
         card
         for card in cards
-        if card["id"] in deleted and not has_live_twin(card["name"], card["phone"], card["email"])
+        if card["id"] in deleted and _made_again(card) is None
     ]

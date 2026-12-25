@@ -30,7 +30,7 @@ from apps.email_inbox.schemas.drafts import (
     ForConversationIn,
     ForConversationOut,
 )
-from base.queries.people import team_name_at
+from base.queries.people import team_name_at, with_shown_names
 from base.schemas.scheduler import PendingOut
 from base.text_search import contains_text
 
@@ -230,6 +230,7 @@ def get_draft(ctx: OperationContext, params: DraftRefIn) -> dict:
 def for_conversation(ctx: OperationContext, params: ForConversationIn) -> dict:
     conversation = access.conversation(ctx, params.conversation_id)
     rows = Draft.objects.filter(conversation=conversation).select_related("account", "author")
+    rows = with_shown_names(rows, "author")
     draft = rows.filter(status__in=ACTIVE).first()
     later = rows.filter(status__in=LATER).order_by("send_at", "id")
     recipient = reply_recipient(conversation, answered_by_reply(conversation))
