@@ -20,7 +20,7 @@ from base.models import HubUser
 from base.actors import by_platform
 from base.tests.actors import RUN
 from base.tests.routes import spa_route_map
-from base.who_acted import PLATFORM_OF, PersonName, name_on_paper, says_platform
+from base.who_acted import PersonName, name_on_paper, platform_fields, says_platform
 
 HUB = Path(__file__).resolve().parents[2]
 
@@ -99,16 +99,10 @@ def is_text(annotation) -> bool:
     return annotation is str or set(typing.get_args(annotation)) == {str, type(None)}
 
 
-def says_platform_of(schema: type[BaseModel]) -> set[str]:
-    """The fields of ``schema`` with a ``says_platform`` beside them."""
-    extras = [field.json_schema_extra for field in schema.model_fields.values()]
-    return {name for extra in extras if isinstance(extra, dict) for name in extra.get(PLATFORM_OF, ())}
-
-
 def leaks(schema: type[BaseModel], people: set[str]) -> list[str]:
     """The fields of ``schema`` with the name of whoever acted that could reach a screen as the platform's mark: neither
     a ``PersonName``, nor read through a key to a person, nor with its ``says_platform`` beside it."""
-    said = says_platform_of(schema)
+    said = platform_fields(schema)
     [never_a_mark] = PersonName.__metadata__
     return [
         name

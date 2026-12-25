@@ -8,12 +8,12 @@ connection waits for the hour's end whatever it sends. What the page shows of th
 
 from dataclasses import replace
 
+from django.apps import apps
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict, NotFound, OperationError
 from live.operations import INTERNAL, UnknownOperation, get, operation
 
-from apps.invoice.apps import PUBLIC_ACTOR
 from apps.invoice.models import Invoice
 from apps.invoice.queries.document_look import document_look
 from apps.invoice.schemas.public import PublicCodeIn, PublicTicketOut
@@ -32,7 +32,7 @@ TICKET_PENDING = _("Your receipt is still being registered. Try again in a few m
 
 
 def delegated(ctx: OperationContext) -> OperationContext:
-    return replace(ctx, actor=ctx.actor or PUBLIC_ACTOR, permissions=ctx.permissions | DELEGATED)
+    return replace(ctx, actor=ctx.actor or apps.get_app_config("invoice").public_actor, permissions=ctx.permissions | DELEGATED)
 
 
 def _caller(ctx: OperationContext) -> tuple[str, str]:

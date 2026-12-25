@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from django.utils.translation import pgettext
 from ninja import Field
-from pydantic import AfterValidator
+from pydantic import AfterValidator, BaseModel
 
 from base.actors import by_platform
 
@@ -28,6 +28,16 @@ def says_platform(field: str, *also: str, unsigned: bool = True) -> Any:
         description=f"No person did it ({field}): the platform (the system, an automation, a recovery).",
         json_schema_extra={PLATFORM_OF: [field, *also]},
     )
+
+
+def platform_fields(schema: type[BaseModel]) -> dict[str, str]:
+    """The fields of ``schema`` with whoever acted, each with the boolean beside it that says whether it was the platform."""
+    return {
+        named: said
+        for said, field in schema.model_fields.items()
+        if isinstance(field.json_schema_extra, dict)
+        for named in field.json_schema_extra.get(PLATFORM_OF, ())
+    }
 
 
 def person_or_nobody(name: str) -> str:

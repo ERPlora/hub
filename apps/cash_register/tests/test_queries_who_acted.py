@@ -1,9 +1,14 @@
 """Who did each thing of a shift, in what the drawer shows and prints: a person or an API key by their name, and what no
 person did (an order paid online, an automation, a recovery from a copy) as done by the platform."""
 
+import base64
+import csv
 import dataclasses
+import io
+import json
 
 import pytest
+from django.utils import translation
 
 from apps.cash_register.models import Movement, Session
 from apps.printing.models import PrintJob
@@ -46,6 +51,25 @@ def test_the_sale_lines_say_it_while_the_shift_is_open_and_once_it_closed(coffee
     run("cash_register.session.close", {"session_id": str(session.id), "closing_balance": 10000})
     assert Movement.objects.filter(session_id=session.id).count() == 2  # Copied by the close.
     assert movements(session) == said
+
+
+@pytest.mark.parametrize("language, platform", [("en", "Done by the platform"), ("es", "Lo hizo la plataforma")])
+def test_the_file_of_a_list_says_it_as_its_table_does(language, platform, db):
+    session = open_session(0)
+    for name in ("Marta Ruiz", "system", f"flow_run:{RUN}"):
+        run("cash_register.movement.add", {"type": "in", "amount": 100, "description": "Change"}, as_actor(name))
+    asked = {
+        "operation": "cash_register.movement.list",
+        "format": "csv",
+        "columns": json.dumps([{"key": "created_by", "label": "Who"}]),
+        "params": json.dumps({"session_id": str(session.id), "sort": "created_at", "dir": "asc"}),
+    }
+
+    with translation.override(language):
+        file = run("base.list.export", asked, ctx_for(language=language))
+
+    rows = csv.reader(io.StringIO(base64.b64decode(file.content_base64).decode("utf-8-sig")))
+    assert [cell for cell, in rows] == ["Who", "Marta Ruiz", platform, platform]
 
 
 def test_who_opened_and_closed_the_shift_says_it_and_one_still_open_was_closed_by_nobody(db):
