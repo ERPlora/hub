@@ -8,6 +8,7 @@ import { dayOf, formatDay, formatTime, timeOf } from '../../../appointment/front
 import { STATUS_TONE } from '../../../appointment/frontend/lib/states';
 import { useLocale, useT } from '../composables/useT';
 import type { BookedOut, PublicBookingOut } from '../operations';
+import BookedServices from './BookedServices.vue';
 import CancelDialog from './CancelDialog.vue';
 
 const props = withDefaults(defineProps<{
@@ -65,6 +66,10 @@ function ask(): void {
   >
     {{ booked.message }}
   </InlineFeedback>
+  <BookedServices
+    v-if="booked && !seen"
+    :services="booked.services"
+  />
   <p
     v-if="booked"
     class="ob-result__token"
@@ -86,7 +91,7 @@ function ask(): void {
       :tone="STATUS_TONE[seen.status]"
     />
     <p><strong>{{ seen.number }}</strong></p>
-    <p>{{ seen.service_names }}</p>
+    <BookedServices :services="seen.services" />
     <p>{{ startsAt }}</p>
     <p v-if="seen.staff_name">
       {{ seen.staff_name }}

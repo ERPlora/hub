@@ -14,7 +14,7 @@ from apps.appointment.schemas.fields import A_MEMBER, A_SERVICE, OF_STATUS
 from apps.customer.schemas.fields import Email
 from apps.online_booking.public_page import LinkOwnerOut, PageOwnerOut, TrapIn
 from apps.online_booking.schemas.fields import In, Page, Status, _text
-from apps.online_booking.service_price import ServicePriceOut
+from apps.online_booking.service_price import BookedServiceOut, ProfessionalTermsOut, ServiceTermsOut
 from base.attempt_key import AttemptIn
 from base.public_recaptcha import RecaptchaIn
 
@@ -56,16 +56,15 @@ class ProfessionalOut(Schema):
     name: str
 
 
-class PublicServiceOut(ServicePriceOut):
+class PublicServiceOut(ServiceTermsOut):
+    """With no preference of professional: its price is «from» the lowest when they do not all charge the same."""
+
     id: UUID
     name: str
     description: str
     category: str = Field(description="Its category's name; empty without one.")
-    duration_minutes: int | None = Field(
-        description="Empty when the business does not show durations."
-    )
-    professionals: list[ProfessionalOut] = Field(
-        description="Who may do it; empty when the business does not let the customer choose."
+    professionals: list[ProfessionalTermsOut] = Field(
+        description="Who may do it, with their own price and length; empty when the business does not let the customer choose."
     )
 
 
@@ -148,6 +147,7 @@ class BookedOut(Schema):
     start: dt.datetime
     end: dt.datetime
     timezone: str
+    services: list[BookedServiceOut] = Field(description="Each service at the price it was booked at.")
     service_names: str
     staff_name: str
     message: str = Field(description="What the customer reads now.")
@@ -173,6 +173,7 @@ class PublicBookingOut(LinkOwnerOut):
     start: dt.datetime
     end: dt.datetime
     timezone: str
+    services: list[BookedServiceOut] = Field(description="Each service at the price it was booked at.")
     service_names: str
     staff_name: str
     can_cancel: bool = Field(description="She may still cancel it from the link.")

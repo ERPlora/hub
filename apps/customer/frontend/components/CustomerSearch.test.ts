@@ -10,7 +10,7 @@ import { customerRow, DETAIL, pageOf } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, json, mountCustomer, refusal, sent, VIEWER, WITHOUT_CONTACT } from '../__tests__/mount-customer';
 import type { SessionMe } from '@erplora/ui/shell';
 import CustomerPicker from './CustomerPicker.vue';
-import CustomerSearch, { type CustomerSnapshot, snapshotOf } from './CustomerSearch.vue';
+import CustomerSearch, { type CustomerSnapshot, personName, snapshotOf } from './CustomerSearch.vue';
 import source from './CustomerSearch.vue?raw';
 
 // No timer may outlive a test: Vitest tears the page's window down at the end of the file, and a timer
@@ -107,6 +107,16 @@ describe('snapshotOf: the tax copy the sale keeps', () => {
 
   it('names the person when the card has no company', () => {
     expect(snapshotOf({ ...DETAIL, company_name: '  ' }, 'en')).toMatchObject({ customer_name: 'Ana García', display_name: 'Ana García' });
+  });
+});
+
+describe('personName: the customer as the screens name her', () => {
+  it('is the person, not the company the tax documents go to', () => {
+    expect(personName(SNAPSHOT)).toBe('Ana García');
+  });
+
+  it('is the tax name of a snapshot kept before it named the person', () => {
+    expect(personName({ ...SNAPSHOT, display_name: undefined })).toBe('ACME');
   });
 });
 

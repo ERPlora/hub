@@ -16,7 +16,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
+import CustomerSearch, { type CustomerSnapshot, personName } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useT } from '../composables/useT';
 import { cancellationNote } from '../lib/states';
 import type { FreeTableOut } from '../operations/availability';
@@ -119,7 +119,7 @@ watch(customer, async (picked) => {
     }
     return;
   }
-  name.value = picked.customer_name;
+  name.value = personName(picked);
   try {
     const card = await client.api.call('customer.customer.detail', { id: picked.customer_id });
     if (customer.value?.customer_id !== picked.customer_id) return;

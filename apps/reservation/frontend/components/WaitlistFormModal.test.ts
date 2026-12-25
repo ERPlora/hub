@@ -7,7 +7,7 @@ import CustomerSearch from '../../../customer/frontend/components/CustomerSearch
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import { click, type Control, ionValue, LUCIA, mountOpenForm, pickCard, settle } from '../__tests__/mount-reservation';
+import { click, type Control, ionValue, LUCIA, LUCIA_AT_WORK, mountOpenForm, pickCard, settle } from '../__tests__/mount-reservation';
 import { entryRow } from '../__tests__/rows';
 import WaitlistFormModal from './WaitlistFormModal.vue';
 
@@ -91,6 +91,16 @@ describe('WaitlistFormModal', () => {
     s.answer(201, entryRow());
     await click(s.submit());
     expect(s.sent().at(-1)?.body).toMatchObject({ customer_id: 'c1', guest_name: 'Lucía Pérez' });
+  });
+
+  it('a customer whose card also names her company waits in her own name, not the company’s', async () => {
+    const s = await setup();
+    await pickCard(s.wrapper, LUCIA_AT_WORK);
+    expect(s.field('guest_name').value).toBe('Lucía Gómez');
+    await pick(s.field('preferred_time'), '21:00');
+    s.answer(201, entryRow());
+    await click(s.submit());
+    expect(s.sent().at(-1)?.body).toMatchObject({ customer_id: 'c2', guest_name: 'Lucía Gómez' });
   });
 
   it('puts a bad phone under its field, and speaks Spanish', async () => {

@@ -212,11 +212,12 @@
         "maxCovers": "Max guests",
         "date": "Date",
         "reason": "Reason",
-        "hours": "Full day"
+        "hours": "Hours"
       },
       "full": "Full",
       "outside": "Outside opening hours",
       "wholeDay": "Whole day",
+      "someHours": "Some hours",
       "noLimit": "—",
       "emptyOccupancy": "No service that day (no time slots).",
       "emptySlots": "No time slots.",

@@ -10,6 +10,7 @@ import appointmentEn from '../../../appointment/frontend/locale/en.json';
 import appointmentEs from '../../../appointment/frontend/locale/es.json';
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import { click, ionChecked, ionValue, mountInShell, overBase, page, settle } from '../__tests__/mount-online-booking';
+import * as answered from '../__tests__/public-booking';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { BookedOut, PageOut, PublicBookingOut, PublicServiceOut, PublicSlotsOut } from '../operations';
@@ -34,8 +35,9 @@ const PAGE: PageOut = {
   timezone: 'Europe/Madrid',
 };
 const ANA = { id: 'm1', name: 'Ana López' };
+const SAME = { price: 2000, pricing_type: 'fixed', duration_minutes: 30 } as const;
 const SERVICES: PublicServiceOut[] = [
-  { id: 'v1', name: 'Haircut', description: '', category: 'Hair', price: 2000, pricing_type: 'fixed', duration_minutes: 30, professionals: [ANA] },
+  { id: 'v1', name: 'Haircut', description: '', category: 'Hair', ...SAME, professionals: [{ ...ANA, ...SAME }] },
 ];
 const SLOTS: PublicSlotsOut = {
   date: '2030-03-05',
@@ -43,31 +45,8 @@ const SLOTS: PublicSlotsOut = {
   duration_minutes: 30,
   slots: [{ start: '2030-03-05T10:00:00+01:00', end: '2030-03-05T10:30:00+01:00', professionals: [ANA] }],
 };
-const BOOKED: BookedOut = {
-  number: 'APT-20300304-0001',
-  status: 'pending',
-  start: '2030-03-05T10:00:00+01:00',
-  end: '2030-03-05T10:30:00+01:00',
-  timezone: 'Europe/Madrid',
-  service_names: 'Haircut',
-  staff_name: 'Ana López',
-  message: 'We have received your booking.',
-  token: 't'.repeat(43),
-};
-const SEEN: PublicBookingOut = {
-  business_name: PAGE.business_name,
-  logo_url: PAGE.logo_url,
-  number: BOOKED.number,
-  status: 'pending',
-  start: BOOKED.start,
-  end: BOOKED.end,
-  timezone: 'Europe/Madrid',
-  service_names: 'Haircut',
-  staff_name: 'Ana López',
-  can_cancel: true,
-  cancel_until: '2030-03-04T10:00:00+01:00',
-  cancellation_policy: '',
-};
+const BOOKED: BookedOut = { ...answered.BOOKED, status: 'pending', message: 'We have received your booking.' };
+const SEEN: PublicBookingOut = { ...answered.SEEN, logo_url: PAGE.logo_url, status: 'pending', cancellation_policy: '' };
 const ANSWERS: Record<string, [number, unknown]> = {
   'online_booking.public.page': [200, PAGE],
   'online_booking.public.services': [200, page(SERVICES, 1, 100)],

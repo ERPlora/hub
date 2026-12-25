@@ -56,8 +56,8 @@ const columns = computed<DataTableColumn<BlockedDateOut>[]>(() => [
     filter: {
       type: 'select',
       options: [
-        { value: 'true', label: t('reservation.yes') },
-        { value: 'false', label: t('reservation.no') },
+        { value: 'true', label: t('reservation.availability.wholeDay') },
+        { value: 'false', label: t('reservation.availability.someHours') },
       ],
     },
   },

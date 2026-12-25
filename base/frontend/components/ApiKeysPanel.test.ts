@@ -227,6 +227,22 @@ describe('ApiKeysPanel', () => {
     expect(posted(m)).toEqual([]);
   });
 
+  it('«Requests per minute» reads the thousands of the page’s language: «1.000» in Spanish creates a key with 1000, not 1', async () => {
+    document.documentElement.lang = 'es';
+    try {
+      const m = await newKeyForm({ onApi: () => Response.json({ key: key({ name: 'Tienda' }), token: TOKEN }) });
+      await named('Tienda');
+      await tick('tax', 'read');
+      const rate = byTestId('api-key-form-rate') as HTMLElement & { value?: string };
+      rate.value = '1.000';
+      type(rate, '1.000');
+      await create();
+      expect(posted(m)).toEqual([['/api/keys', { name: 'Tienda', rate_per_minute: 1000, scopes: { tax: ['read'] } }]]);
+    } finally {
+      document.documentElement.lang = '';
+    }
+  });
+
   it('a box ticked with no name, or with a name of only spaces, is not enough for «Create key»', async () => {
     await newKeyForm();
     await tick('reservation', 'read');
