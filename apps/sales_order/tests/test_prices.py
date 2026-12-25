@@ -166,3 +166,37 @@ def test_a_product_of_a_deactivated_own_category_is_left_out_until_it_is_brought
     assert [(each.product_id, each.tax_category_key) for each in Pricer(ctx_for(), bar.id).priced([again])] == [
         (roses.id, "shop.flowers")
     ]
+
+
+def juice_offer(rule: dict):
+    """A juice at 3,50 € with its 10 % of VAT, and a discount rule of Price lists for it."""
+    prices_with_tax(True)
+    juice = product("Zumo de naranja", "ZUM-01", 350, tax="product.reduced")
+    run("pricing.rule.create", {"applies_to": "product", "product": "ZUM-01", **rule})
+    return juice
+
+
+def test_a_discount_rule_of_price_lists_takes_its_part_of_the_line_as_its_discount():
+    # PRICING-F13: two of every three juices paid, one free; the price of a box stays the one before the discount.
+    juice = juice_offer({"code": "3X2", "name": "Compra 2, llévate 1", "rule_type": "buy_x_get_y", "buy_quantity": 2, "get_quantity": 1})
+
+    pricer = Pricer(ctx_for(), customer("Bar Los Arcos").id)
+
+    assert [(each.price, each.discount, each.rule) for each in (pricer.price(juice, boxes) for boxes in (2, 6, 7))] == [
+        (318, Decimal(0), None),
+        (318, Decimal("33.33"), "Compra 2, llévate 1"),
+        (318, Decimal("28.57"), "Compra 2, llévate 1"),
+    ]
+
+
+def test_a_rule_from_a_quantity_gives_its_discount_once_the_boxes_reach_it():
+    juice = juice_offer({"code": "VOL", "name": "10 % desde 5", "rule_type": "percent", "percent": "10", "min_quantity": "5"})
+
+    pricer = Pricer(ctx_for(), customer("Bar Los Arcos").id)
+
+    assert [(pricer.price(juice, boxes).discount, pricer.price(juice, boxes).rule) for boxes in (4, 5)] == [
+        (Decimal(0), None),
+        (Decimal("10.00"), "10 % desde 5"),
+    ]
+    # A row of the catalog is priced for one box: no discount from 5 on.
+    assert [(each.discount, each.rule) for each in pricer.priced([juice])] == [(Decimal(0), None)]

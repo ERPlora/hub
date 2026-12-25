@@ -36,8 +36,8 @@ describe('ProductRows (SALES_ORDER-F02)', () => {
     s.stepper(3).vm.$emit('change', '2');
     await flush();
     expect(s.draft.linesIn()).toEqual([
-      { product_id: 'p1', boxes: 10, discount: '0' },
-      { product_id: 'p17', boxes: 2, discount: '0' },
+      { product_id: 'p1', boxes: 10, discount: null },
+      { product_id: 'p17', boxes: 2, discount: null },
     ]);
     expect(s.said('sales-order-product-p1-amount')).toBe('159,60 €');
     expect(s.said('sales-order-product-p17-amount')).toBe('≈ 81,00 €');
@@ -55,6 +55,16 @@ describe('ProductRows (SALES_ORDER-F02)', () => {
     expect(s.row('p1').text()).toContain('14,90 €');
     expect(s.row('p1').text()).not.toContain('15,96 €');
     expect(s.said('sales-order-product-p1-amount')).toBe('178,80 €');
+  });
+
+  it('says the discount of its line next to its price, with the Price lists rule it comes from', async () => {
+    const s = await setup();
+    s.stepper(1).vm.$emit('change', '6');
+    s.draft.reprice([{ ...TONIC, discount: '33.33', rule: 'Compra 2, llévate 1' }]);
+    await flush();
+    expect(s.row('p8').text()).toContain('14,82 € · −33,33 % · Compra 2, llévate 1');
+    expect(s.row('p8').text()).toContain('59,28 €');
+    expect(s.row('p1').text()).not.toContain('%');
   });
 
   it('names its buttons for whoever does not see them', async () => {
