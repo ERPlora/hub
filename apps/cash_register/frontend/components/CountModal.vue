@@ -5,15 +5,17 @@
 // the server adds them up again with the currency's decimals. Without a table for the currency, the total
 // is typed by hand, in the platform's money field (`MoneyInput`), read with its `parseMoney` as every amount of the Hub
 // (hub#1160). Nothing counted in the boxes is said under them, not sent. A count closes nothing: a closing one
-// tells the page (`counted`), which opens the close.
+// tells the page (`counted`), which opens the close. An answer lost on its way says that the count could not be
+// confirmed, and «Register count» again is the same attempt (hub#4531).
 import { DecimalInput, FormModal, type FormModalError, InlineFeedback, missingOf, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { type ComponentPublicInstance, computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
+import { useAttemptedWrite } from '../composables/useAttemptedWrite';
 import { useLocale, useT } from '../composables/useT';
 import { countTotal, pieces } from '../lib/count';
 import { formatFace, formatMoney } from '../lib/money';
@@ -28,7 +30,7 @@ const emit = defineEmits<{ counted: [count: { type: CountType; total: number }] 
 const t = useT();
 const locale = useLocale();
 const currency = useLive('cash_register.currency.get', {});
-const command = useCommand('cash_register.count.add');
+const command = useAttemptedWrite('cash_register.count.add', 'cash-count');
 
 const type = shallowRef<CountType>('closing');
 const notes = shallowRef('');
@@ -46,7 +48,7 @@ watch(
     boxes.value = {};
     typedTotal.value = '';
     tried.value = false;
-    command.error.value = null;
+    command.start();
   },
   { immediate: true },
 );
@@ -80,7 +82,9 @@ function counted(kind: 'bills' | 'coins'): Record<string, number> {
   return out;
 }
 
-const error = computed<FormModalError | null>(() => refusal(command.error.value, t('cash_register.count.failed')));
+const error = computed<FormModalError | null>(() =>
+  refusal(command.error.value, t(command.lost.value ? 'cash_register.count.unknown' : 'cash_register.count.failed')),
+);
 
 async function confirm(): Promise<void> {
   const session = props.session;

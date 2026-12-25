@@ -101,7 +101,8 @@
       "cancel": "Cancel",
       "doneIn": "Cash-in recorded ({amount})",
       "doneOut": "Cash-out recorded ({amount})",
-      "failed": "Could not record the movement"
+      "failed": "Could not record the movement",
+      "unknown": "We couldn’t confirm whether the movement was recorded. Recording it again won’t record it twice."
     },
     "count": {
       "title": "Cash count · {number}",
@@ -117,6 +118,7 @@
       "cancel": "Cancel",
       "done": "Count recorded · total counted {total}",
       "failed": "Could not record the count",
+      "unknown": "We couldn’t confirm whether the count was recorded. Recording it again won’t record it twice.",
       "loading": "Loading the notes and coins…",
       "nothing": "Count the drawer: give its notes and coins or its total."
     },

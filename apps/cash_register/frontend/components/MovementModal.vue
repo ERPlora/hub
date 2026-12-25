@@ -6,15 +6,16 @@
 // cannot be read is said under it; the server's refusal (below zero, the session closed on another
 // device) is read in the window, and a field it names says it until the person corrects that field. «Register» waits
 // in grey until the business has answered its money (the amount is read in it; hub#921), and says so with «Retry» if
-// that read fails (hub#938). Success says «Cash-in recorded (…)» or «Cash-out recorded (…)».
+// that read fails (hub#938). Success says «Cash-in recorded (…)» or «Cash-out recorded (…)». An answer lost on its way
+// says that the movement could not be confirmed, and «Register» again is the same attempt (hub#4531).
 import { FormModal, type FormModalError, MoneyInput, parseMoney } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useAttemptedWrite } from '../composables/useAttemptedWrite';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/money';
 import { refusal } from '../lib/refusal';
@@ -27,7 +28,7 @@ const open = defineModel<boolean>('open', { required: true });
 const t = useT();
 const locale = useLocale();
 const business = useBusinessMoney();
-const command = useCommand('cash_register.movement.add');
+const command = useAttemptedWrite('cash_register.movement.add', 'cash-movement');
 
 const type = shallowRef<ManualType>('in');
 const amount = shallowRef('');
@@ -46,7 +47,7 @@ watch(
     concept.value = '';
     tried.value = false;
     zero.value = false;
-    command.error.value = null;
+    command.start();
   },
   { immediate: true },
 );
@@ -54,7 +55,9 @@ watch(amount, () => {
   zero.value = false;
 });
 
-const error = computed<FormModalError | null>(() => refusal(command.error.value, t('cash_register.movement.failed')));
+const error = computed<FormModalError | null>(() =>
+  refusal(command.error.value, t(command.lost.value ? 'cash_register.movement.unknown' : 'cash_register.movement.failed')),
+);
 const amountError = (fieldErrors: Readonly<Record<string, string>>): string | undefined =>
   fieldErrors.amount ?? (zero.value ? t('cash_register.money.zero') : undefined);
 

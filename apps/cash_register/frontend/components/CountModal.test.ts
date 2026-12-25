@@ -14,6 +14,7 @@ import CountModal from './CountModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
 const SESSION = { id: 's1', number: 'S-261014-0001' };
+const COUNT_KEY = expect.stringMatching(/^cash-count-[0-9a-f-]{36}$/);
 const CURRENCY = 'cash_register.currency.get';
 const EUR = {
   currency: 'EUR',
@@ -71,7 +72,7 @@ describe('CountModal', () => {
         method: 'POST',
         path: '/api/cash_register/counts',
         query: {},
-        body: { session_id: 's1', type: 'closing', denominations: { bills: { '50': 2 }, coins: { '0.05': 3 } }, notes: 'evening' },
+        body: { session_id: 's1', type: 'closing', denominations: { bills: { '50': 2 }, coins: { '0.05': 3 } }, notes: 'evening', attempt_key: COUNT_KEY },
       },
     ]);
     expect(plain(vi.mocked(toastSuccess).mock.calls[0][0])).toBe('Count recorded · total counted €100.15');
@@ -152,7 +153,7 @@ describe('CountModal', () => {
     await ionValue(s.inDoc('cash-register-count-total-input'), '1250,40', 'ionInput');
     s.answer(201, { id: 'c1', type: 'closing', total: 125040 });
     await s.submit();
-    expect(s.sent()[0].body).toEqual({ session_id: 's1', type: 'closing', total: 125040, notes: '' });
+    expect(s.sent()[0].body).toEqual({ session_id: 's1', type: 'closing', total: 125040, notes: '', attempt_key: COUNT_KEY });
   });
 
   it('a currency without cents counts and labels in whole yen', async () => {
@@ -172,6 +173,37 @@ describe('CountModal', () => {
     await s.submit();
     expect(s.inDoc('cash-register-count-error')?.textContent).toContain('That cash session is closed');
     expect(s.wrapper.emitted('counted')).toBeUndefined();
+  });
+});
+
+describe('CountModal: an answer lost on its way (hub#4531)', () => {
+  async function lostOnce(locale: 'en' | 'es' = 'en') {
+    const s = await setup(locale);
+    await s.result(CURRENCY, EUR);
+    await ionValue(s.box('50'), '2', 'ionInput');
+    s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+    await s.submit();
+    return s;
+  }
+
+  it('says it could not confirm the count, and «Register count» again is the same attempt that the server answers', async () => {
+    const s = await lostOnce();
+    expect(s.inDoc('cash-register-count-error')?.textContent?.trim()).toBe(
+      'We couldn’t confirm whether the count was recorded. Recording it again won’t record it twice.',
+    );
+    expect(s.wrapper.emitted('counted')).toBeUndefined();
+    s.answer(201, { id: 'c1', type: 'closing', total: 10000 });
+    await s.submit();
+    const [first, again] = s.sent().map((call) => (call.body as { attempt_key: string }).attempt_key);
+    expect([first, again]).toEqual([COUNT_KEY, first]);
+    expect(s.wrapper.emitted('counted')).toEqual([[{ type: 'closing', total: 10000 }]]);
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await lostOnce('es');
+    expect(s.inDoc('cash-register-count-error')?.textContent?.trim()).toBe(
+      'No hemos podido confirmar si el arqueo se registró. Si vuelves a registrarlo no se duplicará.',
+    );
   });
 });
 
