@@ -31,6 +31,8 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
 function sayTheFile(column: Column): boolean {
   const own = textOf(column.props.get('exportKey'));
   if (own && !own.includes('.')) return true;
+  // What the platform did, which the server writes in the file in the same words (`base/who_acted.py`).
+  if (/\bwhoDidIt\(/.test(column.props.get('format')?.getText() ?? '')) return true;
   if (/value:\s*''/.test(column.props.get('exportOptions')?.getText() ?? '')) return true;
   const filter = filterOf(column);
   return textOf(filter.get('type')) === 'select' && !filter.has('key');

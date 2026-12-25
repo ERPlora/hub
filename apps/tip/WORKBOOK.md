@@ -457,7 +457,7 @@ Pantalla: Reparto
 Pasos:
 1. En **Propinas → Reparto**, pulsa «Vista previa», elige el día y revisa lo de cada persona.
 2. Pulsa «Aprobar» y confirma: sale «Reparto aprobado.», la tabla pasa a lo fijado y la franja dice cuándo y quién lo
-   aprobó.
+   aprobó («la plataforma» si no fue una persona).
 3. Para corregir algo de un día aprobado, pulsa «Reabrir»: sale «Reparto reabierto.»; corrige y vuelve a aprobar.
 Entra: las propinas, lo declarado, las ventas y las jornadas fichadas del día de todo el equipo, aunque quien aprueba no
 pueda ver todas las ventas o jornadas, y las reglas de ahora. Una jornada que pasa de medianoche es entera del día en que

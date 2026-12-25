@@ -22,7 +22,6 @@ from apps.service.queries import catalog
 from apps.staff.queries.reads import resolve_member
 from base.business import business_zone, zone_name
 from base.ordering import list_order_for
-from base.relay import by_platform
 from base.text_search import contains_text
 
 from .access import VIEW_OWN, for_caller
@@ -143,7 +142,6 @@ def appointment_history(ctx: OperationContext, data: HistoryIn) -> dict:
             "at": line.at.astimezone(business_zone()),
             "actor": line.actor,
             "by_customer": line.by_customer,
-            "by_platform": by_platform(line.actor),
             "reason": line.reason,
             "old_value": line.old_value,
             "new_value": line.new_value,

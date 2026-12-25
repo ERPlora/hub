@@ -27,6 +27,8 @@ const ROWS = [
   off('t2', { member_id: 'm2', member_name: 'Bea Ruiz', leave_type: 'personal', start_date: '2026-11-10', end_date: '2026-11-10', is_full_day: false, start_time: '09:00:00', end_time: '13:00:00', status: 'approved' }),
   off('t3', { status: 'rejected' }),
 ];
+/** Three days, the same three hours of each. */
+const SEVERAL = off('t4', { member_id: 'm2', member_name: 'Bea Ruiz', leave_type: 'personal', start_date: '2026-12-28', end_date: '2026-12-30', is_full_day: false, start_time: '11:00:00', end_time: '14:00:00' });
 const MINE = { member: { id: 'm2', full_name: 'Bea Ruiz' } };
 
 async function setup(options: MountOptions = {}) {
@@ -77,7 +79,8 @@ describe('TimeOffPage: the live list', () => {
   it('paints Member, Type, From, To and Status; a part day with its hours; never the reason', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    expect(s.prop<Array<{ key: string; label: string }>>('columns').map((c) => [c.key, c.label])).toEqual([
+    const painted = s.prop<Array<{ key: string; label: string; exportOnly?: boolean }>>('columns').filter((c) => !c.exportOnly);
+    expect(painted.map((c) => [c.key, c.label])).toEqual([
       ['member_name', 'Member'],
       ['leave_type', 'Type'],
       ['start_date', 'From'],
@@ -87,6 +90,23 @@ describe('TimeOffPage: the live list', () => {
     expect(s.cells(0).slice(0, 5)).toEqual(['Ana López', 'Vacation', '11/02/2026', '11/06/2026', 'Pending']);
     expect(s.cells(1).slice(0, 5)).toEqual(['Bea Ruiz', 'Personal', '11/10/2026 9:00 AM', '11/10/2026 1:00 PM', 'Approved']);
     expect(s.wrapper.findAllComponents(StatusPill).map((p) => p.props('tone'))).toEqual(['warning', 'success', 'danger']);
+  });
+
+  it('several days with hours: the days in From and To, and the hours of each day on a line of its own', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(page([SEVERAL, ...ROWS]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Miembro', 'Tipo', 'Desde', 'Hasta', 'Estado']);
+    expect(s.cells(0).slice(2, 4)).toEqual(['28/12/2026 11:00–14:00 cada día', '30/12/2026']);
+    expect(s.cells(1).slice(2, 4)).toEqual(['02/11/2026', '06/11/2026']);
+    expect(s.cells(2).slice(2, 4)).toEqual(['10/11/2026 9:00', '10/11/2026 13:00']);
+    expect(s.wrapper.findAll('[data-testid="staff-time-off-daily-hours"]').map((line) => line.text())).toEqual(['11:00–14:00 cada día']);
+  });
+
+  it('on a phone, the hours of each day open under the row', async () => {
+    layOutPhone();
+    const s = await setup();
+    await s.show(page([SEVERAL]));
+    expect(await openRow(s.wrapper, 't4')).toEqual({ Type: 'Personal', From: '12/28/2026 11:00 AM–2:00 PM each day', To: '12/30/2026' });
   });
 
   it('an approval elsewhere repaints the row as it comes, without reloading', async () => {
@@ -188,6 +208,15 @@ describe('TimeOffPage: approve, reject and cancel (STAFF-F18, F19)', () => {
     dialog.vm.$emit('confirm');
     await settle();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/staff/time_off/cancel', query: {}, body: { id: 't2' } }]);
+  });
+
+  it('«Cancel» on several days with hours says the hours of each day too', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(page([{ ...SEVERAL, status: 'approved' }]));
+    await s.action('t4', 'cancel');
+    expect(s.wrapper.findComponent(ConfirmDialog).props('message')).toBe(
+      '¿Cancelar la ausencia de Bea Ruiz del 28/12/2026 al 30/12/2026, 11:00–14:00 cada día? No se puede deshacer.',
+    );
   });
 
   it('an employee only cancels their own pending request', async () => {

@@ -7,6 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.table.schemas.fields import Page, Shape, TableStatus
+from base.who_acted import PersonName
 
 
 class HoldShownOut(Schema):
@@ -37,7 +38,7 @@ class TableCheckOut(Schema):
     order_id: UUID | None = Field(description="Its open check of Sales.")
     guests_count: int = Field(description="Guests.")
     opened_at: dt.datetime = Field(description="When they sat down.")
-    waiter_name: str = Field(description="Who serves them.")
+    waiter_name: PersonName = Field(description="Who serves them.")
     customer_id: UUID | None = Field(description="The customer of the check, if any.")
     customer_name: str | None = Field(description="Their name.")
     split_from_id: UUID | None = Field(description="The check it was split from.")
@@ -71,7 +72,7 @@ class TableOut(Schema):
         description="Guests seated (all its open checks), when occupied."
     )
     since: dt.datetime | None = Field(description="Since when it is occupied.")
-    waiter_name: str = Field(description="Who serves it ('' when free).")
+    waiter_name: PersonName = Field(description="Who serves it ('' when free).")
     checks: list[TableCheckOut] = Field(
         description="Its open checks (two after a split), oldest first."
     )

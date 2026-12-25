@@ -587,7 +587,7 @@ Entra: el canal, el origen («en el mostrador» de entrada) y, si lo hay, un jus
 versión no las manda nadie: las pone el servidor, las mismas en la ficha, en la tarjeta del asistente y
 en la API, en el idioma de quien lo apunta. La dirección también la pone el servidor, con la de la ficha
 en ese momento (el email, el teléfono para WhatsApp, SMS y llamadas, o la dirección postal), y quién lo
-apunta sale de la sesión.
+apunta sale de la sesión; en lo que se decidió, el que no apuntó una persona dice «Lo hizo la plataforma».
 Sale: un hecho nuevo que nunca se edita ni se borra, con la frase y su versión como prueba, una entrada
 «Consentimiento dado» en la actividad y el aviso de consentimiento dado (`customer.consent.granted`).
 Si falla: una fecha en el futuro se rechaza junto a su campo; «Este cliente ya no está disponible.» si

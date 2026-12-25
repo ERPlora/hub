@@ -13,6 +13,7 @@ from pydantic_core import PydanticCustomError, ValidationError
 
 from apps.reports import sources
 from apps.reports.sources import PAGING
+from base.who_acted import PersonName
 
 PeriodKey = Literal[
     "", "today", "yesterday", "last_7_days", "last_30_days", "this_week", "last_week", "this_month", "last_month",
@@ -350,7 +351,7 @@ class ReportRowOut(Schema):
     period: PeriodKey
     saved_at: dt.datetime
     #: Who saved it last, by name.
-    saved_by: str
+    saved_by: PersonName
     updated_at: dt.datetime
     #: When whoever asks last calculated one of its blocks.
     calculated_at: dt.datetime | None

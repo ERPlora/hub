@@ -4,7 +4,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { mountInShell, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { mountInShell, type MountOptions, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import customerEn from '../../../customer/frontend/locale/en.json';
 import customerEs from '../../../customer/frontend/locale/es.json';
 import { ComposableHost } from './composable-host';
@@ -66,7 +66,7 @@ export async function mountAppointment(component: Component, options: MountOptio
   return mountInShell(component, options, {
     path: '/appointment/agenda',
     session: OWNER,
-    messages: { en: { ...customerEn, ...en }, es: { ...customerEs, ...es } },
+    messages: overBase({ ...customerEn, ...en }, { ...customerEs, ...es }),
   });
 }
 

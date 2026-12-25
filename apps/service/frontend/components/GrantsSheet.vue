@@ -8,6 +8,7 @@ import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, sessionsAndDays, useBusinessMoney } from '../lib/format';
+import { byWhom } from '../../../../base/frontend/lib/who-acted';
 import type { GrantOut, GrantSort, ListedGrantOut } from '../operations/grants';
 import type { PackageOut } from '../operations/packages';
 import GrantAdjustModal from './GrantAdjustModal.vue';
@@ -41,7 +42,7 @@ function changes(grant: ListedGrantOut): string {
   const lines: string[] = [];
   if (grant.uses_added || grant.days_added) lines.push(t('service.grants.given', sessionsAndDays(t, grant.uses_added, grant.days_added)));
   if (grant.uses_removed) lines.push(t('service.grants.corrected', sessionsAndDays(t, grant.uses_removed, 0)));
-  if (grant.status === 'voided') lines.push(`${t('service.grants.voidedBy', { who: grant.voided_by, when: day(grant.voided_at) })} — ${grant.void_reason}`);
+  if (grant.status === 'voided') lines.push(`${t('service.grants.voidedBy', { who: byWhom(t, grant.voided_by, grant.voided_by_platform), when: day(grant.voided_at) })} — ${grant.void_reason}`);
   return lines.join('\n');
 }
 

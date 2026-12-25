@@ -80,6 +80,12 @@ describe('summaryItems', () => {
     expect(read(blind)).toMatchObject({ opening: '€100.00', sales: '—', refunds: '—', cashIn: '—', cashOut: '—', gifts: '—', expected: '—' });
   });
 
+  it('says the platform opened or closed what no person did, never its mark', () => {
+    const run = 'flow_run:0199e7a0-0000-7000-8000-000000000001';
+    const said = read(session({ opened_by: 'system', opened_by_platform: true, closed_by: run, closed_by_platform: true }));
+    expect(said).toMatchObject({ opened: 'by(08:00|platformDid)', closed: 'by(20:00|platformDid)' });
+  });
+
   it('a session closed by itself says so', () => {
     expect(read(session({ auto_closed: true, closed_by: '' })).closed).toBe('closedAuto(20:00)');
   });

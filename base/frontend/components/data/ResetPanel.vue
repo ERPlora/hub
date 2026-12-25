@@ -16,6 +16,7 @@ import type { HubReset } from '../../operations/reset';
 import type { ResetProgress } from '../../operations/dumps';
 import DumpsCard from './DumpsCard.vue';
 import '../../data.css';
+import { whoDidIt } from '../../lib/who-acted';
 import { useBusinessZone } from '../../lib/zone';
 
 const { t, locale } = useBaseI18n();
@@ -202,7 +203,7 @@ function exportFirst(): void {
           <div class="data-row-main">
             <span class="data-row-name">{{ row.name }}</span>
             <p class="data-row-detail">
-              {{ when(row.created_at) }} · {{ row.created_by }} · {{ t('base.data.rows', { n: row.rows }) }}
+              {{ when(row.created_at) }} · {{ whoDidIt(t, row.created_by, row.by_platform) }} · {{ t('base.data.rows', { n: row.rows }) }}
             </p>
           </div>
           <ion-button

@@ -9,6 +9,7 @@ from ninja import Schema
 from pydantic import Field
 
 from base.schemas.assistant import names
+from base.who_acted import PersonName
 
 
 # ── People and permissions: the business's API keys and its API's documentation ───────────────────────────────────
@@ -30,7 +31,7 @@ class ApiKeyOut(Schema):
     prefix: str = Field(description="The token's first characters, to tell it apart; never the whole token.")
     scopes: Scopes = Field(description='What it may do: per app, or "*" for every app, the actions given there.')
     rate_per_minute: int
-    created_by: str
+    created_by: PersonName
     created_at: dt.datetime
     rotated_at: dt.datetime | None
     last_used_at: dt.datetime | None

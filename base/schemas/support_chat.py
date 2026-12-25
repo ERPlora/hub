@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy, gettext_noop, pgettext_lazy
 from ninja import Schema
 from pydantic import AwareDatetime, Field
 from pydantic.json_schema import SkipJsonSchema
+from base.who_acted import PersonName
 
 MAX_TEXT = 10_000
 MAX_FILES = 5
@@ -47,7 +48,7 @@ class SupportMessageOut(Schema):
     author: Literal["customer", "agent"] = Field(
         description="«agent» is ERPlora's support.", json_schema_extra={"choices_of": "support_author"}
     )
-    author_name: str
+    author_name: PersonName
     text: str
     created_at: dt.datetime
     attachments: list[SupportAttachmentOut]

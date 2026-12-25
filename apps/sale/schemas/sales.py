@@ -31,6 +31,7 @@ from apps.sale.schemas.fields import (
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.attempt_key import AttemptKey
 from base.sensitive import COSTS
+from base.who_acted import says_platform
 
 
 class SaleDishOut(Schema):
@@ -177,9 +178,11 @@ class SaleOut(Schema):
     notes: str = Field(description="Notes.")
     voided_at: datetime | None = Field(description="When it was voided.")
     voided_by: str = Field(description="Who voided it.")
+    voided_by_platform: bool = says_platform("voided_by", unsigned=False)
     void_reason: str = Field(description="Why.")
     created_at: datetime = Field(description="When it was charged.")
     created_by: str = Field(description="Who charged it.")
+    created_by_platform: bool = says_platform("created_by")
     lines: list[SaleLineOut] = Field(description="Its lines.")
     payments: list[SalePaymentOut] = Field(description="Its tenders.")
     invoice_status: FiscalStatus = Field(

@@ -27,6 +27,7 @@ export const GRANT: ListedGrantOut = {
   status: 'active',
   voided_at: null,
   voided_by: '',
+  voided_by_platform: false,
   void_reason: '',
   can_void: false,
   can_adjust: true,

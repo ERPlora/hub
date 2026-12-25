@@ -30,6 +30,7 @@ const movement = (id: string, over: Partial<MovementOut> = {}): MovementOut => (
   appointment_id: null,
   note: '',
   actor: 'ana',
+  by_platform: false,
   uses_delta: -1,
   days_delta: 0,
   reason: '',
@@ -139,6 +140,16 @@ describe('MovementsSheet', () => {
     expect(s.cells('r2')[4]).toBe('Released by ana');
     expect([s.cells('r3')[4], s.cells('r1')[4]]).toEqual(['', '']);
     expect(s.cells('r1')[2]).toBe('Cut');
+  });
+
+  it.each([
+    ['en', 'Released by the platform', 'Given back by the platform — late'],
+    ['es', 'Liberada por la plataforma', 'Devuelta por la plataforma — late'],
+  ] as const)('says the platform took the step no person took, never its mark (%s)', async (locale, released, returned) => {
+    const s = await setup(locale);
+    const step = { uses_delta: 0, actor: 'system', by_platform: true };
+    await s.show(page([movement('r2', { ...step, kind: 'released' }), movement('r1', { ...step, kind: 'returned', reason: 'late' })]));
+    expect([s.cells('r2')[4], s.cells('r1')[4]]).toEqual([released, returned]);
   });
 
   it('says the steps of a session in Spanish (WORKBOOK «Pantallas»)', async () => {

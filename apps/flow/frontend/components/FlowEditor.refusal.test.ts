@@ -147,4 +147,31 @@ describe('FlowEditor: a refused save', () => {
     await settle();
     expect(m.said()).toEqual({ 'steps.0.run_if': CHOOSE });
   });
+
+  it('a figure of «Only when…» that reads two ways is not sent: both readings say so under it until it is written one way (hub#4284)', async () => {
+    const flow: FlowOut = { ...CALL_FLOW, trigger: { kind: 'event', event: 'spa.sauna.heated', filter: { 'input.total': { gte: 10 } } } };
+    const m = await mountFlow(FlowEditor, {
+      locale: 'es',
+      props: { tab: 'steps', draft: null, flow, initial: fromFlow(flow) },
+      answers: { '/api/flow/catalog': [200, { off_apps: [], events: [], actions: [] }], '/api/flow/flows/update': [200, flow] },
+    });
+    await settle();
+    await click(m.find('flow-trigger-open').element);
+    await ionValue(m.find('flow-trigger-filter-value-0').element, '1.000', 'ionInput');
+    await click(m.find('flow-editor-save').element);
+    await settle();
+    expect(m.sent().filter((call) => call.path === '/api/flow/flows/update')).toEqual([]);
+    expect(m.find('flow-trigger-filter-reason').text()).toBe(
+      'Esta cifra se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.',
+    );
+    expect(m.find('flow-editor-error').text()).toContain('Revisa los datos marcados.');
+    expect((m.find('flow-trigger-filter-value-0').element as HTMLElement & { value?: string }).value).toBe('1.000');
+
+    await ionValue(m.find('flow-trigger-filter-value-0').element, '1.000,50', 'ionInput');
+    await click(m.find('flow-editor-save').element);
+    await settle();
+    expect(m.sent().filter((call) => call.path === '/api/flow/flows/update').map((call) => call.body)).toEqual([
+      expect.objectContaining({ trigger: { kind: 'event', event: 'spa.sauna.heated', filter: { 'input.total': { gte: 1000.5 } } } }),
+    ]);
+  });
 });

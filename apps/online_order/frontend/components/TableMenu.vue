@@ -10,7 +10,8 @@
 // both, instead of the table, and the order asks who orders, how and when. While the business offers neither
 // (ONLINE_ORDER-F12, ONLINE_ORDER-F13), that page says so under the business's name, with no menu; the orders this
 // phone already sent still show. A way turned off while ordering leaves the page offering the other one. Once something
-// picked turns out to be gone, the menu is read again, so that it stops offering it.
+// picked turns out to be gone, the menu is read again, so that it stops offering it. While the business's prices do not
+// carry the VAT, the order's total is the server's (useOrderQuote).
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -20,6 +21,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useProductGroups } from '../../../sale/frontend/composables/pos/useDishGroups';
 import { useOrderCancel } from '../composables/useOrderCancel';
+import { useOrderQuote } from '../composables/useOrderQuote';
 import { useSentOrders } from '../composables/useSentOrders';
 import { type AheadDetails, aheadBlock, aheadWays, NO_DETAILS, turnedOffBy, type Way } from '../lib/ahead';
 import { addLine, basketCount, type BasketLine, basketTotal, PORTION, setQuantity, toSend } from '../lib/basket';
@@ -165,7 +167,16 @@ const saysSent = computed(() => {
   return justSent.value !== null && status !== 'rejected' && status !== 'cancelled';
 });
 const units = computed(() => basketCount(lines.value));
-const total = computed(() => formatMoney(basketTotal(lines.value), locale.value, props.money));
+const figures = useOrderQuote(props.api, {
+  where,
+  lines,
+  postalCode: computed(() => (ahead.value?.way === 'delivery' ? ahead.value.postal_code : undefined)),
+  active: computed(() => !!menu.value?.quoted_total),
+});
+const total = computed(() => {
+  const cents = figures.value ? figures.value.total : basketTotal(lines.value);
+  return cents === null ? '…' : formatMoney(cents, locale.value, props.money);
+});
 
 function add(added: Added): void {
   const { name, price, unit, price_ratio: ratio } = opened.value;
@@ -404,6 +415,7 @@ onMounted(load);
                 :pending="sending"
                 :error="sendError"
                 :closed="closed"
+                :figures="figures"
                 @quantity="changeQuantity"
                 @send="send"
               />

@@ -40,6 +40,7 @@ def test_the_ledger_most_recent_first_with_the_product_it_moved():
         "reference_label": "ALB-7",
         "unit_cost": 180,
         "actor": "ana",
+        "by_platform": False,
     }
 
 
