@@ -148,7 +148,8 @@ grises. Error:
 «No se pudo cargar la pantalla de cocina» con «Reintentar». Un fallo al pedir papel deja «No se ha
 podido imprimir el pase. Revisa la impresora de la estación.» o «No se ha podido imprimir el aviso de
 urgencia. Avisa a cocina de viva voz y revisa su impresora.» hasta que una impresión posterior salga
-bien. Se actualiza sola con cada cambio, sin recargar.
+bien. Estos avisos, y el de una acción rechazada, salen encima de la barra de las vistas, y el tablero sube hasta
+ellos aunque esté desplazado. Se actualiza sola con cada cambio, sin recargar.
 
 ### Comandas
 Todas las comandas, la más nueva primero, con su número, su destino, su tipo, su prioridad, su estado, sus platos y

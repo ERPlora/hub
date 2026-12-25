@@ -52,16 +52,25 @@ const secondary = computed(() => {
 
 const open = shallowRef(false);
 const anchor = shallowRef<Event>();
+let afterClose: (() => void) | undefined;
 
 function present(event: Event): void {
   anchor.value = event;
   open.value = true;
 }
 
+/** The step is done once the menu is gone: Ionic then gives the focus back to «⋮», which scrolls the board to this card,
+ *  away from what the step answers above it. */
 function choose(step: Secondary): void {
+  const rush = !rushed.value;
+  afterClose = step === 'rush' ? () => emit('rush', rush) : () => emit('recall');
   open.value = false;
-  if (step === 'rush') emit('rush', !rushed.value);
-  else emit('recall');
+}
+
+function onDismissed(): void {
+  const action = afterClose;
+  afterClose = undefined;
+  action?.();
 }
 </script>
 
@@ -120,7 +129,8 @@ function choose(step: Secondary): void {
       :event="anchor"
       alignment="end"
       :dismiss-on-select="true"
-      @did-dismiss="open = false"
+      @will-dismiss="open = false"
+      @did-dismiss="onDismissed"
     >
       <ion-list
         class="ep-order-ticket-steps__list"
