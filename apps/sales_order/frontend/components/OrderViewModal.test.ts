@@ -37,6 +37,12 @@ describe('OrderViewModal (SALES_ORDER-F09)', () => {
     expect(s.find('sales-order-view-deliver').exists()).toBe(false);
   });
 
+  it('says of a pending order that the VAT changed since it was taken', async () => {
+    const s = await setup(orderOut({ tax_changed: true }));
+    expect(s.find('sales-order-view-tax-changed').text()).toBe('El IVA ha cambiado desde que se tomó el pedido: el total es el de hoy, el que tendrá su factura.');
+    expect((await setup()).find('sales-order-view-tax-changed').exists()).toBe(false);
+  });
+
   it('says an invoiced order’s invoice and when it falls due, and offers nothing more', async () => {
     const s = await setup(onCredit({ payment_status: 'due', note: 'Por la tarde' }));
     expect(s.meta().slice(4)).toEqual(['Factura: FACT-2026-000871', 'Cobro: Vence el 9 de enero', 'Nota: Por la tarde']);

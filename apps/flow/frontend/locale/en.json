@@ -3125,6 +3125,7 @@
       "payment": "How it is paid",
       "payment_status": "Payment status",
       "taken_by_name": "Sales rep",
+      "tax_changed": "VAT changed since it was taken",
       "to_weigh": "Lines to weigh",
       "weighed": "Sold by weight",
       "transferred_from_id": "Transferred from",

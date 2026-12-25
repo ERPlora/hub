@@ -117,6 +117,8 @@ export interface OrderOut extends OrderRow {
   /** None before it is invoiced, or for whoever does not see its invoice. */
   payment_status: PaymentStatus | null;
   updated_at: string;
+  /** Of a pending order, whether the VAT of a line changed since it was taken: its figures are today's, its invoice's. */
+  tax_changed: boolean;
   lines: LineOut[];
   rates: RateOut[];
 }

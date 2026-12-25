@@ -122,6 +122,13 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     expect(s.sent().find((call) => call.path === '/api/sales_order/orders/deliver')?.body).toMatchObject({ id: 'o142', payment: 'credit', days: 15 });
   });
 
+  it('says in the delivery that the VAT of the order changed since it was taken', async () => {
+    const s = await setup({ answers: { '/api/sales_order/orders/detail': [200, orderOut({ tax_changed: true })] } });
+    await s.act('deliver');
+    await flush();
+    expect(s.wrapper.findComponent(DeliverModal).props('taxChanged')).toBe(true);
+  });
+
   it('filters by state on the server, from the first page', async () => {
     const s = await setup();
     s.table().vm.$emit('pageChange', 2);

@@ -233,6 +233,10 @@ class OrderOut(OrderRow):
     base_amount: int = Field(json_schema_extra={"money": True})
     tax_amount: int = Field(json_schema_extra={"money": True})
     to_weigh: int = Field(description="Lines sold by weight still without their real kilos.")
+    tax_changed: bool = Field(
+        description="Of a pending order, whether the VAT of a line changed since it was taken: its figures are those of "
+        "today's VAT, the one its invoice will take."
+    )
     invoice_id: UUID | None
     payment: Payment | Literal[""]
     due_date: dt.date | None

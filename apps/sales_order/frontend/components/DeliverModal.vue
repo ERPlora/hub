@@ -34,8 +34,10 @@ const props = withDefaults(
     today: string;
     pending?: boolean;
     error?: FormModalError | null;
+    /** The VAT of a line changed since the order was taken: its total is today's, its invoice's. */
+    taxChanged?: boolean;
   }>(),
-  { number: '', pending: false, error: null },
+  { number: '', pending: false, error: null, taxChanged: false },
 );
 const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ confirm: [choice: { payment: Payment; days: Terms }] }>();
@@ -149,6 +151,13 @@ const estimated = (item: DraftItem) => item.kilos === null;
       </template>
 
       <template v-else>
+        <InlineFeedback
+          v-if="taxChanged"
+          data-testid="sales-order-deliver-tax-changed"
+          tone="warning"
+        >
+          {{ $t('sales_order.taxChanged') }}
+        </InlineFeedback>
         <ion-button
           v-if="weighed.length"
           data-testid="sales-order-back-to-weigh"

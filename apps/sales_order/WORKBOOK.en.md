@@ -127,7 +127,7 @@ screen. At the top, beside close, **Copy link** (the icon alone) copies that add
 browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:95fbb71dbb37 -->
+<!-- from WORKBOOK.md sha256:cd53f741e7b2 -->
 
 | State | What the person sees |
 |---|---|
@@ -142,6 +142,7 @@ browser's or the phone's Back closes it and leaves the list as it was.
 | Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
 | Loading failed | "The customers", "the products" or "the orders could not be loaded", with "Retry". |
+| VAT changed | On a pending order whose VAT changed since it was taken, its window and that of "Deliver and invoice" say "The VAT has changed since the order was taken: the total is today's, the one its invoice will have.". |
 | Prices failed | "The prices for this customer could not be loaded" with "Retry" on changing the customer, changing the boxes of a line or opening a pending order; until they are, the order is not saved. |
 | App inactive | "This app is not available in this business" (BASE-F26). |
 
@@ -278,7 +279,7 @@ is missing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:1e9a974699ad -->
+<!-- from WORKBOOK.md sha256:02a5bde32d84 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -287,7 +288,8 @@ Steps:
    its window.
 2. If it has products sold by weight, they are weighed first.
 3. Choose how it is paid: "On credit", with the due date at 15, 30 (by default) or 60 days, which says "Due on …", or
-   "Cash" or "Transfer", paid on the spot.
+   "Cash" or "Transfer", paid on the spot. The total is the invoice's, with today's VAT: if it changed since the order
+   was taken, the window says so.
 4. Press "Issue invoice". "Invoice FACT-2026-000871 issued" comes out and the order is **invoiced**.
 In: the order (the one on screen, which is saved at the same time, or a pending one from the list) and the customer's
 card, which Invoicing reads for the invoice.
@@ -299,7 +301,8 @@ or paid; the order invoiced with its invoice; and the notice of the delivery (`s
 lines and their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
 window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
-longer pending delivery". If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
+longer pending delivery". A product whose tax category was left without a rule is not invoiced: the window says which
+rule is missing. If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
 confirm whether the invoice was issued. Tapping Issue invoice again won’t issue it twice."; if it had already gone out, it
 gives the same order with its invoice, without another order or another invoice. If something of the order is changed
 first, it says which invoice it is: "This order was already delivered with invoice FACT-2026-000871, as it was before your
@@ -340,7 +343,7 @@ If it fails: "The orders could not be loaded" with "Retry".
 Involved: SALES_ORDER-F05, SALES_ORDER-F06
 
 ### SALES_ORDER-F09 See an order
-<!-- from WORKBOOK.md sha256:84f435fec673 -->
+<!-- from WORKBOOK.md sha256:63928ee6ca8c -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Orders
@@ -348,7 +351,9 @@ Steps:
 1. In **Orders**, press the eye ("View") of an order.
 2. The window says its number, its state, the customer, the dates, the sales rep, the invoice and its payment if it is
    invoiced, the note, the lines and the breakdown. The payment is its invoice's in Invoicing today: paid, overdue or
-   cancelled when rectified whole, also when it was paid or rectified after the order was delivered.
+   cancelled when rectified whole, also when it was paid or rectified after the order was delivered. On a pending one,
+   the breakdown and the total go with today's VAT, the one its invoice will have, and if it changed since the order was
+   taken, it says so; the list keeps the total it was taken with until it is delivered.
 3. On a pending one, "Deliver and invoice" invoices it from there.
 4. The window has its own address: on a reload it comes back open, and with **Copy link** it goes to someone else, who
    opens it as it is.

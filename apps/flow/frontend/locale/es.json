@@ -3125,6 +3125,7 @@
       "payment": "Cómo se cobra",
       "payment_status": "Estado del cobro",
       "taken_by_name": "Comercial",
+      "tax_changed": "El IVA ha cambiado desde que se tomó",
       "to_weigh": "Líneas sin pesar",
       "weighed": "Se vende al peso",
       "transferred_from_id": "Traspasado de",

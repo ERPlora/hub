@@ -16,6 +16,7 @@ from live.outbox import record_event
 
 from apps.sales_order import events
 from apps.sales_order.models import SalesOrder, SalesOrderLine
+from apps.sales_order.prices import no_rule, rates_today
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderOut, OrderPatchIn
 from apps.sales_order.services.orders import changed_order, new_order, refresh_totals, today
@@ -67,6 +68,18 @@ def _weigh(order: SalesOrder, data: DeliverIn) -> list[SalesOrderLine]:
         line.amount = line_amount(as_line(line))
     SalesOrderLine.objects.bulk_update(weighed, ["kilos", "amount"])
     return lines
+
+
+def _vat_of_today(ctx: OperationContext, lines: list[SalesOrderLine]) -> None:
+    """Each line takes the VAT rate its tax category has today, the one its invoice takes; one without a rule here today
+    refuses the delivery, saying which rule it misses."""
+    rates = rates_today(ctx, [line.tax_category_key for line in lines])
+    for index, line in enumerate(lines):
+        if rates[line.tax_category_key] is None:
+            reason = no_rule(ctx, line.name, line.tax_category_key)
+            raise Conflict(reason, code="sales_order.no_tax_rule", fields={f"lines.{index}.product_id": reason})
+        line.tax_rate = rates[line.tax_category_key]
+    SalesOrderLine.objects.bulk_update(lines, ["tax_rate"])
 
 
 def _terms(ctx: OperationContext, data: DeliverIn) -> dict:
@@ -161,6 +174,7 @@ def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
             raise
         return load_order(ctx, already)
     lines = _weigh(order, data)
+    _vat_of_today(ctx, lines)
     refresh_totals(order, lines)
     invoice = _invoice(ctx, order, lines, data)
     order.status = SalesOrder.Status.INVOICED

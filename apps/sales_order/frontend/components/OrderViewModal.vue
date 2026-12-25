@@ -2,7 +2,7 @@
 // One order (SALES_ORDER-F09): its number and its state; its customer, days and sales rep and, once invoiced, its
 // invoice and how it is paid; its note; its lines (sold by weight, with their kilos) and what it adds up to. A pending
 // one is delivered and invoiced from here. Opened from the list it has an address of its own, which «Copy link» copies.
-import { formatDateTime, formatMoney, formatQuantity, FormModal, StatusPill } from '@erplora/ui/components';
+import { formatDateTime, formatMoney, formatQuantity, FormModal, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
@@ -101,6 +101,13 @@ const figures = computed(() => {
         :label="$t(`sales_order.status.${shown.status}`)"
         :tone="statusTone(shown.status)"
       />
+      <InlineFeedback
+        v-if="shown.status === 'pending' && shown.tax_changed"
+        data-testid="sales-order-view-tax-changed"
+        tone="warning"
+      >
+        {{ $t('sales_order.taxChanged') }}
+      </InlineFeedback>
       <dl
         data-testid="sales-order-view-meta"
         class="order-view__meta"

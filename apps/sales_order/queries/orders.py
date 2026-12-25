@@ -9,6 +9,7 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.sales_order.models import SalesOrder, SalesOrderLine
+from apps.sales_order.prices import rates_today
 from apps.sales_order.schemas.orders import OrderListIn, OrderOut, OrderPage, OrderRefIn
 from apps.sales_order.totals import Line, totals
 from base.operations import answer_if_on
@@ -62,17 +63,33 @@ def payment_status(ctx: OperationContext, order: SalesOrder) -> str | None:
     return invoice.status
 
 
+def with_vat_of_today(ctx: OperationContext, lines: list[SalesOrderLine]) -> bool:
+    """``lines``, of a pending order, read with the VAT rate their tax category has today, the one their invoice will
+    take, and whether any changed since the order was taken; one whose category has no rule today keeps its own, and the
+    delivery says which rule it misses. Nothing is saved."""
+    rates = rates_today(ctx, [line.tax_category_key for line in lines])
+    changed = [line for line in lines if rates[line.tax_category_key] not in (None, line.tax_rate)]
+    for line in changed:
+        line.tax_rate = rates[line.tax_category_key]
+    return bool(changed)
+
+
 def load_order(ctx: OperationContext, order: SalesOrder) -> dict:
     """The order as ``OrderOut`` reads it: its lines and its VAT by rate, as the lines say them now, and how its
-    invoice is paid today."""
+    invoice is paid today. A pending one adds up with today's VAT, as its invoice will."""
     lines = list(order.lines.all())
+    pending = order.status == SalesOrder.Status.PENDING
+    changed = pending and with_vat_of_today(ctx, lines)
     figures = totals([as_line(line) for line in lines])
+    base, tax, total = (figures.base, figures.tax, figures.total) if pending else (order.base_amount, order.tax_amount, order.total_amount)
     return {
         **{field: getattr(order, field) for field in (*ROW_FIELDS, "note", "invoice_id", "payment", "due_date")},
         "payment_status": payment_status(ctx, order),
         "updated_at": order.updated_at,
-        "base_amount": order.base_amount,
-        "tax_amount": order.tax_amount,
+        "base_amount": base,
+        "tax_amount": tax,
+        "total_amount": total,
+        "tax_changed": changed,
         "to_weigh": figures.to_weigh,
         "rates": [vars(rate) for rate in figures.rates],
         "lines": lines,

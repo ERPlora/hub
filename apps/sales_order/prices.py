@@ -56,6 +56,29 @@ class Unpriced:
     reason: str
 
 
+def no_rule(ctx: OperationContext, name: str, key: str) -> str:
+    """Why the product ``name``, of the tax category ``key``, cannot be ordered: the rule it misses, named as Taxes names it."""
+    try:
+        category = call(ctx, "tax.category.get", {"key": key}).label
+    except OperationError:
+        category = key
+    return str(NO_TAX_RULE) % {"name": name, "category": category}
+
+
+def rates_today(ctx: OperationContext, keys) -> dict[str, Decimal | None]:
+    """The VAT rate Taxes applies today to each tax category of ``keys``, the one an invoice issued now takes; none for
+    one that has no rule here today."""
+    rates: dict[str, Decimal | None] = {}
+    for key in set(keys):
+        try:
+            rates[key] = call(ctx, "tax.rate.calculate", {"amount": 0, "tax_category_key": key}).tax_rate_pct
+        except OperationError as refused:
+            if refused.code != NO_RATE:
+                raise
+            rates[key] = None
+    return rates
+
+
 def weighed(product) -> bool:
     """Whether ``product`` (a row of Inventory) is sold by weight: measured and priced by a unit of weight."""
     return product.unit in KILO_IN and product.pricing_unit in KILO_IN
@@ -143,11 +166,7 @@ class Pricer:
         return reached, half_up(reached.line_amount * one / quantity), reached
 
     def unpriced(self, product) -> Unpriced:
-        try:
-            category = call(self.ctx, "tax.category.get", {"key": product.tax_category_key}).label
-        except OperationError:
-            category = product.tax_category_key
-        reason = str(NO_TAX_RULE) % {"name": product.name, "category": category}
+        reason = no_rule(self.ctx, product.name, product.tax_category_key)
         return Unpriced(product_id=product.id, tax_category_key=product.tax_category_key, reason=reason)
 
     def resolve(self, product, quantity: Decimal):

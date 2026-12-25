@@ -74,7 +74,7 @@ const { mounted: viewMounted, dismissed: viewDismissed } = useWindowMount(viewOp
 
 const { today } = useWallNow(() => zone.value);
 const draft = useOrderDraft(today);
-const delivering = ref<OrderRow | OrderOut | null>(null);
+const delivering = ref<OrderOut | null>(null);
 const deliverOpen = computed({ get: () => delivering.value !== null, set: (open) => (delivering.value = open ? delivering.value : null) });
 const deliverCommand = useCommand('sales_order.order.deliver');
 const cancelCommand = useCommand('sales_order.order.cancel');
@@ -99,7 +99,7 @@ async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
   draft.reset();
   const order = await client.api.call('sales_order.order.get', { id: row.id });
   draft.load(order, { id: order.customer_id, name: order.customer_name, tax_id: '', city: '', last_order_at: null, owed: null, overdue: null, overdue_count: null });
-  delivering.value = row;
+  delivering.value = order;
 }
 
 async function deliver(choice: { payment: Payment; days: Terms }): Promise<void> {
@@ -210,6 +210,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       :today="today"
       :pending="deliverCommand.pending.value"
       :error="deliverCommand.error.value"
+      :tax-changed="delivering?.tax_changed"
       @confirm="deliver"
     />
     <!-- The order's window comes and goes last: Ionic moves a presented window out of the page, and what is added

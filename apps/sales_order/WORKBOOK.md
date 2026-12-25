@@ -136,6 +136,7 @@ del teléfono la cierra y deja la lista como estaba.
 | Falta pesar | «Falta pesar N líneas» y cada campo sin kilos dice «Escribe los kilos»: la factura espera. |
 | Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
 | Error al cargar | «No se pudieron cargar los clientes», «los productos» o «los pedidos», con «Reintentar». |
+| IVA cambiado | En un pedido pendiente cuyo IVA cambió desde que se tomó, su ventana y la de «Entregar y facturar» dicen «El IVA ha cambiado desde que se tomó el pedido: el total es el de hoy, el que tendrá su factura.». |
 | Error en los precios | «No se pudieron cargar los precios de este cliente» con «Reintentar» al cambiar de cliente, al cambiar las cajas de una línea o al abrir un pedido pendiente; hasta tenerlos, el pedido no se guarda. |
 | App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 
@@ -271,7 +272,8 @@ Pasos:
    en su ventana.
 2. Si lleva productos al peso, primero se pesan.
 3. Elige cómo se cobra: «A crédito», con el vencimiento a 15, 30 (de entrada) o 60 días, que dice «Vence el …», o
-   «Efectivo» o «Transferencia», cobrada en el momento.
+   «Efectivo» o «Transferencia», cobrada en el momento. El total es el de la factura, con el IVA de hoy: si cambió desde
+   que se tomó el pedido, la ventana lo dice.
 4. Pulsa «Emitir factura». Sale «Factura FACT-2026-000871 emitida» y el pedido queda **facturado**.
 Entra: el pedido (el de pantalla, que se guarda a la vez, o uno pendiente de la lista) y la ficha del cliente, que
 Facturación lee para la factura.
@@ -283,7 +285,8 @@ el pedido facturado con su factura; y el aviso de la entrega (`sales_order.order
 cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
 Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana
 y no se guarda nada de la entrega: el pedido sigue como estaba. Un pedido que ya no está pendiente: «Este pedido ya no
-está pendiente de entrega». Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
+está pendiente de entrega». Un producto cuya categoría fiscal se quedó sin regla no se factura: la ventana dice qué
+regla falta. Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
 podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no se duplicará.»; si ya había salido, da el
 mismo pedido con su factura, sin otro pedido ni otra factura. Si antes se cambia algo del pedido, dice qué factura es:
 «Este pedido ya se entregó con la factura FACT-2026-000871, tal como estaba antes de tus últimos cambios. Ábrelo en
@@ -329,7 +332,9 @@ Pasos:
 1. En **Pedidos**, pulsa el ojo («Ver») de un pedido.
 2. La ventana dice su número, su estado, el cliente, las fechas, el comercial, la factura y su cobro si está
    facturado, la nota, las líneas y el desglose. El cobro es el de hoy de su factura en Facturación: cobrada, vencida o
-   cancelada al rectificarla entera, también cuando se cobró o se rectificó después de entregar el pedido.
+   cancelada al rectificarla entera, también cuando se cobró o se rectificó después de entregar el pedido. En uno
+   pendiente, el desglose y el total van con el IVA de hoy, el que tendrá su factura, y si cambió desde que se tomó el
+   pedido, lo dice; la lista sigue con el total con el que se tomó hasta entregarlo.
 3. En uno pendiente, «Entregar y facturar» lo factura desde ahí.
 4. La ventana tiene su propia dirección: al recargar vuelve abierta, y con **Copiar enlace** se manda a otra persona, que
    la abre tal cual.
@@ -501,10 +506,13 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
 - **Al peso**: un producto con unidad de peso (kg, g o t) cuyo precio va por una unidad de peso. La línea guarda las
   cajas, el peso aproximado por caja (el de Inventario, o un kilo si no dice ninguno) y, al entregar, los kilos reales.
   Mientras falte el peso, su importe y el total son estimados (`estimated`).
+- **IVA de hoy**: un pedido pendiente se lee (`sales_order.order.get`) con el tipo de IVA de hoy en cada línea y su
+  desglose y total con él, y `tax_changed` dice si alguno cambió desde que se tomó; no se guarda hasta entregarlo.
 - **Numeración**: `P-<año>-<NNNN>`, con un contador por año (`OrderCounter`) que sube con `UPDATE … RETURNING` en la
   transacción del pedido, nunca con una secuencia.
 - **Entregar y facturar** (`sales_order.order.deliver`) es una sola operación: guarda el pedido si viene de pantalla,
-  emite la factura con `invoice.invoice.create` (una línea por línea del pedido, por las cajas o los kilos, con el precio
+  da a cada línea el tipo de IVA de hoy de su categoría fiscal (`tax.rate.calculate`, el que toma la factura; sin regla,
+  `sales_order.no_tax_rule` en su línea), emite la factura con `invoice.invoice.create` (una línea por línea del pedido, por las cajas o los kilos, con el precio
   ya descontado y la categoría fiscal del producto; a crédito, `due_date`), la marca cobrada con
   `invoice.invoice.mark_paid` si se cobra en el momento (en efectivo, la factura dice «Efectivo» como forma de pago),
   deja el pedido facturado con las cifras de la factura y graba `sales_order.order.delivered` en la misma transacción.
