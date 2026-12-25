@@ -1,6 +1,8 @@
 """What a customer pays for each product, without VAT: the price Price lists resolves for them (their group's price
 list, else the catalog's) for the boxes ordered, so a volume price applies from the quantity it starts at, with the VAT
-Taxes says for the product's category taken out when that price carries it. A product sold by weight (a unit of weight
+Taxes says for the product's category taken out when that price carries it. Price lists compares only prices of one tax
+basis, so when the business has a price list with the tax it is asked for both and the lower price without VAT wins, as
+Business Central compares them. A product sold by weight (a unit of weight
 and a price by weight, INVENTORY-F26) is priced per kilo, its boxes counted by their weight; any other, per box, which
 is one of its unit, or per the boxes its price is set for (3,50 € a hundred screws), so the line multiplies that price
 once and never one box's rounded to the cent. One whose tax category has no rule here yet cannot be priced: it is said
@@ -55,6 +57,29 @@ class Unpriced:
     reason: str
 
 
+def no_rule(ctx: OperationContext, name: str, key: str) -> str:
+    """Why the product ``name``, of the tax category ``key``, cannot be ordered: the rule it misses, named as Taxes names it."""
+    try:
+        category = call(ctx, "tax.category.get", {"key": key}).label
+    except OperationError:
+        category = key
+    return str(NO_TAX_RULE) % {"name": name, "category": category}
+
+
+def rates_today(ctx: OperationContext, keys) -> dict[str, Decimal | None]:
+    """The VAT rate Taxes applies today to each tax category of ``keys``, the one an invoice issued now takes; none for
+    one that has no rule here today."""
+    rates: dict[str, Decimal | None] = {}
+    for key in set(keys):
+        try:
+            rates[key] = call(ctx, "tax.rate.calculate", {"amount": 0, "tax_category_key": key}).tax_rate_pct
+        except OperationError as refused:
+            if refused.code != NO_RATE:
+                raise
+            rates[key] = None
+    return rates
+
+
 def weighed(product) -> bool:
     """Whether ``product`` (a row of Inventory) is sold by weight: measured and priced by a unit of weight."""
     return product.unit in KILO_IN and product.pricing_unit in KILO_IN
@@ -92,6 +117,7 @@ class Pricer:
         self.ctx = ctx
         self.customer_id = customer_id
         self._carries: bool | None = None
+        self._with_tax: bool | None = None
 
     def priced(self, products) -> list[Priced]:
         """Each product of ``products`` with its price, in their order; one that cannot be priced or taxed is left out,
@@ -107,12 +133,7 @@ class Pricer:
             return None
         try:
             resolved, amount, line = self.resolved(product, boxes)
-            carries = resolved.tax_included if resolved.tax_included is not None else self.business_carries()
-            figures = call(
-                self.ctx,
-                "tax.rate.calculate",
-                {"amount": amount, "tax_category_key": product.tax_category_key, "tax_included": carries},
-            )
+            figures = self.taxed(product, amount, resolved)
         except OperationError as refused:
             return self.unpriced(product) if refused.code == NO_RATE else None
         discount = rule_discount(line)
@@ -147,14 +168,30 @@ class Pricer:
         return reached, half_up(reached.line_amount * one / quantity), reached
 
     def unpriced(self, product) -> Unpriced:
-        try:
-            category = call(self.ctx, "tax.category.get", {"key": product.tax_category_key}).label
-        except OperationError:
-            category = product.tax_category_key
-        reason = str(NO_TAX_RULE) % {"name": product.name, "category": category}
+        reason = no_rule(self.ctx, product.name, product.tax_category_key)
         return Unpriced(product_id=product.id, tax_category_key=product.tax_category_key, reason=reason)
 
     def resolve(self, product, quantity: Decimal):
+        """Price lists' answer for ``quantity`` of ``product`` whose price is the lower without VAT: of the lists
+        without the tax and, when the business has any, of those with it, each with those that follow the business; on a
+        tie, the first. The catalog's price (no list) only prices a product that no list has, as in Price lists."""
+        without = self.ask(product, quantity, False)
+        if not self.lists_with_tax():
+            return without
+        carrying = self.ask(product, quantity, True)
+        if carrying.price_list_id in (None, without.price_list_id):
+            return without
+        if without.price_list_id is None:
+            return carrying
+        return min((without, carrying), key=lambda answer: self.taxed(product, answer.unit_price, answer).base)
+
+    def lists_with_tax(self) -> bool:
+        """Whether the business has an active price list whose prices carry the tax; read once."""
+        if self._with_tax is None:
+            self._with_tax = call(self.ctx, "pricing.price_list.list", {"tax_basis": "included", "limit": 1}).total > 0
+        return self._with_tax
+
+    def ask(self, product, quantity: Decimal, tax_included: bool):
         return call(
             self.ctx,
             "pricing.price.resolve",
@@ -162,8 +199,18 @@ class Pricer:
                 "product_id": str(product.id),
                 "customer_id": str(self.customer_id),
                 "quantity": str(quantity),
-                "tax_included": False,
+                "tax_included": tax_included,
             },
+        )
+
+    def taxed(self, product, amount: int, answer):
+        """Taxes' figures of ``amount`` of ``product``, taken as carrying the tax when the price list of ``answer`` says
+        so or, following the business, when the business sells with it."""
+        carries = answer.tax_included if answer.tax_included is not None else self.business_carries()
+        return call(
+            self.ctx,
+            "tax.rate.calculate",
+            {"amount": amount, "tax_category_key": product.tax_category_key, "tax_included": carries},
         )
 
     def business_carries(self) -> bool:
