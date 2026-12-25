@@ -24,7 +24,7 @@ const booking: AppointmentRow = appointmentRow({
 });
 
 async function setup(locale: 'en' | 'es' = 'en') {
-  const m = await mountAppointment(ToConfirmList, { props: { now: new Date('2026-11-26T10:00:00Z'), canDelete: true }, locale });
+  const m = await mountAppointment(ToConfirmList, { props: { canDelete: true }, locale });
   await m.live();
   const list = () => m.wrapper.findComponent(AppointmentList);
   return { ...m, list };

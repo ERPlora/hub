@@ -123,6 +123,14 @@ export async function pickSelect(page: Page, select: Locator, text: string | Reg
   await expect(popover).toBeHidden();
 }
 
+/** In «New tax rule» (`dialog`), a 5.2 % surcharge of Spain for the category `key`: what TAX-F06 types before its root. */
+export async function typeSpanishSurcharge(page: Page, dialog: Locator, key: string): Promise<void> {
+  await pickCombo(page, dialog, 'tax-rule-form-country_code', 'Spain', 'ES');
+  await pickCombo(page, dialog, 'tax-rule-form-tax_category_key', key, key);
+  await dialog.locator('[data-testid=tax-rule-form-rate_pct] input').fill('5.2');
+  await pickSelect(page, dialog.locator('[data-testid=tax-rule-form-tax_type]'), /^Surcharge$/);
+}
+
 /** The business back to the whole country: the other specs of the stack sell at the national VAT. */
 export function wholeCountry(): void {
   psql("update tax_taxsettings set region_code = ''");

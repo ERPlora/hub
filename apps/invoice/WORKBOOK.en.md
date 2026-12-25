@@ -953,7 +953,7 @@ refused too.
 Involved: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:8bf070f80508 -->
+<!-- from WORKBOOK.md sha256:01ceccb5c67f -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -962,7 +962,8 @@ Steps:
    address: with **Copy link** it is sent to another person who keeps the series, who opens it as it is, and Back
    closes it.
 2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix" (left
-   empty, it is the code again), "Number format" and "Next number". "Code", "Invoice type" and "Year" are locked. A format of the list comes
+   empty, it is the code again), "Number format" and "Next number". "Code", "Invoice type" and "Year" are locked, and "The code, the type and the year do not change once the series is
+   created." says so under the type. A format of the list comes
    chosen; any other comes in "Other format", written in its field. "Name" says the same as the list: a
    series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish, "Invoices" in
    English) and, left untouched, saving does not change it. Asked of the assistant, its card says the new format by the

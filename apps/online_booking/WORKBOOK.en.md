@@ -73,7 +73,7 @@ its row, confirm it, complete it, mark it as a no-show, cancel it or delete it. 
 the ones in your diary.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bcbd648782bf -->
+<!-- from WORKBOOK.md sha256:0b3dd4a246c6 -->
 A table of 50 rows per page with a search box ("Search customer or phone…"; to whoever does not see
 the customers' contact details, "Search customer, service…", which does not look at the phone or the email)
 and filters by column behind the filter button of the bar: No., Customer, Service,
@@ -84,7 +84,8 @@ and the time; the rest shows when the row opens with its arrow. A row's actions 
 ("Confirm: APT-20300305-0001 · Lucía Pérez").
 
 Per row: **Confirm**, **Complete**, **No-show**, **Cancel** and **Delete** (Delete only for whoever can
-delete). The one that does not apply to the status shows greyed out; it is not hidden. **Cancel** asks for
+delete). The one that does not apply to the status shows greyed out; it is not hidden. **No-show** can be tapped
+before the booking's time, and then it says why not yet (ONLINE_BOOKING-F04). **Cancel** asks for
 confirmation with an optional reason; **Delete** asks for confirmation. Empty: "No online bookings yet."
 (with filters: "No booking matches the search."). It refreshes by itself when an online appointment changes
 in the diary.

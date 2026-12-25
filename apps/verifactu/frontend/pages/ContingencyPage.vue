@@ -134,6 +134,7 @@ async function onAction({ actionId, row }: { actionId: string; row: QueueRowOut 
     <InlineFeedback
       v-if="outcome"
       :tone="outcome.tone"
+      answers
       data-testid="verifactu-queue-result"
     >
       {{ outcome.text }}

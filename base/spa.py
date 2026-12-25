@@ -82,8 +82,7 @@ def _may_manage(request: HttpRequest) -> bool:
 
 def _on_erplora(request: HttpRequest, hub, *, account: bool) -> dict[str, str]:
     """erplora.com's pages of the person and of this business, and the address of its support: only for a session opened
-    with the account. On a shared till, the browser's erplora.com session is whoever made it a device of the hub, never
-    the person who entered with a PIN."""
+    with the account. The person who entered a shared till with a PIN has no erplora.com account here."""
     if not account:
         return dict.fromkeys(("plan_url", "account_url", "support_email", "members_url", "manage_url"), "")
     business = saas_url(f"{SAAS_PANEL_PATH}/businesses/{hub.id}")

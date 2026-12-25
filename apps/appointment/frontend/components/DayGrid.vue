@@ -225,7 +225,7 @@ function tapSlot(lane: Lane, minute: number, tap: Event): void {
   emit('slot', { staffId: named ? lane.staffId : null, staffName: named ? lane.name : '', time: hhmm(minute) }, tap);
 }
 
-const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
+const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row);
 
 // ── Dragging ──────────────────────────────────────────────────────────────────────────────────
 
