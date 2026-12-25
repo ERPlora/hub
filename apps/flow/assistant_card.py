@@ -9,7 +9,7 @@ from live.errors import OperationError
 from pydantic import BaseModel, ValidationError
 
 from apps.flow import phrasing
-from apps.flow.queries.catalog import event_choices
+from apps.flow.queries.catalog import event_choices, step_lists
 from apps.flow.queries.flows import resolve_flow
 from apps.flow.schemas.drafts import DraftProposeIn
 from apps.flow.schemas.fields import STARTS_WITH, UNTITLED
@@ -43,8 +43,8 @@ def steps(ctx: OperationContext, sent: list[Step]) -> list[str]:
 
 def _steps_in_words(given: list[dict], event: str = "") -> list[str]:
     """Each step of ``given``, with the steps of its automation and the event that starts it: a datum a later step reads,
-    by the step that leaves it; a value that event's app lists, by its words."""
-    said = phrasing.current(given, event_choices(event))
+    by the step that leaves it; a value that event's app or a step lists, by its words."""
+    said = phrasing.current(given, event_choices(event) | step_lists(given))
     return [phrasing.describe_step(step, said) for step in given]
 
 

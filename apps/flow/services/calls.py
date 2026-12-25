@@ -30,6 +30,7 @@ _CALL_FAILURES = {
     http.FAILED: "flow.http_failed",
     http.TIMEOUT: "flow.http_timeout",
     http.INVALID: "flow.http_url_invalid",
+    http.HEADER: "flow.http_header_invalid",
 }
 
 
@@ -51,6 +52,7 @@ def dispatch_call(scope: Scope, run_id: uuid.UUID) -> None:
             status=reply.status,
             body=vault.mask_any(reply.body, claimed.masks),
             truncated=reply.truncated,
+            header=reply.header,
             detail=vault.mask(reply.detail, claimed.masks)[:2000],
         ),
     )
@@ -183,6 +185,7 @@ def record_call(ctx: OperationContext, data: RecordCallIn) -> dict:
             host=host,
             status=data.status,
             seconds=step.get("timeout", 10),
+            header=data.header,
         )
         _call_failed(ctx, run, flow, step, failure, now, {"status": data.status})
     return {"count": 1}

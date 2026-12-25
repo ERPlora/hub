@@ -74,7 +74,7 @@ test('inside the computer app it starts off, turns on with the system and says w
   for (const size of SIZES) {
     await settingsAt(page, size);
     const row = shown(page).locator(ROW);
-    await expect(row).toContainText('Open ERPlora when you sign in to this computer, so tickets always have somewhere to print.');
+    await expect(row).toContainText('Open ERPlora when you sign in to this computer, so receipts always have somewhere to print.');
     await expect(row.locator(TOGGLE)).toHaveText('Start on login');
     await expect(row.locator(TOGGLE)).toHaveJSProperty('checked', false);
     await row.scrollIntoViewIfNeeded();

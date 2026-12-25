@@ -30,7 +30,7 @@ class TipConfig(LiveAppConfig):
     description = _(
         "Tips keeps the tip a customer leaves when paying, by card or in cash, with its sale and the person it belongs "
         "to: whoever served the check or did the service. A tip is no sale: it carries no VAT and never changes the "
-        "ticket. A tip in cash enters the drawer and one by card shows apart in the cash register, a tip can be "
+        "receipt. A tip in cash enters the drawer and one by card shows apart in the cash register, a tip can be "
         "corrected or voided with its reason, and voiding or refunding a sale voids its tip by itself."
     )
     verticals = ["hair_salon", "restaurant"]

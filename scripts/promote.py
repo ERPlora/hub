@@ -10,6 +10,8 @@ From develop to pre: the tip, once MIN_CHANGES wait or the oldest has waited MAX
 and its first half is tried, then the half that is left: what passes enters pre, so an intermittent failure clears
 itself. With one guilty change left, or after MAX_HALVINGS, it stops until a change whose title starts with «Revert»
 enters develop.
+A branch that fails before the queue takes it was never tested whole: the same batch is tried once more, and the second
+time somebody is told.
 From pre to main: the newest commit of pre whose deploy ended in green, which asks /readyz last. A red batch is tried
 once more and then waits for the next one that pre deploys.
 What needs somebody opens a Bug (promotion_alarm.py). A target that already holds the changes gets no promotion.
@@ -131,13 +133,31 @@ def follow(stage: Stage, promotion: Promotion) -> bool:
         raise_alarm(stage, f"manual {promotion.number}", f"Alguien sacó #{promotion.number} de la cola a mano: se lanza"
                     f" `promote.yml` a mano con `{stage.target}` cuando pueda seguir.")
         return False
-    checks = github.red_checks(promotion)
-    if view["removed"] or checks:
+    if view["removed"]:
         close_red(stage, promotion)
         return True
-    if not view["waiting"]:
+    if not failed_before_the_queue(stage, promotion) and not view["waiting"]:
         github.enqueue(promotion)
     return False
+
+
+def failed_before_the_queue(stage: Stage, promotion: Promotion) -> bool:
+    """Tries the same batch once more when the run of ci on its branch, not the battery, went red, and then tells it."""
+    reds = github.red_branch_runs(promotion)
+    retired = sum(other.untested and other.head == promotion.head for other in github.promotions(stage))
+    # The run of the second try may not be there yet: a red one that is already accounted for is not its own.
+    if len(reds) <= retired:
+        return False
+    if retired:
+        raise_alarm(stage, f"branch {promotion.number}", f"La comprobación de la rama de #{promotion.number} ha fallado"
+                    f" dos veces y el lote no llega a la cola: {reds[0]}. Al relanzar esa ejecución y pasar, la"
+                    " promoción sigue sola.")
+        return True
+    batch = github.changes(stage, promotion.head)
+    github.retire_untested(promotion, f"No llegó a la cola de fusión: falló la comprobación de su rama, {reds[0]}. El"
+                                      " mismo lote se intenta otra vez en una PR nueva.")
+    github.open_promotion(stage, batch, promotion.halving)
+    return True
 
 
 def close_red(stage: Stage, promotion: Promotion) -> None:
@@ -154,6 +174,7 @@ def advance(stage: Stage, now: bool) -> None:
         if not follow(stage, opened):
             return
         promotions = github.promotions(stage)
+    promotions = [promotion for promotion in promotions if not promotion.untested]
     plan = plan_for(stage, promotions, now)
     if plan.stopped:
         run = github.queue_run(stage, promotions[0])

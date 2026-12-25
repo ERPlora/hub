@@ -185,6 +185,7 @@ def _problem(scope: Scope, config: LiveAppConfig, declared: Any) -> tuple[str, s
     if lacking:
         return NEEDS_APPS, str(NEEDS_APPS_MESSAGE) % {"apps": ", ".join(lacking)}, lacking
     problems, _code = queries.problems.catalog_problems(scope, parsed.trigger, parsed.steps)
+    problems |= queries.literals.literal_problems(scope, parsed.steps)
     if problems:
         return INVALID, next(iter(problems.values())), ()
     needed = document.required_grants(built["steps"])

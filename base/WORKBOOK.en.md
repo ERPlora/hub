@@ -220,7 +220,7 @@ issuer.
 
 ### Settings · Printing
 <!-- from WORKBOOK.md sha256:35026ff0c1c7 -->
-The "Printing" tab: a single row, "Printers and ticket", which opens the Printing app.
+The "Printing" tab: a single row, "Printers and receipt", which opens the Printing app.
 
 ### Settings · Data and backups
 <!-- from WORKBOOK.md sha256:8ebc254aa44f -->
@@ -691,7 +691,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:76ae98b5a0a3 -->
+<!-- from WORKBOOK.md sha256:f62d60527682 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -736,7 +736,8 @@ Steps:
      window) and with nothing typed it closes. It also closes, one at a time, what the screen itself has open on top: the
      side menu, the check's drawer, the product search and "Open checks" in the till, or a list's filters panel. It is
      the same on the first screen opened (a bookmark, a link or a QR) and on the customers' pages. It closes the
-     assistant's panel only on a phone. With nothing open, it goes back to the previous screen, as always in the browser.
+     assistant's panel only on a phone. With nothing open, a screen with unsaved changes asks every time, as with the
+     arrow, and its address does not change until "Discard changes"; with no changes, it goes back to the previous screen.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:
@@ -747,7 +748,9 @@ After an ERPlora update, a screen that tab had not opened yet still opens (from 
 any button), in a fresh load of the page, which already brings the new version; a tap never does nothing. If
 the server does not answer (offline or on a flaky network), the person stays where they were and a notice says
 "Could not open Reservations. Check the connection and try again." ("that page" when the screen is not an app's), with
-"Retry", which tries again and opens it as soon as the server answers.
+"Retry", which tries again and opens it as soon as the server answers. If what did not open was a tab of the bar at
+the bottom, the bar still marks the tab of the screen on view, and touching the other one again opens it as soon as
+there is a connection.
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 See the apps' panels on the Home
@@ -810,7 +813,7 @@ app offering panels: "No active app offers widgets yet.".
 Involved: REPORTS-F13, SALE-F28, BASE-F119
 
 ### BASE-F08 Keep the panels up to date without reloading
-<!-- from WORKBOOK.md sha256:190755a33ee0 -->
+<!-- from WORKBOOK.md sha256:bbc224466384 -->
 Status: done
 Actor: system
 Screen: Home · Summary
@@ -820,6 +823,9 @@ Steps:
      itself, without emptying meanwhile.
   3. A panel whose data is not followed live is painted once on coming in and does not move until the
      Home is loaded again.
+  4. At midnight, on the business's clock, the Hub asks again for the data of everything open, on the Home
+     and on any other screen: what says "today" (the day's sales, what is due or overdue, who is away today,
+     today's hours) moves to the new day by itself, even when the app has been open for days.
 In: the business notices each panel declares.
 Out: nothing saved.
 If it fails: if the new data does not come, the panel says "Unavailable" (a figure, "Couldn't load" with
@@ -1906,9 +1912,9 @@ Steps:
   3. Old links still take you to their place: the one of the old "General" opens "General", the one of the old
      taxes tab opens "Business", and the one of a tab that no longer exists, or that the person does not have, opens
      the first.
-  4. In "Printing", "Printers and ticket" ("Add your printer and set up the printed and digital ticket") opens
+  4. In "Printing", "Printers and receipt" ("Add your printer and set up the printed and digital receipt") opens
      the Printing app; when it is not there, it says "Install the Printing app to add your printer and set up the
-     ticket" and takes you to Apps, to "Add apps".
+     receipt" and takes you to Apps, to "Add apps".
 In: the business's apps.
 Out: nothing saved.
 If it fails: it does not fail: it is navigation. Each tab says in itself when it could not load its own.
@@ -2003,7 +2009,7 @@ on erplora.com: its data does not change.".
 Involved: HUBS-F15, HUBS-F08, BASE-F64
 
 ### BASE-F52 Enter with the erplora.com account
-<!-- from WORKBOOK.md sha256:56418ab8c03c -->
+<!-- from WORKBOOK.md sha256:06432203e853 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2012,7 +2018,8 @@ Steps:
      erplora.com's sign-in for this business; on a till that does offer it, **Access** shows and they tap the
      "Account" tab and then "Enter with your account".
   2. At erplora.com they sign in as always: email and password, Google or their verification code. On a till it
-     always asks, even if that browser already has someone's erplora.com session open.
+     always asks, even if that browser already has someone's erplora.com session open; on a device that was
+     removed from the business, too (BASE-F70).
   3. They come back to the business already in, on the screen they had asked for (a link to a tab, such as
      `/settings#data` or `/system#plan`, comes back to that tab) or on **Home**. If this device asks for a PIN,
      the business already enters its tills with a PIN and the person has none yet, it first asks them to choose
@@ -2029,7 +2036,7 @@ hub"); the business keeps nothing until it comes back with the person identified
 Involved: BASE-F13, BASE-F57
 
 ### BASE-F53 Enter from the erplora.com panel without typing the password again
-<!-- from WORKBOOK.md sha256:0636e75438d7 -->
+<!-- from WORKBOOK.md sha256:f3b1fe068ac6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2038,7 +2045,8 @@ Steps:
   1. At erplora.com, with the session open, they tap enter their business.
   2. The business opens with the person already in, on **Home**, without going through any sign-in screen. Not on a
      till of the business: there they identify themselves first, with the PIN on **Access** or by signing in to
-     erplora.com again (BASE-F52).
+     erplora.com again (BASE-F52), unless somebody is already in the business in that browser: then it opens with
+     that person, without asking for the PIN.
 In: the one-time pass erplora.com gives.
 Out: the same as BASE-F52: the session and this browser as a trusted device of the business, so it then offers
 the PIN pad, shows in "Devices" and its mode can be changed.
@@ -2160,7 +2168,7 @@ asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
-<!-- from WORKBOOK.md sha256:6ceac70f5a65 -->
+<!-- from WORKBOOK.md sha256:8fadbaaab84d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2173,7 +2181,8 @@ Steps:
      closed. Enter again." and, below it, the whole keypad, without scrolling the screen (also on a tablet in
      landscape or a low phone): the notice takes the place of the logo and of "…or pass your badge…", and the next
      person enters with their PIN. On a device without the PIN pad it goes to erplora.com's sign-in, which brings
-     them back in if their session there is still open.
+     them back in if their session there is still open. If the session ended because the device was removed,
+     erplora.com always asks for the account (BASE-F70).
 In: the session that no longer exists.
 Out: nothing saved; the half-made sale is kept by its app.
 If it fails: without a network, the screen does not take the session as ended.
@@ -2203,13 +2212,15 @@ counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale
-<!-- from WORKBOOK.md sha256:f422c0e62b90 -->
+<!-- from WORKBOOK.md sha256:a51b032b0bf6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Switch user
 Steps:
   1. On a shared till of a business that asks for a PIN, they open the user card of the menu and tap "Switch
-     user" (it does not show in any other case).
+     user" (it does not show in any other case). It shows as soon as somebody of the business chooses their PIN, from
+     another device too, and goes away when nobody has a PIN any more or the business turns the PIN pad off, without
+     reloading the till.
   2. **Switch user** opens over the screen in use: "The sale stays open. From now on it is in the name of
      whoever enters here." and "Who is taking over?" with a face per person.
   3. They tap theirs and type the PIN, or pass their badge. The arrow ("Someone else") goes back to the faces;
@@ -2217,6 +2228,8 @@ Steps:
   4. "Now serving {name}" shows and the screen stays where it was, loaded again for whoever entered: what shows
      is what their role allows, and going back no longer leads to the screens of whoever left. The till's open check
      stays on screen, with its lines, and what comes next is in the name of whoever entered.
+  5. If the business is open in more tabs of the same browser, each one loads again, on the screen it was on, with
+     whoever entered.
 In: the name and the PIN (or the badge) of whoever enters; the session of whoever leaves.
 Out: the session of whoever enters; that of whoever leaves ends only once the new one is open. The appearance of
 whoever left is forgotten, and erplora.com is in nobody's name in a PIN session.
@@ -2458,7 +2471,7 @@ a shorter one and save again.".
 Involved: BASE-F68
 
 ### BASE-F70 Remove a device that was lost
-<!-- from WORKBOOK.md sha256:8c7769592960 -->
+<!-- from WORKBOOK.md sha256:796b61238f25 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2476,7 +2489,9 @@ Steps:
      session and you will have to enter again.".
 In: the device.
 Out: the device forgotten and its sessions ended: the device is cut off, not the person, who can enter on it
-again with their account.
+again with their account. When the business is opened on it, erplora.com closes the session that browser had open and
+asks to sign in again; an entry waiting for an answer on it does not let it in either (BASE-F57). The person's
+sessions on other devices do not change.
 If it fails: "Could not remove this device. Check the connection and try again." or "That device is no longer
 registered here. Refresh the list."; what was refused never stays as done.
 Involved: BASE-F58, BASE-F68, BASE-F98
@@ -3341,7 +3356,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:6ca26c862220 -->
+<!-- from WORKBOOK.md sha256:d57a7e967a7c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3400,7 +3415,8 @@ Steps:
      app (the server) names, by its items
      one after another ("Printers: Till, Kitchen"; past four, the first three and how many more: "Till, Kitchen, Bar and
      2 more"; when an item carries a comma, such as a date, separated by semicolons: "Nov 2, 2026, 10:00 AM; Nov 9,
-     2026, 10:00 AM"); the permissions granted to an automation, by each action as its History names it ("Permissions:
+     2026, 10:00 AM"; when an item ends as a sentence, such as the notes of a draft automation, each on its own line);
+     the permissions granted to an automation, by each action as its History names it ("Permissions:
      Create a task, Create a customer"); a template of the catalogue, by its name and its language, as in Import
      ("Template: Restaurant (English)"), never by its code, and the apps it loads, by their name ("Apps to load: Sales &
      POS, Invoicing"), also when none is chosen and it loads all of its own ("Time clock, Cash register, Menus and
@@ -3853,7 +3869,7 @@ the support address to write to directly. In both cases what was written stays a
 Involved: BASE-F135, ACCOUNTS-F38
 
 ### BASE-F135 Talk to support in the chat
-<!-- from WORKBOOK.md sha256:c4022efe1019 -->
+<!-- from WORKBOOK.md sha256:d49936394661 -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: Support, The bell
@@ -3868,7 +3884,8 @@ Steps:
      Enter sends it and Shift+Enter breaks the line; on a touch screen the paper plane ("Send") sends it. With a
      keyboard and a mouse the cursor stays in the box to write the next one; on a touch screen the keyboard closes and
      the box stays at the bottom, with the message in view.
-  3. They see the whole conversation, support's messages with the name of who answers, and read back with "See earlier
+  3. They see the whole conversation, support's messages with the name of who answers and each message with its time,
+     split by days ("Today", "Yesterday" or the date) on the business's clock, and read back with "See earlier
      messages". Photos and videos show right there; any other file is downloaded. In the ERPlora app, a photo or a file,
      when tapped, is saved in the device's downloads folder, and a notice says where.
   4. When support answers, "1 new answer from support" comes up in their bell without reloading, with "Read the answer",
@@ -4709,7 +4726,7 @@ Screen: Settings · General
 Operations: none
 Steps:
   1. In the ERPlora app on a computer, **Settings › General** carries under "This device" the switch "Start on
-     login" ("Open ERPlora when you sign in to this computer, so tickets always have somewhere to print."), off
+     login" ("Open ERPlora when you sign in to this computer, so receipts always have somewhere to print."), off
      from the factory. In a browser and in the Android app it does not show.
   2. When it is moved, the Hub asks the app, which records it in the system and reads back what the system says;
      meanwhile the switch waits.

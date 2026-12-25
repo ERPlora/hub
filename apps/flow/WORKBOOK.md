@@ -326,7 +326,7 @@ Pantalla: Automatizaciones
 Pasos:
 1. Abre un atajo a una automatización de la galería (un enlace guardado o el que ofrezca otra app; hoy
    ninguna app del Hub lo ofrece todavía): se abre **Automatizaciones** con esa tarjeta desplegada y a
-   la vista.
+   la vista, y ahí sigue mientras termina de cargar lo que tiene encima, hasta que tocas la pantalla.
 2. Si vuelve a tocar un atajo con la pantalla ya abierta, se despliega la tarjeta nueva.
 3. Un atajo a una tarjeta que no existe o está escondida enseña la galería sin abrir nada.
 Entra: la tarjeta que nombra el atajo.
@@ -421,7 +421,9 @@ Pasos:
      «uno de», nunca escribiendo el valor como lo guarda la app. Un valor ya guardado que no está en la lista (lo que
      alguien escribió a mano antes de que hubiera lista) se conserva: se ve en su fila y en la línea de la condición
      como «Tarjeta (no está en la lista)», para no confundirlo con la «Tarjeta» de la lista; nada lo cambia solo, y
-     desaparece al elegir otro o, con «uno de», al desmarcarlo. Los valores de la lista salen con esas mismas
+     desaparece al elegir otro o, con «uno de», al desmarcarlo. Si el aviso elegido aún no ha pasado nunca en el
+     negocio, no hay datos suyos que elegir: junto a la condición se lee «Lo que arranca esta automatización aún no
+     ha pasado en tu negocio. Cuando pase, podrás elegir aquí sus datos.» y «Dato» no se abre vacía. Los valores de la lista salen con esas mismas
      palabras en «Probar», en la línea de un paso de condición, en el ejemplo de «¿Qué dato?», en el Historial y en la
      tarjeta del asistente.
    - **Según un horario**: «Cada cuánto» (todos los días, todas las semanas, todos los meses), el día de
@@ -432,9 +434,9 @@ Pasos:
 2. La tarjeta resume lo elegido («Cuando se cobra una venta», «Todos los viernes a las 18:00»…).
 Entra: los avisos de las apps activas.
 Sale: el disparador, al **Guardar**.
-Si falla: un aviso que no existe en el negocio, un horario sin hora o una fecha pasada los rechaza el
-servidor al guardar, junto al campo. La fecha solo se mira si cambia: una automatización «Una vez» que ya
-se disparó se puede renombrar o pausar. Si la app de un aviso ya guardado se apaga después, la
+Si falla: un aviso que no existe en el negocio, un horario sin hora, una fecha pasada o una condición de
+«Solo cuando…» sin su «Dato» los rechaza el servidor al guardar, junto al campo. La fecha solo se mira si
+cambia: una automatización «Una vez» que ya se disparó se puede renombrar o pausar. Si la app de un aviso ya guardado se apaga después, la
 automatización se conserva como estaba; mientras esté apagada no empieza con avisos nuevos de esa app. Al
 volver a encenderla, sus avisos vuelven a poder arrancarla. Mientras tanto, el editor lo dice junto al aviso
 («Su app, Tareas, está apagada en este negocio: enciéndela en Apps o elige otro aviso.») y guardar desde él lo
@@ -451,7 +453,8 @@ Pasos:
 2. Rellena su formulario. Un dato que solo admite unos valores (la prioridad de una tarea, el estado que busca una
    consulta) se elige en una lista por sus nombres («Baja», «Media», «Alta», «Urgente»), y uno de sí o no entre
    «Sí» y «No», nunca escribiendo el valor como lo guarda la acción («true»); **Insertar un dato** pone en su lugar
-   un dato de la automatización. Un dato que es un número admite los decimales con coma o con punto («2,5» o «2.5»).
+   un dato de la automatización. Un día, una hora o las dos cosas («Vence» de «Crear una tarea») se eligen con el
+   calendario y la rueda de horas de los demás formularios. Un dato que es un número admite los decimales con coma o con punto («2,5» o «2.5»).
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
@@ -461,7 +464,12 @@ Pasos:
      factura por su número, la sesión de caja) es un solo campo con el nombre de sus palabras («Proyecto»,
      «Quién la hace», «Tarea», nunca «Id»): lo que se escribe («Marketing») vale como su nombre, su código o
      su número, y un dato insertado solo que es un id (el cliente del aviso, el que encontró un paso anterior)
-     vale como el registro por su id, sin que el campo cambie de nombre.
+     vale como el registro por su id, sin que el campo cambie de nombre. Un dato que admite varios valores (las
+     etiquetas de una tarea, los servicios de una cita, los alérgenos de un producto) se rellena uno a uno, cada
+     valor en su caja, con **Añadir otro valor** y × para quitarlo; si se inserta un dato que ya es una lista, cuentan
+     todos sus valores. Lo que lleva filas con varios datos dentro (las líneas de un presupuesto) no se escribe: no
+     sale en **Añadir información** y, si la acción lo pide, solo admite un dato insertado («Aquí solo cabe un dato
+     de la automatización.»).
    - **Consultar algo**: «Qué consultar» (una consulta de las apps activas, elegida igual: «Buscar
      conversaciones de WhatsApp», con «Bandeja de WhatsApp» debajo), sus datos y «Qué guardar»
      («La primera fila que encuentre, campo a campo» o «Solo cuántas hay»). Si no encuentra nada, la
@@ -473,7 +481,9 @@ Pasos:
      sale como pastilla con «Quitar este dato». Un número con decimales se escribe con coma o con punto («2,5» y
      «2.5» son dos y medio) y se vuelve a ver con la marca del idioma; en «uno de», los valores se separan con comas o,
      si alguno lleva decimales, con punto y coma («2,5; 3»); «contiene» busca el texto tal como se escribe. Un dato que es un sí o un no (lo que deja un paso, como
-     «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido; las
+     «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido, y uno que deja
+     un paso y solo toma los valores de una lista (la prioridad y el estado de una tarea), eligiendo en ella por sus
+     nombres («Prioridad igual a Alta»), como los del aviso; las
      condiciones del «Solo cuando…» del disparador son las mismas filas. Si no se cumplen todas, la
      automatización termina ahí sin error. Cerrado, el paso dice sus condiciones en una línea («Solo sigue si
      Total mayor que 10000»), como el «Solo si:» de un paso y la tarjeta del asistente, con cada valor en
@@ -531,11 +541,18 @@ también lo que deja un paso: a quién se envió un correo es «Para», como en 
 «Orden», y no un «Pedido» de Ventas.
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
-de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso; la espera, debajo de
+de un paso que no va antes, un día o una hora escritos de otra forma («15/01/2027», guardado antes de que se
+eligieran: «Introduce una fecha válida.»), un texto donde va una lista («Añade sus valores uno a uno.») o donde van filas,
+una condición vacía o una espera fuera de rango, junto al paso. Una fila de
+condición sin su «Dato» queda marcada, con lo escrito («Elige el «Dato» de esta condición.»), y un paso sin ninguna
+fila dice «Añade al menos una condición.». Lo de la espera sale debajo de
 «Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. Si «¿Qué dato?» se
 abre antes de que lleguen las acciones de las apps (nada más entrar en el editor), dice «Cargando…» y, en cuanto
 llegan, enseña los datos de los pasos anteriores sin cerrarla; nunca «Todavía no hay datos que insertar aquí» con un
-paso delante. Si no se pueden leer, lo dice dentro, en rojo, con **Reintentar**. Si una ejecución llega a
+paso delante. Si no se pueden leer, lo dice dentro, en rojo, con **Reintentar**. Lo mismo mientras se lee el último
+aviso de ese tipo y si no se puede leer. Si ese aviso aún no ha pasado en el negocio, «¿Qué dato?» y las condiciones
+dicen «Lo que arranca esta automatización aún no ha pasado en tu negocio. Cuando pase, podrás elegir aquí sus datos.»,
+junto a los datos de los pasos anteriores si los hay; pedir que se elija qué pasa queda para cuando no se ha elegido. Si una ejecución llega a
 una acción o consulta cuya app se apagó después de guardar la automatización, se para y Historial dice que
 esa acción ya no está disponible; la automatización y lo que hicieron los pasos anteriores se conservan.
 Mientras esté apagada, el editor lo dice junto al paso («Su app, Tareas, está apagada en este negocio:
@@ -584,13 +601,15 @@ Pasos:
    lo que HARÍA tu automatización.» y con qué datos prueba («Con lo que pasó de verdad la última vez
    que …») o «Esto no ha pasado en tu negocio últimamente…».
 3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»; un sí
-   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»; un número con decimales, con la
+   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»; un día o una hora, como
+   los escribe su idioma; varios valores, uno tras otro («Etiquetas: urgente, fiscal»); un número con decimales, con la
    marca del idioma, salvo en lo que va a otro sistema; la referencia de un registro, que solo es su
    identificador, no se enseña), y señala: si ni siquiera
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
    …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
    puede saber porque sale de un paso que no ha corrido (por el campo del paso, como lo nombra el editor: «Qué
-   envía»), una espera y un paso sin permiso («Todavía no le has permitido …»).
+   envía», «La pregunta», «Qué le pides»), sin enseñar ese texto a medias, una espera
+   y un paso sin permiso («Todavía no le has permitido …»).
 4. En un paso **Pedírselo al asistente**, debajo de «Se lo pediría al asistente: …», cada dato fijo del paso
    con el valor que tendría, dicho como lo dice la tarjeta de «Esperan tu respuesta», leído como
    quien prueba: una ficha por su nombre («Anular una reserva › En nombre del cliente» · «Lucía Pérez»), un día
@@ -870,7 +889,8 @@ Pasos:
 2. Marca **Solo si…** y escribe sus condiciones, como en un «Solo sigue si…» («Total mayor que 10000»):
    «Si no se cumple, este paso se salta y la automatización sigue.».
 3. En **Hacer algo** y **Consultar algo**, marca **Si falla, sigue con los pasos siguientes**: «El fallo queda
-   escrito en este paso y los siguientes pueden mirar si falló.».
+   escrito en este paso y los siguientes pueden mirar si falló.». Desmarcar cualquiera de las dos la quita del paso,
+   con sus condiciones, también al guardar.
 4. Cerrado, el paso lo dice debajo de su título («Solo si: Total mayor que 10000 · Si falla, sigue»). Un paso
    posterior puede mirar, con **Insertar un dato**, si ese paso «Se saltó» o «Falló» y su «Código del fallo».
 5. Pulsa **Guardar**.
@@ -882,9 +902,9 @@ Siguió con los pasos siguientes.») y la ejecución termina bien si el resto va
 si la ejecución se paró o siguió: eso lo dicen su estado y esa frase.
 **Probar** dice «Se saltaría: no se cumple su «Solo si…»». Sin opciones, un paso que falla para la
 ejecución, como siempre.
-Si falla: un «Solo si…» que lee un dato que no deja ningún paso anterior, con una comparación que no
-existe, o un «Si falla» en una espera o en un «Solo sigue si…», no se guarda. Un «Solo si…» que ya no se
-puede leer (escrito en crudo en la administración) para la ejecución con «Ya no se puede leer el «Solo
+Si falla: un «Solo si…» marcado sin ninguna condición o con una fila sin su «Dato», que lee un dato que
+no deja ningún paso anterior, con una comparación que no existe, o un «Si falla» en una espera o en un «Solo
+sigue si…», no se guarda. Un «Solo si…» que ya no se puede leer (escrito en crudo en la administración) para la ejecución con «Ya no se puede leer el «Solo
 si…» de este paso…», y esa ejecución no se reanuda: hay que corregir el paso.
 Implicados: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 
@@ -943,8 +963,10 @@ pueden leer su «Estado» y su «Texto» (hasta 1 MiB). Si el proceso se cae a m
 Si falla: una dirección que no empieza por «https» y su servidor, con usuario o contraseña, o con datos
 antes del nombre, no se guarda («Escribe la dirección a mano…», debajo de la dirección hasta que se vuelve a
 escribir); tampoco las cabeceras que pone el sistema
-(Host, Content-Length…). Al llamar: una cabecera con un dato que no se puede enviar (una tilde, una «ñ») para la
-ejecución con el motivo y el nombre de la cabecera, sin llamar; una dirección de una red privada, del propio servidor o de los datos
+(Host, Content-Length…). Al llamar: una cabecera con algo que no se puede enviar (una tilde, una «ñ», un salto
+de línea, un espacio al principio o al final) para la ejecución con el motivo y el nombre de la cabecera, sin llamar
+(«La cabecera «X-Negocio» lleva algo que no se puede enviar…»), y no se reanuda, salvo si lo que lleva es un secreto,
+que se puede volver a guardar; una dirección de una red privada, del propio servidor o de los datos
 internos de la nube no se llama («…está dentro de una red privada, así que no se llamó.»); sin permiso, «…no
 le has dejado hacer…»; si responde un error, no contesta a tiempo o no se puede llegar, la ejecución se para
 con el motivo y qué hacer, y se puede reanudar o seguir con «Si falla, sigue»; una dirección
@@ -975,8 +997,9 @@ Entra: la pregunta, sus detalles, a quién, cuánto esperar y qué hacer con un 
 Sale: el paso. Al ejecutarse, la pregunta espera en «Esperan tu respuesta» (FLOW-F29) con su texto ya rellenado,
 cada dato insertado en palabras (FLOW-F11: «Sí», «2 nov 2026, 10:00»), y la ejecución se para ahí (`flow.question.asked`); el historial dice «Preguntó a los responsables; espera una
 respuesta hasta el …». Cambiar después la automatización no cambia una pregunta ya hecha. **Probar** dice
-«Preguntaría a … y esperaría hasta … horas» con la pregunta rellenada como saldrá, sin preguntar. Un sí a esta pregunta
-no abre la puerta a lo que necesita a una persona delante: los pasos de después siguen sin poder anular,
+«Preguntaría a … y esperaría hasta … horas» con la pregunta rellenada como saldrá, sin preguntar; si
+la pregunta o los detalles llevan un dato de un paso que no ha corrido, lo señala en su lugar (FLOW-F13). Un sí a esta
+pregunta no abre la puerta a lo que necesita a una persona delante: los pasos de después siguen sin poder anular,
 devolver ni borrar. Para anular una reserva o una cita cuando alguien dice que sí, pídeselo al asistente con «Que me
 lo pregunte» (FLOW-F37, F38).
 Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días, no se guarda, con el

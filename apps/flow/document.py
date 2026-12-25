@@ -71,12 +71,13 @@ def lookup(path: str, data: dict) -> tuple[bool, Any]:
 
 
 def resolve(value: Any, data: dict, say: Say | None = None) -> Any:
-    """The value of ``value`` for ``data``: a path its value, a template its text, a literal itself. With ``say`` (a
+    """The value of ``value`` for ``data``: a path its value, a template its text, a literal itself,
+    a list its values one by one. With ``say`` (a
     text a person reads), each datum a template inserts — and a path alone — is the text ``say`` writes for it."""
     if isinstance(value, dict):
         return {key: resolve(item, data, say) for key, item in value.items()}
     if isinstance(value, list):
-        return [resolve(item, data, say) for item in value]
+        return [one for item in value for one in _values(item, data, say)]
     if not isinstance(value, str):
         return value
     if is_path(value):
@@ -86,6 +87,21 @@ def resolve(value: Any, data: dict, say: Say | None = None) -> Any:
         written = say or (lambda _path, datum: _text(datum))
         return TEMPLATE_RE.sub(lambda match: _said(written, match.group(1), data), value)
     return value
+
+
+def blank(value: Any) -> bool:
+    """Whether ``value`` is nothing: none, a text with nothing in it or a list without values."""
+    return value is None or value == [] or (isinstance(value, str) and not value.strip())
+
+
+def _values(item: Any, data: dict, say: Say | None) -> list[Any]:
+    """What ``item`` of a list puts in it: a datum that is itself a list, each of its values; one missing, nothing."""
+    found = resolve(item, data, say)
+    if not is_path(item):
+        return [found]
+    if isinstance(found, list):
+        return found
+    return [] if found is None else [found]
 
 
 def _said(say: Say, path: str, data: dict) -> str:

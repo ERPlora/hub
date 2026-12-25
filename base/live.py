@@ -101,8 +101,10 @@ live("base.device.list", on=sorted(_DEVICES))
 _THIS_DEVICE = [events.DEVICE_MODE_CHANGED, events.DEVICE_REMOVED, events.DEVICES_PRUNED]
 live("base.device.current", on=sorted(_THIS_DEVICE))
 live("base.access.settings", on=[events.ACCESS_SETTINGS_CHANGED])
-# An open till's idle lock follows the business's «Ask again after inactivity» and this device's own mode.
-live("base.session.idle", on=sorted({events.ACCESS_SETTINGS_CHANGED, *_THIS_DEVICE}))
+# An open till's idle lock follows the business's «Ask again after inactivity» and this device's own mode, and its
+# «Switch user» also who has a PIN: one chosen or taken away, and people who come or go in the photo.
+_PIN_HOLDERS = [events.PIN_SET, events.PERSON_PIN_REMOVED, HUB_STATE_APPLIED]
+live("base.session.idle", on=sorted({events.ACCESS_SETTINGS_CHANGED, *_THIS_DEVICE, *_PIN_HOLDERS}))
 live("base.profile.get", on=sorted({events.PROFILE_UPDATED, events.PIN_SET, events.ACCESS_SETTINGS_CHANGED}))
 
 # ── People and permissions ─────────────────────────────────────────────────────────────────────────────────────────

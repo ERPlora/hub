@@ -353,7 +353,7 @@
       }
     },
     "settings": {
-      "heading": "Ticket settings",
+      "heading": "Receipt settings",
       "printersHeading": "Printer of each role",
       "fields": {
         "print_receipt_on_sale": "Print receipt on checkout",
@@ -368,7 +368,7 @@
       },
       "automatic": "The first active one of this role",
       "receiptPerDevice": "From a device with its own receipt printer, the receipt comes out of its own.",
-      "receiptText": "The receipt header and footer are part of your till settings, where the ticket is printed from.",
+      "receiptText": "The receipt header and footer are part of your till settings, where the receipt is printed from.",
       "receiptLink": "Open the receipt settings",
       "save": "Save settings",
       "saved": "Settings saved.",

@@ -12,7 +12,7 @@ from live.errors import Conflict, InvalidPayload
 from live.operations import atomic
 
 from apps.customer.models import Customer
-from apps.customer.phones import InvalidPhone, to_e164
+from base.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country, only_card_with_email
 from base.queries.people import acting_name
 

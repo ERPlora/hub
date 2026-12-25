@@ -80,8 +80,7 @@ export async function setup(options: MountOptions = {}) {
     await pressRowAction(m.wrapper, id, actionId);
     await flush();
   }
-  const businessDayCalls = () => m.sent().filter((c) => c.path === '/api/sale/business_day');
-  return { ...m, paramsOf: m.params, call, table, prop, rows, cells, chip, list, show, showOnNewStream, period, filter, action, businessDayCalls };
+  return { ...m, paramsOf: m.params, call, table, prop, rows, cells, chip, list, show, showOnNewStream, period, filter, action };
 }
 
 /** The list on its second page, then filtered on the server by status, payment and total (in cents). */

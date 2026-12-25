@@ -119,8 +119,9 @@ export function moveStep(doc: FlowDocument, from: number, to: number): FlowDocum
   return { ...doc, steps };
 }
 
-export function patchStep(doc: FlowDocument, index: number, patch: Partial<Step>): FlowDocument {
-  return { ...doc, steps: doc.steps.map((step, i) => (i === index ? ({ ...step, ...patch } as Step) : step)) };
+/** Puts `step` whole in place `index`: an option it no longer has goes. */
+export function replaceStep(doc: FlowDocument, index: number, step: Step): FlowDocument {
+  return { ...doc, steps: doc.steps.map((held, i) => (i === index ? step : held)) };
 }
 
 // ── Values ─────────────────────────────────────────────────────────────────────────────────────
@@ -240,12 +241,10 @@ export function conditionRows(condition: Condition | undefined): ConditionRow[] 
   );
 }
 
+/** A row without its data goes under no path, for the server to refuse it: never dropped without a word. */
 export function rowsToCondition(rows: readonly ConditionRow[]): Condition {
   const condition: Condition = {};
-  for (const row of rows) {
-    if (!row.path) continue;
-    condition[row.path] = { ...(condition[row.path] ?? {}), [row.op]: row.value };
-  }
+  for (const row of rows) condition[row.path] = { ...(condition[row.path] ?? {}), [row.op]: row.value };
   return condition;
 }
 

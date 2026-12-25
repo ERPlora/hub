@@ -354,6 +354,7 @@ describe('HistoryPanel', () => {
   it('says what to do when a call or a secret stopped it', async () => {
     const codes: Record<string, string> = {
       'flow.http_blocked': 'Use the public address of the other system',
+      'flow.http_header_invalid': 'Open the step and change that header',
       'flow.http_status': 'Check in the other system why it refused',
       'flow.http_timeout': 'Try again later',
       'flow.secret_not_found': 'Save the secret again',

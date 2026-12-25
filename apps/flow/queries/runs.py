@@ -13,6 +13,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
 
+from apps.flow import document
 from apps.flow.models import FlowRun
 from apps.flow.schemas.runs import RunDetailOut, RunListIn, RunPageOut, RunRefIn
 
@@ -49,6 +50,8 @@ NOT_RESUMABLE = frozenset(
         "flow.http_blocked",
     }
 )
+#: A header that cannot be sent: its step would stop there again, unless what it carries is a secret, saved anew since.
+HEADER_INVALID = "flow.http_header_invalid"
 #: The kinds of step whose output later steps read (``steps.<id>``).
 LEAVES = ("command", "query", "http", "ask", "assistant")
 RUN_NOT_RESUMABLE = _("Only a run that stopped by an error at one of its steps can be resumed.")
@@ -80,7 +83,7 @@ def resume_problem(run: FlowRun, now) -> tuple[str, str] | None:
         and last.get("outcome") == "failed"
         and last.get("step") == steps[run.step_index].get("id")
     )
-    if not at_a_step or run.error_code in NOT_RESUMABLE:
+    if not at_a_step or run.error_code in NOT_RESUMABLE or _header_stays(run.error_code, steps[run.step_index]):
         return "flow.run_not_resumable", str(BEFORE_ANY_STEP)
     ended = run.finished_at or run.started_at
     lost = any(
@@ -90,6 +93,10 @@ def resume_problem(run: FlowRun, now) -> tuple[str, str] | None:
     if lost or ended < now - dt.timedelta(days=RESUME_DAYS):
         return "flow.resume_expired", RESUME_EXPIRED % {"days": RESUME_DAYS}
     return None
+
+
+def _header_stays(code: str, step: dict) -> bool:
+    return code == HEADER_INVALID and not document.secret_names(step)
 
 
 def finished_runs() -> QuerySet:

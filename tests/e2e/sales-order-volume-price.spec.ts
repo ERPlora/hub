@@ -3,19 +3,14 @@
 // 12 boxes moves the row and the line to 14,90 €, going down to 9 moves them back, and what the line and the total say
 // is what is saved. Every row carries the run's tag; the orders go away after the file.
 // flow: SALES_ORDER-F02 SALES_ORDER-F05
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
-import { shown, THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, hook, orderPanel, savedOrderOf, type Shop, shopFor, snapOrder } from './sales-order-helpers';
+import { THREE_SIZES } from './page-on-view';
+import { cleanSalesOrders, hook, orderPanel, pickBar, savedOrderOf, type Shop, shopFor, snapOrder, typeBoxes } from './sales-order-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
-
-interface Saved {
-  base_amount: number;
-  lines: { boxes: number; unit_price: number; amount: number }[];
-}
 
 test.afterAll(() => {
   cleanSalesOrders();
@@ -26,24 +21,6 @@ async function fromTenBoxes(context: BrowserContext, shop: Shop): Promise<void> 
   const item = { price_list_id: shop.priceList.id, product_id: shop.beer.id, price: 1490, min_quantity: '10' };
   const added = await api(context, A, 'POST', '/pricing/price_items', item);
   expect([200, 201], JSON.stringify(added.data)).toContain(added.status);
-}
-
-async function pickBar(page: Page, shop: Shop): Promise<void> {
-  await hook(page, 'sales-order-customers-search').locator('input').fill(shop.bar.name);
-  const row = shown(page).locator('[data-testid=sales-order-customers-row]', { hasText: shop.bar.name });
-  await expect(row).toHaveCount(1);
-  await row.click();
-  await expect(hook(page, 'sales-order-customer-name')).toHaveText(shop.bar.name);
-  await hook(page, 'sales-order-products-tabs').locator('ion-segment-button', { hasText: 'Catálogo' }).click();
-}
-
-/** Types `boxes` of the lager in its row of the catalog: the price and the amount it then says. */
-async function typeBoxes(page: Page, shop: Shop, boxes: number): Promise<{ price: Locator; amount: Locator }> {
-  const field = hook(page, `sales-order-product-${shop.beer.id}-quantity-field`);
-  await field.fill(String(boxes));
-  await field.press('Enter');
-  const row = hook(page, `sales-order-product-${shop.beer.id}`);
-  return { price: row.locator('.product-rows__price'), amount: hook(page, `sales-order-product-${shop.beer.id}-amount`) };
 }
 
 for (const { label: width, ...viewport } of THREE_SIZES) {
@@ -80,7 +57,7 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
       await snapOrder(page, `F05-volume-price-order-${width}`);
       await hook(panel, 'sales-order-save').click();
       await expect(toastSaying(page, /Pedido P-\d{4}-\d{4} guardado/)).toBeVisible();
-      const saved = await savedOrderOf<Saved>(context, shop.bar.name);
+      const saved = await savedOrderOf(context, shop.bar.name);
       expect([saved.lines.map((each) => [each.boxes, each.unit_price, each.amount]), saved.base_amount]).toEqual([[[12, 1490, 17880]], 17880]);
     });
     await context.close();

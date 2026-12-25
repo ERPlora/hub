@@ -68,6 +68,11 @@ async function open(
       await m.result(stream, 'base.support.unread', { count, last_message_id, last_message_at: null }, rev);
       await flush();
     },
+    /** The business's settings arrive, with its time zone. */
+    async business(timezone: string, version = 1) {
+      await m.result(stream, 'base.business.get', { timezone }, version);
+      await flush();
+    },
     chat: () => m.wrapper.getComponent(SupportChat),
     texts: () => m.wrapper.findAll('[data-testid="support-chat-text"]').map((text) => text.text()),
     press: async (testid: string) => {
@@ -104,6 +109,17 @@ describe('the conversation', () => {
     expect(m.asked()).toEqual([null]);
     expect(m.texts()).toEqual([MINE.text, ANSWER.text]);
     expect(m.chat().props()).toMatchObject({ loading: false, failed: false, hasMore: false, supportEmail: EMAIL });
+  });
+
+  it('says the day and the hour of each message on the business\'s clock, wherever the device is', async () => {
+    const late = { ...MINE, created_at: '2026-11-30T23:30:00Z' };
+    const m = await open({ messages: [late] }, 'es');
+    const said = () => [m.wrapper.get('[data-testid="support-chat-day"]').text(), m.wrapper.get('time').text()];
+
+    await m.business('America/Los_Angeles');
+    expect(said()).toEqual(['30 de noviembre de 2026', '15:30']);
+    await m.business('Europe/Madrid', 2);
+    expect(said()).toEqual(['1 de diciembre de 2026', '0:30']);
   });
 
   it('says it is loading until it arrives, and then that there is nothing yet', async () => {

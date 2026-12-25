@@ -298,6 +298,30 @@ describe('TestPanel: what each kind of step would do', () => {
     expect(text).not.toContain('Hours');
   });
 
+  it.each([
+    ['en', 'The question', 'Would arrive empty: Details', 'Comes from an earlier step that has not run: The question', 'Comes from an earlier step that has not run: What to ask it'],
+    ['es', 'La pregunta', 'Saldría vacío: Detalles', 'Sale de un paso anterior que no ha corrido: La pregunta', 'Sale de un paso anterior que no ha corrido: Qué le pides'],
+  ] as const)('a question and a request to the assistant name their texts as the editor does, in %s', async (locale, title, empty, unknown, prompt) => {
+    const question = { id: 's5', kind: 'ask' as const, title: 'Greet {{steps.s1.name}}?', details: '{{input.note}}', role: 'admin' as const, hours: 2, on_no: 'stop' as const, on_timeout: 'no' as const };
+    const assistant = { id: 's7', kind: 'assistant' as const, prompt: 'Write to {{steps.s1.name}}', tools: [], mode: 'ask' as const, max_rounds: 6 };
+    const asks = { ...ANSWER.steps[0], id: 's5', kind: 'ask' as const, outcome: 'would_ask' as const, params: { details: '', role: 'admin', hours: 2 }, empty: ['details'], unknown: ['title'] };
+    const known = { ...asks, id: 's6', params: { title: 'Greet Ana?', details: '', role: 'admin', hours: 2 }, empty: [], unknown: [] };
+    const told = { ...ANSWER.steps[0], id: 's7', kind: 'assistant' as const, outcome: 'cannot_tell' as const, unknown: ['prompt'] };
+    const m = await mountFlow(TestPanel, {
+      locale,
+      props: { document: { ...DOC, steps: [question, { ...question, id: 's6' }, assistant] }, flowId: 'f1', catalog: CATALOG },
+      answers: { '/api/flow/flows/test': [200, { ...ANSWER, steps: [asks, known, told] }] },
+    });
+    await settle();
+    const step = m.find('flow-test-step-s5');
+    expect(step.find('.flow-test__note').text()).toBe(unknown);
+    expect(step.find('.flow-test__bad').text()).toBe(empty);
+    // A text with nothing in it has no row of its own.
+    expect(step.findAll('.flow-test__value')).toHaveLength(0);
+    expect(m.find('flow-test-step-s6').findAll('.flow-test__value').map((row) => row.findAll('span').map((part) => part.text()))).toEqual([[title, 'Greet Ana?']]);
+    expect(m.find('flow-test-step-s7').find('.flow-test__note').text()).toBe(prompt);
+  });
+
   it('a question says its hours in the singular or the plural', async () => {
     const question = { id: 's5', kind: 'ask' as const, title: 'Refund?', details: '', role: 'manager' as const, hours: 1, on_no: 'stop' as const, on_timeout: 'no' as const };
     const said = async (hours: number, locale: 'en' | 'es') => {

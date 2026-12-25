@@ -117,6 +117,31 @@ class TestThePinPadOrTheSaas:
         response = client.get("/auth/login", {"next": "/sale/pos"}, HTTP_HOST=HOST)
         assert response["Location"].startswith("/login?")
 
+    def test_open_on_erplora_com_with_somebody_already_in_goes_on_without_the_pin(self, client, ana, hub_a):
+        with use_hub(hub_a):
+            a_device(client)
+            with_pin(ana)
+        client.force_login(ana)
+        response = client.get("/auth/login", {"next": "/sale/pos"}, HTTP_HOST=HOST)
+        assert response["Location"] == "/sale/pos"
+
+    def test_open_on_erplora_com_off_a_till_still_enters_as_erplora_com_s_person(self, client, ana, hub_a):
+        # Whoever is signed in on erplora.com may be somebody else: their code opens their own session.
+        with use_hub(hub_a):
+            a_device(client, mode=access.PERSONAL)
+            with_pin(ana)
+        client.force_login(ana)
+        response = client.get("/auth/login", {"next": "/sale/pos"}, HTTP_HOST=HOST)
+        assert response["Location"].startswith(SAAS_LOGIN)
+
+    def test_enter_with_the_account_with_somebody_already_in_still_asks_for_the_credentials(self, client, ana, hub_a):
+        with use_hub(hub_a):
+            a_device(client)
+            with_pin(ana)
+        client.force_login(ana)
+        response = client.get("/auth/login", {"next": "/sale/pos", "account": "1"}, HTTP_HOST=HOST)
+        assert till_asks(response) == TILL_ACCOUNT
+
     def test_enter_with_the_account_from_the_access_page_asks_erplora_com_for_the_credentials(self, client, ana, hub_a):
         with use_hub(hub_a):
             a_device(client)

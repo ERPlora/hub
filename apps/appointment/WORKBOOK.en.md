@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f6b0868c07b6 -->
+<!-- from WORKBOOK.md sha256:975b6722fa6e -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
@@ -115,7 +115,8 @@ the view and **Day · Week** go in the address too.
   the customer first.
 - **By professional · Day**: like the day view of hair salon agendas, one column per bookable professional and an
   "Unassigned" column if there are appointments without a professional (two appointments that overlap share the
-  column, side by side); the calendar hours run downwards, at the scale of the usual agendas, which the magnifier
+  column, side by side, and one that overlaps none takes the whole column even if two others are at the same time
+  at another hour of the day); the calendar hours run downwards, at the scale of the usual agendas, which the magnifier
   above the agenda changes: **Zoom out** shows more hours and **Zoom in**, more of each appointment
   (APPOINTMENT-F29). The agenda takes the
   height the screen leaves and scrolls inside, with the professionals' names at the top and the hours on the left

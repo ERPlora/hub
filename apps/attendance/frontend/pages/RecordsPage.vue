@@ -29,12 +29,12 @@ import { computed, reactive, ref, watch } from 'vue';
 import CorrectionModal from '../components/CorrectionModal.vue';
 import HistoryModal from '../components/HistoryModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 import PresenceCard from '../components/PresenceCard.vue';
 import { useClock } from '../composables/useClock';
 import { useServerNow } from '../composables/useServerNow';
 import { useLocale, useT } from '../composables/useT';
-import { formatDay, formatHm, liveSeconds, monthBounds, monthLabel, monthOf, recentMonths, timeOfDay } from '../lib/time';
+import { formatDay, formatHm, liveSeconds, monthBounds, monthLabel, recentMonths, timeOfDay } from '../lib/time';
 import type { RecordListIn, RecordOut, RecordStatus } from '../operations';
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -56,12 +56,12 @@ const locale = useLocale();
 const team = computed(() => session.can('attendance.view_all'));
 const canCorrect = computed(() => session.can('attendance.correct'));
 
-const zone = useBusinessZone();
 const clock = useClock();
-/** The month in the address; without one, the business's current one, once it says its zone. */
-const month = useAddressValue('month', { valid: (said) => MONTH.test(said), fallback: () => monthOf(Date.now(), zone.value) });
+/** The month in the address; without one, the business's current one, which turns at its midnight by itself. */
+const today = useBusinessToday();
+const month = useAddressValue('month', { valid: (said) => MONTH.test(said), fallback: () => today.value.slice(0, 7) });
 const months = computed(() => {
-  const offered = recentMonths(monthOf(Date.now(), zone.value), MONTHS_OFFERED);
+  const offered = recentMonths(today.value.slice(0, 7), MONTHS_OFFERED);
   return offered.includes(month.value) ? offered : [...offered, month.value];
 });
 /** Whose days, in the address by id (a manager's filter): named as the filter of people names them. */

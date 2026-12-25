@@ -12,17 +12,15 @@ import {
   resetUserThemePreferences,
   type SessionMe,
   type SessionStatus,
-  type ShellUserMenu,
-  type ShellUserMenuItem,
   type ThemePalette,
   toastSuccess,
 } from '@erplora/ui/shell';
 import { assistantMessages, configureAssistant } from '@erplora/ui/components';
 import { createLiveClient, type LiveClient, provideLiveClient, readSpaConfig } from '@erplora/ui/sdk';
 import { defineAsyncComponent, ref, watch } from 'vue';
-import { isNavigationFailure, type RouteRecordRaw } from 'vue-router';
+import { createWebHistory, isNavigationFailure, type RouteRecordRaw } from 'vue-router';
 
-import { onSessionChanged, readAccess, startWayIn } from '../base/frontend/lib/access';
+import { onSessionChanged, startWayIn } from '../base/frontend/lib/access';
 import { useHubActionNotices } from '../base/frontend/lib/action-notices';
 import { APP_BLOCKED_ROUTE, appOfRouteFile, createAppGate } from '../base/frontend/lib/app-gate';
 import { installErrorReport } from '../base/frontend/lib/error-report';
@@ -35,12 +33,14 @@ import { boardComponents } from '../base/frontend/lib/board-components';
 import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
 import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
 import { doorScriptOrigins } from '../base/frontend/lib/public-door';
-import { openReportProblem } from '../base/frontend/lib/report-problem';
+import { gated } from '../base/frontend/lib/history-gate';
+import { followOtherTabs } from '../base/frontend/lib/session-tabs';
 import { screenTitle } from '../base/frontend/lib/screen-title';
 import { shellSidebar, SIDEBAR } from '../base/frontend/lib/sidebar';
 import { beforeSignOut } from '../base/frontend/lib/sign-out';
 import { tableTools } from '../base/frontend/lib/table-tools';
 import { hubFileSources } from '../base/frontend/lib/file-sources';
+import { hubUserMenu } from '../base/frontend/lib/user-menu';
 import '../base/frontend/written-lines.css';
 import { OPERATION_ROUTES } from './generated/operation-routes';
 
@@ -143,34 +143,6 @@ export function appMessages(catalogues: Record<string, AppCatalogue>): CreateShe
   return messages;
 }
 
-/**
- * The user menu: «Profile» (the person's page in this hub) and, on a shared till of a business that asks,
- * «Switch user», both from `hub-home`'s `access`; then the person's account, erplora.com's
- * page, opened from the address `base/spa.py` embeds only in a session opened with the account (a new
- * tab; the system browser in the installed app), and with it «Support» (base's own screen: a conversation) and «Report
- * a problem» (base's own dialog: something that fails), since only that session has an account for support to
- * answer to; then the Hub's sign out, a form POST to `/auth/logout` once the assistant's conversation is forgotten
- * (`signOut`). Without `hub-home` (no hub), only the sign out.
- */
-export function userMenu(doc: Document): ShellUserMenu {
-  const home = readJsonBlock<HubHome>('hub-home', doc);
-  if (!home) return { logout: signOut };
-  const items: ShellUserMenuItem[] = [
-    { id: 'profile', labelKey: 'base.userMenu.profile', icon: 'ion:person-circle-outline', to: '/profile' },
-  ];
-  if (readAccess(doc).switch_user) {
-    items.push({ id: 'switch-user', labelKey: 'base.userMenu.switchUser', icon: 'ion:people-outline', to: '/switch-user' });
-  }
-  if (home.account_url) {
-    items.push(
-      { id: 'account', labelKey: 'base.userMenu.account', icon: 'ion:person-outline', href: home.account_url },
-      { id: 'support', labelKey: 'base.userMenu.support', icon: 'ion:headset-outline', to: '/support' },
-      { id: 'report', labelKey: 'base.userMenu.reportProblem', icon: 'ion:chatbubbles-outline', run: openReportProblem },
-    );
-  }
-  return { items, logout: signOut };
-}
-
 /** A failed `/api/me` ends in `error`, so the auth gate stops waiting and sends to the login. `reload` reads it again
  *  when base says the person changed (their name in «My profile»); a failed reload keeps the session it had. */
 function loadSession(client: LiveClient, doc: Document) {
@@ -213,11 +185,13 @@ export async function boot(
   const { reload, ...session } = loadSession(client, doc);
   const chrome = chromeLoaded(CHROME, boardComponents(doc));
   const shellSession = createShellSession(session.session, session.status);
+  const userMenu = hubUserMenu(doc, signOut);
   // The words of «Download»'s notices, in the shell's language, and the screen a list is on, once the shell is up.
   let translate: Translate = (key) => key;
   let screen = (): string => '';
   const { app, router } = await createShell({
     ...session,
+    history: gated(createWebHistory()),
     routes: appRoutes(routeFiles),
     messages: appMessages(catalogues),
     // The hub has no login of its own: the SaaS's, for this hub (Django fills it in spa-config).
@@ -228,7 +202,7 @@ export async function boot(
     // base's side menu, pinned from 992 px and a drawer below, with the QR in its footer and the rail toggle and
     // «My apps» in the topbar.
     sidebar: shellSidebar(SIDEBAR),
-    userMenu: userMenu(doc),
+    userMenu: userMenu.menu,
     // Every list's «Download» (BASE-F138), the pieces the apps put on its toolbar («Analyze») and the business's files
     // every file picker offers on Android (BASE-F142).
     chrome: {
@@ -264,6 +238,7 @@ export async function boot(
   if (blocked !== true) await router.replace(blocked);
   await chrome;
   app.mount('#app');
+  userMenu.follow(client.stream);
   // base's way in: the idle lock of a till (and the minutes the business changes), the person's appearance, «Now
   // serving» after a switch.
   startWayIn(doc, {
@@ -276,6 +251,7 @@ export async function boot(
     stream: client.stream,
   });
   onSessionChanged(() => void reload());
+  followOtherTabs(doc);
   // The server writes the texts of every live read in the stream's language (BASE-F64, hub#1038): a session back in
   // another language reopens the tab's one stream, so the checklist, the panels and the bell answer in it at once,
   // whichever screens are mounted.

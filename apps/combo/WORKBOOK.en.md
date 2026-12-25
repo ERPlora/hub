@@ -288,7 +288,7 @@ Screen: Menus
 Steps:
 1. In the menu's row, tap "Withdraw".
 2. Confirm in "Withdraw this menu?" ("Menu of the day" stops being on sale, together with its courses and
-   choices. Tickets already issued keep reading it.).
+   choices. Receipts already issued keep reading it.).
 3. The menu disappears from the list, with its courses and its choices, and the till stops offering
    it. Whoever has it open in its builder sees "This menu no longer exists".
 In: the chosen menu (by id or by name).

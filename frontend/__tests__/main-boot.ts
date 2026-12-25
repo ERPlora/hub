@@ -4,6 +4,8 @@
 import { vi } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
+import { gated } from '../../base/frontend/lib/history-gate';
+
 export const ME = { user: { id: 'u1', label: 'Ana' }, permissions: [], menu: [], apps: [], language: 'es' };
 
 /** `@erplora/ui/shell`, whose `createShell` each file sets to hand back its fakes; the session's view of the tools
@@ -36,8 +38,9 @@ export function shellFakes() {
     isReady: vi.fn(() => Promise.resolve()),
     addRoute: vi.fn(),
     beforeEach: vi.fn(),
+    beforeResolve: vi.fn(),
     afterEach: vi.fn(),
-    options: { history: createMemoryHistory() },
+    options: { history: gated(createMemoryHistory()) },
     replace: vi.fn(() => Promise.resolve()),
     currentRoute: { value: { path: '/', fullPath: '/', query: {}, hash: '', meta: {} } },
   };

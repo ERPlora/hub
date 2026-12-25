@@ -353,10 +353,10 @@ class SaleStock(UUIDModel):
     # INVENTORY-F39: a delivered order of Sales orders reads by its own number too, a sale only by its paper's.
     is_order = models.BooleanField(_("sales order"), default=False, db_default=False)
     # INVENTORY-F16: the numbers a person knows the sale by, kept when its stock moves, so the ledger shows
-    # and finds them. The sale's own number, and the number of its ticket or invoice when it has one.
+    # and finds them. The sale's own number, and the number of its receipt or invoice when it has one.
     sale_number = models.CharField(_("sale number"), max_length=24, blank=True, default="", db_default="")
     document_number = models.CharField(
-        _("ticket or invoice number"), max_length=64, blank=True, default="", db_default=""
+        _("receipt or invoice number"), max_length=64, blank=True, default="", db_default=""
     )
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)

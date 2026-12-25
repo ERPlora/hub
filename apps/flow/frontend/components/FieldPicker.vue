@@ -5,6 +5,7 @@
 // leaves — and are chosen, never typed. A list is never offered: a path cannot index one. It follows what the
 // editor knows (hub#969): «Loading…» until the catalog of actions is in, never «nothing to insert» meanwhile; a
 // catalog that could not be read is said here too, with «Retry», since the dialog covers the editor's own notice.
+// Without data of what starts the automation, `NoDataNote` says why.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonItem, IonList, IonModal, IonNote, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed } from 'vue';
@@ -14,12 +15,13 @@ import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoLabel } from '../lib/choices';
 import type { DataChoice } from '../lib/document';
 import { figureText } from '../lib/figures';
-import { eventChoices, formatDate, pathLabel } from '../lib/phrasing';
+import { datumChoices, formatDate, pathLabel } from '../lib/phrasing';
 import { isRecordId } from '../lib/recordId';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import CatalogError from './CatalogError.vue';
 import LoadingNote from './LoadingNote.vue';
+import NoDataNote from './NoDataNote.vue';
 
 const props = defineProps<{
   open: boolean;
@@ -55,12 +57,12 @@ function heading(group: string): string {
 /** A moment as a datum keeps it (`2026-11-27T23:38:51+00:00`): said at the business's clock. */
 const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
-/** The example of a datum as the screen says it: a yes or a no in words, a value its event lists by its words, a moment
+/** The example of a datum as the screen says it: a yes or a no in words, a value of a list by its words, a moment
  *  at the business's clock; an empty one, or the reference of a record, has none. */
 function example({ path, example: value }: DataChoice): string {
   if (value === undefined || value === null || value === '' || isRecordId(value)) return '';
   const p = phrasing.value;
-  const listed = eventChoices(path, { catalog: props.catalog, event: event.value })?.find((choice) => choice.value === value);
+  const listed = datumChoices(path, { steps: props.steps, catalog: props.catalog, event: event.value })?.find((choice) => choice.value === value);
   let said: string;
   if (listed) said = listed.label;
   else if (typeof value === 'boolean') said = yesNoLabel(value, p);
@@ -111,13 +113,11 @@ function choose(path: string): void {
           testid="flow-picker"
           @retry="emit('retry')"
         />
-        <p
-          v-else-if="!choices.length"
-          class="flow-picker__none"
-          data-testid="flow-picker-none"
-        >
-          {{ $t('flow.picker.none') }}
-        </p>
+        <NoDataNote
+          v-else
+          :choices="choices"
+          testid="flow-picker"
+        />
         <IonList
           v-for="group in groups"
           :key="group.id"
@@ -160,8 +160,5 @@ function choose(path: string): void {
 }
 .flow-picker__label {
   flex: 1 1 auto;
-}
-.flow-picker__none {
-  color: var(--ep-text-muted);
 }
 </style>
