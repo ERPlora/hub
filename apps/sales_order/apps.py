@@ -2,6 +2,7 @@
 own order and asks Customers, Inventory, Price lists, Taxes and Invoicing by their operations."""
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.meta import Category, Help, LiveAppConfig, Nav
 
 
@@ -27,6 +28,15 @@ class SalesOrderConfig(LiveAppConfig):
     verticals = ["distribution"]
     requires = ["customer", "inventory", "pricing", "invoice"]
     default_auto_field = "django.db.models.BigAutoField"
+    # How an order's invoice is paid today, as the order says it (``sales_order.view`` of its locale).
+    choices = {
+        "payment_status": (
+            ("due", pgettext_lazy("sales order payment", "Due")),
+            ("overdue", pgettext_lazy("sales order payment", "Overdue")),
+            ("paid", pgettext_lazy("sales order payment", "Paid")),
+            ("cancelled", pgettext_lazy("sales order payment", "Cancelled")),
+        )
+    }
     permissions = {
         "sales_order.view": _("See the sales orders"),
         "sales_order.manage": _("Take, change, cancel, deliver and invoice sales orders"),

@@ -1537,7 +1537,8 @@ Pasos:
      de esta pantalla: sigue sola.», y luego «Vaciando: Inventario, Clientes…». Mientras tanto no se ofrece otro: «Se
      está restableciendo el negocio: espera a que termine.».
   6. Sale «Negocio restablecido:» con una línea por sección («Inventario — 85 filas borradas») y «Se guarda una copia
-     completa de los datos de antes en «Copias».», y la lista se recalcula.
+     completa de los datos de antes en «Copias».», y la lista se recalcula. Sale solo si acaba con la pestaña abierta: al
+     volver a abrirla ya no sale, y queda su copia, con su fecha, en «Copias de los datos».
   7. Abajo, «Copias de los datos»: una fila por copia, con por qué se hizo («Antes de restablecer» o «Al eliminar el
      negocio»), su fecha, lo que ocupa y «Descargar». Sin ninguna: «Todavía no hay copias: se hace una antes de cada
      restablecimiento.». Una copia guarda 90 días todos los datos del negocio tal como estaban: se descarga para
@@ -1548,9 +1549,9 @@ Sale: una copia de todos los datos del negocio, guardada 90 días, y después el
 (`base.hub.data_reset`).
 Si falla: el motivo sale en la ventana, que no se cierra: un nombre que no es el del negocio, «El nombre no
 coincide.». Si la copia no se puede hacer, no se vacía nada: «No se ha vaciado nada», con «No se ha podido hacer la
-copia de los datos, así que no se ha vaciado nada.» y «Volver a intentarlo», con las mismas secciones. Si lo que falla
-es vaciar, la copia se guarda: «No se han podido vaciar las secciones, así que no se ha quitado nada. La copia de los
-datos de antes se guarda.». Quien no administra el negocio lee «Solo un administrador puede deshacer importaciones o
+copia de los datos, así que no se ha vaciado nada.» y «Volver a intentarlo», con las mismas secciones; sale con la fecha
+y la hora del intento y se queda hasta que se pide otro. Si lo que falla es vaciar, la copia se guarda: «No se han podido
+vaciar las secciones, así que no se ha quitado nada. La copia de los datos de antes se guarda.». Quien no administra el negocio lee «Solo un administrador puede deshacer importaciones o
 restablecer el negocio.». Un administrador deshace importaciones, pero en lugar de «Restablecer el negocio»
 y «Copias de los datos» lee «Solo el propietario del negocio puede restablecerlo o descargar las copias de sus datos.»:
 restablecer, ver las copias y descargarlas es solo del propietario, también por la API y desde el asistente, que le
@@ -2044,7 +2045,8 @@ Pasos:
   3. «Cancelar» no cierra nada: el otro dispositivo sigue con su sesión y esta pantalla se queda en **Acceso**, desde
      donde se puede volver a entrar. La pregunta espera 5 minutos; pasados, **Acceso** dice «Aquí ya no hay ninguna
      entrada pendiente: vuelve a entrar.».
-  4. «Entrar aquí» entra donde iba, y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
+  4. «Entrar aquí» entra donde iba, con el rol que la persona tiene en el negocio en ese momento (si se lo cambiaron
+     mientras esperaba, con el nuevo), y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
      deja de ponerse al día.
   5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
      — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
@@ -2054,16 +2056,17 @@ Pasos:
      la pantalla: también en una tablet en horizontal (en la app o en su navegador), un portátil o un móvil bajo.
   6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
      erplora.com.
-Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio; lo que cada app dice de un
-dispositivo (Impresión: las impresoras activas en las que imprime).
+Entra: los dispositivos que cubre el plan y las personas del negocio con su rol, que erplora.com le pasa al negocio;
+lo que cada app dice de un dispositivo (Impresión: las impresoras activas en las que imprime).
 Sale: mientras pregunta, nada. Al entrar, las sesiones de los dispositivos que sobran, cerradas, y el motivo guardado
 en cada uno para decírselo. Si el que pierde la sesión es el que imprime, Impresión lo dice en su lista de
 dispositivos y en la cola en vez de «Dispositivo apagado» (PRINTING-F18, PRINTING-F01).
 Si falla: sin tope en el plan, o si entrar no deja fuera a nadie (se vuelve a entrar en el mismo dispositivo, o los
 demás no tienen sesión), se entra sin preguntar. Si no se puede leer qué dispositivo se queda fuera, la pregunta dice
 «No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo.» y deja igualmente entrar o
-cancelar. Una persona que mientras tanto ya no puede entrar: «Esta cuenta ya no puede entrar en este negocio.». La
-entrada del soporte de ERPlora no es un dispositivo del negocio: ni pregunta ni cierra nada.
+cancelar. Una persona que mientras tanto ya no puede entrar, porque la quitaron del negocio o desactivaron su cuenta:
+«Esta cuenta ya no puede entrar en este negocio.». La entrada del soporte de ERPlora no es un dispositivo del negocio:
+ni pregunta ni cierra nada.
 Implicados: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 La sesión termina mientras se trabaja
@@ -5332,8 +5335,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   cambio): la página abierta se entera del cierre por una llamada (la reconexión de su flujo vivo, cualquier llamada que
   recibe el 401) y recarga, y si la respuesta de esa llamada borrase la cookie, como hace Django, la recarga llegaría sin
   ella y Acceso no diría «Tu sesión ha terminado» (gh:hub#4032). Cerrar la sesión la sigue borrando en su propia
-  respuesta. Lo recorre `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria
-  quita del negocio en erplora.com.
+  respuesta. Dentro de la app instalada, antes de recargar la página pregunta si el negocio ya no existe (HUB_APP-F05 de
+  ERPlora/app) con `GET /api/me`, que no cierra nada (`base/frontend/lib/change-business.ts`): preguntarlo cerrando la
+  sesión borraría la cookie, y la app saldría a Acceso sin el aviso. Lo recorre
+  `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria quita del negocio en
+  erplora.com, en un navegador y dentro de la app.
 - Operaciones (`base/queries/`, `base/services/`; rutas en `base/api/access.py` y `frontend/generated/operations.json`):
   `base.access.door` (sin sesión: la cookie decide; nunca da caras a quien el PIN no dejaría entrar, ni correos:
   `queries.people.face_name`, gh:hub#2536), `base.access.faces` (viva, `base.view_home`), `base.pin.set` (freno

@@ -79,6 +79,19 @@ describe('RecipientChips', () => {
     expect(words(m.find('to-chip-0').element)).toContain('Ana López');
   });
 
+  it('makes one chip per address of a named list pasted one per line, which the field gets on a single line', async () => {
+    const m = await mountChips({ modelValue: [] });
+    await m.type('Lucía Ferrer <lucia@cliente.example> Nuño Peña <nuno@cliente.example> Pepe Gil <pepe@cliente.example>');
+    expect(m.changes()).toEqual([
+      [
+        { address: 'lucia@cliente.example', name: 'Lucía Ferrer' },
+        { address: 'nuno@cliente.example', name: 'Nuño Peña' },
+        { address: 'pepe@cliente.example', name: 'Pepe Gil' },
+      ],
+    ]);
+    expect(m.input().value).toBe('');
+  });
+
   it('waits for the end of a quoted name before a comma in it makes a chip', async () => {
     const m = await mountChips({ modelValue: [] });
     await m.type('"Ferrer, Lu');
