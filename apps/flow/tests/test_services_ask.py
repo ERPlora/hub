@@ -19,6 +19,7 @@ from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.flow.models import Flow, FlowRun, Question
 from apps.task.models import Task
+from base.tests.staff_named import named_only_in_staff
 
 from .conftest import A, HUB_DB, TASK_STEP, ctx_for, make_flow, run
 
@@ -359,3 +360,15 @@ def test_try_it_names_the_text_of_a_question_that_reads_a_step_that_has_not_run_
     question = _tried(look_up, ask(**texts))[1]
     assert (question.outcome, question.unknown, question.empty) == ("would_ask", unknown, [])
     assert question.params == said | {"role": "", "hours": 72}
+
+
+def test_the_history_says_who_answered_by_the_name_of_their_staff_record(clock, make_user):
+    clock(NOON)
+    irene = named_only_in_staff(make_user("saas:7"))
+    _, ran, question = _asked(ask())
+
+    _answer(question, note="ok, go", ctx=ctx_for(actor=irene))
+
+    ran.refresh_from_db()
+    question.refresh_from_db()
+    assert (question.decided_by, ran.log[1]["by"]) == ("Irene Propietaria", "Irene Propietaria")

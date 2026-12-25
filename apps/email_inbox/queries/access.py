@@ -93,5 +93,5 @@ def refuse_without_access(account: Account, person: HubUser) -> None:
     """Refuse giving a conversation of ``account`` to ``person`` when they are not on its access list, on
     ``assignee``: assigning refuses it, and so does the assistant's check before its card."""
     if not has_access(account, person):
-        message = str(NO_ACCESS_FOR % {"name": team_name(person, person.own_name)})
+        message = str(NO_ACCESS_FOR % {"name": team_name(person)})
         raise InvalidPayload(message, fields={"assignee": message})

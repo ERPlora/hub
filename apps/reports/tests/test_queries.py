@@ -4,10 +4,14 @@ calculated, never someone else's), the sources a person may use and the notebook
 import datetime as dt
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 
 from apps.reports.models import Block, Report
+from base.tenancy.context import current_alias
+from base.tests.staff_named import named_only_in_staff, one_read_of_staff, staff_reads
 
 from .conftest import HUB_DB, A, ctx_for, person_ctx, run, saved
 
@@ -183,3 +187,18 @@ def test_the_sources_are_those_the_person_may_read_with_the_columns_they_see():
 
 def test_the_notebook_offers_the_assistant_its_two_tools():
     assert [tool.name for tool in run("reports.tool.list", {}).tools] == ["run_block", "cannot_answer"]
+
+
+def test_whoever_saved_a_report_is_named_by_their_staff_record_with_one_read_of_staff(make_user):
+    for number, name in enumerate(("Irene", "Bea", "Luis")):
+        saved(f"Report {name}", saved_by=named_only_in_staff(make_user(f"p{number}"), name, "QA").person)
+
+    with CaptureQueriesContext(connections[current_alias()]) as queries:
+        rows = run("reports.report.list", {}).rows
+
+    assert {row.title: row.saved_by for row in rows} == {
+        "Report Irene": "Irene QA",
+        "Report Bea": "Bea QA",
+        "Report Luis": "Luis QA",
+    }
+    assert staff_reads(queries) == one_read_of_staff()

@@ -6,7 +6,7 @@ from live.operations import operation
 from apps.task.models import Comment
 from apps.task.queries.reads import Caller, _page, resolve_task, user_name
 from apps.task.schemas import CommentListIn, CommentPage
-from base.queries.people import with_own_names
+from base.queries.people import with_shown_names
 
 
 def comment_row(comment: Comment) -> dict:
@@ -43,5 +43,5 @@ def comment_row(comment: Comment) -> dict:
 )
 def list_comments(ctx: OperationContext, params: CommentListIn) -> dict:
     task = resolve_task(Caller(ctx), params.task_id, params.task)
-    comments = with_own_names(Comment.objects.filter(task=task).select_related("author"), "author")
+    comments = with_shown_names(Comment.objects.filter(task=task).select_related("author"), "author")
     return _page(comments.order_by("-created_at", "-id"), params, comment_row)
