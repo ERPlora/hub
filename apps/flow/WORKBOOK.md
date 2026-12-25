@@ -451,7 +451,7 @@ Pasos:
 2. Rellena su formulario. Un dato que solo admite unos valores (la prioridad de una tarea, el estado que busca una
    consulta) se elige en una lista por sus nombres («Baja», «Media», «Alta», «Urgente»), y uno de sí o no entre
    «Sí» y «No», nunca escribiendo el valor como lo guarda la acción («true»); **Insertar un dato** pone en su lugar
-   un dato de la automatización.
+   un dato de la automatización. Un dato que es un número admite los decimales con coma o con punto («2,5» o «2.5»).
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
@@ -470,13 +470,15 @@ Pasos:
      presente», «contiene», «mayor que», «mayor o igual que», «menor que», «menor o igual que») y
      «Valor», con **Añadir una condición**. El «Valor» se escribe o, con **Insertar un dato**, es otro
      dato de la automatización (el total del aviso frente al mínimo que leyó una consulta), y entonces
-     sale como pastilla con «Quitar este dato». Un dato que es un sí o un no (lo que deja un paso, como
+     sale como pastilla con «Quitar este dato». Un número con decimales se escribe con coma o con punto («2,5» y
+     «2.5» son dos y medio) y se vuelve a ver con la marca del idioma; en «uno de», los valores se separan con comas o,
+     si alguno lleva decimales, con punto y coma («2,5; 3»); «contiene» busca el texto tal como se escribe. Un dato que es un sí o un no (lo que deja un paso, como
      «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido; las
      condiciones del «Solo cuando…» del disparador son las mismas filas. Si no se cumplen todas, la
      automatización termina ahí sin error. Cerrado, el paso dice sus condiciones en una línea («Solo sigue si
      Total mayor que 10000»), como el «Solo si:» de un paso y la tarjeta del asistente, con cada valor en
-     palabras: un sí o un no como «sí» o «no», y un texto vacío como «vacío» («Texto distinto de vacío»),
-     nunca un hueco.
+     palabras: un sí o un no como «sí» o «no», un número con decimales con la marca del idioma («Stock menor que
+     2,5») y un texto vacío como «vacío» («Texto distinto de vacío»), nunca un hueco.
    - **Esperar**: «Cuánto» y la unidad (minutos, horas o días), contado desde el paso anterior; de un
      minuto a 30 días.
 3. En cada valor, el **+** de **Insertar un dato** (solo su icono, con su nombre al pasar el ratón) abre
@@ -484,8 +486,8 @@ Pasos:
    negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
    negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
    WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), un valor de una lista por el nombre que le da su app («Tipo de
-   documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío sin
-   ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
+   documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío
+   o que es la referencia de un registro («Producto») sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
    y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Buscar
    una venta por su clave › Venta › Total», el número y el total de la factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Cada dato sale una sola vez y
    con un nombre suyo, distinto del de los demás que deja ese paso o trae ese aviso: en un mensaje de WhatsApp, «Quién lo
@@ -516,7 +518,8 @@ Pasos:
    cifras de una venta cobrada, el total de una venta anulada o devuelta, el total de una factura emitida, las
    cifras de una sesión, un movimiento o un arqueo de caja, el precio y el coste de un producto, lo
    que suma o resta una opción de un modificador y un precio puesto en una tarifa (en la de su tarifa). Otro número que trae el aviso (el número de un tique,
-   cuántos artículos lleva) sale tal cual. Lo que va a otra acción, a otro sistema o a un «Solo sigue si…» lleva
+   cuántos artículos lleva) sale tal cual, y si lleva decimales, con la marca del idioma («9,75»), también en el
+   ejemplo de «¿Qué dato?». Lo que va a otra acción, a otro sistema o a un «Solo sigue si…» lleva
    cada dato tal cual.
 Entra: las acciones y consultas de las apps activas, el último aviso real de ese tipo y lo que dejan los
 pasos anteriores. Los datos se nombran en el idioma de la pantalla («Número de venta», «Teléfono del
@@ -565,8 +568,11 @@ de quien la montó. Reservar con solo el nombre y el teléfono de quien reserva 
 cliente sin autorizar nada de Clientes. Lo autorizado sobre las citas (reservar, mover, confirmar o editar)
 vale para las de cualquier profesional, también tras el **Aprobar** de «Que me lo pregunte»: una automatización
 no es nadie del equipo, así que Citas la trata como a la clienta, que reserva con quien quiera, y la juzga con
-sus reglas (la antelación mínima, el horario y nunca una hora pasada).
-Implicados: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
+sus reglas (la antelación mínima, el horario y nunca una hora pasada). Lo autorizado sobre las tareas (comentar,
+editar, cambiar el estado, completar o asignar) vale para cualquier tarea del negocio, y solo lo concede quien
+puede cambiarlas todas.
+Implicados: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04, TASK-F05,
+TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Probar sin que haga nada
 Estado: hecho (servidor y pantalla)
@@ -578,7 +584,9 @@ Pasos:
    lo que HARÍA tu automatización.» y con qué datos prueba («Con lo que pasó de verdad la última vez
    que …») o «Esto no ha pasado en tu negocio últimamente…».
 3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»; un sí
-   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»), y señala: si ni siquiera
+   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»; un número con decimales, con la
+   marca del idioma, salvo en lo que va a otro sistema; la referencia de un registro, que solo es su
+   identificador, no se enseña), y señala: si ni siquiera
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
    …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
    puede saber porque sale de un paso que no ha corrido (por el campo del paso, como lo nombra el editor: «Qué
@@ -605,7 +613,8 @@ Pasos:
    hará nada hasta que se los concedas en la pestaña Permisos; si no se ha abierto **Probar**, «Todavía no
    la has probado…». No impide encenderla.
 2. Pulsa **Guardar** («Guardando…» y después «Guardada.»): se guarda el documento y, si el interruptor
-   cambió, después se enciende o se pausa.
+   cambió, después se enciende o se pausa. Lo que se cambia mientras se guarda se queda en el editor, sin guardar
+   hasta el siguiente **Guardar**, también en una automatización recién creada.
 Entra: lo que hay en el editor y sus cambios sin guardar.
 Sale: la automatización guardada (`flow.flow.updated`; `flow.flow.enabled` o `flow.flow.paused` si
 cambió el interruptor). Cambiar el disparador o los pasos sube su versión: lo que ya estaba en marcha
@@ -1228,9 +1237,13 @@ Pasos:
    reserva».».
 4. Si quieres que una consulta o una acción reciba siempre un dato que no decide el asistente, en **Datos fijos**
    elige con **Fijar un dato** cuál («En nombre del cliente», de «Anular una reserva») y rellénalo, con
-   **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior); uno de sí o no se elige entre «Sí» y
-   «No», y uno de lista cerrada por sus nombres («Origen»: «WhatsApp»). Sale como «Anular una reserva › En
-   nombre del cliente»; × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la
+   **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior). Cada dato sale una sola vez y con su
+   nombre, con la consulta o la acción debajo: un registro que se toma por su id o por sus palabras (el «Cliente»
+   y la «Profesional» de una cita, los «Servicios» de «Buscar horas libres») es un solo dato, como en **Añadir
+   información**, y un dato insertado solo que es un id vale como el registro por su id, sin que cambie
+   de nombre. Uno de sí o no se elige entre «Sí» y «No», y uno de lista cerrada por sus nombres («Origen»:
+   «WhatsApp»). Sale como «Anular una reserva › En nombre del cliente», y uno por el id de su registro, con el
+   nombre de este («Anular una cita › Cliente»); × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la
    app de la receta desde la que la montaste no tiene ×: dice «Lo fija …: puedes cambiarlo, pero no quitarlo.».
    Sin ninguno: «Ninguno: el asistente rellena todos los datos.». La tarjeta lo explica: «El asistente no los ve ni
    puede cambiarlos: se rellenan al pedírselo, y una herramienta con un dato fijo vacío no se usa.».

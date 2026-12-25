@@ -76,7 +76,11 @@ class RedsysConfig(LiveAppConfig):
             title=ngettext_lazy(
                 "%(count)d receipt of an online payment to print", "%(count)d receipts of online payments to print", "count"
             ),
-            body=_("The check is charged but its receipt did not come out: print it when the customer comes to the till."),
+            body=ngettext_lazy(
+                "The check is charged but its receipt did not come out: print it when the customer comes to the till.",
+                "The checks are charged but their receipts did not come out: print them when the customers come to the till.",
+                "count",
+            ),
             action_label=_("See the online payments"),
         ),
         BellCounter(
@@ -91,9 +95,12 @@ class RedsysConfig(LiveAppConfig):
             title=ngettext_lazy(
                 "%(count)d refund of an online payment to settle", "%(count)d refunds of online payments to settle", "count"
             ),
-            body=_(
+            body=ngettext_lazy(
                 "The customer is still waiting for their money: check the refund in Redsys's portal, then retry it or "
-                "mark it as returned."
+                "mark it as returned.",
+                "The customers are still waiting for their money: check the refunds in Redsys's portal, then retry them "
+                "or mark them as returned.",
+                "count",
             ),
             action_label=_("See the online payments"),
         ),

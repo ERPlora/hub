@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The lines of a session (CASH_REGISTER-F11; the old detail's «Movements» table) — or, over another query,
 // the lines that fell in no session (F17) — in a server-side DataTable, newest first, 50 a page: When, Type (the
-// app, for a line another app recorded), Amount with its sign, Method and Concept (the document a sale line is).
+// app, for a line another app recorded), Amount with its sign, Method, Concept (the document a sale line is) and Who.
 // The sale lines are Sales' own, read by the server; they re-run by themselves on a sale, a movement or a close.
 import { type DataTableColumn, DataTable, EmptyState, formatDateTime, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed } from 'vue';
@@ -10,6 +10,7 @@ import { useLocale, useT } from '../composables/useT';
 import { conceptOf, methodOf, typeOf } from '../lib/lines';
 import { formatSignedMoney, useBusinessMoney } from '../lib/money';
 import type { MovementListIn, MovementRow } from '../operations/movements';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
   /** Which lines: `{ session_id }` of a session, or `{ unassigned: true }`. */
@@ -26,6 +27,7 @@ const props = defineProps<{
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const business = useBusinessMoney();
 
 const table = useServerTable({
@@ -37,7 +39,7 @@ const table = useServerTable({
 const { data: result, status, error, refresh } = useLiveList('cash_register.movement.list', () => table.query.value as MovementListIn, () => table.windows.value);
 
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('cash_register.detail.loadError')) : undefined));
-const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value);
+const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value, { timeZone: zone.value });
 
 const columns = computed<DataTableColumn<MovementRow>[]>(() => [
   { key: 'created_at', label: t('cash_register.lines.columns.when'), sortable: true, minWidth: '12rem', format: (_, row) => when(row) },
@@ -52,6 +54,7 @@ const columns = computed<DataTableColumn<MovementRow>[]>(() => [
   },
   { key: 'method_type', label: t('cash_register.lines.columns.method'), sortable: true, priority: 4, format: (_, row) => methodOf(row, t) },
   { key: 'description', label: t('cash_register.lines.columns.concept'), priority: 2, format: (_, row) => conceptOf(row, t) },
+  { key: 'created_by', label: t('cash_register.lines.columns.who'), priority: 5, format: (_, row) => row.created_by || '—' },
 ]);
 </script>
 

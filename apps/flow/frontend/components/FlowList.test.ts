@@ -326,6 +326,13 @@ describe('FlowList', () => {
     expect(s.wrapper.find('[data-testid="flow-list-error"]').exists()).toBe(false);
   });
 
+  it('a refused switch goes back to what the automation is', async () => {
+    const s = await setup(undefined, { '/api/flow/flows/set_enabled': [404, { error: { code: 'not_found', message: 'That automation does not exist in this business.' } }] });
+    await ionChecked(s.find('flow-list-toggle-f1').element, false);
+    await settle();
+    expect((s.find('flow-list-toggle-f1').element as HTMLElement & { checked?: boolean }).checked).toBe(true);
+  });
+
   it('a search that finds nothing offers to show them all again', async () => {
     const s = await nothingFound();
     expect(s.find('flow-list-nomatch').text()).toContain('Nothing here matches that.');

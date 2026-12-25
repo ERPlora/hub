@@ -23,6 +23,8 @@ from apps.invoice.events import INVOICE_EVENTS
 
 live("expense.expense.list", on=EXPENSE_EVENTS)
 live("expense.expense.totals", on=EXPENSE_EVENTS)
+# What the list follows of the files it just uploaded: each reading that ends, starts again or is discarded.
+live("expense.expense.statuses", on=[EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED])
 # An expense's possible duplicates change with the others read, changed, confirmed or discarded; its supplier, by name.
 live(
     "expense.expense.get",

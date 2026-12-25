@@ -1,12 +1,13 @@
 // The page of a saved automation (`/flow/automations/:id`): follows it live and opens the editor on the
 // tab of the link; one that does not exist says so.
 import { CopyLinkButton } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import type { FlowOut } from '../operations/flows';
 import { errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
+import { fromFlow } from '../lib/document';
 import { markSaved } from '../lib/justSaved';
 import FlowEditorPage from './FlowEditorPage.vue';
 
@@ -32,6 +33,7 @@ describe('FlowEditorPage', () => {
     // «Loading…» read out as a status, the one LoadingNote of flow (hub#969).
     expect(s.find('flow-editor-loading').text()).toBe('Loading…');
     expect(s.find('flow-editor-loading').attributes('role')).toBe('status');
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Automations');
     await s.result('flow.flow.detail', FLOW);
     const editor = s.wrapper.findComponent(FlowEditor);
     expect(editor.props()).toMatchObject({ flow: FLOW, tab: 'permissions', draft: null });
@@ -40,7 +42,7 @@ describe('FlowEditorPage', () => {
   });
 
   it('just created, it opens saying «Saved.», once (FLOW-F09)', async () => {
-    markSaved('f1');
+    markSaved('f1', () => null);
     const s = await setup();
     await s.result('flow.flow.detail', FLOW);
     expect(s.wrapper.findComponent(FlowEditor).props('savedNow')).toBe(true);
@@ -49,11 +51,26 @@ describe('FlowEditorPage', () => {
     expect(again.wrapper.findComponent(FlowEditor).props('savedNow')).toBe(false);
   });
 
+  it('just created, it opens with what was typed while it was being created, not saved yet', async () => {
+    markSaved('f1', () => ({ ...fromFlow(FLOW), name: 'Big sale of the day' }));
+    const s = await setup();
+    await s.result('flow.flow.detail', FLOW);
+    expect((s.find('flow-editor-name').element as HTMLElement & { value?: string }).value).toBe('Big sale of the day');
+    expect(unsavedOn(s.wrapper.findComponent(AppPage).element)).toBe(true);
+  });
+
+  it('one saved without a name is called untitled in the bar', async () => {
+    const s = await setup();
+    await s.result('flow.flow.detail', { ...FLOW, name: '' });
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Untitled automation');
+  });
+
   it('one that does not exist says so', async () => {
     const s = await setup('/flow/automations/f9');
     s.call.push(errorFrame(s.subId('flow.flow.detail'), 'not_found'));
     await settle();
     expect(s.find('flow-editor-missing').text()).toContain('That automation does not exist in this business.');
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Automations');
   });
 
   it('the automation carries «Copy link» in the bar once it is read: it is at its own address', async () => {

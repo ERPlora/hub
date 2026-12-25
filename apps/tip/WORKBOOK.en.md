@@ -116,8 +116,8 @@ day is not distributed.
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
 Status) with the search "Search sale or person…", filters (person, payment method, status), 50 per page; on a
 phone the date and the amount show, and the rest shows when the row opens. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
-distributed). Empty: "No tips yet."; loading: "Loading tips…". The period goes in the address, like the search and
-the filters: on reloading, going back or opening the link it stays the same.
+distributed). Empty: "There are no tips yet."; loading: "Loading tips…". The period goes in the address, like the search
+and the filters: on reloading, going back or opening the link it stays the same.
 
 ### Tip pooling
 <!-- from WORKBOOK.md sha256:8ee226ff23e3 -->
@@ -173,15 +173,17 @@ something is left to pay them, "Pay" (TIP-F12). Empty: "No tips in this period."
 loading: "Loading the report…".
 
 ### My tips
-<!-- from WORKBOOK.md sha256:fbaf7b338995 -->
+<!-- from WORKBOOK.md sha256:e90fefb3ff4a -->
 Your tips of today and of the week, by card, in cash and in other ways, and what the business has already paid you
-and what it still owes you. With **+** you declare the cash tips you were handed during the shift.
+and what it still owes you. With **+** you record the tip of a sale that was not entered when charging, and with
+"Declare shift tips", the cash ones you were handed during the shift.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f3140048a315 -->
+<!-- from WORKBOOK.md sha256:b568abe18f2e -->
 The person's own, today's and this week's (TIP-F14): for each, "Total", "By card", "In cash" and "Other ways". Below,
 "Payouts": "Paid" and "Pending", what the business has already paid them and what it still owes them (TIP-F12). In the
-bar, **+** "Declare shift tips" (TIP-F07); on a phone it goes in the bar's «⋮», as a row with its **+** and its name.
+bar, **+** "Record tip", only of a sale (TIP-F03, TIP-F04), and "Declare shift tips", with its icon and its text
+(TIP-F07); on a phone they go in the bar's «⋮», each as a row with its icon and its name.
 Empty: "You have no tips this week yet.".
 
 ### Settings
@@ -297,30 +299,30 @@ assigned when it is adjusted (TIP-F06).
 Involved: SALE-F39, SALE-F16, CASH_REGISTER-F18
 
 ### TIP-F03 Record a card tip
-<!-- from WORKBOOK.md sha256:27aa878dc85e -->
+<!-- from WORKBOOK.md sha256:0ffaf45d37a2 -->
 Status: done
 Vertical: common
 Actor: employee, manager, assistant
-Screen: Charge, Tips
+Screen: Charge, Tips, My tips
 Steps:
 1. In the card charge, with the tip chosen, the sheet says how much to charge on the card terminal, the total plus
    the tip, and asks to confirm it: the card terminal charges the bill and the tip together.
-2. If the customer adds it on the card terminal afterwards (or it was forgotten at the charge), in **Tips** press
-   **+** "Record tip", choose the sale by its number, "Card" and the amount the card terminal charged on top, and
+2. If the customer adds it on the card terminal afterwards (or it was forgotten at the charge), in **Tips** (the
+   employee, in **My tips**) press **+** "Record tip", choose the sale by its number, "Card" and the amount the card terminal charged on top, and
    "Save".
 In: the sale and what the card terminal charged on top (ERPlora does not talk to the card terminal).
 Out: the card tip. In the open cash session it shows as "Tips by card", without touching the expected cash
 (CASH_REGISTER-F18).
-If it fails: recording it on a voided or fully refunded sale, "That sale is voided: it does not accept a tip."; an
+If it fails: recording it on a voided or fully refunded sale, "That sale is voided: it takes no tip."; an
 amount that cannot be read or is not above zero is said under its field and goes as soon as it is corrected.
 Involved: CASH_REGISTER-F18
 
 ### TIP-F04 Record a cash tip
-<!-- from WORKBOOK.md sha256:7b7c6f7a7161 -->
+<!-- from WORKBOOK.md sha256:530f19aee4e4 -->
 Status: done
 Vertical: common
 Actor: employee, manager, assistant
-Screen: Charge, Tips
+Screen: Charge, Tips, My tips
 Steps:
 1. In the cash charge with a tip, what is tendered has to cover the total plus the tip; the change is what is
    tendered minus both. When splitting the payment, if what is tendered does not reach what is left, the tip comes out
@@ -329,30 +331,31 @@ Steps:
    does not move), and it can be pressed as soon as what is tendered leaves change. Press it if the customer leaves the
    change: the tip is all that is left over the total and the change stays at 0. When splitting the payment, it applies
    to the cash payment being taken.
-3. After the charge, in **Tips**, **+** "Record tip", the sale, "Cash" and the amount.
+3. After the charge, in **Tips** (the employee, in **My tips**), **+** "Record tip", the sale, "Cash" and the amount.
 In: the sale, what is tendered and the tip.
 Out: the cash tip, which goes into the drawer: in the open cash session it shows as "Tips in cash" and raises
 the expected cash (CASH_REGISTER-F18).
-If it fails: with "Turn on the cash register" on and the cash register closed, "The cash register is closed: open a
-cash session to record a cash tip."; what is tendered that does not cover the total plus the tip does not charge, and
-over the keypad it says "The amount tendered does not cover the total + €0.50 tip".
+If it fails: with "Turn on the cash register" on and the cash register closed, "The drawer is closed: open a cash
+register session to record a tip in cash."; what is tendered that does not cover the total plus the tip does not charge,
+and over the keypad it says "The amount tendered does not cover the total + €0.50 tip".
 Involved: SALE-F01, SALE-F39, CASH_REGISTER-F18
 
 ### TIP-F05 Put a tip with no ticket into the pool
-<!-- from WORKBOOK.md sha256:14213dd6183c -->
+<!-- from WORKBOOK.md sha256:c5963c97a643 -->
 Status: done
 Vertical: restaurant
 Actor: manager
 Screen: Tips
 Steps:
 1. At the end of the service, count the bar's tip jar and, in **Tips**, press **+** "Record tip" and choose
-   "Into the pool, no ticket".
+   "To the pool, no ticket". It is only offered to whoever manages the tips.
 2. Type the amount and press "Save".
 In: the amount in cash.
 Out: a tip with no sale and no person, of the open shift, which goes into the drawer (CASH_REGISTER-F18) and is
 shared out with the day's rules (TIP-F08); without rules, it stays "Unassigned" until it is assigned (TIP-F06).
-If it fails: with "Turn on the cash register" on and the cash register closed, "The cash register is closed: open a
-cash register session to record a tip in cash.".
+If it fails: with "Turn on the cash register" on and the cash register closed, "The drawer is closed: open a cash
+register session to record a tip in cash."; an employee who asks the assistant or the API for it, "Only whoever
+manages the tips records one to the pool.".
 Involved: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Adjust or void a tip
@@ -377,13 +380,13 @@ changes.".
 Involved: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
 ### TIP-F07 Declare the shift's cash tips
-<!-- from WORKBOOK.md sha256:87fd045bc008 -->
+<!-- from WORKBOOK.md sha256:7ce57680b626 -->
 Status: done
 Vertical: restaurant
 Actor: employee, assistant
 Screen: My tips
 Steps:
-1. Before clocking out, in **Tips → My tips** press **+** "Declare shift tips".
+1. Before clocking out, in **Tips → My tips** press "Declare shift tips".
 2. Write the cash tips you received in hand (those that did not go through the POS) and press "Declare": "Shift tips
    declared." shows.
 3. If you make a mistake, declare again in the same working day: what you declared last is what counts.
@@ -393,7 +396,8 @@ Out: what is declared in that working day (announces: `tip.declaration.added`); 
 If it fails: without a clocked working day today, "You have no clocked working day today."; with Time clock off,
 "Time clock is not on: the distribution comes from the clocked working days."; with the working day's day already
 distributed, "That day is already distributed: reopen it to add tips."; without a linked Staff record, "Your user is
-not linked to any Staff record: ask a manager to link it in Staff.", and "My tips" does not offer to declare; a negative amount or one that cannot be read is said below its field and goes as soon as it is corrected. Each warning
+not linked to any staff record: ask a manager to link it in Staff.", and "My tips" does not offer to declare; a negative
+amount or one that cannot be read is said below its field and goes as soon as it is corrected. Each warning
 shows inside the window, which stays open.
 Involved: ATTENDANCE-F01, TIP-F10, TIP-F14
 
@@ -569,7 +573,7 @@ Steps:
 In: the tips of their Staff record and what is pending to pay them (TIP-F12).
 Out: nothing; it shows. A tip of theirs recorded, adjusted or voided, a day approved or reopened, a distribution rule
 or a payout changes it by itself.
-If it fails: without a linked Staff record, "Your user is not linked to any Staff record: ask a manager to link it
+If it fails: without a linked Staff record, "Your user is not linked to any staff record: ask a manager to link it
 in Staff.". Without tips this week, "You have no tips this week yet.". The loading error, with "Retry".
 Involved: STAFF-F03, TIP-F12
 
@@ -612,12 +616,12 @@ confirming, nothing is touched.
 | The own tips of whoever asks, of today and of the week, and what was paid to them and what is owed to them | view tips | F14 | `tip.report.mine` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:d38b06cf1026 -->
+<!-- from WORKBOOK.md sha256:48336fe9d0fc -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Saves the settings | settings | F01 | `tip.settings.update` |
-| Records a tip (of a sale or into the pool) | record | F02–F05 | `tip.tip.add` |
+| Records a tip (of a sale or, whoever manages, into the pool) | record; into the pool, manage | F02–F05 | `tip.tip.add` |
 | Adjusts a tip | manage | F06 | `tip.tip.update` |
 | Voids a tip | manage | F06 | `tip.tip.void` |
 | Declares the shift's cash tips | record | F07 | `tip.declaration.add` |
@@ -661,11 +665,11 @@ confirming.
   shift says so and the declaration and the distribution with rules warn that it is not on.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:307405264216 -->
+<!-- from WORKBOOK.md sha256:0c0466c24c52 -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
 | View tips (the employee, only their own) | yes | yes | yes | yes | `tip.view_tip` |
-| Record and declare | yes | yes | yes | yes | `tip.add_tip` |
-| Adjust, void, distribution, approve, pay out and report | yes | yes | yes | no | `tip.manage` |
+| Record the tip of a sale and declare | yes | yes | yes | yes | `tip.add_tip` |
+| Record into the pool, adjust, void, distribution, approve, pay out and report | yes | yes | yes | no | `tip.manage` |
 | Settings | yes | yes | no | no | `tip.manage_settings` |

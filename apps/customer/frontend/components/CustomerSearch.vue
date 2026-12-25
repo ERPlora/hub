@@ -39,8 +39,8 @@ export function snapshotOf(card: SnapshotCard, locale: string): CustomerSnapshot
   };
 }
 
-/** The countries a sale's recipient picks from (the sale app's invoice details): Customers' own list. */
-export { countryOptions, type CountryOption };
+/** The countries a sale's recipient picks from (the sale app's invoice details), and the name of one: Customers' own list. */
+export { countryName, countryOptions, type CountryOption };
 </script>
 
 <script setup lang="ts">
@@ -58,7 +58,7 @@ export { countryOptions, type CountryOption };
 // «Remove customer» leaves the sale without one. Linking the
 // customer to the open order (F19) is the sale's: `customer.order.link` / `customer.order.customer`.
 import { InlineFeedback, missingOf, useFormRefusal, useMissingFields } from '@erplora/ui/components';
-import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
@@ -66,6 +66,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useSheetWaysOut, useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
+import { useCustomerCreate } from '../lib/useCustomerCreate';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import CustomerPicker from './CustomerPicker.vue';
 
@@ -138,7 +139,7 @@ const { canDismiss, close } = useSheetWaysOut(
   ),
   open,
 );
-const create = useCommand('customer.customer.create');
+const create = useCustomerCreate();
 /** A field's reason goes as soon as that field is corrected; a refusal of no field, as soon as anything is typed. */
 const toCreate = useMissingFields(() => missingOf({ name: quickName.value }), create.error, () => t('base.missing.fillIn'));
 const { fieldErrors: refused, refusedFields, showsError, sayItAllAgain } = useFormRefusal(useTemplateRef('quickForm'), toCreate.refusal);
@@ -152,7 +153,7 @@ function openQuickAdd(): void {
   const typed = term.value.trim();
   quickName.value = looksLikePhone(typed) ? '' : typed;
   quickPhone.value = looksLikePhone(typed) ? typed : '';
-  create.error.value = null;
+  create.start();
   toCreate.forget();
   matches.value = [];
   quickOpen.value = true;
@@ -162,7 +163,7 @@ function openQuickAdd(): void {
 async function createCard(): Promise<void> {
   creating.value = true;
   try {
-    assign(await create.run({ name: quickName.value.trim(), phone: quickPhone.value.trim(), source: 'walk_in' }));
+    assign(await create.create({ name: quickName.value.trim(), phone: quickPhone.value.trim(), source: 'walk_in' }));
     matches.value = [];
   } catch {
     // `create.error` holds it: the form paints it.

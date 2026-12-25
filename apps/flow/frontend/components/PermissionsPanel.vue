@@ -46,6 +46,7 @@ async function send(operations: string[]): Promise<void> {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       data-testid="flow-perm-error"
     >
       {{ wording(error, $t('flow.errors.action')) }}

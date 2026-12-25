@@ -5,12 +5,13 @@
 A change inside apps/<id>/ runs the tests of that app and of the apps that depend on them: the ones that require it,
 through every app in between, and the ones whose files import any of those, because tests import other apps' models and
 helpers beyond what their app requires. Outside the apps, a test module runs itself, unless another file imports it as a
-helper, and a file only some tests read (READ_BY) runs those tests. A change to any app also runs the tests outside the
-apps whose own code, or a helper of a tests folder they import, walks every app at once (EVERY_APP), the checks that
-sweep every app's operations, models, routes or files. A change to the frontend outside the apps (FRONTEND), which
-pytest only reads as files, runs the tests whose own code, or a helper of a tests folder they import, names the frontend
-(NAMES_FRONTEND). Any other change runs the whole suite, and so does a branch whose changes cannot be worked out, with a
-warning that says why. main, pre and the merge queue run the whole suite: they give no base.
+helper, and a file only some tests read (READ_BY) runs those tests. A change to any app also runs the tests that walk
+every app at once, the checks that sweep every app's operations, models, routes or files: outside the apps by their own
+code or a helper of a tests folder they import (EVERY_APP), inside them by an app's code they call. A change to the
+frontend outside the apps (FRONTEND), which pytest only reads as files, runs the tests whose own code, or a helper of a
+tests folder they import, names the frontend (NAMES_FRONTEND). Any other change runs the whole suite, and so does a
+branch whose changes cannot be worked out, with a warning that says why. main, pre and the merge queue run the whole
+suite: they give no base.
 
 The frontend jobs (lint, typecheck and the build in one, Vitest in shards) and the browser smoke run on every branch but
 one that changes only the server's own files (SERVER_ONLY), none of which the frontend reads (FRONTEND_READS); the merge
@@ -46,6 +47,8 @@ EVERY_APP = (
 )
 #: The calls that walk a folder: every app's, when the code names the apps' folder.
 WALK = frozenset({"glob", "rglob", "iterdir", "walk"})
+#: What a module's text holds when its code may walk every app: a collection's name or a walk of a folder.
+NAMES_EVERY_APP = re.compile(rf"\b(?:{'|'.join(sorted({name.rpartition('.')[2] for name in EVERY_APP} | WALK))})\b")
 #: The files outside the apps' code that only some tests read, by a pattern of their path, with the tests that read them.
 READ_BY = (
     (re.compile(r"\.file-size-allow"), ("tests/test_guardrails_size.py",)),
@@ -259,11 +262,10 @@ def parsed(source: str, filename: str) -> ast.Module:
         raise ValueError(f"{filename}: {error}") from error
 
 
-def walks_every_app(path: str, nodes: list[ast.AST], names: dict[str, str]) -> bool:
-    """Whether code reads one of the collections of every app (EVERY_APP) or walks the apps' folder."""
+def walks_every_app(path: str, nodes: list[ast.AST], names: dict[str, str], among: Iterable[str] = EVERY_APP) -> bool:
+    """Whether code reads one of ``among``, by default the collections of every app, or walks the apps' folder."""
     reached = {dotted(node, names) for node in nodes if isinstance(node, (ast.Name, ast.Attribute))} - {None}
-    return (any(name == every or name.startswith(f"{every}.") for name in reached for every in EVERY_APP)
-            or walks_the_apps_folder(nodes))
+    return not reached.isdisjoint(among) or walks_the_apps_folder(nodes)
 
 
 def names_the_frontend(path: str, nodes: list[ast.AST], names: dict[str, str]) -> bool:
@@ -348,12 +350,9 @@ def reaching_pieces(helpers: dict[str, Helper]) -> dict[str, set[str]]:
 
 
 def imports_one_of(source: str, filename: str, reaching: dict[str, set[str]]) -> bool:
-    """Whether a module imports one of the ``reaching`` pieces, or anything of a module whose module-level code
-    reaches."""
-    for sources in imported(parsed(source, filename), filename).values():
-        if any(name in reaching.get(path, ()) or MODULE_LEVEL in reaching.get(path, ()) for path, name in sources):
-            return True
-    return False
+    """Whether a module imports a ``reaching`` piece, or anything of a module whose module-level code reaches."""
+    return any(name in reaching.get(path, ()) or MODULE_LEVEL in reaching.get(path, ())
+               for sources in imported(parsed(source, filename), filename).values() for path, name in sources)
 
 
 def chosen_tests(files: tuple[tuple[str, str], ...], reach: Reach) -> set[str]:
@@ -365,10 +364,22 @@ def chosen_tests(files: tuple[tuple[str, str], ...], reach: Reach) -> set[str]:
             and (reaches(text, path, reach) or imports_one_of(text, path, reaching))}
 
 
+def app_walkers(files: tuple[tuple[str, str], ...]) -> list[str]:
+    """The apps' own functions and classes that walk every app, as Automations' catalog does, by their dotted name."""
+    return [f"{path.removesuffix('.py').removesuffix('/__init__').replace('/', '.')}.{piece}" for path, text in files
+            if "tests" not in Path(path).parts[:-1] and NAMES_EVERY_APP.search(text)
+            for piece, (hit, _) in helper_of(text, path, walks_every_app)[0].items() if hit]
+
+
 def every_app_tests(root: Path, roots: tuple[str, ...]) -> set[str]:
-    """The test modules outside the apps that walk every app at once (``walks_every_app``). The platform's code is not
-    a test's own: it walks every app for its own reasons, and nearly every test imports some of it."""
-    return chosen_tests(python_files(root, tuple(folder for folder in roots if folder != APPS)), walks_every_app)
+    """The test modules outside the apps that walk every app at once (``walks_every_app``), and inside them those whose
+    own code uses an app's own code that does (``app_walkers``), from the app it imports: their reads of every app are
+    for their app. The platform's code walks every app for its own reasons, and nearly every test imports it."""
+    walkers = app_walkers(inside := python_files(root, (APPS,)))
+    return (chosen_tests(python_files(root, tuple(folder for folder in roots if folder != APPS)), walks_every_app)
+            | {path for path, text in inside if TEST_MODULE.fullmatch(Path(path).name)
+               and any(f"{APPS}.{walker.split('.')[1]}" in text for walker in walkers)
+               and reaches(text, path, functools.partial(walks_every_app, among=walkers))})
 
 
 def frontend_tests(root: Path, roots: tuple[str, ...]) -> set[str]:

@@ -20,7 +20,7 @@ import '../operations/emails';
 
 const props = withDefaults(
   defineProps<{
-    document: DocumentLinkOut | null;
+    document: Pick<DocumentLinkOut, 'id' | 'number'> | null;
     kind?: DocumentKind;
     /** The email on the customer's card; empty without one. */
     proposed: string;

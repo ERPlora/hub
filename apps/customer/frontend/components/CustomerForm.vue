@@ -56,7 +56,6 @@ const LABELS: Record<Exclude<CustomerField, 'is_active'>, string> = {
   city: 'customer.form.city',
   postal_code: 'customer.form.postalCode',
   country: 'customer.form.country',
-  avatar: 'customer.form.avatar',
   birthday: 'customer.form.birthday',
   anniversary: 'customer.form.anniversary',
   source: 'customer.form.source',
@@ -75,17 +74,15 @@ const MAX_LENGTH: Partial<Record<CustomerField, number>> = {
   address: 255,
   city: 100,
   postal_code: 20,
-  avatar: 500,
   notes: 10000,
 };
 
 /** The native kinds of input the form uses (a subset of Ionic's `TextFieldTypes`). */
-type InputType = 'text' | 'email' | 'tel' | 'url';
+type InputType = 'text' | 'email' | 'tel';
 
 const INPUT_TYPES: Partial<Record<CustomerField, InputType>> = {
   email: 'email',
   phone: 'tel',
-  avatar: 'url',
 };
 
 type Kind = 'input' | 'select' | 'country' | 'textarea' | 'annual';

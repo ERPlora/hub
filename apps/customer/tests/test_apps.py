@@ -36,6 +36,7 @@ OPERATIONS = {
     "customer.tag.list": "customer.view",
     "customer.field.list": "customer.view",
     "customer.field_value.list": "customer.export",
+    "customer.membership.list": "customer.export",
     "customer.activity.list": "customer.view",
     "customer.purchase.list": "customer.view",
     "customer.purchase.divergences": "customer.view",
@@ -134,8 +135,9 @@ CARD_ONLY = {
     "customer.field.detail",
     "customer.order.get",
 }
-#: What only an export of the business reads: every value the cards keep in their custom fields.
-FILE_ONLY = {"customer.field_value.list"}
+#: What only an export of the business reads: every value the cards keep in their custom fields, and who is in each
+#: group and tag.
+FILE_ONLY = {"customer.field_value.list", "customer.membership.list"}
 #: The writes whose card says their data by a summary of their own (the rows of a file by their names, the custom
 #: fields by their values, the words a consent stores): a dict, since ``AI`` holds no summary.
 CARD_SUMMARY = {"customer.customer.import", "customer.customer.update", "customer.consent.grant"}

@@ -98,6 +98,7 @@ def pin_set(ctx: OperationContext, data: PinSetIn) -> dict:
     if credential is None:
         credential = Credential(username=username)
     credential.pin_hash, credential.pin_set_at = make_password(data.pin, hasher=PIN_HASHER), timezone.now()
+    credential.pin_length = len(data.pin)
     credential.save()
     record_event(ctx, events.PIN_SET, {})
     return {"set": True}

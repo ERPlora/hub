@@ -17,6 +17,7 @@ from apps.invoice.models import NAME_MAX_LENGTH, SERIES_CODE_MAX_LENGTH, Invoice
 from apps.invoice.schemas.blocks import (
     CONTACT,
     KIND,
+    MAX_ROWS,
     BlockOut,
     DocumentLineOut,
     Kind,
@@ -31,6 +32,7 @@ from apps.invoice.schemas.document_templates import ShownTemplate, StartingBlock
 from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetailsOut
 from apps.invoice.schemas.fields import (
     A_SERIES,
+    CAN_OPEN,
     DIRECTION,
     MAX_AMOUNT,
     DocumentAmountsOut,
@@ -47,9 +49,9 @@ from apps.invoice.schemas.fields import (
     _blank_to_none,
     _refused,
     _text,
-    check_tax_id,
 )
 from apps.invoice.withholding import RATES
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
 
 RATE_OR_CATEGORY = _("Enter the VAT % of the line, or its tax category.")
@@ -208,7 +210,7 @@ class ManualIssueIn(Schema):
     ] = Field(
         None,
         description="Code of the series of its year instead of its id (FACT for invoices, TICKET for tickets). "
-        "Without series, the default series of the year, else FACT.",
+        "Without series, the default one, also when its new year is not open yet, else FACT.",
     )
     issue_date: dt.date | None = Field(
         None,
@@ -235,14 +237,14 @@ ManualLines = Annotated[
     with_an_item(ManualLineIn),
     Field(
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The rows, 1 to 100, at least one an item.",
     ),
 ]
 
 
-class InvoiceCreateIn(ManualTermsIn):
+class InvoiceCreateIn(AttemptIn, ManualTermsIn):
     """A manual invoice: VAT on top of each price, closed once per rate."""
 
     customer_contact: _text(NAME_MAX_LENGTH) = Field("", description=CONTACT, json_schema_extra=IN_OWN_WORDS)
@@ -268,17 +270,8 @@ class FromSaleIn(SaleRefIn, RecipientFieldsIn):
         """``(field, message)`` of the recipient's tax ID that does not check; ``None`` when it does."""
         return self._tax_id_refusal
 
-    @model_validator(mode="after")
-    def _valid_tax_id(self):
-        try:
-            self.customer_tax_id = check_tax_id(
-                self.customer_tax_id,
-                country=self.customer_country,
-                id_type=self.customer_id_type,
-            )
-        except ValueError as refusal:
-            self._tax_id_refusal = (refusal.field, str(refusal))
-        return self
+    def _tax_id_refused(self, field: str, message: str) -> None:
+        self._tax_id_refusal = (field, message)
 
 
 class SubstituteIn(InvoiceRefIn, RecipientIn):
@@ -329,6 +322,7 @@ class InvoiceLinkOut(Schema):
     status: str
     issue_date: dt.date
     total_amount: int = Field(json_schema_extra={"money": True})
+    can_open: bool = Field(description=CAN_OPEN)
 
 
 class InvoiceRowOut(DocumentAmountsOut):
@@ -348,6 +342,10 @@ class InvoiceRowOut(DocumentAmountsOut):
     rectifies_number: str
     substituted: bool = Field(description="A ticket replaced by a full invoice (F3).")
     overdue: bool = Field(description="Issued and not paid, and its due date has passed.")
+    shown_status: Literal[*Invoice.Status.values, "overdue"] = Field(
+        description="Its status as the list shows it: overdue when it is, else status.",
+        json_schema_extra={"choices_of": "invoice_shown_status"},
+    )
     can_mark_paid: bool
     can_rectify: bool
     can_substitute: bool

@@ -109,7 +109,7 @@ describe('CustomerForm: «Add» (F01)', () => {
     expect(s.wrapper.find('[data-testid="customer-form-active"]').exists()).toBe(false);
   });
 
-  it('«More details» opens address, city, postal code, country, photo, dates, source, stage, channel and notes', async () => {
+  it('«More details» opens address, city, postal code, country, dates, source, stage, channel and notes', async () => {
     const s = await setup();
     const more = s.wrapper.get('[data-testid="customer-form-more"]');
     (more.element as HTMLDetailsElement).open = true;
@@ -124,7 +124,6 @@ describe('CustomerForm: «Add» (F01)', () => {
       'city',
       'postal_code',
       'country',
-      'avatar',
       'birthday',
       'anniversary',
       'source',
@@ -257,7 +256,7 @@ describe('CustomerForm: «Edit» (F04)', () => {
   it('shows every field at once, then the custom fields, then «Active»', async () => {
     const s = await setup({ mode: 'edit', customFields: FIELDS });
     expect(s.wrapper.find('details').exists()).toBe(false);
-    expect(s.shownFields().slice(0, 16)).toEqual([
+    expect(s.shownFields().slice(0, 15)).toEqual([
       'name',
       'phone',
       'email',
@@ -267,7 +266,6 @@ describe('CustomerForm: «Edit» (F04)', () => {
       'city',
       'postal_code',
       'country',
-      'avatar',
       'birthday',
       'anniversary',
       'source',

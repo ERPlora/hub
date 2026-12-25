@@ -13,12 +13,14 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { ActivityRow } from '../operations/activity';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ customerId: string; canAddNote: boolean }>();
 
 const STEP = 50;
 
 const { t, te, locale } = useCustomerI18n();
+const zone = useBusinessZone();
 const money = useBusinessMoney();
 
 // «Show more» grows what is shown by 50; the server is asked in windows of ≤ 100 (`useLiveList`).
@@ -52,7 +54,7 @@ function who(row: ActivityRow): string {
 }
 
 function when(row: ActivityRow): string {
-  return `${formatDateTime(row.created_at, locale.value)} · ${who(row)}`;
+  return `${formatDateTime(row.created_at, locale.value, { timeZone: zone.value })} · ${who(row)}`;
 }
 
 // ── Add note ────────────────────────────────────────────────────────────────────────────────────

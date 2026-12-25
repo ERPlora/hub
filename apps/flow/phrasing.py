@@ -7,16 +7,18 @@ import dataclasses
 import datetime as dt
 import functools
 import json
+import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
 from babel.dates import format_time
+from babel.numbers import format_decimal
 from django.apps import apps
 from django.utils import translation
 from live.operations import Operation, registry
 
-from apps.flow.document import TEMPLATE_RE, is_path, literal_origin
+from apps.flow.document import TEMPLATE_RE, is_path, literal_origin, number
 from base import assistant as hub_assistant
 from base.business import babel_locale
 
@@ -191,19 +193,34 @@ def path_label(path: str, p: Phrasing) -> str:
     return f"{index + 1}. {what} › {own or ' › '.join(field_label(part, p, step.get('operation', '')) for part in rest[1:])}"
 
 
+#: A figure with decimals an app brings, or a person typed, as text; one with a leading zero before its digits is a code.
+_DECIMAL_TEXT = re.compile(r"-?(?:0|[1-9]\d*)[.,]\d+")
+
+
+def figure_text(value: Any, language: str) -> str:
+    """``value`` as the screens write it (``figureText``): a figure in the decimal mark of ``language``, ungrouped and
+    without the zeros it does not need («9.750» is «9,75»); any other text as it is."""
+    if isinstance(value, str) and not _DECIMAL_TEXT.fullmatch(value):
+        return value
+    figure = number(value)
+    if figure is None:
+        return str(value)
+    return format_decimal(figure, locale=babel_locale(language), decimal_quantization=False, group_separator=False)
+
+
 def _value_text(value: Any, p: Phrasing) -> str:
     if value is True or value is False:
         return p.words["steps"]["yes" if value else "no"]
     if isinstance(value, list):
-        return ", ".join(_value_text(item, p) for item in value)
+        texts = [_value_text(item, p) for item in value]
+        return ("; " if any("," in text for text in texts) else ", ").join(texts)
     if value is None:
         return "—"
     if value == "":
         return p.words["steps"]["empty"]
-    if isinstance(value, float) and value.is_integer():
-        # The screens have one kind of number: 10000.0 is said «10000».
-        return str(int(value))
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":")) if isinstance(value, dict) else str(value)
+    if isinstance(value, dict):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return figure_text(value, p.language)
 
 
 #: The comparisons whose value is one of the list of its datum: equal, not equal or one of them.
@@ -228,6 +245,9 @@ def describe_clause(path: str, op: str, value: Any, p: Phrasing) -> str:
         return listed.get(item) or (_fill(p.words["steps"]["notInList"], value=item) if op in _FROM_A_LIST else item)
 
     shown = [named(item) for item in value] if isinstance(value, list) else named(value)
+    if op == "contains" and isinstance(shown, str | int | float) and not isinstance(shown, bool) and shown != "":
+        # It looks for the text as it is written.
+        return f"{what} {operator} {shown}"
     return f"{what} {operator} {_value_text(shown, p)}"
 
 

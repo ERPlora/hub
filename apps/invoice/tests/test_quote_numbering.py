@@ -61,12 +61,15 @@ def test_each_year_starts_at_one_with_the_last_prefix_and_format(today):
         ({"format": "{prefix}-{seq}"}, "format"),
         ({"format": "{prefix}-{year}"}, "format"),
         ({"prefix": "PRÉ"}, "prefix"),
+        ({"prefix": "D'O"}, "prefix"),
+        ({"format": "{prefix}<{year}>-{seq}"}, "format"),
     ],
 )
 def test_a_format_or_a_prefix_the_series_refuse_is_refused(data, field):
-    with pytest.raises(ValidationError) as refused:
-        set_numbering(**data)
-    assert fields(refused.value) == {field}
+    for change in (set_numbering, preview):
+        with pytest.raises(ValidationError) as refused:
+            change(**data)
+        assert fields(refused.value) == {field}
 
 
 def test_numbers_that_would_not_fit_are_refused_under_what_was_changed():
@@ -94,3 +97,42 @@ def test_only_who_keeps_the_series_changes_it(role):
 
 def test_whoever_makes_quotes_reads_it(today):
     assert numbering(ctx_for("hub_employee")).next_number == f"PRE-{today.year}-000001"
+
+
+def preview(ctx=None, **typed):
+    """The next number «Quote numbering» says with the prefix and the format typed in it."""
+    return run("invoice.quote_numbering.preview", {"prefix": "PRE", **typed}, ctx)
+
+
+def test_the_next_number_follows_the_prefix_and_the_format_typed_without_saving_them(today):
+    assert preview(prefix="OF").next_number == f"OF-{today.year}-000001"
+    make_quote()
+    shown = preview(prefix="OF", format="{prefix}/{year}/{seq:03d}")
+    assert (shown.year, shown.prefix, shown.format, shown.next_number) == (
+        today.year,
+        "OF",
+        "{prefix}/{year}/{seq:03d}",
+        f"OF/{today.year}/002",
+    )
+    assert numbering().next_number == f"PRE-{today.year}-000002"
+    assert make_quote().number == f"PRE-{today.year}-000002"
+
+
+@pytest.mark.parametrize(
+    ("typed", "field"),
+    [
+        ({"prefix": ""}, "prefix"),
+        ({"prefix": "PRÉ"}, "prefix"),
+        ({"format": "{prefix}-{seq}"}, "format"),
+    ],
+)
+def test_what_the_numbering_would_refuse_gives_no_number(typed, field):
+    with pytest.raises(ValidationError) as refused:
+        preview(**typed)
+    assert fields(refused.value) == {field}
+
+
+@pytest.mark.parametrize("role", ["hub_employee", "hub_accountant"])
+def test_only_whoever_keeps_the_series_reads_what_a_change_would_give(role):
+    with pytest.raises(PermissionDenied):
+        preview(ctx_for(role), prefix="OF")

@@ -14,7 +14,7 @@ from live.outbox import record_event
 
 from apps.task import events
 from apps.task.models import Project, Task, TaskCounter
-from apps.task.queries.reads import TASK_NOT_FOUND, Caller, business_today, resolve_task
+from apps.task.queries.reads import CHANGE_ALL, TASK_NOT_FOUND, Caller, business_today, resolve_task
 from apps.task.queries.tasks import load_task
 from apps.task.schemas import AssignIn, DeletedOut, SetStatusIn, TaskIn, TaskOut, TaskPatchIn, TaskRefIn
 from apps.task.services.writes import _changeable, _field_refusal, _hold, _locked, _member, _project, lock_tasks
@@ -131,6 +131,7 @@ def create_task(ctx: OperationContext, data: TaskIn) -> dict:
         "description": "Change a task's title, description, priority, due date, project or tags; only the "
         "fields sent change (null clears the due date or the project).",
         "risk": "normal",
+        "yes_permission": CHANGE_ALL,
         "check": ("task.task.detail", "task.task.new_project"),
         "asks": {
             "en": (
@@ -183,6 +184,7 @@ def update_task(ctx: OperationContext, data: TaskPatchIn) -> dict:
         "description": "Change a task's status: todo, in_progress (start it), blocked, done or cancelled. "
         "Done stamps the completion date and leaving done clears it.",
         "risk": "normal",
+        "yes_permission": CHANGE_ALL,
         "check": "task.task.detail",
         "asks": {
             "en": (
@@ -216,6 +218,7 @@ def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
         "description": "Mark an open task as done («complete the task clean the store room»). A task "
         "already done or cancelled is left as it was.",
         "risk": "normal",
+        "yes_permission": CHANGE_ALL,
         "check": "task.task.detail",
         "asks": {
             "en": (
@@ -250,6 +253,7 @@ def complete_task(ctx: OperationContext, data: TaskRefIn) -> dict:
         "description": "Assign a task to a person of the team (by id or name, or to the caller with "
         "to_me), or unassign it when no person is given.",
         "risk": "normal",
+        "yes_permission": CHANGE_ALL,
         "check": ("task.task.detail", "task.task.member"),
         "asks": {
             "en": (

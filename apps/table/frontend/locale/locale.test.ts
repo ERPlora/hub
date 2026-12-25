@@ -41,7 +41,6 @@ describe('table catalogues (en source + es)', () => {
       ['table.floor.hint', 'Drag to position · tap a table to edit or delete it. Changes are saved instantly.', 'Arrastra para colocar · toca una mesa para editarla o borrarla. Los cambios se guardan al momento.'],
       ['table.floor.emptyZones', 'Create a zone to start placing tables.', 'Crea una zona para empezar a colocar mesas.'],
       ['table.floor.emptyTables', 'No tables in this zone. Tap “Add table”.', 'Sin mesas en esta zona. Pulsa «Añadir mesa».'],
-      ['table.floor.taken', 'Another device has just taken that table. The floor plan has been refreshed.', 'Otro dispositivo acaba de ocupar esa mesa. Se ha actualizado el plano.'],
       ['table.add.numberPlaceholder', 'Auto-numbered', 'Se numera sola'],
       ['table.form.titleEdit', 'Edit table', 'Editar mesa'],
       ['table.form.name', 'Name (optional)', 'Nombre (opcional)'],

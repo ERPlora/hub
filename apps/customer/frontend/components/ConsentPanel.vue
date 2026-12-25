@@ -15,6 +15,7 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { ConsentStateRow } from '../operations/consent';
 import type { ConsentChannel } from '../operations/fields';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
   customerId: string;
@@ -30,6 +31,7 @@ const ALWAYS: ConsentChannel[] = ['email', 'whatsapp', 'sms'];
 const PURPOSE = 'marketing';
 
 const { t, locale } = useCustomerI18n();
+const zone = useBusinessZone();
 
 /** The marketing decisions, one per channel (a permission for health data has none, CUSTOMER-F32). */
 const marketing = computed(() =>
@@ -80,7 +82,7 @@ async function takeBack(channel: ConsentChannel): Promise<void> {
 const stateLabel = (row: ConsentStateRow | undefined): string =>
   row ? t(row.state === 'granted' ? 'customer.consent.granted' : 'customer.consent.withdrawn') : t('customer.consent.neverAsked');
 const when = (occurredAt: string, extra: string | null): string =>
-  [formatDateTime(occurredAt, locale.value), extra].filter(Boolean).join(' · ');
+  [formatDateTime(occurredAt, locale.value, { timeZone: zone.value }), extra].filter(Boolean).join(' · ');
 </script>
 
 <template>
@@ -92,6 +94,7 @@ const when = (occurredAt: string, extra: string | null): string =>
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       data-testid="customer-consent-error"
     >
       {{ failure }}
@@ -188,13 +191,13 @@ const when = (occurredAt: string, extra: string | null): string =>
         </div>
         <div
           v-if="fact.notice_text"
-          class="customer-consent__text"
+          class="customer-consent__text written-lines"
         >
           {{ fact.notice_text }}
         </div>
         <div
           v-if="fact.reason"
-          class="customer-consent__text"
+          class="customer-consent__text written-lines"
         >
           {{ fact.reason }}
         </div>

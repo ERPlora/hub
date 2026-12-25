@@ -33,6 +33,7 @@ QUERIES = {
     "staff.member.list",
     "staff.member.detail",
     "staff.member.find",
+    "staff.member.leaving",
     "staff.member.holder",
     "staff.member.mine",
     "staff.member.current",
@@ -220,11 +221,13 @@ def test_the_operations_of_the_app():
     assert {name for name, op in operations.items() if op.kind == "command"} == COMMANDS
 
 
-#: The reads that are no assistant tool: the checks of a record's person, role and account, of the person a schedule
-#: or a time off is for and of the request an approval, a rejection or a cancel takes, before its card; what names a
-#: role and a time-off request on the card of a write, and the till's own record (the assistant has staff.member.mine).
+#: The reads that are no assistant tool: the checks of a record's person, role and account, of the person who leaves
+#: and their last day, of the person a schedule or a time off is for and of the request an approval, a rejection or a
+#: cancel takes, before its card; what names a role and a time-off request on the card of a write, and the till's own
+#: record (the assistant has staff.member.mine).
 INTERNAL_READS = {
-    "staff.role.resolve", "staff.role.find", "staff.account.check", "staff.member.find", "staff.member.holder",
+    "staff.role.resolve", "staff.role.find", "staff.account.check", "staff.member.find", "staff.member.leaving",
+    "staff.member.holder",
     "staff.role.detail", "staff.time_off.get", "staff.time_off.approvable", "staff.time_off.rejectable",
     "staff.time_off.cancellable", "staff.member.current",
 }

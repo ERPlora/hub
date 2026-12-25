@@ -19,8 +19,10 @@ from django.utils import timezone, translation
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 
 from apps.sale.models.orders import Order
+from apps.staff.models import Member
 from apps.table.models import Hold, SessionMove, Table, TableSession
 from base.models import Hub
+from base.services.sessions import ensure_hub_user
 
 from .conftest import (
     HUB_DB,
@@ -43,6 +45,17 @@ pytestmark = HUB_DB
 
 def status(table) -> str:
     return run("table.table.get", {"id": str(table.id)}).status
+
+
+TAKEN = "Occupied: another check is at this table."
+BLOCKED = "Table out of service: it cannot be seated until it is unblocked."
+NOT_IN_USE = "That table is no longer in use: it is turned off, or its zone is."
+
+
+def refusal_of(work) -> tuple[str, str]:
+    with pytest.raises(Conflict) as refused:
+        work()
+    return refused.value.code, str(refused.value.message)
 
 
 def seat(table, **more):
@@ -124,18 +137,47 @@ def test_a_waiter_seats_and_the_waiter_is_who_seats(make_user):
     assert (session.waiter_id, session.waiter_name) == (str(luis.pk), "Luis Pérez")
 
 
+def test_a_waiter_whose_only_name_is_their_staff_record_is_named_by_it(make_user):
+    # erplora.com names an account without a name by its address; the business named her in Staff.
+    irene = make_user("irene", role="hub_owner")
+    irene.first_name = irene.email = "irene+qa@example.com"
+    irene.save()
+    Member.objects.create(first_name="Irene", last_name="Propietaria", user=ensure_hub_user(irene))
+    make_table("4")
+    session = run("table.session.open", {"table": "4"}, ctx_for(MANAGER, actor=irene))
+    assert session.waiter_name == "Irene Propietaria"
+
+
 def test_a_taken_blocked_or_inactive_table_is_not_seated(room):
     taken = make_table("1", zone=room)
     seat(taken)
     blocked = make_table("2", zone=room, blocked=True)
     idle = make_table("3", zone=room, is_active=False)
     closed_zone = make_table("4", zone=make_zone("Terrace", is_active=False))
-    for table in (taken, blocked, idle, closed_zone):
-        with pytest.raises(Conflict) as refused:
-            seat(table)
-        assert refused.value.code == "table.table_not_available", table.number
+    for table, reason in ((taken, TAKEN), (blocked, BLOCKED), (idle, NOT_IN_USE), (closed_zone, NOT_IN_USE)):
+        assert refusal_of(lambda table=table: seat(table)) == ("table.table_not_available", reason)
     assert TableSession.objects.count() == 1
     assert Order.objects.count() == 1
+
+
+def test_a_taken_table_blocked_during_its_meal_is_refused_as_taken(room):
+    table = make_table("1", zone=room)
+    seat(table)
+    run("table.table.update", {"id": str(table.id), "blocked": True})
+    assert refusal_of(lambda: seat(table)) == ("table.table_not_available", TAKEN)
+
+
+@pytest.mark.parametrize(
+    ("state", "reason"), [({"blocked": True}, BLOCKED), ({"is_active": False}, NOT_IN_USE)]
+)
+def test_moving_or_restoring_a_check_to_a_table_that_cannot_be_seated_says_why(room, state, reason):
+    make_table("6", zone=room, **state)
+    session = seat(make_table("4", zone=room))
+    move = {"table": "4", "to_table": "6"}
+    assert refusal_of(lambda: run("table.session.transfer", move)) == ("table.table_not_available", reason)
+    run("table.session.park", {"id": str(session.id)})
+    again = {"id": str(session.id), "table": "6"}
+    assert refusal_of(lambda: run("table.session.restore", again)) == ("table.table_not_available", reason)
 
 
 def test_a_table_whose_check_sales_ended_is_seated_again(room):

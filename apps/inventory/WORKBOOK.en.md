@@ -30,7 +30,7 @@ Sales are not made here: the stock goes down only when Sales takes the payment. 
 required to sell**: without it, the till charges services and open-price lines.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:41a3e7d18dfb -->
+<!-- from WORKBOOK.md sha256:d515fe2b2469 -->
 
 ERPlora does not invent flows: it adopts the ones the market has already proven. From the restaurant
 reference it adopts the menu by categories, stock control per item and the count with a reason
@@ -55,7 +55,7 @@ but not the quantity left on the till, which does not exist here. Also:
   [Shopify](https://community.shopify.com/t/some-products-only-visible-when-customising-collection-page-not-front-end/373545)).
 
 - **Stock control per item, with a business default**: Square "Track stock", Odoo "Track
-  Inventory", Business Central, Shopify "Track quantity", WooCommerce "Manage stock?".
+  Inventory", Business Central, Shopify "Track quantity", WooCommerce "Manage stock".
 - **Import with column mapping, a rehearsal and a report before creating anything**: Odoo's "Test
   import", the mapping with required columns of WooCommerce and Lightspeed, and Shopify's summary.
 - **Deleting a category unlinks its items; it neither deletes them nor prevents it**: Shopify,
@@ -375,7 +375,7 @@ same, in the browser too (hub#1023).
 All the flows are common to both verticals (restaurant and hair salon).
 
 ### INVENTORY-F01 Create a product
-<!-- from WORKBOOK.md sha256:a120c1bca011 -->
+<!-- from WORKBOOK.md sha256:d81ff4eef02d -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -421,10 +421,10 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, "Sav
 "There are no tax categories yet. Create them in Taxes: a product cannot be sold until it is known how
 it is taxed.". An unreadable amount: "This is not an amount. Type a figure, for example 12.50." or
 "This amount can be read in two ways…"; a negative one: "This amount cannot be negative.". A quantity that does not fit the unit: "The quantity does not
-respect the step allowed for this unit". A SKU another live product already has: "That SKU already
+respect the step allowed for this unit: use multiples of …". A SKU another live product already has: "That SKU already
 exists in the catalog"; a repeated EAN-13: "Another product of the catalog already has that EAN-13". A
 tax category that is no longer in Taxes is refused, also if it arrives through the assistant or the
-API. Every refusal shows inside the panel and nothing is saved. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. Only whoever sees the costs writes the cost: a
+API. Every refusal shows inside the panel and nothing is saved. If, on pressing "Save", the first marked field is out of view (the panel scrolled down to its end), the panel scrolls up to it, also when the panel marks it itself without sending anything (a negative price). A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. Only whoever sees the costs writes the cost: a
 creation with a cost by someone who does not see them, through the assistant or the API, is refused as an
 operation they may not run and nothing is saved; without a cost, the product is created with cost 0.
 Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F31, BASE-F35, BASE-F119, BASE-F114 (the ERPlora staff bring back from a separate copy
@@ -600,7 +600,7 @@ A product without a category is sold all the same: it shows under "All".
 Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Import products from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:e68c3b862cbb -->
+<!-- from WORKBOOK.md sha256:c548beff2465 -->
 Status: done
 Actor: administrator, manager
 Screen: Import products
@@ -626,7 +626,8 @@ Steps:
 7. When it ends, "Import result": "Rows", "Created", "Skipped (already existed)", "Failed", a line per
    failure and "Copy report".
 In: the file; the tax categories, their names (the translated ones too) and the learnt texts, from
-Taxes; the units.
+Taxes; the units, by their code (`kg`) or by the name the app shows in Spanish or English, with or without accents
+("Kilogram (kg)").
 Out: an active "Physical" product per ready row, which follows the business's stock control and carries
 no till categories; Inventory tells of each new product. Through the assistant or the API, a row can also say that it
 is a "Service" and which quantity and unit its price refers to (INVENTORY-F26). The stock each row brings stays in
@@ -731,7 +732,7 @@ the report says why. What was loaded can be undone whole (BASE-F34).
 Involved: BASE-F29, BASE-F31, BASE-F32, BASE-F34, BASE-F38, INVENTORY-F05, INVENTORY-F09, INVENTORY-F33
 
 ### INVENTORY-F13 Receive goods
-<!-- from WORKBOOK.md sha256:74cfaf78beab -->
+<!-- from WORKBOOK.md sha256:794aea82c3df -->
 Status: done
 Actor: administrator, manager
 Screen: Goods receipt
@@ -753,7 +754,7 @@ cost keeps it as typed, without inventing decimals for it or judging it: "¥1500
 cannot be read, the window says so ("The business's currency could not be read", with the reason) and
 offers "Retry", which asks for it again; as soon as it arrives, "Record receipt" lights up. The
 count and the write-off read no amounts: they do not wait for it. "The quantity does not respect the step allowed
-for this unit", an unreadable cost ("This is not an amount…") or the reason of any other refusal show
+for this unit: use multiples of …", an unreadable cost ("This is not an amount…") or the reason of any other refusal show
 inside the window. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. A service is not received: it has no button, and through the assistant or the API it
 is refused with "A service has no stock.". A goods receipt with a line without a product, with a product
 that does not exist or with a zero quantity is refused whole, saying which line fails: none goes in. Only
@@ -762,7 +763,7 @@ as an operation they may not run, and without a cost it is recorded and the prod
 Involved: BASE-F119
 
 ### INVENTORY-F14 Count a product's stock
-<!-- from WORKBOOK.md sha256:73e794537341 -->
+<!-- from WORKBOOK.md sha256:4e95490da728 -->
 Status: done
 Actor: administrator, manager
 Screen: Stock count
@@ -779,8 +780,9 @@ is no difference, nothing is recorded). Inventory tells that the stock changed. 
 item has no stock control. If it crosses the threshold of an item with control, in either direction, it
 tells of the crossing (INVENTORY-F18).
 If it fails: without the counted stock or the reason, "Apply count" marks the missing field ("Fill in this field.")
-and records nothing. A negative quantity or one that does not fit the unit: "The
-quantity does not respect the step allowed for this unit". A reason shorter than 3 characters: "Ensure
+and records nothing. A negative quantity: "This is not a quantity. Type a figure with up to three
+decimals, for example 2.5."; one that does not fit the unit: "The quantity does not respect the step allowed for
+this unit: use multiples of …". A reason shorter than 3 characters: "Ensure
 this value has at least 3 characters.". A service is not counted: it has no button, and through the
 assistant or the API it is refused with "A service has no stock.". Everything shows inside the window,
 also the reason of any other refusal. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
@@ -1061,7 +1063,7 @@ barcode: use letters without accents, digits and signs.". Any other refusal show
 Involved: PRINTING-F04, PRINTING-F12
 
 ### INVENTORY-F26 Sell by weight or by measure: units and step
-<!-- from WORKBOOK.md sha256:ba047a9ef1af -->
+<!-- from WORKBOOK.md sha256:6a5f05b19d16 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -1084,8 +1086,8 @@ line; the price is per 1 of the unit. Through the
 assistant or the API, the price can refer to another quantity (per 100 g, or per kilo with the stock in
 grams). A backup or a template of "Data and backups" (BASE-F35) keeps which quantity and unit it refers to, and the
 product that comes in when it is loaded (BASE-F31) is charged at the same price.
-If it fails: "The quantity does not respect the step allowed for this unit" on screen; "The quantity
-does not respect the step allowed for this unit: use multiples of …" through the assistant or the API.
+If it fails: "The quantity does not respect the step allowed for this unit: use multiples of …", the same on
+screen, through the assistant and through the API.
 The unit of a product with stock is not changed. A quantity that can be read in two ways, such as "1,250", says both
 under its field ("This figure can be read in two ways…") and is not saved until it is clear. A weight per box of zero or with more than three decimals shows
 under its field and is not saved.
@@ -1240,13 +1242,14 @@ could not be saved. Try again.".
 Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F04, INVENTORY-F32, BASE-F40
 
 ### INVENTORY-F32 The photo on the till's tile
-<!-- from WORKBOOK.md sha256:35557eff5edf -->
+<!-- from WORKBOOK.md sha256:fe9e61be4804 -->
 Status: done
 Actor: employee, cashier
 Screen: Sales: Sell; Products; Product card
 Steps:
 1. On the till (Sales), each item's tile shows its photo above the name, the unit and the price; what is
-   sold out shows in grey with "Sold out", also with a photo. The till's search shows the same tiles.
+   sold out shows in grey with "Sold out", also with a photo. The till's search is a list without
+   photos: each item's name, SKU (or "Sold out", or why it cannot be sold) and price.
 2. An item without a photo, or whose photo cannot load, shows its initials over its colour, as until now:
    never a gap or a broken image.
 3. The menus' tiles (Menus) follow the same rule: their photo if they have one and, if not, their
@@ -1415,7 +1418,7 @@ Inventory announces it once (`inventory.category.reordered`), and the open scree
 category still goes in last (INVENTORY-F06), and those that come with an import (INVENTORY-F10) or with the sector's
 template (INVENTORY-F12) go in as now and are ordered here afterwards; the products and their order do not change.
 If it fails: if someone creates or deletes a category while the window was open, nothing is saved and the window says
-"The categories changed while you were ordering them: check the order and save again." with the current list. Any
+"The categories changed while you were ordering them: review the order and save again." with the current list. Any
 other refusal shows inside the window with its reason, and the moved order stays to save it again. Whoever cannot
 change categories does not see the button, and the action refuses them through the assistant and the API too.
 Involved: INVENTORY-F06, INVENTORY-F08, INVENTORY-F10, INVENTORY-F12, SALE-F01

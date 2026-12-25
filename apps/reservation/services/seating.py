@@ -4,7 +4,6 @@ in Sales.
 
 from uuid import UUID
 
-from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
@@ -19,7 +18,7 @@ from apps.reservation.services.other_apps import call_app
 from apps.reservation.services.writes import S
 from apps.table.models import Hold, SessionMove, Table, TableSession
 from apps.table.queries import floor
-from apps.table.queries.tables import seatable
+from apps.table.queries.tables import seat_refusal
 
 TABLE_NOT_FREE = _(
     "Table %(table)s is taken right now: free it, or move the reservation to another table before seating it."
@@ -96,7 +95,7 @@ def seat_at_table(ctx: OperationContext, reservation: Reservation) -> UUID:
     table = Table.objects.select_related("zone").get(pk=reservation.table_id)
     if not in_service(table):
         raise refuse(engine.Refusal("table_unavailable", {"table": floor.table_label(table)}))
-    if not seatable(table, timezone.now()):
+    if seat_refusal(table) is not None:
         text = str(TABLE_NOT_FREE) % {"table": floor.table_label(table)}
         raise Conflict(text, code="reservation.table_not_free")
     seat = {

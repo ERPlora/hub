@@ -1,9 +1,11 @@
 """What a booking is made of: its services, who may do them and the lines it freezes."""
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
+from uuid import UUID
 
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
 from live.errors import Conflict, NotFound
 
 from apps.appointment.schemas.references import ServiceRefIn
@@ -12,6 +14,7 @@ from apps.service.queries import catalog
 from apps.staff.models import Member
 
 from .lanes import takes_bookings
+from .reads import appointments
 
 #: How many professionals the free times of «anybody who does it» look at.
 MAX_PROFESSIONALS = 30
@@ -21,13 +24,22 @@ STAFF_NOT_BOOKABLE = _("%(name)s cannot take appointments: inactive or not booka
 STAFF_NOT_ELIGIBLE = _("%(name)s does not perform “%(service)s”.")
 
 
-def resolve_services(refs: list[ServiceRefIn]) -> list[Service]:
+def resolve_services(refs: list[ServiceRefIn], kept: Collection[UUID] = ()) -> list[Service]:
     """The services named, in order: each offered and bookable (``bookable_service``)."""
-    return [bookable_service(ref) for ref in refs]
+    return [bookable_service(ref, kept) for ref in refs]
 
 
-def bookable_service(ref: ServiceRefIn) -> Service:
-    """The service named by its id or its name, offered and bookable (409 ``appointment.service_not_bookable``)."""
+def kept_services(ctx: OperationContext, appointment_id: UUID | None) -> set[UUID]:
+    """The services an appointment being moved already has: it keeps them even once archived."""
+    if appointment_id is None:
+        return set()
+    ids = appointments(ctx).filter(pk=appointment_id).values_list("lines__service_id", flat=True)
+    return {service_id for service_id in ids if service_id is not None}
+
+
+def bookable_service(ref: ServiceRefIn, kept: Collection[UUID] = ()) -> Service:
+    """The service named by its id or its name, offered and bookable (409 ``appointment.service_not_bookable``),
+    unless it is one of ``kept``."""
     try:
         service = catalog.find_service(ref.service_id, ref.service)
     except NotFound:
@@ -35,7 +47,7 @@ def bookable_service(ref: ServiceRefIn) -> Service:
             raise
         # Named, it may be an archived one: say so, not «does not exist».
         service = catalog.find_service(None, ref.service, archived=True)
-    if not (service.is_active and service.is_bookable):
+    if service.id not in kept and not (service.is_active and service.is_bookable):
         raise Conflict(
             str(SERVICE_NOT_BOOKABLE) % {"name": service.name},
             code="appointment.service_not_bookable",

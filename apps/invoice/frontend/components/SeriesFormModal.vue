@@ -5,8 +5,8 @@
 // hints of the old screen.
 // Editing, code, type and year are locked, and once the series has numbered a document so are prefix, format
 // and next number (it says why: the number is part of the VeriFactu chain); «Next number» is the one the
-// server will hand out. Saving runs `invoice.series.create`, or `invoice.series.update` with only what
-// changed, says so and closes; the table catches up by itself. A refusal stays in the window, under its
+// server would hand out with what is typed. Saving runs `invoice.series.create`, or `invoice.series.update` with
+// only what changed, says so and closes; the table catches up by itself. A refusal stays in the window, under its
 // field when it is one until that field is corrected (FormModal's `fieldErrors`, hub#461); each field carries the
 // command's name of its datum, so the window tells the corrected one even when another says the same words (hub#888).
 import { DecimalInput, FormModal, InlineFeedback, missingOf, serverWhole } from '@erplora/ui/components';
@@ -23,6 +23,7 @@ import { refusal } from '../lib/refusal';
 import type { InvoiceType } from '../operations/fields';
 import type { SeriesOut, SeriesUpdateIn } from '../operations/series';
 import NumberFormatField from './NumberFormatField.vue';
+import SeriesNextNumber from './SeriesNextNumber.vue';
 
 const props = defineProps<{
   /** The series to edit; none = a new one. */
@@ -184,6 +185,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :maxlength="20"
           :disabled="editing"
           :value="form.code"
+          :helper-text="editing ? undefined : $t('invoice.series.form.codeHint')"
           :error-text="fieldErrors.code"
           :class="invalid(fieldErrors.code)"
           @ion-input="set('code', String($event.detail.value ?? ''))"
@@ -243,6 +245,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :maxlength="20"
           :disabled="locked"
           :value="form.prefix"
+          :helper-text="$t('invoice.series.form.prefixHint')"
           :error-text="fieldErrors.prefix"
           :class="invalid(fieldErrors.prefix)"
           @ion-input="set('prefix', String($event.detail.value ?? ''))"
@@ -267,16 +270,6 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :error-text="fieldErrors.next_number"
           @update:model-value="set('nextNumber', $event)"
         />
-        <p
-          v-if="!editing"
-          class="invoice-series-form__hint"
-          data-testid="invoice-series-code-hint"
-        >
-          {{ $t('invoice.series.form.codeHint') }}
-        </p>
-        <p class="invoice-series-form__hint">
-          {{ $t('invoice.series.form.prefixHint') }}
-        </p>
         <InlineFeedback
           v-if="locked"
           tone="warning"
@@ -285,13 +278,14 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
         >
           {{ $t('invoice.series.form.lockedHint') }}
         </InlineFeedback>
-        <p
+        <SeriesNextNumber
           v-if="series"
           class="invoice-series-form__hint"
-          data-testid="invoice-series-preview"
-        >
-          {{ $t('invoice.series.form.preview') }}: <strong>{{ series.next_number }}</strong>
-        </p>
+          :series="series"
+          :prefix="form.prefix"
+          :format="form.format"
+          :next-number="form.nextNumber"
+        />
         <ion-item lines="none">
           <ion-toggle
             data-testid="invoice-series-active"

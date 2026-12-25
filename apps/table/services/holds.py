@@ -14,6 +14,7 @@ from apps.table import events
 from apps.table.models import Hold, Table
 from apps.table.queries.holds import HOLD_NOT_FOUND, SYSTEM, held, hold_row
 from apps.table.queries.lookups import find_table
+from apps.table.queries.tables import TABLE_NOT_IN_USE, in_use
 from apps.table.schemas.fields import NoIn
 from apps.table.schemas.holds import (
     CustomerErasedIn,
@@ -25,22 +26,11 @@ from apps.table.schemas.holds import (
     ReservationStatusIn,
     ReservationUpdatedIn,
 )
-from apps.table.services.writes import TABLE_NOT_AVAILABLE, _stamp
+from apps.table.services.writes import _stamp
 from base.business import business_zone
 
 #: How long a reservation holds its table when it does not say.
 DEFAULT_RESERVATION_MINUTES = 120
-
-
-def _in_service(table: Table) -> bool:
-    return (
-        table.is_active
-        and not table.is_deleted
-        and (
-            table.zone_id is None
-            or (table.zone.is_active and not table.zone.is_deleted)
-        )
-    )
 
 
 def _hold_event(ctx: OperationContext, name: str, hold: Hold) -> None:
@@ -82,8 +72,8 @@ def _hold_event(ctx: OperationContext, name: str, hold: Hold) -> None:
 )
 def place_hold(ctx: OperationContext, data: HoldPlaceIn) -> dict:
     table = find_table(data.table_id, data.table, data.zone)
-    if not _in_service(table):
-        raise Conflict(str(TABLE_NOT_AVAILABLE), code="table.table_not_available")
+    if not in_use(table):
+        raise Conflict(str(TABLE_NOT_IN_USE), code="table.table_not_available")
     hold = (
         Hold.objects.select_for_update()
         .filter(source=Hold.Source.MANUAL, source_ref=data.source_ref)
@@ -115,6 +105,7 @@ def place_hold(ctx: OperationContext, data: HoldPlaceIn) -> dict:
     ai={
         "description": "Release a table set aside (by the hold's reference): its name is forgotten.",
         "risk": "normal",
+        "check": "table.hold.find",
         "asks": {
             "en": (
                 "release the table we kept for Pedro",
@@ -205,7 +196,7 @@ def sync_reservation(ctx: OperationContext, data: ReservationStatusIn) -> dict:
     if current is not None and current.status == Hold.Status.CONSUMED:
         return {"changed": 0}
     table = Table.objects.select_related("zone").filter(pk=data.table_id).first()
-    if table is None or not _in_service(table):
+    if table is None or not in_use(table):
         return {"changed": 0}
     hold = current or Hold(source=Hold.Source.RESERVATION, source_ref=data.id)
     hold.table = table
@@ -254,7 +245,7 @@ def move_reservation(ctx: OperationContext, data: ReservationUpdatedIn) -> dict:
         return {"changed": 1}
     if data.table_id is not None and data.table_id != hold.table_id:
         table = Table.objects.select_related("zone").filter(pk=data.table_id).first()
-        if table is None or not _in_service(table):
+        if table is None or not in_use(table):
             return {"changed": 0}
         hold.table = table
     if sent & {"date", "time", "duration_minutes"}:

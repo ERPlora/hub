@@ -45,6 +45,13 @@ async function setup(series: SeriesOut | null = null, locale: 'en' | 'es' = 'en'
   return { ...m, field, submit };
 }
 
+type Mounted = Awaited<ReturnType<typeof setup>>;
+const helpers = (s: Mounted) =>
+  Object.fromEntries(['code', 'prefix', 'next-number'].map((key) => [key, prop(s.field(key), 'helperText') || '']));
+/** The texts written between the fields, tied to none of them. */
+const looseParagraphs = (s: Mounted) =>
+  [...(s.inDoc('invoice-series-form')?.querySelectorAll('.invoice-series-form > p') ?? [])].map((p) => p.textContent?.trim());
+
 describe('SeriesFormModal: creating', () => {
   it('is «New numbering series» with the fields and hints of the old panel, this year and number 1', async () => {
     const s = await setup();
@@ -61,6 +68,16 @@ describe('SeriesFormModal: creating', () => {
     expect([prop(s.field('type'), 'value'), prop(s.field('year'), 'value'), prop(s.field('next-number'), 'value')]).toEqual(['F1', '2026', '1']);
     expect([prop(s.field('format'), 'value'), s.field('format-other')]).toEqual(['', null]);
     expect(s.inDoc('invoice-series-form-submit')?.textContent?.trim()).toBe('Create series');
+  });
+
+  it('explains the code and the prefix under their own fields, and nothing loose under the next number', async () => {
+    const s = await setup();
+    expect(helpers(s)).toEqual({
+      code: 'Internal identifier of the series (it cannot change once created). Sales number in TICKET, FACT and RECT.',
+      prefix: 'Text before the number (for example FAC → FAC-2026-000001); empty takes the code.',
+      'next-number': '',
+    });
+    expect(looseParagraphs(s)).toEqual([]);
   });
 
   it('creates it with what was typed, says so and closes', async () => {
@@ -239,6 +256,35 @@ describe('SeriesFormModal: editing', () => {
     expect(prop(s.field('format'), 'disabled')).toBe(false);
     expect(s.inDoc('invoice-series-preview')?.textContent).toContain('FACT-2026-000001');
     expect(s.inDoc('invoice-series-form-submit')?.textContent?.trim()).toBe('Save');
+  });
+
+  it('explains only the prefix, under its field, and keeps the next number as the last text', async () => {
+    const s = await setup(SERIES, 'es');
+    expect(helpers(s)).toEqual({
+      code: '',
+      prefix: 'Texto antepuesto al número (ej. FAC → FAC-2026-000001); vacío toma el código.',
+      'next-number': '',
+    });
+    expect(looseParagraphs(s)).toEqual(['Siguiente número: FACT-2026-000001']);
+  });
+
+  it('«Next number» follows the next number and the format typed, as the server writes it without using it', async () => {
+    const evt: SeriesOut = { ...SERIES, code: 'EVT', prefix: 'EV', format: '{prefix}/{year}/{seq:04d}', current_number: 119, next_number: 'EV/2026/0120' };
+    const s = await setup(evt);
+    await s.live();
+    const line = () => s.inDoc('invoice-series-preview')?.textContent?.trim();
+    expect(line()).toBe('Next number: EV/2026/0120');
+    await ionValue(s.field('next-number'), '125', 'ionInput');
+    await ionValue(s.field('format'), '{prefix}-{year}-{seq:04d}');
+    expect(s.params('invoice.series.preview')).toEqual([{ series_id: 's1', prefix: 'EV', format: '{prefix}-{year}-{seq:04d}', next_number: 125 }]);
+    await s.reopen();
+    await s.result('invoice.series.preview', { series_id: 's1', code: 'EVT', year: 2026, next_sequence: 125, next_number: 'EV-2026-0125', format_locked: false });
+    expect(line()).toBe('Next number: EV-2026-0125');
+  });
+
+  it('a new series asks the server for no next number: it has none until it is created', async () => {
+    const s = await setup();
+    expect([s.params('invoice.series.preview'), s.inDoc('invoice-series-preview')]).toEqual([[], null]);
   });
 
   it('once it numbered a document, prefix, format and next number are locked and it says why', async () => {

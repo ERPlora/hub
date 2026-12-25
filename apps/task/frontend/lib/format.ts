@@ -10,11 +10,11 @@ import type { TaskPriority, TaskStatus } from '../operations';
 
 const days = new Map<string, Intl.DateTimeFormat>();
 
-function dayFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const key = `${locale}|${JSON.stringify(options)}`;
+function dayFormat(locale: string, timeZone: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${locale}|${timeZone ?? ''}|${JSON.stringify(options)}`;
   let found = days.get(key);
   if (!found) {
-    found = new Intl.DateTimeFormat(locale, options);
+    found = new Intl.DateTimeFormat(locale, { ...options, timeZone });
     days.set(key, found);
   }
   return found;
@@ -27,7 +27,7 @@ function dateLocale(locale: string): string {
 
 /** Today in the business's time zone, `YYYY-MM-DD`. */
 export function businessToday(timeZone: string | undefined, now: Date = new Date()): string {
-  return dayFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  return dayFormat('en-CA', timeZone, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
 export function isClosed(status: TaskStatus): boolean {
@@ -53,7 +53,7 @@ export function formatDay(day: string | null | undefined, locale: string): strin
   const ymd = /^(\d{4})-(\d{2})-(\d{2})/.exec(day ?? '');
   if (!ymd) return '—';
   const utc = new Date(Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3])));
-  return dayFormat(dateLocale(locale), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(utc);
+  return dayFormat(dateLocale(locale), 'UTC', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(utc);
 }
 
 /** A moment as `15/10/2026, 1:30` (`1:30 AM` in English) in the business's time zone; `—` without one. */

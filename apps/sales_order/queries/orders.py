@@ -11,6 +11,7 @@ from live.operations import INTERNAL, operation
 from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.schemas.orders import OrderListIn, OrderOut, OrderPage, OrderRefIn
 from apps.sales_order.totals import Line, totals
+from base.operations import answer_if_on
 from base.text_search import contains_text
 
 GONE = _("This order no longer exists.")
@@ -43,12 +44,31 @@ def as_line(line: SalesOrderLine) -> Line:
     )
 
 
-def load_order(order: SalesOrder) -> dict:
-    """The order as ``OrderOut`` reads it: its lines and its VAT by rate, as the lines say them now."""
+def payment_status(ctx: OperationContext, order: SalesOrder) -> str | None:
+    """How its invoice is paid today, as Invoicing says it; none before it is invoiced, or for whoever does not see its
+    invoice: without Invoicing's permission, or an employee who did not issue it, whom Invoicing answers it is not
+    found."""
+    if order.invoice_id is None:
+        return None
+    try:
+        invoice = answer_if_on(ctx, "invoice.invoice.get", {"invoice_id": str(order.invoice_id)})
+    except NotFound:
+        return None
+    if invoice is None:
+        return None
+    if invoice.status == "issued":
+        return "overdue" if invoice.overdue else "due"
+    return invoice.status
+
+
+def load_order(ctx: OperationContext, order: SalesOrder) -> dict:
+    """The order as ``OrderOut`` reads it: its lines and its VAT by rate, as the lines say them now, and how its
+    invoice is paid today."""
     lines = list(order.lines.all())
     figures = totals([as_line(line) for line in lines])
     return {
         **{field: getattr(order, field) for field in (*ROW_FIELDS, "note", "invoice_id", "payment", "due_date")},
+        "payment_status": payment_status(ctx, order),
         "updated_at": order.updated_at,
         "base_amount": order.base_amount,
         "tax_amount": order.tax_amount,
@@ -107,4 +127,4 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     },
 )
 def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
-    return load_order(find_order(params.id, params.number))
+    return load_order(ctx, find_order(params.id, params.number))

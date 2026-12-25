@@ -542,18 +542,21 @@ Pasos:
 3. Si quieres, antes de sentar «Asignar cliente» le pone la ficha a la cuenta. Si el grupo es de una
    reserva y no eliges ninguna, la cuenta lleva el cliente de la reserva.
 4. La mesa pasa a Ocupada y en Ventas nace su cuenta abierta con el título «Mesa N» (la ve **Cuentas
-   abiertas** del TPV). Quien sienta es el camarero de la cuenta: su nombre o, si no tiene ninguno, lo que
-   va antes de la @ de su correo, nunca el correo entero.
+   abiertas** del TPV). Quien sienta es el camarero de la cuenta: su nombre (el de Mi perfil, si no el de su
+   ficha de Personal vinculada, si no el de su cuenta) o, si no tiene ninguno, lo que va antes de la @ de su correo,
+   nunca el correo entero.
 5. Con el asistente: «sienta a tres en la mesa 4» (con su zona si el número se repite).
 Entra: la mesa y los comensales; si el grupo es de una reserva, sus comensales y su cliente.
 Sale: la cuenta de mesa abierta con sus comensales, la hora y el camarero (avisa:
 `table.session.opened`); su cuenta en Ventas (avisa: `sale.order.opened`), con su cliente si lo hay
 (avisa: `customer.order.linked`); las retenciones que ya pintaban la mesa Reservada, gastadas según de quién
 es el grupo (TABLE-F28).
-Si falla: si otro dispositivo la acaba de ocupar, «Otro dispositivo acaba de ocupar esa mesa. Se ha
-actualizado el plano.» y la mesa no se sienta. **Dos camareros que sientan la misma mesa a la vez
-dejan una sola cuenta**: el segundo recibe ese mismo aviso. Una mesa bloqueada, desactivada o borrada
-no se sienta. Sentar se hace en la sala, con el grupo delante: una automatización no puede hacerlo.
+Si falla: la mesa no se sienta y el aviso dice por qué, con las mismas palabras en el plano, en el
+asistente y en la API. Si ya está ocupada, «Ocupada: ya hay una cuenta en esta mesa.»: **dos camareros
+que sientan la misma mesa a la vez dejan una sola cuenta** y el segundo recibe ese aviso. Si está
+bloqueada, «Mesa fuera de servicio: no se puede sentar hasta que se desbloquee.». Si está desactivada, o
+lo está su zona, «Esa mesa ya no está en uso: está desactivada, o lo está su zona.». Una mesa borrada, «Esa
+mesa no existe en este negocio.». Sentar se hace en la sala, con el grupo delante: una automatización no puede hacerlo.
 Implicados: TABLE-F08, TABLE-F28, TABLE-F32, SALE-F19, FLOW-F12, BASE-F119
 
 ### TABLE-F11 Volver a una mesa ocupada para pedir más o cobrarla
@@ -571,8 +574,8 @@ Pasos:
    manteniendo pulsada la mesa (en el ordenador, con el clic derecho).
 Entra: la mesa tocada y su cuenta abierta.
 Sale: nada en Mesas.
-Si falla: si la cuenta ya se cobró o anuló desde otro sitio, Ventas avisa al llegar «Esa cuenta ya no
-está abierta (se cobró, se anuló o no existe): el TPV sigue como estaba.».
+Si falla: si la cuenta ya se cobró o anuló desde otro sitio, Ventas avisa al llegar «Esa cuenta ya no está abierta: se
+cobró, se anuló o no existe.», y el TPV sigue como estaba.
 Implicados: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABLE-F21, TABLE-F32,
 SALE-F19
 
@@ -653,8 +656,8 @@ Pasos:
 Entra: la cuenta de origen y la mesa de destino.
 Sale: la cuenta de origen «Trasladada» y una cuenta de mesa nueva en el destino con la misma cuenta
 de Ventas (avisa: `table.session.transferred`).
-Si falla: «Otro dispositivo acaba de ocupar esa mesa. Se ha actualizado el plano.» si el destino ya no
-está libre; «Esa cuenta no está abierta…» si otro ya la movió.
+Si falla: si el destino está ocupado, bloqueado o desactivado, el mismo aviso que al sentar un grupo en
+él; «Esa cuenta no está abierta…» si otro ya la movió.
 Implicados: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Juntar las cuentas de dos mesas ocupadas (fusionar)
@@ -929,12 +932,14 @@ Pasos:
    retención; unos comensales a 0, que son sin decir, no salen.
 2. Desde una hora antes la mesa sale Reservada, con el nombre y la hora; pedirlo otra vez con la misma
    referencia cambia la misma retención.
-3. Para soltarla, pide soltarla con la misma referencia.
+3. Para soltarla, pide soltarla («suelta la mesa que guardamos para Pedro»). Su tarjeta dice la retención por su
+   mesa con su zona, el nombre y las horas («Liberar en Mesas: 12 (Sala) · Pedro · 27 nov 2026, 21:00–23:00»), nunca
+   su referencia.
 Entra: mesa, referencia, desde, hasta, comensales y nombre.
 Sale: la retención (avisa: `table.table.held`) o su liberación, que borra el nombre (avisa:
 `table.table.hold_released`).
-Si falla: «Esa mesa no existe en este negocio.»; soltar una retención que ya no está: «Esa retención
-ya no está: se soltó, ha vencido, o esa reserva nunca llegó a retener una mesa.».
+Si falla: «Esa mesa no existe en este negocio.»; soltar una retención que ya no está no saca tarjeta, y el asistente
+dice: «Esa retención ya no está: se soltó, ha vencido, o esa reserva nunca llegó a retener una mesa.».
 Implicados: TABLE-F09, TABLE-F28
 
 ### TABLE-F31 Olvidar el nombre de un cliente cuyos datos se borran (RGPD)
@@ -1240,7 +1245,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   estado por el reloj (cada 30 s) y, cuando lo cambia, vuelve a pedir el plano al servidor.
 - **Concurrencia**: sentar, trasladar, volver a sentar y dividir bloquean la fila de la mesa
   (`select_for_update`) antes de comprobar que sigue libre; dos camareros sobre la misma mesa van en
-  fila y el segundo recibe `table.table_not_available`. Fusionar bloquea las dos mesas en orden de id
+  fila y el segundo recibe `table.table_not_available`, el mismo
+  código para una mesa ocupada, bloqueada o desactivada: el motivo va en el mensaje. Fusionar bloquea las dos mesas en orden de id
   (sin interbloqueos). Cerrar, comensales, aparcar y borrar bloquean la cuenta de mesa. Traer una
   cuenta de Ventas a una mesa bloquea antes esa cuenta (dos mesas a la vez: la segunda recibe
   `table.order_elsewhere`); dos zonas con el mismo nombre a la vez dan 409 `table.zone_name_taken`, y

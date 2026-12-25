@@ -1,4 +1,5 @@
-"""The lines of the charged sales, one per row: what was sold of each product, found as the sales list finds its sales.
+"""The lines of the charged sales, one per row: what was sold of each product, found as the sales list finds its sales
+and searched by what was sold.
 
 Reports reads them whole to calculate what sells most, and integrations through the API. No tool of the assistant: a
 page of 100 lines would answer that question from a part of the data."""
@@ -11,6 +12,7 @@ from apps.sale.queries.sales import filtered_sales
 from apps.sale.schemas.sales import SaleLineListIn, SaleLinePage
 from base.business import currency_decimals
 from base.ordering import list_order
+from base.text_search import contains_text
 
 #: What each sort stands for, then the receipt's order; the sale between them keeps apart two sales charged at once.
 _LINE_SORT = {
@@ -51,7 +53,12 @@ def sold_line_row(line: SaleLine) -> dict:
     ai=INTERNAL,
 )
 def list_sold_lines(ctx: OperationContext, params: SaleLineListIn) -> dict:
-    lines = SaleLine.objects.filter(sale__in=filtered_sales(ctx, params))
+    # The search finds lines, not sales: a product's name finds only its lines, a sale's number or customer all of its.
+    # The sales list's own search, which finds sales, is ``sale_search``.
+    sales = filtered_sales(ctx, params.model_copy(update={"search": params.sale_search}))
+    lines = SaleLine.objects.filter(sale__in=sales)
+    if params.search:
+        lines = lines.filter(contains_text(params.search.strip(), "name", "sale__number", "sale__customer_name"))
     order = list_order(*_LINE_SORT[params.sort], descending=params.dir == "desc")
     page = lines.select_related("sale").order_by(*order)[params.offset : params.offset + params.limit]
     return {

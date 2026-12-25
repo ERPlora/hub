@@ -307,16 +307,16 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(item(page, 'april.txt')).toBeVisible();
       await expect(item(page, 'march.txt')).toHaveCount(0);
 
-      // A taken name is refused with its sentence, and the dialog stays.
+      // A taken name is refused with its sentence, once, under the name, and the dialog stays.
       await act(page, 'april.txt', 'rename');
       await renameDialog.locator('[data-testid="files-rename-name"] input').fill('Invoices');
       await renameDialog.locator('[data-testid="files-rename-dialog-submit"]').click();
-      await expect(renameDialog.locator('[data-testid="files-rename-dialog-error"]')).toContainText(
-        'There is already a file or folder with that name here.',
-      );
+      const taken = renameDialog.locator('[data-testid="files-rename-name"] .error-text');
+      await expect(taken).toHaveText('There is already a file or folder with that name here.');
+      await expect(renameDialog.locator('[data-testid="files-rename-dialog-error"]')).toHaveCount(0);
       // Another name takes the reason away at once, before «Save».
       await renameDialog.locator('[data-testid="files-rename-name"] input').fill('Invoices 2');
-      await expect(renameDialog.locator('[data-testid="files-rename-dialog-error"]')).toHaveCount(0);
+      await expect(taken).toBeHidden();
       // «Cancel» with what was typed asks first, and the person discards it.
       await discardChanges(page, () => renameDialog.locator('[data-testid="files-rename-dialog-cancel"]').click());
 

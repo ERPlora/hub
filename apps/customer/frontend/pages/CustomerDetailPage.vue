@@ -6,7 +6,7 @@
 // «Orders»: one table each, filling the page. Everything is live: what someone else changes shows without reloading; a
 // card deleted, merged or erased meanwhile says «This customer is no longer available.». The card is at its own address,
 // which «Copy link» in the bar copies.
-import { CopyLinkButton, decimalFieldText, InlineFeedback, missingOf, readFigure, useFormRefusal, useMissingFields, useViewQuery, ViewTabs } from '@erplora/ui/components';
+import { bringMarkIntoView, CopyLinkButton, decimalFieldText, InlineFeedback, missingOf, readFigure, useFormRefusal, useMissingFields, useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -29,7 +29,6 @@ import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, p
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { bringMarkedIntoView } from '../../../../base/frontend/lib/marked-in-view';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const tabs = useAppTabs('customer');
@@ -115,12 +114,9 @@ function typedValue(field: CustomFieldValueOut, typed: string): string {
 
 async function save(): Promise<void> {
   if (!original.value || !form.value || !customer.value || update.pending.value) return;
-  if (toSave.stops()) {
-    sayItAllAgain();
-    return bringMarkedIntoView(editForm.value);
-  }
+  if (toSave.stops()) return sayItAllAgain();
   // A number the browser could not read, or that reads two ways, is told under its field and not sent.
-  if (cardForm.value && !cardForm.value.readable()) return bringMarkedIntoView(editForm.value);
+  if (cardForm.value && !cardForm.value.readable()) return bringMarkIntoView(editForm.value);
   try {
     await update.run({
       id: props.id,

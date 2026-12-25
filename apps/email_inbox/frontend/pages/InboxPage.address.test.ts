@@ -1,7 +1,9 @@
 // The inbox's list as its address says it (EMAIL_INBOX-F09, F11): the account, the view and the order chosen stay in the
 // address, so a reload or a link shows the list as it was left, without a step more in the history.
+import { downloadList, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { account, conversationPage, flush, mountInbox } from '../__tests__/mount-inbox';
 import AccountColumn from '../components/AccountColumn.vue';
 import ConversationTable from '../components/ConversationTable.vue';
@@ -15,7 +17,11 @@ const INBOX = '/email_inbox/inbox';
 const TWO = { rows: [account(), account({ id: 'a2', address: 'info@salon.example' })] };
 
 async function inboxAt(path = INBOX) {
-  const m = await mountInbox(InboxPage, { path, api: () => Response.json({ accounts: 1 }) });
+  const m = await mountInbox(InboxPage, {
+    path,
+    api: () => Response.json({ accounts: 1 }),
+    provide: provideListTools({ exportList: vi.fn(async () => undefined) }),
+  });
   await m.live();
   await m.result(ACCOUNTS, TWO);
   const column = () => m.wrapper.findComponent(AccountColumn);
@@ -50,6 +56,15 @@ describe('InboxPage: the list’s choices in its address', () => {
     expect(m.column().props('selected')).toBe('a2');
     expect(m.wrapper.findComponent(ViewSwitch).props('view')).toBe('other');
     expect(m.wrapper.findComponent(ConversationTable).props('order')).toBe('oldest');
+  });
+
+  it('its download says the account and the view by the names the inbox shows them', async () => {
+    const m = await inboxAt(`${INBOX}?account=a2&view=other&status=open`);
+    await m.result(LIST, conversationPage([]));
+    expect(filtersSaid(await downloadList(m.wrapper, 'pdf'))).toEqual(['Status: Open', 'Account: info@salon.example', 'View: Other']);
+    const all = await inboxAt();
+    await all.result(LIST, conversationPage([]));
+    expect(filtersSaid(await downloadList(all.wrapper, 'pdf'))).toEqual(['View: Important']);
   });
 
   it('an address with an account that is not the person’s, or with values it does not offer, shows the list it begins with', async () => {

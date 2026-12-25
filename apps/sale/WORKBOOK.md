@@ -453,7 +453,8 @@ Pasos:
    si «Emitir factura si el cliente tiene NIF» está encendido y el cliente asignado tiene NIF.
 2. Con «Factura», debajo se piden «Nombre o razón social», «País», «NIF» y «Domicilio», ya rellenos si
    hay cliente asignado. Fuera de España se pide además el «Tipo de documento» (NIF-IVA de la UE,
-   Identificación fiscal de su país, Pasaporte, Otro documento).
+   Identificación fiscal de su país, Pasaporte, Otro documento). El «País» que se elige, también España, gana
+   al de la ficha del cliente.
 3. Si el importe pasa del límite de la factura simplificada (3.000 € en España), no hay botón «Tique»:
    sale «Esta venta no puede ser un tique» y los mismos datos.
 4. Con los tres datos puestos se lee «Esta venta sale como factura completa» y se cobra como siempre.
@@ -525,10 +526,11 @@ Vertical: común
 Actor: empleado, responsable
 Pantalla: Vender
 Pasos:
-1. Al abrir **Vender**, si hay artículos sin categoría fiscal, sale arriba de la rejilla «N artículos
-   no se pueden vender: les falta el IVA.» y, a quien puede arreglarlo, «Revisar el catálogo», que
-   lleva a Inventario.
-2. Esos artículos salen en la rejilla marcados «Falta el IVA» y no entran en la cuenta.
+1. Al abrir **Vender**, si hay artículos sin categoría fiscal, sale arriba de la rejilla «3 artículos no se pueden
+   vender: les falta configurar el IVA.» y, a quien puede arreglarlo, «Revisar el catálogo», que lleva a Inventario.
+2. Esos artículos salen en la rejilla marcados «Falta el IVA» y no entran en la cuenta. Con **Vender**
+   abierta, la marca y el aviso de arriba salen en cuanto Impuestos desactiva la categoría fiscal de un
+   artículo o de un servicio, y se van en cuanto la reactiva, sin recargar.
 3. Lo que Inventario tiene marcado como agotado sale en la rejilla y en el buscador en gris, con
    «Agotado»: tocarlo no lo añade y dice «… está agotado.» con su nombre. Pedirlo por el asistente
    tampoco lo añade. Lo que ya estaba en una cuenta antes de agotarse se divide, se junta, se
@@ -546,7 +548,7 @@ Si falla: si el catálogo no carga, «No se ha podido cargar el catálogo.» con
 libre sigue disponible. Si VeriFactu no se puede leer, no hay aviso: el propio cobro dice por qué no sale.
 Si un artículo se agota con **Vender** abierto y se toca antes de que la rejilla lo ponga en gris, no
 entra en la cuenta y sale el mismo «… está agotado.».
-Implicados: INVENTORY-F04, INVENTORY-F29, VERIFACTU-F08
+Implicados: INVENTORY-F04, INVENTORY-F29, TAX-F21, VERIFACTU-F08
 
 ### SALE-F08 Cobrar sin la caja abierta
 Estado: hecho
@@ -915,8 +917,8 @@ grupo: `reservation_id` o `walk_in`; `.restore`) o suelta
 (`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`);
 Pedidos online acepta o rechaza el pedido (`online_order.order.accept`, `.reject`), también con la
 sesión de quien atiende.
-Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
-esa mesa…», «Esa cuenta ya está en la mesa N.»…; tras «¿De quién es el grupo?», la pregunta se cierra y el
+Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Ocupada: ya hay una cuenta en esta
+mesa.», «Mesa fuera de servicio…», «Esa cuenta ya está en la mesa N.»…; tras «¿De quién es el grupo?», la pregunta se cierra y el
 rechazo queda en «Elegir mesa» para tocar otra), y el de Pedidos online en la ventana del pedido
 («Este pedido ya está decidido.», la mesa fuera de servicio, un plato que ya no se vende); un fallo sin
 palabras dice «No se pudo decidir el pedido.». Si no se pueden leer las mesas o las zonas,
@@ -940,9 +942,9 @@ Pasos:
 2. Revisa cantidades y quién atiende («Comanda actual» deja solo lo pendiente) y pulsa «Enviar comanda (N)»
    desde cualquiera de las dos pestañas. Para que salga urgente, arma antes la llama de su lado: el botón se
    pone rojo y pasa a llamarse «Enviar URGENTE (N)». Sale arriba de la pantalla «Comanda N enviada a cocina.», para poder pulsar
-   «Cobrar» sin esperar a que se vaya; las líneas quedan marcadas con su ronda («Comanda N») y la hora de
-   envío, y la llama se desarma. Un doble envío no manda nada dos veces. En una pantalla baja, la cuenta se
-   desplaza para que se lea al menos una línea entera.
+   «Cobrar» sin esperar a que se vaya; las líneas quedan marcadas con su ronda («Comanda N»), y la llama se
+   desarma. La hora de envío de cada ronda se lee en «Comandas de la cuenta» (paso 8). Un doble envío
+   no manda nada dos veces. En una pantalla baja, la cuenta se desplaza para que se lea al menos una línea entera.
 3. Al pulsar «Cobrar» con algo pendiente, se envía primero a cocina y después se abre el cobro: nadie paga
    un plato que no se va a preparar. El aviso de la comanda también sale arriba, para poder tocar el teclado
    del cobro desde el primer momento. Si el envío falla, no se abre el cobro y se dice por qué. Un cobro
@@ -962,8 +964,8 @@ Pasos:
    que lo deje anular. «Cancelar» deja la línea y la hoja dice «Esto necesita la aprobación de un encargado.».
 7. La línea sale de la cuenta, el total baja y la línea guarda el motivo, quién lo autorizó y cuándo.
 8. Para seguir lo enviado, en «Cuenta» pulsa «Comandas · N», junto a la cabecera de lo enviado: se abre
-   «Comandas de la cuenta», una tarjeta por ronda (la más reciente arriba) con su estado en cocina, y desde
-   ella se marca urgente una ronda que se cocina.
+   «Comandas de la cuenta», una tarjeta por ronda (la más reciente arriba) con su hora de envío y su estado en
+   cocina, y desde ella se marca urgente una ronda que se cocina.
 Entra: las líneas pendientes de la cuenta.
 Sale: las líneas con su ronda y la comanda abierta en Cocina, urgente si se armó la llama (avisa: comanda
 enviada, con las líneas, sus notas, sus suplementos, los platos de cada menú y quién atiende); al anular una
@@ -1190,8 +1192,11 @@ Pasos:
    todos, una vez cada uno y en el orden en que se cobraron: «Efectivo + Tarjeta». Busca con
    «Buscar número o cliente…», filtra por estado, pago, fecha o total, u ordena; el filtro de pago
    encuentra una venta por cualquiera de sus medios, también por uno que el TPV no ofrece («Pago
-   online»). Un empleado solo ve sus ventas: las que cobró él y las que se atribuyeron a su ficha de
-   Personal (el chip «Atiende»). El responsable, el propietario y el administrador ven las de todos.
+   online»), y por el nombre del medio como lo enseña la lista, en cualquier idioma y sin distinguir
+   mayúsculas («Efectivo», «cash»): así lo encuentran también el asistente y un bloque de **Informes**
+   que lo piden con las palabras de la persona. Un empleado solo ve sus ventas: las que cobró él y las
+   que se atribuyeron a su ficha de Personal (el chip «Atiende»). El responsable, el propietario y el
+   administrador ven las de todos.
 4. Toca una fila para ver su documento. La tabla se recarga sola cuando se cobra, anula o
    devuelve una venta.
 5. Las cifras de hoy también están en el **Inicio**, en el tablero: «Ventas
@@ -1719,9 +1724,14 @@ Actor: empleado (las líneas de sus ventas), responsable (las de todas)
 Pantalla: ninguna (la leen Informes y la API)
 Pasos:
 1. Informes, para contestar «¿qué productos se venden más y cuáles menos?» (REPORTS-F01), o una integración por la
-   API piden las líneas de las ventas con los mismos filtros que la lista de ventas: búsqueda por número o cliente,
-   estado, pago, cliente, profesional, días del negocio (incluidos) y total de la venta. El asistente no las lee
-   sueltas: esa pregunta se hace en el cuaderno de Informes, que calcula sobre todas las líneas y no sobre una página.
+   API piden las líneas de las ventas con los mismos filtros que la lista de ventas: estado, pago, cliente, profesional,
+   días del negocio (incluidos) y total de la venta. La búsqueda encuentra líneas, no ventas: por lo vendido (el nombre
+   que imprime el tique), solo las líneas de ese producto o servicio, para contestar «¿cuántos cafés he vendido?»; por
+   el número de la venta o por su cliente, todas las líneas de esa venta. La búsqueda de la lista de ventas llega aparte,
+   como búsqueda de las ventas: un cuaderno abierto con **Analizar** desde Ventas buscando «Ana» lee las líneas de las
+   ventas que enseñaba la lista, nunca un «Banana split» vendido a otro, y la búsqueda de las líneas busca lo vendido
+   dentro de ellas. El asistente no las lee sueltas: esa pregunta se hace en el cuaderno de Informes, que calcula sobre
+   todas las líneas y no sobre una página.
 2. Cada línea dice su venta (número, día del negocio, hora del cobro y estado), lo vendido (el producto, el nombre con
    que lo imprime el tique y la categoría del producto; un servicio o un precio libre no tiene producto), la cantidad,
    el precio por unidad, el descuento de la línea en %, el total de la línea y quién atendió la venta.
@@ -1857,7 +1867,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las ventas, con búsqueda por número o cliente, filtros (estado, pago, cliente, profesional, días, total), orden y páginas (hasta 100); cada una dice si tiene algún documento fiscal pendiente | ver ventas | F28, F29 | `sale.sale.list` |
-| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total y quién atendió la venta; con los filtros de la lista de ventas, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
+| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total y quién atendió la venta; con los filtros de la lista de ventas, una búsqueda también por lo vendido, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
 | El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo pide la ventana del tique, no es herramienta del asistente (que reimprime el tique) | ver ventas | F29, F44, F45 | `sale.sale.pdf` |
@@ -2316,7 +2326,10 @@ es una línea.
   que cobra por internet lo añade a su propia llamada (`dataclasses.replace`). El id se lo da
   `sale.payment_method.ensure_online`, que bloquea la fila de los ajustes para crearlo una sola vez.
 - **El filtro de pago de Ventas** lee `sale.sale.payment_methods` y no la lista de la hoja de cobro: una venta se
-  encuentra por cualquier medio activo, lo ofrezca o no el TPV.
+  encuentra por cualquier medio activo, lo ofrezca o no el TPV. Compara el nombre que guarda cada pago sin distinguir
+  mayúsculas y, el de un medio de fábrica, que se guarda en inglés, también con su nombre en cada idioma del Hub
+  (`factory_names`): el asistente e Informes lo piden con las palabras de la persona («Efectivo»), y un bloque guardado
+  se vuelve a calcular igual lo lea quien lo lea.
 - **Ajustes por campos**: `sale.settings.update` guarda solo lo que se manda; lo que no se manda no cambia.
 - **Millares**: los importes agrupan los millares desde cuatro cifras (hub#1090): «1.234,56 €» en español,
   también en los avisos del servidor (el tope del efectivo y del tique, el margen de precio de un servicio, lo que

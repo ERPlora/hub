@@ -136,15 +136,40 @@ export async function joinsAsEmployee(owner: SaasOwner, person: SaasOwner, busin
   return id;
 }
 
-/** A business that enters its shared devices by PIN: a fresh owner and a person who will work for them sign up
- *  (`<prefix>-owner`, `<prefix>-employee`), the owner creates it, enters it and chooses `ownerPin`. */
-export async function businessByPin(browser: Browser, prefix: string, ownerPin: string) {
+/** A fresh owner (`<prefix>-owner`) signs up, creates a business, enters it and chooses `ownerPin`. */
+export async function ownerByPin(browser: Browser, prefix: string, ownerPin: string) {
   const owner = await signUpOnSaas(browser, `${prefix}-owner`);
-  const employee = await signUpOnSaas(browser, `${prefix}-employee`);
   const business = await businessOnSaas(owner, { name: `${prefix} ${Date.now().toString(36)}`, country: 'ES' });
   const origin = STACK.hub(business.slug);
   await login(owner.page, origin, '/', owner.credentials);
   const pin = await api(owner.context, origin, 'POST', '/me/pin', { pin: ownerPin });
   expect(pin.status, JSON.stringify(pin.data)).toBe(200);
+  return { owner, business, origin };
+}
+
+/** A business that enters its shared devices by PIN (`ownerByPin`), and a person who will work for its owner signed
+ *  up (`<prefix>-employee`). */
+export async function businessByPin(browser: Browser, prefix: string, ownerPin: string) {
+  const { owner, business, origin } = await ownerByPin(browser, prefix, ownerPin);
+  const employee = await signUpOnSaas(browser, `${prefix}-employee`);
   return { owner, employee, business, origin };
+}
+
+/** The browsers of the accounts a spec signed up, closed; one it never got to sign up is skipped. */
+export async function closeAccounts(...accounts: (SaasOwner | undefined)[]): Promise<void> {
+  for (const account of accounts) await account?.context.close();
+}
+
+/** A business on the Free plan, which covers one device at a time: a fresh owner and a person who works for them sign
+ *  up (`<prefix>-owner`, `<prefix>-employee`), the owner creates it and the person joins it as an employee. With the
+ *  person's place in it on erplora.com (the invitation's id). */
+export async function freeBusinessWithEmployee(browser: Browser, prefix: string) {
+  const owner = await signUpOnSaas(browser, `${prefix}-owner`);
+  const employee = await signUpOnSaas(browser, `${prefix}-employee`);
+  const business = await businessOnSaas(owner, { name: `${prefix} ${Date.now().toString(36)}`, country: 'ES' });
+  await expect
+    .poll(() => psql(`SELECT state->'plan'->>'max_devices' FROM base_hub WHERE id = '${business.id}'`), { timeout: 2 * SAAS_STEP })
+    .toBe('1');
+  const place = await joinsAsEmployee(owner, employee, business);
+  return { owner, employee, business, place };
 }

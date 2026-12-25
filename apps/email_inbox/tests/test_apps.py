@@ -115,6 +115,7 @@ def by_key(declared, key: str):
 AWAITING = [
     events.MESSAGE_RECEIVED,
     events.MESSAGE_SENT,
+    events.MESSAGE_FAILED,
     events.MESSAGE_MOVED,
     events.STATUS_CHANGED,
     events.MOVED,
@@ -226,4 +227,25 @@ def test_whoever_scheduled_an_email_that_was_not_sent_is_told_on_the_bell_and_th
         assert [str(text) for text in notice.title] == ["Un correo programado no se ha enviado"]
         assert counter.title % {"count": 1} == "1 correo programado no se ha enviado"
         assert counter.title % {"count": 2} == "2 correos programados no se han enviado"
-        assert str(counter.action_label) == "Ver el correo"
+        assert counter.body % {"count": 1} == (
+            "Se queda en «Programados» hasta que lo vuelvas a enviar o le cambies la hora."
+        )
+        assert counter.body % {"count": 2} == (
+            "Se quedan en «Programados» hasta que los vuelvas a enviar o les cambies la hora."
+        )
+        assert counter.action_label % {"count": 1} == "Ver el correo"
+        assert counter.action_label % {"count": 2} == "Ver los correos"
+
+
+def test_the_bell_explains_one_account_that_stopped_working_and_several():
+    """EMAIL_INBOX-F03: under «2 email accounts…» the sentence speaks of both, never of one."""
+    password, microsoft = (by_key(inbox().bell, key) for key in ("password_rejected", "microsoft_signed_out"))
+    with translation.override("es"):
+        assert password.body % {"count": 1} == "Hasta que se corrija no llega su correo ni sale nada desde ella."
+        assert password.body % {"count": 2} == "Hasta que se corrijan no llega su correo ni sale nada desde ellas."
+        assert microsoft.body % {"count": 1} == (
+            "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ella."
+        )
+        assert microsoft.body % {"count": 2} == (
+            "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ellas."
+        )

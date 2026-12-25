@@ -11,6 +11,7 @@ import { moneyOf } from '../lib/format';
 import { draftLinesOf } from '../lib/quote';
 import type { SheetBlock } from '../lib/sheetBlocks';
 import { rowsProblems } from '../lib/sheetProblems';
+import { QUOTE_SHEET } from '../lib/sheetReads';
 import type { QuoteCreateIn, QuoteOut } from '../operations/quotes';
 import type { TemplateOut } from '../operations/templates';
 import { useDocumentLines } from './useDocumentLines';
@@ -57,7 +58,7 @@ function useQuoteCustomer() {
 export function useQuoteDraft() {
   const t = useT();
   const locale = useLocale();
-  const lines = useDocumentLines();
+  const lines = useDocumentLines(QUOTE_SHEET);
   const { card, customerName, contact, pick, takeCustomer } = useQuoteCustomer();
   const [date, validUntil] = [shallowRef(''), shallowRef('')];
   const texts = useSheetTexts();
@@ -86,8 +87,8 @@ export function useQuoteDraft() {
 
   const problems = () => sheetProblems({ customerName: customerName.value, lines: lines.lines.value, blocks: blocks.value }, t, locale.value);
 
-  /** The command's body (a change always sends its card: an empty one unlinks it); `null` while a price is no amount
-   *  or the money is unknown (`lines.refused` says which). */
+  /** The command's body (a change always sends its card, an empty one unlinks it, and its validity, an empty one is 30
+   *  days after its date); `null` while a price is no amount or the money is unknown (`lines.refused` says which). */
   function payload(change: boolean): QuoteCreateIn | null {
     const rows = lines.payload();
     if (!rows) return null;
@@ -97,7 +98,7 @@ export function useQuoteDraft() {
       customer_name: customerName.value.trim(),
       customer_contact: contact.value.trim(),
       ...(date.value ? { date: date.value } : {}),
-      ...(validUntil.value ? { valid_until: validUntil.value } : {}),
+      ...(validUntil.value || change ? { valid_until: validUntil.value } : {}),
       ...texts.payload(),
       lines: rows,
     };

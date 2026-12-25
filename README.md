@@ -35,15 +35,19 @@ repositorio como texto y ningún cambio les es ajeno: los del tamaño de cada fi
 import-linter y de la complejidad cognitiva, con sus listas de excepciones, que solo encogen (`.file-size-allow`, las
 de `pyproject.toml` y `complexipy-snapshot.json`), y el que exige que cada módulo de Python que añade la rama traiga su
 test con su nombre, el mismo que se corre cuando el módulo cambia (abajo); no cuentan los ficheros solo movidos ni un
-`__init__.py` que solo importa. Con ellos pasa las pruebas que la CI elige para el cambio fuera de las carpetas de las
-apps, con su mismo selector (`scripts/affected_tests.py`) y sin lista propia: las que leen un fichero que toca el
+`__init__.py` que solo importa. Con ellos pasa las pruebas que la CI elige para el cambio fuera de la app que cambia,
+con su mismo selector (`scripts/affected_tests.py`) y sin lista propia: las que leen un fichero que toca el
 cambio (los WORKBOOK, los specs del e2e, `.file-size-allow`) y, cuando toca una app o algo que la CI no sabe acotar, las
 de la carpeta `tests/` que recorren todas las apps (la fila «Operaciones» de cada README, la ayuda publicada, las
-traducciones de los WORKBOOK…). Las de `base/` que recorren todas las apps, las del asistente y la tenencia, quedan para
-la CI: tardan más que el resto del comando. Ninguna prueba que necesite una base de datos corre aquí
+traducciones de los WORKBOOK…). Ninguna de estas necesita una base de datos aquí
 (`scripts/no_database.py` las salta antes de montar sus fixtures, por su marca o porque una fixture la abre, y el resumen dice cuántas): sin ella se paran en un error en
-vez de en lo que comprueban, y las corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
-anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
+vez de en lo que comprueban, y las corre la CI. Con ese mismo cambio, las pruebas de las apps que recorren todas las
+apps a través del código de una app (las palabras de cada acción y de cada dato del editor de Automatizaciones, los
+nombres repetidos, las fuentes de Informes…) corren con la base de datos, junto a las de lo tocado (abajo): una
+operación o un campo nuevo de cualquier app necesita su nombre en Automatizaciones. Las de `base/`, `config/` y
+`control/` que recorren todas las apps, las del asistente, la API y la tenencia, quedan para la CI: tardan más que el
+resto del comando. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/develop` o de `origin/main`, el punto más cercano
+(`scripts/branch_base.py`; en esas ramas, del commit anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
 
 - ESLint sobre sus ficheros TypeScript, JavaScript y Vue y, si toca alguno, la comprobación de tipos (`pnpm typecheck`)
   y las pruebas de Vitest relacionadas (`vitest related`). Un `.json` que no esté en la raíz (los textos, el mapa de
@@ -54,8 +58,8 @@ anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con l
   eso `vitest related` no las encuentra. Corren con todo cambio salvo uno solo de los ficheros propios del servidor, la
   misma regla con la que la CI decide si corre el frontend (`scripts/affected_tests.py`).
 - pytest sobre sus ficheros de prueba y sobre el `test_<módulo>.py` de cada módulo tocado (también
-  `test_<paquete>_<módulo>.py`, para un módulo de un paquete como `services/`) en la carpeta `tests/` más cercana,
-  contra el Postgres de `compose.yaml` y en una base de pruebas propia de cada checkout (`TEST_DB_NAME` la cambia). Un
+  `test_<paquete>_<módulo>.py`, para un módulo de un paquete como `services/`) en la carpeta `tests/` más cercana, y
+  sobre las de las apps que recorren todas las apps cuando el cambio toca una (arriba), contra el Postgres de `compose.yaml` y en una base de pruebas propia de cada checkout (`TEST_DB_NAME` la cambia). Un
   `WORKBOOK.md` o su `WORKBOOK.en.md` corre el `test_workbook.py` de su app, si lo tiene. Las pruebas de una carpeta con su propio `pyproject.toml`, como
   `reports_runner/`, corren con `uv run --locked` en el entorno de esa carpeta, nunca en el del Hub.
 
@@ -101,20 +105,23 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   El SaaS va en su `origin/main`.
 - **El tope**: 20 minutos para los tests (el tope global de Playwright), fijado con las pasadas medidas en el Mac
   cargado. Al llegar, Playwright corta y el humo sale en rojo. Subirlo es una decisión, no el arreglo de una pasada lenta.
-  En el job de GitHub, con todos los grupos dentro, los tests tardan de 11,9 a 14,2 minutos.
+  En GitHub los tests ya no cabían en un solo job y van repartidos en cuatro trozos, cada uno con este tope.
 - **Dónde**: `~/.erplora/hub-smoke-e2e/` y el puerto `9780` (el SaaS en el `9781`, como en la noche), aparte de la
   pasada nocturna, así que ninguna espera a la otra. Un worker lo lleva a su carpeta y a sus puertos con `NIGHTLY_DIR` y
   `NIGHTLY_HUB_PORT`. Nunca escribe en GitHub; lo que deja está en `runs/<pasada>/` de esa carpeta (`night.log`, los
   registros de los dos `runserver` y `test-results/`).
 - **`--spec`**: acota el humo a los tests `@smoke` de las specs que nombra, una o varias; nunca lo amplía.
+- **`--shard <i>/<n>`**: corre solo esa parte de los tests, repartidos por spec (el `--shard` de Playwright).
 - **Salida**: 0 en verde; 1 en rojo (un test, el tope o un paso previo, como las dependencias o una BD); 2 con un
-  argumento que no sea `--spec tests/e2e/<nombre>.spec.ts`; 3 si ya corre otro humo en esa carpeta.
+  argumento que no sea `--spec tests/e2e/<nombre>.spec.ts` o `--shard <i>/<n>`; 3 si ya corre otro humo en esa carpeta.
 - **Entrar en el humo**: un test se marca solo después de pasar 3 veces seguidas con este comando. Uno que falla sin
   nada roto frenaría todos los cambios: se queda fuera y, si es un fallo de verdad, va a su issue.
-- **Frena la fusión**: el job `smoke` de `test.yml` corre este mismo comando en cada push (salvo en la rama que solo
-  cambia ficheros propios del servidor; abajo, «Despliegue»), dentro del check `test / test` que exige `main`, con
+- **Frena la fusión**: el job `smoke` de `test.yml` corre este mismo comando en cuatro trozos a la vez (`--shard`),
+  cada uno en su máquina de GitHub y con su propia pila, en la cola de fusión y en cada push que no es
+  ligero («Ramas», abajo; tampoco en la rama que solo cambia ficheros propios del servidor; abajo, «Despliegue»), dentro del check `test / test` que exige `main`, con
   la pila montada en el runner (el SaaS de su `origin/main` en `../saas`, las imágenes en `../blueprints` y Postgres
-  con `compose.yaml`). Un test `@smoke` en rojo deja el check en rojo y la PR no se fusiona.
+  con `compose.yaml`). Un test `@smoke` en rojo, o un trozo que no llega a correr, deja el check en rojo
+  y la PR no se fusiona.
   Los grupos entran de uno en uno, tras tres pasadas seguidas en verde del job, y el job los nombra con `--spec`: hoy,
   entrar, las sesiones, los permisos de un empleado, la separación entre negocios y la suspensión por impago; cobrar
   en el TPV, la caja y la impresión del ticket; el ticket con su QR, la factura y VeriFactu; la cocina y las mesas
@@ -138,10 +145,10 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   imprime desde el navegador), así que el job no instala WeasyPrint. `.github/scripts/workflows.test.sh` lleva la
   lista de los grupos que ya están dentro y cae si el job pierde o añade una spec por su cuenta. Con este último grupo
   están todos dentro: el job corre los mismos tests `@smoke` que este comando sin `--spec`, y una spec que se marque
-  después entra como un grupo, con sus tres pasadas. El job tiene un tope de 34 minutos, el doble de lo que tarda su
-  pasada medida más lenta con la pila incluida; una spec que entra lo vuelve a medir. Lo que hace la pila sale en el
-  registro del job y, si falla, el artefacto `smoke` guarda además los registros de los dos `runserver` y las trazas
-  de Playwright.
+  después entra como un grupo, con sus tres pasadas. Cada trozo tiene un tope de 34 minutos, por encima de los 20 de
+  sus tests y de lo que tarda en montar la pila; si los trozos se acercan a ese tope de 20, se añade otro. Lo que hace
+  la pila sale en el registro del job y, si falla, el artefacto `smoke-<i>` de su trozo guarda además los registros de
+  los dos `runserver` y las trazas de Playwright.
 
 ## Registro de hubs y `/internal`
 
@@ -588,6 +595,52 @@ un PIN o una placa rechazados, 5 por persona o tarjeta en 5 min y 20 por direcci
 por hora, también los aceptados (`base/access.py`); dar una placa, 30 por hora por quien la da (`base/people.py`); un
 token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
 
+## Ramas: de una PR a producción
+
+1. **Una PR va a `develop`** y entra con squash y su check `test / test` en verde. Antes de subir, el gancho corre
+   `scripts/checks.sh fast` (arriba); las pruebas de lo tocado se pasan en el equipo de quien hace el cambio.
+2. **Ese check es ligero** (`ci.yml`, `test.yml` con `light`): unos minutos y solo en máquinas `ubuntu-latest`, sin la
+   suite entera, sin el humo de navegador y sin el recorrido de textos. Corre los lints, ESLint, los tipos, el build y
+   Vitest si la rama toca algo que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los
+   guardarraíles, las apps tocadas, los módulos de prueba tocados y los que llevan el nombre de cada módulo tocado. Con
+   ellos van las apps que dependen de las tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos.
+   Lo que se deja fuera sale escrito en el registro del job `select`; si no puede leer el código para elegir, corre la suite
+   entera.
+3. **`develop` llega a producción en dos promociones**, y las hace solo `promote.yml` (`scripts/promote.py`): `develop` →
+   `pre`, que despliega pre, y `pre` → `main`, que despliega producción cuando ese despliegue de pre ha acabado en verde,
+   con su `/readyz`. Cada una es una PR desde una rama `release/<sha>`; la batería completa la corre una vez por etapa
+   la cola de fusión de la rama a la que entra, y fusiona con merge commit, para que las tres ramas no se separen. A `pre`
+   sale con seis cambios, o cuando el más antiguo lleva 30 minutos. Un push a `develop` no lanza pruebas.
+4. **El despliegue no repite la batería de la cola** (`.github/scripts/queue-verdict.sh`): la cola deja en `pre` y en
+   `main` el mismo commit que ha probado. Si ese commit no pasó por la cola, salió en rojo o algún trabajo pidió un
+   runner propio (con `BIG_RUNNERS` distinta de `off`, los trozos de pytest), `deploy.yml` corre la batería entera antes
+   de desplegar. El trabajo de desplegar nunca corre en un runner propio, y pytest y el humo que abren un despliegue,
+   tampoco; los que piden `ubuntu-latest` (lints, frontend, Vitest) sí pueden, en la cola y en `deploy.yml`.
+5. **Si un lote sale en rojo**, la rama a la que iba no cambia. Hacia `pre` se prueban mitades hasta dar con el cambio
+   culpable, y se abre el Bug «Promoción a pre parada» con el run: se revierte en `develop` con una PR cuyo título empiece por
+   «Revert». Hacia `main` se prueba una vez más y, si repite, espera al siguiente lote. El Bug se cierra solo al avanzar.
+6. **Un arreglo urgente hace el mismo camino**, sin esperar a más cambios: `gh workflow run promote.yml -f now=pre`. Lo que
+   haya entrado en `pre` o en `main` por otro lado se trae con una PR a `develop` fusionada con «Create a merge commit».
+
+`promote.yml` actúa como una GitHub App propia, instalada solo en este repo, porque lo que hace el token de un job no lanza
+otros workflows y no puede mover un commit que cambie uno. Su Client ID está en la variable `PROMOTE_APP_CLIENT_ID` del
+environment `promotion`, que solo puede usar `main`; entra por OIDC, sin clave guardada. Solo toma por promoción una
+PR abierta por esa App desde este repo: la de un fork con el mismo nombre de rama no cuenta.
+
+```bash
+gh variable set PROMOTE --body on -R ERPlora/hub            # enciende las promociones; borrarla las para
+gh variable set PROMOTE_MAIN --body manual -R ERPlora/hub   # pre → main espera a `gh workflow run promote.yml -f now=main`
+```
+
+El push de una rama no dice a dónde irá su PR, así que lo dice la variable del repo `LIGHT_BRANCHES`: con `on`, toda rama
+de trabajo pasa el check ligero, comparada con `origin/develop`; sin ella, las PRs van a `main` y su rama se prueba como
+cuenta el punto 1 del apartado siguiente. Las `release/**` son ligeras siempre.
+
+```bash
+gh variable set LIGHT_BRANCHES --body on -R ERPlora/hub   # las ramas de trabajo entran en develop
+gh variable delete LIGHT_BRANCHES -R ERPlora/hub          # vuelta atrás: vale para los push siguientes
+```
+
 ## Despliegue: `main` → prod, `pre` → pre
 
 `pre` es la preproducción del equipo (`hubs.pre.erplora.com`, `<slug>.pre.erplora.com`): misma Aurora
@@ -595,7 +648,7 @@ que prod, con su propio clúster de ECS (`erplora-pre`; prod corre en `erplora-p
 servicios (`hub-pre`, `worker-pre`), BD `pre_*` y repositorio de ECR (`erplora/hub-pre`). Se apaga
 sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/knowledge).
 
-1. Cada push a una rama de trabajo corre `test / test` (`ci.yml`). Si la rama solo cambia ficheros de
+1. Cada push a una rama de trabajo corre `test / test` (`ci.yml`), ligero con `LIGHT_BRANCHES` (arriba). Sin ella, si la rama solo cambia ficheros de
    `apps/<id>/`, su pytest corre solo los tests de esas apps y de las que dependen de ellas (las que las
    piden en `requires` o importan algo suyo) y las pruebas de fuera de las apps que las recorren todas a la vez
    (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`,
@@ -609,7 +662,7 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    (`qa/journeys/` y su orden), las que los leen. Cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
    `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos y el build en el job `frontend`,
-   y Vitest repartido en tres trozos en el job `vitest`) y el humo de navegador: no corren en una rama que solo cambia
+   y Vitest repartido en tres trozos en el job `vitest`) y el humo de navegador, repartido en cuatro: no corren en una rama que solo cambia
    ficheros propios del servidor (su Python, los catálogos `.po` de Django y los `WORKBOOK`), salvo los que lee Vitest
    (los `apps.py`, el Python de `base/`, `config/` y los módulos que leen las claves del `.env` de la e2e). El check
    sale verde con ellos saltados solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de
@@ -622,13 +675,11 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    no alargan la rama: una PR que corta un texto en un tamaño sale en rojo con la pantalla, el tamaño y el texto. La
    cola de fusión, `main` y `pre` corren siempre todo lo demás; el recorrido de textos ya corrió en la rama, y cada
    noche recorre todas las apps.
-2. Si `pre` avanzó, se integra `origin/pre` en la rama y se vuelve a empujar.
-3. Con el check en verde, `git push origin <rama>:pre` (fast-forward): `deploy.yml` prueba, construye
-   la imagen y la despliega en pre; si estaba apagada, la enciende. Sin release: las releases son de
-   prod.
-4. Probado en pre, PR `pre` → `main` con «Create a merge commit»: despliega prod como siempre
-   (release `hub-v…`).
-5. Después, `git push origin main:pre` (fast-forward) para que `pre` no se separe de `main`.
+2. `pre` y `main` avanzan solo por su cola de fusión, con las promociones de arriba: nadie empuja a `pre` una rama de
+   trabajo. Al avanzar, `deploy.yml` construye la imagen y la despliega; si pre estaba apagada, la enciende. La release
+   `hub-v…` es solo de prod.
+3. Si `pre` se separa de `main`, se iguala con el procedimiento de rescate de la wiki
+   (`wiki/runbooks/pre-branch-resync.md`, ERPlora/knowledge).
 
 Los push de una rama se despliegan de uno en uno: si entran varios seguidos, corre uno y espera solo el más nuevo,
 que ya lleva a los demás. Los intermedios salen cancelados en Actions y la release siguiente incluye sus commits. Una

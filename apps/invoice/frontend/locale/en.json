@@ -270,6 +270,8 @@
       "submit": "Issue invoice",
       "done": "Invoice {number} issued",
       "failed": "Could not create the invoice",
+      "unknown": "We couldn’t confirm whether the invoice was issued",
+      "retryIsSafe": "Retry won’t issue it twice.",
       "unreadablePrice": "Line {line}, price: {problem}",
       "defaultsFailed": "Could not read the business’s tax territory: type the rate of each line."
     },
@@ -485,9 +487,9 @@
         "add": "Add from the catalog",
         "field": "Product or service",
         "placeholder": "Name or SKU",
-        "empty": "No products or services with that name.",
         "product": "Product",
-        "service": "Service"
+        "service": "Service",
+        "noRule": "Tax rule missing"
       },
       "totals": {
         "base": "Tax base",
@@ -561,6 +563,8 @@
       },
       "sent": "Quote {number} marked as sent",
       "saveFailed": "The quote could not be saved",
+      "unknown": "We couldn’t confirm whether the quote was saved",
+      "retryIsSafe": "Retry won’t save it twice.",
       "keptOnSheet": "Your changes are still on the sheet.",
       "answered": {
         "accepted": "Accepted on {date}",

@@ -133,7 +133,7 @@ const actions = computed<DataTableAction<TicketRowOut>[]>(() => [
   ...(canChange.value
     ? [
         { id: 'recall', label: t('kitchen.tickets.actions.recall'), icon: 'arrow-undo-outline', hidden: (r: TicketRowOut) => r.status !== 'ready' },
-        { id: 'reprint', label: t('kitchen.tickets.actions.reprint'), icon: 'receipt-outline', menuOnly: true },
+        { id: 'reprint', label: t('kitchen.tickets.actions.reprint'), icon: 'receipt-outline', menuOnly: true, hidden: (r: TicketRowOut) => r.status === 'cancelled' },
       ]
     : []),
   ...(canCancel.value

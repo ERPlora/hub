@@ -66,7 +66,7 @@ Here the official specification prevails over the market:
   pre-bill carry no series number.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:b0933a4561f4 -->
+<!-- from WORKBOOK.md sha256:f5f4868bb2c9 -->
 
 - Turning Invoicing on also turns on **Taxes** and **Customers** (it requires them). **Sales & POS** does not: a
   business that only makes quotes and invoices by hand does not carry the POS or the cash drawer. The other way
@@ -88,7 +88,9 @@ Here the official specification prevails over the market:
 - The series are created by themselves the first time they are used in the year: "TICKET" (receipts, F2),
   "FACT" (full and replacing invoices, F1 and F3) and "RECT" (rectifying invoices, R1–R5), with the code
   as prefix (`TICKET-2026-000001`). The one of a new year inherits the name, the prefix and the format of
-  the previous year's one with the same code. The sale **always** numbers in those three; a series with
+  the previous year's one with the same code, and the one of a year before the series was created (a manual invoice
+  of December in a series created in January), those of its first year. The default series is still the default one in the
+  new year until the business marks another. The sale **always** numbers in those three; a series with
   another code is for invoices made by hand (INVOICE-F12). While the business has no series, Home
   recommends reviewing them with the step "Your invoice numbering" (INVOICE-F14).
 
@@ -207,13 +209,14 @@ registered or too many attempts), with "Retry" except when the code opens nothin
 from the server, "The receipt could not be loaded. Try again.".
 
 #### Invoice sheet
-<!-- from WORKBOOK.md sha256:3388eff11ae8 -->
+<!-- from WORKBOOK.md sha256:08a495e2f091 -->
 **+** in **Invoices** opens it (`/invoice/invoices/new`): a whole page that is the invoice itself, the same sheet as the
 quote's, and what is seen is what comes out on paper, with the logo and the colour of its template. The template is chosen
 and saved as on the quote sheet. At the top, the business and "Invoice" ("Simplified invoice" in a
 receipt series), "No." with "—" until it is issued, the "Series" (each series that issues F1 or F2, once, while the row
-of its latest year is active; at first, the year's default one or FACT), the "Date" (today at first; the calendar does
-not offer a later day; it is also the operation date), the "Due date" (empty at first; not before the date), the
+of its latest year is active; at first, the default one or FACT), the "Date" (today at first, and
+with the sheet still open when the day changes it moves on to the new one by itself while no other is chosen; the calendar
+does not offer a later day; it is also the operation date), the "Due date" (empty at first; not before the date), the
 "Payment method" and the "IBAN" (at first, the business's payment details; they can be changed or emptied). Below, the
 issuer and the customer: the customer search of Customers, "Name or company name", "Country", "Document type" (only
 abroad), "Tax ID" and "Address", and "Attention of". The table, as on the quote: "Item", "Section", "Note" and "Add from the catalog" add rows,
@@ -226,7 +229,8 @@ territory has no rule for its tax yet. The totals are worked out as it is typed;
 withholding" at first; 15%, 7%, 1% or 19%), which does not show for a receipt series nor in a business outside Spain and,
 once chosen, adds what is withheld and the "Amount due" to the totals. The **+** between the blocks adds a titled text,
 the footnote or an annex; not the payment terms, because the payment is the invoice's own. "Issue invoice" sits on the
-bar and, on a narrow screen, at the bottom, next to the total; it is grey until the business has told its currency. With
+bar and, when its buttons go to the "⋮" (on a narrow screen, or if the title does not fit beside them), at the bottom,
+next to the total; it is grey until the business has told its currency. With
 something half written, "Some parts of the invoice are not complete yet." shows above the sheet and each gap under its
 place; a refusal of the server shows above the sheet, and under its field when it is about a field, and what was written
 stays. Once issued, its page opens.
@@ -255,19 +259,20 @@ Empty: "No quotes yet." with "Make the first one with +.". Loading: "Loading…"
 with "Retry".
 
 #### Quote sheet
-<!-- from WORKBOOK.md sha256:618e748aac26 -->
+<!-- from WORKBOOK.md sha256:8a56048e5041 -->
 A full page that is the document itself: what you see is what comes out in the PDF. **+** in **Quotes** opens it for a
 new one (`/invoice/quotes/new`) and a row for a saved one (`/invoice/quotes/<id>`). In the bar, Back, the title ("New
 quote" or "Quote {number}") and the icon-only buttons, which say their name on hover: once the quote is saved, "Copy
 link", which copies the address of its sheet and says "Link copied"; "Download PDF" and, for whoever makes quotes, "Send by email" (both, once the quote is saved), "Mark as sent" (only on a draft), "Mark as accepted" and
 "Mark as rejected" (on a draft or a pending one) and "Save", with its text, while it can be changed. Accepted or
 partially invoiced, for whoever also issues invoices, "Convert into invoice", with its text, which opens the sheet of
-its invoice. On a narrow screen (a phone, or a tablet with the assistant's panel open) those actions go to the bar's "⋮"
-and the total and "Save" (or "Convert into invoice") stay at the bottom. While it can be changed, also the template
+its invoice. On a narrow screen (a phone, or a tablet with the assistant's panel open), and on a tablet held upright when
+the title does not fit beside the buttons, those actions go to the bar's "⋮", each with its icon and its name, with
+"Template", which opens the list from the bottom, and "Save as template"; the total and "Save" (or "Convert into
+invoice") stay at the bottom, always in sight. While it can be changed, also the template
 (INVOICE-F39): on a desktop, a button with its name, which opens the list of the saved templates with the sheet's
 marked, and the "⋮" ("More options of the sheet"), with "Save as template" for whoever keeps the series; on a tablet,
-all of it in that "⋮"; on a narrow screen, in the bar's "⋮", "Template", which opens the list, and "Save as template".
-Without saved templates there is no template button and no list. The actions that act on the quote (the PDF, the email,
+all of it in that "⋮". Without saved templates there is no template button and no list. The actions that act on the quote (the PDF, the email,
 sent, accepted and rejected) save what was written first; if it cannot be saved, they go no further and the sheet says
 why.
 
@@ -275,14 +280,15 @@ Above the sheet, the label of its status and its notices: what is missing ("Some
 yet.", and each gap under its row, its block or the customer); the failure to save ("The quote could not be saved", the
 reason and "Your changes are still on the sheet.", with "Retry"); an answered one ("Accepted on {date}", "Rejected on
 {date}", "Partially invoiced in {numbers}" or "Invoiced in {numbers}", these two with a button bearing the number of each
-invoice, which opens it, and "An answered quote can no longer be changed."); if the last email did not leave, "The quote was not sent by email" and why; and, once
+invoice you may see, which opens it, and "An answered quote can no longer be changed."); if the last email did not leave,
+"The quote was not sent by email" and why; and, once
 it has been sent, "Email": to whom and when it was sent each time ("Sent to … on …", "Sending to …" or "Not sent to …"),
 with the button "Download the sent PDF" on each email that kept its copy and "A copy of the PDF was not kept." under the
 one that went out without it, as on the invoice page.
 
 The sheet is a white paper in the middle; on the phone, full width. On top, its template's logo or, without templates, the
 business's, if there is one; the business, "Quote", "No." ("—" while it is
-new), "Date" (today unless another is chosen) and "Valid until" (empty, it says "30 days after its date"; never before
+new), "Date" (today unless another is chosen, also with the sheet still open when the day changes) and "Valid until" (empty, it says "30 days after its date"; never before
 the date). Below, "Issuer", with the business's legal name, tax ID and address, and "Customer", with their name typed by
 hand or chosen with the Customers search, whose card fills in the name, the tax ID and the address, and "Attention of".
 The table has "Item", "Qty", "Price", the rate named by the tax of the business's tax territory ("VAT %", "IGIC %" or
@@ -429,7 +435,7 @@ customer, «Best customers» says «No documents with a customer in this period�
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
 
 ## Unsaved changes on Android
-<!-- from WORKBOOK.md sha256:0f30db28c6b4 -->
+<!-- from WORKBOOK.md sha256:ab65bb3e6f27 -->
 
 In "Rectify", "New numbering series", "Edit series", "Full invoice of receipt" and "Quote numbering", the phone's Back
 button asks "Discard changes?" when something typed or chosen has not been saved: "Keep editing" keeps it and
@@ -438,11 +444,11 @@ the series the window picks by itself on opening and the rate that comes from th
 rectifying invoice already issued: Back closes its result (BASE-F05).
 
 The quote sheet asks the same when leaving with unsaved changes, through Back, the menu or the phone's Back button:
-"Discard the changes?", "What you wrote in this quote has not been saved.", with "Keep editing", which stays on the
+"Discard changes?", "What you changed on this screen has not been saved.", with "Keep editing", which stays on the
 sheet, and "Discard changes", which leaves without saving. With no changes, or with the quote already answered, it leaves
-without asking; the rate that comes from the territory is no change. The sheet of a new invoice asks the same, with
-"What you wrote in this invoice has not been issued."; as it opened, with the series it picks by itself and the rate that
-comes from the territory, it leaves without asking, and once issued, too. The sheet of a quote's invoice, the same: as it
+without asking; the rate that comes from the territory is no change. The sheet of a new invoice asks the same; as it
+opened, with the series it picks by itself and the rate that comes from the territory, it leaves without asking, and
+once issued, too. The sheet of a quote's invoice, the same: as it
 opened, with the quote's content and the details of the customer's card, it leaves without asking and returns to the
 quote.
 
@@ -560,7 +566,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:22a785e89184 -->
+<!-- from WORKBOOK.md sha256:a9508d70dc96 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -568,14 +574,17 @@ Steps:
 1. In **Invoices**, tap **+**: the sheet of a new invoice opens, the invoice itself as it will come out on paper.
 2. At the top, under the number, choose the "Series": each series that issues invoices, F1, or receipts, F2, appears once,
    with the name of its latest year and while that row is active, even if the new year has not opened it yet (it opens
-   by itself with its first invoice, with the name, type and format of last year's); "FACT" and "TICKET" appear even if
-   the business does not have them yet. It starts at the year's default one or at "FACT". The sheet is headed "Invoice"
+   by itself with its first invoice, with the name, type and format of last year's, or of its first year's if the date
+   is before it was created); "FACT" and "TICKET" appear even if
+   the business does not have them yet. It starts at the default one, also in January, when the new year has not opened it
+   yet, or at "FACT" if there is none. The sheet is headed "Invoice"
    in an invoice series and "Simplified invoice" in a receipt series.
 3. Leave the "Date" on today or choose an earlier day (it is also the operation date), and set the "Due date" if the
    invoice is paid later on. The "Payment method" and the "IBAN" come with the business's payment details: change or
    empty them if this invoice is paid another way.
 4. If you want, look the customer up in Customers: it fills in name, tax ID, address and country. Type or correct the
-   name, the tax ID and the address and, if the invoice is addressed to a person, "Attention of".
+   name, the tax ID and the address and, if the invoice is addressed to a person, "Attention of". The invoice comes out with what the sheet says:
+   what you delete does not come back from the card, and the "Country" you choose, Spain too, wins over the card's.
 5. Fill in each item of the table: the description, "Qty" (1 at first; up to three decimals), "Price" without tax and in
    the business's currency, and the rate, whose column carries the name of the tax of the business's tax territory:
    "VAT %" (21 at first), "IGIC %" in the Canary Islands or "IPSI %" in Ceuta and Melilla. It starts at the general rate
@@ -594,20 +603,24 @@ Steps:
    €121.00, "IRPF withholding 15%" -€15.00 and "Amount due" €106.00. The list shows the invoice's total.
 10. With the assistant ("make an invoice for Carpintería Lema for two hours of work at 50 €"), before anything is issued
    "Run this action?" comes with the invoice's details and, in "What will happen", the invoice about to come out: the
-   "Next number" of its series (the one said, else the year's default one, else "FACT"; it is not reserved), the "Issue
+   "Next number" of its series (the one said or, if none is, the one the sheet starts at; it is not reserved), the "Issue
    date" (today unless another one was said), the "Tax base", the "Tax" and the "Total", worked out as issuing works
    them out, and, if it carries a withholding, the "IRPF withholding" and the "Amount due". Type "CONFIRM" and tap
    "Run it": that very invoice is issued. If another invoice takes that number first, nothing is issued and the card comes
    again with the next one.
-In: what the person types; the configured issuer. The date, the due date and the withholding can also be told to the
+In: what the person types; the configured issuer. Through the API or the assistant, the name, the tax ID, the address and
+the country that are not said are those of the customer's card; one that arrives empty stays empty, and an empty country is
+Spain. The date, the due date and the withholding can also be told to the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
 with 15% withholding") and through the API; without a date, the invoice is of today, and without a withholding, its total
-is collected. Without a payment method or an IBAN, it carries the business's payment details; an empty one leaves it
-without it. Without blocks or a footer note, through the API or the assistant it carries those of its template
+is collected. Without a series, it goes in the one the sheet starts at: the default one, also in January, when the new
+year has not opened it yet, or "FACT" if there is none or it is inactive. Without a payment method or an IBAN,
+it carries the business's payment details; an empty one leaves it without it. Without blocks or a footer note, through the API or the assistant it carries those of its template
 (INVOICE-F39). Through the API or the assistant a line can also carry
 the tax category of Taxes: then its rate and its qualification are those of the rule in force on the day of the
 invoice, not the typed rate. The typed rate belongs to the tax of the business's tax territory (Taxes → Settings,
-TAX-F11): in the Canary Islands it is declared as IGIC and in Ceuta and Melilla as IPSI.
+TAX-F11): in the Canary Islands it is declared as IGIC and in Ceuta and Melilla as IPSI. The invisible characters that a
+text copied from a PDF brings are taken out by themselves: the invoice is issued as if they were not there.
 Out: the invoice (F1 in an invoice series, F2 in a receipt series), numbered in the series of the year of its date, with
 that same date as its operation date and with the tax computed on top of the
 price, closed once per rate and spread over the lines by largest remainder (the items add up to the
@@ -622,10 +635,12 @@ without their tax ID "An invoice needs the customer’s tax ID." and without the
 address."; a half-written item, "Write its description, quantity, price and rate."; a quantity like "2,500", "This quantity can be read in
 two ways: “2,500” could be 2500 or 2.5…"; and without any item, "Add at least
 one item." under the table. A blank item, with neither a description nor a price, does not count: issuing takes it
-off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
+off the sheet. With more than 100 rows it is not issued, and it says so above the sheet and under the table: "At most 100 rows fit, counting items, sections and notes, and there are 101.".
+What the server refuses shows above the sheet and, when it is about a field, under that
 field: "That tax ID is not valid.", "Line 2, price: This is not an amount…", a line with a price that comes to 0.00, a
-series that is inactive, does not issue invoices or belongs to another year than the date ("That series numbers another
-year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
+series that is inactive, does not issue invoices or, asked for by its id in the API, belongs to another year than the
+date ("That series numbers another year…"), a series that would give another one's numbers that year ("The EVENTOS
+series already numbers like this…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
 ("An invoice cannot be dated before the last one of its series, which is of 11/24/2026."), a due date before the date
 ("The due date cannot be before the invoice's date."), an IBAN that is not valid ("That IBAN is not valid."), a
 withholding on a receipt, asked for through the API or the assistant ("A receipt carries no IRPF withholding: issue an
@@ -637,12 +652,16 @@ names it in the reader's language (e.g. "Product — generic") and with "Create 
 issued, no number is used, and what was typed stays on the sheet. A field's message goes as soon as that field is
 corrected (also when a customer's card fills it, and the tax ID's when the country or the document type changes), the
 notice that only points at fields as soon as anything is changed, and both come back if the next try is refused too. If
-the server does not answer, above the sheet "Could not create the invoice" shows, that what was typed is still on the
-sheet, and "Retry". If the tax territory cannot be read, the rate column is called "Tax %", the item comes without a rate
-and above the sheet it warns "Could not read the business’s tax territory: type the rate of each line."; the invoice is
+the server's answer does not arrive (the connection drops), above the sheet "We couldn’t confirm whether the invoice was
+issued" shows, "Retry won’t issue it twice.", that what was typed is still on the sheet, and "Retry": if the invoice had
+already gone out, that one opens, without issuing another or spending a number; if not, it is issued. If something is
+changed before issuing again and the invoice had already gone out, nothing is issued and the sheet says which one it is:
+"Invoice FACT-2026-000004 was already issued, as it was before your latest changes. Open it in Invoices: issuing again
+makes another invoice.". If the tax territory cannot be read, the rate column is called "Tax %", the item comes without a
+rate and above the sheet it warns "Could not read the business’s tax territory: type the rate of each line."; the invoice is
 issued anyway, with the territory's tax. If the currency cannot be read, the sheet says so ("The business's currency
 could not be read", with the reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice"
-lights up. Leaving the sheet with something written asks "Discard the changes?" first. Asked of the assistant, what
+lights up. Leaving the sheet with something written asks "Discard changes?" first. Asked of the assistant, what
 issuing would refuse (a withholding on a receipt, a date after today or before the last invoice of its series, a
 rectifying series…) brings no card: nothing is issued and the assistant says why.
 Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
@@ -679,7 +698,7 @@ number, even if other details are typed.
 Involved: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Turn a receipt into a full invoice at the counter
-<!-- from WORKBOOK.md sha256:20aaac81dbbf -->
+<!-- from WORKBOOK.md sha256:06057430e332 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoice detail, Full invoice
@@ -690,10 +709,12 @@ Steps:
    and tap "Issue full invoice".
 4. The new F3 opens: "Invoice", "Source" "Replaces a simplified invoice" and "Replaces" with the receipt's
    number; the receipt says "Replaced by" with the F3's.
-In: the receipt (F2) being replaced and the customer's tax details.
+In: the receipt (F2) being replaced and the customer's tax details, as the window leaves them: the card only fills in
+what is not said, as in INVOICE-F03.
 Out: the F3 in the year's "FACT" series, with the receipt's lines and amounts copied to the cent (same
-operation) and the same operation date and, if it had one, the same due date; the receipt is not touched. If the receipt was paid, the F3 is born
-paid. Announces `invoice.invoice.issued`. From then on, rectifying or refunding that sale rectifies the
+operation) and the same operation date and, if it had them, the same due date and the same payment details, the receipt's
+payment method and IBAN, even if the business has changed them since (INVOICE-F27); the receipt is not touched. If the
+receipt was paid, the F3 is born paid. Announces `invoice.invoice.issued`. From then on, rectifying or refunding that sale rectifies the
 F3, not the receipt.
 If it fails: without name, tax ID or address, refusal; a Spanish tax ID that is not valid, "That tax ID
 is not valid." under the field and "Check the highlighted details." on top, which goes as soon as
@@ -704,7 +725,7 @@ replaced by a full invoice.". If the receipt already has its F3, it answers with
 another or using a number. An employee only finds their own receipts (the ones of their sales): someone else's
 does not show up in **Invoices** and the API or the assistant say "Invoice not found."; the manager turns it,
 or the customer themselves with the code of their receipt.
-Involved: INVOICE-F04, INVOICE-F23, VERIFACTU-F13
+Involved: INVOICE-F04, INVOICE-F23, INVOICE-F27, VERIFACTU-F13
 
 ### INVOICE-F06 A charged sale that could not be invoiced
 <!-- from WORKBOOK.md sha256:22172139dd57 -->
@@ -860,15 +881,17 @@ original is rectified.
 Involved: SALE-F31, SALE-F28
 
 ### INVOICE-F11 Number each document in its series and its year
-<!-- from WORKBOOK.md sha256:87f39aa36111 -->
+<!-- from WORKBOOK.md sha256:af857f4493d3 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. Every time a document is issued (receipt, invoice, replacing or rectifying invoice), Invoicing takes the
    series of its code and of the year of its date (the business day or, in a manual invoice, the one chosen); if it
-   does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the previous year's one with
-   that code (or, the first time, with the code as prefix).
+   does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the
+   previous year's one with that code, or from the series' first year's if the date is before it (or, the first time,
+   with the code as prefix). If the previous year's one was the default one, so is the new year's, unless the business
+   has already marked another.
 2. It raises that series' counter by one and writes the number with the series' format (without format,
    `TICKET-2026-000001`) in the same operation that saves the document. A series without a prefix of its own numbers
    with its code: a number never starts with the hyphen ("-2026-000001").
@@ -880,11 +903,15 @@ Out: the document's number. The number goes into VeriFactu's chained fingerprint
 If it fails: if the issue is refused or fails, nothing is saved and the counter does not go up: no gap is
 left. Two charges at once in the same series wait for each other and get consecutive numbers; two
 documents of the same series cannot carry the same number ("The number {number} already exists in series
-{code}…": it happens if a series of another year uses a format without the year).
-Involved: INVOICE-F35
+{code}…": it happens if a series of another year uses a format without the year). If the series to open would
+give another one's numbers that year (OBRAS numbers with "O" and EVENTOS already uses "O" in the new year), it is
+not opened and nothing is issued, and it says which one gives them, as when creating it (INVOICE-F12): "The EVENTOS
+series already numbers like this (O-2027-000001): choose another prefix or another format.". Create that year's
+series with another prefix and issue again. What shows the next number before issuing says the same.
+Involved: INVOICE-F12, INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:c99275cee56c -->
+<!-- from WORKBOOK.md sha256:f440bf6da416 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -906,24 +933,27 @@ Out: the series; if it was marked default, the one that was default that year st
 and refunds to use it, the code has to be TICKET, FACT or RECT; with another code, it is for the manual
 entry (if its type is F1 or F2).
 If it fails: an empty code or one with another shape, a format without the year or without a sequence
-placeholder, with a line break, or a prefix or format with accents or symbols such as º or ª, show under
-their field (the number travels to VeriFactu, which only takes letters without accents, digits and plain signs);
-a code of another shape ("E2E-?") says what it takes, "Use only letters without accents, digits, hyphens (-) and underscores (_),
-starting with a letter or a digit.", to the assistant too, which shows no card; numbers that with
+placeholder, with a line break, or a prefix or format with accents, with symbols such as º or ª or with the signs
+" ' < > = (the prefix "L'ALZ"), show under their field (the number travels to VeriFactu, which only takes letters
+without accents, digits and plain signs, and none of those five);
+a code of another shape, such as one with a question mark, says what it takes, "Use only letters without accents,
+digits, hyphens (-) and
+underscores (_), starting with a letter or a digit.", to the assistant too, which shows no card; numbers that with
 the widest sequence would go over 60 characters, "The numbers of this series would not fit in 60 characters…"
 under the prefix or the format; numbers another series already gives that year (the same prefix with the same
 format, even if the sequence has other digits), "The TIENDA series already numbers like this (F-2026-000001): choose
 another prefix or another format." under the prefix or the format, also when that series has not been born that year
-yet (TICKET, FACT and RECT are born with their code as prefix; another, with its previous year's); a code that already
+yet (TICKET, FACT and RECT are born with their code as prefix; another, with its previous year's or, in a year before
+it was created, with its first year's); a code that already
 exists that year, "There is already a series with
 that code that year.". Each refused field, the invoice type too, is marked red with its message under it
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
 corrected (that of a repeated code or numbers, also when the code, the year, the prefix or the format changes), the notice on top as soon as anything is changed, and they come back if the next try is
 refused too.
-Involved: INVOICE-F23, INVOICE-F32
+Involved: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:0c1e3e23d9e3 -->
+<!-- from WORKBOOK.md sha256:8bf070f80508 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -937,11 +967,13 @@ Steps:
    series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish, "Invoices" in
    English) and, left untouched, saving does not change it. Asked of the assistant, its card says the new format by the
    first number it gives.
-3. Look at "Next number": it is exactly the number the next document will carry, computed by the server
-   without using it up.
+3. Look at "Next number": it is exactly the number the next document will carry with what is written in the window,
+   computed by the server without using it up. It changes as soon as the prefix, the format or the next number
+   change, before saving; with something the series would refuse, it says "—".
 4. Tap "Save"; the window closes and the table updates.
 In: the chosen series and the changes.
-Out: the changed series; the numbers already issued do not change. An inactive series is no longer
+Out: the changed series; the numbers already issued do not change. The default one is still it in the following years,
+until another one is marked or it is unmarked. An inactive series is no longer
 offered (and is refused) in the manual entry; sales keep numbering in TICKET, FACT and RECT.
 If it fails: with the series already used, prefix, format and next number are locked and "This series has
 already issued invoices, so its prefix, its format and its next number can no longer change: the number
@@ -998,7 +1030,7 @@ numbers, or one that was never used; before the first number of a series it does
 Involved: none
 
 ### INVOICE-F16 Find an invoice
-<!-- from WORKBOOK.md sha256:65a0bb80bef8 -->
+<!-- from WORKBOOK.md sha256:6380d05d4d61 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoices
@@ -1008,7 +1040,7 @@ Steps:
    source, date, total); or tap a column to sort. The status "Still to collect" keeps the issued ones that are left to
    collect: not the rectifying invoices, nor a receipt replaced by its full invoice (what is owed is the invoice), nor
    what erplora.com already collected. The status "Overdue" keeps the ones still to collect whose due date has passed,
-   on the business's day.
+   on the business's day. Sorting by "Status" keeps the overdue ones together.
 3. The table shows the matching ones, 50 at a time; the latest issued, on top. An employee only sees theirs:
    the ones they issued and the ones of their sales (the ones they charged and the ones attributed to their
    Staff record), and what follows one of them: the full invoice that replaced a receipt of theirs and the
@@ -1023,7 +1055,8 @@ Steps:
    The figure of what the list shows is marked. On a phone each figure goes on a row of its own, with the whole amount.
    Whoever does not see the business's totals (an employee) adds up only theirs.
 5. Tap "View", or the row, to open it. **Download** saves the list in Excel, PDF or CSV: in all three, the
-   "Total" column adds up to what "Invoiced" says, unless you filter by status, which that figure leaves aside.
+   "Total" column adds up to what "Invoiced" says, unless you filter by status, which that figure leaves aside. In the
+   PDF and the CSV, the "Status" column says what the table says: an overdue invoice is "Overdue" there too.
 In: the hub's invoices the person sees.
 Out: nothing; it only reads. The figures move by themselves when an invoice is issued, paid or rectified.
 If it fails: without results, "No results"; with an error, the message and "Retry"; if the figures cannot be read,
@@ -1036,22 +1069,24 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F19, INVOICE-F24, INVOICE-F45
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:b95607937d1f -->
+<!-- from WORKBOOK.md sha256:d83d573f9e8a -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
 Steps:
 1. In **Invoices**, open the invoice. The one you just issued by hand on its sheet opens by itself once issued.
-2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date and, the ones it has, the
-   due date, the payment method and the IBAN, whom it is billed to and for whose attention, the rows in the order of
-   its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT; that of
-   a product sold by weight, with the quantity in its unit and the price of that unit: "0.25 kg" at "€29.08 / kg"),
-   the breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
-   VeriFactu, on top, the QR of its record.
+2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date
+   and, the ones it has, the due date, the payment method and the IBAN, whom it is billed to (from outside Spain, with
+   the name of their country, not its code) and for whose attention, the rows in the order of its sheet (with their
+   price without VAT and before discounts and, if any has one, the discount without VAT; that of a product sold by
+   weight, with the quantity in its unit and the price of that unit: "0.25 kg" at "€29.08 / kg"), the breakdown and
+   the totals (and, if it carries a withholding, what is withheld and what is collected), and with VeriFactu, on top,
+   the QR of its record.
 3. With **VeriFactu**, read above it the "VeriFactu receipt": the status of the record at the AEAT, its "CSV" once the
    AEAT has answered and "Check at the tax agency ↗", which opens the AEAT's page of that record (in the installed app,
    in the device's browser).
-4. "Quote", "Rectifies", "Replaces", "Replaced by" and the rectifying invoices open the linked document.
+4. "Quote", "Rectifies", "Replaces", "Replaced by" and the rectifying invoices open the linked document. If you may not
+   open it (the quote, for the accountancy firm), you read its number without a link.
 5. **Copy link**, in the bar, copies the address of the page to send it to another person, who opens it as it is if
    they may see that invoice.
 6. Back goes back to the list.
@@ -1111,7 +1146,7 @@ has printed it.
 Involved: PRINTING-F08, VERIFACTU-F19, BASE-F97, BASE-F109 (the fiscal archive of a deleted business keeps this A4 as a PDF), INVOICE-F03, INVOICE-F21, INVOICE-F25, INVOICE-F27, INVOICE-F38, INVOICE-F39, PRINTING-F24, BASE-F134
 
 ### INVOICE-F19 Mark an invoice as paid
-<!-- from WORKBOOK.md sha256:3bb70b44599f -->
+<!-- from WORKBOOK.md sha256:961fac076f44 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's), assistant
 Screen: Invoices, Invoice detail
@@ -1120,7 +1155,7 @@ Steps:
    ("mark invoice FACT-2026-000001 as paid", "Carpintería Lema has paid their invoice") and go on at step 4.
 2. Confirm in "Mark FACT-2026-000001 as paid?" ("The payment is recorded with the current date and time.") with
    "Mark as paid", or go back with "Cancel".
-3. The invoice becomes "Paid" and the detail shows "Paid on" with the date and the time.
+3. The invoice becomes "Paid" and the detail shows "Paid on" with the business's date and time, in its time zone.
 4. With the assistant, "Run this action?" comes with the invoice by its number; tap "Run it" and it becomes
    "Paid" as from the screen, or "Cancel" and nothing changes.
 In: the chosen invoice.
@@ -1149,7 +1184,7 @@ answers about a sale they see: someone else's, for an employee, "That sale does 
 Involved: SALE-F29
 
 ### INVOICE-F21 Set up the issuer
-<!-- from WORKBOOK.md sha256:5f5b72916024 -->
+<!-- from WORKBOOK.md sha256:e6c908cb703b -->
 Status: done
 Actor: owner, administrator
 Screen: Home, Invoices, Series, Issuer
@@ -1164,8 +1199,9 @@ Steps:
 3. Type "Legal name", "Tax ID", "Address", "Postal code", "City", "Province" and choose the "Country"
    (Spain at first). If the business is registered in the Register of Intra-Community Operators, turn on
    "Registered in the ROI (intra-EU operations)"; the tax ID is still typed without the prefix.
-4. Tap "Save": "Issuer saved." comes, the notice disappears from the bell and the Home step becomes "Done",
-   without reloading and on the other devices too.
+4. Tap "Save", which turns on when something changes: "Issuer saved." comes above it, the notice disappears from
+   the bell and the Home step becomes "Done", without reloading and on the other devices too. What is changed while
+   it saves stays as typed, unsaved until the next "Save".
 5. It can also be asked of the assistant ("put our company details on the invoices: Bar Lema SL, B12345674,
    Calle Mayor 10, 28013 Madrid"). Before saving, its card shows each detail by the name of its field and the
    country by its name in the language of whoever asks, as the Issuer picker does ("Country: Spain", "País:
@@ -1174,11 +1210,13 @@ In: what the person types.
 Out: the issuer, which is copied into every document issued from now on (those already issued do not
 change); announces `invoice.issuer.updated`. With "Registered in the ROI" on, the invoice on screen, its A4 (PDF),
 the receipt and the bill print the tax ID with the issuer's country prefix ("Tax ID: ESB12345674"), domestic sales
-too; off, the tax ID as it is. A document already issued is reprinted as it came out. VeriFactu's record and the QR
-always keep the tax ID without the prefix.
+too, and the sheets of a quote and of a new invoice show it the same way in the issuer; off, the tax ID as it is. A
+document already issued is reprinted as it came out. VeriFactu's record and the QR always keep the tax ID without the
+prefix.
 If it fails: without legal name, tax ID or address, "This field is required." under its field; a Spanish tax ID
-that is not valid, "That tax ID is not valid.". A field's reason goes as soon as that field is corrected and comes
-back if the next try is refused too; a refusal that names no field shows above the form and goes with the first
+that is not valid, "That tax ID is not valid.". The page goes to the first marked field, however far it is from
+"Save". A field's reason goes as soon as that field is corrected and comes
+back if the next try is refused too; a refusal that names no field shows above "Save" and goes with the first
 change.
 Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
@@ -1274,7 +1312,7 @@ tapped again.
 Involved: INVOICE-F16, INVOICE-F45, BASE-F112, BASE-F138
 
 ### INVOICE-F25 Download an invoice in PDF
-<!-- from WORKBOOK.md sha256:03052aa46e28 -->
+<!-- from WORKBOOK.md sha256:c14854a0a911 -->
 Status: done
 Actor: employee (their invoices), manager, administrator, owner and accountancy firm (everyone's), assistant
 Screen: Invoice detail
@@ -1283,14 +1321,15 @@ Steps:
 2. A file called as the invoice is downloaded, for example "FACT-2026-000003.pdf"; if the number has a slash or another
    sign a file does not take, a dash goes in its place. In the installed app it stays in Downloads and a notice says
    where.
-3. It is the A4 the detail shows and "Print / PDF" prints, with its logo and its colour, and it says the same: issuer, date and, the ones it has, "Due
-   date", "Payment method" and "IBAN", "Bill to" with "Attention of", the rows in the order of its sheet (the items with
-   their discounts, the sections with their subtotal and the notes), the free blocks before the table or after the
-   totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount due" if it carries one,
-   what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR tributario:" and "VERI*FACTU",
-   which can be scanned. The text can be selected and searched. A long invoice goes on in more pages, with the header of
-   the lines on each one and the totals at the end; a row is never split across two pages and a section's subtotal goes
-   with its last item, never alone at the top of a page.
+3. It is the A4 the detail shows and "Print / PDF" prints, with its logo and its colour, and it says the same: issuer,
+   date and, the ones it has, "Due date", "Payment method" and "IBAN", "Bill to" with "Attention of" and, for a
+   customer from outside Spain, the name of their country in the language of the document, the rows in the order of
+   its sheet (the items with their discounts, the sections with their subtotal and the notes), the free blocks before
+   the table or after the totals, the breakdown per rate with its surcharge, the totals, the withholding and "Amount
+   due" if it carries one, what it rectifies and the notes. With VeriFactu, on top goes the record's QR, with "QR
+   tributario:" and "VERI*FACTU", which can be scanned. The text can be selected and searched. A long invoice goes on
+   in more pages, with the header of the lines on each one and the totals at the end; a row is never split across two
+   pages and a section's subtotal goes with its last item, never alone at the top of a page.
 4. It comes out in the language of whoever downloads it, as its A4 on the detail; the one the ERPlora account issued, in
    its payer's. A document of a sale comes out as "Copy", as on the detail and when it is printed.
 5. The same can be asked of the assistant ("download FACT-2026-000003 as a PDF"): the file stays under its answer, with
@@ -1348,8 +1387,8 @@ here. If the owner's account has no email, it is not sent and it says so; a demo
 most 50 emails an hour, because every business shares ERPlora's sending mailbox; the next one is not sent and says "This
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none. An account of the inbox that has stopped
-accepting its password does not send: "The address it was going to be sent from has stopped accepting its password.
-Correct it in the Email inbox's Settings and send it again."; nor does a Microsoft account, which has no password in the
+accepting its password does not send: "The address it was to be sent from no longer accepts its password. Correct it in
+the email inbox's Settings and send it again."; nor does a Microsoft account, which has no password in the
 Hub, that has lost its permission: "The address it was to be sent from lost its permission at Microsoft. Sign in with
 Microsoft again in the email inbox's Settings and send it again."; an address it can no longer be sent from shows under
 its field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
@@ -1358,7 +1397,7 @@ Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, IN
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F27 Set the business's payment details
-<!-- from WORKBOOK.md sha256:b7c50145123c -->
+<!-- from WORKBOOK.md sha256:e1a2cb287ebb -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Issuer, Invoice sheet
@@ -1375,17 +1414,17 @@ Steps:
    what is not said stays as it was.
 In: what the person types.
 Out: the business's payment details, which every invoice made by hand copies from now on; announces
-`invoice.issuer.updated`, and the screen updates by itself, also on the other devices. The invoices of a POS sale, which
-are already paid, the receipts of the charge and the invoices erplora.com issues do not carry them. They are not declared
-in VeriFactu.
+`invoice.issuer.updated`, and the screen updates by itself, also on the other devices. The full invoice that replaces a
+receipt carries the receipt's (INVOICE-F05). The invoices of a POS sale, which are already paid, the receipts of the charge
+and the invoices erplora.com issues do not carry them. They are not declared in VeriFactu.
 If it fails: an IBAN that is not valid (a country that does not exist, a length that is not its country's or check
 digits that do not add up) shows under its field, "That IBAN is not valid.", and nothing is saved; the reason goes as
 soon as that field is changed. Whoever cannot set up the issuer does not see the tab, and through the API or the
 assistant is told they lack the permission.
-Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
+Involved: INVOICE-F03, INVOICE-F05, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:fd06fc190414 -->
+<!-- from WORKBOOK.md sha256:dc1daa483251 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1402,7 +1441,7 @@ Steps:
 5. On the sheet, "Save"; the assistant shows the card with the customer and the lines and waits for you to confirm. The
    quote is "Draft" with its number, PRE-2026-000001 to begin with, and shows in the list.
 In: what the person says; through the API or to the assistant, the blocks and the footnote they do not say are those of
-its template (INVOICE-F39).
+its template (INVOICE-F39). The invisible characters of a pasted text are taken out, as in INVOICE-F03.
 Out: the quote, "Draft", numbered in the quote numbering of the year of its date (INVOICE-F32), with the tax computed on
 top of the price and closed once per rate, as the manual invoice: its base, its tax and its total; announces
 `invoice.quote.created`. It becomes "Pending" when it is emailed or marked as sent (INVOICE-F37). It is not an invoice:
@@ -1421,7 +1460,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:7b6c9224d620 -->
+<!-- from WORKBOOK.md sha256:acdd4e97f6a4 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1429,10 +1468,14 @@ Steps:
 1. In **Quotes**, open the draft or pending quote and write on its sheet, or ask the assistant ("change the validity of
    quote PRE-2026-000001 to 31 December") or use the API, with the quote by its number.
 2. The sheet opens with what the quote says, also the Customers card it is linked to, and "Save" sends it whole: if the
-   card is taken away, the quote keeps the name and is no longer linked to it. To the assistant or through the API only
+   card is taken away, the quote keeps the name and is no longer linked to it, and if "Valid until" is cleared, it is
+   valid 30 days after its date, also the one just given to it. To the assistant or through the API only
    what is said changes: the customer, "Attention of", the date, the validity, the footnote, the free blocks or the rows
    of the table (the rows go all at once, as the blocks do: the ones sent replace the ones it had); the card stays unless
-   another one is said, and through the API an empty card unlinks it.
+   another one is said, and through the API an empty card unlinks it and an empty validity makes it 30 days after its
+   date.
+3. If the card was merged into another in Customers, the quote goes on with the one that stays; if it was deleted, it goes
+   on with the name written and no card, and is changed all the same.
 In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39).
 Out: the quote with its changes and its amounts added up again, in the same status; its number does not change, even if
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it
@@ -1441,7 +1484,7 @@ If it fails: only a draft or pending one is changed (also once it has expired: t
 accepted, rejected or invoiced one shows as its A4, without it being possible to change it, and to the assistant or
 through the API, "This quote can no longer be changed: a quote is changed only while it is a draft or pending.". What is
 missing or not valid, as when making it. One that does not exist, "Quote not found.". Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
 <!-- from WORKBOOK.md sha256:85c3348815d2 -->
@@ -1466,7 +1509,7 @@ marked and the sheet says why.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F35, INVOICE-F37
 
 ### INVOICE-F31 Find and view the quotes
-<!-- from WORKBOOK.md sha256:a9e0c99da743 -->
+<!-- from WORKBOOK.md sha256:8fd49d004ecd -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1475,10 +1518,10 @@ Steps:
    answered yet?", "show me quote PRE-2026-000001") or ask for them through the API. The sheet has its own address:
    **Copy link**, in the bar, copies it to send it to another person, who opens it as it is.
 2. The list goes from the newest date to the oldest, searches by number or customer, filters by status, customer card
-   and dates, sorts by any column and goes in pages (up to 100).
+   and dates, sorts by any column (by "Status", the expired ones stay together) and goes in pages (up to 100).
 3. The quote says its number, its customer and "Attention of", its date and its validity, its rows with their amounts,
    its blocks and its footnote, its base, its tax and its total, its status and, once invoiced, the numbers of its
-   invoices; to the assistant or through the API, also who made it and how much of each item has been invoiced.
+   invoices, with a button that opens each one you may see (an employee, theirs); to the assistant or through the API, also who made it and how much of each item has been invoiced.
 In: the search and the filters, or the quote by its id or its number.
 Out: the quotes with their status: "Draft", "Pending", "Accepted", "Rejected", "Partially invoiced" or "Invoiced"; a
 pending one whose validity
@@ -1489,7 +1532,7 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:69595bee343c -->
+<!-- from WORKBOOK.md sha256:2108fae38d21 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1500,13 +1543,16 @@ Steps:
    number. The format is chosen as a series' is, from the list that says the number it would give with the prefix,
    or written in "Other format", with the year and the sequence: the help under the field says how. The assistant's card
    says the format by the first number it gives, with the new prefix or the one they already have: "OF-2026-0001".
+3. In the window, "Next number" says the number the next quote will carry with the prefix and the format written,
+   computed by the server without using it up, before saving; with an empty prefix or a format that would be refused,
+   it says "—".
 In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them
 changes. Announces `invoice.quote_numbering.updated`.
-If it fails: a format without the year or without the sequence, or a prefix with accents, is refused with the series'
-message; numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
-the prefix or the format.". If a number is already another quote's, the quote is not made: "The number PRE-2026-000001
+If it fails: a format without the year or without the sequence, or a prefix or a format with accents, with symbols such
+as º or ª or with the signs " ' < > = ("D'O"), is refused with the series' message; numbers that would not fit in 60
+characters, "The numbers would not fit in 60 characters: shorten the prefix or the format.". If a number is already another quote's, the quote is not made: "The number PRE-2026-000001
 already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
 
@@ -1540,7 +1586,7 @@ is downloaded and the sheet says why. One that does not exist, "Quote not found.
 Involved: INVOICE-F25, INVOICE-F21, INVOICE-F31, INVOICE-F34, INVOICE-F36, INVOICE-F39, BASE-F134, INVOICE-F43
 
 ### INVOICE-F34 Send a quote by email
-<!-- from WORKBOOK.md sha256:9bc53dfd5f6c -->
+<!-- from WORKBOOK.md sha256:603e1780b17b -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1553,7 +1599,7 @@ Steps:
    asks for confirmation. With some account of the Email inbox that whoever sends has access to, the window offers **Send
    from**, as with an invoice, and with an account it proposes the email on the card of the quote's customer.
 3. Press "Send". The window closes and the sheet says "Sending to …" until it leaves; then it says "Sent to …" with the
-   day and the time, without anything else to do. A draft quote becomes "Pending", as sent.
+   business's day and time, without anything else to do. A draft quote becomes "Pending", as sent.
 4. Whoever gets it receives an email in the business's language with "Quote", its number, its date, "Valid until" and the
    total, and with the quote attached as a PDF: the same file as "Download PDF".
 5. ERPlora (noreply@erplora.com) sends it on behalf of the business, unless an account is chosen, and if it is answered,
@@ -1579,7 +1625,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:ce1eaa8a279a -->
+<!-- from WORKBOOK.md sha256:96cb6e33ee9b -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1590,15 +1636,17 @@ Steps:
    their sections and notes, the free blocks and the footnote.
 3. Change what is needed before issuing it, as on a manual invoice: the text, the quantity or the price of an item, the
    title of a section, a note, "Attention of" or the footnote; remove with "⋮ › Remove" the row or the block that should
-   not go to the invoice, or add others. Choose the series (to begin with, the year's default or "FACT"), the date (today
+   not go to the invoice, or add others. Choose the series (to begin with, the default one or "FACT"), the date (today
    to begin with), the due date, the payment method and the IBAN (to begin with, the business's payment details) and the
    IRPF withholding.
 4. The customer comes from the quote, with the tax ID and the address of their Customers card; if it lacks them, type
    them: a full invoice needs them. Another card can be chosen, or the card taken away: without a card, the invoice goes
-   to the customer written and is linked to no card.
+   to the customer written and is linked to no card. If the card was merged into another in Customers, the details of the
+   one that stays come out; if it was deleted, it is as if it had been taken away: the quote's name comes out, and the tax
+   ID and the address are typed.
 5. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
-   comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. Until then nothing is
-   kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
+   comes from, and the quote becomes "Invoiced" with the number of its invoice and a button that opens it. Until then
+   nothing is kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
    you to confirm; to whoever may make quotes but not issue invoices it shows no card nor names the customer, and
    tells them they lack the permission.
 6. To invoice only a part (a job done in stages), remove on the sheet the items not invoiced yet or lower their quantity,
@@ -1614,7 +1662,8 @@ Steps:
    back, or "Accepted" if none of its invoices is left uncancelled. It still says the number of each of its invoices,
    the cancelled one too.
 In: the accepted or partially invoiced quote and what the invoice needs that the quote does not carry. Without a customer
-card, its quote's; with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without rows,
+card, its quote's; with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without a
+customer's name, the quote's; with an empty one, none. Without rows,
 what is left to invoice of the quote; without "Attention of", footnote or blocks, the quote's. The sheet always sends its
 own, and each item that comes from one of the quote's carries that one's position in it (`quote_position`).
 Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
@@ -1632,11 +1681,13 @@ comes from something that is not an item of that quote, "That row is not an item
 issuing a manual invoice: on an invoice series, without the customer's name, tax ID or address, "Some parts of the
 invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
 details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
-issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was.
-Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
+issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was. If the
+server's answer does not arrive, "Retry" opens the invoice that had already gone out, as with an invoice by hand: that part of the
+quote is not invoiced twice.
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:b4227081a569 -->
+<!-- from WORKBOOK.md sha256:dd93414b3f50 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1668,7 +1719,8 @@ Steps:
    the sheet of its invoice with what is left to invoice of the quote, where everything changes before it is issued.
 8. On a narrow screen (a phone, or a tablet with the assistant's panel open), the sheet takes the full width, each item
    reads in three lines, the bar's actions go to its "⋮", the total and "Save" stay at the bottom, with no notice covering
-   them (the one of a removed row comes up above them), and menus come up from the bottom.
+   them (the one of a removed row comes up above them), and menus come up from the bottom. On a tablet held upright, if
+   the title does not fit beside the buttons, the actions go to the "⋮" too, and the total and "Save" to the bottom.
 In: the customer or their card, "Attention of", the rows in their order (through the API, each one says whether it is an
 item, a section or a note; a section or a note carries only its text) and the free blocks in their order, each with its
 title and its text.
@@ -1681,12 +1733,17 @@ quantity, price and rate."; a section without a title, "Write the title of the s
 of the note."; a block without text, "Write the text of the block."; without a customer, "Enter the customer's name or
 choose their card."; and without any item, "Add at least one item." under the table. A blank item, with neither a description nor a price
 (the one a new sheet starts with or the one "Item" adds), does not count: "Save" takes it off the sheet and saves the
-rest. Each gap goes as soon as what it points at changes, without pressing "Save" again: the customer's when it is
+rest. With more than 100 rows it is not saved, and it says so above the sheet and under the table: "At most 100 rows fit, counting items, sections and notes, and there are 101.".
+Each gap goes as soon as what it points at changes, without pressing "Save" again: the customer's when it is
 written, the table's when an item is written, a row's or a block's when it changes; the notice above goes with the first
 change, and a new "Save" with something half done says again what is missing. What the server refuses shows and goes
 the same way. The rest, as when making a quote.
 If it cannot be saved, above the sheet shows "The quote could not be saved", the reason and "Your changes are still on
-the sheet.", with "Retry", and what was written stays. Leaving with unsaved changes asks "Discard the changes?". An
+the sheet.", with "Retry", and what was written stays. If the server's answer to a new quote does not arrive (the
+connection drops), "We couldn’t confirm whether the quote was saved" and "Retry won’t save it twice." show: if it had
+already been saved, that one opens, without spending another number. If something is changed first and it had already been
+saved, no other is saved and the sheet says which one it is: "Quote PRE-2026-000004 was already saved, as it was before
+your latest changes. Open it in Quotes: saving again makes another quote.". Leaving with unsaved changes asks "Discard changes?". An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
 it is a draft or pending.".
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
@@ -1711,7 +1768,7 @@ sheet cannot be saved, it is not marked and the sheet says why. One that does no
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Issue a manual invoice on its sheet
-<!-- from WORKBOOK.md sha256:27ca44272331 -->
+<!-- from WORKBOOK.md sha256:29c2eca65d9d -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Invoices, Invoice sheet, assistant, API
@@ -1721,11 +1778,11 @@ Steps:
    the payment method and the IBAN (at first, the business's payment details) and, under the totals, the IRPF
    withholding.
 2. The customer is looked up in Customers, and their card fills in the name, the tax ID and the address that a full
-   invoice needs; "For the attention of" is optional.
+   invoice needs; what is corrected or deleted on the sheet is what the invoice says. "For the attention of" is optional.
 3. Items, sections with their subtotal, notes and free blocks (text with title, footer note and annex) are added, moved and
    removed as in the quote. The payment method is not a block of the "+": it is the invoice's own.
 4. Press "Issue invoice": it is issued and its page opens. Until then nothing is saved, and leaving with changes asks
-   "Discard the changes?".
+   "Discard changes?".
 5. Once issued, its page is its A4, the one the server makes, with its rows and its blocks in the order of the sheet,
    its series number, the VeriFactu QR and, above it, the receipt, and it is printed, downloaded in PDF and sent as
    always. Correcting it is a rectifying invoice.
@@ -1742,7 +1799,7 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:da9864b7fa6e -->
+<!-- from WORKBOOK.md sha256:41f9dd17d8a5 -->
 Status: done
 Actor: employee, manager, owner, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1757,7 +1814,7 @@ Steps:
 3. Every new quote and every new invoice is born from the template used for new documents, with its blocks already
    written, its logo and its colour. Without any saved template, they are born as until now ("Standard"): without
    blocks, with the business's logo and the usual colour.
-4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, in the "⋮". On a new sheet with
+4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, or if the buttons do not fit in the bar, in the "⋮". On a new sheet with
    nothing written yet, it brings the blocks and the footer note of the template chosen; changing the template of a
    document already started changes only the logo and the colour: the blocks written stay. Without saved templates there
    is nothing to choose.
@@ -1924,7 +1981,7 @@ says «Nothing issued this month yet» and offers «New invoice» to whoever may
 Involved: INVOICE-F45, INVOICE-F01, INVOICE-F03, INVOICE-F08, INVOICE-F19, BASE-F06
 
 ### INVOICE-F45 See the income report
-<!-- from WORKBOOK.md sha256:1a67191e5e8c -->
+<!-- from WORKBOOK.md sha256:2bd00ace2b7f -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: Income
@@ -1935,7 +1992,10 @@ Steps:
    with the total with VAT, what is still to be collected of its documents and how many documents were issued, with the
    average ticket.
 3. Below, the last 12 months with the period's own highlighted, the taxable base by VAT rate and the five best customers,
-   without VAT.
+   without VAT. Each customer counts by their card and shows the name of their latest document: two customers with the
+   same name show apart and one who changes name shows only once; a document with no card counts by its tax ID and, if
+   it has none, by its name. A receipt turned into a full invoice counts, in the receipt's period, for that invoice's
+   customer, and the invoice's rectification takes it off.
 4. «Download in Excel» saves the documents issued on those days, as the invoice list's download does, and its columns
    add up to the figures of this screen: the full invoice that replaces a receipt comes without amounts, with the
    receipt's number, even when the receipt belongs to another period, which is where it counts.
@@ -1974,7 +2034,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:45d1067217bf -->
+<!-- from WORKBOOK.md sha256:2eea1e976e7b -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -1987,7 +2047,8 @@ Steps:
    the products and the services that match, each with its price without tax and whether it is a product or a service;
    with only one
    of the two apps, only its own. Those on sale with their tax category come up; a sold-out product too, because a quote
-   or an invoice does not depend on today's stock.
+   or an invoice does not depend on today's stock. If no rule of Taxes applies to that category yet (in the Canary
+   Islands, Ceuta or Melilla, until theirs are created), it comes up all the same, with "Tax rule missing" in the place of its price.
 3. Choose one: an item is added at the end of the table with its name, quantity 1, its price without tax and the rate of
    its tax category. If its price is for a quantity ("100 g", "1 kg"), the description says it. If the price on its card
    includes the tax (as the Sales settings say in "Prices include VAT"; without Sales, it does, as at a till), the tax is
@@ -2007,9 +2068,11 @@ invoice with its product (`product_id`) or its service (`service_id`) and its ta
 invoice of a sale also carries the service of each line, as it already carries its product. It does not take stock off,
 does not apply the prices of Price Lists and does not change the product or the service.
 If it fails: without Inventory or Services on, or without permission to see their products or their services, the button
-is not there and the sheet stays as now. If nothing matches, "No products or services with that name.". If the catalog
+is not there and the sheet stays as now. If nothing matches, "No matches". If the catalog
 does not answer, the search says "Could not load the options", with "Retry", and the item is still written by hand. A product or
-a service without a tax category does not come up: it is completed on its card. If the product or the service is later
+a service without a tax category does not come up: it is completed on its card. Choosing one whose tax rule is missing adds
+nothing and the search says why: "“Tax advice” cannot be added yet: no tax rule applies to its tax category “Product —
+general” here. Create its rule in Taxes › Rules."; the notice goes away when something else is searched. If the product or the service is later
 deleted or archived, the item stays in the quote and the invoice as it was saved.
 Involved: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 
@@ -2039,12 +2102,12 @@ asks which one. The "yes" holds only for what the card showed: if before confirm
 better, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:6820204da6a8 -->
+<!-- from WORKBOOK.md sha256:147f38d8f210 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The invoices, with search, filters (also the overdue ones not paid), sorting and pages (up to 100) | view | F16 | `invoice.invoice.list` |
-| An invoice with its lines, breakdown and links, by its id or its number | view | F17 | `invoice.invoice.get` |
+| An invoice with its lines, breakdown and links, by its id or its number | view | F17, SALES_ORDER-F09 | `invoice.invoice.get` |
 | The invoices the list's search and filters keep, in an Excel (a row per invoice and tax rate) | view everyone's | F24 | `invoice.invoice.export` |
 | The income of a period: base, VAT and total, invoices and receipts, documents and their average, still to collect, the running total by day and the change against the period before | view everyone's | F44, F45, F46 | `invoice.invoice.revenue` |
 | The breakdown of the income of a period: the last 12 months, the base by VAT rate and the five best customers | view everyone's | F45, F46 | `invoice.invoice.revenue_breakdown` |
@@ -2059,6 +2122,8 @@ better, nothing is touched and the new card comes up.
 | The rectifying invoice that rectifying an invoice would issue, without issuing it or using a number (what the assistant shows before its confirmation and inside it) | rectify | F08 | `invoice.invoice.rectification_preview` |
 | The rate a typed line starts with: the territory's general rate, from its own rule in Taxes (empty without it) | issue | F03 | `invoice.invoice.line_defaults` |
 | The products of Inventory and the services of Services an item can carry, with search and up to 50: its description, its price without tax, the rate and the tax category; and which catalogs whoever writes may take them from | issue | F47 | `invoice.catalog_item.search` |
+| The rate a typed line starts with on a quote's sheet, the same as on a manual invoice; not an assistant tool | make quotes | F36 | `invoice.quote.line_defaults` |
+| The products and the services an item of a quote can carry, the same as on an invoice; not an assistant tool | make quotes | F47 | `invoice.quote.catalog` |
 | The series, with search, filters and pages | view | F12, F13 | `invoice.series.list` |
 | The next number of a series, without using it up | view | F13 | `invoice.series.peek_next` |
 | A series, by its id or its code, and how it is named outside its screen: its code, its year and its name | view | F13 | `invoice.series.get` |
@@ -2073,6 +2138,7 @@ better, nothing is touched and the new card comes up.
 | The gaps of the numbering | view | F15 | `invoice.numbering.gaps` |
 | The book of numbers given | view | F15 | `invoice.numbering.allocations` |
 | The issuer and the payment details | view | F21, F27 | `invoice.issuer.get` |
+| The issuer and the payment details a quote's sheet prints, the same; not an assistant tool | view the quotes | F36 | `invoice.quote.issuer` |
 | The quotes, with search, filters (also the expired ones), sorting and pages (up to 100) | view the quotes | F31 | `invoice.quote.list` |
 | A quote with its rows, its blocks and its amounts, by its id or its number | view the quotes | F31, F36 | `invoice.quote.get` |
 | The numbering of the year's quotes: prefix, format and the number the next one will carry, without spending it | view the quotes | F32 | `invoice.quote_numbering.get` |
@@ -2164,7 +2230,7 @@ document, which carries its logo and its colour. The page of an invoice and the 
 template, also with "template saved" and "template deleted".
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:c8d40aea4301 -->
+<!-- from WORKBOOK.md sha256:5c9c43d84efd -->
 
 | Notice | From | What it does | Service |
 |---|---|---|---|

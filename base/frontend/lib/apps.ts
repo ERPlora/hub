@@ -11,6 +11,11 @@ export type AppsTab = 'mine' | 'all' | 'paid';
 /** Each tab's address hash: the old hub's, kept for its links (`/apps#all`). */
 export const TAB_HASH: Readonly<Record<AppsTab, string>> = Object.freeze({ mine: '', all: '#all', paid: '#paid' });
 
+/** Apps on «My apps», only the apps that are on: where one is opened, tried again or turned off. */
+export const MY_APPS = '/apps';
+/** Apps on «Add apps», the only tab with the apps that are off: where one is turned on. */
+export const ADD_APPS = `${MY_APPS}${TAB_HASH.all}`;
+
 /** The tab an address hash opens; an unknown one is «My apps». Without `paid` (nothing is sold apart)
  *  there is no «Paid», and its old link opens «Add apps», where whatever was sold apart would be. */
 export function tabOf(hash: string, paid: boolean): AppsTab {

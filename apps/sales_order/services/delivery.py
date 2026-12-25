@@ -5,11 +5,13 @@ delivered of each product, goes to the outbox; Inventory lowers the stock with i
 
 import datetime as dt
 
+from django.db import IntegrityError
 from django.utils import timezone, translation
 from django.utils.translation import gettext, ngettext_lazy
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.sales_order import events
@@ -18,19 +20,34 @@ from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderOut, OrderPatchIn
 from apps.sales_order.services.orders import changed_order, new_order, refresh_totals, today
 from apps.sales_order.totals import KILO, delivered_quantity, line_amount, line_quantity, net_price
+from base.attempts import attempt_of, done_before
 from base.operations import call
 
 UNWEIGHED = ngettext_lazy("%(count)d line still to weigh.", "%(count)d lines still to weigh.", "count")
+KEY_REUSED = _(
+    "This order was already delivered with invoice %(number)s, as it was before your latest changes. Open it in Orders: "
+    "invoicing again makes another order."
+)
+
+
+def _reused(order: SalesOrder) -> Conflict:
+    return Conflict(str(KEY_REUSED) % {"number": order.invoice_number}, code="sales_order.attempt_key_reused")
+
+
+def _delivered_before(data: DeliverIn) -> SalesOrder | None:
+    return done_before(data, lambda key: SalesOrder.objects.filter(attempt_key=key).first(), _reused)
 
 
 def _order(ctx: OperationContext, data: DeliverIn) -> SalesOrder:
     """The order to deliver: a pending one (changed to what is on screen, if sent) or a new one, saved now."""
     if data.id is None and data.number is None:
         fields = {"customer_id": data.customer_id, "lines": data.lines, "delivery_date": data.delivery_date}
-        return new_order(ctx, OrderIn(**fields, note=data.note or ""))
+        return new_order(ctx, OrderIn(**fields, note=data.note or ""), **attempt_of(data))
     order = find_order(data.id, data.number, lock=True)
     change = OrderPatchIn(id=order.id, lines=data.lines, delivery_date=data.delivery_date, note=data.note)
     changed_order(ctx, order, change)
+    for field, value in attempt_of(data).items():
+        setattr(order, field, value)
     return order
 
 
@@ -121,7 +138,18 @@ def _delivered(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderL
     },
 )
 def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
-    order = _order(ctx, data)
+    already = _delivered_before(data)
+    if already is not None:
+        return load_order(ctx, already)
+    try:
+        with atomic():
+            order = _order(ctx, data)
+    except IntegrityError:
+        # The same attempt delivered this new order while this one waited for its number.
+        already = _delivered_before(data)
+        if already is None:
+            raise
+        return load_order(ctx, already)
     lines = _weigh(order, data)
     refresh_totals(order, lines)
     invoice = _invoice(ctx, order, lines, data)
@@ -132,4 +160,4 @@ def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
     order.delivered_at = timezone.now()
     order.save()
     _delivered(ctx, order, lines)
-    return load_order(order)
+    return load_order(ctx, order)

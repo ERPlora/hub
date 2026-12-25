@@ -11,13 +11,15 @@ import { useBusinessMoney } from '../lib/money';
 import { summaryItems } from '../lib/summary';
 import type { SessionOut } from '../operations/sessions';
 import FigureList from './FigureList.vue';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ session: SessionOut }>();
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const business = useBusinessMoney();
-const items = computed(() => summaryItems(props.session, t, locale.value, (iso) => formatDateTime(iso, locale.value), business.value));
+const items = computed(() => summaryItems(props.session, t, locale.value, (iso) => formatDateTime(iso, locale.value, { timeZone: zone.value }), business.value));
 </script>
 
 <template>

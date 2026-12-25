@@ -62,7 +62,7 @@ pero no la cantidad restante en el TPV, que aquí no existe. Además:
   [Shopify](https://community.shopify.com/t/some-products-only-visible-when-customising-collection-page-not-front-end/373545)).
 
 - **Control de stock por artículo, con un valor por defecto del negocio**: Square «Track stock»,
-  Odoo «Track Inventory», Business Central, Shopify «Track quantity», WooCommerce «Manage stock?».
+  Odoo «Track Inventory», Business Central, Shopify «Track quantity», WooCommerce «Manage stock».
 - **Importar con mapeo de columnas, ensayo e informe antes de crear nada**: el «Test import» de
   Odoo, el mapeo con columnas obligatorias de WooCommerce y Lightspeed, y el resumen de Shopify.
 - **Borrar una categoría desvincula sus artículos; no los borra ni lo impide**: Shopify,
@@ -408,10 +408,10 @@ fiscales sale «Todavía no hay categorías fiscales. Créalas en Impuestos: un 
 vender sin saber cómo tributa.». Un importe ilegible: «Esto no es un importe. Escribe una cifra,
 por ejemplo 12,50.» o «Este importe se puede leer de dos maneras…»; uno negativo: «Este importe no puede ser
 negativo.». Una cantidad que no encaja en
-la unidad: «La cantidad no respeta el incremento permitido para esta unidad». Un SKU que ya tiene
+la unidad: «La cantidad no respeta el incremento permitido para esta unidad: usa múltiplos de …». Un SKU que ya tiene
 otro producto vivo: «Ese SKU ya existe en el catálogo»; un EAN-13 repetido: «Ese EAN-13 ya lo tiene
 otro producto del catálogo». Una categoría fiscal que ya no está en Impuestos se rechaza, también si
-llega por el asistente o la API. Todo rechazo sale dentro del panel y no se guarda nada. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza. El coste solo lo escribe
+llega por el asistente o la API. Todo rechazo sale dentro del panel y no se guarda nada. Si al pulsar «Guardar» el primer campo marcado ha quedado fuera de la vista (el panel bajado hasta el final), el panel sube hasta él, también cuando lo marca el propio panel sin enviar nada (un precio negativo). El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza. El coste solo lo escribe
 quien ve los costes: un alta con coste de quien no los ve, por el asistente o la API, se rechaza como una operación
 sin permiso y no se guarda nada; sin coste, el producto se da de alta con coste 0.
 Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F31, BASE-F35, BASE-F119, BASE-F114 (el personal de ERPlora recupera desde una copia aparte
@@ -606,7 +606,8 @@ Pasos:
 7. Al acabar, «Resultado de la importación»: «Filas», «Creadas», «Omitidas (ya existían)»,
    «Fallidas», una línea por fallo y «Copiar informe».
 Entra: el fichero; las categorías fiscales, sus nombres (también los traducidos) y los textos
-aprendidos, de Impuestos; las unidades.
+aprendidos, de Impuestos; las unidades, por su código (`kg`) o por el nombre que enseña la app en español o en
+inglés, con o sin tildes («Kilogramo (kg)»).
 Sale: un producto activo y «Físico» por fila lista, que sigue el control de stock del negocio y no
 lleva categorías de TPV; Inventario avisa de cada producto nuevo. Por el asistente o la API, una fila puede decir
 además que es un «Servicio» y a qué cantidad y unidad se refiere su precio (INVENTORY-F26). El stock que trae cada
@@ -727,7 +728,7 @@ coste lo deja como se escribió, sin inventarle decimales ni juzgarlo: «¥1500�
 puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el motivo) y ofrece
 «Reintentar», que la vuelve a pedir; en cuanto llega, «Registrar recepción» se enciende. El
 recuento y la baja no leen importes: no la esperan. «La cantidad no respeta el incremento
-permitido para esta unidad», un coste ilegible («Esto no es un importe…») o el motivo de
+permitido para esta unidad: usa múltiplos de …», un coste ilegible («Esto no es un importe…») o el motivo de
 cualquier otro rechazo salen dentro de la ventana. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza. Un servicio no se recibe: no tiene el botón, y por el
 asistente o la API se rechaza con «Un servicio no lleva stock.». Una recepción con una línea sin
 producto, con un producto que no existe o con cantidad cero se rechaza entera, diciendo qué línea
@@ -752,8 +753,9 @@ diferencia, no se apunta nada). Inventario avisa de que el stock cambió. Se apl
 artículo no lleve control de stock. Si cruza el umbral de un artículo con control, en cualquier
 sentido, avisa del cruce (INVENTORY-F18).
 Si falla: sin el stock contado o sin el motivo, «Aplicar recuento» marca el campo que falta («Rellena este
-campo.») y no apunta nada. Una cantidad negativa o que no
-encaja en la unidad: «La cantidad no respeta el incremento permitido para esta unidad». Un motivo de
+campo.») y no apunta nada. Una cantidad negativa: «Esto no es una
+cantidad. Escribe una cifra con hasta tres decimales, por ejemplo 2,5.»; una que no encaja en la unidad: «La
+cantidad no respeta el incremento permitido para esta unidad: usa múltiplos de …». Un motivo de
 menos de 3 caracteres: «Debe tener al menos 3 caracteres.». Un servicio no se cuenta: no tiene el
 botón, y por el asistente o la API se rechaza con «Un servicio no lleva stock.». Todo sale dentro
 de la ventana, también el motivo de cualquier otro rechazo. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
@@ -1049,9 +1051,8 @@ el precio es por 1 de la unidad.
 Por el asistente o la API, el precio se puede referir a otra cantidad (por 100 g, o por kilo con
 el stock en gramos). Una copia de seguridad o una plantilla de «Datos y copias» (BASE-F35) guarda a qué cantidad y
 unidad se refiere, y el producto que entra al cargarla (BASE-F31) se cobra al mismo precio.
-Si falla: «La cantidad no respeta el incremento permitido para esta unidad» en pantalla; «La
-cantidad no respeta el incremento permitido para esta unidad: usa múltiplos de …» por el asistente o la
-API. La unidad de un producto
+Si falla: «La cantidad no respeta el incremento permitido para esta unidad: usa múltiplos de …», igual en
+pantalla, por el asistente y por la API. La unidad de un producto
 con stock no se cambia. Una cantidad que se puede leer de dos maneras, como «1.250», dice las dos bajo su campo («Esta
 cifra se puede leer de dos maneras…») y no se guarda hasta que quede clara. Un peso por caja de cero o con más de tres decimales sale debajo de su campo y no se guarda.
 Implicados: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35, SALES_ORDER-F02, SALES_ORDER-F07
@@ -1206,8 +1207,8 @@ Actor: empleado, cajero
 Pantalla: Ventas: Vender; Productos; Ficha del producto
 Pasos:
 1. En el TPV (Ventas), la baldosa de cada artículo enseña su foto encima del nombre, la unidad y el
-   precio; lo agotado sale en gris con «Agotado», también con foto. El buscador del TPV enseña las
-   mismas baldosas.
+   precio; lo agotado sale en gris con «Agotado», también con foto. El buscador del TPV es una
+   lista sin fotos: el nombre, el SKU (o «Agotado», o por qué no se puede vender) y el precio de cada artículo.
 2. Un artículo sin foto, o cuya foto no se puede cargar, enseña sus iniciales sobre su color, como hasta
    ahora: nunca un hueco ni una imagen rota.
 3. Las baldosas de los menús (Menús) siguen la misma regla: su foto si la tienen y, si no, sus

@@ -112,6 +112,7 @@ async function change(on: boolean): Promise<void> {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       data-testid="combo-publish-error"
     >
       {{ error.message }}

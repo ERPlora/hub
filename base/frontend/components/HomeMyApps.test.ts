@@ -62,13 +62,16 @@ describe('HomeMyApps', () => {
     expect(tile.attributes('href')).toBeUndefined();
   });
 
-  it('ends with «Add apps» to Apps only once the router has that screen', async () => {
+  it('ends with «Add apps», which opens Apps on «Add apps», where an app that is off is, only once the router has that screen', async () => {
     const without = await mountBase(HomeMyApps, { session: withApps('demo') });
     expect(without.wrapper.find('[data-testid="home-my-apps-add"]').exists()).toBe(false);
     without.wrapper.unmount();
     const withScreen = await mountBase(HomeMyApps, { session: withApps('demo'), routes: ['/apps'] });
     const add = withScreen.wrapper.get('[data-testid="home-my-apps-add"]');
-    expect([add.text(), add.attributes('href')]).toEqual(['Add apps', '/apps']);
+    expect([add.text(), add.attributes('href')]).toEqual(['Add apps', '/apps#all']);
+    await add.trigger('click');
+    await flush();
+    expect(withScreen.router.currentRoute.value.fullPath).toBe('/apps#all');
   });
 
   it('on a narrow page with six apps or more: the first four and «View all apps», which shows the rest', async () => {

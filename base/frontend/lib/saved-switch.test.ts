@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
-import { useSavedSwitch } from './saved-switch';
+import { useBackIfRefused, useSavedSwitch } from './saved-switch';
 
 describe('useSavedSwitch', () => {
   it('saves what the person chose, once, and says nothing failed', async () => {
@@ -36,5 +36,15 @@ describe('useSavedSwitch', () => {
     expect(save).toHaveBeenCalledTimes(2);
     expect(toggle.failed.value).toBe(false);
     expect(toggle.repaint.value).toBe(1);
+  });
+});
+
+describe('useBackIfRefused', () => {
+  it('a refused save paints the control again; one that went well leaves it as it was touched', async () => {
+    const { backIfRefused, repaint } = useBackIfRefused();
+    await backIfRefused(Promise.resolve(true));
+    expect(repaint.value).toBe(0);
+    await backIfRefused(Promise.resolve(false));
+    expect(repaint.value).toBe(1);
   });
 });

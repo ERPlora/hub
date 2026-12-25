@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { sourceValues } from './sources';
+import { sourceFilters } from './sources';
 
-describe('sourceValues', () => {
+describe('sourceFilters', () => {
   it('says the filters a notebook was opened with as its list showed them', () => {
-    const source = { key: 'sales', label: 'Ventas', params: { payment_method_name: 'Card' }, shown: ['Pago: Tarjeta', '«0007»'] };
-    expect(sourceValues(source, 'es')).toBe('Pago: Tarjeta · «0007»');
+    expect(sourceFilters({ shown: ['Pago: Tarjeta', '«0007»'] })).toBe('Pago: Tarjeta · «0007»');
   });
 
-  it('without them, says each filter’s value, a day in the person’s language', () => {
-    const source = { key: 'sales', label: 'Ventas', params: { date_to: '2026-12-05', status: 'completed', tags: ['a', 'b'] }, shown: [] };
-    expect(sourceValues(source, 'es')).toBe('5 dic 2026 · completed · a · b');
-    expect(sourceValues({ ...source, params: {} }, 'es')).toBe('');
+  it('never says the code of one the list did not name', () => {
+    const source = { params: { status: 'confirmed' }, shown: [] };
+    expect(sourceFilters(source)).toBe('');
   });
 });

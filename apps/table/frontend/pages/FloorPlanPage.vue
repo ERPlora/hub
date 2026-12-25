@@ -139,9 +139,7 @@ const merge = useCommand('table.session.merge');
 const move = useCommand('table.table.move');
 
 function refusal(error: unknown, fallback: string): string {
-  const apiError = error as ApiError | null;
-  if (apiError?.code === 'table.table_not_available') return t('table.floor.taken');
-  return apiError?.message || fallback;
+  return (error as ApiError | null)?.message || fallback;
 }
 
 async function finishPick(target: TableOut): Promise<void> {
@@ -330,6 +328,7 @@ function onZoneSaved(zone: ZoneOut): void {
       <InlineFeedback
         v-if="failure && !sheetOpen && !formOpen && !addOpen && !zoneOpen"
         tone="danger"
+        answers
         dismissible
         data-testid="table-floor-error"
         @dismiss="failure = ''"

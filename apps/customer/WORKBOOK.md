@@ -138,7 +138,8 @@ barra, **Copiar enlace** (solo el icono; en el teléfono, dentro del «⋮») co
 
 ### Grupos
 Los grupos ordenan a tus clientes, por ejemplo «Socios» o «Empresas». Aquí los creas, les cambias el nombre o el
-color, los desactivas y los eliminas; después, en la ficha de cada cliente, marcas a qué grupos pertenece.
+orden en que salen en la ficha, los desactivas y los eliminas; después, en la ficha de cada cliente, marcas a qué
+grupos pertenece.
 
 #### Detalle
 Tabla «Nombre», «Descripción», «Clientes» (cuántas fichas vivas tiene), «Orden» y «Activo»; buscador
@@ -236,14 +237,14 @@ Pantalla: Clientes
 Pasos:
 1. En **Clientes** pulsa **Añadir**: se abre el diálogo «Nuevo cliente».
 2. A la vista: «Nombre», «Teléfono», «Email», «NIF/CIF» y «Empresa». Detrás de «Más datos»:
-   «Dirección», «Ciudad», «Código postal», «País», «Foto» (su dirección), «Cumpleaños»,
+   «Dirección», «Ciudad», «Código postal», «País», «Cumpleaños»,
    «Aniversario», «Origen» («En el local» de entrada), «Etapa» («Contacto» de entrada), «Canal
    preferido» («Ninguno» de entrada) y «Notas internas».
 3. Solo el nombre es obligatorio: si falta al pulsar **Guardar**, el campo sale marcado con «Rellena este campo.».
 4. Pulsa **Guardar**: el panel se cierra y la ficha aparece en la lista; las cifras se recalculan.
 Entra: lo que se teclea. El país se guarda con su código de dos letras (`ES`, `FR`). El teléfono se
 guarda en formato internacional (`+34` y las cifras seguidas, CUSTOMER-F11); el email y el NIF, sin los
-espacios de los extremos. «Cumpleaños» y «Aniversario» se escriben en tres casillas, «Día», «Mes» y «Año» (en el
+espacios de los extremos; y todo texto, sin los caracteres invisibles que trae al copiarlo de un PDF. «Cumpleaños» y «Aniversario» se escriben en tres casillas, «Día», «Mes» y «Año» (en el
 orden en que el idioma escribe una fecha), y el año solo si se sabe: «12» y «3» sin año guardan el 12 de marzo.
 Sale: la ficha nueva, activa y sin consentimiento de ningún tipo (CUSTOMER-F14), y el aviso de ficha
 creada (`customer.customer.created`), que escucha WhatsApp para unir a la ficha las conversaciones
@@ -254,6 +255,10 @@ un email válido.». Un teléfono que no es un número de su país: «No es un t
 revisa las cifras o escríbelo con su prefijo internacional (+44…).». Un país que no existe: «Elige
 un país de la lista.». Un día que no existe en «Cumpleaños» o «Aniversario» (un 31 de febrero), o al que le falta el
 día o el mes: «Introduce una fecha válida.». No se guarda nada. Los campos personalizados no se piden en el alta.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la ficha se creó. Si vuelves
+a guardar no se duplicará.»; al volver a pulsar **Guardar**, si la ficha ya se había creado, se queda esa. Si antes se
+cambia algo y ya se había creado, no se crea otra: «La ficha de Ana ya está creada, tal como estaba antes de tus últimos
+cambios. Ábrela en Clientes: si vuelves a guardar, saldrá otra ficha.».
 Implicados: WHATSAPP_INBOX-F04, BASE-F114 (el personal de ERPlora recupera desde una copia aparte las fichas que se perdieron, cada una por esta misma alta, con sus grupos y etiquetas, CUSTOMER-F06, y sus campos propios, CUSTOMER-F04)
 
 ### CUSTOMER-F02 Buscar y filtrar fichas
@@ -360,9 +365,11 @@ Estado: hecho
 Actor: todos los que gestionan fichas
 Pantalla: Ficha de cliente
 Pasos:
-1. En «Grupos», marca o desmarca las casillas.
+1. En «Grupos», marca o desmarca las casillas. Los grupos salen en el «Orden» que tienen en Grupos, el más bajo
+   primero, y los que tienen el mismo, en el orden en que se crearon.
 2. Pulsa **Guardar grupos**. Sale «Grupos asignados».
-3. Igual con «Etiquetas» y **Guardar etiquetas** («Etiquetas asignadas»).
+3. Igual con «Etiquetas» y **Guardar etiquetas** («Etiquetas asignadas»). Las etiquetas salen por su nombre, cada una
+   con el punto de su color, como en la lista de Etiquetas.
 Entra: la selección completa de grupos o de etiquetas.
 Sale: la selección SUSTITUYE a la anterior (no se añade), y el aviso de grupos o etiquetas cambiados
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`) si algo cambió. El recuento
@@ -374,7 +381,7 @@ Si falla: un grupo o una etiqueta que otra persona acaba de eliminar: «Ese grup
 «Esa etiqueta ya no existe.», y no se guarda nada; lo que se borró sale de tu selección (lo demás que
 marcaste se queda, aunque la búsqueda lo esconda) y el siguiente **Guardar grupos** o **Guardar
 etiquetas** funciona. Sin grupos o etiquetas: «No hay grupos.» / «No hay etiquetas.».
-Implicados: CUSTOMER-F01, CUSTOMER-F33, BASE-F114
+Implicados: CUSTOMER-F01, CUSTOMER-F27, CUSTOMER-F28, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Eliminar una ficha
 Estado: hecho
@@ -395,7 +402,7 @@ eso es CUSTOMER-F16.
 Si falla: una ficha que no existe: «Este cliente ya no está disponible.», sin avisar a nadie. Sobre
 una ficha ya eliminada, unida a otra o con los datos borrados NO falla: responde bien y vuelve a
 avisar.
-Implicados: SERVICE-F29, CUSTOMER-F33 (la ficha eliminada puede volver tal como era)
+Implicados: SERVICE-F29, INVOICE-F29, INVOICE-F35, CUSTOMER-F33 (la ficha eliminada puede volver tal como era)
 
 ### CUSTOMER-F08 Importar fichas desde un CSV o un Excel
 Estado: hecho
@@ -406,7 +413,8 @@ Pasos:
    un CSV o un Excel (se lee su primera hoja).
 2. La primera fila del fichero nombra las columnas, en español o con los nombres de la exportación: «Nombre»,
    «Email» o «correo», «Teléfono» o «tel», «NIF» o «CIF», «Empresa», «Dirección», «Ciudad», «CP» o «Código
-   postal», «País», «Etapa» y «Notas». Un fichero exportado de Clientes se puede volver a importar tal cual.
+   postal», «País», «Etapa» y «Notas». Un fichero descargado de Clientes, en CSV o en Excel, se puede volver a
+   importar tal cual.
 3. Mientras trabaja sale «Importando…». Al acabar, un resumen como «Importación: 120 filas —
    118 creadas, 2 omitidas.» con cada fila omitida y su motivo, que empieza por la
    columna de la que habla («Nombre: Este campo es obligatorio.»; igual con un email o un teléfono
@@ -416,7 +424,11 @@ Entra: el fichero, que la pantalla envía en bloques de 50 filas. Cabeceras que 
 `email`/«Email»/«correo», `phone`/«Teléfono»/«tel», `tax_id`/«NIF»/«CIF», `company_name`/«Empresa»,
 `address`/«Dirección», `city`/«Ciudad», `postal_code`/«CP»/«Código postal», `country`/«País»,
 `lifecycle_stage`/«Etapa» y `notes`/«Notas» (las mismas columnas que da la exportación, CUSTOMER-F09), y además
-`source`, `preferred_channel`, `birthday`, `anniversary` y `avatar`. Un cumpleaños o un aniversario va como
+`source`, `preferred_channel`, `birthday` y `anniversary`. Una columna de foto («avatar», «foto») no se lee: la foto
+no sale en ninguna pantalla. La etapa, el origen y el canal preferido se
+escriben con el nombre que enseña la app, en español o en inglés y con o sin tildes («Activo», «En riesgo»,
+«Teléfono»), o con el código que lleva el CSV descargado (`active`); otro texto omite la fila con «Etapa: Selecciona
+una opción válida.». Un cumpleaños o un aniversario va como
 `AAAA-MM-DD`, o como `--MM-DD` si no se sabe el año (`--03-12`, el 12 de marzo); otro, omite la fila con «Introduce
 una fecha válida.».
 Sale: las fichas creadas, con origen «Importación», el teléfono en formato internacional y sin
@@ -446,10 +458,13 @@ Pasos:
    mismo fichero que da **Descargar**; el asistente no pega las fichas en el chat.
 Entra: la búsqueda y los filtros de la tabla.
 Sale: un fichero con las columnas `name`, `email`, `phone`, `tax_id`, `company_name`, `address`,
-`city`, `postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `is_active`,
-`total_purchases`, `total_spent` (en la moneda del negocio, con sus decimales: dos en euros o en złoty,
+`city`, `postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `preferred_channel`, `birthday`,
+`anniversary`, `avatar`, `is_active`, `total_purchases`, `total_spent` (en la moneda del negocio, con sus decimales: dos en euros o en złoty,
 ninguno en yenes), `last_purchase_at`, `created_at`,
-`groups` y `tags`. Un valor que empieza por `=`, `+`, `-` o `@` (un teléfono, por ejemplo) sale con
+`groups` y `tags`. Lleva todas las columnas que lee la importación (CUSTOMER-F08): al volver a importarlo, cada ficha
+recupera su cumpleaños, su aniversario (como `AAAA-MM-DD`, o `--MM-DD` si no se sabe el año) y su canal
+preferido; la foto, los grupos y las etiquetas no se leen al importar. Un valor que empieza por `=`, `+`, `-` o `@` (un teléfono, por
+ejemplo) sale con
 un apóstrofo delante para que la hoja de cálculo no lo lea como una fórmula; la importación lo quita. A quien no
 ve el contacto de los clientes (BASE-F119) le sale sin las columnas `email` ni `phone`.
 Si falla: sin permiso de exportar, el servidor lo rechaza aunque se llame por la API, y el CSV de **Descargar** es el de
@@ -543,12 +558,12 @@ esta». La otra queda retirada, con las cifras a cero, y conserva sus datos y lo
 chocaban hasta que se borren los datos de la que se queda: CUSTOMER-F16 borra las dos a la vez (es la
 misma persona). Las fichas que antes se habían unido en la absorbida pasan a apuntar a la que se
 queda, así nunca hay cadenas. El aviso de fichas unidas (`customer.customer.merged`)
-hace que Citas, Ventas, Reservas, WhatsApp y Servicios re-apunten lo suyo; Reservas online lo sigue a
+hace que Citas, Ventas, Reservas, WhatsApp, Servicios y Facturación (sus presupuestos y sus facturas) re-apunten lo suyo; Reservas online lo sigue a
 través de Citas. Cocina no guarda cliente: no tiene nada que re-apuntar.
 Si falla: «Este cliente ya no está disponible.» si una de las dos ya no está; elegir la misma ficha:
 «Elige otra ficha: no se puede fusionar una ficha consigo misma.»; si en «Hace falta una aprobación»
 se pulsa «Cancelar», «Esto necesita la aprobación de un encargado.». No cambia nada.
-Implicados: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, BASE-F84
+Implicados: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, INVOICE-F29, INVOICE-F35, BASE-F84
 
 ### CUSTOMER-F14 Registrar el consentimiento de un canal
 Estado: hecho
@@ -666,7 +681,8 @@ Sale: la ficha con origen «En el local», el teléfono en E.164, el aviso de fi
 con cliente.
 Si falla: sin nombre, el botón no crea nada y marca «Nombre» («Rellena este campo.»); un teléfono que no es de su país sale dentro del formulario;
 si no se puede consultar quién tiene ese teléfono, o quien la crea no ve el contacto de los clientes (BASE-F119),
-la ficha se crea sin preguntar (la venta no se bloquea; si era la misma persona se juntan con CUSTOMER-F13).
+la ficha se crea sin preguntar (la venta no se bloquea; si era la misma persona se juntan con CUSTOMER-F13). Si la respuesta del servidor no llega, sale
+el mismo aviso que al añadir una ficha, y volver a pulsar **Crear y asignar** no crea otra.
 Implicados: SALE-F05, WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F19 Enlazar el cliente al pedido abierto
@@ -817,8 +833,9 @@ Actor: propietario, administrador, responsable (eliminar: propietario y administ
 Grupos: por su dirección, «Sin acceso» (BASE-F118)
 Pantalla: Grupos
 Pasos:
-1. En **Grupos** pulsa **Añadir** («Nuevo grupo»): «Nombre» (obligatorio), «Descripción», «Color» y
-   «Orden». **Guardar** → «Grupo creado».
+1. En **Grupos** pulsa **Añadir** («Nuevo grupo»): «Nombre» (obligatorio), «Descripción» y «Orden», que es el lugar
+   del grupo en la ficha de cada cliente, el más bajo primero. **Guardar** → «Grupo creado». Un grupo
+   no lleva color: el que ya tenía guardado uno lo conserva.
 2. Para cambiarlo, toca la fila («Editar · Socios»), que añade la casilla «Activo». **Guardar** →
    «Grupo actualizado». Un grupo desactivado deja de ofrecerse en las fichas (las que lo tienen lo
    conservan) y sigue en la lista con el filtro de inactivos, desde donde se vuelve a activar. Esa ventana tiene su
@@ -837,7 +854,7 @@ falta una aprobación» se pulsa «Cancelar», el formulario sigue abierto con l
 necesita la aprobación de un encargado.». El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 El enlace de un grupo que ya no existe dice «Ese grupo ya no existe.» y deja la lista; a quien no puede cambiar
 grupos, su dirección le dice «Sin acceso».
-Implicados: BASE-F84
+Implicados: CUSTOMER-F06, BASE-F84
 
 ### CUSTOMER-F28 Crear, cambiar y eliminar etiquetas de clientes
 Estado: hecho

@@ -14,12 +14,14 @@ export interface QuoteRefIn {
 }
 
 export interface QuoteCreateIn {
+  /** As a manual invoice's. */
+  attempt_key?: string;
   customer_id?: string;
   customer?: string;
   customer_name: string;
   /** `YYYY-MM-DD`; none is today. */
   date?: string;
-  /** `YYYY-MM-DD`; none is 30 days after its date. */
+  /** `YYYY-MM-DD`; none is 30 days after its date, and on a change an empty one is too. */
   valid_until?: string;
   notes?: string;
   /** «Attention of»: the person it is addressed to; empty, none. */
@@ -107,6 +109,8 @@ export interface ConvertLineIn extends ManualLineIn {
 
 /** An accepted or partially invoiced quote and what its invoice says; what is left out is the quote's. */
 export interface QuoteConvertIn extends QuoteRefIn, ManualTermsIn {
+  /** As a manual invoice's. */
+  attempt_key?: string;
   /** Empty: the invoice goes to no card; left out, to the quote's. */
   customer_id?: string;
   /** The blocks the invoice carries, as the quote's `blocks` says them; left out, all of the quote's. */
@@ -121,6 +125,12 @@ export interface QuoteNumberingIn {
   prefix?: string;
   /** Empty: `{prefix}-{year}-{seq:06d}`. */
   format?: string;
+}
+
+/** What «Quote numbering» has typed, for the number it would give before it is saved. */
+export interface QuoteNumberingPreviewIn {
+  prefix: string;
+  format: string;
 }
 
 export interface QuoteNumberingOut {
@@ -142,5 +152,6 @@ declare module '@erplora/ui/sdk' {
     'invoice.quote.convert': { input: QuoteConvertIn; output: QuoteOut };
     'invoice.quote_numbering.get': { input: Record<string, never>; output: QuoteNumberingOut };
     'invoice.quote_numbering.update': { input: QuoteNumberingIn; output: QuoteNumberingOut };
+    'invoice.quote_numbering.preview': { input: QuoteNumberingPreviewIn; output: QuoteNumberingOut };
   }
 }

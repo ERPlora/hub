@@ -19,6 +19,7 @@ from apps.invoice.queries.rows import remaining_of
 from apps.invoice.services.numbering import _take_number
 from apps.invoice.services.writes import _now, actor, logger
 from base.business import business_zone
+from base.printable_text import printable_values
 
 #: The audit's refusals (``fiscal.audit``), by code.
 AUDIT_MESSAGES = {
@@ -82,7 +83,8 @@ def _issue(  # noqa: PLR0913
     **links,
 ) -> Invoice:
     """Audits, numbers and writes a document with its lines, and records ``invoice.invoice.issued``. A document
-    numbered elsewhere (ERPlora's own invoice: ``numbered`` and its ``issue_date``) takes nothing from its series."""
+    numbered elsewhere (ERPlora's own invoice: ``numbered`` and its ``issue_date``) takes nothing from its series. Its
+    texts are cleaned here too: a quote, a card or a document saved long ago may hold what its record cannot."""
     base = sum(item["base"] for item in entries)
     tax = sum(item["quota"] + item["surcharge_quota"] for item in entries)
     _audit(entries, tolerance, base=base, tax=tax, invoice_type=invoice_type)
@@ -107,13 +109,13 @@ def _issue(  # noqa: PLR0913
         status=status,
         paid_at=paid_at,
         created_by=actor(ctx),
-        **issuer,
-        **recipient,
-        **links,
+        **printable_values(issuer),
+        **printable_values(recipient),
+        **printable_values(links),
     )
     InvoiceLine.objects.bulk_create(
         [
-            InvoiceLine(invoice=invoice, position=position, **line)
+            InvoiceLine(invoice=invoice, position=position, **printable_values(line))
             for position, line in enumerate(lines, start=1)
         ]
     )

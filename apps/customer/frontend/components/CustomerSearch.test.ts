@@ -230,7 +230,12 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
     );
     await s.click('customer-search-quick-submit');
     expect(s.net.api.map((c) => sent(c).path)).toEqual(['/api/customer/customers/by_phone', '/api/customer/customers']);
-    expect(sent(s.net.api[1]).body).toEqual({ name: 'Marta', phone: '600 999 888', source: 'walk_in' });
+    expect(sent(s.net.api[1]).body).toEqual({
+      name: 'Marta',
+      phone: '600 999 888',
+      source: 'walk_in',
+      attempt_key: expect.stringMatching(/^customer-[\w-]{36}$/),
+    });
     expect(s.value.value).toEqual({
       customer_id: 'c9',
       customer_name: 'Marta',
@@ -358,6 +363,19 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
     s.el('customer-search-quick-phone')!.dispatchEvent(new Event('input', { bubbles: true }));
     await s.type('customer-search-quick-phone', '600 000 104');
     expect(said()).toEqual([null, '']);
+  });
+
+  it('a lost answer says so and «Create and assign» goes as the same attempt (hub#4292)', async () => {
+    const s = await setup(null, WITHOUT_CONTACT, true);
+    await s.quickAdd('');
+    s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+    await s.click('customer-search-quick-submit');
+    expect(document.body.textContent).toContain('We couldn’t confirm whether the customer was created. Saving again won’t create them twice.');
+    s.net.onApi(() => json({ ...DETAIL, id: 'c9', name: 'Marta' }, 201));
+    await s.click('customer-search-quick-submit');
+    const [lost, retry] = s.net.api.map((call) => (sent(call).body as { attempt_key: string }).attempt_key);
+    expect([typeof lost, retry]).toEqual(['string', lost]);
+    expect(s.value.value?.customer_id).toBe('c9');
   });
 
   it('whoever does not see the customers\' contact details is never told who has that phone: the card is created (F18)', async () => {

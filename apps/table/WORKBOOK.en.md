@@ -556,7 +556,7 @@ If it fails: a failure on loading shows with "Retry".
 Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:26db80a0c10b -->
+<!-- from WORKBOOK.md sha256:13f479d5ae2e -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -570,23 +570,26 @@ Steps:
 3. If you want, before seating "Assign customer" puts the card on the check. If the party is a booking's
    and you pick none, the check carries the booking's customer.
 4. The table turns Occupied and its open check is born in Sales with the title "Table N" (**Open
-   checks** of the till sees it). Whoever seats is the server of the check: their name or, if they have
-   none, what goes before the @ of their e-mail, never the whole e-mail.
+   checks** of the till sees it). Whoever seats is the server of the check: their name (the one in My profile,
+   else the one of their linked Staff record, else their account's) or, if they have none, what goes before the @ of
+   their e-mail, never the whole e-mail.
 5. With the assistant: "seat 3 at table 4" (with its zone if the number repeats).
 In: the table and the guests; if the party is a booking's, its guests and its customer.
 Out: the table check opened with its guests, the time and the server (announces:
 `table.session.opened`); its check in Sales (announces: `sale.order.opened`), with its customer if there
 is one (announces: `customer.order.linked`); the holds that already painted the table Reserved, spent
 according to whose party it is (TABLE-F28).
-If it fails: if another device has just taken it, "Another device has just taken that table. The floor
-plan has been refreshed." and the table is not seated. **Two servers who seat the same table at the
-same time leave a single check**: the second one gets that same warning. A blocked, deactivated or
-deleted table is not seated. Seating is done on the floor, with the party in front: an automation
+If it fails: the table is not seated and the notice says why, in the same words on the floor plan, in the
+assistant and in the API. If it is already occupied, "Occupied: another check is at this table.": **two
+servers who seat the same table at the same time leave a single check** and the second one gets that
+notice. If it is blocked, "Table out of service: it cannot be seated until it is unblocked.". If it is
+turned off, or its zone is, "That table is no longer in use: it is turned off, or its zone is.". A
+deleted table, "That table does not exist in this business.". Seating is done on the floor, with the party in front: an automation
 cannot do it.
 Involved: TABLE-F08, TABLE-F28, TABLE-F32, SALE-F19, FLOW-F12, BASE-F119
 
 ### TABLE-F11 Go back to an occupied table to order more or charge it
-<!-- from WORKBOOK.md sha256:2c577bdb3aee -->
+<!-- from WORKBOOK.md sha256:04341937c350 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -602,7 +605,7 @@ Steps:
 In: the tapped table and its open check.
 Out: nothing in Tables.
 If it fails: if the check was already charged or voided from somewhere else, Sales warns on arrival
-"That check is not open any more (charged, voided or gone): the till carries on as it was.".
+"That check is not open any more: it was charged, voided or does not exist.", and the till carries on as it was.
 Involved: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABLE-F21, TABLE-F32,
 SALE-F19
 
@@ -671,7 +674,7 @@ shows as when removing the table ("That check is not open…"). There is always 
 Involved: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Move the check to another table (transfer)
-<!-- from WORKBOOK.md sha256:5bd0c0ca19b8 -->
+<!-- from WORKBOOK.md sha256:ee3a3ac07c91 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -687,8 +690,8 @@ Steps:
 In: the origin check and the destination table.
 Out: the origin check "Transferred" and a new table check at the destination with the same Sales check
 (announces: `table.session.transferred`).
-If it fails: "Another device has just taken that table. The floor plan has been refreshed." if the
-destination is no longer free; "That check is not open…" if someone else already moved it.
+If it fails: if the destination is occupied, blocked or turned off, the same notice as when seating a
+party at it; "That check is not open…" if someone else already moved it.
 Involved: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Join the checks of two occupied tables (merge)
@@ -973,7 +976,7 @@ back.
 Involved: TABLE-F09, TABLE-F25
 
 ### TABLE-F30 Hold or release a table by hand
-<!-- from WORKBOOK.md sha256:90630c0169c0 -->
+<!-- from WORKBOOK.md sha256:3e2b36f0b371 -->
 Status: done
 Actor: manager, employee, assistant
 Screen: assistant and API
@@ -983,12 +986,15 @@ Steps:
    hold; guests at 0, which is not said, do not show.
 2. From an hour before, the table shows Reserved, with the name and the time; asking for it again with
    the same reference changes the same hold.
-3. To release it, ask to release it with the same reference.
+3. To release it, ask to release it ("release the table we kept for Pedro"). Its card says the hold by its table
+   with its zone, the name and the hours ("Release in Tables: 12 (Sala) · Pedro · Nov 27, 2026, 9:00 – 11:00 PM"),
+   never its reference.
 In: table, reference, from, until, guests and name.
 Out: the hold (announces: `table.table.held`) or its release, which erases the name (announces:
 `table.table.hold_released`).
-If it fails: "That table does not exist in this business."; releasing a hold that is no longer there:
-"That hold is not there any more: it was released, it expired, or that booking never held a table.".
+If it fails: "That table does not exist in this business."; releasing a hold that is no longer there draws no card,
+and the assistant says: "That hold is not there any more: it was released, it expired, or that booking never held a
+table.".
 Involved: TABLE-F09, TABLE-F28
 
 ### TABLE-F31 Forget the name of a customer whose data are erased (GDPR)

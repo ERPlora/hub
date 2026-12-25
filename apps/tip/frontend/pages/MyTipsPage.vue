@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// Tips → My tips (TIP-F14, TIP-F07): the caller's own tips of today and of the week, from Monday, live
-// (`tip.report.mine`), what was paid to them and what is still owed to them, and «Declare shift tips». Nothing of
-// managing the tips is here: whoever only records tips opens this screen alone.
+// Tips → My tips (TIP-F14, TIP-F03, TIP-F07): the caller's own tips of today and of the week, from Monday, live
+// (`tip.report.mine`), what was paid to them and what is still owed to them, «Record tip» of a sale already
+// charged and «Declare shift tips». Nothing of managing the tips is here: whoever only records tips opens this screen
+// alone.
 import { EmptyState, InlineFeedback, StatCard, type StatCardTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
@@ -15,6 +16,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import DeclareTipsModal from '../components/DeclareTipsModal.vue';
 import TipFigures from '../components/TipFigures.vue';
+import TipFormModal from '../components/TipFormModal.vue';
 
 /** The refusal of a user with no record of the team: nothing to retry until a manager links one. */
 const UNLINKED = 'tip.member_not_linked';
@@ -30,13 +32,15 @@ const t = useT();
 const locale = useLocale();
 const money = useBusinessMoney();
 const { data, status, error, refresh } = useLive('tip.report.mine', {});
+const recording = shallowRef(false);
 const declaring = shallowRef(false);
 
 const blocked = computed(() => blockingError(error.value));
 const unlinked = computed(() => error.value?.code === UNLINKED);
 const failed = computed(() => status.value === 'error' && !blocked.value);
 const empty = computed(() => data.value?.week.count === 0);
-const canDeclare = computed(() => session.can('tip.add_tip') && !blocked.value && !unlinked.value);
+const canRecord = computed(() => session.can('tip.add_tip') && !blocked.value);
+const canDeclare = computed(() => canRecord.value && !unlinked.value);
 const payouts = computed(() => {
   const mine = data.value;
   if (!mine || (mine.paid === 0 && mine.pending === 0)) return [];
@@ -49,7 +53,7 @@ const payouts = computed(() => {
   }));
 });
 const weekHeading = computed(() =>
-  data.value ? t('tip.mine.week', { day: formatDay(data.value.week_from, locale.value) }) : t('tip.mine.thisWeek'),
+  data.value ? t('tip.mine.week', { day: formatDay(data.value.week_from, locale.value, 'UTC') }) : t('tip.mine.thisWeek'),
 );
 </script>
 
@@ -61,9 +65,17 @@ const weekHeading = computed(() =>
   >
     <template #actions>
       <TopbarButton
+        v-if="canRecord"
+        data-testid="tip-mine-record"
+        icon="ion:add-outline"
+        :label="$t('tip.form.title')"
+        @press="recording = true"
+      />
+      <TopbarButton
         v-if="canDeclare"
         data-testid="tip-mine-declare"
-        icon="ion:add-outline"
+        icon="ion:cash-outline"
+        show-label
         :label="$t('tip.declare.title')"
         @press="declaring = true"
       />
@@ -151,6 +163,7 @@ const weekHeading = computed(() =>
         </div>
       </template>
     </template>
+    <TipFormModal v-model:open="recording" />
     <DeclareTipsModal v-model:open="declaring" />
   </AppPage>
 </template>

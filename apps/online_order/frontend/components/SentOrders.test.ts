@@ -41,7 +41,7 @@ const ORDERS: PublicOrderOut[] = [
 async function setup(reconnecting = false, locale: 'en' | 'es' = 'en', orders = ORDERS, more: object = {}) {
   const mounted = await mountInShell(
     SentOrders,
-    { props: { orders, money: MONEY, reconnecting, ...more }, locale, session: VISITOR },
+    { props: { orders, money: MONEY, timeZone: 'Europe/Madrid', reconnecting, ...more }, locale, session: VISITOR },
     { path: '/p/casa-pepe/order/code', session: VISITOR, messages: { en, es } },
   );
   await settle();
@@ -49,6 +49,16 @@ async function setup(reconnecting = false, locale: 'en' | 'es' = 'en', orders = 
 }
 
 describe('SentOrders', () => {
+  it('on a visitor’s page it asks the session for nothing and says when each order was sent on the clock it is given', async () => {
+    const sent = (s: Awaited<ReturnType<typeof setup>>) => words(s.inDoc('oo-sent-order-o3')!);
+    const madrid = await setup(false, 'en', ORDERS, { timeZone: 'Europe/Madrid' });
+    expect(madrid.params('base.business.get')).toEqual([]);
+    expect(sent(madrid)).toContain('€7.50 · Dec 2, 2026, 2:20 PM');
+    madrid.wrapper.unmount();
+    const tokyo = await setup(false, 'en', ORDERS, { timeZone: 'Asia/Tokyo' });
+    expect(sent(tokyo)).toContain('€7.50 · Dec 2, 2026, 10:20 PM');
+  });
+
   it('lists the orders as given, newest first, each with what it asks for, its total and its status', async () => {
     const s = await setup();
     const list = s.inDoc('oo-sent-orders')!;

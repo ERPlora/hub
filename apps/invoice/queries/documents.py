@@ -25,7 +25,7 @@ from apps.invoice.queries.document_look import document_look
 from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
 from apps.invoice.returned_text import printed_returned_text
 from apps.invoice.queries.rows import _loaded
-from base.business import money_text, per_unit_price, quantity_with_unit
+from base.business import country_name, money_text, per_unit_price, quantity_with_unit
 
 #: VeriFactu's record of an invoice, asked by name: Invoicing never imports it.
 VERIFACTU_BY_INVOICE = "verifactu.record.by_invoice"
@@ -74,14 +74,22 @@ def _facts(invoice: Invoice) -> list[tuple[str, str]]:
     return facts + payment_facts(invoice)
 
 
-def _bill_to(invoice: Invoice) -> dict | None:
+def _country_line(invoice: Invoice, language: str) -> str:
+    """The customer's country by its name in ``language``; nothing at home, nor when the address already ends in it, as
+    the one a customer's card fills in does."""
+    country = country_name(invoice.customer_country, language)
+    ending = invoice.customer_address.rpartition(",")[2].strip()
+    return "" if ending == country else country
+
+
+def _bill_to(invoice: Invoice, language: str) -> dict | None:
     if not (invoice.customer_name or invoice.customer_tax_id):
         return None
     return {
         "label": gettext(BILL_TO),
         "name": invoice.customer_name,
         "address": invoice.customer_address,
-        "country": invoice.customer_country,
+        "country": _country_line(invoice, language),
         "tax_id": invoice.customer_tax_id,
         "contact": invoice.customer_contact,
     }
@@ -213,7 +221,7 @@ def render_document(invoice: Invoice, *, duplicate: bool = False, qr: dict | Non
             "address": invoice.issuer_address,
             "vat_number": document_issuer(invoice)["issuer_vat_number"],
         },
-        "party": _bill_to(invoice),
+        "party": _bill_to(invoice, language),
         "facts": _facts(invoice),
         "language": language,
         "title": document_title(invoice),

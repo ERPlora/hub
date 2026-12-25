@@ -326,8 +326,9 @@ Pasos:
 2. Pulsar **Abrir** en la fila (o tocar la fila).
 3. El hilo aparece encima de la lista, del más antiguo al más reciente; un mensaje sin texto ni
    adjunto enseña su tipo en el idioma de quien lo lee («Ubicación», «Respuesta de botón»…), uno de un
-   tipo que la pantalla no conoce dice «Un mensaje que WhatsApp no deja ver aquí», también en la lista, y una
-   reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**. Se abra desde la lista o por su
+   tipo que la pantalla no conoce dice «Un mensaje que WhatsApp no deja ver aquí», también en la lista, una
+   reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**, y lo que contesta a un mensaje del
+   negocio lo cita encima, en tres líneas como mucho, como WhatsApp. Se abra desde la lista o por su
    enlace, se ve el último mensaje, también mientras terminan de cargar las fotos; quien sube a leer no se mueve de
    donde está al llegar otro, y lo que se envía o se anota se ve al final.
 4. Al abrirla, **Sin leer** vuelve a «—»; un mensaje que llega con el hilo abierto también queda leído, aunque lleguen
@@ -1060,7 +1061,10 @@ Actor: cliente, sistema
 Pantalla: Bandeja de entrada
 Pasos:
 1. El negocio envía una plantilla con respuestas rápidas («Sí», «No») o un mensaje con botones.
-2. La clienta toca una opción: en el hilo sale con el texto de la opción, como respuesta de botón.
+2. La clienta toca una opción: en el hilo sale con el texto de la opción, marcada «Respuesta de botón» («Respuesta a un
+   menú» si la eligió de una lista) y, encima, el mensaje del negocio al que contesta, en tres líneas como mucho, como
+   cita WhatsApp una respuesta: con dos preguntas abiertas se ve cuál es de cuál. Si el hilo no tiene ese mensaje (no lo
+   envió este Hub, o es anterior a lo cargado hasta pulsar **Ver anteriores**), lleva solo la marca.
 3. La app que espera esa respuesta (un recordatorio de cita) sabe a cuál de sus mensajes contesta,
    aunque haya dos preguntas abiertas.
 Entra: la opción tocada (su identificador y su texto) y el mensaje al que contesta, que manda
