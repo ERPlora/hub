@@ -559,7 +559,8 @@ Pantalla: Ausencias
 Pasos:
 1. Localiza la ausencia **Pendiente** (el filtro de Estado ayuda); al tocarla, se abre con su motivo y sus notas, en
    una ventana con su propia dirección: con **Copiar enlace** se manda a otra persona, y el atrás la cierra. Si es de
-   varios días con horas, la fila, la ventana y la tarjeta del asistente dicen los días y, aparte, las horas de cada día.
+   varios días con horas, la fila, la ventana y la tarjeta del asistente dicen los días y, aparte, las horas de cada día;
+   de la de un solo día con horas, la tarjeta dice el día y sus horas.
 2. Pulsa **Aprobar** o **Rechazar**: la fila pasa a **Aprobada** o **Rechazada**.
 Entra: la ausencia y las otras aprobadas de la misma persona.
 Sale: el estado nuevo y, al aprobar, quién aprobó (por su nombre de Mi perfil, si no el de su ficha, si no el de su cuenta o,

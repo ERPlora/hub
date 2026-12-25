@@ -204,10 +204,9 @@ def _named(ctx: OperationContext, data: ByIdIn) -> TimeOff:
 def _days_of(time_off: TimeOff, language: str) -> str:
     """Its days as the card writes a date: the one day, or the first and the last, with the hours it takes from each."""
     locale = babel_locale(language)
-    first = format_date(time_off.start_date, "medium", locale=locale)
-    if time_off.end_date == time_off.start_date:
-        return first
-    days = f"{first} – {format_date(time_off.end_date, 'medium', locale=locale)}"
+    days = format_date(time_off.start_date, "medium", locale=locale)
+    if time_off.end_date != time_off.start_date:
+        days = f"{days} – {format_date(time_off.end_date, 'medium', locale=locale)}"
     if time_off.is_full_day:
         return days
     return each_day(days, period(time_off.start_time, time_off.end_time, language), language)

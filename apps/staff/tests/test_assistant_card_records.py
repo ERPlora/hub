@@ -176,6 +176,20 @@ def test_a_time_off_of_several_days_with_hours_says_the_hours_of_each_day_after_
 
 
 @HUB_DB
+@pytest.mark.parametrize(
+    ("language", "expected"),
+    [
+        ("en", "Ana López · Vacation · Nov 10, 2026, 9:00 AM – 1:00 PM"),
+        ("es", "Ana López · Vacaciones · 10 nov 2026, 9:00–13:00"),
+    ],
+)
+def test_a_time_off_of_part_of_one_day_says_its_hours_after_the_day(language, expected):
+    time_off = make_time_off(make_member("Ana", "López"), "2026-11-10", "2026-11-10", hours=("09:00", "13:00"))
+    said = shown("staff.time_off.approve", {"id": str(time_off.id)}, language)["id"]
+    assert " ".join(said.split()) == expected
+
+
+@HUB_DB
 def test_an_employee_withdrawing_their_own_request_reads_which_one(make_user):
     """An employee holds neither «see the detail of time off» nor «manage time off», and withdraws their own pending
     request (STAFF-F19): the card names it with what their list already shows them."""

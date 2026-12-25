@@ -573,14 +573,15 @@ business.".
 Involved: none
 
 ### STAFF-F18 Approve or reject time off
-<!-- from WORKBOOK.md sha256:41930ddccba8 -->
+<!-- from WORKBOOK.md sha256:8a7131d336cb -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
 Steps:
 1. Find the **Pending** time off (the Status filter helps); tapping it opens it with its reason and its notes, in a
    window with its own address: with **Copy link** it goes to someone else, and Back closes it. If it is of several days
-   with hours, the row, the window and the assistant's card say the days and, apart, the hours of each day.
+   with hours, the row, the window and the assistant's card say the days and, apart, the hours of each day; of one of a
+   single day with hours, the card says the day and its hours.
 2. Tap **Approve** or **Reject**: the row turns **Approved** or **Rejected**.
 In: the time off and the person's other approved ones.
 Out: the new status and, when approving, who approved (by their name in My profile, else their record's, else their
