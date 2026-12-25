@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The products a customer can order (SALES_ORDER-F02): each with its price for them without VAT (per box; a product
-// sold by weight, the approximate kilos of its box and its price per kilo), the boxes of last time, its stock when it is
-// at its minimum or out, and the boxes with − and + (or typed) with the amount of the line, «≈» while it is estimated.
+// sold by weight, the approximate kilos of its box and its price per kilo; once in the order, the price for its boxes),
+// the boxes of last time, its stock when it is at its minimum or out, and the boxes with − and + (or typed) with the
+// amount of the line, «≈» while it is estimated.
 import { formatMoney, formatQuantity, QuantityStepper, StatusPill } from '@erplora/ui/components';
 import { IonItem, IonList } from '@ionic/vue';
 
@@ -19,9 +20,12 @@ const money = useBusinessMoney();
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
 const kilos = (value: string) => formatQuantity(value, locale.value);
 
+const lineOf = (row: ProductRow) => props.draft.items.value.find((each) => each.productId === row.product_id);
+
 function meta(row: ProductRow): string {
-  if (!row.weighed) return price(row.price);
-  return t('sales_order.products.perKilo', { kilos: kilos(row.box_weight ?? '1'), price: price(row.price) });
+  const each = price(lineOf(row)?.price ?? row.price);
+  if (!row.weighed) return each;
+  return t('sales_order.products.perKilo', { kilos: kilos(row.box_weight ?? '1'), price: each });
 }
 
 function stockLeft(row: ProductRow): string {
@@ -30,7 +34,7 @@ function stockLeft(row: ProductRow): string {
 
 /** The line's amount without VAT, «≈» until a line sold by weight is weighed; empty without boxes. */
 function amount(row: ProductRow): string {
-  const item = props.draft.items.value.find((each) => each.productId === row.product_id);
+  const item = lineOf(row);
   if (!item) return '';
   return `${item.weighed && item.kilos === null ? '≈ ' : ''}${price(lineAmount(item))}`;
 }

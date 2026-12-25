@@ -60,7 +60,7 @@ phone or with the assistant open beside it), the **Edit / Preview** tab switches
 **Publish**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8b8846a7ef45 -->
+<!-- from WORKBOOK.md sha256:bf4ba1442828 -->
 At the top, the status: «Your website is not online yet…» (never published), «Your website is offline…» (taken
 offline) or «Your website is online at …» (with the address), and «You have changes that are not published yet.»
 when the draft has changed since the last publication. Next to it, **Save**, **Publish**, **Take offline** (only when
@@ -93,7 +93,7 @@ a phone or with the assistant open beside it), an **Edit / Preview** tab switche
     under the field) and logo; **Log in** always.
   - **Header** (always): title (up to 80; empty = the business name), tagline (up to 160) and cover photo.
   - **About us**: **Show** switch, heading (empty = «About us»), text (up to 4000, with **bold**, lists and links in
-    Markdown; no HTML) and a photo.
+    Markdown; no HTML; each line written is read on its own line and a blank one separates paragraphs) and a photo.
   - **Catalog**: **Show**, heading (empty = «Our products» or «Our services»), **What to show** (Nothing, Products or
     Services; only those of the apps on in the business), the **Categories** (none chosen = all) and **Show prices**.
   - **Gallery**: **Show**, heading (empty = «Gallery») and up to 12 photos, in the order they will be seen: each with

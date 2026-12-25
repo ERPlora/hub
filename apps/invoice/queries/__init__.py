@@ -39,6 +39,7 @@ from . import (
     owed as owed,
     list_totals as list_totals,
     catalog as catalog,
+    quote_sheet as quote_sheet,
     records as records,
     overdue as overdue,
     said as said,
