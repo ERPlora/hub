@@ -128,15 +128,20 @@ def fill(text: str, data: dict, say: Say | None = None) -> str:
 # --- Conditions -------------------------------------------------------------------------------------
 
 
+#: A figure whose decimal mark is a comma, as a person writes it in Spanish.
+_COMMA_DECIMAL = re.compile(r"^(-?\d+),(\d+)$")
+
+
 def number(value: Any) -> Decimal | None:
-    """``value`` as a number: an int, a float or numeric text; never a boolean."""
+    """``value`` as a number: an int, a float or numeric text, its decimals after a point or a comma («2,5»); never a
+    boolean."""
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, (int, float)):
         return Decimal(str(value))
     if isinstance(value, str):
         try:
-            parsed = Decimal(value.strip())
+            parsed = Decimal(_COMMA_DECIMAL.sub(r"\1.\2", value.strip()))
         except InvalidOperation:
             return None
         return parsed if parsed.is_finite() else None

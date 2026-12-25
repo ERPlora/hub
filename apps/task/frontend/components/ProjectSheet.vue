@@ -6,13 +6,12 @@
 // what was typed and not saved) and Delete, asked first; the project's tasks in a server-side table, the most recent
 // first, and «Add task», which creates it inside the project. The project and its tasks are followed live; a refusal is
 // painted inside the sheet, which stays open. The sheet is at its project's address, which «Copy link» copies.
-import { ConfirmDialog, CopyLinkButton, DataTable, type DataTableColumn, EmptyState, InlineFeedback, missingOf, StatusPill, useLiveList, useMissingFields, useServerTable } from '@erplora/ui/components';
+import { bringMarkIntoView, ConfirmDialog, CopyLinkButton, DataTable, type DataTableColumn, EmptyState, InlineFeedback, missingOf, StatusPill, useLiveList, useMissingFields, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
-import { bringMarkedIntoView } from '../../../../base/frontend/lib/marked-in-view';
 import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
 import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -107,7 +106,7 @@ async function send(changes: Omit<ProjectPatchIn, 'id' | 'project'>): Promise<vo
 async function save(): Promise<void> {
   const name = editName.value.trim();
   if (!project.value || busy.value) return;
-  if (toSave.stops()) return bringMarkedIntoView(fields.value);
+  if (toSave.stops()) return bringMarkIntoView(fields.value);
   const changes: Omit<ProjectPatchIn, 'id' | 'project'> = {};
   if (name !== base.value.name.trim()) changes.name = name;
   if (editColor.value.trim() !== base.value.color.trim()) changes.color = editColor.value.trim();

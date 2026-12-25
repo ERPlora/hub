@@ -10,7 +10,7 @@ from live.operations import AI, INTERNAL, operation
 
 from base import access, saas_store
 from base.models.access import AccessSettings, Credential
-from base.models import Membership
+from base.models import Hub, Membership
 from base.models.sessions import SessionOwner
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
 from base.schemas.access import (
@@ -76,6 +76,18 @@ def team_member(slug: str, username: str) -> Any | None:
     return membership.user if membership is not None else None
 
 
+def photo_roles(slug: str) -> tuple[int, dict[str, str] | None]:
+    """The version of the last photo of ``slug`` erplora.com sent and the role it gives each of the business's people,
+    by their account on erplora.com; ``None`` when the photo lists nobody, so it says nothing of them."""
+    hub = Hub.objects.filter(slug=slug).only("state", "state_version").first()
+    if hub is None:
+        return 0, None
+    members = hub.state.get("members") if isinstance(hub.state, dict) else None
+    if not isinstance(members, list):
+        return hub.state_version, None
+    return hub.state_version, {str(member["user_id"]): member["role"] for member in members}
+
+
 def pin_door_open(request: HttpRequest, slug: str) -> bool:
     """Whether this browser enters ``slug`` by the PIN pad: a shared device of the hub, a business that asks, and
     somebody of it with a PIN to choose."""
@@ -102,12 +114,13 @@ def _enters_by_pin(mode: str, slug: str) -> bool:
     output=AccessDoorOut,
     ai={
         "description": "Not an assistant tool (what the browser of a till shows by itself, before anyone is in): the "
-        "people who can enter with a PIN on this shared device, by name and initials, and the PIN's length."
+        "people who can enter with a PIN on this shared device, by name and initials, and how many digits each PIN has."
     },
 )
 def access_door(ctx: OperationContext, data: AccessDoorIn) -> dict[str, Any]:
     """The way in of the browser that asks: on a shared device of the hub of a business that asks, the
-    people of this hub with a PIN, by name and initials (never their email nor account) and the PIN's length.
+    people of this hub with a PIN, by name and initials (never their email nor account) and how many digits each PIN
+    has: the length the business had when it was chosen, which this screen already told before that one changed.
 
     The grid reaches only whom the PIN would let in: anyone else, and an address that tried
     too many wrong PINs (with how long it still waits), hears the same answer with nobody in it."""
@@ -139,7 +152,6 @@ def _door(ctx: OperationContext) -> dict[str, Any]:
     faces = [] if not offered or wait else faces_of(ctx.scope, pin_people(ctx.scope.key))
     return {
         "pin": offered and (bool(faces) or wait > 0),
-        "pin_length": settings.pin_length,
         "people": faces,
         "wait": wait,
         # «Upgrade plan» to a browser nobody is signed in on: erplora.com's plans, never this hub's id.
@@ -147,8 +159,14 @@ def _door(ctx: OperationContext) -> dict[str, Any]:
     }
 
 
+def pin_length_of(user) -> int | None:
+    """How many digits the PIN of ``user`` has; ``None`` without one."""
+    credentials = Credential.objects.filter(username=user.get_username()).exclude(pin_hash="")
+    return credentials.values_list("pin_length", flat=True).first()
+
+
 def has_pin(user) -> bool:
-    return Credential.objects.filter(username=user.get_username()).exclude(pin_hash="").exists()
+    return pin_length_of(user) is not None
 
 
 @operation(

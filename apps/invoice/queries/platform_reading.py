@@ -11,8 +11,8 @@ from apps.invoice.models import RECTIFYING_TYPES, Invoice
 PLATFORM = "platform"
 
 _COLLECTED = Q(platform_ref__isnull=False, status=Invoice.Status.ISSUED) & ~Q(invoice_type__in=RECTIFYING_TYPES)
-#: ``status_of`` in the database, to sort by.
-SHOWN_STATUS = Case(When(_COLLECTED, then=Value(Invoice.Status.PAID)), default=F("status"))
+#: ``status_of`` in the database.
+READ_STATUS = Case(When(_COLLECTED, then=Value(Invoice.Status.PAID)), default=F("status"))
 
 
 def source_of(invoice: Invoice) -> str:

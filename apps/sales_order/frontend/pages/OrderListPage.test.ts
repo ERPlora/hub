@@ -87,6 +87,19 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     expect(s.sent().find((call) => call.path === '/api/sales_order/orders/cancel')?.body).toEqual({ id: 'o142' });
   });
 
+  it('left open past midnight, counts the days to pay from the new day, the one the invoice is dated', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-10T22:58:30Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      const s = await setup();
+      expect(s.wrapper.findComponent(DeliverModal).props('today')).toBe('2026-12-10');
+      vi.advanceTimersByTime(120_000);
+      await flush();
+      expect(s.wrapper.findComponent(DeliverModal).props('today')).toBe('2026-12-11');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('delivers and invoices a pending order from its row', async () => {
     const s = await setup({
       answers: {

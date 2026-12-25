@@ -12,6 +12,7 @@ import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
 import type { LogEntry } from '../operations/runs';
 import { callOrigin, delayParts, type DelayUnit, valueToParts } from './document';
+import { figureText, joined } from './figures';
 import { isPath } from './paths';
 
 /** The translator the phrasing needs: `t` and `te` of the app, its language and the business's clock. */
@@ -193,10 +194,10 @@ export function describeDelay(seconds: number, p: Phrasing, chosen?: DelayUnit):
 function valueText(value: unknown, p: Phrasing): string {
   if (value === true) return p.t('flow.steps.yes');
   if (value === false) return p.t('flow.steps.no');
-  if (Array.isArray(value)) return value.map((item) => valueText(item, p)).join(', ');
+  if (Array.isArray(value)) return joined(value.map((item) => valueText(item, p)));
   if (value === null || value === undefined) return '—';
   if (value === '') return p.t('flow.steps.empty');
-  return typeof value === 'object' ? JSON.stringify(value) : String(value);
+  return typeof value === 'object' ? JSON.stringify(value) : figureText(value, p.locale);
 }
 
 /** «Total greater than or equal to 10000», «Customer present: yes». */
@@ -209,7 +210,9 @@ export function describeClause(clause: Pick<ClauseOut, 'path' | 'op' | 'value'>,
   const listed = listedValues(clause, w) ?? eventChoices(clause.path, w);
   const named = (value: unknown): unknown => (isPath(value) ? pathLabel(String(value), w) : (listed?.find((choice) => choice.value === value)?.label ?? value));
   const value = Array.isArray(clause.value) ? clause.value.map(named) : named(clause.value);
-  return `${what} ${op} ${valueText(value, p)}`;
+  // «Contains» looks for the text as it is written.
+  const literal = clause.op === 'contains' && (typeof value === 'number' || (typeof value === 'string' && value !== ''));
+  return `${what} ${op} ${literal ? String(value) : valueText(value, p)}`;
 }
 
 /** A step's own text (a question, what it asks the assistant) with each datum inserted in it named by its words, in

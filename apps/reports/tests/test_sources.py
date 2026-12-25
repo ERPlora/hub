@@ -116,10 +116,25 @@ def menu():
         run("inventory.product.create", data, system_context(A))
 
 
-def charge(key: str, *lines: tuple[str, str]):
-    """A sale charged by card with a line of each ``(sku, quantity)``."""
+def charge(key: str, *lines: tuple[str, str], method: str = "card"):
+    """A sale charged with ``method`` (by card by default) with a line of each ``(sku, quantity)``."""
     data = {"idempotency_key": key, "lines": [{"product": sku, "quantity": quantity} for sku, quantity in lines]}
-    return run("sale.sale.complete", {**data, "payments": [{"method": "card"}]})
+    return run("sale.sale.complete", {**data, "payments": [{"method": method}]})
+
+
+def test_a_block_asked_in_spanish_reads_the_sales_charged_in_cash_or_by_card_by_the_name_the_list_shows(menu):
+    run("cash_register.session.open", {"opening_balance": 10000})
+    in_cash = charge("source-cash-0001", ("COF", "2"), method="cash")
+    by_card = [charge(f"source-card-000{n}", ("LUN", "1")) for n in range(1, 4)]
+    spanish = ctx_for(language="es")
+    cash_sales = table(read("sales", spanish, payment_method_name="Efectivo"))
+    card_sales = table(read("sales", spanish, payment_method_name="Tarjeta"))
+    cash_lines = table(read("sale_lines", spanish, payment_method_name="Efectivo"))
+    assert [(row["number"], row["total"], row["payment_method_name"]) for row in cash_sales] == [
+        (in_cash.number, "3.00", "Efectivo")
+    ]
+    assert [row["number"] for row in card_sales] == [sale.number for sale in by_card]
+    assert [(row["number"], row["name"]) for row in cash_lines] == [(in_cash.number, "Coffee")]
 
 
 def test_the_lines_of_the_sales_say_what_was_sold_of_each_product_in_units_of_its_currency(menu):

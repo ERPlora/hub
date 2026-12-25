@@ -1,6 +1,8 @@
 // A record removed from the screen that follows it races the live notice that it is gone: the notice may arrive before
 // the answer to the removal or after it, while the screen leaves the record. The screen is watched all along, so a notice
-// painted and taken away again between two looks still counts.
+// painted and taken away again between two looks still counts. Besides what each screen's own test looks for, any inline
+// notice painted during the race counts: a screen that removed its record itself has nothing to warn about, neither that
+// the record no longer exists nor that it could not be loaded.
 
 export interface RemovalRace {
   net: { onApi: (reply: () => Promise<Response>) => void };
@@ -14,17 +16,22 @@ export interface RemovalRace {
   answer: unknown;
   /** Lets the screen take in what just arrived. */
   settle: () => Promise<void>;
-  /** What to watch: the whole document unless the screen is mounted elsewhere. */
-  root?: Node;
+  /** Where the screen is mounted. The document is watched too, for what lives in a host of its own on the body. */
+  root: Element;
 }
+
+const NOTICE = '.inline-feedback:not([hidden])';
 
 /** Runs the removal with the live notice arriving first by `first`; whether the screen said its record is gone. */
 export async function raceRemoval(first: 'notice' | 'answer', race: RemovalRace): Promise<boolean> {
+  const roots = [...new Set([race.root, document.body])];
+  const notices = (): Element[] => roots.flatMap((root) => [...root.querySelectorAll(NOTICE)]);
+  const already = new Set(notices());
   let seen = false;
   const look = (): void => {
-    seen ||= race.saysGone();
+    seen ||= race.saysGone() || notices().some((notice) => !already.has(notice));
   };
-  new MutationObserver(look).observe(race.root ?? document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+  for (const root of roots) new MutationObserver(look).observe(root, { childList: true, subtree: true, attributes: true, characterData: true });
   let answer!: (response: Response) => void;
   race.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
   const notice = async (): Promise<void> => {
