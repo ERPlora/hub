@@ -104,7 +104,8 @@ def test_the_spas_route_map_names_every_base_route():
 
     assert spa_route_map("base.") == {
         ("GET", "/api/me", "base.session.me"),
-        # The name of the person a filter was given by its link.
+        # The name of the person a list is filtered by. Not in PEOPLE: it is internal, so it has nothing to tell the
+        # assistant.
         ("GET", "/api/people/name", "base.hub_user.get"),
         ("GET", "/api/home/setup", "base.setup.status"),
         ("GET", "/api/home/widgets", "base.widget.list"),
