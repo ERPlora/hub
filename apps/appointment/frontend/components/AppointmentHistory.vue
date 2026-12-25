@@ -94,7 +94,10 @@ function change(line: HistoryOut): string {
         <strong>{{ t(`appointment.history.action.${line.action}`) }}</strong>
         <span class="appointment-history__meta">{{ when(line.at) }} · {{ who(line) }}</span>
         <span v-if="change(line)">{{ change(line) }}</span>
-        <span v-if="line.reason">{{ $t('appointment.history.reason') }}: {{ line.reason }}</span>
+        <span
+          v-if="line.reason"
+          class="written-lines"
+        >{{ $t('appointment.history.reason') }}: {{ line.reason }}</span>
       </li>
     </ol>
   </div>

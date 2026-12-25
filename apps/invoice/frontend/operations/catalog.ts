@@ -33,5 +33,6 @@ export interface CatalogItemsOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'invoice.catalog_item.search': { input: CatalogItemListIn; output: CatalogItemsOut };
+    'invoice.quote.catalog': { input: CatalogItemListIn; output: CatalogItemsOut };
   }
 }
