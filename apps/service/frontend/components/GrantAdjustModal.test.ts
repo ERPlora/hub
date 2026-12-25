@@ -177,6 +177,23 @@ describe('GrantAdjustModal: Android Back with unsaved changes (hub#1020, BASE-F0
 });
 
 describe('GrantAdjustModal: an answer lost on its way', () => {
+  it('sends another attempt once the window is opened again', async () => {
+    const s = await setup();
+    s.answerBy({ '/api/service/grants/adjust': () => Promise.reject(new TypeError('Failed to fetch')) });
+    const adjust = async () => {
+      await ionValue(s.el('service-grant-adjust-uses'), '1', 'ionInput');
+      await ionValue(s.el('service-grant-adjust-reason'), 'courtesy', 'ionInput');
+      await click(s.el('service-grant-adjust-submit'));
+      await settle();
+    };
+    await adjust();
+    await reopen(s.wrapper);
+    expect(s.el('service-grant-adjust-error')).toBeNull();
+    await adjust();
+    const [lost, reopened] = s.sent().map((call) => (call.body as { attempt_key: string }).attempt_key);
+    expect(reopened).not.toBe(lost);
+  });
+
   it('says the adjustment could not be confirmed, and Adjust again is the same attempt', async () => {
     // hub#4538: one session given, the answer never came, and pressing Adjust again gave another one.
     const s = await setup();
@@ -194,22 +211,5 @@ describe('GrantAdjustModal: an answer lost on its way', () => {
     const [lost, again] = s.sent().map((call) => (call.body as { attempt_key: string }).attempt_key);
     expect(again).toBe(lost);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
-  });
-
-  it('sends another attempt once the window is opened again', async () => {
-    const s = await setup();
-    s.answerBy({ '/api/service/grants/adjust': () => Promise.reject(new TypeError('Failed to fetch')) });
-    const adjust = async () => {
-      await ionValue(s.el('service-grant-adjust-uses'), '1', 'ionInput');
-      await ionValue(s.el('service-grant-adjust-reason'), 'courtesy', 'ionInput');
-      await click(s.el('service-grant-adjust-submit'));
-      await settle();
-    };
-    await adjust();
-    await reopen(s.wrapper);
-    expect(s.el('service-grant-adjust-error')).toBeNull();
-    await adjust();
-    const [lost, reopened] = s.sent().map((call) => (call.body as { attempt_key: string }).attempt_key);
-    expect(reopened).not.toBe(lost);
   });
 });
