@@ -90,7 +90,8 @@
         "taxMissing": "Todavía no hay categorías fiscales. Configúralas en Impuestos antes de añadir servicios.",
         "create": "Crear servicio",
         "save": "Guardar cambios",
-        "photoNotSaved": "El servicio se ha guardado, pero la foto no: {reason}"
+        "photoNotSaved": "El servicio se ha guardado, pero la foto no: {reason}",
+        "unknown": "No hemos podido confirmar si el servicio se creó. Si vuelves a crearlo no se duplicará."
       }
     },
     "professionals": {
@@ -268,7 +269,8 @@
       "previewUnlimited": "Tras el ajuste: sin límite de sesiones · {expiry}",
       "expiresOn": "caduca el {when}",
       "neverExpires": "no caduca",
-      "confirm": "Ajustar"
+      "confirm": "Ajustar",
+      "unknown": "No hemos podido confirmar si el bono se ajustó. Si vuelves a ajustarlo no se ajustará dos veces."
     },
     "redeem": {
       "title": "Gastar una sesión",
@@ -288,7 +290,8 @@
         "does_not_cover_service": "Este bono no cubre ese servicio."
       },
       "checkError": "No se ha podido comprobar el bono",
-      "confirm": "Gastar sesión"
+      "confirm": "Gastar sesión",
+      "unknown": "No hemos podido confirmar si la sesión se gastó. Si vuelves a gastarla no se gastará dos veces."
     },
     "movements": {
       "title": "Movimientos del bono",
