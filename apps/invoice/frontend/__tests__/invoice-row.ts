@@ -1,6 +1,9 @@
 // An invoice as the list gives it, for the tests.
 import type { InvoiceRowOut } from '../operations/invoices';
 
+/** The status the server says the list shows: overdue when it is, else the one it keeps. */
+const shownOf = (over: Partial<InvoiceRowOut>): InvoiceRowOut['shown_status'] => over.shown_status ?? (over.overdue ? 'overdue' : (over.status ?? 'issued'));
+
 export const row = (number: string, over: Partial<InvoiceRowOut> = {}): InvoiceRowOut => ({
   id: number,
   number,
@@ -23,6 +26,7 @@ export const row = (number: string, over: Partial<InvoiceRowOut> = {}): InvoiceR
   rectifies_number: '',
   substituted: false,
   overdue: false,
+  shown_status: shownOf(over),
   can_mark_paid: true,
   can_rectify: true,
   can_substitute: false,

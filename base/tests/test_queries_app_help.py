@@ -441,3 +441,16 @@ class TestReadOnce:
         (tmp_path / "WORKBOOK.md").write_text((tmp_path / "WORKBOOK.md").read_text().replace("sus zonas", "sus salas"))
         assert ask(language="es")["purpose"] == before.replace("sus zonas", "sus salas")
         assert calls == {"workbook": 2, "parse": 2}
+
+
+def test_a_page_after_the_first_brings_only_its_tasks_as_the_screens_came_on_the_first(table):
+    """The assistant reads on from where a cut answer stopped: repeating every screen on each page would leave a long
+    task without room, and the read could not go on."""
+    op = get("base.help.get")
+    ctx = OperationContext(scope=A, actor="ana", permissions=frozenset({"base.view_home"}), language="es")
+    first = ask()
+    page = op(ctx, AppHelpIn(app="table", offset=1)).model_dump(mode="json")
+    assert first["screens"] and len(first["flows"]) > 1
+    assert page["screens"] == []
+    assert tasks(page) == tasks(first)[1:]
+    assert (page["purpose"], page["name"]) == (first["purpose"], first["name"])

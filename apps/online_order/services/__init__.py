@@ -47,6 +47,7 @@ from apps.sale.queries.order_lines import menu_with_dish_options
 from base.apps_on import active_apps
 from base.catalog_groups import every_row
 from base.operations import call
+from base.printable_text import printable
 from base.throttle import RateLimited, allow, client_key
 
 from . import delivery_zones as delivery_zones
@@ -191,21 +192,13 @@ def _menu_dish(dish: dict) -> dict:
     return pick
 
 
-#: What a note does with each control character: the ones that are white space (tab, vertical tab, form feed, carriage
-#: return and U+0085) become a space, so the words around them stay apart; the line feed stays; the rest are dropped.
-_NOTE_CONTROLS = {
-    **dict.fromkeys([*range(0x20), *range(0x80, 0xA0)]),
-    **dict.fromkeys(map(ord, "\t\v\f\r\x85"), " "),
-    ord("\n"): "\n",
-}
-
-
 def _printable_note(note: str) -> str:
-    """The customer's kitchen note without control characters but the line feed. The note is printed on the kitchen
-    chit, and a printer reads ``ESC``, ``GS`` and the rest as the start of a command: a customer ordering from a
-    table's QR with no session could otherwise type the bytes that open the cash drawer, cut the paper or reset the
-    printer. The printing device strips them too; this is the server's layer, so a note saved here is already clean."""
-    return note.replace("\r\n", "\n").translate(_NOTE_CONTROLS)
+    """The customer's kitchen note without control characters but the line feed (a tab becomes a space). The note is
+    printed on the kitchen chit, and a printer reads ``ESC``, ``GS`` and the rest as the start of a command: a customer
+    ordering from a table's QR with no session could otherwise type the bytes that open the cash drawer, cut the paper
+    or reset the printer. The printing device strips them too; this is the server's layer, so a note saved here is
+    already clean."""
+    return printable(note).replace("\t", " ")
 
 
 def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> tuple[list[OrderLine], int]:

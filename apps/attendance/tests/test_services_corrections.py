@@ -11,7 +11,7 @@ from apps.attendance.models import Break, Correction, Record
 from apps.staff.models import Member
 from base.models.profile import Profile
 
-from .conftest import HUB_DB, closed_day, ctx_for, outbox, run, utc
+from .conftest import HUB_DB, closed_day, ctx_for, day, outbox, run, utc
 
 pytestmark = HUB_DB
 
@@ -178,6 +178,36 @@ def test_a_day_waiting_for_review_is_closed_with_a_correction_and_its_break_too(
     correct(late, "2026-10-05T07:00", "2026-10-05T15:00")
     after.refresh_from_db()
     assert after.ended_at == utc("2026-10-05T16:00")
+
+
+def test_a_corrected_day_counts_only_the_part_of_each_break_inside_its_new_hours(person, clock):
+    clock("2026-10-07T09:00")
+    ana, _ = person()
+    breaks = [("2026-10-06T12:00", "2026-10-06T13:00")]
+    lunch = day(ana, "2026-10-06T07:00", "2026-10-06T16:00", breaks=breaks)
+    out = correct(lunch, "2026-10-06T07:00", "2026-10-06T11:45")
+    # The lunch break now falls after the clock-out: 4:45 worked, no break.
+    assert (out.break_count, out.break_seconds, out.worked_seconds) == (0, 0, 17100)
+    # A coffee inside stays; one that starts at the new clock-out and the lunch after it are not breaks of the day.
+    breaks = [
+        ("2026-10-03T10:00", "2026-10-03T10:15"),
+        ("2026-10-03T11:45", "2026-10-03T12:00"),
+        ("2026-10-03T12:00", "2026-10-03T13:00"),
+    ]
+    three = day(ana, "2026-10-03T07:00", "2026-10-03T16:00", breaks=breaks)
+    out = correct(three, "2026-10-03T07:00", "2026-10-03T11:45")
+    assert (out.break_count, out.break_seconds, out.worked_seconds) == (1, 900, 16200)
+    half = day(ana, "2026-10-05T07:00", "2026-10-05T16:00", breaks=[("2026-10-05T12:00", "2026-10-05T13:00")])
+    out = correct(half, "2026-10-05T07:00", "2026-10-05T12:30")
+    assert (out.break_count, out.break_seconds, out.worked_seconds) == (1, 1800, 18000)
+    early = day(ana, "2026-10-04T07:00", "2026-10-04T16:00", breaks=[("2026-10-04T07:30", "2026-10-04T08:30")])
+    out = correct(early, "2026-10-04T08:00", "2026-10-04T16:00")
+    assert (out.break_count, out.break_seconds, out.worked_seconds) == (1, 1800, 27000)
+    # A day left open: a finished break is cut only at the new clock-in, and the running one still counts.
+    breaks = [("2026-10-07T07:15", "2026-10-07T07:45"), ("2026-10-07T08:30", None)]
+    still_open = day(ana, "2026-10-07T07:00", breaks=breaks)
+    out = correct(still_open, "2026-10-07T07:30", None)
+    assert (out.break_count, out.break_seconds, out.worked_seconds) == (2, 2700, 2700)
 
 
 class TestOverlap:

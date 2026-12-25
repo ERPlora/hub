@@ -11,10 +11,12 @@ import { computed, useId } from 'vue';
 import { useLocale } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/money';
 import type { CountOut } from '../operations/counts';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ sessionId: string }>();
 
 const locale = useLocale();
+const zone = useBusinessZone();
 const business = useBusinessMoney();
 const headingId = useId();
 
@@ -33,7 +35,7 @@ const loading = computed(() => !data.value && !failed.value);
 
 const ICONS: Record<CountOut['type'], string> = { opening: 'ion:log-in-outline', closing: 'ion:log-out-outline' };
 const detail = (count: CountOut): string =>
-  [formatDateTime(count.counted_at, locale.value), count.counted_by, count.notes].filter(Boolean).join(' · ');
+  [formatDateTime(count.counted_at, locale.value, { timeZone: zone.value }), count.counted_by, count.notes].filter(Boolean).join(' · ');
 const total = (count: CountOut): string => formatMoney(count.total, locale.value, business.value);
 </script>
 

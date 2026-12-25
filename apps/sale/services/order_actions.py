@@ -40,7 +40,7 @@ from apps.sale.services.orders import (
     _touch,
     lock_orders,
 )
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 NOTHING_TO_FIRE = _("There is nothing new to send to the kitchen.")
 APPOINTMENT_CHECK_OPEN = _(
@@ -98,7 +98,7 @@ def fire(ctx: OperationContext, data: OrderFireIn) -> dict:
             "priority": data.priority,
             "round_no": round_no,
             # Whoever the till names, else who serves the check, else who sends the round.
-            "waiter": (data.waiter or order.staff_name or actor_name(ctx.actor))[:128],
+            "waiter": (data.waiter or order.staff_name or acting_name(ctx))[:128],
             "items": [
                 {
                     "order_item_id": str(line.id),

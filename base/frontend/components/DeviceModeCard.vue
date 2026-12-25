@@ -97,6 +97,7 @@ const MODES: DeviceMode[] = ['shared', 'personal'];
     <InlineFeedback
       v-if="failed"
       tone="danger"
+      answers
       data-testid="device-mode-error"
       :heading="t('base.device.failed')"
     />

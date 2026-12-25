@@ -8,6 +8,7 @@ import uuid
 
 import pytest
 from django.utils import timezone, translation
+from live.assistant import output_schema
 from live.context import system_context
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
@@ -138,12 +139,14 @@ def test_the_catalog_offers_what_a_step_leaves_inside_an_object_never_inside_a_l
 
 
 def test_what_a_step_leaves_is_read_from_one_build_of_its_schema(monkeypatch):
-    """The catalog walks some 500 operations on every read: what a step leaves, inside its objects too, comes from a
-    single build of its output's schema (a second one per operation cost the editor half a second more)."""
+    """The catalog walks hundreds of operations on every read: what a step leaves, inside its objects too, comes from
+    a single build of its output's schema in the process, never one on each read."""
     op = queries.catalog.ask_first_catalog(A)["invoice.invoice.by_source"]
+    output_schema.cache_clear()
     built = []
     schema = op.output.model_json_schema
     monkeypatch.setattr(op.output, "model_json_schema", lambda *args, **kwargs: built.append(1) or schema(*args, **kwargs))
+    assert "invoice.total_amount" in queries.catalog.action_outputs(op)
     assert "invoice.total_amount" in queries.catalog.action_outputs(op)
     assert len(built) == 1
 

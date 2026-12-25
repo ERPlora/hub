@@ -214,6 +214,56 @@ describe('ResetPanel', () => {
     expect((m.wrapper.get('[data-testid="reset-submit"]').element as HTMLElement & { disabled?: boolean }).disabled).toBe(true);
   });
 
+  const done = (removed: number, finished_at: string) =>
+    progress({ state: 'done', removed: [{ id: 'inventory', label: 'Inventory', removed, failed: 0, problems: [] }], finished_at });
+
+  it('a reset that ended before this visit is not told as if it had just ended, nor after undoing an import', async () => {
+    const m = await panel(
+      (sent) =>
+        sent.url.endsWith('/undo')
+          ? Response.json({ id: sent.body.id, apps: [{ id: 'inventory', label: 'Inventory', removed: 2, failed: 0, problems: [] }] })
+          : plan()(sent),
+      [load()],
+      done(1, '2026-10-20T10:16:00Z'),
+    );
+    expect(m.wrapper.findAll('[data-testid="reset-section"]')).toHaveLength(2);
+    expect(m.wrapper.find('[data-testid="reset-result"]').exists()).toBe(false);
+    await m.wrapper.get(`[data-testid="undo-${load().id}"]`).trigger('click');
+    await settle();
+    dialog(m, 'undo-confirm').vm.$emit('confirm');
+    await settle();
+    expect(m.wrapper.get('[data-testid="undo-result"]').text()).toContain('Inventory — 2 rows removed');
+    expect(m.wrapper.find('[data-testid="reset-result"]').exists()).toBe(false);
+  });
+
+  it('tells a reset that ends during the visit, also one so quick that its steps were never seen', async () => {
+    const m = await panel(plan(), [], done(1, '2026-10-20T10:16:00Z'));
+    const asked = m.sent.length;
+    await m.result(m.call, 'base.hub.dumps', done(14, '2026-10-31T10:16:00Z'), 2);
+    await settle();
+    expect(m.wrapper.get('[data-testid="reset-result"]').text()).toContain('Inventory — 14 rows removed');
+    // What each section has now: the plan is read again.
+    expect(m.sent.slice(asked).map((call) => call.body)).toEqual([{ dry_run: true }]);
+  });
+
+  it('tells how a reset found under way fails', async () => {
+    const m = await panel(plan(), [], progress({ state: 'emptying' }));
+    const asked = m.sent.length;
+    await m.result(m.call, 'base.hub.dumps', progress({ state: 'failed', error: 'emptying_failed', finished_at: '2026-10-30T10:16:00Z' }), 2);
+    await settle();
+    // Nothing was emptied: no result, and the plan is as it was.
+    expect(m.wrapper.find('[data-testid="reset-failed"]').exists()).toBe(true);
+    expect(m.wrapper.find('[data-testid="reset-result"]').exists()).toBe(false);
+    expect(m.sent.length).toBe(asked);
+  });
+
+  it('tells how a reset found under way ends well', async () => {
+    const m = await panel(plan(), [], progress({ state: 'emptying' }));
+    await m.result(m.call, 'base.hub.dumps', done(14, '2026-10-31T10:16:00Z'), 2);
+    await settle();
+    expect(m.wrapper.get('[data-testid="reset-result"]').text()).toContain('Inventory — 14 rows removed');
+  });
+
   it('a reset that failed says nothing was emptied and why, and «Try again» asks again for the same sections', async () => {
     const m = await panel(
       (sent) => (sent.url.endsWith('/reset') && !sent.body.dry_run ? Response.json({ ...PLAN, status: 'copying' }) : plan()(sent)),
@@ -223,6 +273,8 @@ describe('ResetPanel', () => {
     const failed = m.wrapper.get('[data-testid="reset-failed"]').text();
     expect(failed).toContain('Nothing was emptied');
     expect(failed).toContain('The copy of the data could not be made, so nothing was emptied.');
+    // It stays until another reset is asked, so it says when it was.
+    expect(failed).toContain('Oct 31, 2026');
     await m.wrapper.get('[data-testid="reset-failed-retry"]').trigger('click');
     await settle();
     const confirm = dialog(m, 'reset-confirm');

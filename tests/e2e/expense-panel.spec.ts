@@ -258,6 +258,15 @@ function quarters(today = new Date()) {
   };
 }
 
+/** The month in course as the period selector names it: «diciembre de 2026». */
+const monthInCourse = () => new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(new Date());
+
+async function chooseKind(page: Page, panel: Locator, kind: RegExp): Promise<void> {
+  await panel.getByTestId('expense-period-type').click();
+  await page.locator('ion-select-popover ion-radio').filter({ hasText: kind }).click();
+  await expect(page.locator('ion-select-popover')).toHaveCount(0);
+}
+
 async function onHome(page: Page): Promise<Locator> {
   await page.goto('/');
   const panel = shown(page).locator('.expense-panel');
@@ -278,9 +287,7 @@ test('EXPENSE-F13: the Home panel reads the quarter chosen in it, keeps it for t
     const balance = panel.getByTestId('expense-panel-balance');
     await expect(balance).toContainText('Resultado del mes');
 
-    await panel.getByTestId('expense-period-type').click();
-    await page.locator('ion-select-popover ion-radio').filter({ hasText: 'Trimestre' }).click();
-    await expect(page.locator('ion-select-popover')).toHaveCount(0);
+    await chooseKind(page, panel, /^Trimestre$/);
     await expect(panel.getByTestId('expense-period-current')).toHaveText(current.label);
     await expect(balance).toContainText('Resultado del trimestre');
     await expect(balance).toHaveAttribute('data-state', /ready|empty/);
@@ -296,6 +303,34 @@ test('EXPENSE-F13: the Home panel reads the quarter chosen in it, keeps it for t
     await again.getByTestId('expense-panel-balance').click();
     await expect(page).toHaveURL(new RegExp(`/expense/dashboard\\?period=${current.code}$`));
     await expect(shown(page).getByTestId('expense-period-current')).toHaveText(current.label);
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F13: from «Trimestre» back to «Mes», and back on the Home from Expenses, the panel is on the month in course', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[2], '/');
+  context.setDefaultTimeout(30_000);
+  const { current } = quarters();
+  try {
+    const panel = await onHome(page);
+    const period = panel.getByTestId('expense-period-current');
+    await chooseKind(page, panel, /^Trimestre$/);
+    await expect(period).toHaveText(current.label);
+    await chooseKind(page, panel, /^Mes$/);
+    await expect(period).toHaveText(monthInCourse());
+
+    await panel.getByTestId('expense-period-previous').click();
+    await expect(period).not.toHaveText(monthInCourse());
+    await panel.getByTestId('expense-panel-review').click();
+    await expect(page).toHaveURL(/\/expense\/expenses\?/);
+    await page.goBack();
+    const back = shown(page).locator('.expense-panel');
+    await expect(back.getByTestId('expense-period-current')).toHaveText(monthInCourse());
+    await expect(back.getByTestId('expense-panel-balance')).toContainText('Resultado del mes');
+    await expect(back.getByTestId('expense-panel-balance')).toHaveAttribute('data-state', /ready|empty/);
+    await snapAtSizes(page, 'expense-home-month-back', 'light', SIZES);
   } finally {
     await context.close();
   }
