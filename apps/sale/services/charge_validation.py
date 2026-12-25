@@ -81,7 +81,8 @@ def _customer_details(ctx: OperationContext, data: CompleteIn) -> tuple:
         address = ", ".join(part for part in (card.address, town) if part)
     else:
         address = ""
-    country = data.customer_country or (card.country if card else "")
+    # An empty country was said, and is Spain: the card's only counts when none was sent.
+    country = data.customer_country if data.customer_country is not None else (card.country if card else "")
     return card, name, tax_id, address, country
 
 
