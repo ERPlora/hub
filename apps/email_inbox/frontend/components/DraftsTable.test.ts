@@ -1,5 +1,5 @@
-// «Drafts» (EMAIL_INBOX-F26): the person's own drafts in one table, the latest first: To, the subject with the start of
-// the text, the account and when it was saved (on the business clock); searched; a tap (or «Open») opens it; its
+// «Drafts» (EMAIL_INBOX-F26): the person's own drafts in one table, the latest first: To with the subject and the start
+// of the text under it, the account and when it was saved (on the business clock); searched; a tap (or «Open») opens it; its
 // loading, empty and error states. «Scheduled» (F29, F30), the same table on their scheduled emails, the one that leaves
 // first at the top: when it leaves, or «Not sent»; downloaded with each state in words; «Send now» (on one not sent,
 // «Retry»), «Change the time» and, in the three dots, «Cancel the send».
@@ -36,6 +36,14 @@ const ROWS = [
   row({ id: 'd2', conversation_id: 'c1', to: [{ address: 'lucia@cliente.example', name: '' }], recipients: 'lucia@cliente.example', subject: 'Re: Cena', saved_at: '2026-12-02T20:05:00Z' }),
 ];
 
+/** The first row's subject, whole, and the start of its text, with a title that gives it whole, under To in its cell. */
+function expectUnderTo(m: { wrapper: Awaited<ReturnType<typeof mountInbox>>['wrapper'] }, said: { subject: string; preview: string }): void {
+  const cell = m.wrapper.find('tbody [data-column="recipients"]');
+  expect(words(cell.get('[data-testid="email-inbox-draft-subject"]').element)).toBe(said.subject);
+  const preview = cell.get('[data-testid="email-inbox-draft-preview"]');
+  expect([words(preview.element), preview.attributes('title')]).toEqual([said.preview, said.preview]);
+}
+
 async function mountTable() {
   const m = await mountInbox(DraftsTable, { props: { zone: 'Europe/Madrid' } });
   await m.live();
@@ -56,13 +64,16 @@ describe('DraftsTable', () => {
     expect(listQueryOf(m.wrapper)).toEqual({ operation: 'email_inbox.draft.list', params: {} });
   });
 
-  it('shows To, the subject with its start, the account and when it was saved', async () => {
+  it('shows To with the subject and the start of the text under it, the account and when it was saved', async () => {
     const m = await mountTable();
     await m.result('email_inbox.draft.list', { rows: ROWS, total: 2, limit: 50, offset: 0 });
-    expect(columnHeaders(m.wrapper)).toEqual(expect.arrayContaining(['To', 'Subject', 'Account', 'Saved']));
+    expect(columnHeaders(m.wrapper)).toEqual(expect.arrayContaining(['To', 'Account', 'Saved']));
+    expect(columnHeaders(m.wrapper), 'the subject shares the room of To, as the inbox puts it under the contact').not.toContain('Subject');
     const cells = m.wrapper.findAll('[data-testid="email-inbox-draft-to"]').map((cell) => words(cell.element));
     expect(cells).toEqual(['Frutas Dávila', 'lucia@cliente.example']);
-    expect(words(m.wrapper.findAll('[data-testid="email-inbox-draft-subject"]')[0].element)).toBe('Pedido de cítricos — Dos cajas de naranjas');
+    expectUnderTo(m, { subject: 'Pedido de cítricos', preview: 'Dos cajas de naranjas' });
+    const columns = prop<{ key: string; label: string; exportOnly?: boolean }[]>(m.table(), 'columns');
+    expect(columns.find((column) => column.key === 'subject'), 'downloaded in a column of its own').toMatchObject({ label: 'Subject', exportOnly: true });
     const saved = prop<{ key: string; format?: (v: unknown) => string }[]>(m.table(), 'columns').find((c) => c.key === 'saved_at');
     expect([saved?.format?.('2026-12-03T11:20:00Z'), saved?.format?.('2026-12-02T20:05:00Z')]).toEqual(['12:20 PM', 'Yesterday']);
   });
@@ -137,13 +148,14 @@ describe('DraftsTable: «Scheduled»', () => {
     });
   });
 
-  it('shows To, the subject with its start, the account and when it leaves, or that it was not sent', async () => {
+  it('shows To with the subject and the start of the text under it, the account and when it leaves, or that it was not sent', async () => {
     const m = await mountScheduled();
     await m.result('email_inbox.draft.list', PAGE);
-    expect(columnHeaders(m.wrapper)).toEqual(expect.arrayContaining(['Para', 'Asunto', 'Cuenta', 'Se envía']));
+    expect(columnHeaders(m.wrapper)).toEqual(expect.arrayContaining(['Para', 'Cuenta', 'Se envía']));
+    expect(columnHeaders(m.wrapper)).not.toContain('Asunto');
     const said = (testid: string) => m.wrapper.findAll(`[data-testid="${testid}"]`).map((cell) => words(cell.element));
     expect(said('email-inbox-draft-to')).toEqual(['Gestoría Olmo', 'Marcos Vidal']);
-    expect(said('email-inbox-draft-subject')[0]).toBe('Re: IVA del cuarto trimestre — Te mando las facturas');
+    expectUnderTo(m, { subject: 'Re: IVA del cuarto trimestre', preview: 'Te mando las facturas' });
     expect(said('email-inbox-scheduled-row-sends')).toEqual(['16 dic 2026, 8:00', 'No enviado']);
   });
 

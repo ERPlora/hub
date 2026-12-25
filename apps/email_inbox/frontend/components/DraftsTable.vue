@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// «Drafts» and «Scheduled»: the person's own drafts (the latest first: To, the subject with the start of the text, the
-// account and when it was saved) or scheduled emails (the one that leaves first at the top: when it leaves, or «Not
-// sent»), in one server-side table on the business clock, searched and downloaded; a tap opens one. A scheduled email
+// «Drafts» and «Scheduled»: the person's own drafts (the latest first: To with the subject and the start of the text
+// under it, the account and when it was saved) or scheduled emails (the one that leaves first at the top: when it leaves,
+// or «Not sent»), in one server-side table on the business clock, searched and downloaded; a tap opens one. The subject
+// shares the room of To, as the inbox puts it under the contact: in a column of its own, a long address left it a few
+// letters on a tablet. A scheduled email
 // is sent now (or retried), moved to another time or cancelled from its row; one not sent whose author is gone or lost
 // the account is taken.
 import {
@@ -108,7 +110,7 @@ const actions = computed<DataTableAction<DraftRowOut>[]>(() =>
 );
 const columns = computed<DataTableColumn<DraftRowOut>[]>(() => [
   { key: 'recipients', label: words.value.to, cell: 'to' },
-  { key: 'subject', label: words.value.subject, priority: later ? 3 : 2, cell: 'subject' },
+  { key: 'subject', label: words.value.subject, exportOnly: true },
   { key: 'account_address', label: words.value.account, priority: later ? 5 : 4, format: (v) => localPart(String(v)) },
   ...(later
     ? [
@@ -176,16 +178,23 @@ function moveTo(at: string): void {
     @action="(event) => act(event.actionId, event.row)"
   >
     <template #to="{ row }">
-      <span
-        class="ei-draft-to"
-        data-testid="email-inbox-draft-to"
-      >{{ row.recipients }}</span>
-    </template>
-    <template #subject="{ row }">
-      <span
-        class="ei-draft-subject"
-        data-testid="email-inbox-draft-subject"
-      ><strong>{{ row.subject }}</strong><template v-if="row.preview"> — {{ row.preview }}</template></span>
+      <span class="ei-draft">
+        <span
+          class="ei-draft__to"
+          data-testid="email-inbox-draft-to"
+        >{{ row.recipients }}</span>
+        <span
+          v-if="row.subject"
+          class="ei-draft__subject"
+          data-testid="email-inbox-draft-subject"
+        >{{ row.subject }}</span>
+        <small
+          v-if="row.preview"
+          class="ei-draft__preview"
+          data-testid="email-inbox-draft-preview"
+          :title="row.preview"
+        >{{ row.preview }}</small>
+      </span>
     </template>
     <template #sends="{ row }">
       <span data-testid="email-inbox-scheduled-row-sends">
@@ -217,12 +226,27 @@ function moveTo(at: string): void {
 </template>
 
 <style scoped>
-.ei-draft-to {
-  font-weight: 600;
+.ei-draft {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
-.ei-draft-subject {
-  display: block;
+.ei-draft__to {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.ei-draft__subject,
+.ei-draft__preview {
+  font-size: 0.875rem;
+}
+.ei-draft__subject {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.ei-draft__preview {
   overflow: hidden;
+  color: var(--ep-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

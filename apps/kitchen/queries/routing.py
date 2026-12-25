@@ -1,27 +1,11 @@
 """The routing as it stands today: which station cooks each product and each category."""
 
-from dataclasses import dataclass
+from collections.abc import Iterable
 from uuid import UUID
 
+from apps.inventory.models import ProductCategory
 from apps.kitchen.models.routing import CategoryRoute, ProductRoute
 from apps.kitchen.models.stations import Station
-
-
-@dataclass
-class Routing:
-    """Where a dish goes today: its product's station, else its category's (active stations only)."""
-
-    products: dict[UUID, Station]
-    categories: dict[UUID, Station]
-
-    def station_for(
-        self, product_id: UUID | None, category_id: UUID | None
-    ) -> Station | None:
-        if product_id is not None and product_id in self.products:
-            return self.products[product_id]
-        if category_id is not None:
-            return self.categories.get(category_id)
-        return None
 
 
 def product_routes(**filters):
@@ -34,15 +18,15 @@ def category_routes(**filters):
     return CategoryRoute.objects.filter(category__is_deleted=False, **filters)
 
 
-def routing() -> Routing:
+def routing(product_ids: Iterable[UUID | None]) -> dict[UUID, Station]:
+    """Where each of ``product_ids`` goes today (active stations only; one that goes nowhere is left out): its own
+    station, else the one that receives any of its categories, the first by name when several have one."""
+    ids = {product_id for product_id in product_ids if product_id}
     live = {"station__is_active": True, "station__is_deleted": False}
-    return Routing(
-        products={
-            route.product_id: route.station
-            for route in product_routes(**live).select_related("station")
-        },
-        categories={
-            route.category_id: route.station
-            for route in category_routes(**live).select_related("station")
-        },
-    )
+    by_category = {route.category_id: route.station for route in category_routes(**live).select_related("station")}
+    links = ProductCategory.objects.filter(product_id__in=ids, category_id__in=by_category)
+    stations: dict[UUID, Station] = {}
+    for link in links.order_by("category__name", "category_id"):
+        stations.setdefault(link.product_id, by_category[link.category_id])
+    own = product_routes(product_id__in=ids, **live).select_related("station")
+    return stations | {route.product_id: route.station for route in own}

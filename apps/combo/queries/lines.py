@@ -127,7 +127,7 @@ def _check_groups(combo: Combo, picks: dict[UUID, int]) -> None:
 
 
 def _first_categories(product_ids: list[UUID]) -> dict[UUID, UUID]:
-    """Each product's first live category (by name, as Inventory lists them): the kitchen routes by it."""
+    """Each product's first live category (by name, as Inventory lists them)."""
     links = ProductCategory.objects.filter(
         product_id__in=product_ids, category__is_deleted=False
     ).order_by("category__name", "category_id")
