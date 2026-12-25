@@ -31,7 +31,7 @@ async function setup(quote: QuoteOut | null) {
   });
   await m.live();
   await m.result('base.business.get', business());
-  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  await m.result('invoice.quote.line_defaults', { tax_rate: '21.00' });
   draft.load(quote);
   return { ...m, draft, actions, shown };
 }
@@ -81,6 +81,15 @@ describe('useQuoteSheetActions: Save', () => {
     expect(s.actions.problems.value).toEqual({ 'row-1': 'Too long.' });
     expect(s.draft.contact.value).toBe('Coral Verde');
     expect(s.draft.dirty.value).toBe(true);
+  });
+
+  it('more rows than fit: the reason is above the sheet and under the table (hub#4300)', async () => {
+    const s = await setup(DRAFT);
+    const lines = 'At most 100 rows fit, counting items, sections and notes, and there are 101.';
+    s.answerBy({ '/api/invoice/quotes/update': [422, { error: { code: 'validation_error', message: 'Check the lines.', fields: { lines } } }] });
+    await s.actions.save();
+    expect(s.actions.failure.value).toEqual({ message: lines, retry: true });
+    expect(s.actions.problems.value).toEqual({ lines });
   });
 
   it('a new quote whose answer was lost says so, and Retry goes as the same attempt until the server says it was used (hub#4292)', async () => {

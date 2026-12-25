@@ -69,7 +69,7 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     s.wrapper.findComponent(CustomerHeader).vm.$emit('change');
     await flush();
     await s.choose(ARCOS);
-    expect(s.sent().find((call) => call.path === '/api/sales_order/prices')?.query).toEqual({ customer_id: 'c2', product_ids: 'p1' });
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/prices').at(-1)?.query).toEqual({ customer_id: 'c2', product_ids: 'p1', boxes: '1' });
     expect(s.find('sales-order-line-p1').text().replace(/\s+/g, ' ')).toContain('16,80 €');
   });
 

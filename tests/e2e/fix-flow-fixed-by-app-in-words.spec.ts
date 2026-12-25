@@ -12,6 +12,7 @@
 import { expect, type BrowserContext, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -62,7 +63,10 @@ async function triggerOf(page: Page, id: string): Promise<void> {
 /** Opens its «Ask the assistant» step, empties the «Customer» its app fixes on «Book an appointment» and saves. */
 async function emptyTheCustomerAndSave(page: Page): Promise<void> {
   await shown(page).locator('[data-testid="flow-step-open-s10"]').click();
-  for (let pill = 0; pill < 2; pill += 1) await pin(page, BOOK, 'customer_id', 'unpill-1').click();
+  for (let pill = 0; pill < 2; pill += 1) {
+    if (pill > 0) await afterADoubleTap(page);
+    await pin(page, BOOK, 'customer_id', 'unpill-1').click();
+  }
   await expect(pin(page, BOOK, 'customer_id', 'pill-1')).toHaveCount(0);
   await settled(page);
   await shown(page).locator('[data-testid="flow-editor-save"]').click();

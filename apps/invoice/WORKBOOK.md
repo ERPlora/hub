@@ -607,6 +607,7 @@ factura necesita el NIF del cliente.» y sin su dirección «Una factura necesit
 medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; una cantidad como «2.500», «Esta cantidad se puede
 leer de dos maneras: «2.500» tanto puede ser 2500 como 2,5…»; y sin ninguna partida, «Añade al menos una
 partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
+Con más de 100 filas no se emite, y lo dice encima de la hoja y bajo la tabla: «Caben 100 filas como máximo entre partidas, secciones y notas, y hay 101.».
 Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2, precio: Esto no es un importe…», una línea con precio que sale a 0,00, una serie
 inactiva, que no emite facturas o, pedida por su id en la API, de otro año que la fecha
@@ -1146,8 +1147,9 @@ Pasos:
 3. Escribe «Razón social», «NIF», «Domicilio», «Código postal», «Ciudad», «Provincia» y elige el «País»
    (España de entrada). Si el negocio está inscrito en el Registro de Operadores Intracomunitarios, enciende
    «Inscrito en el ROI (operaciones intracomunitarias)»; el NIF se sigue escribiendo sin prefijo.
-4. Pulsa «Guardar»: sale «Emisor guardado.», el aviso desaparece de la campana y el paso del Inicio queda «Hecho»,
-   sin recargar y también en los demás dispositivos.
+4. Pulsa «Guardar», que se enciende al cambiar algo: encima sale «Emisor guardado.», el aviso desaparece de la
+   campana y el paso del Inicio queda «Hecho», sin recargar y también en los demás dispositivos. Lo que se cambia
+   mientras se guarda se queda como se escribió, sin guardar hasta el siguiente «Guardar».
 5. También se le puede pedir al asistente («pon los datos fiscales de la empresa en las facturas: Bar Lema SL,
    B12345674, Calle Mayor 10, 28013 Madrid»). Antes de guardar, su tarjeta enseña cada dato con el nombre de su
    campo y el país por su nombre en el idioma de quien lo pide, como el selector de Emisor («País: España»,
@@ -1161,7 +1163,7 @@ tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriF
 el QR siguen siempre con el NIF sin prefijo.
 Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» bajo su campo; un NIF español que no
 es válido, «Ese NIF no es válido.». La página va al primer campo marcado, aunque quede lejos de «Guardar». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
-siguiente intento también se rechaza; un rechazo sin campo sale encima del formulario y se quita con el primer
+siguiente intento también se rechaza; un rechazo sin campo sale encima de «Guardar» y se quita con el primer
 cambio.
 Implicados: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
@@ -1665,6 +1667,7 @@ cantidad, su precio y su tipo.»; una sección sin título, «Escribe el título
 texto de la nota.»; un bloque sin texto, «Escribe el texto del bloque.»; sin cliente, «Escribe el nombre del cliente o
 elige su ficha.»; y sin ninguna partida, «Añade al menos una partida.» bajo la tabla. Una partida en blanco, sin descripción ni
 precio (la que trae la hoja nueva o la que añade «Partida»), no cuenta: «Guardar» la quita de la hoja y guarda lo demás.
+Con más de 100 filas no se guarda, y lo dice encima de la hoja y bajo la tabla: «Caben 100 filas como máximo entre partidas, secciones y notas, y hay 101.».
 Cada falta se quita en cuanto se cambia lo que señala, sin volver a pulsar «Guardar»: la del cliente al escribirlo, la de
 la tabla al escribir una partida, la de una fila o un bloque al cambiarlo; el aviso de encima se va con el primer cambio,
 y un nuevo «Guardar» con algo a medias vuelve a decir lo que falte. Lo que rechaza el servidor sale y se quita igual.
@@ -2022,7 +2025,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las facturas, con búsqueda, filtros (también las vencidas sin cobrar), orden y páginas (hasta 100) | ver | F16 | `invoice.invoice.list` |
-| Una factura con sus líneas, desglose y enlaces, por su id o su número | ver | F17 | `invoice.invoice.get` |
+| Una factura con sus líneas, desglose y enlaces, por su id o su número | ver | F17, SALES_ORDER-F09 | `invoice.invoice.get` |
 | Las facturas que deja la búsqueda y los filtros de la lista, en un Excel (una fila por factura y tipo de impuesto) | ver las de todos | F24 | `invoice.invoice.export` |
 | Los ingresos de un periodo: base, IVA y total, facturas y tiques, documentos y su media, pendiente de cobro, el acumulado por día y la comparación con el periodo anterior | ver las de todos | F44, F45, F46 | `invoice.invoice.revenue` |
 | El desglose de los ingresos de un periodo: los últimos 12 meses, la base por tipo de IVA y los cinco mejores clientes | ver las de todos | F45, F46 | `invoice.invoice.revenue_breakdown` |
@@ -2037,6 +2040,8 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | La rectificativa que emitiría rectificar una factura, sin emitirla ni gastar número (lo que el asistente enseña antes de su confirmación y dentro de ella) | rectificar | F08 | `invoice.invoice.rectification_preview` |
 | El tipo con que empieza una línea tecleada: el general del territorio, de su propia regla en Impuestos (vacío sin ella) | emitir | F03 | `invoice.invoice.line_defaults` |
 | Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; y de qué catálogos puede tomarlos quien escribe | emitir | F47 | `invoice.catalog_item.search` |
+| El tipo con que empieza una línea tecleada en la hoja de un presupuesto, el mismo que en una factura a mano; no es herramienta del asistente | hacer presupuestos | F36 | `invoice.quote.line_defaults` |
+| Los productos y los servicios que puede llevar una partida de un presupuesto, los mismos que en una factura; no es herramienta del asistente | hacer presupuestos | F47 | `invoice.quote.catalog` |
 | Las series, con búsqueda, filtros y páginas | ver | F12, F13 | `invoice.series.list` |
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |
@@ -2051,6 +2056,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |
 | El emisor y los datos de cobro | ver | F21, F27 | `invoice.issuer.get` |
+| El emisor y los datos de cobro que imprime la hoja de un presupuesto, los mismos; no es herramienta del asistente | ver los presupuestos | F36 | `invoice.quote.issuer` |
 | Los presupuestos, con búsqueda, filtros (también los caducados), orden y páginas (hasta 100) | ver los presupuestos | F31 | `invoice.quote.list` |
 | Un presupuesto con sus filas, sus bloques y sus importes, por su id o su número | ver los presupuestos | F31, F36 | `invoice.quote.get` |
 | La numeración de los presupuestos del año: prefijo, formato y el número que llevará el próximo, sin gastarlo | ver los presupuestos | F32 | `invoice.quote_numbering.get` |

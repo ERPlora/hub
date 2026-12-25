@@ -313,7 +313,7 @@ const testLine = computed(() => {
           data-testid="customer-health-data"
         >
           <p
-            class="customer-health__line"
+            class="customer-health__line written-lines"
             :class="{ 'customer-health__alert': !!data.allergies }"
             data-testid="customer-health-allergies"
           >

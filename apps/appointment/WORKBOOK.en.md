@@ -877,7 +877,7 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: CUSTOMER-F16, ONLINE_BOOKING-F12
 
 ### APPOINTMENT-F25 A professional leaves with upcoming appointments
-<!-- from WORKBOOK.md sha256:b3b4cabce18a -->
+<!-- from WORKBOOK.md sha256:88419810a07d -->
 Status: done
 Actor: system
 Screen: none
@@ -885,7 +885,9 @@ Steps:
 1. In **Staff** someone is marked as having left (`staff.member.terminated`).
 2. Their upcoming pending or confirmed appointments go to the **Unassigned** lane, with "Professional left:
    to be reassigned" in their history, and the agenda warns "{n} appointments have no professional: assign
-   them by editing or dragging them to a professional.". Their series are paused.
+   them by editing or dragging them to a professional.". The notice counts only those that can still be
+   assigned (pending or confirmed and not charged): once cancelled, completed or charged, no longer. Their
+   series are paused.
 3. Deactivating someone or marking them not bookable does not touch their appointments: they stay in their
    column with the notice "… no longer takes new appointments".
 In: the Staff event with the professional who left.
@@ -894,14 +896,15 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: STAFF-F06
 
 ### APPOINTMENT-F26 A service is archived with appointments or series that use it
-<!-- from WORKBOOK.md sha256:2545ec39575c -->
+<!-- from WORKBOOK.md sha256:e6a81a173942 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. In **Services** a service is archived (`service.service.archived`).
 2. Nothing is cancelled or changed (the market: Fresha, Phorest, TimeTap): the appointments already booked
-   keep it (name, price and duration frozen) and can be charged; it is no longer offered for booking.
+   keep it (name, price and duration frozen) and can be charged and moved, with their free times when
+   edited; it is no longer offered for booking.
 3. A series that uses it skips its new dates with the reason "A service of this series can no longer be
    booked." (`service_unavailable`) until it is edited with another service.
 4. Before archiving, Services can ask how many upcoming appointments use it

@@ -64,6 +64,9 @@ async function closesFromItsLink(
 ): Promise<void> {
   const shared = await newTab(context, at.link, at.size);
   await record.shows(shared);
+  // Counted once the window is on screen: as Ionic presents it, the first page of a visit adds a step of its own to the
+  // history, for the browser's Back to close it (base/frontend/lib/back-step.ts). Its fields can hold the record before.
+  await expect(record.shown(shared)).toBeVisible();
   const before = await entries(shared);
   await record.close(shared);
   await expect(record.shown(shared)).toBeHidden();

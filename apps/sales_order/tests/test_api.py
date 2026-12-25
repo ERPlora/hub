@@ -13,7 +13,7 @@ from apps.sale.tests.conftest import make_user
 from base.tests.routes import bound_routes, published_routes, spa_routes
 from config.api import api
 
-from .conftest import HOST, HUB_DB, A, lines
+from .conftest import HOST, HUB_DB, A, lines, run
 
 __all__ = ["make_user"]
 
@@ -90,5 +90,7 @@ def test_the_customers_usual_products_and_catalog_are_read_over_http(rep, shop):
     assert get(rep, "/sales_order/customers").json()["total"] == 2
     assert get(rep, "/sales_order/usual", customer_id=str(shop.plaza.id)).json()["rows"] == []
     assert get(rep, "/sales_order/catalog", customer_id=str(shop.plaza.id)).json()["total"] == 4
-    priced = get(rep, "/sales_order/prices", customer_id=str(shop.plaza.id), product_ids=[str(shop.beer.id), str(shop.cola.id)])
-    assert [(row["product_id"], row["price"]) for row in priced.json()["rows"]] == [(str(shop.beer.id), 1596), (str(shop.cola.id), 1440)]
+    run("pricing.price_item.add", {"price_list_id": str(shop.price_list.id), "product": "CER-01", "price": 1490, "min_quantity": "10"})
+    asked = {"product_ids": [str(shop.beer.id), str(shop.cola.id)], "boxes": ["12", "2"]}
+    priced = get(rep, "/sales_order/prices", customer_id=str(shop.plaza.id), **asked)
+    assert [(row["product_id"], row["price"]) for row in priced.json()["rows"]] == [(str(shop.beer.id), 1490), (str(shop.cola.id), 1440)]

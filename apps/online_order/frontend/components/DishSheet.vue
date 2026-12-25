@@ -5,6 +5,7 @@
 // menu's as the page shows it, and the server prices the order again. A dish sold by a measure says what its price is
 // for («€32.00 / kg») and its quantity is typed in its unit, as the till sells it (0.5 kg). In a set menu, a dish picked
 // whose product has options asks them right under its course, with the till's rules (SALE-F42): «Add» waits for them too.
+// A dish taken off the menu since the page read it says so, and is not added.
 import { AllergenRow, formatMoney, FormModal, InlineFeedback, missingOf, type Money, QuantityStepper } from '@erplora/ui/components';
 import { IonButton, IonImg, IonInput, IonItem, IonLabel, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -50,6 +51,8 @@ const props = defineProps<{
   money: Money | undefined;
   loading?: boolean;
   error?: boolean;
+  /** The dish is no longer on the menu: there is nothing to read again. */
+  gone?: boolean;
   /** A set menu's: the options of each dish's product, as read so far. */
   dishGroups?: (productId: string) => DishGroups<PickGroup> | null;
 }>();
@@ -92,7 +95,7 @@ watch(dishes, (picked) => {
   dishChoices.value = Object.fromEntries(Object.entries(dishChoices.value).filter(([id]) => kept.has(id)));
 });
 /** The dish and the options of what was picked in it have been read. */
-const ready = computed(() => !props.loading && !props.error && dishes.value.every((dish) => groupsOf(dish.product_id)));
+const ready = computed(() => !props.loading && !props.error && !props.gone && dishes.value.every((dish) => groupsOf(dish.product_id)));
 /** The first group still short of its minimum, the dish's own or one of a dish picked in it. */
 const short = computed(() => props.groups.find((group) => group === missingGroup(props.groups, choice.value)) ?? dishShort(dishes.value, dishOptions.value)?.group);
 const missing = computed(() =>
@@ -156,7 +159,10 @@ function add(): void {
         tabindex="-1"
         data-testid="oo-dish-about"
       >
-        <p v-if="dish.description">
+        <p
+          v-if="dish.description"
+          class="written-lines"
+        >
           {{ dish.description }}
         </p>
         <AllergenRow :codes="dish.allergens" />
@@ -171,6 +177,15 @@ function add(): void {
         <ion-spinner name="crescent" />
         {{ t('online_order.menu.loadingOptions') }}
       </p>
+      <InlineFeedback
+        v-else-if="gone"
+        answers
+        tone="danger"
+        role="alert"
+        data-testid="oo-menu-dish-gone"
+      >
+        {{ t('online_order.menu.dishGone') }}
+      </InlineFeedback>
       <InlineFeedback
         v-else-if="error"
         tone="danger"

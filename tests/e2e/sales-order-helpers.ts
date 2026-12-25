@@ -5,16 +5,20 @@
 import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { turnOn } from './app-commands';
+import { capture } from './captures';
 import { api } from './hub-api';
-import { shown } from './page-on-view';
+import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { settled } from './still';
 
 export interface Shop {
   tag: string;
   bar: { id: string; name: string };
   beer: { id: string; name: string };
   loin: { id: string; name: string };
+  /** The bar's group's price list. */
+  priceList: { id: string };
 }
 
 async function made<T extends { id: string }>(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<T> {
@@ -58,7 +62,7 @@ export async function shopFor(context: BrowserContext, tag: string): Promise<Sho
     postal_code: '46001',
   });
   await made(context, '/customer/customers/set_groups', { id: bar.id, group_ids: [group.id] });
-  return { tag, bar, beer, loin };
+  return { tag, bar, beer, loin, priceList: { id: list.id } };
 }
 
 /** What `scope` (the page on screen, a panel or a window) marks with the `data-testid` `id`. */
@@ -80,6 +84,20 @@ export async function orderPanel(page: Page): Promise<Locator> {
 /** A customer of `a` in no group, priced at the catalog's prices, tagged with `tag`. */
 export async function customerWithoutGroup(context: BrowserContext, tag: string): Promise<{ id: string; name: string }> {
   return made(context, '/customer/customers', { name: `e2e Bar del Puerto ${tag}` });
+}
+
+/** The screen of `flow`, settled and without sideways scroll, as its capture. */
+export async function snapOrder(page: Page, flow: string): Promise<void> {
+  await settled(page);
+  expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
+  await capture(page, `APP-SALES-ORDER-${flow}`);
+}
+
+/** The one order of the customer called `name`, as the API gives it. */
+export async function savedOrderOf<T>(context: BrowserContext, name: string): Promise<T> {
+  const listed = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/sales_order/orders?search=${encodeURIComponent(name)}`);
+  expect(listed.data.rows, JSON.stringify(listed.data)).toHaveLength(1);
+  return (await api<T>(context, A, 'GET', `/sales_order/orders/detail?id=${listed.data.rows[0].id}`)).data;
 }
 
 /** The orders of the run's customers, gone: their lines first. */

@@ -24,10 +24,14 @@ OWN_LINE_FIELDS = ("option_id", "group_id", "name", "kitchen_name", "tax_categor
 
 def offered(groups, option_ids: list) -> dict:
     """Every option of ``groups`` by id, with its group, once ``option_ids`` are all among them and every group's
-    minimum, maximum and repeats hold; a 409 on ``option_ids`` otherwise."""
+    minimum, maximum and repeats hold; a 409 on ``option_ids`` otherwise, and on ``option_ids.<id>`` for each one that
+    is not offered."""
     options = {option.id: (option, group) for group in groups for option in group.options.all()}
-    if any(option_id not in options for option_id in option_ids):
-        raise _refuse("modifier.option_not_offered", str(OPTION_NOT_OFFERED))
+    gone = [option_id for option_id in option_ids if option_id not in options]
+    if gone:
+        message = str(OPTION_NOT_OFFERED)
+        fields = {"option_ids": message} | {f"option_ids.{option_id}": message for option_id in gone}
+        raise Conflict(message, code="modifier.option_not_offered", fields=fields)
     chosen = Counter(option_ids)
     for group in groups:
         _check_group(group, chosen)

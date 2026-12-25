@@ -2,7 +2,7 @@
 // What the customer can order (SALES_ORDER-F02, F03): «Usual» (what they have ordered, with «Repeat the last order»),
 // «Catalog» (by category) and the magnifier (a search over everything), each a list of products with their boxes.
 import { EmptyState, InlineFeedback, syncSearchbarInputName } from '@erplora/ui/components';
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastSuccess, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonIcon, IonLabel, IonSearchbar, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
@@ -73,8 +73,8 @@ function clearSearch(): void {
         <ion-label>{{ $t('sales_order.products.catalog') }}</ion-label>
       </ion-segment-button>
       <ion-segment-button
+        v-native-aria="{ 'aria-label': $t('sales_order.products.searchAll') }"
         value="search"
-        :aria-label="$t('sales_order.products.searchAll')"
         :title="$t('sales_order.products.searchAll')"
       >
         <ion-icon
