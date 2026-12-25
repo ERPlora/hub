@@ -8,6 +8,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonNote, IonToggle } from '@ionic/vue';
 
 import { useT } from '../composables/useT';
+import { errorAt, errorUnder } from '../lib/draft';
 import { addInterval, MAX_INTERVALS, removeInterval, setOpen, setTime } from '../lib/hours';
 import type { Day, DayHours, Interval } from '../operations';
 
@@ -15,15 +16,20 @@ const props = withDefaults(
   defineProps<{
     modelValue: DayHours[];
     disabled?: boolean;
-    /** The server's refusal of these hours, if any. */
-    error?: string;
+    /** The server's refusal of the website, by field: each reason of these hours is said by what it is about. */
+    fields?: Readonly<Record<string, string>>;
   }>(),
-  { disabled: false, error: undefined },
+  { disabled: false, fields: undefined },
 );
 
 const emit = defineEmits<{ 'update:modelValue': [value: DayHours[]] }>();
 
 const t = useT();
+
+const HOURS = 'content.contact.hours';
+const intervalError = (row: number, index: number) => errorUnder(props.fields, `${HOURS}.${row}.intervals.${index}`);
+/** A reason of the day that is about none of its intervals. */
+const dayError = (row: number) => errorAt(props.fields, `${HOURS}.${row}`) ?? errorAt(props.fields, `${HOURS}.${row}.intervals`);
 
 function emitWeek(week: DayHours[]): void {
   if (!props.disabled) emit('update:modelValue', week);
@@ -43,7 +49,7 @@ const time = (day: Day, index: number, edge: keyof Interval, value: unknown) =>
     :aria-label="t('website.hours.label')"
   >
     <div
-      v-for="row in modelValue"
+      v-for="(row, position) in modelValue"
       :key="row.day"
       class="wh-day"
       :data-testid="`website-hours-day-${row.day}`"
@@ -80,6 +86,7 @@ const time = (day: Day, index: number, edge: keyof Interval, value: unknown) =>
         :closes-testid="`website-hours-${row.day}-${index}-closes`"
         :remove-testid="`website-hours-${row.day}-${index}-remove`"
         :disabled="disabled"
+        :error="intervalError(position, index)"
         @opens="time(row.day, index, 'opens', $event)"
         @closes="time(row.day, index, 'closes', $event)"
         @remove="remove(row.day, index)"
@@ -99,14 +106,22 @@ const time = (day: Day, index: number, edge: keyof Interval, value: unknown) =>
           name="ion:add-outline"
         />
       </ion-button>
+      <p
+        v-if="dayError(position)"
+        class="wh-error"
+        role="alert"
+        :data-testid="`website-hours-error-${row.day}`"
+      >
+        {{ dayError(position) }}
+      </p>
     </div>
     <p
-      v-if="error"
+      v-if="errorAt(fields, HOURS)"
       class="wh-error"
       role="alert"
       data-testid="website-hours-error"
     >
-      {{ error }}
+      {{ errorAt(fields, HOURS) }}
     </p>
   </div>
 </template>

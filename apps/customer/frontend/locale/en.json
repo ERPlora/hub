@@ -97,7 +97,8 @@
     },
     "create": {
       "title": "New customer",
-      "created": "Customer {name} created"
+      "created": "Customer {name} created",
+      "unknown": "We couldn’t confirm whether the customer was created. Saving again won’t create them twice."
     },
     "form": {
       "name": "Name",
@@ -111,7 +112,6 @@
       "city": "City",
       "postalCode": "Postal code",
       "country": "Country",
-      "avatar": "Photo (its address)",
       "birthday": "Birthday",
       "anniversary": "Anniversary",
       "day": "Day",
@@ -332,7 +332,6 @@
       "editTitle": "Edit · {name}",
       "name": "Name",
       "description": "Description",
-      "color": "Color",
       "order": "Order",
       "active": "Active",
       "created": "Group created",

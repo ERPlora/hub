@@ -18,9 +18,11 @@ from apps.combo.events import (
     PRODUCT_RESTORED,
     PRODUCT_UPDATED,
 )
+from apps.tax.events import CATEGORY_SWITCHED
 
 MENU = [COMBO_CREATED, COMBO_UPDATED, COMBO_DELETED]
-# A menu's tree: its courses and choices, and the product each choice shows (name, price, state).
+# A menu's tree: its courses and choices, and the product each choice shows (name, price, state). A menu of services,
+# or a choice to take away, is charged at a tax category Taxes may switch off or on.
 TREE = [
     *MENU,
     GROUP_CREATED,
@@ -34,6 +36,7 @@ TREE = [
     PRODUCT_UPDATED,
     PRODUCT_DELETED,
     PRODUCT_RESTORED,
+    *CATEGORY_SWITCHED,
 ]
 
 # A row of the list counts the courses of its menu.

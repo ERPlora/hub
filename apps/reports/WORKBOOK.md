@@ -329,7 +329,8 @@ Pasos:
 1. En la lista, con los filtros que quiera puestos, pulsa **Analizar** (el icono del gráfico, en la barra de la tabla,
    junto a **Descargar**; en el teléfono, en el menú «⋮» de la barra, con su icono y su nombre).
 2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida, que la cabecera dice con el nombre de la
-   lista y sus filtros como los enseña la lista («Ventas · Estado: Anulada»), con las fechas de la lista como periodo
+   lista y sus filtros como los enseña la lista («Ventas · Estado: Anulada»), también los que se eligen fuera de su
+   tabla («Agenda · Estado: Confirmada»), con las fechas de la lista como periodo
    (sus días, «1–5 dic 2026», o «Todo» si no tiene fechas puestas; una lista sin fechas deja «Este mes») y las preguntas
    sugeridas para esos datos, sin conversación: lo hablado en otro informe no sale en este.
 3. Pide lo que quiere ver, como en REPORTS-F02.
@@ -365,10 +366,11 @@ Pasos:
 Entra: el informe y, de cada bloque, el último resultado que calculó quien exporta.
 Sale: el fichero descargado, con el nombre del informe («Informe sin nombre» si no se ha guardado). No gasta mensajes ni
 calcula nada.
-Si falla: «No se ha podido exportar el informe.» con **Reintentar**. Un bloque sin resultado sale en el fichero con lo
-que se pidió y su motivo («Este bloque no se ha calculado.», «No hay datos en este periodo.», «El cálculo ha tardado
-demasiado.», «No se ha podido calcular este bloque.» o el de sus datos, como «No puedes ver las ventas…»), y el resto
-sale igual. Un fichero que haya preparado el cálculo no va dentro: se descarga desde su bloque.
+Si falla: «No se ha podido completar la acción: …» con el motivo; se vuelve a elegir en el «⋮». Un bloque sin resultado
+sale en el fichero con lo que se pidió y su motivo («Este bloque no se ha calculado.», «No hay datos en este
+periodo.», «El cálculo ha tardado demasiado.», «No se ha podido calcular este bloque.» o el de sus datos, como «No
+puedes ver las ventas…»), y el resto sale igual. Un fichero que haya preparado el cálculo no va dentro: se descarga
+desde su bloque.
 Implicados: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Descargar la tabla de un bloque en CSV y su gráfico como imagen

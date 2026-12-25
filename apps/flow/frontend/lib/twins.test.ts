@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { FieldOut } from '../operations/catalog';
-import { entryName, offeredFields, paramsWith } from './twins';
+import { entryName, offeredFields, paramsWith, unsetFields } from './twins';
 
 const field = (name: string, { required = false, type = 'string', by_id = null as string | null } = {}): FieldOut => ({ name, type, required, description: '', choices: [], by_id });
 
@@ -24,6 +24,10 @@ const COMPLETE_TASK: FieldOut[] = [field('id', { type: 'uuid' }), field('task', 
 const names = (fields: readonly FieldOut[]): string[] => fields.map((one) => one.name);
 
 describe('«Add information»', () => {
+  it('never offers a datum the action requires: it has its own field', () => {
+    expect(names(offeredFields(CREATE_TASK, {}))).not.toContain('title');
+  });
+
   it('offers a record the action takes by its id or by its words once, by its words (hub#2729)', () => {
     expect(names(offeredFields(CREATE_TASK, { title: 'Hi' }))).toEqual(['priority', 'project', 'parent', 'assignee', 'description']);
   });
@@ -47,6 +51,14 @@ describe('«Add information»', () => {
     const apart = [field('table'), field('table_id', { type: 'uuid' }), field('note')];
     expect(names(offeredFields(apart, {}))).toEqual(['table', 'table_id', 'note']);
     expect(paramsWith(apart, { table: '' }, { name: 'table', value: 'input.table_id' })).toEqual({ table: 'input.table_id' });
+  });
+});
+
+describe('«Fix a datum»', () => {
+  it('offers every datum without a value, the required ones too, a record taken two ways once, by its words (hub#4355)', () => {
+    expect(names(unsetFields(CREATE_TASK, {}))).toEqual(['title', 'priority', 'project', 'parent', 'assignee', 'description']);
+    expect(names(unsetFields(CREATE_TASK, { title: 'Hi', project_id: 'input.project_id', assignee: 'Ana' }))).toEqual(['priority', 'parent', 'description']);
+    expect(names(unsetFields(COMPLETE_TASK, {}))).toEqual(['task']);
   });
 });
 

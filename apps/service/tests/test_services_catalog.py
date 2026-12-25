@@ -3,10 +3,13 @@
 import uuid
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.errors import InvalidPayload, NotFound, PermissionDenied
 
 from apps.service.models.catalog import Service
 from apps.service.models.settings import ServiceSettings
+from base.tenancy.context import current_alias
 
 from .conftest import HUB_DB, events, make_category, make_service, make_tax, payload, run
 
@@ -253,3 +256,24 @@ def test_no_event_without_a_change(tax):
     cut = make_service("Cut", tax=tax)
     run("service.service.update", {"id": str(cut.id)})
     assert events() == []
+
+
+def staff_reads(queries: CaptureQueriesContext) -> int:
+    return sum('"staff_member"' in query["sql"] for query in queries.captured_queries)
+
+
+def test_whoever_creates_many_services_is_named_with_one_read_of_staff(tax, make_user):
+    # Each service is signed by whoever creates it, named as their face on the till: read once per operation.
+    ServiceSettings.objects.create(default_duration=40, default_tax_category=tax)
+    irene = make_user("irene")
+    business = connections[current_alias()]
+
+    def created(count: int) -> CaptureQueriesContext:
+        lines = [{"name": f"Service {count}.{number}", "price": 1000} for number in range(count)]
+        with CaptureQueriesContext(business) as seen:
+            run("service.service.bulk_create", {"services": lines}, actor=irene)
+        return seen
+
+    one = staff_reads(created(1))
+    assert one > 0
+    assert staff_reads(created(10)) == one

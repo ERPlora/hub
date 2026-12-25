@@ -281,7 +281,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SERVICE-F36 | Say later which sale charged a voucher | done (assistant and API); in **Sold vouchers**, not (see "What is left out") |
 
 ### SERVICE-F01 Add a service
-<!-- from WORKBOOK.md sha256:e1acd08f3ad9 -->
+<!-- from WORKBOOK.md sha256:fd85637fd22f -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Home, Services
@@ -297,8 +297,9 @@ Steps:
    if the person says so. The card says first the name, the price and the duration it is created with;
    if the duration was not said, the one of the Settings.
 4. Choose the Tax category (they are the ones of Taxes, by their name and their rate; the one of the
-   Settings comes chosen if there is one). Without it **Create service** cannot be tapped; nor while the
-   business has not yet said its currency, because the price is read in it (without it, "1500" yen would be
+   Settings comes chosen if there is one). Without it, tapping **Create service** marks the Tax category
+   with "Fill in this field." and creates nothing. **Create service** cannot be tapped while Taxes has no
+   tax category yet (its notice shows) nor while the business has not yet said its currency, because the price is read in it (without it, "1500" yen would be
    saved as 150,000); until then, leaving the price keeps it as typed, without inventing decimals for it or judging it: "¥1500" or "12,50 zł" are not marked red as "This is not an amount", and
    as soon as the currency arrives they are read in it.
    If the currency cannot be read, the window says so ("The business's currency could not be read", with the
@@ -317,7 +318,7 @@ not an amount. Type a figure, for example 12.50.", also with another currency's 
 business in Poland), one that reads two ways or a negative one; a deleted
 category ("That category is not available: it does not exist in this business or it has been
 deleted."); a tax category that does not exist or is deactivated ("That tax category does not exist in
-Taxes or is deactivated."); with no tax category at all, the notice of Taxes. What was typed is kept. The reason of a field goes as soon as that field is corrected, even if another one says the same.
+Taxes or is deactivated."); with no tax category at all, the notice of Taxes. What was typed is kept. If, on pressing **Create service**, the first marked field is out of view (the form scrolled down to its end, on a phone), the form scrolls up to it, also when the form marks it itself without sending anything (a negative price). The reason of a field goes as soon as that field is corrected, even if another one says the same.
 The internal cost, given only through the assistant or the API, is written only by whoever sees the costs: a
 creation with a cost by someone who does not see them is refused as an operation they may not run and nothing is
 saved; without a cost, the service costs 0.
@@ -642,7 +643,7 @@ vouchers" with the reason.
 Involved: SERVICE-F17, SERVICE-F18, SERVICE-F21
 
 ### SERVICE-F17 Void a voucher sold by mistake
-<!-- from WORKBOOK.md sha256:9b28e73309c6 -->
+<!-- from WORKBOOK.md sha256:e2d96abf1328 -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -657,13 +658,14 @@ In: the purchase and the reason.
 Out: the voucher can no longer be spent and stays as a trace, with who (by their name or, if they have
 none, by what goes before the @ of their email, never the whole email), when and the reason (`service.grant.voided`). It moves no money and issues no document. If a line of a sale paid for it, that part
 counts for whoever sold it again, until a refund says otherwise (SALE-F28).
-If it fails: "That voucher was already used: it cannot be voided.", "That voucher was already voided." or
-"Say why this voucher is being voided: the reason stays on its record.". If another till spends a session
-at the same time, the void waits and gets the real reason.
+If it fails: without a reason, tapping **Void** marks the Reason with "Fill in this field." and voids
+nothing; "That voucher was already used: it cannot be voided." or "That voucher was already voided.". If
+another till spends a session at the same time, the void waits and gets the real reason. The assistant and
+the API, without a reason, get "Say why this voucher is being voided: the reason stays on its record.".
 Involved: SERVICE-F16, SALE-F28, SALE-F32, BASE-F119
 
 ### SERVICE-F18 Give sessions, extend the expiry or correct the balance
-<!-- from WORKBOOK.md sha256:76dd970dd62f -->
+<!-- from WORKBOOK.md sha256:30efc660f984 -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -680,9 +682,14 @@ Out: a separate movement with who, when, how much and why (`service.grant.adjust
 **Movements** as **Courtesy** or **Correction**; the purchase is not rewritten. It revives an expired or
 used-up voucher. The sessions already delivered keep their value; the ones left share what is left of the
 price (SERVICE-F24).
-If it fails: "Say why this voucher is being adjusted…", "Add or remove at least one session, or add at
-least one day.", "You cannot take away more sessions than the customer has left.", "That voucher has no
-session limit…", "That voucher never expires…" or "That voucher was already voided.". The reason of a field goes as soon as that field is corrected, even if another one says the same.
+If it fails: tapping **Adjust** with something not filled in adjusts nothing and marks each missing field
+with "Fill in this field.": an empty Reason and, with no sessions nor days, "Sessions to add" ("Sessions to
+remove" when removing; on a voucher with no session limit, "Days to extend"). Removing more than it has
+left, "You cannot take away more sessions than the customer has left."; a voucher voided meanwhile, "That
+voucher was already voided.". The assistant and the API also get "Say why this voucher is being adjusted…",
+"Add or remove at least one session, or add at least one day.", "That voucher has no session limit…" and
+"That voucher never expires…": the window offers no sessions to a voucher with no limit nor days to one
+that never expires. The reason of a field goes as soon as that field is corrected, even if another one says the same.
 What is said on top of the window goes with the first change.
 Involved: SERVICE-F16, SERVICE-F20
 
@@ -1114,7 +1121,7 @@ moment**:
   (SERVICE-F14): on the day of that sale. So nothing counts twice and nobody's production goes below 0, and it is the
   same day that voiding the voucher (SERVICE-F17) or refunding the sale (SALE-F28) moves.
 If it fails: "That voucher already says the sale that charged it."; "That voucher was given away: no sale charged it.";
-"This voucher has been voided: it can no longer be used."; "This voucher has expired: extend it with Adjust if sessions
+"This voucher was voided: it can no longer be used."; "This voucher has expired: extend it with Adjust if sessions
 are still to be done."; "This voucher has no sessions left to do: what it cost still counts for whoever sold it.";
 with neither sale nor line, "Say which sale charged the voucher."; with Sales off, "Sales is not active in this
 business.". From the sale, the same as when granting it (SERVICE-F14): "That sale charged several lines: say which one

@@ -17,6 +17,9 @@ export interface Profile {
   palette: string;
   role: string;
   has_pin: boolean;
+  /** How many digits their PIN has; null without one. */
+  current_pin_length: number | null;
+  /** How many digits a new PIN needs: the business's. */
   pin_length: number;
 }
 

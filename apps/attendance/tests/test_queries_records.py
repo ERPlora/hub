@@ -199,6 +199,24 @@ def test_ties_go_by_id_in_the_lists_own_direction(person, clock):
     ] == by_id[::-1]
 
 
+def test_sorted_by_status_a_forgotten_open_day_goes_with_the_ones_to_review(person, clock):
+    """Until the scheduled review flags it, a forgotten day is kept open but the list already says «needs review»."""
+    clock(NOW)
+    _, ctx = person(role="hub_manager")
+    day(make_member("Luis"), "2026-10-06T07:00")
+    day(make_member("Eva"), "2026-10-05T07:00")
+    day(make_member("Marta"), "2026-10-05T07:00", status="needs_review")
+    day(make_member("Iker"), "2026-10-05T07:00", "2026-10-05T15:00")
+
+    def shown(sort):
+        return [row.status for row in run("attendance.record.list", {"sort": sort}, ctx).rows]
+
+    ascending = ["closed", "needs_review", "needs_review", "open"]
+    assert (shown("status"), shown("-status")) == (ascending, ascending[::-1])
+    kept = {status: run("attendance.record.list", {"status": status}, ctx).total for status in set(ascending)}
+    assert kept == {"closed": 1, "needs_review": 2, "open": 1}
+
+
 def test_days_without_a_clock_out_stay_where_the_database_puts_them(person, clock):
     """hub#684: this list does not ask for empties last, so they go last ascending and first descending."""
     clock(NOW)

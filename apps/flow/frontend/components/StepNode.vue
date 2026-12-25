@@ -164,6 +164,7 @@ function fieldProps(field: FieldOut) {
     required: field.required,
     helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
     options: fieldOptions(operation, field, phrasing.value),
+    figure: field.type === 'number',
   };
 }
 

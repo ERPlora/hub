@@ -30,6 +30,7 @@ import {
 import { useBaseI18n } from '../lib/i18n';
 import { type DocumentNode, readDocument, readSheets } from '../lib/office';
 import { renderPdf } from '../lib/pdf';
+import { decodeText } from '../lib/table-file';
 import type { FileItem } from '../operations/files';
 import FileDocument from './FileDocument.vue';
 import FileJsonTree from './FileJsonTree.vue';
@@ -141,7 +142,8 @@ async function draw(viewer: string, file: PreviewedFile, blob: Blob, mine: numbe
     }
     return;
   }
-  const content = await blob.text();
+  // As the imports read it: UTF-8, else what Excel and Notepad save on Windows.
+  const content = decodeText(await blob.arrayBuffer());
   if (mine !== loading) return;
   if (viewer === 'table') {
     const separator = extensionOf(file.name) === 'tsv' ? '\t' : delimiterOf(content);

@@ -257,6 +257,7 @@ async function removeNote(note: NoteOut): Promise<void> {
       <InlineFeedback
         v-if="actionError"
         tone="danger"
+        answers
         dismissible
         data-testid="whatsapp-inbox-action-error"
         :heading="t('whatsapp_inbox.conversation.actionError')"

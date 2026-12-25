@@ -5,6 +5,7 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useHomePeriod } from '../composables/useHomePeriod';
 import { ALL_DATES } from '../lib/expensePeriod';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
@@ -12,7 +13,8 @@ import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const review = useLive('expense.expense.list', { status: 'to_review', limit: 1, offset: 0 });
-const { selection, choose } = useHomePeriod();
+const zone = useBusinessZone();
+const { selection, choose } = useHomePeriod(globalThis.localStorage, () => todayIn(zone.value));
 const summary = useLive('expense.balance.summary', () => ({ period: selection.value.period }));
 const owed = useLive('expense.balance.payable', {});
 // A period the server refuses (one that has not started yet) has nothing to count: its reason goes under the picker.

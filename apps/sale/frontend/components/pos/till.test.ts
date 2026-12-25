@@ -28,10 +28,15 @@ describe('tile', () => {
 
 describe('shortTime', () => {
   it('is the hour and minutes in the reader’s language', () => {
-    const at = new Date(2026, 9, 14, 9, 5);
-    expect(shortTime(at, 'es')).toBe('9:05');
-    expect(shortTime(at, 'en').replace(/\s/g, ' ')).toBe('9:05 AM');
-    expect(shortTime('2026-10-14T21:30:00', 'es')).toBe('21:30');
+    const at = new Date('2026-10-14T07:05:00Z');
+    expect(shortTime(at, 'es', 'Europe/Madrid')).toBe('9:05');
+    expect(shortTime(at, 'en', 'Europe/Madrid').replace(/\s/g, ' ')).toBe('9:05 AM');
+    expect(shortTime('2026-10-14T19:30:00Z', 'es', 'Europe/Madrid')).toBe('21:30');
+  });
+
+  it('is the hour on the business’s clock, whatever the device’s', () => {
+    expect(shortTime('2026-12-24T06:34:00Z', 'es', 'Europe/Madrid')).toBe('7:34');
+    expect(shortTime('2026-12-24T06:34:00Z', 'es', 'America/Los_Angeles')).toBe('22:34');
   });
 });
 
@@ -39,9 +44,15 @@ describe('parkedTitle', () => {
   afterEach(() => vi.useRealTimers());
 
   it('is the title the check has; the time only for one without', () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 14, 0, 26) });
-    expect(parkedTitle('Mesa 6', 'es')).toBe('Mesa 6');
-    expect(parkedTitle('', 'es')).toBe('0:26');
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-13T22:26:00Z') });
+    expect(parkedTitle('Mesa 6', 'es', 'Europe/Madrid')).toBe('Mesa 6');
+    expect(parkedTitle('', 'es', 'Europe/Madrid')).toBe('0:26');
+  });
+
+  it('a check without a title is named by the time on the business’s clock', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T06:34:00Z') });
+    expect(parkedTitle('', 'es', 'Europe/Madrid')).toBe('7:34');
+    expect(parkedTitle('', 'es', 'America/Los_Angeles')).toBe('22:34');
   });
 });
 

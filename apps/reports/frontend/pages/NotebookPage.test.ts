@@ -103,7 +103,8 @@ describe('NotebookPage', () => {
     expect((m.find('notebook-title').element as HTMLInputElement).value).toBe('November review');
     expect(m.wrapper.findAll('[data-testid="notebook-title"]')).toHaveLength(1);
     expect(m.wrapper.text()).toContain('Sales');
-    expect(m.wrapper.text()).toContain('completed');
+    expect(m.wrapper.text()).toContain('Status: Completed');
+    expect(m.wrapper.text()).not.toContain('completed');
     expect(m.wrapper.text()).toContain('This month');
     expect(m.sent().filter((call) => call.path === '/api/reports/reports/detail')).toHaveLength(1);
     expect(m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => call.body)).toEqual([{ id: 'b1' }]);
