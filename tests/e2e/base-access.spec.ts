@@ -27,7 +27,6 @@ import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, sig
 import { cleanSales } from './sale-helpers';
 import { signInOnView } from './saas-sign-in';
 import { SAAS, STACK } from './stack';
-import { cutTexts } from './text-cut';
 
 const SAAS_STEP = 30_000;
 const OWNER_PIN = '4826';
