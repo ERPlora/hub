@@ -105,7 +105,7 @@ def filter_tasks(tasks: QuerySet[Task], params: TaskListIn) -> QuerySet[Task]:  
     if params.search:
         text = params.search
         tasks = tasks.filter(
-            contains_text(text, "number", "title", "description", "assignee_name", "project__name", "project__code")
+            contains_text(text, "number", "title", "description", "assignee_name", "project__name", "project__code", "tags")
         )
     if params.number:
         tasks = tasks.filter(contains_text(params.number, "number"))
@@ -211,7 +211,7 @@ def my_tasks(ctx: OperationContext, params: TaskMineIn) -> dict:
     else:
         tasks = Task.objects.filter(assigned_to_id=caller.member.pk).exclude(status__in=Task.CLOSED)
     if params.search:
-        tasks = tasks.filter(contains_text(params.search, "number", "title"))
+        tasks = tasks.filter(contains_text(params.search, "number", "title", "tags"))
     if params.due_within_days is not None:
         horizon = business_today() + dt.timedelta(days=params.due_within_days)
         tasks = tasks.filter(due_date__isnull=False, due_date__lte=horizon)

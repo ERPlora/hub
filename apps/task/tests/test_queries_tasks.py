@@ -88,6 +88,16 @@ def test_search_looks_in_number_title_description_assignee_and_project(team):
         assert titles(run("task.task.list", {"search": text})) == expected, text
 
 
+def test_search_finds_a_task_by_one_of_its_tags_in_both_tabs(team):
+    """The tags typed when creating a task were saved but no search found them (hub#4403)."""
+    me = team["worker_member"]
+    make_task("Review the contract", assigned_to=me, tags=["urgente-cliente", "Nuño"])
+    make_task("Water the plants", assigned_to=me, tags=["office"])
+    for text in ("urgente-cliente", "URGENTE", "nuno"):
+        assert titles(run("task.task.list", {"search": text})) == ["Review the contract"], text
+        assert titles(run("task.task.mine", {"search": text}, ctx=as_employee(team))) == ["Review the contract"], text
+
+
 def test_filters_by_status_priority_and_open(team):
     now = timezone.now()
     make_task("A", status="todo", priority="urgent")
