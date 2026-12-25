@@ -30,7 +30,7 @@ from apps.inventory.schemas.fields import CategoryRefIn, ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ProductImportIn
 from apps.inventory.schemas.product_categories import ProductCategoryIn
 from apps.inventory.schemas.products import ProductCreateIn, ProductPatchIn
-from apps.inventory.schemas.stock import ReceiveIn
+from apps.inventory.schemas.stock import ReceiveIn, WriteOffIn
 from apps.tax.models import TaxCategory
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import at_once, in_a_thread
@@ -380,3 +380,17 @@ def test_the_same_write_sent_three_times_at_once_is_made_and_told_once(world, na
     assert not [result for result in results if isinstance(result, Exception)], results
     assert made(world) == 1
     assert OutboxEvent.objects.filter(name=event).count() == told + 1
+
+
+def test_the_same_write_off_sent_three_times_at_once_takes_the_stock_out_and_is_told_once(world):
+    Product.objects.filter(pk=world.espresso.pk).update(stock=5)
+    told = OutboxEvent.objects.filter(name="inventory.stock.changed").count()
+
+    def send():
+        return run("inventory.stock.write_off", WriteOffIn(product_id=world.espresso.id, qty=2, reason="broken", attempt_key=ATTEMPT))
+
+    results = at_once(send, send, send)
+    assert not [result for result in results if isinstance(result, Exception)], results
+    assert Product.objects.get(pk=world.espresso.pk).stock == 3
+    assert StockMovement.objects.filter(product=world.espresso).count() == 1
+    assert OutboxEvent.objects.filter(name="inventory.stock.changed").count() == told + 1
