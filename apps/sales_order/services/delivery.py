@@ -19,8 +19,9 @@ from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderOut, OrderPatchIn
 from apps.sales_order.services.orders import changed_order, new_order, refresh_totals, today
-from apps.sales_order.totals import KILO, delivered_quantity, line_amount, line_quantity, net_price
+from apps.sales_order.totals import KILO, delivered_quantity, invoiced_quantity, line_amount, net_price
 from base.attempts import attempt_of, done_before
+from base.business import name_per_quantity
 from base.operations import call
 
 UNWEIGHED = ngettext_lazy("%(count)d line still to weigh.", "%(count)d lines still to weigh.", "count")
@@ -78,13 +79,22 @@ def _terms(ctx: OperationContext, data: DeliverIn) -> dict:
     return {}
 
 
+def _described(line: SalesOrderLine, language: str) -> str:
+    """The invoice line's words for ``line``: its product, and the boxes its price is for when that is more than one, as
+    Invoicing's own catalog names such an item («Tornillo (100 ud)»)."""
+    if line.price_quantity == 1:
+        return line.name
+    return name_per_quantity(line.name, line.price_quantity, line.unit, language=language)
+
+
 def _invoice(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderLine], data: DeliverIn):
     """The invoice of the delivered order, issued by Invoicing, and paid now unless it is on credit: one line per line
-    of the order, by its boxes or its kilos, at its price after its discount."""
+    of the order, by its boxes or its kilos (by the hundred, of a price for a hundred), at its price after its
+    discount."""
     rows = [
         {
-            "description": line.name,
-            "quantity": str(line_quantity(as_line(line))),
+            "description": _described(line, ctx.language),
+            "quantity": str(invoiced_quantity(as_line(line))),
             "unit": KILO if line.weighed else "",
             "unit_price": net_price(line.unit_price, line.discount),
             "tax_category_key": line.tax_category_key,

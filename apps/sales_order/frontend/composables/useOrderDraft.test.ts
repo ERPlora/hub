@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 
-import { COLA, customerRow, LOIN, orderOut, productRow, lineOut } from '../__tests__/mount-sales-order';
+import { COLA, customerRow, LOIN, orderOut, productRow, lineOut, unpricedRow } from '../__tests__/mount-sales-order';
 import { nextWeekday, useOrderDraft } from './useOrderDraft';
 
 const BEER = productRow();
@@ -83,6 +83,16 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
     ]);
   });
 
+  it('leaves out of a repeated order, and keeps the price of, a product that cannot be priced yet', () => {
+    const unpriced = unpricedRow({ product_id: 'p5' });
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(BEER, 10);
+    draft.repeat([{ product_id: 'p1', boxes: 10 }, { product_id: 'p5', boxes: 4 }], [BEER, unpriced]);
+    expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 10, discount: null }]);
+    draft.reprice([unpricedRow()]);
+    expect([draft.items.value[0].price, draft.figures.value.base]).toEqual([1596, 15960]);
+  });
+
   it('prices its lines again from the rows of another customer, keeping their boxes and discounts', () => {
     const draft = useOrderDraft('2026-12-10');
     draft.setBoxes(BEER, 10);
@@ -94,6 +104,17 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
       ['p5', 4, 1368, '21.00', '0', false],
     ]);
     expect(draft.figures.value.base).toBe(15960 + 5472);
+  });
+
+  it('keeps a price for a hundred units as it is set, from the catalog, a new price or a saved order', () => {
+    const screws = productRow({ product_id: 'p9', name: 'Tornillo', price: 350, price_quantity: '100.000' });
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(screws, 250);
+    expect(draft.figures.value.base).toBe(875);
+    draft.reprice([productRow({ product_id: 'p9', price: 3000, price_quantity: '1000.000' })]);
+    expect(draft.figures.value.base).toBe(750);
+    draft.load(orderOut({ lines: [lineOut({ product_id: 'p9', boxes: 250, unit_price: 350, price_quantity: '100.000' })] }), customerRow());
+    expect(draft.figures.value.base).toBe(875);
   });
 
   it('takes a pending order to change it, with its discounts, its delivery and its note', () => {
