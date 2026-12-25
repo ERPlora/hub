@@ -61,6 +61,17 @@ describe('useSheetStop: what stopped a sheet’s last try, until it has done its
     expect(stop.problems.value).toEqual({});
   });
 
+  it('the reason of a table with too many rows goes once any of them is removed, also a note', async () => {
+    const { sheet, stop } = setup([ITEM, { ...NOTE, description: 'Delivered on Monday' }]);
+    stop.stop('At most 1 row fits.', { lines: 'At most 1 row fits.' });
+    sheet.name.value = 'Foster Food';
+    await nextTick();
+    expect(stop.problems.value).toEqual({ lines: 'At most 1 row fits.' });
+    sheet.lines.value = [ITEM];
+    await nextTick();
+    expect(stop.problems.value).toEqual({});
+  });
+
   it('a row’s reason and a block’s go once that row or that block changes, not when another does', async () => {
     const { sheet, stop } = setup([ITEM, NOTE]);
     stop.stop('Not complete.', { 'row-3': 'Write the note.', 'block-7': 'Write the block.' });

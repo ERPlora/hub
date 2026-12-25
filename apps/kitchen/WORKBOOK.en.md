@@ -511,12 +511,13 @@ Check the kitchen printer in Printing." (KITCHEN-F18).
 Involved: KITCHEN-F05, KITCHEN-F06, KITCHEN-F07, KITCHEN-F09, KITCHEN-F18, SALE-F20, PRINTING-F04, PRINTING-F10, PRINTING-F18
 
 ### KITCHEN-F09 Reprint a ticket
-<!-- from WORKBOOK.md sha256:57dae3402616 -->
+<!-- from WORKBOOK.md sha256:a5547b944f5e -->
 Status: done
 Actor: employee, manager
 Screen: Tickets
 Steps:
-1. In the row, "⋮ → Reprint".
+1. In the row, "⋮ → Reprint". A cancelled ticket does not have it: what it had left already came out on its void
+   slip.
 2. Another sheet comes out for each printer of its dishes, marked as a copy. A ticket that never came out
    on paper comes out as its first sheet, without "copy".
 3. A notice that floats and leaves on its own says so, without moving the table: "Sent to Kitchen." (with several
@@ -524,12 +525,14 @@ Steps:
    queue until the one next to it is on and set up in Printing → Devices ("In Kitchen's queue, but no device is
    printing now: …"), never "Sent to …". Asked of the assistant, it says the same: never that a copy that waits was
    printed.
-In: the ticket.
+In: the ticket To prepare, Preparing, Ready or Served.
 Out: new jobs in Printing's queue (each reprint is a different job).
 If it fails: "The ticket could not be printed:", followed by the reason Printing gives; without Printing, or
 without any active printer of its dishes' function, "No printer prints this ticket: turn on Printing and add
-an active kitchen or bar printer." and nothing is sent to the queue.
-Involved: KITCHEN-F08, KITCHEN-F21, PRINTING-F11
+an active kitchen or bar printer." and nothing is sent to the queue. A cancelled ticket asked of the assistant or
+through the API is not reprinted: "That ticket is cancelled: there is nothing to reprint.", and nothing is sent to
+the queue.
+Involved: KITCHEN-F08, KITCHEN-F21, KITCHEN-F22, PRINTING-F11
 
 ### KITCHEN-F10 See the kitchen board
 <!-- from WORKBOOK.md sha256:74bbeafada85 -->

@@ -164,11 +164,12 @@ envió, el de «Llegó»), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código
 postal: «Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001», solo «Cliente borrado» si se borraron sus datos
 (ONLINE_ORDER-F17); nada en el de una mesa), Pedido (cada línea con su
-cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)», y la de un producto al
-peso con su unidad, «0,5 kg Gambas»; en uno a domicilio
+cantidad, lo que lleva y su nota, una debajo de otra: «2× Croquetas (Alioli)» y, debajo, «1× Menú del día (Lentejas,
+Merluza)», y la de un producto al peso con su unidad, «0,5 kg Gambas»; en uno a domicilio
 acaba en el envío, «Envío 2,50 €», o «Envío gratis» si su zona no lo cobra), Total y Llegó (la
-hora); en una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se va quien encarga, después el total
-y después «Llegó», antes que cortar la hora de un encargo en «Dónde»).
+hora). El pedido y el cliente se leen enteros antes de decidir, sin pasar el ratón ni tocar nada: lo que no cabe en una
+línea sigue en la de debajo, nunca se corta con «…». En una pantalla estrecha, lo que no cabe se ve al abrir la fila
+(primero se va quien encarga, después el total y después «Llegó», antes que cortar la hora de un encargo en «Dónde»).
 Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
 confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»;
 el de un encargo, «¿Rechazar el encargo de Ana García?», o «¿Rechazar el encargo de un cliente borrado?») y dice lo que
@@ -342,7 +343,8 @@ Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús), la m
 Sale: nada; solo se lee. La página no enseña costes, existencias, impuestos ni nada del personal.
 Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) enseña «Este QR ya no está activo» con «Pide ayuda
 al personal.», y nada del negocio; sin platos a la venta, «Aún no hay platos en la carta»; si la carta no carga, «No se
-ha podido cargar la carta.» con «Reintentar».
+ha podido cargar la carta.» con «Reintentar»; un plato que se ha quitado mientras el cliente miraba la carta dice al
+tocarlo «Este plato ya no está en la carta.» y sale de ella.
 Implicados: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 El cliente pide desde su mesa
@@ -356,7 +358,8 @@ Pasos:
    cantidad en su unidad, como en el TPV (0,5 kg), y **Añadir** dice lo que cuesta esa cantidad.
 2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna. El Atrás del teléfono, con un
    plato, el pedido o la cuenta abiertos, cierra solo esa hoja: sigue en la carta y su pedido no se pierde.
-3. Pulsa **Enviar pedido**: el pedido queda guardado en el local y sale en **Tus pedidos**. Si la mesa tiene la cuenta
+3. Pulsa **Enviar pedido**: el pedido queda guardado en el local, la página dice «Pedido enviado», a la vista esté donde
+   esté el cliente en la carta, y el pedido sale debajo, en **Tus pedidos**. Si la mesa tiene la cuenta
    abierta, o el negocio acepta los pedidos automáticamente, entra en ella; si no, espera a que lo acepten, con la mesa
    «Ocupada» mientras tanto.
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús) y la mesa (Mesas).
@@ -364,9 +367,11 @@ Sale: el pedido de la mesa, cada plato con sus suplementos y cada menú con sus 
 precio de la carta, y su aviso. Un menú se valora con la misma regla que usa el TPV al añadirlo, así que lo que se envía
 se puede aceptar. Un producto al peso va con su cantidad en su unidad y cuesta lo que cobraría su línea en el TPV (el precio por esa
 cantidad, redondeado una vez al céntimo); al aceptarlo, entra así en la cuenta y en la comanda.
-Si falla: no se guarda nada y el pedido se queda en el móvil para enviarlo otra vez. Un plato o un menú que ya no está
-en la carta (agotado, oculto o quitado mientras pedía: «Esto ya no está en la carta: quítalo de tu pedido y vuelve a
-enviarlo.»); un grupo de suplementos (también el de un plato del menú) o un curso del menú sin lo que pide, o un plato
+Si falla: no se guarda nada, el pedido se queda en el móvil para enviarlo otra vez y el motivo queda a la vista. El de un
+plato sale debajo de su línea del pedido y se quita al cambiar esa línea, y la carta se pone al día. Un plato o un menú
+que ya no está en la carta (agotado, oculto o quitado mientras pedía: «Esto ya no está en la carta: quítalo de tu pedido y vuelve a
+enviarlo.»); un suplemento o un plato del menú que ya no se ofrece («“Leche de avena” ya no se ofrece con este plato:
+quítalo de tu pedido y vuelve a añadirlo.»); un grupo de suplementos (también el de un plato del menú) o un curso del menú sin lo que pide, o un plato
 del menú agotado (el motivo de Suplementos o de Menús); demasiados pedidos seguidos desde la misma mesa o en el negocio («Demasiados pedidos seguidos.
 Inténtalo dentro de unos minutos o pide ayuda al personal.»); un QR que ya no vale («Este QR ya no está activo»); fuera
 del horario, si el negocio solo deja pedir dentro de él («Ahora no se aceptan pedidos. Pregunta al personal.»); sin
@@ -400,7 +405,8 @@ Entra: el pedido pendiente.
 Sale: la cuenta de la mesa con sus líneas y la comanda, o el pedido rechazado, con quién lo decidió y cuándo, y su aviso.
 Si falla: no cambia nada, el pedido sigue esperando y el aviso dice el motivo. Otro empleado ya lo ha decidido, o el
 cliente lo ha cancelado («Este pedido ya está decidido.»); Mesas o Ventas no lo dejan entrar (la mesa está fuera de servicio o se ha borrado, un plato
-ya no se vende: su motivo), y entonces se rechaza; quien no puede aceptar pedidos o abrir la cuenta de una mesa («No
+ya no se vende: su motivo, con el plato; uno de sus suplementos ya no se ofrece: «“Leche de avena” ya no se ofrece con
+“Café”.»), y entonces se rechaza; quien no puede aceptar pedidos o abrir la cuenta de una mesa («No
 tienes permiso»).
 Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, ONLINE_ORDER-F19, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F19, SALE-F20, KITCHEN-F05
 
@@ -409,7 +415,7 @@ Estado: hecho
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
 Pasos:
-1. Tras enviar su pedido, la página de la mesa lo enseña arriba, en **Tus pedidos**, con lo que pide, su total, la hora
+1. Tras enviar su pedido, la página de la mesa sube hasta «Pedido enviado» y lo enseña debajo, en **Tus pedidos**, con lo que pide, su total, la hora
    y su estado: **Pendiente** mientras el local lo decide; **Aceptado** si la mesa tenía la cuenta abierta, si el
    negocio acepta los pedidos automáticamente o cuando un empleado lo acepta; **Rechazado** si un empleado lo rechaza,
    con «Pide ayuda al personal.»; **Cancelado** si lo canceló el propio cliente.
@@ -488,7 +494,7 @@ Pasos:
 3. Pulsa **Ver pedido**, revisa las líneas y el total, y escribe su **Nombre**, su **Teléfono** y la **Hora de recogida**,
    de hoy y a la hora del negocio.
 4. Pulsa **Enviar pedido**: el encargo queda guardado y espera en **Pedidos** del local a que lo acepten o lo rechacen;
-   en la página sale en **Tus pedidos** como **Pendiente**.
+   la página dice «Pedido enviado», a la vista, y lo enseña en **Tus pedidos** como **Pendiente**.
 Entra: la carta (como en la mesa), el horario de hoy (Horarios) y Clientes: el cliente se busca por su teléfono (con su
 mismo nombre, si varios lo comparten) y, si no está, se crea su ficha con el origen «Web».
 Sale: el encargo, cada plato y cada menú al precio de la carta, con la ficha del cliente y la hora de recogida, pendiente
@@ -497,7 +503,7 @@ Si falla: no se guarda nada y el encargo se queda en el móvil para enviarlo otr
 hora (lo dice el campo); el teléfono no es un número válido (el motivo de Clientes); la hora ya ha pasado («Esa hora ya
 ha pasado: elige una más tarde.»); a esa hora el negocio está cerrado según Horarios («A esa hora no se recoge: elige
 una hora dentro del horario de hoy.»); demasiados encargos seguidos desde el mismo móvil o en el negocio («Demasiados
-pedidos seguidos…»); un plato o un menú que ya no está en la carta; el negocio ha apagado los encargos para recoger
+pedidos seguidos…»); un plato, un menú o un suplemento que ya no se ofrece (debajo de su línea, como en la mesa); el negocio ha apagado los encargos para recoger
 mientras encargaba («Este negocio no acepta encargos para recoger ahora»); sin conexión.
 Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F12, ONLINE_ORDER-F14,
 SCHEDULE-F10, CUSTOMER-F01

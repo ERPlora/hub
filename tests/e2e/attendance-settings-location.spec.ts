@@ -10,6 +10,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { noSettingsForTheFile } from './attendance-helpers';
 import { shot } from './captures';
+import { asTheInstalledApp } from './installed-app';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
@@ -48,9 +49,7 @@ test('ATTENDANCE-F04 — a denied location on «Use my current location» points
   await page.setViewportSize({ width: 1440, height: 900 });
   await deny(page, 'Location access is denied. Allow location in this browser to read the workplace position, or type the coordinates.');
 
-  await page.addInitScript(() => {
-    (window as unknown as { __TAURI__: unknown }).__TAURI__ = { core: { invoke: async () => null } };
-  });
+  await asTheInstalledApp(page);
   await deny(page, 'Location access is denied. Allow location in your device settings to read the workplace position, or type the coordinates.');
 
   // In Spanish (the Hub's language cookie, as the sign-in sets it).

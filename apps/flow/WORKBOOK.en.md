@@ -551,7 +551,7 @@ another action.") and saving from it is refused with that same reason. After tur
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F12 Grant and withdraw the permissions
-<!-- from WORKBOOK.md sha256:5649e9baf731 -->
+<!-- from WORKBOOK.md sha256:6382ecdc471e -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -577,8 +577,11 @@ up. Booking with only the name and phone of whoever books finds or creates their
 allowing anything of Customers. What is allowed on appointments (booking, moving, confirming or editing them)
 counts for those of any professional, also after the **Approve** of "Ask me first": an automation is nobody
 of the team, so Appointments treats it as the customer, who books with whoever she likes, and judges it by
-her rules (the minimum notice, the opening hours and never a time already past).
-Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
+her rules (the minimum notice, the opening hours and never a time already past). What is allowed on tasks
+(commenting, editing, changing the status, completing or assigning) counts for any task of the business, and only
+whoever can change them all grants it.
+Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04, TASK-F05,
+TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
 <!-- from WORKBOOK.md sha256:e09dca9f32a7 -->
@@ -613,7 +616,7 @@ real notices, "You do not have permission".
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F14 Save and turn on from the editor
-<!-- from WORKBOOK.md sha256:ded1034ddf3d -->
+<!-- from WORKBOOK.md sha256:0f377065b9c0 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -622,7 +625,8 @@ Steps:
    do nothing until you grant them on the Permissions tab; if **Try it** has not been opened, "You have not
    tried it yet…". It does not prevent turning it on.
 2. Press **Save** ("Saving…" and then "Saved."): the document is saved and, if the switch changed, it is
-   then turned on or paused.
+   then turned on or paused. What is changed while it saves stays in the editor, unsaved until the next **Save**,
+   also in an automation just created.
 In: what is in the editor and its unsaved changes.
 Out: the saved automation (`flow.flow.updated`; `flow.flow.enabled` or `flow.flow.paused` if the switch
 changed). Changing the trigger or the steps raises its version: what was already under way carries on with

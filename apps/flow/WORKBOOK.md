@@ -568,8 +568,11 @@ de quien la montó. Reservar con solo el nombre y el teléfono de quien reserva 
 cliente sin autorizar nada de Clientes. Lo autorizado sobre las citas (reservar, mover, confirmar o editar)
 vale para las de cualquier profesional, también tras el **Aprobar** de «Que me lo pregunte»: una automatización
 no es nadie del equipo, así que Citas la trata como a la clienta, que reserva con quien quiera, y la juzga con
-sus reglas (la antelación mínima, el horario y nunca una hora pasada).
-Implicados: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
+sus reglas (la antelación mínima, el horario y nunca una hora pasada). Lo autorizado sobre las tareas (comentar,
+editar, cambiar el estado, completar o asignar) vale para cualquier tarea del negocio, y solo lo concede quien
+puede cambiarlas todas.
+Implicados: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04, TASK-F05,
+TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Probar sin que haga nada
 Estado: hecho (servidor y pantalla)
@@ -610,7 +613,8 @@ Pasos:
    hará nada hasta que se los concedas en la pestaña Permisos; si no se ha abierto **Probar**, «Todavía no
    la has probado…». No impide encenderla.
 2. Pulsa **Guardar** («Guardando…» y después «Guardada.»): se guarda el documento y, si el interruptor
-   cambió, después se enciende o se pausa.
+   cambió, después se enciende o se pausa. Lo que se cambia mientras se guarda se queda en el editor, sin guardar
+   hasta el siguiente **Guardar**, también en una automatización recién creada.
 Entra: lo que hay en el editor y sus cambios sin guardar.
 Sale: la automatización guardada (`flow.flow.updated`; `flow.flow.enabled` o `flow.flow.paused` si
 cambió el interruptor). Cambiar el disparador o los pasos sube su versión: lo que ya estaba en marcha

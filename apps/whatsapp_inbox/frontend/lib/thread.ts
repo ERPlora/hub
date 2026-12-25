@@ -41,6 +41,26 @@ export function reactionsByMessage(messages: readonly MessageOut[] | undefined):
   return out;
 }
 
+/** The business's message each message answers, by the answer's id: what a tapped option (or a reply she writes to
+ *  one of them) quotes, when it is in the thread. A reaction sits on its message instead (`reactionsByMessage`). */
+export function quotedMessages(messages: readonly MessageOut[] | undefined): Map<string, MessageOut> {
+  const ours = new Map<string, MessageOut>();
+  for (const message of messages ?? []) {
+    if (message.direction === 'outbound' && message.wa_message_id) ours.set(message.wa_message_id, message);
+  }
+  const out = new Map<string, MessageOut>();
+  for (const message of messages ?? []) {
+    const quoted = message.kind === 'reaction' ? undefined : ours.get(message.reply_to);
+    if (quoted) out.set(message.id, quoted);
+  }
+  return out;
+}
+
+/** What the quote of a message says: its text, else its caption or file name, else its type. */
+export function quoteText(message: MessageOut, t: (key: string) => string): string {
+  return message.body || message.media_caption || message.media_filename || kindLabel(message.kind, t);
+}
+
 /** Meta's message types the catalogue names (`whatsapp_inbox.thread.kinds.*`). */
 const KNOWN_KINDS = new Set([
   'text',
