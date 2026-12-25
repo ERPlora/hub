@@ -43,7 +43,7 @@ describe('SettingsCard', () => {
     expect(s.params(PRINTERS)).toEqual([{ is_active: true, limit: 100 }]);
     await s.result(OP, { ...FACTORY, kitchen_printer_id: 'k2' });
     await s.result(PRINTERS, ACTIVE);
-    expect(s.find('printing-settings-heading').text()).toBe('Ticket settings');
+    expect(s.find('printing-settings-heading').text()).toBe('Receipt settings');
     expect(prop(s.field('print_receipt_on_sale'), 'checked')).toBe(true);
     expect(prop(s.field('open_drawer_on_sale'), 'checked')).toBe(false);
     expect(prop(s.field('receipt_copies'), 'value')).toBe(1);
@@ -117,7 +117,7 @@ describe('SettingsCard', () => {
   it('the receipt’s texts are the till’s: the note, and the link while Sales is on', async () => {
     const s = await setup();
     await s.result(OP, FACTORY);
-    expect(s.find('printing-settings-receipt-text').text()).toContain('The receipt header and footer are part of your till settings');
+    expect(s.find('printing-settings-receipt-text').text()).toContain('The receipt header and footer are part of your till settings, where the receipt is printed from.');
     expect(s.find('printing-settings-receipt-link').attributes('href')).toBe('/sale/settings');
     const off = await setup(true, 'en', []);
     await off.result(OP, FACTORY);

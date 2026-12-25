@@ -189,7 +189,7 @@
     "movements": {
       "search": "Search product or SKU…",
       "empty": "No movements yet. They appear when you use Receive stock or Count stock on a product in Products, and with every sale.",
-      "noMatches": "No movement matches the search or the filters. A sale is found by the number of its ticket, invoice or sale.",
+      "noMatches": "No movement matches the search or the filters. A sale is found by the number of its receipt, invoice or sale.",
       "loadError": "The movements could not be loaded",
       "columns": {
         "date": "Date",

@@ -141,7 +141,7 @@ msgid "VeriFactu"
 msgstr "VeriFactu"
 
 #: apps.py:19
-msgid "Every invoice and ticket becomes a chained VeriFactu record with its QR, sent to the AEAT."
+msgid "Every invoice and receipt becomes a chained VeriFactu record with its QR, sent to the AEAT."
 msgstr "Cada factura y cada tique se convierte en un registro VeriFactu encadenado, con su QR, que se envía a la AEAT."
 
 #: apps.py:22

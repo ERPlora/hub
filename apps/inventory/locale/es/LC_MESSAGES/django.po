@@ -274,7 +274,7 @@ msgstr "pedido de venta"
 msgid "sale number"
 msgstr "número de la venta"
 
-msgid "ticket or invoice number"
+msgid "receipt or invoice number"
 msgstr "número del tique o la factura"
 
 msgid "This product does not exist in this hub."

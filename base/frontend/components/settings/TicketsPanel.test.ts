@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 describe('TicketsPanel', () => {
-  it('«Printers and ticket» opens the Printing app', async () => {
+  it('«Printers and receipt» opens the Printing app', async () => {
     const m = await panel(withPrinting('on'));
     expect(part(m.wrapper, 'title')).toBe('Impresoras y tique');
     expect(part(m.wrapper, 'hint')).toBe('Da de alta tu impresora y configura el tique impreso y digital');
@@ -41,6 +41,6 @@ describe('TicketsPanel', () => {
 
   it('in English', async () => {
     const m = await panel(withPrinting('on'), 'en');
-    expect(part(m.wrapper, 'title')).toBe('Printers and ticket');
+    expect(part(m.wrapper, 'title')).toBe('Printers and receipt');
   });
 });

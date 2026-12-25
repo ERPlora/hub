@@ -227,13 +227,13 @@ the same role, which one prints each thing. The receipt's header and footer are 
 
 #### Detail
 <!-- from WORKBOOK.md sha256:cb6bf627e0f3 -->
-Menu **Printing → Settings**. A card "Ticket settings" with "Print receipt on checkout", "Open drawer on
+Menu **Printing → Settings**. A card "Receipt settings" with "Print receipt on checkout", "Open drawer on
 checkout", "Print the logo" ("On the receipt, the table bill and the invoice; never on the kitchen orders. The logo is
 uploaded in Settings › Business."), "Devices without their own printer can print the bill and the receipt" ("Off, only a device set up
 with its own receipt printer prints them. Kitchen orders always print.") and "Receipt copies" (1, 2 or 3); another "Printer of each role" with a dropdown per
 role ("Receipt", "Kitchen", "Bar", "Label"): "The first active one of this role" or one of its
 active printers. The note "The receipt header and footer are part of your till settings,
-where the ticket is printed from." with the link "Open the receipt settings" (if Sales is switched on). "Save settings" saves what
+where the receipt is printed from." with the link "Open the receipt settings" (if Sales is switched on). "Save settings" saves what
 changed and says "Settings saved.". Whoever cannot change them does not open them:
 by its address, "No access" (BASE-F118). Loading: "Loading settings…". Error: "Could not load the
 settings." with "Retry"; when saving, "Could not save the settings." with the reason, also below the

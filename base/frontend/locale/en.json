@@ -675,7 +675,7 @@
       "loadErrorBody": "Nothing has changed. Check the connection and try again.",
       "retry": "Retry",
       "name": "Business name",
-      "nameHint": "The one on the screen and on the tickets",
+      "nameHint": "The one on the screen and on the receipts",
       "country": "Country",
       "countryHint": "The one of its taxes and its invoices",
       "timezone": "Time zone",
@@ -701,9 +701,9 @@
       "logoRemoveError": "Couldn’t remove the logo."
     },
     "settingsTickets": {
-      "printers": "Printers and ticket",
-      "printersHint": "Add your printer and set up the printed and digital ticket",
-      "install": "Install the Printing app to add your printer and set up the ticket"
+      "printers": "Printers and receipt",
+      "printersHint": "Add your printer and set up the printed and digital receipt",
+      "install": "Install the Printing app to add your printer and set up the receipt"
     },
     "pinpad": {
       "erase": "Erase"
@@ -845,7 +845,7 @@
       "failed": "Could not change this device. Check the connection and try again.",
       "loadError": "Could not load this device. Check the connection and try again.",
       "autostart": "Start on login",
-      "autostartHelp": "Open ERPlora when you sign in to this computer, so tickets always have somewhere to print.",
+      "autostartHelp": "Open ERPlora when you sign in to this computer, so receipts always have somewhere to print.",
       "autostartFailed": "Could not change the start on login setting."
     },
     "pinPolicy": {

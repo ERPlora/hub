@@ -71,7 +71,7 @@ describe('InvoiceDocumentPage: what it shows', () => {
   it('warns of a full invoice without the customer’s tax ID', async () => {
     const s = await setup();
     await s.show({ ...INVOICE, customer_tax_id: '' });
-    expect(s.find('invoice-missing-tax-id').text()).toContain('the ticket printer cannot print it as a full invoice');
+    expect(s.find('invoice-missing-tax-id').text()).toContain('This invoice has no customer tax ID: the receipt printer cannot print it as a full invoice.');
   });
 
   it('names what the A4 does not say: what it rectifies and what rectifies it, each opening its own page', async () => {
