@@ -64,9 +64,9 @@ def failed(message: str = "KeyError: 'total'") -> dict:
     return {"ok": False, "error": error, "stdout": "", "duration_ms": 30}
 
 
-def shown(*outputs: dict) -> dict:
+def shown(*outputs: dict, stdout: str = "2\n") -> dict:
     """The function's answer to a code that ran to its end and showed ``outputs``, which may be none."""
-    return {"ok": True, "outputs": list(outputs), "stdout": "2\n", "duration_ms": 420}
+    return {"ok": True, "outputs": list(outputs), "stdout": stdout, "duration_ms": 420}
 
 
 #: What a code that ran to its end shows when it shows nothing a person can read: no piece, or only a blank sentence.
@@ -207,8 +207,8 @@ def test_a_block_asked_without_the_chat_s_call_is_a_turn_of_its_own(function, do
 
 def test_a_code_that_fails_again_is_said_in_plain_words_and_its_error_stays_on_the_hub(function, ana):
     Customer.objects.create(name="Ana García")
-    function(failed(), failed())
-    block = ask(notebook(), person_ctx(ana), codes=["wrong", "still wrong"])
+    function(failed(), failed(), failed())
+    block = ask(notebook(), person_ctx(ana), codes=["wrong", "still wrong", "wrong again"])
     assert (block.result.status, block.result.error.reason) == ("failed", "code_error")
     assert block.result.error.message == "This block could not be calculated."
     assert told(block)["error"] == {"reason": "code_error", "message": "This block could not be calculated."}
@@ -498,6 +498,65 @@ def test_the_average_time_the_kitchen_takes_to_get_a_ticket_out_is_calculated_fr
     said = door.sent[0]["messages"][0]["content"]
     for column in ("started_at (date and time)", "ready_at (date and time)", "served_at (date and time)"):
         assert column in said, column
+
+
+# A code that only looks at the data
+
+#: The model's first code for «Sales by payment method in a bar chart» in a new notebook: it only looks at the data.
+LOOK = 'print(data["sales"]["payment_method_name"].value_counts().to_dict())'
+#: What the reports runner answers it prints on these sales (reports_runner/tests/test_handler.py runs the same code).
+LOOKED = "{'Card': 2, 'Cash': 1}\n"
+BY_METHOD = """by_method = data["sales"].groupby("payment_method_name")["total"].sum()
+show.text("Most of the takings are by card.")
+show.chart(by_method, kind="bar", title="Sales by payment method", format="currency")"""
+BY_METHOD_CHART = {"type": "chart", "kind": "bar", "title": "Sales by payment method", "labels": ["Card", "Cash"],
+                   "values": [13.5, 1.0], "format": "currency"}
+
+
+def sold_by_method() -> None:
+    """Two sales by card and one in cash today."""
+    products()
+    run("cash_register.session.open", {"opening_balance": 10000})
+    charge("by-method-0001", ("COF", "1"))
+    charge("by-method-0002", ("LUN", "1"))
+    charge("by-method-0003", ("WAT", "1"), method="cash")
+
+
+def by_method(report: Report, ctx, codes: list[str]):
+    return ask(report, ctx, codes=codes, request="Sales by payment method in a bar chart", key="sales")
+
+
+def test_a_code_that_only_looks_at_the_data_is_no_block_and_the_next_code_hears_what_it_printed(
+    function, door, ana, factory_data
+):
+    """«Sales by payment method in a bar chart» showed the person the model's check of the data («{'Card': 2, …}»)
+    instead of the chart: its code that only looked was refused, but the model never heard what it printed, so its next
+    code put that check in the block. Now the model hears it, the person never does, and the block is the chart."""
+    sold_by_method()
+    fn = function(shown(stdout=LOOKED), done({"type": "text", "text": "Most of the takings are by card."}, BY_METHOD_CHART))
+    block = by_method(notebook(period="today"), person_ctx(ana), [LOOK, BY_METHOD])
+    assert sorted(row["payment_method_name"] for row in fn.table(0, "sales")) == ["Card", "Card", "Cash"]
+    heard = json.loads(door.sent[1]["messages"][-1]["content"])
+    assert (heard["kind"], heard["printed"]) == ("code_error", LOOKED)
+    assert heard["error"] == (
+        "The code ran to its end without showing anything. What it printed is only for you and the person never sees "
+        "it: now write the code of the block, which shows the answer with show.text and show.figure, then show.chart or "
+        "show.table, never a check of the data."
+    )
+    assert (block.result.status, [output.type for output in block.result.outputs]) == ("done", ["text", "chart"])
+    assert Block.objects.get().code == BY_METHOD
+    assert "Card': 2" not in block.model_dump_json() and "Card': 2" not in block.told
+
+
+def test_a_code_that_looked_at_the_data_keeps_its_correction_for_the_code_that_follows(function, door, ana, factory_data):
+    """The same request failed with «This block could not be calculated.»: looking at the data took the only
+    correction, and the code written after it had none when it failed."""
+    sold_by_method()
+    function(shown(stdout=LOOKED), failed("KeyError: 'payment_method'"), done(BY_METHOD_CHART))
+    block = by_method(notebook(period="today"), person_ctx(ana), [LOOK, 'data["sales"]["payment_method"]', BY_METHOD])
+    assert (block.result.status, block.result.corrected) == ("done", True)
+    assert "KeyError: 'payment_method'" in json.loads(door.sent[2]["messages"][-1]["content"])["error"]
+    assert Block.objects.get().code == BY_METHOD
 
 
 # The data a notebook was opened with («Analyze» on a list)

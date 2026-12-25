@@ -555,8 +555,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   parta de ese código, conserve las fuentes, lo que calcula y el tipo de resultado, y aplique solo lo pedido. Un
   cambio lee siempre las fuentes del bloque, no las que mande el chat, y el bloque conserva su título salvo que la
   persona pida otro (`title` de `run_block`). El modelo contesta con la herramienta `run_code`; si el código falla en
-  sí mismo, oye su error y su traza y lo corrige una vez en el mismo turno, con su `continuation`, que no gasta otro
-  mensaje. El primer turno de ese cálculo tampoco gasta: la página pasa a `reports.block.run` el `continuation` del
+  sí mismo o termina sin enseñar nada, oye su error, su traza y lo que imprimió, que la persona nunca ve, y escribe
+  otro en el mismo turno, hasta tres códigos, con su `continuation`, que no gasta otro mensaje: un código que solo mira
+  los datos no le quita la corrección al siguiente. Lo que enseña el bloque es la respuesta, nunca una comprobación de
+  los datos. El primer turno de ese cálculo tampoco gasta: la página pasa a `reports.block.run` el `continuation` del
   turno del chat y el `call_id` de su llamada a `run_block` (`for_call`), y ese turno los manda a erplora.com, que lo
   cuenta en el mensaje que ya gastó el chat; así una petición gasta un mensaje. Sin esa marca (lo pide algo que no es el
   chat, o erplora.com no la acepta: usada, caducada o de otro negocio), el cálculo gasta uno propio, como el paso

@@ -44,8 +44,9 @@ PLAIN = {"timeout": TOO_SLOW, "assistant.quota_exceeded": QUOTA, "assistant.unav
 #: that corrects the code hears this; the person reads ``FAILED``.
 SHOWED_NOTHING = RunnerErrorOut(
     kind="code_error",
-    message="The code ran to its end without showing anything: show the answer with show.text and show.figure, then "
-    "show.chart or show.table.",
+    message="The code ran to its end without showing anything. What it printed is only for you and the person never "
+    "sees it: now write the code of the block, which shows the answer with show.text and show.figure, then show.chart "
+    "or show.table, never a check of the data.",
 )
 
 
