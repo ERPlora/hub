@@ -194,7 +194,9 @@ incluido, se ve al abrir la fila. El «⋮» ofrece «Abrir» y, cuando toca, «
 
 #### La cuenta de apps y los avisos
 Cuentan las de «Mis apps», también las que nacen activadas, como Impuestos, y las que llegaron con otra. Sin límite:
-«27 apps activadas · Sin límite». Un negocio recién dado de alta: «1 app activada · 0 de 20 de tu plan» (hub#1286).
+«27 apps activadas · Sin límite». También es sin límite un tope que las apps de ERPlora no alcanzan, porque nunca frena a
+nadie: el de Starter, con menos apps que su tope, como lo dice erplora.com. Un negocio recién dado de alta: «1 app
+activada · 0 de 20 de tu plan» (hub#1286).
 El aviso del límite del plan y el de por qué no se ha cambiado una app flotan sobre la pantalla, sin mover la tabla;
 mientras las apps elegidas llenan el plan, el contador ofrece «Mejorar plan» al propietario en el navegador.
 
@@ -1635,8 +1637,9 @@ Pasos:
      tope, cualquiera dice «Completo».
   4. Personas, dispositivos y apps al tope no cambian el color de arriba: un negocio Gratis con 1 de 1 dispositivo está
      bien. Debajo de la línea verde se lee «Personas al completo: para añadir más, amplía el plan.».
-  5. Con tope 0, «3 · Sin límite», sin barra. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no
-     incluye asistente», sin barra, y no son motivo de nada.
+  5. Con tope 0, «3 · Sin límite», sin barra; las apps, también con un tope que las apps de ERPlora no alcanzan, como
+     en Apps. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no incluye asistente», sin barra, y
+     no son motivo de nada.
   6. Al final de la lista, «Capacidad»: «2 de 5 conexiones», el máximo medido hoy frente a lo que de verdad
      tiene (lo que incluye su plan o, si es menos, lo que da el servicio), con su barra. Nunca va por porcentaje, porque
      con tope 1 la primera operación del día ya es el 100 %, sino por las veces que a alguien le salió «Demasiadas
@@ -2091,7 +2094,9 @@ Pantalla: Acceso
 Pasos:
   1. El negocio eligió en **Ajustes › General**, bajo «Volver a preguntar tras inactividad», unos minutos (1, 5,
      10, 15 o 30) y este dispositivo es compartido.
-  2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos.
+  2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos en ninguna de las pestañas del negocio
+     abiertas en ese navegador; abrir una también cuenta. Con el negocio en dos pestañas, la que nadie toca no cierra
+     la sesión de la que se está usando.
   3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad.
 Entra: los minutos del negocio, que llegan con la propia página. Si el negocio los cambia con la caja ya abierta, o
 este dispositivo deja de ser compartido, la caja cuenta con los nuevos desde ese momento, sin recargar: con «1 min»
@@ -2099,7 +2104,8 @@ se cierra al minuto sin tocarla y con «Hasta cerrar sesión» deja de cerrarse.
 Sale: la sesión cerrada en el negocio. La cuenta abierta la conserva su app.
 Si falla: con «Hasta cerrar sesión», en un dispositivo personal o donde no se pide PIN no se cierra nada; aunque
 la pantalla se quede colgada, una sesión abierta mientras el negocio pide siempre el PIN no dura más de 1 hora. Si
-la caja no consigue leer los minutos nuevos, sigue con los que tenía.
+la caja no consigue leer los minutos nuevos, sigue con los que tenía. Si el navegador no deja guardar datos de la
+página, cada pestaña cuenta sus propios minutos.
 Implicados: BASE-F67
 
 ### BASE-F60 Cambiar de usuario sin perder la venta
@@ -2195,6 +2201,8 @@ Pasos:
      abierta, la pantalla lo dice al momento, sin recargar.
   2. En «Datos de la cuenta» cambia «Nombre», «Apellidos» o «Correo electrónico» («Solo para contactarte: no es el
      correo con el que entras.») y pulsa «Guardar mis datos»: «Perfil guardado», y el menú lateral ya dice el nombre nuevo, sin recargar.
+     El botón se enciende al cambiar algo, y lo que se cambia mientras se guarda se queda como se escribió, sin
+     guardar hasta que se pulse otra vez.
      Mientras no los cambie aquí, «Nombre» y «Apellidos» traen los de su cuenta de erplora.com, cada uno en el suyo.
      Si su cuenta de erplora.com no tiene nombre, «Nombre» trae lo que va antes de la @ de su correo, nunca el correo
      entero.
@@ -2227,7 +2235,8 @@ como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo d
 El tamaño de la interfaz se queda en el navegador de este dispositivo, para quien entre después, también tras cerrar
 la sesión; «Cambiar de negocio» en la app lo borra con lo demás que el negocio guardaba en él.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
-conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: «No se pudo guardar el perfil»; foto rechazada:
+conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: el motivo bajo su campo o,
+sin campo, «No se pudo guardar el perfil» encima del botón; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
 preferencias», con el motivo debajo, y el idioma, la paleta o el tema vuelven a lo que había guardado; un navegador
 que no deja guardar el tamaño: «Este dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que
@@ -5397,7 +5406,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `ShellChrome.test.ts`, `lib/management.test.ts`; e2e
   `tests/e2e/base-chrome.spec.ts` y `base-access.spec.ts` (BASE-G56). En `frontend/main.ts`, el menú de usuario lleva «Perfil» y «Cambiar de usuario», y `startWayIn`
   (`base/frontend/lib/access.ts`) arma el bloqueo por inactividad con esos minutos (gh:hub#2537, #2677: no hay
-  lectura aparte que pueda fallar), pinta la apariencia propia y, tras un cambio de usuario (anunciado en
+  lectura aparte que pueda fallar), contados desde la última actividad de cualquier pestaña del navegador, que cada
+  una deja en `localStorage` (`erplora.base.lastActivity`; gh:hub#4400), pinta la apariencia propia y, tras un cambio de usuario (anunciado en
   `sessionStorage`), dice «Ahora atiende {name}» y olvida la apariencia anterior. Cambiar de usuario abre la sesión
   nueva sobre la vieja y recarga la pantalla en curso (`location.replace`): nada de quien se fue queda en memoria
   (gh:hub#2538, #2539); la cuenta abierta de Ventas la recuerda su app (`useCurrentCheck`). Guardar el nombre en Mi

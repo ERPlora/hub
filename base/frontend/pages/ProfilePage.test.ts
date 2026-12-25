@@ -4,6 +4,7 @@ import { setThemeScale, themeScale } from '@erplora/ui/shell';
 
 import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
 import { ionValue } from '../__tests__/mount-in-shell';
+import { itKeepsWhatIsTypedWhileSaving } from '../__tests__/typed-while-saving';
 import { onSessionChanged } from '../lib/access';
 import type { Profile } from '../operations/profile';
 import ProfilePage from './ProfilePage.vue';
@@ -108,6 +109,22 @@ describe('ProfilePage — who I am', () => {
       { first_name: 'Ana María', last_name: 'López', contact_email: 'ana.maria@bar.example' },
     ]);
     expect(wrapper.get('[data-testid="profile-saved"]').text()).toBe('Profile saved');
+  });
+
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await profile();
+    await s.type('profile-first-name', 'Ana María');
+    const saved = { ...PROFILE, first_name: 'Ana María' };
+    const value = (testid: string) => (s.wrapper.get(`[data-testid="${testid}"]`).element as HTMLInputElement).value;
+    return {
+      ...s,
+      answer: saved,
+      save: () => s.wrapper.get('[data-testid="profile-save"]').trigger('click'),
+      type: () => s.type('profile-last-name', 'Gil Prado'),
+      live: () => s.result(s.call, 'base.profile.get', saved, 2),
+      shown: () => [value('profile-first-name'), value('profile-last-name'), s.wrapper.find('[data-testid="profile-saved"]').exists()],
+      typed: ['Ana María', 'Gil Prado', false],
+    };
   });
 
   it('a saved name tells the shell its session changed, so the side menu takes it without a reload', async () => {

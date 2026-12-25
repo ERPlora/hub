@@ -185,13 +185,15 @@ def test_detail():
     assert "booking_buffer" not in detail.model_dump()
 
 
-# staff.member.find (STAFF-F02, STAFF-F05, STAFF-F06) and staff.member.holder (STAFF-F13, STAFF-F17), hub#3364: the person
-# a change, a deactivation or a leaving acts on, and the person a new schedule or time off is for, checked before the
-# assistant's card as those writes find them, asking no more than the writes they check ask for.
+# staff.member.find (STAFF-F02, STAFF-F05), staff.member.leaving (STAFF-F06) and staff.member.holder (STAFF-F13,
+# STAFF-F17), hub#3364: the person a change, a deactivation or a leaving acts on, and the person a new schedule or time
+# off is for, checked before the assistant's card as those writes find them, asking no more than the writes they check
+# ask for.
 
 #: Each read, the datum it takes a person's id by, and the permissions of the writes it checks.
 FINDS = [
     ("staff.member.find", "id", ("staff.change_member", "staff.delete_member")),
+    ("staff.member.leaving", "id", ("staff.delete_member",)),
     ("staff.member.holder", "member_id", ("staff.manage_settings", "staff.manage_time_off")),
 ]
 
@@ -245,6 +247,17 @@ def test_every_other_permission_of_staff_together_finds_nobody(read, _, permissi
     assert {"staff.view", "staff.add_member", "staff.request_time_off"} <= others
     with pytest.raises(PermissionDenied):
         find(read, {"base.view_home", *others}, member="luis")
+
+
+def test_a_leaving_after_the_business_day_is_refused_before_the_card(frozen_now):
+    """hub#4406: the last day the termination checks, as the write does, before the person's yes: the business's day
+    (already the 19th in Madrid) is one, the next is refused."""
+    frozen_now(LATE_EVENING_UTC)
+    make_member("Ana", "López")
+    with pytest.raises(Conflict) as refused:
+        find("staff.member.leaving", member="ana", termination_date="2026-08-20")
+    assert (refused.value.code, set(refused.value.fields)) == ("staff.termination_date_in_future", {"termination_date"})
+    assert find("staff.member.leaving", member="ana", termination_date="2026-08-19").full_name == "Ana López"
 
 
 # staff.member.mine (STAFF-F08)

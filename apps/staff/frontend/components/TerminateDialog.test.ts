@@ -2,11 +2,12 @@
 // «Terminate {name}? …», «Last day (today if empty)» and «Reason (optional)» (up to 500), and the red
 // «Terminate». It sends `staff.member.terminate` with the day only when one is given; a refusal stays
 // in the dialog.
-import { describe, expect, it } from 'vitest';
+import { DateField } from '@erplora/ui/components';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { MemberOut } from '../operations/members';
-import { click, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
+import { BUSINESS, business, click, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
 import TerminateDialog from './TerminateDialog.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; readonly?: boolean; disabled?: boolean; color?: string; errorText?: string };
@@ -23,6 +24,10 @@ async function setup(locale: 'en' | 'es' = 'en') {
   const confirm = () => m.inDoc('staff-member-terminate-submit') as Control;
   return { ...m, date, reason, confirm };
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('TerminateDialog (STAFF-F06)', () => {
   it('names the person and asks for the last day and the reason, both optional', async () => {
@@ -61,8 +66,36 @@ describe('TerminateDialog (STAFF-F06)', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).not.toEqual([false]);
   });
 
+  it('offers no last day after today on the business\'s clock, and says the termination is at once (hub#4406)', async () => {
+    // 22:30 UTC on the 18th is already the 19th in Madrid, and still the 18th in Mexico City.
+    vi.useFakeTimers({ now: new Date('2026-08-18T22:30:00Z'), toFake: ['Date'] });
+    const s = await setup();
+    const max = () => s.wrapper.findComponent(DateField).props('max');
+    await s.live();
+    await s.result(BUSINESS, business());
+    expect(max()).toBe('2026-08-19');
+    await s.result(BUSINESS, business({ timezone: 'America/Mexico_City' }));
+    expect(max()).toBe('2026-08-18');
+    expect(s.inDoc('staff-member-terminate-message')?.textContent?.trim()).toBe(
+      'Terminate Ana López? They leave the team at once: their record is closed and their future schedules and absences stop counting.',
+    );
+  });
+
+  it('a later last day refused by the server is told under the field', async () => {
+    const message = 'The last day cannot be later than today: terminating takes the person out of the team at once, so do it on their last day.';
+    const s = await setup();
+    s.answer(409, { error: { code: 'staff.termination_date_in_future', message, fields: { termination_date: message } } });
+    await pick(s.date(), '2026-10-31');
+    await click(s.confirm());
+    expect(s.date().errorText).toBe(message);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).not.toEqual([false]);
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup('es');
+    expect(s.inDoc('staff-member-terminate-message')?.textContent?.trim()).toBe(
+      '¿Dar de baja a Ana López? Sale del equipo en el acto: su ficha se cierra y sus horarios y ausencias futuras dejan de contar.',
+    );
     expect(s.inDoc('staff-member-terminate')?.getAttribute('aria-label')).toBe('Dar de baja');
     expect([s.date().label, s.reason().label, s.confirm().textContent?.trim()]).toEqual([
       'Último día (hoy si se deja vacío)',

@@ -2,13 +2,15 @@
 // STAFF-F06 «Dar de baja a un profesional»: the old confirmation with its two inputs — «Last day
 // (today if empty)» and «Reason (optional)» — as a consequential dialog (alertdialog, red action). It
 // sends `staff.member.terminate`; the day only when given (the server takes today in the business's
-// calendar). The termination is final; the person disappears from the list through the stream.
+// calendar). The termination is final and at once, so the calendar ends today on the business's clock;
+// the person disappears from the list through the stream.
 import { DateField, FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonTextarea } from '@ionic/vue';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 import type { MemberOut, TerminateIn } from '../operations/members';
 
@@ -24,6 +26,8 @@ const canDismiss = useUnsavedFormOnOpen('staff-member-terminate', () => ({ lastD
 const lastDay = ref('');
 const reason = ref('');
 const { run, error, pending } = useCommand('staff.member.terminate');
+const zone = useBusinessZone();
+const today = computed(() => todayIn(zone.value));
 
 watch(open, (isOpen) => {
   if (!isOpen) return;
@@ -78,6 +82,7 @@ async function terminate(): Promise<void> {
           v-model="lastDay"
           testid="staff-member-terminate-termination_date"
           name="termination_date"
+          :max="today"
           :label="$t('staff.members.terminate.date')"
           :error-text="fieldErrors.termination_date"
         />

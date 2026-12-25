@@ -161,7 +161,7 @@ describe('createIdleLock', () => {
 
   it('locks once after the minutes without a touch, a key or the wheel', () => {
     const onIdle = vi.fn();
-    const stop = createIdleLock(5, onIdle, window);
+    const stop = createIdleLock(5, onIdle, { target: window, shared: memoryStorage() });
     vi.advanceTimersByTime(5 * 60_000 - 1);
     expect(onIdle).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
@@ -173,7 +173,7 @@ describe('createIdleLock', () => {
 
   it.each(['pointerdown', 'keydown', 'wheel', 'touchstart'])('a %s starts the minutes again', (type) => {
     const onIdle = vi.fn();
-    const stop = createIdleLock(1, onIdle, window);
+    const stop = createIdleLock(1, onIdle, { target: window, shared: memoryStorage() });
     vi.advanceTimersByTime(50_000);
     window.dispatchEvent(new Event(type));
     vi.advanceTimersByTime(50_000);
@@ -185,9 +185,61 @@ describe('createIdleLock', () => {
 
   it('stopped, it never locks', () => {
     const onIdle = vi.fn();
-    createIdleLock(1, onIdle, window)();
+    createIdleLock(1, onIdle, { target: window, shared: memoryStorage() })();
     vi.advanceTimersByTime(10 * 60_000);
     expect(onIdle).not.toHaveBeenCalled();
+  });
+
+  it('a tab nobody touches stays open while another tab of the browser is in use, and both lock once none is', () => {
+    const shared = memoryStorage();
+    const [inUse, untouched] = [new EventTarget(), new EventTarget()];
+    const [onInUseIdle, onUntouchedIdle] = [vi.fn(), vi.fn()];
+    const stops = [createIdleLock(1, onInUseIdle, { target: inUse, shared }), createIdleLock(1, onUntouchedIdle, { target: untouched, shared })];
+    vi.advanceTimersByTime(50_000);
+    inUse.dispatchEvent(new Event('keydown'));
+    vi.advanceTimersByTime(59_999);
+    expect(onUntouchedIdle).not.toHaveBeenCalled();
+    expect(onInUseIdle).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onUntouchedIdle).toHaveBeenCalledOnce();
+    expect(onInUseIdle).toHaveBeenCalledOnce();
+    for (const stop of stops) stop();
+  });
+
+  it('opening another tab of the browser counts as using it', () => {
+    const shared = memoryStorage();
+    const [onFirstIdle, onOpenedIdle] = [vi.fn(), vi.fn()];
+    const first = createIdleLock(1, onFirstIdle, { target: new EventTarget(), shared });
+    vi.advanceTimersByTime(50_000);
+    const opened = createIdleLock(1, onOpenedIdle, { target: new EventTarget(), shared });
+    vi.advanceTimersByTime(59_999);
+    expect(onFirstIdle).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onFirstIdle).toHaveBeenCalledOnce();
+    expect(onOpenedIdle).toHaveBeenCalledOnce();
+    first();
+    opened();
+  });
+
+  it('in a browser that keeps nothing, each tab counts its own minutes', () => {
+    const refusing = Object.assign(memoryStorage(), {
+      getItem: () => {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+      setItem: () => {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    });
+    const target = new EventTarget();
+    const onIdle = vi.fn();
+    const stop = createIdleLock(1, onIdle, { target, shared: refusing });
+    vi.advanceTimersByTime(50_000);
+    target.dispatchEvent(new Event('pointerdown'));
+    vi.advanceTimersByTime(59_999);
+    expect(onIdle).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onIdle).toHaveBeenCalledOnce();
+    stop();
   });
 });
 
@@ -234,8 +286,14 @@ describe('the «Now serving» note across the reload', () => {
 });
 
 describe('startWayIn — what the shell does with the session’s way in, once mounted', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('localStorage', memoryStorage());
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   /** The tab's live stream, with `answer` sending what `base.session.idle` re-runs to. */
   function liveStream() {
@@ -255,7 +313,7 @@ describe('startWayIn — what the shell does with the session’s way in, once m
       reset: vi.fn(),
       label: () => 'Bea',
       storage,
-      target: window,
+      target: window as EventTarget,
       stream: liveStream(),
     };
   }
@@ -320,6 +378,21 @@ describe('startWayIn — what the shell does with the session’s way in, once m
     vi.advanceTimersByTime(60_000);
     expect(d.logout).toHaveBeenCalledOnce();
     stop();
+  });
+
+  it('the idle lock counts the activity of the other tabs of the browser', () => {
+    const [inUse, untouched] = [deps(), deps()];
+    inUse.target = new EventTarget();
+    untouched.target = new EventTarget();
+    const page = () => withHome({ access: { ...ACCOUNT, credential: 'pin', idle_minutes: 5 }, preferences: NONE });
+    const stops = [startWayIn(page(), inUse), startWayIn(page(), untouched)];
+    vi.advanceTimersByTime(4 * 60_000);
+    inUse.target.dispatchEvent(new Event('pointerdown'));
+    vi.advanceTimersByTime(60_000);
+    expect(untouched.logout).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(4 * 60_000);
+    expect(untouched.logout).toHaveBeenCalledOnce();
+    for (const stop of stops) stop();
   });
 
   it('a live read that fails keeps the minutes the till had', () => {
