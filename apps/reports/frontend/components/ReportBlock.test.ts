@@ -178,6 +178,20 @@ describe('ReportBlock', () => {
     }
   });
 
+  // The field comes out at the foot of the block, under its chart and its table: focused, the browser brings it into view.
+  it('«Ask for a change» puts the cursor in its field, each time it is asked', async () => {
+    const m = await setup();
+    const setFocus = vi.spyOn(customElements.get('ion-input')!.prototype as HTMLIonInputElement, 'setFocus').mockResolvedValue();
+    for (const times of [1, 2]) {
+      await m.wrapper.get('[data-testid="block-b1-menu"]').trigger('click');
+      await m.wrapper.get('[data-testid="block-b1-edit"]').trigger('click');
+      await flush();
+      expect(setFocus).toHaveBeenCalledTimes(times);
+      expect(setFocus.mock.contexts.at(-1)).toBe(m.find('block-b1-change-input').element);
+    }
+    setFocus.mockRestore();
+  });
+
   it('downloads CSV for a table block with its id through a GET', async () => {
     const table = { ...block(), result: { ...block().result!, outputs: [{ type: 'table' as const, columns: ['Day'], rows: [['Mon']] }] } };
     const file = { filename: 'block.csv', content_type: 'text/csv', content_base64: btoa('Day\nMon') };
