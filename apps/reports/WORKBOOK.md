@@ -650,7 +650,9 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   del asistente pudiera contestarla, y que nunca enseñe, cite ni describa código, lenguajes, librerías ni cómo se
   calcula por dentro, aunque se lo pidan. Para un cambio, la pantalla añade a su descripción qué bloque se cambia y
   manda su `block_id`: el código lo pone el servidor. `cannot_answer` es para lo que ningún dato
-  contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Una petición nueva que el modelo contesta solo con
+  contesta: la pantalla lo dice y ofrece las sugeridas, sin bloque. Antes de llamarla, el asistente busca la fuente
+  más cercana a lo pedido y pide el bloque con ella: lo que tarda la cocina en sacar las comandas sale de sus horas
+  (`kitchen.ticket.list`) o de su historial (`kitchen.log.list`). Una petición nueva que el modelo contesta solo con
   palabras no deja bloque: la pantalla lo dice igual, con las sugeridas y **Reintentar**. Así la escritura no pide tarjeta ni el
   turno retiene el negocio mientras se calcula. Calcular otra vez, cambiar el tipo, exportar y el panel de Inicio no llaman al modelo.
 - En el catálogo del asistente de siempre solo está `reports.report.list`, con sus `asks` (Informes está en

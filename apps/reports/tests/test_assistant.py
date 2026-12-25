@@ -158,8 +158,8 @@ def test_the_kitchen_tickets_and_history_are_told_as_the_source_of_how_long_the_
         "out, by day, hour or type."
     ) in told["kitchen.ticket.list"]
     assert (
-        "Each step has its moment and its ticket, and a dish's its name and station: from a ticket's received to its "
-        "dishes' dish ready is how long each dish or station takes."
+        "Each step has its ticket, and a dish's its name and station: from a ticket's received to its dishes' dish "
+        "ready is how long each dish or station takes."
     ) in told["kitchen.log.list"]
 
 
