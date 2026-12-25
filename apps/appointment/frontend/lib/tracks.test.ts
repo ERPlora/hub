@@ -32,6 +32,10 @@ describe('sideBySide', () => {
     expect(laidOut(['a', 600, 660], ['b', 630, 720], ['c', 690, 750])).toEqual({ a: LEFT_HALF, b: RIGHT_HALF, c: LEFT_HALF });
   });
 
+  it('lets what starts as another ends take its track while a third still goes on', () => {
+    expect(laidOut(['a', 600, 660], ['b', 630, 720], ['c', 660, 750])).toEqual({ a: LEFT_HALF, b: RIGHT_HALF, c: LEFT_HALF });
+  });
+
   it('places by start, then by id, whatever the order it is given in', () => {
     const across = laidOut(['late', 700, 760], ['y', 600, 760], ['x', 600, 760]);
     expect(across.x?.left).toBe(0);
