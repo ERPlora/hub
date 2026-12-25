@@ -9,6 +9,7 @@ import { capture } from './captures';
 import { pickDay } from './date-time-fields';
 import { api } from './hub-api';
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
+import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { stamp } from './sale-helpers';
@@ -36,6 +37,7 @@ test.beforeAll(async ({ browser }) => {
   snapshotSeries();
   await ensureIssuer(context);
   await waitingRecord(context);
+  await saveSessionForTheSweep(context);
   await context.close();
 });
 
