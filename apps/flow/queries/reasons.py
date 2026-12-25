@@ -44,6 +44,10 @@ HTTP_TIMEOUT = ngettext_lazy(
     "seconds",
 )
 HTTP_INVALID = _("The address of this step is not a plain https address, so it was not called.")
+HTTP_HEADER = _(
+    "The header “%(header)s” has something that cannot be sent (an accent, a line break, or a space at its start or its "
+    "end), so the call was not made."
+)
 SECRET_GONE = _(
     "The secret “%(name)s” no longer exists, so the call was not made. Save it again in this step."
 )
@@ -107,6 +111,7 @@ REASONS = {
     "flow.http_failed": HTTP_FAILED,
     "flow.http_timeout": HTTP_TIMEOUT,
     "flow.http_url_invalid": HTTP_INVALID,
+    "flow.http_header_invalid": HTTP_HEADER,
     "flow.secret_not_found": SECRET_GONE,
     "flow.secret_unreadable": SECRET_UNREADABLE,
     "flow.secrets_key_missing": SECRETS_KEY_GONE,

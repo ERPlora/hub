@@ -144,16 +144,22 @@ def _try_call(walk: _Walk, step: Any) -> dict:
 
 
 def _tried_ask(walk: _Walk, step: Any) -> dict:
-    """The question «Ask someone first» would ask, its texts as the person will read them; nothing is asked."""
-    texts = {"title": document.fill(step.title, walk.values, walk.say), "details": document.fill(step.details, walk.values, walk.say)}
-    return {"outcome": "would_ask", "params": texts | {"role": step.role, "hours": step.hours}}
+    """The question «Ask someone first» would ask, its texts as the person will read them, and which of them miss a
+    datum or read a step not known here, those never cut short; nothing is asked."""
+    texts = {"title": step.title, "details": step.details}
+    said, empty, unknown = map_params(texts, walk.values, walk.unknown, say=walk.say, person=texts)
+    return {"outcome": "would_ask", "params": said | {"role": step.role, "hours": step.hours}, "empty": empty, "unknown": unknown}
 
 
 def _tried_assistant(walk: _Walk, step: Any) -> dict:
-    """What «Ask the assistant» would ask it, and the data it fixes; nothing is asked."""
-    asked = {"prompt": document.fill(step.prompt, walk.values), "tools": list(step.tools), "mode": step.mode}
+    """What «Ask the assistant» would ask it, and the data it fixes; nothing is asked. A prompt that reads a step not
+    known here cannot be told."""
+    prompt, empty, unknown = map_params({"prompt": step.prompt}, walk.values, walk.unknown)
     pinned = _tried_pinned(walk.ctx, step, walk.values, walk.unknown)
-    return {"outcome": "would_ask_assistant", "params": asked, "pinned": pinned}
+    if unknown:
+        return {"outcome": "cannot_tell", "unknown": unknown, "pinned": pinned}
+    asked = prompt | {"tools": list(step.tools), "mode": step.mode}
+    return {"outcome": "would_ask_assistant", "params": asked, "empty": empty, "pinned": pinned}
 
 
 #: The steps whose answer is not known here — a call, a question, the assistant —: a step after them that reads it

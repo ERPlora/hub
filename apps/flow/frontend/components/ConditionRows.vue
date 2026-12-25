@@ -2,8 +2,8 @@
 // The comparisons of «Only continue if…» and of the trigger's «Only when…» (WORKBOOK FLOW-F10, F11): one
 // row per comparison — Data, Is, Value — and every one must hold. The data are chosen from what the
 // automation has (`choices`), never typed; «present» asks yes or no; «one of» takes values separated
-// by commas (or semicolons, «2,5; 3»); a number, with a comma or a point, or a yes/no typed is sent as one. A row without its data does not count yet. The
-// value may also be another datum («the total is what the event brought»), picked with the
+// by commas (or semicolons, «2,5; 3»); a number, with a comma or a point, or a yes/no typed is sent as one. A row without its data is refused on
+// saving, and says so there. The value may also be another datum («the total is what the event brought»), picked with the
 // editor's picker and shown as a pill in words. What a step leaves as yes or no («Failed», «Skipped»,
 // «Approved», «Expired», «Found»; FLOW-F25, F28) and a datum of the event that is a yes or a no (its value, or a real
 // event's example, says so) are compared with Yes / No chosen: a «yes» typed is text. A datum of the event whose app lists
@@ -24,14 +24,18 @@ import { listedValues, pathLabel } from '../lib/phrasing';
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
 import InsertButton from './InsertButton.vue';
+import NoDataNote from './NoDataNote.vue';
 
 const props = defineProps<{
   modelValue: Condition | undefined;
   choices: readonly DataChoice[];
   steps: readonly Step[];
   catalog: CatalogOut | null;
+  /** Why the last save refused the condition: said at the rows without their datum, or under them all when every row has
+   *  one or there is none to choose (a disabled field fades its text). */
+  error?: string;
   /** Prefix of the hooks: `<testid>-row-<n>`, `-path-<n>`, `-op-<n>`, `-value-<n>`, `-pill-<n>`, `-unpill-<n>`,
-   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`. */
+   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`, `-reason`, and those of `NoDataNote`. */
   testid: string;
   /** The data an app puts a condition on (FLOW-F36): their rows keep their datum and never come off; the value changes. */
   lockedBy?: { app: string; paths: readonly string[] } | null;
@@ -75,9 +79,9 @@ function asksYesNo(row: ConditionRow): boolean {
   return row.op === 'exists' || ((row.op === 'eq' || row.op === 'neq') && (isYesNo(row.path) || typeof row.value === 'boolean'));
 }
 
-/** The values row `row` is chosen from when its event lists them, with the one it already has if it is not among them. */
+/** The values row `row` is chosen from when its datum takes those of a list, with the one it already has if it is not among them. */
 const listed = (row: ConditionRow): readonly EventChoiceOut[] | undefined =>
-  listedValues(row, { catalog: props.catalog, event: event.value, p: phrasing.value });
+  listedValues(row, { steps: props.steps, catalog: props.catalog, event: event.value, p: phrasing.value });
 
 /** A new datum for row `index`: one of yes or no starts at Yes; another datum drops a Yes / No. */
 function setPath(index: number, path: string): void {
@@ -139,7 +143,7 @@ async function insert(index: number): Promise<void> {
 }
 
 function add(): void {
-  rows.value = withRow(rows.value, { path: '', op: 'eq', value: '' });
+  send(withRow(rows.value, { path: '', op: 'eq', value: '' }));
 }
 
 function remove(index: number): void {
@@ -152,6 +156,11 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 
 <template>
   <div class="flow-conditions">
+    <NoDataNote
+      v-if="rows.length"
+      :choices="choices"
+      :testid="testid"
+    />
     <div
       v-for="(row, index) in rows"
       :key="index"
@@ -167,7 +176,9 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         mode="md"
         interface="popover"
         :interface-options="WRAPPED_LIST"
-        :disabled="locked(row)"
+        :disabled="locked(row) || !paths.length"
+        :error-text="row.path || !paths.length ? undefined : error"
+        :class="{ 'ion-invalid ion-touched': !row.path && !!error }"
         @ion-change="setPath(index, String($event.detail.value))"
       >
         <IonSelectOption
@@ -295,6 +306,11 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         />
       </IonButton>
     </div>
+    <span
+      v-if="error && (!paths.length || rows.every((row) => row.path))"
+      class="flow-conditions__reason"
+      :data-testid="`${testid}-reason`"
+    >{{ error }}</span>
     <IonButton
       size="small"
       fill="outline"
@@ -375,6 +391,10 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 .flow-conditions__hint {
   font-size: 0.78rem;
   color: var(--ep-text-muted);
+}
+.flow-conditions__reason {
+  font-size: 0.82rem;
+  color: var(--ion-color-danger);
 }
 </style>
 

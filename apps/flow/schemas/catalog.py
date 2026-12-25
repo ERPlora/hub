@@ -51,6 +51,13 @@ class CatalogEventOut(Schema):
     )
 
 
+class ItemOut(Schema):
+    type: str
+    choices: list[str]
+    words: str | None = Field(None, description="Each value is a record: the datum that says it in words (`service`).")
+    by_id: str | None = Field(None, description="Of that record, the datum that takes it by its id (`service_id`).")
+
+
 class FieldOut(Schema):
     name: str
     type: str
@@ -61,6 +68,10 @@ class FieldOut(Schema):
         None,
         description="The datum that takes by its id the record this one says in words: the action takes it either way, "
         "never both (`assigned_to_id` for `assignee`, `id` for `task`).",
+    )
+    item: ItemOut | None = Field(
+        None,
+        description="Of an `array`, what each of its values is: it always takes a list, also for one value.",
     )
 
 
@@ -75,6 +86,11 @@ class CatalogActionOut(Schema):
         description="What a step of it leaves for the later ones, by its path below the step (`steps.<id>.<path>`): "
         "its fields, each object among them followed by what it holds (`item`, `item.unit_price`), never what is inside "
         "a list; and a read's `found` and `count`."
+    )
+    output_choices: dict[str, list[EventChoiceOut]] = Field(
+        default_factory=dict,
+        description="The `outputs` that only take the values of a list, by name (`priority`), each value as it is "
+        "compared (`high`) with its words.",
     )
     #: Whether «Ask the assistant» may use it (its ``ai=`` offers it to the assistant).
     assistant: bool = False

@@ -19,6 +19,7 @@ const CANCEL = 'appointment.appointment.cancel';
 
 interface Datum {
   name: string;
+  type: string;
   required: boolean;
   by_id?: string | null;
 }

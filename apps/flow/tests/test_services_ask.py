@@ -9,6 +9,7 @@ real ones of Tasks.
 """
 
 import datetime as dt
+import json
 from zoneinfo import ZoneInfo
 
 import pydantic
@@ -326,20 +327,35 @@ def test_the_sweep_runs_every_minute_as_the_platform_only():
         run("flow.question.expire_due", {}, ctx_for())
 
 
+def _tried(*steps):
+    return run("flow.flow.test", {"document": json.dumps({"trigger": {"kind": "manual"}, "steps": steps})}).steps
+
+
 def test_try_it_says_what_it_would_ask_and_that_the_answer_is_not_known_yet():
-    steps = [
+    first, second = _tried(
         ask(details="for {{input.name}}"),
         {"id": "s2", "kind": "condition", "when": {"steps.s1.approved": {"eq": True}}},
-    ]
-    tried = run(
-        "flow.flow.test",
-        {"document": '{"trigger": {"kind": "manual"}, "steps": ' + __import__("json").dumps(steps) + "}"},
     )
-    first, second = tried.steps
-    assert (first.outcome, first.params) == (
+    assert (first.outcome, first.params, first.empty, first.unknown) == (
         "would_ask",
         {"title": "Refund  to ?", "details": "for ", "role": "", "hours": 72},
+        ["title", "details"],
+        [],
     )
     assert second.outcome == "cannot_tell"
     assert not Question.objects.exists()
 
+
+@pytest.mark.parametrize(
+    ("texts", "unknown", "said"),
+    [
+        ({"title": "Greet {{steps.s0.name}}?", "details": "Today"}, ["title"], {"details": "Today"}),
+        ({"title": "Greet them?", "details": "steps.s0.name"}, ["details"], {"title": "Greet them?"}),
+        ({"title": "{{steps.s0.name}}?", "details": "{{steps.s0.phone}}"}, ["title", "details"], {}),
+    ],
+)
+def test_try_it_names_the_text_of_a_question_that_reads_a_step_that_has_not_run_and_never_cuts_it(texts, unknown, said):
+    look_up = {"id": "s0", "kind": "query", "operation": "customer.customer.list", "params": {}, "result": "first"}
+    question = _tried(look_up, ask(**texts))[1]
+    assert (question.outcome, question.unknown, question.empty) == ("would_ask", unknown, [])
+    assert question.params == said | {"role": "", "hours": 72}

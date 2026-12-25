@@ -11,6 +11,7 @@ import { computed } from 'vue';
 import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
 import type { DataChoice } from '../lib/document';
+import { instantOf, localOf } from '../lib/moments';
 import { describeTrigger, eventLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Condition, Step, Trigger } from '../operations/document';
@@ -89,16 +90,11 @@ function setSchedule(change: { every?: 'day' | 'week' | 'month'; weekday?: numbe
 /** The ISO instant as its day and time fields hold it (the device's local time). */
 const atLocal = computed(() => {
   const value = trigger.value;
-  if (value.kind !== 'at' || !value.at) return '';
-  const date = new Date(value.at);
-  if (Number.isNaN(date.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return value.kind === 'at' ? localOf(value.at) : '';
 });
 
 function setAt(raw: string): void {
-  const date = raw ? new Date(raw) : null;
-  emit('update:modelValue', { kind: 'at', at: date && !Number.isNaN(date.getTime()) ? date.toISOString() : '' });
+  emit('update:modelValue', { kind: 'at', at: instantOf(raw) });
 }
 
 /** The data its app puts a condition on, while it starts on the recipe's event (started otherwise, none). */
@@ -109,7 +105,7 @@ const lockedBy = computed(() => {
   return { app: fixed.app_name, paths: fixed.filter };
 });
 
-const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['trigger.time'] ?? props.errors['trigger.filter'] ?? props.errors.trigger ?? '');
+const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['trigger.time'] ?? props.errors.trigger ?? '');
 </script>
 
 <template>
@@ -175,6 +171,7 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
               :steps="steps"
               :catalog="catalog"
               :locked-by="lockedBy"
+              :error="errors['trigger.filter']"
               @update:model-value="setFilter"
             />
           </div>

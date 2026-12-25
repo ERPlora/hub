@@ -7,11 +7,11 @@
 import { formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
 
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
-import type { Step, Trigger } from '../operations/document';
+import type { Condition, Step, Trigger } from '../operations/document';
 import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
 import type { LogEntry } from '../operations/runs';
-import { callOrigin, delayParts, type DelayUnit, valueToParts } from './document';
+import { callOrigin, conditionRows, delayParts, type DelayUnit, valueToParts } from './document';
 import { figureText, joined } from './figures';
 import { isPath } from './paths';
 
@@ -100,21 +100,28 @@ export interface FlowWords {
   event?: string;
 }
 
-/** The values the datum `path` takes when the app of the automation's event lists them (`input.direction`,
- *  `input.source.type`), each with its words; `undefined` for any other datum. */
-export function eventChoices(path: string, w: Pick<FlowWords, 'catalog' | 'event'>): readonly EventChoiceOut[] | undefined {
-  if (!path.startsWith('input.') || !w.event) return undefined;
-  const listed = w.catalog?.events.find((event) => event.name === w.event)?.choices?.[path.slice('input.'.length)];
+/** The values the datum `path` takes when they are a list, each with its words: those the event's app lists for what it
+ *  brings (`input.direction`, `input.source.type`) and those of what a step leaves (`steps.s1.priority`); `undefined`
+ *  for any other datum. */
+export function datumChoices(path: string, w: Pick<FlowWords, 'catalog' | 'event' | 'steps'>): readonly EventChoiceOut[] | undefined {
+  const [root, id, ...datum] = path.split('.');
+  let listed: readonly EventChoiceOut[] | undefined;
+  if (root === 'input') listed = w.catalog?.events.find((event) => event.name === w.event)?.choices?.[path.slice('input.'.length)];
+  if (root === 'steps') {
+    const step = w.steps.find((one) => one.id === id);
+    const operation = step && 'operation' in step ? step.operation : undefined;
+    listed = w.catalog?.actions.find((action) => action.name === operation)?.output_choices?.[datum.join('.')];
+  }
   return listed?.length ? listed : undefined;
 }
 
 /** The comparisons whose value is one of the list of its datum: equal, not equal or one of them. */
 const FROM_A_LIST: ReadonlySet<string> = new Set(['eq', 'neq', 'in']);
 
-/** What the value of a comparison is chosen from when its event lists the datum: the list and, after it, each value it
+/** What the value of a comparison is chosen from when its datum takes those of a list: the list and, after it, each value it
  *  already has that is not there (typed before its app listed them), kept and marked; `undefined` when it is typed. */
-export function listedValues({ path, op, value }: Pick<ClauseOut, 'path' | 'op' | 'value'>, w: Pick<FlowWords, 'catalog' | 'event' | 'p'>): readonly EventChoiceOut[] | undefined {
-  const listed = FROM_A_LIST.has(op) ? eventChoices(path, w) : undefined;
+export function listedValues({ path, op, value }: Pick<ClauseOut, 'path' | 'op' | 'value'>, w: FlowWords): readonly EventChoiceOut[] | undefined {
+  const listed = FROM_A_LIST.has(op) ? datumChoices(path, w) : undefined;
   const kept = (one: unknown): one is string | number => (typeof one === 'string' && one !== '' && !isPath(one)) || typeof one === 'number';
   const off = [value].flat().filter(kept).filter((one) => !listed?.some((choice) => choice.value === one));
   return listed && [...listed, ...off.map((one) => ({ value: one, label: w.p.t('flow.steps.notInList', { value: one }) }))];
@@ -206,13 +213,21 @@ export function describeClause(clause: Pick<ClauseOut, 'path' | 'op' | 'value'>,
   const what = pathLabel(clause.path, w);
   const op = p.t(`flow.steps.operators.${clause.op}`);
   if (clause.op === 'exists') return `${what} ${op}: ${valueText(clause.value, p)}`;
-  // Another datum is named in words, never by its path; a value its event lists, by its words, and one off that list, said so.
-  const listed = listedValues(clause, w) ?? eventChoices(clause.path, w);
+  // Another datum is named in words, never by its path; a value of its list, by its words, and one off that list, said so.
+  const listed = listedValues(clause, w) ?? datumChoices(clause.path, w);
   const named = (value: unknown): unknown => (isPath(value) ? pathLabel(String(value), w) : (listed?.find((choice) => choice.value === value)?.label ?? value));
   const value = Array.isArray(clause.value) ? clause.value.map(named) : named(clause.value);
   // «Contains» looks for the text as it is written.
   const literal = clause.op === 'contains' && (typeof value === 'number' || (typeof value === 'string' && value !== ''));
   return `${what} ${op} ${literal ? String(value) : valueText(value, p)}`;
+}
+
+/** Every comparison of a condition, «Total greater than 10000; Customer present: yes»; one still without its datum is not said. */
+export function describeCondition(condition: Condition | undefined, w: FlowWords): string {
+  return conditionRows(condition)
+    .filter((row) => row.path)
+    .map((row) => describeClause(row, w))
+    .join('; ');
 }
 
 /** A step's own text (a question, what it asks the assistant) with each datum inserted in it named by its words, in
@@ -229,10 +244,7 @@ export function describeStep(step: Step, w: FlowWords): string {
   const { catalog, p } = w;
   if (step.kind === 'delay') return describeDelay(step.seconds, p);
   if (step.kind === 'condition') {
-    const clauses = Object.entries(step.when ?? {}).flatMap(([path, comparisons]) =>
-      Object.entries(comparisons ?? {}).map(([op, value]) => describeClause({ path, op: op as ClauseOut['op'], value }, w)),
-    );
-    return clauses.length ? clauses.join('; ') : p.t('flow.steps.describe.noCondition');
+    return describeCondition(step.when, w) || p.t('flow.steps.describe.noCondition');
   }
   if (step.kind === 'http') {
     const host = callHost(step.url);
