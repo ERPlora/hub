@@ -1,17 +1,16 @@
 <script setup lang="ts">
-// The receipt settings (PRINTING-F06): «Print receipt on checkout», «Open drawer on checkout»,
-// «Print the logo» (PRINTING-F24), «Devices without their own printer can print the bill and the
-// receipt» (PRINTING-F26) and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
-// active one of this role» or one of its active printers; the one saved and switched off since stays offered and
-// named, «(inactive)», and says that meanwhile the paper comes out of the first active one. The note that the receipt's header and footer
-// are the till's, with «Open the receipt settings» while Sales is on. The values are the business's, live
-// (the factory ones until saved). The form is every settings page's (`useSettingsForm` and
-// `SettingsFormFooter`, hub#867 and hub#897): a change saved elsewhere repaints every field the person has
-// not touched, «Save settings» sends only what was touched and changed (a role back to automatic is
-// `null`) and says «Settings saved.», and a refusal says itself as a FormModal does — under the role it
-// names, the notice gone as soon as something changes and the role's message as soon as that role does,
-// both back with the next refusal (hub#871). A read that fails shows no values at all. Whoever may not
-// change them sees them blocked, with the reason, and no «Save settings».
+// The receipt settings (PRINTING-F06): «Print receipt on checkout», «Open drawer on checkout», «Print the logo»
+// (PRINTING-F24), «Devices without their own printer can print the bill and the receipt» (PRINTING-F26) and «Receipt
+// copies» (1 to 3); then «Printer of each role»: per role, «The first active one of this role» or one of its active
+// printers; the one saved and switched off since stays offered and named, «(inactive)», and says that meanwhile the
+// paper comes out of the first active one. The note that the receipt's header and footer are the till's, with «Open
+// the receipt settings» while Sales is on. The values are the business's, live (the factory ones until saved). The
+// form is every settings page's (`useSettingsForm` and `SettingsFormFooter`, hub#867 and hub#897): a change saved
+// elsewhere repaints every field the person has not touched, «Save settings» sends only what was touched and changed
+// (a role back to automatic is `null`) and says «Settings saved.», and a refusal says itself as a FormModal does —
+// under the role it names, the notice gone as soon as something changes and the role's message as soon as that role
+// does, both back with the next refusal (hub#871). A read that fails shows no values at all. Whoever may not change
+// them sees them blocked, with the reason, and no «Save settings».
 import { InlineFeedback, SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
