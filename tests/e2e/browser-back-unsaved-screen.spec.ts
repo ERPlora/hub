@@ -5,7 +5,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { captureStill, openPanel, panel } from './assistant-panel';
-import { BEFORE, browserBack, firstPage, ownerSignedInForTheFile } from './browser-back-helpers';
+import { BEFORE, browserBack, firstPage, onComputerAndPhone, ownerSignedInForTheFile } from './browser-back-helpers';
 import { cleanUp, createCard, e2eName } from './customer-helpers';
 import { presentedDialog } from './inventory-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
@@ -68,58 +68,54 @@ async function writeSheet(page: Page, list: string, add: string): Promise<Unsave
   return { field, address: `${A}${list}/new` };
 }
 
-for (const size of [DESK, PHONE]) {
-  test.describe(`${size.width}x${size.height}`, () => {
-    test.use({ viewport: size, hasTouch: size === PHONE });
-
-    for (const { flow, list, add } of [
-      { flow: 'INVOICE-F36', list: '/invoice/quotes', add: 'quote-list-add' },
-      { flow: 'INVOICE-F03', list: '/invoice/invoices', add: 'invoice-list-add' },
-    ]) {
-      test(`${flow}: over ${list}, Back on the sheet asks every time and what was written stays`, async ({ page }) => {
-        await login(page, A);
-        const sheet = await writeSheet(page, list, add);
-        await backAlwaysAsks(page, sheet);
-        await discardGoesToTheList(page, `${A}${list}`, SHEET_ROW);
-      });
-    }
-
-    test('CUSTOMER-F04: over Customers, Back on a card being edited asks every time', async ({ page, context }) => {
+onComputerAndPhone(DESK, PHONE, () => {
+  for (const { flow, list, add } of [
+    { flow: 'INVOICE-F36', list: '/invoice/quotes', add: 'quote-list-add' },
+    { flow: 'INVOICE-F03', list: '/invoice/invoices', add: 'invoice-list-add' },
+  ]) {
+    test(`${flow}: over ${list}, Back on the sheet asks every time and what was written stays`, async ({ page }) => {
       await login(page, A);
-      const card = await createCard(context, { name: e2eName('Back edit') });
-      const list = `${A}/customer/customers`;
-      await firstPage(page, list);
-      await shown(page).getByText(card.name).first().click();
-      const address = `${A}/customer/customers/${card.id}`;
-      await expect(page).toHaveURL(address);
-      await shown(page).locator('[data-testid=customer-detail-edit]').click();
-      const field = shown(page).locator('[data-testid=customer-form-city] input');
-      await field.fill(TYPED);
-      await untilStill(page);
-
-      await backAlwaysAsks(page, { field, address });
-      await discardGoesToTheList(page, list, 'customer-form-city');
+      const sheet = await writeSheet(page, list, add);
+      await backAlwaysAsks(page, sheet);
+      await discardGoesToTheList(page, `${A}${list}`, SHEET_ROW);
     });
+  }
 
-    test('CUSTOMER-F01: a window with something typed over the first page asks every time', async ({ page }) => {
-      await login(page, A);
-      const list = `${A}/customer/customers`;
-      await firstPage(page, list);
-      const form = await presentedDialog(page, 'customer-create', () => shown(page).locator('[data-testid=customer-list-add]').click());
-      const address = page.url();
-      const field = form.locator('[data-testid=customer-form-name] input');
-      await field.fill(TYPED);
+  test('CUSTOMER-F04: over Customers, Back on a card being edited asks every time', async ({ page, context }) => {
+    await login(page, A);
+    const card = await createCard(context, { name: e2eName('Back edit') });
+    const list = `${A}/customer/customers`;
+    await firstPage(page, list);
+    await shown(page).getByText(card.name).first().click();
+    const address = `${A}/customer/customers/${card.id}`;
+    await expect(page).toHaveURL(address);
+    await shown(page).locator('[data-testid=customer-detail-edit]').click();
+    const field = shown(page).locator('[data-testid=customer-form-city] input');
+    await field.fill(TYPED);
+    await untilStill(page);
 
-      await backAlwaysAsks(page, { field, address });
-      await discardChanges(page, () => browserBack(page));
-      await expect(form).toBeHidden();
-      await expect(page).toHaveURL(list);
-      await untilStill(page);
-      await browserBack(page);
-      await expect(page).toHaveURL(BEFORE);
-    });
+    await backAlwaysAsks(page, { field, address });
+    await discardGoesToTheList(page, list, 'customer-form-city');
   });
-}
+
+  test('CUSTOMER-F01: a window with something typed over the first page asks every time', async ({ page }) => {
+    await login(page, A);
+    const list = `${A}/customer/customers`;
+    await firstPage(page, list);
+    const form = await presentedDialog(page, 'customer-create', () => shown(page).locator('[data-testid=customer-list-add]').click());
+    const address = page.url();
+    const field = form.locator('[data-testid=customer-form-name] input');
+    await field.fill(TYPED);
+
+    await backAlwaysAsks(page, { field, address });
+    await discardChanges(page, () => browserBack(page));
+    await expect(form).toBeHidden();
+    await expect(page).toHaveURL(list);
+    await untilStill(page);
+    await browserBack(page);
+    await expect(page).toHaveURL(BEFORE);
+  });
+});
 
 test('BASE-F92: on a phone, Back over a sheet not saved closes the assistant’s panel first and asks at the next press', async ({ page }) => {
   await page.setViewportSize(PHONE);

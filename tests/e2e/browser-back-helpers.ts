@@ -1,5 +1,5 @@
 // The browser's own Back (Chrome's on an Android tablet or a phone), in the browser, with no installed app (BASE-F05).
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -38,4 +38,14 @@ export function ownerSignedInForTheFile(): void {
     await saveSessionForTheSweep(page.context());
     await page.close();
   });
+}
+
+/** The same tests at a computer's size and at a phone's, which is touched. */
+export function onComputerAndPhone(computer: ViewportSize, phone: ViewportSize, define: () => void): void {
+  for (const size of [computer, phone]) {
+    test.describe(`${size.width}x${size.height}`, () => {
+      test.use({ viewport: size, hasTouch: size === phone });
+      define();
+    });
+  }
 }
