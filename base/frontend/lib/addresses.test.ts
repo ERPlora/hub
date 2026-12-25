@@ -41,18 +41,41 @@ describe('mailboxes', () => {
     ]);
   });
 
+  it('ends a named address at its closing bracket, as a one-line field leaves a list pasted one per line', () => {
+    expect(mailboxes('Lucía Ferrer <lucia@cliente.example> Nuño Peña <nuno@cliente.example> Pepe Gil <pepe@cliente.example>')).toEqual([
+      { address: 'lucia@cliente.example', name: 'Lucía Ferrer' },
+      { address: 'nuno@cliente.example', name: 'Nuño Peña' },
+      { address: 'pepe@cliente.example', name: 'Pepe Gil' },
+    ]);
+    expect(addressList('Ana <ana@x.example>Luis <luis@x.example>')).toEqual(['ana@x.example', 'luis@x.example']);
+  });
+
+  it('never leaves an address inside the name of another: it is a recipient of its own', () => {
+    expect(mailboxes('jorge@x.example ana@x.example Pepe Gil <pepe@x.example>')).toEqual([
+      { address: 'jorge@x.example', name: '' },
+      { address: 'ana@x.example', name: '' },
+      { address: 'pepe@x.example', name: 'Pepe Gil' },
+    ]);
+    expect(mailboxes("ana@x.example <ana@x.example>, 'luis@x.example' <luis@x.example>")).toEqual([
+      { address: 'ana@x.example', name: '' },
+      { address: 'luis@x.example', name: '' },
+    ]);
+    expect(mailboxes('"Ana @ Recepción" <ana@x.example>')).toEqual([{ address: 'ana@x.example', name: 'Ana @ Recepción' }]);
+  });
+
   it('keeps what is not an address as written, for the server to refuse', () => {
     expect(mailboxes('Ana <ana@@x.example>, <>')).toEqual([{ address: 'ana@@x.example', name: 'Ana' }]);
   });
 });
 
 describe('separated', () => {
-  it('says whether a comma or a semicolon outside a quoted name or the brackets ends an address', () => {
+  it('says whether a comma, a semicolon or a closing bracket outside a quoted name or the brackets ends an address', () => {
     expect(separated('ana@x.example,')).toBe(true);
     expect(separated('Ana <ana@x.example>;')).toBe(true);
     expect(separated('"Ferrer, Lu')).toBe(false);
     expect(separated('Ana <ana,x')).toBe(false);
     expect(separated('Ana López')).toBe(false);
+    expect(separated('Ana <ana@x.example> Luis <luis@x.example>')).toBe(true);
   });
 });
 
