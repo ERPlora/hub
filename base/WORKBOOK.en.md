@@ -1573,7 +1573,7 @@ be exported.
 Involved: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:647ecebf50de -->
+<!-- from WORKBOOK.md sha256:cc68880b3de0 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1595,7 +1595,8 @@ Steps:
      leave this screen: it goes on by itself.", and then "Emptying Inventory, Customers…". Meanwhile no other is
      offered: "A reset is under way: wait for it to finish.".
   6. "Business reset:" shows with one line per section ("Inventory — 85 rows removed") and "A full copy of the data from
-     before is kept in «Copies».", and the list is worked out again.
+     before is kept in «Copies».", and the list is worked out again. It shows only if the reset ends with the tab open:
+     once you open it again it is gone, and its copy stays, with its date, in "Copies of the data".
   7. Below, "Copies of the data": one row per copy, with why it was made ("Before a reset" or "When the business was
      deleted"), its date, its size and "Download". With none: "No copies yet: one is made before each reset.". A copy
      keeps all the business's data as it was for 90 days: you download it to keep it yourself and it cannot be loaded in
@@ -1605,7 +1606,8 @@ Out: a copy of all the business's data, kept for 90 days, and then what is ticke
 (`base.hub.data_reset`).
 If it fails: the reason shows in the dialog, which does not close: a name that is not the business's, "The
 name does not match.". If the copy cannot be made, nothing is emptied: "Nothing was emptied", with "The copy of the
-data could not be made, so nothing was emptied." and "Try again", with the same sections. If emptying is what fails,
+data could not be made, so nothing was emptied." and "Try again", with the same sections; it shows with the
+date and time of the attempt and stays until another reset is asked for. If emptying is what fails,
 the copy is kept: "The sections could not be emptied, so nothing was removed. The copy of the data from before is
 kept.". Who does not administer the business reads "Only an administrator can undo imports or reset the business.".
 An administrator undoes imports, but instead of "Reset the business" and "Copies of the data" reads "Only the
@@ -2108,7 +2110,7 @@ or ask an administrator."; it counts as a failed attempt. The PIN pad stays avai
 Involved: BASE-F55
 
 ### BASE-F57 Lose the session because it was opened on another device
-<!-- from WORKBOOK.md sha256:75decfbac378 -->
+<!-- from WORKBOOK.md sha256:44055b349a84 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2124,8 +2126,9 @@ Steps:
   3. "Cancel" closes nothing: the other device keeps its session and this screen stays on **Access**, from where
      one can enter again. The question waits 5 minutes; after that, **Access** says "There is no entry waiting here
      any more: enter again.".
-  4. "Enter here" enters where it was going, and at that moment the other device's session ends: what it has open
-     stops updating.
+  4. "Enter here" enters where it was going, with the role the person has in the business at that moment (if it was
+     changed while they waited, with the new one), and at that moment the other device's session ends: what it has
+     open stops updating.
   5. The other device's next screen is **Access**, which says at the top "Session opened on another device" — "Your
      plan covers one device at a time, so entering on another one closed the session on this one. Enter again to
      use it here, or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not
@@ -2134,16 +2137,17 @@ Steps:
      also on a tablet in landscape (in the app or in its browser), a laptop or a low phone.
   6. From there it can enter again (with the same question, and it closes the other one's) or go to erplora.com to
      extend the plan.
-In: the devices the plan covers, which erplora.com passes to the business; what each app says of a device
-(Printing: the active printers it prints on).
+In: the devices the plan covers and the business's people with their role, which erplora.com passes to the business;
+what each app says of a device (Printing: the active printers it prints on).
 Out: while it asks, nothing. On entering, the sessions of the devices left over, ended, and the reason kept on each
 one to tell it. If the one that loses its session is the one that prints, Printing says so in its list of devices and
 in the queue instead of "Device off" (PRINTING-F18, PRINTING-F01).
 If it fails: with no limit in the plan, or if entering leaves nobody out (entering again on the same device, or the
 others have no session), it enters without asking. If which device is left out cannot be read, the question says
 "Could not reach the business. Check the connection and try again." and still lets one enter or cancel. A person who
-meanwhile can no longer enter: "This account can no longer enter this business.". ERPlora's support's entry is no
-device of the business: it neither asks nor closes anything.
+meanwhile can no longer enter, because they were taken out of the business or their account was deactivated:
+"This account can no longer enter this business.". ERPlora's support's entry is no device of the business: it neither
+asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
