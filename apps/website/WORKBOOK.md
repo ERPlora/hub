@@ -285,8 +285,9 @@ Pasos:
 2. En **Qué mostrar**, elige **Productos** (los de Inventario a la venta: activos, no agotados y sin ocultar de la página
    web) o **Servicios** (los
    ofrecidos); solo salen los de las apps activas en el negocio.
-3. Si quieres, elige las **Categorías** (ninguna = **Todas las categorías**) y si se ven los precios con **Mostrar
-   precios**. Se guarda solo, como el resto del borrador.
+3. Si quieres, elige las **Categorías** (ninguna = **Todas las categorías**; una que se elimina deja de contar, y si no
+   queda ninguna salen todas) y si se ven los precios con **Mostrar precios**. Se guarda solo, como el resto del
+   borrador.
 Entra: la fuente, las categorías elegidas y si se ven los precios.
 Sale: en la vista previa y, al publicar, en la página: el catálogo agrupado por categoría en su orden (lo que no tiene
 categoría, al final), hasta 200 elementos, con píldoras para saltar de categoría si hay dos o más. Cada producto lleva

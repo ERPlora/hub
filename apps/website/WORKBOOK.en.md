@@ -277,7 +277,7 @@ anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
-<!-- from WORKBOOK.md sha256:29bf0b919f91 -->
+<!-- from WORKBOOK.md sha256:75afcbba28e9 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -286,8 +286,8 @@ Steps:
 2. In **What to show**, choose **Products** (Inventory's on sale: active, not sold out and not hidden from the
    website) or **Services** (those
    offered); only those of the apps on in the business are offered.
-3. If you want, choose the **Categories** (none = **All categories**) and whether prices show with **Show prices**.
-   It saves by itself, like the rest of the draft.
+3. If you want, choose the **Categories** (none = **All categories**; one that is deleted stops counting, and when none
+   is left they all show) and whether prices show with **Show prices**. It saves by itself, like the rest of the draft.
 In: the source, the chosen categories and whether prices show.
 Out: on the preview and, once published, on the page: the catalog grouped by category in their order (what has no
 category, last), up to 200 items, with pills to jump between categories when there are two or more. Each product
