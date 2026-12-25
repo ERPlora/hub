@@ -202,7 +202,8 @@ el total se toman como los declaró la factura.». Botones
 «Factura», «Fecha», «Huella», «Estado», «CSV» y «Consultado el»; vacía: «Sin datos de la AEAT. Pulsa
 «Consultar AEAT».». Bloque «Continuar cadena manualmente (migración)» con «Última huella (64 hex)», «Nº de
 factura» y «Fecha» y «Continuar desde esta huella». Las dos recuperaciones piden confirmación («Confirmar
-recuperación» / «Cancelar»). Al terminar: «Operación completada.».
+recuperación» / «Cancelar»). Al terminar, «Operación completada.» o el motivo del rechazo sale encima de los botones del
+bloque pulsado, y la pantalla lo lleva a la vista.
 
 ### Configuración
 Aquí preparas cómo llegan tus registros a la AEAT. En «Mi certificado» subes el certificado electrónico de tu negocio
@@ -295,7 +296,8 @@ deshabilitado mientras haya alguno. Los avisos y diagnósticos no recuperan la a
 antigua, y «Probar la conexión» es secundario en pruebas.
 En un negocio de fuera de España, arriba sale «VeriFactu solo es para negocios de España.» como único motivo, y «Pasar
 a producción», «Probar la conexión» y «Crear factura de prueba» van deshabilitados.
-Avisos de la pantalla: el resultado de cada acción en una franja arriba (verde si fue bien, roja si no).
+Avisos de la pantalla: el resultado de cada acción en una franja arriba (verde si fue bien, roja si no); la roja se lleva a
+la vista aunque el botón pulsado esté más abajo.
 
 ## Estados de cada pantalla
 
@@ -303,7 +305,7 @@ Avisos de la pantalla: el resultado de cada acción en una franja arriba (verde 
 |---|---|
 | Cargando | «Cargando…» mientras llega el primer resultado. |
 | Vacío | El texto propio de cada tabla (o «Sin resultados» con búsqueda o filtro). |
-| Error | El aviso de la tabla con «Reintentar»; un rechazo de una acción sale encima de sus botones. |
+| Error | El aviso de la tabla con «Reintentar»; un rechazo de una acción sale encima de sus botones y la pantalla lo lleva a la vista. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva (`app_inactive`) | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
@@ -959,7 +961,7 @@ Sale: un ancla nueva (avisa `verifactu.chain.recovered`).
 Si falla: una huella que no tiene 64 caracteres hexadecimales, «La huella debe tener 64 caracteres
 hexadecimales» debajo del campo de la huella, sin pedir confirmación, y se quita en cuanto se corrige; sin número o
 fecha, que son parte del encadenado, el campo lo pide; con registros pendientes en la cadena, «Antes tienen que
-salir los registros pendientes de esta cadena.».
+salir los registros pendientes de esta cadena.», encima de «Continuar desde esta huella».
 Implicados: ninguno
 
 ### VERIFACTU-F30 Anular un registro enviado por error

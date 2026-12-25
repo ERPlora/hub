@@ -320,6 +320,7 @@ async function removeCertificate(): Promise<void> {
           <InlineFeedback
             v-if="problem"
             tone="danger"
+            answers
             data-testid="verifactu-config-cert-error"
           >
             {{ problem }}

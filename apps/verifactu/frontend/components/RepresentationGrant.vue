@@ -475,6 +475,7 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
       <InlineFeedback
         v-if="problem"
         tone="danger"
+        answers
         data-testid="verifactu-grant-error"
       >
         {{ problem }}
