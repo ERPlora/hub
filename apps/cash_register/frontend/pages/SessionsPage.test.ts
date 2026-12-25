@@ -18,6 +18,7 @@ import {
   type MountOptions,
   words,
 } from '../__tests__/mount-cash-register';
+import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { mountSessions } from '../__tests__/sessions-page';
 import { plain } from '../lib/money';
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
@@ -144,6 +145,18 @@ describe('SessionsPage: the screen', () => {
     await flush();
     expect(vi.mocked(toastWarning)).toHaveBeenCalledExactlyOnceWith('There is already an open cash session. Close it before opening another one.');
     expect(s.wrapper.findComponent(OpenSessionModal).props('open')).toBe(false);
+  });
+
+  it('«Open session» looks and is heard unavailable while a session is open, and no longer once it closes', async () => {
+    const s = await setup({ attachTo: document.body });
+    await s.ready();
+    const button = () => s.find('cash-register-new-session').element;
+    const looksOff = () => button().classList.contains('cash-sessions__open--blocked');
+    await expectHeard(button, 'aria-disabled', 'true');
+    expect(looksOff()).toBe(true);
+    await s.result(CURRENT, NONE);
+    await expectHeard(button, 'aria-disabled', null);
+    expect(looksOff()).toBe(false);
   });
 
   it('says it in Spanish too, and with the drawer closed opens the window and says nothing', async () => {

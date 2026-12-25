@@ -277,8 +277,8 @@ Pasos:
 3. Pulsa «Abrir sesión».
 4. Sale «Sesión abierta»; la sesión aparece arriba de la tabla como «Abierta», con su número (por
    ejemplo, S-261014-0001: el día de negocio y un correlativo, que pone el sistema). Mientras siga abierta,
-   pulsar «Abrir sesión» dice «Ya hay una sesión de caja abierta. Ciérrala antes de abrir otra.» en un aviso
-   y no abre la ventana.
+   «Abrir sesión» se ve atenuado y un lector de pantalla lo anuncia como no disponible; al pulsarlo dice «Ya hay
+   una sesión de caja abierta. Ciérrala antes de abrir otra.» en un aviso y no abre la ventana.
 Entra: cajón, fondo y notas; los ajustes del negocio.
 Sale: la sesión abierta, a nombre de quien la abre (avisa: `cash_register.session.opened`). El fondo
 cuenta para el esperado desde ese momento.
