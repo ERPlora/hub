@@ -125,6 +125,14 @@ describe('SessionsPage: the screen', () => {
     expect(s.cells(OPEN.id)[4]).toBe('—');
   });
 
+  /** «Open session» pressed opens its window and says nothing. */
+  async function opensTheWindow(s: Awaited<ReturnType<typeof setup>>): Promise<void> {
+    await s.find('cash-register-new-session').trigger('click');
+    await flush();
+    expect(s.wrapper.findComponent(OpenSessionModal).props('open')).toBe(true);
+    expect(vi.mocked(toastWarning)).not.toHaveBeenCalled();
+  }
+
   it('«Open session» can be pressed while a session is open, and says why instead of opening the window', async () => {
     const s = await setup();
     await s.ready();
@@ -143,17 +151,14 @@ describe('SessionsPage: the screen', () => {
     expect(vi.mocked(toastWarning)).toHaveBeenCalledExactlyOnceWith('Ya hay una sesión de caja abierta. Ciérrala antes de abrir otra.');
     vi.mocked(toastWarning).mockClear();
     await s.result(CURRENT, NONE);
-    await s.find('cash-register-new-session').trigger('click');
-    await flush();
-    expect(s.wrapper.findComponent(OpenSessionModal).props('open')).toBe(true);
-    expect(vi.mocked(toastWarning)).not.toHaveBeenCalled();
+    await opensTheWindow(s);
   });
 
   it('a forgotten session past its cut-off is said, and «Open session» closes it by opening the next', async () => {
     const s = await setup();
     await s.ready({ ...NONE, session: { ...OPEN, auto_close_due: true }, auto_close_at: '2026-10-14T02:00:00Z' });
     expect(s.find('cash-register-auto-close-due').text()).toContain('Session S-261014-0002 was due to close by itself');
-    expect((s.find('cash-register-new-session').element as HTMLElement & { disabled?: boolean }).disabled).toBe(false);
+    await opensTheWindow(s);
   });
 
   it('says what was charged with the drawer closed and lists it', async () => {
