@@ -4256,7 +4256,7 @@ in the Microsoft Store one, nor to whoever does not run the business.
 Involved: HUB_APP-F31 (ERPlora/app), BASE-F133
 
 ### BASE-F114 Put a business back as it was at a past moment from the Hub admin
-<!-- from WORKBOOK.md sha256:5914a4e947fe -->
+<!-- from WORKBOOK.md sha256:f0e133e38257 -->
 Status: done (the action and the restore, in its place or to a separate copy, and getting back from the separate copy
 the customers that were lost, the deleted ones as they were, the products, the services with their categories, the
 appointments, the repeating appointments, the price list prices, the modifier groups the business deleted, with their
@@ -4325,7 +4325,7 @@ Steps:
       deleted afterwards, just like the new card (hub#1356); what the business still has stays as it is, even if it took
       the card out of a group or removed a value before deleting it, and a value it already has in a field the business
       made again stays. A card whose personal data was erased (GDPR) or one merged into another never
-      comes back, and one the business has already made again (the same name, phone and email) is not repeated. With
+      comes back, and one the business has already made again (the same name, phone and email, and no different tax ID) is not repeated. With
       Products, "Product categories: 1 created; Products: 1 restored, 1 created; Product links to categories: 1
       created" (the categories, the products and the links that came back, each with its own count): first each product category the business no longer has (it deleted or lost it) comes back as a new one,
       created as the Categories screen creates it, with its name, slug, description, icon, colour, order and tax

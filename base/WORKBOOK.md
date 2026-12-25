@@ -4185,7 +4185,7 @@ Pasos:
       que a la ficha nueva (hub#1356); lo que el negocio aún tiene se queda como está, aunque la sacara de un grupo o le
       quitara un valor antes de eliminarla, y un valor que ya tiene en un campo que el negocio volvió a crear se queda.
       Nunca vuelve una ficha cuyos datos personales se borraron (RGPD) ni una que se unió a otra, ni se repite una que el
-      negocio ya volvió a crear (el mismo nombre, teléfono y email). Con Productos, «Categorías de productos: se
+      negocio ya volvió a crear (el mismo nombre, teléfono y email, y sin otro NIF). Con Productos, «Categorías de productos: se
       creó 1; Productos: se restauró 1, se creó 1; Enlaces de productos a categorías: se creó 1» (las categorías, los
       productos y los enlaces que volvieron, cada uno con su cuenta): primero vuelve
       cada categoría de productos que el negocio ya no tiene (la eliminó o la perdió), como una nueva, creada como la
@@ -6244,7 +6244,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   recuperación en marcha (fuera de una, `None`): con él la lectura de una app distingue lo que trajo esta misma
   recuperación de lo que dejó una anterior (Servicios, hub#1494). Clientes responde con `recoverable_cards_in_copy`,
   `cards_deleted_in_business` con `customer.customer.restore`, que le devuelve lo que el negocio borró después
-  (hub#1356), y `cards_not_in_business` (con `has_live_twin`, la regla de la importación) con
+  (hub#1356), y `cards_not_in_business` (con `live_twin`, la regla de la importación) con
   `customer.customer.recover`, que rehace la ficha con sus grupos, etiquetas y campos (hub#1285). Ninguna app cuyos
   registros llegan a Hacienda responde (contrato en `test_recovery.py`). Tests: `base/tenancy/tests/test_recovery.py`
   (dos BD reales: la copia y el negocio), `apps/customer/tests/test_recovery.py`,

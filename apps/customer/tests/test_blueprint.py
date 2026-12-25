@@ -296,3 +296,67 @@ def test_joining_a_card_that_is_still_there_keeps_the_groups_the_file_does_not_c
         row.id for row in call(ctx, "customer.group.list", limit=100).rows
     )
     assert (members_part(report)["created"], members_part(report)["already"]) == (2, 1)
+
+
+def two_customers_alike_but_for_their_tax_id(ctx) -> None:
+    """Each with a group, a tag and a custom field value of her own."""
+    a_catalogue(ctx)
+    call(ctx, "customer.group.create", name="Freelancers")
+    [size] = call(ctx, "customer.field.list", limit=100).rows
+    for tax_id, group, value in (("00000001R", "VIP", "38"), ("00000002W", "Freelancers", "39")):
+        maria = call(ctx, "customer.customer.create", name="María García", tax_id=tax_id, address=f"Street {value}")
+        call(ctx, "customer.customer.set_groups", id=maria.id, groups=[group])
+        call(ctx, "customer.customer.update", id=maria.id, field_values=[{"field_id": str(size.id), "value": value}])
+
+
+def cards_by_tax_id(ctx) -> dict[str, tuple]:
+    groups = {row.id: row.name for row in call(ctx, "customer.group.list", limit=100).rows}
+    details = [call(ctx, "customer.customer.detail", id=row.id) for row in call(ctx, "customer.customer.list", limit=100).rows]
+    return {
+        card.tax_id: (card.address, [groups[pk] for pk in card.group_ids], [field.value for field in card.custom_fields])
+        for card in details
+    }
+
+
+def customers_part(report: dict) -> dict:
+    return next(part for part in app_report(report, "customer")["datasets"] if part["key"] == "customer.customer")
+
+
+@pytest.mark.parametrize("lost", [1, 2], ids=["one of them", "both"])
+def test_a_backup_brings_back_two_customers_alike_but_for_their_tax_id(ctx, lost):
+    two_customers_alike_but_for_their_tax_id(ctx)
+    before = cards_by_tax_id(ctx)
+    file = exported(ctx, ["customer"])
+    rows = sorted(call(ctx, "customer.customer.list", limit=100).rows, key=lambda row: row.tax_id, reverse=True)
+    for row in rows[:lost]:
+        call(ctx, "customer.customer.delete", id=row.id)
+
+    report = loaded_back(ctx, file)
+
+    assert cards_by_tax_id(ctx) == before
+    assert set(before) == {"00000001R", "00000002W"}
+    assert (customers_part(report)["created"], customers_part(report)["already"]) == (lost, 2 - lost)
+    assert report["status"] == "complete"
+
+
+def test_loading_again_two_customers_alike_but_for_their_tax_id_changes_nothing(ctx):
+    two_customers_alike_but_for_their_tax_id(ctx)
+    before = cards_by_tax_id(ctx)
+
+    report = loaded_back(ctx, exported(ctx, ["customer"]))
+
+    assert cards_by_tax_id(ctx) == before
+    parts = (customers_part(report), members_part(report), values_part(report))
+    assert [(part["created"], part["already"], part["failed"]) for part in parts] == [(0, 2, 0)] * 3
+
+
+def test_a_row_the_file_repeats_is_told_and_not_counted_as_already_there(ctx):
+    call(ctx, "customer.customer.create", name="María García", tax_id="00000001R")
+    bundle = blueprint.archive.read_base64(exported(ctx, ["customer"]))
+    bundle.data["customer.customer"] *= 2
+    no_cards(ctx)
+
+    report = loaded_back(ctx, base64.b64encode(blueprint.archive.write_zip(bundle)).decode())
+
+    part = customers_part(report)
+    assert (part["created"], part["already"], part["failed"]) == (1, 0, 1)

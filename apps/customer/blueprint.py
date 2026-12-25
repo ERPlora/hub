@@ -1,24 +1,26 @@
 """What of Customers travels in an export of the business (BASE-F35) besides the customers themselves: its active
 groups, tags and custom fields, by their name, read with Customers' own lists and written with its own creates; and, in
 a backup only, which of those groups and tags each card is in and what it keeps in those fields, by the card (its name,
-phone and email) and their name, written with the card's own changes. One whose card, group, tag or field the business
-does not have is told and left out."""
+phone, email and tax ID) and their name, written with the card's own changes. One whose card, group, tag or field the
+business does not have is told and left out."""
+
+from collections.abc import Callable
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import OperationError
 from pydantic import ValidationError
 
+from apps.customer.same_card import same_card
 from base.blueprint.calls import Dataset, Loaded, by_name, call, count_of, ids_of, natural_key, pages, reason, remover
 from base.blueprint.calls import rows_of, text_of
-from base.blueprint.datasets import customer_identity
 
 GROUP_FIELDS = ("name", "description", "color", "sort_order")
 TAG_FIELDS = ("name", "color")
 FIELD_FIELDS = ("name", "field_type", "options", "is_required", "sort_order")
 ACTIVE = {"is_active": True}
 VALUES = "customer.field_value.list"
-VALUE_FIELDS = ("customer", "phone", "email", "field", "value")
+VALUE_FIELDS = ("customer", "phone", "email", "tax_id", "field", "value")
 MEMBERS = "customer.membership.list"
 CARD_MISSING = _("its card is not there")
 FIELD_MISSING = _("the custom field “%(field)s” is not there")
@@ -44,17 +46,39 @@ def _catalogue(entity: str, label, fields: tuple[str, ...], model: str) -> Datas
     )
 
 
-def _card(row: dict) -> str:
-    return customer_identity(text_of(row, "customer"), text_of(row, "phone"), text_of(row, "email"))
+def _alike(name: str, phone: str, email: str) -> tuple[str, str, str]:
+    return natural_key(name), phone.strip(), natural_key(email)
 
 
-def _cards(ctx: OperationContext) -> dict[str, str]:
-    """The business's live cards by who they are (name, phone and email)."""
-    return {customer_identity(row.name, row.phone or "", row.email or ""): row.id for row in pages(ctx, "customer.customer.list")}
+def _card_finder(ctx: OperationContext) -> Callable[[dict], str | None]:
+    """The id of the business's live card a row speaks of, by its name, phone, email and tax ID; ``None`` without one."""
+    cards: dict[tuple[str, str, str], list[tuple[str, str]]] = {}
+    for card in pages(ctx, "customer.customer.list"):
+        cards.setdefault(_alike(card.name, card.phone or "", card.email or ""), []).append((card.id, card.tax_id))
+
+    def find(row: dict) -> str | None:
+        alike = cards.get(_alike(text_of(row, "customer"), text_of(row, "phone"), text_of(row, "email")), [])
+        return same_card(alike, text_of(row, "tax_id"))
+
+    return find
 
 
-def _value_key(row: dict) -> str:
-    return f"{_card(row)}\x00{natural_key(text_of(row, 'field'))}"
+def _pending(rows: list[dict], held: list[dict], card_of: Callable, part: Callable, loaded: Loaded) -> list[tuple]:
+    """Each card with its ``rows`` the business does not hold yet (``held``: the ones it does), those of a card it does
+    not have by the card's name; ``part`` is what a row says of its card."""
+    existing = {(card_of(row), part(row)) for row in held}
+    by_card: dict[tuple, list[dict]] = {}
+    for row in rows:
+        card = card_of(row)
+        if card is not None and (card, part(row)) in existing:
+            loaded.already += 1
+        else:
+            by_card.setdefault((card, "" if card else natural_key(text_of(row, "customer"))), []).append(row)
+    return [(card, theirs) for (card, _name), theirs in by_card.items()]
+
+
+def _value_part(row: dict) -> str:
+    return natural_key(text_of(row, "field"))
 
 
 def _set_values(ctx: OperationContext, loaded: Loaded, card, fields: dict, values: list[dict]) -> None:
@@ -80,23 +104,16 @@ def _set_values(ctx: OperationContext, loaded: Loaded, card, fields: dict, value
 
 
 def _value_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {_value_key(row) for row in rows_of(VALUES, VALUE_FIELDS)(ctx)}
-    cards = _cards(ctx)
     fields = {natural_key(row.name): row.id for row in pages(ctx, "customer.field.list", **ACTIVE)}
-    by_card: dict[str, list[dict]] = {}
-    for row in rows:
-        if _value_key(row) in existing:
-            loaded.already += 1
-        else:
-            by_card.setdefault(_card(row), []).append(row)
-    for card, values in by_card.items():
-        _set_values(ctx, loaded, cards.get(card), fields, values)
+    held = rows_of(VALUES, VALUE_FIELDS)(ctx)
+    for card, values in _pending(rows, held, _card_finder(ctx), _value_part, loaded):
+        _set_values(ctx, loaded, card, fields, values)
 
 
 def _member_rows(ctx: OperationContext) -> list[dict]:
     """One row per group or tag a card is in."""
     return [
-        {"customer": row.customer, "phone": row.phone or "", "email": row.email or "", kind: name}
+        {"customer": row.customer, "phone": row.phone or "", "email": row.email or "", "tax_id": row.tax_id, kind: name}
         for row in pages(ctx, MEMBERS)
         for kind, names in (("group", row.groups), ("tag", row.tags))
         for name in names
@@ -107,8 +124,8 @@ def _kind(row: dict) -> str:
     return "group" if text_of(row, "group") else "tag"
 
 
-def _member_key(row: dict) -> str:
-    return f"{_card(row)}\x00{_kind(row)}\x00{natural_key(text_of(row, _kind(row)))}"
+def _member_part(row: dict) -> tuple[str, str]:
+    return _kind(row), natural_key(text_of(row, _kind(row)))
 
 
 def _wanted(loaded: Loaded, card, catalogue: dict, members: list[dict]) -> dict[str, set]:
@@ -145,19 +162,11 @@ def _join(ctx: OperationContext, loaded: Loaded, card, wanted: dict[str, set], l
 
 
 def _member_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {_member_key(row) for row in _member_rows(ctx)}
-    cards = _cards(ctx)
     catalogue = {kind: {natural_key(row.name): row.id for row in pages(ctx, join[0])} for kind, join in JOINS.items()}
-    by_card: dict[str, list[dict]] = {}
-    for row in rows:
-        if _member_key(row) in existing:
-            loaded.already += 1
-        else:
-            by_card.setdefault(_card(row), []).append(row)
-    for card, members in by_card.items():
-        wanted = _wanted(loaded, cards.get(card), catalogue, members)
+    for card, members in _pending(rows, _member_rows(ctx), _card_finder(ctx), _member_part, loaded):
+        wanted = _wanted(loaded, card, catalogue, members)
         if any(wanted.values()):
-            _join(ctx, loaded, cards[card], wanted, text_of(members[0], "customer"))
+            _join(ctx, loaded, card, wanted, text_of(members[0], "customer"))
 
 
 DATASETS = [
