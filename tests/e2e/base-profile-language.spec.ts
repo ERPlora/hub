@@ -1,10 +1,12 @@
 // BASE-F64, BASE-F02: choosing a language applies it to the whole open shell, and to the shell open on any other
 // device of the same person. «My apps» and the setup checklist take their server-rendered names again in that
-// language, in both directions, without reloading the document.
+// language, in both directions, without reloading the document. The note under the photo of «My profile» says itself again
+// in the language chosen after it.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { hostPage, saveSessionForTheSweep } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES } from './page-on-view';
 import { chooseLanguage } from './profile-language';
 import { A } from './stack';
 
@@ -158,6 +160,42 @@ test('BASE-F64: a language chosen on one device is the one another open device s
     await restoreLanguage(page, initial);
   } finally {
     await tablet.context.close();
+    await context.close();
+  }
+});
+
+/** The smallest PNG there is: one transparent pixel. */
+const ONE_PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+);
+
+test('BASE-F64: the note under the photo says itself again in the language chosen after it, at every size', async ({
+  browser,
+}) => {
+  const { context, page, initial } = await profileInEnglish(browser);
+  try {
+    const photo = shown(page).getByTestId('profile-photo');
+    const note = shown(page).getByTestId('profile-photo-note');
+    const chooser = page.waitForEvent('filechooser');
+    await photo.getByTestId('profile-photo-choose').click();
+    await (await chooser).setFiles({ name: 'me.png', mimeType: 'image/png', buffer: ONE_PIXEL });
+    await expect(note).toHaveText('Photo updated');
+    await photo.getByTestId('profile-photo-remove').click();
+    await expect(note).toHaveText('Photo removed');
+
+    await chooseLanguage(page, 'Español');
+
+    await expect(note).toHaveText('Foto quitada');
+    for (const size of THREE_SIZES) {
+      await page.setViewportSize(size);
+      await note.scrollIntoViewIfNeeded();
+      await capture(page, `base-profile-photo-note-es-${size.width}x${size.height}`);
+    }
+  } finally {
+    // «English» is said the same in both languages: back to it, whatever this test reached, before restoring.
+    if ((await savedLanguage(page)) !== 'en') await chooseLanguage(page, 'English');
+    await restoreLanguage(page, initial);
     await context.close();
   }
 });
