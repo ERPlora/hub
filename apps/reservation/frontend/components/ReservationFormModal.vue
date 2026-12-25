@@ -234,7 +234,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
     :submit-label="editing ? $t('reservation.form.submitEdit') : $t('reservation.form.submitNew')"
     :pending="pending"
     :error="failure"
-    :missing="missingOf({ guest_name: !!customer || name, date, time, party_size: partySize })"
+    :missing="missingOf({ guest_name: !!customer || name, date, time, party_size: partySize }, { guest_name: $t('reservation.form.forWhom') })"
     @submit="save()"
   >
     <template #default="{ fieldErrors }">

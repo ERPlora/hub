@@ -4,7 +4,7 @@
 // answers, then filled unless the person typed one; emptied, none is sent and the server takes the
 // business's), Tax (Business default by default), Customer group (searched in Customers; empty = no group),
 // From and Until, and «General list» (for everybody and in the business's currency: off and disabled while a
-// group or another currency is chosen, or the business has not answered). A row's Edit opens «Editing price list — {name}» without
+// group or another currency is chosen, or the business has not answered, saying why under it). A row's Edit opens «Editing price list — {name}» without
 // the general switch (its own action) and «Save» sends only what changed (no group =
 // `customer_group_id: null`, an emptied day = `null`).
 import { Combo, type ComboOption, DateField, FormModal, missingOf } from '@erplora/ui/components';
@@ -96,6 +96,12 @@ const day = (value: string): string | null => value.trim() || null;
 const canBeGeneral = computed(
   () => !form.value.group && !!businessCurrency.value && form.value.currency.trim().toUpperCase() === businessCurrency.value,
 );
+/** Why the general switch is off: a group, or another currency than the business's, once it is known. */
+const notGeneralWhy = computed(() => {
+  if (form.value.group) return t('pricing.lists.form.generalNoGroup');
+  const currency = businessCurrency.value;
+  return currency ? t('pricing.lists.form.generalCurrency', { currency }) : t('pricing.lists.form.isDefaultHelper');
+});
 
 function pickGroup(option: ComboOption | null): void {
   // A general list is for everybody: choosing a group takes the mark off.
@@ -267,7 +273,7 @@ const canDismiss = useUnsavedFormOnOpen(
           justify="space-between"
           :checked="form.isDefault"
           :disabled="!canBeGeneral"
-          :helper-text="$t('pricing.lists.form.isDefaultHelper')"
+          :helper-text="canBeGeneral ? $t('pricing.lists.form.isDefaultHelper') : notGeneralWhy"
           @ion-change="form = { ...form, isDefault: !!$event.detail.checked }"
         >
           {{ $t('pricing.lists.form.isDefault') }}

@@ -195,8 +195,12 @@ describe('SettingsPage', () => {
     const s = await setup();
     await s.show(SAVED);
     expect([s.field('environment-test')?.disabled, s.field('environment-live')?.disabled]).toEqual([false, true]);
+    // Off, the live environment says why beside it (REDSYS-F01), for whoever cannot hover a title.
+    expect(s.field('environment-live-why')?.textContent?.trim()).toBe('The live environment can only be chosen in the production Hub.');
+    expect(s.field('environment')?.getAttribute('aria-describedby')).toBe(s.field('environment-live-why')?.id);
     await s.show(PRODUCTION, 2);
     expect(s.field('environment-live')?.disabled).toBe(false);
+    expect([s.field('environment-live-why'), s.field('environment')?.getAttribute('aria-describedby')]).toEqual([null, null]);
     s.answer(200, { ...PRODUCTION, environment: 'live' });
     await ionValue(s.field('environment'), 'live');
     await click(s.save());
@@ -263,5 +267,7 @@ describe('SettingsPage', () => {
     expect(s.field('table_payments')?.textContent?.trim()).toBe('Pagar la cuenta desde la mesa');
     expect(s.field('testing')?.textContent).toContain('Estás en pruebas: los clientes ven el pago, pero no se cobra nada.');
     expect(s.save()?.textContent?.trim()).toBe('Guardar');
+    await s.show(SAVED, 2);
+    expect(s.field('environment-live-why')?.textContent?.trim()).toBe('El entorno Real solo se puede elegir en el Hub de producción.');
   });
 });

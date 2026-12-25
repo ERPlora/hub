@@ -1,7 +1,9 @@
 // What each appointment allows in its state: the same rules the server applies (services.py), so the
 // agenda greys out what does not apply instead of hiding it (WORKBOOK «Agenda»), and the server still
 // has the last word. Charged is final (the market: Fresha, Phorest): only its history. A check open in
-// the till holds it: no no-show, cancel nor delete until that check is charged or voided.
+// the till holds it: no no-show, cancel nor delete until that check is charged or voided. The row's status
+// says why an action is grey; the time does not show there, so a no-show before its time stays on and the
+// server answers why not.
 import type { StatusPillTone } from '@erplora/ui/components';
 
 import type { AppointmentRow } from '../operations/appointments';
@@ -23,8 +25,8 @@ export function hasOpenCheck(item: Pick<AppointmentRow, 'order_id' | 'sale_id'>)
   return item.order_id !== null && item.sale_id === null;
 }
 
-/** Whether `item` allows `action` now (`now` decides a no-show: only once its time has passed). */
-export function allows(action: AgendaAction, item: AppointmentRow, now: Date = new Date()): boolean {
+/** Whether `item` allows `action` in its state. */
+export function allows(action: AgendaAction, item: AppointmentRow): boolean {
   const charged = item.sale_id !== null;
   const held = hasOpenCheck(item);
   switch (action) {
@@ -39,7 +41,7 @@ export function allows(action: AgendaAction, item: AppointmentRow, now: Date = n
     case 'complete':
       return item.status === 'confirmed' || item.status === 'in_progress';
     case 'no_show':
-      return !charged && !held && LIVE.includes(item.status) && new Date(item.start).getTime() <= now.getTime();
+      return !charged && !held && LIVE.includes(item.status);
     case 'cancel':
       return !charged && !held && (LIVE.includes(item.status) || item.status === 'no_show');
     case 'history':

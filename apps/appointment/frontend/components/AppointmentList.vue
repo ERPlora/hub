@@ -24,7 +24,6 @@ import type { AppointmentRow } from '../operations/appointments';
 const props = withDefaults(
   defineProps<{
     rows: AppointmentRow[];
-    now: Date;
     canAdd: boolean;
     canDelete: boolean;
     loading?: boolean;
@@ -116,7 +115,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     icon: ICONS[id],
     color: COLORS[id] ?? 'medium',
     pinned: id === 'charge',
-    disabled: (row: AppointmentRow) => !allows(id, row, props.now),
+    disabled: (row: AppointmentRow) => !allows(id, row),
   })),
 );
 </script>
