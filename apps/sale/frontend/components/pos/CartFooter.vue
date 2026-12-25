@@ -142,7 +142,7 @@ const discountLabel = computed(() => {
   justify-content: space-between;
   margin: 0.1rem 0;
   font-size: 0.9rem;
-  color: var(--ion-color-warning-shade, #b7791f);
+  color: var(--ep-warning-text);
 }
 .pos-foot__total {
   display: flex;
@@ -168,7 +168,7 @@ const discountLabel = computed(() => {
   margin: 0;
 }
 .pos-foot__square--warning {
-  --color: var(--ion-color-warning-shade, #e0ac08);
+  --color: var(--ep-warning-text);
   --border-color: var(--ion-color-warning, #ffc409);
 }
 .pos-charge {

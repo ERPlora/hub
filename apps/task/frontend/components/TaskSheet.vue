@@ -506,7 +506,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
   font-weight: 600;
 }
 .task-sheet__due--today {
-  color: var(--ion-color-warning-shade, #b37400);
+  color: var(--ep-warning-text);
   font-weight: 600;
 }
 .task-sheet__actions {

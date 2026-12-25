@@ -234,7 +234,7 @@ function jump(value: string): void {
   flex-basis: 100%;
   margin: 0;
   font-size: 0.85rem;
-  color: var(--ion-color-warning-shade, #8a6d00);
+  color: var(--ep-warning-text);
 }
 @media (max-width: 640px) {
   .agenda-toolbar {

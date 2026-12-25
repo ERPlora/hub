@@ -163,7 +163,7 @@ async function rush(ticketId: string, on: boolean): Promise<void> {
 }
 .pos-ktickets__warning {
   margin: 0;
-  color: var(--ion-color-warning-shade, #b26b00);
+  color: var(--ep-warning-text);
   font-size: 0.85rem;
 }
 </style>

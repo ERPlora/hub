@@ -96,7 +96,7 @@ withDefaults(
 }
 
 .kpi-tile[data-tone='warning'] .kpi-tile__value {
-  color: var(--ion-color-warning-shade, var(--ion-color-warning));
+  color: var(--ep-warning-text);
 }
 
 .kpi-tile[data-tone='danger'] .kpi-tile__value {
