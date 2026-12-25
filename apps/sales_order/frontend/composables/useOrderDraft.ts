@@ -6,6 +6,12 @@ import { computed, type MaybeRefOrGetter, type Ref, ref, toValue } from 'vue';
 import { type DraftLine, readKilos, totals } from '../lib/totals';
 import type { CustomerRow, LineIn, OrderOut, ProductRow, WeightIn } from '../operations';
 
+/** The discount the Price lists rule for a line's boxes gives it: its percent, as the API writes it, and the rule's name. */
+export interface Offer {
+  discount: string;
+  rule: string;
+}
+
 export interface DraftItem {
   productId: string;
   name: string;
@@ -16,8 +22,12 @@ export interface DraftItem {
   weighed: boolean;
   boxWeight: string | null;
   boxes: number;
-  /** Percent as the API writes it. */
+  /** Percent as the API writes it, the one the line is priced with: the one typed in it or, without one, its rule's. */
   discount: string;
+  /** Whether that discount was typed in the line: then it prevails over its rule's, also a typed 0. */
+  typed: boolean;
+  /** Its rule's discount, as the line was last priced; `null` without one. */
+  offer: Offer | null;
   kilos: string | null;
   outOfStock: boolean;
 }
@@ -32,7 +42,19 @@ export function nextWeekday(day: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** A percent written with a comma or a point, without its trailing zeros. */
+const plainPercent = (value: string) => String(Number(value));
+
+const offerOf = (row: ProductRow): Offer | null => (row.rule ? { discount: plainPercent(row.discount), rule: row.rule } : null);
+
+/** The line takes the rule `row` brings for its boxes, and its discount unless one was typed. */
+function takeOffer(item: DraftItem, row: ProductRow): void {
+  item.offer = offerOf(row);
+  if (!item.typed) item.discount = item.offer?.discount ?? '0';
+}
+
 function itemOf(row: ProductRow, boxes: number): DraftItem {
+  const offer = offerOf(row);
   return {
     productId: row.product_id,
     name: row.name,
@@ -42,7 +64,9 @@ function itemOf(row: ProductRow, boxes: number): DraftItem {
     weighed: row.weighed,
     boxWeight: row.box_weight,
     boxes,
-    discount: '0',
+    discount: offer?.discount ?? '0',
+    typed: false,
+    offer,
     kilos: null,
     outOfStock: row.out_of_stock,
   };
@@ -57,9 +81,6 @@ const lineOf = (item: DraftItem): DraftLine => ({
   boxWeight: item.boxWeight,
   kilos: item.kilos,
 });
-
-/** A percent written with a comma or a point, without its trailing zeros. */
-const plainPercent = (value: string) => String(Number(value));
 
 interface DraftState {
   customer: Ref<CustomerRow | null>;
@@ -101,16 +122,16 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
     boxEdits.value += 1;
   }
 
-  /** Sets a line's discount from what was typed (empty is none); `false` when it is no discount, which is kept as
-   *  typed among the refused ones. */
+  /** Sets a line's discount from what was typed (empty gives it back its rule's, if any); `false` when it is no
+   *  discount, which is kept as typed among the refused ones. */
   function setDiscount(productId: string, typed: string): boolean {
-    const value = typed.trim().replace(',', '.') || '0';
-    if (!DISCOUNT.test(value) || Number(value) > 100) {
+    const value = typed.trim().replace(',', '.');
+    if (value && (!DISCOUNT.test(value) || Number(value) > 100)) {
       refusedDiscounts.value = { ...refusedDiscounts.value, [productId]: typed };
       return false;
     }
     const kept = find(productId);
-    if (kept) kept.discount = plainPercent(value);
+    if (kept) Object.assign(kept, value ? { discount: plainPercent(value), typed: true } : { discount: kept.offer?.discount ?? '0', typed: false });
     putRight(productId);
     return true;
   }
@@ -120,14 +141,15 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
     if (kept) kept.kilos = typed === null ? null : readKilos(typed);
   }
 
-  /** An order's boxes at today's prices (`rows`), without its discounts; what is no longer sold is left out. */
+  /** An order's boxes at today's prices (`rows`), without the discounts typed in it; what is no longer sold is left
+   *  out. */
   function repeat(lines: { product_id: string; boxes: number }[], rows: ProductRow[]): void {
     for (const line of lines) {
       const row = rows.find((each) => each.product_id === line.product_id);
       if (!row) continue;
       setBoxes(row, line.boxes);
       const kept = find(row.product_id);
-      if (kept) kept.discount = '0';
+      if (kept) takeOffer(Object.assign(kept, { typed: false }), row);
     }
   }
 
@@ -139,7 +161,7 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
 function reprice({ items }: DraftState, rows: ProductRow[]): void {
   for (const item of items.value) {
     const row = rows.find((each) => each.product_id === item.productId);
-    if (row) Object.assign(item, { price: row.price, taxRate: row.tax_rate, outOfStock: row.out_of_stock });
+    if (row) takeOffer(Object.assign(item, { price: row.price, taxRate: row.tax_rate, outOfStock: row.out_of_stock }), row);
   }
 }
 
@@ -160,6 +182,9 @@ function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void
     boxWeight: line.box_weight,
     boxes: line.boxes,
     discount: plainPercent(line.discount),
+    // A saved line says the rule its discount came from; without one, a discount is one typed in it.
+    typed: !line.rule && Number(line.discount) > 0,
+    offer: line.rule ? { discount: plainPercent(line.discount), rule: line.rule } : null,
     kilos: line.kilos,
     outOfStock: false,
   }));
@@ -201,7 +226,8 @@ export function useOrderDraft(today: MaybeRefOrGetter<string>) {
     opened.value = content();
   }
 
-  const linesIn = (): LineIn[] => items.value.map((item) => ({ product_id: item.productId, boxes: item.boxes, discount: item.discount }));
+  const linesIn = (): LineIn[] =>
+    items.value.map((item) => ({ product_id: item.productId, boxes: item.boxes, discount: item.typed ? item.discount : null }));
   const weightsIn = (): WeightIn[] =>
     items.value.filter((item) => item.weighed && item.kilos !== null).map((item) => ({ product_id: item.productId, kilos: item.kilos as string }));
 

@@ -99,4 +99,22 @@ describe('OrderLines (SALES_ORDER-F04)', () => {
       'Remove: Refresco de cola caja 24 × 33 cl',
     ]);
   });
+
+  it('says the discount of a Price lists rule in its line, and a typed one replaces it', async () => {
+    const s = await setup();
+    s.draft.reprice([{ ...COLA, discount: '10.00', rule: '10 % desde 4' }]);
+    await flush();
+    expect(s.said('sales-order-line-p5')).toContain('13,68 € · −10 % · 10 % desde 4');
+    expect(s.said('sales-order-line-p5')).toContain('49,24 €');
+    await s.find('sales-order-line-p5-discount').trigger('click');
+    await flush();
+    const field = s.wrapper.findComponent(DecimalInput);
+    expect([field.props('modelValue'), field.props('helperText')]).toEqual(['', 'Regla de descuento: 10 % desde 4']);
+    field.vm.$emit('update:modelValue', '5');
+    await flush();
+    expect(s.said('sales-order-line-p5')).toContain('13,68 € · −5 %');
+    expect(s.said('sales-order-line-p5')).not.toContain('10 % desde 4');
+    expect(field.props('helperText')).toBeUndefined();
+    expect(s.said('sales-order-line-p5')).toContain('52,00 €');
+  });
 });

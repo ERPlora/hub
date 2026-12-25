@@ -337,7 +337,7 @@ If it fails: the reason with **Retry**.
 Involved: BASE-F119
 
 ### CHAT-F03 Open a conversation, which is then read for the whole team
-<!-- from WORKBOOK.md sha256:7a7337e072e4 -->
+<!-- from WORKBOOK.md sha256:f4cda4d7711f -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -346,7 +346,8 @@ Steps:
 1. In the list, tap a conversation: its window opens over the list, with the customer, their email, their Customers
    record (with the link to it) if it is linked, its status, whether the customer gets the answers' emails and the
    thread, from the oldest message to the newest.
-2. The customer's messages go on the left and the team's on the right, with the name of whoever answered; photos are
+2. The customer's messages go on the left and the team's on the right, with the name of whoever answered and the time
+   of each one, split by days ("Today", "Yesterday" or the date), on the business's clock as in the list; photos are
    seen in place and other files are a link with their name and size, which opens or downloads when tapped. **See
    earlier ones** brings the older ones. When a photo is tapped, it opens whole in the viewer of Files, over the
    conversation, with **Download** and **Close**; in the installed app, the device's Back button closes the photo and

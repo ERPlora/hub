@@ -12,6 +12,15 @@ export async function browserBack(page: Page): Promise<void> {
   await page.goBack({ waitUntil: 'commit' });
 }
 
+/** The page the visit comes from, no page of the Hub: a press that leaves the Hub lands on it. */
+export const BEFORE = 'about:blank';
+
+/** `address` opened as a QR, a bookmark or a link of another site opens it: the first page of the Hub in the history. */
+export async function firstPage(page: Page, address: string): Promise<void> {
+  await page.goto(BEFORE);
+  await page.goto(address);
+}
+
 /** A screen opened from Home inside the Hub, as its links do: the history behind it is the app's own. */
 export async function fromHome(page: Page, path: string): Promise<void> {
   await page.goto(`${A}/`);

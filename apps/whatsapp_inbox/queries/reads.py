@@ -6,7 +6,7 @@ from uuid import UUID
 from django.db.models import QuerySet
 from live.context import OperationContext
 
-from apps.customer.phones import InvalidPhone, to_e164
+from base.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.schemas.fields import PageIn

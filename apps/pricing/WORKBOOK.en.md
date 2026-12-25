@@ -1,10 +1,10 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:b0ac524e03b3 -->
+<!-- from WORKBOOK.md sha256:452317e876e4 -->
 
 Price Lists keeps other prices for your products and services, and the automatic discounts. A price list is a price
 other than the catalog's: for a customer group, between some dates or from a quantity on. A discount rule lowers
 the amount of a line, such as 10% or "buy 2, get 1 free". With them, Price Lists works out the price that applies:
-the lowest, with the best discount. Today Sales orders, the assistant and the API ask for it; the till still
+the lowest, with the best discount. Sales orders applies it, and the assistant and the API look it up; the till still
 charges the catalog price.
 
 ### In detail

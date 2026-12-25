@@ -7,10 +7,10 @@
 import { DateField, FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonTextarea } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 
 import type { MemberOut, TerminateIn } from '../operations/members';
 
@@ -26,8 +26,7 @@ const canDismiss = useUnsavedFormOnOpen('staff-member-terminate', () => ({ lastD
 const lastDay = ref('');
 const reason = ref('');
 const { run, error, pending } = useCommand('staff.member.terminate');
-const zone = useBusinessZone();
-const today = computed(() => todayIn(zone.value));
+const today = useBusinessToday();
 
 watch(open, (isOpen) => {
   if (!isOpen) return;

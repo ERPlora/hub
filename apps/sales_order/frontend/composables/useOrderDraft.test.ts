@@ -39,7 +39,8 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
     expect(draft.setDiscount('p1', '7,5')).toBe(true);
     expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 1, discount: '7.5' }]);
     expect(draft.setDiscount('p1', '')).toBe(true);
-    expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 1, discount: '0' }]);
+    // Nothing typed: the line goes with its Price lists rule's discount, if any.
+    expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 1, discount: null }]);
   });
 
   it('keeps a refused discount as typed until it is put right or its line goes, and names the first line with one', () => {
@@ -77,8 +78,8 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
     draft.setDiscount('p1', '10');
     draft.repeat([{ product_id: 'p1', boxes: 10 }, { product_id: 'gone', boxes: 3 }, { product_id: 'p5', boxes: 4 }], [BEER, COLA]);
     expect(draft.linesIn()).toEqual([
-      { product_id: 'p1', boxes: 10, discount: '0' },
-      { product_id: 'p5', boxes: 4, discount: '0' },
+      { product_id: 'p1', boxes: 10, discount: null },
+      { product_id: 'p5', boxes: 4, discount: null },
     ]);
   });
 
@@ -162,6 +163,37 @@ describe('what the order on screen has not saved yet (BASE-F05)', () => {
     draft.setNote('Por la mañana');
     draft.reset();
     expect(draft.unsaved.value).toBe(false);
+  });
+});
+
+describe('the discount of a Price lists rule (PRICING-F13)', () => {
+  const THREE_FOR_TWO = { discount: '28.57', rule: 'Compra 2, llévate 1' };
+
+  it('a line takes its rule’s discount until one is typed, which prevails, also 0; emptying it gives the rule back', () => {
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(COLA, 7);
+    draft.reprice([{ ...COLA, ...THREE_FOR_TWO }]);
+    expect(draft.items.value.map((item) => [item.discount, item.typed, item.offer])).toEqual([['28.57', false, THREE_FOR_TWO]]);
+    expect(draft.figures.value.base).toBe(7 * 977);
+    expect(draft.linesIn()).toEqual([{ product_id: 'p5', boxes: 7, discount: null }]);
+    expect(draft.setDiscount('p5', '0')).toBe(true);
+    draft.reprice([{ ...COLA, discount: '33.33', rule: 'Compra 2, llévate 1' }]);
+    expect([draft.items.value[0].discount, draft.linesIn()[0].discount]).toEqual(['0', '0']);
+    expect(draft.setDiscount('p5', ' ')).toBe(true);
+    expect([draft.items.value[0].discount, draft.linesIn()[0].discount]).toEqual(['33.33', null]);
+  });
+
+  it('a pending order taken to change keeps its typed discounts and leaves its rules’ to today’s prices', () => {
+    const draft = useOrderDraft('2026-12-10');
+    const lines = [lineOut({ discount: '28.57', rule: 'Compra 2, llévate 1' }), lineOut({ product_id: 'p5', discount: '5.00', rule: '' })];
+    draft.load(orderOut({ lines }), customerRow());
+    expect(draft.items.value.map((item) => [item.discount, item.typed, item.offer])).toEqual([
+      ['28.57', false, THREE_FOR_TWO],
+      ['5', true, null],
+    ]);
+    draft.reprice([productRow()]);
+    expect(draft.linesIn().map((line) => line.discount)).toEqual([null, '5']);
+    expect(draft.items.value[0].discount).toBe('0');
   });
 });
 

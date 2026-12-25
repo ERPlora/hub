@@ -12,8 +12,8 @@ Estado de la app: completa (2026-10-21)
 Tarifas guarda otros precios para tus productos y servicios, y los descuentos automáticos. Una tarifa es un precio
 distinto del de la ficha: para un grupo de clientes, entre unas fechas o a partir de una cantidad. Una regla de
 descuento baja el importe de una línea, como un 10 % o «compra 2 y llévate 1». Con ellas, Tarifas calcula el precio
-que toca: el más bajo, con el mejor descuento. Hoy se lo piden Pedidos de venta, el asistente y la API; el TPV
-todavía cobra el precio de la ficha.
+que toca: el más bajo, con el mejor descuento. Pedidos de venta lo aplica y el asistente y la API lo consultan; el
+TPV todavía cobra el precio de la ficha.
 
 ### En detalle
 

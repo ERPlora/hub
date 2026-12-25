@@ -59,7 +59,7 @@ pnpm e2e tests/e2e/customer-flows.spec.ts tests/e2e/customer-pages.spec.ts tests
   tests/e2e/customer-business-currency.spec.ts
 ```
 
-- `test_phones.py` es el contrato de la lectura E.164; `test_concurrency.py` cruza en hilos, con sesiones
+- La lectura E.164 de un teléfono es de la plataforma (`base/phones.py`, con su contrato en `base/tests/test_phones.py`); `test_concurrency.py` cruza en hilos, con sesiones
   reales, las escrituras de la app con el «Eliminar» del admin del Hub; `test_business_currency.py` lleva la moneda del negocio con dos hubs.
 - `test_phone_lookup_coherence.py`: la ficha que Clientes guarda por su teléfono la encuentra otra app con las
   mismas cifras, sea cual sea el país del negocio; `test_approvals.py`: lo que el empleado hace con el PIN de un

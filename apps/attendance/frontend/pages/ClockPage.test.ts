@@ -6,6 +6,9 @@
 // Whether this device is the counter POS or someone's own phone is the platform's (`base.device.current`,
 // BASE-F62), followed live as the other two.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
+
+import DayFollower from '../../../../base/frontend/components/DayFollower.vue';
 
 import {
   click,
@@ -387,4 +390,30 @@ describe("ClockPage on the business's clock (hub#779)", () => {
 
 describe('ClockPage: its tab bar', () => {
   itPaintsTheTabsItsSessionOpens(() => setup(), [['clock', 'Clock in'], ['records', 'Records']]);
+});
+
+describe('ClockPage left open past midnight (ATTENDANCE-F01)', () => {
+  // «Today» is the server's answer of the day it was asked: the Hub asks again when the business's day turns, beside
+  // every screen, and a shift begun the day before counts whole on its own day.
+  it('«Today» moves to the new day by itself and stops adding the evening’s hours', async () => {
+    vi.setSystemTime(new Date('2026-10-06T21:59:30Z')); // 23:59:30 in Madrid
+    const Screen = defineComponent({ setup: () => () => [h(ClockPage), h(DayFollower)] });
+    const m = await mountAttendance(Screen, { session: EMPLOYEE, path: '/attendance/clock' });
+    await m.live();
+    await m.result('base.business.get', { timezone: 'Europe/Madrid' });
+    const evening = day({ clock_in_at: '2026-10-06T17:49:30Z', as_of: '2026-10-06T21:59:30Z' });
+    const today = (date: string, worked_seconds: number) => ({ date, worked_seconds, break_seconds: 0, running: 'work' as const });
+    await m.result('attendance.record.current', current({ open: evening, today: today('2026-10-06', 15000), as_of: '2026-10-06T21:59:30Z' }));
+    await m.result('attendance.settings.get', SETTINGS);
+    await m.result('base.device.current', thisDevice('shared'));
+    const worked = () => m.find('attendance-clock-today-worked').text();
+    expect(worked()).toContain('4:10');
+    const streams = m.net.streams.length;
+
+    vi.advanceTimersByTime(60_000);
+    await flush();
+    expect(m.net.streams.length).toBe(streams + 1);
+    await m.result('attendance.record.current', current({ open: evening, today: today('2026-10-07', 0), as_of: '2026-10-06T22:00:30Z' }));
+    expect(worked()).toContain('0:00');
+  });
 });

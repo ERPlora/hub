@@ -442,7 +442,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:054d8804fc30 -->
+<!-- from WORKBOOK.md sha256:f7f1a80bf2be -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -583,6 +583,7 @@ On the Employees screens and the API documentation:
 | BASE-F140 | Collapse and expand the side menu | done |
 | BASE-F141 | See, download and print a QR card | done |
 | BASE-F142 | Choose where a file comes from on Android | done |
+| BASE-F143 | Leave the browser's page with unsaved changes | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
@@ -690,7 +691,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:76ae98b5a0a3 -->
+<!-- from WORKBOOK.md sha256:b3f4dd8386f5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -746,7 +747,9 @@ After an ERPlora update, a screen that tab had not opened yet still opens (from 
 any button), in a fresh load of the page, which already brings the new version; a tap never does nothing. If
 the server does not answer (offline or on a flaky network), the person stays where they were and a notice says
 "Could not open Reservations. Check the connection and try again." ("that page" when the screen is not an app's), with
-"Retry", which tries again and opens it as soon as the server answers.
+"Retry", which tries again and opens it as soon as the server answers. If what did not open was a tab of the bar at
+the bottom, the bar still marks the tab of the screen on view, and touching the other one again opens it as soon as
+there is a connection.
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 See the apps' panels on the Home
@@ -809,7 +812,7 @@ app offering panels: "No active app offers widgets yet.".
 Involved: REPORTS-F13, SALE-F28, BASE-F119
 
 ### BASE-F08 Keep the panels up to date without reloading
-<!-- from WORKBOOK.md sha256:190755a33ee0 -->
+<!-- from WORKBOOK.md sha256:bbc224466384 -->
 Status: done
 Actor: system
 Screen: Home · Summary
@@ -819,6 +822,9 @@ Steps:
      itself, without emptying meanwhile.
   3. A panel whose data is not followed live is painted once on coming in and does not move until the
      Home is loaded again.
+  4. At midnight, on the business's clock, the Hub asks again for the data of everything open, on the Home
+     and on any other screen: what says "today" (the day's sales, what is due or overdue, who is away today,
+     today's hours) moves to the new day by itself, even when the app has been open for days.
 In: the business notices each panel declares.
 Out: nothing saved.
 If it fails: if the new data does not come, the panel says "Unavailable" (a figure, "Couldn't load" with
@@ -2179,7 +2185,7 @@ If it fails: without a network, the screen does not take the session as ended.
 Involved: BASE-F13, BASE-F70
 
 ### BASE-F59 Close the session of a till nobody touches
-<!-- from WORKBOOK.md sha256:5e28ad297800 -->
+<!-- from WORKBOOK.md sha256:0a9ed2e8f475 -->
 Status: done
 Actor: system
 Screen: Access
@@ -2189,7 +2195,8 @@ Steps:
   2. Nobody touches the screen (no finger, key or wheel) for those minutes in any of the business's tabs open in that
      browser; opening one counts too. With the business in two tabs, the one nobody touches does not close the
      session of the one in use.
-  3. The session closes and the till goes back to **Access**, to the PIN pad.
+  3. The session closes and the till goes back to **Access**, to the PIN pad, also with something written and not saved
+     on the screen: nobody is there to answer, so it does not ask.
 In: the business's minutes, which come with the page itself. If the business changes them while the till is already
 open, or this device stops being shared, the till counts with the new ones from that moment, without reloading: with
 "1 min" it closes a minute later without being touched, and with "Until signing out" it stops closing.
@@ -2201,13 +2208,15 @@ counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale
-<!-- from WORKBOOK.md sha256:f422c0e62b90 -->
+<!-- from WORKBOOK.md sha256:cb989a029a85 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Switch user
 Steps:
   1. On a shared till of a business that asks for a PIN, they open the user card of the menu and tap "Switch
-     user" (it does not show in any other case).
+     user" (it does not show in any other case). It shows as soon as somebody of the business chooses their PIN, from
+     another device too, and goes away when nobody has a PIN any more or the business turns the PIN pad off, without
+     reloading the till.
   2. **Switch user** opens over the screen in use: "The sale stays open. From now on it is in the name of
      whoever enters here." and "Who is taking over?" with a face per person.
   3. They tap theirs and type the PIN, or pass their badge. The arrow ("Someone else") goes back to the faces;
@@ -3851,7 +3860,7 @@ the support address to write to directly. In both cases what was written stays a
 Involved: BASE-F135, ACCOUNTS-F38
 
 ### BASE-F135 Talk to support in the chat
-<!-- from WORKBOOK.md sha256:c4022efe1019 -->
+<!-- from WORKBOOK.md sha256:d49936394661 -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: Support, The bell
@@ -3866,7 +3875,8 @@ Steps:
      Enter sends it and Shift+Enter breaks the line; on a touch screen the paper plane ("Send") sends it. With a
      keyboard and a mouse the cursor stays in the box to write the next one; on a touch screen the keyboard closes and
      the box stays at the bottom, with the message in view.
-  3. They see the whole conversation, support's messages with the name of who answers, and read back with "See earlier
+  3. They see the whole conversation, support's messages with the name of who answers and each message with its time,
+     split by days ("Today", "Yesterday" or the date) on the business's clock, and read back with "See earlier
      messages". Photos and videos show right there; any other file is downloaded. In the ERPlora app, a photo or a file,
      when tapped, is saved in the device's downloads folder, and a notice says where.
   4. When support answers, "1 new answer from support" comes up in their bell without reloading, with "Read the answer",
@@ -4129,6 +4139,24 @@ with none, "No files"; if the search finds nothing, "No file matches “invoice�
 "“letter.pdf” could not be opened:" and the reason, and the window stays open; if the explorer does not give the file,
 "The file could not be opened. Try again.".
 Involved: BASE-F72, BASE-F73, BASE-F94
+
+### BASE-F143 Leave the browser's page with unsaved changes
+<!-- from WORKBOOK.md sha256:9a83517b8224 -->
+Status: done
+Actor: anyone who has entered the business
+Screen: every screen with its "Save" (some settings, a card, a sheet, an editor), in a browser
+Operations: none
+Steps:
+  1. They change something on the screen and, without saving, leave the page altogether: with the browser's Back when that
+     screen is the first one they opened (a bookmark, a link), on a reload, closing the tab or going to another address.
+  2. The browser itself asks, with its own notice and words. If they stay, the screen is as it was, with what was
+     written, and the next way out asks again; if they leave, what was written is lost.
+  3. With no changes, or once they are saved or discarded, it leaves at once. The other ways out, within the Hub, are
+     asked by the screen itself (BASE-F05).
+In: nothing.
+Out: nothing saved.
+If it fails: if it is the Hub that closes the session (BASE-F58, BASE-F59), it leaves without asking.
+Involved: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->
@@ -4646,7 +4674,7 @@ not see is refused as if they had no permission, doing nothing.
 Involved: BASE-F06, BASE-F07, BASE-F81, BASE-F82, BASE-F86, BASE-F125, SALE-F28, CUSTOMER-F31
 
 ### BASE-F125 A key stops working when whoever made it no longer may
-<!-- from WORKBOOK.md sha256:5d420b8936d2 -->
+<!-- from WORKBOOK.md sha256:5442c375dcf2 -->
 Status: done
 Actor: API (another program), owner, administrator
 Screen: none (it shows in what the API answers the other program)
@@ -4656,9 +4684,13 @@ Steps:
      owner, as before.
   2. A key never does more than whoever made it, with what that person may do today in the business: it opens an
      operation only if its maker has its permission; it receives a piece of sensitive data (costs, contact details,
-     the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); and in what has an
-     owner (sales, tills, invoices, appointments, commissions) it reads everything only if its maker sees
-     everything, and otherwise only its maker's. What the operation it opens reads inside another app (selling an
+     the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); in what has an owner
+     (sales, tills, invoices, appointments, commissions, tasks, Time clock's working days, tips) it reads everything
+     only if its maker sees everything, and otherwise only its maker's, which is also what the key calls "mine"; and
+     inside the app it opens it changes what its maker may change (someone else's task, only if its maker may). What
+     it creates or signs is its maker's: the task it creates is whoever made it's, who opens it again, and a working
+     day it corrects is corrected by that person, never by the system. What the operation it opens reads inside
+     another app (selling an
      article by its line reads its card in Inventory) it reads if its maker may read it, as on the screen, and only
      there: it opens none of that app's calls and changes nothing in it. When booking an appointment or serving a
      customer, the key stays on the customer's side, as until today.

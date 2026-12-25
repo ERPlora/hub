@@ -2,7 +2,7 @@
 // product's `ui/lib/message-time.ts` and `message-media.ts`). The inbox reads every instant on the
 // BUSINESS clock, not the device's: a tablet on the wrong zone must not move a customer's message by hours.
 // Pages never format by hand: they call these.
-import { formatTimeOfDay } from '@erplora/ui/components';
+import { dayBefore, dayIn, formatTimeOfDay } from '@erplora/ui/components';
 
 import { wallClockIn } from '../../../../base/frontend/lib/zone';
 
@@ -17,17 +17,6 @@ export interface MessageTimeOptions {
   /** The business's IANA zone (`useBusinessZone`, hub#779): required so that no screen forgets it, `undefined`
    *  until the business answers, and `Intl` then uses the device's, never a zone written here. */
   timeZone: string | undefined;
-}
-
-/** `YYYY-MM-DD` of an instant on the business calendar. */
-function businessDay(instant: Date, timeZone: string | undefined): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant);
-}
-
-/** The calendar day before `day` (`YYYY-MM-DD`), month and year boundaries included. */
-function previousDay(day: string): string {
-  const [y, m, d] = day.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 }
 
 /** The time if today, «yesterday» or the date (and, with `withTime`, the time too), on the business clock. */
@@ -45,10 +34,10 @@ export function formatMessageTime(value: string | null | undefined, opts: Messag
     return raw; // an unknown locale is not a reason to lose the value
   }
   const time = formatTimeOfDay(wallClockIn(timeZone, instant).slice(11), locale);
-  const day = businessDay(instant, timeZone);
-  const today = businessDay(opts.now ?? new Date(), timeZone);
+  const day = dayIn(instant, timeZone);
+  const today = dayIn(opts.now ?? new Date(), timeZone);
   if (day === today) return time;
-  const label = day === previousDay(today) ? opts.yesterday : date;
+  const label = day === dayBefore(today) ? opts.yesterday : date;
   return opts.withTime ? `${label}, ${time}` : label;
 }
 

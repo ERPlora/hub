@@ -214,7 +214,9 @@ tiene reservas próximas…», sin decir cuántas); el campo oculto del formular
 («No hemos podido hacer esta reserva. Inténtalo de nuevo o llama al negocio.», sin decir por qué); la comprobación
 invisible de reCAPTCHA, que no ve a una persona («No hemos podido comprobar que eres una persona. Vuelve a
 intentarlo.»; si Google no contesta, la reserva entra igual). Dos clientas que reservan a la vez la misma hora del mismo
-profesional: entra una y la otra recibe «Esa hora ya no está libre».
+profesional: entra una y la otra recibe «Esa hora ya no está libre. Elige otra.». Con ese aviso a la vista, la
+página vuelve a leer las horas libres del día: la ocupada desaparece y se queda lo que ya había escrito (nombre,
+móvil, email y nota). Tocar otra vez el mismo día en el calendario también las vuelve a leer.
 Implicados: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13,
 WEBSITE-F10
 
@@ -363,7 +365,8 @@ Pasos:
 1. Desde su enlace pulsa **Cancelar la reserva**, confirma el número y el momento de la cita y puede escribir un motivo.
 2. Pulsa de nuevo **Cancelar la reserva** en la confirmación. Se aplica la política de Citas: «Permitir que la clienta
    cancele su cita» y «Antelación mínima para cancelar». La cita queda **Cancelada**, la página dice «Esta reserva está
-   cancelada.» y no vuelve a ofrecer la acción; el historial guarda «Lo pidió la clienta».
+   cancelada.», deja de decir que está confirmada o recibida y no vuelve a ofrecer la acción; el historial guarda «Lo
+   pidió la clienta».
 Entra: el enlace de una reserva pendiente o confirmada, sin cobrar.
 Sale: `appointment.appointment.cancelled`.
 Si falla: «La cancelación online no está disponible. Ponte en contacto con el negocio.»; «Esta cita solo se
@@ -540,7 +543,7 @@ del equipo con su sesión abierta.
   Horarios y Personal (como `appointment.queries.agenda.reader`), y como actor «online booking» cuando no hay
   persona. La reserva va con `source = "online"`: Citas aplica la antelación, la ventana y que la clienta
   nunca solapa, y decide Pendiente o Confirmada.
-- **Ficha por teléfono**: el móvil se normaliza a E.164 (`apps.customer.phones`); entre las fichas vivas con
+- **Ficha por teléfono**: el móvil se normaliza a E.164 (`base.phones`); entre las fichas vivas con
   ese número gana la de nombre igual (sin acentos ni mayúsculas) y, si no, la primera por nombre; sin
   ninguna, se crea con `customer.customer.create` (origen `website`). La página nunca cambia una ficha que
   ya existe.

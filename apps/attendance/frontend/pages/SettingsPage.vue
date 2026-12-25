@@ -230,6 +230,7 @@ async function useMyLocation(): Promise<void> {
               testid="attendance-settings-workplace_lat"
               :label="$t('attendance.settings.latitude')"
               inputmode="decimal"
+              signed
               :disabled="!canEdit"
             />
             <SettingsNumberField
@@ -238,6 +239,7 @@ async function useMyLocation(): Promise<void> {
               testid="attendance-settings-workplace_lng"
               :label="$t('attendance.settings.longitude')"
               inputmode="decimal"
+              signed
               :disabled="!canEdit"
             />
           </div>

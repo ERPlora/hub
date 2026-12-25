@@ -13,7 +13,7 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.customer.models import Consent
-from apps.customer.phones import InvalidPhone
+from base.phones import InvalidPhone
 from apps.whatsapp_inbox import clock, events, samples
 from apps.whatsapp_inbox.formatting import whatsapp_text
 from apps.whatsapp_inbox.models.conversations import Conversation, Message

@@ -551,6 +551,7 @@ En la pantalla Archivos:
 | BASE-F140 | Recoger y desplegar el menú lateral | hecho |
 | BASE-F141 | Ver, descargar e imprimir la tarjeta de un QR | hecho |
 | BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
+| BASE-F143 | Irse de la página del navegador con cambios sin guardar | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -713,7 +714,8 @@ se abre igual (desde una baldosa, «Mis apps», el menú o cualquier botón), en
 trae la versión nueva; nunca se queda el toque sin hacer nada. Si el servidor no responde (sin conexión o con la red
 inestable), la persona se queda donde estaba y un aviso dice «No se ha podido abrir Reservas. Comprueba la conexión e
 inténtalo de nuevo.» («esa página» si la pantalla no es de una app), con «Reintentar», que vuelve a probar y la abre
-en cuanto el servidor responde.
+en cuanto el servidor responde. Si lo que no se abrió era una pestaña de la barra de abajo, la barra sigue marcando la
+pestaña de la pantalla que se ve, y tocar otra vez la otra la abre en cuanto hay conexión.
 Implicados: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 Ver los paneles de las apps en Inicio
@@ -784,6 +786,9 @@ Pasos:
      solo, sin vaciarse mientras tanto.
   3. Un panel cuyos datos no se siguen en vivo se pinta una vez al entrar y no se mueve hasta volver a
      cargar el Inicio.
+  4. A medianoche, en la hora del negocio, el Hub vuelve a pedir los datos de todo lo que está abierto, en el
+     Inicio y en cualquier otra pantalla: lo que dice «hoy» (las ventas del día, lo que vence o ya venció,
+     quién falta hoy, las horas de hoy) pasa solo al día nuevo, aunque la aplicación lleve días abierta.
 Entra: los avisos del negocio que declara cada panel.
 Sale: nada guardado.
 Si falla: si los datos nuevos no llegan, el panel dice «No disponible» (una cifra, «No se pudo cargar» con
@@ -2102,7 +2107,8 @@ Pasos:
   2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos en ninguna de las pestañas del negocio
      abiertas en ese navegador; abrir una también cuenta. Con el negocio en dos pestañas, la que nadie toca no cierra
      la sesión de la que se está usando.
-  3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad.
+  3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad, también con algo escrito sin guardar en la pantalla:
+     no hay nadie delante para contestar, así que no pregunta.
 Entra: los minutos del negocio, que llegan con la propia página. Si el negocio los cambia con la caja ya abierta, o
 este dispositivo deja de ser compartido, la caja cuenta con los nuevos desde ese momento, sin recargar: con «1 min»
 se cierra al minuto sin tocarla y con «Hasta cerrar sesión» deja de cerrarse.
@@ -2119,7 +2125,8 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Cambiar de usuario
 Pasos:
   1. En una caja compartida de un negocio que pide PIN, abre la tarjeta de usuario del menú y pulsa «Cambiar de
-     usuario» (no sale en ningún otro caso).
+     usuario» (no sale en ningún otro caso). Sale en cuanto alguien del negocio se pone su PIN, también desde otro
+     dispositivo, y se va si deja de haber PIN o el negocio quita el pinpad, sin recargar la caja.
   2. Sobre la pantalla en curso se abre **Cambiar de usuario**: «La venta sigue abierta. A partir de ahora queda a
      nombre de quien entre aquí.» y «¿Quién se pone?» con una cara por persona.
   3. Toca la tuya y teclea el PIN, o pasa tu placa. La flecha («Otra persona») vuelve a las caras; «Cancelar»
@@ -3737,7 +3744,8 @@ Pasos:
      su navegador. Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»).
      Con teclado y ratón el cursor se queda en el cuadro para escribir el siguiente; en una pantalla táctil el teclado
      se cierra y el cuadro queda abajo, con el mensaje a la vista.
-  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y lee hacia atrás con «Ver mensajes
+  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta y cada mensaje con su hora,
+     separados por días («Hoy», «Ayer» o la fecha) en el reloj del negocio, y lee hacia atrás con «Ver mensajes
      anteriores». Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga. En la app de ERPlora, una
      foto o un archivo, al tocarlo, se guarda en la carpeta de descargas del dispositivo, y un aviso dice dónde.
   4. Cuando soporte contesta, sube sin recargar a su campana «1 respuesta nueva de soporte», con «Leer la respuesta», y
@@ -3998,6 +4006,23 @@ Si falla: si los archivos del negocio no se pueden cargar, la ventana dice «No 
 «factura».»; si el archivo elegido no se puede traer, «No se pudo abrir «carta.pdf»:» y el motivo, y la ventana sigue
 abierta; si el explorador no da el archivo, «No se pudo abrir el archivo. Inténtalo de nuevo.».
 Implicados: BASE-F72, BASE-F73, BASE-F94
+
+### BASE-F143 Irse de la página del navegador con cambios sin guardar
+Estado: hecho
+Actor: cualquiera que haya entrado en el negocio
+Pantalla: toda pantalla con su «Guardar» (unos ajustes, una ficha, una hoja, un editor), en un navegador
+Operaciones: ninguna
+Pasos:
+  1. Cambia algo en la pantalla y, sin guardar, se va de la página entera: con el Atrás del navegador cuando esa pantalla
+     es la primera que abrió (un marcador, un enlace), al recargar, al cerrar la pestaña o al ir a otra dirección.
+  2. Pregunta el propio navegador, con su aviso y sus palabras. Si se queda, la pantalla sigue como estaba, con lo
+     escrito, y la siguiente salida vuelve a preguntar; si sale, lo escrito se pierde.
+  3. Sin cambios, o una vez guardados o descartados, sale al momento. Las demás salidas, dentro del Hub, las pregunta la
+     propia pantalla (BASE-F05).
+Entra: nada.
+Sale: nada guardado.
+Si falla: si es el Hub quien cierra la sesión (BASE-F58, BASE-F59), sale sin preguntar.
+Implicados: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho
@@ -4514,8 +4539,12 @@ Pasos:
      el propietario, como antes.
   2. Una llave nunca hace más que quien la creó, con lo que esa persona puede hoy en el negocio: abre una operación
      solo si su creador tiene su permiso; recibe un dato delicado (los costes, el contacto, los totales del negocio)
-     solo si su creador lo ve, y si no le llega vacío (BASE-F119); y en lo que tiene dueño (las ventas, las cajas,
-     las facturas, las citas, las comisiones) lee todo solo si su creador lo ve todo, y si no, solo lo de su creador.
+     solo si su creador lo ve, y si no le llega vacío (BASE-F119); en lo que tiene dueño (las ventas, las cajas, las
+     facturas, las citas, las comisiones, las tareas, las jornadas de Control horario, las propinas) lee todo solo si
+     su creador lo ve todo, y si no, solo lo de su creador, que es también lo que la llave llama «lo mío»; y dentro
+     de la app que abre cambia lo que su creador puede cambiar (la tarea de otra persona, solo si su creador puede).
+     Lo que crea o firma es de su creador: la tarea que crea es de quien la creó y la vuelve a abrir, y una jornada
+     que corrige queda corregida por esa persona, nunca por el sistema.
      Lo que la operación que abre lee por dentro de otra app (vender un artículo por su línea lee su ficha de
      Inventario) lo lee si su creador puede leerlo, como en pantalla, y solo ahí: no le abre las llamadas de esa app
      ni le deja cambiar nada en ella. Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta,

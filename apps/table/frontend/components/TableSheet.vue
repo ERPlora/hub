@@ -495,7 +495,7 @@ function splitCheck(): void {
 .table-sheet__hold {
   margin: 0 0 0.6rem;
   font-weight: 600;
-  color: var(--ion-color-warning-shade, #b06c00);
+  color: var(--ep-warning-text);
 }
 .table-sheet__customer {
   display: flex;

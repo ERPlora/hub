@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { InlineFeedback } from '@erplora/ui/components';
 
+import { computed } from 'vue';
+
+import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 import { ALL_DATES, readExpensePeriod } from '../lib/expensePeriod';
 import ReportFigures from './ReportFigures.vue';
 import ReportSection from './ReportSection.vue';
 import ReviewList from './ReviewList.vue';
 
-const period = readExpensePeriod(undefined);
+const today = useBusinessToday();
+const period = computed(() => readExpensePeriod(today.value));
 const TO_REVIEW = { path: '/expense/expenses', query: { status: 'to_review', period: ALL_DATES } };
 </script>
 

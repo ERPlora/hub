@@ -115,6 +115,15 @@ def test_head_answers_the_same_page(client):
     assert visit(client, method="head").status_code == 200
 
 
+def test_chat_on_whatsapp_opens_the_business_s_number_written_without_its_country_code(client):
+    """«600 000 111», as a business in Spain writes it, is the chat with +34 600 000 111, in the header and in Contact."""
+    Hub.objects.filter(slug=A.key).update(country="ES")
+    publish(contact={"whatsapp": "600 000 111"})
+    page = visit(client).content.decode()
+    assert page.count('href="https://wa.me/34600000111"') == 2
+    assert "wa.me/600000111" not in page
+
+
 def test_the_page_speaks_the_visitors_language_and_each_language_is_kept_apart(client):
     publish()
     assert "Entrar" in visit(client, language="es-ES,es;q=0.9").content.decode()

@@ -263,6 +263,14 @@ msgid "Enter a phone number: digits, spaces and an optional + in front."
 msgstr "Escribe un teléfono: números, espacios y, si quieres, un + delante."
 
 msgctxt "website"
+msgid ""
+"This is not a valid number of the business's country: check the digits or "
+"write it with its country code (+44…)."
+msgstr ""
+"No es un número válido del país del negocio: revisa las cifras o escríbelo "
+"con el prefijo de su país (+44…)."
+
+msgctxt "website"
 msgid "Enter a valid email address."
 msgstr "Escribe un correo electrónico válido."
 

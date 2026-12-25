@@ -206,7 +206,8 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await expect(page.locator('[data-testid=ob-cancel]')).toContainText(`Cancel booking ${number}`);
       await page.locator('[data-testid=ob-cancel-submit]').click();
       await expect(status).toContainText('Cancelled');
-      await expect(view.locator('[data-testid=ob-preview-cancel]')).toHaveClass(/button-disabled/);
+      await expect(view.locator('[data-testid=ob-preview-cancel]')).toHaveCount(0);
+      await expect(view.locator('[data-testid=ob-preview-booked]')).toHaveCount(0);
       expect(psql(`select status || ' ' || cancelled_by_customer from appointment_appointment where id = '${appointment.id}'`)).toBe('cancelled true');
       await capture('ONLINE_BOOKING-F11');
 
