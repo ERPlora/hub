@@ -1235,7 +1235,7 @@ through the assistant or the API.
 Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F32, INVENTORY-F34, BASE-F93, BASE-F114
 
 ### INVENTORY-F31 Upload the item's own photo
-<!-- from WORKBOOK.md sha256:a9e7d80c6812 -->
+<!-- from WORKBOOK.md sha256:51a2dfffb11c -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -1255,10 +1255,12 @@ previous one from the folder; deleting the item (INVENTORY-F04), too. The upload
 If it fails: next to "Photo", when choosing it, and nothing is uploaded: an image of more than 2 MB, "The
 photo weighs more than 2 MB. Choose a lighter one."; a file that is not an image, "That file is not a
 photo. Upload a JPG, PNG or WebP image.". If the item was saved and the photo was not, the panel says so
-("The product has been saved, but the photo has not:" followed by the reason) with "Retry", which only
-uploads the photo again, and the item keeps the photo it had; the reason is, with no space in the plan,
-"There is no space left for that file: your plan includes 1 GB." (your plan's space) and, if the storage does not answer, "The photo
-could not be saved. Try again.".
+("The product has been saved, but the photo has not:" followed by the reason) with "Retry", and the item keeps
+the photo it had; the reason is, with no space in the plan, "There is no space left for that file: your plan includes
+1 GB." (your plan's space) and, if the storage does not answer, "The photo could not be saved. Try again.". The panel
+stays open on the item already saved and "Save changes" can be pressed: "Retry" or "Save changes" save whatever was
+changed afterwards on that same item (a new one is not created twice) and upload the photo again, and the panel closes
+once everything is saved. Choosing another photo takes away the notice about the previous one.
 Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F04, INVENTORY-F32, BASE-F40
 
 ### INVENTORY-F32 The photo on the till's tile
