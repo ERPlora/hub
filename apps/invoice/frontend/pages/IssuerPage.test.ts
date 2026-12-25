@@ -4,7 +4,7 @@
 // issuer no invoice can be issued.» until it is complete and, when the ERPlora account sent it, when. The
 // owner and the admin save it (`invoice.issuer.update`); a refusal goes under its field; anyone else only
 // looks.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { click, errorFrame, flush, ionChecked, ionValue, MANAGER, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
@@ -123,6 +123,21 @@ describe('IssuerPage', () => {
     await ionValue(s.field('city'), 'Getafe', 'ionInput');
     await click(s.find('invoice-issuer-save').element);
     expect(s.sent().at(-1)?.body).toMatchObject({ address: 'Calle Mayor 2', city: 'Getafe' });
+  });
+
+  it('refused from «Save» at the foot, the page goes to the first field to fill in', async () => {
+    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    try {
+      const s = await setup();
+      await s.result(OP, SET);
+      await ionValue(s.field('legal-name'), '', 'ionInput');
+      s.answer(422, { error: { code: 'validation', message: 'Check the fields.', fields: { legal_name: 'This field is required.' } } });
+      await click(s.find('invoice-issuer-save').element);
+      await flush();
+      expect(seen.mock.contexts.map((el) => (el as Element).getAttribute('data-testid'))).toEqual(['invoice-issuer-legal-name']);
+    } finally {
+      seen.mockRestore();
+    }
   });
 
   describe('registered for intra-EU operations (ROI)', () => {

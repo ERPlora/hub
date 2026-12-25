@@ -15,11 +15,13 @@ from live.models import OutboxEvent
 from live.outbox import channel_for
 
 from apps.combo import events, services
+from apps.tax import events as tax_events
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB_COMMITTED, A, B, ctx_for, run
 
 EVENTS_SOURCE = Path(events.__file__).read_text()
+TAX_EVENTS_SOURCE = Path(tax_events.__file__).read_text()
 SERVICES_SOURCE = "".join(path.read_text() for path in sorted(Path(services.__file__).parent.glob("*.py")))
 
 MENU = [events.COMBO_CREATED, events.COMBO_UPDATED, events.COMBO_DELETED]
@@ -37,6 +39,9 @@ TREE = [
     "inventory.product.deleted",
     # A product recovered from a separate copy is the same one again (INVENTORY-F34): what showed it gone shows it back.
     "inventory.product.restored",
+    # A menu of services, or a choice to take away, is charged at a category Taxes may switch off or on (TAX-F21).
+    "tax.category.deactivated",
+    "tax.category.activated",
 ]
 
 
@@ -75,7 +80,7 @@ def test_each_query_and_its_events():
 def test_every_event_of_the_app_is_a_literal_of_events_py_recorded_by_a_service():
     for on in combo_queries().values():
         for event in on:
-            assert f'"{event}"' in EVENTS_SOURCE, event
+            assert any(f'"{event}"' in source for source in (EVENTS_SOURCE, TAX_EVENTS_SOURCE)), event
     for name, value in vars(events).items():
         if name.isupper() and isinstance(value, str) and value.startswith("combo."):
             assert f"events.{name}" in SERVICES_SOURCE, name
@@ -85,6 +90,15 @@ def test_a_product_deleted_in_inventory_re_runs_the_builder_and_the_till():
     affected = live_registry.affected(["inventory.product.deleted"])
     assert {"combo.combo.get", "combo.combo.for_sale"} <= affected
     assert "combo.combo.list" not in affected
+
+
+def test_a_tax_category_switched_off_or_on_re_runs_the_builder_and_the_till():
+    """hub#4378: a menu charged at a category Taxes switches off leaves an open till, and comes back when it is switched
+    on, with no reload; its builder says why it is not offered the same way."""
+    for event in ("tax.category.deactivated", "tax.category.activated"):
+        affected = live_registry.affected([event])
+        assert {"combo.combo.get", "combo.combo.for_sale"} <= affected, event
+        assert "combo.combo.list" not in affected, event
 
 
 # A write in hub B reaches B's channel only (real LISTEN sessions, after the COMMIT)

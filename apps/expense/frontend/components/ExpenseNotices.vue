@@ -14,7 +14,8 @@ const props = defineProps<{ expense: ExpenseDetail }>();
 const emit = defineEmits<{ readAgain: [] }>();
 const { locale } = useBaseI18n();
 const money = useBusinessMoney();
-const failure = computed(() => props.expense.reading_failure);
+// Why the reading failed only matters while the expense waits to be filled in and confirmed.
+const failure = computed(() => props.expense.status === 'to_review' ? props.expense.reading_failure : '');
 const canRetry = computed(() => failure.value === 'quota' || failure.value === 'unavailable');
 const headings: Record<Exclude<ReadingFailure, ''>, string> = {
   quota: 'expense.notices.quota',

@@ -167,7 +167,8 @@ zona horaria del negocio, la del Hub, con la que se lee todo el horario. A quien
 ajustes, su dirección le dice «Sin acceso».
 
 #### Detalle
-Arriba, solo lectura, **Zona horaria del negocio** con su nombre (por ejemplo, Europe/Madrid) y la nota
+Arriba, solo lectura, **Zona horaria del negocio** con el nombre con que se elige en erplora.com (por ejemplo,
+«Madrid (hora de Europa central)») y la nota
 «Es la del Hub y el único reloj con el que se lee el horario.». Debajo, **Semana empieza** (Lunes o
 Domingo) y **Guardar**, que confirma con «Guardado». A quien no puede cambiar los ajustes,
 su dirección le dice «Sin acceso».
@@ -380,7 +381,8 @@ Estado: hecho (servidor y pantalla)
 Actor: todos
 Pantalla: Ajustes
 Pasos:
-1. Abre **Ajustes**; arriba aparece «Zona horaria del negocio» con su nombre (Europe/Madrid).
+1. Abre **Ajustes**; arriba aparece «Zona horaria del negocio» con el nombre con que se elige en erplora.com
+   («Madrid (hora de Europa central)»).
 2. Lee la nota «Es la del Hub y el único reloj con el que se lee el horario.»: con ese reloj se leen la
    semana, los días especiales, los cambios temporales y lo que contesta el asistente si le preguntas si el
    negocio está abierto.

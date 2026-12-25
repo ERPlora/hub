@@ -12,6 +12,7 @@ import { computed, getCurrentInstance, ref, watch } from 'vue';
 import { sessionChanged } from '../lib/access';
 import { paintAppearance } from '../lib/appearance';
 import { useBaseI18n } from '../lib/i18n';
+import { useBackIfRefused } from '../lib/saved-switch';
 import type { Preferences, Profile, ProfileLanguage, ProfileThemeMode } from '../operations/profile';
 
 type DataForm = { first_name: string; last_name: string; contact_email: string };
@@ -87,7 +88,13 @@ async function onPhoto(value: ImageUploadValue | null): Promise<void> {
 
 // ── Preferences ──
 const prefs = ref<Preferences>({ language: '', theme_mode: '', palette: '' });
-const prefsError = ref('');
+const scaleNotKept = ref(false);
+const { backIfRefused, repaint } = useBackIfRefused();
+const prefsError = computed(() => {
+  const refused = prefsCommand.error.value;
+  if (refused) return { heading: t('base.profile.prefs.failed'), reason: refused.message };
+  return scaleNotKept.value ? { heading: t('base.profile.prefs.scaleNotKept'), reason: '' } : null;
+});
 watch(
   profile,
   (value) => {
@@ -105,24 +112,27 @@ watch(
 const LANGUAGES: ProfileLanguage[] = ['', 'es', 'en'];
 const MODES: Exclude<ProfileThemeMode, ''>[] = ['system', 'light', 'dark'];
 const PALETTES = THEME_PALETTES as readonly ThemePalette[];
-const SCALES = { min: THEME_SCALES[0], max: THEME_SCALES[THEME_SCALES.length - 1] };
+const SCALES = { min: THEME_SCALES[0], max: THEME_SCALES[THEME_SCALES.length - 1], step: 10, ticks: true, snaps: true, pin: true };
 
-async function savePrefs(change: Partial<Preferences>): Promise<void> {
-  const wanted = { ...prefs.value, ...change };
-  prefs.value = wanted;
-  prefsError.value = '';
+async function applyPrefs(change: Partial<Preferences>): Promise<boolean> {
+  scaleNotKept.value = false;
   try {
-    const answer = await prefsCommand.run(wanted);
+    const answer = await prefsCommand.run(change);
+    prefs.value = { ...prefs.value, ...change };
     if (answer.language === 'es' || answer.language === 'en') i18n.$i18n.locale = answer.language;
     if ('language' in change) sessionChanged();
-    if ('theme_mode' in change || 'palette' in change) paintAppearance(wanted);
-  } catch (reason) {
-    prefsError.value = reason instanceof ApiError && reason.message ? reason.message : t('base.profile.prefs.failed');
+    if ('theme_mode' in change || 'palette' in change) paintAppearance(prefs.value);
+    return true;
+  } catch {
+    return false; // The card paints the error; what was saved stays marked.
   }
 }
 
+const savePrefs = (change: Partial<Preferences>): Promise<void> => backIfRefused(applyPrefs(change));
+
 function chooseScale(scale: number): void {
-  prefsError.value = setThemeScale(scale) ? '' : t('base.profile.prefs.scaleNotKept');
+  prefsCommand.error.value = null;
+  scaleNotKept.value = !setThemeScale(scale);
 }
 
 // ── PIN ──
@@ -307,6 +317,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             {{ t('base.profile.prefs.title') }}
           </h2>
           <ion-select
+            :key="repaint"
             data-testid="profile-language"
             :value="prefs.language"
             :label="t('base.profile.prefs.language')"
@@ -365,6 +376,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             {{ t('base.profile.prefs.mode') }}
           </h4>
           <ion-segment
+            :key="repaint"
             class="profile__mode"
             data-testid="profile-mode"
             :value="prefs.theme_mode || 'system'"
@@ -388,12 +400,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <ion-range
             data-testid="profile-scale"
             :aria-label="t('base.profile.prefs.scale')"
-            :min="SCALES.min"
-            :max="SCALES.max"
-            :step="10"
-            :ticks="true"
-            :snaps="true"
-            :pin="true"
+            v-bind="SCALES"
             :value="themeScale"
             @ion-change="chooseScale(Number($event.detail.value))"
           />
@@ -415,9 +422,13 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <InlineFeedback
             v-if="prefsError"
             tone="danger"
+            answers
+            role="alert"
             data-testid="profile-prefs-error"
-            :heading="prefsError"
-          />
+            :heading="prefsError.heading"
+          >
+            {{ prefsError.reason }}
+          </InlineFeedback>
         </section>
       </div>
 
@@ -443,7 +454,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             label-placement="floating"
             fill="outline"
             mode="md"
-            :maxlength="profile.pin_length"
+            :maxlength="profile.current_pin_length ?? undefined"
             @ion-input="setPin('current', $event.detail.value)"
           />
           <ion-input

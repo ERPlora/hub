@@ -42,6 +42,8 @@
       "updatedElsewhereBody": "Alguien ha cambiado esta nota mientras la escribías. Tu texto sigue aquí.",
       "reload": "Recargar",
       "edit": "Editar",
+      "isDone": "Marcado como hecho.",
+      "isOpen": "Reabierto.",
       "markDone": "Marcar como hecho",
       "reopen": "Reabrir",
       "delete": "Eliminar",

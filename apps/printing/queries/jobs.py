@@ -21,7 +21,7 @@ from apps.printing.queries.words import job_detail
 from apps.printing.schemas.fields import Page
 from apps.printing.schemas.jobs import JobListIn, JobNameOut, JobOut, JobRefIn
 from base.ordering import list_order
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 from base.text_search import contains_text
 
 #: Run only by the platform (the scheduled prune and the read of when it has work): no role is given it, and it has no
@@ -39,7 +39,7 @@ NO_JOB = _("There is no print job with that id or number.")
 
 def actor(ctx: OperationContext) -> str:
     """Who acts, as a colleague reads it in the print queue: never their e-mail address."""
-    return actor_name(ctx.actor)[:128]
+    return acting_name(ctx)[:128]
 
 
 def is_stale(job: PrintJob, now: dt.datetime) -> bool:

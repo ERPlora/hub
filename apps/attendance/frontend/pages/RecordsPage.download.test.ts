@@ -6,6 +6,7 @@ import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { flush, mountAttendance, page } from '../__tests__/mount-attendance';
 import RecordsPage from './RecordsPage.vue';
 
@@ -43,6 +44,15 @@ describe('RecordsPage: the query of the list', () => {
     expect(s.exportList).toHaveBeenCalledWith(request);
     expect(request).toMatchObject({ operation: 'attendance.record.list', params, format: 'csv' });
     expect(request.columns.find((column) => column.key === 'status')?.options).toEqual({ open: 'Open', closed: 'Closed', needs_review: 'Needs review' });
+  });
+
+  it('says the person by their name and the days of the month, both picked beside the table, after its own filters', async () => {
+    const s = await setup();
+    s.table().vm.$emit('filtersChange', { status: 'needs_review' });
+    await flush();
+    s.wrapper.findComponent({ name: 'Combo' }).vm.$emit('update:modelValue', { id: 'm7', label: 'Carlos Gil' });
+    await flush();
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Status: Needs review', 'Person: Carlos Gil', 'Date: Oct 1 – 31, 2026']);
   });
 
   it('downloads the worked time, the breaks and the location from the fields that say them as the list does', async () => {

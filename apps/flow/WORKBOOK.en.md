@@ -447,7 +447,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:da48ccffdacb -->
+<!-- from WORKBOOK.md sha256:bc28fe35390c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -457,7 +457,8 @@ Steps:
 2. Fill in its form. A piece of data that only takes some values (a task's priority, the status a query looks
    for) is chosen from a list by their names ("Low", "Medium", "High", "Urgent"), and one of yes or no between
    "Yes" and "No", never by typing the value as the action keeps it ("true"); **Insert data** puts a piece of data
-   of the automation in its place.
+   of the automation in its place. A piece of data that is a number takes its decimals after a comma or a point
+   ("2,5" or "2.5").
    - **Do something**: "What to do" (an action of the active apps, chosen from a list with a search box:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
      code) and "With this information": a field for each piece of data the action asks for (the required
@@ -476,12 +477,15 @@ Steps:
      "present", "contains", "greater than", "greater than or equal to", "less than", "less than or equal
      to") and "Value", with **Add a condition**. The "Value" is typed or, with **Insert data**, is another
      piece of the automation's data (the notice's total against the minimum a query read), and then it
-     shows as a pill with "Remove this data". A piece of data that is a yes or a no (what a step leaves, such
+     shows as a pill with "Remove this data". A number with decimals is typed with a comma or a point ("2,5" and
+     "2.5" are two and a half) and shows again with the mark of the language; in "one of", the values are separated by
+     commas or, if one has a decimal comma, by semicolons ("2,5; 3"); "contains" looks for the text as it is typed. A piece of data that is a yes or a no (what a step leaves, such
      as "Failed", or one the notice brings as such, such as "By customer") is compared with "Yes" or "No",
      chosen; the conditions of the trigger's "Only when…" are the same rows. If not all of them are met, the
      automation ends there without an error. Closed, the step says its conditions in one line ("Only continue
      if Total greater than 10000"), as a step's "Only if:" and the assistant's card do, with each value in
-     words: a yes or a no as "yes" or "no", and an empty text as "empty" ("Text not equal to empty"), never a
+     words: a yes or a no as "yes" or "no", a number with decimals with the mark of the language ("Stock less than
+     2.5"), and an empty text as "empty" ("Text not equal to empty"), never a
      gap.
    - **Wait**: "How long" and the unit (minutes, hours or days), counted from the previous step; from one
      minute to 30 days.
@@ -490,7 +494,8 @@ Steps:
    business beside it (the last notice of that kind; a yes or a no as "Yes" or "No", a date and a time at the
    business's hour, an amount in the currency the notice brings or, if it brings none, in the business's, as in a
    question or a WhatsApp ("Total e.g. €1.50", never in cents), a value of a list by the name its app gives it ("Document type
-   e.g. Invoice"), never as it keeps it, and an empty piece of data without an example), and the data the previous steps leave: the first-level
+   e.g. Invoice"), never as it keeps it, and an empty piece of data, or one that is
+   the reference of a record ("Product"), without an example), and the data the previous steps leave: the first-level
    ones and also those a step leaves inside another piece of data, right below that piece of data and with its
    name in front ("1. Find a sale by its key › Sale › Total", the number and
    the total of a sale's invoice), never those inside a list; it is chosen, not typed. Each piece of data is there only
@@ -521,7 +526,8 @@ Steps:
    and the other figures of a charged sale, the total of a voided or refunded sale, the total of an issued invoice,
    the figures of a till session, movement or count, the price and the cost of a product,
    what an option of a modifier adds or takes off and a price put in a price list (in its list's). Any other number the notice brings (a ticket's number, how many
-   items it has) comes out as it is. What goes to another action, to another system or to an "Only continue if…"
+   items it has) comes out as it is and, if it has decimals, with the mark of the language ("9.75"), also in the example
+   of "Which data?". What goes to another action, to another system or to an "Only continue if…"
    carries each piece of data as it is.
 In: the actions and queries of the active apps, the last real notice of that kind and what the previous
 steps leave. Data are named in the screen's language ("Sale number", "Customer phone") and with the word of the
@@ -545,7 +551,7 @@ another action.") and saving from it is refused with that same reason. After tur
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F12 Grant and withdraw the permissions
-<!-- from WORKBOOK.md sha256:5649e9baf731 -->
+<!-- from WORKBOOK.md sha256:6382ecdc471e -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -571,11 +577,14 @@ up. Booking with only the name and phone of whoever books finds or creates their
 allowing anything of Customers. What is allowed on appointments (booking, moving, confirming or editing them)
 counts for those of any professional, also after the **Approve** of "Ask me first": an automation is nobody
 of the team, so Appointments treats it as the customer, who books with whoever she likes, and judges it by
-her rules (the minimum notice, the opening hours and never a time already past).
-Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
+her rules (the minimum notice, the opening hours and never a time already past). What is allowed on tasks
+(commenting, editing, changing the status, completing or assigning) counts for any task of the business, and only
+whoever can change them all grants it.
+Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04, TASK-F05,
+TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:40fa5f4a0857 -->
+<!-- from WORKBOOK.md sha256:e09dca9f32a7 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -585,7 +594,9 @@ Steps:
    is only what your automation WOULD do." and with which data it tries ("With what really happened the
    last time: …") or "This has not happened in your business lately…".
 3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
-   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"), and points out: if
+   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"; a number with decimals with
+   the mark of the language, except in what goes to another system; the reference of a record, which is only its
+   identifier, is not shown), and points out: if
    it would not even start because of its "Only when…", what would come out empty, what the action would
    refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
    automation working"), what cannot be known because it comes from a step that has not run (by the field of the
@@ -883,9 +894,9 @@ Steps:
 In: the conditions and the box of each step.
 Out: the step with its options, on **Save**. When it runs, a step whose "Only if…" does not hold is not done
 and the history says "Skipped: its "Only if…" did not hold (…)"; one that fails with "If it fails, it
-carries on" leaves "…: the reason. It carried on with the next steps." ("Call api.example.com: "api.example.com"
-answered 403. It carried on with the next steps.") and the run finishes well if the rest goes well. The reason says
-only what failed, never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
+carries on" leaves "…: the reason. It carried on with the next steps." ("Call …: "api.example.com" answered 403. It
+carried on with the next steps.") and the run finishes well if the rest goes well. The reason says only what failed,
+never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
 fails stops the run, as always.
 If it fails: an "Only if…" that reads data no previous step leaves, with a comparison that does not exist,
 or an "If it fails" on a wait or on an "Only continue if…", is not saved. An "Only if…" that can no longer be

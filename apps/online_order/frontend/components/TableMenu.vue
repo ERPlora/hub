@@ -29,7 +29,7 @@ import DishSheet, { type Added, type OpenedDish } from './DishSheet.vue';
 import MenuDish from './MenuDish.vue';
 import SentOrders from './SentOrders.vue';
 
-const props = defineProps<{ api: ApiClient; money: Money | undefined; code?: string }>();
+const props = defineProps<{ api: ApiClient; money: Money | undefined; timeZone: string | undefined; code?: string }>();
 /** Where the page's calls say they come from: the table's code, or nothing for pickup. */
 const where = props.code ? { code: props.code } : {};
 const { t, locale } = useBaseI18n();
@@ -279,6 +279,7 @@ onMounted(load);
               v-if="sentOrders.length"
               :orders="sentOrders"
               :money="money"
+              :time-zone="timeZone"
               :reconnecting="reconnecting"
               :cancellable="!!code"
               :cancelling="cancelling.pending.value"

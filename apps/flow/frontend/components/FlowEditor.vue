@@ -381,6 +381,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
       <InlineFeedback
         v-if="problem"
         tone="danger"
+        answers
         data-testid="flow-editor-error"
       >
         {{ problem }}

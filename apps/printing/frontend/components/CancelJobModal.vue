@@ -14,6 +14,7 @@ import { useLocale, useT } from '../composables/useT';
 import { jobTitle } from '../lib/format';
 import { refusal } from '../lib/refusal';
 import type { JobOut } from '../operations/jobs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ job: JobOut | null }>();
 
@@ -21,6 +22,7 @@ const open = defineModel<boolean>('open', { required: true });
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const cancel = useCommand('printing.job.cancel');
 const reason = shallowRef('');
 const canDismiss = useUnsavedFormOnOpen('printing-cancel-job', reason, open);
@@ -35,7 +37,7 @@ watch(
   { immediate: true },
 );
 
-const title = computed(() => (props.job ? t('printing.jobs.cancel.title', { job: jobTitle(props.job, t, locale.value) }) : ''));
+const title = computed(() => (props.job ? t('printing.jobs.cancel.title', { job: jobTitle(props.job, t, { locale: locale.value, timeZone: zone.value }) }) : ''));
 const error = computed<FormModalError | null>(() => refusal(cancel.error.value, t('printing.jobs.cancel.failed')));
 
 async function confirm(): Promise<void> {

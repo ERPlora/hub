@@ -87,7 +87,7 @@ test('SCHEDULE-F03: «Yes, these are my hours» confirms the default week withou
 test('SCHEDULE-F08, F09: the business zone, and a week that starts on Sunday', async ({ page }) => {
   await login(page, A, '/schedule/settings');
   const view = shown(page);
-  await expect(view.locator('[data-testid=schedule-settings-timezone]')).toContainText('Europe/Madrid');
+  await expect(view.locator('[data-testid=schedule-settings-timezone]')).toContainText('Madrid (Central European Time)');
   await view.locator('[data-testid=schedule-settings-week-start]').click();
   await page.locator('ion-popover ion-radio', { hasText: 'Sunday' }).click();
   await expect(page.locator('ion-popover.select-popover')).toHaveCount(0);

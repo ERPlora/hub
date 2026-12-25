@@ -303,15 +303,16 @@ Pasos:
    invitación y aún no ha entrado: su ficha se deja lista antes de su primer día.
 2. Elige la cuenta de esa persona, o «Sin acceso al Hub» para desvincular, y guarda.
 Entra: las cuentas activas con acceso a este negocio, solo su identificador y su nombre, el mismo con que la
-nombra el resto del Hub: el de Mi perfil o, sin él, el de su cuenta, o, si no tiene ninguno, lo que va antes de la @ de
-su correo, nunca el correo entero; por ese nombre se ordenan y se buscan (`staff.account.list`; las lee quien puede
+nombra el resto del Hub: el de Mi perfil o, sin él, el de la ficha ya vinculada a esa cuenta, si no el de su cuenta, o,
+si no tiene ninguno, lo que va antes de la @ de su correo, nunca el correo entero; por ese nombre se ordenan y se buscan (`staff.account.list`; las lee quien puede
 dar de alta o editar fichas). Al asistente («La ficha de Ana engánchala a
 su usuario») le valen las mismas: busca la cuenta en esa lista, y su tarjeta de confirmación dice la ficha y el nombre
 de la cuenta que se vincula. Una cuenta sin acceso a este negocio se comprueba antes de la tarjeta: no sale tarjeta,
 el asistente dice que esa cuenta no tiene acceso y no se cambia nada.
 Sale: el vínculo; el de quien aún no ha entrado le vale desde que entra por primera vez. Con él, la persona ve su propia ficha (STAFF-F08) y pide sus ausencias (STAFF-F24), y si no
-tiene nombre en su perfil, las caras de la caja y la tarjeta del menú de usuario la llaman por el de la ficha
-(BASE-F55). No cambia ningún permiso ni la comisión: una venta cuenta para quien se eligió al cobrarla (STAFF-F21).
+tiene nombre en su perfil, la llaman por el de la ficha las caras de la caja, la tarjeta del menú de usuario (BASE-F55),
+**Empleados › Personal** (BASE-F81), «Sin acceso» (BASE-F118), el desplegable «Enviar a» de un documento o de los gastos y lo que firma,
+como el camarero de una mesa (TABLE-F10). No cambia ningún permiso ni la comisión: una venta cuenta para quien se eligió al cobrarla (STAFF-F21).
 Dar de baja la ficha libera la cuenta.
 Si falla: «Ese usuario del Hub ya está vinculado a Ana García. Un usuario del Hub solo puede
 pertenecer a un miembro del equipo: desvincúlalo allí primero o elige otro usuario.», debajo de «Usuario del Hub» hasta que se elige otro, también si dos

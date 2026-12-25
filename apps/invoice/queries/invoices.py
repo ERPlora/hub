@@ -10,9 +10,9 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.queries.documents import render_document
-from apps.invoice.queries.overdue import status_filter
+from apps.invoice.queries.overdue import shown_status_order, status_filter
 from apps.invoice.queries.ownership import INVOICES
-from apps.invoice.queries.platform_reading import SHOWN_STATUS, with_source
+from apps.invoice.queries.platform_reading import with_source
 from apps.invoice.queries.rows import _page, document_of_sale, find_invoice, invoice_detail, invoice_row, with_links
 from apps.invoice.schemas.invoices import (
     BySourceIn,
@@ -65,7 +65,7 @@ def _ordering(sort: str, direction: str) -> list:
 
 def ordered(invoices, params: InvoiceListIn):
     """``invoices`` in the order the list is asked in."""
-    return invoices.alias(shown_status=SHOWN_STATUS).order_by(*_ordering(params.sort, params.dir))
+    return invoices.alias(shown_status=shown_status_order()).order_by(*_ordering(params.sort, params.dir))
 
 
 def filter_invoices(ctx: OperationContext, params: InvoiceFiltersIn):
@@ -152,7 +152,7 @@ def list_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
     },
 )
 def get_invoice(ctx: OperationContext, params: InvoiceGetIn) -> dict:
-    return invoice_detail(find_invoice(ctx, params.invoice_id, params.number))
+    return invoice_detail(ctx, find_invoice(ctx, params.invoice_id, params.number))
 
 
 @operation(
@@ -183,7 +183,7 @@ def by_source(ctx: OperationContext, params: BySourceIn) -> dict:
     document = document_of_sale(sale.id)
     return {
         "found": document is not None,
-        "invoice": invoice_detail(document) if document else None,
+        "invoice": invoice_detail(ctx, document) if document else None,
         "sale_number": sale.number,
     }
 

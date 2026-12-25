@@ -16,12 +16,14 @@ import { backwardsDays, filterParams, filtersInUse } from '../lib/filters';
 import { EVENT_KINDS, SEVERITIES, severityTone } from '../lib/record';
 import type { EventListIn, EventOut } from '../operations/events';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('verifactu');
 
 const router = useRouter();
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
@@ -47,7 +49,7 @@ const columns = computed<DataTableColumn<EventOut>[]>(() => [
     label: t('verifactu.events.columns.when'),
     sortable: true,
     minWidth: '12rem',
-    format: (_, row) => formatDateTime(row.created_at, locale.value),
+    format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
     filter: { type: 'daterange', keys: ['date_from', 'date_to'] },
   },
   {

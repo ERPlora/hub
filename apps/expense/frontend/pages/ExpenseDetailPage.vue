@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { fieldErrors, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
-import { IonButton, IonSpinner } from '@ionic/vue';
+import { IonButton, IonFooter, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { CopyLinkButton, InlineFeedback, useConfirm } from '@erplora/ui/components';
@@ -14,7 +14,7 @@ import ExpenseForm from '../components/ExpenseForm.vue';
 import ExpenseNotices from '../components/ExpenseNotices.vue';
 import ExpenseReviewComplete from '../components/ExpenseReviewComplete.vue';
 import ExpenseReadonly from '../components/ExpenseReadonly.vue';
-import { draftOf, inputOf, unplacedErrors, withChangesSince, type ExpenseDraft } from '../lib/expenseDraft';
+import { draftOf, inputOf, refusesAmount, unplacedErrors, withChangesSince, type ExpenseDraft } from '../lib/expenseDraft';
 import { inputVat } from '../lib/inputVat';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
@@ -40,6 +40,8 @@ const draft = ref<ExpenseDraft>();
 const synced = ref('');
 const complete = ref(false);
 const editing = ref(false);
+/** Saving or confirming was tried: an amount its field refuses says so without leaving the field. */
+const tried = ref(false);
 const locallySaved = ref<ExpenseDetail>();
 interface ReviewSummary {
   count: number;
@@ -105,6 +107,7 @@ watch(() => live.data.value, () => {
 watch(() => props.id, () => {
   complete.value = false;
   editing.value = false;
+  tried.value = false;
   locallySaved.value = undefined;
   update.error.value = null;
   confirmCommand.error.value = null;
@@ -120,8 +123,14 @@ function showFailure(error: unknown): void {
   if (unplaced.length) toastError(unplaced.join(' '));
 }
 
+/** A try with an amount its field refuses goes nowhere: sent, it would come back as left empty. */
+function heldBack(form: ExpenseDraft): boolean {
+  tried.value = true;
+  return refusesAmount(form, money.value);
+}
+
 async function saveCurrent(): Promise<void> {
-  if (!draft.value || readonly.value || pending.value) return;
+  if (!draft.value || readonly.value || pending.value || heldBack(draft.value)) return;
   const sent = draft.value;
   try {
     takeSaved(await update.run(inputOf(sent, money.value)), sent);
@@ -153,7 +162,7 @@ function finishConfirmation(confirmed: ExpenseDetail): void {
 }
 
 async function confirmCurrent(): Promise<void> {
-  if (!draft.value || readonly.value || pending.value) return;
+  if (!draft.value || readonly.value || pending.value || heldBack(draft.value)) return;
   const sent = draft.value;
   try {
     await update.run(inputOf(sent, money.value));
@@ -342,6 +351,7 @@ function onEnter(event: KeyboardEvent): void {
             v-model="draft"
             :error="refusal"
             :readonly="false"
+            :tried="tried"
           />
           <p
             v-if="current.bank_charge"
@@ -357,7 +367,7 @@ function onEnter(event: KeyboardEvent): void {
       v-if="canManage && !complete && (current?.status === 'to_review' || editing)"
       #footer
     >
-      <div class="expense-review__actions">
+      <ion-footer class="ion-no-border expense-review__actions">
         <ion-button
           v-if="current?.status === 'to_review'"
           fill="clear"
@@ -393,7 +403,7 @@ function onEnter(event: KeyboardEvent): void {
         >
           {{ $t('expense.review.confirm') }}
         </ion-button>
-      </div>
+      </ion-footer>
     </template>
   </AppPage>
 </template>
@@ -449,14 +459,17 @@ function onEnter(event: KeyboardEvent): void {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  width: 100%;
+  padding: 8px var(--ion-padding, 16px) calc(8px + env(safe-area-inset-bottom, 0px));
 }
 .expense-review__actions ion-button:first-child {
   margin-inline-end: auto;
 }
+/* Above each other, the document and the form keep their own heights and the screen scrolls past both: sharing the
+   screen's height, the document's box shrank below what it shows and the document lay over the form. */
 @container (max-width: 700px) {
   .expense-review__layout {
     display: flex;
+    flex: none;
     flex-direction: column;
     overflow: visible;
   }

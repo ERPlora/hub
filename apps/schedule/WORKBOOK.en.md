@@ -166,8 +166,9 @@ the top you see the business's time zone, the Hub's, with which all the hours ar
 the settings, its address says "No access".
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c1518b2004ad -->
-At the top, read-only, **Business timezone** with its name (for example, Europe/Madrid) and the note "It
+<!-- from WORKBOOK.md sha256:ff936aacd1d5 -->
+At the top, read-only, **Business timezone** with the name it is picked by on erplora.com (for example,
+"Madrid (Central European Time)") and the note "It
 is the Hub's, and the single clock the schedule is read with.". Below, **Week starts** (Monday or Sunday)
 and **Save**, which confirms with "Saved". To whoever cannot change the settings, its address says
 "No access".
@@ -388,12 +389,13 @@ If it fails: if it cannot be saved, the reason shows under the field and nothing
 Involved: none
 
 ### SCHEDULE-F09 See the time zone the schedule is read with
-<!-- from WORKBOOK.md sha256:92b84971149c -->
+<!-- from WORKBOOK.md sha256:f54efa06e348 -->
 Status: done (server and screen)
 Actor: everyone
 Screen: Settings
 Steps:
-1. Open **Settings**; at the top, "Business timezone" shows with its name (Europe/Madrid).
+1. Open **Settings**; at the top, "Business timezone" shows with the name it is picked by on erplora.com
+   ("Madrid (Central European Time)").
 2. Read the note "It is the Hub's, and the single clock the schedule is read with.": the week, the special
    days, the temporary changes and what the assistant answers when you ask whether the business is open are read
    with that clock.

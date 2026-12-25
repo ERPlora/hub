@@ -35,7 +35,9 @@ describe('SettingsPage', () => {
     const s = await setup();
     await s.show(SETTINGS);
     expect(s.find('schedule-settings-timezone').text()).toContain('Business timezone');
-    expect(s.find('schedule-settings-timezone').text()).toContain('Europe/Madrid');
+    // Named as erplora.com names it where the business picks it, never by its identifier.
+    expect(s.find('schedule-settings-timezone').text()).toContain('Madrid (Central European Time)');
+    expect(s.find('schedule-settings-timezone').text()).not.toContain('Europe/Madrid');
     expect(s.find('schedule-settings-timezone').text()).toContain("It is the Hub's, and the single clock the schedule is read with.");
     expect([s.control().label, s.control().value]).toEqual(['Week starts', 1]);
     const options = s.wrapper.findAll('[data-testid="schedule-settings-week-start"] ion-select-option').map((o) => o.text());
@@ -103,6 +105,7 @@ describe('SettingsPage', () => {
     const s = await setup({ locale: 'es' });
     await s.show(SETTINGS);
     expect(s.find('schedule-settings-timezone').text()).toContain('Zona horaria del negocio');
+    expect(s.find('schedule-settings-timezone').text()).toContain('Madrid (hora de Europa central)');
     expect(s.control().label).toBe('Semana empieza');
     expect(s.find('schedule-settings-save').text()).toBe('Guardar');
   });

@@ -21,7 +21,7 @@ from apps.invoice.queries.document_look import document_look
 from apps.invoice.queries.documents import _money, _tax_label, percent, short_date
 from apps.invoice.queries.pdf import CONTENT_TYPE, file_name, pdf_of
 from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
-from apps.invoice.queries.quotes import find_quote
+from apps.invoice.queries.quotes import find_quote, live_card
 from apps.invoice.schemas.pdf import QuotePdfOut
 from apps.invoice.schemas.quotes import QuoteRefIn
 from apps.tax.queries.jurisdiction import business_tax_kind
@@ -43,11 +43,11 @@ def _issuer(ctx: OperationContext) -> dict:
 
 
 def _party(quote: Quote, language: str) -> dict:
-    """The customer's box, as the quote's sheet shows it: its name and, while its card is live, the card's address, with
-    its country named in ``language``, and tax ID."""
+    """The customer's box, as the quote's sheet shows it: its name and, while it goes on with a card
+    (``live_card``), the card's address, with its country named in ``language``, and tax ID."""
     party = {"label": gettext(CUSTOMER), "name": quote.customer_name, "contact": quote.customer_contact}
-    card = quote.customer
-    if card is None or card.deleted_at:
+    card = live_card(quote)
+    if card is None:
         return party
     address = ", ".join(part for part in (address_line(card), country_name(card.country, language)) if part)
     return {**party, "address": address, "tax_id": card.tax_id}

@@ -61,18 +61,23 @@ describe('waited', () => {
 });
 
 describe('jobTitle', () => {
+  const MADRID = { locale: 'en', timeZone: 'Europe/Madrid' };
+
   it('names a job by its document and its number', () => {
-    expect(jobTitle(job(), t, 'en')).toBe('Receipt T-000123');
-    expect(jobTitle(job({ document_type: 'kitchen_order', reference: '42' }), t, 'en')).toBe('Kitchen order 42');
+    expect(jobTitle(job(), t, MADRID)).toBe('Receipt T-000123');
+    expect(jobTitle(job({ document_type: 'kitchen_order', reference: '42' }), t, MADRID)).toBe('Kitchen order 42');
   });
 
   it('a test page and the drawer are named by what they are', () => {
-    expect(jobTitle(job({ kind: 'test_page', document_type: '', reference: 'Kitchen' }), t, 'en')).toBe('Test page Kitchen');
-    expect(jobTitle(job({ kind: 'drawer', document_type: '', reference: 'T-1' }), t, 'en')).toBe('Open the drawer T-1');
+    expect(jobTitle(job({ kind: 'test_page', document_type: '', reference: 'Kitchen' }), t, MADRID)).toBe('Test page Kitchen');
+    expect(jobTitle(job({ kind: 'drawer', document_type: '', reference: 'T-1' }), t, MADRID)).toBe('Open the drawer T-1');
   });
 
-  it('without a number, by when it was asked for', () => {
-    expect(jobTitle(job({ reference: '' }), t, 'en')).toMatch(/^Receipt · /);
+  it('without a number, by when it was asked for, on the business’s clock', () => {
+    const asked = job({ reference: '', created_at: '2026-12-24T06:34:00Z' });
+
+    expect(jobTitle(asked, t, MADRID).replace(/\s/g, ' ')).toBe('Receipt · Dec 24, 2026, 7:34 AM');
+    expect(jobTitle(asked, t, { locale: 'en', timeZone: 'America/Los_Angeles' }).replace(/\s/g, ' ')).toBe('Receipt · Dec 23, 2026, 10:34 PM');
   });
 });
 

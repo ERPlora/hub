@@ -105,8 +105,8 @@ tipo (factura o tique), categoría, pago, proveedor y «Sin datos de factura». 
 uno o varios PDF o imágenes) y para **hacer una foto**. En el ordenador, los ficheros también se arrastran
 y se sueltan en cualquier punto de la pantalla: mientras se arrastran, toda ella se oscurece como detrás de una
 ventana y en el centro sale una tarjeta con un icono, «Suelta aquí tus facturas y tiques» y los formatos; en el
-teléfono y la tableta no hay arrastre. Sin gastos, la lista invita a soltarlos o a usar el botón de subir. Un gasto que puede ser un duplicado lleva la marca «Posible
-duplicado», y uno cuya lectura no encontró ningún dato de una factura, «Sin datos de factura». Tocar una
+teléfono y la tableta no hay arrastre. Sin gastos, la lista invita a soltarlos o a usar el botón de subir. Un gasto por revisar que puede ser un duplicado lleva la marca
+«Posible duplicado», y uno cuya lectura no encontró ningún dato de una factura, «Sin datos de factura». Tocar una
 fila abre la revisión; al subir un solo documento, su revisión se abre sola.
 
 ### Revisión del gasto
@@ -116,9 +116,10 @@ documento plegado arriba). Campos: Tipo
 Cuota), Retención (tipo e importe), Total, Categoría, Pago («Pagada» o «Pendiente» y Vencimiento). Con
 líneas de IVA, el total lo calcula el programa: la suma de bases y cuotas menos la retención. Mientras el
 documento se lee, ya se ve, y los datos salen en gris con «Este gasto aún se está leyendo»; al terminar la
-lectura, el formulario se rellena solo, sin recargar. Si la
-lectura no pudo hacerse, el motivo sale arriba y el formulario queda vacío para rellenarlo a mano. Si
-puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide. Acciones: «Confirmar»,
+lectura, el formulario se rellena solo, sin recargar. Mientras el gasto está por revisar, si la
+lectura no pudo hacerse, el motivo sale arriba y el formulario queda vacío para rellenarlo a mano, y si
+puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide; un gasto confirmado no
+enseña ninguno de los dos. Acciones: «Confirmar»,
 «Descartar» (solo sin confirmar), «Marcar como pagada», «Volver a leer» (si el asistente no contestó o
 se acabaron los mensajes) y abrir el documento.
 Si el gasto va con un cargo del extracto del banco, bajo el formulario sale «Pago visto en el extracto» con la fecha y
@@ -337,12 +338,14 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
-1. Una factura del mismo proveedor (por su NIF; sin NIF, por su nombre), con el mismo número y del mismo
-   año que otro gasto, o un tique sin número con el mismo proveedor, fecha y total, sale con el aviso «Posible duplicado» y los gastos
+1. Una factura por revisar del mismo proveedor (por su NIF; sin NIF, por su nombre), con el mismo número y
+   del mismo año que otro gasto, o un tique sin número con el mismo proveedor, fecha y total, sale con el aviso «Posible duplicado» y los gastos
    con los que coincide.
 2. La persona elige «Descartar» (EXPENSE-F07) o «Es otra factura», que confirma el gasto igualmente.
-Entra: el gasto y los que coinciden con él, confirmados o por revisar.
-Sale: lo de EXPENSE-F07 o lo de EXPENSE-F04.
+Entra: el gasto por revisar y los que coinciden con él, confirmados o por revisar.
+Sale: lo de EXPENSE-F07 o lo de EXPENSE-F04. Ya confirmado, ni él ni los gastos confirmados con los que
+coincidía llevan la marca ni el aviso, también al recargar; uno por revisar que coincide la sigue llevando
+hasta que se decide sobre él.
 Si falla: lo mismo que EXPENSE-F04 y EXPENSE-F07.
 Implicados: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
 
@@ -383,7 +386,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
-1. Abre un gasto confirmado y cambia lo que haga falta.
+1. Abre un gasto confirmado y cambia lo que haga falta. Ya no enseña por qué no se pudo leer, «Volver a
+   leer» ni el aviso de posible duplicado.
 2. Pulsa «Guardar». El gasto conserva su número de registro; el balance, Archivos y el proveedor se ponen
    al día.
 Entra: el gasto confirmado.
@@ -465,8 +469,10 @@ Pasos:
 1. Abre **Gastos** y toca la pestaña **Panel**: sale en el mes en curso. Elige el tipo de periodo (Mes,
    Trimestre, Semestre o Año) y pasa al anterior o al siguiente con las flechas, también a años pasados; o
    elige «Fechas» y escribe la fecha de inicio y la de fin, por ejemplo del 1 de julio al 30 de junio para un
-   año fiscal que no es el natural (al elegirlo, salen las del periodo que tenía). El periodo queda en la
-   dirección: al recargar o compartir el enlace, sale el mismo.
+   año fiscal que no es el natural (al elegirlo, salen las del periodo que tenía). Al pasar a otro tipo, sale el
+   periodo en curso de ese tipo si el que se veía incluye el día de hoy del negocio (del «4.º trimestre» a «Mes»,
+   el mes en curso), y si no, el del principio del que se veía (del «2.º trimestre» a «Mes», abril). El periodo
+   queda en la dirección: al recargar o compartir el enlace, sale el mismo.
 2. Mira las cifras, los gastos por mes, los gastos por categoría, los proveedores con más gasto y los
    próximos vencimientos. Toca una categoría o un proveedor para ver sus gastos del periodo en la lista, en
    las mismas fechas.
@@ -503,8 +509,9 @@ Pasos:
 1. Abre el **Inicio**: el panel del balance da los ingresos, los gastos y el resultado del periodo, con el
    mismo selector que el Panel de la app (EXPENSE-F12): Mes, Trimestre, Semestre o Año, con flechas al
    anterior y al siguiente, o «Fechas», con una fecha de inicio y una de fin.
-2. Elige otro tipo de periodo: el panel lo recuerda en este dispositivo y, al volver al Inicio, abre en el
-   periodo en curso de ese tipo. Las fechas elegidas con «Fechas» valen para esa visita.
+2. Elige otro tipo de periodo: sale como en el Panel (EXPENSE-F12), el panel lo recuerda en este dispositivo y,
+   cada vez que se vuelve al Inicio, también desde otra pantalla, abre en el periodo en curso de ese tipo. Las
+   fechas elegidas con «Fechas» y el periodo al que se llega con las flechas valen para esa visita.
 3. Tócalo para abrir el Panel de la app (EXPENSE-F12) en el mismo periodo.
 Entra: lo mismo que EXPENSE-F12, para el periodo elegido; si nunca se eligió ninguno, el mes en curso.
 Sale: nada guardado en el negocio; el dispositivo recuerda el tipo de periodo, no el periodo al que se llegó
@@ -964,7 +971,8 @@ cifras del negocio (Facturación).
 - Duplicados: la huella al subir; al leer y al confirmar, una factura por NIF del proveedor (o nombre,
   sin NIF), número y año de la fecha (sin distinguir mayúsculas), y un tique sin número por NIF (o
   nombre, sin NIF), fecha y total. Confirmar con un posible duplicado da 409 `expense.possible_duplicate` salvo con
-  `other_invoice`.
+  `other_invoice`. Solo un gasto por revisar lleva `possible_duplicate` y sus `duplicates` (confirmados o por revisar):
+  confirmarlo es la decisión de la persona, así que uno confirmado nunca los lleva.
 - Errores: 422 `invalid_payload` con `fields` por campo (lo que falta para confirmar); 404 `not_found`
   («Este gasto ya no existe»); 409 `expense.still_reading`, `expense.already_confirmed`,
   `expense.possible_duplicate`, `expense.not_read_again` y `expense.supplier_exists`; 503
