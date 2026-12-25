@@ -181,14 +181,18 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
     return quote_detail(ctx, quote)
 
 
-def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[str]:
-    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it, and
-    the quote's own, deleted since, leaves it with the name written. An empty validity is 30 days after its date,
-    as when it is made."""
-    unlinked = data.customer_id == ""
-    own = data.customer_id is not None and data.customer_id == quote.customer_id
-    card = live_card(quote) if own else None if unlinked else _card(ctx, data)
-    wanted = {
+def _wanted_card(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn):
+    """The card ``data`` asks for: the quote's own as it is today, none when it unlinks, or the one it names."""
+    if data.customer_id is not None and data.customer_id == quote.customer_id:
+        return live_card(quote)
+    return None if data.customer_id == "" else _card(ctx, data)
+
+
+def _wanted(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> dict:
+    """What ``data`` asks of each field of ``quote``; ``None`` leaves the field as it is. An empty validity is 30
+    days after its date, as when it is made."""
+    card = _wanted_card(ctx, quote, data)
+    return {
         "customer_id": card.id if card is not None else None,
         "customer_name": data.customer_name or card_name(card) or None,
         "date": data.date,
@@ -198,6 +202,13 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
         "blocks": stored_blocks(data.blocks) if data.blocks is not None else None,
         "template_id": find_template(data.template_id).id if data.template_id is not None else None,
     }
+
+
+def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[str]:
+    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it, and
+    the quote's own, deleted since, leaves it with the name written."""
+    unlinked = data.customer_id == ""
+    wanted = _wanted(ctx, quote, data)
     changed = [field for field, value in wanted.items() if value is not None and getattr(quote, field) != value]
     for field in changed:
         setattr(quote, field, wanted[field])
