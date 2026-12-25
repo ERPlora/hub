@@ -7,7 +7,8 @@
 // (`@deleted`, `@erased`, `@discarded`): each one goes through the piece. And each one races that removal against the live
 // notice in its own tests (`<Name>.test.ts` or `<Name>.<what>.test.ts` beside it) through `__tests__/removal-race.ts`,
 // which counts any inline notice the screen paints meanwhile and not only the one its test names, so a second way of
-// saying that the record is missing («could not be loaded») does not slip by.
+// saying that the record is missing («could not be loaded») does not slip by, and tells every live read that names the
+// record, so neither does a panel of the screen that follows it by itself.
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 

@@ -398,7 +398,7 @@ or tags: "No groups." / "No tags.".
 Involved: CUSTOMER-F01, CUSTOMER-F27, CUSTOMER-F28, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Delete a card
-<!-- from WORKBOOK.md sha256:b4ff969d2b2b -->
+<!-- from WORKBOOK.md sha256:e743e82449cf -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -407,7 +407,8 @@ Steps:
 2. A dialog asks "Delete customer" — "Delete Ana García? They no longer show in the list, at the till or in
    the search by phone. Their sales are kept." with **Cancel** and **Delete**.
 3. On confirming, "Customer Ana García deleted" shows and the card disappears from the list, the till and
-   the search by phone.
+   the search by phone. The card closes and goes back to the list without it or any of its parts (health, consent,
+   activity, other apps' blocks) ever saying that the customer is no longer available.
 In: the card.
 Out: the card marked as deleted KEEPING its details, its activity, its consents, its purchases and its
 linked orders, and the card-deleted notice (`customer.customer.deleted`). A card with purchases is

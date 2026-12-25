@@ -9,6 +9,7 @@ import { AppPage, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { DETAIL } from '../__tests__/fixtures';
+import { CARD, openCard } from '../__tests__/open-card';
 import {
   BYE,
   EMPLOYEE,
@@ -16,14 +17,11 @@ import {
   flush,
   json,
   MANAGER,
-  type MountOptions,
-  mountCustomer,
   refusal,
   sent,
   subId,
   VIEWER,
 } from '../__tests__/mount-customer';
-import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import ActivityPanel from '../components/ActivityPanel.vue';
 import ConsentPanel from '../components/ConsentPanel.vue';
 import HealthPanel from '../components/HealthPanel.vue';
@@ -34,30 +32,15 @@ import CustomerForm from '../components/CustomerForm.vue';
 import ErasePanel from '../components/ErasePanel.vue';
 import MembershipEditor from '../components/MembershipEditor.vue';
 import MergePanel from '../components/MergePanel.vue';
-import CustomerDetailPage from './CustomerDetailPage.vue';
 import source from './CustomerDetailPage.vue?raw';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const CARD = 'customer.customer.detail';
-
-async function setup(options: MountOptions = {}) {
-  const m = await mountCustomer(CustomerDetailPage, { props: { id: 'c1' }, path: '/customer/customers/c1', attachTo: document.body, ...options });
-  const call = await m.live();
-  const show = (card: unknown, rev = 1) => m.result(call, CARD, card, rev);
-  const testid = (id: string) => m.wrapper.find(`[data-testid="${id}"]`);
-  const click = async (id: string) => {
-    await m.wrapper.get(`[data-testid="${id}"]`).trigger('click');
-    await flush();
-  };
-  return { ...m, call, show, testid, click };
-}
-
 describe('CustomerDetailPage: the card, live', () => {
   it('follows customer.customer.detail of its id, with a spinner until the first result', async () => {
-    const s = await setup();
+    const s = await openCard();
     expect(s.params(CARD)).toEqual([{ id: 'c1' }]);
     expect(s.testid('customer-detail-loading').exists()).toBe(true);
     await s.show(DETAIL);
@@ -73,7 +56,7 @@ describe('CustomerDetailPage: the card, live', () => {
   });
 
   it('lays out the card in the product order: data, health, groups and tags, consent, note and activity, other apps', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     const order = [CustomerFacts, HealthPanel, MembershipEditor, ConsentPanel, ActivityPanel, CustomerCardBlocks].map(
       (c) => s.wrapper.findComponent(c as never).element,
@@ -97,7 +80,7 @@ describe('CustomerDetailPage: the card, live', () => {
   });
 
   it('opens one stream: the blocks follow the card id from the start, hidden until the card arrives', async () => {
-    const s = await setup();
+    const s = await openCard();
     // Mounted only after the first result, the blocks made the SDK abort that stream and open another.
     const blocks = [
       'customer.health.detail',
@@ -116,27 +99,27 @@ describe('CustomerDetailPage: the card, live', () => {
   });
 
   it('a card that is gone, or an app that is off, follows none of its blocks', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
     await flush();
     expect(s.testid('customer-detail-blocks').exists()).toBe(false);
     expect(s.wrapper.findComponent(HealthPanel).exists()).toBe(false);
-    const off = await setup();
+    const off = await openCard();
     off.call.push(errorFrame(subId(off.client, CARD), 'app_inactive'));
     await flush();
     expect(off.testid('customer-detail-blocks').exists()).toBe(false);
   });
 
   it('a change made elsewhere shows without reloading', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.show({ ...DETAIL, name: 'Ana García López' }, 2);
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Ana García López');
   });
 
   it('a card deleted, merged or erased says «This customer is no longer available.»', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
     await flush();
@@ -147,7 +130,7 @@ describe('CustomerDetailPage: the card, live', () => {
   });
 
   it('another failure says the card could not be loaded, with the reason', async () => {
-    const s = await setup();
+    const s = await openCard();
     s.call.push(errorFrame(subId(s.client, CARD), 'boom'));
     await flush();
     const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'customer-detail-error')!;
@@ -156,13 +139,13 @@ describe('CustomerDetailPage: the card, live', () => {
   });
 
   it('says when the app is not active; keeps the card while reconnecting', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     s.call.push(BYE);
     await flush();
     expect(s.testid('customer-detail-reconnecting').text()).toBe('Reconnecting…');
     expect(s.wrapper.findComponent(CustomerFacts).exists()).toBe(true);
-    const off = await setup();
+    const off = await openCard();
     off.call.push(errorFrame(subId(off.client, CARD), 'app_inactive'));
     await flush();
     expect(off.wrapper.findAllComponents(InlineFeedback).some((b) => b.props('heading') === 'This app is not active in this business')).toBe(true);
@@ -170,11 +153,11 @@ describe('CustomerDetailPage: the card, live', () => {
 });
 
 describe('CustomerDetailPage: the buttons the profile allows', () => {
-  const buttons = (s: Awaited<ReturnType<typeof setup>>) =>
+  const buttons = (s: Awaited<ReturnType<typeof openCard>>) =>
     s.wrapper.findAll('[data-testid="customer-detail-actions"] ion-button').map((b) => b.attributes('data-testid'));
 
   it('owner: Edit, Delete, Merge with… and Erase personal data', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     expect(buttons(s)).toEqual(['customer-detail-edit', 'customer-detail-delete', 'customer-detail-merge', 'customer-detail-erase']);
     expect(s.wrapper.findAll('[data-testid="customer-detail-actions"] ion-button').map((b) => b.text())).toEqual([
@@ -186,13 +169,13 @@ describe('CustomerDetailPage: the buttons the profile allows', () => {
   });
 
   it('manager: Edit and Merge with…; employee: the same, merging with a manager’s approval; who only views: none, and read-only sections', async () => {
-    const manager = await setup({ session: MANAGER });
+    const manager = await openCard({ session: MANAGER });
     await manager.show(DETAIL);
     expect(buttons(manager)).toEqual(['customer-detail-edit', 'customer-detail-merge']);
-    const employee = await setup({ session: EMPLOYEE });
+    const employee = await openCard({ session: EMPLOYEE });
     await employee.show(DETAIL);
     expect(buttons(employee)).toEqual(['customer-detail-edit', 'customer-detail-merge']);
-    const viewer = await setup({ session: VIEWER });
+    const viewer = await openCard({ session: VIEWER });
     await viewer.show(DETAIL);
     expect(buttons(viewer)).toEqual([]);
     expect(viewer.wrapper.findAllComponents(MembershipEditor).every((m) => m.props('editable') === false)).toBe(true);
@@ -202,7 +185,7 @@ describe('CustomerDetailPage: the buttons the profile allows', () => {
   });
 
   it('«Delete» asks in its dialog; deleted, back to the list', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-delete');
     expect(s.wrapper.findComponent(CustomerDeleteDialog).props('customer')).toEqual({ id: 'c1', name: 'Ana García' });
@@ -212,7 +195,7 @@ describe('CustomerDetailPage: the buttons the profile allows', () => {
   });
 
   it('«Merge with…» opens its panel on the card; done, it closes', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-merge');
     expect(s.wrapper.findComponent(MergePanel).props('customer')).toEqual({ id: 'c1', name: 'Ana García' });
@@ -222,7 +205,7 @@ describe('CustomerDetailPage: the buttons the profile allows', () => {
   });
 
   it('«Erase personal data» opens its panel (one panel at a time); erased, back to the list', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-merge');
     await s.click('customer-detail-erase');
@@ -232,59 +215,11 @@ describe('CustomerDetailPage: the buttons the profile allows', () => {
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/customer/customers');
   });
-
-  // The live notice that the card is gone can arrive before the answer to the removal made here.
-  async function goneBeforeTheAnswer(open: string, submit: string) {
-    const s = await setup();
-    await s.show(DETAIL);
-    await s.click(open);
-    const goneShown = await raceRemoval('notice', {
-      net: s.net,
-      saysGone: () => s.testid('customer-detail-gone').exists(),
-      remove: async () => {
-        (document.querySelector(`[data-testid="${submit}"]`) as HTMLElement).click();
-        await flush();
-      },
-      notice: () => s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable')),
-      answer: {},
-      settle: flush,
-      root: s.wrapper.element,
-    });
-    return { s, goneShown };
-  }
-
-  it('erased here, the card goes back to the list even when the live notice arrives first, and never says it is gone', async () => {
-    const { s, goneShown } = await goneBeforeTheAnswer('customer-detail-erase', 'customer-erase-submit');
-    expect(goneShown).toBe(false);
-    expect(s.router.currentRoute.value.path).toBe('/customer/customers');
-    expect(s.testid('customer-detail-gone').exists()).toBe(false);
-    expect(toastSuccess).toHaveBeenCalledWith('Personal data erased.');
-  });
-
-  it('deleted here, the same: back to the list without saying it is gone', async () => {
-    const { s, goneShown } = await goneBeforeTheAnswer('customer-detail-delete', 'customer-delete-confirm-submit');
-    expect(goneShown).toBe(false);
-    expect(s.router.currentRoute.value.path).toBe('/customer/customers');
-    expect(s.testid('customer-detail-gone').exists()).toBe(false);
-  });
-
-  it('while erasing is open here, a card gone elsewhere is not said until the panel is cancelled; its blocks stop', async () => {
-    const s = await setup();
-    await s.show(DETAIL);
-    await s.click('customer-detail-erase');
-    s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
-    await flush();
-    expect(s.testid('customer-detail-gone').exists()).toBe(false);
-    expect(s.wrapper.findComponent(ErasePanel).exists()).toBe(true);
-    expect(s.testid('customer-detail-blocks').exists()).toBe(false);
-    await s.click('customer-erase-cancel');
-    expect(s.testid('customer-detail-gone').exists()).toBe(true);
-  });
 });
 
 describe('CustomerDetailPage: «Edit» (F04)', () => {
   it('turns the data into the form with the custom fields, as saved', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
     const form = s.wrapper.findComponent(CustomerForm);
@@ -297,7 +232,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('«Save» sends what changed and every custom field in one call; then «Customer updated» and the data again', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
     const form = s.wrapper.findComponent(CustomerForm);
@@ -325,7 +260,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('a refusal keeps the form with what was typed and the reasons under their fields', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
     s.net.onApi(() => refusal(422, 'customer.field_required', 'This field is required.', { 'field_values.f1': 'This field is required.' }));
@@ -336,7 +271,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('a reason under a field goes as soon as that field changes; the others keep theirs (CUSTOMER-F04)', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
     const refused = { phone: 'Not a valid phone of its country.', email: 'Enter a valid email address.' };
@@ -351,7 +286,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('a number goes with its thousands read, one that reads two ways is not sent, and a stored one is edited in the page’s marks', async () => {
-    const s = await setup({ locale: 'es' });
+    const s = await openCard({ locale: 'es' });
     const surface = { field_id: 'f4', name: 'Superficie', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '1.250' } as const;
     await s.show({ ...DETAIL, custom_fields: [...DETAIL.custom_fields, surface] });
     await s.click('customer-detail-edit');
@@ -373,7 +308,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('in Spanish the comma is the decimal mark of a number: «1,250» goes as one and a quarter', async () => {
-    const s = await setup({ locale: 'es' });
+    const s = await openCard({ locale: 'es' });
     const surface = { field_id: 'f4', name: 'Superficie', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '' } as const;
     await s.show({ ...DETAIL, custom_fields: [surface] });
     await s.click('customer-detail-edit');
@@ -388,7 +323,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('a refusal of no field is said over the form until something is typed (CUSTOMER-F04)', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
     s.net.onApi(() => refusal(409, 'base.hub_busy', 'The business is busy. Try again.'));
@@ -401,7 +336,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('a number field holding no number is told under it and nothing is sent; «1,5» goes as the server reads it, «1.5»', async () => {
-    const s = await setup();
+    const s = await openCard();
     const visits = { field_id: 'f4', name: 'Visits', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '' } as const;
     await s.show({ ...DETAIL, custom_fields: [...DETAIL.custom_fields, visits] });
     await s.click('customer-detail-edit');
@@ -427,7 +362,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('«Save» without a name marks it and saves nothing, until it is written; «Cancel» goes back to the data', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
     const form = s.wrapper.findComponent(CustomerForm);
@@ -449,7 +384,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
   });
 
   it('a result that arrives while editing does not overwrite the form', async () => {
-    const s = await setup();
+    const s = await openCard();
     await s.show(DETAIL);
     await s.click('customer-detail-edit');
     const form = s.wrapper.findComponent(CustomerForm);
@@ -461,17 +396,17 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
 });
 
 describe('CustomerDetailPage: the card at its own address', () => {
-  const copy = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findComponent(AppPage).findComponent(CopyLinkButton);
+  const copy = (s: Awaited<ReturnType<typeof openCard>>) => s.wrapper.findComponent(AppPage).findComponent(CopyLinkButton);
 
   it('«Copy link» is in the bar once the card is on screen, also for whoever only sees customers', async () => {
-    const s = await setup({ session: VIEWER });
+    const s = await openCard({ session: VIEWER });
     expect(copy(s).exists()).toBe(false);
     await s.show(DETAIL);
     expect(copy(s).attributes('data-testid')).toBe('customer-detail-copy-link');
   });
 
   it('a link to a card that is no longer there has nothing to copy', async () => {
-    const s = await setup();
+    const s = await openCard();
     s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
     await flush();
     expect(copy(s).exists()).toBe(false);
@@ -480,7 +415,7 @@ describe('CustomerDetailPage: the card at its own address', () => {
 
 describe('CustomerDetailPage: language and markup', () => {
   it('speaks Spanish', async () => {
-    const s = await setup({ locale: 'es' });
+    const s = await openCard({ locale: 'es' });
     await s.show(DETAIL);
     expect(s.wrapper.findAll('[data-testid="customer-detail-actions"] ion-button').map((b) => b.text())).toEqual([
       'Editar',
