@@ -55,6 +55,7 @@ from apps.invoice.schemas.document_templates import (
 from apps.invoice.schemas.invoices import ManualTermsIn
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import IN_OWN_WORDS, names
+from base.who_acted import says_platform
 
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
 WHICH_QUOTE = _("Say which quote: its id or its number.")
@@ -289,8 +290,10 @@ class QuoteOut(QuoteRowOut):
     blocks: list[BlockOut]
     decided_at: dt.datetime | None = Field(description="When it was accepted or rejected.")
     decided_by: str = Field(description="Who accepted or rejected it.")
+    decided_by_platform: bool = says_platform("decided_by", unsigned=False)
     created_at: dt.datetime
     created_by: str
+    created_by_platform: bool = says_platform("created_by")
     invoices: list[DocumentLinkOut] = Field(description="The invoices issued from it, the oldest first.")
     template: ShownTemplate
 

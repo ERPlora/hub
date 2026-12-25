@@ -86,6 +86,8 @@ export interface PaymentRefundOut {
   created_at: string;
   /** Who settled it by hand; empty: nobody. */
   resolved_by: string;
+  /** The platform did it, not a person. */
+  resolved_by_platform: boolean;
   resolved_at: string | null;
 }
 
@@ -97,6 +99,8 @@ export interface PaymentOut extends PaymentFields {
   refunds: PaymentRefundOut[];
   /** Who decided it by hand; empty: nobody. */
   decided_by: string;
+  /** The platform did it, not a person. */
+  decided_by_platform: boolean;
   decided_at: string | null;
 }
 

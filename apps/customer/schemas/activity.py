@@ -11,7 +11,7 @@ from pydantic import field_validator
 from apps.customer.models import Activity
 from apps.customer.schemas.fields import OWN_KIND, CustomerOfIn, Page, PageIn, _decimals, _text
 from apps.customer.schemas.health import NOT_FOR_HEALTH_DATA
-from base.relay import by_platform
+from base.who_acted import says_platform
 
 
 class NoteIn(CustomerOfIn):
@@ -82,16 +82,12 @@ class ActivityRow(Schema):
     related_id: str = Field(description="The id of what it is about.")
     related_type: str = Field(description="The type of what it is about.")
     actor: str = Field(description="Who did it: a person's name, an API key's or the platform's own mark.")
-    by_platform: bool = Field(description="No person did it: the platform (the system, an automation, a recovery).")
+    by_platform: bool = says_platform("actor")
     created_at: datetime = Field(description="When.")
 
     @staticmethod
     def resolve_currency_decimals(entry: Activity) -> int | None:
         return _decimals((entry.data or {}).get("currency"))
-
-    @staticmethod
-    def resolve_by_platform(entry: Activity) -> bool:
-        return by_platform(entry.actor)
 
 
 ActivityPage = Page[ActivityRow]

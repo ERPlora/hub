@@ -8,6 +8,7 @@ from ninja import Schema
 from pydantic import Field
 
 from base.schemas.blueprints import RemovalOut
+from base.who_acted import PersonName
 
 
 class HubDumpsIn(Schema):
@@ -24,7 +25,7 @@ class ResetStateOut(Schema):
 
     state: Literal["copying", "emptying", "done", "failed"]
     sections: list[ResetSectionNameOut] = Field(description="The sections asked, by name.")
-    requested_by: str
+    requested_by: PersonName
     error: str = Field(
         description="Why it failed: dumps_unavailable, dump_failed, emptying_failed or hub_not_ready; empty otherwise."
     )
