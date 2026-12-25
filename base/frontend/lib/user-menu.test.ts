@@ -2,18 +2,15 @@ import { provideUserMenu, type ShellUserMenu, useUserMenu } from '@erplora/ui/sh
 import { ApiError, type SubListener } from '@erplora/ui/sdk';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { hubUserMenu } from './user-menu';
 
-function withHome(home: unknown): Document {
-  const doc = document.implementation.createHTMLDocument('hub');
-  const block = doc.createElement('script');
-  block.id = 'hub-home';
-  block.type = 'application/json';
-  block.textContent = JSON.stringify(home);
-  doc.body.append(block);
-  return doc;
+/** The page with `home` as its `hub-home` block. */
+function withHome(home: Parameters<typeof embedHubHome>[0]): Document {
+  embedHubHome(home);
+  return document;
 }
 
 /** The tab's live stream: what each listener of `base.session.idle` hears, and how many asked for it. */
@@ -38,6 +35,8 @@ const signOut = vi.fn();
 const TILL = { name: 'Bar A', plan_url: '', account_url: '', access: { credential: 'account', switch_user: false, idle_minutes: null } };
 
 describe('hubUserMenu', () => {
+  afterEach(forgetHubHome);
+
   it('offers «Switch user» as soon as the open till offers it, and takes it away when it no longer does', () => {
     const { menu, follow } = hubUserMenu(withHome(TILL), signOut);
     const live = fakeStream();

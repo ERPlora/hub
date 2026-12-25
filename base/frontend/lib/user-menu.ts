@@ -40,17 +40,12 @@ export interface HubUserMenu {
 export function hubUserMenu(doc: Document, logout: () => void | Promise<void>): HubUserMenu {
   const home = readJsonBlock<HubHome & { access?: ShellAccess }>('hub-home', doc);
   if (!home) return { menu: { logout }, follow: () => () => undefined };
-  let offered = readAccess(doc).switch_user;
-  const items = shallowReactive(entries(home, offered));
+  const items = shallowReactive(entries(home, readAccess(doc).switch_user));
   const follow: HubUserMenu['follow'] = (stream) => {
     if (!home.access) return () => undefined;
     return stream.subscribe('base.session.idle', {}, (event) => {
       // A read that fails keeps the menu the till had.
-      if (event.type !== 'result') return;
-      const now = (event.data as SessionIdle).switch_user;
-      if (now === offered) return;
-      offered = now;
-      items.splice(0, items.length, ...entries(home, offered));
+      if (event.type === 'result') items.splice(0, items.length, ...entries(home, (event.data as SessionIdle).switch_user));
     });
   };
   return { menu: { items, logout }, follow };
