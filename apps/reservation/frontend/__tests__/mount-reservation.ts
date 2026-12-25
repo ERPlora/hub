@@ -6,7 +6,7 @@ import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { mountInShell, type MountOptions, overBase, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
-import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
+import CustomerSearch, { type CustomerSnapshot, snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
 import customerEn from '../../../customer/frontend/locale/en.json';
 import customerEs from '../../../customer/frontend/locale/es.json';
 import en from '../locale/en.json';
@@ -90,8 +90,14 @@ export type Control = HTMLElement & { label?: string; value?: unknown; errorText
 /** What Customers' search hands over when Lucía Pérez's card is picked. */
 export const LUCIA = { customer_id: 'c1', customer_name: 'Lucía Pérez', customer_tax_id: '', customer_address: '', customer_country: '' };
 
+/** What Customers' search hands over for Lucía Gómez, whose card also names her company: its tax name is the company's. */
+export const LUCIA_AT_WORK = snapshotOf(
+  { id: 'c2', name: 'Lucía Gómez', company_name: 'Estudio Gómez', tax_id: 'B12345678', address: '', postal_code: '', city: '', country: 'ES' },
+  'en',
+);
+
 /** Picks `card` in the Customers' search of the form (`null` leaves the card). */
-export async function pickCard(wrapper: VueWrapper, card: typeof LUCIA | null): Promise<void> {
+export async function pickCard(wrapper: VueWrapper, card: CustomerSnapshot | null): Promise<void> {
   wrapper.findComponent(CustomerSearch).vm.$emit('update:modelValue', card);
   await settle();
 }

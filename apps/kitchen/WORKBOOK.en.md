@@ -646,7 +646,7 @@ If it fails: with nothing to cook, "Nothing left to cook.".
 Involved: KITCHEN-F10, KITCHEN-F29
 
 ### KITCHEN-F16 Ring when a ticket arrives
-<!-- from WORKBOOK.md sha256:52ddf64a18de -->
+<!-- from WORKBOOK.md sha256:583992d6956e -->
 Status: done
 Actor: system
 Screen: Display
@@ -663,8 +663,8 @@ Steps:
 In: the tickets of each update and the settings.
 Out: the sound and the system notice, once per ticket and device, even before the round is saved; saving
 it does not repeat it.
-If it fails: if the browser does not let it ring until the first tap, that chime is lost. With volume 0 it
-does not ring. If Android does not allow notifications yet, the app asks for permission once; the ticket
+If it fails: if the browser does not let it ring until the first tap, what arrived before rings once at that
+tap, and from then on every ticket rings when it arrives. With volume 0 it does not ring. If Android does not allow notifications yet, the app asks for permission once; the ticket
 still arrives.
 Involved: KITCHEN-F05, KITCHEN-F10, KITCHEN-F12, KITCHEN-F14, KITCHEN-F26
 

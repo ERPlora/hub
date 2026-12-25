@@ -7,13 +7,12 @@
 // FormModal does, under its field. «Test sound» rings the tone and volume on screen.
 import { InlineFeedback, serverWhole, SettingsFormFooter, SettingsNumberField, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, Chime, CHIME_TONES, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import { Chime, CHIME_TONES } from '../lib/chime';
 import type { OrderType, SoundTone } from '../operations/fields';
 import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';

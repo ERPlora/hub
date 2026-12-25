@@ -241,6 +241,23 @@ export async function saveSessionForTheSweep(context: BrowserContext): Promise<v
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 }
 
+/** `run` signed in as the owner of `a` in Spanish on `next` (`signedInSpanish`), its session saved for the sweep; the
+ *  context closed however `run` ends. */
+export async function whileSignedInSpanish(
+  browser: Browser,
+  viewport: { width: number; height: number },
+  next: string,
+  run: (page: Page, context: BrowserContext) => Promise<void>,
+): Promise<void> {
+  const { context, page } = await signedInSpanish(browser, viewport, next);
+  try {
+    await saveSessionForTheSweep(context);
+    await run(page, context);
+  } finally {
+    await context.close();
+  }
+}
+
 /** The QA's Lenovo held sideways, as the native app's window. */
 export const TABLET = { width: 1280, height: 761 };
 

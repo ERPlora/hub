@@ -13,6 +13,7 @@ import {
   type FormModalError,
   InlineFeedback,
   missingOf,
+  serverWhole,
   StatusPill,
 } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
@@ -110,7 +111,8 @@ function startCreating(): void {
   creating.value = true;
 }
 
-const rateValid = computed(() => /^\d+$/.test(rateText.value) && Number(rateText.value) >= 1 && Number(rateText.value) <= 10000);
+const rate = computed(() => serverWhole(rateText.value));
+const rateValid = computed(() => typeof rate.value === 'number' && rate.value >= 1 && rate.value <= 10000);
 const everyApp = computed(() => form.value.where === 'all' && grantable.value[EVERY_APP] !== undefined);
 /** A row of boxes per app who asks may give something on, or a single one for every app. */
 const boxRows = computed(() =>
@@ -144,7 +146,7 @@ async function submitCreate(): Promise<void> {
   if (!rateValid.value || create.pending.value) return; // The limit says why under itself.
   createError.value = null;
   try {
-    const answer = await create.run({ name: form.value.name.trim(), rate_per_minute: Number(rateText.value), scopes: asked.value });
+    const answer = await create.run({ name: form.value.name.trim(), rate_per_minute: rate.value as number, scopes: asked.value });
     creating.value = false;
     showToken(answer.token);
   } catch (reason) {

@@ -212,11 +212,12 @@
         "maxCovers": "Máx comensales",
         "date": "Fecha",
         "reason": "Motivo",
-        "hours": "Día completo"
+        "hours": "Horas"
       },
       "full": "Lleno",
       "outside": "Fuera de horario",
       "wholeDay": "Todo el día",
+      "someHours": "Unas horas",
       "noLimit": "—",
       "emptyOccupancy": "Sin servicio ese día (sin franjas).",
       "emptySlots": "Sin franjas horarias.",
