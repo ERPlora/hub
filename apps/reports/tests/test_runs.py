@@ -12,6 +12,7 @@ import datetime as dt
 import io
 import json
 from collections import Counter
+from decimal import Decimal
 
 import pytest
 from django.db import connections
@@ -400,9 +401,9 @@ show.text(f"{sold.index[0]} sells the most and {sold.index[-1]} the least.")
 show.chart(sold, kind="list", title="Units sold")"""
 
 
-def charge(key: str, *lines: tuple[str, str], method: str = "card") -> None:
+def charge(key: str, *lines: tuple[str, str], method: str = "card"):
     data = {"idempotency_key": key, "lines": [{"product": sku, "quantity": quantity} for sku, quantity in lines]}
-    run("sale.sale.complete", {**data, "payments": [{"method": method}]})
+    return run("sale.sale.complete", {**data, "payments": [{"method": method}]})
 
 
 def products() -> None:
@@ -498,6 +499,35 @@ def test_the_average_time_the_kitchen_takes_to_get_a_ticket_out_is_calculated_fr
     said = door.sent[0]["messages"][0]["content"]
     for column in ("started_at (date and time)", "ready_at (date and time)", "served_at (date and time)"):
         assert column in said, column
+
+
+# What was sold
+
+SOLD = (
+    "One row per sale. Its `revenue` is what it counts as sold, as the Sales figures count it: its total minus what was "
+    "refunded of it, also in part, and 0 when it was voided. What was sold is the sum of `revenue`, and the sales sold "
+    "are those completed or refunded, never the voided."
+)
+
+
+def test_what_was_sold_is_what_sales_counts_with_a_sale_refunded_in_part_and_one_voided(function, door, ana, factory_data):
+    """«How much did I sell this month?» answered 350,30 € in three new reports where Sales says 346,10 €: a sale
+    refunded in part stays completed, and adding up the totals of the completed sales counted what went back. The
+    sales come with what each counts as sold, as Sales counts it, and the code is told so."""
+    products()
+    whole, in_part, voided = (charge(f"sold-000{n}", ("LUN", "1")) for n in range(1, 4))
+    allocation = {"payment_id": str(in_part.payments[0].id), "amount": 420}
+    run("sale.sale.refund", {"sale_id": str(in_part.id), "reason": "Cold", "allocations": [allocation]})
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    fn = function(done({"type": "figure", "label": "Sold", "value": 19.8, "format": "currency"}))
+    asked = "How much did I sell this month?"
+    block = ask(notebook(period="this_month"), person_ctx(ana), key="sales", request=asked)
+    assert block.result.status == "done"
+    sold = {row["status"]: row["revenue"] for row in fn.table(source="sales") if row["number"] != whole.number}
+    assert sold == {"completed": "7.80", "voided": "0.00"}
+    revenue = sum(Decimal(row["revenue"]) for row in fn.table(source="sales"))
+    assert revenue == Decimal(run("sale.sale.stats", {}).total_revenue) / 100 == Decimal("19.80")
+    assert SOLD in door.sent[0]["messages"][0]["content"]
 
 
 # A code that only looks at the data
