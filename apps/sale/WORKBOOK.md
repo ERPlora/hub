@@ -360,7 +360,8 @@ Pasos:
    su pie se quedan fijos, con «Cobrar» a la vista, y las líneas se desplazan entre ellos.
 4. En la hoja **Cobro**, con efectivo elegido, marca en el teclado el importe entregado; el cambio
    sale en grande encima del teclado, en la fila que hasta entonces pide el importe. En un móvil bajo,
-   el teclado entero queda a la vista en cuanto se abre la hoja.
+   el teclado entero queda a la vista en cuanto se abre la hoja, también con la fila de la propina: el
+   importe sube junto al título y los botones de encima del teclado bajan a su alto mínimo.
 5. Pulsa «Cobrar 18,50 €».
 6. La hoja se cierra, la cuenta queda vacía y se abre el **Documento de venta** con el tique. Con
    **Impresión**, el tique sale solo por la impresora de tiques, según sus ajustes (y, si entró

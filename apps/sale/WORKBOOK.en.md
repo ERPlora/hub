@@ -361,7 +361,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F45 | Send the receipt by email | common | done |
 
 ### SALE-F01 Sell and charge in cash
-<!-- from WORKBOOK.md sha256:f4d41644cb13 -->
+<!-- from WORKBOOK.md sha256:ce114f246259 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -376,7 +376,8 @@ Steps:
    its foot stay put, with "Charge" in view, and the lines scroll between them.
 4. In the **Charge** sheet, with cash chosen, enter the amount tendered on the keypad; the change shows
    large above the keypad, in the row that until then asks for the amount. On a low phone, the whole
-   keypad is in view as soon as the sheet opens.
+   keypad is in view as soon as the sheet opens, also with the tip row: the amount goes up beside the
+   title and the buttons above the keypad come down to their least height.
 5. Press "Charge €18.50".
 6. The sheet closes, the check is left empty and the **Sale document** opens with the ticket. With
    **Printing**, the ticket comes out by itself on the ticket printer, according to its settings (and, if
