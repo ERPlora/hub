@@ -17,10 +17,10 @@ from live.outbox import record_event
 from apps.sale.models.orders import Order
 from apps.table import events
 from apps.table.models import ACTOR_MAX_LENGTH, Hold, SessionMove, Table, TableSession
-from apps.table.queries.lookups import find_session, find_table
+from apps.table.queries.lookups import find_session, find_table, number_repeats
 from apps.table.queries.sessions import check_label, order_is_open, session_out
 from apps.table.queries.tables import seat_refusal
-from apps.table.queries.floor import ended_orders, reserving_holds
+from apps.table.queries.floor import ended_orders, reserving_holds, table_label
 from base.queries.catalog_images import business_language
 from base.queries.people import acting_name
 
@@ -72,11 +72,23 @@ def call_app(ctx: OperationContext, name: str, data: dict):
         raise Conflict(str(SALE_UNAVAILABLE), code="table.sale_unavailable") from None
 
 
+def _titled(name: str) -> str:
+    return (gettext("Table %(number)s") % {"number": name})[: Order._meta.get_field("label").max_length]
+
+
 def title(ctx: OperationContext, table: Table) -> str:
-    """The title of a table's check in Sales («Table 4», «Mesa 4»), in the business's language whoever acts: the
-    whole team reads the same check, and the kitchen's paper copies it."""
+    """The title of a table's check in Sales («Table 4», «Mesa 4»), with its zone when another one has the same number
+    («Table 4 (Terrace)»), in the business's language whoever acts: the whole team reads the same check, and the
+    kitchen's paper copies it."""
     with translation.override(business_language(ctx)):
-        return gettext("Table %(number)s") % {"number": table.number}
+        return _titled(table_label(table) if number_repeats(table) else table.number)
+
+
+def _is_its_title(ctx: OperationContext, label: str, table: Table) -> bool:
+    """Whether ``table`` gave a check the title ``label``, with its zone or without it: another table may have got the
+    same number, or lost it, since then."""
+    with translation.override(business_language(ctx)):
+        return label in (_titled(table.number), _titled(table_label(table)))
 
 
 def retitle(ctx: OperationContext, order_id: UUID | None, table: Table) -> None:
@@ -91,7 +103,7 @@ def retitle(ctx: OperationContext, order_id: UUID | None, table: Table) -> None:
 def untitle(ctx: OperationContext, session: TableSession) -> None:
     """Takes from the check of Sales the title its table gave it, before it leaves the table; one a person wrote stays."""
     order = Order.objects.select_for_update().filter(pk=session.order_id, status=Order.Status.OPEN).first()
-    if order is not None and order.label == title(ctx, session.table):
+    if order is not None and _is_its_title(ctx, order.label, session.table):
         call_app(ctx, "sale.order.set_label", {"order_id": str(order.pk), "label": ""})
 
 
