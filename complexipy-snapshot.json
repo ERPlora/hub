@@ -323,7 +323,7 @@
       },
       {
         "name": "receive_message",
-        "complexity": 32
+        "complexity": 31
       }
     ]
   },
