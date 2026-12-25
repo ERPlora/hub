@@ -71,10 +71,14 @@ def _charged(line, *, tax_included: bool) -> int:
 
 def _item(line, decimals: int, amount: int) -> dict:
     """A line of a sale (``SaleLineOut``) or of a valued check (``PreviewLineOut``) with its ``amount``: an option of
-    another tax category hangs under its dish («+ …»), a gift says so, a menu in one line lists its dishes and a line a
-    voucher paid says it was already paid."""
+    another tax category hangs under its dish («+ …»), a dish of a split menu names its menu after it (the app prints
+    no heading over the dishes, as the screen's paper does: «Green tea (Gift pack)»), a gift says so, a menu in one line
+    lists its dishes and a line a voucher paid says it was already paid."""
     child = bool(getattr(line, "parent_line_id", None)) or getattr(line, "is_child", False)
-    name = f"{line.name} {gettext('(On the house)')}" if line.is_gift else line.name
+    # A menu in one line has no product of its own and lists its dishes; a dish of a split menu is a line of its own.
+    one_line_menu = bool(line.components) and getattr(line, "product_id", None) is None
+    name = f"{line.name} ({line.combo_name})" if line.combo_name and not child and not one_line_menu else line.name
+    name = f"{name} {gettext('(On the house)')}" if line.is_gift else name
     item = {
         "name": f"+ {name}" if child else name,
         "quantity": float(line.quantity),
@@ -83,8 +87,7 @@ def _item(line, decimals: int, amount: int) -> dict:
     }
     if line.modifiers:
         item["modifiers"] = list(line.modifiers)
-    # A dish of a split menu is a line of its own (it has its product), its options already under it.
-    if line.components and getattr(line, "product_id", None) is None:
+    if one_line_menu:
         item["components"] = [_dish(dish) for dish in line.components]
     notes = [line.notes.strip()]
     if line.paid_by_voucher:

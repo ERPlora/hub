@@ -690,7 +690,7 @@ again in a few seconds.", and nothing goes in either.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:8af21e56aa54 -->
+<!-- from WORKBOOK.md sha256:6a2ecfa306d5 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -716,10 +716,13 @@ In: Menus and combos' menus; Menus checks the dishes chosen and sets the price w
 and again when charging, with the amount ordered.
 Out: the menu line with its dishes and its amount frozen (announces: check changed); the kitchen order
 carries it with its kitchen name and each dish with its quantity (announces: order sent); when charged,
-the ticket puts the menu's name and under it each dish on its own line, or, split, the name as a header
-and each dish with its amount and its VAT; the sale notice carries each dish times the number of menus,
-so that Inventory lowers the stock of each dish and never that of the menu (announces: sale charged); a
-refund gives back each dish times the menus refunded (announces: sale refunded).
+the ticket puts the menu's name and under it each dish on its own line, or, split, one line per dish with
+the units the customer took (the times it was picked by the menus: 2 menus of 2 coffees are 4 coffees), its
+amount and its VAT; the ticket on screen puts the menu's name as the header of its dishes and the printed one
+and its PDF, which have no header, put it after each dish ("Green tea (Gift pack)"); the invoice of that sale
+says the same units; the sale notice carries each dish by those units, so that Inventory lowers the stock of
+each dish and never that of the menu (announces: sale charged); a refund gives back each dish times the menus
+refunded or, split, by the units of its line that come back (announces: sale refunded).
 If it fails: Menus' reasons show inside the sheet ("The menu still needs a pick in “Mains”: pick 1.", "“Flan”
 is sold out."…). A half-made menu does not go into the check, not through the assistant either, so it never
 reaches the kitchen without its dishes. A quantity with decimals: "The quantity does not fit the step of the

@@ -681,10 +681,13 @@ Entra: los menús de Menús y combos; Menús comprueba los platos elegidos y pon
 otra vez al cobrar, con el importe pedido.
 Sale: la línea del menú con sus platos y su importe congelados (avisa: cuenta cambiada); la comanda de cocina la
 lleva con su nombre de cocina y cada plato con su cantidad (avisa: comanda enviada); al cobrar, el tique pone el
-nombre del menú y debajo cada plato en su propia línea, o, partido, el nombre como cabecera y cada plato con su
-importe y su IVA; el aviso de venta lleva cada plato por el número de menús, para que Inventario baje el stock
-de cada plato y nunca el del menú (avisa: venta cobrada); una devolución devuelve cada plato por los menús
-devueltos (avisa: venta devuelta).
+nombre del menú y debajo cada plato en su propia línea, o, partido, una línea por plato con las unidades que se
+llevó el cliente (las veces que se eligió por los menús: 2 menús de 2 cafés son 4 cafés), su importe y su IVA; el
+tique de la pantalla pone el nombre del menú como cabecera de sus platos y el impreso y su PDF, que no tienen
+cabecera, lo ponen tras cada plato («Té verde (Lote regalo)»); la factura de esa venta dice las mismas unidades; el
+aviso de venta lleva cada plato por esas unidades, para que Inventario baje el stock de cada plato y nunca el del
+menú (avisa: venta cobrada); una devolución devuelve cada plato por los menús devueltos o, partido, por las
+unidades de su línea que vuelven (avisa: venta devuelta).
 Si falla: los motivos de Menús salen dentro de la hoja («Al menú le falta elegir en «Segundos»: elige 1.»,
 ««Flan» está agotado.»…). Un menú a medias no entra en la cuenta, tampoco pedido por el asistente, así que nunca
 llega a cocina sin sus platos. Una cantidad con decimales: «La cantidad no encaja con el escalón del producto
