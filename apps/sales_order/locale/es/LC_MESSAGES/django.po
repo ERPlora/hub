@@ -67,6 +67,26 @@ msgstr "Nuevo pedido"
 msgid "Orders"
 msgstr "Pedidos"
 
+#: apps.py
+msgctxt "sales order payment"
+msgid "Due"
+msgstr "Pendiente de cobro"
+
+#: apps.py
+msgctxt "sales order payment"
+msgid "Overdue"
+msgstr "Vencida"
+
+#: apps.py
+msgctxt "sales order payment"
+msgid "Paid"
+msgstr "Cobrada"
+
+#: apps.py
+msgctxt "sales order payment"
+msgid "Cancelled"
+msgstr "Cancelada"
+
 #: models.py:22
 msgctxt "sales order status"
 msgid "Pending delivery"

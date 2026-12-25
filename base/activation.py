@@ -20,9 +20,9 @@ The rules, without the database: ``base.services`` (``base.app.enable``, ``base.
   Apps does, each one chosen but :func:`born_on`'s, which come along (``base.blueprint.import``).
 - **Every module on** (:func:`every_on`), its roots chosen: the local hubs ``a`` and ``b`` are seeded with it, and a
   scope that is no business's always has it (:func:`is_platform`); how ERPlora's own hub starts, :func:`platform_states`.
-- **The plan's limit**: the SaaS's photo carries ``plan.max_apps`` (0, or no key: no limit), how many modules the
-  business may *choose*; the ones brought along do not count. A photo with a lower limit than the chosen ones (a plan
-  lowered) turns nothing off: it only refuses turning on one more.
+- **The plan's limit**: the SaaS's photo carries ``plan.max_apps`` (0, no key or a cap the store never reaches: no
+  limit), how many modules the business may *choose*; the ones brought along do not count. A photo with a lower limit
+  than the chosen ones (a plan lowered) turns nothing off: it only refuses turning on one more.
 - **An app's refusal**: a module may refuse to go off (VeriFactu once on in Spain, VERIFACTU-F32) by defining
   ``can_disable(self, ctx) -> str | None`` on its ``LiveAppConfig``, and to go on (VeriFactu outside Spain,
   VERIFACTU-F01) by defining ``can_enable`` alike: the reason, in the person's language, or ``None``. Each runs in the
@@ -286,11 +286,11 @@ def chosen_on(current: Mapping[str, Activation], *, among: Iterable[str] | None 
     )
 
 
-def plan_limit(photo: Any) -> int | None:
-    """The photo's ``plan.max_apps``, or ``None``: no limit (0, no key, no plan, or anything that is no count)."""
+def plan_limit(photo: Any, store: int) -> int | None:
+    """The photo's ``plan.max_apps``, or ``None``: no limit (0, none, no count, or a cap the ``store``'s apps never reach)."""
     plan = photo.get("plan") if isinstance(photo, Mapping) else None
     limit = plan.get("max_apps") if isinstance(plan, Mapping) else None
-    if not isinstance(limit, int) or isinstance(limit, bool) or limit <= 0:
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 0 < limit < store:
         return None
     return limit
 

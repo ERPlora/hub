@@ -136,7 +136,7 @@ describe('FlowEditor: a new automation', () => {
     expect(created.body).toMatchObject({ name: 'Weekly', trigger: { kind: 'manual' } });
     expect(created.body).not.toHaveProperty('enabled');
     expect((created.body as { steps: unknown[] }).steps).toHaveLength(4);
-    expect(s.wrapper.emitted('saved')).toEqual([[{ ...FLOW, id: 'f9' }]]);
+    expect(s.wrapper.emitted('saved')?.map(([flow]) => flow)).toEqual([{ ...FLOW, id: 'f9' }]);
     expect(s.find('flow-editor-notice').text()).toBe('Saved.');
   });
 
@@ -259,7 +259,7 @@ describe('FlowEditor: the switch, a run by hand, the permissions and an unreadab
       ['/api/flow/flows', { name: '', trigger: { kind: 'manual' }, steps: [] }],
       ['/api/flow/flows/set_enabled', { id: 'f9', enabled: true }],
     ]);
-    expect(s.wrapper.emitted('saved')?.at(-1)).toEqual([{ ...FLOW, id: 'f9', enabled: true }]);
+    expect(s.wrapper.emitted('saved')?.at(-1)?.[0]).toEqual({ ...FLOW, id: 'f9', enabled: true });
   });
 
   it('a run by hand that stopped by an error says so, never «Run.»', async () => {

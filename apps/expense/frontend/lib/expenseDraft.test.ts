@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
-import { draftOf, expectedTotal, inputOf, refusesAmount, totalMismatch, unplacedErrors, withTotal, withVat } from './expenseDraft';
+import { draftOf, expectedTotal, inputOf, refusesAmount, totalMismatch, unplacedErrors, withChangesSince, withTotal, withVat } from './expenseDraft';
 
 const MONEY = { currency: 'EUR', decimals: 2 };
 
@@ -176,5 +176,18 @@ describe('the refusals of a draft', () => {
 
   it('gives back the refusal of the document type or the payment: a choice has no field to say it under', () => {
     expect(unplacedErrors({ kind: 'Choose a document type', paid: 'Choose a payment state' }, draft)).toEqual(['Choose a document type', 'Choose a payment state']);
+  });
+});
+
+describe('a draft typed on while it was being saved', () => {
+  const sent = draftOf(expenseDetail(), 'es', MONEY);
+  const saved = { ...sent, supplier_name: 'IBERDROLA SA' };
+
+  it('keeps what was changed since, and takes the rest from what the Hub saved', () => {
+    expect(withChangesSince(sent, { ...sent, number: 'F-12' }, saved)).toEqual({ ...saved, number: 'F-12' });
+  });
+
+  it('is what the Hub saved when nothing was changed since', () => {
+    expect(withChangesSince(sent, { ...sent }, saved)).toEqual(saved);
   });
 });

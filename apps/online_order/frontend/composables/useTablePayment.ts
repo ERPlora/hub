@@ -14,19 +14,20 @@ const WAITING: readonly TablePaymentStatus[] = ['unconfirmed', 'refund_pending']
 /** The door answers so for a payment it does not know or a QR that no longer opens the table. */
 const FORGOTTEN = new Set(['online_order.payment_not_found', 'online_order.qr_not_active']);
 
-/** Raises `late` once `unconfirmed` has held for `CONFIRMATION_WAIT_MS`; lowers it as soon as it stops. */
-function lateAfterWaiting(unconfirmed: Readonly<{ value: boolean }>) {
+/** Raises `late` once the payment shown, unconfirmed since `since`, has gone `CONFIRMATION_WAIT_MS` from its start, so a
+ *  reload does not count again; never later than that from when the page sees it, whatever the phone's clock says.
+ *  Lowers it as soon as the payment stops being unconfirmed. */
+function lateAfterWaiting(since: Readonly<{ value: string | null }>) {
   const late = ref(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
   watch(
-    () => unconfirmed.value,
-    (on) => {
-      if (on && timer === undefined) timer = setTimeout(() => (late.value = true), CONFIRMATION_WAIT_MS);
-      if (!on) {
-        clearTimeout(timer);
-        timer = undefined;
-        late.value = false;
-      }
+    () => since.value,
+    (started) => {
+      clearTimeout(timer);
+      late.value = false;
+      if (started === null) return;
+      const left = Math.min(CONFIRMATION_WAIT_MS, Date.parse(started) + CONFIRMATION_WAIT_MS - Date.now());
+      timer = setTimeout(() => (late.value = true), Math.max(0, left));
     },
   );
   onScopeDispose(() => clearTimeout(timer));
@@ -73,7 +74,7 @@ export function useTablePayment(api: ApiClient, code: string, storage: Storage =
     computed(() => reconnecting.value || (!!status.value && WAITING.includes(status.value))),
     () => void read(),
   );
-  const late = lateAfterWaiting(computed(() => status.value === 'unconfirmed'));
+  const late = lateAfterWaiting(computed(() => (payment.value?.status === 'unconfirmed' ? payment.value.started_at : null)));
   void read();
   return { payment, late, reconnecting, track };
 }

@@ -124,6 +124,7 @@ export function orderOut(overrides: Partial<OrderOut> = {}): OrderOut {
     invoice_id: null,
     payment: '',
     due_date: null,
+    payment_status: null,
     updated_at: '2026-12-10T09:30:00Z',
     lines: [lineOut()],
     rates: [{ rate: '21.00', base: 15960, tax: 3352, estimated: false }],
