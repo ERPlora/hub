@@ -111,6 +111,31 @@ def test_between_a_price_list_with_vat_and_one_without_it_the_lower_price_withou
     )
 
 
+def test_the_customer_s_price_list_beats_the_catalog_even_when_the_catalog_is_cheaper_without_vat():
+    # 3,75 € with VAT is 3,10 € without it, under the 3,50 € of the list: a list's price is never compared with the
+    # catalog's, which only prices a product that no list has.
+    prices_with_tax(True)
+    screws = product("Tornillo", "TOR-01", 375)
+    nails = product("Clavo", "CLA-01", 300)
+    group, listed = hospitality(tax_included=False)
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "TOR-01", "price": 350})
+    with_vat = run(
+        "pricing.price_list.create",
+        {"code": "IVA", "name": "Con IVA", "customer_group_id": str(group.id), "tax_included": True},
+    )
+    # 3,63 € with VAT, 3,00 € without it, over the 2,48 € of the catalog's 3,00 € with VAT.
+    run("pricing.price_item.add", {"price_list_id": str(with_vat.id), "product": "CLA-01", "price": 363})
+    plaza = customer("Bar La Plaza")
+    in_group(plaza, group)
+
+    pricer = Pricer(ctx_for(), plaza.id)
+
+    assert [(each.price, each.price_list) for each in pricer.priced([screws, nails])] == [
+        (350, "Tarifa Hostelería"),
+        (300, "Con IVA"),
+    ]
+
+
 def test_without_a_price_list_with_vat_price_lists_is_asked_once_per_price(monkeypatch):
     # The catalog asks for a price per product: a second question to Price lists, for the lists with VAT, only when the
     # business has one.

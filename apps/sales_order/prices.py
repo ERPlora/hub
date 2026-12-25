@@ -174,13 +174,15 @@ class Pricer:
     def resolve(self, product, quantity: Decimal):
         """Price lists' answer for ``quantity`` of ``product`` whose price is the lower without VAT: of the lists
         without the tax and, when the business has any, of those with it, each with those that follow the business; on a
-        tie, the first."""
+        tie, the first. The catalog's price (no list) only prices a product that no list has, as in Price lists."""
         without = self.ask(product, quantity, False)
         if not self.lists_with_tax():
             return without
         carrying = self.ask(product, quantity, True)
-        if without.price_list_id == carrying.price_list_id:
+        if carrying.price_list_id in (None, without.price_list_id):
             return without
+        if without.price_list_id is None:
+            return carrying
         return min((without, carrying), key=lambda answer: self.taxed(product, answer.unit_price, answer).base)
 
     def lists_with_tax(self) -> bool:
