@@ -660,7 +660,9 @@ Pasos:
 4. Del menú que se ve: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y cada plato
    («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si lo tiene
    («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»). Los precios son los que se cobran: con su IVA si el negocio
-   vende con los precios sin IVA (Ventas › Ajustes, «Precios con IVA incluido» apagado).
+   vende con los precios sin IVA (Ventas › Ajustes, «Precios con IVA incluido» apagado). El de un menú «para llevar» con
+   platos a tipos distintos es el que cobra el TPV con la primera elección de cada plato: un «Pack bocadillo»
+   de 6,00 € sale a 6,81 € con el bocadillo y la cerveza; con otra elección, el importe exacto lo dice la cuenta.
 5. La página lee los menús al abrirse: un plato que se agota, un precio que cambia o un menú que se quita de la venta
    se ve al volver a abrirla, sin publicar nada otra vez; igual el aspecto de la web, que es el de su última
    publicación.
@@ -803,6 +805,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Lo que nombran varias elecciones nuevas a la vez: el plato y cada producto, antes de la tarjeta que las añade (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F06 | `combo.option.bulk_check` |
 | Lo mismo con los platos de una foto: cada plato del menú y cada producto, antes de la tarjeta que los cambia (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F20 | `combo.combo.renew_check` |
 | El catálogo de menús del TPV: los que se pueden vender, con sus platos y sus elecciones disponibles (en vivo) | ver | F07 | `combo.combo.for_sale` |
+| Los menús que ofrece el TPV, al precio que paga un cliente: lo que lee la carta de Pedidos online; no es herramienta del asistente ni tiene ruta en la API | ver | F07, F17 | `combo.combo.for_customer` |
 | La línea de un menú con lo elegido: importe, componentes y reparto fiscal | ver | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Hasta cinco imágenes de la librería para la foto de un menú, por su nombre; no pone ninguna | ver | F14 | `combo.combo.suggest_image` |
 | La página de los menús: el nombre y el logo del negocio y los menús publicados que el TPV ofrece, con sus platos y sus elecciones disponibles; sin ningún menú publicado, 404 como una página que no existe. No es herramienta del asistente ni tiene ruta en la API: la pide la página, por la puerta pública | cualquiera, sin sesión | F17 | `combo.public.menu` |
@@ -875,8 +878,11 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   `groups[]` (`id`, `name`,
   `min_choices`, `max_choices` —0 sin límite—, `allow_repeat`, `options[]` con `id`, `product_id`,
   `product_name`, `sku`, `price_delta` y `allergens`, los del plato en Inventario). Solo menús a la venta que se
-  pueden completar y elecciones disponibles. La carta de la mesa de Pedidos online lee de aquí los alérgenos de los
-  platos de un menú.
+  pueden completar y elecciones disponibles.
+- **Carta de Pedidos online**: `combo.combo.for_customer`, los mismos menús con su precio y sus suplementos como los paga
+  el cliente, los alérgenos de cada elección y la categoría a la que se cobran sus suplementos. Con los precios sin IVA,
+  un menú que se reparte se anuncia con la primera elección disponible de cada plato, tantas como pide: su precio se
+  reparte como al cobrarlo y el IVA se cierra una vez por tipo.
 - **Al pedir y al cobrar**: `combo.combo.resolve` con `{id | combo, choices: [{option_id |
   product (+ group), quantity}], amount?, channel?}`; `channel` (`dine_in`, `takeaway`, `delivery`)
   decide «en el local» o «para llevar», y sin él vale el ajuste del menú. Devuelve `combo_id`, `name`, `kitchen_name`,

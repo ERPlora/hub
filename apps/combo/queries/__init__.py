@@ -21,6 +21,7 @@ from . import (
     images as images,
     till as till,
     lines as lines,
+    customer_prices as customer_prices,
     public as public,
     qr as qr,
     dish_options as dish_options,

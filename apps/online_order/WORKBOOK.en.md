@@ -348,7 +348,7 @@ the tab ("You do not have permission" through the API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09, BASE-F141
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:dda681aeb7de -->
+<!-- from WORKBOOK.md sha256:46fc4dafbeb5 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -357,7 +357,9 @@ Steps:
    with its zone ("Table 4 · Terrace").
 2. Sees the whole menu: the set menus and the products on sale that are shown on the menu, by category, with their
    photo, description, allergens and price. That of a product sold by weight or by measure says what it is for
-   ("€32.00 / kg"). What is sold out does not show, nor what the business does not show on its menu.
+   ("€32.00 / kg"). That of a set menu "to take away" with dishes at different VAT rates, in a business that sells with
+   prices without VAT, is what is paid with the first choice of each course; the order says the exact amount of what was
+   picked. What is sold out does not show, nor what the business does not show on its menu.
 3. Taps a dish and sees its modifiers, how many are chosen from each group and what each one adds; taps a set menu and
    sees its dishes, course by course, with their allergens, and on picking a dish that has modifiers sees them under
    its course.
