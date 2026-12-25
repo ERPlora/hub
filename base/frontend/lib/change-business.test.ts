@@ -22,7 +22,10 @@ const REDIRECTED = { type: 'opaqueredirect', status: 0, ok: false } as Response;
 const GONE = { type: 'basic', status: 410, ok: false } as Response;
 const REFUSED = { type: 'basic', status: 403, ok: false } as Response;
 
-/** What happened, in order: the sign-out's POST, and each command the app was asked for with what the device kept. */
+const SERVED = { type: 'basic', status: 200, ok: true } as Response;
+const SUSPENDED = { type: 'basic', status: 402, ok: false } as Response;
+
+/** What happened, in order: each request to the hub, and each command the app was asked for with what the device kept. */
 let steps: string[];
 let invoke: ReturnType<typeof vi.fn<(command: string, args?: unknown) => Promise<unknown>>>;
 let local: Storage;
@@ -38,11 +41,12 @@ function browserWindow(): Window {
   return { document, localStorage: local, sessionStorage: session, location: { reload } } as never;
 }
 
+/** How the hub answers every request of the test (the sign-out, or the question of whether it is gone). */
 function signOutAnswers(response: Response | Error): void {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (path: string) => {
-      steps.push(`POST ${path}`);
+    vi.fn(async (path: string, init?: RequestInit) => {
+      steps.push(`${init?.method ?? 'GET'} ${path}`);
       if (response instanceof Error) throw response;
       return response;
     }),
@@ -127,30 +131,28 @@ describe('changeBusiness', () => {
 });
 
 describe('reloadOrForgetGone: the hub stopped serving the page', () => {
-  it('inside the app, a hub that answers it is gone is signed out of and forgotten, without forcing the list', async () => {
+  it('inside the app, a hub that answers it is gone is forgotten after what the sign-out does, without forcing the list', async () => {
     signOutAnswers(GONE);
 
     await reloadOrForgetGone(appWindow());
 
-    expect(steps).toEqual(['POST /auth/logout', `forget_hub {"choose":false} ${AFTER_ERASING}`]);
+    expect(steps).toEqual(['GET /api/me', `forget_hub {"choose":false} ${AFTER_ERASING}`]);
+    expect(signOut.beforeSignOut).toHaveBeenCalledOnce();
     expect(reload).not.toHaveBeenCalled();
   });
 
-  it('inside the app, any other answer reloads the page as before and forgets nothing', async () => {
-    signOutAnswers({ type: 'basic', status: 402, ok: false } as Response);
-
-    await reloadOrForgetGone(appWindow());
-
-    expect(invoke).not.toHaveBeenCalled();
-    expect(reload).toHaveBeenCalledOnce();
-  });
-
-  it('inside the app, a session that ended elsewhere reloads and keeps the hub: the logout’s redirect is not a hub that is gone', async () => {
-    signOutAnswers(REDIRECTED);
+  it.each([
+    ['still serves it (its session ended)', SERVED],
+    ['is suspended', SUSPENDED],
+    ['does not answer', new TypeError('Failed to fetch')],
+  ])('inside the app, a hub that %s is reloaded without signing out and forgets nothing', async (_case, answer) => {
+    signOutAnswers(answer);
     const before = { local: kept(local), session: kept(session) };
 
     await reloadOrForgetGone(appWindow());
 
+    // The session's cookie stays for the reload: with it, Access says «Your session has ended» (BASE-F58).
+    expect(steps).toEqual(['GET /api/me']);
     expect(invoke).not.toHaveBeenCalled();
     expect(reload).toHaveBeenCalledOnce();
     expect({ local: kept(local), session: kept(session) }).toEqual(before);

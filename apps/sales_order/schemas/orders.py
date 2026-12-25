@@ -10,12 +10,15 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints, ValidationInfo, field_validator
 
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
 
 T = TypeVar("T")
 
 Status = Literal["pending", "invoiced", "cancelled"]
 Payment = Literal["credit", "cash", "transfer"]
+#: How an order's invoice is paid today, as Invoicing says it.
+PaymentStatus = Literal["due", "overdue", "paid", "cancelled"]
 #: The days an invoice on credit falls due in.
 Terms = Literal[15, 30, 60]
 Number = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
@@ -122,7 +125,7 @@ class WeightIn(Schema):
     kilos: Kilos = Field(description="Its real kilos, as weighed.")
 
 
-class DeliverIn(Schema):
+class DeliverIn(AttemptIn):
     """A pending order (its id or number), or a new one (its customer and lines), saved in the same step; with its
     lines too, a pending order is changed to them first."""
 
@@ -224,6 +227,10 @@ class OrderOut(OrderRow):
     invoice_id: UUID | None
     payment: Payment | Literal[""]
     due_date: dt.date | None
+    payment_status: PaymentStatus | None = Field(
+        description="How its invoice is paid today, as Invoicing says it: due (by due_date), overdue, paid, or "
+        "cancelled (rectified whole). None before it is invoiced, or for whoever does not see its invoice."
+    )
     updated_at: dt.datetime
     lines: list[LineOut]
     rates: list[RateOut]

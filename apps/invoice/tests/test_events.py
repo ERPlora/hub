@@ -58,11 +58,12 @@ def test_every_event_is_app_entity_fact_in_the_past():
         assert PAST_FACT.match(value), value
 
 
-def test_it_reacts_to_the_charge_the_refund_and_the_void_of_a_sale_and_to_an_erased_customer():
+def test_it_reacts_to_the_charge_the_refund_and_the_void_of_a_sale_and_to_a_merged_or_erased_customer():
     assert events.REACTIONS == {
         "sale.sale.completed": "invoice.invoice.create_from_sale",
         "sale.sale.refunded": "invoice.invoice.rectify_from_refund",
         "sale.sale.voided": "invoice.invoice.rectify_from_void",
+        "customer.customer.merged": "invoice.customer.reassign",
         "customer.customer.erased": "invoice.email.forget_customer",
     }
     for operation in events.REACTIONS.values():

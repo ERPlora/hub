@@ -75,7 +75,14 @@ check("rollback.yml shares the deploy lock", (rollback.get("concurrency") or {})
 # --- deploy.yml: tests and image build side by side ----------------------------------------------
 check("deploy.yml has the jobs test, build and deploy", {"test", "build", "deploy"} <= set(jobs))
 check("test runs test.yml", jobs.get("test", {}).get("uses") == "./.github/workflows/test.yml")
-check("build does not wait for test", "test" not in needs(build))
+queue_job = jobs.get("queue", {})
+queue_step = next((step for step in steps(queue_job) if "queue-verdict.sh" in str(step.get("run", ""))), {})
+check("queue asks for the merge queue's verdict on the commit, only reading, and hands it on",
+      (queue_job.get("outputs") or {}).get("passed") == f"${{{{ steps.{queue_step.get('id')}.outputs.passed }}}}"
+      and queue_job.get("permissions") == {"contents": "read", "actions": "read"}
+      and (queue_step.get("env") or {}) == {"GH_TOKEN": "${{ github.token }}"})
+check("test and deploy read that verdict", "queue" in needs(jobs.get("test", {})) and "queue" in needs(deploy_job))
+check("build does not wait for test nor for the queue's verdict", not needs(build))
 check("deploy needs test and build", {"test", "build"} <= set(needs(deploy_job)))
 check("deploy requires test to succeed", "needs.test.result == 'success'" in deploy_if)
 check("deploy requires build to succeed", "needs.build.result == 'success'" in deploy_if)
@@ -134,10 +141,10 @@ check("python waits only for select, which chooses its tests", needs(tjobs.get("
 check("test (the required check) needs select, python, frontend, vitest, scripts, smoke, screens and reports_runner",
       set(needs(tjobs.get("test", {}))) == {"select", *TEST_JOBS})
 check("test reports a red or skipped job, not a cancelled run", str(tjobs.get("test", {}).get("if", "")) == "${{ !cancelled() }}")
-# A red shard of python's or vitest's matrix (or a red job) only turns "test / test" red if test reads every job's result and
+# A red shard of python's, vitest's or smoke's matrix (or a red job) only turns "test / test" red if test reads every job's result and
 # nothing turns a failure into a pass on the way: no continue-on-error, on a job or on a step (hub#1185).
 test_results = "\n".join(str((step.get("env") or {}).get("RESULTS", "")) for step in steps(tjobs.get("test", {})))
-check("test reads the result of select, python and vitest (every shard), frontend, scripts, smoke, screens and reports_runner",
+check("test reads the result of select, python, vitest and smoke (every shard), frontend, scripts, screens and reports_runner",
       all(f"{name}=${{{{ needs.{name}.result }}}}" in test_results for name in ("select", *TEST_JOBS)))
 check("no job or step of test.yml continues on error, so no red shard is hidden",
       not any("continue-on-error" in job or any("continue-on-error" in step for step in steps(job))
@@ -201,30 +208,33 @@ check("no step of test.yml runs apt-get or apt.postgresql.org.sh by itself: apt 
 # it was, with a warning from the shard before it gets near.
 # A working branch runs only the tests of the apps it changes and of the apps that depend on them, and main and pre the
 # whole suite before they deploy: the job select works it out with scripts/affected_tests.py, from the base test.yml is
-# given (ci.yml gives origin/main, deploy.yml none), and hands python the shards of its matrix and the paths pytest runs.
+# given (ci.yml gives the branch's, deploy.yml none), and hands python the shards of its matrix and the paths pytest runs.
 on_call = ((test.get("on") or test.get(True) or {}).get("workflow_call") or {}).get("inputs") or {}
 check("test.yml takes the base a branch is compared with, empty by default (the whole suite)",
       (on_call.get("affected-base") or {}).get("type") == "string" and on_call["affected-base"].get("default") == "")
 # The merge queue tests every change once more, on top of what entered main before it, and runs the whole suite there:
 # its runs come with the event merge_group and give no base. `push && 'origin/main' || ''`, because an empty string is
 # false in an expression: `merge_group && '' || 'origin/main'` would always give origin/main.
-check("ci.yml compares a working branch with origin/main, and gives the merge queue no base (the whole suite)",
-      (ci.get("jobs", {}).get("test") or {}).get("with")
-      == {"affected-base": "${{ github.event_name == 'push' && 'origin/main' || '' }}"})
+# What ci.yml gives in each kind of run, light or not, is evaluated in tests/test_ci_runners.py.
+check("ci.yml gives test.yml the base and whether the run is light, and nothing else",
+      set((ci.get("jobs", {}).get("test") or {}).get("with") or {}) == {"affected-base", "light"})
+check("a run is not light unless its caller says so, so deploy.yml's never are",
+      (on_call.get("light") or {}).get("type") == "boolean" and on_call["light"].get("default") is False)
 check("deploy.yml gives test.yml no base, so main and pre run the whole suite before they deploy",
       "with" not in jobs.get("test", {}))
 select_job = tjobs.get("select", {})
 select_step = next((step for step in steps(select_job) if "affected_tests.py" in str(step.get("run", ""))), {})
-select_run = str(select_step.get("run", "")).split()
+select_run = str(select_step.get("run", "")).removeprefix("uv run --no-project ").split()
 check("select runs scripts/affected_tests.py with test.yml's base into the step's outputs",
-      select_run[:4] == ["python3", "scripts/affected_tests.py", "--base", '"$AFFECTED_BASE"']
+      select_run[:4] == ["python", "scripts/affected_tests.py", "--base", '"$AFFECTED_BASE"']
       and (select_step.get("env") or {}).get("AFFECTED_BASE") == "${{ inputs.affected-base }}"
       and select_run[6:] == [">>", '"$GITHUB_OUTPUT"'])
 whole_suite = select_run[5] if len(select_run) > 5 and select_run[4] == "--shards" else ""
 check("the whole suite runs in at least 6 shards: in 4, a slow runner took one past 25 minutes", whole_suite.isdigit() and int(whole_suite) >= 6)
 check("select hands on the step's paths, shards and frontend (screens and heavy-runner: test_ci_screens/runners.py)",
       {name: value for name, value in (select_job.get("outputs") or {}).items() if name not in ("screens", "heavy-runner")}
-      == {name: f"${{{{ steps.{select_step.get('id')}.outputs.{name} }}}}" for name in ("paths", "shards", "frontend")})
+      == {name: f"${{{{ inputs.light && steps.light.outputs.{name} || steps.{select_step.get('id')}.outputs.{name} }}}}"
+          for name in ("paths", "shards", "frontend")})
 select_checkout = next((step for step in steps(select_job) if "actions/checkout" in str(step.get("uses", ""))), {})
 check("select checks out the whole history, origin/main included, to find where the branch left it",
       (select_checkout.get("with") or {}).get("fetch-depth") == 0 and select_job.get("permissions") == {"contents": "read"})
@@ -374,8 +384,8 @@ check("smoke runs the browser smoke with smoke-e2e.sh", smoke_words[:2] == ["bas
 check("smoke runs Playwright only through smoke-e2e.sh",
       not any(needle in smoke_runs for needle in ("pnpm e2e", "playwright", "nightly_e2e.py")))
 smoke_specs = [smoke_words[index + 1] for index, word in enumerate(smoke_words[:-1]) if word == "--spec"]
-check("smoke's step is that command and its --spec, with nothing after them that could hide a red (as `|| true`)",
-      smoke_words[2:] == [word for spec in smoke_specs for word in ("--spec", spec)])
+check("smoke's step is that command, its --shard and its --spec, with nothing after them that could hide a red (as `|| true`)",
+      smoke_words[2:] == ["--shard", '"$SHARD"'] + [word for spec in smoke_specs for word in ("--spec", spec)])
 # The groups that already stop the merge, with their specs: a spec dropped from the job, or one named outside them,
 # turns this red. A group that enters adds its specs here and to the job in the same change.
 SMOKE_GROUPS = {
@@ -454,8 +464,8 @@ check("ci.yml runs for the merge queue (merge_group), which waits for «test / t
       "merge_group" in ci_on)
 # The queue tests each entry on a branch of its own, gh-readonly-queue/<base>/pr-<n>-<sha>, and a push to it would start
 # a second run of the same commit beside the merge_group one.
-check("a push runs ci.yml on every branch but main, pre and the merge queue's own (gh-readonly-queue/**)",
-      (ci_on.get("push") or {}) == {"branches-ignore": ["main", "pre", "gh-readonly-queue/**"]})
+check("a push runs ci.yml on every branch but main, pre, develop and the merge queue's own (gh-readonly-queue/**)",
+      (ci_on.get("push") or {}) == {"branches-ignore": ["main", "pre", "develop", "gh-readonly-queue/**"]})
 # Each entry of the queue has a ref of its own, so its run is never in the group of another entry's or of a branch's;
 # and only a push cancels: the queue itself stops the runs of the entries it drops.
 ci_lock = ci.get("concurrency") or {}

@@ -32,7 +32,7 @@ import RectifyModal from '../components/RectifyModal.vue';
 import { useMarkPaid } from '../composables/useMarkPaid';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, formatDate, formatMoney, moneyOf, useBusinessMoney } from '../lib/format';
-import { shownStatus, SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } from '../lib/invoice';
+import { SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } from '../lib/invoice';
 import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/invoiceFilters';
 import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -100,8 +100,9 @@ const columns = computed<DataTableColumn<InvoiceRowOut>[]>(() => [
     sortable: true,
     priority: 2,
     cell: 'status',
+    exportKey: 'shown_status',
     minWidth: '7rem',
-    format: (_, row) => t(`invoice.status.${shownStatus(row)}`),
+    format: (_, row) => t(`invoice.status.${row.shown_status}`),
     filter: { type: 'select', options: STATUS_FILTERS.map((code) => ({ value: code, label: t(`invoice.status.${code}`) })) },
   },
   {
@@ -228,8 +229,8 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       <template #status="{ row }">
         <StatusPill
           size="sm"
-          :tone="statusTone(shownStatus(row))"
-          :label="$t(`invoice.status.${shownStatus(row)}`)"
+          :tone="statusTone(row.shown_status)"
+          :label="$t(`invoice.status.${row.shown_status}`)"
           data-testid="invoice-list-status"
         />
       </template>

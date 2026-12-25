@@ -43,8 +43,8 @@ check "default command: daphne (config.web_server) on 0.0.0.0:8000 behind the pr
   [[ $cmd == *config.web_server* && $cmd == *--proxy-headers* && $cmd == *0.0.0.0* && $cmd == *8000* &&
      $cmd == *config.asgi:application* ]]'
 check "python and the live package" 'in_image python -c "import live, django, daphne"'
-check "WeasyPrint loads its libraries and prints a PDF" \
-  'in_image python -c "import weasyprint; assert weasyprint.HTML(string=\"<p>x</p>\").write_pdf().startswith(b\"%PDF-\")"'
+check "WeasyPrint prints a PDF that draws Chinese, Japanese, Korean, emoji and italics" \
+  'docker run --rm -i --read-only --tmpfs /tmp "$image" python - < "$(dirname "$0")/printed_fonts.test.py"'
 check "Fontconfig finds a writable cache on the read-only filesystem" \
   '! in_image python -c "import weasyprint; weasyprint.HTML(string=\"<p>x</p>\").write_pdf()" 2>&1 | grep -q "Fontconfig error"'
 check "pgbouncer is installed" 'in_image pgbouncer --version | grep -qi pgbouncer'

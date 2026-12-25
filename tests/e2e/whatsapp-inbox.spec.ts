@@ -258,18 +258,27 @@ test('an attachment, the echo of the owner’s phone and an option tapped show i
   });
 
   // F08: what the owner answers from the WhatsApp Business app shows as the business's, «From the phone».
-  receive(phone, 'Claro, el jueves a las 10.', name, { direction: 'outbound' });
+  const thursday = waId();
+  receive(phone, 'Claro, el jueves a las 10.', name, { direction: 'outbound', wa_message_id: thursday });
   const echo = bubbles(page, 'outbound').filter({ hasText: 'el jueves a las 10' });
   await expect(echo.locator('[data-testid=whatsapp-inbox-message-from-phone]')).toHaveText('From the phone');
   await flowShots(page, 'WHATSAPP_INBOX-F08', async () => {
     await expect(echo).toBeVisible();
   });
 
-  // F38: the option she taps shows as her answer, with its text.
-  receive(phone, '', name, { type: 'button', reply_to: waId(), reply: { id: 'confirm', title: 'Confirmar' } });
-  await expect(bubbles(page, 'inbound').filter({ hasText: 'Confirmar' })).toBeVisible();
+  // F38: the option she taps shows as her button reply, with its text, over the business's message it answers in three
+  // lines at most; one answering a message this Hub does not have is only marked (hub#4424).
+  receive(phone, '', name, { type: 'button', reply_to: thursday, reply: { id: 'confirm', title: 'Confirmar' } });
+  receive(phone, '', name, { type: 'button', reply_to: waId(), reply: { id: 'cancel', title: 'No puedo ir' } });
+  const confirmed = bubbles(page, 'inbound').filter({ hasText: 'Confirmar' });
+  const elsewhere = bubbles(page, 'inbound').filter({ hasText: 'No puedo ir' });
+  for (const answer of [confirmed, elsewhere]) {
+    await expect(answer.locator('[data-testid=whatsapp-inbox-message-kind]')).toHaveText('Button reply');
+  }
+  await expect(confirmed.locator('[data-testid=whatsapp-inbox-message-quote]')).toHaveText('Claro, el jueves a las 10.');
+  await expect(elsewhere.locator('[data-testid=whatsapp-inbox-message-quote]')).toHaveCount(0);
   await flowShots(page, 'WHATSAPP_INBOX-F38', async () => {
-    await expect(bubbles(page, 'inbound').filter({ hasText: 'Confirmar' })).toBeVisible();
+    await expect(confirmed.locator('[data-testid=whatsapp-inbox-message-quote]')).toBeInViewport();
   });
 });
 

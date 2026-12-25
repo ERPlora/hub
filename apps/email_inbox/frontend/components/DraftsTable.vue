@@ -7,6 +7,7 @@
 import {
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   DataTable,
   EmptyState,
   formatDateTime,
@@ -35,6 +36,10 @@ const windows = useTablePages();
 const query = computed(() => ({ ...(later ? { scheduled: true } : {}), ...(search.value.trim() ? { search: search.value.trim().slice(0, 120) } : {}) }));
 watch(query, () => windows.goToPage(0), { deep: true });
 const tableLink = listLink('email_inbox.draft.list', () => query.value);
+/** «Scheduled» is a folder, picked outside the table. */
+const screenFilters = computed<DataTableFilterField[]>(() => [
+  { key: 'scheduled', type: 'select', label: t('email_inbox.views.label'), options: [{ value: 'true', label: t('email_inbox.scheduled.title') }] },
+]);
 const live = useLiveList('email_inbox.draft.list', () => query.value, () => windows.windows.value);
 
 /** The scheduled email whose time is being changed, while «Send later» is open. */
@@ -102,7 +107,7 @@ const actions = computed<DataTableAction<DraftRowOut>[]>(() =>
     : [{ id: 'open', label: t('email_inbox.inbox.open'), icon: 'ion:open-outline', pinned: true }],
 );
 const columns = computed<DataTableColumn<DraftRowOut>[]>(() => [
-  { key: 'to', label: words.value.to, cell: 'to', exportKey: 'recipients' },
+  { key: 'recipients', label: words.value.to, cell: 'to' },
   { key: 'subject', label: words.value.subject, priority: later ? 3 : 2, cell: 'subject' },
   { key: 'account_address', label: words.value.account, priority: later ? 5 : 4, format: (v) => localPart(String(v)) },
   ...(later
@@ -145,6 +150,7 @@ function moveTo(at: string): void {
     fill
     server-side
     :table="tableLink"
+    :screen-filters="screenFilters"
     searchable
     :column-picker="false"
     :page-size-chooser="false"

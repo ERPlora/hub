@@ -9,7 +9,8 @@
 // code it is the page to order ahead (ONLINE_ORDER-F09, ONLINE_ORDER-F14): what the business offers, pickup, delivery or
 // both, instead of the table, and the order asks who orders, how and when. While the business offers neither
 // (ONLINE_ORDER-F12, ONLINE_ORDER-F13), that page says so under the business's name, with no menu; the orders this
-// phone already sent still show. A way turned off while ordering leaves the page offering the other one.
+// phone already sent still show. A way turned off while ordering leaves the page offering the other one. Once something
+// picked turns out to be gone, the menu is read again, so that it stops offering it.
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -22,6 +23,7 @@ import { useOrderCancel } from '../composables/useOrderCancel';
 import { useSentOrders } from '../composables/useSentOrders';
 import { type AheadDetails, aheadBlock, aheadWays, NO_DETAILS, turnedOffBy, type Way } from '../lib/ahead';
 import { addLine, basketCount, type BasketLine, basketTotal, PORTION, setQuantity, toSend } from '../lib/basket';
+import { refusedLine } from '../lib/refused-line';
 import type { MenuComboOut, MenuItemOut, PublicMenuOut } from '../operations';
 import BasketSheet from './BasketSheet.vue';
 import type { PickGroup } from './ChoicePicker.vue';
@@ -29,7 +31,7 @@ import DishSheet, { type Added, type OpenedDish } from './DishSheet.vue';
 import MenuDish from './MenuDish.vue';
 import SentOrders from './SentOrders.vue';
 
-const props = defineProps<{ api: ApiClient; money: Money | undefined; code?: string }>();
+const props = defineProps<{ api: ApiClient; money: Money | undefined; timeZone: string | undefined; code?: string }>();
 /** Where the page's calls say they come from: the table's code, or nothing for pickup. */
 const where = props.code ? { code: props.code } : {};
 const { t, locale } = useBaseI18n();
@@ -60,18 +62,29 @@ const aheadTitle = computed(() => {
   return named[0] === 'delivery' ? 'online_order.delivery.title' : 'online_order.pickup.title';
 });
 
+const readMenu = () => props.api.call('online_order.public.menu', { ...where });
+
 async function load(): Promise<void> {
   loading.value = true;
   failure.value = null;
   closedNow.value = false;
   turnedOff.value = [];
   try {
-    menu.value = await props.api.call('online_order.public.menu', { ...where });
+    menu.value = await readMenu();
   } catch (error) {
     menu.value = null;
     failure.value = error instanceof ApiError ? error : new ApiError(0, 'client_error', String(error));
   } finally {
     loading.value = false;
+  }
+}
+
+/** The menu as it is now, under whatever is open over it. */
+async function refreshMenu(): Promise<void> {
+  try {
+    menu.value = await readMenu();
+  } catch {
+    // The customer keeps the menu they were reading, and was already told what is gone from it.
   }
 }
 
@@ -82,6 +95,7 @@ const groups = ref<PickGroup[]>([]);
 let adding: Pick<BasketLine, 'kind' | 'ref'> = { kind: 'dish', ref: '' };
 const optionsLoading = ref(false);
 const optionsFailed = ref(false);
+const dishGone = ref(false);
 let openedDish = '';
 /** The options of the dishes picked in the set menu open, read by their product as the customer picks them. */
 const dishGroups = useProductGroups<PickGroup>((productId) =>
@@ -93,12 +107,16 @@ async function loadOptions(): Promise<void> {
   const dish = openedDish;
   optionsLoading.value = true;
   optionsFailed.value = false;
+  dishGone.value = false;
   try {
     const read = await props.api.call('online_order.public.options', { ...where, product_id: dish });
     if (dish !== openedDish) return;
     groups.value = read.groups;
-  } catch {
-    if (dish === openedDish) optionsFailed.value = true;
+  } catch (error) {
+    if (dish !== openedDish) return;
+    dishGone.value = error instanceof ApiError && error.code === 'online_order.not_on_menu';
+    optionsFailed.value = !dishGone.value;
+    if (dishGone.value) void refreshMenu();
   } finally {
     if (dish === openedDish) optionsLoading.value = false;
   }
@@ -123,6 +141,7 @@ function openCombo(combo: MenuComboOut): void {
   adding = { kind: 'menu', ref: combo.id };
   optionsLoading.value = false;
   optionsFailed.value = false;
+  dishGone.value = false;
   sheetOpen.value = true;
 }
 
@@ -139,11 +158,18 @@ watch(ways, (offered) => {
 const basketOpen = ref(false);
 const sending = ref(false);
 const sendError = ref<FormModalError | null>(null);
+/** The order just sent, by its id, until the customer starts another. */
+const justSent = ref<string | null>(null);
+const saysSent = computed(() => {
+  const status = sentOrders.value.find((order) => order.id === justSent.value)?.status;
+  return justSent.value !== null && status !== 'rejected' && status !== 'cancelled';
+});
 const units = computed(() => basketCount(lines.value));
 const total = computed(() => formatMoney(basketTotal(lines.value), locale.value, props.money));
 
 function add(added: Added): void {
   const { name, price, unit, price_ratio: ratio } = opened.value;
+  justSent.value = null;
   lines.value = addLine(lines.value, { ...adding, name, price, unit, ratio, ...added });
   sheetOpen.value = false;
 }
@@ -159,22 +185,33 @@ function changeQuantity(key: number, quantity: number): void {
   lines.value = setQuantity(lines.value, key, quantity);
 }
 
+/** Closed, the page says so instead of the order; a way turned off goes, and the order says why while the page still
+ *  offers another one; what is refused of a line is said under it, and the menu is read again. */
+function refuse(error: ApiError): void {
+  const off = turnedOffBy(error.code);
+  if (off) turnedOff.value = [...turnedOff.value, off];
+  if (error.code === 'online_order.closed') closedNow.value = true;
+  else if (!off || ways.value.length) {
+    const ofALine = refusedLine(error, lines.value, (name) => t('online_order.order.optionGone', { name }));
+    sendError.value = ofALine ?? error;
+    if (ofALine) void refreshMenu();
+  }
+}
+
 async function send(): Promise<void> {
   sending.value = true;
   sendError.value = null;
   try {
     const who = ahead.value ? aheadBlock(ahead.value) : {};
-    track(await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who }), lines.value);
+    const sent = await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who });
+    track(sent, lines.value);
+    justSent.value = sent.id;
     lines.value = [];
     basketOpen.value = false;
   } catch (error) {
-    // A refusal says why; anything else never reached the restaurant. Closed, the page says so instead; a way turned
-    // off goes, and the order says why while the page still offers another one.
-    const answered = error instanceof ApiError && error.status > 0;
-    const off = answered ? turnedOffBy(error.code) : null;
-    if (off) turnedOff.value = [...turnedOff.value, off];
-    if (answered && error.code === 'online_order.closed') closedNow.value = true;
-    else if (!off || ways.value.length) sendError.value = answered ? error : { message: t('online_order.order.offline') };
+    // A refusal says why; anything else never reached the restaurant.
+    if (error instanceof ApiError && error.status > 0) refuse(error);
+    else sendError.value = { message: t('online_order.order.offline') };
   } finally {
     sending.value = false;
   }
@@ -275,10 +312,21 @@ onMounted(load);
             >
               {{ t('online_order.menu.closedMessage') }}
             </InlineFeedback>
+            <!-- Whoever sends is down where the last dish was: it comes into view, with «Your orders» right below. -->
+            <InlineFeedback
+              v-if="saysSent"
+              :key="justSent ?? ''"
+              answers
+              tone="success"
+              data-testid="oo-order-sent"
+            >
+              {{ t('online_order.sent.done') }}
+            </InlineFeedback>
             <SentOrders
               v-if="sentOrders.length"
               :orders="sentOrders"
               :money="money"
+              :time-zone="timeZone"
               :reconnecting="reconnecting"
               :cancellable="!!code"
               :cancelling="cancelling.pending.value"
@@ -339,6 +387,7 @@ onMounted(load);
                 :money="money"
                 :loading="optionsLoading"
                 :error="optionsFailed"
+                :gone="dishGone"
                 :dish-groups="menuOpen ? dishGroups.of : undefined"
                 @retry="loadOptions"
                 @add="add"

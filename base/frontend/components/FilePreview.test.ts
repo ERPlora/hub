@@ -184,6 +184,19 @@ describe('FilePreview', () => {
     ]);
   });
 
+  it('reads a CSV and a text saved by Excel or Notepad on Windows (Windows-1252) with their ñ, accents and €', async () => {
+    const windows1252 = (text: string) =>
+      new Uint8Array([...text].map((char) => (char === '€' ? 0x80 : char.charCodeAt(0))));
+    arrives(windows1252('cliente;importe\nMuñoz e Íñigo;12,50 €\n'), 'clientes.csv');
+    await show(item('clientes.csv', 'table'));
+    const cells = [...(inDoc('file-preview-table')?.querySelectorAll('th, td') ?? [])].map((cell) => cell.textContent);
+    expect(cells).toEqual(['cliente', 'importe', 'Muñoz e Íñigo', '12,50 €']);
+    document.body.innerHTML = '';
+    arrives(windows1252('Cádiz · 12,50 €'), 'notas.txt');
+    await show(item('notas.txt', 'text'));
+    expect(inDoc('file-preview-text')?.textContent).toBe('Cádiz · 12,50 €');
+  });
+
   it('splits a TSV by its tabs even when a cell holds a comma', async () => {
     vi.mocked(fetchFile).mockResolvedValue({ blob: new Blob(['nombre\tnotas, varias\nAna\tsí, claro']), name: 'n.tsv' });
     await show(item('notas.tsv', 'table'));
@@ -219,6 +232,15 @@ describe('FilePreview', () => {
     await drawn('file-preview-sheet-tabs');
     expect([...document.querySelectorAll('[data-testid="file-preview-sheet-tab"]')].map((tab) => tab.textContent?.trim())).toEqual(['Ventas', 'Notas']);
     expect(inDoc('file-preview-none')).toBeNull();
+  });
+
+  it('shows a percentage, a time and a duration of a sheet as its cells’ formats do, in the person’s language', async () => {
+    // One row: 1500 as euros, 0.1 and 0.21 as «0%», 9:30 as «hh:mm», 25:30 as «[h]:mm» and 7.5 as «0.0" h"».
+    arrives(sample('formats.xlsx'), 'horario.xlsx');
+    await show(item('horario.xlsx', '', XLSX), 'es');
+    await settled();
+    const cells = [...(inDoc('file-preview-table')?.querySelectorAll('td') ?? [])].map((cell) => cell.textContent?.replace(/\s/g, ' '));
+    expect(cells).toEqual(['1500', '10 %', '21 %', '9:30', '25:30', '7,5']);
   });
 
   it('shows a real .docx as its formatted text, and nothing of it runs', async () => {
