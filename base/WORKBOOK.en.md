@@ -3323,7 +3323,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:6ca26c862220 -->
+<!-- from WORKBOOK.md sha256:d57a7e967a7c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3382,7 +3382,8 @@ Steps:
      app (the server) names, by its items
      one after another ("Printers: Till, Kitchen"; past four, the first three and how many more: "Till, Kitchen, Bar and
      2 more"; when an item carries a comma, such as a date, separated by semicolons: "Nov 2, 2026, 10:00 AM; Nov 9,
-     2026, 10:00 AM"); the permissions granted to an automation, by each action as its History names it ("Permissions:
+     2026, 10:00 AM"; when an item ends as a sentence, such as the notes of a draft automation, each on its own line);
+     the permissions granted to an automation, by each action as its History names it ("Permissions:
      Create a task, Create a customer"); a template of the catalogue, by its name and its language, as in Import
      ("Template: Restaurant (English)"), never by its code, and the apps it loads, by their name ("Apps to load: Sales &
      POS, Invoicing"), also when none is chosen and it loads all of its own ("Time clock, Cash register, Menus and
