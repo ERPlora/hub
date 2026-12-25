@@ -6,7 +6,7 @@ import pytest
 from live.errors import PermissionDenied
 
 from .conftest import HUB_DB, run
-from .write_checks import actions, book
+from .write_checks import actions, book, till_sale, void_at_the_till
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
 
@@ -24,7 +24,8 @@ def system(name: str, data: dict):
 
 def test_a_sale_from_an_appointment_marks_it_charged_and_completes_it_once(salon):
     out = book(salon)
-    sale = uuid.uuid7()
+    till = till_sale(out.id)
+    sale = till.id
     payload = {"sale_id": str(sale), "appointment_id": str(out.id)}
     assert system("appointment.appointment.mark_charged", payload).changed == 1
     item = run("appointment.appointment.get", {"id": str(out.id)})
@@ -35,6 +36,7 @@ def test_a_sale_from_an_appointment_marks_it_charged_and_completes_it_once(salon
     )
     assert system("appointment.appointment.mark_charged", payload).changed == 0
     assert actions(out.id) == ["created", "charged", "completed"]
+    void_at_the_till(till)
     assert (
         system("appointment.appointment.unmark_charged", {"sale_id": str(sale)}).changed
         == 1

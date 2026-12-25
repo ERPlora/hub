@@ -1,15 +1,5 @@
 [
   {
-    "path": "apps/appointment/services/moving.py",
-    "file_name": "moving.py",
-    "functions": [
-      {
-        "name": "_move",
-        "complexity": 27
-      }
-    ]
-  },
-  {
     "path": "apps/appointment/services/series.py",
     "file_name": "series.py",
     "functions": [
@@ -114,16 +104,6 @@
       {
         "name": "asked_through_platform",
         "complexity": 18
-      }
-    ]
-  },
-  {
-    "path": "apps/kitchen/services/by_hand.py",
-    "file_name": "by_hand.py",
-    "functions": [
-      {
-        "name": "create_ticket",
-        "complexity": 25
       }
     ]
   },

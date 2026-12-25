@@ -14,6 +14,7 @@
 import type { ComboOption, ComboSearch } from '@erplora/ui/components';
 import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import type { ServiceSaleOut } from '../../../service/frontend/operations/catalog';
+import type { AppointmentOut } from '../operations/appointments';
 import { formatMoney, type Money } from './format';
 
 const PAGE = 20;
@@ -24,8 +25,8 @@ export interface ServiceFacts {
   name: string;
   minutes: number;
   price: number;
-  /** It is a free service; unknown while only its booking has been read. */
-  free?: boolean;
+  /** It is a free service. */
+  free: boolean;
 }
 
 const factsOf = (row: Pick<ServiceSaleOut, 'name' | 'duration_minutes' | 'price' | 'pricing_type'>): ServiceFacts => {
@@ -72,9 +73,15 @@ export interface Terms {
   price: number;
 }
 
+/** The terms an appointment was booked at while `serviceIds` are the services booked: another professional alone changes
+ *  neither its price nor its length. None for a new appointment or for other services. */
+export function bookedTerms(booked: Pick<AppointmentOut, 'services'> | null, serviceIds: readonly string[]): Map<string, Terms> | null {
+  if (!booked || booked.services.map((line) => line.service_id).join() !== serviceIds.join()) return null;
+  return new Map(booked.services.map((line) => [line.service_id, { minutes: line.duration_minutes, price: line.price }]));
+}
+
 /** The professional's own terms for the services chosen, with the catalog's length and price of each one the
  *  panel has not learned yet (a booking that opened with its services): choosing them here would have read them.
- *  One known only from its booking keeps what it was booked at and is asked only whether it is free.
  *  A service that is gone from the catalog keeps nothing (the server refuses it when booking). */
 export async function chosenTerms(
   client: LiveClient,
@@ -82,11 +89,10 @@ export async function chosenTerms(
   facts: Map<string, ServiceFacts>,
 ): Promise<Map<string, Terms>> {
   for (const service of chosen.services) {
-    const known = facts.get(service.id);
-    if (known?.free !== undefined) continue;
+    if (facts.has(service.id)) continue;
     try {
       const row = await client.api.call('service.service.get', { id: service.id });
-      facts.set(row.id, { ...factsOf(row), ...known });
+      facts.set(row.id, factsOf(row));
     } catch (failure) {
       if (!(failure instanceof ApiError && failure.status === 404)) throw failure;
     }

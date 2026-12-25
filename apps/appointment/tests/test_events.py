@@ -15,6 +15,7 @@ from base import recovery
 from base.tests.actors import RUN
 
 from .conftest import A, HUB_DB, MONDAY, at, make_appointment, run
+from .write_checks import till_sale, void_at_the_till
 
 pytestmark = HUB_DB
 
@@ -164,7 +165,8 @@ def test_a_professional_who_leaves_hands_her_upcoming_appointments_to_nobody_and
 
 def test_charged_and_voided_sales_come_back_as_their_payload_says(salon):
     booked = make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"))
-    sale = uuid.uuid7()
+    till = till_sale(booked.pk)
+    sale = till.id
     out = events.react(
         A,
         "sale.sale.created_from_appointment",
@@ -184,6 +186,7 @@ def test_charged_and_voided_sales_come_back_as_their_payload_says(salon):
         "voided_by": "y",
         "total": 2000,
     }
+    void_at_the_till(till)
     assert events.react(A, "sale.sale.voided", voided).changed == 1
     assert Appointment.objects.get(pk=booked.pk).sale_id is None
 
@@ -207,13 +210,14 @@ def test_the_history_names_whoever_charged_or_voided_the_sale_at_the_till(
     bea.first_name, bea.last_name = "Bea", "Ruiz"
     bea.save(update_fields=["first_name", "last_name"])
     booked = make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"))
-    sale = str(uuid.uuid7())
+    till = till_sale(booked.pk)
 
-    for name, payload in (
-        (events.SALE_FROM_APPOINTMENT, {"sale_id": sale, "appointment_id": str(booked.id)}),
-        (events.SALE_VOIDED, {"sale_id": sale}),
-    ):
+    def deliver(name: str, payload: dict) -> None:
         events.deliver(OutboxEvent(scope_kind=A.kind, scope_key=A.key, name=name, payload=payload, actor=outbox_actor))
+
+    deliver(events.SALE_FROM_APPOINTMENT, {"sale_id": str(till.id), "appointment_id": str(booked.id)})
+    void_at_the_till(till)
+    deliver(events.SALE_VOIDED, {"sale_id": str(till.id)})
 
     page = run("appointment.appointment.history", {"id": str(booked.id)})
     assert [(line.action, line.actor, line.by_platform) for line in page.rows] == [

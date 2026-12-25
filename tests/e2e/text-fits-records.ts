@@ -1,9 +1,11 @@
 // The sheets of a record, the till with a check and its windows (text-fits-till.ts), the faces of «Switch user»
-// (text-fits-faces.ts), the window that delivers a sales order, the email inbox and the notice of an upload, for
-// screens-text-fits.spec.ts: what opens with a press on a row, only with an account connected or only after something is
-// done, filled through each app's own API with names as long as real ones, and how the seed takes them away. A sheet's
-// title is the record's name, and often the only place of the sheet that says it, as the notice is the only one that
-// says why a file was refused.
+// (text-fits-faces.ts), the window that delivers a sales order, the email inbox with its «Drafts» and «Scheduled», and the
+// notice of an upload, for screens-text-fits.spec.ts: what opens with a press on a row, only with an account connected or
+// only after something is done, filled through each app's own API with names as long as real ones, and how the seed takes
+// them away. A sheet's title is the record's name, and often the only place of the sheet that says it, as the notice is
+// the only one that says why a file was refused.
+import { randomUUID } from 'node:crypto';
+
 import type { BrowserContext, Page } from '@playwright/test';
 
 import { upload } from './base-files-helpers';
@@ -44,6 +46,18 @@ const PACKAGE = 'Bono de cinco cortes con lavado, peinado y tratamiento';
 const BUYER = 'Restaurante Asador Los Arcos de la Plaza Mayor';
 /** One of the mailboxes of the run's fake mail servers. */
 const MAILBOX = 'citas@salon.example';
+/** Who the inbox's draft and scheduled email go to, and what they say, as long as real ones: in «Drafts» and
+ *  «Scheduled» their subject is what tells one from another. */
+const ADVISER = 'administracion@asesoria-fiscal-castellana.example';
+const DRAFT = {
+  subject: 'Presupuesto de la auditoría del segundo semestre',
+  text: 'Te adjunto el presupuesto de la auditoría de este año, con el desglose por trimestres y las fechas de cada visita.',
+};
+const SCHEDULED = {
+  subject: 'Presupuesto de la auditoría de las cuentas anuales',
+  text: 'Como hablamos por teléfono, te mando la propuesta revisada con las horas de cada parte del trabajo.',
+};
+const DRAFT_SUBJECT = '[data-testid=email-inbox-draft-subject]';
 
 /** Whose reservation of today the seed (text-fits-seed.ts) puts at a table: a phone as Customers writes it. */
 export const GUEST = { name: 'Concepción Arrieta Benavente', phone: '+34611100210' };
@@ -72,6 +86,15 @@ async function uploadWithARefusal(page: Page): Promise<void> {
   await toastSaying(page, PROGRAM.name).focus();
 }
 
+/** A draft of the inbox's account and a scheduled email, three days ahead. Disconnecting the account takes both. */
+async function writeDrafts(context: BrowserContext, account: string): Promise<void> {
+  const save = (mail: typeof DRAFT) =>
+    post<{ id: string; version: number }>(context, '/email_inbox/drafts/save', { send_key: randomUUID(), version: 0, account_id: account, to: [{ address: ADVISER }], ...mail }, 200);
+  await save(DRAFT);
+  const later = await save(SCHEDULED);
+  await post(context, '/email_inbox/drafts/schedule', { id: later.id, version: later.version, send_at: new Date(Date.now() + 3 * 86_400_000).toISOString() }, 200);
+}
+
 /** Takes away what `seedRecords` puts, also what a run that fell left behind. */
 export async function removeRecords(context: BrowserContext): Promise<void> {
   const packages = `select id from service_package where name = '${PACKAGE}'`;
@@ -98,8 +121,9 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
   await api(context, A, 'POST', '/files/delete', { path: FOLDER });
 }
 
-/** Puts a task with its project, a group of extras, a voucher, a pending sales order and an email account in the business
- *  at `A`, its apps on: the sheet of each, the window that delivers the order, and the inbox. */
+/** Puts a task with its project, a group of extras, a voucher, a pending sales order and an email account with a draft and
+ *  a scheduled email in the business at `A`, its apps on: the sheet of each, the window that delivers the order, the
+ *  inbox, its «Drafts» and its «Scheduled». */
 export async function seedRecords(context: BrowserContext): Promise<RecordScreen[]> {
   fakeMailUp();
   await removeRecords(context);
@@ -111,7 +135,7 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
   const dish = await createProduct(context, DISH);
   const buyer = await post<{ id: string }>(context, '/customer/customers', { name: BUYER });
   const order = await post<{ id: string }>(context, '/sales_order/orders', { customer_id: buyer.id, lines: [{ product_id: dish.id, boxes: 2 }] });
-  await connectAccount(context, MAILBOX);
+  await writeDrafts(context, await connectAccount(context, MAILBOX));
   await post(context, '/files/folder', { parent: '', name: FOLDER }, 200);
   const sheet = (of: string, address: string, says: string, open: RecordScreen['open']): RecordScreen => ({
     screen: `sheet of ${of}`,
@@ -129,6 +153,8 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     ...(await tillScreens(context, dish, { reserved: GUEST.name, later: LATER })),
     await seedFaces(context),
     { screen: 'email inbox', address: '/email_inbox/inbox', whole: '[data-testid=email-inbox-search]' },
+    { screen: 'email inbox · drafts', address: '/email_inbox/inbox?folder=drafts', whole: DRAFT_SUBJECT, says: DRAFT.subject },
+    { screen: 'email inbox · scheduled', address: '/email_inbox/inbox?folder=scheduled', whole: DRAFT_SUBJECT, says: SCHEDULED.subject },
     {
       screen: 'notice of an upload',
       address: `/files?folder=${encodeURIComponent(FOLDER)}`,

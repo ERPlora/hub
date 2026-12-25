@@ -183,6 +183,26 @@ def test_on_paper_each_printer_gets_its_dishes_under_the_menus_header(relay, men
 
 
 @HUB_DB_COMMITTED
+def test_a_dish_in_two_categories_prints_at_the_station_of_the_one_that_has_it(relay, menu, printers, category):
+    """The salad is also in «Appetizers», which goes to no station: its sheet still comes out at the bar's printer."""
+    options, products, stations = menu
+    cold_dishes, appetizers = category("Cold dishes"), category("Appetizers")
+    route_category(cold_dishes.id, stations["pastry"])
+    ids = [str(cold_dishes.id), str(appetizers.id)]
+    setup("inventory.product.update", {"id": str(products["SAL"].id), "category_ids": ids})
+    order = open_check("Table 4")
+    add_menu(order.id, options["SAL"], options["STK"])
+    fire(order.id)
+
+    relay()
+
+    (ticket,) = board().cooking
+    assert [(item.name, item.station_name) for item in ticket.items] == [("Salad", "Pastry"), ("Steak", "Grill")]
+    sheets = {job.usage: [item["name"] for item in job.document["items"]] for job in kitchen_sheets()}
+    assert sheets == {"kitchen": ["Steak"], "bar": ["Salad"]}
+
+
+@HUB_DB_COMMITTED
 def test_a_menu_without_a_kitchen_name_is_headed_by_its_name(relay, menu):
     options, _, _ = menu
     setup("combo.combo.update", {"combo": "Menu of the day", "kitchen_name": ""})
