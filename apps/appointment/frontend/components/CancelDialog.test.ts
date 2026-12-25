@@ -33,6 +33,7 @@ describe('CancelDialog', () => {
       { method: 'POST', path: '/api/appointment/appointments/cancel', query: {}, body: { id: 'a1', reason: 'Ill' } },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+    expect(s.wrapper.emitted('cancelled')).toEqual([[{ ...ROW, status: 'cancelled' }]]);
   });
 
   it('keeps a refusal in the dialog, and speaks Spanish', async () => {
@@ -41,6 +42,7 @@ describe('CancelDialog', () => {
     s.answer(409, { error: { code: 'appointment.cannot_cancel', message: 'Esta cita ya no se puede cancelar en su estado actual.' } });
     await click(s.inDoc('appointment-cancel-submit'));
     expect(s.inDoc('appointment-cancel-error')?.textContent).toContain('ya no se puede cancelar');
+    expect(s.wrapper.emitted('cancelled')).toBeUndefined();
   });
 });
 

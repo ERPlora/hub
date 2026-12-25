@@ -19,12 +19,12 @@ Para qué: abrir la caja, llevar la agenda del día (citas que llegan, se mueven
 1. BASE-F55 — Ana, la responsable, entra con su PIN en la tableta del mostrador.
 2. CASH_REGISTER-F03 — abre la caja.
 3. APPOINTMENT-F27, APPOINTMENT-F29 — la agenda de la semana; después, la del día por profesional, ampliada en la tableta para leer enteras las citas de media hora.
-4. APPOINTMENT-F02, APPOINTMENT-F01 — una llamada: corte el jueves a las 10:00 con Ana.
+4. APPOINTMENT-F02, APPOINTMENT-F01 — una llamada: corte el jueves a las 10:00 con Ana. Otra clienta solo puede ese día a las 20:30, pasada la hora a la que termina el calendario: se reserva con «Introducir otra hora» y se ve en la columna de Ana.
 5. CUSTOMER-F25 — la clienta es nueva: su ficha, sin salir de la agenda.
 6. APPOINTMENT-F04 — la cita del jueves pasa a las 11:00 con otro profesional.
 7. APPOINTMENT-F22 — una nota en la cita: «trae foto del color»; después, el asistente le dice a Ana el teléfono de la clienta que tiene puesto la cita.
 8. APPOINTMENT-F16 — la hora de comer de Ana, bloqueada desde un hueco libre de su columna, cada día hasta fin de mes; el viernes come más tarde y se cambia solo ese día. La reunión del equipo del lunes, pidiéndosela al asistente: su tarjeta dice de quién, el inicio y el fin.
-9. APPOINTMENT-F07 — llega la clienta de las 10:00: empieza el servicio.
+9. APPOINTMENT-F07 — llega la clienta de las 10:00: empieza el servicio, desde la lista en el teléfono; el aviso dice que está en curso.
 10. APPOINTMENT-F08 — la cita, completada.
 11. APPOINTMENT-F17, SALE-F26 — se cobra en el TPV desde la agenda.
 12. SALE-F38, SERVICE-F09 — antes de cobrar se añade un tratamiento que no estaba en la cita.

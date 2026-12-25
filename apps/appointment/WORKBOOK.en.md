@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:975b6722fa6e -->
+<!-- from WORKBOOK.md sha256:dfbac280bbb9 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
@@ -112,11 +112,14 @@ the view and **Day · Week** go in the address too.
   still open at the till (then No-show, Cancel and Delete are greyed out). **No-show** can be tapped before the
   appointment's time, and then it says why not yet (APPOINTMENT-F09). The actions name the appointment by its
   time and its customer ("Charge: 10:00 · Lucía Pérez"); what does not fit on the phone shows when the row opens,
-  the customer first.
+  the customer first. Confirm, Start, Complete, No-show and Cancel say in a notice that leaves by itself whose
+  appointment it is and how it stands now ("…'s appointment: …."), because on the phone the Status
+  does not fit on the row.
 - **By professional · Day**: like the day view of hair salon agendas, one column per bookable professional and an
   "Unassigned" column if there are appointments without a professional (two appointments that overlap share the
   column, side by side, and one that overlaps none takes the whole column even if two others are at the same time
-  at another hour of the day); the calendar hours run downwards, at the scale of the usual agendas, which the magnifier
+  at another hour of the day); the calendar hours run downwards (and, if that day has an appointment before or after them, also the
+  whole hours it takes to see it, with no free slots to tap), at the scale of the usual agendas, which the magnifier
   above the agenda changes: **Zoom out** shows more hours and **Zoom in**, more of each appointment
   (APPOINTMENT-F29). The agenda takes the
   height the screen leaves and scrolls inside, with the professionals' names at the top and the hours on the left
@@ -378,7 +381,7 @@ professional does not work that day. Pick another day or another professional.".
 Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirm a pending appointment
-<!-- from WORKBOOK.md sha256:3707bf80c8c8 -->
+<!-- from WORKBOOK.md sha256:2af3387ccd2d -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -389,7 +392,7 @@ Steps:
    "Confirm the appointments", and its deadline is the start of the soonest one) or search for the **Pending**
    appointment.
 2. Tap **Confirm** on its row.
-3. The appointment becomes **Confirmed**, leaves the list of those to confirm, the history says "Confirmed" and the
+3. The appointment becomes **Confirmed**, a notice says so, it leaves the list of those to confirm, the history says "Confirmed" and the
    **N to confirm** notice goes down; the bell too, at once, and it stops counting it.
 In: a pending appointment (the one the customer booked with automatic confirmation turned off).
 Out: the confirmed appointment, its history line and the `appointment.appointment.confirmed` event.
@@ -398,7 +401,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:a6feea7c3351 -->
+<!-- from WORKBOOK.md sha256:76090ba050ef -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -416,7 +419,7 @@ Steps:
 3. Shortcut: in "By professional" drag it to another time or another professional (on the day, to another column;
    on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
    panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":
-   never less than one slot nor past the end of the calendar window. A floating notice that leaves by itself says
+   never less than one slot nor past the end of that day's agenda. A floating notice that leaves by itself says
    "Appointment moved." or "Duration changed.".
 4. The appointment keeps its number and the history says "Time changed", "Professional changed" or
    "Service changed".
@@ -432,7 +435,7 @@ and the appointment can still be edited.
 Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
 
 ### APPOINTMENT-F05 Cancel an appointment from the agenda
-<!-- from WORKBOOK.md sha256:f2629b94ed89 -->
+<!-- from WORKBOOK.md sha256:f4b823e4b1f9 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -440,7 +443,7 @@ Steps:
 1. Tap **Cancel** on a pending, confirmed or no-show appointment.
 2. "Cancel Lucía's appointment (Tuesday 14, 10:00)? Its time becomes free." with the optional reason; tap
    **Cancel the appointment**.
-3. The appointment becomes **Cancelled** (the slot becomes free) and the history says "Cancelled", who
+3. The appointment becomes **Cancelled** (the slot becomes free), a notice says so and the history says "Cancelled", who
    and the reason.
 In: a pending, confirmed or no-show appointment, without its check open at the till.
 Out: the `appointment.appointment.cancelled` event.
@@ -479,39 +482,39 @@ If it fails: `appointment.customer_cancellation_disabled`, `appointment.cancella
 Involved: FLOW-F28, FLOW-F38, APPOINTMENT-F30, WHATSAPP_INBOX-F39, ONLINE_BOOKING-F14
 
 ### APPOINTMENT-F07 Start the service
-<!-- from WORKBOOK.md sha256:4ef2c4db09df -->
+<!-- from WORKBOOK.md sha256:912d6d7eafe9 -->
 Status: done
 Actor: employee (their own), manager
 Screen: Agenda
 Steps:
 1. When the customer arrives, tap **Start** on their pending or confirmed appointment.
-2. The appointment becomes **In progress** and the history says "Service started".
+2. The appointment becomes **In progress**, a notice says so and the history says "Service started".
 In: a pending or confirmed appointment.
 Out: the `appointment.appointment.started` event.
 If it fails: "This appointment cannot be started in its current state."
 Involved: none
 
 ### APPOINTMENT-F08 Complete the appointment
-<!-- from WORKBOOK.md sha256:42c84c46955e -->
+<!-- from WORKBOOK.md sha256:6201e01a7569 -->
 Status: done
 Actor: employee (their own), manager
 Screen: Agenda
 Steps:
 1. When finished, tap **Complete** on the appointment in progress (or confirmed).
-2. The appointment becomes **Completed**. Charging it at the till also completes it.
+2. The appointment becomes **Completed** and a notice says so. Charging it at the till also completes it.
 In: an appointment in progress or confirmed.
 Out: the `appointment.appointment.completed` event.
 If it fails: "This appointment cannot be completed in its current state."
 Involved: ONLINE_BOOKING-F03
 
 ### APPOINTMENT-F09 Mark that the customer did not show up
-<!-- from WORKBOOK.md sha256:e7c7a3b3d2da -->
+<!-- from WORKBOOK.md sha256:17415731418a -->
 Status: done
 Actor: employee (their own), manager
 Screen: Agenda
 Steps:
 1. Once the appointment's time has passed, tap **No-show** on a pending or confirmed appointment.
-2. The appointment becomes **No-show**, the slot is freed and the history says "Did not show up".
+2. The appointment becomes **No-show**, a notice says so, the slot is freed and the history says "Did not show up".
 In: a pending or confirmed appointment whose time has already passed.
 Out: the `appointment.appointment.marked_no_show` event.
 If it fails: before its time, "It is not the appointment's time yet: it cannot be marked as a no-show.";
@@ -778,7 +781,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:a3616adc6f99 -->
+<!-- from WORKBOOK.md sha256:0e514ebf43d9 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -786,6 +789,8 @@ Steps:
 1. Open the Appointments **Settings** tab.
 2. Change the settings and tap **Save**: "Settings saved." Only what changes is saved.
    What is changed while it is saving is not lost: it stays on screen, still to save.
+   "Calendar starts at (hour)" and "Calendar ends at (hour)" set the times offered and the hours the day's agenda
+   always shows; an appointment already booked outside them is still seen.
    With **Offer to book the next appointment when charging one** (on by default), charging an
    appointment whole makes the till offer to book the next one.
 In: the current Appointments settings.

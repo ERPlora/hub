@@ -67,9 +67,9 @@ test('the record of someone who has not come in yet is linked to their account, 
   await form.getByTestId('staff-member-form-submit').click();
   await expect(form).toBeHidden();
 
-  // Opened again, the record says whose account it hangs from.
+  // Opened again, the account it hangs from goes by the record's name: an account without a name of its own takes it.
   await shown(page).getByText('Eva Martín').first().click();
-  await expect(page.locator(`[data-testid=${FIELD}] input`)).toHaveValue(nameOf(invited));
+  await expect(page.locator(`[data-testid=${FIELD}] input`)).toHaveValue('Eva Martín');
   for (const { width, height } of FLEET_SIZES) {
     await page.setViewportSize({ width, height });
     await page.locator(`[data-testid=${FIELD}]`).scrollIntoViewIfNeeded();

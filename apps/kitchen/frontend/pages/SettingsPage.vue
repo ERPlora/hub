@@ -229,11 +229,15 @@ function testSound(): void {
   font-size: 0.85rem;
   color: var(--ion-color-medium, #8b897f);
 }
+/* The tone and «Test sound» share a line while the tone keeps 12rem; on a narrower phone the button goes under it. */
 .kitchen-settings__row {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+.kitchen-settings__row > ion-select {
+  flex: 1 1 12rem;
 }
 .kitchen-settings__loading {
   display: flex;

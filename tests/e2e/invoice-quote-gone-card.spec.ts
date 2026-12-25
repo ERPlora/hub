@@ -11,6 +11,7 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { cleanInvoices, convertQuote, deleteQuotes, flowShots, readyToInvoice } from './invoice-helpers';
+import { relayPass } from './outbox-relay';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -43,6 +44,8 @@ test.beforeAll(async ({ browser }) => {
   await post(context, '/invoice/quotes/mark_sent', { quote_id: pending.id });
   await post(context, '/customer/customers/merge', { id: stays.id, absorbed_id: duplicate.id });
   await post(context, '/customer/customers/delete', { id: deleted.id });
+  // What the worker does after a merge: the quote named as the duplicate takes the name of the card that stays.
+  relayPass();
   await context.close();
 });
 

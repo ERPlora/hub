@@ -139,7 +139,8 @@
       "cancel": "Cancelar",
       "history": "Historial",
       "delete": "Borrar",
-      "error": "No se ha podido hacer la acción"
+      "error": "No se ha podido hacer la acción",
+      "changed": "Cita de {customer}: {status}."
     },
     "grid": {
       "unassigned": "Sin asignar",
