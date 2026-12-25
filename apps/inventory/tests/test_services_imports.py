@@ -9,7 +9,7 @@ from live.operations import get
 
 from apps.inventory import events
 from apps.inventory.models import Category, Product, Unit
-from apps.inventory.schemas.categories import CategoryIn
+from apps.inventory.schemas.categories import CategoryCreateIn
 from apps.inventory.schemas.fields import ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ProductImportIn
 from apps.inventory.tests.test_services import (
@@ -48,7 +48,7 @@ def import_categories(*rows):
 
 def test_import_categories_with_a_report_per_row():
     TaxCategory.objects.create(key="test.food", name="Restaurant food")
-    run("inventory.category.create", CategoryIn(name="Drinks"))
+    run("inventory.category.create", CategoryCreateIn(name="Drinks"))
 
     report = import_categories(
         {"name": "Food", "tax_category_key": "Restaurant food"},
@@ -95,7 +95,7 @@ def test_repeating_a_category_file_duplicates_nothing():
 
 
 def test_imported_categories_go_after_the_last_one_in_the_order_of_the_file():
-    run("inventory.category.create", CategoryIn(name="Starters", order=2))
+    run("inventory.category.create", CategoryCreateIn(name="Starters", order=2))
 
     import_categories({"name": "Wines"}, {"name": ""}, {"name": "Beers"})
 

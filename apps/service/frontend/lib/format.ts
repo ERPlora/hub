@@ -6,13 +6,14 @@
 // digits on, as every screen writes them. Until the business answers an amount is a dash, never
 // the euro by default nor guessed decimals. A percentage discount travels in basis points (1050 = 10,50 %): the form writes and reads
 // it as a percentage with at most two decimals.
+import { formatDateTime } from '@erplora/ui/components';
+
 import type { Money } from '../../../../base/frontend/lib/money';
 
 export type { Money };
 export { filterCents, formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 
 const formats = new Map<string, Intl.NumberFormat>();
-const days = new Map<string, Intl.DateTimeFormat>();
 
 function numberFormat(locale: string, kind: 'percent' | 'plain'): Intl.NumberFormat {
   const key = `${locale}|${kind}`;
@@ -47,18 +48,10 @@ export function readPercentBp(text: string): number | null {
   return bp <= 10000 ? bp : null;
 }
 
-/** The day of a moment in `locale` («13 oct 2026», «Oct 13, 2026»); `''` for nothing. */
-export function formatDate(value: string | null | undefined, locale: string, timeZone?: string): string {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  const key = `${locale}|${timeZone ?? ''}`;
-  let found = days.get(key);
-  if (!found) {
-    found = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone });
-    days.set(key, found);
-  }
-  return found.format(date);
+/** The day of a moment in `locale` («13 oct 2026», «Oct 13, 2026») on the business's clock (`useBusinessZone`,
+ *  undefined only until it answers); `''` for nothing. */
+export function formatDate(value: string | null | undefined, locale: string, timeZone: string | undefined): string {
+  return formatDateTime(value, locale, { only: 'day', timeZone });
 }
 
 /** A translator of the app's catalogue: what `useT()` gives. */

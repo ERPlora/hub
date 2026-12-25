@@ -24,7 +24,7 @@ def _item_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _item_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {natural_key(row.name) for row in pages(ctx, "demo.item.list")}
+    existing = [natural_key(row.name) for row in pages(ctx, "demo.item.list")]
 
     def add_lines(row: dict, pk: str) -> None:
         for line in listed(row, "lines", dict):

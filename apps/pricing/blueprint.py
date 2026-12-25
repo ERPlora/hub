@@ -87,7 +87,7 @@ def _list_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
                     **given(price, PRICE_FIELDS))
 
     create_each(ctx, rows, loaded, name="pricing.price_list.create", key=_code,
-                existing={natural_key(row.code) for row in lists}, build=build, label=_named, after=fill)
+                existing=[natural_key(row.code) for row in lists], build=build, label=_named, after=fill)
 
 
 def _remove_list(ctx: OperationContext, pk: str) -> None:
@@ -128,7 +128,7 @@ def _rule_rows(ctx: OperationContext) -> list[dict]:
 
 def _rule_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     """Each rule the business does not have, active or not, by its code."""
-    existing = {natural_key(rule.code) for rule in pages(ctx, "pricing.rule.list", **EVERY)}
+    existing = [natural_key(rule.code) for rule in pages(ctx, "pricing.rule.list", **EVERY)]
     create_each(ctx, rows, loaded, name="pricing.rule.create", key=_code, existing=existing,
                 build=lambda row: given(row, RULE_FIELDS), label=_named)
 

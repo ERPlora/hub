@@ -18,6 +18,8 @@
 // of the dialog — «Cancel» («Cancel editing»), its «×», Escape, a tap outside and, on the installed app, Android's Back —
 // asks «Discard changes?» («Keep editing» / «Discard changes») instead of closing it (hub#1015, hub#1023:
 // `useUnsavedChanges` of base, its question as the FormModal's `canDismiss`); as it opened, they close it at once.
+// A new product whose answer is lost on its way says that it could not be confirmed, and «Save» again is the same attempt,
+// which the server answers with the product it had created.
 import { AllergenSelect, type AllergenCode, decimalFieldText, FormModal, InlineFeedback, missingOf, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
@@ -26,6 +28,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { draftOf, type ImageDraft, imageStep, useImageSave } from '../../../../base/frontend/lib/item-image';
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
@@ -76,7 +79,7 @@ const open = defineModel<boolean>('open', { default: false });
 
 const { t, locale } = useT();
 const business = useBusinessMoney();
-const create = useCommand('inventory.product.create');
+const create = useAttemptedWrite('inventory.product.create', 'product', () => t('inventory.form.unknown'));
 const update = useCommand('inventory.product.update');
 const setImage = useCommand('inventory.product.set_image');
 const uploadImage = useCommand('inventory.product.upload_image');
@@ -145,7 +148,7 @@ watch(
     image.value = draftOf(props.product);
     photo.reset();
     tried.value = false;
-    create.error.value = null;
+    create.start();
     update.error.value = null;
   },
   { immediate: true },

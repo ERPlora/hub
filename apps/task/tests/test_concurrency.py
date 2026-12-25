@@ -47,6 +47,22 @@ def test_tasks_created_at_once_get_consecutive_numbers():
     assert sorted(result.number for result in results) == [f"TSK-{day}-{n:04d}" for n in range(1, 5)]
 
 
+def test_the_same_task_sent_three_times_at_once_is_created_once_and_leaves_no_gap_in_the_numbers():
+    sent = {"title": "Restock", "attempt_key": "attempt-0190c5a0-0009"}
+    results = at_once(*(lambda: run("task.task.create", sent) for _ in range(3)))
+    assert len({result.id for result in results}) == 1
+    assert Task.objects.count() == 1
+    assert OutboxEvent.objects.filter(name="task.task.created").count() == 1
+    assert run("task.task.create", {"title": "Next"}).number.endswith("-0002")
+
+
+def test_the_same_comment_sent_three_times_at_once_is_added_once():
+    sent = {"task_id": str(make_task().id), "text": "On it", "attempt_key": "attempt-0190c5a0-0010"}
+    results = at_once(*(lambda: run("task.comment.add", sent) for _ in range(3)))
+    assert len({result.id for result in results}) == 1
+    assert Comment.objects.count() == 1
+
+
 def test_two_completions_of_the_same_task_close_it_once():
     task = make_task()
     results = at_once(*(lambda: run("task.task.complete", {"id": str(task.id)}) for _ in range(2)))
