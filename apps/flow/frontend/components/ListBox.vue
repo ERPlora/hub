@@ -2,7 +2,6 @@
 // A datum that takes several values (a task's tags, the services of an appointment), filled in one by one, each as a
 // datum of its own (WORKBOOK FLOW-F11): written, chosen or inserted. It goes to the action as a list; a value still empty
 // is not sent.
-import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -91,10 +90,7 @@ const set = (index: number, value: unknown): void => send(rows.value.map((row, i
       :data-testid="`${testid}-add`"
       @click="rows = withRow(rows, '')"
     >
-      <HubIcon
-        slot="start"
-        name="ion:add-outline"
-      />{{ $t('flow.steps.addValue') }}
+      {{ $t('flow.steps.addValue') }}
     </IonButton>
     <span
       v-if="helper"
