@@ -19,6 +19,7 @@ vi.mock('@erplora/ui/shell', async (importOriginal) => ({
   createShellSession: ((await importOriginal()) as { createShellSession: unknown }).createShellSession,
   createShell: vi.fn(),
   logout: vi.fn(),
+  leaveWithoutAsking: vi.fn(),
   stopNoticeListening: vi.fn(async () => {}),
   toastSuccess: vi.fn(),
   applyUserThemePreferences: vi.fn(),
