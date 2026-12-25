@@ -95,9 +95,9 @@ check "python skipped: red, also when select skipped frontend and smoke" \
 check "a promotion's branch, which changes nothing: green with everything select skips skipped" \
   passes "frontend vitest smoke screens python smoke screens" \
   "$nothing_changed"
-check "smoke failed: red, also when select skipped frontend and smoke" \
+check "a shard of the smoke failed: red, also when select skipped frontend and smoke" \
   fails "frontend vitest smoke" "${all/smoke=success/smoke=failure}"
-check "smoke cancelled: red" fails "frontend vitest smoke" "${all/smoke=success/smoke=cancelled}"
+check "a shard of the smoke cancelled by its timeout: red" fails "frontend vitest smoke" "${all/smoke=success/smoke=cancelled}"
 check "frontend failed: red, also when select skipped frontend and smoke" \
   fails "frontend vitest smoke" "${all/frontend=success/frontend=failure}"
 check "a shard of vitest failed: red, also when select skipped it" \
