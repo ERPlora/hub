@@ -689,6 +689,9 @@ msgstr "Cada línea de la venta se puede nombrar una sola vez."
 msgid "One of the lines marked already came back with another refund. Open the refund again to see what is left."
 msgstr "Una de las líneas marcadas ya se devolvió en otra devolución. Vuelve a abrir la devolución para ver lo que queda."
 
+msgid "That refund was already recorded with other lines or on another sale. Open the refund again to see what is left."
+msgstr "Esa devolución ya se registró con otras líneas o en otra venta. Vuelve a abrir la devolución para ver lo que queda."
+
 msgid "One of the lines marked has fewer units left to return: another refund took part of them. Open the refund again to see what is left."
 msgstr "A una de las líneas marcadas ya no le quedan tantas unidades por devolver: otra devolución se llevó parte. Vuelve a abrir la devolución para ver lo que queda."
 

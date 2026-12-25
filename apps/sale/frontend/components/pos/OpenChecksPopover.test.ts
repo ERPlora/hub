@@ -5,6 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { approvalDialog, approvalSettled, asksApproval } from '../../__tests__/approval-dialog';
+import { presentOverlay } from '../../../../../base/frontend/__tests__/system-back-layers';
 import { click, EMPLOYEE, mountSale } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { orderRow, page, refused } from './__tests__/fixtures';
@@ -175,5 +176,41 @@ describe('OpenChecksPopover: closing', () => {
     const m = await setup();
     await click(m.find('pos-checks-backdrop').element);
     expect(m.wrapper.emitted('close')).toHaveLength(1);
+  });
+
+  it('Escape closes it wherever the focus is, as it opens on the bar’s button (hub#4517)', async () => {
+    const listened = vi.spyOn(document, 'addEventListener');
+    const m = await setup();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(m.wrapper.emitted('close')).toHaveLength(1);
+    // Closed, it listens no more.
+    const forgotten = vi.spyOn(document, 'removeEventListener');
+    m.wrapper.unmount();
+    const onKey = listened.mock.calls.find(([type]) => type === 'keydown')?.[1];
+    expect(forgotten).toHaveBeenCalledWith('keydown', onKey, true);
+    listened.mockRestore();
+    forgotten.mockRestore();
+  });
+
+  it('Escape closes it and only it: the drawer of the check around it stays open (hub#4517)', async () => {
+    const m = await setup();
+    // The till closes its drawer with an Escape that reaches it from the bar's button, where the focus stays.
+    const till = document.createElement('div');
+    const button = till.appendChild(document.createElement('button'));
+    const drawerHeard = vi.fn();
+    till.addEventListener('keydown', drawerHeard);
+    document.body.appendChild(till);
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(m.wrapper.emitted('close')).toHaveLength(1);
+    expect(drawerHeard).not.toHaveBeenCalled();
+    till.remove();
+  });
+
+  it('Escape over a dialog opened from it (a manager’s approval) is the dialog’s, and it stays open', async () => {
+    const m = await setup();
+    const dialog = presentOverlay('ion-modal');
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(m.wrapper.emitted('close')).toBeUndefined();
+    dialog.remove();
   });
 });
