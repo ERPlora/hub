@@ -6,7 +6,7 @@ import { watch } from 'vue';
 import { type LocationQueryValue, useRoute, useRouter } from 'vue-router';
 
 import type { OrderDraft } from './useOrderDraft';
-import type { TakeOrder } from './useTakeOrder';
+import { CustomerGone, type TakeOrder } from './useTakeOrder';
 
 const idIn = (said: LocationQueryValue | LocationQueryValue[]): string => (typeof said === 'string' ? said : '');
 
@@ -23,13 +23,13 @@ export function useOrderInAddress(draft: OrderDraft, take: TakeOrder, repeated: 
     try {
       if (change) await take.change(change, () => onView() && changing() === change);
       else {
-        const number = await take.repeat(repeat);
-        if (number) repeated(number);
+        repeated(await take.repeat(repeat));
         await forget();
       }
     } catch (failure) {
       toastError(failure instanceof Error ? failure.message : String(failure));
-      if (onView()) await forget();
+      // An order whose customer is gone is still in the list, where it can be cancelled.
+      if (onView()) await (failure instanceof CustomerGone ? router.replace('/sales_order/orders') : forget());
     }
   }
 

@@ -21,7 +21,8 @@ export interface Shop {
   priceList: { id: string };
 }
 
-async function made<T extends { id: string }>(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<T> {
+/** What the Hub's API answers to a POST that makes or changes something of the run; the spec fails when it refuses. */
+export async function made<T extends { id: string }>(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<T> {
   const answer = await api<T>(context, A, 'POST', path, body);
   expect([200, 201], `${path}: ${answer.status} ${JSON.stringify(answer.data)}`).toContain(answer.status);
   return answer.data;

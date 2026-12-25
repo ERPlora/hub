@@ -55,6 +55,8 @@ class SalesOrder(Attempted, UUIDModel):
     delivered_at = models.DateTimeField(_("delivered at"), null=True, blank=True)
     created_at = models.DateTimeField(_("date"), default=timezone.now)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    # Goes up with each change of its lines, its delivery or its note: a delivery from a screen that read another refuses.
+    version = models.PositiveIntegerField(_("version"), default=1, db_default=1)
 
     class Meta:
         verbose_name = _("sales order")
@@ -92,6 +94,8 @@ class SalesOrderLine(UUIDModel):
     discount = models.DecimalField(_("discount"), default=0, **PERCENT)
     # The name of the Price lists rule the discount comes from; empty when it was typed or there is none.
     rule = models.CharField(_("discount rule"), max_length=200, blank=True, default="", db_default="")
+    # The discount was typed in the line, also a 0: it stays when the order is changed, over any rule.
+    discount_typed = models.BooleanField(_("typed discount"), default=False, db_default=False)
     tax_category_key = models.CharField(_("tax category"), max_length=64)
     tax_rate = models.DecimalField(_("VAT"), **PERCENT)
     # Without VAT, after the discount; an estimate while a line sold by weight waits for its kilos.

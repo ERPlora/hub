@@ -7,9 +7,11 @@ Every test with the database runs inside business A's own database (``hub_a``, e
 business B asks for ``hub_b`` and enters it.
 """
 
+import datetime as dt
 from dataclasses import dataclass
 
 import pytest
+from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get
@@ -87,6 +89,12 @@ def shop() -> Shop:
     run("customer.customer.set_groups", {"id": str(plaza.id), "group_ids": [str(group.id)]})
     arcos = customer("Bar Los Arcos", tax_id="B46778890", address="Calle Arcos 3", city="Torrent")
     return Shop(beer, cola, water, loin, plaza, arcos, group, price_list)
+
+
+@pytest.fixture
+def thursday(monkeypatch):
+    """Thursday 10 December 2026 at noon in Madrid."""
+    monkeypatch.setattr(timezone, "now", lambda: dt.datetime(2026, 12, 10, 11, 0, tzinfo=dt.UTC))
 
 
 @pytest.fixture

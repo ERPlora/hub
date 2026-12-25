@@ -90,6 +90,9 @@ export interface TicketRowOut {
   items_count: number;
   total: number;
   received_at: string;
+  started_at: string | null;
+  ready_at: string | null;
+  served_at: string | null;
   order_id: string | null;
   saved: boolean;
 }

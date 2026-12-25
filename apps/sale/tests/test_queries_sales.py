@@ -32,6 +32,28 @@ def listed(**params) -> list:
     return run("sale.sale.list", params).rows
 
 
+def refund(sale, amount: int) -> None:
+    allocation = {"payment_id": str(sale.payments[0].id), "amount": amount}
+    run("sale.sale.refund", {"sale_id": str(sale.id), "reason": "Cold", "allocations": [allocation]})
+
+
+def test_each_sale_says_what_it_counts_as_sold_and_the_list_adds_up_to_the_sales_figures(menu):
+    """Reports adds up what was sold from this list: a sale refunded in part stays completed, so its total alone would
+    count what went back; voided or refunded whole, it sold nothing."""
+    whole, in_part, voided, back = (charge(f"sold-key-000{n}", [{"method": "card"}]) for n in range(1, 5))
+    refund(in_part, 200)
+    refund(back, 500)
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    sold = {row.id: (row.status, row.revenue) for row in listed()}
+    assert sold == {
+        whole.id: ("completed", 500),
+        in_part.id: ("completed", 300),
+        voided.id: ("voided", 0),
+        back.id: ("refunded", 0),
+    }
+    assert sum(revenue for _, revenue in sold.values()) == run("sale.sale.stats", {}).total_revenue == 800
+
+
 def test_a_sale_paid_with_two_methods_says_both_in_the_order_they_were_taken(menu):
     split = charge("tenders-key-0001", SPLIT)
     (row,) = listed()
