@@ -39,7 +39,7 @@ def repo(tmp_path):
 
 
 def run(repo: Path, base: str = "origin/develop") -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "scripts.light_tests", "--base", base], cwd=repo, text=True,
+    return subprocess.run([sys.executable, "-m", "scripts.light_tests", "--base", base, "--shards", "6"], cwd=repo, text=True,
                           capture_output=True, check=False, env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ROOT)})
 
 
@@ -112,6 +112,14 @@ def test_a_removed_test_module_is_not_named(repo):
 def test_the_shards_never_pass_three(repo):
     commit_files(repo, {f"apps/sale/tests/test_more_{number}.py": a_module_of(3000) for number in range(4)})
     assert select(repo)[0]["shards"] == [1, 2, 3]
+
+
+def test_a_file_the_selection_cannot_read_runs_the_whole_suite_instead_of_failing_or_choosing_less(repo):
+    commit_files(repo, {"base/tests/fake_imap.py": "def newer than this Python:\n"})
+    run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    chosen, log = select(repo, "frontend/App.vue")
+    assert chosen == {"paths": [], "shards": [1, 2, 3, 4, 5, 6], "frontend": True}
+    assert "::warning" in log and "base/tests/fake_imap.py" in log and "whole suite" in log
 
 
 def test_a_base_that_is_not_there_turns_the_run_red_instead_of_choosing_nothing(repo):

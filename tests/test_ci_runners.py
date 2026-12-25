@@ -173,8 +173,20 @@ def test_a_push_to_develop_starts_no_run():
 def test_a_light_run_selects_with_its_own_script_and_never_measures_the_screens():
     steps = {step["id"]: step for step in dict(jobs("test.yml"))["select"]["steps"] if "id" in step}
     assert steps["light"]["if"] == "${{ inputs.light }}"
-    assert steps["light"]["run"].split()[:5] == ["python3", "-m", "scripts.light_tests", "--base", '"$AFFECTED_BASE"']
+    assert "-m scripts.light_tests" in steps["light"]["run"]
     assert {steps[name]["if"] for name in ("affected", "screens")} == {"${{ !inputs.light }}"}
+
+
+def test_pytest_s_selection_reads_the_code_with_the_project_s_python_not_the_runner_s():
+    steps = dict(jobs("test.yml"))["select"]["steps"]
+    selecting = {step["id"]: step["run"].split() for step in steps if step.get("id") in ("light", "affected")}
+    given = ["--base", '"$AFFECTED_BASE"', "--shards", "6", ">>", '"$GITHUB_OUTPUT"']
+    project_python = ["uv", "run", "--no-project", "python"]
+    assert selecting == {"light": [*project_python, "-m", "scripts.light_tests", *given],
+                         "affected": [*project_python, "scripts/affected_tests.py", *given]}
+    installs = [index for index, step in enumerate(steps) if "astral-sh/setup-uv" in step.get("uses", "")]
+    assert installs and installs[0] < [step.get("id") for step in steps].index("light")
+    assert (WORKFLOWS.parents[1] / ".python-version").read_text().strip() == "3.14"
 
 
 def test_the_exception_lists_are_compared_with_main_but_in_a_light_run():
