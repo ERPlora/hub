@@ -1020,7 +1020,7 @@ numbers, or one that was never used; before the first number of a series it does
 Involved: none
 
 ### INVOICE-F16 Find an invoice
-<!-- from WORKBOOK.md sha256:7cc5c8ea4b41 -->
+<!-- from WORKBOOK.md sha256:6380d05d4d61 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoices
@@ -1030,7 +1030,7 @@ Steps:
    source, date, total); or tap a column to sort. The status "Still to collect" keeps the issued ones that are left to
    collect: not the rectifying invoices, nor a receipt replaced by its full invoice (what is owed is the invoice), nor
    what erplora.com already collected. The status "Overdue" keeps the ones still to collect whose due date has passed,
-   on the business's day.
+   on the business's day. Sorting by "Status" keeps the overdue ones together.
 3. The table shows the matching ones, 50 at a time; the latest issued, on top. An employee only sees theirs:
    the ones they issued and the ones of their sales (the ones they charged and the ones attributed to their
    Staff record), and what follows one of them: the full invoice that replaced a receipt of theirs and the
@@ -1498,7 +1498,7 @@ marked and the sheet says why.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F35, INVOICE-F37
 
 ### INVOICE-F31 Find and view the quotes
-<!-- from WORKBOOK.md sha256:25efc4aba239 -->
+<!-- from WORKBOOK.md sha256:8fd49d004ecd -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1507,7 +1507,7 @@ Steps:
    answered yet?", "show me quote PRE-2026-000001") or ask for them through the API. The sheet has its own address:
    **Copy link**, in the bar, copies it to send it to another person, who opens it as it is.
 2. The list goes from the newest date to the oldest, searches by number or customer, filters by status, customer card
-   and dates, sorts by any column and goes in pages (up to 100).
+   and dates, sorts by any column (by "Status", the expired ones stay together) and goes in pages (up to 100).
 3. The quote says its number, its customer and "Attention of", its date and its validity, its rows with their amounts,
    its blocks and its footnote, its base, its tax and its total, its status and, once invoiced, the numbers of its
    invoices, with a button that opens each one you may see (an employee, theirs); to the assistant or through the API, also who made it and how much of each item has been invoiced.

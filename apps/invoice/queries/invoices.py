@@ -10,9 +10,9 @@ from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.queries.documents import render_document
-from apps.invoice.queries.overdue import status_filter
+from apps.invoice.queries.overdue import shown_status_order, status_filter
 from apps.invoice.queries.ownership import INVOICES
-from apps.invoice.queries.platform_reading import SHOWN_STATUS, with_source
+from apps.invoice.queries.platform_reading import with_source
 from apps.invoice.queries.rows import _page, document_of_sale, find_invoice, invoice_detail, invoice_row, with_links
 from apps.invoice.schemas.invoices import (
     BySourceIn,
@@ -65,7 +65,7 @@ def _ordering(sort: str, direction: str) -> list:
 
 def ordered(invoices, params: InvoiceListIn):
     """``invoices`` in the order the list is asked in."""
-    return invoices.alias(shown_status=SHOWN_STATUS).order_by(*_ordering(params.sort, params.dir))
+    return invoices.alias(shown_status=shown_status_order()).order_by(*_ordering(params.sort, params.dir))
 
 
 def filter_invoices(ctx: OperationContext, params: InvoiceFiltersIn):

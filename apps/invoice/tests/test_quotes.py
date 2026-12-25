@@ -218,6 +218,25 @@ def test_a_row_says_its_status_as_the_list_shows_it_so_a_download_writes_expired
     assert decide("accept", expired).shown_status == "accepted"
 
 
+def test_the_list_sorted_by_status_keeps_the_expired_ones_together(today):
+    """Dated by turns with others still valid: by its date each one would land among them."""
+    past, valid = str(today - dt.timedelta(days=1)), str(today + dt.timedelta(days=30))
+    for days, valid_until in ((5, valid), (4, past), (3, valid), (2, past)):
+        mark_sent(make_quote(date=str(today - dt.timedelta(days=days)), valid_until=valid_until))
+    # Accepted, it is no longer expired however long ago its validity passed.
+    decide("accept", mark_sent(make_quote(date=str(today - dt.timedelta(days=3)), valid_until=past)))
+    make_quote()
+
+    def shown(**params) -> list[str]:
+        return [row.shown_status for row in run("invoice.quote.list", {"sort": "status", **params}).rows]
+
+    ascending = ["accepted", "draft", "expired", "expired", "pending", "pending"]
+    assert shown(dir="asc") == ascending
+    assert shown(dir="desc") == ascending[::-1]
+    # The order is of the whole list, not of each page.
+    assert shown(dir="asc", limit=2, offset=2) == ascending[2:4]
+
+
 def test_the_list_searches_filters_sorts_and_pages(today, customer):
     card = customer("Pinturas Sol")
     first = make_quote(date=str(today - dt.timedelta(days=2)))

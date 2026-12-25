@@ -986,7 +986,7 @@ Pasos:
    serie, origen, fecha, total); o pulsa una columna para ordenar. El estado «Pendiente de cobro» deja las emitidas que
    quedan por cobrar: no las rectificativas, ni un tique sustituido por su factura completa (lo que se debe es la
    factura), ni lo que ya cobró erplora.com. El estado «Vencida» deja las pendientes de cobro cuyo vencimiento ya pasó,
-   en el día del negocio.
+   en el día del negocio. Al ordenar por «Estado», las vencidas salen seguidas.
 3. La tabla enseña las que casan, de 50 en 50; lo último emitido, arriba. Un empleado solo ve las suyas:
    las que emitió él y las de sus ventas (las que cobró y las que se atribuyeron a su ficha de Personal), y
    lo que sigue a una de ellas: la factura completa que sustituyó a un tique suyo y la rectificativa de
@@ -1445,7 +1445,7 @@ Pasos:
    pendientes?», «enséñame el presupuesto PRE-2026-000001») o pídelos por la API. La hoja tiene su propia dirección:
    **Copiar enlace**, en la barra, la copia para mandarla a otra persona, que la abre tal cual.
 2. La lista va de la fecha más reciente a la más antigua, busca por número o cliente, filtra por estado, ficha de cliente
-   y fechas, se ordena por cualquier columna y va por páginas (hasta 100).
+   y fechas, se ordena por cualquier columna (por «Estado», los caducados salen seguidos) y va por páginas (hasta 100).
 3. El presupuesto dice su número, su cliente y «A la atención de», su fecha y su validez, sus filas con sus importes, sus
    bloques y su nota al pie, su base, su impuesto y su total, su estado y, si ya se ha facturado, los números de sus
    facturas, con un botón que abre cada una que puedes ver (un empleado, las suyas); al asistente o por la API, también
