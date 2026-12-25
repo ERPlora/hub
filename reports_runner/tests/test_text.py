@@ -37,6 +37,11 @@ def test_a_range_of_days_is_written_as_the_language_joins_two_dates():
     assert Text("en").date_range("2026-12-01", "2026-12-06") == "Dec 1 – 6, 2026"
 
 
+def test_a_range_of_a_single_day_is_written_as_its_date():
+    """A block names the report's period with ``date_range`` whatever it is, so a period of a day reads as that day."""
+    assert SPANISH.date_range("2026-12-24", "2026-12-24") == "24 de diciembre de 2026"
+
+
 def test_an_amount_is_written_in_the_business_s_currency_as_the_language_writes_it():
     assert SPANISH.amount(1234.5) == "1.234,50\xa0€"
     assert Text("en", "EUR").amount(1234.5) == "€1,234.50"
