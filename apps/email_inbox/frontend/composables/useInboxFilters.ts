@@ -9,11 +9,12 @@ import { computed, reactive, type Ref, ref } from 'vue';
 
 import { formatDay, isoDay } from '../../../../base/frontend/lib/home-dates';
 import type { AccountOut } from '../operations/accounts';
-import type { ConversationStatus } from '../operations/conversations';
+import type { ConversationStatus, ViewName } from '../operations/conversations';
 import type { InboxFilters } from './useInboxList';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 
 const STATUSES: readonly ConversationStatus[] = ['open', 'pending', 'closed'];
+const VIEWS: readonly ViewName[] = ['important', 'other'];
 const LOOKUP_ROWS = 20;
 const LABELS: Record<string, string> = {
   status: 'email_inbox.inbox.filters.status',
@@ -74,6 +75,15 @@ function useChips(filters: Ref<DataTableFilters>, names: Ref<Readonly<Record<str
   );
 }
 
+/** What the list is of, picked outside its table: the account, by its address, and the view. */
+function useScreenFilters(accounts: () => readonly AccountOut[]) {
+  const t = useT();
+  return computed<DataTableFilterField[]>(() => [
+    { key: 'account_id', type: 'select', label: t('email_inbox.accounts.label'), options: accounts().map(({ id, address }) => ({ value: id, label: address })) },
+    { key: 'view', type: 'select', label: t('email_inbox.views.label'), options: VIEWS.map((value) => ({ value, label: t(`email_inbox.views.${value}`) })) },
+  ]);
+}
+
 export function useInboxFilters(accountId: () => string, accounts: () => readonly AccountOut[]) {
   const t = useT();
   const client = useLiveClient();
@@ -119,6 +129,7 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
     { key: 'received_since', type: 'date', label: t(LABELS.received_since) },
   ]);
 
+  const screenFilters = useScreenFilters(accounts);
   const chips = useChips(filters, names);
 
   function remove(key: string): void {
@@ -127,5 +138,5 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
     filters.value = rest;
   }
 
-  return { filters, fields, query: computed(() => toQuery(filters.value)), chips, remove, clear: () => (filters.value = {}) };
+  return { filters, fields, screenFilters, query: computed(() => toQuery(filters.value)), chips, remove, clear: () => (filters.value = {}) };
 }

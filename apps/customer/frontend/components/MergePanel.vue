@@ -53,6 +53,7 @@ async function confirm(): Promise<void> {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       data-testid="customer-merge-error"
     >
       {{ error.message }}

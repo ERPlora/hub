@@ -28,6 +28,7 @@ from pathlib import Path
 
 import pytest
 from allow_list_base import REPO, comparison_point, file_at_base, git
+from scratch_git import commit_files, run_git
 
 ALLOW_FILE = ".file-size-allow"
 SELF = "tests/test_guardrails_size.py"
@@ -492,20 +493,6 @@ def test_the_caps_are_read_from_the_source_of_this_test():
 
 def test_a_source_without_caps_by_language_has_none_to_compare():
     assert caps_in("PRODUCTION_LIMIT = 1000\nTEST_LIMIT = 1500\n") is None
-
-
-def run_git(repo: Path, *args: str) -> None:
-    """Git in a scratch repository, without the machine's hooks or signing."""
-    command = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=t"]
-    subprocess.run([*command, "-c", "user.email=t@example.com", *args], cwd=repo, check=True, capture_output=True)
-
-
-def commit_files(repo: Path, files: dict[str, str]) -> None:
-    for name, text in files.items():
-        (repo / name).parent.mkdir(parents=True, exist_ok=True)
-        (repo / name).write_text(text, encoding="utf-8")
-    run_git(repo, "add", "-A")
-    run_git(repo, "commit", "-q", "-m", "change")
 
 
 def test_new_code_files_count_before_they_are_added_and_ignored_ones_do_not(tmp_path):

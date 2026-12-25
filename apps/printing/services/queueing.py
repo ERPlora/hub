@@ -240,7 +240,7 @@ def _copies(data: JobCreateIn, settings) -> int:
         "device set up in Printing › Devices prints it, never that it printed. Printers print as an image; only when "
         "the image prints wrong, encoding_probe prints the lettered test instead (one line per character set, A to "
         "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
-        "line's values (printing.printer.update); none of them, it stays graphic.",
+        "line's values (printing.printer.update); none of them, set it back to graphic (print_mode graphic).",
         "risk": "normal",
         "check": "printing.printer.find",
     },

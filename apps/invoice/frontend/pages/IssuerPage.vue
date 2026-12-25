@@ -11,7 +11,7 @@ import { formatDateTime, InlineFeedback, useRefusal } from '@erplora/ui/componen
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { countryOptions } from '../../../customer/frontend/components/CustomerSearch.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -20,6 +20,7 @@ import { useLocale, useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
 import type { IssuerIn, IssuerOut } from '../operations/issuer';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('invoice');
 
@@ -27,6 +28,7 @@ const session = useSession();
 const canManage = computed(() => session.can('invoice.manage_issuer'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const countries = computed(() => countryOptions(locale.value));
 
 const { data: issuer, status, error } = useLive('invoice.issuer.get', () => ({}));
@@ -75,7 +77,7 @@ watch(
 const blocked = computed(() => blockingError(error.value));
 const loadError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message ?? '' : null));
 const refused = computed(() => refusal(save.error.value, t('invoice.issuer.failed')));
-const { refusedFields, fieldErrors, showsError, changed } = useRefusal(refused);
+const { refusedFields, fieldErrors, showsError, changed } = useRefusal(refused, { inView: useTemplateRef('issuerForm') });
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 function set(field: Field, value: unknown): void {
@@ -145,9 +147,10 @@ async function submit(): Promise<void> {
         tone="info"
         data-testid="invoice-issuer-from-saas"
       >
-        {{ $t('invoice.issuer.fromSaas', { date: formatDateTime(issuer.synced_at, locale) }) }}
+        {{ $t('invoice.issuer.fromSaas', { date: formatDateTime(issuer.synced_at, locale, { timeZone: zone }) }) }}
       </InlineFeedback>
       <form
+        ref="issuerForm"
         class="invoice-issuer__form"
         novalidate
         @submit.prevent="submit"

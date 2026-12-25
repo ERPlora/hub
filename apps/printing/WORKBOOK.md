@@ -192,9 +192,9 @@ de alta aquí, con la sesión de cualquiera. Elige las impresoras a las que lleg
 su cable o emparejadas por Bluetooth.» y tiene «Nombre del dispositivo» y «Impresoras a las que llega» (una
 casilla por impresora activa, «Caja · Recibo»), con «Guardar» y «Cancelar». Sin nombre: «Escribe su nombre.»; sin
 impresoras: «Elige las impresoras a las que llega este dispositivo.»; sin ninguna impresora activa: «Todavía no
-hay ninguna impresora activa: añade una antes en Impresoras.». «Retirar» pregunta «¿Retirar Caja del mostrador?»
-con «No imprimirá nada más; lo que estuviera imprimiendo queda «Desconocido» para que revises el papel. Para imprimir
-otra vez desde él, dalo de alta de nuevo desde él.», «Sí, retirar» y «Volver».
+hay ninguna impresora activa: añade una antes en Impresoras.». «Retirar» pregunta «¿Retirar …?», con el nombre del
+dispositivo, y lo explica con «No imprimirá nada más; lo que estuviera imprimiendo queda «Desconocido» para que
+revises el papel. Para imprimir otra vez desde él, dalo de alta de nuevo desde él.», «Sí, retirar» y «Volver».
 
 ### Cola
 La cola es cada trabajo de impresión que se ha pedido, del más reciente al más antiguo, con su documento, su
@@ -379,7 +379,8 @@ Pasos:
    una impresora sin escribir su dirección.
 2. Escribe el «Nombre» («Caja», «Cocina»), elige la «Conexión» y escribe su dirección: la IP (o el
    nombre en la red) y el puerto para una de red (la IP sale en la hoja de configuración que imprime
-   la impresora al encenderla con el botón de avance pulsado); la MAC para una Bluetooth emparejada; el
+   la impresora al encenderla con el botón de avance (FEED) pulsado, que se suelta en cuanto empieza a imprimir); la
+   MAC para una Bluetooth emparejada; el
    nombre de la cola del sistema para una USB. La «Impresora del sistema (A4)» no lleva dirección: es
    la del ordenador.
 3. Elige el «Ancho de papel» y la «Función», y pulsa «Guardar».
@@ -452,7 +453,8 @@ Pasos:
    bien hace falta el modo texto, y su juego de caracteres se elige mirando el papel, sin saber de tablas: la prueba
    por letras saca, en vez de la hoja de prueba, una línea por cada juego posible (de la A a la E) con el «€» y las
    tildes. «¿Qué línea muestra bien el €?»: la que se elige deja la impresora en texto con el juego y la tabla de esa
-   línea («La impresora imprime en texto con la línea B.»); «Ninguna» la deja en imagen. Se pide con «Editar» en la fila
+   línea («La impresora imprime en texto con la línea B.»); «Ninguna» la deja en imagen («La impresora imprime como
+   imagen.»), también si antes se había elegido una línea. Se pide con «Editar» en la fila
    de la impresora, «Avanzado» e «Imprimir la prueba por letras» («Prueba por letras enviada a la cola de Caja: mira el
    papel.»), o pidiéndosela al asistente.
 Entra: la impresora y, para la prueba por letras, que se pide así.
@@ -1092,8 +1094,8 @@ Pasos:
 2. En **Impresión → Impresoras**, pulsa «Buscar impresoras» y, en la ventana, «Configurar mi impresora de red».
 3. Elige «Epson WiFi» en «Marca». La opción solo sale si la app instalada sabe configurarla.
 4. «Red WiFi» sale ya rellena con la red a la que está conectada la tableta. Escribe su clave en «Clave de la WiFi» y,
-   en «Contraseña de la impresora», la que trae la hoja que ha impreso o la etiqueta de la impresora. «Configurar» no
-   se enciende sin las dos. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro. Debajo
+   en «Contraseña de la impresora», la que trae la hoja que ha impreso o la etiqueta de la impresora. Al pulsar
+   «Configurar», cada uno de estos datos que falte sale marcado con «Rellena este campo.» y no se configura nada. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro. Debajo
    sale desde el principio «Poner los datos de mi impresora», como en PRINTING-F27.
 5. Pulsa «Configurar». Android pregunta si la tableta se conecta a la red de la impresora: acéptalo. La ventana dice
    «Conectando con la impresora…».

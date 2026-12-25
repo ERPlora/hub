@@ -781,6 +781,10 @@ msgctxt "email draft"
 msgid "Not sent"
 msgstr "No enviado"
 
+msgctxt "email draft"
+msgid "Handed to the server"
+msgstr "Entregado al servidor"
+
 msgid "This email is scheduled: cancel its sending to change it."
 msgstr "Este correo está programado: cancela su envío para cambiarlo."
 

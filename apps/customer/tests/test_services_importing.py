@@ -1,6 +1,7 @@
 """Importing cards from a file: what it takes, what it skips and why (CUSTOMER-F08)."""
 
-from django.utils import timezone
+import pytest
+from django.utils import timezone, translation
 
 from apps.customer import events
 from apps.customer.models import Customer
@@ -115,6 +116,18 @@ def test_import_reads_a_country_by_its_code_or_its_name_and_warns_when_it_names_
         "F": "",
         "G": "",
     }
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+@pytest.mark.parametrize("column", ["lifecycle_stage", "source", "preferred_channel"])
+def test_import_reads_a_fixed_value_by_the_name_the_app_shows(language, column):
+    """The downloaded Excel says «Activo» where the CSV says ``active``: both come back as the same value."""
+    choices = Customer._meta.get_field(column).choices
+    with translation.override(language):
+        rows = [{"name": code, column: str(label)} for code, label in choices]
+        result = run("customer.customer.import", ImportIn(rows=rows))
+    assert [row.errors for row in result.rows] == [{}] * len(choices)
+    assert dict(Customer.objects.values_list("name", column)) == {code: code for code, _label in choices}
 
 
 def test_import_takes_back_the_apostrophe_the_export_puts_in_front_of_a_formula():

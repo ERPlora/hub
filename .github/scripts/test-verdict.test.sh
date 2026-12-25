@@ -30,17 +30,24 @@ def check(name, ok):
     failures += not ok
 
 
-for name in ("frontend", "vitest", "smoke"):
+for name, condition in {
+    "frontend": "needs.select.outputs.frontend == 'true'",
+    "vitest": "needs.select.outputs.frontend == 'true'",
+    "smoke": "!inputs.light && needs.select.outputs.frontend == 'true'",
+    "python": "needs.select.outputs.shards != '[]'",
+}.items():
     job = jobs.get(name, {})
     check(f"{name} waits for select and runs only when select says the branch reaches it",
-          job.get("needs") in ("select", ["select"]) and job.get("if") == "${{ needs.select.outputs.frontend == 'true' }}")
+          job.get("needs") in ("select", ["select"]) and job.get("if") == f"${{{{ {condition} }}}}")
 check("select hands on whether the branch reaches the frontend",
-      (jobs.get("select", {}).get("outputs") or {}).get("frontend") == "${{ steps.affected.outputs.frontend }}")
+      (jobs.get("select", {}).get("outputs") or {}).get("frontend")
+      == "${{ inputs.light && steps.light.outputs.frontend || steps.affected.outputs.frontend }}")
 verdict = next((step for step in jobs.get("test", {}).get("steps", []) if step.get("name") == "Every test job passed"), {})
-check("test lets through only the skips of select, frontend's, vitest's, smoke's and screens'",
+check("test lets through only the skips of select and those of a light run",
       (verdict.get("env") or {}).get("SKIPPED_BY_SELECTION")
-      == "${{ format('{0} {1}', needs.select.outputs.frontend == 'false' && 'frontend vitest smoke' || '', "
-      "needs.select.outputs.screens == '[]' && 'screens' || '') }}")
+      == "${{ format('{0} {1} {2} {3}', needs.select.outputs.frontend == 'false' && 'frontend vitest smoke' || '', "
+      "needs.select.outputs.screens == '[]' && 'screens' || '', needs.select.outputs.shards == '[]' && 'python' || '', "
+      "inputs.light && 'smoke screens' || '') }}")
 pathlib.Path(sys.argv[2]).write_text(str(verdict.get("run", "exit 1")))
 sys.exit(1 if failures else 0)
 PYEOF
@@ -74,6 +81,8 @@ all="select=success python=success frontend=success vitest=success scripts=succe
 server_only="${all/frontend=success/frontend=skipped}"
 server_only="${server_only/vitest=success/vitest=skipped}"
 server_only="${server_only/smoke=success/smoke=skipped}"
+nothing_changed="${server_only/python=success/python=skipped}"
+nothing_changed="${nothing_changed/screens=success/screens=skipped}"
 
 check "every job passed: green" passes " " "$all"
 check "screens skipped because the branch changes no interface: green" passes " screens" "${all/screens=success/screens=skipped}"
@@ -83,6 +92,9 @@ check "frontend, vitest and smoke skipped because the branch changes only the se
 check "frontend, vitest and smoke skipped, but select did not skip them: red" fails "" "$server_only"
 check "python skipped: red, also when select skipped frontend and smoke" \
   fails "frontend vitest smoke" "${server_only/python=success/python=skipped}"
+check "a promotion's branch, which changes nothing: green with everything select skips skipped" \
+  passes "frontend vitest smoke screens python smoke screens" \
+  "$nothing_changed"
 check "smoke failed: red, also when select skipped frontend and smoke" \
   fails "frontend vitest smoke" "${all/smoke=success/smoke=failure}"
 check "smoke cancelled: red" fails "frontend vitest smoke" "${all/smoke=success/smoke=cancelled}"

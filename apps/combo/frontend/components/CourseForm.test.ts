@@ -8,7 +8,7 @@ import { click, ionChecked, ionValue, mountCombo, settle } from '../__tests__/mo
 import type { GroupOut } from '../operations';
 import CourseForm from './CourseForm.vue';
 
-type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; checked?: boolean };
+type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; helperText?: string; checked?: boolean };
 
 const COURSE: GroupOut = {
   id: 'g1',
@@ -35,6 +35,15 @@ describe('CourseForm', () => {
     expect([s.field('name').label, s.field('min').label, s.field('max').label]).toEqual(['Course name', 'Minimum picks', 'Maximum picks']);
     expect([s.field('min').value, s.field('max').value, s.field('repeat').checked]).toEqual(['1', '1', false]);
     expect(s.inDoc('combo-course-form-cancel')).toBeNull();
+  });
+
+  it('explains the minimum and the maximum under their own fields', async () => {
+    const s = await setup();
+    expect([s.field('min').helperText, s.field('max').helperText]).toEqual([
+      '1 or more makes the course compulsory. 0 makes it optional. There is no separate switch.',
+      '0 means no limit.',
+    ]);
+    expect(s.field('title').parentElement?.querySelectorAll('p')).toHaveLength(0);
   });
 
   it('adds the course to the menu and empties the form', async () => {

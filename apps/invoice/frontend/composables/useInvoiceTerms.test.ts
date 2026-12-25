@@ -12,7 +12,7 @@ const ISSUER = 'invoice.issuer.get';
 const IBAN = 'ES91 2100 0418 4502 0005 1332';
 const BLANK = { customer_name: '', customer_tax_id: '', customer_address: '', customer_country: '', customer_id_type: '' };
 
-beforeEach(() => vi.useFakeTimers({ now: new Date('2026-11-24T23:30:00Z'), toFake: ['Date'] }));
+beforeEach(() => vi.useFakeTimers({ now: new Date('2026-11-24T23:30:00Z'), toFake: ['Date', 'setInterval', 'clearInterval'] }));
 afterEach(() => vi.useRealTimers());
 
 async function setup() {
@@ -33,6 +33,25 @@ describe('useInvoiceTerms', () => {
     expect(terms.today.value).toBe('2026-11-25');
     expect([terms.paymentMethod.value, terms.paymentIban.value]).toEqual(['Bank transfer', IBAN]);
     expect(terms.payload()).toEqual(BLANK);
+  });
+
+  it('left open past midnight, moves on to the new day, which is the one the server dates it with', async () => {
+    const { terms } = await setup();
+    terms.reset();
+    vi.setSystemTime(new Date('2026-12-31T22:59:30Z'));
+    vi.advanceTimersByTime(60_000);
+    expect(terms.today.value).toBe('2027-01-01');
+    expect(terms.payload()).toEqual(BLANK);
+  });
+
+  it('left open past midnight, keeps the day the person chose', async () => {
+    const { terms } = await setup();
+    terms.reset();
+    terms.issueDate.value = '2026-11-20';
+    vi.setSystemTime(new Date('2026-12-31T22:59:30Z'));
+    vi.advanceTimersByTime(60_000);
+    expect(terms.issueDate.value).toBe('2026-11-20');
+    expect(terms.payload()).toMatchObject({ issue_date: '2026-11-20' });
   });
 
   it('sends what the person chose', async () => {

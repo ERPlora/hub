@@ -15,7 +15,7 @@ import type { ExpenseCategory, ExpenseKind } from '../operations/expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
 import ExpenseVatLine from './ExpenseVatLine.vue';
 
-const props = defineProps<{ error?: FormModalError | null; readonly: boolean }>();
+const props = defineProps<{ error?: FormModalError | null; readonly: boolean; tried?: boolean }>();
 const model = defineModel<ExpenseDraft>({ required: true });
 /** A refused field's reason goes as soon as the person changes that field. */
 const { fieldErrors: errors, changed } = useFormRefusal(useTemplateRef('expenseForm'), () => props.error);
@@ -201,6 +201,7 @@ function removeVat(index: number): void {
             :index="index"
             :errors="errors"
             :readonly="readonly"
+            :tried="tried"
             @update:line="setVat(index, $event)"
             @remove="removeVat(index)"
           />
@@ -224,6 +225,7 @@ function removeVat(index: number): void {
         :money="money"
         :disabled="readonly"
         :error-text="errors.withholding_amount"
+        :show-error="tried"
         @update:model-value="change('withholding_amount', $event)"
       />
       <MoneyInput
@@ -235,6 +237,7 @@ function removeVat(index: number): void {
         :money="money"
         :disabled="readonly"
         :error-text="errors.total"
+        :show-error="tried"
         @update:model-value="change('total', $event)"
       />
       <InlineFeedback

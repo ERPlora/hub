@@ -184,6 +184,19 @@ describe('FilePreview', () => {
     ]);
   });
 
+  it('reads a CSV and a text saved by Excel or Notepad on Windows (Windows-1252) with their ñ, accents and €', async () => {
+    const windows1252 = (text: string) =>
+      new Uint8Array([...text].map((char) => (char === '€' ? 0x80 : char.charCodeAt(0))));
+    arrives(windows1252('cliente;importe\nMuñoz e Íñigo;12,50 €\n'), 'clientes.csv');
+    await show(item('clientes.csv', 'table'));
+    const cells = [...(inDoc('file-preview-table')?.querySelectorAll('th, td') ?? [])].map((cell) => cell.textContent);
+    expect(cells).toEqual(['cliente', 'importe', 'Muñoz e Íñigo', '12,50 €']);
+    document.body.innerHTML = '';
+    arrives(windows1252('Cádiz · 12,50 €'), 'notas.txt');
+    await show(item('notas.txt', 'text'));
+    expect(inDoc('file-preview-text')?.textContent).toBe('Cádiz · 12,50 €');
+  });
+
   it('splits a TSV by its tabs even when a cell holds a comma', async () => {
     vi.mocked(fetchFile).mockResolvedValue({ blob: new Blob(['nombre\tnotas, varias\nAna\tsí, claro']), name: 'n.tsv' });
     await show(item('notas.tsv', 'table'));

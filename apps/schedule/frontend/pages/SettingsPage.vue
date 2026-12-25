@@ -1,16 +1,17 @@
 <script setup lang="ts">
 // Schedules → Settings (SCHEDULE-F08, F09; WORKBOOK «Pantallas · Ajustes»): on top, read only, «Business
-// timezone» with its name and the note (it is the Hub's); below, «Week starts»
+// timezone», named as erplora.com names it, and the note (it is the Hub's); below, «Week starts»
 // (Monday or Sunday; another stored day is offered too) and «Save» (`schedule.settings.update`) for
 // whoever may change the settings. «Week starts» only shows once the settings were read: a value never
 // read would be the default dressed as the business's choice. A refused save is said above the form.
-import { InlineFeedback, useRefusal } from '@erplora/ui/components';
+import { formatTimeZone, InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import { useLocale } from '../composables/useT';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('schedule');
@@ -19,6 +20,8 @@ const session = useSession();
 const canManage = computed(() => session.can('schedule.manage_settings'));
 
 const { data: settings, status, error, refresh } = useLive('schedule.settings.get', {});
+const locale = useLocale();
+const zoneName = computed(() => (settings.value ? formatTimeZone(settings.value.timezone, locale.value) : ''));
 const saving = useCommand('schedule.settings.update');
 
 const blocked = computed(() => blockingError(error.value));
@@ -116,7 +119,7 @@ const saveError = computed(() => {
         >
           <div class="schedule-settings__kv">
             <span class="schedule-settings__key">{{ $t('schedule.settings.timezone') }}</span>
-            <code>{{ settings.timezone }}</code>
+            <span>{{ zoneName }}</span>
           </div>
           <p class="schedule-settings__hint">
             {{ $t('schedule.settings.timezoneNote') }}
@@ -125,6 +128,7 @@ const saveError = computed(() => {
         <InlineFeedback
           v-if="saveError"
           tone="danger"
+          answers
           data-testid="schedule-settings-save-error"
         >
           {{ saveError }}

@@ -6,8 +6,10 @@ import datetime as dt
 import pytest
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from live.models import OutboxEvent
+from live.operations import registry
 
 from apps.printing.models import PrintJob
+from apps.printing.schemas.jobs import PrinterTestOut
 from apps.printing.tests.conftest import HUB_DB, RECEIPT, ctx_for, enqueue, printer, reaches, run
 from apps.printing.tests.test_services import ITEM, STAMPED, claim, events, job
 
@@ -382,6 +384,22 @@ def test_the_line_the_person_picks_sets_the_printer_to_text_with_its_character_s
     run("printing.printer.update", {"printer": "Till", "print_mode": "text", "encoding": picked.encoding, "code_table": picked.code_table})
     saved = run("printing.printer.get", {"printer": "Till"})
     assert (saved.print_mode, saved.encoding, saved.code_table) == ("text", "cp1252", 71)
+
+
+def test_none_of_the_lines_puts_a_printer_that_prints_as_text_back_to_an_image():
+    printer("Till", print_mode="text", encoding="cp1252", code_table=16)
+    run("printing.printer.update", {"printer": "Till", "print_mode": "graphic"})
+    assert run("printing.printer.get", {"printer": "Till"}).print_mode == "graphic"
+    told = registry["printing.printer.test"].ai_spec().description
+    assert told.endswith(
+        "ask which one shows «€» right and set the printer to text with that line's values (printing.printer.update); "
+        "none of them, set it back to graphic (print_mode graphic)."
+    )
+    assert PrinterTestOut.model_fields["encoding_probe"].description == (
+        "With the lettered test, its lines in order: the one that shows «€» right gives the encoding and code_table to "
+        "set the printer to text with (printing.printer.update); with none, the printer goes back to graphic "
+        "(print_mode graphic). Null otherwise."
+    )
 
 
 def test_the_system_printer_has_no_lettered_test():
