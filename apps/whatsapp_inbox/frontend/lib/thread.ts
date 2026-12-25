@@ -56,7 +56,7 @@ export function quotedMessages(messages: readonly MessageOut[] | undefined): Map
   return out;
 }
 
-/** A quoted message in one line: its text, else its caption or file name, else its type. */
+/** What the quote of a message says: its text, else its caption or file name, else its type. */
 export function quoteText(message: MessageOut, t: (key: string) => string): string {
   return message.body || message.media_caption || message.media_filename || kindLabel(message.kind, t);
 }

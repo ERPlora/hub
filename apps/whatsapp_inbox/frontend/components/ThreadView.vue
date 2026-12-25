@@ -7,7 +7,7 @@
 // back), the owner's replies from the phone marked «From the
 // phone», a message without text nor attachment named by its type in the reader's language, reactions on
 // the message they answer, the option the customer tapped marked as her button or menu reply over the business's
-// message it answers, quoted in one line as WhatsApp quotes a reply (F38), and the team's internal notes in their own
+// message it answers, quoted as WhatsApp quotes a reply (F38), and the team's internal notes in their own
 // colour. An attachment is kept by
 // erplora.com, over https only (WORKBOOK F06): a photo or a sticker is painted in its bubble (opening full size
 // in a new tab) and a voice note gets a player — the Hub's CSP lets `img-src` and `media-src` reach erplora.com's
@@ -75,7 +75,7 @@ function kindShown(message: MessageOut): boolean {
   return !message.body && !mediaKind(message) && message.kind !== 'text' && message.kind !== 'template';
 }
 
-/** The business's message this one answers, in one line; empty when it answers nothing of ours in the thread. */
+/** The business's message this one answers, as its quote says it; empty when it answers nothing of ours in the thread. */
 function quoteOf(message: MessageOut): string {
   const of = quoted.value.get(message.id);
   return of ? quoteText(of, t) : '';
@@ -392,16 +392,20 @@ function statusLabel(message: MessageOut): string {
   font-weight: 600;
   color: var(--ion-color-medium-shade, #5f5f5f);
 }
-/* The message it answers, in one line, as a reply quotes it (the whole text in its title). */
+/* The message it answers, as WhatsApp quotes a reply: three lines at most, so two reminders of the same template still
+   show their day on a phone (the whole text in its title). */
 .wa-bubble__quote {
   margin: 0;
   padding-inline-start: 0.5rem;
   border-inline-start: 3px solid var(--ep-border);
   color: var(--ep-text-muted);
   font-size: 0.8rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .wa-bubble__media {
   display: flex;
