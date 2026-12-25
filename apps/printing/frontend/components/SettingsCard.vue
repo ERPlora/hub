@@ -2,7 +2,8 @@
 // The receipt settings (PRINTING-F06): «Print receipt on checkout», «Open drawer on checkout»,
 // «Print the logo» (PRINTING-F24), «Devices without their own printer can print the bill and the
 // receipt» (PRINTING-F26) and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
-// active one of this role» or one of its active printers. The note that the receipt's header and footer
+// active one of this role» or one of its active printers; the one chosen and switched off since stays named,
+// «(inactive)», and says that meanwhile the paper comes out of the first active one. The note that the receipt's header and footer
 // are the till's, with «Open the receipt settings» while Sales is on. The values are the business's, live
 // (the factory ones until saved). The form is every settings page's (`useSettingsForm` and
 // `SettingsFormFooter`, hub#867 and hub#897): a change saved elsewhere repaints every field the person has
@@ -19,6 +20,7 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { useT } from '../composables/useT';
+import { printerName } from '../lib/format';
 import { refusal } from '../lib/refusal';
 import type { Usage } from '../operations/fields';
 import type { SettingsOut } from '../operations/settings';
@@ -46,7 +48,7 @@ const t = useT();
 const session = useSession();
 const live = useLive('printing.settings.get', {});
 const { status, error, refresh } = live;
-const printers = useLive('printing.printer.list', { is_active: true, limit: 100 });
+const printers = useLive('printing.printer.list', { limit: 100 });
 const update = useCommand('printing.settings.update');
 
 const settings = useSettingsForm(
@@ -71,8 +73,16 @@ function toForm(now: SettingsOut): Fields {
   };
 }
 
+/** A role's active printers, and the one chosen while it is switched off: shown, never offered again. */
 function optionsFor(usage: Usage) {
-  return (printers.data.value?.rows ?? []).filter((p) => p.usage === usage);
+  const chosen = form.value?.[printerKey(usage)];
+  return (printers.data.value?.rows ?? []).filter((p) => p.usage === usage && (p.is_active || p.id === chosen));
+}
+
+function helperFor(usage: Usage): string | undefined {
+  const chosenOff = optionsFor(usage).some((p) => !p.is_active);
+  const lines = [chosenOff && t('printing.settings.chosenInactive'), usage === 'receipt' && t('printing.settings.receiptPerDevice')];
+  return lines.filter(Boolean).join(' ') || undefined;
 }
 
 const saleOn = computed(() => (session.me.value?.apps ?? []).some((app) => app.label === 'sale' && app.state === 'on'));
@@ -210,7 +220,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
               interface="popover"
               :value="form[printerKey(usage)]"
               :disabled="!editable"
-              :helper-text="usage === 'receipt' ? t('printing.settings.receiptPerDevice') : undefined"
+              :helper-text="helperFor(usage)"
               :error-text="fieldErrors[printerKey(usage)]"
               :class="invalid(fieldErrors[printerKey(usage)])"
               @ion-change="set(printerKey(usage), String($event.detail.value ?? ''))"
@@ -222,8 +232,9 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
                 v-for="option in optionsFor(usage)"
                 :key="option.id"
                 :value="option.id"
+                :disabled="!option.is_active"
               >
-                {{ option.name }}
+                {{ printerName(option, t) }}
               </ion-select-option>
             </ion-select>
           </div>
