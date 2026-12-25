@@ -1,6 +1,8 @@
 """What an order adds up to, the way Invoicing closes the invoice it becomes: each line is its quantity by its price
-after the discount, rounded to the cent, and the VAT is closed once per rate on that rate's base. A line sold by weight
-counts its real kilos, or its boxes by their approximate weight until it is weighed; then the order is an estimate."""
+after the discount, rounded to the cent once, and the VAT is closed once per rate on that rate's base. A price for more
+than one box (a hundred screws) counts the share of it the line takes, to the thousandth as the invoice counts it. A line
+sold by weight counts its real kilos, or its boxes by their approximate weight until it is weighed; then the order is an
+estimate."""
 
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
@@ -16,7 +18,7 @@ KILO_IN = {"kg": Decimal(1), "g": Decimal(1000), "t": Decimal("0.001")}
 @dataclass(frozen=True)
 class Line:
     boxes: int
-    #: Without VAT, per box, or per kilo of a line sold by weight, before the discount.
+    #: Without VAT, per ``price_quantity`` boxes, or per kilo of a line sold by weight, before the discount.
     unit_price: int
     tax_rate: Decimal
     discount: Decimal = Decimal(0)
@@ -24,6 +26,8 @@ class Line:
     #: The kilos a box weighs, more or less; none counts a box as a kilo.
     box_weight: Decimal | None = None
     kilos: Decimal | None = None
+    #: The boxes the price is for: a hundred of a price for a hundred screws; one box, or a kilo, for most.
+    price_quantity: Decimal = Decimal(1)
 
 
 @dataclass(frozen=True)
@@ -66,8 +70,14 @@ def line_quantity(line: Line) -> Decimal:
     return line.boxes * (line.box_weight or Decimal(1))
 
 
+def invoiced_quantity(line: Line) -> Decimal:
+    """What a line counts at its price, to the thousandth as its invoice counts it: its boxes or its kilos, over the boxes
+    the price is for (250 screws at a price for a hundred, 2,5)."""
+    return (line_quantity(line) / line.price_quantity).quantize(THOUSANDTH, rounding=ROUND_HALF_UP)
+
+
 def line_amount(line: Line) -> int:
-    return half_up(line_quantity(line) * net_price(line.unit_price, line.discount))
+    return half_up(invoiced_quantity(line) * net_price(line.unit_price, line.discount))
 
 
 def delivered_quantity(line: Line, unit: str) -> Decimal:

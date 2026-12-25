@@ -23,8 +23,12 @@ def person(name: str = "Ana López", price: int | None = None, minutes: int | No
     return Member(first_name=first, last_name=last), own
 
 
-def shown(service: Service, people=(), **settings) -> dict:
-    return shown_terms(service, list(people), ServiceSettings(**settings))
+def as_it_is(amount: int, category_key: str | None) -> int:
+    return amount
+
+
+def shown(service: Service, people=(), priced=as_it_is, **settings) -> dict:
+    return shown_terms(service, list(people), ServiceSettings(**settings), priced)
 
 
 def told(terms: dict) -> tuple:
@@ -60,6 +64,12 @@ def test_with_no_preference_a_price_everybody_shares_is_the_one_told():
     assert told(shown(Service(**CARD, pricing_type="hourly"), people)) == (8000, "hourly", 90)
 
 
+def test_every_shown_price_is_what_the_customer_pays_for_it():
+    terms = shown(Service(**CARD), [person(), person(price=8000)], priced=lambda amount, category: amount + 1000)
+    assert told(terms) == (7500, "from", 60)
+    assert [who["price"] for who in terms["professionals"]] == [7500, 9000]
+
+
 def test_a_business_that_hides_its_prices_or_lengths_hides_each_professionals_too():
     terms = shown(Service(**CARD), [person(price=8000, minutes=90)], show_prices=False, show_duration=False)
     assert told(terms) == told(terms["professionals"][0]) == (None, None, None)
@@ -68,14 +78,14 @@ def test_a_business_that_hides_its_prices_or_lengths_hides_each_professionals_to
 @HUB_DB
 def test_a_booked_service_is_told_at_its_booked_price():
     line = AppointmentService(name="Cut", price=8000, service=Service(**CARD))
-    assert booked_line(line, show_prices=True) == {"name": "Cut", "price": 8000, "pricing_type": "fixed"}
-    assert booked_line(line, show_prices=False) == {"name": "Cut", "price": None, "pricing_type": None}
+    assert booked_line(line, show_prices=True, priced=as_it_is) == {"name": "Cut", "price": 8000, "pricing_type": "fixed"}
+    assert booked_line(line, show_prices=False, priced=as_it_is) == {"name": "Cut", "price": None, "pricing_type": None}
 
 
 @HUB_DB
 def test_a_service_made_free_after_the_booking_still_tells_what_the_booking_is_charged():
     line = AppointmentService(name="Cut", price=8000, service=Service(**CARD, pricing_type="free"))
-    assert booked_line(line, show_prices=True) == {"name": "Cut", "price": 8000, "pricing_type": "fixed"}
+    assert booked_line(line, show_prices=True, priced=as_it_is) == {"name": "Cut", "price": 8000, "pricing_type": "fixed"}
 
 
 def test_the_price_is_money_and_its_pricing_one_of_the_services():

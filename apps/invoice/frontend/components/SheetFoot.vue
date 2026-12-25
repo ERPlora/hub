@@ -21,8 +21,8 @@ const emit = defineEmits<{ press: [] }>();
 </script>
 
 <template>
-  <ion-footer class="ion-no-border sheet-foot">
-    <div class="sheet-foot__total">
+  <ion-footer class="ion-no-border invoice-sheet-foot">
+    <div class="invoice-sheet-foot__total">
       <span>{{ $t('invoice.sheet.totals.total') }}</span>
       <strong :data-testid="`${testid}-foot-total`">{{ total }}</strong>
     </div>

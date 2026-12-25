@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { lineAmount, lineKilos, netPrice, readKilos, totals, type DraftLine } from './totals';
 
-const beer = (more: Partial<DraftLine> = {}): DraftLine => ({ boxes: 10, price: 1596, taxRate: '21.00', discount: '0', weighed: false, boxWeight: null, kilos: null, ...more });
-const loin = (more: Partial<DraftLine> = {}): DraftLine => ({ boxes: 2, price: 810, taxRate: '10.00', discount: '0', weighed: true, boxWeight: '5.000', kilos: null, ...more });
+const beer = (more: Partial<DraftLine> = {}): DraftLine => ({ boxes: 10, price: 1596, priceQuantity: '1.000', taxRate: '21.00', discount: '0', weighed: false, boxWeight: null, kilos: null, ...more });
+const loin = (more: Partial<DraftLine> = {}): DraftLine => ({ boxes: 2, price: 810, priceQuantity: '1.000', taxRate: '10.00', discount: '0', weighed: true, boxWeight: '5.000', kilos: null, ...more });
 
 describe('what an order adds up to (as the server and the invoice close it)', () => {
   it('takes the discount off the price, rounded half up', () => {
@@ -15,6 +15,13 @@ describe('what an order adds up to (as the server and the invoice close it)', ()
     expect(lineKilos(loin({ kilos: '10.35' }))).toBe(10.35);
     expect(lineKilos(loin({ boxWeight: null }))).toBe(2);
     expect([lineAmount(beer()), lineAmount(beer({ discount: '5' })), lineAmount(loin({ kilos: '10.35' }))]).toEqual([15960, 15160, 8384]);
+  });
+
+  it('multiplies a price for more than one box once by the share of it the line takes, to the thousandth', () => {
+    const screws = beer({ boxes: 250, price: 350, priceQuantity: '100.000' });
+    const clips = beer({ boxes: 500, price: 3, priceQuantity: '100.000' });
+    const egg = beer({ boxes: 1, price: 1234, priceQuantity: '12.000', taxRate: '10.00' });
+    expect([lineAmount(screws), lineAmount(clips), lineAmount(egg), lineAmount(beer({ boxes: 250, price: 350, priceQuantity: '100.000', discount: '10' }))]).toEqual([875, 15, 102, 788]);
   });
 
   it('closes the VAT once per rate, the highest first', () => {

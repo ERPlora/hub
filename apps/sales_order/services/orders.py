@@ -15,7 +15,7 @@ from live.outbox import record_event
 
 from apps.sales_order import events
 from apps.sales_order.models import OrderCounter, SalesOrder, SalesOrderLine
-from apps.sales_order.prices import Priced, Pricer, weighed
+from apps.sales_order.prices import Priced, Pricer, Unpriced, weighed
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import LineIn, OrderIn, OrderOut, OrderPatchIn, OrderRefIn
 from apps.sales_order.totals import line_amount, totals
@@ -84,17 +84,26 @@ def _discount(line: LineIn, priced: Priced) -> tuple[Decimal, str]:
     return priced.discount, priced.rule or ""
 
 
+def _priced(pricer: Pricer, index: int, product, boxes: int) -> Priced:
+    """The price of ``boxes`` of ``product``, or its line refused: without a tax rule for its category, saying which;
+    otherwise, as no longer sold."""
+    priced = pricer.price(product, boxes)
+    if isinstance(priced, Unpriced):
+        raise Conflict(priced.reason, code="sales_order.no_tax_rule", fields={f"lines.{index}.product_id": priced.reason})
+    if priced is None:
+        raise _gone(index, product.name)
+    return priced
+
+
 def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -> list[SalesOrderLine]:
     """The lines as they will be kept, each priced for the customer today for its boxes, with the discount typed in it or,
-    without one, its Price lists rule's; a product no longer sold, or that cannot be priced or taxed, refuses the whole
-    order by its line."""
+    without one, its Price lists rule's; a product no longer sold, or that cannot be priced or taxed (without its tax rule,
+    saying which), refuses the whole order by its line."""
     pricer = Pricer(ctx, customer_id)
     built = []
     for index, line in enumerate(lines):
         product = _product(ctx, index, line)
-        priced = pricer.price(product, line.boxes)
-        if priced is None:
-            raise _gone(index, product.name)
+        priced = _priced(pricer, index, product, line.boxes)
         sold_by_weight = weighed(product)
         discount, rule = _discount(line, priced)
         built.append(
@@ -108,6 +117,7 @@ def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -
                 weighed=sold_by_weight,
                 box_weight=product.box_weight if sold_by_weight else None,
                 unit_price=priced.price,
+                price_quantity=priced.per,
                 discount=discount,
                 rule=rule,
                 tax_category_key=priced.tax_category_key,

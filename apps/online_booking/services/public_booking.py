@@ -186,7 +186,7 @@ def _new_link(booking: Booking) -> str:
     return token
 
 
-def _answer(own: Settings, appointment: Appointment, token: str) -> dict:
+def _answer(ctx: OperationContext, own: Settings, appointment: Appointment, token: str) -> dict:
     default = DEFAULT_PENDING if appointment.status == S.PENDING else DEFAULT_CONFIRMED
     zone = business_zone()
     return {
@@ -195,7 +195,7 @@ def _answer(own: Settings, appointment: Appointment, token: str) -> dict:
         "start": appointment.start.astimezone(zone),
         "end": appointment.end.astimezone(zone),
         "timezone": getattr(zone, "key", str(zone)),
-        "services": booked_services(appointment),
+        "services": booked_services(ctx, appointment),
         "service_names": ", ".join(line.name for line in appointment.lines.all()),
         "staff_name": appointment.staff_name,
         "message": own.confirmation_message or str(default),
@@ -231,7 +231,7 @@ def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
     own = page_settings(lock=True)
     if (already := _booked_before(data)) is not None:
         appointment = Appointment.objects.prefetch_related("lines").get(pk=already.appointment_id)
-        return _answer(own, appointment, _new_link(already))
+        return _answer(ctx, own, appointment, _new_link(already))
     acting = delegated(ctx)
     services = services_to_book(data.service_ids)
     member = chosen_member(own, data.staff_id, services)
@@ -260,4 +260,4 @@ def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
             "start": appointment.start.isoformat(),
         },
     )
-    return _answer(own, appointment, token)
+    return _answer(ctx, own, appointment, token)

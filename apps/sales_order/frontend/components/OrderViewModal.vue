@@ -8,7 +8,7 @@ import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { pricePer, perUnitPrice, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { statusTone } from '../lib/status';
 import type { LineOut, OrderOut } from '../operations';
 import OrderBreakdown from './OrderBreakdown.vue';
@@ -61,6 +61,12 @@ const meta = computed(() => {
   if (order.note) rows.push([t('sales_order.view.note'), order.note]);
   return rows;
 });
+
+/** What the price of a line not sold by weight is for, when that is not one box: «3,50 € / 100 ud»; nothing for one box. */
+function pricedFor(line: LineOut): string {
+  const per = { price_quantity: line.price_quantity, pricing_unit: line.unit };
+  return pricePer(per, locale.value) ? perUnitPrice(price(line.unit_price), per, locale.value) : '';
+}
 
 function weight(line: LineOut): string {
   const kilos = line.kilos ?? String(line.boxes * Number(line.box_weight ?? 1));
@@ -136,6 +142,10 @@ const figures = computed(() => {
                 v-if="line.weighed"
                 class="order-view__weight"
               >{{ weight(line) }}</span>
+              <span
+                v-else-if="pricedFor(line)"
+                class="order-view__weight"
+              >{{ pricedFor(line) }}</span>
             </th>
             <td>{{ line.boxes }}</td>
             <td>{{ line.weighed && !line.kilos ? '≈ ' : '' }}{{ price(line.amount) }}</td>

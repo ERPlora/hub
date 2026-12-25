@@ -114,6 +114,11 @@ class SaleComboOut(Schema):
     kitchen_name: str
     price: int = Field(json_schema_extra={"money": True})
     supply_kind: SupplyKind
+    tax_category_key: str | None = Field(
+        description="The tax category its single line is billed at, a menu eaten in; empty when it is split among its "
+        "dishes, each at its own.",
+        json_schema_extra=ITS_TAX_CATEGORY,
+    )
     sort_order: int
     image: str = Field(
         description="Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, "

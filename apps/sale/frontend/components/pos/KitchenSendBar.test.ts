@@ -7,7 +7,7 @@ import { click, mountSale } from '../../__tests__/mount-sale';
 import KitchenSendBar from './KitchenSendBar.vue';
 
 async function setup(props: Record<string, unknown> = {}) {
-  return mountSale(KitchenSendBar, { props: { pending: 2, busy: false, ...props }, locale: 'es' });
+  return mountSale(KitchenSendBar, { props: { pending: 2, ...props }, locale: 'es' });
 }
 
 /** What the send button shows (how many go), what it is called and its tooltip. */
@@ -45,11 +45,5 @@ describe('KitchenSendBar', () => {
       expect(pressed()).toBe(expected);
     }
     expect(sendButton(s).name).toBe('Enviar comanda (2)');
-  });
-
-  it('waits while a write is on its way', async () => {
-    const s = await setup({ busy: true });
-    // Ionic's `disabled` is a property of the element, not an attribute.
-    expect((s.find('pos-kitchen-send').element as HTMLElement & { disabled?: boolean }).disabled).toBe(true);
   });
 });

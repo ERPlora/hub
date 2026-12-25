@@ -13,6 +13,7 @@ from apps.online_booking.schemas.public import PublicBookingOut, TokenIn
 from apps.online_booking.service_price import booked_line
 from apps.service.queries.settings import current_settings as service_settings
 from base.business import business_zone, zone_name
+from base.consumer_prices import consumer_prices
 
 from .bookings import BOOKING_NOT_FOUND, S
 from .settings import current_settings
@@ -46,10 +47,11 @@ def cancel_until(appointment: Appointment) -> dt.datetime | None:
     ).astimezone(business_zone())
 
 
-def booked_services(appointment: Appointment) -> list[dict]:
-    """Its services as the customer is told them, each at the price it was booked at."""
-    show_prices = service_settings().show_prices
-    return [booked_line(line, show_prices) for line in appointment.lines.select_related("service")]
+def booked_services(ctx: OperationContext, appointment: Appointment) -> list[dict]:
+    """Its services as the customer is told them, each at the price it was booked at, as she pays it."""
+    show_prices, priced = service_settings().show_prices, consumer_prices(ctx)
+    lines = appointment.lines.select_related("service__tax_category")
+    return [booked_line(line, show_prices, priced) for line in lines]
 
 
 def public_booking_out(ctx: OperationContext, appointment: Appointment) -> dict:
@@ -61,7 +63,7 @@ def public_booking_out(ctx: OperationContext, appointment: Appointment) -> dict:
         "start": appointment.start.astimezone(zone),
         "end": appointment.end.astimezone(zone),
         "timezone": zone_name(),
-        "services": booked_services(appointment),
+        "services": booked_services(ctx, appointment),
         "service_names": ", ".join(line.name for line in appointment.lines.all()),
         "staff_name": appointment.staff_name,
         "can_cancel": until is not None and now() <= until,

@@ -1,12 +1,15 @@
 // What an order adds up to, as the server and the invoice close it (apps/sales_order/totals.py): a line is its
-// quantity (boxes, or the kilos of one sold by weight: the real ones, or its boxes by the weight of a box) by its price
-// after the discount, rounded half up to the cent; the VAT is closed once per rate on that rate's base. Integer
-// arithmetic in thousandths of a kilo and hundredths of a percent, never floats.
+// quantity (boxes, or the kilos of one sold by weight: the real ones, or its boxes by the weight of a box), over the
+// boxes its price is for (2,5 of a price for a hundred screws) to the thousandth, by its price after the discount,
+// rounded half up to the cent once; the VAT is closed once per rate on that rate's base. Integer arithmetic in
+// thousandths and hundredths of a percent, never floats.
 
 export interface DraftLine {
   boxes: number;
-  /** Cents without VAT: per box, or per kilo of a line sold by weight, before the discount. */
+  /** Cents without VAT: per `priceQuantity` boxes, or per kilo of a line sold by weight, before the discount. */
   price: number;
+  /** The boxes the price is for, as the API writes it: «100.000» of a price for a hundred screws; «1.000» for most. */
+  priceQuantity: string;
   taxRate: string;
   /** Percent as the API writes it («5.5»). */
   discount: string;
@@ -61,8 +64,13 @@ export function lineKilos(line: DraftLine): number {
   return thousandths(line) / 1000;
 }
 
+/** The thousandths of the price's quantity the line counts, rounded half up as its invoice counts them. */
+function pricedThousandths(line: DraftLine): number {
+  return halfUp(thousandths(line) * 1000, scaled(line.priceQuantity, 3));
+}
+
 export function lineAmount(line: DraftLine): number {
-  return halfUp(thousandths(line) * netPrice(line.price, line.discount), 1000);
+  return halfUp(pricedThousandths(line) * netPrice(line.price, line.discount), 1000);
 }
 
 export function totals(lines: DraftLine[]): Totals {

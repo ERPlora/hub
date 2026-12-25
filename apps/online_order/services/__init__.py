@@ -2,7 +2,8 @@
 
 The order a table's customer sends (``online_order.public.send``) runs through base's public door holding
 ``online_order.public`` alone, and asks the other apps with ``order_caller(ctx)``: the visitor's context able to read
-the table and the menu with its prices (``ORDER_READS``). Every price is the server's. When the table has an open check
+the table and the menu with its prices (``ORDER_READS``). Every price is the server's, and the order's total is what the
+till charges for its lines (``apps.online_order.order_prices``). When the table has an open check
 the order goes straight into it, with no more than writing in that check (``CHECK_WRITES``); when the business accepts
 orders automatically it also opens the check, with no more than seating the table (``SEAT_WRITES``); otherwise it
 waits until somebody of the staff accepts it (the table's check opens with their own permissions) or rejects it.
@@ -25,30 +26,24 @@ from live.outbox import record_event
 
 from apps.online_order import events
 from apps.online_order.delivery_order import delivery_terms
-from apps.online_order.measures import PORTION, Measure, amount, measure_of, units
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
+from apps.online_order.order_prices import charged, priced_lines
 from apps.online_order.pickup import ahead_check, customer_card, pickup_moment
-from apps.online_order.refused_line import on_line
 from apps.online_order.sale_check import into_sale_check
-from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
+from apps.online_order.queries import ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
 from apps.online_order.queries.ordering_ahead import current_settings, refuse_while_delivery_off, refuse_while_pickup_off
 from apps.online_order.schemas import (
     OrderDecidedOut,
     OrderRefIn,
     PublicSendIn,
     PublicSentOut,
-    SendLineIn,
     SettingsIn,
     SettingsOut,
     TableCodeOut,
 )
 from apps.online_order.schemas.public_cancel import PublicCancelIn, PublicCancelledOut
 from apps.online_order.schemas.said import QrTableRefIn
-from apps.sale.queries.order_lines import menu_with_dish_options
-from base.apps_on import active_apps
-from base.catalog_groups import every_row
 from base.operations import call
-from base.printable_text import printable
 from base.throttle import RateLimited, allow, client_key
 
 from . import delivery_zones as delivery_zones
@@ -113,7 +108,6 @@ SEAT_WRITES = CHECK_WRITES | {"table.add_session"}
 TOO_MANY_ORDERS = _("Too many orders in a row. Try again in a few minutes or ask the staff for help.")
 DECIDED = _("This order has already been decided.")
 CLOSED = _("Orders are not being taken right now. Ask the staff.")
-NOT_ON_MENU = _("This is no longer on the menu: take it out of your order and send it again.")
 
 
 def order_caller(ctx: OperationContext) -> OperationContext:
@@ -133,96 +127,6 @@ def _count(ctx: OperationContext, sender: str, action: str = "send") -> None:
         raise RateLimited(str(TOO_MANY_ORDERS))
 
 
-def _not_on_menu(index: int) -> Conflict:
-    message = str(NOT_ON_MENU)
-    return Conflict(message, code="online_order.not_on_menu", fields={f"lines.{index}": message})
-
-
-def _dish(
-    caller: OperationContext, index: int, line: SendLineIn, dishes: dict, known: dict
-) -> tuple[OrderLine, Measure]:
-    """A dish of the menu at its price, its options valued by Modifiers (which checks each group's rules), and how it
-    is measured by Inventory's units ``known``."""
-    dish = dishes.get(line.product_id)
-    if dish is None:
-        raise _not_on_menu(index)
-    picks = []
-    if line.option_ids or "modifier" in active_apps(caller.scope):
-        resolved = call(
-            caller,
-            "modifier.selection.resolve",
-            {"product_id": str(dish.id), "option_ids": [str(option) for option in line.option_ids]},
-            unavailable=_not_on_menu(index),
-        )
-        picks = [
-            {"option_id": str(pick.option_id), "name": pick.name, "price_delta": pick.price_delta}
-            for pick in resolved.picks
-        ]
-    unit_price = dish.price + sum(pick["price_delta"] for pick in picks)
-    measure = measure_of(dish, known)
-    return OrderLine(product_id=dish.id, name=dish.name, unit=measure.unit, unit_price=unit_price, picks=picks), measure
-
-
-def _set_menu(
-    caller: OperationContext, index: int, line: SendLineIn, set_menus: dict, channel: str
-) -> tuple[OrderLine, Measure]:
-    """A set menu on sale, priced by Menus and combos with its supplements (which checks each course's rules) and its
-    dishes' options valued by Modifiers (which checks each group's rules), as Sales prices it when it is accepted."""
-    combo = set_menus.get(line.combo_id)
-    if combo is None:
-        raise _not_on_menu(index)
-    choices = [{"option_id": str(choice.option_id), "quantity": choice.quantity} for choice in line.choices]
-    resolved = call(caller, "combo.combo.resolve", {"id": str(combo.id), "choices": choices, "channel": channel})
-    chosen = {str(choice.option_id): [str(option) for option in choice.option_ids] for choice in line.choices}
-    priced = menu_with_dish_options(caller, resolved.model_dump(mode="json"), chosen, channel=channel)
-    picks = [_menu_dish(dish) for dish in priced["components"]]
-    return OrderLine(combo_id=combo.id, name=combo.name, unit_price=priced["amount"], picks=picks), PORTION
-
-
-def _menu_dish(dish: dict) -> dict:
-    """A dish of a set menu as the order keeps it: its course, how many and its supplement, and its options if any."""
-    pick = {
-        "option_id": dish["option_id"],
-        "name": dish["product_name"],
-        "course": dish["group_name"],
-        "quantity": dish["quantity"],
-        "price_delta": dish["price_delta"],
-    }
-    if dish["options"]:
-        pick["options"] = [{key: option[key] for key in ("option_id", "name", "price_delta")} for option in dish["options"]]
-    return pick
-
-
-def _printable_note(note: str) -> str:
-    """The customer's kitchen note without control characters but the line feed (a tab becomes a space). The note is
-    printed on the kitchen chit, and a printer reads ``ESC``, ``GS`` and the rest as the start of a command: a customer
-    ordering from a table's QR with no session could otherwise type the bytes that open the cash drawer, cut the paper
-    or reset the printer. The printing device strips them too; this is the server's layer, so a note saved here is
-    already clean."""
-    return printable(note).replace("\t", " ")
-
-
-def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> tuple[list[OrderLine], int]:
-    """Each line as the menu prices it today, and what they come to; the first one the menu does not offer, or whose
-    quantity it does not sell, refuses the order."""
-    dishes, known, set_menus = {}, {}, {}
-    if any(line.product_id for line in lines):
-        shown = every_row(caller, "inventory.product.list_for_sale", show_on_website=True)
-        dishes, known = {row.id: row for row in shown}, units(caller)
-    if any(line.combo_id for line in lines) and "combo" in active_apps(caller.scope):
-        set_menus = {row.id: row for row in every_row(caller, "combo.combo.for_sale", page_size=COMBO_PAGE)}
-    priced, total = [], 0
-    for index, line in enumerate(lines):
-        with on_line(index):
-            own, measure = (
-                _dish(caller, index, line, dishes, known)
-                if line.product_id
-                else _set_menu(caller, index, line, set_menus, channel)
-            )
-        total += amount(index, line.quantity, own.unit_price, measure)
-        own.position, own.quantity, own.notes = index, line.quantity, _printable_note(line.notes)
-        priced.append(own)
-    return priced, total
 
 
 @operation(
@@ -243,8 +147,8 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     if not ordering_open(caller):
         raise Conflict(str(CLOSED), code="online_order.closed")
     _count(ctx, str(table.id))
-    lines, dishes = _priced(caller, data.lines, Order.Channel.DINE_IN)
-    order = _saved(caller, lines, dishes, table_id=table.id)
+    lines, amounts = priced_lines(caller, data.lines, Order.Channel.DINE_IN)
+    order = _saved(caller, lines, charged(caller, lines, amounts).total, table_id=table.id)
     open_checks = [check.order_id for check in table.checks if check.order_id]
     if open_checks or current_settings().auto_accept:
         # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
@@ -268,17 +172,19 @@ def _send_ahead(caller: OperationContext, data: PublicSendIn) -> dict:
         refuse_while_pickup_off()
     pickup_at = pickup_moment(caller, details.time, block)
     _count(caller, f"pickup:{client_key(caller.request) if caller.request else ''}")
-    lines, dishes = _priced(caller, data.lines, channel)
+    lines, amounts = priced_lines(caller, data.lines, channel)
+    dishes = charged(caller, lines, amounts).total
     where = delivery_terms(caller, data.delivery, dishes) if data.delivery else {}
+    total = charged(caller, lines, amounts, where["delivery_fee"]).total if where.get("delivery_fee") else dishes
     customer_id = customer_card(caller, details.name, details.phone, block)
-    order = _saved(caller, lines, dishes, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where)
+    order = _saved(caller, lines, total, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where)
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
-def _saved(caller: OperationContext, lines: list[OrderLine], dishes: int, **fields) -> Order:
-    """The order with ``lines``, which come to ``dishes``, and ``fields``, pending, and its event; its total adds a
-    delivery charge."""
-    order = Order.objects.create(total=dishes + fields.get("delivery_fee", 0), **fields)
+def _saved(caller: OperationContext, lines: list[OrderLine], total: int, **fields) -> Order:
+    """The order with ``lines``, which come to ``total`` as the till charges them, and ``fields``, pending, and its
+    event."""
+    order = Order.objects.create(total=total, **fields)
     for line in lines:
         line.order = order
     OrderLine.objects.bulk_create(lines)

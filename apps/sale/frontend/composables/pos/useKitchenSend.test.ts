@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { flush } from '../../__tests__/mount-sale';
 import { CHECK, freshEachTest, setup } from '../../__tests__/till';
-import { line, order, product, refused } from '../../components/pos/__tests__/fixtures';
+import { deferred, line, order, product, refused } from '../../components/pos/__tests__/fixtures';
 
 freshEachTest();
 
@@ -44,5 +45,21 @@ describe('useTill: sending the round to the kitchen (SALE-F20, KITCHEN-F18)', ()
       message: 'There is nothing new to send to the kitchen.',
       code: 'sale.nothing_to_fire',
     });
+  });
+
+  it('a send tapped while a weight is being saved goes once the weight is saved, with it (hub#4522)', async () => {
+    const s = await setup();
+    s.reply(CHECK);
+    await s.till().addProduct(product({ id: 'p1' }), null);
+    const weight = deferred();
+    s.net.onApi((call) => (call.url.startsWith('/api/sale/orders/update_line') ? weight.promise : Response.json(call.url.startsWith('/api/kitchen/tickets/send') ? TICKET : SENT)));
+    const saving = s.till().setQuantity(line({ id: 'l1' }), '0.532');
+    const sending = s.till().sendToKitchen(false);
+    await flush();
+    expect(s.sent().map((c) => c.path).slice(-1)).toEqual(['/api/sale/orders/update_line']);
+    weight.resolve(Response.json(order({ id: 'o1', version: 2, lines: [line({ id: 'l1', quantity: '0.532' })] })));
+    await saving;
+    expect(await sending).toEqual({ ok: true, round: 1, printed: true });
+    expect(s.sent().map((c) => c.path).slice(-3)).toEqual(['/api/sale/orders/update_line', '/api/kitchen/tickets/send', '/api/sale/orders/detail']);
   });
 });

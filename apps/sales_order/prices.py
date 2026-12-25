@@ -2,7 +2,9 @@
 list, else the catalog's) for the boxes ordered, so a volume price applies from the quantity it starts at, with the VAT
 Taxes says for the product's category taken out when that price carries it. A product sold by weight (a unit of weight
 and a price by weight, INVENTORY-F26) is priced per kilo, its boxes counted by their weight; any other, per box, which
-is one of its unit. The discount rule of Price lists that applies to those boxes («buy 2, get 1», 10 % from 5) is the
+is one of its unit, or per the boxes its price is set for (3,50 € a hundred screws), so the line multiplies that price
+once and never one box's rounded to the cent. One whose tax category has no rule here yet cannot be priced: it is said
+so, with the rule it misses, as Invoicing's catalog says it. The discount rule of Price lists that applies to those boxes («buy 2, get 1», 10 % from 5) is the
 line's discount, as the part of the line it takes off. Both apps are asked by their operations, with the permissions of
 whoever asks."""
 
@@ -10,6 +12,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import OperationError
 
@@ -17,12 +20,18 @@ from apps.sales_order.totals import KILO_IN, half_up
 from base.operations import call, prices_carry_tax
 
 HUNDREDTH = Decimal("0.01")
+#: What Taxes answers when no rule applies to a category.
+NO_RATE = "tax.no_rate"
+NO_TAX_RULE = _(
+    "“%(name)s” cannot be ordered yet: no tax rule applies to its tax category “%(category)s” here. "
+    "Create its rule in Taxes › Rules."
+)
 
 
 @dataclass(frozen=True)
 class Priced:
     product_id: UUID
-    #: Without VAT, in cents: per box, or per kilo of a product sold by weight.
+    #: Without VAT, in cents: per ``per`` boxes, or per kilo of a product sold by weight.
     price: int
     tax_rate: Decimal
     tax_category_key: str
@@ -32,11 +41,29 @@ class Priced:
     discount: Decimal = Decimal(0)
     #: That rule's name; none without one.
     rule: str | None = None
+    #: The boxes ``price`` is for: those its price is set for (a hundred screws); one box, or a kilo, for most.
+    per: Decimal = Decimal(1)
+
+
+@dataclass(frozen=True)
+class Unpriced:
+    """A product on sale that cannot be priced here yet: no tax rule applies to its tax category."""
+
+    product_id: UUID
+    tax_category_key: str
+    #: The rule it misses, in a sentence for the person ordering.
+    reason: str
 
 
 def weighed(product) -> bool:
     """Whether ``product`` (a row of Inventory) is sold by weight: measured and priced by a unit of weight."""
     return product.unit in KILO_IN and product.pricing_unit in KILO_IN
+
+
+def priced_as_set(product) -> bool:
+    """Whether ``product`` keeps its price as it is set, for the quantity of its own unit it is set for: one that is not
+    sold by weight and is priced in its own unit."""
+    return not weighed(product) and product.pricing_unit == product.unit
 
 
 def rule_discount(answer) -> Decimal:
@@ -69,11 +96,12 @@ class Pricer:
     def priced(self, products) -> list[Priced]:
         """Each product of ``products`` with its price, in their order; one that cannot be priced or taxed is left out,
         as it could not be invoiced either."""
-        return [found for product in products if (found := self.price(product)) is not None]
+        return [found for product in products if isinstance(found := self.price(product), Priced)]
 
-    def price(self, product, boxes: int | None = None) -> Priced | None:
+    def price(self, product, boxes: int | None = None) -> Priced | Unpriced | None:
         """The price of a box (or a kilo) of ``product`` when ``boxes`` of it are ordered; without them, the price of
-        one, as the catalog shows it."""
+        one, as the catalog shows it. Without a tax rule for its category, the rule it misses; none when it cannot be
+        priced otherwise."""
         # Inventory's own flag: no tax category, or one Taxes deactivated, is not sold, as at the till.
         if product.needs_tax_setup or not product.tax_category_key:
             return None
@@ -85,8 +113,8 @@ class Pricer:
                 "tax.rate.calculate",
                 {"amount": amount, "tax_category_key": product.tax_category_key, "tax_included": carries},
             )
-        except OperationError:
-            return None
+        except OperationError as refused:
+            return self.unpriced(product) if refused.code == NO_RATE else None
         discount = rule_discount(line)
         return Priced(
             product_id=product.id,
@@ -96,23 +124,35 @@ class Pricer:
             price_list=resolved.price_list_name,
             discount=discount,
             rule=line.rule_name if discount else None,
+            per=product.price_quantity if priced_as_set(product) else Decimal(1),
         )
 
     def resolved(self, product, boxes: int | None):
-        """Price lists' answer the price of ``boxes`` of ``product`` comes from, what one box (or kilo) comes to at that
-        price and its answer for all those boxes, whose discount rule is the line's. The amount is the one Price lists
-        gives for one, unless the boxes reach another price (a volume price), whose amount for all of them is shared out
-        among them."""
+        """Price lists' answer the price of ``boxes`` of ``product`` comes from, what the boxes its price is for (or a
+        kilo) come to at that price and its answer for all those boxes, whose discount rule is the line's. A price kept
+        as it is set is the one Price lists answers for those boxes; by weight, the amount Price lists gives for a kilo,
+        unless the boxes reach another price (a volume price), whose amount for all of them is shared out among them."""
         one = priced_quantity(product)
-        single = self.resolve(product, one)
         # Never less than what the price is for: a box of half a kilo is priced as a kilo, as its price list says.
         quantity = one if boxes is None else max(one, ordered_quantity(product, boxes))
+        if priced_as_set(product):
+            answer = self.resolve(product, quantity)
+            return answer, answer.unit_price, answer
+        single = self.resolve(product, one)
         if quantity == one:
             return single, single.line_amount, single
         reached = self.resolve(product, quantity)
         if (reached.unit_price, reached.price_list_id) == (single.unit_price, single.price_list_id):
             return single, single.line_amount, reached
         return reached, half_up(reached.line_amount * one / quantity), reached
+
+    def unpriced(self, product) -> Unpriced:
+        try:
+            category = call(self.ctx, "tax.category.get", {"key": product.tax_category_key}).label
+        except OperationError:
+            category = product.tax_category_key
+        reason = str(NO_TAX_RULE) % {"name": product.name, "category": category}
+        return Unpriced(product_id=product.id, tax_category_key=product.tax_category_key, reason=reason)
 
     def resolve(self, product, quantity: Decimal):
         return call(

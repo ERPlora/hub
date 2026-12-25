@@ -104,19 +104,19 @@ Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Tip pooling**
 also **My tips**; whoever cannot manage sees only **My tips**.
 
 ### Tips
-<!-- from WORKBOOK.md sha256:38c860d30a65 -->
+<!-- from WORKBOOK.md sha256:04ba55f04713 -->
 The list of the tips recorded, from the newest to the oldest, with their sale, who they go to, the payment method, the
 amount and their status. Choose the period, search by sale or person, filter, and sort by date, person, amount
 or status. With **+** you record one that was not
-set when charging or one of the pool with no ticket; on each row you adjust it or void it, with its reason, while its
-day is not distributed.
+set when charging or one of the pool with no ticket; on each row you adjust it or void it, with its reason, as long as
+it has not gone into an approved distribution.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c30e86c159bf -->
+<!-- from WORKBOOK.md sha256:75ace0c10b1a -->
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
 Status) with the search "Search sale or person…", filters (person, payment method, status), 50 per page; on a
-phone the date and the amount show, and the rest shows when the row opens. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
-distributed). Empty: "There are no tips yet."; loading: "Loading tips…". The period goes in the address, like the search
+phone the date and the amount show, and the rest shows when the row opens. **+** "Record tip" and, per row, "Adjust" and "Void" (only on an active tip that
+has not gone into an approved distribution, TIP-F11). Empty: "There are no tips yet."; loading: "Loading tips…". The period goes in the address, like the search
 and the filters: on reloading, going back or opening the link it stays the same.
 
 ### Tip pooling
@@ -265,7 +265,7 @@ the screen shows locked with "You do not have permission to change these setting
 Involved: SALE-F37
 
 ### TIP-F02 Suggest the tip when charging
-<!-- from WORKBOOK.md sha256:86851459d70c -->
+<!-- from WORKBOOK.md sha256:bdf2841f6f74 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -273,8 +273,9 @@ Screen: Charge
 Steps:
 1. With tips turned on, press "Charge · <total>": the **Charge** sheet shows the "Tip" row with the
    suggestions of the chosen payment method and their amount below. The row comes with the sheet: the payment
-   methods and the keypad wait for the suggestions and do not move when they come. Without "Ask for a tip when
-   charging", the sheet never shows it.
+   methods and the keypad wait for the suggestions and do not move when they come. On a phone and on a tablet
+   upright, the suggestions go in a single line that slides sideways, so that on a low phone the cash keypad fits
+   whole above "Charge". Without "Ask for a tip when charging", the sheet never shows it.
 2. Below the suggestions, "For <name>" says who the tip goes to: whoever serves the check (SALE-F16) or, with
    "Served by me", whoever holds the session. If that person has no record in Staff, it says "Unassigned". To give it
    to someone else, change who serves before charging.
@@ -295,7 +296,8 @@ and the tip is not saved (the network drops), the sheet says "The sale is charge
 saved." with "Retry" and "Close", and behind it the check is already empty, as in any charge; the retry does not
 duplicate it, and it can also be recorded afterwards (TIP-F03, TIP-F04).
 When whoever serves has no record in Staff, the tip is saved as "Unassigned" and goes into the distribution or is
-assigned when it is adjusted (TIP-F06).
+assigned when it is adjusted (TIP-F06). With the day's distribution already approved, the tip is saved all the same, apart
+from what is fixed (TIP-F11).
 Involved: SALE-F39, SALE-F16, CASH_REGISTER-F18
 
 ### TIP-F03 Record a card tip
@@ -359,13 +361,14 @@ manages the tips records one to the pool.".
 Involved: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Adjust or void a tip
-<!-- from WORKBOOK.md sha256:5987e0784124 -->
+<!-- from WORKBOOK.md sha256:fa74397ed0fc -->
 Status: done
 Vertical: common
 Actor: manager, assistant
 Screen: Tips
 Steps:
-1. In the tip's row, press "Adjust": change the amount or the person and write the "Reason".
+1. In the tip's row, press "Adjust": change the amount or the person and write the "Reason". A tip that already went into
+   the approved distribution of its day offers neither "Adjust" nor "Void" until the day is reopened.
 2. Or press "Void", write the "Reason" and confirm.
 3. Voiding or fully refunding a sale voids its tip by itself: the customer gets back what they paid, tip included.
    The refund window of **Sales** says so before confirming and adds it to what goes back: "€1.50 of the sale +
@@ -469,7 +472,7 @@ clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
-<!-- from WORKBOOK.md sha256:a03d803f4e23 -->
+<!-- from WORKBOOK.md sha256:47ed7e0da4cf -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -489,9 +492,12 @@ they are recorded on, from 00:00 to 24:00 in the business's time. The Report, th
 tip on the day it is recorded. The sales of a tip-out to another role go with the same working day (TIP-F09).
 Out: each person's share, fixed (announces: `tip.pool.settled`, `tip.pool.reopened`): their tips, what they declared,
 what they put in, what they receive and what they are left with; changing the rules later does not touch it, and it goes
-into the pending payouts (TIP-F12). While the day is approved, its tips are not recorded, adjusted or voided, nor is
-anything declared in its working days: "That day is already distributed: reopen it to add tips." and "That day is
-already distributed: reopen it to change its tips.". Voiding or fully refunding a sale of that day still voids its tip,
+into the pending payouts (TIP-F12). While the day is approved, the tips that went into its distribution are not
+adjusted or voided, nothing goes to the pool and nothing is declared in its working days: "That day is already distributed:
+reopen it to add tips." and "That day is already distributed: reopen it to change its tips."; if it can no longer be
+reopened, "That day already has tips paid out.". The tip of a sale is recorded, because the customer has already paid it:
+it stays out of what is fixed, pending to pay to whoever served (TIP-F12), and is adjusted or voided like any other; when
+the day is reopened, it goes into its distribution. Voiding or fully refunding a sale of that day still voids its tip,
 because the customer gets back what they paid; what is fixed does not change until the day is reopened.
 If it fails: without rules, "No distribution: each tip belongs to whoever served." (there is nothing to approve: in the
 Report each person is paid their own tips); a day with no tips, "That day has no tips."; a day already approved, "That
@@ -499,12 +505,13 @@ day is already distributed."; with a working day of that day open or pending rev
 not closed or are pending review: correct them in Time clock before approving."; with Time clock off, "Time clock is not
 on: the distribution comes from the clocked working days."; approving a day up to which tips were already paid without
 distribution rules (they belonged to whoever served), "That day already has tips paid out."; reopening a day not
-approved, "That day is not distributed."; reopening a day where someone of its distribution has already been paid, "That
+approved, "That day is not distributed."; reopening a day where someone of its distribution has already been paid, or a tip
+recorded after approving it has, "That
 day already has tips paid out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:01cfe58825e3 -->
+<!-- from WORKBOOK.md sha256:67df155e2dd4 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -515,7 +522,8 @@ Steps:
    the amount (by default, all that is pending), and press "Pay": "Tips paid out." shows and the line goes down by
    itself.
 In: that person's pending amount: what they are left with on each approved day minus what they declared that day (they
-already hold that cash) and their own tips of the days not approved on which those tips were theirs (without
+already hold that cash), their tips recorded once the day was approved (TIP-F11) and those of the days not approved on
+which those tips were theirs (without
 distribution rules, or up to the last payout made without rules); minus what was already paid.
 Out: the payout (announces: `tip.payout.paid`). In cash, it leaves the drawer as "Tips paid out" and lowers the
 expected cash (CASH_REGISTER-F18), so that the cash register does not come out unbalanced. What is paid and what is
@@ -578,7 +586,7 @@ in Staff.". Without tips this week, "You have no tips this week yet.". The loadi
 Involved: STAFF-F03, TIP-F12
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:02aa70866ad4 -->
+<!-- from WORKBOOK.md sha256:2240fcf4112d -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text) and the API, with the same
 rules and the same permissions. A tip is named by its sale ("the tip of 20261114-0007") and a person, by their
@@ -589,7 +597,7 @@ assistant's card shows what it finds: "Floor pool" when "floor pool" was said, "
 when "waiter" was said. If what was said fits several or none (a sale that does not exist or is voided, two payment
 methods of the type said, a sale with two tips, a role the business does not have or has retired), no card comes up:
 the assistant hears which ones fit, or that it does not exist, and asks which one. Nor does one come up when
-adjusting or voiding a tip that no longer changes, because it is voided or its day is already distributed: the
+adjusting or voiding a tip that no longer changes, because it is voided or it already went into an approved distribution: the
 assistant says so before the "yes". The "yes" holds only for what the card showed: if the sale gets another tip before
 confirming, nothing is touched.
 

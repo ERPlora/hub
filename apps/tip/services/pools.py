@@ -2,6 +2,7 @@
 answers it, and reopening drops it, unless someone of it was paid since."""
 
 from django.db import IntegrityError
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
@@ -12,9 +13,10 @@ from apps.sale.queries.business import actor
 from apps.staff.models import Member
 from apps.tip import events
 from apps.tip.models import Pool, PoolShare
+from apps.tip.queries.late import late_of
 from apps.tip.queries.payouts import day_paid
 from apps.tip.queries.policy import day_split
-from apps.tip.queries.pools import read_pool
+from apps.tip.queries.pools import ALREADY_PAID, read_pool
 from apps.tip.schemas.pools import PoolDayIn, PoolOut
 
 NO_RULES = _("No distribution: each tip belongs to whoever served.")
@@ -23,8 +25,6 @@ NOT_SETTLED = _("That day is not distributed.")
 SHIFTS_NOT_CLOSED = _(
     "Some working days of that day are not closed or are pending review: correct them in Time clock before approving."
 )
-ALREADY_PAID = _("That day already has tips paid out.")
-
 
 #: What a share of the day's split keeps.
 SHARE_FIELDS = ("member_id", "worked_seconds", "tips", "declared", "gives", "receives", "total")
@@ -58,7 +58,7 @@ def _fixed(day, by: str, split: dict) -> Pool:
         },
         "description": "Approve the tip split of a business day: each person's share, worked out under the rules of now "
         "from the whole team's day, is fixed in cents and becomes pending to pay; while approved, that day's tips and "
-        "declarations do not change. Refused without split rules, for a day with no tips, an already approved one, one "
+        "declarations do not change, and the tip of a sale charged later is owed apart to whoever served it. Refused without split rules, for a day with no tips, an already approved one, one "
         "up to which tips were paid without rules, or with a working day of that day open or waiting for review. Read "
         "tip.policy.preview of that day first.",
         "risk": "high",
@@ -106,7 +106,8 @@ def reopen(ctx: OperationContext, data: PoolDayIn) -> dict:
     if pool is None:
         raise Conflict(str(NOT_SETTLED), code="tip.day_not_settled")
     # The same rows a payout locks, in one order: a payout still running to someone of the day is waited for and seen.
-    list(Member.objects.select_for_update().filter(pk__in=pool.shares.values("member_id")).order_by("pk"))
+    people = Q(pk__in=pool.shares.values("member_id")) | Q(pk__in=late_of(data.day).values("member_id"))
+    list(Member.objects.select_for_update().filter(people).order_by("pk"))
     if day_paid(data.day, pool):
         raise Conflict(str(ALREADY_PAID), code="tip.day_paid")
     pool_id = pool.id
