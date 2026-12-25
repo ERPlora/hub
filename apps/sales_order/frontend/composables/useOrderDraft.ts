@@ -32,12 +32,7 @@ export function nextWeekday(day: string): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** A product with a price and a rate: one whose tax category has no rule has neither and cannot be ordered. */
-type PricedRow = ProductRow & { price: number; tax_rate: string };
-
-const isPriced = (row: ProductRow): row is PricedRow => row.price !== null && row.tax_rate !== null;
-
-function itemOf(row: PricedRow, boxes: number): DraftItem {
+function itemOf(row: ProductRow, boxes: number): DraftItem {
   return {
     productId: row.product_id,
     name: row.name,
@@ -92,7 +87,7 @@ function lineActions({ items, refusedDiscounts }: DraftState) {
     const kept = find(row.product_id);
     if (boxes <= 0) drop(row.product_id);
     else if (kept) kept.boxes = boxes;
-    else if (isPriced(row)) items.value = [...items.value, itemOf(row, boxes)];
+    else items.value = [...items.value, itemOf(row, boxes)];
   }
 
   /** Changes the boxes of a line already in the order; none takes it out. */
@@ -121,12 +116,11 @@ function lineActions({ items, refusedDiscounts }: DraftState) {
     if (kept) kept.kilos = typed === null ? null : readKilos(typed);
   }
 
-  /** An order's boxes at today's prices (`rows`), without its discounts; what is no longer sold, or has no tax
-   *  rule, is left out. */
+  /** An order's boxes at today's prices (`rows`), without its discounts; what is no longer sold is left out. */
   function repeat(lines: { product_id: string; boxes: number }[], rows: ProductRow[]): void {
     for (const line of lines) {
       const row = rows.find((each) => each.product_id === line.product_id);
-      if (!row || !isPriced(row)) continue;
+      if (!row) continue;
       setBoxes(row, line.boxes);
       const kept = find(row.product_id);
       if (kept) kept.discount = '0';
@@ -136,12 +130,12 @@ function lineActions({ items, refusedDiscounts }: DraftState) {
   return { boxesOf: (productId: string) => find(productId)?.boxes ?? 0, setBoxes, setLineBoxes, setDiscount, setKilos, repeat };
 }
 
-/** The lines priced for the customer today from their `rows`, as the catalog prices them; a line they do not bring, or
- *  bring without a price, keeps its own. */
+/** The lines priced for the customer today from their `rows`, as the catalog prices them; a line they do not bring keeps
+ *  its price. */
 function reprice({ items }: DraftState, rows: ProductRow[]): void {
   for (const item of items.value) {
     const row = rows.find((each) => each.product_id === item.productId);
-    if (row && isPriced(row)) Object.assign(item, { price: row.price, taxRate: row.tax_rate, outOfStock: row.out_of_stock });
+    if (row) Object.assign(item, { price: row.price, taxRate: row.tax_rate, outOfStock: row.out_of_stock });
   }
 }
 

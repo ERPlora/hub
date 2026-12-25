@@ -104,27 +104,6 @@ def test_a_product_that_is_not_sold_any_more_is_refused_by_its_line(shop):
     assert "Refresco de cola" in refused.value.message
 
 
-def test_a_product_whose_tax_category_has_no_rule_is_refused_by_its_line_saying_what_is_missing(shop):
-    order = take(shop.arcos, (shop.beer, 1))
-    run("tax.settings.update", {"region_code": "ES-CN"})
-    line = {"product_id": str(shop.beer.id), "boxes": 2}
-    asked = {
-        "sales_order.order.create": {"customer_id": str(shop.arcos.id), "lines": [line]},
-        "sales_order.order.update": {"id": str(order.id), "lines": [line]},
-        "sales_order.order.deliver": {"customer_id": str(shop.arcos.id), "lines": [line], "payment": "cash"},
-    }
-    for name, data in asked.items():
-        with pytest.raises(Conflict) as refused:
-            run(name, data)
-        assert (refused.value.code, list(refused.value.fields)) == ("sales_order.no_tax_rule", ["lines.0.product_id"]), name
-        assert refused.value.message == (
-            "“Cerveza rubia caja 24 × 33 cl” cannot be added yet: no tax rule applies to its tax category “Product — generic” here. "
-            "Create its rule in Taxes › Rules."
-        )
-    [kept] = SalesOrder.objects.all()
-    assert (kept.id, kept.lines.get().boxes) == (order.id, 1)
-
-
 def test_a_change_replaces_the_lines_at_today_s_prices_and_keeps_the_rest(shop):
     order = take(shop.plaza, (shop.beer, 10), note="Por la tarde")
     run("pricing.price_item.update", {"id": str(_price_item(shop)), "price": 1500})

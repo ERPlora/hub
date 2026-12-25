@@ -81,7 +81,7 @@ def test_a_product_sold_by_weight_is_priced_per_kilo_whatever_its_unit_of_weight
     assert [each.price for each in priced] == [810, 2500]
 
 
-def test_a_product_whose_tax_category_has_no_rule_has_no_price_and_says_so():
+def test_a_product_whose_vat_cannot_be_resolved_is_left_out():
     prices_with_tax(False)
     beer = product("Cerveza rubia caja 24 × 33 cl", "CER-01", 1680)
     run("tax.category.create", {"key": "shop.own", "name": "Propia"})
@@ -89,14 +89,7 @@ def test_a_product_whose_tax_category_has_no_rule_has_no_price_and_says_so():
 
     priced = Pricer(ctx_for(), customer("Bar Los Arcos").id).priced([loose, beer])
 
-    assert [(each.product_id, each.price, each.tax_rate) for each in priced] == [
-        (loose.id, None, None),
-        (beer.id, 1680, Decimal("21.00")),
-    ]
-    assert [each.no_tax_rule for each in priced] == [
-        "“Sin tipo” cannot be added yet: no tax rule applies to its tax category “Propia” here. Create its rule in Taxes › Rules.",
-        "",
-    ]
+    assert [each.product_id for each in priced] == [beer.id]
 
 
 def test_a_product_of_a_deactivated_own_category_is_left_out_until_it_is_brought_back():

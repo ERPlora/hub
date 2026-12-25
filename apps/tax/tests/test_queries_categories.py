@@ -11,7 +11,7 @@ from django.utils import timezone, translation
 from live.errors import NotFound
 
 from apps.tax.models import TaxCategory, TaxRule
-from apps.tax.queries.categories import no_tax_rule, tax_category_name
+from apps.tax.queries.categories import tax_category_name
 from apps.tax.schemas.categories import CategoryGetIn
 from base.models import Hub
 from base.tenancy.context import use_hub
@@ -173,15 +173,6 @@ def test_the_name_of_a_tax_category_is_the_one_taxes_shows():
         assert tax_category_name("service.generic") == shown != "service.generic"
     # A key no category has any more (deleted in the Hub admin after the line was added) is all there is to name.
     assert tax_category_name("ghost.category") == "ghost.category"
-
-
-def test_what_no_rule_applies_to_says_which_category_it_is_and_where_its_rule_is_made():
-    assert no_tax_rule("Haircut", "service.generic") == (
-        "“Haircut” cannot be added yet: no tax rule applies to its tax category “Service — generic” here. "
-        "Create its rule in Taxes › Rules."
-    )
-    # A caller that says it of many hands over the names it has read.
-    assert "“Own”" in no_tax_rule("Haircut", "own", {"own": "Own"}.__getitem__)
 
 
 def label(key: str, language: str = "es") -> str:

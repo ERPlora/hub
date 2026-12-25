@@ -2,7 +2,7 @@ import { QuantityStepper } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { useOrderDraft } from '../composables/useOrderDraft';
-import { CANDLE, flush, LOIN, mountSalesOrder, NO_RULE, productRow } from '../__tests__/mount-sales-order';
+import { flush, LOIN, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
 import ProductRows from './ProductRows.vue';
 
 const BEER = productRow({ last_boxes: 10 });
@@ -45,51 +45,6 @@ describe('ProductRows (SALES_ORDER-F02)', () => {
     await flush();
     expect(s.draft.linesIn().map((line) => line.product_id)).toEqual(['p17']);
     expect(s.find('sales-order-product-p1-amount').exists()).toBe(false);
-  });
-
-  it('says in the place of its price that a product is missing its tax rule', async () => {
-    const s = await setup([CANDLE, BEER]);
-    expect(s.said('sales-order-product-p20-no-tax-rule')).toBe('Falta su regla de impuestos');
-    expect(s.row('p20').text()).not.toContain('€');
-    expect(s.find('sales-order-product-p1-no-tax-rule').exists()).toBe(false);
-    const english = await setup([CANDLE], 'en');
-    expect(english.said('sales-order-product-p20-no-tax-rule')).toBe('Tax rule missing');
-  });
-
-  it('does not order a product without its tax rule: it says what is missing until another one is ordered', async () => {
-    const s = await setup([CANDLE, BEER]);
-    expect(s.find('sales-order-product-p20-refused').exists()).toBe(false);
-    s.stepper(0).vm.$emit('change', '1');
-    await flush();
-    expect(s.draft.linesIn()).toEqual([]);
-    expect(s.said('sales-order-product-p20-refused')).toBe(NO_RULE);
-    s.stepper(1).vm.$emit('change', '2');
-    await flush();
-    expect(s.find('sales-order-product-p20-refused').exists()).toBe(false);
-    expect(s.draft.linesIn().map((line) => line.product_id)).toEqual(['p1']);
-  });
-
-  it('puts back what was typed for a product without its tax rule', async () => {
-    const s = await setup([CANDLE]);
-    const field = s.find('sales-order-product-p20-quantity-field').element as HTMLInputElement;
-    field.value = '12';
-    field.dispatchEvent(new Event('change', { bubbles: true }));
-    await flush();
-    expect(field.value).toBe('0');
-    expect(s.find('sales-order-product-p20-refused').exists()).toBe(true);
-  });
-
-  it('takes out the boxes of a product that lost its tax rule once it was in the order', async () => {
-    const s = await setup([CANDLE]);
-    s.draft.setBoxes({ ...CANDLE, price: 500, tax_rate: '21.00', no_tax_rule: '' }, 2);
-    await flush();
-    s.stepper(0).vm.$emit('change', '1');
-    await flush();
-    expect(s.draft.boxesOf('p20')).toBe(1);
-    s.stepper(0).vm.$emit('change', '0');
-    await flush();
-    expect(s.draft.linesIn()).toEqual([]);
-    expect(s.find('sales-order-product-p20-refused').exists()).toBe(false);
   });
 
   it('names its buttons for whoever does not see them', async () => {

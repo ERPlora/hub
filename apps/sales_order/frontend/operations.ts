@@ -153,13 +153,10 @@ export interface ProductRow {
   weighed: boolean;
   /** Kilos of a box, of one sold by weight. */
   box_weight: string | null;
-  /** Without VAT: per box, or per kilo of one sold by weight; null while its tax category has no rule. */
-  price: number | null;
-  /** Null while its tax category has no rule. */
-  tax_rate: string | null;
+  /** Without VAT: per box, or per kilo of one sold by weight. */
+  price: number;
+  tax_rate: string;
   tax_category_key: string;
-  /** Why it cannot be ordered yet, in the reader's language: its tax category has no rule. Empty when it can. */
-  no_tax_rule: string;
   tracks_stock: boolean;
   /** Boxes, or kilos of one sold by weight. */
   stock: string;
