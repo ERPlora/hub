@@ -401,7 +401,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:65594b793080 -->
+<!-- from WORKBOOK.md sha256:22e9ca1551bf -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -415,7 +415,8 @@ Steps:
    to a series, choose **This appointment only** or **This and all following appointments**.
    From the front desk it can be taken to a time already past (to note down what
    already happened). An appointment booked with another length than its services' sum opens with **Use the
-   sum**, which takes it to that sum.
+   sum**, which takes it to that sum. The panel's **Total** and length are the ones saved: those booked while the
+   services stay, even with another professional, and the professional's (or the catalogue's) once they change.
 3. Shortcut: in "By professional" drag it to another time or another professional (on the day, to another column;
    on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
    panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":

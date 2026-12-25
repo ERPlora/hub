@@ -387,7 +387,9 @@ Pasos:
 2. Cambia Día, Hora, «Duración (min)», Servicios o Profesional y pulsa **Guardar cambios**. Si la cita es de una
    serie, elige **Solo esta cita** o **Esta y todas las siguientes**. Desde el
    mostrador se puede llevar a una hora ya pasada (para apuntar lo que ya ocurrió). Una cita reservada con otra
-   duración que la suma de sus servicios abre con **Usar la suma**, que la lleva a esa suma.
+   duración que la suma de sus servicios abre con **Usar la suma**, que la lleva a esa suma. El **Total** y la
+   duración del panel son los que se guardan: los reservados mientras no cambien los servicios, aunque cambie el
+   profesional, y los del profesional (o los del catálogo) en cuanto cambian.
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
    otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
