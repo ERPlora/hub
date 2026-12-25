@@ -180,7 +180,7 @@
         "type": "Type",
         "from": "From",
         "to": "To",
-        "hours": "Hours",
+        "eachDay": "Each day",
         "eachDayFrom": "Each day from",
         "eachDayUntil": "Each day until",
         "status": "Status",

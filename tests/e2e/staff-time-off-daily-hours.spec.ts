@@ -1,6 +1,6 @@
 // Staff → Time Off (STAFF-F17, F18): a time off of several days with hours takes the same hours from each day, and says
 // so wherever it is read — the form as soon as it has more than one day, the list with its days in From and To and the
-// hours apart, and its window —, at the three sizes. One of a single day keeps its hour beside the day.
+// hours under the first, and its window —, at the three sizes. One of a single day keeps its hour beside the day.
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -68,21 +68,31 @@ test('several days with hours say the hours of each day in the form, the list an
     const several = rows.filter({ hasText: '30/12/2027' });
     await expect(several).toContainText('28/12/2027');
     await expect(several).toContainText(HOURS);
-    await expect(several).not.toContainText('28/12/2027 11:00');
+    await expect(several).not.toContainText('30/12/2027 14:00');
     const single = rows.filter({ hasText: '20/12/2027 9:00' });
     await expect(single).toContainText('20/12/2027 13:00');
     await expect(single).not.toContainText('cada día');
     for (const size of SIZES) {
       await page.setViewportSize(size);
-      await expect(several).toBeVisible();
+      await expect(rows).toHaveCount(2);
+      // On a phone the days open under the row.
+      if (size.width >= 820) {
+        await expect(several).toContainText(HOURS);
+        await expect(single).toContainText('20/12/2027 13:00');
+      }
       expect(await horizontalOverflow(page)).toBe(0);
       await capture(page, `staff-time-off-daily-list-${size.label}`);
     }
 
+    await rows.first().getByRole('button', { name: /^Mostrar campos ocultos/ }).click();
+    await expect(shown(page).locator('[data-testid=staff-time-off-daily-hours]')).toHaveText(HOURS);
+    expect(await horizontalOverflow(page)).toBe(0);
+    await capture(page, 'staff-time-off-daily-row-375x667');
+
     // On the phone too, the request opens with its days and, apart, the hours of each.
-    await several.getByText(name).click();
+    await rows.first().getByText(name).click();
     const fields = page.locator('[data-testid=staff-time-off-detail-fields]');
-    await expect(fields.locator('[data-testid=staff-time-off-detail-field]').filter({ hasText: 'Horas' })).toContainText(HOURS);
+    await expect(fields.locator('[data-testid=staff-time-off-detail-field]').filter({ hasText: 'Cada día' })).toContainText('11:00–14:00');
     await expect(fields).toContainText('28/12/2027');
     for (const size of SIZES) {
       await page.setViewportSize(size);

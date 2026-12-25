@@ -92,20 +92,21 @@ describe('TimeOffPage: the live list', () => {
     expect(s.wrapper.findAllComponents(StatusPill).map((p) => p.props('tone'))).toEqual(['warning', 'success', 'danger']);
   });
 
-  it('several days with hours: the days in From and To, and the hours of each day apart', async () => {
+  it('several days with hours: the days in From and To, and the hours of each day on a line of its own', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(page([SEVERAL, ...ROWS]));
-    expect(columnHeaders(s.wrapper)).toEqual(['Miembro', 'Tipo', 'Desde', 'Hasta', 'Horas', 'Estado']);
-    expect(s.cells(0).slice(2, 5)).toEqual(['28/12/2026', '30/12/2026', '11:00–14:00 cada día']);
-    expect(s.cells(1).slice(2, 5)).toEqual(['02/11/2026', '06/11/2026', '—']);
-    expect(s.cells(2).slice(2, 5)).toEqual(['10/11/2026 9:00', '10/11/2026 13:00', '—']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Miembro', 'Tipo', 'Desde', 'Hasta', 'Estado']);
+    expect(s.cells(0).slice(2, 4)).toEqual(['28/12/2026 11:00–14:00 cada día', '30/12/2026']);
+    expect(s.cells(1).slice(2, 4)).toEqual(['02/11/2026', '06/11/2026']);
+    expect(s.cells(2).slice(2, 4)).toEqual(['10/11/2026 9:00', '10/11/2026 13:00']);
+    expect(s.wrapper.findAll('[data-testid="staff-time-off-daily-hours"]').map((line) => line.text())).toEqual(['11:00–14:00 cada día']);
   });
 
   it('on a phone, the hours of each day open under the row', async () => {
     layOutPhone();
     const s = await setup();
     await s.show(page([SEVERAL]));
-    expect(await openRow(s.wrapper, 't4')).toEqual({ Type: 'Personal', From: '12/28/2026', To: '12/30/2026', Hours: '11:00 AM–2:00 PM each day' });
+    expect(await openRow(s.wrapper, 't4')).toEqual({ Type: 'Personal', From: '12/28/2026 11:00 AM–2:00 PM each day', To: '12/30/2026' });
   });
 
   it('an approval elsewhere repaints the row as it comes, without reloading', async () => {

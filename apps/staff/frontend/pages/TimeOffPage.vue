@@ -24,6 +24,7 @@ import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch, type WritableComputedRef } from 'vue';
 
 import AwayToday from '../components/AwayToday.vue';
+import FirstDay from '../components/FirstDay.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TimeOffDetailModal from '../components/TimeOffDetailModal.vue';
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
@@ -114,13 +115,11 @@ const filterFields = computed<DataTableFilterField[]>(() =>
     : [],
 );
 
-/** «11:00–14:00 each day» for a time off of several days with hours; nothing for any other. */
+/** «11:00–14:00 each day» for a time off of several days with hours; `null` for any other. */
 function hoursOfEachDay(row: TimeOffOut): string | null {
   const hours = dailyHours(row, locale.value);
   return hours && t('staff.timeOff.eachDay', { hours });
 }
-/** «Hours» is a column only while a request listed has them apart from its days. */
-const showsHours = computed(() => (result.value?.rows ?? []).some((row) => hoursOfEachDay(row)));
 
 const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
   {
@@ -139,11 +138,8 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     ...byColumn({ type: 'select', options: LEAVE_TYPES.map((value) => ({ value, label: t(`staff.leaveType.${value}`) })) }),
   },
   // Room for a part day's hour («12/10/2026 9:00 AM»).
-  { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', format: (_, row) => dayOfTimeOff(row, 'start', locale.value) },
+  { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', cell: 'first_day', format: (_, row) => dayOfTimeOff(row, 'start', locale.value) },
   { key: 'end_date', label: t('staff.timeOff.columns.to'), sortable: sortable.value, priority: 3, minWidth: '10.25rem', format: (_, row) => dayOfTimeOff(row, 'end', locale.value) },
-  ...(showsHours.value
-    ? [{ key: 'hours', label: t('staff.timeOff.columns.hours'), priority: 2, minWidth: '14rem', format: (_: unknown, row: TimeOffOut) => hoursOfEachDay(row) ?? '—' }]
-    : []),
   {
     key: 'status',
     label: t('staff.timeOff.columns.status'),
@@ -245,15 +241,17 @@ async function cancel(): Promise<void> {
   }
 }
 
-const cancelMessage = computed(() =>
-  cancelling.value
-    ? t('staff.timeOff.cancel.message', {
-        name: cancelling.value.member_name,
-        from: formatDate(cancelling.value.start_date, locale.value),
-        to: [formatDate(cancelling.value.end_date, locale.value), hoursOfEachDay(cancelling.value)].filter(Boolean).join(', '),
-      })
-    : '',
-);
+const cancelMessage = computed(() => {
+  const row = cancelling.value;
+  if (!row) return '';
+  const hours = hoursOfEachDay(row);
+  const last = formatDate(row.end_date, locale.value);
+  return t('staff.timeOff.cancel.message', {
+    name: row.member_name,
+    from: formatDate(row.start_date, locale.value),
+    to: hours ? `${last}, ${hours}` : last,
+  });
+});
 
 // ── A request opened, with its reason and notes ───────────────────────────────────────────────────
 /** «My time off» holds only one's own; «All» opens only for whoever reads everyone's reasons. */
@@ -341,6 +339,12 @@ function add(): void {
             {{ $t('staff.timeOff.view.mine') }}
           </ion-select-option>
         </ion-select>
+      </template>
+      <template #first_day="{ row }">
+        <FirstDay
+          :day="dayOfTimeOff(row, 'start', locale)"
+          :hours="hoursOfEachDay(row)"
+        />
       </template>
       <template #status="{ row }">
         <StatusPill

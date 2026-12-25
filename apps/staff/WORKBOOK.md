@@ -138,7 +138,7 @@ avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y de
 Encima de la tabla, **Ausencias de hoy**: quién falta hoy, con el tipo y, si es solo una parte del día,
 sus horas. Debajo, la tabla con buscador por nombre y columnas **Miembro, Tipo, Desde, Hasta, Estado**, con filtros por
 miembro, tipo, estado y fechas. Una ausencia de un solo día con horas las lleva junto al día («10/11/2026 9:00»); una de
-varios días con horas enseña solo los días en **Desde** y **Hasta**, y en una columna más, **Horas**, las de cada día
+varios días con horas enseña solo los días en **Desde** y **Hasta** y, debajo del primero, las horas que falta cada uno
 («11:00–14:00 cada día»). Al descargar la lista, las horas van en dos columnas, **Cada día desde** y **Cada día hasta**. Acciones de fila: **Aprobar**, **Rechazar** y **Cancelar**, donde
 valen. **+** abre el formulario: **Miembro** (solo para quien gestiona ausencias; el empleado la pide
 para sí), **Tipo** (Vacaciones, Baja por enfermedad, Asuntos propios, Formación u Otros), **Desde,
@@ -150,8 +150,8 @@ motivo, y una ausencia se abre con su motivo y sus notas.
 Una ausencia se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace, también
 en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar enlace**
 (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y deja la
-lista como estaba. La de varios días con horas lleva sus días en **Desde** y **Hasta** y, aparte, **Horas**: «11:00–14:00
-cada día».
+lista como estaba. La de varios días con horas lleva sus días en **Desde** y **Hasta** y, aparte, en **Cada día**,
+sus horas («11:00–14:00»).
 
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,

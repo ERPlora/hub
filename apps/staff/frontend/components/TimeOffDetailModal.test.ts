@@ -98,7 +98,7 @@ describe('TimeOffDetailModal (STAFF-F08, F18)', () => {
     expect(s.fields().slice(2, 6)).toEqual([
       ['Desde', '15/12/2026'],
       ['Hasta', '17/12/2026'],
-      ['Horas', '11:00–14:00 cada día'],
+      ['Cada día', '11:00–14:00'],
       ['Estado', 'Aprobada'],
     ]);
   });

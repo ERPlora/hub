@@ -134,12 +134,12 @@ takes the whole screen. At the top, beside close, **Copy link** (the icon alone)
 copied". The browser's or the phone's Back closes it and leaves the list as it was.
 
 ### Time Off
-<!-- from WORKBOOK.md sha256:e61e1956c180 -->
+<!-- from WORKBOOK.md sha256:93abfe335067 -->
 Above the table, **Today’s time off**: who is away today, with the type and, if it is only part of the
 day, its hours. Below, the table with a search by name and columns **Member, Type, From, To,
 Status**, with filters by member, type, status and dates. A time off of a single day with hours has them beside the day
-("11/10/2026 9:00 AM"); one of several days with hours shows only the days in **From** and **To** and, in one more
-column, **Hours**, those of each day ("11:00 AM–2:00 PM each day"). When the list is downloaded, the hours go in two
+("11/10/2026 9:00 AM"); one of several days with hours shows only the days in **From** and **To** and, under the
+first, the hours it takes from each one ("11:00 AM–2:00 PM each day"). When the list is downloaded, the hours go in two
 columns, **Each day from** and **Each day until**. Row actions: **Approve**, **Reject** and
 **Cancel**, where they apply. **+** opens the form: **Member** (only for whoever manages time off; the
 employee asks for it for themselves), **Type** (Vacation, Sick leave, Personal, Training or Other),
@@ -148,12 +148,12 @@ and the notes are only seen by whoever has the permission and by the person them
 time off**, their own with their reason, and a time off opens with its reason and its notes.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0772a5163bbb -->
+<!-- from WORKBOOK.md sha256:d89647640493 -->
 A time off opens in a window over the list, with its own address: on a reload or when its link is opened, also in
 another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link** (the
 icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves the list
-as it was. One of several days with hours has its days in **From** and **To** and, apart, **Hours**: "11:00 AM–2:00 PM
-each day".
+as it was. One of several days with hours has its days in **From** and **To** and, apart, in **Each day**, its hours
+("11:00 AM–2:00 PM").
 
 ### Schedules
 <!-- from WORKBOOK.md sha256:af328a2d3801 -->
