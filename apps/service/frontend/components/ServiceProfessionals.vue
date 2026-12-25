@@ -9,8 +9,10 @@
 // back through the stream; a refusal is said above the list. Until the list arrives it says it is
 // loading; a list that cannot be read says so, with the reason and «Retry». «Assign» and a row's «Save» wait in grey
 // until the business answers its money, the one an own price is read in (hub#946); «Editing service» says it, with
-// «Retry», if that read fails. What is typed in the rows and not saved is the window's too: its «Save changes» sends
-// it (`saveTyped`) and its ways out ask before dropping it (`unsaved`).
+// «Retry», if that read fails. What is typed in the rows and not saved is the window's too, and so is whoever is
+// chosen and not assigned yet: its «Save changes» sends it (`saveTyped`) and its ways out ask before dropping it
+// (`unsaved`). Minutes or a price with nobody chosen belong to no one: «Save changes» asks who and
+// sends nothing.
 import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
@@ -21,7 +23,7 @@ import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money, useBusinessMoney } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
-import type { AssignmentOut } from '../operations/assignments';
+import type { AssignIn, AssignmentOut } from '../operations/assignments';
 
 const props = defineProps<{
   serviceId: string;
@@ -51,12 +53,24 @@ const searchPeople = async (query: string): Promise<ComboOption[]> => {
 const assign = useCommand('service.assignment.assign');
 const update = useCommand('service.assignment.update');
 const remove = useCommand('service.assignment.remove');
+// «Assign» and the window's «Save changes» wait for each other: the same person is never sent twice.
+const saving = computed(() => update.pending.value || assign.pending.value);
 const failure = ref<ApiError | null>(null);
 const { showsError } = useFormRefusal(useTemplateRef('section'), failure);
 
-const newcomer = ref<{ member: ComboOption | null; minutes: string; price: string }>({ member: null, minutes: '', price: '' });
+interface Newcomer extends Draft {
+  member: ComboOption | null;
+}
+const nobody = (): Newcomer => ({ member: null, minutes: '', price: '' });
+const newcomer = ref<Newcomer>(nobody());
+const missingPerson = computed(() => !newcomer.value.member && !!(newcomer.value.minutes.trim() || newcomer.value.price.trim()));
+/** Asked to save without knowing who: «Add professional…» says so until someone is chosen or the rest is cleared. */
+const asksWho = ref(false);
+watch(missingPerson, (missing) => {
+  if (!missing) asksWho.value = false;
+});
 const drafts = ref<Record<string, Draft>>({});
-const unsaved = computed(() => rows.value.some(changed));
+const unsaved = computed(() => rows.value.some(changed) || !!newcomer.value.member || missingPerson.value);
 useUnsavedScreen(unsaved);
 
 /** A row's own minutes and price as its fields show them, the price in the decimals of `currency`. */
@@ -116,19 +130,30 @@ async function act(run: () => Promise<unknown>, error: () => ApiError | null): P
 
 // An own price is never read before the business answers its money: «1500» would be read with two decimals, whatever
 // its currency counts (in yen, 150000; hub#946). One that is not an amount is not sent (the field says why).
-async function addPerson(): Promise<void> {
-  const currency = money.value;
-  const { member, minutes: typed, price } = newcomer.value;
-  if (!currency || !member) return;
+/** What «Assign» sends for `member`; `null` while their price is not an amount (the field says why). */
+function assignmentOf(member: ComboOption, currency: Money): AssignIn | null {
+  const { minutes: typed, price } = newcomer.value;
   const custom = parseMoney(price, { money: currency });
-  if (!custom.ok) return;
-  const body = {
+  if (!custom.ok) return null;
+  return {
     service_id: props.serviceId,
     member_id: member.id,
     ...(typed.trim() ? { custom_duration: minutes(typed) } : {}),
     ...(custom.cents !== null ? { custom_price: custom.cents } : {}),
   };
-  if (await act(() => assign.run(body), () => assign.error.value)) newcomer.value = { member: null, minutes: '', price: '' };
+}
+
+async function sendAssignment(body: AssignIn): Promise<boolean> {
+  const assigned = await act(() => assign.run(body), () => assign.error.value);
+  if (assigned) newcomer.value = nobody();
+  return assigned;
+}
+
+async function addPerson(): Promise<void> {
+  if (saving.value) return;
+  const { member } = newcomer.value;
+  const body = money.value && member && assignmentOf(member, money.value);
+  if (body) await sendAssignment(body);
 }
 
 /** What a row's «Save» sends, only what changed; `null` while its price is not an amount (the field says why). */
@@ -150,18 +175,22 @@ async function saveOwn(row: AssignmentOut): Promise<void> {
   if (body) await act(() => update.run(body), () => update.error.value);
 }
 
-/** Every row typed and not saved, as its «Save» would send it, its prices read in `currency`. `false` with nothing
- *  sent while a typed price is not an amount; `false` too when the server refuses one, said above the list. */
+/** Every row typed and not saved, as its «Save» would send it, and then whoever is chosen, as «Assign» would; prices
+ *  read in `currency`. `false` with nothing sent while a typed price is not an amount or nobody is chosen for
+ *  what is typed; `false` too when the server refuses one, said above the list. */
 async function saveTyped(currency: Money): Promise<boolean> {
+  const { member } = newcomer.value;
   const bodies = rows.value.filter(changed).map((row) => changesOf(row, currency));
-  if (bodies.includes(null)) return false;
+  const added = member && assignmentOf(member, currency);
+  asksWho.value = missingPerson.value;
+  if (asksWho.value || bodies.includes(null) || (member && !added)) return false;
   for (const body of bodies) {
     if (body && !(await act(() => update.run(body), () => update.error.value))) return false;
   }
-  return true;
+  return !added || sendAssignment(added);
 }
 
-defineExpose({ unsaved, saving: update.pending, saveTyped });
+defineExpose({ unsaved, saving, saveTyped });
 
 const setDraft = (id: string, part: Partial<Draft>) => {
   drafts.value = { ...drafts.value, [id]: { ...drafts.value[id], ...part } };
@@ -317,6 +346,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
         :model-value="newcomer.member"
         :search="searchPeople"
         :label="t('service.professionals.add')"
+        :error-text="asksWho ? t('service.professionals.whom') : undefined"
         @update:model-value="newcomer = { ...newcomer, member: $event }"
       />
       <DecimalInput
@@ -334,7 +364,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
       />
       <ion-button
         data-testid="service-professionals-assign"
-        :disabled="!money || !newcomer.member || assign.pending.value"
+        :disabled="!money || !newcomer.member || saving"
         @click="addPerson"
       >
         {{ $t('service.professionals.assign') }}

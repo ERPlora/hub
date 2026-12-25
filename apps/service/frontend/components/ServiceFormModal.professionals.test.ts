@@ -1,12 +1,14 @@
 // SERVICE-F02, F32: what is typed in a row of «Professionals who do it» belongs to «Editing service» as much as its
 // fields (hub#4539: a stylist's new own price was lost on «Save changes», and «Cancel» or the «×» dropped it without
-// asking). «Save changes» saves it with the rest, and closing with it typed asks «Discard changes?».
-import { InlineFeedback } from '@erplora/ui/components';
+// asking). «Save changes» saves it with the rest, and closing with it typed asks «Discard changes?». SERVICE-F31: so does
+// whoever is chosen in «Add professional…» and not assigned yet, with their minutes and price (hub#4694).
+import { Combo, InlineFeedback } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import type { AssignmentOut } from '../operations/assignments';
 import { click, ionValue, mountOpen, page, settle } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
+import ImageField from '../../../../base/frontend/components/ImageField.vue';
 import ServiceFormModal from './ServiceFormModal.vue';
 
 const CUT = service('s1', { name: 'Men’s cut', price: 1800 });
@@ -27,6 +29,9 @@ const ANA: AssignmentOut = { ...PAULA, id: 'a1', member_id: 'm1', member_name: '
 
 const UPDATE_SERVICE = '/api/service/services/update';
 const UPDATE_ROW = '/api/service/assignments/update';
+const ASSIGN = '/api/service/assignments/assign';
+const CARLA = { id: 'm3', label: 'Carla' };
+const CARLA_ASSIGNED: AssignmentOut = { ...PAULA, id: 'a3', member_id: 'm3', member_name: 'Carla', custom_duration: 45, custom_price: 10000 };
 
 async function setup() {
   const m = await mountOpen(ServiceFormModal, { props: { open: false, service: CUT, canChange: true } });
@@ -39,7 +44,13 @@ async function setup() {
   };
   const writes = () => m.sent().filter((call) => call.method === 'POST');
   const closed = () => m.wrapper.emitted('update:open')?.at(-1)?.[0] === false;
-  return { ...m, el, saveChanges, writes, closed };
+  const member = () => m.wrapper.findAllComponents(Combo).find((combo) => combo.props('testid') === 'service-professionals-member')!;
+  const choose = async (person: typeof CARLA | null) => {
+    member().vm.$emit('update:modelValue', person);
+    await settle();
+  };
+  const refusal = () => m.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'service-professionals-error');
+  return { ...m, el, saveChanges, writes, closed, member, choose, refusal };
 }
 
 describe('ServiceFormModal: «Save changes» saves what is typed in a professional’s row (hub#4539)', () => {
@@ -85,8 +96,7 @@ describe('ServiceFormModal: «Save changes» saves what is typed in a profession
     await s.saveChanges();
     expect(s.writes().map((call) => call.path)).toEqual([UPDATE_ROW]);
     expect(s.closed()).toBe(false);
-    const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'service-professionals-error');
-    expect(banner?.text()).toContain(message);
+    expect(s.refusal()?.text()).toContain(message);
     expect(s.el('service-professionals-price-a2').value).toBe('33');
   });
 
@@ -115,5 +125,140 @@ describe('ServiceFormModal: a professional’s row typed and not saved asks befo
       change: () => ionValue(s.el('service-professionals-price-a2'), '33', 'ionInput'),
       restore: () => ionValue(s.el('service-professionals-price-a2'), '19.50', 'ionInput'),
     });
+  });
+});
+
+describe('ServiceFormModal: «Save changes» assigns whoever is chosen in «Add professional…» (hub#4694)', () => {
+  const chooseCarla = async (s: Awaited<ReturnType<typeof setup>>) => {
+    await s.choose(CARLA);
+    await ionValue(s.el('service-professionals-minutes'), '45', 'ionInput');
+    await ionValue(s.el('service-professionals-price'), '100', 'ionInput');
+  };
+  const BODY = { service_id: 's1', member_id: 'm3', custom_duration: 45, custom_price: 10000 };
+
+  it('assigns Carla with her minutes and price, then saves the service and closes', async () => {
+    const s = await setup();
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [ASSIGN]: [200, CARLA_ASSIGNED] });
+    await chooseCarla(s);
+    await s.saveChanges();
+    expect(s.writes().map((call) => [call.path, call.body])).toEqual([
+      [ASSIGN, BODY],
+      [UPDATE_SERVICE, { id: 's1' }],
+    ]);
+    expect(s.closed()).toBe(true);
+  });
+
+  it('a refused assignment keeps the window open, says why above the list and keeps the person, minutes and price', async () => {
+    const s = await setup();
+    const message = 'That staff member does not exist in this business.';
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [ASSIGN]: [404, { error: { code: 'service.member_not_found', message } }] });
+    await chooseCarla(s);
+    await s.saveChanges();
+    expect(s.writes().map((call) => call.path)).toEqual([ASSIGN]);
+    expect(s.closed()).toBe(false);
+    expect(s.refusal()?.text()).toContain(message);
+    expect([s.member().props('modelValue'), s.el('service-professionals-minutes').value, s.el('service-professionals-price').value]).toEqual([
+      CARLA,
+      '45',
+      '100',
+    ]);
+  });
+
+  it('assigned but the service refused: saved again, Carla is not assigned twice', async () => {
+    const s = await setup();
+    s.answerBy({ [UPDATE_SERVICE]: [422, { error: { code: 'invalid', message: 'No.' } }], [ASSIGN]: [200, CARLA_ASSIGNED] });
+    await chooseCarla(s);
+    await s.saveChanges();
+    expect(s.closed()).toBe(false);
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [ASSIGN]: [200, CARLA_ASSIGNED] });
+    await s.saveChanges();
+    expect(s.writes().map((call) => call.path)).toEqual([ASSIGN, UPDATE_SERVICE, UPDATE_SERVICE]);
+    expect(s.closed()).toBe(true);
+  });
+
+  it('while «Assign» is on its way «Save changes» waits, and then does not assign her again', async () => {
+    const s = await setup();
+    let answerAssign: (answer: Response) => void = () => {};
+    const assigned = new Promise<Response>((resolve) => (answerAssign = resolve));
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [ASSIGN]: () => assigned });
+    await chooseCarla(s);
+    await click(s.el('service-professionals-assign'));
+    await s.saveChanges();
+    expect(s.writes().map((call) => call.path)).toEqual([ASSIGN]);
+    answerAssign(Response.json(CARLA_ASSIGNED));
+    await settle();
+    await s.saveChanges();
+    expect(s.writes().map((call) => call.path)).toEqual([ASSIGN, UPDATE_SERVICE]);
+  });
+
+  it('while «Save changes» sends a row, «Assign» waits: Carla is assigned once', async () => {
+    const s = await setup();
+    let answerRow: (answer: Response) => void = () => {};
+    const row = new Promise<Response>((resolve) => (answerRow = resolve));
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [UPDATE_ROW]: () => row, [ASSIGN]: [200, CARLA_ASSIGNED] });
+    await ionValue(s.el('service-professionals-price-a2'), '33', 'ionInput');
+    await chooseCarla(s);
+    await s.saveChanges();
+    await click(s.el('service-professionals-assign'));
+    answerRow(Response.json({ ...PAULA, custom_price: 3300, price: 3300 }));
+    await settle();
+    expect(s.writes().map((call) => call.path)).toEqual([UPDATE_ROW, ASSIGN, UPDATE_SERVICE]);
+  });
+
+  it('a price that is not an amount sends nothing, not even a row that could be saved', async () => {
+    const s = await setup();
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [UPDATE_ROW]: [200, PAULA], [ASSIGN]: [200, CARLA_ASSIGNED] });
+    await ionValue(s.el('service-professionals-price-a2'), '33', 'ionInput');
+    await s.choose(CARLA);
+    await ionValue(s.el('service-professionals-price'), 'abc', 'ionInput');
+    await s.saveChanges();
+    expect(s.writes()).toEqual([]);
+    expect(s.closed()).toBe(false);
+  });
+
+  it.each(['minutes', 'price'])('%s typed with nobody chosen: it asks who, sends nothing, and saves once emptied', async (field) => {
+    const s = await setup();
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT] });
+    await ionValue(s.el(`service-professionals-${field}`), '45', 'ionInput');
+    expect(s.member().props('errorText')).toBeFalsy();
+    await s.saveChanges();
+    expect(s.writes()).toEqual([]);
+    expect(s.closed()).toBe(false);
+    expect(s.member().props('errorText')).toBe('Choose the professional, or clear their minutes and price.');
+    await ionValue(s.el(`service-professionals-${field}`), '', 'ionInput');
+    expect(s.member().props('errorText')).toBeFalsy();
+    await s.saveChanges();
+    expect(s.writes().map((call) => call.path)).toEqual([UPDATE_SERVICE]);
+    expect(s.closed()).toBe(true);
+  });
+
+  it('«Retry» of a photo that did not upload asks who too, instead of closing without the minutes', async () => {
+    const s = await setup();
+    s.answerBy({
+      [UPDATE_SERVICE]: [200, CUT],
+      '/api/service/services/image/upload': [422, { error: { code: 'invalid', message: 'No.' } }],
+    });
+    s.wrapper.findComponent(ImageField).vm.$emit('update:modelValue', { reference: '', url: 'data:image/png;base64,QUJD', data: 'QUJD' });
+    await s.saveChanges();
+    await ionValue(s.el('service-professionals-minutes'), '45', 'ionInput');
+    const before = s.writes().length;
+    await click(s.el('service-form-photo-retry'));
+    await settle();
+    expect(s.writes()).toHaveLength(before);
+    expect(s.closed()).toBe(false);
+    expect(s.member().props('errorText')).toBe('Choose the professional, or clear their minutes and price.');
+  });
+
+  it.each([
+    { typed: 'someone chosen', change: (s: Awaited<ReturnType<typeof setup>>) => s.choose(CARLA), restore: (s: Awaited<ReturnType<typeof setup>>) => s.choose(null) },
+    {
+      typed: 'minutes typed with nobody chosen',
+      change: (s: Awaited<ReturnType<typeof setup>>) => ionValue(s.el('service-professionals-minutes'), '45', 'ionInput'),
+      restore: (s: Awaited<ReturnType<typeof setup>>) => ionValue(s.el('service-professionals-minutes'), '', 'ionInput'),
+    },
+  ])('$typed asks «Discard changes?» on every way out; emptied, it closes', async ({ change, restore }) => {
+    const s = await setup();
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({ overlay: () => s.inDoc('service-form'), change: () => change(s), restore: () => restore(s) });
   });
 });
