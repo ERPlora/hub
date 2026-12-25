@@ -18,6 +18,7 @@ from apps.inventory.schemas.fields import (
     _ProductLineRef,
     _text,
 )
+from base.attempt_key import AttemptIn
 from base.sensitive import COSTS
 
 LowStockSort = Literal[
@@ -58,7 +59,7 @@ class ReceiveLineIn(_ProductLineRef):
     )
 
 
-class ReceiveIn(Schema):
+class ReceiveIn(AttemptIn, Schema):
     items: list[ReceiveLineIn] = Field(
         min_length=1, max_length=MAX_BATCH, title=gettext_noop("Products"), description="The products received."
     )
@@ -72,7 +73,7 @@ class CountIn(_ProductLineRef):
     reason: Reason = Field(description="Why (3 to 500 characters).")
 
 
-class WriteOffIn(_ProductLineRef):
+class WriteOffIn(AttemptIn, _ProductLineRef):
     qty: Quantity = Field(
         gt=0, description="Quantity written off, in the product's unit."
     )

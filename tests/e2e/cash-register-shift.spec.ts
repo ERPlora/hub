@@ -9,6 +9,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { openSessionHeard } from './cash-session-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -130,7 +131,7 @@ test('CASH_REGISTER-F03, F13, F05, F06, F09: a shift from the float to the close
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/cash_register/sessions');
   await sessionsReady(page);
-  await expect(shown(page).locator('[data-testid=cash-register-new-session]')).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(openSessionHeard(page)).not.toHaveAttribute('aria-disabled', 'true');
 
   // F03: open with 100.00 €.
   await shown(page).locator('[data-testid=cash-register-new-session]').click();
@@ -143,7 +144,7 @@ test('CASH_REGISTER-F03, F13, F05, F06, F09: a shift from the float to the close
   expect(opened).not.toBeNull();
   mine.add(opened.id);
   await expect(rowOf(page, opened.id)).toContainText(opened.number);
-  await expect(shown(page).locator('[data-testid=cash-register-new-session]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(openSessionHeard(page)).toHaveAttribute('aria-disabled', 'true');
 
   // F13: a cash sale charged at the till is in the open shift at once.
   await chargeAtTheTill(page);
@@ -201,7 +202,7 @@ test('CASH_REGISTER-F03, F13, F05, F06, F09: a shift from the float to the close
   expect([closed.status, closed.expected_balance, closed.closing_balance, closed.difference]).toEqual(['closed', 11010, 11000, -10]);
   expect([closed.summary.cash_sales, closed.summary.total_cash_out]).toEqual([1210, 200]);
   await expect(rowOf(page, opened.id)).toContainText(/Closed|Cerrada/);
-  await expect(shown(page).locator('[data-testid=cash-register-new-session]')).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(openSessionHeard(page)).not.toHaveAttribute('aria-disabled', 'true');
 });
 
 test('CASH_REGISTER-F11, F16: the detail of the closed shift names the ticket and prints the Z report', async ({ page }) => {

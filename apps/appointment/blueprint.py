@@ -39,7 +39,7 @@ def _block_key(row: dict) -> str:
 
 
 def _block_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {_block_key(row) for row in _block_rows(ctx)}
+    existing = [_block_key(row) for row in _block_rows(ctx)]
     create_each(ctx, rows, loaded, name="appointment.blocked_time.create",
                 key=lambda row: _block_key(row) if text_of(row, "title") else "", existing=existing,
                 build=lambda row: given(row, BLOCK_FIELDS), label=lambda row: text_of(row, "title"))  # fmt: skip

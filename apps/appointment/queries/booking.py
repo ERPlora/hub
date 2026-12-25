@@ -66,13 +66,33 @@ def _assignments(services: list[Service]) -> QuerySet[Assignment]:
 
 def bookable_members(services: list[Service]) -> list[Member]:
     """Whoever may do every service: its assigned professionals, or the bookable team when nobody is."""
-    team = Member.objects.filter(status=Member.Status.ACTIVE, is_bookable=True)
-    assigned = _assignments(services)
+    return _doing(services, list(_assignments(services)), _team())
+
+
+def who_does(services: list[Service]) -> dict[UUID, list[tuple[Member, Assignment | None]]]:
+    """Whoever may do each of ``services`` (``bookable_members`` of it alone), by its id, with the assignment that keeps
+    their own price and length, if any. The team and the assignments are read once, however many services there are."""
+    team, assigned = _team(), {service.id: [] for service in services}
+    for assignment in _assignments(services):
+        assigned[assignment.service_id].append(assignment)
+    out = {}
     for service in services:
-        ids = [a.member_id for a in assigned if a.service_id == service.id]
+        own = {a.member_id: a for a in assigned[service.id]}
+        out[service.id] = [(m, own.get(m.id)) for m in _doing([service], assigned[service.id], team)]
+    return out
+
+
+def _team() -> list[Member]:
+    team = Member.objects.filter(status=Member.Status.ACTIVE, is_bookable=True)
+    return list(team.order_by("first_name", "last_name", "id"))
+
+
+def _doing(services: list[Service], assigned: list[Assignment], team: list[Member]) -> list[Member]:
+    for service in services:
+        ids = {a.member_id for a in assigned if a.service_id == service.id}
         if ids:
-            team = team.filter(pk__in=ids)
-    return list(team.order_by("first_name", "last_name", "id")[:MAX_PROFESSIONALS])
+            team = [member for member in team if member.id in ids]
+    return team[:MAX_PROFESSIONALS]
 
 
 def check_member(member: Member, services: list[Service]) -> None:
@@ -98,8 +118,26 @@ def margin_of(services: Iterable[Service]) -> int:
     return max((service.buffer_after for service in services), default=0)
 
 
+def booked_price(service: Service, assignment: Assignment | None) -> int:
+    """What a booking of ``service`` is charged: nothing for a free one, as the customer is told, whatever price it
+    or the professional still keeps; else the professional's own price if set, or the service's."""
+    if service.pricing_type == Service.PricingType.FREE:
+        return 0
+    if assignment and assignment.custom_price is not None:
+        return assignment.custom_price
+    return service.price
+
+
+def booked_minutes(service: Service, assignment: Assignment | None) -> int:
+    """How long a booking of ``service`` takes: the professional's own length if set, or the service's."""
+    if assignment and assignment.custom_duration is not None:
+        return assignment.custom_duration
+    return service.duration_minutes
+
+
 def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
-    """Each service as the booking freezes it: its name, and the professional's own price and length if set."""
+    """Each service as the booking freezes it: its name, its price (``booked_price``) and its length
+    (``booked_minutes``)."""
     own = (
         {
             a.service_id: a
@@ -117,14 +155,8 @@ def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
             {
                 "service": service,
                 "name": service.name,
-                "price": assignment.custom_price
-                if assignment and assignment.custom_price is not None
-                else service.price,
-                "duration_minutes": (
-                    assignment.custom_duration
-                    if assignment and assignment.custom_duration is not None
-                    else service.duration_minutes
-                ),
+                "price": booked_price(service, assignment),
+                "duration_minutes": booked_minutes(service, assignment),
                 "position": position,
             }
         )

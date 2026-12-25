@@ -577,3 +577,21 @@ msgstr "Sin configurar"
 msgctxt "product status"
 msgid "Sold out"
 msgstr "Agotado"
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
+msgid "These goods were already received, as they were before your latest changes: they are in Movements. Recording again brings in more."
+msgstr "Esta mercancía ya se recibió tal como estaba antes de tus últimos cambios: está en Movimientos. Si vuelves a registrarla, entra más."
+
+msgid "This stock was already written off, as it was before your latest changes: it is in Movements. Writing off again takes more out."
+msgstr "Este stock ya se dio de baja tal como estaba antes de tus últimos cambios: está en Movimientos. Si vuelves a darlo de baja, se quita más."
+
+msgid "The product %(name)s was already created, as it was before your latest changes. Find it in Products: saving again creates another one."
+msgstr "El producto %(name)s ya está creado, tal como estaba antes de tus últimos cambios. Búscalo en Productos: si vuelves a guardar, saldrá otro."
+
+msgid "The category %(name)s was already created, as it was before your latest changes. Find it in Categories: saving again creates another one."
+msgstr "La categoría %(name)s ya está creada, tal como estaba antes de tus últimos cambios. Búscala en Categorías: si vuelves a guardar, saldrá otra."

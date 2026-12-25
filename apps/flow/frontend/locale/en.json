@@ -2932,6 +2932,7 @@
       "rule_type": "Rule type",
       "rush": "Rush",
       "rush_count": "Rush count",
+      "said_label": "Name said when sending",
       "sale": "Sale",
       "sale_id": "Sale",
       "sale_order_id": "Check",

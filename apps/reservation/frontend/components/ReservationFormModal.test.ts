@@ -12,7 +12,7 @@ import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fiel
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import { openBookingPanel } from '../__tests__/booking-panel';
-import { click, type Control, ionValue, LUCIA, pickCard, settle } from '../__tests__/mount-reservation';
+import { click, type Control, ionValue, LUCIA, LUCIA_AT_WORK, pickCard, settle } from '../__tests__/mount-reservation';
 import { freeTable, reservationRow } from '../__tests__/rows';
 import en from '../locale/en.json';
 
@@ -134,6 +134,16 @@ describe('ReservationFormModal: New reservation', () => {
     ]);
     expect(s.wrapper.emitted('saved')?.[0]).toEqual([booked]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('a customer whose card also names her company books in her own name, not the company’s', async () => {
+    const s = await setup();
+    await pickCard(s.wrapper, LUCIA_AT_WORK);
+    expect(s.field('guest_name').value).toBe('Lucía Gómez');
+    await pick(s.field('time'), '21:00');
+    s.answer(201, reservationRow());
+    await click(s.submit());
+    expect(s.bodies('/api/reservation/reservations')[0]).toMatchObject({ customer_id: 'c2', guest_name: 'Lucía Gómez' });
   });
 
   it('a customer picked from Customers fills the guest and books with her card', async () => {

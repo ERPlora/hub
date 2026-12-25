@@ -212,16 +212,120 @@ def test_an_intermittent_failure_lands_by_itself_and_alarms_nobody(hub):
     assert hub.issues == []
 
 
-def test_four_halvings_at_most(hub):
+def test_four_halvings_at_most_and_the_newest_once(hub):
     hub.land(100)
     step()
     hub.queue_verdict(green=False)
-    for _ in range(4):
+    for _ in range(5):
         step()
         hub.queue_verdict(green=False)
     step()
-    assert len(hub.prs) == 5
+    assert len(hub.prs) == 6
     assert "Quedan sospechosas" in hub.issues[0]["body"]
+
+
+def verdict(hub, *faults):
+    """The queue answers for what it holds: red with a fault, a pair of the change that broke it and the one that fixed it."""
+    held = 1 + [commit["sha"] for commit in hub.develop].index(next(pr["headRefOid"] for pr in hub.prs if pr["queued"]))
+    hub.queue_verdict(green=not any(broke <= held < fixed for broke, fixed in faults))
+
+
+NEVER = 1000
+
+
+def test_a_half_that_left_the_fix_of_one_of_its_changes_outside_blames_nobody(hub):
+    """The second change broke a test and the sixth fixed it; the whole batch had gone red because of the machine."""
+    hub.land(9)
+    step()
+    hub.queue_verdict(green=False)
+    step()
+    assert hub.promotions("pre")[-1] == ("release/0000004", "OPEN", True)
+    hub.land(8)
+    verdict(hub, (2, 6))
+    step()
+    assert hub.promotions("pre")[-1] == ("release/0000017", "OPEN", True)
+    verdict(hub, (2, 6))
+    step()
+    assert (hub.landed, len(hub.prs), hub.issues) == (17, 3, [])
+
+
+def test_a_batch_that_failed_by_chance_is_tried_again_though_nothing_new_waits(hub):
+    hub.land(9)
+    step()
+    hub.queue_verdict(green=False)
+    for _ in range(2):
+        step()
+        verdict(hub, (2, 6))
+    step()
+    assert (hub.landed, len(hub.prs), hub.issues) == (9, 3, [])
+
+
+def test_the_newest_is_tried_once_in_a_hunt_that_nothing_new_enters(hub):
+    hub.land(8)
+    for _ in range(5):
+        step()
+        verdict(hub, (1, NEVER))
+    step()
+    assert [head for head, _, _ in hub.promotions("pre")] == [
+        "release/0000008", "release/0000004", "release/0000008", "release/0000002", "release/0000001"]
+    assert "Culpable: #1." in hub.issues[0]["body"]
+
+
+def test_a_fix_that_enters_while_the_guilty_change_is_looked_for_is_tried_before_blaming_it(hub):
+    hub.land(8)
+    for _ in range(4):
+        step()
+        verdict(hub, (1, NEVER))
+    step()
+    hub.land(1)
+    verdict(hub, (1, 9))
+    step()
+    assert (hub.promotions("pre")[-1], hub.issues) == (("release/0000009", "OPEN", True), [])
+    verdict(hub, (1, 9))
+    step()
+    assert (hub.landed, hub.issues) == (9, [])
+
+
+@pytest.mark.parametrize(("guilty", "heads"), [(1, [8, 4, 10, 2, 1, 13]), (7, [8, 4, 6, 7, 12])])
+def test_changes_that_keep_entering_do_not_add_batteries_to_the_hunt(hub, guilty, heads):
+    """The newest is tried after the first red half and before blaming, never after a green half or between two cuts."""
+    hub.land(8)
+    for _ in heads:
+        step()
+        verdict(hub, (guilty, NEVER))
+        hub.land(1)
+    step()
+    assert [int(head.removeprefix("release/")) for head, _, _ in hub.promotions("pre")] == heads
+    assert f"Culpable: #{guilty}." in hub.issues[0]["body"]
+
+
+def test_a_stop_names_the_run_of_the_guilty_change_and_the_one_of_the_newest_and_is_told_once(hub):
+    hub.land(8)
+    for _ in range(5):
+        step()
+        verdict(hub, (1, NEVER))
+    step()
+    hub.land(1)
+    step()
+    verdict(hub, (1, NEVER))
+    hub.land(5)
+    step()
+    step()
+    assert hub.promotions("pre")[-1] == ("release/0000009", "CLOSED", False)
+    assert (len(hub.issues), hub.issues[0]["comments"]) == (1, [])
+    assert "https://red/105" in hub.issues[0]["body"]
+    assert "https://red/103" in hub.issues[0]["body"]
+
+
+def test_a_change_alone_that_failed_twice_is_tried_with_what_came_after_it(hub):
+    hub.land(1, minutes_ago=31)
+    for _ in range(2):
+        step()
+        verdict(hub, (1, 3))
+        hub.land(1)
+    step()
+    assert hub.promotions("pre")[-1] == ("release/0000003", "OPEN", True)
+    assert hub.issues == []
 
 
 def fail_before_the_queue(hub, conclusion="failure"):

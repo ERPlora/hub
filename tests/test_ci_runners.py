@@ -7,7 +7,7 @@ self-hosted runners, which carry a label of their own, for a working branch and 
 for the tests main and pre run before they deploy, or when a repository variable sends them back. A light run, the
 one of a promotion's branch (release/<sha>) and, with the repository variable LIGHT_BRANCHES set to on, of every working
 branch, asks only for ubuntu-latest: it runs neither the whole suite nor the browser tests, which the merge queue
-runs before main. The browser tests, whose caps were measured on GitHub's machines, ask for ubuntu-24.04 with the jobs that deploy, roll back or run the
+runs before main, but the browser smoke of the apps whose screens it changes, on GitHub's machines. The browser tests, whose caps were measured on GitHub's machines, ask for ubuntu-24.04 with the jobs that deploy, roll back or run the
 nightly: no self-hosted runner carries it (nor BUILD_RUNNER's label), so those only run on GitHub's machines."""
 
 import json
@@ -140,6 +140,12 @@ def test_a_working_branch_and_the_merge_queue_run_pytest_on_the_big_runners_and_
 def test_a_light_run_asks_only_for_the_small_runners_and_runs_no_browser_test(run, variables):
     light = dict.fromkeys((*GATES, *FRONTEND_JOBS, *HEAVY_JOBS), SHARED_LABEL)
     assert machines(run, variables, EVERYTHING) == light
+
+
+@pytest.mark.parametrize(("run", "variables"), [(BRANCH, LIGHT), (PROMOTION, {})])
+def test_a_light_run_runs_the_smoke_select_chose_on_github_s_machines(run, variables):
+    light = dict.fromkeys((*GATES, *FRONTEND_JOBS, *HEAVY_JOBS), SHARED_LABEL)
+    assert machines(run, variables, EVERYTHING | {"smoke": "tests/e2e/sale-pos.spec.ts"}) == light | {"smoke": GITHUB}
 
 
 def test_a_promotion_s_branch_changes_nothing_so_only_the_jobs_that_need_no_selection_run():

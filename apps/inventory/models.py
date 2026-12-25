@@ -16,6 +16,8 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
+from base.attempts import Attempted
+
 QUANTITY = {"max_digits": 15, "decimal_places": 3}
 ACTOR_MAX_LENGTH = 128
 DEFAULT_CATEGORY_ICON = "ion:cube-outline"
@@ -104,7 +106,7 @@ class Settings(UUIDModel):
         return str(self._meta.verbose_name)
 
 
-class Category(UUIDModel):
+class Category(Attempted, UUIDModel):
     """A group of products for the till and the kitchen; deleted logically, never deactivated."""
 
     name = models.CharField(_("name"), max_length=100)
@@ -146,7 +148,7 @@ class Category(UUIDModel):
         return self.name
 
 
-class Product(UUIDModel):
+class Product(Attempted, UUIDModel):
     """An article of the catalog; its stock moves only through the ledger (StockMovement)."""
 
     class Type(models.TextChoices):
@@ -286,7 +288,7 @@ class ProductCategory(UUIDModel):
         return f"{self.product_id} → {self.category_id}"
 
 
-class StockMovement(UUIDModel):
+class StockMovement(Attempted, UUIDModel):
     """One change of a product's balance: never edited, never deleted; the balance is explained by them."""
 
     class Type(models.TextChoices):

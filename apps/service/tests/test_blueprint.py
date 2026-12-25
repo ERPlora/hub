@@ -92,3 +92,55 @@ def test_a_voucher_of_a_service_the_business_does_not_have_is_told_and_the_other
     assert (voucher["created"], voucher["failed"]) == (1, 1)
     assert voucher["problems"][0].startswith("“Colour pack”: ")
     assert [row[0] for row in the_vouchers(ctx)] == ["Five cuts"]
+
+
+def two_cuts(ctx):
+    """«Cut» for women and «Cut» for men: the same name in two categories, each with its own price and minutes."""
+    for category in ("Women", "Men"):
+        call(ctx, "service.category.create", name=category)
+    call(ctx, "service.service.create", name="Cut", category="Women", price=4500, duration_minutes=45, tax_category_key=TAX)
+    call(ctx, "service.service.create", name="Cut", category="Men", price=2000, duration_minutes=30, tax_category_key=TAX)
+
+
+def the_services(ctx) -> list[tuple]:
+    rows = call(ctx, "service.service.list", limit=100).rows
+    return sorted((row.name, row.category_name, row.price, row.duration_minutes) for row in rows)
+
+
+def archived(ctx, *categories: str) -> None:
+    for row in call(ctx, "service.service.list", limit=100).rows:
+        if not categories or row.category_name in categories:
+            call(ctx, "service.service.archive", id=row.id)
+
+
+def test_two_services_named_alike_in_two_categories_both_come_back_and_the_report_says_so(ctx):
+    two_cuts(ctx)
+    before = the_services(ctx)
+    file = exported(ctx, ["service"])
+    archived(ctx)
+
+    report = loaded_back(ctx, file)
+
+    assert the_services(ctx) == before
+    assert parts(report)["service.service"] == (2, 0, 0)
+    assert report["status"] == "complete"
+
+
+def test_of_two_services_named_alike_the_one_missing_comes_back_and_the_other_was_already_there(ctx):
+    two_cuts(ctx)
+    before = the_services(ctx)
+    file = exported(ctx, ["service"])
+    archived(ctx, "Men")
+
+    report = loaded_back(ctx, file)
+
+    assert the_services(ctx) == before
+    assert parts(report)["service.service"] == (1, 1, 0)
+
+
+def test_loading_two_services_named_alike_again_duplicates_neither(ctx):
+    two_cuts(ctx)
+
+    report = loaded_back(ctx, exported(ctx, ["service"]))
+
+    assert parts(report)["service.service"] == (0, 2, 0)

@@ -13,7 +13,7 @@ from ninja.decorators import decorate_view
 from apps.inventory import queries, services
 from apps.inventory.schemas.categories import (
     CategoryFiltersIn,
-    CategoryIn,
+    CategoryCreateIn,
     CategoryListIn,
     CategoryPatchIn,
     CategoryReorderIn,
@@ -26,7 +26,7 @@ from apps.inventory.schemas.product_images import ProductImageIn, ProductImageSu
 from apps.inventory.schemas.products import (
     ForSaleListIn,
     ProductFiltersIn,
-    ProductIn,
+    ProductCreateIn,
     ProductListIn,
     ProductPatchIn,
     ProductSoldOutIn,
@@ -76,7 +76,7 @@ async def product_export(request, params: Query[ProductFiltersIn]):
 
 
 @bind(router, "inventory.product.create", "/inventory/products", status=201)
-async def product_create(request, data: ProductIn):
+async def product_create(request, data: ProductCreateIn):
     return await run_operation(request, services.products.create_product, data)
 
 
@@ -147,7 +147,7 @@ async def category_export(request, params: Query[CategoryFiltersIn]):
 
 
 @bind(router, "inventory.category.create", "/inventory/categories", status=201)
-async def category_create(request, data: CategoryIn):
+async def category_create(request, data: CategoryCreateIn):
     return await run_operation(request, services.categories.create_category, data)
 
 

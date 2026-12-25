@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The customer's booking flow: services, a professional or «No preference», a day and a free time, name and mobile,
 // book; then the booking seen and cancelled with the personal link. One-shot calls (what is public is not followed
-// live), and a price in the business's money (BASE-F50: «20,00 zł» in Poland, a dash until it is known), as the diary
+// live), and a price, the chosen professional's when they keep their own, in the business's money (BASE-F50: «20,00 zł» in Poland, a dash until it is known), as the diary
 // paints it. It is the public booking page itself when that page gives it base's public door (`PUBLIC_DOOR`: the
 // calls, the money and the customer's words); without it, the team's preview on the dev server (routes.ts; WORKBOOK
 // «Vista previa de la reserva»), through the session. A booking whose answer is lost on its way (a phone whose coverage
@@ -14,14 +14,13 @@ import { IonButton, IonCheckbox, IonInput, IonSelect, IonSelectOption, IonSpinne
 import { computed, inject, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
-import { formatMoney, useBusinessMoney } from '../../../appointment/frontend/lib/format';
-import { useServicePrice } from '../../../service/frontend/composables/useServicePrice';
 import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
 import { attemptAt } from '../../../../base/frontend/lib/attempt';
 import BookingResult from '../components/BookingResult.vue';
 import PublicBookingSubmit from '../components/PublicBookingSubmit.vue';
 import { useCancelByLink } from '../composables/useCancelByLink';
 import { useFreeTimes, wallOf } from '../composables/useFreeTimes';
+import { useServiceTerms } from '../composables/useServiceTerms';
 import { useLocale, useT } from '../composables/useT';
 import { PUBLIC_DOOR } from '../lib/door';
 import type {
@@ -41,8 +40,7 @@ const openedAt = Date.now();
 const api = door?.api ?? useLiveClient().api;
 const t = useT();
 const locale = useLocale();
-const money = door?.money ?? useBusinessMoney();
-const servicePrice = useServicePrice();
+const terms = useServiceTerms();
 // The customer's words on the public page; the team's on its preview.
 const heading = computed(() => (door ? t('online_booking.door.title') : t('online_booking.preview.title')));
 const intro = computed(() => (door ? t('online_booking.door.intro') : t('online_booking.preview.intro')));
@@ -68,16 +66,6 @@ onMounted(async () => {
   }
 });
 
-function priceAndLength(service: PublicServiceOut): string {
-  const parts = [
-    service.price === null || service.pricing_type === null
-      ? ''
-      : servicePrice(formatMoney(service.price, locale.value, money.value), service.pricing_type),
-    service.duration_minutes === null ? '' : t('online_booking.preview.minutes', { n: service.duration_minutes }),
-  ];
-  return parts.filter(Boolean).join(' · ');
-}
-
 // What the customer picks
 const chosen = ref<string[]>([]);
 const staff = ref('');
@@ -102,6 +90,9 @@ const professionals = computed<ProfessionalOut[]>(() => {
 watch(professionals, (now) => {
   if (staff.value && !now.some((person) => person.id === staff.value)) staff.value = '';
 });
+
+/** What it costs and lasts with the professional chosen, who may keep a price and a length of their own. */
+const termsOf = (service: PublicServiceOut): string => terms(service.professionals.find((person) => person.id === staff.value) ?? service);
 
 // The free times
 const { start, slots, loading: slotsLoading, error: slotsError, readAgain } = useFreeTimes(api, () =>
@@ -283,7 +274,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             @ion-change="pick(service.id, $event.detail.checked)"
           >
             {{ service.name }}
-            <small v-if="priceAndLength(service)">{{ priceAndLength(service) }}</small>
+            <small v-if="termsOf(service)">{{ termsOf(service) }}</small>
           </ion-checkbox>
           <EmptyState
             v-if="servicesLoaded && !services.length"

@@ -1,10 +1,15 @@
 // The cash sessions a spec opens: one just opened, once the one left open is closed at what it expects, and after
 // the run every one of them gone with its counts and movements.
-import { type BrowserContext, expect } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { api } from './hub-api';
+import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+
+/** The native button Ionic draws inside «Open session», the one a screen reader announces: its state is there, never on
+ *  the element around it. */
+export const openSessionHeard = (page: Page): Locator => shown(page).locator('[data-testid=cash-register-new-session] button');
 
 /** A cash session of 10.00 just opened, once the one left open is closed at what it expects; noted in `opened`. */
 export async function freshSession(context: BrowserContext, opened: Set<string>): Promise<string> {

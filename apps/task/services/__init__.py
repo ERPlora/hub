@@ -17,5 +17,6 @@ from . import (
     reactions as reactions,
     comments as comments,
     projects as projects,
+    attempts as attempts,
     writes as writes,
 )

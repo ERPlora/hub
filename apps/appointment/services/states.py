@@ -35,6 +35,9 @@ NO_SHOW_TOO_EARLY = _(
 CANCELLATION_DISABLED = _(
     "Online cancellation is not available. Please contact the business."
 )
+ALREADY_STARTED = _(
+    "This appointment has already started and cannot be cancelled online. Please contact the business."
+)
 CANCELLATION_NOTICE = ngettext_lazy(
     "This appointment can only be cancelled online %(hours)s hour ahead. Please contact the business.",
     "This appointment can only be cancelled online %(hours)s hours ahead. Please contact the business.",
@@ -221,6 +224,24 @@ def mark_no_show(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     )
 
 
+def _refuse_outside_the_policy(appointment) -> None:
+    """Refuses the customer's own cancellation outside the business's policy, saying why."""
+    settings = current_settings()
+    if not settings.allow_customer_cancellation:
+        raise Conflict(
+            str(CANCELLATION_DISABLED),
+            code="appointment.customer_cancellation_disabled",
+        )
+    left = appointment.start - now()
+    if left < dt.timedelta(hours=settings.cancellation_notice_hours):
+        said = (
+            ALREADY_STARTED
+            if left <= dt.timedelta(0)
+            else CANCELLATION_NOTICE % {"hours": settings.cancellation_notice_hours}
+        )
+        raise Conflict(str(said), code="appointment.cancellation_notice_required")
+
+
 @operation(
     "appointment.appointment.cancel",
     kind="command",
@@ -259,19 +280,7 @@ def cancel(ctx: OperationContext, data: CancelIn) -> dict:
         raise Conflict(str(CANNOT["cancel"]), code="appointment.cannot_cancel")
     _refuse_with_open_check(appointment)
     if by_customer or not by_person(ctx):
-        settings = current_settings()
-        if not settings.allow_customer_cancellation:
-            raise Conflict(
-                str(CANCELLATION_DISABLED),
-                code="appointment.customer_cancellation_disabled",
-            )
-        if appointment.start - now() < dt.timedelta(
-            hours=settings.cancellation_notice_hours
-        ):
-            raise Conflict(
-                CANCELLATION_NOTICE % {"hours": settings.cancellation_notice_hours},
-                code="appointment.cancellation_notice_required",
-            )
+        _refuse_outside_the_policy(appointment)
     appointment.status = S.CANCELLED
     appointment.cancelled_at = timezone.now()
     appointment.cancellation_reason = data.reason

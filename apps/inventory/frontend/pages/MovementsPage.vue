@@ -12,6 +12,7 @@ import { computed, ref, watch } from 'vue';
 import { useT } from '../composables/useT';
 import { formatQuantity, formatShortDateTime, formatSignedQuantity } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 type Row = OutputOf<'inventory.movement.list'>['rows'][number];
 type MovementType = Row['movement_type'];
@@ -20,6 +21,7 @@ const TYPES: MovementType[] = ['initial', 'reception', 'sale', 'void', 'count', 
 
 const { t, locale } = useT();
 const tabs = useAppTabs('inventory');
+const zone = useBusinessZone();
 
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
@@ -56,7 +58,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
     sortable: true,
     // The short date keeps the time of day on a tablet.
     minWidth: '8.5rem',
-    format: (value) => formatShortDateTime(String(value), locale.value),
+    format: (value) => formatShortDateTime(String(value), locale.value, zone.value),
   },
   { key: 'product_name', label: t('inventory.movements.columns.name'), priority: 2 },
   { key: 'sku', label: t('inventory.movements.columns.sku'), priority: 8, minWidth: '4.5rem' },

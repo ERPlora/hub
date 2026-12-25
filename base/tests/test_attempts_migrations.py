@@ -30,6 +30,11 @@ def columns(database, table: str) -> dict[str, bool]:
         ("service", "0010_custom_data", "0011_attempt_key", "service_service"),
         ("service", "0010_custom_data", "0011_attempt_key", "service_redemption"),
         ("service", "0010_custom_data", "0011_attempt_key", "service_grantadjustment"),
+        ("inventory", "0011_document_number_receipt", "0012_attempt_key", "inventory_product"),
+        ("inventory", "0011_document_number_receipt", "0012_attempt_key", "inventory_category"),
+        ("inventory", "0011_document_number_receipt", "0012_attempt_key", "inventory_stockmovement"),
+        ("task", "0003_custom_data", "0004_attempt_key", "task_task"),
+        ("task", "0003_custom_data", "0004_attempt_key", "task_comment"),
         ("online_booking", "0004_custom_data", "0005_attempt_key", "online_booking_booking"),
     ],
 )

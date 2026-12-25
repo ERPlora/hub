@@ -17,7 +17,9 @@ from apps.task.models import Project, Task, TaskCounter
 from apps.task.queries.reads import CHANGE_ALL, TASK_NOT_FOUND, Caller, business_today, resolve_task
 from apps.task.queries.tasks import load_task
 from apps.task.schemas import AssignIn, DeletedOut, SetStatusIn, TaskIn, TaskOut, TaskPatchIn, TaskRefIn
+from apps.task.services.attempts import task_before
 from apps.task.services.writes import _changeable, _field_refusal, _hold, _locked, _member, _project, lock_tasks
+from base.attempts import attempt_of, saved_once
 from base.services.sessions import acting_hub_user
 
 TASK_ALREADY_CLOSED = _("That task is already closed, so it was left as it was.")
@@ -51,6 +53,12 @@ def _next_number(day: dt.date) -> str:
     return f"TSK-{day:%Y%m%d}-{last:04d}"
 
 
+def _save_numbered(task: Task) -> None:
+    """Numbers and saves a new task together: a save that is undone gives its number back."""
+    task.number = _next_number(business_today())
+    task.save()
+
+
 def _set_status(ctx: OperationContext, task: Task, status: str) -> None:
     """Moves ``task`` to ``status`` with its completion date and its events."""
     previous = task.status
@@ -60,6 +68,20 @@ def _set_status(ctx: OperationContext, task: Task, status: str) -> None:
     record_event(ctx, events.TASK_STATUS_CHANGED, {"id": str(task.pk), "from": previous, "to": status})
     if status == Task.Status.DONE:
         record_event(ctx, events.TASK_COMPLETED, {"id": str(task.pk)})
+
+
+def _record_created(ctx: OperationContext, task: Task) -> None:
+    record_event(
+        ctx,
+        events.TASK_CREATED,
+        {
+            "id": str(task.pk),
+            "number": task.number,
+            "project_id": str(task.project_id) if task.project_id else None,
+            "parent_id": str(task.parent_id) if task.parent_id else None,
+            "assigned_to_id": str(task.assigned_to_id) if task.assigned_to_id else None,
+        },
+    )
 
 
 @operation(
@@ -90,11 +112,13 @@ def create_task(ctx: OperationContext, data: TaskIn) -> dict:
     # Who creates it signs it (made if their session came before their person): first, so the caller owns it.
     creator = acting_hub_user(ctx)
     caller = Caller(ctx)
+    already = task_before(data)
+    if already is not None:
+        return load_task(already.pk, caller)
     # What it names is held until the end, in the order the deletions take it: person, project, parent.
     assignee = _member(data.assigned_to_id, data.assignee, id_field="assigned_to_id", name_field="assignee")
     parent, project = _parent(caller, data, _project(data.project_id, data.project))
-    task = Task.objects.create(
-        number=_next_number(business_today()),
+    new = Task(
         title=data.title,
         description=data.description,
         priority=data.priority,
@@ -104,18 +128,11 @@ def create_task(ctx: OperationContext, data: TaskIn) -> dict:
         assigned_to=assignee,
         created_by=creator,
         tags=data.tags,
+        **attempt_of(data),
     )
-    record_event(
-        ctx,
-        events.TASK_CREATED,
-        {
-            "id": str(task.pk),
-            "number": task.number,
-            "project_id": str(project.pk) if project else None,
-            "parent_id": str(parent.pk) if parent else None,
-            "assigned_to_id": str(assignee.pk) if assignee else None,
-        },
-    )
+    task, now = saved_once(new, lambda: task_before(data), _save_numbered)
+    if now:
+        _record_created(ctx, task)
     return load_task(task.pk, caller)
 
 

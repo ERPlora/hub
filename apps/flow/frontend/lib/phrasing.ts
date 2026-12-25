@@ -4,7 +4,7 @@
 // (`flow.events.*`, `flow.actions.*`), composed from the app and a dictionary of facts and verbs for the
 // rest, and the raw words for what nobody wrote down yet. An event or action without a phrase is still
 // offered: hiding it would be a gap, naming it plainly is only cosmetic.
-import { formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
+import { formatDateTime, formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
 
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Condition, Step, Trigger } from '../operations/document';
@@ -20,8 +20,8 @@ export interface Phrasing {
   t: (key: string, named?: Record<string, unknown>) => string;
   te: (key: string) => boolean;
   locale: string;
-  /** The business's time zone; unknown until it answers. */
-  timeZone?: string;
+  /** The business's time zone; undefined until it answers. */
+  timeZone: string | undefined;
 }
 
 const key = (name: string): string => name.replaceAll('.', '__');
@@ -163,11 +163,9 @@ export function pathLabel(path: string, w: FlowWords): string {
   return path;
 }
 
-/** A date and time in the business's zone, in the person's language. */
-export function formatDate(iso: string, locale: string, timeZone?: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(date);
+/** A date and time in the business's zone (undefined only until it answers), in the person's language. */
+export function formatDate(iso: string, locale: string, timeZone: string | undefined): string {
+  return formatDateTime(iso, locale, { timeZone });
 }
 
 /** «When a sale is charged», «Every Friday at 6:00 PM», «Only when you press Run»… */

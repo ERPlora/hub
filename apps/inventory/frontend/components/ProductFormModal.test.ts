@@ -121,6 +121,7 @@ describe('ProductFormModal: new product', () => {
       category_ids: ['c2'],
       allergens: [],
       show_on_website: true,
+      attempt_key: expect.stringMatching(/^product-[0-9a-f-]{36}$/),
     });
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });

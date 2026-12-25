@@ -908,7 +908,7 @@ In ERPlora's own business, which has no plan and buys nothing, its owner has nei
 Involved: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Open the Hub on a phone with the side menu's code
-<!-- from WORKBOOK.md sha256:f0ed6be5e1ae -->
+<!-- from WORKBOOK.md sha256:2f3331e9d65a -->
 Status: done
 Actor: anyone who has entered the business
 Screen: The side menu, "Open on your phone"
@@ -927,7 +927,9 @@ Steps:
   5. To keep it there, they install it from the browser's menu: in Chrome on Android, "Install app"; in Safari on the
      iPhone or the iPad, Share → "Add to Home Screen". It stays on the home screen with its icon and the name
      "ERPlora", and tapping it opens the Hub full screen, without the browser's bar, like an app. That phone does not
-     need the ERPlora app.
+     need the ERPlora app. On the iPhone and the iPad, installed or in Safari, tapping a field fits the screen to what
+     the keyboard leaves free and the field stays in view above it, the last ones of a form too, in a window or in a
+     page.
 In: the business's address.
 Out: nothing saved in the business.
 If it fails: if the code cannot be drawn, the address to type on the phone shows in its place, also over the page when
@@ -1386,7 +1388,7 @@ damaged, a newer version of ERPlora made it or it is larger than 20 MB) and it s
 Involved: BASE-F31
 
 ### BASE-F31 Review and load what the file brings
-<!-- from WORKBOOK.md sha256:2994cd160776 -->
+<!-- from WORKBOOK.md sha256:7d93c65746d6 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1406,7 +1408,10 @@ Steps:
   3. Untick the apps not wanted and tap "Import", or "Choose another" to go back. While it imports, the button says
      "Importing…" with a spinner and another tap does not load it again.
   4. When it ends, the report shows. What the business already had stays as it was: nothing is
-     duplicated nor overwritten. If an app of the template is still being set up, its part comes in by
+     duplicated nor overwritten. Each thing is told apart as its screen tells it apart: a service by its name and its
+     category, a task by its project, the task it hangs from and its title, a menu by its name and its price and an
+     automation by its name and when it starts; two named alike that are missing both come back, and loading the same
+     file again duplicates nothing. If an app of the template is still being set up, its part comes in by
      itself as soon as it is ready, with no coming back and nothing to tap.
 In: the template or the file and the apps ticked.
 Out: the apps ticked that were off, turned on before loading and within the plan's limit of apps, each one
@@ -2305,7 +2310,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:fbd292154fc6 -->
+<!-- from WORKBOOK.md sha256:c07974ad296e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2354,8 +2359,10 @@ The interface size stays in the browser of this device, for whoever enters next,
 business" in the app erases it with the rest of what the business kept on it.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
 the connection and try again." with "Retry". On saving: the reason under its field
-or, with no field, "Could not save the profile" above the button; a refused photo: "Could not
-save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences", with the
+or, with no field, "Could not save the profile" above the button; a photo of more than 2 MB or of another type
+is not uploaded and is refused under the picture ("The image is larger than 2 MB. Choose a smaller one.", "That file
+type is not allowed. Choose a JPEG, PNG, or WebP file."), like the business's logo; one the server does not keep:
+"Could not save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences", with the
 reason under it, and the language, the palette or the theme go back to what was saved; a browser that does not let
 the size be kept: "This device could not keep the interface size: it applies until the page is reloaded.", and the
 chosen size shows all the same.
