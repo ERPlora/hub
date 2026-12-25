@@ -215,7 +215,7 @@ reserva la clienta» y «Ofrecer reservar la próxima cita al cobrar una»; bot�
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
-| Otra zona horaria | «Este dispositivo está en otra zona horaria. La agenda muestra siempre el reloj del negocio: {zona}.» |
+| Otra zona horaria | «Este dispositivo está en otra zona horaria. La agenda muestra siempre el reloj del negocio: {zona}.», con la zona por el nombre con que se elige en erplora.com («Canarias (hora de Europa occidental)»). |
 
 Fechas, horas e importes salen con el formato del idioma de quien mira y en el reloj del negocio.
 

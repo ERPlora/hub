@@ -217,7 +217,7 @@ need and tap **Save**.
 automatically" and "Offer to book the next appointment when charging one"; **Save** button.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:af1d434a4bfc -->
+<!-- from WORKBOOK.md sha256:2be963592f05 -->
 
 | State | What the person sees |
 |---|---|
@@ -227,7 +227,7 @@ automatically" and "Offer to book the next appointment when charging one"; **Sav
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if it arrives through another door, "You do not have permission". |
-| Another time zone | "This device is on a different time zone. The agenda always shows the business clock: {zone}." |
+| Another time zone | "This device is on a different time zone. The agenda always shows the business clock: {zone}.", with the zone by the name it is picked by on erplora.com ("Canaries (Western European Time)"). |
 
 Dates, times and amounts show in the format of the language of whoever is looking and on the business
 clock.

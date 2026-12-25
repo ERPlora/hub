@@ -21,6 +21,8 @@ import { VIEWPORTS } from './schedule-helpers';
 import { cleanUp as cleanInbox, e2ePhone, keepPhoto, PREFIX, receive, restorePhoto } from './whatsapp-helpers';
 
 const ZONE = 'Atlantic/Canary';
+/** The zone as erplora.com names it where the business picks it, the way the Hub's screens say it. */
+const ZONE_NAME = 'Canaries (Western European Time)';
 const DEVICE = 'Asia/Tokyo';
 const TAG = 'E2E BusinessZone';
 /** A staff record's first name, what its working days are found by. */
@@ -197,10 +199,10 @@ for (const viewport of VIEWPORTS) {
       await expect(card.locator('[data-testid^=flow-question-silence-]')).toContainText(expires.replace(/^0/, ''));
 
       await page.goto('/appointment/agenda');
-      await expect(shown(page).getByText(`The agenda always shows the business clock: ${ZONE}`)).toBeVisible();
+      await expect(shown(page).getByText(`The agenda always shows the business clock: ${ZONE_NAME}`)).toBeVisible();
 
       await page.goto('/schedule/settings');
-      await expect(shown(page).locator('[data-testid=schedule-settings-timezone]')).toContainText(ZONE);
+      await expect(shown(page).locator('[data-testid=schedule-settings-timezone]')).toContainText(ZONE_NAME);
       if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
     } finally {
       await context.close();
