@@ -607,6 +607,7 @@ factura necesita el NIF del cliente.» y sin su dirección «Una factura necesit
 medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; una cantidad como «2.500», «Esta cantidad se puede
 leer de dos maneras: «2.500» tanto puede ser 2500 como 2,5…»; y sin ninguna partida, «Añade al menos una
 partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
+Con más de 100 filas no se emite, y lo dice encima de la hoja y bajo la tabla: «Caben 100 filas como máximo entre partidas, secciones y notas, y hay 101.».
 Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2, precio: Esto no es un importe…», una línea con precio que sale a 0,00, una serie
 inactiva, que no emite facturas o, pedida por su id en la API, de otro año que la fecha
@@ -1146,8 +1147,9 @@ Pasos:
 3. Escribe «Razón social», «NIF», «Domicilio», «Código postal», «Ciudad», «Provincia» y elige el «País»
    (España de entrada). Si el negocio está inscrito en el Registro de Operadores Intracomunitarios, enciende
    «Inscrito en el ROI (operaciones intracomunitarias)»; el NIF se sigue escribiendo sin prefijo.
-4. Pulsa «Guardar»: sale «Emisor guardado.», el aviso desaparece de la campana y el paso del Inicio queda «Hecho»,
-   sin recargar y también en los demás dispositivos.
+4. Pulsa «Guardar», que se enciende al cambiar algo: encima sale «Emisor guardado.», el aviso desaparece de la
+   campana y el paso del Inicio queda «Hecho», sin recargar y también en los demás dispositivos. Lo que se cambia
+   mientras se guarda se queda como se escribió, sin guardar hasta el siguiente «Guardar».
 5. También se le puede pedir al asistente («pon los datos fiscales de la empresa en las facturas: Bar Lema SL,
    B12345674, Calle Mayor 10, 28013 Madrid»). Antes de guardar, su tarjeta enseña cada dato con el nombre de su
    campo y el país por su nombre en el idioma de quien lo pide, como el selector de Emisor («País: España»,
@@ -1161,7 +1163,7 @@ tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriF
 el QR siguen siempre con el NIF sin prefijo.
 Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» bajo su campo; un NIF español que no
 es válido, «Ese NIF no es válido.». La página va al primer campo marcado, aunque quede lejos de «Guardar». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
-siguiente intento también se rechaza; un rechazo sin campo sale encima del formulario y se quita con el primer
+siguiente intento también se rechaza; un rechazo sin campo sale encima de «Guardar» y se quita con el primer
 cambio.
 Implicados: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
@@ -1665,6 +1667,7 @@ cantidad, su precio y su tipo.»; una sección sin título, «Escribe el título
 texto de la nota.»; un bloque sin texto, «Escribe el texto del bloque.»; sin cliente, «Escribe el nombre del cliente o
 elige su ficha.»; y sin ninguna partida, «Añade al menos una partida.» bajo la tabla. Una partida en blanco, sin descripción ni
 precio (la que trae la hoja nueva o la que añade «Partida»), no cuenta: «Guardar» la quita de la hoja y guarda lo demás.
+Con más de 100 filas no se guarda, y lo dice encima de la hoja y bajo la tabla: «Caben 100 filas como máximo entre partidas, secciones y notas, y hay 101.».
 Cada falta se quita en cuanto se cambia lo que señala, sin volver a pulsar «Guardar»: la del cliente al escribirlo, la de
 la tabla al escribir una partida, la de una fila o un bloque al cambiarlo; el aviso de encima se va con el primer cambio,
 y un nuevo «Guardar» con algo a medias vuelve a decir lo que falte. Lo que rechaza el servidor sale y se quita igual.

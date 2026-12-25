@@ -65,6 +65,15 @@ describe('useInvoiceIssue', () => {
     expect(s.issue.failure.value?.message).toBe('Line 1, price: This is not an amount. Type a figure, for example 12.50.');
   });
 
+  it('more rows than fit: the reason is above the sheet and under the table (hub#4300)', async () => {
+    const s = await setup();
+    const lines = 'At most 100 rows fit, counting items, sections and notes, and there are 101.';
+    s.answerBy({ [ISSUE]: [422, { error: { ...CHECK, fields: { lines } } }] });
+    await s.run();
+    expect(s.issue.failure.value).toEqual({ message: lines, retry: false });
+    expect(s.issue.problems.value).toEqual({ lines });
+  });
+
   it('a refusal stays, each field under where it is written: a row under its row', async () => {
     const s = await setup();
     s.answerBy({ [ISSUE]: [422, { error: { ...CHECK, fields: { 'lines.0.tax_rate': 'Enter a number.', payment_iban: 'That IBAN is not valid.' } } }] });

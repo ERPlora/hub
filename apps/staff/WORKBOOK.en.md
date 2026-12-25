@@ -372,23 +372,28 @@ member is already inactive."; "That staff member does not exist in this business
 Involved: none
 
 ### STAFF-F06 Terminate a professional
-<!-- from WORKBOOK.md sha256:982571aabf24 -->
+<!-- from WORKBOOK.md sha256:53089d794bf7 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Staff
 Steps:
-1. In the row, tap **Terminate**: the dialog asks for "Last day (today if empty)" and "Reason
-   (optional)", up to 500 characters.
+1. In the row, tap **Terminate**: the dialog warns that the person leaves the team at once and asks
+   for "Last day (today if empty)", which is today or an earlier day (the calendar offers no day after
+   today in the business's day), and "Reason (optional)", up to 500 characters.
 2. Confirm: the person disappears from the table and from the directory.
-In: the date (empty, today in the business's day) and the reason.
+In: the date (empty, today in the business's day; never a later one) and the reason.
 Out: the record **Terminated**, without Bookable, with its date and its reason, and its account freed
-(`staff.member.terminated`; the notice does not carry the reason). It is final: it is not edited nor
-reopened. Its schedules stop counting and its time off stops showing in the lists and in the figures. A
+(`staff.member.terminated`; the notice does not carry the reason). It is final and at once: it is not
+edited nor reopened, and it is not scheduled for later (someone leaving in a few days is terminated on
+their last day). Its schedules stop counting and its time off stops showing in the lists and in the figures. A
 person who is Inactive or has time off can be terminated. Within a few seconds, the apps that depend on
 Staff do their part with that notice: Appointments moves their future appointments to "Unassigned",
 Services removes them from the services they performed, Time clock closes their open working day and Tasks
 leaves their open tasks unassigned (their flows, in "Involved").
-If it fails: "That staff member does not exist in this business." if it was already terminated.
+If it fails: "That staff member does not exist in this business." if it was already terminated; "The
+last day cannot be later than today: terminating takes the person out of the team at once, so do it on
+their last day." under the last day if it is later than today (also to the assistant, before its card),
+and the person stays in the team.
 Involved: APPOINTMENT-F25, SERVICE-F32, ATTENDANCE-F13, TASK-F15
 
 ### STAFF-F07 Add several professionals at once

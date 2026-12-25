@@ -3,6 +3,7 @@ Personal screens give it, never by the title pydantic makes up from the field (�
 (``base.assistant.cards.card``); the names are staff's: the titles of its schemas and the ``verbose_name`` of its models, with
 their Spanish in its catalog."""
 
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from apps.staff.models import Member
 from base import assistant
 from base.tests.test_assistant import named_by_the_screen
 
-from .conftest import HUB_DB, ctx_for, make_role
+from .conftest import HUB_DB, ctx_for, make_member, make_role
 
 SCREENS = json.loads((Path(apps.get_app_config("staff").path) / "frontend/locale/es.json").read_text())["staff"]
 
@@ -185,3 +186,27 @@ def test_a_new_member_with_a_role_the_business_has_gets_its_card_and_the_yes_cre
     done = turn(*plan["pending"], decision={"call_id": "c1", "accepted": True, "typed": ""})
     assert [(row["outcome"], row["code"]) for row in done["executed"]] == [("ok", "")]
     assert list(Member.objects.values_list("first_name", "role_id")) == [("Luis", cashier.id)]
+
+
+# --- hub#4406: a termination is at once, so a last day still to come is told to the model before any card -----------
+
+
+@HUB_DB
+def test_a_termination_with_a_last_day_still_to_come_gets_no_card_and_the_person_stays():
+    ana = make_member("Ana", "López")
+    later = (dt.date.today() + dt.timedelta(days=30)).isoformat()
+    plan = turn(call("staff.member.terminate", {"member": "ana", "termination_date": later}))
+    assert (plan["confirm"], plan["executed"]) == (None, [])
+    error = told(plan)["error"]
+    assert (error["code"], set(error["fields"])) == ("staff.termination_date_in_future", {"termination_date"})
+    ana.refresh_from_db()
+    assert ana.status == Member.Status.ACTIVE
+
+
+@HUB_DB
+def test_a_termination_on_a_past_last_day_gets_its_card():
+    """Positive control: a last day already gone (and so today's too) is the card's, named as the person found."""
+    make_member("Ana", "López")
+    earlier = (dt.date.today() - dt.timedelta(days=3)).isoformat()
+    plan = turn(call("staff.member.terminate", {"member": "ana", "termination_date": earlier}))
+    assert (plan["confirm"]["operation"], plan["executed"]) == ("staff.member.terminate", [])
