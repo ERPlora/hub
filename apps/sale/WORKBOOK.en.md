@@ -1503,7 +1503,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:947f688acd80 -->
+<!-- from WORKBOOK.md sha256:c68792668f82 -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1523,7 +1523,10 @@ In: nothing from other apps.
 Out: the business's settings (one row). The server applies when charging "Allow cash / card / bank
 transfer", "Require a customer", "Allow discounts", the maximum discount and prices including VAT; the POS
 reads the rest when it opens, also "Send the receipt by email" and "Share the receipt", which hold for the whole
-business, not per device.
+business, not per device. With "Prices include VAT" off, each line of the receipt (on screen, printed and as a PDF)
+and of the bill's paper says its amount without VAT, what its quantity and its price make, so the lines add up to
+the subtotal and the VAT goes under it; in Sell, over "Total", a row says the VAT the total adds ("VAT €18.56", or
+"Taxes" when there are several).
 If it fails: "Could not save settings." and, if the refusal is of a field, its reason under it. As in the
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field goes with the first

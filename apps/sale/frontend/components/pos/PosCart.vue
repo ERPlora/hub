@@ -34,7 +34,9 @@ const props = defineProps<{
   total: number | undefined;
   /** Why the server could not value the check; `null` when its preview is valid or pending. */
   previewError?: string | null;
-  ticketDiscount: number;
+  /** The check's valuation (`sale.checkout.preview`): what its ticket discount takes off and its tax; none while it
+   *  is on its way. */
+  figures?: Pick<PreviewOut, 'ticket_discount_amount' | 'tax_included' | 'tax_total' | 'breakdown'> | null;
   marks: readonly string[];
   staffNames: Readonly<Record<string, string>>;
   settings: SettingsOut;
@@ -85,6 +87,19 @@ const blockedReason = computed(() => (props.needsCustomer ? t('sale.pos.customer
 
 // ── What Charge takes with lines marked (SALE-F22): the server values them, as the checkout sheet will ──
 const markedPreview = shallowRef<PreviewOut | undefined>();
+
+/** The kinds of tax the foot names in the reader's language; a component with its own name keeps it. */
+const TAX_KINDS = new Set(['vat', 'surcharge', 'igic', 'ipsi']);
+/** With prices without VAT, what the total adds to the lines (SALE-F34): the tax all its rows share, by its name, or
+ *  «Taxes» for several. With prices with VAT, nothing: the total already says it. */
+const taxAdded = computed(() => {
+  const figures = props.figures;
+  if (!figures || figures.tax_included) return null;
+  const labels = new Set(figures.breakdown.map((row) => row.label));
+  const [label] = labels;
+  const name = labels.size !== 1 ? t('sale.pos.taxes.all') : TAX_KINDS.has(label) ? t(`sale.pos.taxes.${label}`) : label;
+  return { label: name, amount: figures.tax_total };
+});
 const markedError = shallowRef<string | null>(null);
 /** Another set of marks is another request: the last set's amount never stands for the new one. */
 const markedKey = computed(() => props.marks.join(' '));
@@ -263,7 +278,8 @@ function park(): void {
       :preview-error="previewError ?? markedError"
       :discount-percent="order?.discount_percent ?? '0'"
       :discount-amount="order?.discount_amount ?? 0"
-      :ticket-discount="ticketDiscount"
+      :ticket-discount="figures?.ticket_discount_amount ?? 0"
+      :tax-added="taxAdded"
       :allow-discounts="settings.allow_discounts"
       :blocked-reason="blockedReason"
       @discount="emit('ticketDiscount')"

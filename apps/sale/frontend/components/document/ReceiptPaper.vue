@@ -84,7 +84,8 @@ const lines = computed(() =>
     detail: `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${perUnitPrice(money(line.unit_price), line, locale.value)}`,
     note: line.notes.trim(),
     voucher: line.paid_by_voucher ? t('sale.document.paidWithVoucher', { name: line.voucher_name }) : '',
-    amount: money(line.line_total),
+    // In the prices' mode, as its price: without VAT, its base, and the VAT goes under the subtotal (SALE-F34).
+    amount: money(props.sale.tax_included ? line.line_total : line.net_amount),
   })),
 );
 

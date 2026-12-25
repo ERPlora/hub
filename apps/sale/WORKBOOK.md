@@ -1463,7 +1463,10 @@ Entra: nada de otras apps.
 Sale: los ajustes del negocio (una fila). El servidor aplica al cobrar «Permitir efectivo / tarjeta /
 transferencia», «Exigir cliente», «Permitir descuentos», el descuento máximo y los precios con IVA
 incluido; el TPV lee el resto al abrirse, también «Enviar el tique por correo» y «Compartir el tique», que valen para
-todo el negocio, no por dispositivo.
+todo el negocio, no por dispositivo. Con «Precios con IVA incluido» apagado, cada línea del tique (en pantalla,
+impreso y en PDF) y del papel de la cuenta dice su importe sin IVA, el que dan su cantidad y su precio, así que las
+líneas suman el subtotal y el IVA va debajo; en Vender, encima de «Total», una fila dice el IVA que suma al total
+(«IVA 18,56 €», o «Impuestos» si son varios).
 Si falla: «No se pudieron guardar los ajustes.» y, si el rechazo es de un campo, su motivo debajo de él. Como
 en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita

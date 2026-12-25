@@ -63,17 +63,18 @@ def _business(name: str, lines: list[str]) -> dict:
     return business
 
 
-def _item(line, decimals: int) -> dict:
+def _item(line, decimals: int, *, tax_included: bool) -> dict:
     """A line of a sale (``SaleLineOut``) or of a valued check (``PreviewLineOut``): an option of another tax
     category hangs under its dish («+ …»), a gift says so, a menu in one line lists its dishes and a line a
-    voucher paid says it was already paid."""
+    voucher paid says it was already paid. Its amount is in the prices' mode, as its price is: with prices without
+    VAT, its base, so the lines add up to the subtotal and the VAT goes under it (SALE-F34)."""
     child = bool(getattr(line, "parent_line_id", None)) or getattr(line, "is_child", False)
     name = f"{line.name} {gettext('(On the house)')}" if line.is_gift else line.name
     item = {
         "name": f"+ {name}" if child else name,
         "quantity": float(line.quantity),
         **_measure(line, decimals),
-        "total": units(line.line_total, decimals),
+        "total": units(line.line_total if tax_included else line.net_amount, decimals),
     }
     if line.modifiers:
         item["modifiers"] = list(line.modifiers)
@@ -161,7 +162,7 @@ def receipt(
         "receipt_id": sale.invoice_number or sale.number,
         "date": paper_date(sale.created_at),
         "duplicate": duplicate,
-        "items": [_item(line, decimals) for line in sale.lines],
+        "items": [_item(line, decimals, tax_included=sale.tax_included) for line in sale.lines],
         "subtotal": units(sale.subtotal, decimals),
         "tax_amount": units(sale.tax_total, decimals),
         "tax_label": _tax_line(sale.breakdown),
@@ -224,7 +225,7 @@ def bill(valued: PreviewOut, *, label: str, letterhead: dict, decimals: int) -> 
     document = {
         **_business(letterhead["name"], [*letterhead["lines"], *tax_id]),
         "date": paper_date(timezone.now()),
-        "items": [_item(line, decimals) for line in valued.lines],
+        "items": [_item(line, decimals, tax_included=valued.tax_included) for line in valued.lines],
         "subtotal": units(valued.subtotal, decimals),
         "tax_amount": units(valued.tax_total, decimals),
         "tax_label": _tax_line(valued.breakdown),
