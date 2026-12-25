@@ -165,8 +165,3 @@ export function refundLines(lines: readonly LineOption[], picked: Picked): Refun
     return units > 0 ? [{ line_id: line.line_id, quantity: (units / 1000).toFixed(3) }] : [];
   });
 }
-
-/** A new attempt's key: a retry with it never refunds twice (`AttemptKey`: 8–128 of [A-Za-z0-9_.:-]). */
-export function attemptKey(saleId: string): string {
-  return `refund-${saleId}-${crypto.randomUUID()}`;
-}

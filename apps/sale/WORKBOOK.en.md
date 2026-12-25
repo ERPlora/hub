@@ -1404,7 +1404,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:278e32a73d79 -->
+<!-- from WORKBOOK.md sha256:c77486afa7e3 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1445,8 +1445,12 @@ If it fails: a sale the person does not see (someone else's, for an employee), "
 exist."; "Card: €20.00 is more than the €12.00 still refundable.", "Card: choose where
 this money goes back.", "A refund needs a reason.", "There is no money left to refund on this sale.". If
 another refund takes the last of a marked line at the same time: "One of the lines marked already came
-back with another refund. Open the refund again to see what is left.". If the Hub does not answer,
-pressing again does not refund twice. If "Cancel" is pressed in "An approval is needed",
+back with another refund. Open the refund again to see what is left.". If the Hub does not answer, the
+window says "We couldn't confirm whether the refund was recorded. Tapping Refund again won't record it twice.", and
+pressing again without changing anything sends the same refund, with its lines, even when the window already shows
+them returned or nothing is left to refund: "Refund recorded." shows and it is refunded only once. If the lines were
+changed first and the first refund had been recorded: "That refund was already recorded with other lines or on
+another sale. Open the refund again to see what is left.". If "Cancel" is pressed in "An approval is needed",
 nothing is refunded and the window says "This needs a manager's approval.". The approved refund is the
 same, only once, with its corrective invoice and the voucher sessions that go back; who approved it, or that
 whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role becomes "No" with the

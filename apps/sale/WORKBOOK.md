@@ -1387,7 +1387,11 @@ Si falla: una venta que la persona no ve (la de otro, para un empleado), «Esa v
 dónde vuelve este dinero.», «Una devolución necesita un motivo.», «No queda dinero por devolver en
 esta venta.». Si otra devolución se lleva a la vez lo último de una línea marcada: «Una de las líneas
 marcadas ya se devolvió en otra devolución. Vuelve a abrir la devolución para ver lo que queda.». Si
-el Hub no contesta, volver a pulsar no devuelve dos veces. Si en «Hace falta una aprobación»
+el Hub no contesta, la ventana dice «No hemos podido confirmar si la devolución se registró. Si vuelves a pulsar
+Devolver no se duplicará.», y volver a pulsar sin cambiar nada manda la misma devolución, con sus líneas, aunque la
+ventana ya las enseñe devueltas o ya no quede nada por devolver: sale «Devolución registrada.» y se devuelve una sola
+vez. Si antes se cambiaron las líneas y la primera ya se había registrado: «Esa devolución ya se registró con otras
+líneas o en otra venta. Vuelve a abrir la devolución para ver lo que queda.». Si en «Hace falta una aprobación»
 se pulsa «Cancelar», no se devuelve nada y la ventana dice «Esto necesita la aprobación de un
 encargado.». La devolución aprobada es la misma, una sola vez, con su rectificativa y las sesiones de
 bono que vuelven; quién la aprobó, o que la hizo por su cuenta quien puede, queda en **Empleados › Aprobaciones**.
