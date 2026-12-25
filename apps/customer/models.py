@@ -12,6 +12,7 @@ from live.models import UUIDModel
 
 from apps.customer.annual_dates import AnnualDateField
 from apps.customer.search import searchable
+from base.attempts import Attempted
 
 #: The fields ``search_text`` is built from, in this order; ``search_text_without_contact`` leaves out the contact ones.
 SEARCHED_FIELDS = ("name", "email", "phone", "tax_id", "company_name")
@@ -74,7 +75,7 @@ class CustomerQuerySet(models.QuerySet):
         return self.filter(deleted_at__isnull=True)
 
 
-class Customer(UUIDModel):
+class Customer(Attempted, UUIDModel):
     class Stage(models.TextChoices):
         LEAD = "lead", _("Lead")
         PROSPECT = "prospect", _("Prospect")

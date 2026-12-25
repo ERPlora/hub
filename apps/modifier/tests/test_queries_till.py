@@ -184,11 +184,11 @@ def test_an_option_that_is_not_offered_with_the_product_is_refused(menu):
     elsewhere = run("modifier.option.list", {"group": "Elsewhere"}).rows[0]
     target = run("modifier.group.for_target", {"product": "BUR-01"})
     message = "This option is not offered with this product."
-    for picks in ([str(elsewhere.id)], [str(uuid.uuid7())]):
-        assert refused("BUR-01", ids(target, "Rare") + picks) == (
+    for gone in (str(elsewhere.id), str(uuid.uuid7())):
+        assert refused("BUR-01", [*ids(target, "Rare"), gone]) == (
             "modifier.option_not_offered",
             message,
-            {"option_ids": message},
+            {"option_ids": message, f"option_ids.{gone}": message},
         )
 
 

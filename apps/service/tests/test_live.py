@@ -26,6 +26,8 @@ CUSTOMER_GONE = [
 ]
 #: A card back from the separate copy (CUSTOMER-F33) shows her name again where it showed its deletion.
 CUSTOMER_NAMED = [*CUSTOMER_GONE, "customer.customer.restored", "customer.customer.updated"]
+#: Taxes switching a category off or on decides whether the services that carry it can be charged (TAX-F21).
+TAX_SWITCH = ["tax.category.deactivated", "tax.category.activated"]
 
 
 def service_queries():
@@ -42,10 +44,10 @@ def test_the_registry_is_valid():
 
 def test_each_live_query_and_its_events():
     assert service_queries() == {
-        "service.service.list": [*SERVICE, *CATEGORY_SHOWN],
-        "service.service.get": [*SERVICE, *CATEGORY_SHOWN],
-        "service.service.list_for_sale": [*SERVICE, *CATEGORY_SHOWN],
-        "service.catalog.status": SERVICE,
+        "service.service.list": [*SERVICE, *CATEGORY_SHOWN, *TAX_SWITCH],
+        "service.service.get": [*SERVICE, *CATEGORY_SHOWN, *TAX_SWITCH],
+        "service.service.list_for_sale": [*SERVICE, *CATEGORY_SHOWN, *TAX_SWITCH],
+        "service.catalog.status": [*SERVICE, *TAX_SWITCH],
         "service.category.list": [*events.CATEGORY_EVENTS, *SERVICE],
         "service.category.get": [*events.CATEGORY_EVENTS, *SERVICE],
         "service.settings.get": [events.SETTINGS_UPDATED],
@@ -96,6 +98,18 @@ def test_every_own_event_is_a_literal_of_events_py():
         for event in on:
             if event.startswith("service."):
                 assert f'"{event}"' in EVENTS_SOURCE, event
+
+
+def test_a_tax_category_switched_off_or_on_re_runs_what_the_till_and_the_services_show_of_it():
+    """hub#4378: an open till marks, and sells again, the services of a category Taxes switches off or back on, with no
+    reload; the services list, a service's detail and the catalogue's count say it the same way."""
+    for event in TAX_SWITCH:
+        assert live_registry.affected([event]) >= {
+            "service.service.list",
+            "service.service.get",
+            "service.service.list_for_sale",
+            "service.catalog.status",
+        }, event
 
 
 def test_a_session_spent_re_runs_the_vouchers_sold_and_the_movements_but_not_the_catalog():

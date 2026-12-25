@@ -14,6 +14,7 @@ from pydantic_core import InitErrorDetails, PydanticCustomError, ValidationError
 from apps.customer.tax_ids import IdTypeRequired, InvalidTaxId, normalize_tax_id
 from apps.invoice.models import ForeignIdType, InvoiceType
 from apps.tax.choices import COUNTRY_CODES
+from base.printable_text import PRINTABLE
 from base.schemas.assistant import names
 
 T = TypeVar("T")
@@ -70,6 +71,7 @@ def _text(max_length: int, *, min_length: int = 0):
         StringConstraints(
             strip_whitespace=True, min_length=min_length, max_length=max_length
         ),
+        PRINTABLE,
     ]
 
 
@@ -117,6 +119,7 @@ def _refused(model: str, field: str, message: str, value: Any) -> ValidationErro
 
 
 # Descriptions shared by several schemas.
+CAN_OPEN = "Whether whoever asks may open it; if not, only its number is shown."
 INVOICE_ID = "Id of the invoice (from a list or a lookup)."
 INVOICE_NUMBER = "Number of the invoice as printed, such as FACT-2026-000012. Either this or invoice_id."
 SEARCH = "Free text to search."
@@ -159,6 +162,7 @@ class DocumentLinkOut(Schema):
 
     id: UUID
     number: str
+    can_open: bool = Field(description=CAN_OPEN)
 
 
 class Page(Schema, Generic[T]):

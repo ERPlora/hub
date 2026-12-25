@@ -167,7 +167,8 @@ zona horaria del negocio, la del Hub, con la que se lee todo el horario. A quien
 ajustes, su dirección le dice «Sin acceso».
 
 #### Detalle
-Arriba, solo lectura, **Zona horaria del negocio** con su nombre (por ejemplo, Europe/Madrid) y la nota
+Arriba, solo lectura, **Zona horaria del negocio** con el nombre con que se elige en erplora.com (por ejemplo,
+«Madrid (hora de Europa central)») y la nota
 «Es la del Hub y el único reloj con el que se lee el horario.». Debajo, **Semana empieza** (Lunes o
 Domingo) y **Guardar**, que confirma con «Guardado». A quien no puede cambiar los ajustes,
 su dirección le dice «Sin acceso».
@@ -178,7 +179,7 @@ su dirección le dice «Sin acceso».
 |---|---|
 | Cargando | «Cargando…» mientras llega el primer resultado; la semana no se pinta hasta tener también los ajustes (si no, se ordenaría mal). |
 | Vacío | «Sin días especiales.» o «Sin cambios temporales.»; con búsqueda o filtro, «Sin resultados». La semana siempre tiene siete filas. |
-| Error | El aviso de la tabla con «Reintentar», que dice cuál no cargó («No se ha podido cargar el horario.», «No se han podido cargar los días especiales.», «No se han podido cargar los cambios temporales.» o «No se han podido cargar los ajustes.») y después la causa. Un rechazo de un formulario sale dentro del formulario, sin perder lo tecleado, y cada campo rechazado (fecha, nombre, motivo, notas) dice su motivo debajo y lo pierde en cuanto se corrige ese campo, aunque otro diga lo mismo (hub#888); el de eliminar o confirmar la semana, en un aviso que flota y se va solo, sin mover la tabla; el de guardar los ajustes, encima del formulario. Con los ajustes sin leer no se enseña **Semana empieza**, para no guardar un valor que no se ha leído. |
+| Error | El aviso de la tabla con «Reintentar», que dice cuál no cargó («No se ha podido cargar el horario.», «No se han podido cargar los días especiales.», «No se han podido cargar los cambios temporales.» o «No se han podido cargar los ajustes.») y después la causa. Un rechazo de un formulario sale dentro del formulario, sin perder lo tecleado, y cada campo rechazado (fecha, nombre, motivo, notas) dice su motivo debajo y lo pierde en cuanto se corrige ese campo, aunque otro diga lo mismo (hub#888); el de eliminar o confirmar la semana, en un aviso que flota y se va solo, sin mover la tabla; el de guardar los ajustes, bajo **Semana empieza** o, si no nombra el campo, encima de **Guardar**. Con los ajustes sin leer no se enseña **Semana empieza**, para no guardar un valor que no se ha leído. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
@@ -364,7 +365,8 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Ajustes
 Pasos:
 1. En **Ajustes**, elige en **Semana empieza** Lunes o Domingo.
-2. Pulsa **Guardar**.
+2. Pulsa **Guardar**, que se enciende al cambiar algo. Si se elige otro día mientras se guarda, se queda elegido, sin
+   guardar hasta el siguiente **Guardar**.
 3. La tabla de **Horario** abre por el día elegido.
 4. Pedido al asistente, su tarjeta dice el día por su nombre («La semana empieza: Lunes»), nunca su número.
 Entra: el día de inicio (la pantalla ofrece lunes o domingo; el servidor acepta de 1, lunes, a 7,
@@ -379,7 +381,8 @@ Estado: hecho (servidor y pantalla)
 Actor: todos
 Pantalla: Ajustes
 Pasos:
-1. Abre **Ajustes**; arriba aparece «Zona horaria del negocio» con su nombre (Europe/Madrid).
+1. Abre **Ajustes**; arriba aparece «Zona horaria del negocio» con el nombre con que se elige en erplora.com
+   («Madrid (hora de Europa central)»).
 2. Lee la nota «Es la del Hub y el único reloj con el que se lee el horario.»: con ese reloj se leen la
    semana, los días especiales, los cambios temporales y lo que contesta el asistente si le preguntas si el
    negocio está abierto.

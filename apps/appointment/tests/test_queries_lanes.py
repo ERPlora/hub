@@ -1,5 +1,7 @@
 """The agenda's lanes: who takes bookings, and who else keeps appointments those days."""
 
+import uuid
+
 from apps.appointment.queries.lanes import takes_bookings
 
 from .conftest import HUB_DB, MONDAY, TUESDAY, as_ctx, at, employee_linked_to, make_appointment, make_member, run
@@ -44,3 +46,17 @@ def test_an_employees_lanes_are_their_own(salon, make_user):
         [salon.bea.id],
         salon.bea.id,
     )
+
+
+def test_the_unassigned_count_only_the_appointments_that_can_still_get_a_professional(salon):
+    for hour, status in (
+        ("09:00", "pending"),
+        ("10:00", "confirmed"),
+        ("11:00", "in_progress"),
+        ("12:00", "completed"),
+        ("13:00", "cancelled"),
+        ("14:00", "no_show"),
+    ):
+        make_appointment(salon.lucia, None, [salon.cut], at(MONDAY, hour), status=status)
+    make_appointment(salon.lucia, None, [salon.cut], at(MONDAY, "15:00"), sale_id=uuid.uuid7())
+    assert run("appointment.agenda.lanes", {"date_from": MONDAY}).unassigned == 2

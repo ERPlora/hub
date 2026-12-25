@@ -105,7 +105,7 @@ def _apps_counted(ctx: OperationContext, hub) -> str:
     business chose, never one that came with another app or was on from the start."""
     shown = {config.label for config in home.shown_modules.shown_modules(demo_hub=hub.is_demo)}
     used = activation.chosen_on(activation.states_of(ctx.scope), among=shown)
-    limit = activation.plan_limit(hub.state)
+    limit = activation.plan_limit(hub.state, len(shown))
     counted = f"{used} of {limit}" if limit else f"{used}, with no limit"
     return (
         f"Apps it counts: {counted} (only those the business chose, not one that came with another app or was on "

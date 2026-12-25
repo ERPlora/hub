@@ -11,7 +11,6 @@ import {
   linkedFacts,
   missingTaxId,
   rateHeader,
-  shownStatus,
   SOURCE_CODES,
   STATUS_FILTERS,
   statusTone,
@@ -61,14 +60,6 @@ describe('the closed lists the server knows', () => {
 describe('statusTone', () => {
   it('issued in progress, overdue needs attention, paid done, cancelled blocked', () => {
     expect(STATUS_FILTERS.map(statusTone)).toEqual(['info', 'info', 'warning', 'success', 'danger']);
-  });
-});
-
-describe('shownStatus', () => {
-  it('an overdue invoice says so instead of issued; any other, its status', () => {
-    expect(shownStatus({ status: 'issued', overdue: true })).toBe('overdue');
-    expect(shownStatus({ status: 'issued', overdue: false })).toBe('issued');
-    expect(shownStatus({ status: 'paid', overdue: false })).toBe('paid');
   });
 });
 
@@ -128,18 +119,26 @@ describe('documentNote', () => {
 });
 
 describe('linkedFacts', () => {
-  const LINK = { invoice_type: 'F1', status: 'issued', issue_date: '2026-10-14', total_amount: 1210 } as const;
+  const MADRID = { locale: 'en', timeZone: 'Europe/Madrid' };
+  const LINK = { invoice_type: 'F1', status: 'issued', issue_date: '2026-10-14', total_amount: 1210, can_open: true } as const;
   const doc = (over: Partial<InvoiceOut>) =>
     ({ quote: null, rectifies: null, substitutes: null, substituted_by: null, rectifications: [], paid_at: null, ...over }) as InvoiceOut;
 
+  it('says when it was paid on the business’s clock, whatever the device’s', () => {
+    const paidAt = (timeZone: string) => linkedFacts(doc({ paid_at: '2026-12-24T06:34:00Z' }), t, { locale: 'en', timeZone })[0].value?.toString().replace(/\s/g, ' ');
+
+    expect(paidAt('Europe/Madrid')).toBe('Dec 24, 2026, 7:34 AM');
+    expect(paidAt('America/Los_Angeles')).toBe('Dec 23, 2026, 10:34 PM');
+  });
+
   it('names nothing of an invoice linked with nothing and not paid', () => {
-    expect(linkedFacts(doc({}), t, 'en')).toEqual([]);
+    expect(linkedFacts(doc({}), t, MADRID)).toEqual([]);
   });
 
   it('names each linked document as a link to its own page, in this order, and when it was paid', () => {
     const facts = linkedFacts(
       doc({
-        quote: { id: 'q1', number: 'PRE-1' },
+        quote: { id: 'q1', number: 'PRE-1', can_open: true },
         rectifies: { ...LINK, id: 'o1', number: 'F-1' },
         substitutes: { ...LINK, id: 't1', number: 'T-1' },
         substituted_by: { ...LINK, id: 'f3', number: 'F-3' },
@@ -147,7 +146,7 @@ describe('linkedFacts', () => {
         paid_at: '2026-10-14T10:00:00Z',
       }),
       t,
-      'en',
+      MADRID,
     );
 
     expect(facts.map(({ key, label, links }) => [key, label, links?.map((link) => `${link.number} ${link.to}`)])).toEqual([
@@ -159,5 +158,23 @@ describe('linkedFacts', () => {
       ['paid-at', 'invoice.detail.fields.paidAt', undefined],
     ]);
     expect(plain(String(facts[5].value))).toMatch(/^Oct 14, 2026/);
+  });
+
+  it('names a document whoever looks may not open without a page to go to', () => {
+    const facts = linkedFacts(
+      doc({
+        quote: { id: 'q1', number: 'PRE-1', can_open: false },
+        rectifies: { ...LINK, id: 'o1', number: 'F-1', can_open: false },
+        rectifications: [{ ...LINK, id: 'r1', number: 'R-1', can_open: false }, { ...LINK, id: 'r2', number: 'R-2' }],
+      }),
+      t,
+      MADRID,
+    );
+
+    expect(facts.map(({ links }) => links?.map((link) => [link.number, link.to]))).toEqual([
+      [['PRE-1', undefined]],
+      [['F-1', undefined]],
+      [['R-1', undefined], ['R-2', '/invoice/invoices/r2']],
+    ]);
   });
 });

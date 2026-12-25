@@ -4,9 +4,9 @@
 // issuer no invoice can be issued.» until it is complete and, when the ERPlora account sent it, when. The
 // owner and the admin save it (`invoice.issuer.update`); a refusal goes under its field; anyone else only
 // looks.
-import { toastSuccess } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { click, errorFrame, flush, ionChecked, ionValue, MANAGER, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
 import type { IssuerOut } from '../operations/issuer';
 import IssuerPage from './IssuerPage.vue';
@@ -95,7 +95,49 @@ describe('IssuerPage', () => {
         body: { legal_name: 'Peluquería Ana SL', tax_id: 'B12345674', address: 'Calle Mayor 1', postal_code: '', city: 'Madrid', province: 'Madrid', country: 'ES', intra_eu_operator: false },
       },
     ]);
-    expect(toastSuccess).toHaveBeenCalledWith('Issuer saved.');
+    expect(s.find('invoice-issuer-saved').text()).toBe('Issuer saved.');
+  });
+
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await setup();
+    await s.result(OP, SET);
+    await ionValue(s.field('address'), 'Calle Mayor 2', 'ionInput');
+    const saved = { ...SET, address: 'Calle Mayor 2' };
+    return {
+      ...s,
+      answer: saved,
+      save: () => click(s.find('invoice-issuer-save').element),
+      type: () => ionValue(s.field('city'), 'Madrid Centro', 'ionInput'),
+      live: () => s.result(OP, saved, {}, 2),
+      shown: () => [prop(s.field('address'), 'value'), prop(s.field('city'), 'value'), s.find('invoice-issuer-saved').exists()],
+      typed: ['Calle Mayor 2', 'Madrid Centro', false],
+    };
+  });
+
+  it('a second save sends what the first one saved, though the live result has not come yet', async () => {
+    const s = await setup();
+    await s.result(OP, SET);
+    await ionValue(s.field('address'), 'Calle Mayor 2', 'ionInput');
+    s.answer(200, { ...SET, address: 'Calle Mayor 2' });
+    await click(s.find('invoice-issuer-save').element);
+    await ionValue(s.field('city'), 'Getafe', 'ionInput');
+    await click(s.find('invoice-issuer-save').element);
+    expect(s.sent().at(-1)?.body).toMatchObject({ address: 'Calle Mayor 2', city: 'Getafe' });
+  });
+
+  it('refused from «Save» at the foot, the page goes to the first field to fill in', async () => {
+    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    try {
+      const s = await setup();
+      await s.result(OP, SET);
+      await ionValue(s.field('legal-name'), '', 'ionInput');
+      s.answer(422, { error: { code: 'validation', message: 'Check the fields.', fields: { legal_name: 'This field is required.' } } });
+      await click(s.find('invoice-issuer-save').element);
+      await flush();
+      expect(seen.mock.contexts.map((el) => (el as Element).getAttribute('data-testid'))).toEqual(['invoice-issuer-legal-name']);
+    } finally {
+      seen.mockRestore();
+    }
   });
 
   describe('registered for intra-EU operations (ROI)', () => {
@@ -147,6 +189,7 @@ describe('IssuerPage', () => {
     const s = await setup();
     await s.result(OP, SET);
     s.answer(422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { tax_id: 'That tax ID is not valid.' } } });
+    await ionValue(s.field('tax-id'), 'B1', 'ionInput');
     await click(s.find('invoice-issuer-save').element);
     await flush();
     expect(prop(s.field('tax-id'), 'errorText')).toBe('That tax ID is not valid.');
@@ -173,7 +216,7 @@ describe('IssuerPage', () => {
 
     it('says it under the fields only, and a field’s message goes as soon as that field is changed', async () => {
       const s = await refused();
-      expect(s.find('invoice-issuer-error').exists()).toBe(false);
+      expect(s.find('invoice-issuer-save-error').exists()).toBe(false);
       expect([s.says('tax-id'), s.says('postal-code')]).toEqual([TAX_ID, POSTAL]);
       await ionValue(s.field('tax-id'), 'B12345674', 'ionInput');
       expect([s.says('tax-id'), s.marked('tax-id')]).toEqual(['', false]);
@@ -190,7 +233,7 @@ describe('IssuerPage', () => {
       const s = await refused();
       await ionValue(s.field('tax-id'), 'B2', 'ionInput');
       await ionValue(s.field('postal-code'), '280012', 'ionInput');
-      expect([s.says('tax-id'), s.says('postal-code'), s.find('invoice-issuer-error').exists()]).toEqual(['', '', false]);
+      expect([s.says('tax-id'), s.says('postal-code'), s.find('invoice-issuer-save-error').exists()]).toEqual(['', '', false]);
       await click(s.find('invoice-issuer-save').element);
       await flush();
       expect([s.says('tax-id'), s.says('postal-code'), s.marked('tax-id')]).toEqual([TAX_ID, POSTAL, true]);
@@ -200,11 +243,12 @@ describe('IssuerPage', () => {
       const s = await setup();
       await s.result(OP, SET);
       s.answer(409, { error: { code: 'conflict', message: 'Someone else is saving it.' } });
+      await ionValue(s.field('province'), 'Toledo', 'ionInput');
       await click(s.find('invoice-issuer-save').element);
       await flush();
-      expect(s.find('invoice-issuer-error').text()).toContain('Someone else is saving it.');
+      expect(s.find('invoice-issuer-save-error').text()).toContain('Someone else is saving it.');
       await ionValue(s.field('city'), 'Toledo', 'ionInput');
-      expect(s.find('invoice-issuer-error').exists()).toBe(false);
+      expect(s.find('invoice-issuer-save-error').exists()).toBe(false);
     });
   });
 

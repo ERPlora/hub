@@ -6,6 +6,7 @@ import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { expensePage, expenseRow } from '../__tests__/fixtures';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
@@ -36,6 +37,13 @@ describe('ExpenseList: «Download»', () => {
       unpaid: 'Pending payment',
       overdue: 'Overdue',
     });
+  });
+
+  it('says the days of the period picked above the table, after its own filters; none with every date', async () => {
+    const s = await setup('/expense/expenses?status=to_review');
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Status: To review', 'Date: Dec 1 – 31, 2026']);
+    const every = await setup('/expense/expenses?period=all');
+    expect(filtersSaid(await downloadList(every.wrapper, 'pdf'))).toEqual([]);
   });
 
   it('names the supplier it is filtered by, as it was picked in its filter', async () => {

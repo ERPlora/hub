@@ -20,6 +20,7 @@ import { environmentTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
 import type { DiagnosticOut } from '../operations/diagnostics';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('verifactu');
 
@@ -28,6 +29,7 @@ const canConfigure = computed(() => session.can('verifactu.configure'));
 const canSend = computed(() => session.can('verifactu.transmit_record'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const { confirm } = useConfirm();
 
 const { data: config, status, error } = useLive('verifactu.config.get', () => ({}));
@@ -301,7 +303,7 @@ const gatewayState = computed(() => {
         >
           <dl class="verifactu-settings__fields">
             <dt>{{ $t('verifactu.settings.ranAt') }}</dt>
-            <dd>{{ formatDateTime(result.ran_at, locale) }}</dd>
+            <dd>{{ formatDateTime(result.ran_at, locale, { timeZone: zone }) }}</dd>
             <DiagnosticRouteRow :diagnostic="diagnosticRoute" />
             <dt>{{ $t('verifactu.filters.environment') }}</dt>
             <dd>{{ $t(`verifactu.env.${result.environment}`) }}</dd>

@@ -124,6 +124,18 @@ def test_a_source_the_period_does_not_date_holds_every_day_and_the_code_keeps_th
     assert "the data is already filtered by it" not in writer.WRITE
 
 
+def test_the_code_names_the_period_from_params_because_it_runs_again_with_any_other_period():
+    """A block asked with «Today» named its day by ``date_from``: with «This year» it said «on January 1» of today's
+    sales, since a new period runs the same code again without asking the model."""
+    assert (
+        "The same code runs again, unchanged, each time the person picks another period for the report (a single day, "
+        "a week, a year or the whole time), so it never assumes the period it is written with. Every text names the "
+        'period from `params` each time it runs, with `fmt.date_range(params["date_from"], params["date_to"])`, which '
+        "writes a single day as its date, and names none when they are null; never by one date alone (`date_from`, "
+        "`date_to` or `today`), by a date typed in the code nor by a word such as today or this month."
+    ) in " ".join(writer.WRITE.split())
+
+
 def test_a_code_never_reaches_for_data_the_block_does_not_read_and_its_sentence_says_which():
     """«Sales to compare with the expenses» with the sales alone: reaching for the expenses failed, and failed again
     corrected, so the block was kept as «This block could not be calculated.»."""

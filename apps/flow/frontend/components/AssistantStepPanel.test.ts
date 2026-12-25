@@ -185,6 +185,15 @@ describe('AssistantStepPanel fixed data', () => {
     expect(box.props('label')).toMatch(/ › Orden$/);
   });
 
+  it('a datum fixed for a tool that asks for a number is a figure, and no other (hub#4309)', async () => {
+    const LIST = 'inventory.stock.receive';
+    const catalog = { ...BOOKING, actions: [{ ...action(LIST, 'command', true), fields: [{ ...field('quantity'), type: 'number' }, field('reason')] }] };
+    const step: Step = { ...STEP, tools: [LIST], pinned: { [LIST]: { quantity: 2.5, reason: '2.5' } } };
+    const m = await mountFlow(AssistantStepPanel, { locale: 'es', props: { step, index: 0, steps: [step], catalog, errors: {}, pick: async () => '' } });
+    const pins = m.wrapper.findAllComponents(ValueBox).filter((box) => String(box.props('testid')).startsWith('flow-assistant-pin-'));
+    expect(pins.map((box) => box.props('figure'))).toEqual([true, false]);
+  });
+
   it('unfixes a datum, and forgets the fixed data of a tool it may no longer use', async () => {
     const s = await mount(PINNED);
     for (const close of [

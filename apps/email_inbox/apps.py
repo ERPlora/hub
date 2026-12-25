@@ -139,7 +139,11 @@ class EmailInboxConfig(LiveAppConfig):
                 "%(count)d email accounts no longer take their password",
                 "count",
             ),
-            body=_("Until it is corrected, its email does not arrive and nothing is sent from it."),
+            body=ngettext_lazy(
+                "Until it is corrected, its email does not arrive and nothing is sent from it.",
+                "Until they are corrected, their email does not arrive and nothing is sent from them.",
+                "count",
+            ),
             action_label=_("Go to Settings"),
         ),
         BellCounter(
@@ -156,7 +160,11 @@ class EmailInboxConfig(LiveAppConfig):
                 "%(count)d Microsoft email accounts ask to sign in with Microsoft again",
                 "count",
             ),
-            body=_("Until someone signs in again, its email does not arrive and nothing is sent from it."),
+            body=ngettext_lazy(
+                "Until someone signs in again, its email does not arrive and nothing is sent from it.",
+                "Until someone signs in again, their email does not arrive and nothing is sent from them.",
+                "count",
+            ),
             action_label=_("Go to Settings"),
         ),
         BellCounter(
@@ -207,8 +215,12 @@ class EmailInboxConfig(LiveAppConfig):
                 "%(count)d scheduled emails were not sent",
                 "count",
             ),
-            body=_('It stays in "Scheduled" until you send it again or change its time.'),
-            action_label=_("See the email"),
+            body=ngettext_lazy(
+                'It stays in "Scheduled" until you send it again or change its time.',
+                'They stay in "Scheduled" until you send them again or change their time.',
+                "count",
+            ),
+            action_label=ngettext_lazy("See the email", "See the emails", "count"),
         ),
     ]
     # The installed app tells the device of each customer email left waiting, with who and the subject, of each

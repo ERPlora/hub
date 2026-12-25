@@ -546,16 +546,18 @@ If it fails: see steps 3 to 5; it never says "not charged" without knowing it.
 Involved: none
 
 ### SALE-F07 The POS warns of what cannot be sold today
-<!-- from WORKBOOK.md sha256:39c6e14950bc -->
+<!-- from WORKBOOK.md sha256:d9b8ef8d9467 -->
 Status: done
 Vertical: common
 Actor: employee, manager
 Screen: Sell
 Steps:
-1. On opening **Sell**, if there are articles without a tax category, "N items cannot be sold: their VAT
+1. On opening **Sell**, if there are articles without a tax category, "3 items cannot be sold: their VAT
    is not set up." shows above the grid and, for whoever can fix it, "Review the catalogue", which leads
    to Inventory.
-2. Those articles show in the grid marked "VAT missing" and do not go into the check.
+2. Those articles show in the grid marked "VAT missing" and do not go into the check. With **Sell** open,
+   the mark and the notice above show as soon as Taxes deactivates the tax category of an article or a
+   service, and go as soon as it restores it, with no reload.
 3. What Inventory has marked as sold out shows in the grid and in the search greyed, with "Sold out":
    tapping it does not add it and says "«…» is sold out." with its name. Asking for it through the
    assistant does not add it either. What was already on a check before it sold out is split, merged,
@@ -573,7 +575,7 @@ If it fails: if the catalog does not load, "The catalogue could not be loaded." 
 price is still available. If VeriFactu cannot be read, there is no notice: the charge itself says why
 it does not go through. If an article sells out with **Sell** open and is tapped before the grid greys
 it, it does not go into the check and the same "«…» is sold out." shows.
-Involved: INVENTORY-F04, INVENTORY-F29, VERIFACTU-F08
+Involved: INVENTORY-F04, INVENTORY-F29, TAX-F21, VERIFACTU-F08
 
 ### SALE-F08 Charge without the cash register open
 <!-- from WORKBOOK.md sha256:521f02166301 -->
@@ -974,7 +976,7 @@ Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F28, TABLE-F33, RESE
 ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
-<!-- from WORKBOOK.md sha256:92516901bef5 -->
+<!-- from WORKBOOK.md sha256:3eca7dead042 -->
 Status: done
 Vertical: restaurant
 Actor: employee (send), manager (void; the cashier, with a manager's approval)
@@ -987,9 +989,9 @@ Steps:
 2. Review quantities and who serves ("Current order" leaves only what is pending) and press "Send order
    (N)" from either tab. For it to go out as a rush, first arm the flame next to it: the button turns red
    and is called "Send RUSH (N)". "Order N sent to the kitchen." shows at the top of the screen, so "Charge" can be
-   pressed without waiting for it to go; the lines are marked with their round ("Order N") and the time
-   sent, and the flame disarms. A double send never sends anything twice. On a low screen, the check
-   scrolls so that at least one whole line can be read.
+   pressed without waiting for it to go; the lines are marked with their round ("Order N"), and the flame
+   disarms. The time each round was sent is read in "Orders of this check" (step 8). A double send never
+   sends anything twice. On a low screen, the check scrolls so that at least one whole line can be read.
 3. On pressing "Charge" with something pending, it is sent to the kitchen first and then the charge
    opens: nobody pays for a dish that is not going to be made. The order's notice shows at the top here
    too, so the charge keypad can be tapped from the first moment. If the send fails, the
@@ -1011,8 +1013,8 @@ Steps:
 7. The line comes off the check, the total goes down and the line keeps the reason, who authorized it
    and when.
 8. To follow what was sent, in "Check" press "Orders · N", next to the header of what was sent: "Orders
-   of this check" opens, one card per round (the most recent on top) with its state in the kitchen, and from it
-   a round being cooked is marked as a rush.
+   of this check" opens, one card per round (the most recent on top) with the time it was sent and its state
+   in the kitchen, and from it a round being cooked is marked as a rush.
 In: the check's pending lines.
 Out: the lines with their round and the kitchen order open in Kitchen, a rush if the flame was armed
 (announces: order sent, with the lines, their notes, their modifiers, the dishes of each menu and who
@@ -1223,7 +1225,7 @@ charging them is refused ("Services is not active in this business…").
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:3ab7fca568d1 -->
+<!-- from WORKBOOK.md sha256:78376a34876b -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
@@ -1250,9 +1252,11 @@ Steps:
    refund" if part was refunded) and Total. A sale charged with several methods shows them all under
    "Payment", once each and in the order they were charged: "Cash + Card". Search with "Search
    number or customer…", filter by status, payment, date or total, or sort; the payment filter finds a
-   sale by any of its methods, one the POS does not offer ("Online payment") too. An employee only sees
-   their own sales: the ones they charged and the ones attributed to their Staff record (the "Served by"
-   chip). The manager, the owner and the administrator see everyone's.
+   sale by any of its methods, one the POS does not offer ("Online payment") too, and by the method's
+   name as the list shows it, in any language and whatever the case ("Efectivo", "cash"): that is how the
+   assistant and a **Reports** block that ask for it in the person's words find it too. An employee only
+   sees their own sales: the ones they charged and the ones attributed to their Staff record (the
+   "Served by" chip). The manager, the owner and the administrator see everyone's.
 4. Tap a row to see its document. The table reloads by itself when a sale is charged, voided
    or refunded.
 5. Today's figures are also on **Home**, on the board: "Today's sales" and
@@ -1785,17 +1789,21 @@ Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F
 MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Read what was sold line by line
-<!-- from WORKBOOK.md sha256:96f38a755607 -->
+<!-- from WORKBOOK.md sha256:8d8543bf81ff -->
 Status: done
 Vertical: common
 Actor: employee (the lines of their sales), manager (everyone's)
 Screen: none (Reports and the API read it)
 Steps:
 1. Reports, to answer "which products sell the most and which the least?" (REPORTS-F01), or an integration through
-   the API ask for the lines of the sales with the same filters as the sales list: search by number or customer,
-   status, payment, customer, professional, business days (inclusive) and the sale's total. The assistant does not read
-   them on their own: that question is asked in the Reports notebook, which calculates over every line and not over a
-   page.
+   the API ask for the lines of the sales with the same filters as the sales list: status, payment, customer,
+   professional, business days (inclusive) and the sale's total. The search finds lines, not sales: by what was sold
+   (the name the receipt prints), only the lines of that product or service, to answer "how many coffees did I sell?";
+   by the sale's number or its customer, every line of that sale. The sales list's search arrives apart, as the search
+   of the sales: a notebook opened with **Analyze** from Sales searching for "Ana" reads the lines of the sales the list
+   showed, never a "Banana split" sold to someone else, and the lines' search looks for what was sold within them. The
+   assistant does not read them on their own: that question is asked in the Reports notebook, which calculates over
+   every line and not over a page.
 2. Each line says its sale (number, business day, time of the charge and status), what was sold (the product, the name
    the receipt prints it with and the product's category; a service or an open price has no product), the quantity,
    the price per unit, the line's discount in %, the line's total and who served the sale.
@@ -1935,12 +1943,12 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:4121ab43392d -->
+<!-- from WORKBOOK.md sha256:67991653559d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending | see sales | F28, F29 | `sale.sale.list` |
-| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
+| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
 | A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, it is no tool of the assistant (which reprints the receipt) | see sales | F29, F44, F45 | `sale.sale.pdf` |

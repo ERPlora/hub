@@ -271,7 +271,10 @@ class SaleFiltersIn(PageIn):
     )
     status: SaleStatus | None = Field(None, description="Only sales of this status.")
     payment_method_name: str | None = Field(
-        None, max_length=60, description="Only sales paid with this method, in full or in part."
+        None,
+        max_length=60,
+        description="Only sales paid with this method, in full or in part: its name as the list shows it, in any "
+        "language and case («Efectivo», «card»).",
     )
     customer_name: str | None = Field(
         None, max_length=200, description="Part of the customer's name."
@@ -306,6 +309,17 @@ class SaleListIn(SaleFiltersIn):
 class SaleLineListIn(SaleFiltersIn):
     """The lines of the sales these filters find."""
 
+    search: str | None = Field(
+        None,
+        max_length=200,
+        description="Part of what was sold (the name on the receipt), of the sale's number or of the customer's name.",
+    )
+    sale_search: str | None = Field(
+        None,
+        max_length=200,
+        description="The sales list's search: part of the sale's number or of the customer's name; every line of the "
+        "sales it finds.",
+    )
     sort: Literal["created_at", "number"] = Field(
         "created_at", description="Sort by when the sale was charged or by its number; a sale's lines, as its receipt."
     )

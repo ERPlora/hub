@@ -72,7 +72,7 @@ export function useSheetProposals(target: Target, options: Options) {
   const rows = computed<WaitingRows[]>(() =>
     waiting.value
       .filter((proposal): proposal is RowsProposal => proposal.kind === 'rows')
-      .map((proposal) => ({ ...proposal, at: rowsAt(lines.value, proposal.section), bases: sheetFigures(proposal.lines, money.value).bases })),
+      .map((proposal) => ({ ...proposal, at: rowsAt(lines.value, proposal.section), bases: sheetFigures(proposal.lines, money.value, options.locale()).bases })),
   );
   const blocks = computed(() => waiting.value.filter((proposal): proposal is BlockProposal => proposal.kind === 'block'));
   const customer = computed(() => waiting.value.find((proposal): proposal is CustomerProposal => proposal.kind === 'customer') ?? null);

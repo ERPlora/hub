@@ -32,8 +32,8 @@ describe('TablePicker: whose party sits at a Reserved table', () => {
     expect(m.find('pos-table-party-title').text()).toBe('Table 4 · Terrace');
     expect(m.find('pos-table-party-question').text()).toBe('Whose party is it?');
     expect(m.question().props('parties')).toEqual([
-      { id: 'r1', text: `Ana · ${shortTime(RESERVATIONS[0].held_from, 'en')} · 2 pax` },
-      { id: 'r2', text: `Bea · ${shortTime(RESERVATIONS[1].held_from, 'en')} · 4 pax` },
+      { id: 'r1', text: `Ana · ${shortTime(RESERVATIONS[0].held_from, 'en', 'Europe/Madrid')} · 2 pax` },
+      { id: 'r2', text: `Bea · ${shortTime(RESERVATIONS[1].held_from, 'en', 'Europe/Madrid')} · 4 pax` },
     ]);
     expect(m.find('pos-table-party-walk-in').text()).toBe('No reservation');
     expect(m.open.value).toBe(true);
@@ -47,7 +47,7 @@ describe('TablePicker: whose party sits at a Reserved table', () => {
     expect(m.find('pos-table-party-question').text()).toBe('¿De quién es el grupo?');
     expect(m.find('pos-table-party-walk-in').text()).toBe('Sin reserva');
     expect(m.wrapper.findComponent(FloorPartyChoice).props('parties')).toEqual([
-      { id: 'r1', text: `Cliente borrado · ${shortTime(RESERVATIONS[0].held_from, 'es')} · 2 pax` },
+      { id: 'r1', text: `Cliente borrado · ${shortTime(RESERVATIONS[0].held_from, 'es', 'Europe/Madrid')} · 2 pax` },
     ]);
   });
 

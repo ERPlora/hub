@@ -13,7 +13,7 @@ import FlowEditor from '../components/FlowEditor.vue';
 import LoadingNote from '../components/LoadingNote.vue';
 import { provideBusinessClock } from '../composables/usePhrasing';
 import { emptyDocument, type FlowDocument } from '../lib/document';
-import { markSaved } from '../lib/justSaved';
+import { markSaved, type Written } from '../lib/justSaved';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
 
@@ -40,8 +40,8 @@ const initial = computed<FlowDocument>(() => {
   };
 });
 
-function onSaved(flow: FlowOut): void {
-  markSaved(flow.id);
+function onSaved(flow: FlowOut, written: Written): void {
+  markSaved(flow.id, written);
   void router.replace(`/flow/automations/${flow.id}`);
 }
 </script>

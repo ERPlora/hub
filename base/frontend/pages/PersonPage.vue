@@ -20,8 +20,10 @@ import { managementOffered } from '../lib/management';
 import { badgeProblem, roleKey } from '../lib/people';
 import '../settings.css';
 import NoAccessPage from './NoAccessPage.vue';
+import { useBusinessZone } from '../lib/zone';
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const route = useRoute();
 const membersUrl = readJsonBlock<HubHome>('hub-home')?.members_url ?? '';
 const offered = managementOffered();
@@ -36,7 +38,7 @@ const person = computed(() => data.value);
 const failed = computed(() => status.value === 'error' && data.value === undefined);
 const notFound = computed(() => failed.value && error.value?.code === 'base.person_not_found');
 const noAccess = computed(() => error.value?.code === 'permission_denied');
-const when = (value: string | null) => formatDateTime(value, locale.value);
+const when = (value: string | null) => formatDateTime(value, locale.value, { timeZone: zone.value });
 const access = computed(() => person.value?.access ?? '');
 
 /** Why this administrator cannot give this person a badge: the owner's way in is the owner's, one's own is not one's. */
@@ -231,6 +233,7 @@ onBeforeUnmount(() => stopReader?.());
           <InlineFeedback
             v-if="pinError"
             tone="danger"
+            answers
             data-testid="person-pin-error"
           >
             {{ pinError }}

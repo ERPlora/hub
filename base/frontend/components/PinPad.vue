@@ -8,7 +8,7 @@ import { useBaseI18n } from '../lib/i18n';
 
 const props = withDefaults(
   defineProps<{
-    /** Digits of the business's PIN. */
+    /** Digits of the PIN it takes. */
     length: number;
     /** What the pad asks («Enter your PIN», «PIN of Ana»): its accessible name. */
     label: string;

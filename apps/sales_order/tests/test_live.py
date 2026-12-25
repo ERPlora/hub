@@ -31,7 +31,7 @@ def test_the_registry_is_valid():
 def test_each_query_and_its_events():
     assert app_queries() == {
         "sales_order.order.list": ORDERS,
-        "sales_order.order.get": ORDERS[1:],
+        "sales_order.order.get": [*ORDERS[1:], "invoice.invoice.rectified", "invoice.invoice.paid"],
         "sales_order.order.customers": [*ORDERS, *CARDS, *INVOICES],
     }
 

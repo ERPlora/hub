@@ -401,6 +401,17 @@ def products() -> None:
         run("inventory.product.create", data, system_context(A))
 
 
+def test_a_block_asked_how_much_of_a_product_was_sold_reads_its_lines_instead_of_finding_no_data(function, ana, factory_data):
+    """«How many Coffee did I sell today and for how much?»: the chat searches the lines of the sales by its name."""
+    products()
+    charge("one-product-0001", ("COF", "3"), ("LUN", "2"))
+    charge("one-product-0002", ("WAT", "1"))
+    fn = function(done())
+    block = ask(notebook(period="today"), person_ctx(ana), key="sale_lines", params={"search": "Coffee"})
+    assert block.result.status == "done"
+    assert [(row["name"], row["line_total"]) for row in fn.table(source="sale_lines")] == [("Coffee", "4.50")]
+
+
 def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_the_sales(function, ana, factory_data):
     products()
     charge("top-products-0001", ("COF", "3"), ("LUN", "2"))
@@ -418,6 +429,24 @@ def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_
     assert sold.most_common() == [("Coffee", 4.0), ("Lunch", 2.0), ("Water", 1.0)]
     assert (block.request, block.result.status) == (asked, "done")
     assert block.result.outputs[1].labels == ["Coffee", "Lunch", "Water"]
+
+
+def test_a_block_asked_in_spanish_for_the_sales_in_cash_or_by_card_reads_them_instead_of_finding_no_data(
+    function, ana, factory_data
+):
+    """One sale in cash and three by card today: the chat keeps the method as the sales list shows it in Spanish."""
+    products()
+    run("cash_register.session.open", {"opening_balance": 10000})
+    charge("in-cash-0001", ("LUN", "1"), method="cash")
+    for n in range(1, 4):
+        charge(f"by-card-000{n}", ("COF", "1"))
+    fn = function(done(), done())
+    spanish, report = person_ctx(ana, language="es"), notebook(period="today")
+    in_cash = ask(report, spanish, key="sales", params={"payment_method_name": "Efectivo"})
+    by_card = ask(report, spanish, key="sales", params={"payment_method_name": "Tarjeta"})
+    assert (in_cash.result.status, by_card.result.status) == ("done", "done")
+    assert [row["total"] for row in fn.table(0, "sales")] == ["12.00"]
+    assert [row["total"] for row in fn.table(1, "sales")] == ["1.50", "1.50", "1.50"]
 
 
 # The data a notebook was opened with («Analyze» on a list)
@@ -442,6 +471,26 @@ def test_every_block_of_a_notebook_opened_from_a_filtered_list_reads_only_the_ro
     assert {row["total"] for call in (0, 1) for row in fn.table(call, "sales")} == {"4.50"}
     assert [row["name"] for call in (2, 3) for row in fn.table(call, "sale_lines")] == ["Coffee", "Coffee"]
     assert Block.objects.get(pk=lines.id).sources == [{"key": "sale_lines", "params": {}}]
+
+
+def test_the_lines_of_a_notebook_opened_from_the_sales_searched_by_customer_are_those_of_the_sales_the_list_showed(
+    function, ana, factory_data
+):
+    """«Ana» on the sales list finds Ana López's sale: its lines, never a «Banana split» sold to another, and a block
+    that searches the lines for what was sold searches within those."""
+    products()
+    data = {"name": "Banana split", "sku": "BAN", "price": 500, "tax_category_key": "restaurant.drink"}
+    run("inventory.product.create", data, system_context(A))
+    lines = [{"product": "COF", "quantity": "1"}, {"product": "LUN", "quantity": "1"}]
+    run("sale.sale.complete", {"idempotency_key": "for-ana-0001", "lines": lines, "payments": [{"method": "card"}],
+                               "customer_name": "Ana López"})
+    charge("for-another-0001", ("BAN", "1"))
+    report = notebook(period="today", sources=[{"key": "sales", "params": {"search": "Ana"}}])
+    fn = function(done(), done())
+    ask(report, person_ctx(ana), key="sale_lines")
+    ask(report, person_ctx(ana), key="sale_lines", params={"search": "Coffee"})
+    assert [row["name"] for row in fn.table(0, "sale_lines")] == ["Coffee", "Lunch"]
+    assert [row["name"] for row in fn.table(1, "sale_lines")] == ["Coffee"]
 
 
 # Recalculating

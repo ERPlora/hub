@@ -118,7 +118,7 @@
       },
       "terminate": {
         "title": "Dar de baja",
-        "message": "¿Dar de baja a {name}? Su ficha se cierra y sus horarios y ausencias futuras dejan de contar.",
+        "message": "¿Dar de baja a {name}? Sale del equipo en el acto: su ficha se cierra y sus horarios y ausencias futuras dejan de contar.",
         "date": "Último día (hoy si se deja vacío)",
         "reason": "Motivo (opcional)",
         "confirm": "Dar de baja"

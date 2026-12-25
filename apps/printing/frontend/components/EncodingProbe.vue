@@ -89,6 +89,7 @@ const chooseNone = () => answer(NONE, { print_mode: 'graphic' }, t('printing.mod
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       role="alert"
       class="ion-margin-top"
       data-testid="printing-probe-error"
