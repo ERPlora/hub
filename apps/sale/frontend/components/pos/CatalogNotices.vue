@@ -80,7 +80,7 @@ function review(): void {
   margin-right: 0.3rem;
   font-size: 1rem;
   vertical-align: -0.15em;
-  color: var(--ion-color-warning-shade, #e0ac08);
+  color: var(--ep-warning-text);
 }
 .pos-notice__fix {
   display: inline-block;

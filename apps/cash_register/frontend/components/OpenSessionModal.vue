@@ -178,6 +178,6 @@ const canDismiss = useUnsavedFormOnOpen(
 .cash-open__hint {
   margin: 0;
   font-size: 0.9rem;
-  color: var(--ion-color-warning-shade, #8a6d00);
+  color: var(--ep-warning-text);
 }
 </style>
