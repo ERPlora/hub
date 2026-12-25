@@ -275,6 +275,21 @@ async def quote_list(request, params: Query[QuoteListIn]):
     return await run_operation(request, queries.quotes.list_quotes, params)
 
 
+@bind(router, "invoice.quote.line_defaults", "/invoice/quotes/line_defaults")
+async def quote_line_defaults(request):
+    return await run_operation(request, queries.quote_sheet.quote_line_defaults)
+
+
+@bind(router, "invoice.quote.catalog", "/invoice/quotes/catalog")
+async def quote_catalog(request, params: Query[CatalogItemListIn]):
+    return await run_operation(request, queries.quote_sheet.quote_catalog, params)
+
+
+@bind(router, "invoice.quote.issuer", "/invoice/quotes/issuer")
+async def quote_issuer(request):
+    return await run_operation(request, queries.quote_sheet.quote_issuer)
+
+
 @bind(router, "invoice.quote.get", "/invoice/quotes/detail")
 async def quote_get(request, params: Query[QuoteRefIn]):
     return await run_operation(request, queries.quotes.get_quote, params)

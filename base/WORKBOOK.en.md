@@ -2005,7 +2005,7 @@ on erplora.com: its data does not change.".
 Involved: HUBS-F15, HUBS-F08, BASE-F64
 
 ### BASE-F52 Enter with the erplora.com account
-<!-- from WORKBOOK.md sha256:8e8bfc3d0307 -->
+<!-- from WORKBOOK.md sha256:56418ab8c03c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2013,7 +2013,8 @@ Steps:
   1. Opens the business without a session. On a device that does not offer a PIN it goes straight to
      erplora.com's sign-in for this business; on a till that does offer it, **Access** shows and they tap the
      "Account" tab and then "Enter with your account".
-  2. At erplora.com they sign in as always: email and password, Google or their verification code.
+  2. At erplora.com they sign in as always: email and password, Google or their verification code. On a till it
+     always asks, even if that browser already has someone's erplora.com session open.
   3. They come back to the business already in, on the screen they had asked for (a link to a tab, such as
      `/settings#data` or `/system#plan`, comes back to that tab) or on **Home**. If this device asks for a PIN,
      the business already enters its tills with a PIN and the person has none yet, it first asks them to choose
@@ -2022,20 +2023,24 @@ Steps:
 In: the account erplora.com checks; this browser.
 Out: the person's session in this business and this browser turned into a trusted device of the business (it
 shows in "Devices", shared until someone says otherwise). The session lasts a 12-hour shift on a shared device,
-30 days on a personal one and 1 hour at most if the business always asks for the PIN.
+30 days on a personal one and 1 hour at most if the business always asks for the PIN. On a till (also the first
+browser that enters a business that already enters with a PIN) erplora.com does not keep the session: the next
+person finds nobody's account behind it.
 If it fails: erplora.com says why they do not get in (credentials, verification, "You don't have access to this
 hub"); the business keeps nothing until it comes back with the person identified.
 Involved: BASE-F13, BASE-F57
 
 ### BASE-F53 Enter from the erplora.com panel without typing the password again
-<!-- from WORKBOOK.md sha256:3ff821a2583d -->
+<!-- from WORKBOOK.md sha256:0636e75438d7 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
 Operations: none
 Steps:
   1. At erplora.com, with the session open, they tap enter their business.
-  2. The business opens with the person already in, on **Home**, without going through any sign-in screen.
+  2. The business opens with the person already in, on **Home**, without going through any sign-in screen. Not on a
+     till of the business: there they identify themselves first, with the PIN on **Access** or by signing in to
+     erplora.com again (BASE-F52).
 In: the one-time pass erplora.com gives.
 Out: the same as BASE-F52: the session and this browser as a trusted device of the business, so it then offers
 the PIN pad, shows in "Devices" and its mode can be changed.
@@ -2223,7 +2228,7 @@ try again.".
 Involved: BASE-F55, BASE-F56
 
 ### BASE-F61 Sign out
-<!-- from WORKBOOK.md sha256:56a3d9dcba83 -->
+<!-- from WORKBOOK.md sha256:5b04c6cb5046 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: The user menu
@@ -2231,13 +2236,15 @@ Operations: none
 Steps:
   1. They open the user card at the top of the side menu (on a phone, first the menu with the bar's button).
   2. They tap "Sign out".
-  3. On a till with the PIN pad it goes back to **Access**, ready for the next person. On another device, erplora.com
+  3. On a till with the PIN pad it goes back to **Access**, ready for the next person, with nobody's erplora.com account
+     behind it: "Enter with your account" asks to sign in to erplora.com again. On another device, erplora.com
      asks whether to end its session too: "Sign out" ends it too and erplora.com asks to sign in again; "Stay signed in"
      leaves it open and shows the account's businesses.
   4. If they ask the assistant ("sign me out on this tablet"), it tells them to close it with "Sign out" on the
      user card: no tool closes the session, and removing the device (BASE-F70) is for a lost one.
 In: the session.
-Out: the session closed in the business; erplora.com's, only if the person confirms it.
+Out: the session closed in the business; erplora.com's, on another device, only if the person confirms it (a till
+does not keep it, BASE-F52).
 If it fails: if the business does not answer, the session expires by itself.
 Involved: BASE-F113 (in the Android app, it stops listening before leaving); HUB_APP-F04 (ERPlora/app: inside the
 app, "Change business" in the bar signs out the same way and only then forgets the business)

@@ -291,6 +291,7 @@ function invoiceIt(): void {
           :tax="lines.tax.value"
           :rate-label="rateLabel"
           :default-rate="lines.defaultRate.value"
+          :catalog="lines.reads.catalog"
           :errors="actions.problems.value"
           :readonly="readonly"
           :proposals="proposals"

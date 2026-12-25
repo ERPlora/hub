@@ -453,7 +453,8 @@ Pasos:
    si «Emitir factura si el cliente tiene NIF» está encendido y el cliente asignado tiene NIF.
 2. Con «Factura», debajo se piden «Nombre o razón social», «País», «NIF» y «Domicilio», ya rellenos si
    hay cliente asignado. Fuera de España se pide además el «Tipo de documento» (NIF-IVA de la UE,
-   Identificación fiscal de su país, Pasaporte, Otro documento).
+   Identificación fiscal de su país, Pasaporte, Otro documento). El «País» que se elige, también España, gana
+   al de la ficha del cliente.
 3. Si el importe pasa del límite de la factura simplificada (3.000 € en España), no hay botón «Tique»:
    sale «Esta venta no puede ser un tique» y los mismos datos.
 4. Con los tres datos puestos se lee «Esta venta sale como factura completa» y se cobra como siempre.

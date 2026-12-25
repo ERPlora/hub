@@ -85,7 +85,8 @@ fecha y la hora; lo demás sale al abrir la fila con su flecha. Las acciones de 
 clienta («Confirmar: APT-20300305-0001 · Lucía Pérez»).
 
 Por fila: **Confirmar**, **Completar**, **No-show**, **Cancelar** y **Borrar** (Borrar solo para quien puede
-borrar). La que no aplica al estado sale en gris, no se esconde. **Cancelar** pide confirmación con un motivo
+borrar). La que no aplica al estado sale en gris, no se esconde; **No-show** se puede pulsar antes de la hora de la
+reserva y entonces dice por qué todavía no (ONLINE_BOOKING-F04). **Cancelar** pide confirmación con un motivo
 opcional; **Borrar** pide confirmación. Vacía: «Aún no hay reservas online.» (con filtros: «Ninguna reserva
 coincide con la búsqueda.»). Se refresca sola cuando cambia una cita online en la agenda.
 

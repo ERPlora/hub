@@ -17,6 +17,7 @@
         "test": "Pruebas",
         "live": "Real"
       },
+      "liveOnlyOnProduction": "El entorno Real solo se puede elegir en el Hub de producción.",
       "tablePayments": "Pagar la cuenta desde la mesa",
       "tablePaymentsHint": "El cliente ve su cuenta en la página de su mesa y la paga con tarjeta.",
       "testing": "Estás en pruebas: los clientes ven el pago, pero no se cobra nada.",

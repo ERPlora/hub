@@ -1933,7 +1933,8 @@ Pasos:
   1. Abre el negocio sin sesión. En un dispositivo que no ofrece PIN va directo a la entrada de erplora.com para
      este negocio; en una caja que sí lo ofrece sale **Acceso** y pulsa la pestaña «Cuenta» y después «Entrar con
      tu cuenta».
-  2. En erplora.com entra como siempre: email y contraseña, Google o su código de verificación.
+  2. En erplora.com entra como siempre: email y contraseña, Google o su código de verificación. En una caja lo pide
+     siempre, aunque ese navegador ya tenga abierta la sesión de erplora.com de alguien.
   3. Vuelve al negocio ya dentro, en la pantalla que había pedido (un enlace a una pestaña, como
      `/settings#data` o `/system#plan`, vuelve a esa pestaña) o en **Inicio**. Si este dispositivo pide PIN,
      el negocio ya entra en sus cajas con PIN y la persona aún no tiene uno, antes le pide elegirlo (BASE-F54). Si
@@ -1942,7 +1943,9 @@ Pasos:
 Entra: la cuenta que comprueba erplora.com; este navegador.
 Sale: la sesión de la persona en este negocio y este navegador convertido en un dispositivo de confianza del
 negocio (sale en «Dispositivos», compartido mientras nadie diga lo contrario). La sesión dura un turno de 12 horas
-en un dispositivo compartido, 30 días en uno personal y como mucho 1 hora si el negocio pide siempre el PIN.
+en un dispositivo compartido, 30 días en uno personal y como mucho 1 hora si el negocio pide siempre el PIN. En una
+caja (también en el primer navegador que entra en un negocio que ya entra con PIN) erplora.com no se queda con la
+sesión: la siguiente persona no encuentra detrás la cuenta de nadie.
 Si falla: erplora.com dice por qué no entra (credenciales, verificación, «No tienes acceso a este hub»); el
 negocio no guarda nada hasta que vuelve con la persona identificada.
 Implicados: BASE-F13, BASE-F57
@@ -1954,7 +1957,9 @@ Pantalla: Acceso
 Operaciones: ninguna
 Pasos:
   1. En erplora.com, con la sesión abierta, pulsa entrar en su negocio.
-  2. El negocio se abre con la persona ya dentro, en **Inicio**, sin pasar por ninguna pantalla de entrada.
+  2. El negocio se abre con la persona ya dentro, en **Inicio**, sin pasar por ninguna pantalla de entrada. En una
+     caja del negocio no: antes se identifica ahí, con el PIN en **Acceso** o entrando de nuevo en erplora.com
+     (BASE-F52).
 Entra: el pase de un solo uso que da erplora.com.
 Sale: lo mismo que BASE-F52: la sesión y este navegador como dispositivo de confianza del negocio, así que
 después ofrece el pinpad, sale en «Dispositivos» y su modo se puede cambiar.
@@ -2142,14 +2147,16 @@ Operaciones: ninguna
 Pasos:
   1. Abre la tarjeta de usuario arriba del menú lateral (en el móvil, primero el menú con el botón de la barra).
   2. Pulsa «Cerrar sesión».
-  3. En una caja con pinpad vuelve a **Acceso**, lista para la siguiente persona. En otro dispositivo, erplora.com
+  3. En una caja con pinpad vuelve a **Acceso**, lista para la siguiente persona, sin la cuenta de erplora.com de nadie
+     detrás: «Entrar con tu cuenta» pide de nuevo entrar en erplora.com. En otro dispositivo, erplora.com
      pregunta si se cierra también su sesión: «Cerrar sesión» la cierra también y erplora.com pide entrar de
      nuevo; «Seguir conectado» la deja abierta y enseña los negocios de la cuenta.
   4. Si se lo pide al asistente («ciérrame la sesión en esta tableta»), le dice que se cierra con «Cerrar sesión» de
      la tarjeta de usuario: ninguna herramienta cierra la sesión, y quitar el dispositivo (BASE-F70) es para uno
      perdido.
 Entra: la sesión.
-Sale: la sesión cerrada en el negocio; la de erplora.com, solo si la persona lo confirma.
+Sale: la sesión cerrada en el negocio; la de erplora.com, en otro dispositivo, solo si la persona lo confirma (una
+caja no la guarda, BASE-F52).
 Si falla: si el negocio no contesta, la sesión caduca sola.
 Implicados: BASE-F113 (en la app de Android, antes de salir deja de estar a la escucha); HUB_APP-F04 (ERPlora/app: dentro
 de la aplicación, «Cambiar de negocio» de la barra cierra la sesión igual y solo después olvida el negocio)
