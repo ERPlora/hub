@@ -161,3 +161,24 @@ test('ONLINE_ORDER-F04: the customer sends their order from the table; a QR rege
   await capture(page, 'ONLINE-ORDER-ORDER-refused-phone');
   expect(orders()).toBe('1:1500');
 });
+
+// The dish's sheet and the order open on what they show, which nobody presses: no focus ring around it. Opened with
+// the keyboard, Chrome rings what a script focuses next, as Safari on an iPhone always does.
+test('ONLINE_ORDER-F03, ONLINE_ORDER-F04: the dish and the order open on what they show, with no ring around it', async () => {
+  const code = await regenerate();
+  await page.setViewportSize(SIZES[0]);
+  await page.goto(`${A}/p/a/order/${code}`);
+  const focused = () =>
+    page.evaluate(() => {
+      const box = document.activeElement;
+      return box ? `${box.getAttribute('data-testid')} ${getComputedStyle(box).outlineStyle}` : '';
+    });
+  // Ionic's item and button press with Enter on their own native button.
+  await shown(page).locator(`[data-testid=oo-menu-dish-${productId}] button`).press('Enter');
+  await expect.poll(focused).toBe('oo-dish-about none');
+  await page.locator('[data-testid=oo-menu-sheet-submit]').last().locator('button').press('Enter');
+  // Closed, it gives the focus back to the dish: the order opens after that.
+  await expect(page.locator('[data-testid=oo-menu-sheet]').last()).toBeHidden();
+  await page.locator('[data-testid=oo-order-view] button').press('Enter');
+  await expect.poll(focused).toBe('oo-order-lines none');
+});
