@@ -20,11 +20,16 @@ function refusalOf(error: unknown): FormModalError {
   return error instanceof ApiError ? { code: error.code, message: error.message, status: error.status } : { code: 'client_error', message: said(error), status: 0 };
 }
 
+/** The order's customer is no longer in Customers (deleted, or their data erased): its order is neither changed nor
+ *  repeated, and it can still be cancelled in the list. */
+export class CustomerGone extends Error {}
+
 /** What takes an existing order to the screen: a pending one to change it, any one to repeat it. */
-function orderLoaders(client: LiveClient, draft: OrderDraft, { reprice, priced }: Pick<LinePrices, 'reprice' | 'priced'>) {
-  async function customerOf(id: string): Promise<CustomerRow | null> {
+function orderLoaders(client: LiveClient, draft: OrderDraft, { reprice, priced }: Pick<LinePrices, 'reprice' | 'priced'>, gone: string) {
+  async function customerOf(id: string): Promise<CustomerRow> {
     const found = await client.api.call('sales_order.order.customers', { customer_id: id });
-    return found.rows[0] ?? null;
+    if (!found.rows[0]) throw new CustomerGone(gone);
+    return found.rows[0];
   }
 
   /** Takes a pending order to change it, its lines at today's prices: the ones it is saved with. Nothing when it is no
@@ -32,16 +37,15 @@ function orderLoaders(client: LiveClient, draft: OrderDraft, { reprice, priced }
   async function change(id: string, wanted: () => boolean = () => true): Promise<void> {
     const order = await client.api.call('sales_order.order.get', { id });
     const customer = await customerOf(order.customer_id);
-    if (!customer || !wanted()) return;
+    if (!wanted()) return;
     draft.load(order, customer);
     await reprice();
   }
 
   /** Takes an order's boxes for its customer at today's prices for those boxes; its number. */
-  async function repeat(id: string): Promise<string | null> {
+  async function repeat(id: string): Promise<string> {
     const order = await client.api.call('sales_order.order.get', { id });
     const customer = await customerOf(order.customer_id);
-    if (!customer) return null;
     draft.reset();
     draft.customer.value = customer;
     const lines = order.lines.map((line) => ({ product_id: line.product_id, boxes: line.boxes }));
@@ -160,7 +164,7 @@ export function useTakeOrder(draft: OrderDraft) {
   }
 
   const { pricing, pricingFailure, reprice } = prices;
-  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices), pricing, pricingFailure, reprice };
+  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices, t('sales_order.customerGone')), pricing, pricingFailure, reprice };
 }
 
 export type TakeOrder = ReturnType<typeof useTakeOrder>;

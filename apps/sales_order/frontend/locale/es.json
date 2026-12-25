@@ -8,6 +8,7 @@
     "appInactive": "Esta app no está activa en este negocio",
     "retry": "Reintentar",
     "deletedCustomer": "Cliente borrado",
+    "customerGone": "Este cliente ya no está disponible.",
     "taxChanged": "El IVA ha cambiado desde que se tomó el pedido: el total es el de hoy, el que tendrá su factura.",
     "status": {
       "pending": "Pendiente de entrega",

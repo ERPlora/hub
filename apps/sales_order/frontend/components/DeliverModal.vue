@@ -105,8 +105,11 @@ const estimated = (item: DraftItem) => item.kilos === null;
     @submit="submit"
   >
     <div class="deliver-modal">
-      <p class="deliver-modal__who">
-        <span>{{ customerName }}<template v-if="number"> · {{ number }}</template></span>
+      <p
+        data-testid="sales-order-deliver-who"
+        class="deliver-modal__who"
+      >
+        <span>{{ customerName || $t('sales_order.deletedCustomer') }}<template v-if="number"> · {{ number }}</template></span>
         <strong v-if="step === 'charge'">{{ price(draft.figures.value.total) }}</strong>
       </p>
 

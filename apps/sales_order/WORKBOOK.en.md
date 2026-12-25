@@ -367,7 +367,7 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06, INVOICE-F08, INVOICE-F19
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:83fead15ec2e -->
+<!-- from WORKBOOK.md sha256:83edd0d7dae3 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -387,7 +387,9 @@ If it fails: an order no longer pending is not changed: "This order is no longer
 do not load, the order says "The prices for this customer could not be loaded" with "Retry", and until they are it is
 neither saved nor delivered. With a product no longer sold, deactivated or deleted in Inventory, it is not saved and
 it says which, by the name its line keeps: "“Caja de miel” is no longer sold: take it out of the order.". The link of an
-order that no longer exists says so, "This order no longer exists", and leaves the screen on a new order.
+order that no longer exists says so, "This order no longer exists", and leaves the screen on a new order. If its
+customer is no longer there (their card was deleted or their data erased), it is not changed: it says "This customer is
+no longer available." and goes back to **Orders**, where it can be cancelled.
 Involved: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancel a pending order
@@ -407,7 +409,7 @@ in Invoicing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F12 Repeat an order from the list
-<!-- from WORKBOOK.md sha256:71a26c084ab2 -->
+<!-- from WORKBOOK.md sha256:e0b619bf10c8 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Orders
@@ -418,7 +420,8 @@ Steps:
 3. Go on as in a new order.
 In: the order repeated.
 Out: the lines on screen of a new order.
-If it fails: a product that is no longer sold does not go in.
+If it fails: a product that is no longer sold does not go in. If its customer is no longer there, it is not repeated:
+it says "This customer is no longer available." and stays on **Orders**.
 Involved: SALES_ORDER-F02, SALES_ORDER-F03
 
 ### SALES_ORDER-F13 Merge two cards of the same customer

@@ -365,7 +365,9 @@ Si falla: un pedido que ya no está pendiente no se cambia: «Este pedido ya no 
 cargan los precios de hoy, el pedido dice «No se pudieron cargar los precios de este cliente» con «Reintentar», y hasta
 tenerlos no se guarda ni se entrega. Con un producto que ya no se vende, desactivado o borrado en Inventario, no se guarda
 y dice cuál, con el nombre que guarda su línea: ««Caja de miel» ya no se vende: quítalo del pedido.». El enlace de un
-pedido que ya no existe lo dice, «Este pedido ya no existe», y deja la pantalla en un pedido nuevo.
+pedido que ya no existe lo dice, «Este pedido ya no existe», y deja la pantalla en un pedido nuevo. Si su cliente ya
+no está (se eliminó su ficha o se borraron sus datos), no se cambia: dice «Este cliente ya no está disponible.» y vuelve a
+**Pedidos**, donde se puede cancelar.
 Implicados: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancelar un pedido pendiente
@@ -394,7 +396,8 @@ Pasos:
 3. Sigue como en un pedido nuevo.
 Entra: el pedido que se repite.
 Sale: las líneas en pantalla de un pedido nuevo.
-Si falla: un producto que ya no se vende no entra.
+Si falla: un producto que ya no se vende no entra. Si su cliente ya no está, no se repite: dice «Este cliente ya no está
+disponible.» y sigue en **Pedidos**.
 Implicados: SALES_ORDER-F02, SALES_ORDER-F03
 
 ### SALES_ORDER-F13 Unir dos fichas del mismo cliente
