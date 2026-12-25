@@ -78,6 +78,19 @@ describe('useQuoteInvoice', () => {
     expect(s.draft.dirty.value).toBe(false);
   });
 
+  it('keeps the customer’s name as the quote says it, taking only the tax ID, the address and the country from the card', async () => {
+    const s = await setup({ quote: { ...ACCEPTED, customer_name: 'Reformas Lema Interiorismo' } });
+    expect(s.draft.terms.recipient.value).toEqual({
+      customerId: 'c1',
+      name: 'Reformas Lema Interiorismo',
+      taxId: 'B76543214',
+      address: 'Calle Mar 2, 15001 A Coruña, Spain',
+      country: 'ES',
+      idType: '',
+    });
+    expect(s.draft.dirty.value).toBe(false);
+  });
+
   it('what the server says of the quote later never overwrites the sheet', async () => {
     const s = await setup();
     s.draft.blocks.value = s.draft.blocks.value.filter((block) => block.kind !== 'annex');
