@@ -25,10 +25,12 @@ function refusalOf(error: unknown): FormModalError {
 export class CustomerGone extends Error {}
 
 /** What takes an existing order to the screen: a pending one to change it, any one to repeat it. */
-function orderLoaders(client: LiveClient, draft: OrderDraft, { reprice, priced }: Pick<LinePrices, 'reprice' | 'priced'>, gone: string) {
+function orderLoaders(client: LiveClient, draft: OrderDraft, { reprice, priced }: Pick<LinePrices, 'reprice' | 'priced'>) {
+  const { t } = useBaseI18n();
+
   async function customerOf(id: string): Promise<CustomerRow> {
     const found = await client.api.call('sales_order.order.customers', { customer_id: id });
-    if (!found.rows[0]) throw new CustomerGone(gone);
+    if (!found.rows[0]) throw new CustomerGone(t('sales_order.customerGone'));
     return found.rows[0];
   }
 
@@ -164,7 +166,7 @@ export function useTakeOrder(draft: OrderDraft) {
   }
 
   const { pricing, pricingFailure, reprice } = prices;
-  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices, t('sales_order.customerGone')), pricing, pricingFailure, reprice };
+  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(client, draft, prices), pricing, pricingFailure, reprice };
 }
 
 export type TakeOrder = ReturnType<typeof useTakeOrder>;
