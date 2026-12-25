@@ -18,6 +18,7 @@ import type { QuoteOut } from '../operations/quotes';
 import type { QuoteDraft } from './useQuoteDraft';
 import { useSheetStop } from './useSheetStop';
 import { useT } from './useT';
+import type { Written } from './useWritten';
 
 /** Where the quote's sheet says each reason, and what is written there. */
 const writingOf = (draft: QuoteDraft) => ({
@@ -42,6 +43,15 @@ const writingOf = (draft: QuoteDraft) => ({
     draft.lines.lines.value,
   ],
 });
+
+/** Puts `saved` on the sheet with what was written since `sent`, and tells what the person has written from `sent` on:
+ *  only that goes to the page of a new quote, where what the server gave back already is. */
+function keepWritten(draft: QuoteDraft, saved: QuoteOut, sent: Written): () => Written {
+  const typed = draft.writtenSince(sent);
+  draft.load(saved, typed);
+  const kept = draft.written();
+  return () => draft.writtenSince(kept).map((part, index) => part ?? typed[index]);
+}
 
 /** «Save» and what a refusal leaves on the sheet. */
 function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
@@ -83,11 +93,11 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
     const sent = draft.written();
     try {
       const saved = doc ? await update.run({ quote_id: doc.id, ...body }) : await create.run(body);
-      draft.load(saved, draft.writtenSince(sent));
+      const written = keepWritten(draft, saved, sent);
       toastSuccess(t(doc ? 'invoice.quotes.form.saved' : 'invoice.quotes.form.created', { number: saved.number }));
       if (!doc) {
         moving.value = true;
-        leaveSavedQuote({ quote: saved, written: () => draft.writtenSince(sent) });
+        leaveSavedQuote({ quote: saved, written });
         void router.replace(`/invoice/quotes/${saved.id}`);
       }
       return saved;

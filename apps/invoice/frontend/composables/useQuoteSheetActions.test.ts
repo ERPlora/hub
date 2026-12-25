@@ -152,6 +152,19 @@ describe('useQuoteSheetActions: what is written while the server answers', () =>
     expect(own.draft.dirty.value).toBe(true);
     expect(takeSavedQuote('q7')).toBeNull();
   });
+
+  it('a new quote nobody wrote on meanwhile opens on its own page with nothing to save, also after a row above its rows was removed', async () => {
+    const s = await setup(null);
+    fill(s.draft);
+    s.draft.lines.lines.value = s.draft.lines.lines.value.map((line) => ({ ...line, uid: 3 }));
+    s.answerBy({ '/api/invoice/quotes': [201, { ...DRAFT, id: 'q7', customer_name: 'Foster Food' }] });
+    await s.actions.save();
+
+    const own = await setup(null);
+    const taken = takeSavedQuote('q7');
+    own.draft.load(taken!.quote, taken!.written());
+    expect(own.draft.dirty.value).toBe(false);
+  });
 });
 
 describe('useQuoteSheetActions: what a refusal leaves on the sheet while it is corrected (hub#3322)', () => {

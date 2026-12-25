@@ -91,6 +91,21 @@ describe('useQuoteSheet', () => {
     expect(s.sheet().draft.dirty.value).toBe(true);
   });
 
+  it('the tax details of the customer’s card stay on the sheet when something is written while it is saved', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'draft' });
+    await new Promise((done) => setTimeout(done, 0));
+    s.sheet().draft.contact.value = 'Coral Verde';
+    const saved = { ...QUOTE, status: 'draft', customer_contact: 'Coral Verde' } satisfies QuoteOut;
+    s.answerBy({ '/api/invoice/quotes/update': [200, saved] });
+    const pressed = s.sheet().actions.save();
+    s.sheet().draft.notes.value = 'Written meanwhile';
+    await pressed;
+    await s.result('invoice.quote.get', saved, {}, 2);
+    expect(s.sheet().draft.card.value).toMatchObject({ customer_id: 'c1', customer_tax_id: 'B11111111', customer_address: expect.stringContaining('Rúa Nova 1') });
+    expect(s.sheet().draft.notes.value).toBe('Written meanwhile');
+  });
+
   it('a new sheet starts with the texts, the logo and the colour of the template for new documents', async () => {
     const s = await setup(undefined);
     s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });

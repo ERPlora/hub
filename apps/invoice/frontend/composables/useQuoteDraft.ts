@@ -71,7 +71,8 @@ export function useQuoteDraft() {
 
   /** Starts again with `quote` as it is, or with a blank sheet; what was `typed` since it was sent stays, not saved yet. */
   function load(quote: QuoteOut | null, typed: Written = []): void {
-    card.value = linkedCard(quote);
+    // The card already read keeps its tax details: a save gives back only its id.
+    if (!quote?.customer_id || card.value?.customer_id !== quote.customer_id) card.value = linkedCard(quote);
     customerName.value = quote?.customer_name ?? '';
     contact.value = quote?.customer_contact ?? '';
     date.value = quote?.date ?? '';
