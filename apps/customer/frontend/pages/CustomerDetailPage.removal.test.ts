@@ -4,27 +4,19 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { DETAIL } from '../__tests__/fixtures';
-import { errorFrame, flush, mountCustomer, subId } from '../__tests__/mount-customer';
+import { errorFrame, flush, subId } from '../__tests__/mount-customer';
+import { CARD, openCard } from '../__tests__/open-card';
 import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import ErasePanel from '../components/ErasePanel.vue';
-import CustomerDetailPage from './CustomerDetailPage.vue';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const CARD = 'customer.customer.detail';
-
 async function setup() {
-  const m = await mountCustomer(CustomerDetailPage, { props: { id: 'c1' }, path: '/customer/customers/c1', attachTo: document.body });
-  const call = await m.live();
-  await m.result(call, CARD, DETAIL);
-  const testid = (id: string) => m.wrapper.find(`[data-testid="${id}"]`);
-  const click = async (id: string) => {
-    await m.wrapper.get(`[data-testid="${id}"]`).trigger('click');
-    await flush();
-  };
-  return { ...m, call, testid, click };
+  const s = await openCard();
+  await s.show(DETAIL);
+  return s;
 }
 
 describe('CustomerDetailPage: removed from the card itself', () => {
