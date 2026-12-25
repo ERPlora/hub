@@ -597,7 +597,8 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
    Vitest si la rama toca algo que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los
    guardarraíles, las apps tocadas, los módulos de prueba tocados y los que llevan el nombre de cada módulo tocado. Con
    ellos van las apps que dependen de las tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos.
-   Lo que se deja fuera sale escrito en el registro del job `select`.
+   Lo que se deja fuera sale escrito en el registro del job `select`; si no puede leer el código para elegir, corre la suite
+   entera.
 3. **`develop` llega a producción en dos promociones**, y las hace solo `promote.yml` (`scripts/promote.py`): `develop` →
    `pre`, que despliega pre, y `pre` → `main`, que despliega producción cuando ese despliegue de pre ha acabado en verde,
    con su `/readyz`. Cada una es una PR desde una rama `release/<sha>`; la batería completa la corre una vez por etapa

@@ -67,6 +67,16 @@ fresh; runs 7
 expect "a red verdict does not count" false
 
 fresh; runs 7
+{ job "test / smoke (1)" success ubuntu-24.04; job "test / smoke (2)" success ubuntu-24.04; job "test / test" success ubuntu-latest; } | jobs_of 7
+expect "the smoke in several shards counts like the smoke in one job" true
+
+for outcome in failure cancelled; do
+  fresh; runs 7
+  { job "test / smoke (1)" success ubuntu-24.04; job "test / smoke (2)" "$outcome" ubuntu-24.04; job "test / test" failure ubuntu-latest; } | jobs_of 7
+  expect "one shard of the smoke $outcome is a red battery" false
+done
+
+fresh; runs 7
 job "test / python (1)" success ubuntu-24.04 | jobs_of 7
 expect "a run without its verdict yet does not count" false
 

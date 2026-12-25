@@ -224,9 +224,9 @@ check("deploy.yml gives test.yml no base, so main and pre run the whole suite be
       "with" not in jobs.get("test", {}))
 select_job = tjobs.get("select", {})
 select_step = next((step for step in steps(select_job) if "affected_tests.py" in str(step.get("run", ""))), {})
-select_run = str(select_step.get("run", "")).split()
+select_run = str(select_step.get("run", "")).removeprefix("uv run --no-project ").split()
 check("select runs scripts/affected_tests.py with test.yml's base into the step's outputs",
-      select_run[:4] == ["python3", "scripts/affected_tests.py", "--base", '"$AFFECTED_BASE"']
+      select_run[:4] == ["python", "scripts/affected_tests.py", "--base", '"$AFFECTED_BASE"']
       and (select_step.get("env") or {}).get("AFFECTED_BASE") == "${{ inputs.affected-base }}"
       and select_run[6:] == [">>", '"$GITHUB_OUTPUT"'])
 whole_suite = select_run[5] if len(select_run) > 5 and select_run[4] == "--shards" else ""
