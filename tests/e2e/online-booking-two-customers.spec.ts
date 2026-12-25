@@ -3,7 +3,7 @@
 // in Spanish: both choose the same service, day and time, and the first one books it. The second one is told that her
 // time is no longer free, with the notice on screen, and finds it gone from the free times with her name, mobile and
 // note still written; nothing of the first customer reaches her page. The first one cancels on the page she booked on,
-// and the second one, who taps the same day again, finds the time free and books it.
+// which then says only that; the second one, who taps the same day again, finds the time free and books it.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { aMonday } from './appointment-helpers';
@@ -76,6 +76,11 @@ THREE_SIZES.forEach((vp, index) => {
       await part(first, 'cancel').click();
       await first.locator('[data-testid=ob-cancel-submit]').click();
       await expect(first.locator('[data-testid=ob-personal-cancelled]')).toContainText('Esta reserva está cancelada.');
+      await expect(part(first, 'status')).toContainText(number);
+      await expect(part(first, 'booked')).toHaveCount(0);
+      await expect(part(first, 'cancel')).toHaveCount(0);
+      await noHorizontalScroll(first, `the cancelled booking at ${vp.label}`);
+      await capture(first, `online-booking-cancelled-after-booking-${vp.label}`);
 
       await pickDay(second, part(second, 'day'), day);
       await part(second, 'time-10:00').click();

@@ -364,7 +364,8 @@ Pasos:
 1. Desde su enlace pulsa **Cancelar la reserva**, confirma el número y el momento de la cita y puede escribir un motivo.
 2. Pulsa de nuevo **Cancelar la reserva** en la confirmación. Se aplica la política de Citas: «Permitir que la clienta
    cancele su cita» y «Antelación mínima para cancelar». La cita queda **Cancelada**, la página dice «Esta reserva está
-   cancelada.» y no vuelve a ofrecer la acción; el historial guarda «Lo pidió la clienta».
+   cancelada.», deja de decir que está confirmada o recibida y no vuelve a ofrecer la acción; el historial guarda «Lo
+   pidió la clienta».
 Entra: el enlace de una reserva pendiente o confirmada, sin cobrar.
 Sale: `appointment.appointment.cancelled`.
 Si falla: «La cancelación online no está disponible. Ponte en contacto con el negocio.»; «Esta cita solo se

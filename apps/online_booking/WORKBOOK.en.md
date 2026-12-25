@@ -376,7 +376,7 @@ name, or at another business's address, opens no page.
 Involved: APPOINTMENT-F06
 
 ### ONLINE_BOOKING-F11 The customer cancels her booking with her link
-<!-- from WORKBOOK.md sha256:023038c3814c -->
+<!-- from WORKBOOK.md sha256:ee49de8fea09 -->
 Status: done
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
@@ -385,7 +385,8 @@ Steps:
 1. From her link she presses **Cancel the booking**, confirms the booking's number and time, and may write a reason.
 2. She presses **Cancel the booking** again in the confirmation. The policy of Appointments applies: "Let the customer
    cancel her booking" and "Minimum notice to cancel". The appointment becomes **Cancelled**, the page says "This
-   booking is cancelled." and does not offer the action again; its history records "requested by the customer".
+   booking is cancelled.", no longer says it is confirmed or received, and does not offer the action again; its history
+   records "requested by the customer".
 In: the link of a pending or confirmed booking, not charged.
 Out: `appointment.appointment.cancelled`.
 If it fails: "Online cancellation is not available. Please contact the business."; "This appointment can only
