@@ -86,6 +86,8 @@ class SalesOrderLine(UUIDModel):
     # Without VAT, per box, or per kilo of a line sold by weight, before its discount.
     unit_price = models.BigIntegerField(_("price"))
     discount = models.DecimalField(_("discount"), default=0, **PERCENT)
+    # The name of the Price lists rule the discount comes from; empty when it was typed or there is none.
+    rule = models.CharField(_("discount rule"), max_length=200, blank=True, default="")
     tax_category_key = models.CharField(_("tax category"), max_length=64)
     tax_rate = models.DecimalField(_("VAT"), **PERCENT)
     # Without VAT, after the discount; an estimate while a line sold by weight waits for its kilos.

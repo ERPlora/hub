@@ -19,7 +19,7 @@ class ReadOnly:
 
 class SalesOrderLineInline(ReadOnly, admin.TabularInline):
     model = SalesOrderLine
-    fields = ("position", "name", "sku", "boxes", "kilos", "unit_price", "discount", "tax_rate", "amount")
+    fields = ("position", "name", "sku", "boxes", "kilos", "unit_price", "discount", "rule", "tax_rate", "amount")
     readonly_fields = fields
     extra = 0
 
