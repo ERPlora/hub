@@ -1,6 +1,0 @@
-/* Ionic leaves a window opened over another bare, with no shade nor shadow: a till's sheet stacked on another one (the
-   question of a table in «Choose table») dims the one behind, which it only partly covers. */
-ion-modal.pos-sheet.show-modal ~ ion-modal.pos-sheet.modal-default {
-  --box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-  --backdrop-opacity: 0.4;
-}

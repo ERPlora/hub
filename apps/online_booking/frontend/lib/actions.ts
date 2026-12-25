@@ -17,9 +17,9 @@ const NEEDS: Record<InboxAction, string> = {
   delete: 'online_booking.delete_booking',
 };
 
-/** Whether `row` allows `action` now (`now` decides a no-show: only once its time has passed). */
-export function allowed(action: InboxAction, row: BookingRow, now: Date = new Date()): boolean {
-  return allows(action, row as unknown as AppointmentRow, now);
+/** Whether `row` allows `action` in its state. */
+export function allowed(action: InboxAction, row: BookingRow): boolean {
+  return allows(action, row as unknown as AppointmentRow);
 }
 
 /** The actions the person's rights offer, in order. */

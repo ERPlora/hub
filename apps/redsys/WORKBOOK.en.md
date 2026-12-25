@@ -171,7 +171,7 @@ not on the check. Back from the bank, at the top, **Your payment** with the amou
 | REDSYS-F11 | Settle a refund Redsys has not made | done | restaurant |
 
 ### REDSYS-F01 Enter the details of the bank's online terminal
-<!-- from WORKBOOK.md sha256:5215851d5213 -->
+<!-- from WORKBOOK.md sha256:87b7665aa907 -->
 Status: done
 Vertical: restaurant
 Actor: owner, administrator; the assistant, with the session of whoever speaks, everything but the secret key
@@ -179,7 +179,8 @@ Screen: Settings
 Steps:
 1. Open **Redsys → Settings** and type the **Merchant code (FUC)**, the **Terminal** and the **Secret key** your bank gave
    you.
-2. Choose the **Environment**: **Test**, with the details of the test terminal, or **Live**.
+2. Choose the **Environment**: **Test**, with the details of the test terminal, or **Live**. On a Hub that is not the
+   production one, **Live** is off and below it says "The live environment can only be chosen in the production Hub.".
 3. Press **Save**. The key is no longer shown: the field says "Saved" and, to change it, another one is typed over it.
 4. Make a test payment from a table's QR: if a detail is not the right one, Redsys's page says so and no "Test payment"
    arrives in **Online payments**.

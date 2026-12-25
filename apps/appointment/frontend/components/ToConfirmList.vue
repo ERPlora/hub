@@ -9,7 +9,7 @@ import { useT } from '../composables/useT';
 import type { AppointmentRow } from '../operations/appointments';
 import AppointmentList from './AppointmentList.vue';
 
-defineProps<{ now: Date; canDelete: boolean }>();
+defineProps<{ canDelete: boolean }>();
 const emit = defineEmits<{ action: [event: { actionId: string; row: AppointmentRow }]; back: [] }>();
 
 const t = useT();
@@ -36,7 +36,6 @@ const error = computed(() => (list.status.value === 'error' ? t('appointment.lis
   </InlineFeedback>
   <AppointmentList
     :rows="list.rows.value"
-    :now="now"
     :can-add="false"
     :can-delete="canDelete"
     :loading="list.status.value === 'loading'"

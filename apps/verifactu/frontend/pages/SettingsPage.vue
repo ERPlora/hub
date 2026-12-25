@@ -175,6 +175,7 @@ const gatewayState = computed(() => {
     <InlineFeedback
       v-if="refused"
       tone="danger"
+      answers
       data-testid="verifactu-settings-error"
     >
       {{ refused }}

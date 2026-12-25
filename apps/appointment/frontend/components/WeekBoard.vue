@@ -61,7 +61,7 @@ function bookLabel(lane: Lane, day: string): string {
   return bookable(lane) ? t('appointment.grid.dayBook', { staff: lane.name, day: spoken }) : t('appointment.grid.dayBookNoStaff', { day: spoken });
 }
 
-const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row, props.now);
+const movable = (row: AppointmentRow): boolean => props.canMove && allows('edit', row);
 
 function onDrop({ item: row }: Dragged<AppointmentRow>, event: PointerEvent): void {
   const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-testid="appointment-week-cell"]');
