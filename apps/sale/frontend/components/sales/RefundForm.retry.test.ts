@@ -47,7 +47,8 @@ const ALL_BACK: RefundOptionsOut = {
   lines: AFTER.lines.map((line) => ({ ...line, returned: '1.000', left: '0.000' })),
 };
 
-async function lostThenRecorded(picked: Record<string, number>, recorded: RefundOptionsOut) {
+/** The window with `picked` marked and a reason, after a «Refund» whose answer never came. */
+async function lost(picked: Record<string, number>) {
   const m = await mountSale(RefundForm, { props: { saleId: 's1' } });
   await m.live();
   await m.result('sale.refund.options', BEFORE);
@@ -57,6 +58,11 @@ async function lostThenRecorded(picked: Record<string, number>, recorded: Refund
     throw new TypeError('offline');
   });
   await click(m.find('refund-confirm').element);
+  return m;
+}
+
+async function lostThenRecorded(picked: Record<string, number>, recorded: RefundOptionsOut) {
+  const m = await lost(picked);
   await m.result('sale.refund.options', recorded, {}, 2);
   m.answer(200, { already: true, refund_id: 'r1', sale_id: 's1', total: 750, fully_refunded: recorded.status === 'refunded' });
   await click(m.find('refund-confirm').element);
@@ -78,5 +84,14 @@ describe('RefundForm: «Refund» again after an answer that never came', () => {
     const [first, again] = s.refunds();
     expect(again).toEqual(first);
     expect(s.wrapper.emitted('refunded')).toHaveLength(1);
+  });
+
+  it('stops sending that refund once the server refuses it in words: the window reads the sale again', async () => {
+    const m = await lost({ a: 1000, b: 1000 });
+    m.answer(409, { error: { code: 'sale.refund_line_already_returned', message: 'One of the lines marked already came back with another refund.' } });
+    await click(m.find('refund-confirm').element);
+    await m.result('sale.refund.options', ALL_BACK, {}, 2);
+    expect(m.wrapper.find('[data-testid="refund-nothing"]').exists()).toBe(true);
+    expect(m.wrapper.find('[data-testid="refund-confirm"]').exists()).toBe(false);
   });
 });
