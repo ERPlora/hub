@@ -5,13 +5,16 @@
 // the session is worth counts in their production in Sales) and a Note, and shows the balance «N left · M after this
 // one». On opening and on each change of service it asks `service.grant.redeem_check` and, when it says no, shows why and
 // Spend stays off; a check that cannot be made is said, and the server still has the last word. Spend sends
-// `service.grant.redeem` and closes: the sheet's row follows `service.grant.list` live. A refusal stays in the dialog.
+// `service.grant.redeem` and closes: the sheet's row follows `service.grant.list` live. A refusal stays in the dialog. An
+// answer lost on its way says the session could not be confirmed, and Spend again is the same attempt, which the server
+// answers with the session it had spent.
 // Something chosen or typed asks «Discard changes?» before any way out throws it away (hub#1023, BASE-F05).
 import { Combo, type ComboOption, FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
-import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -26,7 +29,8 @@ const open = defineModel<boolean>('open', { default: false });
 const t = useT();
 const client = useLiveClient();
 const searchStaff = searchMembers(client);
-const redeeming = useCommand('service.grant.redeem');
+const redeeming = useAttemptedWrite('service.grant.redeem', 'voucher-session');
+const error = computed(() => (redeeming.lost.value ? { message: t('service.redeem.unknown'), code: 'answer_lost' } : redeeming.error.value));
 
 const services = computed(() => props.pkg.items);
 const service = ref('');
@@ -42,7 +46,7 @@ watch(
     openedWith.value = service.value;
     member.value = null;
     note.value = '';
-    redeeming.error.value = null;
+    redeeming.start();
   },
   { immediate: true },
 );
@@ -132,7 +136,7 @@ async function spend(): Promise<void> {
     :submit-label="t('service.redeem.confirm')"
     :cancel-label="t('service.cancel')"
     :pending="redeeming.pending.value"
-    :error="redeeming.error.value"
+    :error="error"
     :missing="missingOf({ service_id: !services.length || service })"
     :submit-disabled="blocked"
     :can-dismiss="canDismiss"

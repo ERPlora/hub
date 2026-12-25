@@ -119,7 +119,15 @@ describe('ServiceFormModal: New service', () => {
         method: 'POST',
         path: '/api/service/services',
         query: {},
-        body: { name: 'Haircut', pricing_type: 'from', price: 2250, duration_minutes: 30, category_id: 'c1', tax_category_key: 'service.generic' },
+        body: {
+          name: 'Haircut',
+          pricing_type: 'from',
+          price: 2250,
+          duration_minutes: 30,
+          category_id: 'c1',
+          tax_category_key: 'service.generic',
+          attempt_key: expect.stringMatching(/^service-[0-9a-f-]{36}$/),
+        },
       },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);

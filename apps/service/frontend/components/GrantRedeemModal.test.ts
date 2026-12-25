@@ -26,6 +26,8 @@ const TWO_SERVICES = pkg({
     { id: 'i2', service_id: 's2', service_name: 'Wash', service_price: 800, sessions: 5, sort_order: 1 },
   ],
 });
+const KEY = expect.stringMatching(/^voucher-session-[0-9a-f-]{36}$/);
+const SPENT = { id: 'r1', grant_id: 'g1', service_id: 's1', service_name: 'Cut', member_id: null, member_name: null, redeemed_at: '2026-11-11T10:00:00Z', remaining: 2 };
 const ok = (over: Partial<RedeemCheckOut> = {}): RedeemCheckOut => ({ id: 'g1', redeemable: true, reason: '', remaining: 3, ...over });
 /** An Ionic field or button as the tests read it: its label, value and whether it is off. */
 type Control = HTMLElement & { label?: string; labelPlacement?: string; placeholder?: string; disabled?: boolean; value?: unknown };
@@ -78,7 +80,7 @@ describe('GrantRedeemModal', () => {
     await click(s.el('service-grant-redeem-submit'));
     await settle();
     expect(s.spends()).toEqual([
-      { method: 'POST', path: REDEEM, query: {}, body: { id: 'g1', service_id: 's1', member_id: 'm9', note: 'came for her cut' } },
+      { method: 'POST', path: REDEEM, query: {}, body: { id: 'g1', service_id: 's1', member_id: 'm9', note: 'came for her cut', attempt_key: KEY } },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
@@ -88,7 +90,7 @@ describe('GrantRedeemModal', () => {
     s.answerBy({ [CHECK]: [200, ok()], [REDEEM]: [200, { id: 'r1', grant_id: 'g1', service_id: 's1', service_name: 'Cut', member_id: null, member_name: null, redeemed_at: '2026-11-11T10:00:00Z', remaining: 2 }] });
     await click(s.el('service-grant-redeem-submit'));
     await settle();
-    expect(s.spends().map((call) => call.body)).toEqual([{ id: 'g1', service_id: 's1' }]);
+    expect(s.spends().map((call) => call.body)).toEqual([{ id: 'g1', service_id: 's1', attempt_key: KEY }]);
   });
 
   it('a voucher of several services asks which one, and checks the one chosen', async () => {
@@ -258,5 +260,39 @@ describe('GrantRedeemModal: unsaved changes ask before any way out (hub#1023, BA
     s.member().vm.$emit('update:modelValue', null);
     await settle();
     expect(unsavedChangesIn(overlay)).toBeUndefined();
+  });
+});
+
+describe('GrantRedeemModal: an answer lost on its way', () => {
+  it('says the session could not be confirmed, and Spend again is the same attempt', async () => {
+    // hub#4538: the session was spent, the answer never came, and pressing Spend again spent another one.
+    const s = await setup();
+    s.answerBy({ [CHECK]: [200, ok()], [REDEEM]: () => Promise.reject(new TypeError('Failed to fetch')) });
+    await click(s.el('service-grant-redeem-submit'));
+    await settle();
+    expect(s.el('service-grant-redeem-error')?.textContent?.trim()).toBe(
+      'We couldn’t confirm whether the session was spent. Spending it again won’t spend it twice.',
+    );
+    s.answerBy({ [CHECK]: [200, ok()], [REDEEM]: [200, SPENT] });
+    await click(s.el('service-grant-redeem-submit'));
+    await settle();
+    const [lost, again] = s.spends().map((call) => (call.body as { attempt_key: string }).attempt_key);
+    expect(again).toBe(lost);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('opened again, it is another attempt', async () => {
+    const s = await setup();
+    s.answerBy({ [CHECK]: [200, ok()], [REDEEM]: () => Promise.reject(new TypeError('Failed to fetch')) });
+    await click(s.el('service-grant-redeem-submit'));
+    await settle();
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect(s.el('service-grant-redeem-error')).toBeNull();
+    await click(s.el('service-grant-redeem-submit'));
+    await settle();
+    const [lost, reopened] = s.spends().map((call) => (call.body as { attempt_key: string }).attempt_key);
+    expect(reopened).not.toBe(lost);
   });
 });

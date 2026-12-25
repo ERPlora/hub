@@ -10,6 +10,7 @@ import { click, ionValue, mountService, settle } from '../__tests__/mount-servic
 import { grant } from '../__tests__/grant';
 import GrantAdjustModal from './GrantAdjustModal.vue';
 
+const KEY = expect.stringMatching(/^voucher-adjustment-[0-9a-f-]{36}$/);
 type Control = HTMLElement & { label?: string; disabled?: boolean; helperText?: string; value?: unknown };
 
 async function setup(over = {}, locale: 'en' | 'es' = 'en') {
@@ -45,7 +46,12 @@ describe('GrantAdjustModal', () => {
     expect(s.el('service-grant-adjust-preview')?.textContent).toContain('After the adjustment: 5 sessions left · expires Apr 29, 2027');
     await click(s.el('service-grant-adjust-submit'));
     expect(s.sent()).toEqual([
-      { method: 'POST', path: '/api/service/grants/adjust', query: {}, body: { id: 'g1', uses_delta: 2, days_delta: 30, reason: 'closed in August' } },
+      {
+        method: 'POST',
+        path: '/api/service/grants/adjust',
+        query: {},
+        body: { id: 'g1', uses_delta: 2, days_delta: 30, reason: 'closed in August', attempt_key: KEY },
+      },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
@@ -57,7 +63,7 @@ describe('GrantAdjustModal', () => {
     await ionValue(s.el('service-grant-adjust-days'), '2,5', 'ionInput');
     await ionValue(s.el('service-grant-adjust-reason'), 'typo', 'ionInput');
     await click(s.el('service-grant-adjust-submit'));
-    expect(s.sent().at(-1)?.body).toEqual({ id: 'g1', uses_delta: '1,5', days_delta: '2,5', reason: 'typo' });
+    expect(s.sent().at(-1)?.body).toEqual({ id: 'g1', uses_delta: '1,5', days_delta: '2,5', reason: 'typo', attempt_key: KEY });
   });
 
   it('removes sessions as a negative delta, up to what is left', async () => {
@@ -71,7 +77,7 @@ describe('GrantAdjustModal', () => {
     await ionValue(s.el('service-grant-adjust-uses'), '1', 'ionInput');
     await ionValue(s.el('service-grant-adjust-reason'), 'typo', 'ionInput');
     await click(s.el('service-grant-adjust-submit'));
-    expect(s.sent()[0].body).toEqual({ id: 'g1', uses_delta: -1, days_delta: 0, reason: 'typo' });
+    expect(s.sent()[0].body).toEqual({ id: 'g1', uses_delta: -1, days_delta: 0, reason: 'typo', attempt_key: KEY });
   });
 
   // hub#3976: «Tras el ajuste: quedan -4 sesiones» was a balance no voucher can have.
@@ -86,7 +92,7 @@ describe('GrantAdjustModal', () => {
     expect(s.el('service-grant-adjust-preview')).toBeNull();
     s.answer(409, { error: { code: 'service.grant_adjust_below_used', message: refusal } });
     await click(s.el('service-grant-adjust-submit'));
-    expect(s.sent().at(-1)?.body).toEqual({ id: 'g1', uses_delta: -9, days_delta: 0, reason: 'typo' });
+    expect(s.sent().at(-1)?.body).toEqual({ id: 'g1', uses_delta: -9, days_delta: 0, reason: 'typo', attempt_key: KEY });
     expect(s.inDoc('service-grant-adjust-error')?.textContent).toContain(refusal);
   });
 
@@ -170,5 +176,26 @@ describe('GrantAdjustModal: Android Back with unsaved changes (hub#1020, BASE-F0
       change: () => ionValue(s.el('service-grant-adjust-reason'), 'Gift', 'ionInput'),
       restore: () => ionValue(s.el('service-grant-adjust-reason'), '', 'ionInput'),
     });
+  });
+});
+
+describe('GrantAdjustModal: an answer lost on its way', () => {
+  it('says the adjustment could not be confirmed, and Adjust again is the same attempt', async () => {
+    // hub#4538: one session given, the answer never came, and pressing Adjust again gave another one.
+    const s = await setup();
+    s.answerBy({ '/api/service/grants/adjust': () => Promise.reject(new TypeError('Failed to fetch')) });
+    await ionValue(s.el('service-grant-adjust-uses'), '1', 'ionInput');
+    await ionValue(s.el('service-grant-adjust-reason'), 'courtesy', 'ionInput');
+    await click(s.el('service-grant-adjust-submit'));
+    await settle();
+    expect(s.el('service-grant-adjust-error')?.textContent?.trim()).toBe(
+      'We couldn’t confirm whether the voucher was adjusted. Adjusting again won’t adjust it twice.',
+    );
+    s.answer(200, grant({ remaining: 4 }));
+    await click(s.el('service-grant-adjust-submit'));
+    await settle();
+    const [lost, again] = s.sent().map((call) => (call.body as { attempt_key: string }).attempt_key);
+    expect(again).toBe(lost);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 });

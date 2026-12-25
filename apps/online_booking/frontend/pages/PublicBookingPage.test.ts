@@ -81,8 +81,8 @@ const DOOR = '/p/salon-lucia/api/';
 /** What the page posted through the door: the operation and its body. */
 let posted: { op: string; method: string; body: unknown }[] = [];
 
-/** The door answers by operation; one it is not given hangs, as a page still loading. */
-function door(answers: Record<string, [number, unknown] | 'hang'> = ANSWERS): void {
+/** The door answers by operation; one it is not given hangs, as a page still loading, and a lost one never comes back. */
+function door(answers: Record<string, [number, unknown] | 'hang' | 'lost'> = ANSWERS): void {
   posted = [];
   vi.stubGlobal(
     'fetch',
@@ -91,6 +91,7 @@ function door(answers: Record<string, [number, unknown] | 'hang'> = ANSWERS): vo
       posted.push({ op, method: String(init.method), body: JSON.parse(String(init.body ?? 'null')) });
       const answer = answers[op];
       if (answer === 'hang') return new Promise<Response>(() => {});
+      if (answer === 'lost') throw new TypeError('Failed to fetch');
       const [status, body] = answer ?? [404, { error: { code: 'not_found', message: 'Not found' } }];
       return Response.json(body, { status });
     }),
@@ -361,5 +362,31 @@ describe('PublicBookingPage', () => {
     await settle();
     expect(s.inDoc('ob-cancel-error')?.textContent).toContain(message);
     expect(s.inDoc('ob-personal-cancelled')).toBeNull();
+  });
+  it.each([
+    ['en', 'We couldn’t confirm whether your booking was made. Booking again won’t book it twice.'],
+    ['es', 'No hemos podido confirmar si tu reserva se hizo. Si vuelves a reservar no se duplicará.'],
+  ] as const)('a booking whose answer was lost says so (%s), and «Book» again is the same attempt', async (locale, said) => {
+    // hub#4538: the booking was made, the answer never came, and «Book» again made a second appointment.
+    const answers: Record<string, [number, unknown] | 'lost'> = { ...ANSWERS, 'online_booking.public.book': 'lost' };
+    door(answers);
+    const s = await open(locale);
+    await fillBooking(s);
+    const clock = vi.spyOn(Date, 'now');
+    clock.mockReturnValue(Date.now() + 4000);
+    try {
+      await click(s.el('book'));
+      await settle();
+      expect(s.el('form-error')?.textContent?.trim()).toBe(said);
+      answers['online_booking.public.book'] = [200, BOOKED];
+      await click(s.el('book'));
+    } finally {
+      clock.mockRestore();
+    }
+    await settle();
+    const [lost, again] = posted.filter(({ op }) => op === 'online_booking.public.book').map(({ body }) => (body as { attempt_key: string }).attempt_key);
+    expect(lost).toMatch(/^booking-[0-9a-f-]{36}$/);
+    expect(again).toBe(lost);
+    expect(s.el('booked')?.textContent).toContain('We have received your booking.');
   });
 });

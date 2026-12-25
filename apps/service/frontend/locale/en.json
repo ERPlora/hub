@@ -90,7 +90,8 @@
         "taxMissing": "There are no tax categories yet. Set them up in Taxes before adding services.",
         "create": "Create service",
         "save": "Save changes",
-        "photoNotSaved": "The service has been saved, but the photo has not: {reason}"
+        "photoNotSaved": "The service has been saved, but the photo has not: {reason}",
+        "unknown": "We couldn’t confirm whether the service was created. Creating it again won’t create it twice."
       }
     },
     "professionals": {
@@ -268,7 +269,8 @@
       "previewUnlimited": "After the adjustment: no session limit · {expiry}",
       "expiresOn": "expires {when}",
       "neverExpires": "never expires",
-      "confirm": "Adjust"
+      "confirm": "Adjust",
+      "unknown": "We couldn’t confirm whether the voucher was adjusted. Adjusting again won’t adjust it twice."
     },
     "redeem": {
       "title": "Spend a session",
@@ -288,7 +290,8 @@
         "does_not_cover_service": "This voucher does not cover that service."
       },
       "checkError": "The voucher could not be checked",
-      "confirm": "Spend session"
+      "confirm": "Spend session",
+      "unknown": "We couldn’t confirm whether the session was spent. Spending it again won’t spend it twice."
     },
     "movements": {
       "title": "Voucher movements",
