@@ -12,6 +12,7 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   type DataTableFilters,
   EmptyState,
   StatusPill,
@@ -159,6 +160,9 @@ const ACTIONS: ReadonlyArray<{ id: RowAction; key: string; icon: string; color?:
   { id: 'delete', key: 'delete', icon: 'trash-outline', color: 'danger' },
 ];
 
+/** The day of the book, picked above the table. */
+const screenFilters = computed<DataTableFilterField[]>(() => [{ key: 'date', type: 'daterange', label: t('reservation.list.columns.date') }]);
+
 const actions = computed<DataTableAction<ReservationOut>[]>(() =>
   ACTIONS.filter((action) => (action.id === 'delete' ? canDelete.value : canChange.value)).map((action) => ({
     id: action.id,
@@ -243,6 +247,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       testid="reservation-list"
       server-side
       :table="tableLink"
+      :screen-filters="screenFilters"
       searchable
       fill
       :filters="filters"

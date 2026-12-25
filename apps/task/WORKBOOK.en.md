@@ -16,7 +16,7 @@ of **comments**.
 It is for the staff, not for the customers: a customer's complaint is not a task.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:45f9b7a44c0a -->
+<!-- from WORKBOOK.md sha256:9c52fac324ae -->
 
 - The **owner**, the **administrator** and the **manager** see and change **every** task, assign them,
   delete them and run the projects.
@@ -25,7 +25,8 @@ It is for the staff, not for the customers: a customer's complaint is not a task
   subtasks to them.
 - **Automations** creates tasks when the business allows it: for example, the automations that come
   with **Appointments** (a customer cancels and a task is left to fill the gap) and **Online booking**
-  (a booking comes in and a task is left to check it).
+  (a booking comes in and a task is left to check it). With the permission to comment, edit, change the
+  status, complete or assign, it does so on any task of the business, not only on the ones it created.
 
 The assistant uses it by voice or by text with the session of whoever is speaking: "create a task clean
 the storeroom for tomorrow and assign it to Ana", "what tasks do I have?", "complete the task clean
@@ -272,9 +273,9 @@ see it, and from a link, which leaves the list); several tasks that match the ti
 Involved: none
 
 ### TASK-F05 Start or change the status
-<!-- from WORKBOOK.md sha256:d2d81eb465bd -->
+<!-- from WORKBOOK.md sha256:958ee638b5d5 -->
 Status: done (server and screen)
-Actor: whoever can change it (the employee, their own)
+Actor: whoever can change it (the employee, their own; an automation with permission, any)
 Screen: Tasks (action **Start**), Task (selector **Status**)
 Steps:
 1. **Start** puts it **In Progress**; the selector takes it to any of the five statuses.
@@ -285,10 +286,10 @@ Out: the task (`task.task.status_changed`; on reaching Done, also `task.task.com
 Choosing the status it already has changes nothing and announces nothing.
 If it fails: "That task does not exist in this business." (also another person's, which the employee does not see);
 whoever sees every task but can only change their own, "You can only change your own tasks.".
-Involved: none
+Involved: FLOW-F12
 
 ### TASK-F06 Complete a task
-<!-- from WORKBOOK.md sha256:b425bcd6ede9 -->
+<!-- from WORKBOOK.md sha256:b9ca0df24f59 -->
 Status: done (server and screen)
 Actor: whoever can change it
 Screen: Tasks (action **Complete**), Task (button **Complete**)
@@ -301,10 +302,10 @@ Out: the task (`task.task.status_changed` and `task.task.completed`).
 If it fails: if it was already done or cancelled, "That task is already closed, so it was left as it
 was.": a cancelled one is not "finished" by mistake; to reopen it,
 the status is changed.
-Involved: none
+Involved: FLOW-F12
 
 ### TASK-F07 Assign, reassign or unassign
-<!-- from WORKBOOK.md sha256:1a5cfda49648 -->
+<!-- from WORKBOOK.md sha256:9b08ada96cd4 -->
 Status: done (server and screen)
 Actor: whoever can change it
 Screen: Task
@@ -318,10 +319,10 @@ Out: the task (`task.task.assigned`, with the new assignee or empty). Assigning 
 changes nothing and announces nothing.
 If it fails: "That staff member does not exist in this business.", "That person is not active in the
 team.", "You have no staff record: you cannot be assigned tasks." (assign to me without a record).
-Involved: Staff
+Involved: Staff, FLOW-F12
 
 ### TASK-F08 Edit a task
-<!-- from WORKBOOK.md sha256:f92a3ac2f954 -->
+<!-- from WORKBOOK.md sha256:3c41eb59092a -->
 Status: done (server and screen)
 Actor: whoever can change it
 Screen: Task (**Edit**)
@@ -332,7 +333,7 @@ Steps:
 In: what is sent; empty in Due or Project removes them.
 Out: the task (`task.task.updated`). Saving without changes announces nothing.
 If it fails: the same refusals as when creating.
-Involved: none
+Involved: FLOW-F12
 
 ### TASK-F09 Add a subtask
 <!-- from WORKBOOK.md sha256:f712e47df7bf -->
@@ -350,7 +351,7 @@ If it fails: the reason inside the sheet; the typed title stays.
 Involved: BASE-F05
 
 ### TASK-F10 Comment on a task
-<!-- from WORKBOOK.md sha256:04798d2fdfc7 -->
+<!-- from WORKBOOK.md sha256:40a6fa994c91 -->
 Status: done (server and screen)
 Actor: whoever can change it
 Screen: Task
@@ -360,10 +361,11 @@ Steps:
    (what I typed while it was being sent stays). While it is being sent, the button waits with a spinner and
    another tap does not send another one.
 In: the task and the text (required, up to 5000). The author always comes from the session, and the thread
-names them as it names the task's creator (TASK-F02).
+names them as it names the task's creator (TASK-F02). That of an automation with permission, which comments on any
+task of the business, shows as "anonymous".
 Out: the comment (`task.comment.added`). The thread is a record: it is neither edited nor deleted.
 If it fails: empty text; "That task does not exist in this business.".
-Involved: BASE-F05
+Involved: BASE-F05, FLOW-F12
 
 ### TASK-F11 Delete a task
 <!-- from WORKBOOK.md sha256:ae29f9a583e5 -->
@@ -523,7 +525,7 @@ The notices carry no titles, descriptions or comments (free text that can name a
 customer or a colleague).
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:f6230f224239 -->
+<!-- from WORKBOOK.md sha256:b324225e1011 -->
 - **Staff** (`requires = ["staff"]`): the assignee and a project's owner are Staff
   records; Tasks reads their names and, when someone is terminated (`staff.member.terminated`), unassigns
   their open tasks (TASK-F15: the notice is handed to it by the worker's outbox relay, once per
@@ -531,9 +533,9 @@ customer or a colleague).
   "Assign to me" reads one's own record with `staff.member.mine`.
 - From the platform: the account of whoever acts (creator and author of the comments) and the business's
   time zone (the "today").
-- Who else uses it: **Automations** calls `task.task.create` by its name, with the permission the
-  business grants it; its factory automations from Appointments and Online booking leave a task
-  (FLOW-F33). Tasks knows nothing of them.
+- Who else uses it: **Automations** calls `task.task.create` and the actions that change a task by
+  their name, with the permission the business grants it; its factory automations from Appointments and Online
+  booking leave a task (FLOW-F33). Tasks knows nothing of them.
 
 ### Who can do what
 <!-- from WORKBOOK.md sha256:dae32e69f10a -->

@@ -174,6 +174,7 @@ function change(): void {
     <InlineFeedback
       v-if="csvError"
       tone="danger"
+      answers
       :heading="csvError"
       :data-testid="`block-${block.id}-export-error`"
     />

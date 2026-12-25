@@ -4,10 +4,11 @@
 // first at the top: when it leaves, or «Not sent»; downloaded with each state in words; «Send now» (on one not sent,
 // «Retry»), «Change the time» and, in the three dots, «Cancel the send».
 import { DataTable, EmptyState, SendLaterDialog } from '@erplora/ui/components';
-import { columnHeaders, listQueryOf, offeredRowActions } from '@erplora/ui/testing/data-table';
+import { columnHeaders, downloadList, listQueryOf, offeredRowActions, provideListTools } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { errorFrame, flush, mountInbox, prop, words } from '../__tests__/mount-inbox';
 import type { DraftRowOut } from '../operations/drafts';
 import DraftsTable from './DraftsTable.vue';
@@ -66,6 +67,13 @@ describe('DraftsTable', () => {
     expect([saved?.format?.('2026-12-03T11:20:00Z'), saved?.format?.('2026-12-02T20:05:00Z')]).toEqual(['12:20 PM', 'Yesterday']);
   });
 
+  it('names each row’s «Open» with whom the draft is for', async () => {
+    const m = await mountTable();
+    await m.result('email_inbox.draft.list', { rows: ROWS, total: 2, limit: 50, offset: 0 });
+    const named = ['d1', 'd2'].map((id) => m.wrapper.get(`[data-testid="email-inbox-drafts-row-${id}-open"]`).attributes('title'));
+    expect(named).toEqual(['Open: Frutas Dávila', 'Open: lucia@cliente.example']);
+  });
+
   it('searches with what is typed', async () => {
     const m = await mountTable();
     m.table().vm.$emit('pageChange', 2);
@@ -103,6 +111,7 @@ async function mountScheduled() {
   const m = await mountInbox(DraftsTable, {
     locale: 'es',
     props: { zone: 'Europe/Madrid', folder: 'scheduled' },
+    provide: provideListTools({ exportList: vi.fn(async () => undefined) }),
     api: () => Response.json({ left: true, message_id: 's1', conversation_id: 'c1', reason: '' }),
   });
   await m.live();
@@ -116,8 +125,9 @@ describe('DraftsTable: «Scheduled»', () => {
     const m = await mountScheduled();
     expect(m.params('email_inbox.draft.list')).toEqual([{ scheduled: true, limit: 50, offset: 0 }]);
     expect(listQueryOf(m.wrapper)).toEqual({ operation: 'email_inbox.draft.list', params: { scheduled: true } });
+    expect(filtersSaid(await downloadList(m.wrapper, 'pdf'))).toEqual(['Vista: Programados']);
     const columns = prop<{ key: string; exportKey?: string; exportOnly?: boolean; exportOptions?: unknown }[]>(m.table(), 'columns');
-    expect(columns.find((column) => column.key === 'to')?.exportKey).toBe('recipients');
+    expect(columns[0].exportKey ?? columns[0].key).toBe('recipients');
     expect(columns.find((column) => column.key === 'status')).toMatchObject({
       exportOnly: true,
       exportOptions: [
@@ -142,6 +152,13 @@ describe('DraftsTable: «Scheduled»', () => {
     await m.result('email_inbox.draft.list', PAGE);
     expect(offeredRowActions(m.wrapper, 's1')).toEqual(['send-now', 'reschedule', 'cancel']);
     expect(offeredRowActions(m.wrapper, 's3')).toEqual(['retry', 'reschedule', 'cancel']);
+  });
+
+  it('names each row’s buttons with whom the email is for', async () => {
+    const m = await mountScheduled();
+    await m.result('email_inbox.draft.list', PAGE);
+    const named = (id: string, action: string) => m.wrapper.get(`[data-testid="email-inbox-scheduled-list-row-${id}-${action}"]`).attributes('title');
+    expect([named('s1', 'send-now'), named('s3', 'retry')]).toEqual(['Enviar ahora: Gestoría Olmo', 'Reintentar: Marcos Vidal']);
   });
 
   it('offers only «Take the draft» on one not sent whose author is gone or lost the account, and takes it', async () => {

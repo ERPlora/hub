@@ -32,7 +32,8 @@ Es para el personal, no para los clientes: una incidencia de un cliente no es un
   subtareas.
 - **Automatizaciones** crea tareas cuando el negocio se lo permite: por ejemplo, las automatizaciones
   que traen **Citas** (una clienta cancela y queda una tarea para llenar el hueco) y **Reservas online**
-  (entra una reserva y queda una tarea para revisarla).
+  (entra una reserva y queda una tarea para revisarla). Con el permiso de comentar, editar, cambiar el
+  estado, completar o asignar, lo hace en cualquier tarea del negocio, no solo en las que creó ella.
 
 El asistente lo usa por voz o por texto con la sesión de quien habla: «crea una tarea limpiar el
 almacén para mañana y asígnala a Ana», «¿qué tareas tengo?», «completa la tarea limpiar almacén»,
@@ -267,7 +268,7 @@ Implicados: ninguno
 
 ### TASK-F05 Iniciar o cambiar el estado
 Estado: hecho (servidor y pantalla)
-Actor: quien puede cambiarla (el empleado, las suyas)
+Actor: quien puede cambiarla (el empleado, las suyas; una automatización con permiso, cualquiera)
 Pantalla: Tareas (acción **Iniciar**), Tarea (selector **Estado**)
 Pasos:
 1. **Iniciar** la pone **En curso**; el selector la lleva a cualquiera de los cinco estados.
@@ -278,7 +279,7 @@ Sale: la tarea (`task.task.status_changed`; al llegar a Hecha, también `task.ta
 Elegir el estado que ya tiene no cambia nada ni avisa.
 Si falla: «Esa tarea no existe en este negocio.» (también la de otra persona, que el empleado no ve);
 quien ve todas las tareas pero solo puede cambiar las suyas, «Solo puedes cambiar tus propias tareas.».
-Implicados: ninguno
+Implicados: FLOW-F12
 
 ### TASK-F06 Completar una tarea
 Estado: hecho (servidor y pantalla)
@@ -293,7 +294,7 @@ Sale: la tarea (`task.task.status_changed` y `task.task.completed`).
 Si falla: si ya estaba hecha o cancelada, «Esa tarea ya está cerrada, así que se ha dejado como
 estaba.»: una cancelada no se «termina» por error; para reabrirla,
 se cambia el estado.
-Implicados: ninguno
+Implicados: FLOW-F12
 
 ### TASK-F07 Asignar, reasignar o desasignar
 Estado: hecho (servidor y pantalla)
@@ -309,7 +310,7 @@ Sale: la tarea (`task.task.assigned`, con el responsable nuevo o vacío). Asigna
 no cambia nada ni avisa.
 Si falla: «Ese miembro del personal no existe en este negocio.», «Esa persona no está activa en el
 equipo.», «No tienes ficha en Personal: no se te puede asignar.» (asignármela sin ficha).
-Implicados: Personal
+Implicados: Personal, FLOW-F12
 
 ### TASK-F08 Editar una tarea
 Estado: hecho (servidor y pantalla)
@@ -322,7 +323,7 @@ Pasos:
 Entra: lo enviado; vacío en Vence o Proyecto los quita.
 Sale: la tarea (`task.task.updated`). Guardar sin cambios no avisa.
 Si falla: los mismos rechazos que al crear.
-Implicados: ninguno
+Implicados: FLOW-F12
 
 ### TASK-F09 Añadir una subtarea
 Estado: hecho (servidor y pantalla)
@@ -348,10 +349,11 @@ Pasos:
    (lo que tecleé mientras se enviaba se queda). Mientras se envía, el botón espera con una rueda y otro
    toque no manda otro.
 Entra: la tarea y el texto (obligatorio, hasta 5000). El autor sale siempre de la sesión, y el hilo lo nombra
-como al creador de la tarea (TASK-F02).
+como al creador de la tarea (TASK-F02). El de una automatización con permiso, que comenta cualquier tarea del
+negocio, sale como «anónimo».
 Sale: el comentario (`task.comment.added`). El hilo es un registro: no se edita ni se borra.
 Si falla: texto vacío; «Esa tarea no existe en este negocio.».
-Implicados: BASE-F05
+Implicados: BASE-F05, FLOW-F12
 
 ### TASK-F11 Borrar una tarea
 Estado: hecho (servidor y pantalla)
@@ -509,8 +511,8 @@ cliente o a un compañero).
   «Asignármela» lee la ficha propia con `staff.member.mine`.
 - De la plataforma: la cuenta de quien actúa (creador y autor de los comentarios) y la zona horaria
   del negocio (el «hoy»).
-- Quién más la usa: **Automatizaciones** llama a `task.task.create` por su nombre, con el permiso que el
-  negocio le concede; sus automatizaciones de fábrica de Citas y de Reservas online dejan una tarea
+- Quién más la usa: **Automatizaciones** llama por su nombre a `task.task.create` y a las acciones que cambian una
+  tarea, con el permiso que el negocio le concede; sus automatizaciones de fábrica de Citas y de Reservas online dejan una tarea
   (FLOW-F33). Tareas no sabe de ellas.
 
 ### Quién puede qué
@@ -541,7 +543,9 @@ cliente o a un compañero).
   falta (`INSERT … ON CONFLICT DO NOTHING`) y se sube con un `UPDATE` que bloquea su fila hasta el
   COMMIT de la tarea, así que dos altas a la vez esperan y un alta rechazada no gasta número.
 - **Lo propio**: una tarea es de alguien si la tiene asignada (su ficha de Personal, la vinculada a su
-  cuenta) o la creó él. `task.view_all` y `task.change_all` quitan el filtro. Una tarea que el
+  cuenta) o la creó él. `task.view_all` y `task.change_all` quitan el filtro. Quien no tiene a nadie detrás (una
+  automatización) no tiene tareas propias: con `task.change` cambia cualquiera (`acts_for_the_business`), y
+  concedérselo pide `task.change_all` (`yes_permission`). Una tarea que el
   empleado no ve da «no existe», no «no tienes permiso», por cualquier puerta (id, número o título).
   Nada de ella se cuela por otra fila: ni el número ni el título de una tarea madre ajena, ni las
   subtareas ajenas en el contador, ni las tareas ajenas en los contadores de un proyecto.

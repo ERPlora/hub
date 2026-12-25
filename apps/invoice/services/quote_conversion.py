@@ -18,11 +18,14 @@ from apps.invoice import events
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import Invoice
 from apps.invoice.models_quote import Quote, QuoteLine, QuoteLineInvoicing
-from apps.invoice.queries.quotes import find_quote, quote_detail
+from apps.invoice.queries.quotes import find_quote, live_card, quote_detail
 from apps.invoice.quote_rows import rows_left
 from apps.invoice.schemas.invoices import InvoiceCreateIn, ManualTermsIn
 from apps.invoice.schemas.quotes import ConvertLineIn, QuoteConvertIn, QuoteOut
+from apps.invoice.services.attempts import issued_before
+from apps.invoice.services.quotes import card_name
 from apps.invoice.services.writes import actor
+from base.attempts import attempt_of
 
 ISSUE_BY_HAND = "invoice.invoice.create"
 CONVERTIBLE = (Quote.Status.ACCEPTED, Quote.Status.PARTIALLY_INVOICED)
@@ -36,12 +39,17 @@ def _said(sent, kept):
 
 def _manual_invoice(quote: Quote, data: QuoteConvertIn, rows: list[dict]) -> InvoiceCreateIn:
     """The manual invoice of ``quote`` with ``rows`` and the quote's template: what ``data`` says, else the quote's.
-    Without a card it goes to the quote's; an empty one issues it to the customer written, without any card."""
+    Without a card, or with the quote's own, it goes to the one the quote goes on with (``live_card``), under that card's
+    name while the quote still names its merged duplicate; an empty one, or a card deleted since, issues it to the
+    customer written, without any card."""
     terms = data.model_dump(include=set(ManualTermsIn.model_fields), exclude_unset=True)
-    quotes_card = data.customer_id is None and not data.customer
-    if quotes_card or data.customer_id == "":
-        terms["customer_id"] = quote.customer_id if quotes_card else None
-        terms["customer_name"] = data.customer_name or quote.customer_name
+    unsaid = data.customer_id is None and not data.customer
+    if unsaid or data.customer_id in ("", quote.customer_id):
+        card = None if data.customer_id == "" else live_card(quote)
+        merged = card is not None and card.id != quote.customer_id
+        renamed = merged and quote.customer_name == card_name(quote.customer)
+        terms["customer_id"] = card.id if card is not None else None
+        terms["customer_name"] = data.customer_name or ("" if renamed else quote.customer_name)
     blocks = None if data.blocks is None else [block.model_dump() for block in data.blocks]
     said = {
         "notes": _said(data.notes, quote.notes),
@@ -169,6 +177,8 @@ def give_back(ctx: OperationContext, rectified: Invoice, quotes: list[Quote]) ->
 )
 def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
     quote = find_quote(data.quote_id, data.number, lock=True)
+    if issued_before(data) is not None:
+        return quote_detail(ctx, quote)
     if quote.status not in CONVERTIBLE:
         raise Conflict(str(NOT_ACCEPTED), code="invoice.quote_not_accepted")
     lines = list(quote.lines.order_by("position", "id"))
@@ -176,6 +186,7 @@ def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
     rows = _rows(data, lines, items)
     _checked(rows, items)
     invoice = get(ISSUE_BY_HAND)(ctx, _manual_invoice(quote, data, rows))
+    Invoice.objects.filter(pk=invoice.id).update(**attempt_of(data))
     _count(rows, items, invoice.id)
     quote.invoices.add(invoice.id)
     _settle(ctx, quote, items.values())
@@ -184,4 +195,4 @@ def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
         events.QUOTE_INVOICED,
         {"quote_id": str(quote.id), "number": quote.number, "invoice_id": str(invoice.id), "invoice_number": invoice.number},
     )
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)

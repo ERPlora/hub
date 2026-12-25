@@ -10,7 +10,7 @@ const MARK: SheetBlock = { uid: 1, kind: 'lines' };
 
 describe('rowsProblems', () => {
   it('says nothing of a table with its items complete', () => {
-    expect(rowsProblems({ lines: [item(1)], blocks: [MARK] }, say)).toEqual({});
+    expect(rowsProblems({ lines: [item(1)], blocks: [MARK] }, say, 'es')).toEqual({});
   });
 
   it('says each row still to complete under itself, by its kind', () => {
@@ -21,7 +21,7 @@ describe('rowsProblems', () => {
       { uid: 4, kind: 'note', description: '', quantity: '', price: '', taxRate: '' },
       item(5),
     ];
-    expect(rowsProblems({ lines, blocks: [MARK] }, say)).toEqual({
+    expect(rowsProblems({ lines, blocks: [MARK] }, say, 'es')).toEqual({
       'row-1': 'invoice.sheet.problems.item',
       'row-2': 'invoice.sheet.problems.item',
       'row-3': 'invoice.sheet.problems.section',
@@ -29,16 +29,25 @@ describe('rowsProblems', () => {
     });
   });
 
+  it('says under its row the two readings of a quantity that has two, and nothing of one with its thousands and decimals', () => {
+    const says = (key: string, params?: Record<string, unknown>) => (params ? `${key} ${JSON.stringify(params)}` : key);
+    const lines = [item(1, { quantity: ' 2.500 ' }), item(2, { quantity: '1.250,5' }), item(3, { quantity: '1,2345' })];
+    expect(rowsProblems({ lines, blocks: [MARK] }, says, 'es')).toEqual({
+      'row-1': 'invoice.sheet.problems.quantityTwoWays {"typed":"2.500","grouped":"2500","decimal":"2,5"}',
+      'row-3': 'invoice.sheet.problems.item',
+    });
+  });
+
   it('leaves out a blank item, as a new sheet starts with: alone, the table has no item', () => {
     const blank = item(1, { description: '', price: '' });
-    expect(rowsProblems({ lines: [blank, item(2)], blocks: [MARK] }, say)).toEqual({});
-    expect(rowsProblems({ lines: [blank], blocks: [MARK] }, say)).toEqual({ lines: 'invoice.sheet.problems.noItem' });
+    expect(rowsProblems({ lines: [blank, item(2)], blocks: [MARK] }, say, 'es')).toEqual({});
+    expect(rowsProblems({ lines: [blank], blocks: [MARK] }, say, 'es')).toEqual({ lines: 'invoice.sheet.problems.noItem' });
   });
 
   it('says a free block without text under itself, and a table without any item under the table', () => {
     const blocks: SheetBlock[] = [MARK, { uid: 2, kind: 'text', title: 'Scope', body: '' }];
     const lines: DraftLine[] = [{ uid: 1, kind: 'note', description: 'Thanks', quantity: '', price: '', taxRate: '' }];
-    expect(rowsProblems({ lines, blocks }, say)).toEqual({ 'block-2': 'invoice.sheet.problems.block', lines: 'invoice.sheet.problems.noItem' });
+    expect(rowsProblems({ lines, blocks }, say, 'es')).toEqual({ 'block-2': 'invoice.sheet.problems.block', lines: 'invoice.sheet.problems.noItem' });
   });
 });
 

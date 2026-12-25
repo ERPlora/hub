@@ -12,7 +12,7 @@ from apps.redsys.models import Environment, Settings
 from apps.redsys.queries.settings import on_production, ready, settings_row
 from apps.redsys.schemas.settings import KeyIn, SettingsIn, SettingsOut
 from base.models.access import ACTOR_MAX_LENGTH
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 from base.services.single_row import locked_single_row
 
 LIVE_ONLY_ON_PRODUCTION = _("The live environment can only be chosen in the production Hub.")
@@ -20,7 +20,7 @@ DETAILS_MISSING = _("Enter your terminal's details first.")
 
 
 def _save(ctx: OperationContext, settings: Settings, fields: list[str]) -> None:
-    settings.updated_by = actor_name(ctx.actor)[:ACTOR_MAX_LENGTH]
+    settings.updated_by = acting_name(ctx)[:ACTOR_MAX_LENGTH]
     settings.save()
     record_event(ctx, events.SETTINGS_UPDATED, {"fields": fields})
 

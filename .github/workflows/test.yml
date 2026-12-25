@@ -12,6 +12,8 @@ name: test
 # runners both carry: whichever is free first takes it, and without the self-hosted runners everything runs on GitHub's.
 # python asks for the machine select names: the big self-hosted runners on a working branch and in the merge queue,
 # GitHub's machines before main and pre deploy; smoke and screens ask for GitHub's (tests/test_ci_runners.py).
+# A light run (the input light) asks only for ubuntu-latest: python runs the few shards scripts/light_tests.py chooses,
+# and smoke and screens do not run.
 
 on:
   workflow_call:
@@ -23,6 +25,12 @@ on:
           whole suite, as main, pre and the merge queue do.
         type: string
         default: ""
+      light:
+        description: >-
+          A run of a few minutes on the small runners, for a branch that enters develop: only the tests close to its
+          changes (scripts/light_tests.py) and no browser test. The merge queue runs everything before main.
+        type: boolean
+        default: false
     secrets:
       SAAS_READ_KEY:
         description: >-
@@ -46,31 +54,45 @@ jobs:
   # merge queue, as GitHub's 20 jobs at a time, shared by the whole organization, kept them waiting for hours; GitHub's
   # for the tests main and pre run before they deploy, so what reaches production never depends on rented servers. The
   # repository variable BIG_RUNNERS set to off sends them all back to GitHub's machines, and BRANCH_BIG_RUNNERS set to
-  # off only the branches', leaving the big runners to the queue.
+  # off only the branches', leaving the big runners to the queue. A light run's shards fit a small runner.
   select:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
-      paths: ${{ steps.affected.outputs.paths }}
-      shards: ${{ steps.affected.outputs.shards }}
-      frontend: ${{ steps.affected.outputs.frontend }}
-      screens: ${{ steps.screens.outputs.screens }}
-      heavy-runner: ${{ vars.BIG_RUNNERS != 'off' && (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref_name != 'main' && github.ref_name != 'pre' && vars.BRANCH_BIG_RUNNERS != 'off')) && '["self-hosted", "erplora-big"]' || '"ubuntu-24.04"' }}
+      paths: ${{ inputs.light && steps.light.outputs.paths || steps.affected.outputs.paths }}
+      shards: ${{ inputs.light && steps.light.outputs.shards || steps.affected.outputs.shards }}
+      frontend: ${{ inputs.light && steps.light.outputs.frontend || steps.affected.outputs.frontend }}
+      screens: ${{ inputs.light && '[]' || steps.screens.outputs.screens }}
+      heavy-runner: ${{ inputs.light && '"ubuntu-latest"' || vars.BIG_RUNNERS != 'off' && (github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref_name != 'main' && github.ref_name != 'pre' && vars.BRANCH_BIG_RUNNERS != 'off')) && '["self-hosted", "erplora-big"]' || '"ubuntu-24.04"' }}
     steps:
-      # The whole history, origin/main included: the branch is compared with where it left it.
+      # The whole history, origin/main and origin/develop included: the branch is compared with where it left them.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: The tests this push runs
-        id: affected
+      # The selection parses the suite, so it runs on the project's Python (.python-version): the runner's own is older
+      # and cannot read a newer syntax.
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: The tests a light run runs
+        id: light
+        if: ${{ inputs.light }}
         env:
           AFFECTED_BASE: ${{ inputs.affected-base }}
-        run: python3 scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 6 >> "$GITHUB_OUTPUT"
+        run: uv run --no-project python -m scripts.light_tests --base "$AFFECTED_BASE" --shards 6 >> "$GITHUB_OUTPUT"
+      - name: The tests this push runs
+        id: affected
+        if: ${{ !inputs.light }}
+        env:
+          AFFECTED_BASE: ${{ inputs.affected-base }}
+        run: uv run --no-project python scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 6 >> "$GITHUB_OUTPUT"
       - name: The screens the text walk measures
         id: screens
+        if: ${{ !inputs.light }}
         env:
           AFFECTED_BASE: ${{ inputs.affected-base }}
         run: python3 scripts/affected_screens.py --base "$AFFECTED_BASE" >> "$GITHUB_OUTPUT"
@@ -83,6 +105,8 @@ jobs:
   # needs them all.
   python:
     needs: [select]
+    # A promotion's branch changes nothing, so select chooses no shard.
+    if: ${{ needs.select.outputs.shards != '[]' }}
     # A shard reaches 10 GB, more than a small self-hosted runner gives a job: select names its machine.
     runs-on: ${{ fromJSON(needs.select.outputs.heavy-runner) }}
     timeout-minutes: 30
@@ -119,6 +143,11 @@ jobs:
       DB_NAME: hub
       DB_USER: hub
       DB_PASSWORD: hub
+      # The point the exception lists of the limits are compared with (scripts/branch_base.py): a promotion holds all of
+      # develop, so its nearest point would be itself. A light run compares with where the branch left develop.
+      COMPARE_WITH: ${{ !inputs.light && 'origin/main' || '' }}
+      # One per vCPU of the runner, but in a light run: a small self-hosted runner has 10 GB.
+      PYTEST_WORKERS: ${{ inputs.light && '3' || '4' }}
     steps:
       # packages/live and packages/ui are public submodules (ERPlora/live, ERPlora/ui): no token. The whole history,
       # origin/main included: tests/test_guardrails_size.py compares the size allow list with the one where the branch
@@ -176,8 +205,8 @@ jobs:
           cache-dependency-glob: uv.lock
       # --locked: uv.lock must match pyproject.toml.
       - run: uv sync --locked
-      # This job's shard of the paths select chose (none: the whole suite), with one xdist worker per vCPU of the
-      # runner (4), each on its own test database, and its slowest tests at the end of the log.
+      # This job's shard of the paths select chose (none: the whole suite), with PYTEST_WORKERS xdist
+      # workers, each on its own test database, and its slowest tests at the end of the log.
       - name: pytest, this job's shard of the suite
         env:
           SHARD_INDEX: ${{ strategy.job-index }}
@@ -185,7 +214,7 @@ jobs:
           PYTEST_PATHS: ${{ needs.select.outputs.paths }}
         run: |
           read -ra paths <<< "$PYTEST_PATHS"
-          bash .github/scripts/test-shard.sh pytest "$SHARD_INDEX" "$SHARD_TOTAL" 20 -q -n 4 --durations=20 "${paths[@]}"
+          bash .github/scripts/test-shard.sh pytest "$SHARD_INDEX" "$SHARD_TOTAL" 20 -q -n "$PYTEST_WORKERS" --durations=20 "${paths[@]}"
 
   frontend:
     needs: [select]
@@ -303,7 +332,7 @@ jobs:
   # specs already in. Every group is in, so the job runs every @smoke test, as on the Mac.
   smoke:
     needs: [select]
-    if: ${{ needs.select.outputs.frontend == 'true' }}
+    if: ${{ !inputs.light && needs.select.outputs.frontend == 'true' }}
     # Only on GitHub's machines: its cap was measured there, and a self-hosted runner shared with other work overruns it;
     # on a big self-hosted runner, beside a run's six pytest shards, it ran 29 of its 37 tests in its 20 minutes.
     runs-on: ubuntu-24.04
@@ -438,8 +467,8 @@ jobs:
         working-directory: reports_runner
         run: uv run --locked pytest -q
 
-  # The check main and pre require ("test / test"): green only when every job is, but frontend, vitest, smoke and
-  # screens when select skipped them. It runs even when one fails or is skipped, so the check never ends up skipped
+  # The check main and pre require ("test / test"): green only when every job is, but the ones select
+  # or a light run skipped. It runs even when one fails or is skipped, so the check never ends up skipped
   # (which counts as passed).
   # Not in a cancelled run (a newer push to the branch replaces it): it would wait for a runner and hold the new run.
   test:
@@ -456,10 +485,13 @@ jobs:
             select=${{ needs.select.result }} python=${{ needs.python.result }} frontend=${{ needs.frontend.result }}
             vitest=${{ needs.vitest.result }} scripts=${{ needs.scripts.result }} smoke=${{ needs.smoke.result }}
             screens=${{ needs.screens.result }} reports_runner=${{ needs.reports_runner.result }}
-          # Only once select has passed and said the branch changes only the server's own files, or no interface.
+          # Only once select has passed and said the branch changes only the server's own files, no interface or nothing,
+          # and in a light run.
           SKIPPED_BY_SELECTION: >-
-            ${{ format('{0} {1}', needs.select.outputs.frontend == 'false' && 'frontend vitest smoke' || '',
-            needs.select.outputs.screens == '[]' && 'screens' || '') }}
+            ${{ format('{0} {1} {2} {3}', needs.select.outputs.frontend == 'false' && 'frontend vitest smoke' || '',
+            needs.select.outputs.screens == '[]' && 'screens' || '',
+            needs.select.outputs.shards == '[]' && 'python' || '',
+            inputs.light && 'smoke screens' || '') }}
         run: |
           read -ra skipped <<< "$SKIPPED_BY_SELECTION"
           failed=""

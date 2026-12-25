@@ -28,7 +28,8 @@ class ProfileOut(Schema):
         )
     )
     has_pin: bool
-    pin_length: int
+    current_pin_length: int | None = Field(description="How many digits the person's PIN has; null without one.")
+    pin_length: int = Field(description="How many digits a new PIN needs: the business's.")
 
 
 class ProfileUpdateIn(Schema):

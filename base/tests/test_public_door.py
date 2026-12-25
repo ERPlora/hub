@@ -13,6 +13,7 @@ import json
 
 import pytest
 from django.apps import apps
+from django.conf import settings
 from django.core import checks
 from django.test import Client
 from django.urls import resolve
@@ -31,6 +32,7 @@ from apps.online_booking.tests.conftest import (
 from base import activation, public_home
 from base.image_catalog import catalog_image
 from base.media import media
+from base.models import Hub
 from base.models.activation import AppActivation
 from base.public_door import call, open_page
 from base.tenancy.context import use_hub
@@ -76,10 +78,20 @@ def test_the_booking_page_is_the_shell_for_a_visitor_without_a_session(client):
     assert response.status_code == 200
     _, me = json_block(response, "session-me")
     assert (me["user"], me["permissions"]) == (None, [])
-    # A visitor has no session to read the business's money with: the page gets it here, for its prices.
+    # A visitor has no session to read the business's money or clock with: the page gets them here, for its prices and
+    # its hours.
     _, door_block = json_block(response, "public-door")
-    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
+    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2, "timezone": "Europe/Madrid"}
     assert "no-store" in response["Cache-Control"]
+
+
+def test_the_page_names_the_business_s_own_clock_or_the_deployment_s_when_it_has_none_python_knows(client):
+    Hub.objects.filter(slug=A.key).update(timezone="Atlantic/Canary")
+    _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
+    assert door_block["timezone"] == "Atlantic/Canary"
+    Hub.objects.filter(slug=A.key).update(timezone="Mars/Olympus")
+    _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
+    assert door_block["timezone"] == settings.TIME_ZONE
 
 
 @pytest.mark.parametrize(
@@ -104,10 +116,10 @@ def test_the_page_wears_the_look_of_the_business_s_published_website(client, mon
     look = {"template": "classic", "mode": "light"}
     monkeypatch.setattr(public_home, "look", lambda request: look if request.hub.slug == A.key else None)
     _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
-    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2, "look": look}
+    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2, "timezone": "Europe/Madrid", "look": look}
     monkeypatch.setattr(public_home, "look", lambda request: None)
     _, door_block = json_block(client.get(PAGE, HTTP_HOST=HOST, HTTP_ACCEPT="text/html"), "public-door")
-    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
+    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2, "timezone": "Europe/Madrid"}
 
 
 def policy(response) -> dict[str, str]:
@@ -294,7 +306,7 @@ def test_her_link_opens_the_booking_page_whose_calls_read_her_booking(anytime):
     _, me = json_block(response, "session-me")
     assert (me["user"], me["permissions"]) == (None, [])
     _, door_block = json_block(response, "public-door")
-    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
+    assert door_block == {"slug": A.key, "currency": "EUR", "currency_decimals": 2, "timezone": "Europe/Madrid"}
     assert "no-store" in response["Cache-Control"]
     # Her address never leaves the business's host as the referrer of a link she follows.
     assert response["Referrer-Policy"] == "same-origin"

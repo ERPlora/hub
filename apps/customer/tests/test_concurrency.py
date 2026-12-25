@@ -15,6 +15,7 @@ import uuid
 from collections.abc import Callable
 from contextlib import contextmanager
 from datetime import UTC, datetime
+from functools import partial
 
 import pytest
 from django.db import connections
@@ -47,6 +48,7 @@ from apps.customer.schemas.merging import MergeIn
 from apps.customer.schemas.orders import OrderLinkIn
 from apps.customer.schemas.purchases import PurchaseRecordIn, PurchaseRefundIn, PurchaseVoidIn
 from apps.customer.queries.reads import CUSTOMER_UNAVAILABLE_CODE
+from apps.customer.tests.test_attempts import KEY, create
 from apps.sale.tests.test_concurrency import delete_page_while_held, in_turn, locks
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import HOW, admin_delete, at_once, meanwhile
@@ -498,3 +500,9 @@ def test_a_card_erased_while_it_is_brought_back_stays_erased_and_out_of_its_grou
     ana.refresh_from_db()
     assert (ana.erased_at is not None, ana.deleted_at is not None, ana.is_active) == (True, True, False)
     assert (list(ana.groups.all()), list(Customer.objects.live())) == ([], [])
+
+
+def test_the_same_attempt_three_times_at_once_is_one_card():
+    results = at_once(*[partial(create, attempt_key=KEY)] * 3)
+    assert len({result.id for result in results}) == 1
+    assert Customer.objects.count() == 1

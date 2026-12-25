@@ -182,6 +182,7 @@ async function backToFactory(recipe: RecipeOut): Promise<void> {
             <InlineFeedback
               v-if="errors[recipe.ref]"
               tone="danger"
+              answers
               :data-testid="`flow-recipe-error-${recipe.ref}`"
             >
               {{ wording(errors[recipe.ref], $t('flow.errors.action')) }}

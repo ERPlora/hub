@@ -5,7 +5,7 @@
 // a phone) and, for the first two, «Day · Week». A device on another zone than the business is told the agenda shows
 // the business's clock. One or two rows, as the old agenda: on a phone, ‹ the day's field › and «Today», then the
 // filter and the switches; the long date only where it fits.
-import { DateField } from '@erplora/ui/components';
+import { DateField, formatTimeZone } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
@@ -47,6 +47,7 @@ const label = computed(() =>
     : formatDay(day.value, locale.value),
 );
 const otherZone = computed(() => deviceZoneDiffers(props.zone));
+const zoneName = computed(() => formatTimeZone(props.zone, locale.value));
 const showsDay = computed(() => view.value !== 'series' && !onlyToConfirm.value);
 
 function jump(value: string): void {
@@ -194,7 +195,7 @@ function jump(value: string): void {
       class="agenda-toolbar__zone"
       data-testid="appointment-toolbar-zone"
     >
-      {{ t('appointment.toolbar.deviceZone', { zone }) }}
+      {{ t('appointment.toolbar.deviceZone', { zone: zoneName }) }}
     </p>
   </div>
 </template>
