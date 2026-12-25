@@ -307,7 +307,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:9ca23153a354 -->
+<!-- from WORKBOOK.md sha256:3dd3d1eef626 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -336,7 +336,8 @@ the VAT of a row, and nothing is confirmed; what has no field in the form shows 
 supplier, the date and the total (or the VAT rows) are always needed; for an invoice, also the number
 and at least one VAT row: with none, under "VAT rates" it says "Add at least one VAT line. If the
 invoice has no VAT, use 0%.". The supplier's tax ID is not needed: the invoice of a foreign supplier may
-carry none. A field's reason goes as soon as that field is corrected; going from "Invoice" to "Receipt"
+carry none. A field's reason goes as soon as that field is corrected, also those
+of a row's VAT and of the total when the program works them out; going from "Invoice" to "Receipt"
 takes away those of the number and of the VAT rows, and going to "Invoice", the total's; adding a VAT row
 takes away "Add at least one VAT line", and removing a row, the reasons of that row and of the ones after
 it. Tapping "Confirm" again says again what is still missing. If "Confirm" is refused, what was changed

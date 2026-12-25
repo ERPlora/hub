@@ -327,7 +327,8 @@ una línea, y no se confirma nada; lo que no tiene un campo en el formulario sal
 siempre el proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el número y al
 menos una línea de IVA: sin ninguna, bajo «Tipos de IVA» sale «Añade al menos una línea de IVA. Si la
 factura no lleva IVA, pon 0 %.». El NIF del proveedor no hace falta: la factura de un proveedor
-extranjero puede no traer ninguno. El motivo de un campo se quita en cuanto se corrige ese campo; al
+extranjero puede no traer ninguno. El motivo de un campo se quita en cuanto se corrige ese campo, también el del IVA de
+una línea y el del total cuando los calcula el programa; al
 pasar de «Factura» a «Tique» se quitan los del número y de las líneas de IVA, y al pasar a «Factura», el
 del total; al añadir una línea de IVA se quita «Añade al menos una línea de IVA», y al quitar una línea,
 los motivos de esa línea y de las que vienen detrás. Volver a pulsar «Confirmar» vuelve a decir lo que
