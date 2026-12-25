@@ -114,8 +114,9 @@ def as_key(scope: Scope, user, held: frozenset[str], op: Operation) -> Operation
 
 
 def answer(op: Operation, ctx: OperationContext, data: object) -> object:
+    """What ``ctx`` reads, without a file's bytes: a spreadsheet or a PDF keeps the moment it was written in them."""
     try:
-        return op(ctx, data).model_dump(mode="json")
+        return op(ctx, data).model_dump(mode="json", exclude={"content_base64"})
     except OperationError as refused:
         return ("refused", refused.code)
 
