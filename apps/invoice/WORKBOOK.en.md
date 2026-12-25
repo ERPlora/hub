@@ -678,7 +678,7 @@ number, even if other details are typed.
 Involved: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Turn a receipt into a full invoice at the counter
-<!-- from WORKBOOK.md sha256:20aaac81dbbf -->
+<!-- from WORKBOOK.md sha256:ccf74b447402 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoice detail, Full invoice
@@ -691,8 +691,9 @@ Steps:
    number; the receipt says "Replaced by" with the F3's.
 In: the receipt (F2) being replaced and the customer's tax details.
 Out: the F3 in the year's "FACT" series, with the receipt's lines and amounts copied to the cent (same
-operation) and the same operation date and, if it had one, the same due date; the receipt is not touched. If the receipt was paid, the F3 is born
-paid. Announces `invoice.invoice.issued`. From then on, rectifying or refunding that sale rectifies the
+operation) and the same operation date and, if it had them, the same due date and the same payment details, the receipt's
+payment method and IBAN, even if the business has changed them since (INVOICE-F27); the receipt is not touched. If the
+receipt was paid, the F3 is born paid. Announces `invoice.invoice.issued`. From then on, rectifying or refunding that sale rectifies the
 F3, not the receipt.
 If it fails: without name, tax ID or address, refusal; a Spanish tax ID that is not valid, "That tax ID
 is not valid." under the field and "Check the highlighted details." on top, which goes as soon as
@@ -703,7 +704,7 @@ replaced by a full invoice.". If the receipt already has its F3, it answers with
 another or using a number. An employee only finds their own receipts (the ones of their sales): someone else's
 does not show up in **Invoices** and the API or the assistant say "Invoice not found."; the manager turns it,
 or the customer themselves with the code of their receipt.
-Involved: INVOICE-F04, INVOICE-F23, VERIFACTU-F13
+Involved: INVOICE-F04, INVOICE-F23, INVOICE-F27, VERIFACTU-F13
 
 ### INVOICE-F06 A charged sale that could not be invoiced
 <!-- from WORKBOOK.md sha256:22172139dd57 -->
@@ -1361,7 +1362,7 @@ Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, IN
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F27 Set the business's payment details
-<!-- from WORKBOOK.md sha256:b7c50145123c -->
+<!-- from WORKBOOK.md sha256:e1a2cb287ebb -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Issuer, Invoice sheet
@@ -1378,14 +1379,14 @@ Steps:
    what is not said stays as it was.
 In: what the person types.
 Out: the business's payment details, which every invoice made by hand copies from now on; announces
-`invoice.issuer.updated`, and the screen updates by itself, also on the other devices. The invoices of a POS sale, which
-are already paid, the receipts of the charge and the invoices erplora.com issues do not carry them. They are not declared
-in VeriFactu.
+`invoice.issuer.updated`, and the screen updates by itself, also on the other devices. The full invoice that replaces a
+receipt carries the receipt's (INVOICE-F05). The invoices of a POS sale, which are already paid, the receipts of the charge
+and the invoices erplora.com issues do not carry them. They are not declared in VeriFactu.
 If it fails: an IBAN that is not valid (a country that does not exist, a length that is not its country's or check
 digits that do not add up) shows under its field, "That IBAN is not valid.", and nothing is saved; the reason goes as
 soon as that field is changed. Whoever cannot set up the issuer does not see the tab, and through the API or the
 assistant is told they lack the permission.
-Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
+Involved: INVOICE-F03, INVOICE-F05, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
 <!-- from WORKBOOK.md sha256:8ee6ffd5c819 -->

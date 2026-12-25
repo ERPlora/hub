@@ -473,6 +473,28 @@ def test_the_homes_panel_shows_what_waits_in_the_queue_plus_what_was_rejected(on
     assert answer[panel.map["value"]] == answer["queued_count"] + answer["rejected_count"] == 3
 
 
+def test_the_homes_panel_counts_a_rejected_invoice_once_however_many_times_it_was_corrected(three):
+    """Each correction the AEAT rejects again is one more record of the same invoice: only the last one is pending."""
+    Record.objects.update(status="accepted")
+    last = three[0]
+    for _ in range(2):
+        Record.objects.filter(pk=last.id).update(status="rejected")
+        last = correct(last)
+    Record.objects.filter(pk=last.id).update(status="rejected")
+    summary = run("verifactu.stats.compliance_summary")
+    assert (summary.not_in_aeat_count, summary.rejected_count) == (1, 1)
+    assert Record.objects.filter(status="rejected").count() == 3  # positive control: three rejected records
+
+
+@pytest.mark.parametrize("answer", ["rejected", "accepted_with_errors"])
+def test_a_registration_whose_correction_the_aeat_accepted_is_in_the_aeat_once(three, answer):
+    Record.objects.update(status="accepted")
+    Record.objects.filter(pk=three[0].id).update(status=answer)
+    Record.objects.filter(pk=correct(three[0]).id).update(status="accepted")
+    summary = run("verifactu.stats.compliance_summary")
+    assert (summary.not_in_aeat_count, summary.rejected_count, summary.in_aeat_count, summary.total) == (0, 0, 3, 3)
+
+
 def test_the_assistant_is_told_which_figure_answers_what_is_not_in_the_aeat():
     assert registry["verifactu.stats.compliance_summary"].ai_spec().description == (
         "How many VeriFactu records of invoices are not in the AEAT yet (not_in_aeat_count, the figure of the Home's "

@@ -15,6 +15,7 @@ import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { asCallText } from '../lib/document';
 import { actionLabel, fieldLabel, quoted } from '../lib/phrasing';
+import { entryName, paramsWith, unsetFields } from '../lib/twins';
 import type { CatalogOut } from '../operations/catalog';
 import type { AssistantStep, Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
@@ -83,20 +84,20 @@ function tidy(pinned: Pinned): Pinned | undefined {
 const byApp = (tool: string, field: string): boolean =>
   props.step.tools.includes(tool) && !!props.fixedByApp?.pinned[props.step.id]?.[tool]?.includes(field);
 
-/** The datum `field` of the tool `tool`, as the catalog has it. */
-const fieldOf = (tool: string, field: string) => props.catalog?.actions.find((action) => action.name === tool)?.fields.find((candidate) => candidate.name === field);
+/** The data the tool `tool` asks for, as the catalog has them. */
+const fieldsOf = (tool: string) => props.catalog?.actions.find((action) => action.name === tool)?.fields ?? [];
 
 /** Each fixed datum, tool by tool in the order it may use them; one of yes or no or of a closed list is chosen. Until
  *  the catalog is in they wait: a value would show as the action keeps it. */
 const pins = computed(() =>
   Object.entries(props.step.pinned ?? {}).flatMap(([tool, data]) =>
     Object.entries(data).map(([field, value]) => {
-      const known = fieldOf(tool, field);
+      const known = fieldsOf(tool).find((candidate) => candidate.name === field);
       return {
         tool,
         field,
         value,
-        label: `${label(tool)} › ${fieldLabel(field, phrasing.value, tool)}`,
+        label: `${label(tool)} › ${fieldLabel(entryName(fieldsOf(tool), field), phrasing.value, tool)}`,
         options: known ? fieldOptions(tool, known, phrasing.value) : undefined,
         locked: byApp(tool, field),
       };
@@ -104,18 +105,19 @@ const pins = computed(() =>
   ),
 );
 
-/** What may still be fixed: each datum of each tool it may use, that is not fixed yet. */
+/** What may still be fixed: each datum of each tool it may use that is not fixed yet, a record taken two ways once. */
 const pinnable = computed<ComboOption[]>(() =>
   props.step.tools.flatMap((tool) =>
-    (props.catalog?.actions.find((action) => action.name === tool)?.fields ?? [])
-      .filter((field) => !(field.name in (props.step.pinned?.[tool] ?? {})))
-      .map((field) => ({ id: `${tool}|${field.name}`, label: fieldLabel(field.name, phrasing.value, tool), hint: label(tool) })),
+    unsetFields(fieldsOf(tool), props.step.pinned?.[tool] ?? {}).map((field) => ({ id: `${tool}|${field.name}`, label: fieldLabel(field.name, phrasing.value, tool), hint: label(tool) })),
   ),
 );
 
+/** A record taken two ways goes under the datum that takes `value`; one its app fixes stays where its app put it. */
 function setPin(tool: string, field: string, value: unknown): void {
   const pinned = props.step.pinned ?? {};
-  change({ pinned: { ...pinned, [tool]: { ...(pinned[tool] ?? {}), [field]: value } } });
+  const data = pinned[tool] ?? {};
+  const next = byApp(tool, field) ? { ...data, [field]: value } : paramsWith(fieldsOf(tool), data, { name: field, value });
+  change({ pinned: { ...pinned, [tool]: next } });
 }
 
 /** ``pinned`` without ``tool``'s datum ``field`` or, with no ``field``, without all of ``tool``'s. */

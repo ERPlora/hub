@@ -1025,7 +1025,7 @@ that the earlier one was rejected.
 Involved: INVOICE-F07
 
 ### VERIFACTU-F31 Watch the submissions from the screens
-<!-- from WORKBOOK.md sha256:d0de00813f89 -->
+<!-- from WORKBOOK.md sha256:c45028b204e4 -->
 Status: done — also from the four Home panels
 Actor: employee, manager, administrator
 Screen: Records, Contingency, Events, Home
@@ -1033,10 +1033,11 @@ Steps:
 1. **Records** and **Contingency** say what is still to arrive; **Events**, what happened. The three update by
    themselves.
 2. On the **Home**, the panel "VeriFactu pending" (on by default) counts what is not at the AEAT yet (pending, sent
-   with no answer or rejected); from "Customize panel" you add "Contingency queue" (what waits in the queue, with "In
-   contingency queue" under the figure, in orange if it waits and in red if an attempt has already failed),
-   "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and their sentence).
-   All of them update by themselves and whoever can look up the records sees them.
+   with no answer or rejected); a rejected one already corrected does not count, because its correction does: an
+   invoice corrected several times adds only one. From "Customize panel" you add "Contingency queue" (what waits in
+   the queue, with "In contingency queue" under the figure, in orange if it waits and in red if an attempt has
+   already failed), "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and
+   their sentence). All of them update by themselves and whoever can look up the records sees them.
 3. The summaries (pending, by status, queue and latest events) can be asked of the assistant or through the API. To
    "how many invoices do we still have to reach the tax agency?", the assistant counts the same as the "VeriFactu
    pending" panel, the rejected ones too, which are never in the queue: an empty queue does not mean everything is at

@@ -7,6 +7,7 @@ import { UserAvatar } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { onBeforeUnmount, ref, shallowRef, useId } from 'vue';
 
+import { mailboxes, separated } from '../../../../base/frontend/lib/addresses';
 import { withoutRow } from '../../../../base/frontend/lib/form-rows';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { Recipient } from '../operations/drafts';
@@ -37,11 +38,8 @@ onBeforeUnmount(() => clearTimeout(asking));
 const shown = (one: Recipient) => one.name || one.address;
 
 function add(text: string): void {
-  const found = text
-    .split(/[,;\s]+/)
-    .map((part) => part.trim())
-    .filter((part) => part !== '')
-    .map((address) => ({ address, name: suggestions.value.find((one) => one.address === address)?.name ?? '' }));
+  const suggested = (address: string) => suggestions.value.find((one) => one.address === address)?.name ?? '';
+  const found = mailboxes(text).map((one) => ({ address: one.address, name: one.name || suggested(one.address) }));
   if (found.length) recipients.value = [...recipients.value, ...found];
 }
 
@@ -64,7 +62,7 @@ function ask(text: string): void {
 
 function onInput(): void {
   const value = typed.value;
-  if (/[,;]/.test(value) || suggestions.value.some((one) => one.address === value)) commit();
+  if (separated(value) || suggestions.value.some((one) => one.address === value)) commit();
   else ask(value);
 }
 
