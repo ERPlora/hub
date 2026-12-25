@@ -6,9 +6,6 @@ import pytest
 from django.utils import translation
 from live.errors import Conflict
 
-from apps.modifier.tests.conftest import group as modifier_group
-from apps.modifier.tests.conftest import link as modifier_link
-from apps.modifier.tests.conftest import option as modifier_option
 from apps.online_order.models import Order
 
 from .conftest import HUB_DB, dish, employee, run, send
@@ -16,14 +13,6 @@ from .conftest import HUB_DB, dish, employee, run, send
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
 NOT_OFFERED = "This option is not offered with this product."
-
-
-@pytest.fixture
-def aioli(dishes):
-    modifier_group("Sauces", min_choices=0, max_choices=2)
-    sauce = modifier_option("Sauces", "Aioli", price_delta=50)
-    modifier_link("Sauces", product_id=str(dishes["croquettes"].id))
-    return sauce
 
 
 def delete_option(option) -> None:
