@@ -41,37 +41,25 @@ const takes = computed(() => {
 });
 /** The datum when it is filled in with several values. */
 const list = computed(() => (props.field && isList(props.field) ? (props.field as FieldOut & { item: ItemOut }) : undefined));
+/** What either box is given, whatever the datum takes. */
+const shared = computed(() => {
+  const { modelValue, label, testid, steps, catalog, pick, required, helper, errorText } = props;
+  return { modelValue, label, testid, steps, catalog, pick, required, helper, errorText };
+});
 </script>
 
 <template>
   <ListBox
     v-if="list"
-    :testid="testid"
-    :model-value="modelValue"
+    v-bind="shared"
     :field="list"
     :operation="operation"
-    :label="label"
-    :required="required"
-    :helper="helper"
-    :error-text="errorText"
-    :steps="steps"
-    :catalog="catalog"
-    :pick="pick"
     @update:model-value="emit('update:modelValue', $event)"
   />
   <ValueBox
     v-else
-    v-bind="takes"
+    v-bind="{ ...shared, ...takes }"
     :bare="bare"
-    :testid="testid"
-    :model-value="modelValue"
-    :label="label"
-    :required="required"
-    :helper="helper"
-    :error-text="errorText"
-    :steps="steps"
-    :catalog="catalog"
-    :pick="pick"
     @update:model-value="emit('update:modelValue', $event)"
   />
 </template>

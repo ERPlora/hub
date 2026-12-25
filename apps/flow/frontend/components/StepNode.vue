@@ -628,7 +628,7 @@ const summary = computed(() => {
   align-items: flex-start;
   gap: 0.3rem;
 }
-.flow-step__param > .flow-value {
+.flow-step__param > :first-child {
   flex: 1 1 auto;
 }
 </style>

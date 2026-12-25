@@ -12,6 +12,7 @@ import type { CatalogOut, FieldOut, ItemOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import ParamBox from './ParamBox.vue';
 import RemoveButton from './RemoveButton.vue';
+import './list-box.css';
 
 const props = defineProps<{
   modelValue: unknown;
@@ -57,7 +58,7 @@ const set = (index: number, value: unknown): void => send(rows.value.map((row, i
     :aria-label="label"
     :data-testid="testid"
   >
-    <span class="flow-card__hint">{{ label }}<template v-if="required"> · {{ $t('flow.steps.required') }}</template></span>
+    <span class="flow-list__hint">{{ label }}<template v-if="required"> · {{ $t('flow.steps.required') }}</template></span>
     <div
       v-for="(value, index) in rows"
       :key="index"
@@ -97,7 +98,7 @@ const set = (index: number, value: unknown): void => send(rows.value.map((row, i
     </IonButton>
     <span
       v-if="helper"
-      class="flow-card__hint"
+      class="flow-list__hint"
     >{{ helper }}</span>
     <span
       v-if="errorText"
@@ -106,26 +107,3 @@ const set = (index: number, value: unknown): void => send(rows.value.map((row, i
     >{{ errorText }}</span>
   </div>
 </template>
-
-<style scoped src="./spine.css"></style>
-<style scoped>
-.flow-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  min-width: 0;
-}
-.flow-list__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.25rem;
-}
-.flow-list__add {
-  align-self: start;
-}
-.flow-list__error {
-  font-size: 0.78rem;
-  color: var(--ion-color-danger);
-}
-</style>
