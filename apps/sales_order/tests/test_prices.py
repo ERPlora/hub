@@ -225,3 +225,28 @@ def test_a_rule_from_a_quantity_gives_its_discount_once_the_boxes_reach_it():
     ]
     # A row of the catalog is priced for one box: no discount from 5 on.
     assert [(each.discount, each.rule) for each in pricer.priced([juice])] == [(Decimal(0), None)]
+
+
+def test_a_box_priced_in_another_unit_keeps_the_price_of_one_box_for_more_of_them():
+    # 1,00 € the 750 ml is 1,33 € a box of a litre; two boxes stay at 1,33 €, never half of the 2,67 € of two.
+    prices_with_tax(False)
+    oil = product("Aceite garrafa 1 l", "ACE-01", 100, unit="l", pricing_unit="ml", price_quantity="750")
+
+    pricer = Pricer(ctx_for(), customer("Restaurante La Huerta").id)
+
+    assert [(pricer.price(oil, boxes).price, pricer.price(oil, boxes).per) for boxes in (1, 2)] == [(133, Decimal(1))] * 2
+
+
+def test_a_rule_from_a_quantity_counts_the_kilos_of_every_box_of_a_product_sold_by_weight():
+    prices_with_tax(False)
+    loin = product("Lomo de cerdo caja", "LOM-01", 810, unit="kg", box_weight="5")
+    rule = {"code": "VOL", "name": "10 % desde 8 kg", "rule_type": "percent", "percent": "10", "min_quantity": "8"}
+    run("pricing.rule.create", {"applies_to": "product", "product": "LOM-01", **rule})
+
+    pricer = Pricer(ctx_for(), customer("Restaurante La Huerta").id)
+
+    # One box is 5 kg and reaches no rule; two are 10 kg, at the price of a kilo with the rule's 10 %.
+    assert [(each.price, each.discount, each.rule) for each in (pricer.price(loin, boxes) for boxes in (1, 2))] == [
+        (810, Decimal(0), None),
+        (810, Decimal("10.00"), "10 % desde 8 kg"),
+    ]
