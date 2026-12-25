@@ -119,4 +119,5 @@ test('BASE-F58: removed again, the same till inside the installed app also says 
   await removedOnThePanel();
 
   await saysTheSessionEnded();
+  await capturedAtEachSize(till, 'APP-BASE-3-BASE-F58-removed-in-the-app', 'access-notice');
 });
