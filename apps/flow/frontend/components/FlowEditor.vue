@@ -29,8 +29,8 @@ import {
   missingGrants,
   moveStep,
   NOTIFY_OPERATION,
-  patchStep,
   removeStep,
+  replaceStep,
   requiredGrants,
   toPayload,
 } from '../lib/document';
@@ -204,7 +204,7 @@ const reasons = (): string[] => Object.keys(refusal.fieldErrors.value);
 
 function updateStep(index: number, step: Step): void {
   const corrected = correctedReasons(reasons(), index, { before: doc.value.steps[index], after: step });
-  doc.value = patchStep(doc.value, index, step);
+  doc.value = replaceStep(doc.value, index, step);
   // Once the field has said its own change: before it, the words another step still says would pass for this one's.
   void nextTick(() => corrected.forEach(refusal.changed));
 }

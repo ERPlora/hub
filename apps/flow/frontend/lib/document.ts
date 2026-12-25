@@ -116,8 +116,9 @@ export function moveStep(doc: FlowDocument, from: number, to: number): FlowDocum
   return { ...doc, steps };
 }
 
-export function patchStep(doc: FlowDocument, index: number, patch: Partial<Step>): FlowDocument {
-  return { ...doc, steps: doc.steps.map((step, i) => (i === index ? ({ ...step, ...patch } as Step) : step)) };
+/** Puts `step` whole in place `index`: an option it no longer has goes. */
+export function replaceStep(doc: FlowDocument, index: number, step: Step): FlowDocument {
+  return { ...doc, steps: doc.steps.map((held, i) => (i === index ? step : held)) };
 }
 
 // ── Values ─────────────────────────────────────────────────────────────────────────────────────

@@ -880,7 +880,7 @@ the free texts of their history.
 Involved: FLOW-F12, FLOW-F15, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F25 "Only if…" and "If it fails, it carries on" on each step
-<!-- from WORKBOOK.md sha256:42adced1c861 -->
+<!-- from WORKBOOK.md sha256:7162138120d7 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -889,7 +889,8 @@ Steps:
 2. Tick **Only if…** and write its conditions, as in an "Only continue if…" ("Total greater than 10000"):
    "When it does not hold, this step is skipped and the automation goes on.".
 3. In **Do something** and **Look something up**, tick **If it fails, carry on with the next steps**: "Its
-   failure is written in this step and the next steps can check whether it failed.".
+   failure is written in this step and the next steps can check whether it failed.". Unticking either takes it
+   away from the step, with its conditions, on saving too.
 4. Closed, the step says it below its title ("Only if: Total greater than 10000 · If it fails, it carries
    on"). A later step can check, with **Insert data**, whether that step was "Skipped" or "Failed" and its
    "Failure code".

@@ -871,7 +871,8 @@ Pasos:
 2. Marca **Solo si…** y escribe sus condiciones, como en un «Solo sigue si…» («Total mayor que 10000»):
    «Si no se cumple, este paso se salta y la automatización sigue.».
 3. En **Hacer algo** y **Consultar algo**, marca **Si falla, sigue con los pasos siguientes**: «El fallo queda
-   escrito en este paso y los siguientes pueden mirar si falló.».
+   escrito en este paso y los siguientes pueden mirar si falló.». Desmarcar cualquiera de las dos la quita del paso,
+   con sus condiciones, también al guardar.
 4. Cerrado, el paso lo dice debajo de su título («Solo si: Total mayor que 10000 · Si falla, sigue»). Un paso
    posterior puede mirar, con **Insertar un dato**, si ese paso «Se saltó» o «Falló» y su «Código del fallo».
 5. Pulsa **Guardar**.

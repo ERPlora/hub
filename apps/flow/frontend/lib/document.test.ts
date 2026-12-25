@@ -20,8 +20,8 @@ import {
   moveStep,
   newStepId,
   partsToValue,
-  patchStep,
   removeStep,
+  replaceStep,
   requiredGrants,
   rowsToCondition,
   secondsOf,
@@ -68,7 +68,8 @@ describe('the document', () => {
     expect(two.steps[3]).toMatchObject({ seconds: 3600 });
     expect(moveStep(two, 3, 0).steps.map((s) => s.id)).toEqual(['s4', 's1', 's2', 's3']);
     expect(removeStep(two, 1).steps.map((s) => s.id)).toEqual(['s1', 's3', 's4']);
-    expect(patchStep(two, 0, { operation: 'task.task.create' }).steps[0]).toMatchObject({ operation: 'task.task.create' });
+    expect(replaceStep(two, 0, CMD).steps.map((s) => s.kind)).toEqual(['command', 'query', 'condition', 'delay']);
+    expect(replaceStep({ ...two, steps: [{ ...CMD, on_error: 'continue' }] }, 0, CMD).steps).toEqual([CMD]);
   });
 
   it('a new step takes the first free id', () => {
