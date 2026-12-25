@@ -71,6 +71,16 @@ def test_a_date_field_says_its_day_as_the_card_writes_one(language, day):
 
 
 @HUB_DB
+@pytest.mark.parametrize(
+    ("language", "written"),
+    [("en", ["12.5", "3.14159", "12345678901234567890"]), ("es", ["12,5", "3,14159", "12345678901234567890"])],
+)
+def test_a_number_field_has_the_decimal_mark_of_the_persons_language(language, written):
+    said = values_of("number", "12.5", "3.14159", "12345678901234567890", language=language)
+    assert [line["value"] for line in said["value"]] == written
+
+
+@HUB_DB
 def test_a_field_left_empty_is_said_by_a_dash_as_the_card_says_an_empty_datum():
     """Clearing a field said only «VIP», which reads as setting it."""
     said = values_of("boolean", "")
@@ -78,10 +88,11 @@ def test_a_field_left_empty_is_said_by_a_dash_as_the_card_says_an_empty_datum():
 
 
 @HUB_DB
-@pytest.mark.parametrize(("field_type", "sent"), [("boolean", "maybe"), ("date", "02/01/2027"), ("text", "true")])
+@pytest.mark.parametrize(("field_type", "sent"), [("boolean", "maybe"), ("date", "02/01/2027"), ("number", "1.250.5"), ("text", "true"), ("text", "v 1.5")])
 def test_a_value_the_write_refuses_or_keeps_as_text_is_said_as_written(field_type, sent):
-    """The write refuses a yes or no that is none and a day that is none; a text field keeps «true» as it was written."""
-    said = values_of(field_type, sent)
+    """The write refuses a yes or no that is none, a day that is none and a number that is none; a text field keeps
+    «true» and «v 1.5» as they were written."""
+    said = values_of(field_type, sent, language="es")
     assert [line["value"] for line in said["value"]] == [sent]
 
 

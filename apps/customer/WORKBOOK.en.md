@@ -390,7 +390,7 @@ or tags: "No groups." / "No tags.".
 Involved: CUSTOMER-F01, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Delete a card
-<!-- from WORKBOOK.md sha256:d2caae585e8c -->
+<!-- from WORKBOOK.md sha256:b4ff969d2b2b -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -408,7 +408,7 @@ card no longer adds up (CUSTOMER-F20). It is not the erasure of personal data: t
 If it fails: a card that does not exist: "This customer is no longer available.", notifying nobody. On a
 card already deleted, merged into another or with its data erased it does NOT fail: it answers fine and
 notifies again.
-Involved: SERVICE-F29, CUSTOMER-F33 (the deleted card can come back as it was)
+Involved: SERVICE-F29, INVOICE-F29, INVOICE-F35, CUSTOMER-F33 (the deleted card can come back as it was)
 
 ### CUSTOMER-F08 Import cards from a CSV or an Excel
 <!-- from WORKBOOK.md sha256:89cf5b06426f -->
@@ -545,7 +545,7 @@ If it fails: the duplicate card is created; it is joined later.
 Involved: WHATSAPP_INBOX-F37
 
 ### CUSTOMER-F13 Merge two cards of the same person
-<!-- from WORKBOOK.md sha256:251a845092bd -->
+<!-- from WORKBOOK.md sha256:907f6cd8893e -->
 Status: done
 Actor: owner, administrator, manager; the employee, with a manager's PIN
 Screen: Customer card
@@ -569,13 +569,13 @@ the consents move to it, and the consents keep the address they were given for. 
 with the figures at zero, and keeps its details and the field values that clashed until the data of the
 one that stays is erased: CUSTOMER-F16 erases both at once (it is the same person). Cards previously
 merged into the absorbed one move to point at the one that stays, so there are never chains. The
-cards-merged notice (`customer.customer.merged`) makes Appointments, Sales & POS, Reservations, WhatsApp
-and Services re-point what is theirs; Online booking follows it through Appointments. Kitchen keeps no
+cards-merged notice (`customer.customer.merged`) makes Appointments, Sales & POS, Reservations, WhatsApp,
+Services and Invoicing (its quotes and its invoices) re-point what is theirs; Online booking follows it through Appointments. Kitchen keeps no
 customer: it has nothing to re-point.
 If it fails: "This customer is no longer available." if one of the two is no longer there; choosing the
 same card: "Pick another card: a card cannot be merged into itself."; if "Cancel" is tapped in "An
 approval is needed", "This needs a manager's approval.". Nothing changes.
-Involved: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, BASE-F84
+Involved: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, INVOICE-F29, INVOICE-F35, BASE-F84
 
 ### CUSTOMER-F14 Record the consent of a channel
 <!-- from WORKBOOK.md sha256:267361b6ee06 -->

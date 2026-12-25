@@ -66,7 +66,7 @@ Here the official specification prevails over the market:
   pre-bill carry no series number.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:b0933a4561f4 -->
+<!-- from WORKBOOK.md sha256:44ffaf891eae -->
 
 - Turning Invoicing on also turns on **Taxes** and **Customers** (it requires them). **Sales & POS** does not: a
   business that only makes quotes and invoices by hand does not carry the POS or the cash drawer. The other way
@@ -88,7 +88,8 @@ Here the official specification prevails over the market:
 - The series are created by themselves the first time they are used in the year: "TICKET" (receipts, F2),
   "FACT" (full and replacing invoices, F1 and F3) and "RECT" (rectifying invoices, R1–R5), with the code
   as prefix (`TICKET-2026-000001`). The one of a new year inherits the name, the prefix and the format of
-  the previous year's one with the same code. The sale **always** numbers in those three; a series with
+  the previous year's one with the same code, and the one of a year before the series was created (a manual invoice
+  of December in a series created in January), those of its first year. The sale **always** numbers in those three; a series with
   another code is for invoices made by hand (INVOICE-F12). While the business has no series, Home
   recommends reviewing them with the step "Your invoice numbering" (INVOICE-F14).
 
@@ -560,7 +561,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:450136618509 -->
+<!-- from WORKBOOK.md sha256:73e34361104e -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -568,7 +569,8 @@ Steps:
 1. In **Invoices**, tap **+**: the sheet of a new invoice opens, the invoice itself as it will come out on paper.
 2. At the top, under the number, choose the "Series": each series that issues invoices, F1, or receipts, F2, appears once,
    with the name of its latest year and while that row is active, even if the new year has not opened it yet (it opens
-   by itself with its first invoice, with the name, type and format of last year's); "FACT" and "TICKET" appear even if
+   by itself with its first invoice, with the name, type and format of last year's, or of its first year's if the date
+   is before it was created); "FACT" and "TICKET" appear even if
    the business does not have them yet. It starts at the year's default one or at "FACT". The sheet is headed "Invoice"
    in an invoice series and "Simplified invoice" in a receipt series.
 3. Leave the "Date" on today or choose an earlier day (it is also the operation date), and set the "Due date" if the
@@ -623,8 +625,9 @@ address."; a half-written item, "Write its description, quantity, price and rate
 one item." under the table. A blank item, with neither a description nor a price, does not count: issuing takes it
 off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
 field: "That tax ID is not valid.", "Line 2, price: This is not an amount…", a line with a price that comes to 0.00, a
-series that is inactive, does not issue invoices or belongs to another year than the date ("That series numbers another
-year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
+series that is inactive, does not issue invoices or, asked for by its id in the API, belongs to another year than the
+date ("That series numbers another year…"), a series that would give another one's numbers that year ("The EVENTOS
+series already numbers like this…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
 ("An invoice cannot be dated before the last one of its series, which is of 11/24/2026."), a due date before the date
 ("The due date cannot be before the invoice's date."), an IBAN that is not valid ("That IBAN is not valid."), a
 withholding on a receipt, asked for through the API or the assistant ("A receipt carries no IRPF withholding: issue an
@@ -860,15 +863,16 @@ original is rectified.
 Involved: SALE-F31, SALE-F28
 
 ### INVOICE-F11 Number each document in its series and its year
-<!-- from WORKBOOK.md sha256:87f39aa36111 -->
+<!-- from WORKBOOK.md sha256:7e6138f0b1b1 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. Every time a document is issued (receipt, invoice, replacing or rectifying invoice), Invoicing takes the
    series of its code and of the year of its date (the business day or, in a manual invoice, the one chosen); if it
-   does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the previous year's one with
-   that code (or, the first time, with the code as prefix).
+   does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the
+   previous year's one with that code, or from the series' first year's if the date is before it (or, the first time,
+   with the code as prefix).
 2. It raises that series' counter by one and writes the number with the series' format (without format,
    `TICKET-2026-000001`) in the same operation that saves the document. A series without a prefix of its own numbers
    with its code: a number never starts with the hyphen ("-2026-000001").
@@ -880,11 +884,15 @@ Out: the document's number. The number goes into VeriFactu's chained fingerprint
 If it fails: if the issue is refused or fails, nothing is saved and the counter does not go up: no gap is
 left. Two charges at once in the same series wait for each other and get consecutive numbers; two
 documents of the same series cannot carry the same number ("The number {number} already exists in series
-{code}…": it happens if a series of another year uses a format without the year).
-Involved: INVOICE-F35
+{code}…": it happens if a series of another year uses a format without the year). If the series to open would
+give another one's numbers that year (OBRAS numbers with "O" and EVENTOS already uses "O" in the new year), it is
+not opened and nothing is issued, and it says which one gives them, as when creating it (INVOICE-F12): "The EVENTOS
+series already numbers like this (O-2027-000001): choose another prefix or another format.". Create that year's
+series with another prefix and issue again. What shows the next number before issuing says the same.
+Involved: INVOICE-F12, INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:c99275cee56c -->
+<!-- from WORKBOOK.md sha256:35eeb7ca5590 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -906,21 +914,23 @@ Out: the series; if it was marked default, the one that was default that year st
 and refunds to use it, the code has to be TICKET, FACT or RECT; with another code, it is for the manual
 entry (if its type is F1 or F2).
 If it fails: an empty code or one with another shape, a format without the year or without a sequence
-placeholder, with a line break, or a prefix or format with accents or symbols such as º or ª, show under
-their field (the number travels to VeriFactu, which only takes letters without accents, digits and plain signs);
+placeholder, with a line break, or a prefix or format with accents, with symbols such as º or ª or with the signs
+" ' < > = (the prefix "L'ALZ"), show under their field (the number travels to VeriFactu, which only takes letters
+without accents, digits and plain signs, and none of those five);
 a code of another shape ("E2E-?") says what it takes, "Use only letters without accents, digits, hyphens (-) and underscores (_),
 starting with a letter or a digit.", to the assistant too, which shows no card; numbers that with
 the widest sequence would go over 60 characters, "The numbers of this series would not fit in 60 characters…"
 under the prefix or the format; numbers another series already gives that year (the same prefix with the same
 format, even if the sequence has other digits), "The TIENDA series already numbers like this (F-2026-000001): choose
 another prefix or another format." under the prefix or the format, also when that series has not been born that year
-yet (TICKET, FACT and RECT are born with their code as prefix; another, with its previous year's); a code that already
+yet (TICKET, FACT and RECT are born with their code as prefix; another, with its previous year's or, in a year before
+it was created, with its first year's); a code that already
 exists that year, "There is already a series with
 that code that year.". Each refused field, the invoice type too, is marked red with its message under it
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
 corrected (that of a repeated code or numbers, also when the code, the year, the prefix or the format changes), the notice on top as soon as anything is changed, and they come back if the next try is
 refused too.
-Involved: INVOICE-F23, INVOICE-F32
+Involved: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
 <!-- from WORKBOOK.md sha256:5934b78f8655 -->
@@ -1424,7 +1434,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:7b6c9224d620 -->
+<!-- from WORKBOOK.md sha256:93e42313460e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1436,6 +1446,8 @@ Steps:
    what is said changes: the customer, "Attention of", the date, the validity, the footnote, the free blocks or the rows
    of the table (the rows go all at once, as the blocks do: the ones sent replace the ones it had); the card stays unless
    another one is said, and through the API an empty card unlinks it.
+3. If the card was merged into another in Customers, the quote goes on with the one that stays; if it was deleted, it goes
+   on with the name written and no card, and is changed all the same.
 In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39).
 Out: the quote with its changes and its amounts added up again, in the same status; its number does not change, even if
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it
@@ -1444,7 +1456,7 @@ If it fails: only a draft or pending one is changed (also once it has expired: t
 accepted, rejected or invoiced one shows as its A4, without it being possible to change it, and to the assistant or
 through the API, "This quote can no longer be changed: a quote is changed only while it is a draft or pending.". What is
 missing or not valid, as when making it. One that does not exist, "Quote not found.". Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
 <!-- from WORKBOOK.md sha256:85c3348815d2 -->
@@ -1492,7 +1504,7 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:39bcb0191c91 -->
+<!-- from WORKBOOK.md sha256:2108fae38d21 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1510,9 +1522,9 @@ In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them
 changes. Announces `invoice.quote_numbering.updated`.
-If it fails: a format without the year or without the sequence, or a prefix with accents, is refused with the series'
-message; numbers that would not fit in 60 characters, "The numbers would not fit in 60 characters: shorten
-the prefix or the format.". If a number is already another quote's, the quote is not made: "The number PRE-2026-000001
+If it fails: a format without the year or without the sequence, or a prefix or a format with accents, with symbols such
+as º or ª or with the signs " ' < > = ("D'O"), is refused with the series' message; numbers that would not fit in 60
+characters, "The numbers would not fit in 60 characters: shorten the prefix or the format.". If a number is already another quote's, the quote is not made: "The number PRE-2026-000001
 already exists: change the format of the quote numbering.".
 Involved: INVOICE-F28, INVOICE-F12
 
@@ -1585,7 +1597,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:ce1eaa8a279a -->
+<!-- from WORKBOOK.md sha256:4982189a3a3e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1601,7 +1613,9 @@ Steps:
    IRPF withholding.
 4. The customer comes from the quote, with the tax ID and the address of their Customers card; if it lacks them, type
    them: a full invoice needs them. Another card can be chosen, or the card taken away: without a card, the invoice goes
-   to the customer written and is linked to no card.
+   to the customer written and is linked to no card. If the card was merged into another in Customers, the details of the
+   one that stays come out; if it was deleted, it is as if it had been taken away: the quote's name comes out, and the tax
+   ID and the address are typed.
 5. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
    comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. Until then nothing is
    kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
@@ -1639,7 +1653,7 @@ issuing a manual invoice: on an invoice series, without the customer's name, tax
 invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
 details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
 issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was.
-Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F36 Write a quote on its sheet
 <!-- from WORKBOOK.md sha256:b4227081a569 -->
@@ -2170,7 +2184,7 @@ document, which carries its logo and its colour. The page of an invoice and the 
 template, also with "template saved" and "template deleted".
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:c8d40aea4301 -->
+<!-- from WORKBOOK.md sha256:5c9c43d84efd -->
 
 | Notice | From | What it does | Service |
 |---|---|---|---|

@@ -28,8 +28,18 @@ def expired() -> Q:
     return Q(status=Quote.Status.PENDING, valid_until__lt=business_today())
 
 
+def live_card(quote: Quote):
+    """The card ``quote`` goes on with: its own or, merged into another, the one that stays; ``None`` without one or once
+    it is deleted or erased, when the quote only keeps the name."""
+    card = quote.customer
+    if card is not None and card.merged_into is not None:
+        card = card.merged_into
+    return card if card is not None and card.deleted_at is None else None
+
+
 def quote_row(quote: Quote) -> dict:
     expired = is_expired(quote)
+    card = live_card(quote)
     return {
         "id": quote.id,
         "number": quote.number,
@@ -38,7 +48,7 @@ def quote_row(quote: Quote) -> dict:
         "shown_status": EXPIRED if expired else quote.status,
         "date": quote.date,
         "valid_until": quote.valid_until,
-        "customer_id": quote.customer_id,
+        "customer_id": card.id if card is not None else None,
         "customer_name": quote.customer_name,
         "base_amount": quote.base_amount,
         "tax_amount": quote.tax_amount,
@@ -116,7 +126,7 @@ def find_quote(quote_id, number: str | None, *, lock: bool = False) -> Quote:
     },
 )
 def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
-    quotes = Quote.objects.all()
+    quotes = Quote.objects.select_related("customer__merged_into")
     if params.search:
         quotes = quotes.filter(contains_text(params.search.strip(), "number", "customer_name"))
     if params.status == EXPIRED:

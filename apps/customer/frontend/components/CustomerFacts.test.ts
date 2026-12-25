@@ -83,6 +83,17 @@ describe('CustomerFacts', () => {
     ]);
   });
 
+  it.each([
+    ['es', ['12,5', '3,14159', '12345678901234567890', 'v 1.5']],
+    ['en', ['12.5', '3.14159', '12345678901234567890', 'v 1.5']],
+  ] as const)('a custom number has the decimal mark of the language, every figure it was kept with, in %s', async (locale, painted) => {
+    const field = (field_type: 'number' | 'text', value: string, sort_order: number) =>
+      ({ field_id: `n${sort_order}`, name: 'Area', field_type, options: [], is_required: false, sort_order, value });
+    const kept = [field('number', '12.5', 0), field('number', '3.14159', 1), field('number', '12345678901234567890', 2), field('text', 'v 1.5', 3)];
+    const s = await setup({ ...DETAIL, custom_fields: kept }, locale);
+    expect(s.wrapper.findAll('[data-testid="customer-facts-custom"] dd').map((dd) => dd.text())).toEqual(painted);
+  });
+
   it('an empty value is «—»', async () => {
     const s = await setup({ ...DETAIL, email: '', address: '', city: '', postal_code: '', country: '', last_purchase_at: null, notes: '', custom_fields: [] });
     expect(Object.fromEntries(s.facts())).toMatchObject({ Email: '—', Address: '—', 'Last purchase': '—', 'Internal notes': '—' });

@@ -89,8 +89,9 @@ Aquí manda la especificación oficial sobre el mercado:
 - Las series se crean solas la primera vez que se usan en el año: «TICKET» (tiques, F2), «FACT»
   (facturas completas y sustitutivas, F1 y F3) y «RECT» (rectificativas, R1–R5), con el código como
   prefijo (`TICKET-2026-000001`). La de un año nuevo hereda el nombre, el prefijo y el formato de la del
-  año anterior con el mismo código. La venta numera **siempre** en esas tres; una serie con otro código
-  sirve para las facturas hechas a mano (INVOICE-F12). Mientras el negocio no tiene ninguna serie, el Inicio
+  año anterior con el mismo código, y la de un año anterior a la creación de la serie (una factura a mano de
+  diciembre en una serie creada en enero), los de su primer año. La venta numera **siempre** en esas tres; una serie
+  con otro código sirve para las facturas hechas a mano (INVOICE-F12). Mientras el negocio no tiene ninguna serie, el Inicio
   recomienda revisarlas con el paso «Tu numeración de facturas» (INVOICE-F14).
 
 Configuración inicial, paso a paso:
@@ -545,7 +546,8 @@ Pasos:
 1. En **Facturas**, pulsa **+**: se abre la hoja de una factura nueva, la propia factura tal como saldrá en el papel.
 2. Arriba, bajo el número, elige la «Serie»: cada serie que emite facturas, F1, o tiques, F2, sale una vez, con el nombre
    de su último año y mientras esa fila esté activa, aunque el año nuevo aún no la haya abierto (se abre sola con su
-   primera factura, con el nombre, el tipo y el formato de la del año anterior); «FACT» y «TICKET» salen aunque el negocio
+   primera factura, con el nombre, el tipo y el formato de la del año anterior, o de la de su primer año si la fecha es de
+   antes de que se creara); «FACT» y «TICKET» salen aunque el negocio
    aún no las tenga. Empieza en la predeterminada del año o en «FACT». La hoja se llama «Factura» en una serie de facturas
    y «Factura simplificada» en una de tiques.
 3. Deja la «Fecha» en hoy o elige un día anterior (es también la fecha de la operación), y pon el «Vencimiento» si la
@@ -600,7 +602,9 @@ medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; y sin ni
 partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
 Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2, precio: Esto no es un importe…», una línea con precio que sale a 0,00, una serie
-inactiva, que no emite facturas o de otro año que la fecha («Esa serie numera otro año…»), una fecha posterior a hoy («La
+inactiva, que no emite facturas o, pedida por su id en la API, de otro año que la fecha
+(«Esa serie numera otro año…»), una serie que ese año daría los números de otra («La serie EVENTOS ya numera así…»),
+una fecha posterior a hoy («La
 fecha de una factura no puede ser posterior a hoy.») o anterior a la de la última factura de su serie («La fecha de una
 factura no puede ser anterior a la de la última de su serie, que es del 24/11/2026.»), un vencimiento anterior a la fecha
 («El vencimiento no puede ser anterior a la fecha de la factura.»), un IBAN que no es válido («Ese IBAN no es válido.»),
@@ -835,7 +839,8 @@ Pantalla: ninguna
 Pasos:
 1. Cada vez que se emite un documento (tique, factura, sustitutiva o rectificativa), Facturación toma
    la serie de su código y del año de su fecha (el día del negocio o, en una factura manual, el que se haya elegido);
-   si no existe, la crea en ese momento con el contador a 0, heredando nombre, prefijo y formato de la del año anterior con ese código (o, la
+   si no existe, la crea en ese momento con el contador a 0, heredando nombre, prefijo y formato de la del año anterior
+   con ese código, o de la del primer año de la serie si la fecha es de antes (o, la
    primera vez, con el código como prefijo).
 2. Sube el contador de esa serie en uno y escribe el número con el formato de la serie (sin formato,
    `TICKET-2026-000001`) en la misma operación que guarda el documento. Una serie sin prefijo propio numera con su
@@ -848,8 +853,11 @@ Sale: el número del documento. El número entra en la huella encadenada de Veri
 Si falla: si la emisión se rechaza o falla, no se guarda nada y el contador no sube: no queda hueco.
 Dos cobros a la vez en la misma serie esperan uno al otro y reciben números seguidos; dos documentos de
 la misma serie no pueden llevar el mismo número («El número {número} ya existe en la serie {código}…»: pasa si una serie
-de otro año usa un formato sin el año).
-Implicados: INVOICE-F35
+de otro año usa un formato sin el año). Si la serie que tocaría abrir daría los números de otra ese año (OBRAS numera con
+«O» y EVENTOS ya usa «O» en el año nuevo), no se abre ni se emite nada, y se dice cuál los da, como al crearla
+(INVOICE-F12): «La serie EVENTOS ya numera así (O-2027-000001): elige otro prefijo u otro formato.». Crea la serie de ese
+año con otro prefijo y vuelve a emitir. Lo que enseña el siguiente número antes de emitir dice lo mismo.
+Implicados: INVOICE-F12, INVOICE-F35
 
 ### INVOICE-F12 Crear una serie de numeración
 Estado: hecho
@@ -872,20 +880,22 @@ Sale: la serie; si se marcó predeterminada, la que lo era ese año deja de serl
 ventas y las devoluciones, el código tiene que ser TICKET, FACT o RECT; con otro código, sirve para el
 alta manual (si su tipo es F1 o F2).
 Si falla: un código vacío o con otra forma, un formato sin el año o sin marcador de secuencia, con un
-salto de línea, o un prefijo o formato con tildes o símbolos como º o ª, salen bajo su campo (el número
-viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos); el código con otra forma («E2E-?»)
+salto de línea, o un prefijo o formato con tildes, con símbolos como º o ª o con los signos " ' < > = (el prefijo
+«L'ALZ»), salen bajo su campo (el número viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos,
+y ninguno de esos cinco); el código con otra forma («E2E-?»)
 dice qué admite, «Usa solo letras sin tilde, números, guiones (-) y guiones bajos (_), empezando por una letra o un
 número.», también al asistente, que no saca tarjeta; unos números que con la secuencia más ancha
 pasarían de 60 caracteres, «Los números de esta serie no cabrían en 60 caracteres…» bajo el prefijo o el
 formato; unos números que ya da otra serie ese año (el mismo prefijo con el mismo formato, aunque la secuencia lleve
 otras cifras), «La serie TIENDA ya numera así (F-2026-000001): elige otro prefijo u otro formato.» bajo el prefijo o el
 formato, también si esa serie aún no ha nacido ese año (TICKET, FACT y RECT nacen con su código de prefijo; otra, con
-el de su año anterior); un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
+el de su año anterior o, en un año anterior a su creación, con el de su primer año); un código que ya existe ese año,
+«Ya hay una serie con ese código ese año.». Cada campo
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo (el de un
 código o unos números repetidos, también al cambiar el código, el año, el prefijo o el formato), el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
-Implicados: INVOICE-F23, INVOICE-F32
+Implicados: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Cambiar una serie
 Estado: hecho
@@ -1382,6 +1392,8 @@ Pasos:
    por la API cambia solo lo que se dice: el cliente, «A la atención de», la fecha, la validez, la nota al pie, los
    bloques libres o las filas de la tabla (las filas van todas a la vez, como los bloques: las que se envían sustituyen
    a las que tenía); la ficha sigue igual si no se dice otra, y por la API una ficha vacía lo desenlaza.
+3. Si la ficha se fusionó con otra en Clientes, el presupuesto sigue con la que se queda; si se eliminó, sigue con el
+   nombre escrito y sin ficha, y se cambia igual.
 Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39).
 Sale: el presupuesto con sus cambios y sus importes recalculados, en el mismo estado; su número no cambia, aunque la
 fecha pase a otro año. Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
@@ -1389,7 +1401,7 @@ Si falla: solo se cambia uno en borrador o pendiente (también si ya caducó: as
 rechazado o facturado se ve como su A4, sin poder cambiarlo, y al asistente o por la API, «Este presupuesto ya no se
 puede cambiar: solo se cambia mientras está en borrador o pendiente.». Lo que falta o no vale, como al hacerlo. Uno que
 no existe, «Presupuesto no encontrado.». No se cambia nada.
-Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43
+Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F30 Marcar un presupuesto como aceptado o rechazado
 Estado: hecho
@@ -1453,7 +1465,8 @@ Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
 Avisa `invoice.quote_numbering.updated`.
-Si falla: un formato sin año o sin secuencia o un prefijo con acentos se rechazan con el mensaje de las series;
+Si falla: un formato sin año o sin secuencia, o un prefijo o un formato con tildes, con símbolos como º o ª o con los
+signos " ' < > = («D'O»), se rechazan con el mensaje de las series;
 unos números que no caben en 60 caracteres, «Los números no cabrían en 60 caracteres: acorta el prefijo o el formato.».
 Si un número ya lo tiene otro presupuesto, no se hace el presupuesto: «El número PRE-2026-000001 ya existe: cambia el
 formato de la numeración de los presupuestos.».
@@ -1541,7 +1554,8 @@ Pasos:
    retención de IRPF.
 4. El cliente sale del presupuesto, con el NIF y la dirección de su ficha de Clientes; si no los tiene, escríbelos: una
    factura completa los necesita. Se puede elegir otra ficha o quitarla: sin ficha, la factura va al cliente escrito y no
-   queda enlazada a ninguna ficha.
+   queda enlazada a ninguna ficha. Si la ficha se fusionó con otra en Clientes, salen los datos de la que se queda; si se
+   eliminó, es como si se hubiera quitado: sale el nombre del presupuesto y se escriben el NIF y la dirección.
 5. Pulsa «Emitir factura». La factura sale con su número de su serie, se abre su ficha, que dice de qué presupuesto sale, y
    el presupuesto pasa a «Facturado» con el número de su factura, que la abre. Hasta entonces no se guarda nada, y salir
    de la hoja con cambios pregunta antes. El asistente enseña antes la tarjeta con el presupuesto y espera a que
@@ -1581,7 +1595,7 @@ como al emitir una factura a mano: en una serie de facturas, sin el nombre, el N
 de la factura sin completar.» y cada falta bajo su campo; una serie inactiva, una fecha posterior a hoy o la falta de los
 datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir
 facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue como estaba.
-Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
+Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
 Estado: hecho
@@ -2097,6 +2111,7 @@ documento, que lleva su logo y su color. La ficha de una factura y la hoja de un
 | Venta cobrada (`sale.sale.completed`) | Ventas | Emite su F2 o su F1 (F01, F02) | `invoice.invoice.create_from_sale` |
 | Venta devuelta (`sale.sale.refunded`) | Ventas | Emite la rectificativa de la devolución (F09, F10) | `invoice.invoice.rectify_from_refund` |
 | Venta anulada (`sale.sale.voided`) | Ventas | Emite la rectificativa del tique entero (F07) | `invoice.invoice.rectify_from_void` |
+| Dos fichas de un cliente fusionadas (`customer.customer.merged`) | Clientes | Pasa los presupuestos y las facturas de la ficha que desaparece a la que se queda; el presupuesto que llevaba el nombre de la primera toma el de la segunda, y lo que dice una factura emitida no cambia (F29, F35) | `invoice.customer.reassign` |
 | Datos de un cliente borrados (`customer.customer.erased`) | Clientes | Quita la dirección de los correos de sus facturas y de sus presupuestos; las facturas y los presupuestos se conservan (F26, F34) | `invoice.email.forget_customer` |
 
 Cada reacción corre como el sistema, en su propia transacción, y es idempotente: una por venta, una
@@ -2532,7 +2547,7 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   CuotaRepercutida, TipoRecargoEquivalencia, CuotaRecargoEquivalencia), `tax_amount` (CuotaTotal),
   `total_amount` (ImporteTotal) y `description` (DescripcionOperacion, en **todos** los documentos:
   «Venta {número}» en los de una venta y su F3, los conceptos en una manual y el motivo en una R). El
-  número cabe siempre en `NumSerieFactura` (≤ 60 caracteres ASCII imprimibles: se comprueba al crear o
+  número cabe siempre en `NumSerieFactura` (≤ 60 caracteres ASCII imprimibles sin `" ' < > =`: se comprueba al crear o
   cambiar la serie con su secuencia más ancha, y el formato exige el año). El QR, la huella y la
   remisión son suyos; Facturación no los guarda ni los simula.
 - **Límites del registro de VeriFactu** (`SuministroInformacion.xsd`): el nombre del cliente y el del
@@ -2651,7 +2666,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo de «Otro formato»; la lista de formatos habituales, con
   el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; las tarjetas del asistente dicen el formato por
   su primer número en `numbering_cards.py`, con `fiscal.render_number`; el número es el `NumSerieFactura` de
-  VeriFactu, solo ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
+  VeriFactu, solo ASCII imprimible sin `" ' < > =` (`fiscal.is_number_text`, hub#4270), y el código rechazado sin tarjeta
+  del asistente es hub#872 (INVOICE-F12).
 - En INVOICE-F03, la categoría fiscal se nombra por su nombre y nunca por su clave (`product.generic`, hub#1149) y el
   botón se enciende al llegar la moneda (hub#938); el filtro de total lee el importe como el resto del Hub
   (hub#1196, INVOICE-F16); un rechazo sin campo del emisor se quita con el primer cambio (hub#854,
@@ -2676,7 +2692,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 5. **Serie por TPV o elegible para la venta**: no; la venta numera en TICKET y FACT.
 6. **Continuar la numeración de otro sistema**: sí, con «Siguiente número» mientras la serie no se ha
    usado.
-7. **La serie del año nuevo hereda** nombre, prefijo y formato de la del año anterior con su código.
+7. **La serie del año nuevo hereda** nombre, prefijo y formato de la del año anterior con su código; la de un año
+   anterior a su creación, los de su primer año: la factura se numera en la serie del año de su fecha, como en Odoo,
+   que empieza la numeración de ese año en el mismo diario, en vez de rechazarla.
 8. **«Activa» gobierna el alta manual** (una inactiva no se ofrece y se rechaza); «Predeterminada» es
    la serie que el alta manual propone.
 9. **El empleado emite a mano y marca pagada**.
@@ -2701,7 +2719,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
 17. **Una rectificativa por diferencias no inventa un «tipo efectivo»**: una línea por clave fiscal, a su
     tipo; si la devolución trae artículos, solo sus claves.
 18. **El formato de una serie exige el año** (si no, la serie del año siguiente, que nace de esta,
-    repetiría sus números) y el número es ASCII imprimible de 60 caracteres como mucho.
+    repetiría sus números) y el número es ASCII imprimible de 60 caracteres como mucho, sin `" ' < > =`, que la AEAT
+    rechaza en `NumSerieFactura`.
 19. **Un tique manual respeta el límite de Ventas** (3.000 € en España, RD 1619/2012 art. 4) y una
     factura manual solo se numera en una serie del año de su fecha.
 20. **Un rechazo de VeriFactu deshace la emisión** (revisión fiscal de VeriFactu, 2026-10-15): una
