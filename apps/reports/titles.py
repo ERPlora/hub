@@ -10,6 +10,9 @@ _UNITS = frozenset(
     {"hora", "horas", "día", "días", "semana", "semanas", "mes", "meses", "año", "años"}
     | {"hour", "hours", "day", "days", "week", "weeks", "month", "months", "year", "years"}
 )
+#: What the business sells «del día»: its menu or its dish of the day, which is no period either.
+_OF_THE_DAY = frozenset({"menú", "menús", "plato", "platos", "menu", "menus", "dish", "dishes"})
+_KEEPS_WHAT_FOLLOWS = _UNITS | _OF_THE_DAY
 _BEFORE = r"(?:(?:de|del|durante|en|para|for|of|in|during|over|from)\s+)?"
 _NAMED = r"""
     hoy | ayer | today | yesterday
@@ -40,7 +43,7 @@ def _spans(title: str) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
     for found in _PERIOD.finditer(title):
         before = title[: found.start()].split()
-        if found["bare"] and before and before[-1].lower() in _UNITS:
+        if found["bare"] and before and before[-1].lower() in _KEEPS_WHAT_FOLLOWS:
             continue
         if spans and not title[spans[-1][1] : found.start()].strip():
             spans[-1] = (spans[-1][0], found.end())

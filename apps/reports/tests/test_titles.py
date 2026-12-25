@@ -28,6 +28,8 @@ from apps.reports.titles import without_period
         ("Sales of the month by payment method", "Sales by payment method"),
         ("Expenses in the last 30 days", "Expenses"),
         ("Sales last week", "Sales"),
+        # The menu of the day is a thing the business sells, not a period: only «de hoy» goes.
+        ("Ventas del menú del día de hoy", "Ventas del menú del día"),
     ],
 )
 def test_a_new_block_s_title_leaves_out_the_period_it_names(asked, kept):
@@ -46,6 +48,9 @@ def test_a_new_block_s_title_leaves_out_the_period_it_names(asked, kept):
         "Sales by hour of the day",
         "Sales by day of the week",
         "Ventas de diciembre",
+        "Ventas del menú del día",
+        "Platos del día más vendidos",
+        "Sales of the dish of the day",
         # Two periods are a comparison, which only reads as it was asked.
         "Ventas de este mes frente al mes pasado",
         "This month against last month",
