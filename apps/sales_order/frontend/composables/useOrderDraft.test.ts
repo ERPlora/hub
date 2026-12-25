@@ -119,7 +119,7 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
 
   it('takes a pending order to change it, with its discounts, its delivery and its note', () => {
     const draft = useOrderDraft('2026-12-10');
-    const order = orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut({ discount: '5.00' })] });
+    const order = orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut({ discount: '5.00', discount_typed: true })] });
     draft.load(order, customerRow());
     expect([draft.editing.value?.number, draft.delivery.value, draft.note.value, draft.customer.value?.name]).toEqual([
       'P-2026-0142',
@@ -206,7 +206,7 @@ describe('the discount of a Price lists rule (PRICING-F13)', () => {
 
   it('a pending order taken to change keeps its typed discounts and leaves its rules’ to today’s prices', () => {
     const draft = useOrderDraft('2026-12-10');
-    const lines = [lineOut({ discount: '28.57', rule: 'Compra 2, llévate 1' }), lineOut({ product_id: 'p5', discount: '5.00', rule: '' })];
+    const lines = [lineOut({ discount: '28.57', rule: 'Compra 2, llévate 1' }), lineOut({ product_id: 'p5', discount: '5.00', rule: '', discount_typed: true })];
     draft.load(orderOut({ lines }), customerRow());
     expect(draft.items.value.map((item) => [item.discount, item.typed, item.offer])).toEqual([
       ['28.57', false, THREE_FOR_TWO],
@@ -215,6 +215,14 @@ describe('the discount of a Price lists rule (PRICING-F13)', () => {
     draft.reprice([productRow()]);
     expect(draft.linesIn().map((line) => line.discount)).toEqual([null, '5']);
     expect(draft.items.value[0].discount).toBe('0');
+  });
+
+  it('a typed 0 taken to change stays typed, and today’s rule does not come back over it', () => {
+    const draft = useOrderDraft('2026-12-10');
+    draft.load(orderOut({ lines: [lineOut({ product_id: 'p5', discount: '0.00', rule: '', discount_typed: true })] }), customerRow());
+    expect(draft.items.value.map((item) => [item.discount, item.typed])).toEqual([['0', true]]);
+    draft.reprice([{ ...COLA, discount: '10.00', rule: '10 % desde 5' }]);
+    expect([draft.items.value[0].discount, draft.linesIn()[0].discount]).toEqual(['0', '0']);
   });
 });
 

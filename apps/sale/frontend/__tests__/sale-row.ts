@@ -19,6 +19,7 @@ export const saleRow = (id: string, over: Partial<SaleRow> = {}): SaleRow => ({
   tax_total: 114,
   refunded_total: 0,
   refundable_total: 1250,
+  revenue: 1250,
   sessions_to_return: 0,
   has_refunds: false,
   invoice_status: 'issued',

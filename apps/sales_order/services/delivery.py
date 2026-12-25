@@ -16,15 +16,19 @@ from live.outbox import record_event
 
 from apps.sales_order import events
 from apps.sales_order.models import SalesOrder, SalesOrderLine
+from apps.sales_order.prices import no_rule, rates_today
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderOut, OrderPatchIn
-from apps.sales_order.services.orders import changed_order, new_order, refresh_totals, today
+from apps.sales_order.services.orders import changed_order, new_order, on_sale, refresh_totals, today
 from apps.sales_order.totals import KILO, delivered_quantity, invoiced_quantity, line_amount, net_price
 from base.attempts import attempt_of, done_before
 from base.business import name_per_quantity
 from base.operations import call
 
 UNWEIGHED = ngettext_lazy("%(count)d line still to weigh.", "%(count)d lines still to weigh.", "count")
+CHANGED = _(
+    "This order changed while it was being delivered. Nothing was invoiced: check its total and issue the invoice again."
+)
 KEY_REUSED = _(
     "This order was already delivered with invoice %(number)s, as it was before your latest changes. Open it in Orders: "
     "invoicing again makes another order."
@@ -45,8 +49,14 @@ def _order(ctx: OperationContext, data: DeliverIn) -> SalesOrder:
         fields = {"customer_id": data.customer_id, "lines": data.lines, "delivery_date": data.delivery_date}
         return new_order(ctx, OrderIn(**fields, note=data.note or ""), **attempt_of(data))
     order = find_order(data.id, data.number, lock=True)
+    if data.order_version not in (None, order.version):
+        raise Conflict(str(CHANGED), code="sales_order.order_changed")
     change = OrderPatchIn(id=order.id, lines=data.lines, delivery_date=data.delivery_date, note=data.note)
     changed_order(ctx, order, change)
+    if data.lines is None:
+        # Its lines are not priced again: each product is checked to be still on sale, as a change checks it.
+        for index, line in enumerate(order.lines.all()):
+            on_sale(ctx, index, line.product_id, line.name)
     for field, value in attempt_of(data).items():
         setattr(order, field, value)
     return order
@@ -67,6 +77,18 @@ def _weigh(order: SalesOrder, data: DeliverIn) -> list[SalesOrderLine]:
         line.amount = line_amount(as_line(line))
     SalesOrderLine.objects.bulk_update(weighed, ["kilos", "amount"])
     return lines
+
+
+def _vat_of_today(ctx: OperationContext, lines: list[SalesOrderLine]) -> None:
+    """Each line takes the VAT rate its tax category has today, the one its invoice takes; one without a rule here today
+    refuses the delivery, saying which rule it misses."""
+    rates = rates_today(ctx, [line.tax_category_key for line in lines])
+    for index, line in enumerate(lines):
+        if rates[line.tax_category_key] is None:
+            reason = no_rule(ctx, line.name, line.tax_category_key)
+            raise Conflict(reason, code="sales_order.no_tax_rule", fields={f"lines.{index}.product_id": reason})
+        line.tax_rate = rates[line.tax_category_key]
+    SalesOrderLine.objects.bulk_update(lines, ["tax_rate"])
 
 
 def _terms(ctx: OperationContext, data: DeliverIn) -> dict:
@@ -161,6 +183,7 @@ def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
             raise
         return load_order(ctx, already)
     lines = _weigh(order, data)
+    _vat_of_today(ctx, lines)
     refresh_totals(order, lines)
     invoice = _invoice(ctx, order, lines, data)
     order.status = SalesOrder.Status.INVOICED

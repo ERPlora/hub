@@ -77,7 +77,16 @@ SOURCES: dict[str, Source] = {
     source.key: source
     for source in (
         Source(
-            "sales", "sale.sale.list", _("the sales"), _("Sales"), {"sort": "created_at", "dir": "asc"}, ("date_from", "date_to")
+            "sales",
+            "sale.sale.list",
+            _("the sales"),
+            _("Sales"),
+            {"sort": "created_at", "dir": "asc"},
+            ("date_from", "date_to"),
+            about="One row per sale. Its `revenue` is what it counts as sold, as the Sales figures count it: its total "
+            "minus what was refunded of it, also in part, and 0 when it was voided. What was sold is the sum of "
+            "`revenue`, and the sales sold are those completed or refunded, never the voided. What was refunded is the "
+            "sum of `refunded_total`, also of the sales refunded only in part, which stay completed.",
         ),
         Source(
             "sale_lines",

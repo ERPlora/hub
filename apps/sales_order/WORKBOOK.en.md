@@ -27,13 +27,14 @@ Inventory on delivery.
   viewed, delivered and invoiced, changed, repeated or cancelled.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:76978b41a8fa -->
+<!-- from WORKBOOK.md sha256:e0759bf4eb39 -->
 
 - Everyone, also the **employee** (the sales rep), sees the orders, takes a new one, changes or cancels it while it is
   pending, and delivers and invoices it.
 - What a customer owes is seen by whoever sees invoices in Invoicing; whoever does not still takes the order, without
   that figure.
-- Invoicing also needs the permission to create invoices of Invoicing, which the employee already has.
+- Invoicing also needs the permission to create invoices of Invoicing, which the employee already has; whoever lacks
+  it (a role of its own that takes orders and does not invoice) does not get «Deliver and invoice».
 - The **assistant** (by voice or by text, with the session of whoever speaks) takes an order, says what one has,
   delivers and invoices it or cancels it: "put down 10 boxes of lager for Bar La Plaza for Thursday", "what is in order
   142?", "deliver and invoice order P-2026-0142 at 30 days", "cancel order P-2026-0141". Before saving, invoicing or
@@ -126,7 +127,7 @@ screen. At the top, beside close, **Copy link** (the icon alone) copies that add
 browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:95fbb71dbb37 -->
+<!-- from WORKBOOK.md sha256:cd53f741e7b2 -->
 
 | State | What the person sees |
 |---|---|
@@ -141,6 +142,7 @@ browser's or the phone's Back closes it and leaves the list as it was.
 | Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
 | Loading failed | "The customers", "the products" or "the orders could not be loaded", with "Retry". |
+| VAT changed | On a pending order whose VAT changed since it was taken, its window and that of "Deliver and invoice" say "The VAT has changed since the order was taken: the total is today's, the one its invoice will have.". |
 | Prices failed | "The prices for this customer could not be loaded" with "Retry" on changing the customer, changing the boxes of a line or opening a pending order; until they are, the order is not saved. |
 | App inactive | "This app is not available in this business" (BASE-F26). |
 
@@ -277,7 +279,7 @@ is missing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:1e9a974699ad -->
+<!-- from WORKBOOK.md sha256:ec27d3601db7 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -286,7 +288,8 @@ Steps:
    its window.
 2. If it has products sold by weight, they are weighed first.
 3. Choose how it is paid: "On credit", with the due date at 15, 30 (by default) or 60 days, which says "Due on …", or
-   "Cash" or "Transfer", paid on the spot.
+   "Cash" or "Transfer", paid on the spot. The total is the invoice's, with today's VAT: if it changed since the order
+   was taken, the window says so.
 4. Press "Issue invoice". "Invoice FACT-2026-000871 issued" comes out and the order is **invoiced**.
 In: the order (the one on screen, which is saved at the same time, or a pending one from the list) and the customer's
 card, which Invoicing reads for the invoice.
@@ -298,7 +301,12 @@ or paid; the order invoiced with its invoice; and the notice of the delivery (`s
 lines and their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
 window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
-longer pending delivery". If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
+longer pending delivery". A product whose tax category was left without a rule is not invoiced: the window says which
+rule is missing. With a product no longer sold, deactivated or deleted in Inventory, it is not invoiced, from the list
+neither: "“Caja de miel” is no longer sold: take it out of the order.", and it is taken out by changing the order. If
+someone else changes the order while its window is open, nothing is invoiced: the window shows the
+total of now and says "This order changed while it was being delivered. Nothing was invoiced: check its total and issue
+the invoice again.". If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
 confirm whether the invoice was issued. Tapping Issue invoice again won’t issue it twice."; if it had already gone out, it
 gives the same order with its invoice, without another order or another invoice. If something of the order is changed
 first, it says which invoice it is: "This order was already delivered with invoice FACT-2026-000871, as it was before your
@@ -339,7 +347,7 @@ If it fails: "The orders could not be loaded" with "Retry".
 Involved: SALES_ORDER-F05, SALES_ORDER-F06
 
 ### SALES_ORDER-F09 See an order
-<!-- from WORKBOOK.md sha256:84f435fec673 -->
+<!-- from WORKBOOK.md sha256:63928ee6ca8c -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Orders
@@ -347,7 +355,9 @@ Steps:
 1. In **Orders**, press the eye ("View") of an order.
 2. The window says its number, its state, the customer, the dates, the sales rep, the invoice and its payment if it is
    invoiced, the note, the lines and the breakdown. The payment is its invoice's in Invoicing today: paid, overdue or
-   cancelled when rectified whole, also when it was paid or rectified after the order was delivered.
+   cancelled when rectified whole, also when it was paid or rectified after the order was delivered. On a pending one,
+   the breakdown and the total go with today's VAT, the one its invoice will have, and if it changed since the order was
+   taken, it says so; the list keeps the total it was taken with until it is delivered.
 3. On a pending one, "Deliver and invoice" invoices it from there.
 4. The window has its own address: on a reload it comes back open, and with **Copy link** it goes to someone else, who
    opens it as it is.
@@ -357,7 +367,7 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06, INVOICE-F08, INVOICE-F19
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:6d4b63b6a534 -->
+<!-- from WORKBOOK.md sha256:83edd0d7dae3 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -375,8 +385,11 @@ Out: the order with its new lines, each one with today's price; Sales orders tel
 (`sales_order.order.updated`).
 If it fails: an order no longer pending is not changed: "This order is no longer pending delivery". If today's prices
 do not load, the order says "The prices for this customer could not be loaded" with "Retry", and until they are it is
-neither saved nor delivered. The link of an order that no longer exists says so, "This order no longer exists", and
-leaves the screen on a new order.
+neither saved nor delivered. With a product no longer sold, deactivated or deleted in Inventory, it is not saved and
+it says which, by the name its line keeps: "“Caja de miel” is no longer sold: take it out of the order.". The link of an
+order that no longer exists says so, "This order no longer exists", and leaves the screen on a new order. If its
+customer is no longer there (their card was deleted or their data erased), it is not changed: it says "This customer is
+no longer available." and goes back to **Orders**, where it can be cancelled.
 Involved: SALES_ORDER-F05
 
 ### SALES_ORDER-F11 Cancel a pending order
@@ -396,7 +409,7 @@ in Invoicing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F12 Repeat an order from the list
-<!-- from WORKBOOK.md sha256:71a26c084ab2 -->
+<!-- from WORKBOOK.md sha256:e0b619bf10c8 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Orders
@@ -407,7 +420,8 @@ Steps:
 3. Go on as in a new order.
 In: the order repeated.
 Out: the lines on screen of a new order.
-If it fails: a product that is no longer sold does not go in.
+If it fails: a product that is no longer sold does not go in. If its customer is no longer there, it is not repeated:
+it says "This customer is no longer available." and stays on **Orders**.
 Involved: SALES_ORDER-F02, SALES_ORDER-F03
 
 ### SALES_ORDER-F13 Merge two cards of the same customer

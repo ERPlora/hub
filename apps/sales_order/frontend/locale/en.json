@@ -8,6 +8,8 @@
     "appInactive": "This app is not active in this business",
     "retry": "Retry",
     "deletedCustomer": "Deleted customer",
+    "customerGone": "This customer is no longer available.",
+    "taxChanged": "The VAT has changed since the order was taken: the total is today's, the one its invoice will have.",
     "status": {
       "pending": "Pending delivery",
       "invoiced": "Invoiced",

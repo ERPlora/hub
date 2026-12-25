@@ -44,8 +44,9 @@ PLAIN = {"timeout": TOO_SLOW, "assistant.quota_exceeded": QUOTA, "assistant.unav
 #: that corrects the code hears this; the person reads ``FAILED``.
 SHOWED_NOTHING = RunnerErrorOut(
     kind="code_error",
-    message="The code ran to its end without showing anything: show the answer with show.text and show.figure, then "
-    "show.chart or show.table.",
+    message="The code ran to its end without showing anything. What it printed is only for you and the person never "
+    "sees it: now write the code of the block, which shows the answer with show.text and show.figure, then show.chart "
+    "or show.table, never a check of the data.",
 )
 
 
@@ -117,7 +118,7 @@ def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
         block = report.blocks.filter(pk=data.block_id).first()
         if block is None:
             raise NotFound(BLOCK_NOT_FOUND)
-        own, before = _sources_of(block), (block.request, block.code)
+        own, before = _sources_of(block), None if data.again else (block.request, block.code)
         if own is None:
             return _Ready(_tenant(ctx), {}, [], _no_longer_read(), before=before)
         asked = _with_added(own, data.sources)

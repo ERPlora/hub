@@ -186,8 +186,7 @@ function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void
     boxWeight: line.box_weight,
     boxes: line.boxes,
     discount: plainPercent(line.discount),
-    // A saved line says the rule its discount came from; without one, a discount is one typed in it.
-    typed: !line.rule && Number(line.discount) > 0,
+    typed: line.discount_typed,
     offer: line.rule ? { discount: plainPercent(line.discount), rule: line.rule } : null,
     kilos: line.kilos,
     outOfStock: false,

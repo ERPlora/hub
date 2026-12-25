@@ -204,6 +204,8 @@ export interface SaleRow {
   tax_total: number;
   refunded_total: number;
   refundable_total: number;
+  /** What it counts as sold, as the sales figures count it: its total minus what was refunded; 0 when voided. */
+  revenue: number;
   /** Lines paid with a voucher whose session has not come back yet. */
   sessions_to_return: number;
   /** It has a refund, also one of no money (a voucher's session): refunded, never voided. */

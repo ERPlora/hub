@@ -24,6 +24,7 @@ from base.tests.ordering import assert_reads_backwards, listed_with
 from .conftest import (
     A,
     HUB_DB,
+    NOON,
     add_line,
     charge,
     ctx_for,
@@ -553,6 +554,38 @@ def test_the_list_searches_the_number_and_the_label_and_filters(clock, product):
         "20261014-0001",
         "20261014-0002",
     ]
+
+
+def test_each_row_of_the_list_says_when_its_ticket_was_started_made_ready_and_served(clock, product):
+    """How long the kitchen takes with a ticket is measured from these moments, also in Reports: one still on the line
+    reads them as Sales left it (served when its check was charged after it was ready), one served from what the
+    kitchen saved."""
+    checks = {label: fired_round(product, dish, label=label)[0] for dish, label in (
+        ("Burger", "Served"), ("Fries", "Ready"), ("Cake", "Charged")
+    )}
+    save_everything()
+    for label, step, minutes in (
+        ("Served", "start", 2),
+        ("Ready", "start", 1),
+        ("Charged", "start", 1),
+        ("Served", "ready", 6),
+        ("Charged", "ready", 2),
+        ("Ready", "ready", 8),
+        ("Served", "serve", 2),
+    ):
+        clock.advance(minutes=minutes)
+        run(f"kitchen.ticket.{step}", {"ticket": label})
+    clock.advance(minutes=3)
+    charge(checks["Charged"].id, key="times-charged")
+    fired_round(product, "Soup", label="New")
+    after = {n: NOON + dt.timedelta(minutes=n) for n in (2, 3, 4, 10, 12, 20, 22, 25)}
+    rows = {row.label: (row.started_at, row.ready_at, row.served_at) for row in run("kitchen.ticket.list", {}).rows}
+    assert rows == {
+        "Served": (after[2], after[10], after[22]),
+        "Ready": (after[3], after[20], None),
+        "Charged": (after[4], after[12], after[25]),
+        "New": (None, None, None),
+    }
 
 
 def test_a_ticket_is_found_by_its_number_or_its_label(clock, product):
