@@ -1,6 +1,10 @@
 // The files a server no longer has, as after a deploy: while a new version rolls out, the server that answers may be
 // the one without the file the page asks for. A spec marks the document it starts on to tell a fresh one from it.
-import type { Page } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
+
+import { login } from './login';
+import { shown } from './page-on-view';
+import { A } from './stack';
 
 /** A screen's file as Vite serves it (dev) or as the build names it (`<Page>-<hash>.js`). */
 export const fileOf = (page: string): RegExp => new RegExp(`/${page}(\\.vue|-[\\w-]+\\.js)(\\?.*)?$`);
@@ -36,3 +40,16 @@ export async function markDocument(page: Page): Promise<void> {
 /** True while the document `markDocument` marked is still the one on view. */
 export const sameDocument = (page: Page): Promise<boolean> =>
   page.evaluate(() => (window as unknown as { documentBefore?: true }).documentBefore === true);
+
+/** Home of `a`, signed in and in English at `size`, its document marked. */
+export async function markedHome(
+  browser: Browser,
+  size: { width: number; height: number },
+): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ locale: 'en-US', viewport: size });
+  const page = await context.newPage();
+  await login(page, A, '/');
+  await expect(shown(page).getByTestId('home-my-apps-add')).toBeVisible();
+  await markDocument(page);
+  return { context, page };
+}

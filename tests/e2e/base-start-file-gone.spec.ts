@@ -4,25 +4,15 @@
 // of the server that does not have them. The page stayed blank, with no word, until the app was closed. Here the
 // server stops serving the page's entry to the fresh document: once, and the page loads again by itself and paints;
 // for good, and after its one try the page says so with «Retry», which paints it once the file is back.
-import { expect, type Browser, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { ENTRY, fileOf, gone, markDocument, sameDocument } from './gone-files';
-import { login, signedInSpanish } from './login';
+import { ENTRY, fileOf, gone, markedHome, sameDocument } from './gone-files';
+import { signedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { A } from './stack';
 
 const STOPPED_LOADING = 'ERPlora could not load. It may be updating, or the connection may have dropped: try again in a moment.';
-
-/** Home, signed in, its document marked. */
-async function homeOf(browser: Browser, size: (typeof FLEET_SIZES)[number]) {
-  const context = await browser.newContext({ locale: 'en-US', viewport: size });
-  const page = await context.newPage();
-  await login(page, A, '/');
-  await expect(shown(page).getByTestId('home-my-apps-add')).toBeVisible();
-  await markDocument(page);
-  return { context, page };
-}
 
 /** «Add apps» on Home with Apps' file gone, as after a deploy: the shell opens Apps in a fresh document. */
 async function addAppsAfterADeploy(page: Page): Promise<void> {
@@ -31,13 +21,24 @@ async function addAppsAfterADeploy(page: Page): Promise<void> {
   await expect(page).toHaveURL(`${A}/apps#all`);
 }
 
+/** Opens Apps by its address and waits for it to paint; the count of documents the browser asked for on the way. */
+async function appsPainted(page: Page): Promise<() => number> {
+  let documents = 0;
+  page.on('request', (request) => {
+    if (request.isNavigationRequest() && new URL(request.url()).pathname === '/apps') documents += 1;
+  });
+  await page.goto(`${A}/apps`, { waitUntil: 'commit' });
+  await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
+  return () => documents;
+}
+
 const notice = (page: Page) => page.getByRole('alert').filter({ hasText: STOPPED_LOADING });
 
 for (const size of FLEET_SIZES) {
   test(`BASE-F05: during a deploy, a fresh page whose entry is gone loads again by itself and paints, at ${size.width}x${size.height}`, async ({
     browser,
   }) => {
-    const { context, page } = await homeOf(browser, size);
+    const { context, page } = await markedHome(browser, size);
     try {
       const entry = await gone(page, ENTRY);
       await addAppsAfterADeploy(page);
@@ -55,7 +56,7 @@ for (const size of FLEET_SIZES) {
   test(`BASE-F05: a page whose entry stays gone says so instead of staying blank, and «Retry» paints it once the file is back, at ${size.width}x${size.height}`, async ({
     browser,
   }) => {
-    const { context, page } = await homeOf(browser, size);
+    const { context, page } = await markedHome(browser, size);
     try {
       const entry = await gone(page, ENTRY, Number.POSITIVE_INFINITY);
       await addAppsAfterADeploy(page);
@@ -97,7 +98,7 @@ test('BASE-F05: in Spanish, the page whose entry stays gone says so in Spanish, 
 test('BASE-F05: a file that is not of the build failing while the page starts leaves the page to start, without a reload', async ({
   browser,
 }) => {
-  const { context, page } = await homeOf(browser, FLEET_SIZES[0]);
+  const { context, page } = await markedHome(browser, FLEET_SIZES[0]);
   try {
     // One more stylesheet, not of the build, that does not load: added once the page is read, so after the guard runs
     // and before the app mounts (which the page notes, to tell the test).
@@ -113,14 +114,9 @@ test('BASE-F05: a file that is not of the build failing while the page starts le
         document.head.append(sheet);
       });
     });
-    let documents = 0;
-    page.on('request', (request) => {
-      if (request.isNavigationRequest() && new URL(request.url()).pathname === '/apps') documents += 1;
-    });
-    await page.goto(`${A}/apps`, { waitUntil: 'commit' });
-    await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
+    const documents = await appsPainted(page);
     expect(await page.evaluate(() => (window as unknown as { failedBeforeMount?: boolean }).failedBeforeMount)).toBe(true);
-    expect(documents).toBe(1);
+    expect(documents()).toBe(1);
   } finally {
     await context.close();
   }
@@ -132,20 +128,15 @@ test('BASE-F05: a file that is not of the build failing while the page starts le
 test('BASE-F05: a file of the first screen that Vite says did not load (its vite:preloadError) loads the page again by itself', async ({
   browser,
 }) => {
-  const { context, page } = await homeOf(browser, FLEET_SIZES[0]);
+  const { context, page } = await markedHome(browser, FLEET_SIZES[0]);
   try {
     await page.addInitScript(() => {
       if (sessionStorage.getItem('e2e.preloadErrorRaised')) return;
       sessionStorage.setItem('e2e.preloadErrorRaised', '1');
       document.addEventListener('DOMContentLoaded', () => window.dispatchEvent(new Event('vite:preloadError', { cancelable: true })));
     });
-    let documents = 0;
-    page.on('request', (request) => {
-      if (request.isNavigationRequest() && new URL(request.url()).pathname === '/apps') documents += 1;
-    });
-    await page.goto(`${A}/apps`, { waitUntil: 'commit' });
-    await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
-    expect(documents, 'the page and its one reload').toBe(2);
+    const documents = await appsPainted(page);
+    expect(documents(), 'the page and its one reload').toBe(2);
   } finally {
     await context.close();
   }
@@ -154,7 +145,7 @@ test('BASE-F05: a file of the first screen that Vite says did not load (its vite
 test('BASE-F05: a vite:preloadError once the screen is up leaves the page as it is, to the screen’s own recovery', async ({
   browser,
 }) => {
-  const { context, page } = await homeOf(browser, FLEET_SIZES[0]);
+  const { context, page } = await markedHome(browser, FLEET_SIZES[0]);
   try {
     await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError', { cancelable: true })));
     await shown(page).getByTestId('home-my-apps-add').click();
