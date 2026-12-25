@@ -4,10 +4,10 @@ It runs every guardrail test of the tests folder, the lists that only shrink inc
 database: the ones that need one are left for the CI. Then it checks what the change touches:
 ESLint on its TypeScript and Vue files, the typecheck when it touches any, the Vitest tests related to them and to its
 .json files (those of the root configure the tools), every Vitest test that walks the folders of the repository unless
-the change touches the server's own files alone, and pytest
-on its test files and on each touched module's ``tests/test_<module>.py``, on Postgres; a touched WORKBOOK runs the
-tests that read the WORKBOOKs. A tree that breaks any of them fails the command, and its output names the file and the
-reason.
+the change touches the server's own files alone, and pytest on its test files, on each touched module's
+``tests/test_<module>.py`` and, on a change to an app, on the apps' tests that walk every app, on Postgres; a touched
+WORKBOOK runs the tests that read the WORKBOOKs. A tree that breaks any of them fails the command, and its output names
+the file and the reason.
 
 What the change touches is what differs from the commit the command is given, uncommitted and untracked files included.
 Each test here gives it the HEAD of a tree of its own, so that it checks only what the test writes.
@@ -36,7 +36,8 @@ REPO = Path(__file__).resolve().parent.parent
 #: as its own: this one, or the one that lends them to the hook's worktree when these tests run there.
 LENDER = Path(os.environ.get("CHECKS_DEPENDENCIES_FROM") or REPO)
 COMMAND = "scripts/checks.sh"
-HELPERS = ("scripts/checks.py", "scripts/affected_tests.py", "scripts/no_database.py")
+HELPERS = ("scripts/checks.py", "scripts/affected_tests.py", "scripts/branch_base.py",
+           "scripts/no_database.py")
 KNOTTY = "".join(
     ["def knotty(a, b, c, d, e):\n"]
     + [f"{'    ' * (depth + 1)}if {name}:\n" for depth, name in enumerate("abcdea")]
@@ -163,7 +164,7 @@ def without_the_other_guards(tree: Path) -> dict[str, str]:
     itself, and inside each test of this file they took the CI a minute each. The removal goes in the tree's commit:
     left as a change, it would be checked as one."""
     guards = {path.relative_to(tree).as_posix() for path in (tree / "tests").glob("test_guardrails*.py")}
-    others = [path for path in guards | load_helper().tests_folder_walkers(tree) if Path(path).name not in TREE_GUARDS]
+    others = [path for path in guards | load_helper().every_app_walkers(tree) if Path(path).name not in TREE_GUARDS]
     subprocess.run(["git", "rm", "-q", *others], cwd=tree, check=True)
     snapshot = json.loads((tree / "complexipy-snapshot.json").read_text(encoding="utf-8"))
     kept = [entry for entry in snapshot if entry["path"] not in others]
@@ -799,7 +800,7 @@ def test_the_vitest_tests_that_walk_the_repository_run_with_every_change_the_fro
 def test_by_default_the_change_is_what_differs_from_where_head_left_origin_main(tmp_path, monkeypatch):
     helper = load_helper()
     monkeypatch.chdir(tmp_path)
-    for variable in [key for key in os.environ if key.startswith("GIT_")]:
+    for variable in [key for key in os.environ if key.startswith("GIT_") or key == "COMPARE_WITH"]:
         monkeypatch.delenv(variable)
     subprocess.run(["git", "init", "-q"], check=True)
     commit(tmp_path, {"kept.txt": "kept\n", "gone.txt": "gone\n"})
@@ -812,6 +813,12 @@ def test_by_default_the_change_is_what_differs_from_where_head_left_origin_main(
 
     assert helper.comparison_point(None) == left
     assert helper.touched(left) == ["added.txt", "kept.txt", "untracked.txt"]
+
+    subprocess.run(["git", "update-ref", "refs/remotes/origin/develop", "HEAD"], check=True)
+    commit(tmp_path, {"later.txt": "later\n"})
+    assert helper.comparison_point(None) == helper.git("rev-parse", "HEAD^").strip(), "where it left origin/develop"
+    subprocess.run(["git", "reset", "-q", "--soft", "HEAD^"], check=True)
+    subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/develop"], check=True)
 
     subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
     assert helper.comparison_point(None) == left, "on origin/main itself, HEAD's parent"
@@ -864,28 +871,31 @@ OWN_TESTS = "tests/test_checks.py"
 README_TEST = "tests/test_readme_operations.py"
 #: A test of the tests folder that walks every app through a helper of base's tests.
 THROUGH_BASE = "tests/test_live_translations.py"
+#: Automations' words of every action and of every datum its editor offers, of any app.
+ACTION_WORDS, FIELD_WORDS = "apps/flow/tests/test_action_words.py", "apps/flow/tests/test_field_words.py"
 
 
 @pytest.mark.parametrize(
     "files, chosen",
     [
-        (["apps/inventory/queries.py"], {README_TEST, "tests/test_help_workbooks.py", THROUGH_BASE}),
+        (["apps/inventory/queries.py"], {README_TEST, "tests/test_help_workbooks.py", THROUGH_BASE, ACTION_WORDS}),
         (["apps/inventory/WORKBOOK.md"], {"base/tests/test_api_help.py", "tests/test_workbook_translations.py"}),
         # The CI runs its whole suite for this one, which it cannot narrow.
-        (["frontend/generated/operations.json"], {README_TEST}),
+        (["frontend/generated/operations.json"], {README_TEST, FIELD_WORDS}),
     ],
     ids=["an-app-s-operations", "a-workbook", "what-the-ci-cannot-narrow"],
 )
-def test_beyond_the_apps_folders_the_command_runs_the_tests_the_ci_chooses_but_its_own(monkeypatch, files, chosen):
+def test_beyond_the_changed_app_the_command_runs_the_tests_the_ci_chooses_but_base_s_and_its_own(monkeypatch, files, chosen):
     """As scripts/affected_tests.py chooses them for the CI, with no list of the command's own: those that read a file
-    the change touches, wherever they are, and those of the tests folder that walk every app, which the CI runs on a
-    change to any app. Base's that walk every app are left to the CI, and the command's own tests run it again."""
+    the change touches, wherever they are, and those of the tests folder and of the apps that walk every app, which the
+    CI runs on a change to any app. Base's that walk every app are left to the CI, and the command's own tests run it
+    again."""
     helper = load_helper()
     monkeypatch.chdir(REPO)
     swept = helper.swept(files)
     assert chosen <= swept
     walkers = affected_tests.every_app_tests(REPO, affected_tests.testpaths(REPO))
-    assert {test for test in walkers if test.startswith("tests/")} - {OWN_TESTS} <= swept
+    assert {test for test in walkers if test.startswith(("tests/", "apps/"))} - {OWN_TESTS} <= swept
     assert OWN_TESTS not in swept
     assert "base/tests/test_assistant.py" not in swept
     assert helper.swept(["tests/e2e/hub.spec.ts"]) == {
@@ -895,15 +905,25 @@ def test_beyond_the_apps_folders_the_command_runs_the_tests_the_ci_chooses_but_i
 
 
 WALKER = "from live.operations import registry\n\n\ndef test_it():\n    assert registry\n"
+#: An app's code that walks every app, as Automations' catalog does, and that app's test that uses it.
+CATALOG = {"apps/flow/apps.py": "", "apps/flow/catalog.py": WALKER.replace("test_it", "names"),
+           "apps/flow/tests/test_words.py": "from apps.flow import catalog\n\n\ndef test_words():\n    catalog.names()\n"}
 
 
 @pytest.mark.parametrize("removed", [[], ["shop/orders.py"]], ids=["written", "removed"])
-def test_a_change_to_an_app_runs_the_tests_of_the_tests_folder_that_walk_every_app(tmp_path, monkeypatch, removed):
-    """Without a database, beside the guardrails; also when the change removes a module of the app."""
-    kept = {"apps/shop/apps.py": "", "apps/shop/orders.py": "X = 1\n", "tests/test_walker.py": WALKER}
+def test_a_change_to_an_app_runs_the_tests_of_the_tests_folder_and_of_the_apps_that_walk_every_app(
+    tmp_path, monkeypatch, removed
+):
+    """Those of the tests folder without a database, beside the guardrails; those of the apps on the database, as the
+    touched tests run: a new operation or field of any app needs its words in Automations. Also when the change removes
+    a module of the app."""
+    kept = {"apps/shop/apps.py": "", "apps/shop/orders.py": "X = 1\n", "tests/test_walker.py": WALKER, **CATALOG}
     files = [] if removed else ["apps/shop/orders.py"]
     ran = ran_on(tmp_path, monkeypatch, files, kept=kept, removed=[f"apps/{path}" for path in removed])
-    assert ran == [[sys.executable, "-m", "pytest", "-q", "--tb=short", "tests/test_walker.py", "-p", NO_DATABASE]]
+    assert ran == [
+        [sys.executable, "-m", "pytest", "-q", "--tb=short", "tests/test_walker.py", "-p", NO_DATABASE],
+        [sys.executable, "-m", "pytest", "-q", "--tb=short", "apps/flow/tests/test_words.py"],
+    ]
 
 
 #: A query of the demo app that its README does not count yet.
@@ -925,6 +945,18 @@ def test_fast_fails_on_an_operation_its_app_s_readme_does_not_count(head_tree):
     output = done.stdout + done.stderr
     assert done.returncode == 1, output[-6000:]
     assert f"FAILED {README_TEST}::test_the_operations_row_counts_what_the_app_has[demo]" in output, output[-6000:]
+
+
+def test_fast_fails_on_an_operation_automations_has_no_words_for(head_tree):
+    """The apps' tests that walk every app through an app's code, which the CI runs on a change to any app, run on the
+    database: here, the words of every action the automation editor offers."""
+    commit(head_tree, {ACTION_WORDS: (REPO / ACTION_WORDS).read_text(encoding="utf-8")})
+    queries = head_tree / "apps/demo/queries.py"
+    queries.write_text(queries.read_text(encoding="utf-8") + NEW_QUERY, encoding="utf-8")
+    done = checks(head_tree, "fast", "HEAD", database=True)
+    output = done.stdout + done.stderr
+    assert done.returncode == 1, output[-6000:]
+    assert f"FAILED {ACTION_WORDS}::test_every_action_the_editor_offers_has_its_words" in output, output[-6000:]
 
 
 def test_fast_fails_on_a_change_to_a_workbook_alone_that_its_tests_refuse(head_tree):

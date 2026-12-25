@@ -156,6 +156,7 @@ async function give(role: string): Promise<void> {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       role="alert"
       data-testid="person-role-error"
     >

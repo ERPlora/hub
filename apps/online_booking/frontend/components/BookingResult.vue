@@ -57,6 +57,7 @@ function ask(): void {
   <InlineFeedback
     v-if="booked"
     tone="success"
+    class="written-lines"
     data-testid="ob-preview-booked"
     :heading="$t('online_booking.preview.booked', { number: booked.number })"
   >
@@ -91,7 +92,11 @@ function ask(): void {
     <p v-if="seen.status !== 'cancelled'">
       {{ seen.can_cancel ? $t('online_booking.preview.cancelUntil', { when: cancelUntil }) : $t('online_booking.preview.noCancel') }}
     </p>
-    <p v-if="seen.cancellation_policy">
+    <p
+      v-if="seen.cancellation_policy"
+      class="written-lines"
+      data-testid="ob-preview-policy"
+    >
       {{ $t('online_booking.preview.policy') }}: {{ seen.cancellation_policy }}
     </p>
   </div>
@@ -135,6 +140,7 @@ function ask(): void {
   <InlineFeedback
     v-if="error"
     tone="danger"
+    answers
     data-testid="ob-preview-link-error"
   >
     {{ error }}

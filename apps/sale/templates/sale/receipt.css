@@ -15,7 +15,7 @@ table { width: 100%; border-collapse: collapse; }
 td { padding: .3mm 0; vertical-align: top; }
 tr, .qr, .claim { break-inside: avoid; }
 .num { text-align: right; white-space: nowrap; padding-left: 2mm; }
-.detail { padding-left: 3mm; font-size: 7pt; }
+.detail { padding-left: 3mm; font-size: 7pt; white-space: pre-line; }
 .total td { font-size: 11pt; font-weight: 700; }
 .qr { text-align: center; }
 /* The AEAT asks for 30 to 40 mm from dot to dot, as on the A4 invoice and the screen's paper. */

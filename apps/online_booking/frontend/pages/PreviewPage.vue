@@ -9,7 +9,7 @@ import { DateField, EmptyState, InlineFeedback, missingOf, useMissingFields, use
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonInput, IonSelect, IonSelectOption, IonSpinner, IonTextarea } from '@ionic/vue';
-import { computed, inject, onMounted, ref, watch } from 'vue';
+import { computed, inject, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { dayOf, formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
 import { formatMoney, useBusinessMoney } from '../../../appointment/frontend/lib/format';
@@ -143,7 +143,7 @@ const toBook = useMissingFields(
     ),
   bookError,
 );
-const { fieldErrors: refusedFields, showsError, changed, sayItAllAgain } = useRefusal(toBook.refusal);
+const { fieldErrors: refusedFields, showsError, changed, sayItAllAgain } = useRefusal(toBook.refusal, { inView: useTemplateRef('page') });
 const fieldErrors = computed(() => toBook.stillMissing(refusedFields.value));
 /** What is said above the button: the service or the time still to choose, which no field marks, or the refusal's message. */
 const notice = computed(() => {
@@ -249,6 +249,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
       </p>
       <section
         v-else
+        ref="page"
         class="ob-preview__page"
         data-testid="ob-preview-page"
         :style="{ '--ob-accent': info.primary_color }"
@@ -265,7 +266,10 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <h3 data-testid="ob-preview-title">
             {{ info.title }}
           </h3>
-          <p v-if="info.welcome_message">
+          <p
+            v-if="info.welcome_message"
+            class="written-lines"
+          >
             {{ info.welcome_message }}
           </p>
         </template>

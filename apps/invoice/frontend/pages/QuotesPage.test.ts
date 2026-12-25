@@ -28,7 +28,8 @@ const quote = (number: string, over: Partial<QuoteRowOut> = {}): QuoteRowOut => 
   number,
   status: 'pending',
   expired: false,
-  shown_status: 'pending',
+  // What the server says the list shows: expired when it is, else the status it keeps.
+  shown_status: over.shown_status ?? (over.expired ? 'expired' : (over.status ?? 'pending')),
   date: '2026-11-20',
   valid_until: '2026-12-20',
   customer_id: null,

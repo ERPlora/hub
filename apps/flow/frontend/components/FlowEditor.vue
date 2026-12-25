@@ -1,9 +1,5 @@
 <script setup lang="ts">
-// The editor of an automation (FLOW-F09 to F16, F18): its name, its state, its switch, «Try it», «Run now» (saved and
-// on) and «Save», which sends the whole document, over four tabs: Steps, Try it, Permissions and History. The server's
-// refusals show next to their step, which opens. «Insert data» opens the one picker with what the last real event
-// brought and what the earlier steps leave, derived from what the editor knows: the catalog or the secrets that come in
-// while it is open show at once, and until the catalog is in it says «Loading…». Leaving with something unsaved asks.
+// The editor of an automation: «Save» sends the whole document, and a refusal shows next to its step, which opens.
 import { InlineFeedback, StatusPill, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
@@ -15,6 +11,7 @@ import { useEventSample } from '../composables/useEventSample';
 import { provideTriggerEvent } from '../composables/useTriggerEvent';
 import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
+import type { Written } from '../lib/justSaved';
 import { wording } from '../lib/refusal';
 import { correctedReasons } from '../lib/stepReasons';
 import {
@@ -32,6 +29,7 @@ import {
   patchStep,
   removeStep,
   requiredGrants,
+  snapshot,
   toPayload,
 } from '../lib/document';
 import { statePill } from '../lib/phrasing';
@@ -54,12 +52,14 @@ const props = defineProps<{
   flow: FlowOut | null;
   /** What the editor starts from: the saved one, a blank one or the assistant's draft. */
   initial: FlowDocument;
+  /** What was typed while it was being created, not saved yet. */
+  written?: FlowDocument | null;
   draft: DraftOut | null;
   tab: string;
   /** Opened right after it was created: it starts saying «Saved.». */
   savedNow?: boolean;
 }>();
-const emit = defineEmits<{ saved: [flow: FlowOut] }>();
+const emit = defineEmits<{ saved: [flow: FlowOut, written: Written] }>();
 
 const client = useLiveClient();
 const phrasing = usePhrasing();
@@ -71,7 +71,6 @@ const runNow = useCommand('flow.flow.run');
 const switching = useCommand('flow.flow.set_enabled');
 
 const TABS: readonly Tab[] = ['steps', 'test', 'permissions', 'history'];
-/** What «Run now» says of a run that did not end at once. */
 const RAN_NOTICE: Partial<Record<string, string>> = {
   waiting: 'flow.editor.ranWaiting',
   calling: 'flow.editor.ranCalling',
@@ -82,12 +81,12 @@ const ADDERS: readonly Adder[] = ['command', 'query', 'condition', 'delay', 'mes
 /** «Send a message» only where the WhatsApp inbox is (its narrow send is in the catalog, FLOW-F31). */
 const adders = computed(() => ADDERS.filter((kind) => kind !== 'message' || !!catalog.value?.actions.some((action) => action.name === NOTIFY_OPERATION)));
 
-/** What is compared to know whether something is unsaved: the document and its switch. */
-const snapshot = (value: FlowDocument): string => JSON.stringify({ ...toPayload(value), enabled: value.enabled });
-const doc = ref<FlowDocument>(JSON.parse(JSON.stringify(props.initial)) as FlowDocument);
+const doc = ref<FlowDocument>(JSON.parse(JSON.stringify(props.written ?? props.initial)) as FlowDocument);
 const saved = ref(snapshot(props.initial));
 const dirty = computed(() => snapshot(doc.value) !== saved.value);
-useUnsavedScreen(dirty);
+/** A new one just created goes on in its own page, which takes what is not saved: this one has nothing to ask. */
+const created = ref(false);
+useUnsavedScreen(() => dirty.value && !created.value);
 
 // The live automation changes elsewhere (another tab, the switch of the list): taken when nothing here is unsaved.
 watch(
@@ -252,17 +251,18 @@ async function save(): Promise<void> {
   say('');
   refused.value = null;
   notice.value = '';
-  const payload = toPayload(doc.value);
-  const enabled = doc.value.enabled;
+  const sent = doc.value;
+  const payload = toPayload(sent);
   try {
     let flow = props.flow
       ? await update.run({ id: props.flow.id, ...payload })
       : await create.run({ ...payload, ...(props.draft ? { draft_id: props.draft.id } : {}) });
     // The switch goes on its own: turning on is `flow.flow.set_enabled`'s, which the assistant confirms.
-    if (flow.enabled !== enabled) flow = await switching.run({ id: flow.id, enabled });
-    saved.value = snapshot({ ...doc.value, enabled: flow.enabled });
+    if (flow.enabled !== sent.enabled) flow = await switching.run({ id: flow.id, enabled: sent.enabled });
+    saved.value = snapshot({ ...sent, enabled: flow.enabled });
     notice.value = phrasing.value.t('flow.editor.saved');
-    emit('saved', flow);
+    created.value = !props.flow;
+    emit('saved', flow, () => (dirty.value ? doc.value : null));
   } catch (failure) {
     refused.value = failure as ApiError;
     say(wording(refused.value, phrasing.value.t('flow.errors.action')));
@@ -381,6 +381,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
       <InlineFeedback
         v-if="problem"
         tone="danger"
+        answers
         data-testid="flow-editor-error"
       >
         {{ problem }}

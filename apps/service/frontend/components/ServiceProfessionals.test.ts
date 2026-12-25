@@ -10,6 +10,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { expectAmountLeftWaitsForMoney, expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
+import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import type { AssignmentOut } from '../operations/assignments';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, click, errorFrame, flush, ionChecked, ionValue, JAPANESE, mountService, page, POLISH } from '../__tests__/mount-service';
@@ -301,6 +302,22 @@ describe('ServiceProfessionals', () => {
     expect(s.sent()).toEqual([
       { method: 'POST', path: '/api/service/assignments/update', query: {}, body: { id: 'a2', custom_duration: null, custom_price: 2750 } },
     ]);
+  });
+
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    await ionValue(s.el('service-professionals-minutes-a2'), '50', 'ionInput');
+    const saved = { ...ROWS[1], custom_duration: 50, duration: 50 };
+    return {
+      ...s,
+      answer: saved,
+      save: () => click(s.el('service-professionals-save-a2')),
+      type: () => ionValue(s.el('service-professionals-price-a2'), '30.00', 'ionInput'),
+      live: () => s.result(OP, page([ROWS[0], saved]), {}, 2),
+      shown: () => [s.el('service-professionals-minutes-a2').value, s.el('service-professionals-price-a2').value],
+      typed: ['50', '30.00'],
+    };
   });
 
   it('says a refusal above the list', async () => {

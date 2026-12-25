@@ -49,15 +49,36 @@ describe('SeriesSelect', () => {
     expect(s.emitted('update:invoiceType').at(-1)).toBe('F1');
   });
 
-  it('keeps offering a custom series of last year once another series has opened the new year', async () => {
-    // The server opens DEV's new year on its first invoice, inheriting last year's name, type and format, but
-    // not its being the default: the new year starts on FACT.
+  it('keeps offering, and starting on, last year’s default series once another series has opened the new year', async () => {
+    // A till's first ticket of the year opens TICKET before anyone invoices in DEV, whose own new year the server opens
+    // on its first invoice, as last year's.
     const s = await setup();
     await s.result(OP, page([
       series('FACT', { year: 2027 }),
       series('DEV', { year: 2026, is_default: true }),
     ]));
     expect(s.options().map(([value]) => value)).toContain('DEV');
+    expect(s.emitted('update:modelValue').at(-1)).toBe('DEV');
+  });
+
+  it('starts on FACT when the default series of last year is no longer it in the new one', async () => {
+    const s = await setup();
+    await s.result(OP, page([
+      series('DEV', { year: 2027 }),
+      series('FACT', { year: 2027 }),
+      series('DEV', { year: 2026, is_default: true }),
+    ]));
+    expect(s.emitted('update:modelValue').at(-1)).toBe('FACT');
+  });
+
+  it('does not go back to the default series of an older year when the last one is no longer it', async () => {
+    const s = await setup();
+    await s.result(OP, page([
+      series('WEB', { year: 2027 }),
+      series('FACT', { year: 2027 }),
+      series('WEB', { year: 2026, is_default: true }),
+      series('DEV', { year: 2025, is_default: true }),
+    ]));
     expect(s.emitted('update:modelValue').at(-1)).toBe('FACT');
   });
 

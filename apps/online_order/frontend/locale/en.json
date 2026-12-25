@@ -63,6 +63,7 @@
       "photo": "Photo of {name}",
       "loadingOptions": "Loading its options…",
       "optionsError": "Its options could not be loaded.",
+      "dishGone": "This dish is no longer on the menu.",
       "rule": {
         "optional": "Optional",
         "optionalUpTo": "Optional · up to {max}",
@@ -91,10 +92,12 @@
       "emptyMessage": "Add dishes from the menu.",
       "offline": "No connection. Check it and send the order again.",
       "failed": "The order could not be sent.",
+      "optionGone": "“{name}” is no longer offered with this dish: take it out of your order and add it again.",
       "choose": "Choose your options in “{name}” to add it."
     },
     "sent": {
       "title": "Your orders",
+      "done": "Order sent",
       "pending": "Pending",
       "pendingMessage": "The restaurant will confirm it shortly.",
       "accepted": "Accepted",

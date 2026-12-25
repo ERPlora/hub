@@ -495,7 +495,8 @@ Estado: hecho
 Actor: empleado, responsable
 Pantalla: Comandas
 Pasos:
-1. En la fila, «⋮ → Reimprimir».
+1. En la fila, «⋮ → Reimprimir». Una comanda cancelada no lo tiene: lo que le quedaba ya salió en su vale de
+   anulación.
 2. Sale otra hoja por cada impresora de sus platos, marcada como copia. Una comanda que nunca salió en
    papel sale como su primera hoja, sin «copia».
 3. Lo dice un aviso que flota y se va solo, sin mover la tabla: «Enviado a Cocina.» (con varias impresoras, sus
@@ -503,12 +504,14 @@ Pasos:
    impresora hasta que el que está junto a ella esté encendido y dado de alta en Impresión → Dispositivos («En la
    cola de Cocina, pero ahora ningún dispositivo está imprimiendo: …»), nunca «Enviado a …». Pedida al asistente,
    dice lo mismo: nunca que se ha impreso una copia que espera.
-Entra: la comanda.
+Entra: la comanda Por preparar, En preparación, Lista o Servida.
 Sale: trabajos nuevos en la cola de Impresión (cada reimpresión es un trabajo distinto).
 Si falla: «No se pudo imprimir la comanda:», seguido del motivo que da Impresión; sin Impresión, o
 sin ninguna impresora activa de la función de sus platos, «Ninguna impresora imprime esta comanda:
-activa Impresión y añade una impresora de cocina o de barra activa.» y no se manda nada a la cola.
-Implicados: KITCHEN-F08, KITCHEN-F21, PRINTING-F11
+activa Impresión y añade una impresora de cocina o de barra activa.» y no se manda nada a la cola. Una
+comanda cancelada pedida al asistente o por la API no se reimprime: «Esa comanda está cancelada: no hay nada que
+reimprimir.», y no se manda nada a la cola.
+Implicados: KITCHEN-F08, KITCHEN-F21, KITCHEN-F22, PRINTING-F11
 
 ### KITCHEN-F10 Ver el tablero de cocina
 Estado: hecho

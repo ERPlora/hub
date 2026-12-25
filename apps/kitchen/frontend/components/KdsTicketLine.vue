@@ -65,14 +65,17 @@ function tap(): void {
       >{{ line.modifiers.join(', ') }}</span>
       <span
         v-if="line.notes"
-        class="ep-order-ticket__dish-note"
+        class="ep-order-ticket__dish-note written-lines"
       >{{ line.notes }}</span>
       <span
         v-if="line.status === 'voided'"
         class="ep-order-ticket__void"
       >
         <strong>{{ t('kitchen.card.voided') }}</strong>
-        <em v-if="line.void_reason">{{ line.void_reason }}</em>
+        <em
+          v-if="line.void_reason"
+          class="written-lines"
+        >{{ line.void_reason }}</em>
       </span>
       <span
         v-if="showStation || line.destination === 'printer'"

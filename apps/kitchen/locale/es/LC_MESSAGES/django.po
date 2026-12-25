@@ -614,6 +614,10 @@ msgstr ""
 msgid "That dish is not on this ticket."
 msgstr "Ese plato no está en esta comanda."
 
+#: services/journey.py:36
+msgid "That ticket is cancelled: there is nothing to reprint."
+msgstr "Esa comanda está cancelada: no hay nada que reimprimir."
+
 #: services/journey.py:33
 msgid "Nothing of this ticket goes to paper: its stations are screen only."
 msgstr ""

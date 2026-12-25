@@ -8,6 +8,7 @@ from pydantic import StringConstraints, ValidationInfo, field_validator
 
 from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.customer.schemas.fields import INT4_MAX, OPTIONS_MISSING, FieldRefIn, FieldType, Page, PageIn, _text
+from base.printable_text import PRINTABLE
 from base.schemas.assistant import IN_OWN_WORDS
 
 
@@ -42,7 +43,7 @@ def _options(value: list[str], info: ValidationInfo) -> list[str]:
 
 
 Options = Annotated[
-    list[Annotated[str, StringConstraints(max_length=100), Field(json_schema_extra=IN_OWN_WORDS)]],
+    list[Annotated[str, StringConstraints(max_length=100), PRINTABLE, Field(json_schema_extra=IN_OWN_WORDS)]],
     Field(max_length=100),
 ]
 

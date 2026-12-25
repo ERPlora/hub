@@ -17,11 +17,13 @@ import type { TenderOptionOut } from '../../../../service/frontend/operations/te
 import { useLocale, useT } from '../../composables/useT';
 import { formatDay } from '../../lib/format';
 import { refusal } from '../../lib/refusal';
+import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ orderId: string; lineId: string; serviceId: string; customerId: string }>();
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 
 /** The reasons the first option can give; anything else reads the generic sentence. */
 const REASONS = ['only_option', 'finite_before_unlimited', 'expires_first', 'already_started', 'fewest_sessions_left', 'oldest_voucher', 'stable_order'];
@@ -140,7 +142,7 @@ async function spend(): Promise<void> {
             <span class="voucher-slot__name">{{ row.package_name }}</span>
             <span class="voucher-slot__meta">
               <span class="voucher-slot__counter">{{ counter(row) }}</span>
-              <span v-if="row.expires_at">{{ $t('sale.voucher.expires', { date: formatDay(row.expires_at, locale) }) }}</span>
+              <span v-if="row.expires_at">{{ $t('sale.voucher.expires', { date: formatDay(row.expires_at, locale, zone) }) }}</span>
             </span>
             <span
               v-if="row.is_default"
@@ -152,6 +154,7 @@ async function spend(): Promise<void> {
       <InlineFeedback
         v-if="failure"
         tone="danger"
+        answers
         :data-testid="`voucher-${lineId}-error`"
       >
         {{ failure }}

@@ -29,7 +29,6 @@ import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, p
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { bringMarkedIntoView } from '../../../../base/frontend/lib/marked-in-view';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
 const tabs = useAppTabs('customer');
@@ -111,10 +110,7 @@ const typedValue = (field: CustomFieldValueOut, typed: string): string => (field
 
 async function save(): Promise<void> {
   if (!original.value || !form.value || !customer.value || update.pending.value) return;
-  if (toSave.stops()) {
-    sayItAllAgain();
-    return bringMarkedIntoView(editForm.value);
-  }
+  if (toSave.stops()) return sayItAllAgain();
   // A number or a date the browser could not read would go as "" and empty its field: told under it, not sent.
   if (cardForm.value && !cardForm.value.readable()) return;
   try {

@@ -12,15 +12,17 @@ import { useBaseI18n } from '../lib/i18n';
 import { refusal } from '../lib/refusal';
 import type { DeviceRow } from '../operations/devices';
 import '../settings.css';
+import { useBusinessZone } from '../lib/zone';
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const { data, status } = useLive('base.device.list', {});
 const rename = useCommand('base.device.rename');
 const remove = useCommand('base.device.remove');
 const prune = useCommand('base.device.prune');
 
 const devices = computed(() => data.value?.devices ?? []);
-const when = (value: string | null): string => formatDateTime(value, locale.value);
+const when = (value: string | null): string => formatDateTime(value, locale.value, { timeZone: zone.value });
 
 /** «Chrome · Android · Asks for a PIN · In use right now»: what it is (only while it has no name), how it asks and
  *  when it was used; a part the browser did not tell is left out, never a dangling «·». */

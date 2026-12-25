@@ -3,40 +3,12 @@
 // from the phone marked, photos and voice notes from erplora.com in their bubble (the rest, and what does not
 // load, opened there), internal notes in their own colour with
 // «Delete note» for whoever may; «View earlier», «No messages yet.», «Loading…» and the error.
-import type { SessionMe } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { click, EMPLOYEE, mountInbox } from '../__tests__/mount-inbox';
-import type { MessageOut } from '../operations/messages';
+import { click, EMPLOYEE } from '../__tests__/mount-inbox';
+import { message, NOW, setupThread as setup } from '../__tests__/thread-view';
 import type { NoteOut } from '../operations/notes';
-import ThreadView from './ThreadView.vue';
 
-const NOW = new Date('2026-10-15T10:00:00Z');
-
-const message = (over: Partial<MessageOut> = {}): MessageOut => ({
-  id: 'm1',
-  conversation_id: 'c1',
-  direction: 'inbound',
-  origin: 'customer',
-  source: 'live',
-  kind: 'text',
-  body: 'Hola, ¿tenéis hora mañana?',
-  media_url: '',
-  media_mime_type: '',
-  media_filename: '',
-  media_caption: '',
-  template_name: '',
-  status: 'received',
-  error_code: '',
-  error_message: '',
-  wa_message_id: 'wamid.1',
-  reply_to: '',
-  reply_id: '',
-  sent_by_name: '',
-  sent_at: '2026-10-15T09:00:00Z',
-  status_at: null,
-  ...over,
-});
 const note = (over: Partial<NoteOut> = {}): NoteOut => ({
   id: 'n1',
   conversation_id: 'c1',
@@ -47,18 +19,6 @@ const note = (over: Partial<NoteOut> = {}): NoteOut => ({
   can_delete: true,
   ...over,
 });
-
-async function setup(props: Record<string, unknown>, locale: 'en' | 'es' = 'en', session?: SessionMe) {
-  vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
-  const m = await mountInbox(ThreadView, {
-    props: { messages: [], notes: [], loading: false, hasMore: false, now: NOW, ...props },
-    locale,
-    session,
-  });
-  vi.useRealTimers();
-  const bubbles = () => m.wrapper.findAll('[data-testid="whatsapp-inbox-message"], [data-testid="whatsapp-inbox-note"]');
-  return { ...m, bubbles };
-}
 
 describe('ThreadView', () => {
   it("tells each message on the business's clock (hub#779)", async () => {

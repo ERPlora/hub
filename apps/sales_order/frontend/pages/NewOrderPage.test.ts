@@ -69,7 +69,7 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     s.wrapper.findComponent(CustomerHeader).vm.$emit('change');
     await flush();
     await s.choose(ARCOS);
-    expect(s.sent().find((call) => call.path === '/api/sales_order/prices')?.query).toEqual({ customer_id: 'c2', product_ids: 'p1' });
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/prices').at(-1)?.query).toEqual({ customer_id: 'c2', product_ids: 'p1', boxes: '1' });
     expect(s.find('sales-order-line-p1').text().replace(/\s+/g, ' ')).toContain('16,80 €');
   });
 
@@ -77,6 +77,23 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     const s = await setup('/sales_order/new?change=o142', { ...ANSWERS, '/api/sales_order/orders/detail': [200, orderOut()] });
     await flush();
     expect(s.wrapper.findComponent(CustomerHeader).props('canChange')).toBe(false);
+  });
+
+  it('left open past midnight, moves the delivery nobody chose and the days to pay on to the new day', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-10T22:58:30Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      const s = await setup('/sales_order/new', SAVES);
+      await s.withBeer();
+      vi.advanceTimersByTime(120_000);
+      await flush();
+      expect(s.wrapper.findComponent(DeliverModal).props('today')).toBe('2026-12-11');
+      await s.find('sales-order-save').trigger('click');
+      await flush();
+      const saved = s.sent().find((call) => call.path === '/api/sales_order/orders' && call.method === 'POST');
+      expect(saved?.body).toMatchObject({ delivery_date: '2026-12-14' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('saves the order and is ready for the next customer', async () => {

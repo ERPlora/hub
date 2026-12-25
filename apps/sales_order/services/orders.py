@@ -20,7 +20,7 @@ from apps.sales_order.schemas.orders import LineIn, OrderIn, OrderOut, OrderPatc
 from apps.sales_order.totals import line_amount, totals
 from base.business import business_zone
 from base.operations import call
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 NOT_PENDING = _("This order is no longer pending delivery.")
 PRODUCT_GONE = _("“%(name)s” is no longer sold: take it out of the order.")
@@ -77,13 +77,13 @@ def _product(ctx: OperationContext, index: int, line: LineIn):
 
 
 def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -> list[SalesOrderLine]:
-    """The lines as they will be kept, each priced for the customer today; a product no longer sold, or that cannot be
-    priced or taxed, refuses the whole order by its line."""
+    """The lines as they will be kept, each priced for the customer today for its boxes; a product no longer sold, or that
+    cannot be priced or taxed, refuses the whole order by its line."""
     pricer = Pricer(ctx, customer_id)
     built = []
     for index, line in enumerate(lines):
         product = _product(ctx, index, line)
-        priced = pricer.price(product)
+        priced = pricer.price(product, line.boxes)
         if priced is None:
             raise _gone(index, product.name)
         sold_by_weight = weighed(product)
@@ -134,11 +134,11 @@ def _number(year: int) -> str:
 
 def _taken_by(ctx: OperationContext) -> dict:
     username = ctx.actor.get_username() if hasattr(ctx.actor, "get_username") else str(ctx.actor or "")
-    return {"taken_by": username[:150], "taken_by_name": actor_name(ctx.actor)[:255]}
+    return {"taken_by": username[:150], "taken_by_name": acting_name(ctx)[:255]}
 
 
-def new_order(ctx: OperationContext, data: OrderIn) -> SalesOrder:
-    """An order saved pending delivery, with its event; every check first."""
+def new_order(ctx: OperationContext, data: OrderIn, **attempt: str) -> SalesOrder:
+    """An order saved pending delivery, with its event and the ``attempt`` that makes it; every check first."""
     name = customer_name(ctx, data.customer_id)
     day = delivery_day(data.delivery_date)
     lines = built_lines(ctx, data.customer_id, data.lines)
@@ -149,6 +149,7 @@ def new_order(ctx: OperationContext, data: OrderIn) -> SalesOrder:
         delivery_date=day,
         note=data.note,
         **_taken_by(ctx),
+        **attempt,
     )
     order.save()
     save_lines(order, lines)
@@ -209,7 +210,7 @@ ORDER_ASKS = {
     },
 )
 def create_order(ctx: OperationContext, data: OrderIn) -> dict:
-    return load_order(new_order(ctx, data))
+    return load_order(ctx, new_order(ctx, data))
 
 
 @operation(
@@ -225,7 +226,7 @@ def create_order(ctx: OperationContext, data: OrderIn) -> dict:
 def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
     order = find_order(data.id, data.number, lock=True)
     changed_order(ctx, order, data)
-    return load_order(order)
+    return load_order(ctx, order)
 
 
 @operation(
@@ -253,5 +254,5 @@ def cancel_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order.status = SalesOrder.Status.CANCELLED
     order.save(update_fields=["status", "updated_at"])
     record_event(ctx, events.ORDER_CANCELLED, {"id": str(order.id), "number": order.number})
-    return load_order(order)
+    return load_order(ctx, order)
 

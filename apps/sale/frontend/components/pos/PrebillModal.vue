@@ -28,12 +28,14 @@ import { printRefusal, withReason } from '../../../../../base/frontend/lib/print
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import type { OrderLineOut, OrderOut } from '../../operations/orders';
 import '../../../../../base/frontend/lib/print-no-page-margin.css';
+import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ order: OrderOut; customerName: string | null }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const businessMoney = useBusinessMoney();
 const paper = useTemplateRef<HTMLElement>('paper');
 const receiptsHere = useReceiptsHere();
@@ -47,7 +49,7 @@ const { error: businessError } = useLive('base.business.get', {});
 const failed = computed(
   () => (error.value && !valued.value) || (letterheadError.value && !letterhead.value) || (businessError.value && !businessMoney.value),
 );
-const now = computed(() => formatDateTime(new Date(), locale.value));
+const now = computed(() => formatDateTime(new Date(), locale.value, { timeZone: zone.value }));
 
 const amount = (line: OrderLineOut) =>
   `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${perUnitPrice(formatMoney(line.unit_price, locale.value, businessMoney.value), line, locale.value)}`;
@@ -224,7 +226,7 @@ async function noted(): Promise<void> {
             >{{ line.combo.components.map(dishLabel).join(', ') }}</span>
             <span
               v-if="line.notes"
-              class="pos-bill__note"
+              class="pos-bill__note written-lines"
             >{{ line.notes }}</span>
           </li>
         </ul>

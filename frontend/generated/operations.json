@@ -1487,6 +1487,18 @@
     "method": "get",
     "path": "/api/invoice/quotes"
   },
+  "invoice.quote.line_defaults": {
+    "method": "get",
+    "path": "/api/invoice/quotes/line_defaults"
+  },
+  "invoice.quote.catalog": {
+    "method": "get",
+    "path": "/api/invoice/quotes/catalog"
+  },
+  "invoice.quote.issuer": {
+    "method": "get",
+    "path": "/api/invoice/quotes/issuer"
+  },
   "invoice.quote.get": {
     "method": "get",
     "path": "/api/invoice/quotes/detail"

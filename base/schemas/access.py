@@ -21,11 +21,11 @@ class PinPersonOut(Schema):
     id: str = Field(description="The person's way in on this hub (what a PIN entry names), never their account.")
     name: str
     initials: str
+    pin_length: int = Field(description="How many digits this person's PIN has: their pad enters at the last one.")
 
 
 class AccessDoorOut(Schema):
     pin: bool = Field(description="Whether this browser offers the PIN pad: a shared device of the hub that asks.")
-    pin_length: int = Field(description="How many digits a PIN of this business has (4 or 6).")
     people: list[PinPersonOut] = Field(description="The faces of the grid; none where the PIN is not offered.")
     wait: int = Field(description="Seconds this address still waits after too many wrong PINs; 0 when it may try.")
     plan_url: str = Field(

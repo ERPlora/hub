@@ -9,6 +9,7 @@ import { moneyOf } from '../lib/format';
 import { invoiceLinesOf } from '../lib/quoteInvoice';
 import { recipientFrom, recipientProblems } from '../lib/recipient';
 import { rowsProblems } from '../lib/sheetProblems';
+import { INVOICE_SHEET } from '../lib/sheetReads';
 import type { InvoiceCreateIn } from '../operations/invoices';
 import type { QuoteOut } from '../operations/quotes';
 import type { TemplateOut } from '../operations/templates';
@@ -21,7 +22,7 @@ import { useLocale, useT } from './useT';
 export function useInvoiceDraft() {
   const t = useT();
   const locale = useLocale();
-  const lines = useDocumentLines();
+  const lines = useDocumentLines(INVOICE_SHEET);
   const terms = useInvoiceTerms();
   const contact = shallowRef('');
   const texts = useSheetTexts();
@@ -47,7 +48,7 @@ export function useInvoiceDraft() {
 
   /** What cannot be sent yet: the rows and the blocks, and an invoice's (F1) recipient, by the command's fields. */
   function problems(): Record<string, string> {
-    const found = rowsProblems({ lines: lines.lines.value, blocks: blocks.value }, t);
+    const found = rowsProblems({ lines: lines.lines.value, blocks: blocks.value }, t, locale.value);
     return terms.full.value ? { ...recipientProblems(terms.recipient.value, t), ...found } : found;
   }
 

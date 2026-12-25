@@ -28,6 +28,7 @@ from apps.online_order.delivery_order import delivery_terms
 from apps.online_order.measures import PORTION, Measure, amount, measure_of, units
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
 from apps.online_order.pickup import ahead_check, customer_card, pickup_moment
+from apps.online_order.refused_line import on_line
 from apps.online_order.sale_check import into_sale_check
 from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
 from apps.online_order.queries.ordering_ahead import current_settings, refuse_while_delivery_off, refuse_while_pickup_off
@@ -47,6 +48,7 @@ from apps.sale.queries.order_lines import menu_with_dish_options
 from base.apps_on import active_apps
 from base.catalog_groups import every_row
 from base.operations import call
+from base.printable_text import printable
 from base.throttle import RateLimited, allow, client_key
 
 from . import delivery_zones as delivery_zones
@@ -191,21 +193,13 @@ def _menu_dish(dish: dict) -> dict:
     return pick
 
 
-#: What a note does with each control character: the ones that are white space (tab, vertical tab, form feed, carriage
-#: return and U+0085) become a space, so the words around them stay apart; the line feed stays; the rest are dropped.
-_NOTE_CONTROLS = {
-    **dict.fromkeys([*range(0x20), *range(0x80, 0xA0)]),
-    **dict.fromkeys(map(ord, "\t\v\f\r\x85"), " "),
-    ord("\n"): "\n",
-}
-
-
 def _printable_note(note: str) -> str:
-    """The customer's kitchen note without control characters but the line feed. The note is printed on the kitchen
-    chit, and a printer reads ``ESC``, ``GS`` and the rest as the start of a command: a customer ordering from a
-    table's QR with no session could otherwise type the bytes that open the cash drawer, cut the paper or reset the
-    printer. The printing device strips them too; this is the server's layer, so a note saved here is already clean."""
-    return note.replace("\r\n", "\n").translate(_NOTE_CONTROLS)
+    """The customer's kitchen note without control characters but the line feed (a tab becomes a space). The note is
+    printed on the kitchen chit, and a printer reads ``ESC``, ``GS`` and the rest as the start of a command: a customer
+    ordering from a table's QR with no session could otherwise type the bytes that open the cash drawer, cut the paper
+    or reset the printer. The printing device strips them too; this is the server's layer, so a note saved here is
+    already clean."""
+    return printable(note).replace("\t", " ")
 
 
 def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> tuple[list[OrderLine], int]:
@@ -219,11 +213,12 @@ def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> 
         set_menus = {row.id: row for row in every_row(caller, "combo.combo.for_sale", page_size=COMBO_PAGE)}
     priced, total = [], 0
     for index, line in enumerate(lines):
-        own, measure = (
-            _dish(caller, index, line, dishes, known)
-            if line.product_id
-            else _set_menu(caller, index, line, set_menus, channel)
-        )
+        with on_line(index):
+            own, measure = (
+                _dish(caller, index, line, dishes, known)
+                if line.product_id
+                else _set_menu(caller, index, line, set_menus, channel)
+            )
         total += amount(index, line.quantity, own.unit_price, measure)
         own.position, own.quantity, own.notes = index, line.quantity, _printable_note(line.notes)
         priced.append(own)
