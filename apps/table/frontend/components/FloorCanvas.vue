@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FloorTile, useScrollEdges } from '@erplora/ui/components';
+import { FloorTile, useLongPress, useScrollEdges } from '@erplora/ui/components';
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useFloorFit } from '../composables/useFloorFit';
@@ -130,12 +130,10 @@ function onClick(table: TableOut, event: MouseEvent): void {
   emit('select', table);
 }
 
-// In Service a long press on a touch screen, a right click or the menu key asks for the table's actions.
-function onContextMenu(table: TableOut, event: MouseEvent): void {
-  if (props.editable) return;
-  event.preventDefault();
+// In Service a finger held on a table, a right click or the menu key asks for its actions.
+const press = useLongPress<TableOut>((table) => {
   if (!props.pick) emit('actions', table);
-}
+});
 
 function onTileDown(table: TableOut, event: PointerEvent): void {
   if (!props.editable) return;
@@ -238,7 +236,7 @@ const edgeClasses = computed(() => Object.fromEntries(EDGES.map((edge) => [`tabl
           :data-x="tile.table.position_x"
           :data-y="tile.table.position_y"
           @click="onClick(tile.table, $event)"
-          @contextmenu="onContextMenu(tile.table, $event)"
+          v-on="editable ? {} : press(tile.table)"
           @pointerdown="onTileDown(tile.table, $event)"
           @keydown="onKeydown(tile.table, $event)"
         />
