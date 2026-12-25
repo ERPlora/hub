@@ -161,6 +161,13 @@ def test_a_tip_to_the_pool_says_no_sale_nor_payment_method_and_draws_its_card(fl
     assert plan["confirm"]["operation"] == "tip.tip.add"
 
 
+def test_an_employee_s_tip_to_the_pool_draws_no_card_and_the_model_hears_it_is_not_theirs(floor):
+    plan = turn_as(ctx_for("hub_employee", language="es"), call("tip.tip.add", {"pool": True, "amount": 500}))
+    refused = [(row["outcome"], row["code"]) for row in plan["executed"]]
+    assert (plan["confirm"], plan["pending"], refused) == (None, [], [("refused", "permission_denied")])
+    assert the_model_hears(plan)["code"] == "permission_denied"
+
+
 def test_whoever_may_not_record_a_tip_hears_nothing_its_words_find(floor):
     """The accountant, with no permission of Tips, is refused the write before any read: it neither hears that the sale
     said is voided nor the payment method's name."""

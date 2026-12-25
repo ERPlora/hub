@@ -4,8 +4,14 @@
 // sending says «Sent» with «Undo», which brings the text back and sends nothing; let go, it leaves through the account's
 // SMTP server once; sent and left, the worker's task sends it; a reply on its way takes the composer's place, with
 // «Undo» for its author and who sends it for the others, after a reload too; each draft opened from «Drafts» shows its
-// own words; a new email refused says why and keeps what is written, and one with a mistyped Bcc says which address and
-// marks it; «Drafts» lists the person's own. Each screen captured at 1280, 820 and 390, in Spanish.
+// own words; each row's «Abrir», and its arrow on a phone, says whom its draft is for; a new email refused says why
+// and keeps what is written, and one with a mistyped Bcc says which address and marks it; «Drafts» lists the
+// person's own; attachments over 25 MB say what they may weigh and are not sent. Each screen captured at 1280, 820
+// and 390 (the heavy attachments at 1440, 820 and 375), in Spanish.
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -35,6 +41,13 @@ const ACCOUNT = 'citas@salon.example';
 const RUN = Date.now();
 const LUCIA = `Lucía Ferrer <lucia.${RUN}@cliente.example>`;
 const SUBJECT = `Cena de empresa ${RUN}`;
+
+/** The three sizes the refusal of heavy attachments is captured at. */
+const HEAVY_SIZES = [
+  { label: '1440x900', width: 1440, height: 900 },
+  { label: '820x1180', width: 820, height: 1180 },
+  { label: '375x667', width: 375, height: 667 },
+] as const;
 
 const sending = (page: Page) => composer(page).locator('[data-testid=email-inbox-composer-sending]');
 const sentNotice = (page: Page) => page.getByTestId('toast').filter({ hasText: 'Enviado' }).first();
@@ -217,6 +230,30 @@ test('each new email opened from «Drafts» shows its own words, one after anoth
   for (const row of left.data.rows) await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: row.id });
 });
 
+test('each «Abrir» of «Drafts», and its arrow on a phone, says whom its draft is for', async ({ browser }) => {
+  const { context, page } = await ownerAt(browser);
+  const [account] = await emailAccounts(context);
+  const saved = await api<{ id: string }>(context, A, 'POST', '/email_inbox/drafts/save', {
+    send_key: crypto.randomUUID(),
+    account_id: account.id,
+    to: [{ address: `compras.${RUN}@frutas.example`, name: 'Frutas Dávila' }],
+    subject: `Pedido de cerezas ${RUN}`,
+    text: 'Una caja de cerezas.',
+    version: 0,
+  });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+  await shown(page).locator('[data-testid=email-inbox-drafts-folder]').click();
+  const open = shown(page).locator(`[data-testid="email-inbox-drafts-row-${saved.data.id}-open"]`);
+  await capturedAtSizes(page, 'email-inbox-drafts-open-named', SIZES, async () => {
+    await expect(open).toHaveAttribute('title', 'Abrir: Frutas Dávila');
+    await expect(shown(page).getByRole('button', { name: 'Abrir: Frutas Dávila', exact: true })).toBeVisible();
+  });
+  await page.setViewportSize({ width: 375, height: 667 });
+  const arrow = shown(page).locator(`[data-testid="email-inbox-drafts-row-${saved.data.id}-expand"]`);
+  await expect(arrow).toHaveAttribute('title', 'Mostrar campos ocultos: Frutas Dávila');
+  await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: saved.data.id });
+});
+
 test('a new email refused says why and keeps what is written', async ({ browser }) => {
   const { page } = await ownerAt(browser);
   await shown(page).locator('[data-testid=email-inbox-primary-action]').click();
@@ -257,4 +294,41 @@ test('a new email with a mistyped Bcc says which address and marks it', async ({
     await written.locator('[data-testid=email-inbox-composer-bcc]').scrollIntoViewIfNeeded();
     await expect(why).toBeVisible();
   });
+});
+
+test('attachments over 25 MB say what they may weigh, are not sent, and the reply goes on once taken off', async ({ browser }) => {
+  test.setTimeout(180_000);
+  // On disk: the browser opens it there, while a buffer this heavy would travel to it whole at every pick.
+  const folder = mkdtempSync(join(tmpdir(), 'email-inbox-heavy-'));
+  const heavy = join(folder, 'planos-26mb.pdf');
+  writeFileSync(heavy, Buffer.alloc(27_298_820, '%PDF-1.4\n'));
+  const { context, page } = await ownerAt(browser);
+  try {
+    await openLucia(page);
+    await writeReply(page, 'Te mando los planos del salón.');
+    const saves: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().endsWith('/email_inbox/drafts/save')) saves.push(request.url());
+    });
+    const before = sentEmails().length;
+    const chooser = page.waitForEvent('filechooser');
+    await composer(page).locator('[data-testid=email-inbox-composer-attach]').click();
+    await (await chooser).setFiles(heavy);
+    await expect(composer(page).locator('[data-testid=email-inbox-composer-file-0]')).toContainText('planos-26mb.pdf');
+    await composer(page).locator('[data-testid=email-inbox-composer-send]').click();
+    const why = composer(page).locator('[data-testid=email-inbox-composer-error]');
+    await expect(why).toContainText('Los adjuntos pueden pesar como mucho 25 MB.');
+    await expect(text(page)).toHaveValue('Te mando los planos del salón.');
+    await capturedAtSizes(page, 'email-inbox-heavy-attachments', HEAVY_SIZES, async () => {
+      await why.scrollIntoViewIfNeeded();
+      await expect(why).toBeVisible();
+    });
+    expect(saves, 'the heavy file is never sent').toEqual([]);
+    expect(sentEmails().length, 'nothing left').toBe(before);
+    await composer(page).locator('[data-testid=email-inbox-composer-file-0-remove]').click();
+    await expect(status(page)).toContainText('Borrador guardado', { timeout: 15_000 });
+  } finally {
+    await context.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

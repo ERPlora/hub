@@ -11,6 +11,7 @@ import {
   CopyLinkButton,
   InboxAssignee,
   type InboxPerson,
+  type InboxStatus,
   InboxStatusChoice,
   InlineFeedback,
   StatusPill,
@@ -26,6 +27,7 @@ import { RouterLink } from 'vue-router';
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
@@ -92,6 +94,11 @@ async function act(job: () => Promise<unknown>): Promise<boolean> {
     return false;
   }
 }
+
+const { backIfRefused, repaint: statusRepaint } = useBackIfRefused();
+
+const changeStatus = (status: InboxStatus): Promise<void> =>
+  backIfRefused(act(() => setStatus.run({ id: props.conversationId, status })));
 
 // A conversation on screen is a conversation read, also when a message arrives while it is open.
 useReadWhileOpen(conversation, { unread: (row) => row.unread_count > 0, read: (row) => markRead.run({ id: row.id }) });
@@ -241,9 +248,10 @@ async function removeNote(note: NoteOut): Promise<void> {
         @unassign="act(() => assign.run({ id: conversationId, unassign: true }))"
       />
       <InboxStatusChoice
+        :key="statusRepaint"
         testid="whatsapp-inbox-detail-status"
         :status="conversation.status"
-        @change="(status) => act(() => setStatus.run({ id: conversationId, status }))"
+        @change="changeStatus"
       />
 
       <InlineFeedback

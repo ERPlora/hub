@@ -5,6 +5,9 @@ import { readAsBase64 } from '../../../../base/frontend/lib/upload';
 import type { AttachmentIn } from '../operations/messages';
 import type { DraftFileOut } from '../operations/drafts';
 
+/** The most the files of one email may weigh together, as the Hub refuses them (`MAX_ATTACHMENTS`). */
+export const MAX_ATTACHMENTS = 25 * 1024 * 1024;
+
 export interface ShownFile {
   key: string;
   name: string;
@@ -12,6 +15,7 @@ export interface ShownFile {
 }
 
 const keyOf = (file: File, at: number) => `new-${at}-${file.name}`;
+const weightOf = (files: readonly { size: number }[]) => files.reduce((sum, file) => sum + file.size, 0);
 
 export function useDraftFiles() {
   const kept = shallowRef<DraftFileOut[]>([]);
@@ -25,6 +29,9 @@ export function useDraftFiles() {
     added,
     files,
     count: computed(() => kept.value.length + added.value.length),
+    /** What a save weighs is over the limit: the draft's own files and those picked. Those of the email a forward
+     *  forwards are weighed when it is sent, as the Hub does. */
+    tooHeavy: computed(() => weightOf(kept.value.filter((file) => !file.forwarded)) + weightOf(added.value) > MAX_ATTACHMENTS),
     add: (picked: readonly File[]) => (added.value = [...added.value, ...picked]),
     remove: (key: string) => {
       kept.value = kept.value.filter((file) => file.id !== key);

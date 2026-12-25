@@ -95,7 +95,7 @@ def _platform_steps(ctx: OperationContext, on: frozenset[str], country: str, dem
             title=gettext_lazy("Your apps"),
             description=gettext_lazy("Turn on at least one business app to start selling or invoicing."),
             icon="ion:grid-outline",
-            route="/apps",
+            route=home.mandatory_apps.CATALOGUE_ROUTE,
             order=10,
         ),
         *home.mandatory_apps.mandatory_steps(home.shown_modules.shown_modules(demo_hub=demo_hub), on, country),

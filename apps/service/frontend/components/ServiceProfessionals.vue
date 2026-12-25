@@ -16,6 +16,7 @@ import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonToggle } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money, useBusinessMoney } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
@@ -91,6 +92,11 @@ function changed(row: AssignmentOut): boolean {
   const own = ownOf(row, money.value);
   return draft.minutes.trim() !== own.minutes || draft.price.trim() !== own.price;
 }
+
+const { backIfRefused, repaint } = useBackIfRefused();
+
+const setActive = (row: AssignmentOut, active: boolean): Promise<void> =>
+  backIfRefused(act(() => update.run({ id: row.id, is_active: active }), () => update.error.value));
 
 /** Whole minutes as the server takes them (empty = none); anything else as typed, for the server to refuse. */
 const minutes = (value: string): number | null => serverWhole(value) as number | null;
@@ -262,11 +268,12 @@ const setDraft = (id: string, part: Partial<Draft>) => {
             {{ $t('service.professionals.save') }}
           </ion-button>
           <ion-toggle
+            :key="repaint"
             :data-testid="`service-professionals-active-${row.id}`"
             label-placement="end"
             justify="start"
             :checked="row.is_active"
-            @ion-change="act(() => update.run({ id: row.id, is_active: $event.detail.checked }), () => update.error.value)"
+            @ion-change="setActive(row, $event.detail.checked)"
           >
             {{ $t('service.professionals.active') }}
           </ion-toggle>

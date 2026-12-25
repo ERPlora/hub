@@ -355,6 +355,10 @@ test('VERIFACTU-F09–F12: Settings in two columns on a desk; back to testing, t
   // F10: the connection test presents nothing and says what is missing.
   await view.locator('[data-testid=verifactu-settings-test]').click();
   await expect(view.locator('[data-testid=verifactu-settings-result]')).toContainText("ERPlora's sending gateway is not configured on this server");
+  // Every label of the result is painted alike, «Filed through» (a component of its own) too.
+  const labels = view.locator('[data-testid=verifactu-settings-result] dt');
+  await expect(labels.filter({ hasText: 'Filed through' })).toHaveCount(1);
+  expect(new Set(await labels.evaluateAll((all) => all.map((label) => getComputedStyle(label).color))).size).toBe(1);
   await flowShots(page, 'F10', async (p) => {
     await seen(shown(p).locator('[data-testid=verifactu-settings-result]'));
   });

@@ -269,7 +269,7 @@ the AEAT without sending anything, create a test invoice while in testing and re
 ERPlora signs for the version of the system you run, with the identifying data every record carries.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:082815cc9ee5 -->
+<!-- from WORKBOOK.md sha256:528a0ab70d30 -->
 Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
 - **"Sending"**: with ERPlora's route available, a sentence with its icon says which route the records go out by
   and what is missing (VERIFACTU-F04), with "Open Configuration": with your certificate, "You file directly with the
@@ -284,8 +284,10 @@ Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
   and its confirmation; in production, "New sales and invoices are refused until this is fixed:" and the reason, if
   there is no route to the AEAT, and "Records are waiting:" and why, if they wait.
 - **"Live test"**: "Test the connection" and "Create test invoice"; below, the result of the last test ("Tested
-  on", "Filed through", "Environment", "ERPlora's gateway", "Issuer", "Route ready" and "This business can send." or
-  "It cannot send yet:" with the reasons), or "No test run yet.".
+  on", "Filed through", "Environment", "ERPlora's gateway", "Issuer", "Route" and "This business can send." or
+  "It cannot send yet:" with the reasons), or "No test run yet.". The gateway shows "ready", "not ready", "not
+  checked" (it is not asked when the own certificate cannot be read) or "not configured on this server"; the issuer,
+  "ready" or "not ready", and the route, "ready" or "not ready".
 - **"Responsible declaration"**: "Read the signed declaration", "Declaration version" and the "Identifying data of
   this system" (Producer, Producer tax ID, System name, System code, Installed version, Installation number,
   VERI\*FACTU only, Can serve several taxpayers, Serves several taxpayers: always "S").
@@ -1023,7 +1025,7 @@ that the earlier one was rejected.
 Involved: INVOICE-F07
 
 ### VERIFACTU-F31 Watch the submissions from the screens
-<!-- from WORKBOOK.md sha256:d0de00813f89 -->
+<!-- from WORKBOOK.md sha256:c45028b204e4 -->
 Status: done — also from the four Home panels
 Actor: employee, manager, administrator
 Screen: Records, Contingency, Events, Home
@@ -1031,10 +1033,11 @@ Steps:
 1. **Records** and **Contingency** say what is still to arrive; **Events**, what happened. The three update by
    themselves.
 2. On the **Home**, the panel "VeriFactu pending" (on by default) counts what is not at the AEAT yet (pending, sent
-   with no answer or rejected); from "Customize panel" you add "Contingency queue" (what waits in the queue, with "In
-   contingency queue" under the figure, in orange if it waits and in red if an attempt has already failed),
-   "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and their sentence).
-   All of them update by themselves and whoever can look up the records sees them.
+   with no answer or rejected); a rejected one already corrected does not count, because its correction does: an
+   invoice corrected several times adds only one. From "Customize panel" you add "Contingency queue" (what waits in
+   the queue, with "In contingency queue" under the figure, in orange if it waits and in red if an attempt has
+   already failed), "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and
+   their sentence). All of them update by themselves and whoever can look up the records sees them.
 3. The summaries (pending, by status, queue and latest events) can be asked of the assistant or through the API. To
    "how many invoices do we still have to reach the tax agency?", the assistant counts the same as the "VeriFactu
    pending" panel, the rejected ones too, which are never in the queue: an empty queue does not mean everything is at

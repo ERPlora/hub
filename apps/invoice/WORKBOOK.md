@@ -210,7 +210,8 @@ elegir un día posterior; es también la de la operación), el «Vencimiento» (
 cliente: el buscador de clientes de Clientes, «Nombre o razón social», «País», «Tipo de documento» (solo fuera de España),
 «NIF» y «Dirección», y «A la atención de». La tabla, como en el presupuesto: «Partida», «Sección», «Nota» y «Añadir del catálogo» añaden filas, y
 cada partida lleva su descripción, «Cant.» (1 de entrada; admite decimales), «Precio» (sin impuesto, en la moneda del
-negocio y con sus decimales; su símbolo o su código alrededor de la cifra no cuentan, como en 12,50 zł) y el tipo, cuya
+negocio y con sus decimales; se lee como en cualquier campo de importe del Hub, también con el separador de los miles,
+«1.234,50», y su símbolo o su código alrededor de la cifra no cuentan, como en 12,50 zł) y el tipo, cuya
 columna lleva el nombre del impuesto del territorio fiscal del negocio: «IVA %» (21 de entrada), «IGIC %» en Canarias o
 «IPSI %» en Ceuta y Melilla, que empiezan en el tipo general de su regla de Impuestos y vacíos si el territorio aún no
 tiene regla de su impuesto. Los totales se calculan mientras se escribe; bajo ellos, la «Retención de IRPF» («Sin
@@ -598,7 +599,7 @@ factura necesita el NIF del cliente.» y sin su dirección «Una factura necesit
 medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; y sin ninguna partida, «Añade al menos una
 partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
 Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
-«Ese NIF no es válido.», «Línea 2: el precio no es un importe…», una línea con precio que sale a 0,00, una serie
+«Ese NIF no es válido.», «Línea 2, precio: Esto no es un importe…», una línea con precio que sale a 0,00, una serie
 inactiva, que no emite facturas o de otro año que la fecha («Esa serie numera otro año…»), una fecha posterior a hoy («La
 fecha de una factura no puede ser posterior a hoy.») o anterior a la de la última factura de su serie («La fecha de una
 factura no puede ser anterior a la de la última de su serie, que es del 24/11/2026.»), un vencimiento anterior a la fecha
@@ -664,8 +665,9 @@ Pasos:
    el número del tique; el tique dice «Sustituida por» con el de la F3.
 Entra: el tique (F2) que se sustituye y los datos fiscales del cliente.
 Sale: la F3 en la serie «FACT» del año, con las líneas y los importes del tique copiados al céntimo
-(misma operación) y la misma fecha de operación y, si lo tenía, el mismo vencimiento; el tique no se toca. Si el tique estaba pagado, la F3
-nace pagada. Avisa `invoice.invoice.issued`. Desde entonces, rectificar o devolver esa venta rectifica
+(misma operación) y la misma fecha de operación y, si los tenía, el mismo vencimiento y los mismos datos de cobro, la forma
+de pago y el IBAN del tique, aunque el negocio los haya cambiado después (INVOICE-F27); el tique no se toca. Si el tique
+estaba pagado, la F3 nace pagada. Avisa `invoice.invoice.issued`. Desde entonces, rectificar o devolver esa venta rectifica
 la F3, no el tique.
 Si falla: sin nombre, NIF o domicilio, rechazo; un NIF español que no es válido, «Ese NIF no es válido.»
 bajo el campo y arriba «Revisa los datos marcados.», que se va en cuanto se cambia algo (y el mensaje del
@@ -675,7 +677,7 @@ documento que no es un tique, «Solo un tique (factura simplificada) se puede su
 completa.». Si el tique ya tiene su F3, responde con ella sin emitir otra ni gastar número. Un empleado solo
 encuentra sus tiques (los de sus ventas): el de otro no le sale en **Facturas** y la API o el asistente dicen
 «Factura no encontrada.»; lo pasa el responsable o el propio cliente con el código de su tique.
-Implicados: INVOICE-F04, INVOICE-F23, VERIFACTU-F13
+Implicados: INVOICE-F04, INVOICE-F23, INVOICE-F27, VERIFACTU-F13
 
 ### INVOICE-F06 Una venta cobrada que no se ha podido facturar
 Estado: hecho
@@ -899,8 +901,9 @@ Pasos:
    dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
    «Invoices» en inglés) y, si no se toca, guardar no lo cambia. Si se le pide al asistente, su tarjeta dice el formato
    nuevo por el primer número que da.
-3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
-   servidor sin gastarlo.
+3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento con lo que hay escrito en la
+   ventana, calculado por el servidor sin gastarlo. Cambia en cuanto cambias el prefijo, el formato o el siguiente
+   número, antes de guardar; con algo que la serie rechazaría, dice «—».
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
 Entra: la serie elegida y los cambios.
 Sale: la serie cambiada; los números ya emitidos no cambian. Una serie inactiva deja de ofrecerse (y se
@@ -999,11 +1002,12 @@ Actor: empleado (sus facturas), responsable y administrador (las de todos)
 Pantalla: Ficha de factura
 Pasos:
 1. En **Facturas**, abre la factura. La que acabas de emitir a mano en su hoja se abre sola al emitirla.
-2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que tenga, el
-   vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en el orden de su
-   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA; la de un producto al
-   peso, con la cantidad en su unidad y el precio de esa unidad: «0,25 kg» a «29,08 € / kg»), el desglose y los
-   totales (y, si lleva retención, lo retenido y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
+2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que
+   tenga, el vencimiento, la forma de pago y el IBAN, a quién se factura (si es de fuera de España, con el nombre de
+   su país, no su código) y a la atención de quién, las filas en el orden de su hoja (con su precio sin IVA y antes de
+   descuentos y, si alguna lo tiene, el descuento sin IVA; la de un producto al peso, con la cantidad en su unidad y
+   el precio de esa unidad: «0,25 kg» a «29,08 € / kg»), el desglose y los totales (y, si lleva retención, lo retenido
+   y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
 3. Con **VeriFactu**, lee encima el «Justificante VeriFactu»: el estado del registro en la AEAT, su «CSV» cuando la
    AEAT ya contestó y «Validar en la Agencia Tributaria ↗», que abre la página de la AEAT de ese registro (en la app
    instalada, en el navegador del dispositivo).
@@ -1127,7 +1131,8 @@ Entra: lo que escribe la persona.
 Sale: el emisor, que se copia en cada documento que se emita desde ahora (los ya emitidos no cambian);
 avisa `invoice.issuer.updated`. Con «Inscrito en el ROI» encendido, la factura en pantalla, su A4 (PDF), el tique
 y la cuenta imprimen el NIF con el prefijo del país del emisor («NIF: ESB12345674»), también en las ventas
-nacionales; apagado, el NIF tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriFactu y
+nacionales, y la hoja de un presupuesto y la de una factura nueva lo enseñan igual en el emisor; apagado, el NIF
+tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriFactu y
 el QR siguen siempre con el NIF sin prefijo.
 Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» bajo su campo; un NIF español que no
 es válido, «Ese NIF no es válido.». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
@@ -1230,15 +1235,15 @@ Pasos:
 2. Se descarga un fichero que se llama como la factura, por ejemplo «FACT-2026-000003.pdf»; si el número lleva una barra
    u otro signo que un fichero no admite, en su lugar va un guion. En la app instalada queda en Descargas y un aviso
    dice dónde.
-3. Es el A4 que enseña la ficha y que saca «Imprimir / PDF», con su logo y su color, y dice lo mismo: emisor, fecha y, los
-   que tenga,
-   «Vencimiento», «Forma de pago» e «IBAN», «Facturar a» con «A la atención de», las filas en el orden de su hoja (las
-   partidas con sus descuentos, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o
-   después de los totales, el desglose por tipo con su recargo, los totales, la retención y «Total a pagar» si la lleva,
-   lo que rectifica y las notas. Con VeriFactu, arriba va el QR del registro, con «QR tributario:» y «VERI*FACTU», que
-   se puede escanear. El texto se puede seleccionar y buscar. Una factura larga sigue en más páginas, con la cabecera de
-   las líneas en cada una y los totales al final; una fila nunca se parte entre dos páginas y el subtotal de una sección
-   va con su última partida, nunca solo al principio de una página.
+3. Es el A4 que enseña la ficha y que saca «Imprimir / PDF», con su logo y su color, y dice lo mismo: emisor, fecha y,
+   los que tenga, «Vencimiento», «Forma de pago» e «IBAN», «Facturar a» con «A la atención de» y, si el cliente es de
+   fuera de España, el nombre de su país en el idioma del documento, las filas en el orden de su hoja (las partidas
+   con sus descuentos, las secciones con su subtotal y las notas), los bloques libres antes de la tabla o después de
+   los totales, el desglose por tipo con su recargo, los totales, la retención y «Total a pagar» si la lleva, lo que
+   rectifica y las notas. Con VeriFactu, arriba va el QR del registro, con «QR tributario:» y «VERI*FACTU», que se
+   puede escanear. El texto se puede seleccionar y buscar. Una factura larga sigue en más páginas, con la cabecera de
+   las líneas en cada una y los totales al final; una fila nunca se parte entre dos páginas y el subtotal de una
+   sección va con su última partida, nunca solo al principio de una página.
 4. Sale en el idioma de quien la descarga, como su A4 en la ficha; la que emitió la cuenta de ERPlora, en el de su
    pagador. Un documento de una venta sale como «Copia», igual que en la ficha y al imprimirla.
 5. Lo mismo se puede pedir al asistente («descárgame el PDF de la FACT-2026-000003»): el fichero queda bajo su
@@ -1323,13 +1328,14 @@ Pasos:
    dato; lo que no se dice se queda como estaba.
 Entra: lo que escribe la persona.
 Sale: los datos de cobro del negocio, que copia cada factura hecha a mano desde ahora; avisa `invoice.issuer.updated`, y
-la pantalla se pone al día sola, también en los demás dispositivos. Las facturas de una venta del TPV, que ya están
-pagadas, los tiques del cobro y las facturas que emite erplora.com no los llevan. No se declaran en VeriFactu.
+la pantalla se pone al día sola, también en los demás dispositivos. La factura completa que sustituye a un tique lleva los
+del tique (INVOICE-F05). Las facturas de una venta del TPV, que ya están pagadas, los tiques del cobro y las facturas que
+emite erplora.com no los llevan. No se declaran en VeriFactu.
 Si falla: un IBAN que no es válido (un país que no existe, una longitud que no es la de su país o los dígitos de control
 que no cuadran) sale bajo su campo, «Ese IBAN no es válido.», y no se guarda nada; el motivo se quita en cuanto se cambia
 ese campo. Quien no puede configurar el emisor no ve la pestaña, y por la API o el asistente se le dice que no tiene
 permiso.
-Implicados: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
+Implicados: INVOICE-F03, INVOICE-F05, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Hacer un presupuesto
 Estado: hecho
@@ -1356,8 +1362,8 @@ completar.» y cada falta sale en su sitio: sin nombre ni ficha, «Escribe el no
 «Cliente»; una partida a medias (sin descripción, con cantidad 0, sin precio o sin tipo), «Escribe su descripción, su
 cantidad, su precio y su tipo.» bajo ella; sin ninguna partida, «Añade al menos una partida.». Una partida en blanco, sin
 descripción ni precio, como la que trae la hoja nueva, no cuenta: «Guardar» la quita de la hoja y guarda lo demás. Un
-precio que no es un
-importe dice cuál («Línea 2: el precio no es un importe…»). Una validez anterior a la fecha, «La validez no puede ser
+precio que no se puede leer dice cuál y por qué, con las palabras del campo de importe («Línea 2, precio: Esto no es un
+importe…» o, con «1.250» en euros, «Línea 2, precio: Este importe se puede leer de dos maneras…»). Una validez anterior a la fecha, «La validez no puede ser
 anterior a la fecha del presupuesto.»; una ficha que no se encuentra, o un nombre que encaja con varias, lo dice Clientes
 con su aviso. No se guarda nada ni se gasta número.
 Implicados: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
@@ -1439,6 +1445,9 @@ Pasos:
    formato se elige como el de una serie, de la lista que dice el número que saldría con el prefijo, o se escribe en
    «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo. La tarjeta del asistente dice el formato
    por el primer número que da, con el prefijo nuevo o el que ya tienen: «OF-2026-0001».
+3. En la ventana, «Siguiente número» dice el número que llevará el próximo presupuesto con el prefijo y el formato
+   escritos, calculado por el servidor sin gastarlo, antes de guardar; con un prefijo vacío o un formato que se
+   rechazaría, dice «—».
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
@@ -1929,7 +1938,7 @@ la factura con su producto (`product_id`) o su servicio (`service_id`) y su cate
 factura que sale de una venta lleva también el servicio de cada línea, como ya lleva su producto. No descuenta
 existencias, no aplica los precios de Tarifas y no cambia el producto ni el servicio.
 Si falla: sin Inventario ni Servicios encendidas, o sin permiso para ver sus productos ni sus servicios, el botón no sale y
-la hoja queda como ahora. Si nada coincide, «No hay productos ni servicios con ese nombre.». Si el catálogo no contesta,
+la hoja queda como ahora. Si nada coincide, «Sin coincidencias». Si el catálogo no contesta,
 el buscador dice «No se han podido cargar las opciones», con «Reintentar», y la partida se sigue escribiendo a mano. Un producto o un
 servicio sin categoría fiscal no sale: se completa en su ficha. Si después se borra o se archiva el producto o el
 servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.

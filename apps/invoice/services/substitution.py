@@ -90,6 +90,8 @@ def substitute(ctx: OperationContext, data: SubstituteIn) -> dict:
         issuer=_issuer_of(ticket),
         operation_date=ticket.operation_date,
         due_date=ticket.due_date,
+        payment_method=ticket.payment_method,
+        payment_iban=ticket.payment_iban,
         source_type=Invoice.Source.SUBSTITUTION,
         source_sale_id=ticket.source_sale_id,
         substitutes=ticket,

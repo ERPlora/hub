@@ -228,6 +228,27 @@ def test_a_person_who_joins_with_an_account_without_a_name_is_not_named_by_their
         assert Profile.objects.get(username="saas:77").first_name == "nora.ruiz+bar"
 
 
+def test_a_person_whose_account_has_a_first_and_a_last_name_finds_each_in_its_own_field(client, fake_saas, hub_a):
+    fake_saas(
+        body={
+            "user_id": "78",
+            "email": "olga@example.com",
+            "name": "Olga Propietaria",
+            "first_name": "Olga",
+            "last_name": "Propietaria",
+            "locale": "es",
+            "role": "hub_owner",
+        }
+    )
+    callback(client, {"code": "c1", "next": "/"})
+    answer = get(client)
+    assert (answer["first_name"], answer["last_name"]) == ("Olga", "Propietaria")
+    post(client, "/me/preferences", {"language": "en", "theme_mode": "", "palette": ""})
+    with use_hub(hub_a):
+        profile = Profile.objects.get(username="saas:78")
+        assert (profile.first_name, profile.last_name) == ("Olga", "Propietaria")
+
+
 class TestTheRoleIsTheOneThatRulesHere:
     """The role under the name and in «Role in this business» is the one that rules what the person may do here, named
     as Employees › Personal and the session name it: the business's own by the name it gave it, else the invitation's

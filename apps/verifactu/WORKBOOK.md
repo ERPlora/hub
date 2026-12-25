@@ -278,8 +278,10 @@ Menú **VeriFactu → Ajustes**. Título «Ajustes de VeriFactu». Tres bloques:
   explicación y su confirmación; en producción, «Las ventas y facturas nuevas se rechazan hasta que se resuelva:» y
   el motivo, si no hay ruta a la AEAT, y «Los registros están esperando:» y por qué, si esperan.
 - **«Prueba en vivo»**: «Probar la conexión» y «Crear factura de prueba»; debajo, el resultado de la última
-  prueba («Probado el», «Se remite», «Entorno», «Pasarela de ERPlora», «Emisor», «Vía lista» y «Este negocio puede
-  enviar.» o «Todavía no puede enviar:» con los motivos), o «Aún no has ejecutado ninguna prueba.».
+  prueba («Probado el», «Se remite», «Entorno», «Pasarela de ERPlora», «Emisor», «Vía» y «Este negocio puede
+  enviar.» o «Todavía no puede enviar:» con los motivos), o «Aún no has ejecutado ninguna prueba.». La pasarela sale
+  «lista», «no lista», «sin comprobar» (no se le pregunta si el certificado propio no se puede leer) o «no configurada
+  en este servidor»; el emisor, «listo» o «no listo», y la vía, «lista» o «no lista».
 - **«Declaración responsable»**: «Leer la declaración firmada», «Versión de la declaración» y los «Datos
   identificativos de este sistema» (Productor, NIF del productor, Nombre del sistema, Código del sistema,
   Versión instalada, Número de instalación, Solo VERI\*FACTU, Puede dar servicio a varios obligados, Da
@@ -987,7 +989,8 @@ Pasos:
 1. **Registros** y **Contingencia** dicen qué falta por llegar; **Eventos**, qué pasó. Las tres se ponen al día
    solas.
 2. En el **Inicio**, el panel «Pendientes VeriFactu» (encendido de serie) cuenta lo que aún no está en la AEAT
-   (pendiente, enviado sin respuesta o rechazado); desde «Personalizar panel» se añaden «Cola de contingencia» (lo
+   (pendiente, enviado sin respuesta o rechazado); un rechazado ya subsanado no cuenta, porque cuenta su subsanación:
+   una factura subsanada varias veces suma una sola. Desde «Personalizar panel» se añaden «Cola de contingencia» (lo
    que espera en la cola, con «En cola de contingencia» bajo la cifra, en naranja si espera y en rojo si ya ha
    fallado algún intento), «Registros por estado» y «Eventos AEAT recientes» (los ocho últimos, con su hora, su tipo
    y su frase). Todos se ponen al día solos y los ve quien puede consultar los registros.

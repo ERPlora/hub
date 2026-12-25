@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { say } from '../__tests__/sheet';
-import { defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientComplete, recipientFrom, recipientPayload, recipientProblems } from './recipient';
+import { countryLine, defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientComplete, recipientFrom, recipientPayload, recipientProblems } from './recipient';
 
 const CARD: CustomerSnapshot = {
   customer_id: 'c1',
@@ -78,5 +78,18 @@ describe('recipientProblems', () => {
   it('says nothing of a whole recipient, and only what is missing of the rest', () => {
     expect(recipientProblems(recipientFrom(CARD), say)).toEqual({});
     expect(recipientProblems({ ...recipientFrom(CARD), address: ' ' }, say)).toEqual({ customer_address: 'invoice.sheet.problems.address' });
+  });
+});
+
+describe('countryLine', () => {
+  it('names the country in the language of the page, and says nothing at home', () => {
+    expect(countryLine('Königstraße 5, 70173 Stuttgart', 'DE', 'es')).toBe('Alemania');
+    expect(countryLine('Königstraße 5, 70173 Stuttgart', 'DE', 'en')).toBe('Germany');
+    expect(countryLine('Calle Mayor 1', '', 'es')).toBe('');
+  });
+
+  it('does not repeat the country an address already ends in, as a customer’s card fills it in', () => {
+    expect(countryLine('Königstraße 5, 70173 Stuttgart, Alemania', 'DE', 'es')).toBe('');
+    expect(countryLine('Rue 1, L-1000 Luxembourg', 'LU', 'en')).toBe('Luxembourg');
   });
 });

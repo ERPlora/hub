@@ -583,7 +583,7 @@ On the Employees screens and the API documentation:
 | BASE-F142 | Choose where a file comes from on Android | done |
 
 ### BASE-F01 See what the business still has to set up
-<!-- from WORKBOOK.md sha256:d16981332772 -->
+<!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, The "You cannot issue invoices yet" notice
@@ -594,9 +594,9 @@ Steps:
      "Important" ones, each group in the order the apps set, also on a narrow screen, where only two rows fit. The
      "Recommended" ones show folded only if nothing else is left. "View all" shows every step, the done ones
      too, in the order the apps set.
-  3. The platform's are "Your apps" (turn on at least one business app; Taxes, which every business is born
-     with, does not count, since with it alone there is nothing to sell or invoice) and "Your team" (add the
-     people who work with you); the rest come from each app that is on.
+  3. The platform's are "Your apps" (turn on at least one business app: "Set up" takes you to **Apps**, to "Add
+     apps"; Taxes, which every business is born with, does not count, since with it alone there is nothing to sell or
+     invoice) and "Your team" (add the people who work with you); the rest come from each app that is on.
   4. Besides, for each app mandatory in the business's country that is off, an "Important" step of the
      platform: "Turn on VeriFactu" with "It is mandatory for businesses in Spain." (VeriFactu, in Spain) or
      "Turn on Taxes" with the business's country (Taxes, in every one). Only whoever runs the business sees it,
@@ -688,7 +688,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:5e5d08dc338b -->
+<!-- from WORKBOOK.md sha256:76ae98b5a0a3 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -706,7 +706,7 @@ Steps:
      "Activating…" and opens nothing.
   4. On a narrow screen (a phone, or a tablet with the assistant's panel open), with six apps or more, the first four
      show and "View all apps", which shows the rest.
-     "Add apps", the last one, leads to Apps.
+     "Add apps", the last one, leads to Apps, to "Add apps", where the apps that are off are, to turn them on.
   5. To leave an app, the bar's back arrow: it is on every screen but the Home, also on the main screen of each app,
      always at the left end of the bar and only as its icon (its name, "Back", on hover and for the screen reader); on
      a tablet and a phone the menu's hamburger sits beside it. It goes back to the screen the person came down from;
@@ -1884,7 +1884,7 @@ with more than 30 reports a minute from the same person, the hub does not note i
 Involved: none
 
 ### BASE-F48 Open Settings and move through its tabs
-<!-- from WORKBOOK.md sha256:9c94834ba542 -->
+<!-- from WORKBOOK.md sha256:9bfbea0bd0b6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Settings · General, Settings · Business, Settings · Printing, Settings · Data and backups
@@ -1901,7 +1901,7 @@ Steps:
      the first.
   4. In "Printing", "Printers and ticket" ("Add your printer and set up the printed and digital ticket") opens
      the Printing app; when it is not there, it says "Install the Printing app to add your printer and set up the
-     ticket" and takes you to "Apps".
+     ticket" and takes you to Apps, to "Add apps".
 In: the business's apps.
 Out: nothing saved.
 If it fails: it does not fail: it is navigation. Each tab says in itself when it could not load its own.
@@ -2268,7 +2268,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:dd53d345c685 -->
+<!-- from WORKBOOK.md sha256:c58f1621101f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2281,8 +2281,9 @@ Steps:
      or theirs is renamed, while the screen is open, the screen says so at once, without reloading.
   2. In "Account details" they change "First name", "Last name" or "Email" ("Only to contact you: it is not the
      email you sign in with.") and tap "Save my details": "Profile saved", and the side menu already says the new name, without reloading.
-     If their erplora.com account has no name, "First name" brings what goes before the @ of their email, never the
-     whole address.
+     Until they change them here, "First name" and "Last name" bring those of their erplora.com account, each in its
+     own field. If their erplora.com account has no name, "First name" brings what goes before the @ of their email,
+     never the whole address.
   3. "Choose image" uploads a JPG, PNG or WebP photo of up to 2 MB ("Photo updated"); "Remove" deletes it
      ("Photo removed").
   4. In "Preferences", "Language" ("Use the business’s language", "Español", "English") and "Appearance" ("Theme
