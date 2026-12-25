@@ -1,7 +1,7 @@
 """The tax categories: their list with today's rate (TAX-F01), one category by its key, name or alias with how a
 person names it, and the categories a write of another app holds while it names them."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 from django.db.models import Case, Q
 from django.utils import translation
@@ -20,6 +20,10 @@ from base.ordering import list_order
 from base.text_search import contains_text, shown_text
 
 CATEGORY_NOT_FOUND = _("This tax category does not exist.")
+NO_RULE_YET = _(
+    "“%(name)s” cannot be added yet: no tax rule applies to its tax category “%(category)s” here. "
+    "Create its rule in Taxes › Rules."
+)
 STATUS_FILTERS = {"active": {"is_active": True}, "inactive": {"is_active": False}, "all": {}}
 
 
@@ -175,6 +179,13 @@ def tax_category_name(key: str) -> str:
     admin after the line was added). Read only when a line is refused for want of a rule."""
     category = TaxCategory.objects.filter(key=key).first()
     return category.display_name if category else key
+
+
+def no_tax_rule(name: str, category_key: str, named: Callable[[str], str] = tax_category_name) -> str:
+    """Why the product or service called ``name`` cannot go into a document of the business yet, in the active
+    language: no tax rule applies to its category. ``named`` gives the category's name, for a caller that says it of
+    many and keeps the ones it has read."""
+    return str(NO_RULE_YET) % {"name": name, "category": named(category_key)}
 
 
 def held_categories(keys: Iterable[str]) -> dict[str, TaxCategory]:

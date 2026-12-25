@@ -125,6 +125,7 @@ del teléfono la cierra y deja la lista como estaba.
 | Sin resultados | «Ningún cliente coincide con «…»»; «Nada coincide con «…»» con «Borrar la búsqueda»; «Ningún pedido coincide». |
 | Vacío | «Todavía no hay pedidos» en la lista; «Sin líneas todavía» en el pedido. |
 | Sin stock | «Sin stock» en la fila; se puede pedir igual. |
+| Sin regla de impuestos | «Falta su regla de impuestos» en lugar del precio; no se puede pedir hasta crearla. |
 | Facturas vencidas | Un aviso rojo en la cabecera del pedido: «2 facturas vencidas · 290,63 €». |
 | Falta pesar | «Falta pesar N líneas» y cada campo sin kilos dice «Escribe los kilos»: la factura espera. |
 | Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
@@ -186,7 +187,11 @@ de cada uno para ese cliente, de Tarifas (la tarifa de su grupo o, sin ella, el 
 de cada producto, de Impuestos.
 Sale: las líneas en pantalla, sin guardar todavía. Un producto sin stock se puede pedir, con su aviso.
 Si falla: «No se pudieron cargar los productos» con «Reintentar». Un producto sin categoría fiscal, o con una que se
-desactivó en Impuestos, no sale: no se podría facturar. Si no se cargan los precios del cliente nuevo, el pedido dice «No se pudieron cargar los precios de
+desactivó en Impuestos, no sale: no se podría facturar. Uno a cuya categoría no se le aplica todavía ninguna
+regla de Impuestos (en Canarias, Ceuta o Melilla, mientras no se crean las suyas) sale igual, en **Habitual** y en **Catálogo**, con «Falta su
+regla de impuestos» en lugar del precio. Al pedirlo no entra en el pedido y su fila dice por qué: «“Cerveza rubia” no se
+puede añadir todavía: ninguna regla fiscal se aplica aquí a su categoría fiscal “Producto — general”. Crea su regla en Impuestos › Reglas.»; el
+aviso se va al pedir otro producto. Si no se cargan los precios del cliente nuevo, el pedido dice «No se pudieron cargar los precios de
 este cliente» con «Reintentar», y hasta tenerlos no se guarda ni se entrega.
 Implicados: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
@@ -201,7 +206,7 @@ Pasos:
 3. Cambia lo que haga falta y sigue.
 Entra: el último pedido del cliente que no está cancelado.
 Sale: las líneas en pantalla.
-Si falla: un producto que ya no se vende no entra en el pedido.
+Si falla: un producto que ya no se vende, o al que le falta su regla de impuestos, no entra en el pedido.
 Implicados: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Revisar el pedido: descuento, entrega y nota
@@ -451,7 +456,7 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
 
 - **Patrón**: el de Pedidos online. La app guarda su pedido (`SalesOrder`) y sus líneas (`SalesOrderLine`) y llama a
   las demás por sus operaciones con `base.operations.call`, sin importar sus modelos. `requires = ["customer",
-  "inventory", "pricing", "invoice"]`; Impuestos llega con ellas y se llama por su nombre. Ventas no se requiere: si
+  "inventory", "pricing", "invoice", "tax"]`; de Impuestos toma además la frase que dice que falta una regla. Ventas no se requiere: si
   está, se lee su ajuste de IVA con `answer_if_on` como la plataforma.
 - **Precio**: el de `pricing.price.resolve` con el cliente y `tax_included=false`, para una caja (o un kilo en uno al
   peso, convertido a la unidad del producto), tomado de su `line_amount`. Si ese precio lleva el IVA (su tarifa lo dice
@@ -473,7 +478,8 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   la copia sigue a la ficha.
 - **Errores**: 422 `invalid_payload` por campo; 404 `not_found` («Este pedido ya no existe»); 409
   `sales_order.order_not_pending` («Este pedido ya no está pendiente de entrega»); 409 `sales_order.unweighed` («Falta
-  pesar N líneas», con el campo de cada línea); 409 `sales_order.product_gone` (un producto que ya no se vende); lo que
+  pesar N líneas», con el campo de cada línea); 409 `sales_order.product_gone` (un producto que ya no se vende); 409
+  `sales_order.no_tax_rule` (un producto a cuya categoría fiscal no se le aplica ninguna regla: dice cuál y dónde se crea); lo que
   rechace Facturación llega tal cual; 403 `permission_denied`; 404 `app_inactive`.
 - **Pruebas por flujo**: `tests/e2e/sales-order-*.spec.ts` recorre F01 a F12 en 390, 834 y 1440 (capturas
   `SALES-ORDER-<flujo>-<ancho>`).

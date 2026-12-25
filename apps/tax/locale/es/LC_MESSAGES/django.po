@@ -324,3 +324,11 @@ msgstr "Ver las categorías fiscales, las reglas y el territorio fiscal"
 
 msgid "Create tax categories and rules, and change the tax territory"
 msgstr "Crear categorías fiscales y reglas, y cambiar el territorio fiscal"
+
+#, python-format
+msgid ""
+"“%(name)s” cannot be added yet: no tax rule applies to its tax category "
+"“%(category)s” here. Create its rule in Taxes › Rules."
+msgstr ""
+"«%(name)s» no se puede añadir todavía: ninguna regla fiscal se aplica aquí a "
+"su categoría fiscal «%(category)s». Crea su regla en Impuestos › Reglas."

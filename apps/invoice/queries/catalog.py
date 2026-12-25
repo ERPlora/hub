@@ -12,13 +12,12 @@ from functools import cache
 from heapq import merge
 from itertools import islice
 
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.schemas.catalog import CatalogItemListIn, CatalogItemsOut
 from apps.tax.queries.calculation import split_amount
-from apps.tax.queries.categories import tax_category_name
+from apps.tax.queries.categories import no_tax_rule, tax_category_name
 from apps.tax.queries.resolution import resolve_tax
 from base.business import quantity_text
 from base.operations import answer_if_on, prices_carry_tax
@@ -31,10 +30,6 @@ CATALOGS = (
     ("service", "service.service.list", {"status": "active"}),
 )
 ONE_UNIT = (Decimal(1), "ud")
-NO_RULE_YET = _(
-    "“%(name)s” cannot be added yet: no tax rule applies to its tax category “%(category)s” here. "
-    "Create its rule in Taxes › Rules."
-)
 
 
 @operation(
@@ -104,7 +99,7 @@ def _item(source: str, row, priced, named, language: str) -> dict:
         "unit_price": unit_price,
         "tax_rate": tax_rate,
         "tax_category_key": row.tax_category_key,
-        "no_tax_rule": "" if figures else str(NO_RULE_YET) % {"name": row.name, "category": named(row.tax_category_key)},
+        "no_tax_rule": "" if figures else no_tax_rule(row.name, row.tax_category_key, named),
     }
 
 

@@ -1,28 +1,32 @@
 """What a customer pays for each product, without VAT: the price Price lists resolves for them (their group's price
 list, else the catalog's), with the VAT Taxes says for the product's category taken out when that price carries it.
 A product sold by weight (a unit of weight and a price by weight, INVENTORY-F26) is priced per kilo; any other, per box,
-which is one of its unit. Both apps are asked by their operations, with the permissions of whoever asks."""
+which is one of its unit. Both apps are asked by their operations, with the permissions of whoever asks. One whose tax category has no rule yet has no price: how much
+VAT to take out, or to add, is not known, and it says which rule is missing."""
 
 from dataclasses import dataclass
 from decimal import Decimal
 from uuid import UUID
 
 from live.context import OperationContext
-from live.errors import OperationError
+from live.errors import Conflict, OperationError
 
 from apps.sales_order.totals import KILO_IN
+from apps.tax.queries.categories import no_tax_rule
 from base.operations import call, prices_carry_tax
 
 
 @dataclass(frozen=True)
 class Priced:
     product_id: UUID
-    #: Without VAT, in cents: per box, or per kilo of a product sold by weight.
-    price: int
-    tax_rate: Decimal
+    #: Without VAT, in cents: per box, or per kilo of a product sold by weight; none without a tax rule.
+    price: int | None
+    tax_rate: Decimal | None
     tax_category_key: str
     #: The price list the price comes from; none, the catalog's.
     price_list: str | None
+    #: Why it cannot be ordered yet: its tax category has no rule. Empty when it can.
+    no_tax_rule: str = ""
 
 
 def weighed(product) -> bool:
@@ -39,8 +43,7 @@ class Pricer:
         self._carries: bool | None = None
 
     def priced(self, products) -> list[Priced]:
-        """Each product of ``products`` with its price, in their order; one that cannot be priced or taxed is left out,
-        as it could not be invoiced either."""
+        """Each product of ``products`` with its price, in their order; one that is not sold is left out."""
         return [found for product in products if (found := self.price(product)) is not None]
 
     def price(self, product) -> Priced | None:
@@ -60,20 +63,27 @@ class Pricer:
                 },
             )
             carries = resolved.tax_included if resolved.tax_included is not None else self.business_carries()
-            figures = call(
-                self.ctx,
-                "tax.rate.calculate",
-                {"amount": resolved.line_amount, "tax_category_key": product.tax_category_key, "tax_included": carries},
-            )
+            figures = self._taxed(product.tax_category_key, resolved.line_amount, carries)
         except OperationError:
             return None
         return Priced(
             product_id=product.id,
-            price=figures.base,
-            tax_rate=figures.tax_rate_pct,
+            price=figures.base if figures else None,
+            tax_rate=figures.tax_rate_pct if figures else None,
             tax_category_key=product.tax_category_key,
             price_list=resolved.price_list_name,
+            no_tax_rule="" if figures else no_tax_rule(product.name, product.tax_category_key),
         )
+
+    def _taxed(self, category_key: str, amount: int, carries: bool):
+        """Taxes' split of ``amount``, or ``None`` when no rule applies to the category."""
+        asked = {"amount": amount, "tax_category_key": category_key, "tax_included": carries}
+        try:
+            return call(self.ctx, "tax.rate.calculate", asked)
+        except Conflict as refusal:
+            if refusal.code != "tax.no_rate":
+                raise
+            return None
 
     def business_carries(self) -> bool:
         if self._carries is None:

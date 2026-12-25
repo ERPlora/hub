@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 
-import { COLA, customerRow, LOIN, orderOut, productRow, lineOut } from '../__tests__/mount-sales-order';
+import { CANDLE, COLA, customerRow, LOIN, orderOut, productRow, lineOut } from '../__tests__/mount-sales-order';
 import { nextWeekday, useOrderDraft } from './useOrderDraft';
 
 const BEER = productRow();
@@ -80,6 +80,21 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
       { product_id: 'p1', boxes: 10, discount: '0' },
       { product_id: 'p5', boxes: 4, discount: '0' },
     ]);
+  });
+
+  it('leaves out of the order a product without its tax rule, which has no price, also when an order is repeated', () => {
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(CANDLE, 2);
+    draft.repeat([{ product_id: 'p20', boxes: 3 }, { product_id: 'p1', boxes: 10 }], [CANDLE, BEER]);
+    expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 10, discount: '0' }]);
+  });
+
+  it('keeps the price a line had when its product lost its tax rule', () => {
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(BEER, 10);
+    draft.reprice([productRow({ price: null, tax_rate: null, no_tax_rule: 'No rule.' })]);
+    expect(draft.items.value.map((item) => [item.price, item.taxRate])).toEqual([[1596, '21.00']]);
+    expect(draft.figures.value.base).toBe(15960);
   });
 
   it('prices its lines again from the rows of another customer, keeping their boxes and discounts', () => {

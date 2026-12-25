@@ -25,7 +25,7 @@ class SalesOrderConfig(LiveAppConfig):
         "invoiced by the real kilos."
     )
     verticals = ["distribution"]
-    requires = ["customer", "inventory", "pricing", "invoice"]
+    requires = ["customer", "inventory", "pricing", "invoice", "tax"]
     default_auto_field = "django.db.models.BigAutoField"
     permissions = {
         "sales_order.view": _("See the sales orders"),
