@@ -11,6 +11,7 @@ from live.errors import Conflict
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, answering, conv, ctx_for, ready, receive, run, send
 from base.models.profile import Profile
 from base.tenancy.context import current_alias
+from base.tests.staff_named import named_only_in_staff, one_read_of_staff, staff_reads
 
 pytestmark = HUB_DB
 
@@ -116,3 +117,57 @@ def test_the_senders_and_agents_of_a_page_are_named_by_its_own_queries_however_m
         assert run("whatsapp_inbox.message.list", {"id": str(c.id)}).total == 4
     with django_assert_num_queries(len(conversations), connection=business):
         assert [row.assigned_to_id is not None for row in run("whatsapp_inbox.conversation.list", {}).rows] == [True] * 2
+
+
+@pytest.fixture
+def irene(make_user):
+    """The owner, whose only name is her Staff record."""
+    return named_only_in_staff(make_user("saas:7", role="hub_owner"))
+
+
+def test_an_agent_named_only_in_staff_is_listed_searched_and_assigned_by_that_name(irene, make_user):
+    receive("wamid.1")
+    make_user("saas:1", first_name="Zoe", role="hub_manager")
+    owner = ctx_for("hub_owner", actor=irene)
+
+    assert [agent.name for agent in run("whatsapp_inbox.agent.list", {}).rows] == ["Irene Propietaria", "Zoe"]
+    assert [agent.id for agent in run("whatsapp_inbox.agent.list", {"search": "propiet"}).rows] == [irene.person.id]
+    for said in ("Irene Propietaria", "irene"):
+        out = run("whatsapp_inbox.conversation.assign", {"conversation": "Ana", "assignee": said}, owner)
+        assert (out.assigned_to_id, out.assigned_to_name) == (irene.person.id, "Irene Propietaria")
+    said = run("whatsapp_inbox.conversation.assignee", {"assignee": "Irene Propietaria"}, owner)
+    assert said.name == "Irene Propietaria"
+    assert [row.assigned_to_name for row in run("whatsapp_inbox.conversation.list", {}).rows] == ["Irene Propietaria"]
+    taker = ctx_for("hub_employee", actor=make_user("saas:3", first_name="Luis"))
+    with pytest.raises(Conflict) as taken:
+        run("whatsapp_inbox.conversation.assign", {"conversation": "Ana", "assignee": "me"}, taker)
+    assert "Irene Propietaria" in str(taken.value)
+
+
+@respx.mock
+def test_a_message_and_a_note_of_someone_named_only_in_staff_say_that_name(irene):
+    c = ready()
+    answering()
+    owner = ctx_for("hub_owner", actor=irene)
+
+    sent = send({"id": str(c.id), "text": "Sí, mañana a las 10"}, owner)
+    note = run("whatsapp_inbox.note.add", {"id": str(c.id), "text": "Call her back"}, owner)
+
+    listed = run("whatsapp_inbox.message.list", {"id": str(c.id)}).rows
+    assert [sent.sent_by_name, note.author_name] == ["Irene Propietaria"] * 2
+    assert [row.sent_by_name for row in listed if row.direction == "outbound"] == ["Irene Propietaria"]
+
+
+@respx.mock
+def test_a_page_reads_staff_once_however_many_people_it_names(irene, make_user):
+    business = connections[current_alias()]
+    c = ready()
+    answering()
+    people = [irene, *(named_only_in_staff(make_user(f"p{n}"), f"Person {n}", "QA") for n in range(3))]
+    for person in people:
+        send({"id": str(c.id), "text": "Hola"}, ctx_for("hub_employee", actor=person))
+
+    for name, data in (("agent.list", {}), ("message.list", {"id": str(c.id)}), ("conversation.list", {})):
+        with CaptureQueriesContext(business) as queries:
+            run(f"whatsapp_inbox.{name}", data)
+        assert staff_reads(queries) == one_read_of_staff(), name

@@ -25,7 +25,7 @@ from apps.email_inbox.schemas.conversations import (
 )
 from base.business import business_zone
 from base.ordering import list_order
-from base.queries.people import hub_user_of, team_name_at, with_own_names
+from base.queries.people import hub_user_of, team_name_at, with_shown_names
 from base.text_search import contains_text
 
 NO_CONVERSATION_MATCHES = _("No conversation matches “%(reference)s”.")
@@ -150,7 +150,7 @@ def _marks_of_drafts(conversation_ids: list[UUID]) -> dict[UUID, dict]:
     scheduled in it (``failed`` when one of them could not leave)."""
     marks: dict[UUID, dict] = {}
     rows = Draft.objects.filter(conversation_id__in=conversation_ids, status__in=ACTIVE)
-    for row in with_own_names(rows.select_related("author"), "author"):
+    for row in with_shown_names(rows.select_related("author"), "author"):
         marks[row.conversation_id] = {"draft_author_id": row.author_id, "draft_author_name": team_name_at(row, "author")}
     later = Draft.objects.filter(conversation_id__in=conversation_ids, status__in=LATER)
     # «failed» sorts before «scheduled»: one that could not leave is what the row says.
@@ -257,7 +257,7 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     if params.account_id:
         rows = rows.filter(account=access.account(ctx, params.account_id))
     rows = _filtered(ctx, rows, params).select_related("account", "customer", "assigned_to")
-    rows = with_own_names(rows, "assigned_to")
+    rows = with_shown_names(rows, "assigned_to")
     ordered = rows.order_by(*list_order("last_message_at", descending=params.order == "newest", nulls_last=True))
     found = page(ordered, params, lambda row: conversation_out(ctx, row))
     marks = _marks_of_drafts([row["id"] for row in found["rows"]])

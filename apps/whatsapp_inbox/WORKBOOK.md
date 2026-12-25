@@ -380,8 +380,8 @@ Pasos:
    cuando la conversación se contesta, se deja pendiente, se cierra o pasa a otra persona. En la app instalada llega la
    notificación del sistema «Conversación de WhatsApp asignada a ti», con el contacto y lo último que escribió el
    cliente; al tocarla se abre la conversación. **Asignármela** no avisa a nadie.
-Entra: a quién: a mí, a una persona del equipo o a nadie. Cada persona sale por su nombre de Mi perfil o, sin él, el
-de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero; por ese nombre
+Entra: a quién: a mí, a una persona del equipo o a nadie. Cada persona sale por su nombre de Mi perfil, si no el de su
+ficha de Personal, si no el de su cuenta o, sin ninguno, por lo que va antes de la @ de su correo, nunca el correo entero; por ese nombre
 se ordena, se busca y se le asigna, también desde el asistente.
 Sale: la conversación queda asignada, con quién la asignó y cuándo; aviso `whatsapp_inbox.conversation.assigned`; el
 recuento de la campana (`whatsapp_inbox.conversation.count_assigned`) y los avisos del dispositivo

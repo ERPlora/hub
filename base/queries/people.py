@@ -4,8 +4,9 @@ import sys
 import weakref
 from collections.abc import Iterable
 from typing import Any
+from uuid import UUID
 
-from django.db.models import CharField, OuterRef, QuerySet, Subquery, Value
+from django.db.models import Case, CharField, OuterRef, QuerySet, Subquery, Value, When
 from django.db.models.functions import Coalesce, Concat, NullIf, Trim
 from django.utils.translation import gettext, gettext_lazy, pgettext
 from live.context import OperationContext, Scope, system_context
@@ -249,15 +250,16 @@ def preferred_name(email: str, *names: str) -> str:
     return next((name for name in given if "@" not in name and name != stand_in), given[0] if given else "")
 
 
-def person_label(user, staff_name: str = "") -> str:
-    """How ``user`` is named in this hub: its «My profile» name, else the name of its Staff record (``staff_name``),
-    else its erplora.com account's (:func:`preferred_name`), else its username."""
-    return _first_name_of(user, staff_name, user.get_full_name()) or user.get_username()
+def person_label(user, scope: Scope | None) -> str:
+    """How ``user`` is named in the business of ``scope``: their «My profile» name, else the name of their Staff record,
+    else their erplora.com account's (:func:`preferred_name`), else their username. ``None`` where no business is at
+    work (the platform's own host), which has no Staff to ask."""
+    return _first_name_of(user, _record_of(scope, user), user.get_full_name()) or user.get_username()
 
 
 def face_name(user, staff_name: str = "") -> str:
-    """How ``user`` shows to a colleague, on the grid of a till and on what they do: their name as ``person_label``
-    finds it, else what goes before the «@» of their e-mail; never an address."""
+    """How ``user`` shows to a colleague, on the grid of a till and on what they do: their «My profile» name, else the
+    name of their Staff record (``staff_name``), else their account's, else what goes before the «@» of their e-mail; never an address."""
     found = _first_name_of(user, staff_name, user.get_full_name(), user.email)
     return without_address(found or user.get_username())
 
@@ -272,46 +274,63 @@ def _profile_name(username: str) -> str:
     return f"{profile.first_name} {profile.last_name}".strip() if profile is not None else ""
 
 
-def team_name(person: HubUser | None, own: str | None = None, staff_name: str = "") -> str:
+def team_name(person: HubUser | None) -> str:
     """How a person of this business's database (``base.HubUser``: the account of a staff record, who wrote a task,
     the agent of a conversation) shows to a colleague, as their face on the till does (``face_name``): their «My
-    profile» name (``own``, when the read brought it with :func:`own_name`), else the name of their Staff record
-    (``staff_name``), else their account's, else what goes before the «@» of their e-mail, else their username; empty
-    for nobody."""
+    profile» name, else the name of their Staff record, else their account's, else what goes before the «@» of their
+    e-mail, else their username; empty for nobody. A page of people is read with :func:`by_shown_name`, which brings
+    the first two in its own query; for a person read without them, they are looked up."""
+    return _team_name(person, person)
+
+
+def team_name_at(row: Any, field: str) -> str:
+    """:func:`team_name` of the person at ``row.<field>``, with the names its read brought (:func:`with_shown_names`)
+    or, a row read without them, looked up."""
+    return _team_name(getattr(row, field), row, f"{field}_")
+
+
+def _team_name(person: HubUser | None, read: Any, prefix: str = "") -> str:
+    """The name of ``person``, whose «My profile» and Staff names are the columns ``<prefix>own_name`` and
+    ``<prefix>staff_name`` of ``read`` when its query brought them."""
     if person is None:
         return ""
+    own = getattr(read, f"{prefix}own_name", None)
     if own is None:
         own = _profile_name(person.username)
+    staff_name = getattr(read, f"{prefix}staff_name", None)
+    if staff_name is None:
+        staff_name = _records(current_business_scope()).get(person.pk, "")
     return without_address(preferred_name(person.email, own, staff_name, person.name, person.email) or person.username)
 
 
-def team_names(scope: Scope, usernames: Iterable[str]) -> dict[str, str]:
+def team_names(usernames: Iterable[str]) -> dict[str, str]:
     """:func:`team_name` of each of ``usernames`` that is a person of this business, read now: a name kept when they
     did something goes stale once they name themselves in «My profile» or the business names them in Staff."""
-    usernames = set(usernames)
-    staff = staff_names(scope, usernames)
-    people = HubUser.objects.filter(username__in=usernames).annotate(own=own_name("username"))
-    return {person.username: team_name(person, person.own, staff.get(person.username, "")) for person in people}
+    people = by_shown_name(HubUser.objects.filter(username__in=set(usernames)))
+    return {person.username: team_name(person) for person in people}
 
 
-def own_name(username: str) -> Coalesce:
+def _own_name(username: str) -> Coalesce:
     """The «My profile» name of the person whose username is at ``username`` (``"author__username"``), as a column of
-    the read, empty without one: a page of people is named, and searched by the name it shows, in its own query."""
+    the read, empty without one."""
     profile = Profile.objects.filter(username=OuterRef(username))
     full = profile.annotate(full=Trim(Concat("first_name", Value(" "), "last_name"))).values("full")[:1]
     return Coalesce(Subquery(full, output_field=CharField()), Value(""))
 
 
-def with_own_names(rows: QuerySet, *fields: str) -> QuerySet:
-    """``rows`` with the «My profile» name of the person at each of ``fields`` (a key to ``base.HubUser``), for
-    :func:`team_name_at`."""
-    return rows.annotate(**{f"{field}_own_name": own_name(f"{field}__username") for field in fields})
+def _staff_name(person: str, records: dict[UUID, str]) -> Case:
+    """The name of the Staff record (``records``, by its person's id) of the person whose id is at ``person``, as a
+    column of the read, empty without one."""
+    named = (When(**{person: pk}, then=Value(name)) for pk, name in records.items())
+    return Case(*named, default=Value(""), output_field=CharField())
 
 
-def team_name_at(row: Any, field: str) -> str:
-    """:func:`team_name` of the person at ``row.<field>``, with the «My profile» name its read brought
-    (:func:`with_own_names`) or, a row read without it, looked up for them."""
-    return team_name(getattr(row, field), getattr(row, f"{field}_own_name", None))
+def with_shown_names(rows: QuerySet, *fields: str) -> QuerySet:
+    """``rows`` with what names the person at each of ``fields`` (a key to ``base.HubUser``), for :func:`team_name_at`:
+    their «My profile» and Staff names, with one read of Staff for the whole page."""
+    records = _records(current_business_scope())
+    own = {f"{field}_own_name": _own_name(f"{field}__username") for field in fields}
+    return rows.annotate(**own, **{f"{field}_staff_name": _staff_name(f"{field}_id", records) for field in fields})
 
 
 def team_roles(ctx: OperationContext) -> dict[str, str]:
@@ -325,18 +344,24 @@ def team(ctx: OperationContext, roles: dict[str, str] | None = None) -> QuerySet
     return HubUser.objects.filter(username__in=list(team_roles(ctx) if roles is None else roles), is_active=True)
 
 
-def by_shown_name(people: QuerySet[HubUser], staff_name: str = "") -> QuerySet[HubUser]:
-    """``people`` with their «My profile» name (``own_name``, for :func:`team_name`), sorted by it, else by the name of
-    their Staff record when the read brought it (the column ``staff_name``), else by their account's name, else by
-    their address: the order of the names a colleague reads."""
-    names = [NullIf(column, Value("")) for column in ("own_name", staff_name, "name", "email") if column]
-    return people.annotate(own_name=own_name("username")).order_by(Coalesce(*names, "username"), "id")
+#: What a search among people looks into by the name each shows (:func:`by_shown_name`), before their account's.
+SHOWN_NAMES = ("own_name", "staff_name")
+
+
+def by_shown_name(people: QuerySet[HubUser]) -> QuerySet[HubUser]:
+    """``people`` with what names each for :func:`team_name`, in the columns ``SHOWN_NAMES`` (their «My profile» name
+    and their Staff record's, with one read of Staff), sorted by the first they have, else by their account's name,
+    else by their address: the order of the names a colleague reads."""
+    names = [NullIf(column, Value("")) for column in (*SHOWN_NAMES, "name", "email")]
+    shown = people.annotate(
+        own_name=_own_name("username"), staff_name=_staff_name("pk", _records(current_business_scope()))
+    )
+    return shown.order_by(Coalesce(*names, "username"), "id")
 
 
 def face_in(scope: Scope, user: Any) -> str:
     """The name on the face of ``user`` on a grid of the till (:func:`faces_of`), for what is said once it is tapped."""
-    username = user.get_username()
-    return face_name(user, staff_names(scope, [username]).get(username, ""))
+    return face_name(user, _record_of(scope, user))
 
 
 def faces_of(scope: Scope, people: Iterable[tuple[Any, Any]]) -> list[dict[str, Any]]:
@@ -357,21 +382,27 @@ def faces_of(scope: Scope, people: Iterable[tuple[Any, Any]]) -> list[dict[str, 
 STAFF_DIRECTORY = "staff.member.list"
 
 
-def staff_names(scope: Scope, usernames: Iterable[str]) -> dict[str, str]:
-    """The name of the Staff record each of ``usernames`` is linked to, for those that have one: the name the business
+def _records(scope: Scope) -> dict[UUID, str]:
+    """The name of each Staff record linked to a person, by that person's id (``base.HubUser``): the name the business
     knows its team member by. Read from Staff's directory as the platform; none while Staff is off or absent."""
-    linked = dict(HubUser.objects.filter(username__in=set(usernames)).values_list("pk", "username"))
-    if not linked:
-        return {}
-    records = every_row(system_context(scope), STAFF_DIRECTORY, limit=sys.maxsize)
     try:
-        return {
-            linked[row.user_id]: row.full_name.strip()
-            for row in records
-            if row.user_id in linked and row.full_name.strip()
-        }
+        rows = list(every_row(system_context(scope), STAFF_DIRECTORY, limit=sys.maxsize))
     except AppInactive:
         return {}
+    return {row.user_id: row.full_name.strip() for row in rows if row.user_id and row.full_name.strip()}
+
+
+def staff_names(scope: Scope, usernames: Iterable[str]) -> dict[str, str]:
+    """The name of the Staff record each of ``usernames`` is linked to, for those that have one."""
+    linked = dict(HubUser.objects.filter(username__in=set(usernames)).values_list("pk", "username"))
+    records = _records(scope) if linked else {}
+    return {username: records[pk] for pk, username in linked.items() if pk in records}
+
+
+def _record_of(scope: Scope | None, user: Any) -> str:
+    """The name of ``user``'s Staff record in the business of ``scope``; empty without one."""
+    username = user.get_username()
+    return staff_names(scope, [username]).get(username, "") if scope is not None else ""
 
 
 def actor_name(who) -> str:

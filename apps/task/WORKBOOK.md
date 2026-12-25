@@ -230,8 +230,8 @@ Entra: búsqueda (nº, título, descripción, responsable, proyecto o etiqueta) 
 prioridad, abiertas o cerradas, vencidas, proyecto (id, código o nombre), responsable (id o nombre), sin responsable,
 tarea madre, solo las de primer nivel, etiqueta, y rangos de vencimiento, de completada y de creación. Hasta 100 por
 página.
-Sale: las tareas con su proyecto, su madre, su responsable, su creador (por su nombre de Mi perfil o, sin él, el
-de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero), cuántas
+Sale: las tareas con su proyecto, su madre, su responsable, su creador (por su nombre de Mi perfil, si no el de su
+ficha de Personal, si no el de su cuenta o, sin ninguno, por lo que va antes de la @ de su correo, nunca el correo entero), cuántas
 subtareas y comentarios tienen y si quien mira puede cambiarlas.
 Si falla: «No se han podido cargar las tareas.» con **Reintentar**; por la API, un filtro que no existe se rechaza.
 Implicados: Personal (el nombre del responsable)
