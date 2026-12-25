@@ -207,6 +207,11 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, narrow), 'a syllable wider than its box breaks at a letter after all').toEqual([
       { kind: 'split-word', box: 'div.name', text: 'Trans' },
     ]);
+    // Its soft hyphens take it past the 16 characters of a token that may break anywhere; its letters do not.
+    const marked = narrow.replace(soft('Trans·fe·ren·cia'), soft('Trans·fe·ren·cia·les'));
+    expect(await pageOf(page, marked), 'the soft hyphens of a word do not count in its length').toEqual([
+      { kind: 'split-word', box: 'div.name', text: 'Trans' },
+    ]);
   });
 
   // The till's tile of a service of variable pricing squeezed its duration beside «Variable · 60,00 €».
