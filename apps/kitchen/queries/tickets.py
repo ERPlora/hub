@@ -100,6 +100,9 @@ def _final_row(ticket: Ticket) -> dict:
         "items_count": ticket.items_alive,
         "total": ticket.total,
         "received_at": ticket.received_at,
+        "started_at": ticket.started_at,
+        "ready_at": ticket.ready_at,
+        "served_at": ticket.served_at,
         "order_id": ticket.order_id,
         "saved": True,
     }
@@ -124,7 +127,8 @@ def _final_row(ticket: Ticket) -> dict:
             ),
         },
         "description": "List the kitchen tickets, newest first, searching their number or label (Table 4) and "
-        "filtering by status, type or priority («which tickets were cancelled today»)."
+        "filtering by status, type or priority («which tickets were cancelled today»). Each one says when it was "
+        "received, started, ready and served: how long the kitchen takes to get a ticket out, by day, hour or type."
     },
 )
 def list_tickets(ctx: OperationContext, params: TicketListIn) -> dict:

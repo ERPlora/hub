@@ -150,7 +150,7 @@ your plan this month." with **See plans**, and what is already there can still b
 | REPORTS-F14 | Change the report's period | done | all |
 
 ### REPORTS-F01 Calculate a block
-<!-- from WORKBOOK.md sha256:fe7c23fff508 -->
+<!-- from WORKBOOK.md sha256:8b5cb7ce932c -->
 Status: done
 Vertical: all
 Actor: system
@@ -174,7 +174,8 @@ Out: the block's last result, or why it could not be calculated, in plain words;
 How it is calculated inside never reaches the screen. While it is calculated, no transaction of the business stays
 open.
 If it fails: a calculation that does not come out even adjusted, or that shows nothing, "This block could not be
-calculated."; after the
+calculated." with **Retry**, which asks for the block again from what was asked and with the same data, and spends a
+message of the assistant (whoever only sees the reports does not have it); after the
 time, "The calculation took too long."; a source over the limit, "There is too much data in the
 sales to calculate at once: shorten the period or filter more.", with nothing calculated on half the data; if the
 calculation is not available, "The calculation could not be done right now: try again in a moment." with **Retry**. A source the person cannot read, or of an app that is off, is not read: the block says which. If no source
@@ -183,7 +184,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:61882a4a85f2 -->
+<!-- from WORKBOOK.md sha256:afd7544cd8b7 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -219,7 +220,8 @@ If what was asked cannot be answered with the business's data (tomorrow's weathe
 assistant says so and offers the suggested questions, without a block. If the assistant answers in words alone,
 without a block, the notebook says so under what was asked, "That question did not give a block. Ask it another way or
 try one of these:", with the suggested questions and **Retry**, which asks it again and spends another message. If
-the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**. If what was asked
+the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**, which asks for
+the block again and spends another message. If what was asked
 needs data the block does not read, the block calculates with what it reads and its sentence says which it does not
 read. With the month's messages spent, "You have used the assistant's messages in your plan this month." with **See
 plans**. Offline or with the assistant down, its usual notice with **Retry**.

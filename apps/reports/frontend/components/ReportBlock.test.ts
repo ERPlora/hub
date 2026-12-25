@@ -83,6 +83,22 @@ describe('ReportBlock', () => {
     expect(m.wrapper.emitted('recalculate')).toEqual([[failed]]);
   });
 
+  it('asks a block whose own calculation failed again with Retry, never running the code that failed', async () => {
+    const failed = {
+      ...block(),
+      result: { ...block().result!, status: 'failed' as const, error: { reason: 'code_error', message: 'This block could not be calculated.' }, outputs: [] },
+    };
+    const m = await setup({ block: failed });
+    const retry = m.wrapper.get('[data-testid="block-b1-again"]');
+    expect(retry.text()).toBe('Retry');
+    await retry.trigger('click');
+    expect(m.wrapper.emitted('again')).toEqual([[failed]]);
+    expect(m.wrapper.emitted('recalculate')).toBeUndefined();
+    await m.wrapper.setProps({ canManage: false });
+    expect(m.find('block-b1-again').exists()).toBe(false);
+    expect(m.find('block-b1-retry').exists()).toBe(false);
+  });
+
   it('asks for a change in place for a timeout', async () => {
     const failed = {
       ...block(),

@@ -14,6 +14,7 @@ from live.operations import AI, operation
 from apps.sale.models.payments import SalePayment
 from apps.sale.models.refunds import Refund, RefundLine
 from apps.sale.models.sales import FiscalStatus, Sale, SaleLine
+from apps.sale.queries.figures import revenue_of
 from apps.sale.queries.ownership import SALES
 from apps.sale.queries.payment_methods import factory_names, method_display_name
 from apps.sale.queries.receipt_codes import paper_code
@@ -296,6 +297,7 @@ def sale_row(sale: Sale) -> dict:
         "tax_total": sale.tax_total,
         "refunded_total": sale.refunded_total,
         "refundable_total": sale.refundable_total,
+        "revenue": revenue_of(sale),
         "sessions_to_return": sale.voucher_lines_left
         if sale.status == Sale.Status.COMPLETED
         else 0,

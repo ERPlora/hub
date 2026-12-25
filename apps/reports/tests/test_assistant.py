@@ -149,6 +149,16 @@ def test_the_lines_of_the_sales_are_told_as_the_source_of_what_sells_most_and_le
     assert "sells the most" not in told["sales"] and "sells the most" not in told["products"]
 
 
+def test_the_kitchen_tickets_are_told_as_the_source_of_how_long_the_kitchen_takes_to_get_a_ticket_out():
+    """«What is the average time the kitchen takes to get the orders out?» was answered that no data could tell it: the
+    chat hears of a list only what its operation says it holds, so the tickets say they hold their moments."""
+    told = keys(tools()["run_block"])
+    assert (
+        "Each one says when it was received, started, ready and served: how long the kitchen takes to get a ticket "
+        "out, by day, hour or type."
+    ) in told["kitchen.ticket.list"]
+
+
 def test_the_notebooks_data_and_period_are_told_when_it_has_them():
     report = Report.objects.create(
         sources=[{"key": "sales", "params": {"status": "completed"}}],

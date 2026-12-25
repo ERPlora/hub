@@ -947,7 +947,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 |---|---|---|---|
 | El tablero: las comandas en marcha y las listas, por estación, con sus platos, las estaciones que salen en ellas y la que se pide, y los contadores | ver comandas | F06, F07, F10, F13, F31, F32 | `kitchen.ticket.board` |
 | Lo que queda por cocinar, sumado por plato y estación | ver comandas | F15 | `kitchen.ticket.all_day` |
-| Las comandas, con búsqueda, filtros y páginas | ver comandas | F21, F32 | `kitchen.ticket.list` |
+| Las comandas, con búsqueda, filtros y páginas, y cuándo se recibió, se empezó, quedó lista y se sirvió cada una: con eso Informes calcula lo que tarda la cocina en sacarlas (REPORTS-F02) | ver comandas | F21, F32 | `kitchen.ticket.list` |
 | Una comanda por id, número o etiqueta («la mesa 4») | ver comandas | F21, F32 | `kitchen.ticket.get` |
 | Las comandas de una cuenta de Ventas | ver comandas | F19 | `kitchen.ticket.by_order` |
 | Las comandas nuevas de las últimas 24 horas para el aviso del dispositivo, también las aún no guardadas | ver comandas | F05, F16 | `kitchen.ticket.notices` |

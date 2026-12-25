@@ -24,6 +24,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   recalculate: [block: BlockOut];
+  again: [block: BlockOut];
   chart: [block: BlockOut, chart: ChartView];
   change: [value: { block: BlockOut; request: string }];
   duplicate: [block: BlockOut];
@@ -212,6 +213,14 @@ function change(): void {
           fill="outline"
           :data-testid="`block-${block.id}-retry`"
           @click="emit('recalculate', block)"
+        >
+          {{ $t('reports.retry') }}
+        </ion-button>
+        <ion-button
+          v-else-if="recovery === 'again' && canManage"
+          fill="outline"
+          :data-testid="`block-${block.id}-again`"
+          @click="emit('again', block)"
         >
           {{ $t('reports.retry') }}
         </ion-button>
