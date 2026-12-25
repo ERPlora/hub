@@ -43,9 +43,11 @@ def test_the_way_in_s_live_queries_and_what_re_runs_them():
     assert on["base.device.current"] == sorted({events.DEVICE_MODE_CHANGED, events.DEVICE_REMOVED, events.DEVICES_PRUNED})
     assert on["base.access.settings"] == [events.ACCESS_SETTINGS_CHANGED]
     assert on["base.profile.get"] == sorted({events.PROFILE_UPDATED, events.PIN_SET, events.ACCESS_SETTINGS_CHANGED})
-    # An open till's idle lock: the business's dial, and this device made personal, removed or pruned.
+    # An open till's idle lock and its «Switch user»: the business's dial, this device made personal, removed or
+    # pruned, and the people with a PIN (one chosen or taken away, people who come and go in the photo).
     assert on["base.session.idle"] == sorted(
         {events.ACCESS_SETTINGS_CHANGED, events.DEVICE_MODE_CHANGED, events.DEVICE_REMOVED, events.DEVICES_PRUNED}
+        | {events.PIN_SET, events.PERSON_PIN_REMOVED, events.HUB_STATE_APPLIED}
     )
 
 
@@ -81,23 +83,41 @@ def test_changing_the_dial_in_b_tells_b_only(listen, hub_b):
     )
 
 
+def shared_and_personal() -> tuple[str, str]:
+    """The tokens of a shared device and of a personal one of the hub in use."""
+    shared, personal = access.new_device_token(), access.new_device_token()
+    TrustedDevice.objects.create(token_digest=access.token_digest(shared), last_entry_at=timezone.now())
+    TrustedDevice.objects.create(token_digest=access.token_digest(personal), mode=access.PERSONAL, last_entry_at=timezone.now())
+    return shared, personal
+
+
+def way_in(person, token=""):
+    """What ``base.session.idle`` answers ``person`` on the device of ``token`` (none: a browser that is not one)."""
+    idle = get("base.session.idle")
+    ctx = OperationContext(scope=A, actor=person, permissions=frozenset({"base.view_home"}), request=FakeRequest(token))
+    return idle(ctx, idle.input())
+
+
 def test_an_open_till_reads_its_idle_minutes_again_once_the_business_changes_them(make_user, hub_a):
     ana = make_user("saas:1", host=SLUG_A, role=Membership.Role.EMPLOYEE, first_name="Ana")
-    shared, personal = access.new_device_token(), access.new_device_token()
-    idle = get("base.session.idle")
-
-    def minutes(token=""):
-        ctx = OperationContext(scope=A, actor=ana, permissions=frozenset({"base.view_home"}), request=FakeRequest(token))
-        return idle(ctx, idle.input()).idle_minutes
-
     with use_hub(hub_a):
-        TrustedDevice.objects.create(token_digest=access.token_digest(shared), last_entry_at=timezone.now())
-        TrustedDevice.objects.create(
-            token_digest=access.token_digest(personal), mode=access.PERSONAL, last_entry_at=timezone.now()
-        )
-        until_sign_out = minutes(shared)
+        shared, personal = shared_and_personal()
+        until_sign_out = way_in(ana, shared).idle_minutes
         update = get("base.access.settings_update")
         update(system_context(A), AccessSettingsUpdateIn(pin_policy=access.ALWAYS, pin_inactivity_minutes=1))
-        one_minute = (minutes(shared), minutes(personal), minutes())
+        one_minute = tuple(way_in(ana, token).idle_minutes for token in (shared, personal, ""))
     assert (until_sign_out, one_minute) == (None, (1, None, None))
-    assert idle.permission == "base.view_home"
+    assert get("base.session.idle").permission == "base.view_home"
+
+
+def test_an_open_till_offers_switch_user_once_somebody_of_the_business_has_a_pin(make_user, hub_a):
+    ana = make_user("saas:1", host=SLUG_A, role=Membership.Role.EMPLOYEE, first_name="Ana")
+    with use_hub(hub_a):
+        shared, personal = shared_and_personal()
+        nobody_with_a_pin = way_in(ana, shared).switch_user
+        Credential.objects.create(username=ana.username, pin_hash=make_password("4826", hasher="argon2"))
+        with_a_pin = tuple(way_in(ana, token).switch_user for token in (shared, personal, ""))
+        update = get("base.access.settings_update")
+        update(system_context(A), AccessSettingsUpdateIn(pin_policy=access.NEVER))
+        pin_pad_off = way_in(ana, shared).switch_user
+    assert (nobody_with_a_pin, with_a_pin, pin_pad_off) == (False, (True, False, False), False)

@@ -1,5 +1,5 @@
 // The sheets of a record, the till with a check and its windows (text-fits-till.ts), the faces of «Switch user»
-// (text-fits-faces.ts), the email inbox and the notice of an upload, for
+// (text-fits-faces.ts), the window that delivers a sales order, the email inbox and the notice of an upload, for
 // screens-text-fits.spec.ts: what opens with a press on a row, only with an account connected or only after something is
 // done, filled through each app's own API with names as long as real ones, and how the seed takes them away. A sheet's
 // title is the record's name, and often the only place of the sheet that says it, as the notice is the only one that
@@ -7,6 +7,7 @@
 import type { BrowserContext, Page } from '@playwright/test';
 
 import { upload } from './base-files-helpers';
+import { cardDeletes } from './customer-helpers';
 import { api } from './hub-api';
 import { connectAccount, fakeMailUp, forgetAccounts } from './email-inbox-helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
@@ -32,13 +33,15 @@ export interface RecordScreen {
 }
 
 /** The apps these records need on. */
-export const RECORD_APPS = ['email_inbox', 'modifier', 'service', 'task'];
+export const RECORD_APPS = ['email_inbox', 'modifier', 'sales_order', 'service', 'task'];
 
 const PROJECT = 'Reforma de la terraza cubierta, fase de toldos e iluminación';
 const TASK = 'Pedir presupuesto de toldos y sombrillas para la terraza del patio';
 const GROUP = 'Salsas y acompañamientos para las raciones de compartir';
 const SERVICE = 'Corte, color y peinado para bodas y celebraciones';
 const PACKAGE = 'Bono de cinco cortes con lavado, peinado y tratamiento';
+/** Who a pending sales order is for: it is delivered from its row. */
+const BUYER = 'Restaurante Asador Los Arcos de la Plaza Mayor';
 /** One of the mailboxes of the run's fake mail servers. */
 const MAILBOX = 'citas@salon.example';
 
@@ -80,6 +83,9 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
       `delete from service_packageitem where package_id in (${packages})`,
       `delete from service_package where id in (${packages})`,
       `delete from service_service where name = '${SERVICE}'`,
+      `delete from sales_order_salesorderline where order_id in (select id from sales_order_salesorder where customer_name = '${BUYER}')`,
+      `delete from sales_order_salesorder where customer_name = '${BUYER}'`,
+      ...cardDeletes(`select id from customer_customer where name = '${BUYER}'`),
       // Only the till's check: `cleanSales` would take the seed's invoice too, which the walks after this one measure.
       `create temp table text_fits_checks as select distinct order_id as id from sale_orderline where sku = '${DISH.sku}'`,
       'delete from sale_orderline where order_id in (select id from text_fits_checks)',
@@ -92,8 +98,8 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
   await api(context, A, 'POST', '/files/delete', { path: FOLDER });
 }
 
-/** Puts a task with its project, a group of extras, a voucher and an email account in the business at `A`, its apps
- *  on: the sheet of each, and the inbox. */
+/** Puts a task with its project, a group of extras, a voucher, a pending sales order and an email account in the business
+ *  at `A`, its apps on: the sheet of each, the window that delivers the order, and the inbox. */
 export async function seedRecords(context: BrowserContext): Promise<RecordScreen[]> {
   fakeMailUp();
   await removeRecords(context);
@@ -103,6 +109,8 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
   const service = await post<{ id: string }>(context, '/service/services', { name: SERVICE, price: 9500, tax_category_key: 'service.generic' });
   const voucher = await post<{ id: string }>(context, '/service/packages', { name: PACKAGE, max_uses: 5, items: [{ service_id: service.id }] });
   const dish = await createProduct(context, DISH);
+  const buyer = await post<{ id: string }>(context, '/customer/customers', { name: BUYER });
+  const order = await post<{ id: string }>(context, '/sales_order/orders', { customer_id: buyer.id, lines: [{ product_id: dish.id, boxes: 2 }] });
   await connectAccount(context, MAILBOX);
   await post(context, '/files/folder', { parent: '', name: FOLDER }, 200);
   const sheet = (of: string, address: string, says: string, open: RecordScreen['open']): RecordScreen => ({
@@ -117,6 +125,7 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     sheet('a project', '/task/projects', PROJECT, openRow('task-projects', project.id)),
     sheet('a group of extras', '/modifier/groups', GROUP, openRow('modifier-groups', group.id)),
     sheet('the sales of a voucher', '/service/packages', PACKAGE, (page) => rowAction(page, 'service-packages', voucher.id, 'grants')),
+    sheet('the delivery of a sales order', '/sales_order/orders', 'Entregar y facturar', (page) => rowAction(page, 'sales-order-orders', order.id, 'deliver')),
     ...(await tillScreens(context, dish, { reserved: GUEST.name, later: LATER })),
     await seedFaces(context),
     { screen: 'email inbox', address: '/email_inbox/inbox', whole: '[data-testid=email-inbox-search]' },

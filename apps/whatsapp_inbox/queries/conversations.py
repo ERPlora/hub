@@ -11,7 +11,7 @@ from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
 
-from apps.customer.phones import InvalidPhone, candidates, to_e164
+from base.phones import InvalidPhone, candidates, to_e164
 from apps.customer.queries.reads import business_country
 from apps.customer.queries.contact import holds, sees_contact
 from apps.customer.search import name_key, normalize

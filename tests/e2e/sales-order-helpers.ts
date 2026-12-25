@@ -81,6 +81,25 @@ export async function orderPanel(page: Page): Promise<Locator> {
   return shown(page).locator('.take-layout__aside');
 }
 
+/** The shop's bar chosen from the customers, and its catalog open. */
+export async function pickBar(page: Page, shop: Shop): Promise<void> {
+  await hook(page, 'sales-order-customers-search').locator('input').fill(shop.bar.name);
+  const row = shown(page).locator('[data-testid=sales-order-customers-row]', { hasText: shop.bar.name });
+  await expect(row).toHaveCount(1);
+  await row.click();
+  await expect(hook(page, 'sales-order-customer-name')).toHaveText(shop.bar.name);
+  await hook(page, 'sales-order-products-tabs').locator('ion-segment-button', { hasText: 'Catálogo' }).click();
+}
+
+/** Types `boxes` of the lager in its row of the catalog: what the row then says of its price and its amount. */
+export async function typeBoxes(page: Page, shop: Shop, boxes: number): Promise<{ price: Locator; amount: Locator }> {
+  const field = hook(page, `sales-order-product-${shop.beer.id}-quantity-field`);
+  await field.fill(String(boxes));
+  await field.press('Enter');
+  const row = hook(page, `sales-order-product-${shop.beer.id}`);
+  return { price: row.locator('.product-rows__price'), amount: hook(page, `sales-order-product-${shop.beer.id}-amount`) };
+}
+
 /** A customer of `a` in no group, priced at the catalog's prices, tagged with `tag`. */
 export async function customerWithoutGroup(context: BrowserContext, tag: string): Promise<{ id: string; name: string }> {
   return made(context, '/customer/customers', { name: `e2e Bar del Puerto ${tag}` });
@@ -93,8 +112,14 @@ export async function snapOrder(page: Page, flow: string): Promise<void> {
   await capture(page, `APP-SALES-ORDER-${flow}`);
 }
 
+/** What the specs read of an order the API gives. */
+export interface SavedOrder {
+  base_amount: number;
+  lines: { boxes: number; unit_price: number; discount: string; rule: string; amount: number }[];
+}
+
 /** The one order of the customer called `name`, as the API gives it. */
-export async function savedOrderOf<T>(context: BrowserContext, name: string): Promise<T> {
+export async function savedOrderOf<T = SavedOrder>(context: BrowserContext, name: string): Promise<T> {
   const listed = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/sales_order/orders?search=${encodeURIComponent(name)}`);
   expect(listed.data.rows, JSON.stringify(listed.data)).toHaveLength(1);
   return (await api<T>(context, A, 'GET', `/sales_order/orders/detail?id=${listed.data.rows[0].id}`)).data;

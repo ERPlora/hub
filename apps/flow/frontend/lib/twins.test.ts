@@ -54,6 +54,19 @@ describe('«Add information»', () => {
   });
 });
 
+describe('what cannot be typed', () => {
+  it('is not offered: a list of rows with several data, or one with data inside; a list of values is (hub#4475)', () => {
+    const quote = [
+      { ...field('lines', { type: 'array' }), item: { type: 'object', choices: [] } },
+      { ...field('services', { type: 'array' }), item: { type: 'object', choices: [], words: 'service', by_id: 'service_id' } },
+      { ...field('tags', { type: 'array' }), item: { type: 'string', choices: [] } },
+      field('repeat', { type: 'object' }),
+    ];
+    expect(names(offeredFields(quote, {}))).toEqual(['services', 'tags']);
+    expect(names(unsetFields(quote, {}))).toEqual(['services', 'tags']);
+  });
+});
+
 describe('«Fix a datum»', () => {
   it('offers every datum without a value, the required ones too, a record taken two ways once, by its words (hub#4355)', () => {
     expect(names(unsetFields(CREATE_TASK, {}))).toEqual(['title', 'priority', 'project', 'parent', 'assignee', 'description']);
@@ -95,6 +108,8 @@ describe('the value of a record said two ways', () => {
   it('keeps a list of ids inserted alone as the records by their ids', () => {
     const slots = [field('service_ids', { type: 'array' }), field('services', { type: 'array', by_id: 'service_ids' })];
     expect(paramsWith(slots, { services: '' }, { name: 'services', value: 'steps.s1.service_ids' })).toEqual({ service_ids: 'steps.s1.service_ids' });
+    expect(paramsWith(slots, { services: [] }, { name: 'services', value: ['input.service_id'] })).toEqual({ service_ids: ['input.service_id'] });
+    expect(paramsWith(slots, { services: [] }, { name: 'services', value: ['input.service_id', 'Cut'] })).toEqual({ services: ['input.service_id', 'Cut'] });
   });
 
   it('sets any other datum as it is', () => {

@@ -11,6 +11,7 @@ import {
   listMoney,
   quantityFieldText,
   readDecimal,
+  sentQuantity,
 } from './format';
 
 const EUR = { currency: 'EUR', decimals: 2 };
@@ -82,5 +83,12 @@ describe('format', () => {
     expect(quantityFieldText('10.000', 'es')).toBe('10');
     expect(quantityFieldText('0.500', 'es')).toBe('0,5');
     expect(quantityFieldText('1234.250', 'en')).toBe('1234.25');
+  });
+});
+
+describe('sentQuantity', () => {
+  it('reads the thousands of a quantity, sends what is none as typed and nothing when it reads two ways', () => {
+    expect(['0,5', '1.250,5', '1250', '', 'abc'].map((text) => sentQuantity(text, 'es'))).toEqual(['0.5', '1250.5', '1250', '', 'abc']);
+    expect([sentQuantity('1.250', 'es'), sentQuantity('1,250', 'en'), sentQuantity('1,250', 'es')]).toEqual([null, null, '1.250']);
   });
 });

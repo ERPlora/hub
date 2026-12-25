@@ -70,7 +70,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await pickDay(page, form.locator('[data-testid=task-form-due_date]'), A_WEEK_AGO);
         await pick(page, 'task-form-assignee', `Lopez${stamp}`, `Lopez${stamp}`);
         await pick(page, 'task-form-project', projectName, projectName);
-        await form.locator('[data-testid=task-form-tags] input').fill('cleaning, weekly');
+        await form.locator('[data-testid=task-form-tags] input').fill(`cleaning, weekly-${stamp}`);
         await snap(page, 'TASK-F01', width);
         await form.locator('[data-testid=task-form-submit]').click();
         await expect(form).toBeHidden();
@@ -113,6 +113,12 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         if (await panel.isVisible()) await panel.locator('[data-testid=task-tasks-filters-close]').click();
         await expect(panel).toBeHidden();
         await expect(rowOf(page, 'task-tasks', other)).toBeVisible();
+        // One of the tags typed when creating it finds the task too (hub#4403).
+        await search.fill(`weekly-${stamp}`);
+        await expect(rowOf(page, 'task-tasks', other)).toHaveCount(0);
+        await expect(rowOf(page, 'task-tasks', title)).toBeVisible();
+        await search.fill(stamp);
+        await expect(rowOf(page, 'task-tasks', other)).toBeVisible();
       });
 
       const task = await find(title);
@@ -129,6 +135,7 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await rowOf(page, 'task-tasks', title).locator('th').click();
         await expect(sheet.locator('[data-testid=task-sheet-title]')).toHaveText(`${task.number} — ${title}`);
         await expect(sheet.locator('[data-testid=task-sheet-description]')).toHaveText('Shelves and floor.');
+        await expect(sheet.locator('[data-testid=task-sheet-tags] li')).toHaveText(['cleaning', `weekly-${stamp}`]);
         await expect(sheet.locator('[data-testid=task-sheet-assignee]')).toContainText(`${TAG} Ana Lopez${stamp}`);
         await expect(sheet.locator('[data-testid=task-sheet-project]')).toContainText(projectName);
         await expect(sheet.locator('[data-testid=task-sheet-subtasks-empty]')).toHaveText('No subtasks.');

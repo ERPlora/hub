@@ -19,9 +19,9 @@ PINNED_EMPTY = _("Give “%(field)s” of “%(name)s” a value, or remove it."
 
 def fixed_value(raw: Any, data: dict) -> Any:
     """A datum an «Ask the assistant» step fixes, filled in with ``data`` as its prompt is; ``None`` when it is empty
-    (a path not found, a text with nothing in it): then its tool is not used."""
+    (a path not found, a text with nothing in it, a list without values): then its tool is not used."""
     value = document.resolve(raw, data)
-    return None if value is None or (isinstance(value, str) and not value.strip()) else value
+    return None if document.blank(value) else value
 
 
 def pinned_values(run: FlowRun, step: dict, name: str) -> tuple[dict, list[str]]:
@@ -53,6 +53,6 @@ def pinned_problem(scope: Scope, tools: list[str], pinned: dict[str, dict[str, A
             named = {"field": phrasing.field_label(field, said), "name": action}
             if field not in inputs:
                 return str(PINNED_NO_INPUT) % named
-            if value is None or (isinstance(value, str) and not value.strip()):
+            if document.blank(value):
                 return str(PINNED_EMPTY) % named
     return None

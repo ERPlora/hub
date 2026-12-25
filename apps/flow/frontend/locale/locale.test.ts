@@ -11,7 +11,7 @@ const CATALOGUES = appCatalogues('flow', en, es);
 const { EN, ES } = CATALOGUES;
 
 describe('flow catalogues (en source + es)', () => {
-  itChecksAppCatalogues(CATALOGUES, { placeholders: 'and plural forms' });
+  itChecksAppCatalogues(CATALOGUES, { placeholders: 'and plural forms', ticketFigures: ['flow.fields.avg_ticket', 'flow.fields.tickets'] });
 
   it('never use the characters vue-i18n reads as syntax (@ links, {{ }}) by accident', () => {
     for (const [key, message] of [...EN, ...ES]) {

@@ -348,7 +348,7 @@ Actor: manager
 Screen: Tips
 Steps:
 1. At the end of the service, count the bar's tip jar and, in **Tips**, press **+** "Record tip" and choose
-   "To the pool, no ticket". It is only offered to whoever manages the tips.
+   "To the pool, no receipt". It is only offered to whoever manages the tips.
 2. Type the amount and press "Save".
 In: the amount in cash.
 Out: a tip with no sale and no person, of the open shift, which goes into the drawer (CASH_REGISTER-F18) and is

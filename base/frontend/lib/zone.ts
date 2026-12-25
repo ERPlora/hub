@@ -57,6 +57,13 @@ export function useWallNow(zone: () => string | undefined): {
   return { clock, today: computed(() => todayIn(zone(), clock.value)), now: computed(() => wallClockIn(zone(), clock.value)) };
 }
 
+/** Today on the business's clock (`2026-11-24`), the day a screen counts «today» from: the device's until the business
+ *  answers its zone, and the next one at the business's midnight while the screen stays open. */
+export function useBusinessToday(): ComputedRef<string> {
+  const zone = useBusinessZone();
+  return useWallNow(() => zone.value).today;
+}
+
 /** The same zone, and whether it could not be read: the screen that cannot go on without it has to say so. */
 export function useBusinessClock(): { zone: ComputedRef<string | undefined>; unread: ComputedRef<boolean> } {
   const { data, status } = useLive('base.business.get', {});

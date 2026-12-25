@@ -120,7 +120,7 @@
         "failed": "The PDF could not be downloaded: {reason}"
       },
       "emailButton": "Send by email",
-      "missingTaxId": "This invoice has no customer tax ID: the ticket printer cannot print it as a full invoice.",
+      "missingTaxId": "This invoice has no customer tax ID: the receipt printer cannot print it as a full invoice.",
       "fields": {
         "issueDate": "Issue date",
         "customer": "Customer",

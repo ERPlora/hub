@@ -11,7 +11,7 @@ from apps.appointment.models.appointments import Appointment, AppointmentService
 from apps.appointment.queries.business import day_bounds, now
 from apps.appointment.queries.ownership import APPOINTMENTS
 from apps.customer.models import Customer
-from apps.customer.phones import candidates
+from base.phones import candidates
 from apps.customer.queries.reads import business_country
 from apps.customer.queries.contact import searched, sees_contact
 from apps.customer.search import normalize

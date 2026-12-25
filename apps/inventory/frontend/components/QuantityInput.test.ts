@@ -55,6 +55,15 @@ describe('QuantityInput', () => {
     expect(t.errorText()).toBe('Esto no es una cantidad. Escribe una cifra con hasta tres decimales, por ejemplo 2,5.');
   });
 
+  it('a quantity that reads two ways («1.250» kg) says both, and one with its thousands is written plainly on leaving', async () => {
+    const s = await setup({ modelValue: '1.250', showError: true }, 'es');
+    expect(s.errorText()).toContain('«1.250» tanto puede ser 1250 como 1,25');
+    const t = await setup({ modelValue: '1.250,5' }, 'es');
+    t.input().element.dispatchEvent(new CustomEvent('ionBlur'));
+    await flush();
+    expect(t.wrapper.emitted('update:modelValue')).toEqual([['1250,5']]);
+  });
+
   it("the server's message wins (a quantity off the unit's step)", async () => {
     const s = await setup({ modelValue: '0.0005', errorText: 'The quantity does not respect the step allowed for this unit: use multiples of 0,001 kg.' });
     expect(s.errorText()).toBe('The quantity does not respect the step allowed for this unit: use multiples of 0,001 kg.');

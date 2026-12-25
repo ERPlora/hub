@@ -33,10 +33,9 @@ describe('SalesPage: the screen', () => {
     expect(s.find('sales-title').text()).toBe('Sales');
   });
 
-  it('follows today’s sales, newest first, 50 from the first; and asks the hub its business day', async () => {
+  it('follows today’s sales, newest first, 50 from the first', async () => {
     const s = await setup();
     expect(s.list()).toEqual([{ ...TODAY, sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
-    expect(s.businessDayCalls()).toHaveLength(1);
     expect(s.find('sales-table-loading').exists()).toBe(true);
     await s.show(PAGE);
     expect(s.table().props()).toMatchObject({
@@ -123,16 +122,14 @@ describe('SalesPage: the period (SALE-F28 step 1)', () => {
     expect(['today', 'week', 'month', 'all'].map((p) => s.chip(p))).toEqual(['Today', '7 days', '30 days', 'All']);
   });
 
-  it('counts back from the business day, for the rows and the figures, from the first page, asking the day again', async () => {
+  it('counts back from the business’s day, for the rows and the figures, from the first page', async () => {
     const s = await setup();
     await s.show({ ...PAGE, total: 120 });
     await s.find('sales-table-page-next').trigger('click');
     await flush();
-    s.answer(200, { today: '2026-10-13' });
     await s.period('week');
-    expect(s.businessDayCalls()).toHaveLength(2);
-    expect(s.list()).toEqual([{ date_from: '2026-10-07', date_to: '2026-10-13', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
-    expect(s.paramsOf('sale.sale.stats')).toEqual([{ date_from: '2026-10-07', date_to: '2026-10-13' }]);
+    expect(s.list()).toEqual([{ date_from: '2026-10-08', date_to: '2026-10-14', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
+    expect(s.paramsOf('sale.sale.stats')).toEqual([{ date_from: '2026-10-08', date_to: '2026-10-14' }]);
     await s.period('all');
     expect(s.list()).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.paramsOf('sale.sale.stats')).toEqual([{}]);
@@ -149,12 +146,28 @@ describe('SalesPage: the period (SALE-F28 step 1)', () => {
     expect(s.wrapper.findComponent(SalesWeek).exists()).toBe(false);
   });
 
-  it('a business day it cannot read says the periods count from this device’s day', async () => {
-    const s = await setup();
-    s.answer(503, { error: { code: 'unavailable', message: 'Down' } });
+  it('a business whose day it cannot read says the periods count from this device’s day', async () => {
+    const s = await setup({ business: null });
+    expect(s.find('sales-business-day-error').exists()).toBe(false);
+    s.call.push(errorFrame(s.subId('base.business.get'), 'base.boom'));
+    await flush();
     await s.period('month');
-    expect(s.find('sales-business-day-error').text()).toContain("Could not read the business day: the periods count from this device's day.");
+    expect(s.find('sales-business-day-error').text()).toBe("Could not read the business day: the periods count from this device's day.");
     expect(s.list()[0]).toMatchObject({ date_from: '2026-09-15', date_to: '2026-10-14' });
+  });
+
+  it('left open past midnight, «Today» moves to the new day by itself, for the rows and the figures', async () => {
+    vi.useRealTimers(); // the clock of every test fakes the date alone: this one ticks each minute too
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-10-14T21:59:30Z')); // 23:59:30 in Madrid
+    const s = await setup();
+    expect(s.list()[0]).toMatchObject(TODAY);
+    vi.advanceTimersByTime(60_000);
+    await flush();
+    await s.reopen();
+    const tomorrow = { date_from: '2026-10-15', date_to: '2026-10-15' };
+    expect(s.list()[0]).toMatchObject(tomorrow);
+    expect(s.paramsOf('sale.sale.stats')).toEqual([tomorrow]);
   });
 });
 

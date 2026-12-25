@@ -1,34 +1,34 @@
 // Quantities of the inventory screens: what a person types into the exact decimal the API takes,
 // with the server's rules (services.imports.parse_quantity): at most three decimals (a gram in a kilo),
-// never negative, and with both marks the rightmost one is the decimal one. Whether a quantity fits
+// never negative, its thousands read as in any large figure of the Hub (`readFigure`). Whether a quantity fits
 // its unit's step is the server's to say. Arithmetic is exact, in thousandths (BigInt), never floats.
+import { readFigure } from '@erplora/ui/components';
 
 /** Thousandths: the finest step of any unit. */
 const PLACES = 3;
 const SCALE = 10n ** BigInt(PLACES);
 
-export type QuantityRead = { ok: true; value: string | null } | { ok: false; zero?: true };
+const QUANTITY = /^\d+(\.\d{1,3})?$/;
 
-/** The decimal mark of a typed figure normalised to a point, or `null` when it cannot be one. */
-function withDecimalPoint(raw: string): string | null {
-  const lastComma = raw.lastIndexOf(',');
-  const lastDot = raw.lastIndexOf('.');
-  if (lastComma >= 0 && lastDot >= 0) {
-    return lastComma > lastDot ? raw.replaceAll('.', '').replace(',', '.') : raw.replaceAll(',', '');
-  }
-  if (lastComma >= 0) return raw.indexOf(',') === lastComma ? raw.replace(',', '.') : null;
-  return raw;
+/** Both readings of a quantity that reads two ways, as the server writes them. */
+export interface TwoWays {
+  grouped: string;
+  decimal: string;
 }
+export type QuantityRead = { ok: true; value: string | null } | { ok: false; zero?: true; twoWays?: TwoWays };
 
-/** What a quantity field holds: `{ ok, value }` with the API decimal (`null` when empty), or `{ ok: false }`; with
- *  `positive`, a zero is refused too (`zero: true`). */
-export function readQuantity(text: string, { positive = false } = {}): QuantityRead {
-  const raw = text.trim().replaceAll(' ', '');
-  if (raw === '') return { ok: true, value: null };
-  const normalized = withDecimalPoint(raw);
-  if (normalized === null || !/^\d+(\.\d{1,3})?$/.test(normalized)) return { ok: false };
-  if (positive && toThousandths(normalized) === 0n) return { ok: false, zero: true };
-  return { ok: true, value: normalized };
+/** What a quantity field holds in the page's `locale`: `{ ok, value }` with the API decimal (`null` when empty), or
+ *  `{ ok: false }`; with `positive`, a zero is refused too (`zero: true`). */
+export function readQuantity(text: string, locale: string, { positive = false } = {}): QuantityRead {
+  const read = readFigure(text, locale);
+  if (!read.ok) {
+    if (read.reason === 'not_figure' || !QUANTITY.test(read.grouped)) return { ok: false };
+    return { ok: false, twoWays: { grouped: read.grouped, decimal: read.decimal } };
+  }
+  if (read.value === null) return read;
+  if (!QUANTITY.test(read.value)) return { ok: false };
+  if (positive && toThousandths(read.value) === 0n) return { ok: false, zero: true };
+  return read;
 }
 
 /** A decimal string («-2.250», «4.5») in thousandths. */

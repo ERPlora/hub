@@ -16,13 +16,12 @@ from apps.flow.schemas.fields import (
     D_CONDITION,
     DUPLICATE_STEP,
     NO_ACTION,
-    NO_COMPARISON,
     STEP_READS_LATER,
     STEP_READS_NOTHING,
     WAIT_RANGE,
-    Condition,
     In,
     QuestionRole,
+    StepCondition,
     StepId,
     _text,
 )
@@ -36,7 +35,7 @@ class _OperationStep(In):
     id: StepId = Field(
         description="The step's id; later steps read what it leaves as `steps.<id>.<field>`."
     )
-    run_if: Condition | None = Field(None, description=D_RUN_IF)
+    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
     on_error: Literal["stop", "continue"] | None = Field(None, description=D_ON_ERROR)
     operation: str = Field(
         max_length=96, description="The operation of another app, by its name."
@@ -78,19 +77,12 @@ class ConditionStep(In):
     kind: Literal["condition"] = Field(
         description="Only continue if: otherwise the run ends here, without error."
     )
-    when: Condition = Field(description=D_CONDITION)
-
-    @field_validator("when")
-    @classmethod
-    def _not_empty(cls, value: dict) -> dict:
-        if not value:
-            raise ValueError(str(NO_COMPARISON))
-        return value
+    when: StepCondition = Field(description=D_CONDITION)
 
 
 class DelayStep(In):
     id: StepId = Field(description="The step's id.")
-    run_if: Condition | None = Field(None, description=D_RUN_IF)
+    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
     kind: Literal["delay"] = Field(description="Wait, counted from the previous step.")
     seconds: int = Field(
         ge=document.MIN_DELAY_SECONDS,
@@ -135,7 +127,7 @@ class HttpStep(In):
         "", description="What to send, as text (a datum inserted in a JSON body is JSON-escaped)."
     )
     timeout: int = Field(10, ge=1, le=30, description="Seconds to wait for the answer, 1 to 30.")
-    run_if: Condition | None = Field(None, description=D_RUN_IF)
+    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
     on_error: Literal["stop", "continue"] | None = Field(None, description=D_ON_ERROR)
 
     @field_validator("url")
@@ -169,7 +161,7 @@ class AskStep(In):
     on_timeout: Literal["no", "stop", "continue"] = Field(
         "no", description="Nobody answered in time: `no` (what a no does), `stop` or `continue`."
     )
-    run_if: Condition | None = Field(None, description=D_RUN_IF)
+    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
 
 
 OperationName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=96, pattern=NAME_RE.pattern)]
@@ -208,7 +200,7 @@ class AssistantStep(In):
         "own, as the automation. A read never waits.",
     )
     max_rounds: int = Field(6, ge=1, le=10, description="Most times it may answer before it must be done: 1 to 10.")
-    run_if: Condition | None = Field(None, description=D_RUN_IF)
+    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
     on_error: Literal["stop", "continue"] | None = Field(None, description=D_ON_ERROR)
 
 

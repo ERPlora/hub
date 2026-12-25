@@ -265,7 +265,7 @@ class ContactSection(Strict):
     hidden: bool = Field(False, description="True: not on the page.")
     title: Text80 = Field("", description="The section's heading; empty: its usual heading, in the visitor's language.")
     phone: Phone = Field("", description="Phone number.")
-    whatsapp: Phone = Field("", description="WhatsApp number, with its country code.")
+    whatsapp: Phone = Field("", description="WhatsApp number; without its country code, one of the business's country.")
     email: Email = Field("", description="Email address.")
     socials: Socials = Field(default_factory=Socials, description="Social profiles.")
     hours: list[DayHours] = Field(

@@ -47,10 +47,11 @@ describe('the chrome of base', () => {
     expect(wrapper.html()).not.toContain('erplora.com');
   });
 
-  it('beside the pane: the device notices and the assistant’s panel', async () => {
+  it('beside the pane: the device notices, the assistant’s panel and the business’s day followed', async () => {
     const { wrapper } = await mountBase(BackgroundChrome);
     expect(wrapper.find('[data-testid="device-notices"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="assistant-panel"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="day-follower"]').exists()).toBe(true);
   });
 
   it('the assistant’s empty conversation is base’s: its sentence and the setup’s shortcuts', async () => {

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // A quantity field of the inventory (initial stock, threshold, received, counted, written off;
 // WORKBOOK INVENTORY-F26): it says the unit and its step («In kg, in steps of 0.001») and accepts
-// «2,5» or «0.532». It holds the text; the form reads the decimal with `readQuantity` when it saves.
+// «2,5», «0.532» or «1.250,5». It holds the text; the form reads the decimal with `readQuantity` when it saves.
 // What is not a quantity says so once the person leaves the field (or `showError`); whether it fits
 // the unit's step is the server's to say, and the server's message for the field wins.
-import { IonInput } from '@ionic/vue';
+import { DecimalInput } from '@erplora/ui/components';
 import { computed, ref } from 'vue';
 
 import { useT } from '../composables/useT';
@@ -36,28 +36,24 @@ const hint = computed(() =>
   props.unit && props.step ? t('inventory.common.stepHint', { unit: props.unit, step: formatQuantity(props.step, locale.value) }) : undefined,
 );
 const readError = computed(() => {
-  const read = readQuantity(text.value, { positive: props.positive });
-  if (read.ok) return '';
+  const read = readQuantity(text.value, locale.value, { positive: props.positive });
+  // A quantity that reads two ways is the field's own to say.
+  if (read.ok || read.twoWays) return '';
   return t(read.zero ? 'inventory.common.notPositive' : 'inventory.common.noQuantity');
 });
 const message = computed(() => props.errorText || ((left.value || props.showError) && readError.value) || undefined);
 </script>
 
 <template>
-  <ion-input
-    :data-testid="testid"
-    :model-value="text"
-    type="text"
-    inputmode="decimal"
+  <DecimalInput
+    v-model="text"
+    thousands
+    :testid="testid"
     :label="label"
-    label-placement="floating"
-    fill="outline"
-    mode="md"
     :disabled="disabled"
     :helper-text="hint"
     :error-text="message"
-    :class="{ 'ion-invalid': !!message, 'ion-touched': !!message }"
-    @update:model-value="text = $event === null || $event === undefined ? '' : String($event)"
+    :show-error="showError"
     @ion-blur="left = true"
   />
 </template>

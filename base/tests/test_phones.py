@@ -8,7 +8,7 @@ cases pin the reading the product's cards and lookups depend on.
 import phonenumbers
 import pytest
 
-from apps.customer.phones import DEFAULT_COUNTRY, InvalidPhone, candidates, to_e164
+from base.phones import DEFAULT_COUNTRY, InvalidPhone, candidates, to_e164
 
 
 def ok(raw: str, home: str) -> str:
