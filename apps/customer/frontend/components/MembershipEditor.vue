@@ -139,6 +139,7 @@ async function save(): Promise<void> {
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       :data-testid="`${hook}-error`"
     >
       {{ failure }}

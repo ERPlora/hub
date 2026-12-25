@@ -5,9 +5,9 @@
 // they apply and for whoever may, «Mark as paid», «Rectify» and «Full invoice». Above the A4, only what it does not
 // say: its status, the warning of a full invoice without the customer's tax ID, why the last email did not leave, a
 // refusal, its VeriFactu receipt (VERIFACTU-F19, asked for by name: Invoicing does not require VeriFactu), the
-// documents it is linked with (each opens), when it was paid and its emails. With VeriFactu on, the A4 waits for its
-// record so that it carries its QR, and is framed again once the record arrives; a record it cannot read shows no A4
-// and prints nothing.
+// documents it is linked with (each opens for whoever may open it), when it was paid and its emails. With VeriFactu
+// on, the A4 waits for its record so that it carries its QR, and is framed again once the record arrives; a record it
+// cannot read shows no A4 and prints nothing.
 // It follows `invoice.invoice.get` live.
 import { CopyLinkButton, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
@@ -32,6 +32,7 @@ import { useMarkPaid } from '../composables/useMarkPaid';
 import { useLocale, useT } from '../composables/useT';
 import { linkedFacts, missingTaxId, statusTone } from '../lib/invoice';
 import type { InvoiceOut } from '../operations/invoices';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ id: string }>();
 
@@ -45,6 +46,7 @@ const canAdd = computed(() => session.can('invoice.add_invoice'));
 const canRectify = computed(() => session.can('invoice.rectify_invoice'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 
 const { data: invoice, status, error } = useLive('invoice.invoice.get', () => ({ invoice_id: props.id }));
 
@@ -86,7 +88,7 @@ const frameKey = computed(() => record.value?.id ?? 'none');
 const readyKey = shallowRef<string | null>(null);
 const paper = useTemplateRef<InstanceType<typeof PageFrame>>('paper');
 
-const facts = computed(() => (invoice.value ? linkedFacts(invoice.value, t, locale.value) : []));
+const facts = computed(() => (invoice.value ? linkedFacts(invoice.value, t, { locale: locale.value, timeZone: zone.value }) : []));
 const { proposed, senders, recipients, fact: emailed, unsent } = useDocumentEmails('invoice', () => props.id);
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────
@@ -212,6 +214,7 @@ function onSubstituted(full: InvoiceOut): void {
         <InlineFeedback
           v-if="paid.refused.value"
           tone="danger"
+          answers
           data-testid="invoice-document-refusal"
         >
           {{ paid.refused.value }}

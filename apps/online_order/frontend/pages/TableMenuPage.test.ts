@@ -1,5 +1,6 @@
 // The table's page reads the table's check alongside its menu and puts it in the menu's slot; the same page without a
-// code, to order ahead for pickup, has no table: it reads no check and puts nothing there.
+// code, to order ahead for pickup, has no table: it reads no check and puts nothing there. The menu gets the business's
+// clock the public door read from the page.
 import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, type SetupContext } from 'vue';
@@ -11,12 +12,12 @@ const api = vi.hoisted(() => ({ call: vi.fn() }));
 vi.mock('vue-router', () => ({ useRoute: () => route }));
 vi.mock('@erplora/ui/sdk', () => ({ useLiveClient: () => ({ config: {} }) }));
 vi.mock('../../../../base/frontend/lib/public-door', () => ({
-  openPublicDoor: () => ({ api, money: { value: undefined } }),
+  openPublicDoor: () => ({ api, money: { value: undefined }, timeZone: 'Atlantic/Canary' }),
 }));
 vi.mock('../composables/useTablePay', () => ({ useTablePay }));
 vi.mock('../components/TableMenu.vue', () => ({
   default: (_: unknown, { attrs, slots }: SetupContext) =>
-    h('div', { 'data-testid': 'menu', 'data-code': attrs.code ?? '' }, slots.check?.({ orders: [] })),
+    h('div', { 'data-testid': 'menu', 'data-code': attrs.code ?? '', 'data-time-zone': attrs['time-zone'] ?? '' }, slots.check?.({ orders: [] })),
 }));
 vi.mock('../components/TableCheck.vue', () => ({ default: () => h('div', { 'data-testid': 'check' }) }));
 
@@ -41,5 +42,10 @@ describe('TableMenuPage', () => {
     expect(useTablePay).not.toHaveBeenCalled();
     expect(page.find('[data-testid=menu]').attributes('data-code')).toBe('');
     expect(page.find('[data-testid=check]').exists()).toBe(false);
+  });
+
+  it('gives the menu the business’s clock the public door read from the page, for the hours of the orders sent', () => {
+    route.params = { slug: 'casa-pepe', code: CODE };
+    expect(mount(TableMenuPage).find('[data-testid=menu]').attributes('data-time-zone')).toBe('Atlantic/Canary');
   });
 });

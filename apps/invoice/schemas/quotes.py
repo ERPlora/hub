@@ -171,8 +171,10 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
         None, description="Customer's name or company name.", json_schema_extra=IN_OWN_WORDS
     )
     date: dt.date | None = Field(None, ge=FIRST_DAY, le=LAST_DAY, description="The quote's date (YYYY-MM-DD).")
-    valid_until: dt.date | None = Field(
-        None, ge=FIRST_DAY, le=LAST_DAY, description="Last day it is valid (YYYY-MM-DD), never before its date."
+    valid_until: Annotated[dt.date, Field(ge=FIRST_DAY, le=LAST_DAY)] | Literal[""] | None = Field(
+        None,
+        description="Last day it is valid (YYYY-MM-DD), never before its date. An empty text makes it 30 days after "
+        "its date; leave it out to keep it.",
     )
     customer_contact: _text(NAME_MAX_LENGTH) | None = Field(
         None, description=CONTACT + " Empty removes it.", json_schema_extra=IN_OWN_WORDS

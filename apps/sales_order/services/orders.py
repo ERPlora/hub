@@ -20,7 +20,7 @@ from apps.sales_order.schemas.orders import LineIn, OrderIn, OrderOut, OrderPatc
 from apps.sales_order.totals import line_amount, totals
 from base.business import business_zone
 from base.operations import call
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 NOT_PENDING = _("This order is no longer pending delivery.")
 PRODUCT_GONE = _("“%(name)s” is no longer sold: take it out of the order.")
@@ -134,7 +134,7 @@ def _number(year: int) -> str:
 
 def _taken_by(ctx: OperationContext) -> dict:
     username = ctx.actor.get_username() if hasattr(ctx.actor, "get_username") else str(ctx.actor or "")
-    return {"taken_by": username[:150], "taken_by_name": actor_name(ctx.actor)[:255]}
+    return {"taken_by": username[:150], "taken_by_name": acting_name(ctx)[:255]}
 
 
 def new_order(ctx: OperationContext, data: OrderIn) -> SalesOrder:

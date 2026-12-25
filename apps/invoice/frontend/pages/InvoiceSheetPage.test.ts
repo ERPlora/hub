@@ -281,7 +281,7 @@ describe('InvoiceSheetPage: in Spanish', () => {
   });
 });
 
-const INVOICED: QuoteOut = { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009' }] };
+const INVOICED: QuoteOut = { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009', can_open: true }] };
 
 describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
   it('loads with the shape of the sheet, and «Issue invoice» waits', async () => {

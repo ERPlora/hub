@@ -236,7 +236,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:0d3a5717a37d -->
+<!-- from WORKBOOK.md sha256:9191970cd3f5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
@@ -250,7 +250,7 @@ Steps:
 4. Tap **Save**: the panel closes and the card appears in the list; the figures are recalculated.
 In: what is typed. The country is stored with its two-letter code (`ES`, `FR`). The phone is stored in
 the international format (`+34` and the digits together, CUSTOMER-F11); the email and the tax ID, without
-the spaces at the ends. "Birthday" and "Anniversary" are typed in three boxes, "Day", "Month" and "Year" (in the
+the spaces at the ends; and every text, without the invisible characters it brings when copied from a PDF. "Birthday" and "Anniversary" are typed in three boxes, "Day", "Month" and "Year" (in the
 order the language writes a date), and the year only if it is known: "12" and "3" without a year save the 12th of
 March.
 Out: the new card, active and with no consent of any kind (CUSTOMER-F14), and the card-created notice
@@ -421,11 +421,11 @@ Steps:
 2. The first row of the file names the columns, with the export's names (name, email, phone, tax_id,
    company_name, address, city, postal_code, country, lifecycle_stage and notes) or with their Spanish names,
    such as "Nombre" or "Teléfono". A file downloaded from Customers, in CSV or Excel, can be imported again as it is.
-3. While it works, "Importing…" shows. When it ends, a summary such as "Import: 120 rows — 118
-   created, 2 skipped." with each skipped row and its reason, which begins with the column it
-   speaks of ("Name: This field is required."; the same with an email or a phone that are not valid), and,
-   of the created ones, those with something to review ("Country not recognised: imported without country,
-   check it on the card."). A skipped row shows once, with its reason, and never under "To review".
+3. While it works, "Importing…" shows. When it ends, a summary such as "Import: 120 rows — 118 created, 2 skipped." with
+   each skipped row and its reason, which begins with the column it speaks of ("Name: This field is required."; the
+   same with an email or a phone that are not valid), and, of the created ones, those with something to review
+   ("Country not recognised: imported without country, check it on the card."). A skipped row shows once, with its
+   reason, and never under "To review".
 In: the file, which the screen sends in blocks of 50 rows. Headers it understands: `name`/"Nombre",
 `email`/"Email"/"correo", `phone`/"Teléfono"/"tel", `tax_id`/"NIF"/"CIF", `company_name`/"Empresa",
 `address`/"Dirección", `city`/"Ciudad", `postal_code`/"CP"/"Código postal", `country`/"País",
@@ -450,7 +450,7 @@ the three to change for it to be created (a mother and her daughter may share a 
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F09 Download the cards in CSV to import them back
-<!-- from WORKBOOK.md sha256:2e2ad05d56d3 -->
+<!-- from WORKBOOK.md sha256:5c926c521caf -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Customers
@@ -464,9 +464,13 @@ Steps:
    the same file **Download** gives; the assistant does not paste the cards into the chat.
 In: the table's search and filters.
 Out: a file with the columns `name`, `email`, `phone`, `tax_id`, `company_name`, `address`, `city`,
-`postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `is_active`, `total_purchases`,
+`postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `preferred_channel`, `birthday`, `anniversary`,
+`avatar`, `is_active`, `total_purchases`,
 `total_spent` (in the business's currency, with its decimals: two in euros or in złoty, none in yen),
-`last_purchase_at`, `created_at`, `groups` and `tags`. A value that starts with `=`, `+`, `-` or `@` (a
+`last_purchase_at`, `created_at`, `groups` and `tags`. It carries every column the import reads (CUSTOMER-F08): when
+it is imported back, each card gets back its birthday and its anniversary (as `YYYY-MM-DD`, or `--MM-DD` when the year
+is not known), its preferred channel and its picture; the groups and tags are not read on import. A value that starts
+with `=`, `+`, `-` or `@` (a
 phone, for example) comes out with an apostrophe in front so the spreadsheet does not read it as a
 formula; the import removes it. For whoever does not see the customers' contact details (BASE-F119) it comes out
 without the `email` and `phone` columns.

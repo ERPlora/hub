@@ -285,7 +285,8 @@ Pasos:
    hora en **Introducir otra hora**.
 4. Pulsa **Añadir cita**. Si el negocio permite solapes y esa hora choca con otra cita del
    profesional, responde a «Cita solapada».
-5. La cita aparece como **Confirmada** con su número (por ejemplo, APT-20261116-0001).
+5. Sale «Cita APT-20261116-0001 reservada: lunes, 16 de noviembre, 10:00.», también si la agenda enseña otro día, y la
+   cita aparece en su día como **Confirmada** con su número.
 6. Por el asistente, la tarjeta de confirmación pone delante la clienta, el día y la hora y el servicio; después,
    la profesional.
 Entra: la ficha de la clienta (Clientes), los servicios con su precio y duración (Servicios), el
@@ -344,8 +345,8 @@ ajustes.
 Sale: la lista de horas y los tramos del día en que trabaja el profesional; no guarda nada.
 Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igualmente.» con
 **Reintentar**; la hora elegida se juzga al guardar. Sin horas: «No quedan horas libres ese día para este
-profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
-noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
+profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo no trabaja el jueves, 26 de noviembre.»
+y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
 Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 

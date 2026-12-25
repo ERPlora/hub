@@ -545,13 +545,13 @@ If it fails: see steps 3 to 5; it never says "not charged" without knowing it.
 Involved: none
 
 ### SALE-F07 The POS warns of what cannot be sold today
-<!-- from WORKBOOK.md sha256:fe070b7060a5 -->
+<!-- from WORKBOOK.md sha256:d9b8ef8d9467 -->
 Status: done
 Vertical: common
 Actor: employee, manager
 Screen: Sell
 Steps:
-1. On opening **Sell**, if there are articles without a tax category, "N items cannot be sold: their VAT
+1. On opening **Sell**, if there are articles without a tax category, "3 items cannot be sold: their VAT
    is not set up." shows above the grid and, for whoever can fix it, "Review the catalogue", which leads
    to Inventory.
 2. Those articles show in the grid marked "VAT missing" and do not go into the check. With **Sell** open,
@@ -975,7 +975,7 @@ Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F28, TABLE-F33, RESE
 ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
-<!-- from WORKBOOK.md sha256:92516901bef5 -->
+<!-- from WORKBOOK.md sha256:3eca7dead042 -->
 Status: done
 Vertical: restaurant
 Actor: employee (send), manager (void; the cashier, with a manager's approval)
@@ -988,9 +988,9 @@ Steps:
 2. Review quantities and who serves ("Current order" leaves only what is pending) and press "Send order
    (N)" from either tab. For it to go out as a rush, first arm the flame next to it: the button turns red
    and is called "Send RUSH (N)". "Order N sent to the kitchen." shows at the top of the screen, so "Charge" can be
-   pressed without waiting for it to go; the lines are marked with their round ("Order N") and the time
-   sent, and the flame disarms. A double send never sends anything twice. On a low screen, the check
-   scrolls so that at least one whole line can be read.
+   pressed without waiting for it to go; the lines are marked with their round ("Order N"), and the flame
+   disarms. The time each round was sent is read in "Orders of this check" (step 8). A double send never
+   sends anything twice. On a low screen, the check scrolls so that at least one whole line can be read.
 3. On pressing "Charge" with something pending, it is sent to the kitchen first and then the charge
    opens: nobody pays for a dish that is not going to be made. The order's notice shows at the top here
    too, so the charge keypad can be tapped from the first moment. If the send fails, the
@@ -1012,8 +1012,8 @@ Steps:
 7. The line comes off the check, the total goes down and the line keeps the reason, who authorized it
    and when.
 8. To follow what was sent, in "Check" press "Orders · N", next to the header of what was sent: "Orders
-   of this check" opens, one card per round (the most recent on top) with its state in the kitchen, and from it
-   a round being cooked is marked as a rush.
+   of this check" opens, one card per round (the most recent on top) with the time it was sent and its state
+   in the kitchen, and from it a round being cooked is marked as a rush.
 In: the check's pending lines.
 Out: the lines with their round and the kitchen order open in Kitchen, a rush if the flame was armed
 (announces: order sent, with the lines, their notes, their modifiers, the dishes of each menu and who

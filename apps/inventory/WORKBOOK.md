@@ -62,7 +62,7 @@ pero no la cantidad restante en el TPV, que aquí no existe. Además:
   [Shopify](https://community.shopify.com/t/some-products-only-visible-when-customising-collection-page-not-front-end/373545)).
 
 - **Control de stock por artículo, con un valor por defecto del negocio**: Square «Track stock»,
-  Odoo «Track Inventory», Business Central, Shopify «Track quantity», WooCommerce «Manage stock?».
+  Odoo «Track Inventory», Business Central, Shopify «Track quantity», WooCommerce «Manage stock».
 - **Importar con mapeo de columnas, ensayo e informe antes de crear nada**: el «Test import» de
   Odoo, el mapeo con columnas obligatorias de WooCommerce y Lightspeed, y el resumen de Shopify.
 - **Borrar una categoría desvincula sus artículos; no los borra ni lo impide**: Shopify,

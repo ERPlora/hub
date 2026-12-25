@@ -16,10 +16,11 @@ from apps.invoice.models import Invoice, InvoiceLine, Quote
 from apps.invoice.payment_details import printed_iban
 from apps.invoice.queries.document_templates import template_link
 from apps.invoice.queries.overdue import is_overdue, shown_status
-from apps.invoice.queries.ownership import INVOICES
+from apps.invoice.queries.ownership import INVOICES, openable
 from apps.invoice.queries.platform_reading import source_of, status_of
 
 INVOICE_NOT_FOUND = _("Invoice not found.")
+VIEW_QUOTES = "invoice.view_quote"
 
 
 def with_links(invoices):
@@ -83,9 +84,7 @@ def invoice_row(invoice: Invoice) -> dict:
     }
 
 
-def _link(invoice: Invoice | None) -> dict | None:
-    if invoice is None:
-        return None
+def _link(invoice: Invoice, *, can_open: bool) -> dict:
     return {
         "id": invoice.id,
         "number": invoice.number,
@@ -93,6 +92,19 @@ def _link(invoice: Invoice | None) -> dict | None:
         "status": status_of(invoice),
         "issue_date": invoice.issue_date,
         "total_amount": invoice.total_amount,
+        "can_open": can_open,
+    }
+
+
+def _links(ctx: OperationContext, invoice: Invoice, substituted_by: Invoice | None, rectifications: list[Invoice]) -> dict:
+    """The documents an invoice is linked with, each saying whether the caller may open it."""
+    single = {"rectifies": invoice.rectifies, "substitutes": invoice.substitutes, "substituted_by": substituted_by}
+    opens = openable(ctx, [linked.pk for linked in (*single.values(), *rectifications) if linked is not None])
+    quote = Quote.objects.filter(invoices=invoice).values("id", "number").first()
+    return {
+        **{name: linked and _link(linked, can_open=linked.pk in opens) for name, linked in single.items()},
+        "rectifications": [_link(linked, can_open=linked.pk in opens) for linked in rectifications],
+        "quote": quote and {**quote, "can_open": ctx.has(VIEW_QUOTES)},
     }
 
 
@@ -145,8 +157,8 @@ def _loaded(invoice: Invoice) -> Invoice:
     )
 
 
-def invoice_detail(invoice: Invoice) -> dict:
-    """An ``InvoiceOut``: the document with its lines, its breakdown and its links."""
+def invoice_detail(ctx: OperationContext, invoice: Invoice) -> dict:
+    """An ``InvoiceOut``: the document with its lines, its breakdown and its links, as the caller may open them."""
     invoice = _loaded(invoice)
     substituted_by = Invoice.objects.filter(substitutes=invoice).first()
     rectifications = list(invoice.rectifications.all())
@@ -182,12 +194,8 @@ def invoice_detail(invoice: Invoice) -> dict:
         "sale_id": invoice.source_sale_id,
         "sale_number": invoice.origin,
         "refund_id": invoice.source_refund_id,
-        "quote": Quote.objects.filter(invoices=invoice).values("id", "number").first(),
         "template": template_link(invoice.template),
-        "rectifies": _link(invoice.rectifies),
-        "substitutes": _link(invoice.substitutes),
-        "substituted_by": _link(substituted_by),
-        "rectifications": [_link(item) for item in rectifications],
+        **_links(ctx, invoice, substituted_by, rectifications),
         "remaining": remaining_of(invoice),
         "paid_at": invoice.paid_at,
         "created_by": invoice.created_by,

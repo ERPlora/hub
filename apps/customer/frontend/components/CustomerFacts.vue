@@ -11,10 +11,12 @@ import { useBusinessMoney } from '../lib/money';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomerDetailOut, CustomFieldValueOut } from '../operations/cards';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ customer: CustomerDetailOut }>();
 
 const { t, locale } = useCustomerI18n();
+const zone = useBusinessZone();
 const money = useBusinessMoney();
 
 const dash = (value: string | null | undefined): string => (value && value.trim() ? value : '—');
@@ -33,7 +35,7 @@ const facts = computed(() => {
     { key: 'channel', label: 'customer.detail.facts.preferredChannel', value: t(`customer.channel.${c.preferred_channel}`) },
     { key: 'purchases', label: 'customer.detail.facts.purchases', value: String(c.total_purchases) },
     { key: 'spent', label: 'customer.detail.facts.spent', value: formatMoney(c.total_spent, locale.value, money.value) },
-    { key: 'lastPurchase', label: 'customer.detail.facts.lastPurchase', value: dash(formatDateTime(c.last_purchase_at, locale.value)) },
+    { key: 'lastPurchase', label: 'customer.detail.facts.lastPurchase', value: dash(formatDateTime(c.last_purchase_at, locale.value, { timeZone: zone.value })) },
     { key: 'active', label: 'customer.detail.facts.active', value: c.is_active ? t('customer.common.yes') : t('customer.common.no') },
     { key: 'birthday', label: 'customer.detail.facts.birthday', value: formatDay(c.birthday, locale.value) },
     { key: 'anniversary', label: 'customer.detail.facts.anniversary', value: formatDay(c.anniversary, locale.value) },

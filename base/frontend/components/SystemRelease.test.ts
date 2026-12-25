@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
+import { business, errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
 import SystemRelease from './SystemRelease.vue';
 
 const OP = 'base.system.status';
@@ -49,11 +49,12 @@ describe('SystemRelease', () => {
     expect(m.wrapper.find('[data-testid="system-release-loading"]').exists()).toBe(false);
   });
 
-  it('in Spanish, with the date in its format', async () => {
+  it('in Spanish, with the date in its format, on the business’s clock', async () => {
     const m = await open({ locale: 'es' });
+    await m.result(m.call, 'base.business.get', business());
     await m.result(m.call, OP, STATUS);
     expect(m.wrapper.find('[data-testid="system-release-version"]').text()).toBe('Vas por la 4da2a10');
-    expect(m.wrapper.find('[data-testid="system-release-date"]').text()).toMatch(/^Actualizado el 23 oct 2026/);
+    expect(m.wrapper.find('[data-testid="system-release-date"]').text()).toBe('Actualizado el 23 oct 2026, 20:50.');
   });
 
   it('an unknown date is said, never made up', async () => {

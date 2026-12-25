@@ -882,9 +882,9 @@ Steps:
 In: the conditions and the box of each step.
 Out: the step with its options, on **Save**. When it runs, a step whose "Only if…" does not hold is not done
 and the history says "Skipped: its "Only if…" did not hold (…)"; one that fails with "If it fails, it
-carries on" leaves "…: the reason. It carried on with the next steps." ("Call api.example.com: "api.example.com"
-answered 403. It carried on with the next steps.") and the run finishes well if the rest goes well. The reason says
-only what failed, never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
+carries on" leaves "…: the reason. It carried on with the next steps." ("Call …: "api.example.com" answered 403. It
+carried on with the next steps.") and the run finishes well if the rest goes well. The reason says only what failed,
+never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
 fails stops the run, as always.
 If it fails: an "Only if…" that reads data no previous step leaves, with a comparison that does not exist,
 or an "If it fails" on a wait or on an "Only continue if…", is not saved. An "Only if…" that can no longer be

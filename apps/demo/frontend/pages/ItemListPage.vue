@@ -14,6 +14,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ItemStats from '../components/ItemStats.vue';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 type Row = OutputOf<'demo.item.list'>['rows'][number];
 type Sort = NonNullable<InputOf<'demo.item.list'>['sort']>;
@@ -21,6 +22,7 @@ type Sort = NonNullable<InputOf<'demo.item.list'>['sort']>;
 const PAGE_SIZES = [10, 25, 50, 100];
 
 const router = useRouter();
+const zone = useBusinessZone();
 const session = useSession();
 const canManage = computed(() => session.can('demo.manage'));
 
@@ -132,7 +134,7 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
           <span data-testid="demo-item-lines">{{ $t('demo.items.lineCount', row.line_count) }}</span>
         </template>
         <template #updated="{ row }">
-          <span data-testid="demo-item-updated">{{ formatDateTime(row.updated_at, $i18n.locale) }}</span>
+          <span data-testid="demo-item-updated">{{ formatDateTime(row.updated_at, $i18n.locale, { timeZone: zone }) }}</span>
         </template>
         <template #empty>
           <EmptyState

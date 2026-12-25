@@ -187,7 +187,7 @@ Pasos:
 4. Si pulsa «Fichar salida» en plena pausa, la pausa se termina en ese mismo momento.
 5. En «Hoy», «Pausas» suma el tiempo de pausa y «Trabajado» ya lo descuenta.
 6. También se le puede pedir al asistente («pon que estoy en pausa», «ya he vuelto»): antes de hacerlo pide
-   confirmación con «Empezar la pausa en Control horario.» o «Terminar la pausa en Control horario.», y el
+   confirmación con «Empezar la pausa en Control horario» o «Terminar la pausa en Control horario», y el
    recibo repite lo mismo. Si se nombra a otra persona, la tarjeta dice cuál por su nombre.
 Entra: la jornada abierta de la persona (ATTENDANCE-F01).
 Sale: cada pausa guardada dentro de su jornada; los avisos de pausa empezada y terminada.

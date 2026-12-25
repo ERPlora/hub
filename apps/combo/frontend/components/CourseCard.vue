@@ -431,6 +431,7 @@ async function save(): Promise<void> {
     <InlineFeedback
       v-if="courseError"
       tone="danger"
+      answers
       :data-testid="`${prefix}-error`"
     >
       {{ courseError }}

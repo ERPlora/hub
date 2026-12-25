@@ -64,7 +64,7 @@ describe('CustomerFacts', () => {
       ['Preferred channel', 'Email'],
       ['Purchases', '3'],
       ['Spent', '€45.50'],
-      ['Last purchase', formatDateTime('2026-10-01T10:00:00Z', 'en')],
+      ['Last purchase', formatDateTime('2026-10-01T10:00:00Z', 'en', { timeZone: 'Europe/Madrid' })],
       ['Active', 'Yes'],
       ['Birthday', 'Feb 3, 1990'],
       ['Anniversary', '—'],
