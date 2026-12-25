@@ -72,6 +72,18 @@ describe('AppointmentFormModal: New appointment', () => {
     expect(s.wrapper.getComponent(DateField).props('errorText')).toBeFalsy();
   });
 
+  it('a day off seen before closing does not mark the Day of the next one: with no free times asked, the Time is missing', async () => {
+    const s = await setup();
+    await s.addService('cut', 'Haircut');
+    await s.pickStaff('s1', 'Ana López');
+    s.wrapper.findComponent(FreeSlots).vm.$emit('off', true);
+    await settle();
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect(await markedOnPress(s.submit())).toEqual(['customer', 'services', 'staff', 'start']);
+  });
+
   it('the foot says the time chosen, its length, the day and the professional; nothing without a time', async () => {
     const s = await setup();
     expect(s.inDoc('appointment-form-summary')?.textContent?.trim()).toBe('');

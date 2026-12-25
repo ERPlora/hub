@@ -102,7 +102,7 @@ const typedMinutes = computed(() => (typeof typedLength.value === 'number' ? typ
 const past = computed(() => !!day.value && !!time.value && wallInput(day.value, time.value) < props.businessNow);
 const asking = computed(() => services.value.length > 0 && !!staff.value && !!day.value && !charged.value);
 /** A day the professional does not work hides every way to enter a time: with none chosen, the press marks the Day. */
-const dayOff = computed(() => slotsOff.value && !time.value);
+const dayOff = computed(() => asking.value && slotsOff.value && !time.value);
 const missing = computed(() =>
   missingOf(
     { customer: editing.value || customer.value, services: services.value.length > 0, staff: staff.value, day: day.value && !dayOff.value, start: time.value || dayOff.value },
