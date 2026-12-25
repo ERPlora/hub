@@ -152,7 +152,7 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     expect(draft().weightsIn()).toEqual([{ product_id: 'p17', kilos: '10.35' }]);
     modal().vm.$emit('confirm', { payment: 'cash', days: 30 });
     await flush();
-    expect(s.sent().filter((call) => call.path === '/api/sales_order/orders/deliver').map((call) => call.body.order_version)).toEqual([1, 2]);
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/orders/deliver').map((call) => (call.body as { order_version: number }).order_version)).toEqual([1, 2]);
   });
 
   it('filters by state on the server, from the first page', async () => {
