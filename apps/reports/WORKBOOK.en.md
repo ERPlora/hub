@@ -182,7 +182,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:188146e5b73d -->
+<!-- from WORKBOOK.md sha256:61882a4a85f2 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -201,7 +201,9 @@ Steps:
    it has one, without repeating what was asked. The conversation is this report's: what was asked in another one does
    not show here.
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
-   a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point. In the
+   a bar chart or a bar list. Its title says what it answers, without the period ("Sales", not "Sales this month"): the
+   period is the report's, at the top, and holds for all its blocks. Moving the finger or the mouse over the chart shows
+   the value of that point. In the
    table and in the values of a chart, the amounts carry the business's currency and its decimals and the percentages
    their sign, as the figures.
 5. If the calculation adjusted itself, the block says so underneath: "The analysis was adjusted to get this result.".
@@ -435,7 +437,7 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:3d5c4a0a38f2 -->
+<!-- from WORKBOOK.md sha256:dfc3d6d3b2c7 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -446,7 +448,8 @@ Steps:
 2. Every block is calculated again with that period, and each one's sentence names the new period by its dates, as
    they are said inside a sentence, also that of a block asked for a single day: with "Today", "on December 24, 2026",
    and with "This year", "between January 1 and December 24, 2026". A title or a label writes it as bare dates:
-   "Jan 1 – Dec 24, 2026".
+   "Jan 1 – Dec 24, 2026". Each block's title stays as it was and still holds, because it does not name the period
+   (REPORTS-F02); one the person asked for with a period ("call it Sales of December") stays as they asked.
 In: the new period; the days are counted on the business's clock, the week starts on Monday and "This …" goes up to
 today.
 Out: the period kept with the report (`reports.report.updated`) and the new results. It spends no messages. Data
