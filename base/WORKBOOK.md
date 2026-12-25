@@ -4502,6 +4502,8 @@ Pasos:
      facturas, las citas, las comisiones, las tareas, las jornadas de Control horario, las propinas) lee todo solo si
      su creador lo ve todo, y si no, solo lo de su creador, que es también lo que la llave llama «lo mío»; y dentro
      de la app que abre cambia lo que su creador puede cambiar (la tarea de otra persona, solo si su creador puede).
+     Lo que crea o firma es de su creador: la tarea que crea es de quien la creó y la vuelve a abrir, y una jornada
+     que corrige queda corregida por esa persona, nunca por el sistema.
      Lo que la operación que abre lee por dentro de otra app (vender un artículo por su línea lee su ficha de
      Inventario) lo lee si su creador puede leerlo, como en pantalla, y solo ahí: no le abre las llamadas de esa app
      ni le deja cambiar nada en ella. Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta,

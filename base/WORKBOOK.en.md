@@ -4630,7 +4630,7 @@ not see is refused as if they had no permission, doing nothing.
 Involved: BASE-F06, BASE-F07, BASE-F81, BASE-F82, BASE-F86, BASE-F125, SALE-F28, CUSTOMER-F31
 
 ### BASE-F125 A key stops working when whoever made it no longer may
-<!-- from WORKBOOK.md sha256:0a6da53ad9b3 -->
+<!-- from WORKBOOK.md sha256:5442c375dcf2 -->
 Status: done
 Actor: API (another program), owner, administrator
 Screen: none (it shows in what the API answers the other program)
@@ -4644,7 +4644,9 @@ Steps:
      (sales, tills, invoices, appointments, commissions, tasks, Time clock's working days, tips) it reads everything
      only if its maker sees everything, and otherwise only its maker's, which is also what the key calls "mine"; and
      inside the app it opens it changes what its maker may change (someone else's task, only if its maker may). What
-     the operation it opens reads inside another app (selling an
+     it creates or signs is its maker's: the task it creates is whoever made it's, who opens it again, and a working
+     day it corrects is corrected by that person, never by the system. What the operation it opens reads inside
+     another app (selling an
      article by its line reads its card in Inventory) it reads if its maker may read it, as on the screen, and only
      there: it opens none of that app's calls and changes nothing in it. When booking an appointment or serving a
      customer, the key stays on the customer's side, as until today.

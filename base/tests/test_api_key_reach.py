@@ -135,6 +135,17 @@ class TestTasks:
         assert own.status_code == 200, own.content
         assert (other.status_code, code(other)) == (404, "not_found")
 
+    def test_what_the_key_of_someone_who_sees_only_theirs_creates_is_its_maker_s(self, client, hub_a, made):
+        maker_becomes_employee(hub_a)
+
+        created = post(client, host(hub_a), TASKS, {"title": "Call the technician"}, **made)
+        assert created.status_code == 201, created.content
+        opened = get(client, host(hub_a), f"{TASKS}/detail?id={created.json()['id']}", **made)
+
+        assert opened.status_code == 200, opened.content
+        with use_hub(hub_a):
+            assert Task.objects.get(pk=created.json()["id"]).created_by.username == MAKER
+
 
 class TestTimeClock:
     def test_the_key_of_someone_who_sees_the_whole_team_reads_every_day_and_correction(self, client, hub_a, made, days):
@@ -147,3 +158,20 @@ class TestTimeClock:
         maker_becomes_employee(hub_a)
 
         assert whose_days(client, hub_a, made) == ["saas:1 Team"]
+
+    def test_a_day_corrected_with_a_key_is_signed_by_its_maker_never_by_the_system(self, client, hub_a, made, days):
+        with use_hub(hub_a):
+            day = Record.objects.get(member__user__username=COLLEAGUE)
+        fixed = {
+            "record_id": str(day.pk),
+            "clock_in_at": MONDAY.isoformat(),
+            "clock_out_at": (MONDAY + dt.timedelta(hours=3)).isoformat(),
+            "reason": "Forgot to clock out on time",
+        }
+
+        corrected = post(client, host(hub_a), f"{RECORDS}/correct", fixed, **made)
+
+        assert corrected.status_code == 200, corrected.content
+        with use_hub(hub_a):
+            trail = Correction.objects.filter(record=day).latest("created_at")
+            assert (trail.is_system, getattr(trail.created_by, "username", None)) == (False, MAKER)
