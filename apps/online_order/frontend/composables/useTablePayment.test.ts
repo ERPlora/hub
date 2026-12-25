@@ -1,9 +1,9 @@
 // `useTablePayment(api, code)` (REDSYS-F04): the payment a customer's phone started from its table's page. Its id is
 // kept in the tab's session storage by the table's code, so coming back from the bank, or reloading, finds it; it is read
 // through the public door with the code, again every few seconds while the bank has not confirmed it or its money is
-// being returned, and no more once it is decided. Two minutes without the bank's confirmation, the page says so. A read
-// that does not get through keeps what is painted and says it is reconnecting; a payment the door does not know is
-// forgotten.
+// being returned, and no more once it is decided. Two minutes after the payment started without the bank's confirmation,
+// the page says so, also right after a reload. A read that does not get through keeps what is painted and says it is
+// reconnecting; a payment the door does not know is forgotten.
 import { ApiError, type ApiClient } from '@erplora/ui/sdk';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,9 +16,11 @@ import { CONFIRMATION_WAIT_MS, useTablePayment } from './useTablePayment';
 const CODE = 'c'.repeat(22);
 const KEY = `online_order.payment.${CODE}`;
 const NOT_FOUND = new ApiError(404, 'online_order.payment_not_found', 'That payment does not exist.');
+/** As the door writes it, to the microsecond. */
+const STARTED = '2026-12-04T13:05:00.250000Z';
 
 function payment(status: TablePaymentStatus, id = 'pay-1'): TablePaymentOut {
-  return { id, status, amount: 2550, started_at: '2026-12-04T13:05:00Z' };
+  return { id, status, amount: 2550, started_at: STARTED };
 }
 
 type Answer = TablePaymentOut | Error;
@@ -44,8 +46,14 @@ function host(answers: Answer[]) {
 const flush = () => vi.advanceTimersByTimeAsync(0);
 const asked = (call: ReturnType<typeof host>['call']) => call.mock.calls.map(([op, input]) => [op, input]);
 
+/** The page opens `after` ms after the customer went to pay. */
+function openedAfter(after: number): void {
+  vi.setSystemTime(Date.parse(STARTED) + after);
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
+  openedAfter(0);
   sessionStorage.clear();
 });
 
@@ -100,6 +108,48 @@ describe('useTablePayment', () => {
     await vi.advanceTimersByTimeAsync(CONFIRMATION_WAIT_MS - REREAD_MS);
     expect(s.paying.late.value).toBe(false);
     await vi.advanceTimersByTimeAsync(REREAD_MS);
+    expect(s.paying.late.value).toBe(true);
+  });
+
+  it('reloaded over two minutes after the payment started, says at once that the confirmation is late', async () => {
+    openedAfter(CONFIRMATION_WAIT_MS + 20_000);
+    sessionStorage.setItem(KEY, 'pay-1');
+    const s = host([payment('unconfirmed')]);
+    await flush();
+    expect(s.paying.late.value).toBe(true);
+  });
+
+  it('counts the two minutes from when the payment started, not from when the page opened', async () => {
+    openedAfter(60_000);
+    sessionStorage.setItem(KEY, 'pay-1');
+    const s = host([payment('unconfirmed')]);
+    await flush();
+    await vi.advanceTimersByTimeAsync(CONFIRMATION_WAIT_MS - 60_000 - 1);
+    expect(s.paying.late.value).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(s.paying.late.value).toBe(true);
+  });
+
+  it('waits no longer than two minutes from opening when the phone’s clock is behind the payment’s start', async () => {
+    openedAfter(-5 * 60_000);
+    sessionStorage.setItem(KEY, 'pay-1');
+    const s = host([payment('unconfirmed')]);
+    await flush();
+    await vi.advanceTimersByTimeAsync(CONFIRMATION_WAIT_MS);
+    expect(s.paying.late.value).toBe(true);
+  });
+
+  it('counts a second payment from its own start, not from what was left of the first', async () => {
+    sessionStorage.setItem(KEY, 'pay-1');
+    const again = { ...payment('unconfirmed', 'pay-2'), started_at: new Date(Date.parse(STARTED) + 90_000).toISOString() };
+    const s = host([payment('unconfirmed'), payment('not_paid'), again]);
+    await flush();
+    await vi.advanceTimersByTimeAsync(90_000);
+    s.paying.track('pay-2');
+    await flush();
+    await vi.advanceTimersByTimeAsync(CONFIRMATION_WAIT_MS - 1);
+    expect(s.paying.late.value).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
     expect(s.paying.late.value).toBe(true);
   });
 

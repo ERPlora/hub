@@ -4,6 +4,8 @@
 
 export type OrderStatus = 'pending' | 'invoiced' | 'cancelled';
 export type Payment = 'credit' | 'cash' | 'transfer';
+/** How an order's invoice is paid today, as Invoicing says it. */
+export type PaymentStatus = 'due' | 'overdue' | 'paid' | 'cancelled';
 export type Terms = 15 | 30 | 60;
 
 export interface LineIn {
@@ -105,6 +107,8 @@ export interface OrderOut extends OrderRow {
   invoice_id: string | null;
   payment: Payment | '';
   due_date: string | null;
+  /** None before it is invoiced, or for whoever does not see its invoice. */
+  payment_status: PaymentStatus | null;
   updated_at: string;
   lines: LineOut[];
   rates: RateOut[];

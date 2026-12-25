@@ -13,13 +13,12 @@ import { shown } from './page-on-view';
 import { fleetShots } from './printing-helpers';
 import { psql } from './psql';
 import {
-  businessOnSaas,
   changeBusinessLanguage,
+  closeAccounts,
   chooseOwnLanguage,
-  joinsAsEmployee,
+  freeBusinessWithEmployee,
   type SaasBusiness,
   type SaasOwner,
-  signUpOnSaas,
 } from './saas-owner';
 import { STACK } from './stack';
 
@@ -54,20 +53,11 @@ async function askedInSpanish(page: Page, key: string): Promise<void> {
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(180_000);
-  owner = await signUpOnSaas(browser, 'held-language-owner');
-  employee = await signUpOnSaas(browser, 'held-language-employee');
-  business = await businessOnSaas(owner, { name: `Held language ${Date.now().toString(36)}`, country: 'ES' });
-  await expect
-    .poll(() => psql(`SELECT state->'plan'->>'max_devices' FROM base_hub WHERE id = '${business.id}'`), TRIP)
-    .toBe('1');
-  await joinsAsEmployee(owner, employee, business);
+  ({ owner, employee, business } = await freeBusinessWithEmployee(browser, 'held-language'));
   origin = STACK.hub(business.slug);
 });
 
-test.afterAll(async () => {
-  await owner?.context.close();
-  await employee?.context.close();
-});
+test.afterAll(() => closeAccounts(owner, employee));
 
 test('BASE-F57: the employee, with no language of their own, is asked in the business’s', async () => {
   test.setTimeout(300_000);

@@ -1,8 +1,8 @@
 import { CopyLinkButton } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { errorFrame, flush, mountBase, OWNER, subId } from '../__tests__/mount-base';
+import { errorFrame, flush, ionChecked, mountBase, OWNER, subId } from '../__tests__/mount-base';
 import type { RoleDetail } from '../operations/people';
 import RolePage from './RolePage.vue';
 
@@ -124,6 +124,18 @@ describe('RolePage', () => {
     await other.result(other.call, 'base.role.detail', own);
     expect(other.wrapper.find('[data-testid="role-save"]').exists()).toBe(false);
     expect(line(other, 'sale.take_payment').text()).toContain('Permitido');
+  });
+
+  it('a role of its own with permissions left to review asks nothing on leaving until something is changed', async () => {
+    const own = employee({ key: '0199aaaa-0000-7000-8000-000000000001', label: 'Cajero', origin: 'own', to_review: true });
+    const m = await open({ locale: 'es', session: { ...OWNER, permissions: [...OWNER.permissions, 'base.manage_roles'] } });
+    await m.result(m.call, 'base.role.detail', own);
+    const holds = () => unsavedOn(m.wrapper.findComponent(AppPage).element);
+    expect(m.wrapper.find('[data-testid="role-review"]').exists()).toBe(true);
+    expect(holds()).toBe(false);
+
+    await ionChecked(m.wrapper.get('[data-testid="role-switch-sale.take_payment"]').element, false);
+    expect(holds()).toBe(true);
   });
 
   it('the role that rules over who manages the roles is only read by them, and says who changes it', async () => {

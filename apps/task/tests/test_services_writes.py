@@ -2,11 +2,12 @@
 not exist» that writes nothing and says nothing."""
 
 import pytest
-from live.errors import NotFound
+from live.errors import NotFound, PermissionDenied
 
 from apps.task.models import Comment
+from base.api_keys import KeyCaller
 
-from .conftest import HUB_DB, make_task
+from .conftest import HUB_DB, ctx_for, make_task
 from .test_services import as_employee, as_manager, events, run
 
 pytestmark = HUB_DB
@@ -68,3 +69,40 @@ def test_an_employee_cannot_reach_a_colleagues_task_by_any_door(team, name, extr
     assert events() == [] and not Comment.objects.exists()
     # Positive control: the manager reaches the same task through the same door.
     run(name, {**reference, **extra}, ctx=as_manager(team))
+
+
+# Who sees every task but changes only their own; an automation has none of its own and changes any
+
+
+CHANGES = [(name, extra) for name, extra in GHOST_WRITES if name != "task.task.delete"]
+SEES_ALL_CHANGES_OWN = {"task.view", "task.view_all", "task.change"}
+
+
+def _as(caller, team):
+    actors = {
+        "person": team["worker"],
+        "api_key": KeyCaller(key_id="k", name="Till", prefix="erpk_live_x", owner=team["worker"].get_username()),
+    }
+    return ctx_for(actor=actors[caller], permissions=SEES_ALL_CHANGES_OWN)
+
+
+@pytest.mark.parametrize("caller", ["person", "api_key"])
+@pytest.mark.parametrize(("name", "extra"), CHANGES)
+def test_who_changes_only_their_own_is_refused_a_colleagues_task(team, name, extra, caller):
+    other = make_task(assigned_to=team["boss_member"])
+    with pytest.raises(PermissionDenied) as caught:
+        run(name, {"task": other.number, **extra}, ctx=_as(caller, team))
+    assert caught.value.message == "You can only change your own tasks."
+    assert events() == [] and not Comment.objects.exists()
+
+
+@pytest.mark.parametrize(("name", "extra"), CHANGES)
+def test_an_automation_changes_any_task_only_with_the_permission(team, name, extra):
+    task = make_task(assigned_to=team["boss_member"])
+    data = {"task": task.number, **extra}
+    automation = "flow_run:0190c1d2-0000-7000-8000-000000000000"
+    with pytest.raises(PermissionDenied):
+        run(name, data, ctx=ctx_for(actor=automation, permissions={"task.view", "task.view_all"}))
+    assert events() == []
+    run(name, data, ctx=ctx_for(actor=automation, permissions=SEES_ALL_CHANGES_OWN))
+    assert events() != []

@@ -189,9 +189,11 @@ shows when the row is opened. The "⋮" offers "Open" and, when they apply, "Ret
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
 #### The count of apps and the notices
-<!-- from WORKBOOK.md sha256:2fcb483fa214 -->
+<!-- from WORKBOOK.md sha256:166e1924d40d -->
 It counts those in "My apps", also the ones born on, like Taxes, and the ones that came along with another. With no
-limit: "27 apps turned on · Unlimited". A business just signed up: "1 app turned on · 0 of 20 in your plan" (hub#1286).
+limit: "27 apps turned on · Unlimited". A limit that the apps of ERPlora do not reach is no limit too, because it never
+stops anyone: Starter's, with fewer apps than its limit, as erplora.com says it. A business just signed up: "1 app
+turned on · 0 of 20 in your plan" (hub#1286).
 The notice of the plan's limit and the one saying why an app was not changed float over the screen, without moving the
 table; while the chosen apps fill the plan, the counter offers "Upgrade plan" to the owner in the browser.
 
@@ -1573,7 +1575,7 @@ be exported.
 Involved: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:647ecebf50de -->
+<!-- from WORKBOOK.md sha256:cc68880b3de0 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1595,7 +1597,8 @@ Steps:
      leave this screen: it goes on by itself.", and then "Emptying Inventory, Customers…". Meanwhile no other is
      offered: "A reset is under way: wait for it to finish.".
   6. "Business reset:" shows with one line per section ("Inventory — 85 rows removed") and "A full copy of the data from
-     before is kept in «Copies».", and the list is worked out again.
+     before is kept in «Copies».", and the list is worked out again. It shows only if the reset ends with the tab open:
+     once you open it again it is gone, and its copy stays, with its date, in "Copies of the data".
   7. Below, "Copies of the data": one row per copy, with why it was made ("Before a reset" or "When the business was
      deleted"), its date, its size and "Download". With none: "No copies yet: one is made before each reset.". A copy
      keeps all the business's data as it was for 90 days: you download it to keep it yourself and it cannot be loaded in
@@ -1605,7 +1608,8 @@ Out: a copy of all the business's data, kept for 90 days, and then what is ticke
 (`base.hub.data_reset`).
 If it fails: the reason shows in the dialog, which does not close: a name that is not the business's, "The
 name does not match.". If the copy cannot be made, nothing is emptied: "Nothing was emptied", with "The copy of the
-data could not be made, so nothing was emptied." and "Try again", with the same sections. If emptying is what fails,
+data could not be made, so nothing was emptied." and "Try again", with the same sections; it shows with the
+date and time of the attempt and stays until another reset is asked for. If emptying is what fails,
 the copy is kept: "The sections could not be emptied, so nothing was removed. The copy of the data from before is
 kept.". Who does not administer the business reads "Only an administrator can undo imports or reset the business.".
 An administrator undoes imports, but instead of "Reset the business" and "Copies of the data" reads "Only the
@@ -1671,7 +1675,7 @@ of the tab goes on; a card that does not load is left out and the others show.
 Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 See what the business uses and whether to upgrade the plan
-<!-- from WORKBOOK.md sha256:70e2c9896ddf -->
+<!-- from WORKBOOK.md sha256:9ab534c591ea -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -1695,8 +1699,9 @@ Steps:
      of them says "Full".
   4. People, devices and apps at their limit do not change the colour at the top: a Free business with 1 of 1 device is
      fine. Under the green line it reads "People at the limit: to add more, upgrade the plan.".
-  5. With a limit of 0, "3 · No limit", with no bar. The assistant's messages cannot be that: with 0, "Your plan does
-     not include the assistant", with no bar, and they are no motive for anything.
+  5. With a limit of 0, "3 · No limit", with no bar; the apps, also with a limit that the apps of ERPlora do not
+     reach, as in Apps. The assistant's messages cannot be that: with 0, "Your plan does not include the assistant",
+     with no bar, and they are no motive for anything.
   6. At the end of the list, "Capacity": "2 of 5 connections", the highest measured today against what it
      really has (what its plan includes or, if that is less, what the service gives), with its bar. It never goes by
      percentage, because with a limit of 1 the first operation of the day is already 100 %, but by the times someone got
@@ -2108,7 +2113,7 @@ or ask an administrator."; it counts as a failed attempt. The PIN pad stays avai
 Involved: BASE-F55
 
 ### BASE-F57 Lose the session because it was opened on another device
-<!-- from WORKBOOK.md sha256:75decfbac378 -->
+<!-- from WORKBOOK.md sha256:44055b349a84 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2124,8 +2129,9 @@ Steps:
   3. "Cancel" closes nothing: the other device keeps its session and this screen stays on **Access**, from where
      one can enter again. The question waits 5 minutes; after that, **Access** says "There is no entry waiting here
      any more: enter again.".
-  4. "Enter here" enters where it was going, and at that moment the other device's session ends: what it has open
-     stops updating.
+  4. "Enter here" enters where it was going, with the role the person has in the business at that moment (if it was
+     changed while they waited, with the new one), and at that moment the other device's session ends: what it has
+     open stops updating.
   5. The other device's next screen is **Access**, which says at the top "Session opened on another device" — "Your
      plan covers one device at a time, so entering on another one closed the session on this one. Enter again to
      use it here, or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not
@@ -2134,16 +2140,17 @@ Steps:
      also on a tablet in landscape (in the app or in its browser), a laptop or a low phone.
   6. From there it can enter again (with the same question, and it closes the other one's) or go to erplora.com to
      extend the plan.
-In: the devices the plan covers, which erplora.com passes to the business; what each app says of a device
-(Printing: the active printers it prints on).
+In: the devices the plan covers and the business's people with their role, which erplora.com passes to the business;
+what each app says of a device (Printing: the active printers it prints on).
 Out: while it asks, nothing. On entering, the sessions of the devices left over, ended, and the reason kept on each
 one to tell it. If the one that loses its session is the one that prints, Printing says so in its list of devices and
 in the queue instead of "Device off" (PRINTING-F18, PRINTING-F01).
 If it fails: with no limit in the plan, or if entering leaves nobody out (entering again on the same device, or the
 others have no session), it enters without asking. If which device is left out cannot be read, the question says
 "Could not reach the business. Check the connection and try again." and still lets one enter or cancel. A person who
-meanwhile can no longer enter: "This account can no longer enter this business.". ERPlora's support's entry is no
-device of the business: it neither asks nor closes anything.
+meanwhile can no longer enter, because they were taken out of the business or their account was deactivated:
+"This account can no longer enter this business.". ERPlora's support's entry is no device of the business: it neither
+asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
@@ -2167,14 +2174,16 @@ If it fails: without a network, the screen does not take the session as ended.
 Involved: BASE-F13, BASE-F70
 
 ### BASE-F59 Close the session of a till nobody touches
-<!-- from WORKBOOK.md sha256:5172da3679bb -->
+<!-- from WORKBOOK.md sha256:5e28ad297800 -->
 Status: done
 Actor: system
 Screen: Access
 Steps:
   1. The business chose in **Settings › General**, under "Ask again after inactivity", some minutes (1, 5, 10,
      15 or 30) and this device is shared.
-  2. Nobody touches the screen (no finger, key or wheel) for those minutes.
+  2. Nobody touches the screen (no finger, key or wheel) for those minutes in any of the business's tabs open in that
+     browser; opening one counts too. With the business in two tabs, the one nobody touches does not close the
+     session of the one in use.
   3. The session closes and the till goes back to **Access**, to the PIN pad.
 In: the business's minutes, which come with the page itself. If the business changes them while the till is already
 open, or this device stops being shared, the till counts with the new ones from that moment, without reloading: with
@@ -2182,7 +2191,8 @@ open, or this device stops being shared, the till counts with the new ones from 
 Out: the session closed in the business. The open check is kept by its app.
 If it fails: with "Until signing out", on a personal device or where no PIN is asked nothing closes; even if the
 screen hangs, a session opened while the business always asks for the PIN lasts no more than 1 hour. If the till
-cannot read the new minutes, it keeps the ones it had.
+cannot read the new minutes, it keeps the ones it had. If the browser does not let the page keep data, each tab
+counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale

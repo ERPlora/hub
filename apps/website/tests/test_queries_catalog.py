@@ -65,6 +65,45 @@ def test_a_category_filter_keeps_only_those_categories(products_catalog):
     assert [group["name"] for group in read_catalog(ctx_for(None), section)["groups"]] == ["Drinks"]
 
 
+def _delete(name: str, category) -> None:
+    from live.operations import get
+
+    op = get(name)
+    op(ctx_for("hub_admin"), op.input(id=category.id))
+
+
+def test_a_chosen_services_category_that_was_deleted_no_longer_filters_the_catalog(services_catalog):
+    # flow: WEBSITE-F05 — none chosen is every category, as the editor says once the chosen one is gone (hub#4427).
+    section = CatalogSection(source="service", category_ids=[services_catalog["hair"].id])
+    _delete("service.category.delete", services_catalog["hair"])
+
+    groups = read_catalog(ctx_for(None), section)["groups"]
+    assert {group["name"]: [item["name"] for item in group["items"]] for group in groups} == {
+        "Nails": ["Advice", "Manicure"],
+        "": ["Cut"],
+    }
+
+
+def test_a_chosen_products_category_that_was_deleted_no_longer_filters_the_catalog(products_catalog):
+    section = CatalogSection(source="inventory", category_ids=[products_catalog["drinks"].id])
+    _delete("inventory.category.delete", products_catalog["drinks"])
+
+    groups = read_catalog(ctx_for(None), section)["groups"]
+    assert {group["name"]: [item["name"] for item in group["items"]] for group in groups} == {
+        "Food": ["Bocata"],
+        "": ["Cola", "Loose"],
+    }
+
+
+def test_a_deleted_products_category_drops_out_of_the_chosen_ones_and_the_others_still_filter(products_catalog):
+    section = CatalogSection(
+        source="inventory", category_ids=[products_catalog["drinks"].id, products_catalog["food"].id]
+    )
+    _delete("inventory.category.delete", products_catalog["drinks"])
+
+    assert [group["name"] for group in read_catalog(ctx_for(None), section)["groups"]] == ["Food"]
+
+
 def test_a_source_whose_app_is_off_in_the_hub_is_an_empty_catalog_not_an_error(monkeypatch, products_catalog):
     # flow: WEBSITE-F05 — Inventory has products on sale, but it is not on in this hub: nothing is read from it.
     source_off(monkeypatch, "inventory")

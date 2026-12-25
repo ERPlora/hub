@@ -320,7 +320,7 @@ If it fails: if two cards have the same number, it is linked to neither and the 
 Involved: Customers, CUSTOMER-F33
 
 ### WHATSAPP_INBOX-F05 Read a conversation
-<!-- from WORKBOOK.md sha256:6c6c4c3b0ba4 -->
+<!-- from WORKBOOK.md sha256:4ef6c487cdca -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -331,8 +331,9 @@ Steps:
 2. Press **Open** on the row (or tap the row).
 3. The thread shows up on top of the list, from the oldest to the newest; a message with no text or attachment shows
    its type in the reader's language ("Location", "Button reply"…), one of a type the screen does not know says "A
-   message WhatsApp does not show here", in the list too, and a reaction (👍) shows on the message it answers,
-   without counting in **Unread**. Opened from the list or by its link, the last message is in sight, also while the
+   message WhatsApp does not show here", in the list too, a reaction (👍) shows on the message it answers,
+   without counting in **Unread**, and what answers a message of the business quotes it on top, in three lines at
+   most, as WhatsApp does. Opened from the list or by its link, the last message is in sight, also while the
    photos finish loading; whoever goes up to read is not moved when another arrives, and what is sent or noted shows
    at the end.
 4. On opening it, **Unread** goes back to "—"; a message that arrives with the thread open is left read too, even when
@@ -1085,13 +1086,17 @@ If it fails: Customers' reasons (for example, a number that is not valid).
 Involved: Customers, BASE-F119
 
 ### WHATSAPP_INBOX-F38 Know which question what the customer taps answers
-<!-- from WORKBOOK.md sha256:33293ba42b6c -->
+<!-- from WORKBOOK.md sha256:a67375eb59f5 -->
 Status: done
 Actor: customer, system
 Screen: Inbox
 Steps:
 1. The business sends a template with quick replies ("Yes", "No") or a message with buttons.
-2. The customer taps an option: in the thread it shows with the option's text, as a button reply.
+2. The customer taps an option: in the thread it shows with the option's text, marked "Button reply" ("Reply to a
+   menu" if she chose it from a list) and, on top, the business's message it answers, in three lines at most, as
+   WhatsApp quotes a reply: with two open questions you can tell which is which. If the thread does not have that
+   message (this Hub did not send it, or it is older than what is loaded until **View earlier** is pressed), it carries
+   only the mark.
 3. The app waiting for that answer (an appointment reminder) knows which of its messages it answers, even if there
    are two open questions.
 In: the option tapped (its identifier and its text) and the message it answers, which erplora.com sends or the Hub

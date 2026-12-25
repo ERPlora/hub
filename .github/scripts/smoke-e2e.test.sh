@@ -76,7 +76,7 @@ expect "it runs the night's stack once" 1 "$(calls 'night args=')"
 expect "only the tests tagged @smoke" 1 "$(calls 'GREP=@smoke ')"
 expect "on the commit checked out, even one not pushed" 1 "$(calls "REF=$head ")"
 expect "cut at its measured cap" 1 "$(calls "MAX=$CAP_MINUTES ")"
-expect "with no argument but its --spec" 1 "$(calls 'night args= GREP=')"
+expect "with no argument but its --shard and --spec" 1 "$(calls 'night args= GREP=')"
 expect "in a folder of its own, so a night and a smoke never share a lock" 1 \
   "$(calls "DIR=$root/home/.erplora/hub-smoke-e2e ")"
 expect "on ports of its own, beside the night's 9770" 1 "$(calls 'PORT=9780')"
@@ -94,12 +94,12 @@ expect "nor choose another commit" 1 "$(calls "REF=$head ")"
 smoke NIGHTLY_DIR="$root/stack" NIGHTLY_HUB_PORT=20790
 expect "a worker moves it to its own folder and ports" 1 "$(calls "DIR=$root/stack PORT=20790")"
 
-smoke -- --spec tests/e2e/login-and-shell.spec.ts --spec tests/e2e/two-orgs-isolated.spec.ts
-expect "--spec narrows it to those specs' @smoke tests" 1 \
-  "$(calls 'night args=--spec tests/e2e/login-and-shell.spec.ts --spec tests/e2e/two-orgs-isolated.spec.ts GREP=@smoke ')"
+smoke -- --shard 2/4 --spec tests/e2e/login-and-shell.spec.ts --spec tests/e2e/two-orgs-isolated.spec.ts
+expect "--spec narrows it to those specs' @smoke tests, and --shard to a share of them" 1 \
+  "$(calls 'night args=--shard 2/4 --spec tests/e2e/login-and-shell.spec.ts --spec tests/e2e/two-orgs-isolated.spec.ts GREP=@smoke ')"
 expect "and a narrowed smoke still ends green (0)" 0 "$status"
 
-for arguments in "--spec" "--spec --publish" "--spec tests/e2e/sale-pos.spec.ts --publish" "--grep ." "--publish"; do
+for arguments in "--spec" "--spec --publish" "--spec tests/e2e/sale-pos.spec.ts --publish" "--shard" "--shard --publish" "--grep ." "--publish"; do
   # shellcheck disable=SC2086 # the words of $arguments are the script's arguments
   smoke -- $arguments
   expect "the arguments '$arguments' are refused (2)" 2 "$status"
