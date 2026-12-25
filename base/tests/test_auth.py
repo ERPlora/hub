@@ -36,13 +36,13 @@ class TestLoginUrl:
         assert url == "http://localhost:8001/hub-login/?hub=a&audience=hub-admin&next=/admin/hub/a/&state=s1"
 
     @pytest.mark.parametrize(
-        ("till", "asks"),
-        [(auth.TILL_JUMP, "device=shared"), (auth.TILL_ACCOUNT_JUMP, "prompt=login&device=shared")],
+        ("asks", "query"),
+        [(auth.TILL_JUMP, "device=shared"), (auth.SIGN_IN_AGAIN, "prompt=login")],
     )
-    def test_a_till_s_jump_says_what_it_asks_of_the_saas_after_the_state(self, till, asks):
-        url = auth.login_redirect("a", "/", till=till)["Location"]
+    def test_a_jump_says_what_it_asks_of_the_saas_after_the_state(self, asks, query):
+        url = auth.login_redirect("a", "/", asks=asks)["Location"]
         state = parse_qs(urlsplit(url).query)["state"][0]
-        assert url == f"http://localhost:8001/hub-login/?hub=a&next=/&state={state}&{asks}"
+        assert url == f"http://localhost:8001/hub-login/?hub=a&next=/&state={state}&{query}"
 
     def test_an_unknown_audience_is_a_programming_error(self):
         with pytest.raises(ValueError):

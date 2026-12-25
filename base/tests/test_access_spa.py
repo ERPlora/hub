@@ -34,6 +34,11 @@ def hub_home(client) -> dict:
     return json.loads(match.group(1))
 
 
+def way_in(client) -> dict:
+    """``hub-home``'s ``access`` without its session, whose value is a digest of this very one."""
+    return {key: value for key, value in hub_home(client)["access"].items() if key != "session"}
+
+
 def a_device(client, mode=access.SHARED) -> TrustedDevice:
     token = access.new_device_token()
     device = TrustedDevice.objects.create(token_digest=access.token_digest(token), mode=mode, last_entry_at=timezone.now())
@@ -62,7 +67,7 @@ def test_an_account_s_session_keeps_erplora_com_s_pages_and_no_switch_off_a_till
     client.force_login(ana)
     home = hub_home(client)
     assert home["account_url"] and home["plan_url"] and home["members_url"] and home["manage_url"]
-    assert home["access"] == {"credential": "account", "switch_user": False, "idle_minutes": None}
+    assert way_in(client) == {"credential": "account", "switch_user": False, "idle_minutes": None}
 
 
 def test_a_pin_session_on_a_till_switches_user_and_never_names_erplora_com(client, people, hub_a):
@@ -74,7 +79,21 @@ def test_a_pin_session_on_a_till_switches_user_and_never_names_erplora_com(clien
     enter_with_pin(client, bea_s, "9071")
     home = hub_home(client)
     assert (home["account_url"], home["plan_url"], home["members_url"], home["support_email"]) == ("", "", "", "")
-    assert home["access"] == {"credential": "pin", "switch_user": True, "idle_minutes": None}
+    assert way_in(client) == {"credential": "pin", "switch_user": True, "idle_minutes": None}
+
+
+def test_every_page_of_a_session_names_it_the_same_and_a_switch_of_user_names_another(client, people, hub_a):
+    # What a tab compares with the browser's other tabs to know that somebody else took over.
+    ana, bea = people
+    with use_hub(hub_a):
+        a_device(client)
+        ana_s, bea_s = with_pin(ana, "4826"), with_pin(bea, "9071")
+    enter_with_pin(client, ana_s, "4826")
+    hers = hub_home(client)["access"]["session"]
+    assert hers == hub_home(client)["access"]["session"]
+    assert client.session.session_key not in hers
+    enter_with_pin(client, bea_s, "9071")
+    assert hub_home(client)["access"]["session"] != hers
 
 
 def test_the_owner_entering_with_her_pin_gets_no_way_to_erplora_com_in_the_bar(client, people, hub_a):
@@ -106,7 +125,7 @@ def test_a_personal_device_never_locks_nor_switches(client, people, hub_a):
         a_device(client, mode=access.PERSONAL)
         with_pin(ana, "4826")
     client.force_login(ana)
-    assert hub_home(client)["access"] == {"credential": "account", "switch_user": False, "idle_minutes": None}
+    assert way_in(client) == {"credential": "account", "switch_user": False, "idle_minutes": None}
 
 
 def test_the_person_s_own_appearance_comes_with_the_html_on_any_device(client, people, hub_a):
