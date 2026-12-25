@@ -755,7 +755,7 @@ step leaves, is refused before it is saved and the assistant says so.
 Involved: FLOW-F18, FLOW-F19, FLOW-F33
 
 ### FLOW-F18 Review an assistant's draft and create it
-<!-- from WORKBOOK.md sha256:cfad29174c2a -->
+<!-- from WORKBOOK.md sha256:e1df45f45982 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -772,7 +772,8 @@ Out: a new automation without permissions and the used draft, with the link to i
 `flow.draft.used`). Leaving without saving leaves the draft in the tray.
 If it fails: if it does not fit (an action that does not exist here), the message next to the step and
 nothing is created; a draft already decided, "That draft was already decided.". If it is created but cannot be
-turned on, the automation opens, paused, with the reason, and **Save** tries again without creating another.
+turned on, the automation opens with the reason and the switch not saved: it stays paused until **Save** turns it
+on, without creating another.
 Involved: FLOW-F17, FLOW-F19, FLOW-F12
 
 ### FLOW-F19 Discard an assistant's draft
