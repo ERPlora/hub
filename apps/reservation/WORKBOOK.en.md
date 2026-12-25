@@ -313,7 +313,7 @@ the next try is refused too. A refusal that names no field goes with the first c
 Involved: RESERVATION-F06, RESERVATION-F13, RESERVATION-F17
 
 ### RESERVATION-F04 Choose whether reservations confirm themselves
-<!-- from WORKBOOK.md sha256:5438b48a8f48 -->
+<!-- from WORKBOOK.md sha256:a9c59bed5583 -->
 Status: done
 Actor: manager
 Screen: Settings
@@ -324,7 +324,8 @@ Steps:
 In: the switch.
 Out: the setting (announces: `reservation.settings.updated`).
 If it fails: without permission to change the settings, the tab does not show; a failure on saving is
-said above the button and the switch goes back to how it was.
+said above the button ("Could not save the settings" and the reason) and the switch stays as it was set, like
+the other fields, with "Save" on to try again.
 Involved: RESERVATION-F07, TABLE-F25
 
 ### RESERVATION-F05 Check how much is left free on a day

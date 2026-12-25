@@ -109,12 +109,14 @@ describe('report outputs', () => {
 
   it('chooses the recovery that belongs to each calculation error', () => {
     expect(errorAction('runner_unavailable')).toBe('retry');
-    expect(errorAction('code_error')).toBe('retry');
+    // Its own calculation failed, or none was written: running the same again fails the same way, so it is asked again.
+    expect(errorAction('code_error')).toBe('again');
+    expect(errorAction('bad_request')).toBe('again');
     expect(errorAction('timeout')).toBe('change');
     expect(errorAction('source_too_large')).toBe('change');
     expect(errorAction('source_forbidden')).toBe('none');
     expect(errorAction('assistant.quota_exceeded')).toBe('none');
-    expect(errorAction('assistant.unavailable')).toBe('retry');
+    expect(errorAction('assistant.unavailable')).toBe('again');
     expect(errorAction('')).toBe('retry');
   });
 });
