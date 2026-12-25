@@ -366,7 +366,7 @@ Pasos:
 4. Si la confirmación de Redsys llega después, manda: un pago ya cobrado no se cobra otra vez, y uno dado por no pagado
    se cobra o, si la cuenta ya se cobró de otra forma, se devuelve.
 Entra: el pago sin confirmar.
-Sale: la venta y su tique, o el pago como no pagado, con quién lo decidió y cuándo; avisos `redsys.payment.paid`,
+Sale: la venta y su tique, o el pago como no pagado, con quién lo decidió («Lo hizo la plataforma» si no fue una persona) y cuándo; avisos `redsys.payment.paid`,
 `redsys.payment.declined` o, en un **Pago de prueba**, `redsys.payment.tested`.
 Si falla: no cambia nada y el aviso dice el motivo. Ya se confirmó o lo decidió otra persona («Este pago ya está
 decidido.»). Si Ventas no deja cobrar la cuenta, el pago pasa a **Devolución pendiente** y se devuelve, como con la
@@ -404,7 +404,7 @@ Pasos:
 3. Si ya está hecha allí, o la haces tú desde el portal, pulsa **Dar por devuelta** en ella y confirma: cuando no le queda
    ninguna por resolver, el pago pasa a **Devuelto** (o **Devuelto en parte**) y el aviso se va.
 Entra: la devolución pendiente.
-Sale: la devolución hecha, con quién la resolvió y cuándo; aviso `redsys.refund.done`.
+Sale: la devolución hecha, con quién la resolvió («Resuelta por la plataforma» si no fue una persona) y cuándo; aviso `redsys.refund.done`.
 Si falla: si Redsys vuelve a rechazarla o no contesta, sigue pendiente con el motivo nuevo. Redsys no deja devolver más
 de lo cobrado. Si otra persona la resolvió a la vez, «Esta devolución ya está resuelta.».
 Implicados: REDSYS-F06, REDSYS-F10

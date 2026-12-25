@@ -90,9 +90,10 @@ Tap **Open session** to start the shift with the money in the drawer. In the row
 report to print.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:987d3bd3271b -->
-Menu **Cash register**. At the top, the title "Cash register" and the "Open session" button (off while a
-session is open: "There is already an open cash session. Close it before opening another one."). Below,
+<!-- from WORKBOOK.md sha256:b071cb767715 -->
+Menu **Cash register**. At the top, the title "Cash register" and the "Open session" button (with a session
+open, tapping it says "There is already an open cash session. Close it before opening another one." and does not
+open the window). Below,
 the cash figures: "Current session" and "Recent discrepancies" (CASH_REGISTER-F12; the same figures also show
 on the **Home** panels). Then the table of
 sessions, from the most recent to the oldest, 50 per page: Session, Opened on, Status ("Open", "Closed"),
@@ -132,12 +133,12 @@ Two notices may show above the table:
 - "Sale lines in no shift": how many sale lines (charges, voids, refunds) and how much cash fell in no
   shift, with "View" for their list (CASH_REGISTER-F17).
 - "Session S-… was due to close by itself at 04:00": the auto-close is on and the session is still open
-  from an earlier day; "Open session" turns on and, when opening, the old one closes by itself
+  from an earlier day; "Open session" opens the window and, when opening, the old one closes by itself
   (CASH_REGISTER-F10). That session no longer takes movements, counts or a close: only "Detail" is left
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:3ef8d48b6e0d -->
+<!-- from WORKBOOK.md sha256:22028817c18a -->
 From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow and its own
 address, which comes back on a reload and opens from its link, also in another tab; at the top, **Copy link**
 (the icon alone) copies it and says "Link copied". Title "Session detail · S-…". A summary
@@ -154,8 +155,8 @@ the row.
 Empty: "No counts in this session.". Below, a single table, **Movements**, from the most recent to the oldest, 50 per
 page, which scrolls with the page; when they do not fit, the time and the amount stay and the rest waits under the
 opened row: When, Type, Amount with its sign, Method, Concept (the Type of a line another app records is the name of
-that app, "Tips") and Who recorded it, or "—" if nobody is on record. Empty: "No movements in this session.". The
-"Print" button prints the report on paper: "Partial report (X)" if the session is open, "Cash closing (Z)" if it is
+that app, "Tips") and Who recorded it, or "Done by the platform" if it was not a person. Empty: "No movements in this
+session.". The "Print" button prints the report on paper: "Partial report (X)" if the session is open, "Cash closing (Z)" if it is
 closed (CASH_REGISTER-F16).
 
 ### Settings
@@ -273,7 +274,7 @@ something is typed in it, without tapping "Save" again.
 Involved: CASH_REGISTER-F03
 
 ### CASH_REGISTER-F03 Open the cash shift with the starting float
-<!-- from WORKBOOK.md sha256:44ebbff2c1cf -->
+<!-- from WORKBOOK.md sha256:da596fd16430 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -285,8 +286,9 @@ Steps:
    float" as it reads ("150.50"; empty is 0) and, if you want, "Notes".
 3. Tap "Open session".
 4. "Session opened" shows; the session appears at the top of the table as "Open", with its number (for
-   example, S-261014-0001: the business day and a sequence number, set by the system) and "Open session"
-   turns off.
+   example, S-261014-0001: the business day and a sequence number, set by the system). While it stays open,
+   "Open session" looks dimmed and a screen reader announces it as unavailable; tapping it says "There is already an
+   open cash session. Close it before opening another one." in a notice and does not open the window.
 In: drawer, float and notes; the business's settings.
 Out: the open session, in the name of whoever opens it (announces: `cash_register.session.opened`). The
 float counts towards the expected cash from that moment.
@@ -442,7 +444,7 @@ is asked for anyway; if not, it closes with a single click.
 Involved: SALE-F17, SALE-F18, KITCHEN-F31, PRINTING-F01
 
 ### CASH_REGISTER-F09 Close the shift: expected, counted and difference
-<!-- from WORKBOOK.md sha256:65188d360e59 -->
+<!-- from WORKBOOK.md sha256:2c9e93f380a2 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -455,7 +457,7 @@ Steps:
    you type. Add "Closing notes" if you want.
 3. Tap "Close session" (twice if the shift review warned of something still pending).
 4. "Session S-… closed · expected … · counted … · difference …" shows; the row becomes "Closed" with the
-   three amounts fixed for good and "Open session" turns on again.
+   three amounts fixed for good and "Open session" opens the window again.
 5. With the assistant, before closing anything it shows you the close's summary: the session's number,
    the counted cash and, if you may see the expected cash, the expected cash and the difference (with the
    blind count it does not tell them to whoever may not see them: the assistant does not know them
@@ -519,7 +521,7 @@ close: "Session S-… was due to close by itself at 04:00: open a new session (t
 Involved: CASH_REGISTER-F17
 
 ### CASH_REGISTER-F11 Look up a session and review a discrepancy
-<!-- from WORKBOOK.md sha256:2e6abe36eafb -->
+<!-- from WORKBOOK.md sha256:0165adb90ab9 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, employee
@@ -533,7 +535,8 @@ Steps:
    expected, counted, difference and the notes. The figures are the whole drawer's: also what a colleague
    charged while the session was open. Whoever opened, closed, counted or recorded a movement shows by their
    name or, if they have none, by what goes before the @ of their email, never the whole email, also in
-   earlier sessions.
+   earlier sessions. What no person did (a sale paid online, an automation, a recovery from a separate copy) says
+   "Done by the platform", in the movements, in the counts and in who opened and closed.
 3. Go over Movements: each sale is named by its document, with the number Invoicing gave it, the one on its
    paper ("Receipt TICKET-2026-000031", "Invoice FACT-2026-000012") or, while it has none, with the sale's; a
    refund, "Refund of …", and a void, "Void of …", carry that of their sale's document; a movement recorded by

@@ -1428,7 +1428,7 @@ Pantalla: Ajustes · Datos y copias (Restablecer)
 Pasos:
   1. En «Restablecer», «Deshacer una importación» («Quita solo lo que trajo esa importación. Lo que hayas
      creado después se conserva.»): una fila por importación que trajo algo y no se deshizo, con su nombre,
-     cuándo, quién y cuántas filas trajo, y «Deshacer».
+     cuándo, quién («Lo hizo la plataforma» si no fue una persona) y cuántas filas trajo, y «Deshacer».
   2. Pulsa «Deshacer»: «Deshacer «Restaurante»», con «Se borrarán las 120 filas que trajo esta importación. Lo que
      creaste después se conserva.». No pide escribir nada: se puede volver a importar.
   3. Confirma con «Deshacer» (o «Cancelar»).

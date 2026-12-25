@@ -8,6 +8,7 @@ from ninja import Field, Schema
 
 from apps.cash_register.schemas.fields import DRAWER, Cents
 from apps.cash_register.schemas.sessions import SessionRefIn
+from base.who_acted import says_platform
 
 class ClosingSummaryIn(SessionRefIn):
     closing_balance: Cents | None = Field(
@@ -47,6 +48,7 @@ class ClosingSummaryOut(Schema):
     register_name: str = Field(title=DRAWER, description="Its drawer's name; empty = no drawer.")
     opened_at: datetime = Field(description="When it opened.")
     opened_by: str = Field(description="Who opened it.")
+    opened_by_platform: bool = says_platform("opened_by")
     opening_balance: int = Field(description="Its opening float, in cents.", json_schema_extra={"money": True})
     closing_balance: int | None = Field(
         description="The counted cash said, in cents; none = closing without a count.",

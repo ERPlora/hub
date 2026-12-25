@@ -60,6 +60,8 @@ test('CASH_REGISTER-F11: a sale paid online reads «Pago online» in the movemen
     const row = shown(page).locator(`[data-testid=cash-register-session-movements-row][data-id="sale-${sale.payments[0].id}"]`);
     await expect(row).toContainText('Pago online');
     await expect(row).not.toContainText('Online payment');
+    // Nobody at the till recorded it: the platform is named as the platform, never by its own mark.
+    await expect(row).toContainText('Lo hizo la plataforma');
     await inSpanishAtEachSize(page, 'CASH_REGISTER-F11-online-payment-es', row);
   } finally {
     await context.close();

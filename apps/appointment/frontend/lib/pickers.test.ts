@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Money } from './format';
-import { eligibleStaff, ownTerms, type ServiceFacts, searchBookableServices } from './pickers';
+import { chosenTerms, eligibleStaff, ownTerms, type ServiceFacts, searchBookableServices } from './pickers';
 
 const EURO: Money = { currency: 'EUR', decimals: 2 };
 const ZLOTY: Money = { currency: 'PLN', decimals: 2 };
@@ -38,7 +38,7 @@ describe('searchBookableServices', () => {
       { id: 'c1', label: 'Haircut', hint: '30 min · €20.00' },
       { id: 'c3', label: 'Beard', hint: '15 min · €9.50' },
     ]);
-    expect(facts.get('c3')).toEqual({ name: 'Beard', minutes: 15, price: 950 });
+    expect(facts.get('c3')).toEqual({ name: 'Beard', minutes: 15, price: 950, free: false });
   });
 
   it('a price of four figures groups its thousands, in both languages (hub#632)', async () => {
@@ -51,6 +51,13 @@ describe('searchBookableServices', () => {
     const { client: api } = client({ 'service.service.list_for_sale': () => ({ rows: [sale('c1', 'Haircut', { price: 2250 })] }) });
     expect(await searchBookableServices(api, 'es', new Map(), ZLOTY)('')).toEqual([{ id: 'c1', label: 'Haircut', hint: '30 min · 22,50\u00a0zł' }]);
     expect(await searchBookableServices(api, 'en', new Map(), ZLOTY)('')).toEqual([{ id: 'c1', label: 'Haircut', hint: '30 min · zł\u00a022.50' }]);
+  });
+
+  it('a free service that still has a price is offered and kept at nothing, as it is booked', async () => {
+    const { client: api } = client({ 'service.service.list_for_sale': () => ({ rows: [sale('c1', 'First visit', { price: 4000, pricing_type: 'free' })] }) });
+    const facts = new Map<string, ServiceFacts>();
+    expect(await searchBookableServices(api, 'en', facts, EURO)('')).toEqual([{ id: 'c1', label: 'First visit', hint: '30 min · €0.00' }]);
+    expect(facts.get('c1')?.price).toBe(0);
   });
 
   it('until the business answers, a price is a dash, never euros', async () => {
@@ -80,6 +87,30 @@ describe('eligibleStaff', () => {
     });
     expect(await eligibleStaff(api, ['cut', 'colour'], 'b')).toEqual([{ id: 's2', label: 'Bea Ruiz' }]);
     expect(await eligibleStaff(api, ['cut'], '')).toHaveLength(2);
+  });
+});
+
+describe('chosenTerms', () => {
+  const chosen = { staffId: 's1', services: [{ id: 'visit', label: 'First visit' }] };
+  const answers = (pricing_type: string) => ({
+    'service.service.get': () => sale('visit', 'First visit', { price: 4000, pricing_type }),
+    'service.assignment.eligible': () => ({ rows: [{ member_id: 's1', duration: 45, price: 2500 }] }),
+  });
+
+  it('a free service is at nothing though the professional has a price of her own', async () => {
+    const { client: api } = client(answers('free'));
+    const facts = new Map<string, ServiceFacts>();
+    expect(await chosenTerms(api, chosen, facts)).toEqual(new Map([['visit', { minutes: 45, price: 0 }]]));
+    expect(facts.get('visit')?.price).toBe(0);
+  });
+
+  it('a service known only from its booking is asked how it is priced, and keeps the terms it was booked at', async () => {
+    const booked = { name: 'First visit', minutes: 30, price: 0 };
+    const free = new Map<string, ServiceFacts>([['visit', booked]]);
+    expect((await chosenTerms(client(answers('free')).client, chosen, free)).get('visit')?.price).toBe(0);
+    const fixed = new Map<string, ServiceFacts>([['visit', booked]]);
+    expect((await chosenTerms(client(answers('fixed')).client, chosen, fixed)).get('visit')?.price).toBe(2500);
+    expect(fixed.get('visit')).toMatchObject(booked);
   });
 });
 

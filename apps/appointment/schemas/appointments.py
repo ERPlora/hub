@@ -12,6 +12,7 @@ from pydantic import ValidationInfo, field_validator
 from apps.appointment.schemas.fields import AN_APPOINTMENT, NUMBER_SAID, T_APPOINTMENT, In, Page, Source, Status, _text
 from apps.appointment.schemas.references import CustomerOf, ServiceRefIn, _named
 from apps.customer.schemas.contact import EMAIL, PHONE
+from base.who_acted import says_platform
 
 SAY_WHICH_APPOINTMENT = _("Say which appointment: its id, or its number.")
 
@@ -148,7 +149,7 @@ class HistoryOut(Schema):
     at: dt.datetime
     actor: str = Field(description="Who did it: a person's name, an API key's or the platform's own mark.")
     by_customer: bool
-    by_platform: bool = Field(description="No person did it: the platform (the system, an automation, a recovery).")
+    by_platform: bool = says_platform("actor")
     reason: str
     old_value: dict
     new_value: dict

@@ -8,9 +8,9 @@ from dataclasses import replace
 from django.conf import settings as django_settings
 from live.context import OperationContext
 
+from apps.online_booking.apps import ONLINE_ACTOR
+
 PUBLIC = "online_booking.public"
-#: Who books when nobody is signed in (the appointment's «created by»; its history says «the customer»).
-ONLINE_ACTOR = "online booking"
 #: What the public operations need of the other apps, and nothing else: read the agenda and the free times,
 #: book and cancel in it, find or create the customer's card, read the catalog, the hours and the team.
 DELEGATED = frozenset(

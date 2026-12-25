@@ -124,6 +124,7 @@
       "departmentSearch": "Search a section…",
       "departmentsLoadFailed": "The sections could not be loaded.",
       "addAmount": "Add {amount}",
+      "chooseSection": "Choose the section",
       "numpadClear": "Clear",
       "lineNoteOf": "Note on {name}",
       "lineNoteQuickLoading": "Loading quick notes…",

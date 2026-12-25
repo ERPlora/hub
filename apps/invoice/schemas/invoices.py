@@ -53,6 +53,7 @@ from apps.invoice.schemas.fields import (
 from apps.invoice.withholding import RATES
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
+from base.who_acted import says_platform
 
 RATE_OR_CATEGORY = _("Enter the VAT % of the line, or its tax category.")
 
@@ -391,6 +392,7 @@ class InvoiceOut(InvoiceRowOut, DocumentIssuerOut, WithholdingOut, PaymentDetail
     )
     paid_at: dt.datetime | None
     created_by: str
+    by_platform: bool = says_platform("created_by")
     lines: list[InvoiceLineOut]
     blocks: list[BlockOut]
     verifactu_status: VerifactuStatus | None = Field(

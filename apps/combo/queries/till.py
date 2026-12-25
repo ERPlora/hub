@@ -51,6 +51,7 @@ def list_for_sale(ctx: OperationContext, params: ForSaleIn) -> dict:
 
 
 def sale_row(combo: Combo, targets: frozenset[str], urls: images.Urls) -> dict:
+    eaten_in = combo.supply_kind == Combo.SupplyKind.SERVICE
     groups = []
     for group in combo.groups.all():
         options = [
@@ -82,6 +83,7 @@ def sale_row(combo: Combo, targets: frozenset[str], urls: images.Urls) -> dict:
         "kitchen_name": combo.kitchen_name,
         "price": combo.price,
         "supply_kind": combo.supply_kind,
+        "tax_category_key": combo.tax_category.key if eaten_in and combo.tax_category_id else None,
         "sort_order": combo.sort_order,
         "image": combo.image,
         "image_url": urls(combo.image),

@@ -12,6 +12,7 @@ from pydantic import AfterValidator, StringConstraints
 
 from apps.chat.schemas import ConversationRef
 from base.schemas.base64_files import Base64Data, size_of
+from base.who_acted import PersonName
 
 #: What one message takes: 5 files, 20 MB in all.
 MAX_FILES = 5
@@ -57,7 +58,7 @@ class FileOut(Schema):
 class MessageOut(Schema):
     id: UUID = Field(description="The message.")
     author: Literal["customer", "agent"] = Field(description="Who wrote it: the customer or the business.")
-    author_name: str = Field(description="The name of whoever answered for the business; empty for the customer.")
+    author_name: PersonName = Field(description="The name of whoever answered for the business; empty for the customer.")
     text: str = Field(description="What they wrote.")
     created_at: dt.datetime = Field(description="When.")
     attachments: list[FileOut] = Field(description="Its photos and files.")

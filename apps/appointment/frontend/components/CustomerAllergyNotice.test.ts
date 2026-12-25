@@ -13,6 +13,7 @@ const health = (allergies: string) => ({
   consent: 'granted',
   consent_at: null,
   consent_by: '',
+  consent_by_platform: false,
   notice_text: '',
   allergies,
   sensitivity_test_on: null,

@@ -139,7 +139,8 @@
       "cancel": "Cancel",
       "history": "History",
       "delete": "Delete",
-      "error": "Could not perform the action"
+      "error": "Could not perform the action",
+      "changed": "{customer}'s appointment: {status}."
     },
     "grid": {
       "unassigned": "Unassigned",
@@ -256,7 +257,6 @@
       "empty": "No changes recorded for this appointment yet.",
       "error": "The appointment history could not be loaded.",
       "byCustomer": "Requested by the customer",
-      "byPlatform": "Done by the platform",
       "newTime": "New time",
       "reason": "Reason",
       "professional": "Professional",

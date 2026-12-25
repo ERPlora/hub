@@ -68,6 +68,11 @@ function topmostPresentedOverlay(doc: Document, counts: (overlay: Element) => bo
   return presented[presented.length - 1];
 }
 
+/** Whether an Ionic overlay (a dialog, a menu of options) is open over the screen: a key pressed there is its own. */
+export function overlayOnTop(doc: Document = document): boolean {
+  return topmostPresentedOverlay(doc, () => true) !== undefined;
+}
+
 /** Ionic's class on a drawer that is showing: open, or sliding in or out (never the menu pinned beside the content). */
 const MENU_SHOWN = 'show-menu';
 

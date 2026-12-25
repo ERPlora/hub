@@ -19,6 +19,7 @@ from apps.printing.schemas.fields import (
     PrinterId,
     Usage,
 )
+from base.who_acted import PersonName
 
 NOTHING_TO_CHANGE_DEVICE = _("Say what changes in the device: its name or its printers.")
 
@@ -35,7 +36,7 @@ class DeviceOut(Schema):
     name: str = Field(description="Its name, as the business calls it (Counter till).")
     printers: list[DevicePrinterOut] = Field(description="The printers it reaches and prints for, by name.")
     registered_at: datetime = Field(description="When it was set up to print.")
-    registered_by: str = Field(description="Who set it up.")
+    registered_by: PersonName = Field(description="Who set it up.")
     last_seen_at: datetime | None = Field(
         description="When it last gave news: set up from it, connected to print (each beat) or asked for a job; none = "
         "never yet. Without news for 90 s it counts as off."

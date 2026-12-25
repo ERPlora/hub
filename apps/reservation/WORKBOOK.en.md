@@ -348,13 +348,14 @@ the tab with "Retry".
 Involved: RESERVATION-F01, RESERVATION-F02, SCHEDULE-F02
 
 ### RESERVATION-F06 Take a reservation by hand (phone or counter)
-<!-- from WORKBOOK.md sha256:151dffff117c -->
+<!-- from WORKBOOK.md sha256:92b161619f0b -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations ("New reservation")
 Steps:
 1. Look up the customer by name or phone; if they are not there, type their name and their phone (their
-   card is created in Customers, or the one that already has that phone is used).
+   card is created in Customers, or the one that already has that phone is used). When their card is picked,
+   the reservation is in the person's name, even if the card has a company.
 2. Set the date, the time, the guests and, if you want, the table (it offers the free ones at that time), the
    duration, where it was booked through and the notes. "Reserve".
 3. The reservation is born Pending (or Confirmed, if they confirm themselves: then it holds its table).
@@ -543,13 +544,14 @@ If it fails: a pass that fails changes nothing and the next one tries again.
 Involved: RESERVATION-F03
 
 ### RESERVATION-F14 Put someone on the waitlist
-<!-- from WORKBOOK.md sha256:173673c78a7f -->
+<!-- from WORKBOOK.md sha256:6305dc92e89a -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Waitlist ("Add guest")
 Steps:
 1. Look up the customer or type their name and, if you want, their phone (with a phone it is linked to
-   their card like a reservation), the date, the time they prefer, the guests and the notes.
+   their card like a reservation), the date, the time they prefer, the guests and the notes. When their card
+   is picked, they are put down in the person's name, even if the card has a company.
 2. "Add to waitlist": it shows in the list, in the order in which it was added, Waiting.
 3. By voice: "put Antonio Pérez on the waitlist for tomorrow at nine, there are two of them". The assistant's card
    says that it adds to the waitlist, in the button's words, and not "Create", as a reservation; then who it is for,

@@ -97,6 +97,8 @@ export interface ImportRow {
   status: ImportStatus;
   created_at: string;
   created_by: string;
+  /** The platform did it, not a person. */
+  by_platform: boolean;
   /** Rows it created. */
   rows: number;
   undone: boolean;

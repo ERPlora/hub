@@ -15,8 +15,9 @@ export const WINDOW = 'ion-modal.show-modal';
 /** How long a window may take to come up after its «+», with what it reads as it opens. */
 const OPENS_MS = 10_000;
 
-/** The «+» of the lists of the page on view. */
-export const addButtons = (page: Page): Locator => shown(page).locator('.data-table__add-button[data-testid$="-add"]:visible');
+/** The «+» of the lists of the page on view, and the main action a list names in its place («New ticket»). */
+export const addButtons = (page: Page): Locator =>
+  shown(page).locator('.data-table__add-button:is([data-testid$="-add"], [data-testid$="-primary-action"]):visible');
 
 /** Refuses every write of `page` from now on. */
 export async function refuseWrites(page: Page): Promise<void> {

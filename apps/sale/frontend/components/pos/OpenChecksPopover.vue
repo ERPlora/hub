@@ -7,11 +7,12 @@
 // under the check («Tap again to delete — this voids the check»), a second voids it. An empty check is whoever
 // builds checks' (a party that left without ordering needs no manager); one with something on it is a manager's, so whoever may not void asks a
 // manager, who approves it with their PIN on this very device (BASE-F84). A voided check leaves the list
-// with the next live result.
+// with the next live result. Escape closes it wherever the focus is, which stays on the bar's button, unless a dialog
+// is open over it (hub#4517).
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonList } from '@ionic/vue';
-import { computed, onBeforeUnmount, shallowRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue';
 
 import { useLoadMoreList } from '../../composables/useLoadMoreList';
 import { useLocale, useT } from '../../composables/useT';
@@ -20,6 +21,7 @@ import { formatMoney, useBusinessMoney } from '../../lib/format';
 import type { OrderRow } from '../../operations/orders';
 import { refusal } from '../../lib/refusal';
 import { shortTime } from './till';
+import { overlayOnTop } from '../../../../../base/frontend/lib/system-back';
 import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
@@ -52,6 +54,15 @@ const armed = shallowRef<string | null>(null);
 const failure = shallowRef<string | null>(null);
 let disarm: (() => void) | undefined;
 onBeforeUnmount(() => disarm?.());
+
+// Heard first, before the till, whose drawer an Escape from the bar's button would close too: it closes only this.
+function onKey(event: KeyboardEvent): void {
+  if (event.key !== 'Escape' || event.defaultPrevented || overlayOnTop()) return;
+  event.stopPropagation();
+  emit('close');
+}
+onMounted(() => document.addEventListener('keydown', onKey, true));
+onBeforeUnmount(() => document.removeEventListener('keydown', onKey, true));
 
 const shownError = computed(() => failure.value ?? (checks.error.value ? t('sale.pos.openChecksLoadFailed') : null));
 
@@ -93,7 +104,6 @@ const meta = (row: OrderRow) => {
     role="dialog"
     :aria-label="$t('sale.pos.parkedTickets')"
     data-testid="pos-checks"
-    @keydown.esc="emit('close')"
   >
     <p
       v-if="shownError"
@@ -186,8 +196,9 @@ const meta = (row: OrderRow) => {
 </template>
 
 <style scoped>
+/* The whole screen of the till, not only the check's column: a tap on the catalog closes it and adds nothing. */
 .pos-checks__backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 40;
 }

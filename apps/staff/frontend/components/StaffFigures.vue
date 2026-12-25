@@ -2,8 +2,8 @@
 // The old Home panels «Active staff», «On leave today» and «Pending time off»
 // (STAFF-F20, F23) above the staff list, as Customers shows its figures above its own, while the Hub's
 // Home has no panels. Followed live from `staff.member.stats`: a write anywhere re-runs it on the server.
-// The cards are the product's `ok-kpi` (label over a big value), as `CustomerStats.vue` rebuilds them
-// until `@erplora/ui` has a KPI card (UI-REQUESTS.md).
+// The cards are the product's `ok-kpi` (label over a big value), not the library's `StatCard`, which lays three out
+// two to a row on a phone: here the three share one line so the list still shows below them.
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
@@ -95,13 +95,14 @@ const figures = computed(() => {
   line-height: 1.1;
 }
 
-/* On a phone the three share one line (smaller), so the list still shows below them. */
+/* On a phone the three share one line (smaller), so the list still shows below them. 8 px each side: with 12, a 360 px
+   phone with the interface at 120 % left «PENDIENTES» 58 px of the 62 it takes. */
 @media (max-width: 575px) {
   .staff-figures {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .staff-figure {
-    padding: 0.75rem;
+    padding: 0.75rem 0.5rem;
   }
   .staff-figure__label {
     font-size: 0.625rem;

@@ -11,6 +11,7 @@ import { computed, watch } from 'vue';
 
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
+import { byWhom } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import type { PoolOut } from '../operations/pools';
 import type { PreviewOut } from '../operations/split';
@@ -35,7 +36,7 @@ const ICONS: Record<Action, string> = { approve: 'ion:checkmark-done-outline', r
 
 function settledState(pool: PoolOut): DayState {
   const when = formatDateTime(pool.settled_at, locale.value, { timeZone: zone.value });
-  const said = t('tip.split.day.settled', { when, who: pool.settled_by });
+  const said = t('tip.split.day.settled', { when, who: byWhom(t, pool.settled_by, pool.settled_by_platform) });
   if (pool.paid) return { tone: 'success', text: `${said} ${t('tip.split.day.paid')}` };
   return { tone: 'success', text: said, action: 'reopen' };
 }

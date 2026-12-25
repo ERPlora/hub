@@ -60,6 +60,8 @@ const forAnyone = computed(() => props.mode === 'create');
 const pending = computed(() => creation.pending.value || request.pending.value);
 const error = computed(() => (forAnyone.value ? creation.error.value : request.error.value));
 const title = computed(() => (forAnyone.value ? t('staff.timeOff.form.titleNew') : t('staff.timeOff.form.titleRequest')));
+/** The hours are each day's: said once the time off has more than one. */
+const severalDays = computed(() => !!form.value.start_date && form.value.end_date > form.value.start_date);
 
 watch(open, (isOpen) => {
   if (!isOpen) return;
@@ -187,6 +189,7 @@ async function save(): Promise<void> {
             :model-value="form.start_time"
             :label="$t('staff.timeOff.form.startTime')"
             required
+            :helper-text="severalDays ? $t('staff.timeOff.form.sameHours') : undefined"
             :error-text="fieldErrors.start_time"
             @update:model-value="set('start_time', $event)"
           />

@@ -7,13 +7,12 @@
 // FormModal does, under its field. «Test sound» rings the tone and volume on screen.
 import { InlineFeedback, serverWhole, SettingsFormFooter, SettingsNumberField, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, Chime, CHIME_TONES, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import { Chime, CHIME_TONES } from '../lib/chime';
 import type { OrderType, SoundTone } from '../operations/fields';
 import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -229,11 +228,15 @@ function testSound(): void {
   font-size: 0.85rem;
   color: var(--ion-color-medium, #8b897f);
 }
+/* The tone and «Test sound» share a line while the tone keeps 12rem; on a narrower phone the button goes under it. */
 .kitchen-settings__row {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+.kitchen-settings__row > ion-select {
+  flex: 1 1 12rem;
 }
 .kitchen-settings__loading {
   display: flex;

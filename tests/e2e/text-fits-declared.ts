@@ -15,19 +15,11 @@ const SUPPLIERS = suppliers(['Comercializadora', 'Distribuciones', 'Mediterráne
 
 export const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
   es: [
-    largest('/customer/customers', 'ellipsis', 'Buscar nombre o teléfono…'),
-    largest('/kitchen/tickets', 'ellipsis', 'Buscar comanda o destino…'),
-    largest('/whatsapp_inbox/inbox', 'ellipsis', 'Filtrar contacto o teléfono…'),
     largest('/invoice/invoices/new', 'cut', '22/12/2026'),
-    largest('/kitchen/settings', 'split-word', 'Campanilla'),
-    largest('/staff/members', 'split-word', 'pendientes'),
     largest('/verifactu/config', 'ellipsis', 'Nombre y apellidos de quien firma'),
     ...SUPPLIERS,
   ],
   en: [
-    largest('/kitchen/tickets', 'ellipsis', 'Search ticket or destination…'),
-    largest('/online_booking/bookings', 'ellipsis', 'Search customer or phone…'),
-    largest('/tax/rules', 'ellipsis', 'Search category or country…'),
     largest('/invoice/invoices/new', 'cut', '12/22/2026'),
     largest('/invoice/invoices/new', 'ellipsis', 'Payment method'),
     ...SUPPLIERS,

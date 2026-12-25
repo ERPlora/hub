@@ -3,6 +3,8 @@ newest first (``consent_ledger.pg``)."""
 
 from datetime import timedelta
 
+import pytest
+
 from apps.customer.models import Consent
 from apps.customer.schemas.consent import ConsentHistoryIn, ConsentStateIn
 
@@ -82,3 +84,17 @@ def test_the_consent_history_keeps_every_fact_newest_first():
         ).total
         == 1
     )
+
+
+@pytest.mark.parametrize("who, by_platform", [("clara", False), ("online booking", True), ("system", True)])
+def test_the_consent_says_whether_a_person_or_the_platform_wrote_it_down(who, by_platform):
+    """What a customer ticks on the public booking page is written down by no person of the business."""
+    ana = card("Ana")
+    Consent.objects.create(customer=ana, channel="email", state="granted", occurred_at=NOW, recorded_by=who)
+
+    history = run("customer.consent.history", ConsentHistoryIn(customer_id=ana.id)).rows
+    states = {row.channel: row.by_platform for row in run("customer.consent.state", ConsentStateIn(customer_id=ana.id)).rows}
+
+    assert [row.by_platform for row in history] == [by_platform]
+    assert states["email"] is by_platform
+    assert not any(platform for channel, platform in states.items() if channel != "email")  # Nobody asked yet.

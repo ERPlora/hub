@@ -68,7 +68,11 @@ function drawInRoboto(woff2: string): void {
     document.fonts.add(face);
     face.load().catch(() => undefined);
   }
-  const pin = (): void => document.documentElement?.style.setProperty('--ion-font-family', 'Roboto, sans-serif');
+  const pin = (): void => {
+    document.documentElement?.style.setProperty('--ion-font-family', 'Roboto, sans-serif');
+    // A notice (InlineFeedback) reads its font from --ep-font, which the Hub leaves to the system's.
+    document.documentElement?.style.setProperty('--ep-font', 'Roboto, sans-serif');
+  };
   pin();
   document.addEventListener('DOMContentLoaded', pin);
 }
