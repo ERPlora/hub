@@ -59,6 +59,15 @@ describe('ReservationFormModal: New reservation', () => {
     expect(await markedOnPress(s.submit())).toEqual(['guest_name', 'time']);
   });
 
+  it.each([
+    ['en', "Say who the reservation is for: a customer, or the guest's name."],
+    ['es', 'Di para quién es la reserva: un cliente, o el nombre de quien reserva.'],
+  ] as const)('without a customer or a name, the name says that a customer is fine too (%s, RESERVATION-F06)', async (locale, said) => {
+    const s = await setup({}, locale);
+    await click(s.submit());
+    expect(s.field('guest_name').errorText).toBe(said);
+  });
+
   it.each(['en', 'es'] as const)('the name field is not called like the customer search above it (%s, hub#4039)', async (locale) => {
     const s = await setup({}, locale);
     const search = s.inDoc('reservation-form-customer')?.querySelector('.reservation-form__label')?.textContent?.trim();

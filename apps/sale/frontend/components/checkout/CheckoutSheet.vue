@@ -139,7 +139,7 @@ ion-modal.sale-checkout-modal .sale-checkout {
 }
 
 :root.ion-palette-dark ion-modal.sale-checkout-modal {
-  --backdrop-opacity: 0.6;
+  --ion-backdrop-opacity: 0.6;
 }
 
 :root.ion-palette-dark ion-modal.sale-checkout-modal::part(content) {

@@ -74,6 +74,8 @@
         "validUntil": "Until",
         "isDefault": "General list",
         "isDefaultHelper": "For every customer. A list with a customer group cannot be general.",
+        "generalNoGroup": "A list with a customer group cannot be general.",
+        "generalCurrency": "The general list goes in the business's currency ({currency}).",
         "create": "Create",
         "save": "Save"
       }

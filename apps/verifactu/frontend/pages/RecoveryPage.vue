@@ -6,7 +6,7 @@
 // search «Search invoice or CSV…», every column sorts, State and Date in the table's funnel); and
 // «Continue chain manually (migration)» (the last fingerprint, 64 hex, with its invoice number and date; asks first;
 // owner and admin). Without a tax ID the buttons are off. Every action ends in «Operation completed.» or its
-// refusal, in the server's words.
+// refusal, in the server's words, above the buttons of its own block: the button pressed may be far from the other.
 import {
   type DataTableColumn,
   type DataTableFilters,
@@ -22,7 +22,7 @@ import {
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonInput } from '@ionic/vue';
-import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, ref, type ShallowRef, shallowRef, useTemplateRef, watch } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import { useServerTable } from '../composables/useServerTable';
@@ -124,7 +124,10 @@ const query = useCommand('verifactu.aeat.query');
 const recover = useCommand('verifactu.chain.recover_from_aeat');
 const manual = useCommand('verifactu.chain.recover_manual');
 const working = computed(() => validate.pending.value || query.pending.value || recover.pending.value || manual.pending.value);
-const result = shallowRef<{ tone: 'success' | 'danger'; text: string } | null>(null);
+type Result = { tone: 'success' | 'danger'; text: string } | null;
+/** How the last press went, said in the block of the button pressed. */
+const result = shallowRef<Result>(null);
+const manualResult = shallowRef<Result>(null);
 
 const hash = shallowRef('');
 const number = shallowRef('');
@@ -136,15 +139,15 @@ const { fieldErrors: manualErrors, sayItAllAgain } = useFormRefusal(useTemplateR
 watch(badHash, sayItAllAgain);
 const hashError = computed(() => manualErrors.value.fingerprint);
 
-async function act(run: () => Promise<unknown>, command: { error: { value: unknown } }): Promise<void> {
-  result.value = null;
+async function act(run: () => Promise<unknown>, command: { error: { value: unknown } }, said: ShallowRef<Result> = result): Promise<void> {
+  result.value = manualResult.value = null;
   try {
     await run();
   } catch {
-    result.value = { tone: 'danger', text: refusal(command.error.value, t('verifactu.recovery.failed'))?.message ?? t('verifactu.recovery.failed') };
+    said.value = { tone: 'danger', text: refusal(command.error.value, t('verifactu.recovery.failed'))?.message ?? t('verifactu.recovery.failed') };
     return;
   }
-  result.value = { tone: 'success', text: t('verifactu.recovery.done') };
+  said.value = { tone: 'success', text: t('verifactu.recovery.done') };
 }
 
 async function recoverFromAeat(): Promise<void> {
@@ -159,7 +162,7 @@ async function recoverFromAeat(): Promise<void> {
 }
 
 async function continueManually(): Promise<void> {
-  result.value = null;
+  result.value = manualResult.value = null;
   badHash.value = judged({ fingerprint: HASH.test(hash.value.trim()) ? undefined : t('verifactu.recovery.hashInvalid') });
   if (badHash.value) return;
   const yes = await confirm({
@@ -173,6 +176,7 @@ async function continueManually(): Promise<void> {
   await act(
     () => manual.run({ issuer_nif: issuer.value, fingerprint: hash.value.trim(), invoice_number: number.value.trim(), issue_date: day.value }),
     manual,
+    manualResult,
   );
 }
 </script>
@@ -219,6 +223,15 @@ async function continueManually(): Promise<void> {
       <p class="verifactu-recovery__note">
         {{ $t('verifactu.recovery.scope') }}
       </p>
+      <InlineFeedback
+        v-if="result"
+        :tone="result.tone"
+        answers
+        class="verifactu-recovery__answer"
+        data-testid="verifactu-recovery-result"
+      >
+        {{ result.text }}
+      </InlineFeedback>
       <div class="verifactu-recovery__buttons">
         <ion-button
           data-testid="verifactu-recovery-validate"
@@ -247,13 +260,6 @@ async function continueManually(): Promise<void> {
           {{ recover.pending.value ? $t('verifactu.recovery.working') : $t('verifactu.recovery.recover') }}
         </ion-button>
       </div>
-      <InlineFeedback
-        v-if="result"
-        :tone="result.tone"
-        data-testid="verifactu-recovery-result"
-      >
-        {{ result.text }}
-      </InlineFeedback>
     </section>
 
     <section class="verifactu-recovery__section">
@@ -337,6 +343,15 @@ async function continueManually(): Promise<void> {
           required
         />
       </div>
+      <InlineFeedback
+        v-if="manualResult"
+        :tone="manualResult.tone"
+        answers
+        class="verifactu-recovery__answer"
+        data-testid="verifactu-recovery-manual-result"
+      >
+        {{ manualResult.text }}
+      </InlineFeedback>
       <ion-button
         fill="outline"
         color="danger"
@@ -367,6 +382,11 @@ async function continueManually(): Promise<void> {
   margin: 0.5rem 0 1rem;
   color: var(--ion-color-medium, #8a8577);
   font-size: 0.85rem;
+}
+.verifactu-recovery__section > .verifactu-recovery__answer {
+  margin-bottom: 0.5rem;
+  /* It comes into view with the button under it, the one that was pressed. */
+  scroll-margin-bottom: 4.5rem;
 }
 .verifactu-recovery__buttons {
   display: flex;

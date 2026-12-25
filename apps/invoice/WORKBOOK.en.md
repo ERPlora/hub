@@ -566,7 +566,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:720c6d1c6ab1 -->
+<!-- from WORKBOOK.md sha256:a9508d70dc96 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -583,7 +583,8 @@ Steps:
    invoice is paid later on. The "Payment method" and the "IBAN" come with the business's payment details: change or
    empty them if this invoice is paid another way.
 4. If you want, look the customer up in Customers: it fills in name, tax ID, address and country. Type or correct the
-   name, the tax ID and the address and, if the invoice is addressed to a person, "Attention of".
+   name, the tax ID and the address and, if the invoice is addressed to a person, "Attention of". The invoice comes out with what the sheet says:
+   what you delete does not come back from the card, and the "Country" you choose, Spain too, wins over the card's.
 5. Fill in each item of the table: the description, "Qty" (1 at first; up to three decimals), "Price" without tax and in
    the business's currency, and the rate, whose column carries the name of the tax of the business's tax territory:
    "VAT %" (21 at first), "IGIC %" in the Canary Islands or "IPSI %" in Ceuta and Melilla. It starts at the general rate
@@ -607,7 +608,9 @@ Steps:
    them out, and, if it carries a withholding, the "IRPF withholding" and the "Amount due". Type "CONFIRM" and tap
    "Run it": that very invoice is issued. If another invoice takes that number first, nothing is issued and the card comes
    again with the next one.
-In: what the person types; the configured issuer. The date, the due date and the withholding can also be told to the
+In: what the person types; the configured issuer. Through the API or the assistant, the name, the tax ID, the address and
+the country that are not said are those of the customer's card; one that arrives empty stays empty, and an empty country is
+Spain. The date, the due date and the withholding can also be told to the
 assistant ("make an invoice for Carpintería Lema dated yesterday, due in 30 days", "make an invoice for Carpintería Lema
 with 15% withholding") and through the API; without a date, the invoice is of today, and without a withholding, its total
 is collected. Without a series, it goes in the one the sheet starts at: the default one, also in January, when the new
@@ -695,7 +698,7 @@ number, even if other details are typed.
 Involved: SALE-F29, INVOICE-F05, INVOICE-F18, INVOICE-F39
 
 ### INVOICE-F05 Turn a receipt into a full invoice at the counter
-<!-- from WORKBOOK.md sha256:ccf74b447402 -->
+<!-- from WORKBOOK.md sha256:06057430e332 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoice detail, Full invoice
@@ -706,7 +709,8 @@ Steps:
    and tap "Issue full invoice".
 4. The new F3 opens: "Invoice", "Source" "Replaces a simplified invoice" and "Replaces" with the receipt's
    number; the receipt says "Replaced by" with the F3's.
-In: the receipt (F2) being replaced and the customer's tax details.
+In: the receipt (F2) being replaced and the customer's tax details, as the window leaves them: the card only fills in
+what is not said, as in INVOICE-F03.
 Out: the F3 in the year's "FACT" series, with the receipt's lines and amounts copied to the cent (same
 operation) and the same operation date and, if it had them, the same due date and the same payment details, the receipt's
 payment method and IBAN, even if the business has changed them since (INVOICE-F27); the receipt is not touched. If the
@@ -949,7 +953,7 @@ refused too.
 Involved: INVOICE-F11, INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:8bf070f80508 -->
+<!-- from WORKBOOK.md sha256:01ceccb5c67f -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -958,7 +962,8 @@ Steps:
    address: with **Copy link** it is sent to another person who keeps the series, who opens it as it is, and Back
    closes it.
 2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix" (left
-   empty, it is the code again), "Number format" and "Next number". "Code", "Invoice type" and "Year" are locked. A format of the list comes
+   empty, it is the code again), "Number format" and "Next number". "Code", "Invoice type" and "Year" are locked, and "The code, the type and the year do not change once the series is
+   created." says so under the type. A format of the list comes
    chosen; any other comes in "Other format", written in its field. "Name" says the same as the list: a
    series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish, "Invoices" in
    English) and, left untouched, saving does not change it. Asked of the assistant, its card says the new format by the
@@ -1621,7 +1626,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:98a3f7f71ac8 -->
+<!-- from WORKBOOK.md sha256:96cb6e33ee9b -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1658,7 +1663,8 @@ Steps:
    back, or "Accepted" if none of its invoices is left uncancelled. It still says the number of each of its invoices,
    the cancelled one too.
 In: the accepted or partially invoiced quote and what the invoice needs that the quote does not carry. Without a customer
-card, its quote's; with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without rows,
+card, its quote's; with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without a
+customer's name, the quote's; with an empty one, none. Without rows,
 what is left to invoice of the quote; without "Attention of", footnote or blocks, the quote's. The sheet always sends its
 own, and each item that comes from one of the quote's carries that one's position in it (`quote_position`).
 Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
@@ -1763,7 +1769,7 @@ sheet cannot be saved, it is not marked and the sheet says why. One that does no
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Issue a manual invoice on its sheet
-<!-- from WORKBOOK.md sha256:27ca44272331 -->
+<!-- from WORKBOOK.md sha256:29c2eca65d9d -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Invoices, Invoice sheet, assistant, API
@@ -1773,7 +1779,7 @@ Steps:
    the payment method and the IBAN (at first, the business's payment details) and, under the totals, the IRPF
    withholding.
 2. The customer is looked up in Customers, and their card fills in the name, the tax ID and the address that a full
-   invoice needs; "For the attention of" is optional.
+   invoice needs; what is corrected or deleted on the sheet is what the invoice says. "For the attention of" is optional.
 3. Items, sections with their subtotal, notes and free blocks (text with title, footer note and annex) are added, moved and
    removed as in the quote. The payment method is not a block of the "+": it is the invoice's own.
 4. Press "Issue invoice": it is issued and its page opens. Until then nothing is saved, and leaving with changes asks

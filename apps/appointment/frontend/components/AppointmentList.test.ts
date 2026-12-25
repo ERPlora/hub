@@ -12,13 +12,12 @@ import { mountAppointment } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';
 import { layOutPhone, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 
-const NOW = new Date('2026-10-19T12:00:00+02:00');
 const row = (id: string, over: Partial<AppointmentRow> = {}): AppointmentRow =>
   appointmentRow({ id, number: `APT-20261019-000${id}`, service_names: 'Haircut, Colour', total: 6500, ...over });
 
 async function setup(props: Record<string, unknown> = {}) {
   const rows = [row('1'), row('2', { status: 'cancelled', customer_name: '', staff_id: null, staff_name: 'Ana López' }), row('3', { status: 'completed', sale_id: 's9' })];
-  const m = await mountAppointment(AppointmentList, { props: { rows, now: NOW, canAdd: true, canDelete: true, ...props } });
+  const m = await mountAppointment(AppointmentList, { props: { rows, canAdd: true, canDelete: true, ...props } });
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
   const actions = () => prop<Array<{ id: string; disabled?: (r: AppointmentRow) => boolean }>>('actions');
@@ -71,6 +70,11 @@ describe('AppointmentList', () => {
     expect(s.enabled(s.rows[2])).toEqual(['history']);
     const employee = await setup({ canDelete: false });
     expect(employee.actions().map((a) => a.id)).not.toContain('delete');
+  });
+
+  it('offers No-show before the appointment’s time: pressing it, the server says why not (APPOINTMENT-F09)', async () => {
+    const s = await setup();
+    expect(s.enabled(row('4', { status: 'confirmed', start: '2999-10-19T16:00:00+02:00' }))).toContain('no_show');
   });
 
   it('«Charge» becomes «Go to the check» while its check is open in the till', async () => {

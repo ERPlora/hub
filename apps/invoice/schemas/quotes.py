@@ -221,7 +221,7 @@ class QuoteConvertIn(AttemptIn, QuoteRefIn, ManualTermsIn):
     customer_id: UUID | Literal[""] | None = Field(
         None,
         description=CUSTOMER_ID + " An empty text issues it without any card, to the customer written (the quote's name "
-        "if none); leave it out to issue it to the quote's card.",
+        "if none is sent); leave it out to issue it to the quote's card.",
         json_schema_extra=A_CUSTOMER,
     )
     blocks: Blocks | None = Field(

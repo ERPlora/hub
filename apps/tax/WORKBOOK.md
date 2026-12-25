@@ -330,7 +330,10 @@ Sale: la regla componente (`tax.rule.created`). Las ventas de esa categoría lle
 siendo las de la raíz.
 Si falla: «No se ha podido crear el componente: tiene que colgar de una regla raíz con el mismo país,
 región y categoría, y una raíz que no cobra impuesto no admite componentes con tipo.», debajo de la
-regla raíz. Un componente de un componente no existe: solo hay un nivel.
+regla raíz. Si ninguna raíz lo admite, «Regla raíz» sale apagada y lo dice debajo antes de pulsar «Añadir»: «No hay
+ninguna regla raíz de la que colgar un componente: tiene que ser del mismo país, región y categoría, y una raíz que
+no cobra impuesto no admite componentes con tipo.»; sin país o categoría, «Elige antes el país y la categoría: las
+reglas raíz son suyas.». Un componente de un componente no existe: solo hay un nivel.
 Implicados: INVOICE-F01, SALE-F01
 
 ### TAX-F07 Cambiar un tipo a partir de una fecha

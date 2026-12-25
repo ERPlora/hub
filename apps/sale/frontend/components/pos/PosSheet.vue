@@ -11,7 +11,6 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonModal } from '@ionic/vue';
 
 import { useSheetWaysOut } from '../../../../../base/frontend/lib/unsaved-changes';
-import './PosSheetStacked.css';
 
 const props = withDefaults(defineProps<{ title: string; testid: string; wide?: boolean; canDismiss?: () => Promise<boolean> }>(), {
   wide: false,
@@ -89,7 +88,7 @@ ion-modal.pos-sheet {
   --max-height: calc(100% - 2rem);
   --border-radius: 16px;
   --box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-  --backdrop-opacity: 0.6;
+  --ion-backdrop-opacity: 0.6;
 }
 ion-modal.pos-sheet[data-wide] {
   --width: min(94vw, 34rem);
