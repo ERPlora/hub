@@ -14,6 +14,7 @@ import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../../composables/useT';
+import { tillTaxName } from '../../lib/breakdown';
 import type { PreviewOut } from '../../operations/checkout';
 import type { OrderLineOut, OrderOut, OrderRow } from '../../operations/orders';
 import type { SettingsOut } from '../../operations/settings';
@@ -88,8 +89,6 @@ const blockedReason = computed(() => (props.needsCustomer ? t('sale.pos.customer
 // ── What Charge takes with lines marked (SALE-F22): the server values them, as the checkout sheet will ──
 const markedPreview = shallowRef<PreviewOut | undefined>();
 
-/** The kinds of tax the foot names in the reader's language; a component with its own name keeps it. */
-const TAX_KINDS = new Set(['vat', 'surcharge', 'igic', 'ipsi']);
 /** With prices without VAT, what the total adds to the lines (SALE-F34): the tax all its rows share, by its name, or
  *  «Taxes» for several. With prices with VAT, nothing: the total already says it. */
 const taxAdded = computed(() => {
@@ -97,7 +96,7 @@ const taxAdded = computed(() => {
   if (!figures || figures.tax_included) return null;
   const labels = new Set(figures.breakdown.map((row) => row.label));
   const [label] = labels;
-  const name = labels.size !== 1 ? t('sale.pos.taxes.all') : TAX_KINDS.has(label) ? t(`sale.pos.taxes.${label}`) : label;
+  const name = labels.size !== 1 ? t('sale.pos.taxes.all') : tillTaxName(label, t);
   return { label: name, amount: figures.tax_total };
 });
 const markedError = shallowRef<string | null>(null);

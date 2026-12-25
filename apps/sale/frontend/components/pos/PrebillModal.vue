@@ -21,7 +21,7 @@ import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useLocale, useT } from '../../composables/useT';
 import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceiptsHere';
 import { queuedForPrinting } from '../../lib/print-queue';
-import { taxRow } from '../../lib/breakdown';
+import { taxRow, tillTaxName } from '../../lib/breakdown';
 import { dishLabel } from '../../lib/comboChoice';
 import { formatMoney, formatPercent, perUnitPrice, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
@@ -54,9 +54,7 @@ const now = computed(() => formatDateTime(new Date(), locale.value, { timeZone: 
 const amount = (line: OrderLineOut) =>
   `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${perUnitPrice(formatMoney(line.unit_price, locale.value, businessMoney.value), line, locale.value)}`;
 
-/** The kinds of tax the bill names in the reader's language; a component with its own name keeps it. */
-const TAX_KINDS = new Set(['vat', 'surcharge', 'igic', 'ipsi']);
-const taxName = (label: string) => (TAX_KINDS.has(label) ? t(`sale.pos.taxes.${label}`) : label);
+const taxName = (label: string) => tillTaxName(label, t);
 /** One row per fiscal key, read as the ticket reads it (an exempt key names its cause). */
 const taxes = computed(() =>
   (valued.value?.breakdown ?? []).map((row) => ({
