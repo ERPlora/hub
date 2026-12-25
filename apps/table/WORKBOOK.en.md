@@ -231,9 +231,9 @@ going through the plan. A new table appears in the first free spot of its zone; 
 use **Edit plan** on the **Floor plan**.
 
 #### Details
-<!-- from WORKBOOK.md sha256:20ce78c98bf4 -->
+<!-- from WORKBOOK.md sha256:a61a686bd201 -->
 Menu **Tables → Tables**. Table in natural order (2 before 10): Number ("Table 2"), Name, Zone, Capacity, Status;
-search box "Search table…" (number and name), column filters behind the funnel (zone, status, shape,
+search box "Search table…" (number and name; "Table 3", as the list shows it, finds the same as "3"), column filters behind the funnel (zone, status, shape,
 capacity); on a narrow screen, the same table, with Status and Capacity before Zone and Name, and what does not
 fit when the row is opened with its arrow. The "+" opens the panel with Number, Capacity, Width, Height, Zone and
 "Add table". Per row, "Edit" (Number, Name, Capacity, Width, Height, Shape, Zone, Status and Active) and
@@ -251,13 +251,14 @@ check, close one that was left open or, with **Seat again**, take a check that w
 to a free one.
 
 #### Details
-<!-- from WORKBOOK.md sha256:3c111cc257d1 -->
+<!-- from WORKBOOK.md sha256:2e25b0b78784 -->
 Menu **Tables → Sessions**: the checks of the room. Tabs "Open", "Closed" and "All". Table: Table ("Table 4";
 "No table (parked)" if it has none), Charged and Closed (they do not show in Open), Zone, Server, Guests,
 Opened, Time, Status (Open, Closed, Transferred, Merged, Parked); the time of an open check turns amber
 and red according to the Settings. On a narrow screen it is the same table: the table and its actions stay, and of
 the rest what was charged, the closing and the time stay longest; on the phone, the table and its time, and what does
-not fit shows when the row is opened with its arrow, each datum with the name of its column. Search box "Search table…", filters behind the funnel by zone, server
+not fit shows when the row is opened with its arrow, each datum with the name of its column. Search box "Search table…", with
+the number alone ("4") or as the list shows it ("Table 4"), filters behind the funnel by zone, server
 and status. Per row "Details" (window with zone, server, status, guests, opening, closing, time, charged
 and notes), on the open ones "Close session" (with confirmation), on the parked ones "Seat again" (pick
 the free table) and, on the finished ones, "Delete" (the administrator only). The times are in the
@@ -556,7 +557,7 @@ If it fails: a failure on loading shows with "Retry".
 Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:13f479d5ae2e -->
+<!-- from WORKBOOK.md sha256:cd453476fc57 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -570,7 +571,8 @@ Steps:
 3. If you want, before seating "Assign customer" puts the card on the check. If the party is a booking's
    and you pick none, the check carries the booking's customer.
 4. The table turns Occupied and its open check is born in Sales with the title "Table N" (**Open
-   checks** of the till sees it). Whoever seats is the server of the check: their name (the one in My profile,
+   checks** of the till sees it). If another zone has a table with that number, the title says its zone too, "Table 3
+   (Terrace)", and so do Kitchen, the paper ticket, Open checks and the customer's bill. Whoever seats is the server of the check: their name (the one in My profile,
    else the one of their linked Staff record, else their account's) or, if they have none, what goes before the @ of
    their e-mail, never the whole e-mail.
 5. With the assistant: "seat 3 at table 4" (with its zone if the number repeats).
@@ -610,7 +612,7 @@ Involved: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABL
 SALE-F19
 
 ### TABLE-F12 Take a check that is already open to a table
-<!-- from WORKBOOK.md sha256:1c138a64bd13 -->
+<!-- from WORKBOOK.md sha256:b900280395e4 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Sales → Sell ("Choose table", SALE-F19); assistant
@@ -620,7 +622,7 @@ Steps:
    opens, with a search box and the tables in service in the colour of their status, their seats and,
    if they have it, the booking the plan shows ("Marta · 21:00").
 2. Tap an Available or Reserved table: the check becomes that table's, with everything it had, and
-   takes the title "Table 4". At a table its bookings paint Reserved, whose party it is comes first, as on
+   takes the table's title, "Table 4". At a table its bookings paint Reserved, whose party it is comes first, as on
    the floor plan: one of those bookings, which turns Seated with the check, or "No reservation". The
    guests are not asked: the picked booking's and, if there is none, the table's seats. Without a check
    yet, Tables opens one with the table's title and the till puts it on screen (TABLE-F10).
@@ -641,7 +643,7 @@ is done with the party in front: an automation cannot do it.
 Involved: TABLE-F10, TABLE-F13, TABLE-F24, SALE-F19, FLOW-F12
 
 ### TABLE-F13 Take the table away from a check (park it)
-<!-- from WORKBOOK.md sha256:3a89446cb15d -->
+<!-- from WORKBOOK.md sha256:78a94e40c9f2 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service); also in Sales → Sell, "Choose table" → "Remove from table" (SALE-F19)
@@ -649,7 +651,7 @@ Steps:
 1. On the plan, press and hold the occupied table and, in its window, tap "Remove table".
 2. The table stays Available for others; the table check turns "Parked", without a table, keeping
    guests, server and time; the check stays open in Sales (**Open checks**) and loses the title the table
-   gave it ("Table 5"), and so do its tickets under way. A title a person wrote
+   gave it ("Table 5", with its zone if it had it), and so do its tickets under way. A title a person wrote
    ("Ana — terrace") stays.
 3. To carry on with it at a table, **Sessions → Seat again**.
 In: the table check.
@@ -677,7 +679,7 @@ shows as when removing the table ("That check is not open…"). There is always 
 Involved: TABLE-F10, TABLE-F13, TABLE-F16, TABLE-F17
 
 ### TABLE-F15 Move the check to another table (transfer)
-<!-- from WORKBOOK.md sha256:ee3a3ac07c91 -->
+<!-- from WORKBOOK.md sha256:117c370b2412 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -685,12 +687,14 @@ Steps:
 1. On the plan, press and hold the occupied table and, in its window, tap "Transfer".
 2. The plan says "Transfer N to…" and "Pick a free table": only the Available and Reserved ones can be
    tapped. "Cancel" undoes it.
-3. Tap the destination table.
+3. Tap the destination table. At one its bookings paint Reserved, "Whose party is it?" is asked first, as when
+   seating: one of those bookings or "No reservation".
 4. The check is the same one, now at the destination table, with its guests, its server, its notes, its
-   arrival time and its new title in Sales ("Table M"); the origin one stays free if it has no other
-   check left, and the destination one, Occupied (if it was Reserved, its booking counts as seated).
-5. With the assistant: "move table 4 to 6".
-In: the origin check and the destination table.
+   arrival time and its new title in Sales ("Table M", with its zone if the number repeats); the
+   origin one stays free if it has no other check left, and the destination one, Occupied. The booking picked
+   turns Seated with the check; the others keep waiting for their table.
+5. With the assistant: "move table 4 to 6"; at a Reserved one it asks whose party it is too.
+In: the origin check, the destination table and, if it is Reserved, whose party it is.
 Out: the origin check "Transferred" and a new table check at the destination with the same Sales check
 (announces: `table.session.transferred`).
 If it fails: if the destination is occupied, blocked or turned off, the same notice as when seating a
@@ -814,7 +818,7 @@ changed its check); "That check is not open…" (someone else already closed it)
 Involved: TABLE-F15, TABLE-F18, TABLE-F20
 
 ### TABLE-F22 Look up the checks of the room (open and closed)
-<!-- from WORKBOOK.md sha256:e2dd2d3b3f93 -->
+<!-- from WORKBOOK.md sha256:641959f6760c -->
 Status: done
 Actor: manager, employee
 Screen: Sessions
@@ -823,7 +827,7 @@ Steps:
 2. "Closed" shows the closed ones with "Charged" (in the currency it was charged in: the business's) and
    "Closed"; "All", also the transferred, merged and parked ones. The chosen tab goes in the address, like
    the search and the filters: on reloading, going back or opening the link, the list shows the same.
-3. Filter by zone, server or status, or search by table number. The server shows by their name or, if they
+3. Filter by zone, server or status, or search by table number, alone or as the list shows it ("Table 4"). The server shows by their name or, if they
    have none, by what goes before the @ of their e-mail, also on earlier checks, and is never searched
    by their e-mail.
 4. "Details" shows zone, server, status, guests, opening, closing, time, charged and notes.
@@ -850,19 +854,20 @@ deleting it.".
 Involved: TABLE-F22
 
 ### TABLE-F24 Seat a parked check again
-<!-- from WORKBOOK.md sha256:5a3ad4bad149 -->
+<!-- from WORKBOOK.md sha256:72080489092a -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Sessions; also in Sales → Sell, by tapping a table in "Choose table" with the check on screen (SALE-F19); assistant
 Steps:
-1. In **Sessions → All**, "Seat again" on a parked check and pick a free table.
+1. In **Sessions → All**, "Seat again" on a parked check, pick a free table and tap "Seat". At one its
+   bookings paint Reserved, "Whose party is it?" is asked first.
 2. The table check goes back to "Open" at that table, with its guests, its server and its opening time,
-   and its Sales check takes the table's title; the table turns Occupied and, if it was Reserved, its
-   booking counts as seated.
+   and its Sales check takes the table's title; the table turns Occupied and the booking picked,
+   Seated with the check.
 3. With the assistant: "seat the parked check at table 9", or by taking its check to a free table ("the
    ones with the beers want to sit down again, put their tab on table 3"): both seat the same table check
    again.
-In: the parked check and the table.
+In: the parked check, the table and, if it is Reserved, whose party it is.
 Out: the seated table check (announces: `table.session.restored`).
 If it fails: "That check is not parked: it does not exist in this business, or it is already seated at
 a table."; the table has to be free, as when seating a party, and the same notices show. Seating it
@@ -923,7 +928,7 @@ If it fails: if it is asked twice, nothing changes.
 Involved: RESERVATION-F09, RESERVATION-F10, RESERVATION-F20, TABLE-F25
 
 ### TABLE-F28 Seat the party of a booking
-<!-- from WORKBOOK.md sha256:97e82ed7d809 -->
+<!-- from WORKBOOK.md sha256:59728e2241d0 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service); Sales → Sell ("Choose table")
@@ -949,17 +954,19 @@ Steps:
    down.
 7. Seating another party at that table hours before the booking (the table still Available) does **not**
    touch the evening's booking.
-8. Transferring or splitting a check to a Reserved table, seating a parked one there again, or seating it
-   through the assistant or the API without saying whose party it is spends every hold that already
-   painted it.
+8. Transferring a check to a Reserved table and seating a parked one there again (from
+   "Choose table" too) ask the same and count alike: the booking picked turns Seated and the others wait. Splitting
+   a table's check seats nobody new and spends no hold.
+9. The assistant and the API say whose party it is too. Seating, transferring or seating again without saying it
+   spends every hold that already painted the table.
 In: the Reserved table and whose party it is (from Reservations, the booking that is seated,
 RESERVATION-F11).
 Out: the check with the booking's customer; the hold of the booking picked, spent and without a name, and
-the booking Seated with that check (Reservations marks it when it receives `table.session.opened` with its
-booking); with "No reservation", no booking's hold spent; a hold that did not paint the table yet, released
+the booking Seated with that check (Reservations marks it when it receives `table.session.opened`, `.transferred`
+or `.restored` with its booking); with "No reservation", no booking's hold spent; a hold that did not paint the table yet, released
 when seating from Reservations.
 If it fails: the same notices as when seating a party at a free or reserved table.
-Involved: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F25, TABLE-F30, SALE-F19
+Involved: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, SALE-F19
 
 ### TABLE-F29 Expire the holds that are due
 <!-- from WORKBOOK.md sha256:8547eb88bcec -->
@@ -979,7 +986,7 @@ back.
 Involved: TABLE-F09, TABLE-F25
 
 ### TABLE-F30 Hold or release a table by hand
-<!-- from WORKBOOK.md sha256:3e2b36f0b371 -->
+<!-- from WORKBOOK.md sha256:d276ea6d2983 -->
 Status: done
 Actor: manager, employee, assistant
 Screen: assistant and API
@@ -989,7 +996,8 @@ Steps:
    hold; guests at 0, which is not said, do not show.
 2. From an hour before, the table shows Reserved, with the name and the time; asking for it again with
    the same reference changes the same hold.
-3. To release it, ask to release it ("release the table we kept for Pedro"). Its card says the hold by its table
+3. To release it, ask to release it ("release the table we kept for Pedro"), also on another day or in another
+   conversation: the assistant finds it by its table, its name or its day. Its card says the hold by its table
    with its zone, the name and the hours ("Release in Tables: 12 (Sala) · Pedro · Nov 27, 2026, 9:00 – 11:00 PM"),
    never its reference.
 In: table, reference, from, until, guests and name.
@@ -1109,7 +1117,7 @@ ones fit, or that none exists, and asks which one. The "yes" is only for what th
 confirming another one fits what was said better, nothing is touched and the new card shows.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:c6b20589890b -->
+<!-- from WORKBOOK.md sha256:40dde3f2d101 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1122,6 +1130,7 @@ confirming another one fits what was said better, nothing is touched and the new
 | The table checks of a Sales check (for the till: the table of the check on screen) | view checks | F12, F13, F24 | `table.session.by_order` |
 | The open or parked table checks of several Sales checks at once, up to 100 (for Sales: naming a page of checks by their table, the one of the linked orders of a Customers card) | view checks | F24 | `table.session.by_orders` |
 | A line of the Sales check of a table, with its name and its quantity, as "Split check" lists them | view checks | F17 | `table.session.line` |
+| The tables set aside by hand that are still on, by their table, their name or their day, with the reference releasing them asks for (never a booking's) | view tables | F30 | `table.hold.list` |
 | The hold a booking keeps on its table, while it holds it, with the name it paints | view tables | F10, F28 | `table.hold.by_reservation` |
 | The servers who have opened checks (for the filter) | view checks | F22 | `table.waiter.list` |
 | Whether the plan is set up (tables in use and zones), for "Choose table" of the till and the "Your tables" step of the Home | view tables | F02 | `table.floor.status` |
@@ -1137,7 +1146,7 @@ The zones, the tables, the checks, the servers, the status of the plan and the s
 live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:707a9cc2f175 -->
+<!-- from WORKBOOK.md sha256:bdb592478b75 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -1145,7 +1154,7 @@ live.
 | Creates a table, many at once, changes it, moves it or deletes it | create / change / delete tables | F02–F07 | `table.table.create`, `.bulk_create`, `.update`, `.move`, `.delete` |
 | Seats a party at a table (with a new check or one already open, and its customer); the new check carries the origin it is told: the POS or an online order from the table | open checks | F10, F12, F32 | `table.session.open` |
 | Closes a table check by hand | change checks | F21 | `table.session.close` |
-| Moves a check to another table | transfer checks | F15 | `table.session.transfer` |
+| Moves a check to another table, saying whose party it is if it is Reserved | transfer checks | F15 | `table.session.transfer` |
 | Joins the check of a table with that of another one | transfer checks | F16 | `table.session.merge` |
 | Splits the check of a table | change checks | F17 | `table.session.split` |
 | Corrects the guests | change checks | F14 | `table.session.set_guests` |
@@ -1161,7 +1170,7 @@ For the platform only (without a route in the API, as the system): `table.sessio
 `table.hold.forget_customer` (reaction to Customers).
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:bdce1dd186bb -->
+<!-- from WORKBOOK.md sha256:4da8ee9c9186 -->
 
 | Notice | When | What it carries |
 |---|---|---|
@@ -1170,11 +1179,12 @@ For the platform only (without a route in the API, as the system): `table.sessio
 | `table.table.held`, `table.table.hold_released` | Holding or releasing a table (also on expiring) or forgetting the name of an erased customer | `table_id`, `source`, `source_ref` |
 | `table.session.opened` | Seating | `id`, `table_id`, `order_id`, `guests_count`, `reservation_id` (the party's booking; empty when not said) |
 | `table.session.closed` | Closing by hand or by Sales | `id`, `table_id`, `order_id` |
-| `table.session.transferred` | Transferring | `id` (the new one), `from_id`, `from_table_id`, `table_id`, `order_id` |
+| `table.session.transferred` | Transferring | `id` (the new one), `from_id`, `from_table_id`, `table_id`, `order_id`, `reservation_id` (as when seating) |
 | `table.session.merged` | Merging | `id`, `into_id`, `table_id`, `order_id` |
 | `table.session.split` | Splitting | `id` (the new one), `from_id`, `table_id`, `order_id` |
 | `table.session.updated` | Guests or linked check | `id` |
-| `table.session.parked`, `table.session.restored` | Parking, seating again | `id`, `table_id` |
+| `table.session.parked` | Parking | `id`, `table_id` |
+| `table.session.restored` | Seating again | `id`, `table_id`, `reservation_id` (as when seating) |
 | `table.session.deleted` | Deleting from the history | `id` |
 | `table.settings.updated` | Saving the settings | the changed fields |
 
@@ -1220,7 +1230,7 @@ What Reservations sends when it calls (the same names as its notices `status_cha
   to paint it) and the search by name or phone (`find_customer`).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:9ff2a7954888 -->
+<!-- from WORKBOOK.md sha256:56d385aaaef8 -->
 
 | App | What for | Service |
 |---|---|---|
@@ -1230,8 +1240,9 @@ What Reservations sends when it calls (the same names as its notices `status_cha
 | Online orders | Reads the tables and their open check, and seats the table of an accepted order with a check of origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |
 
 Kitchen does not call Tables: the ticket carries the title of its check, the one Tables sets in Sales
-("Table 4"). Reservations, besides, repaints its screens with the notices of the tables and the zones
-(`table.table.created`, `.updated`, `.deleted`, `table.zone.updated`, `.deleted`), and Automations
+("Table 4", or "Table 4 (Terrace)" if the number repeats in another zone). Reservations, besides, repaints its screens with the notices of the tables and the zones
+(`table.table.created`, `.updated`, `.deleted`, `table.zone.updated`, `.deleted`) and marks Seated the booking that
+`table.session.opened`, `.transferred` and `.restored` bring, and Automations
 hears every notice of Tables, like those of any app.
 
 ### Who can do what
