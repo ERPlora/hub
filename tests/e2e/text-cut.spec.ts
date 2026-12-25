@@ -195,6 +195,20 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, answer), 'a table of the assistant’s answer shares its bubble out, breaking its words').toEqual([]);
   });
 
+  // A table's names beside their last column on a phone carry a soft hyphen at each syllable, where any browser breaks the
+  // word and draws its hyphen; Chrome counts that hyphen in the rects of the syllable that starts the next line.
+  test('e2e-text-cut: a word broken at its soft hyphens reads whole; broken at a letter between them it is split', async ({ page }) => {
+    const soft = (text: string) => text.replaceAll('·', '­');
+    const name = (width: number, text: string) =>
+      `<div class="name" style="width: ${width}px; font-weight: 650; overflow-wrap: break-word">${soft(text)}</div>`;
+    expect(await pageOf(page, name(73, 'Dis·tri·bu·cio·nes Hos·te·le·ras del Me·di·te·rrá·neo SA'))).toEqual([]);
+    expect(await pageOf(page, name(73, 'Kaf·fee·mas·chi·nen Mü·ller GmbH'))).toEqual([]);
+    const narrow = `<div class="name" style="width: 30px; overflow-wrap: anywhere">${soft('Trans·fe·ren·cia')}</div>`;
+    expect(await pageOf(page, narrow), 'a syllable wider than its box breaks at a letter after all').toEqual([
+      { kind: 'split-word', box: 'div.name', text: 'Trans' },
+    ]);
+  });
+
   // The till's tile of a service of variable pricing squeezed its duration beside «Variable · 60,00 €».
   test('e2e-text-cut: a figure and its unit, alone in their box, over two lines are split; in a sentence or an answer of the assistant they may wrap', async ({ page }) => {
     const box = (width: number, text: string) => `<div style="width: ${width}px; font: 11px Arial"><span>${text}</span></div>`;
