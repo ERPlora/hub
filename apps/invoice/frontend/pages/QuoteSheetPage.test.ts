@@ -46,6 +46,7 @@ async function setup(id: string | undefined, options: MountOptions = {}) {
 describe('QuoteSheetPage: a new quote', () => {
   it('opens a blank sheet with one item to write and Save', async () => {
     const s = await setup(undefined);
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('New quote');
     expect(s.find('sheet-heading').text()).toBe('Quote');
     expect(s.find('sheet-number').text()).toBe('—');
     expect(s.wrapper.findAll('.sheet-row--item')).toHaveLength(1);
@@ -91,9 +92,12 @@ describe('QuoteSheetPage: a new quote', () => {
 describe('QuoteSheetPage: a saved quote', () => {
   it('loads with the shape of the sheet, then opens it as it is with its status', async () => {
     const s = await setup('q1');
+    const title = () => s.wrapper.findComponent(AppPage).props('title');
     expect(s.find('quote-sheet-loading').exists()).toBe(true);
+    expect(title()).toBe('Invoicing');
     await s.result('invoice.quote.get', DRAFT);
     expect(s.find('quote-sheet-loading').exists()).toBe(false);
+    expect(title()).toBe('Quote PRE-2026-000001');
     expect(s.text('quote-sheet-status')).toBe('Draft');
     expect(s.text('sheet-number')).toBe('PRE-2026-000001');
     expect((s.find('sheet-customer-name').element as HTMLInputElement).value).toBe('Reformas Lema SL');
@@ -219,6 +223,7 @@ describe('QuoteSheetPage: a saved quote', () => {
     s.call.push(errorFrame(s.subId('invoice.quote.get'), 'invoice.quote_not_found'));
     await flush();
     expect(s.text('quote-sheet-load-error')).toContain('Quote not found');
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Invoicing');
   });
 
   it('asks before leaving what was written unsaved, and leaves at once with nothing to lose', async () => {
