@@ -34,6 +34,7 @@ from apps.inventory.services.writes import SERVICE_HAS_NO_STOCK, _actor, _next_c
 from apps.tax.models import TaxCategory
 from base import allergens
 from base import operations as platform
+from base.choice_names import choice_named
 
 # The reasons of an import report (INVENTORY-F09, F10).
 ROW_NAME_OR_SKU_MISSING = _("Name or SKU missing")
@@ -237,8 +238,8 @@ def _read_amounts(row: ProductImportRowIn, fields: dict, file: _ProductFile) -> 
 
 def _read_stock(row: ProductImportRowIn, fields: dict, file: _ProductFile) -> dict | str:
     """Its unit, its stock and its threshold, both on the unit's step."""
-    unit = row.unit.strip().lower() or Unit.UNIT
-    if unit not in Unit.values:
+    unit = choice_named(Unit, row.unit) if row.unit.strip() else Unit.UNIT
+    if not unit:
         return str(ROW_UNIT_UNKNOWN) % {"text": row.unit.strip()}
     stock = _parse_stock(row.stock) if row.stock.strip() else Decimal("0")
     threshold = (
@@ -252,8 +253,8 @@ def _read_stock(row: ProductImportRowIn, fields: dict, file: _ProductFile) -> di
 
 def _read_price_per(row: ProductImportRowIn, fields: dict, _file: _ProductFile) -> dict | str:
     """What its price refers to: one of its unit, unless the row says another quantity or another unit."""
-    unit = row.pricing_unit.strip().lower() or fields["unit"]
-    if unit not in Unit.values:
+    unit = choice_named(Unit, row.pricing_unit) if row.pricing_unit.strip() else fields["unit"]
+    if not unit:
         return str(ROW_UNIT_UNKNOWN) % {"text": row.pricing_unit.strip()}
     if not measure_alike(unit, fields["unit"]):
         return str(PRICING_UNIT_MISMATCH)
@@ -264,8 +265,8 @@ def _read_price_per(row: ProductImportRowIn, fields: dict, _file: _ProductFile) 
 
 
 def _read_type(row: ProductImportRowIn, fields: dict, _file: _ProductFile) -> dict | str:
-    product_type = row.product_type.strip().lower() or Product.Type.PHYSICAL
-    if product_type not in Product.Type.values:
+    product_type = choice_named(Product.Type, row.product_type) if row.product_type.strip() else Product.Type.PHYSICAL
+    if not product_type:
         return str(ROW_TYPE_UNKNOWN) % {"text": row.product_type.strip()}
     if product_type == Product.Type.SERVICE and fields["stock"]:
         return str(SERVICE_HAS_NO_STOCK)

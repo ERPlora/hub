@@ -8,12 +8,14 @@ import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 /** As many as the Home's other timeline (Sales' «Recent activity»). */
 const SHOWN = 8;
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const { data, status } = useLive('verifactu.stats.events_recent', { limit: SHOWN });
 
 const failed = computed(() => status.value === 'error');
@@ -22,7 +24,7 @@ const entries = computed(() =>
   (data.value?.rows ?? []).map((event) => ({
     id: event.id,
     severity: event.severity,
-    time: formatDateTime(event.created_at, locale.value),
+    time: formatDateTime(event.created_at, locale.value, { timeZone: zone.value }),
     type: t(`verifactu.kind.${event.kind}`),
     message: event.message,
   })),

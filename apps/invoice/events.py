@@ -4,8 +4,8 @@ services.py records them in the outbox, in the command's transaction; live.py na
 each live query. Each event carries only what the WORKBOOK's «Lo que avisa» lists. VeriFactu (which
 requires invoice) registers every ``invoice.invoice.issued``.
 
-Reactions: a charged sale is invoiced, a refund and a void are rectified and the emails of an erased customer's invoices
-lose their address, each through an operation of this app run as the system, in its own transaction. The worker's outbox relay hands each delivered event to ``react``; the operations
+Reactions: a charged sale is invoiced, a refund and a void are rectified, the quotes and invoices of a card merged into
+another move to the card that stays and the emails of an erased customer's invoices lose their address, each through an operation of this app run as the system, in its own transaction. The worker's outbox relay hands each delivered event to ``react``; the operations
 are idempotent (one invoice per sale, one rectification per refund and per void), and a refund or a void that comes
 before its sale's invoice is refused so that the relay retries it (``invoice.sale_not_invoiced``).
 """
@@ -81,7 +81,8 @@ SERIES_EVENTS = [SERIES_CREATED, SERIES_UPDATED, INVOICE_ISSUED]
 SALE_COMPLETED = "sale.sale.completed"
 SALE_REFUNDED = "sale.sale.refunded"
 SALE_VOIDED = "sale.sale.voided"
-# The Customers app's, when the personal data of a card is erased.
+# The Customers app's, when a card is merged into another and when its personal data is erased.
+CUSTOMER_MERGED = "customer.customer.merged"
 CUSTOMER_ERASED = "customer.customer.erased"
 
 #: Event of another app → the operation of this app that reacts to it.
@@ -89,6 +90,7 @@ REACTIONS = {
     SALE_COMPLETED: "invoice.invoice.create_from_sale",
     SALE_REFUNDED: "invoice.invoice.rectify_from_refund",
     SALE_VOIDED: "invoice.invoice.rectify_from_void",
+    CUSTOMER_MERGED: "invoice.customer.reassign",
     CUSTOMER_ERASED: "invoice.email.forget_customer",
 }
 

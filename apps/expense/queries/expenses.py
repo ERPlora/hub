@@ -2,7 +2,8 @@
 finders ``services`` reuses: an expense by its id, its detail and the expenses it may duplicate.
 
 A possible duplicate is another expense, read already, with the same supplier (its tax ID, or its name when it has
-none) and, with a number, the same number and year; a receipt without number, the same day and total.
+none) and, with a number, the same number and year; a receipt without number, the same day and total. Only an expense
+to review carries the warning: confirming it is the person's decision, either way.
 """
 
 from uuid import UUID
@@ -192,22 +193,23 @@ def detail(expense: Expense) -> dict:
 
 
 def possible_duplicates(expense: Expense) -> list[Expense]:
-    """The other expenses ``expense`` may duplicate, oldest first."""
+    """The other expenses ``expense``, while to review, may duplicate, oldest first."""
     key = duplicate_key(expense)
-    if key is None:
+    if key is None or expense.status != Expense.Status.TO_REVIEW:
         return []
     return [other for other in _candidates([expense]) if other.pk != expense.pk and duplicate_key(other) == key]
 
 
 def _flagged(page: list[Expense]) -> set[UUID]:
-    """The expenses of ``page`` that may duplicate another, read with one query."""
+    """The expenses of ``page`` to review that may duplicate another, read with one query."""
+    waiting = [expense for expense in page if expense.status == Expense.Status.TO_REVIEW]
     keys: dict[tuple, set[UUID]] = {}
-    for expense in page:
+    for expense in waiting:
         key = duplicate_key(expense)
         if key is not None:
             keys.setdefault(key, set()).add(expense.pk)
     flagged: set[UUID] = set()
-    for other in _candidates(page):
+    for other in _candidates(waiting):
         flagged |= keys.get(duplicate_key(other), set()) - {other.pk}
     return flagged
 

@@ -47,6 +47,7 @@ async function discard(id: string): Promise<void> {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       data-testid="flow-drafts-error"
     >
       {{ wording(error, $t('flow.errors.action')) }}

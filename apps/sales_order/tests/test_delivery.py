@@ -179,3 +179,11 @@ def test_an_employee_delivers_and_invoices(shop):
     order = take(shop.arcos, (shop.beer, 1))
     done = run("sales_order.order.deliver", {"number": order.number, "payment": "cash"}, ctx_for("hub_employee"))
     assert done.status == "invoiced"
+
+
+def test_the_invoice_of_an_order_delivered_in_january_is_numbered_in_the_default_series(shop, monkeypatch):
+    run("invoice.series.create", {"code": "CONS", "invoice_type": "F1", "year": 2026, "is_default": True})
+    order = take(shop.plaza, (shop.beer, 10))
+    monkeypatch.setattr(timezone, "now", lambda: dt.datetime(2027, 1, 2, 11, 0, tzinfo=dt.UTC))
+
+    assert deliver(number=order.number, payment="credit").invoice_number == "CONS-2027-000001"

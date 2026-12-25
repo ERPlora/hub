@@ -1,5 +1,5 @@
-// «New group» and «Edit · {name}» (CUSTOMER-F27): Name (required), Description, Color and Order;
-// editing adds «Active». Saved: «Group created» / «Group updated» and the dialog closes. A name taken
+// «New group» and «Edit · {name}» (CUSTOMER-F27): Name (required), Description and Order, with no colour, which no
+// screen shows (a group's colour already saved stays as it is); editing adds «Active». Saved: «Group created» / «Group updated» and the dialog closes. A name taken
 // by another active group is said under «Name».
 import { toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,12 +43,12 @@ async function setup(group: GroupRow | null = null, locale: 'en' | 'es' = 'en') 
 }
 
 describe('GroupFormModal', () => {
-  it('«New group»: name, description, color and order; no «Active»; «Save» marks a missing name', async () => {
+  it('«New group»: name, description and order; no colour and no «Active»; «Save» marks a missing name', async () => {
     const s = await setup();
     expect(document.querySelector('[data-testid="customer-group-form"]')?.getAttribute('aria-label')).toBe('New group');
-    for (const id of ['name', 'description', 'color', 'order']) expect(s.el(`customer-group-form-${id}`), id).not.toBeNull();
+    for (const id of ['name', 'description', 'order']) expect(s.el(`customer-group-form-${id}`), id).not.toBeNull();
     expect(s.el('customer-group-form-active')).toBeNull();
-    expect(s.el('customer-group-form-color').value).toBe('primary');
+    expect(s.el('customer-group-form-color')).toBeNull();
     expect(await markedOnPress(s.el('customer-group-form-submit'))).toEqual(['name']);
   });
 
@@ -69,8 +69,9 @@ describe('GroupFormModal', () => {
     await s.save();
     expect(sent(s.net.api[0])).toMatchObject({
       path: '/api/customer/groups',
-      body: { name: 'VIP', description: '', color: 'primary', sort_order: 2 },
+      body: { name: 'VIP', description: '', sort_order: 2 },
     });
+    expect(sent(s.net.api[0]).body).not.toHaveProperty('color');
     expect(toastSuccess).toHaveBeenCalledWith('Group created');
     expect(s.open.value).toBe(false);
   });
@@ -78,13 +79,14 @@ describe('GroupFormModal', () => {
   it('«Edit · {name}» starts from the group, adds «Active», and updates it', async () => {
     const s = await setup(VIP);
     expect(document.querySelector('[data-testid="customer-group-form"]')?.getAttribute('aria-label')).toBe('Edit · VIP');
-    expect([s.el('customer-group-form-name').value, s.el('customer-group-form-color').value]).toEqual(['VIP', 'warning']);
+    expect([s.el('customer-group-form-name').value, s.el('customer-group-form-description').value]).toEqual(['VIP', 'Best']);
     expect(s.el('customer-group-form-active').checked).toBe(true);
     s.net.onApi(() => json({ ...VIP, is_active: false }));
     s.el('customer-group-form-active').dispatchEvent(new CustomEvent('ionChange', { detail: { checked: false } }));
     await flush();
     await s.save();
     expect(sent(s.net.api[0])).toMatchObject({ path: '/api/customer/groups/update', body: { id: 'g1', is_active: false } });
+    expect(sent(s.net.api[0]).body, 'the colour it has stays as saved').not.toHaveProperty('color');
     expect(toastSuccess).toHaveBeenCalledWith('Group updated');
   });
 
@@ -166,7 +168,6 @@ describe('GroupFormModal: a corrected field loses its refusal (hub#3322)', () =>
   const FIELD_OF: Record<string, string> = {
     name: 'customer-group-form-name',
     description: 'customer-group-form-description',
-    color: 'customer-group-form-color',
     sort_order: 'customer-group-form-order',
   };
   itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {

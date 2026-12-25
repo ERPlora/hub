@@ -17,11 +17,10 @@ from live.outbox import record_event
 from apps.expense import events
 from apps.expense.models import Expense, RegistryCounter, Supplier
 from apps.expense.queries.expenses import MANAGE, detail, find_expense, possible_duplicates
-from apps.expense.schemas import ConfirmIn, ExpenseOut
+from apps.expense.schemas import TO_FILL, ConfirmIn, ExpenseOut
 from base.business import business_zone
 
 STILL_READING = _("This expense is still being read.")
-TO_FILL = _("Fill this in to confirm the expense.")
 ADD_VAT_LINE = _("Add at least one VAT line. If the invoice has no VAT, use 0%.")
 NOT_CONFIRMED = _("Some data are missing to confirm the expense.")
 POSSIBLE_DUPLICATE = _("It may be a duplicate of %(others)s: discard it, or confirm it as another invoice.")

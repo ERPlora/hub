@@ -136,9 +136,10 @@ The card has its own address: on a reload or when its link is opened, also in an
 bar, **Copy link** (the icon alone; on a phone, inside the "⋮") copies that address and says "Link copied".
 
 ### Groups
-<!-- from WORKBOOK.md sha256:f7d9b7be1427 -->
-Groups sort your customers, for example "Members" or "Companies". Here you create them, change their name or
-color, deactivate them and delete them; then, on each customer's card, you tick which groups they belong to.
+<!-- from WORKBOOK.md sha256:a50730d94f7f -->
+Groups sort your customers, for example "Members" or "Companies". Here you create them, change their name or the
+order they show in on the card, deactivate them and delete them; then, on each customer's card, you tick which
+groups they belong to.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:2b15ab403de1 -->
@@ -236,21 +237,21 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:0d3a5717a37d -->
+<!-- from WORKBOOK.md sha256:6da91ed85891 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
 Steps:
 1. In **Customers** tap **Add**: the "New customer" dialog opens.
 2. In sight: "Name", "Phone", "Email", "Tax ID" and "Company". Behind "More details": "Address", "City",
-   "Postal code", "Country", "Photo" (its address), "Birthday", "Anniversary", "Source" ("Walk-in" to
+   "Postal code", "Country", "Birthday", "Anniversary", "Source" ("Walk-in" to
    begin with), "Stage" ("Lead" to begin with), "Preferred channel" ("None" to begin with) and "Internal
    notes".
 3. Only the name is required: if it is missing when **Save** is tapped, its field is marked with "Fill in this field.".
 4. Tap **Save**: the panel closes and the card appears in the list; the figures are recalculated.
 In: what is typed. The country is stored with its two-letter code (`ES`, `FR`). The phone is stored in
 the international format (`+34` and the digits together, CUSTOMER-F11); the email and the tax ID, without
-the spaces at the ends. "Birthday" and "Anniversary" are typed in three boxes, "Day", "Month" and "Year" (in the
+the spaces at the ends; and every text, without the invisible characters it brings when copied from a PDF. "Birthday" and "Anniversary" are typed in three boxes, "Day", "Month" and "Year" (in the
 order the language writes a date), and the year only if it is known: "12" and "3" without a year save the 12th of
 March.
 Out: the new card, active and with no consent of any kind (CUSTOMER-F14), and the card-created notice
@@ -262,7 +263,10 @@ valid email.". A phone that is not a number of its country: "This is not a valid
 country: check the digits or write it with its international prefix (+44…).". A country that does not
 exist: "Choose a country from the list.". A day that does not exist in "Birthday" or "Anniversary" (a 31st of
 February), or one missing its day or its month: "Enter a valid date.". Nothing is saved. Custom fields are not
-asked for when adding.
+asked for when adding. If the server's answer does not arrive (the connection drops): "We couldn’t confirm whether the
+customer was created. Saving again won’t create them twice."; pressing **Save** again, if the card had already been
+created, keeps that one. If something is changed first and it had already been created, no other is made: "The card of Ana
+was already created, as it was before your latest changes. Open it in Customers: saving again makes another card.".
 Involved: WHATSAPP_INBOX-F04, BASE-F114 (the ERPlora staff bring back from a separate copy the cards that were lost, each by this same creation, with its groups and tags, CUSTOMER-F06, and its custom fields, CUSTOMER-F04)
 
 ### CUSTOMER-F02 Search and filter cards
@@ -368,14 +372,16 @@ typed again; "This customer is no longer available." if the card no longer exist
 Involved: CUSTOMER-F32
 
 ### CUSTOMER-F06 Put groups and tags on a card
-<!-- from WORKBOOK.md sha256:b7aa7000448c -->
+<!-- from WORKBOOK.md sha256:0117ded52791 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
 Steps:
-1. In "Groups", tick or untick the checkboxes.
+1. In "Groups", tick or untick the checkboxes. The groups show in the "Order" they have in Groups, the lowest
+   first, and those with the same one in the order they were created.
 2. Tap **Save groups**. "Groups assigned" shows.
-3. The same with "Tags" and **Save tags** ("Tags assigned").
+3. The same with "Tags" and **Save tags** ("Tags assigned"). The tags show by name, each with the dot of its color,
+   as in the Tags list.
 In: the full selection of groups or of tags.
 Out: the selection REPLACES the previous one (it is not added), and the groups- or tags-changed notice
 (`customer.customer.groups_changed`, `customer.customer.tags_changed`) if something changed. The
@@ -387,10 +393,10 @@ If it fails: a group or a tag another person has just deleted: "That group no lo
 tag no longer exists.", and nothing is saved; what was deleted leaves your selection (the rest you ticked
 stays, even if the search hides it) and the next **Save groups** or **Save tags** works. With no groups
 or tags: "No groups." / "No tags.".
-Involved: CUSTOMER-F01, CUSTOMER-F33, BASE-F114
+Involved: CUSTOMER-F01, CUSTOMER-F27, CUSTOMER-F28, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Delete a card
-<!-- from WORKBOOK.md sha256:d2caae585e8c -->
+<!-- from WORKBOOK.md sha256:b4ff969d2b2b -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -408,10 +414,10 @@ card no longer adds up (CUSTOMER-F20). It is not the erasure of personal data: t
 If it fails: a card that does not exist: "This customer is no longer available.", notifying nobody. On a
 card already deleted, merged into another or with its data erased it does NOT fail: it answers fine and
 notifies again.
-Involved: SERVICE-F29, CUSTOMER-F33 (the deleted card can come back as it was)
+Involved: SERVICE-F29, INVOICE-F29, INVOICE-F35, CUSTOMER-F33 (the deleted card can come back as it was)
 
 ### CUSTOMER-F08 Import cards from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:c7f491f27f04 -->
+<!-- from WORKBOOK.md sha256:5555b04551e6 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customers
@@ -420,17 +426,21 @@ Steps:
    an Excel (its first sheet is read).
 2. The first row of the file names the columns, with the export's names (name, email, phone, tax_id,
    company_name, address, city, postal_code, country, lifecycle_stage and notes) or with their Spanish names,
-   such as "Nombre" or "Teléfono". A file exported from Customers can be imported again as it is.
-3. While it works, "Importing…" shows. When it ends, a summary such as "Import: 120 rows — 118
-   created, 2 skipped." with each skipped row and its reason, which begins with the column it
-   speaks of ("Name: This field is required."; the same with an email or a phone that are not valid), and,
-   of the created ones, those with something to review ("Country not recognised: imported without country,
-   check it on the card."). A skipped row shows once, with its reason, and never under "To review".
+   such as "Nombre" or "Teléfono". A file downloaded from Customers, in CSV or Excel, can be imported again as it is.
+3. While it works, "Importing…" shows. When it ends, a summary such as "Import: 120 rows — 118 created, 2 skipped" with
+   each skipped row and its reason, which begins with the column it speaks of ("Name: This field is required."; the
+   same with an email or a phone that are not valid), and, of the created ones, those with something to review
+   ("Country not recognised: imported without country, check it on the card."). A skipped row shows once, with its
+   reason, and never under "To review".
 In: the file, which the screen sends in blocks of 50 rows. Headers it understands: `name`/"Nombre",
 `email`/"Email"/"correo", `phone`/"Teléfono"/"tel", `tax_id`/"NIF"/"CIF", `company_name`/"Empresa",
 `address`/"Dirección", `city`/"Ciudad", `postal_code`/"CP"/"Código postal", `country`/"País",
 `lifecycle_stage`/"Etapa" and `notes`/"Notas" (the same columns the export gives, CUSTOMER-F09), and also
-`source`, `preferred_channel`, `birthday`, `anniversary` and `avatar`. A birthday or an anniversary goes as
+`source`, `preferred_channel`, `birthday` and `anniversary`. A photo column ("avatar", "foto") is not read: the
+photo shows on no screen. The stage, the source and the preferred channel
+are written with the name the app shows, in Spanish or English and with or without accents ("Active", "At risk",
+"Phone"), or with the code the downloaded CSV carries (`active`); any other text skips the row with "Stage: Select a
+valid choice.". A birthday or an anniversary goes as
 `YYYY-MM-DD`, or as `--MM-DD` when the year is not known (`--03-12`, the 12th of March); anything else skips the row
 with "Enter a valid date.".
 Out: the cards created, with source "Import", the phone in the international format and without consent
@@ -447,7 +457,7 @@ the three to change for it to be created (a mother and her daughter may share a 
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F09 Download the cards in CSV to import them back
-<!-- from WORKBOOK.md sha256:2e2ad05d56d3 -->
+<!-- from WORKBOOK.md sha256:85ee6bdbd8ca -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Customers
@@ -461,9 +471,13 @@ Steps:
    the same file **Download** gives; the assistant does not paste the cards into the chat.
 In: the table's search and filters.
 Out: a file with the columns `name`, `email`, `phone`, `tax_id`, `company_name`, `address`, `city`,
-`postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `is_active`, `total_purchases`,
+`postal_code`, `country`, `lifecycle_stage`, `notes`, `source`, `preferred_channel`, `birthday`, `anniversary`,
+`avatar`, `is_active`, `total_purchases`,
 `total_spent` (in the business's currency, with its decimals: two in euros or in złoty, none in yen),
-`last_purchase_at`, `created_at`, `groups` and `tags`. A value that starts with `=`, `+`, `-` or `@` (a
+`last_purchase_at`, `created_at`, `groups` and `tags`. It carries every column the import reads (CUSTOMER-F08): when
+it is imported back, each card gets back its birthday, its anniversary (as `YYYY-MM-DD`, or `--MM-DD` when the year
+is not known) and its preferred channel; the picture, the groups and the tags are not read on import. A value that starts
+with `=`, `+`, `-` or `@` (a
 phone, for example) comes out with an apostrophe in front so the spreadsheet does not read it as a
 formula; the import removes it. For whoever does not see the customers' contact details (BASE-F119) it comes out
 without the `email` and `phone` columns.
@@ -542,7 +556,7 @@ If it fails: the duplicate card is created; it is joined later.
 Involved: WHATSAPP_INBOX-F37
 
 ### CUSTOMER-F13 Merge two cards of the same person
-<!-- from WORKBOOK.md sha256:251a845092bd -->
+<!-- from WORKBOOK.md sha256:907f6cd8893e -->
 Status: done
 Actor: owner, administrator, manager; the employee, with a manager's PIN
 Screen: Customer card
@@ -566,13 +580,13 @@ the consents move to it, and the consents keep the address they were given for. 
 with the figures at zero, and keeps its details and the field values that clashed until the data of the
 one that stays is erased: CUSTOMER-F16 erases both at once (it is the same person). Cards previously
 merged into the absorbed one move to point at the one that stays, so there are never chains. The
-cards-merged notice (`customer.customer.merged`) makes Appointments, Sales & POS, Reservations, WhatsApp
-and Services re-point what is theirs; Online booking follows it through Appointments. Kitchen keeps no
+cards-merged notice (`customer.customer.merged`) makes Appointments, Sales & POS, Reservations, WhatsApp,
+Services and Invoicing (its quotes and its invoices) re-point what is theirs; Online booking follows it through Appointments. Kitchen keeps no
 customer: it has nothing to re-point.
 If it fails: "This customer is no longer available." if one of the two is no longer there; choosing the
 same card: "Pick another card: a card cannot be merged into itself."; if "Cancel" is tapped in "An
 approval is needed", "This needs a manager's approval.". Nothing changes.
-Involved: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, BASE-F84
+Involved: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, INVOICE-F29, INVOICE-F35, BASE-F84
 
 ### CUSTOMER-F14 Record the consent of a channel
 <!-- from WORKBOOK.md sha256:267361b6ee06 -->
@@ -680,7 +694,7 @@ read. Choose them again if the sale needs one." (or with the reason Customers gi
 Involved: SALE-F04, SALE-F05, SALE-F17, INVOICE-F02
 
 ### CUSTOMER-F18 Create a customer from the till's search
-<!-- from WORKBOOK.md sha256:e391f1f1044e -->
+<!-- from WORKBOOK.md sha256:527ba58aa3b8 -->
 Status: done — the search is `CustomerSearch` (see "Till customer search · API"); Sales & POS mounts it on its screen
 Actor: everyone who manages cards
 Screen: Till customer search
@@ -699,7 +713,8 @@ customer.
 If it fails: without a name, the button creates nothing and marks "Name" ("Fill in this field."); a phone that is not of its country shows inside the
 form; if it cannot be looked up who has that phone, or whoever creates it does not see the customers' contact
 details (BASE-F119), the card is created without asking (the sale is not blocked; if it was the same person they
-are joined with CUSTOMER-F13).
+are joined with CUSTOMER-F13). If the server's answer does not arrive, the same notice as when adding a card shows, and
+pressing **Create and assign** again makes no other.
 Involved: SALE-F05, WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F19 Link the customer to the open order
@@ -853,14 +868,15 @@ none.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
-<!-- from WORKBOOK.md sha256:440c055321a9 -->
+<!-- from WORKBOOK.md sha256:654916990fa5 -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Groups: by its address, "No access" (BASE-F118)
 Screen: Groups
 Steps:
-1. In **Groups** tap **Add** ("New group"): "Name" (required), "Description", "Color" and "Order".
-   **Save** → "Group created".
+1. In **Groups** tap **Add** ("New group"): "Name" (required), "Description" and "Order", which is the group's
+   place on each customer's card, the lowest first. **Save** → "Group created". A group has no
+   color: one that already had one saved keeps it.
 2. To change it, tap the row ("Edit · Members"), which adds the "Active" checkbox. **Save** → "Group
    updated". A deactivated group stops being offered on the cards (those that have it keep it) and stays
    in the list with the inactive filter, from where it is activated again. That window has its own address: with
@@ -879,7 +895,7 @@ tapped in "An approval is needed", the form stays open with what was typed and s
 manager's approval.". A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 The link of a group that no longer exists says "That group no longer exists." and leaves the list; to whoever cannot
 change groups, its address says "No access".
-Involved: BASE-F84
+Involved: CUSTOMER-F06, BASE-F84
 
 ### CUSTOMER-F28 Create, change and delete customer tags
 <!-- from WORKBOOK.md sha256:d796876efb37 -->

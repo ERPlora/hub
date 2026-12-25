@@ -1121,7 +1121,7 @@ moment**:
   (SERVICE-F14): on the day of that sale. So nothing counts twice and nobody's production goes below 0, and it is the
   same day that voiding the voucher (SERVICE-F17) or refunding the sale (SALE-F28) moves.
 If it fails: "That voucher already says the sale that charged it."; "That voucher was given away: no sale charged it.";
-"This voucher has been voided: it can no longer be used."; "This voucher has expired: extend it with Adjust if sessions
+"This voucher was voided: it can no longer be used."; "This voucher has expired: extend it with Adjust if sessions
 are still to be done."; "This voucher has no sessions left to do: what it cost still counts for whoever sold it.";
 with neither sale nor line, "Say which sale charged the voucher."; with Sales off, "Sales is not active in this
 business.". From the sale, the same as when granting it (SERVICE-F14): "That sale charged several lines: say which one

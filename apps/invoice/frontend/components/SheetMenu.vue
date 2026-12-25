@@ -12,26 +12,30 @@ export interface SheetMenuOption {
 
 <script setup lang="ts">
 // The menu of the sheet's «⋮» and «+»: beside what opened it on a wide screen, and coming up from the bottom on a
-// phone, with its title and Cancel. Each option says what it does with its icon and its words; picking one closes it,
-// and what was picked is said once the menu is gone: moving its row while it closes would leave its focus trap behind,
-// holding the keyboard on an invisible «Remove».
+// phone or when nothing is left to open beside, with its title and Cancel. Each option says what it does with its
+// icon and its words; picking one closes it, and what was picked is said once the menu is gone: moving its row while
+// it closes would leave its focus trap behind, holding the keyboard on an invisible «Remove».
 import { HubIcon, useNarrowPage } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonModal, IonPopover } from '@ionic/vue';
+import { computed } from 'vue';
 
 import './sheet-pieces.css';
 
-defineProps<{
+const props = defineProps<{
   title: string;
   options: readonly SheetMenuOption[];
   /** Its hooks: `<testid>-<option id>`, `-title` and `-cancel`. */
   testid: string;
   /** The tap that opened it, which a wide screen places it beside. */
   event?: Event;
+  /** It comes up from the bottom at any width: what opened it was a row of the bar's «⋮», already gone. */
+  raised?: boolean;
 }>();
 
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ pick: [id: string] }>();
 const phone = useNarrowPage();
+const fromBottom = computed(() => phone.value || props.raised);
 
 let picked: string | null = null;
 
@@ -50,21 +54,21 @@ function dismissed(): void {
 
 <template>
   <component
-    :is="phone ? IonModal : IonPopover"
+    :is="fromBottom ? IonModal : IonPopover"
     class="sheet-menu"
-    :class="{ 'sheet-menu--sheet': phone }"
+    :class="{ 'sheet-menu--sheet': fromBottom }"
     :is-open="open"
-    :event="phone ? undefined : event"
-    :arrow="phone ? undefined : false"
-    :reference="phone ? undefined : 'trigger'"
-    :breakpoints="phone ? [0, 1] : undefined"
-    :initial-breakpoint="phone ? 1 : undefined"
-    :handle="phone ? true : undefined"
+    :event="fromBottom ? undefined : event"
+    :arrow="fromBottom ? undefined : false"
+    :reference="fromBottom ? undefined : 'trigger'"
+    :breakpoints="fromBottom ? [0, 1] : undefined"
+    :initial-breakpoint="fromBottom ? 1 : undefined"
+    :handle="fromBottom ? true : undefined"
     alignment="end"
     @did-dismiss="dismissed"
   >
     <p
-      v-if="phone"
+      v-if="fromBottom"
       class="sheet-menu__title"
       :data-testid="`${testid}-title`"
     >
@@ -100,7 +104,7 @@ function dismissed(): void {
       </ion-item>
     </ion-list>
     <ion-button
-      v-if="phone"
+      v-if="fromBottom"
       expand="block"
       fill="outline"
       class="sheet-menu__cancel"
