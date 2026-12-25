@@ -1,12 +1,13 @@
 // «Change business», only inside the installed app (ERPlora/app HUB_APP-F04): the session of this hub closes first,
 // then what the hub kept on the device is erased, and only then the app forgets the hub (`forget_hub`, a command any
 // page may ask for), which takes the window to the list of businesses. A hub that answers, while open, that it is gone
-// leaves the same way (HUB_APP-F05), without forcing the list.
+// leaves the same way (HUB_APP-F05), without forcing the list: its gate answers the sign-out 410 too, so there is no
+// session left to close.
 import { readSpaConfig } from '@erplora/ui/sdk';
 import { type NativeBridge, nativeBridge, PRIMER_ANSWERED_KEY } from '@erplora/ui/shell';
 import { shallowRef } from 'vue';
 
-import { beforeSignOut, endSession } from './sign-out';
+import { beforeSignOut, endSession, sessionDoorFetch, SIGN_OUT_WAIT_MS } from './sign-out';
 
 /** The app's command that forgets the linked hub and opens the businesses (ERPlora/app `src-tauri/src/window.rs`). */
 export const FORGET_HUB_COMMAND = 'forget_hub';
@@ -50,18 +51,33 @@ async function forgetTheHub(bridge: NativeBridge, choose: boolean, win: Window):
   }
 }
 
+/** What the page asks the hub to know whether it is gone: the session's own read, open, which closes nothing. */
+const GONE_CHECK_PATH = '/api/me';
+
 /** «Change business», confirmed: the list of businesses is forced, or a single one would open again at once. */
 export async function changeBusiness(bridge: NativeBridge, win: Window = window): Promise<ChangeOutcome> {
   if ((await endSession(win.document)) === 'failed') return 'signOutFailed';
   return (await forgetTheHub(bridge, true, win)) ? 'left' : 'forgetRefused';
 }
 
+/** Whether the hub answers that it is gone (its gate's 410, which it answers to every request, the sign-out's too). */
+async function hubIsGone(): Promise<boolean> {
+  try {
+    const response = await sessionDoorFetch(GONE_CHECK_PATH, { credentials: 'same-origin', signal: AbortSignal.timeout(SIGN_OUT_WAIT_MS) });
+    return response.status === 410;
+  } catch (error) {
+    console.error('hub: whether it is gone did not answer', error);
+    return false;
+  }
+}
+
 /**
  * The live client's reload, once the hub stopped serving the page. Inside the app, a hub that answers it is gone is
- * signed out of and forgotten; anything else reloads, as in a browser, and the hub's own page says what happened.
+ * forgotten; anything else reloads, as in a browser, and the hub's own page says what happened. The question signs
+ * nobody out: a session that ended keeps its cookie for the reload, with which Access says it ended (BASE-F58).
  */
 export async function reloadOrForgetGone(win: Window = window): Promise<void> {
   const bridge = nativeBridge(win);
-  if (bridge && (await endSession(win.document)) === 'gone' && (await forgetTheHub(bridge, false, win))) return;
+  if (bridge && (await hubIsGone()) && (await forgetTheHub(bridge, false, win))) return;
   win.location.reload();
 }

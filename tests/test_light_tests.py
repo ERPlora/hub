@@ -39,7 +39,7 @@ def repo(tmp_path):
 
 
 def run(repo: Path, base: str = "origin/develop") -> subprocess.CompletedProcess[str]:
-    return subprocess.run([sys.executable, "-m", "scripts.light_tests", "--base", base], cwd=repo, text=True,
+    return subprocess.run([sys.executable, "-m", "scripts.light_tests", "--base", base, "--shards", "6"], cwd=repo, text=True,
                           capture_output=True, check=False, env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ROOT)})
 
 
@@ -77,6 +77,14 @@ def test_a_change_to_the_platform_runs_the_tests_named_after_it(repo):
     assert select(repo, "base/services/hub.py")[0]["paths"] == ["base/tests/test_services_hub.py", GUARDRAIL]
 
 
+def test_a_change_outside_the_hub_suite_never_brings_the_tests_of_another_suite(repo):
+    commit_files(repo, {"reports_runner/runner/block.py": "", "reports_runner/tests/test_block.py": a_module_of(1)})
+    run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    chosen, log = select(repo, "reports_runner/runner/block.py")
+    assert chosen["paths"] == [GUARDRAIL]
+    assert "reports_runner/runner/block.py" in log and "merge queue" in log
+
+
 def test_a_change_no_test_is_named_after_never_runs_the_whole_suite(repo):
     chosen, log = select(repo, "uv.lock")
     assert (chosen["paths"], chosen["shards"]) == ([GUARDRAIL], [1])
@@ -104,6 +112,14 @@ def test_a_removed_test_module_is_not_named(repo):
 def test_the_shards_never_pass_three(repo):
     commit_files(repo, {f"apps/sale/tests/test_more_{number}.py": a_module_of(3000) for number in range(4)})
     assert select(repo)[0]["shards"] == [1, 2, 3]
+
+
+def test_a_file_the_selection_cannot_read_runs_the_whole_suite_instead_of_failing_or_choosing_less(repo):
+    commit_files(repo, {"base/tests/fake_imap.py": "def newer than this Python:\n"})
+    run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    chosen, log = select(repo, "frontend/App.vue")
+    assert chosen == {"paths": [], "shards": [1, 2, 3, 4, 5, 6], "frontend": True}
+    assert "::warning" in log and "base/tests/fake_imap.py" in log and "whole suite" in log
 
 
 def test_a_base_that_is_not_there_turns_the_run_red_instead_of_choosing_nothing(repo):
