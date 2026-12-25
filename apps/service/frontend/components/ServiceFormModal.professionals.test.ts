@@ -92,7 +92,7 @@ describe('ServiceFormModal: «Save changes» saves what is typed in a profession
 
   it('while a row is on its way, «Save changes» waits: pressed again, the row is not sent twice', async () => {
     const s = await setup();
-    let answerRow = (_answer: Response) => {};
+    let answerRow: (answer: Response) => void = () => {};
     const row = new Promise<Response>((resolve) => (answerRow = resolve));
     s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [UPDATE_ROW]: () => row });
     await ionValue(s.el('service-professionals-price-a2'), '33', 'ionInput');
