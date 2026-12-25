@@ -6,17 +6,19 @@ import { computed } from 'vue';
 
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { OrderRow } from '../operations/orders';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ customerId: string }>();
 
 const { t, locale } = useCustomerI18n();
+const zone = useBusinessZone();
 
 const list = useServerTable({ sort: '-linked_at' });
 const live = useLiveList('customer.order.list', () => ({ customer_id: props.customerId }), () => list.windows.value);
 
 const columns = computed<DataTableColumn<OrderRow>[]>(() => [
   { key: 'name', label: t('customer.orders.columns.order'), format: (_, row) => row.name ?? '—' },
-  { key: 'linked_at', label: t('customer.orders.columns.linked'), priority: 1, format: (_, row) => formatDateTime(row.linked_at, locale.value) },
+  { key: 'linked_at', label: t('customer.orders.columns.linked'), priority: 1, format: (_, row) => formatDateTime(row.linked_at, locale.value, { timeZone: zone.value }) },
 ]);
 </script>
 

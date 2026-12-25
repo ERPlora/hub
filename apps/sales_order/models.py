@@ -12,11 +12,13 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
+from base.attempts import Attempted
+
 QUANTITY = {"max_digits": 15, "decimal_places": 3}
 PERCENT = {"max_digits": 5, "decimal_places": 2}
 
 
-class SalesOrder(UUIDModel):
+class SalesOrder(Attempted, UUIDModel):
     class Status(models.TextChoices):
         # With their own context: other apps translate the same words for other things («Cancelada»).
         PENDING = "pending", pgettext_lazy("sales order status", "Pending delivery")

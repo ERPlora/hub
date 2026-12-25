@@ -215,6 +215,7 @@ function toCatalogue(): void {
     <InlineFeedback
       v-if="readError"
       tone="danger"
+      answers
       data-testid="import-read-error"
     >
       {{ readError }}

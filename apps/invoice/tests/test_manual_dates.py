@@ -6,9 +6,10 @@ import datetime as dt
 import re
 
 import pytest
+from live.errors import NotFound
 from pydantic import ValidationError
 
-from apps.invoice.models import Invoice
+from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.tests.conftest import HUB_DB, fields, run
 from apps.invoice.tests.manual import LINE, NOON, RECIPIENT, manual, page, refused, stored
 from apps.verifactu.models.records import Record
@@ -96,6 +97,42 @@ def test_a_series_of_another_year_than_the_date_is_refused(at):
     error = refused(series_id=str(this_year.id), issue_date="2026-12-31")
     assert (error.code, set(error.fields)) == ("invoice.series_other_year", {"series_id"})
     assert manual(series_id=str(this_year.id), issue_date="2027-01-01").number == "SHOP-2027-000001"
+
+
+def test_a_series_created_this_year_numbers_an_invoice_of_last_year_in_its_year_born_like_it(at):
+    at(NEW_YEAR)
+    format_ = "{prefix}/{year}/{seq:04d}"
+    run(
+        "invoice.series.create",
+        {"code": "PROY", "name": "Projects", "invoice_type": "F1", "year": 2027, "prefix": "P", "format": format_},
+    )
+    december = manual(series_code="PROY", issue_date="2026-12-31")
+    assert (december.number, december.year) == ("P/2026/0001", 2026)
+    born = InvoiceSeries.objects.get(code="PROY", year=2026)
+    assert (born.name, born.invoice_type, born.prefix, born.format, born.is_active, born.is_default) == (
+        "Projects",
+        "F1",
+        "P",
+        format_,
+        True,
+        False,
+    )
+    assert InvoiceSeries.objects.get(code="PROY", year=2027).current_number == 0
+
+
+def test_a_year_between_two_of_a_series_is_born_like_the_year_before(at):
+    at(NEW_YEAR)
+    run("invoice.series.create", {"code": "PROY", "invoice_type": "F1", "year": 2025, "prefix": "A"})
+    run("invoice.series.create", {"code": "PROY", "invoice_type": "F1", "year": 2027, "prefix": "B"})
+    assert manual(series_code="PROY", issue_date="2026-12-31").number == "A-2026-000001"
+
+
+def test_a_code_no_year_has_is_a_series_that_does_not_exist(at):
+    at(NEW_YEAR)
+    with pytest.raises(NotFound) as error:
+        manual(series_code="NOPE", issue_date="2026-12-31")
+    assert error.value.code == "invoice.series_not_found"
+    assert not InvoiceSeries.objects.filter(code="NOPE").exists()
 
 
 def test_a_year_no_series_numbers_is_refused_before_anything_is_issued(at):

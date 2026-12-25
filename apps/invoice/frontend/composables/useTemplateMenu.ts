@@ -1,5 +1,5 @@
 // The menus of a sheet's template (INVOICE-F39): the list of templates, opened by the bar's button on a desktop and by the
-// bar's «⋮» on a phone, and the sheet's own «⋮» of a desktop and a tablet, which also has that list where the bar has no
+// bar's «⋮» where it folds its actions, and the sheet's own «⋮» of a desktop and a tablet, which also has that list where the bar has no
 // button for it, with «Save as template» for whoever keeps them, which opens the window.
 import { computed, shallowRef } from 'vue';
 
@@ -17,6 +17,8 @@ export function useTemplateMenu(templates: SheetTemplates) {
   const open = shallowRef(false);
   const kind = shallowRef<TemplateMenuKind>('choose');
   const anchor = shallowRef<Event>();
+  /** Opened from a row of the bar's «⋮», gone by then: it comes up from the bottom. */
+  const raised = shallowRef(false);
   /** The window that saves the sheet as a template is open. */
   const keeping = shallowRef(false);
 
@@ -30,6 +32,7 @@ export function useTemplateMenu(templates: SheetTemplates) {
   function present(which: TemplateMenuKind, event?: Event): void {
     kind.value = which;
     anchor.value = event;
+    raised.value = !event;
     open.value = true;
   }
 
@@ -38,7 +41,7 @@ export function useTemplateMenu(templates: SheetTemplates) {
     else void templates.choose(id);
   }
 
-  return { open, kind, anchor, keeping, options, offersMore, title, present, pick };
+  return { open, kind, anchor, raised, keeping, options, offersMore, title, present, pick };
 }
 
 export type TemplateMenu = ReturnType<typeof useTemplateMenu>;

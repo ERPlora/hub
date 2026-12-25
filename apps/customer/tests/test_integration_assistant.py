@@ -82,9 +82,10 @@ def test_the_card_names_the_rows_of_a_csv_import():
 
 
 def test_the_card_names_a_group_and_its_colour_never_by_their_technical_names():
-    """The group's sheet says «Color»: the card says whose colour it is, since «Color» alone is the field's own name;
-    the group it acts on, when named, is «Grupo»."""
-    assert SCREENS["groups"]["color"] == "Color"
+    """The group's window asks no colour, as no screen shows it, but the API still takes one: the card says whose
+    colour it is, as the tag's says; the group it acts on, when named, is «Grupo»."""
+    assert "color" not in SCREENS["groups"]
+    assert "color" not in SCREENS_EN["groups"]
     for name in ("customer.group.create", "customer.group.update"):
         assert labels(assistant.cards.card(get(name), {"color": "success"}, "es")) == ["Color del grupo"]
         assert labels(assistant.cards.card(get(name), {"color": "success"}, "en")) == ["Group color"]

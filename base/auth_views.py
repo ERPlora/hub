@@ -30,7 +30,6 @@ address is locked out; it is not counted, nor what fails on the platform's side 
 after a good code (a role or a user that cannot enter here).
 """
 
-import dataclasses
 import json
 import logging
 import math
@@ -160,7 +159,7 @@ def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next
     """The session of the code's person on ``slug``: a member's, or ERPlora's support's; else the response that
     refuses it, or the Access page holding a member's entry that would sign another device out (``base.entry_hold``)."""
     if user.role != Membership.SUPPORT and entry_hold.leaves_others_out(request, slug):
-        entry_hold.hold(request, slug, {"kind": entry_hold.ACCOUNT, "user": dataclasses.asdict(user), "next": next_path})
+        entry_hold.hold_account(request, slug, user, next_path)
         return auth.forget_state(with_language(HttpResponseRedirect(held_page(next_path)), account_language(user, slug)))
     try:
         if user.role == Membership.SUPPORT:

@@ -1,7 +1,7 @@
 """The A4 of a quote and of a manual invoice with sections, notes, free blocks and «attention of» (INVOICE-F33,
 INVOICE-F38): printed by the real WeasyPrint and read as whoever receives it does. Each section closes with its subtotal,
-each note spans the table, the blocks go above the table or under the totals in their order, an annex starts a new page
-and the contact goes under the customer's name."""
+each note spans the table, a row written in several lines keeps them, the blocks go above the table or under the totals
+in their order, an annex starts a new page and the contact goes under the customer's name."""
 
 import pytest
 
@@ -12,6 +12,26 @@ from apps.invoice.tests.quoted import WORK, make_quote
 from apps.invoice.tests.test_document_rows import ANNEX, BLOCKS, EXCLUDED, HOURS, TABLE
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer")]
+
+#: A section, an item and a note each written in several lines on the sheet, with Enter.
+WEDDING = {"kind": "section", "description": "Wedding\nCeremony and party"}
+SESSION = {
+    "description": "Studio session\nIncludes make-up\nIncludes 10 copies",
+    "quantity": "1",
+    "unit_price": 15000,
+    "tax_rate": "21",
+}
+PROOFS = {"kind": "note", "description": "Proofs by e-mail\nPrints in a week"}
+#: Each line of those rows, which the paper begins a line with as the sheet does.
+WRITTEN_APART = [
+    "Wedding",
+    "Ceremony and party",
+    "Studio session",
+    "Includes make-up",
+    "Includes 10 copies",
+    "Proofs by e-mail",
+    "Prints in a week",
+]
 
 
 def downloaded(quote, language="en"):
@@ -24,6 +44,12 @@ def on_page(out, number: int) -> str:
 
 def flat(out) -> str:
     return " ".join(text(out).split())
+
+
+def not_starting_a_line(out, phrases) -> list[str]:
+    """Which of ``phrases`` the PDF does not begin a line with, as a person reading it sees them."""
+    shown = [" ".join(line.split()) for line in text(out).splitlines()]
+    return [phrase for phrase in phrases if not any(line.startswith(phrase) for line in shown)]
 
 
 def test_a_quote_prints_its_sections_with_their_subtotal_its_note_and_its_blocks_in_order():
@@ -45,6 +71,17 @@ def test_a_quote_prints_its_sections_with_their_subtotal_its_note_and_its_blocks
     positions = [paper.find(printed) for printed in expected]
     assert -1 not in positions, [printed for printed, at in zip(expected, positions, strict=True) if at == -1]
     assert positions == sorted(positions)
+
+
+def test_a_quote_prints_each_row_in_the_lines_it_was_written_in():
+    out = downloaded(make_quote(lines=[WEDDING, SESSION, PROOFS]))
+    assert not_starting_a_line(out, WRITTEN_APART) == []
+
+
+def test_a_manual_invoice_prints_each_row_in_the_lines_it_was_written_in():
+    answer = manual(lines=[WEDDING, SESSION, PROOFS])
+    out = run("invoice.invoice.pdf", {"invoice_id": str(answer.id)})
+    assert not_starting_a_line(out, WRITTEN_APART) == []
 
 
 def test_a_section_adds_no_rate_of_zero_to_the_taxes_of_a_quote():

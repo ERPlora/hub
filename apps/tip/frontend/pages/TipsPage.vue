@@ -9,6 +9,7 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   type DataTableFilters,
   EmptyState,
   formatDateTime,
@@ -137,6 +138,9 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
 ]);
 
 const voided = (row: TipOut): boolean => row.status === 'voided';
+/** The days of the period picked in the toolbar. */
+const screenFilters = computed<DataTableFilterField[]>(() => [{ key: 'date', type: 'daterange', label: t('tip.list.columns.date') }]);
+
 const actions = computed<DataTableAction<TipOut>[]>(() =>
   canManage.value
     ? [
@@ -178,6 +182,7 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       fill
       server-side
       :table="table"
+      :screen-filters="screenFilters"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

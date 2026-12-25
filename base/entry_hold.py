@@ -7,12 +7,14 @@ long and leaving the entry empties it, so its cookie goes too; over someone's se
 neither shortens nor ends that session.
 """
 
+import dataclasses
 import datetime as dt
 
 from django.http import HttpRequest
 from django.utils import timezone
 
 from base import queries
+from base.auth import RedeemedUser
 
 #: Where the session keeps the held entry.
 HELD_ENTRY_KEY = "held_entry"
@@ -36,6 +38,25 @@ def hold(request: HttpRequest, slug: str, entry: dict) -> None:
     request.session[HELD_ENTRY_KEY] = {**entry, "hub": slug, "until": until.isoformat(), "known_device": known}
     if not request.user.is_authenticated:
         request.session.set_expiry(HOLD_SECONDS)
+
+
+def hold_account(request: HttpRequest, slug: str, user: RedeemedUser, next_path: str) -> None:
+    """Hold an entry with the account, noting which photo of the business erplora.com had sent by then."""
+    version, _ = queries.access.photo_roles(slug)
+    entry = {"kind": ACCOUNT, "user": dataclasses.asdict(user), "next": next_path, "photo_version": version}
+    hold(request, slug, entry)
+
+
+def account_person(slug: str, entry: dict) -> RedeemedUser | None:
+    """The person of a held entry with the account as the business has them now: as erplora.com said when the code was
+    redeemed, unless a newer photo of the business came while it waited, which says their role or that they are no
+    longer one of its people (``None``)."""
+    user = RedeemedUser(**entry["user"])
+    version, roles = queries.access.photo_roles(slug)
+    if version <= entry["photo_version"] or roles is None:
+        return user
+    role = roles.get(user.user_id)
+    return None if role is None else dataclasses.replace(user, role=role)
 
 
 def held(request: HttpRequest, slug: str) -> dict | None:

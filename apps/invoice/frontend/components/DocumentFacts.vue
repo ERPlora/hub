@@ -14,12 +14,12 @@ export interface FactLine {
   action?: FactAction;
 }
 
-/** A fact of an open document: what it says (several things, one under the other), or the documents it links to. */
+/** A fact of an open document: what it says (several things, one under the other), or the documents it names, each a link when it has a page to go to. */
 export interface DocumentFact {
   key: string;
   label: string;
   value?: string | readonly (string | FactLine)[];
-  links?: readonly { id: string; number: string; to: string }[];
+  links?: readonly { id: string; number: string; to?: string }[];
 }
 </script>
 
@@ -51,15 +51,26 @@ const said = (field: DocumentFact): readonly FactLine[] =>
         v-if="field.links"
         :data-testid="`${testid}-${field.key}`"
       >
-        <RouterLink
+        <template
           v-for="link in field.links"
           :key="link.id"
-          class="document-facts__link"
-          :to="link.to"
-          :data-testid="`${testid}-${field.key}-link`"
         >
-          {{ link.number }}
-        </RouterLink>
+          <RouterLink
+            v-if="link.to"
+            class="document-facts__document document-facts__document--link"
+            :to="link.to"
+            :data-testid="`${testid}-${field.key}-link`"
+          >
+            {{ link.number }}
+          </RouterLink>
+          <span
+            v-else
+            class="document-facts__document"
+            :data-testid="`${testid}-${field.key}-number`"
+          >
+            {{ link.number }}
+          </span>
+        </template>
       </dd>
       <template v-else>
         <dd
@@ -120,9 +131,11 @@ const said = (field: DocumentFact): readonly FactLine[] =>
   font-weight: 500;
   word-break: break-word;
 }
-.document-facts__link {
+.document-facts__document {
   display: inline-block;
   margin-inline-end: 0.5rem;
+}
+.document-facts__document--link {
   color: var(--ion-color-primary, #0091ce);
   font-weight: 600;
   text-decoration: none;

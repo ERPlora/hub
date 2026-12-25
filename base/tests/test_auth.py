@@ -142,6 +142,12 @@ class TestRedeemCode:
         fake_saas(body={"user_id": 7, "email": "bo@example.com", "role": "hub_employee"})
         user = auth.redeem_code("c1", "a").user
         assert (user.user_id, user.name, user.locale) == ("7", "", "")
+        assert (user.first_name, user.last_name) == ("", "")
+
+    def test_the_first_and_the_last_name_of_the_account_come_apart(self, fake_saas):
+        fake_saas(body={**ANA, "name": "Olga Propietaria", "first_name": "Olga", "last_name": "Propietaria"})
+        user = auth.redeem_code("c1", "a").user
+        assert (user.name, user.first_name, user.last_name) == ("Olga Propietaria", "Olga", "Propietaria")
 
     @pytest.mark.parametrize("role", ["hub_owner", "hub_admin", "hub_manager", "hub_employee", "hub_accountant"])
     def test_the_role_from_the_saas_is_kept_as_it_is(self, fake_saas, role):

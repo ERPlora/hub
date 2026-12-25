@@ -74,7 +74,20 @@ describe('PinPolicyCard', () => {
     await fire('pin-policy-digits', { value: '6' });
     expect(sent()).toEqual([{ pin_length: 6 }]);
     expect(ionProp(wrapper, 'pin-policy-digits', 'value')).toBe('6');
-    expect(wrapper.text()).toContain('Everyone types the same number of digits');
+  });
+
+  it.each([
+    {
+      locale: 'en' as const,
+      says: 'Each person types as many digits as their PIN has, so the keypad enters at the last one instead of asking you to confirm. New PINs take this length; the PINs in use keep theirs until their owner changes them.',
+    },
+    {
+      locale: 'es' as const,
+      says: 'Cada persona teclea tantos dígitos como tiene su PIN, así que el teclado entra al último en vez de pedirte confirmar. Los PIN nuevos tienen esta longitud; los que ya se usan conservan la suya hasta que su dueño los cambie.',
+    },
+  ])('under the digits, new PINs take them and the PINs in use keep theirs ($locale)', async ({ locale, says }) => {
+    const { wrapper } = await card(FACTORY, { locale });
+    expect(wrapper.text()).toContain(says);
   });
 
   it('a refusal keeps what the Hub has and says so', async () => {
