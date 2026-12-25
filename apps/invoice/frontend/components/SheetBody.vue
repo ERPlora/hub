@@ -7,6 +7,7 @@ import type { useSheetBlocks } from '../composables/useSheetBlocks';
 import type { SheetProposals } from '../composables/useSheetProposals';
 import type { Money } from '../lib/format';
 import type { SheetFigures } from '../lib/sheetFigures';
+import type { SheetReads } from '../lib/sheetReads';
 import type { DraftLine } from './lines';
 import SheetBlocksGroup from './SheetBlocksGroup.vue';
 import SheetLinesEditor from './SheetLinesEditor.vue';
@@ -25,6 +26,8 @@ withDefaults(
     tax?: string;
     rateLabel: string;
     defaultRate: string;
+    /** The read its catalog is searched with: the one of its document. */
+    catalog: SheetReads['catalog'];
     /** What cannot be sent, by `row-<uid>`, `block-<uid>` and `lines`. */
     errors: Readonly<Record<string, string>>;
     readonly?: boolean;
@@ -58,6 +61,7 @@ const notes = defineModel<string>('notes', { required: true });
     :money="money"
     :rate-label="rateLabel"
     :default-rate="defaultRate"
+    :catalog="catalog"
     :errors="errors"
     :readonly="readonly"
     :proposals="proposals"

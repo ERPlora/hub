@@ -266,7 +266,10 @@ const text = (value: unknown): string => (value === null || value === undefined 
           <h3 data-testid="ob-preview-title">
             {{ info.title }}
           </h3>
-          <p v-if="info.welcome_message">
+          <p
+            v-if="info.welcome_message"
+            class="written-lines"
+          >
             {{ info.welcome_message }}
           </p>
         </template>

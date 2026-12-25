@@ -24,6 +24,7 @@ passes it, and the public home keeps one page per day.
 
 import datetime as dt
 import math
+import re
 from html import escape
 from urllib.parse import quote
 
@@ -324,12 +325,17 @@ def _body(  # noqa: PLR0913, PLR0917
     return body
 
 
+def _keep_lines(text: str) -> str:
+    """``text`` with every line break somebody typed inside a paragraph as Markdown's hard one: two spaces before it."""
+    return re.sub(r"(?<=\S)[ \t\r]*\n(?=[ \t]*\S)", "  \n", text)
+
+
 def _about(section) -> dict | None:
     if not section.text and section.image is None:
         return None
     return {
         "title": section.title or pgettext("website", "About us"),
-        "html": render_markdown(section.text),
+        "html": render_markdown(_keep_lines(section.text)),
         "image": section.image,
     }
 

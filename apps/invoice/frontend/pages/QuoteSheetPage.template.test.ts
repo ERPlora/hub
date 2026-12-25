@@ -35,7 +35,7 @@ async function setup(options: { id?: string; list?: { templates: TemplateRowOut[
   });
   await m.live();
   await m.result('base.business.get', business({ logo_url: WEDDINGS.logo_url }));
-  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  await m.result('invoice.quote.line_defaults', { tax_rate: '21.00' });
   await m.result('invoice.template.list', list);
   await flush();
   if (id) await m.result('invoice.quote.get', DRAFT);
