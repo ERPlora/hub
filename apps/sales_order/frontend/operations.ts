@@ -9,8 +9,8 @@ export type Terms = 15 | 30 | 60;
 export interface LineIn {
   product_id: string;
   boxes: number;
-  /** Percent, «5.5». */
-  discount?: string;
+  /** Percent typed in the line, «5.5»; none, the one of its Price lists rule. */
+  discount?: string | null;
 }
 
 export interface OrderIn {
@@ -68,6 +68,8 @@ export interface LineOut {
   kilos: string | null;
   unit_price: number;
   discount: string;
+  /** The Price lists rule the discount comes from; empty when it was typed or there is none. */
+  rule: string;
   tax_rate: string;
   tax_category_key: string;
   amount: number;
@@ -153,6 +155,10 @@ export interface ProductRow {
   box_weight: string | null;
   /** Without VAT: per box, or per kilo of one sold by weight. */
   price: number;
+  /** Percent the Price lists rule for its boxes takes off the line; «0.00» without one. */
+  discount: string;
+  /** That rule's name. */
+  rule: string | null;
   tax_rate: string;
   tax_category_key: string;
   tracks_stock: boolean;

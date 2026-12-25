@@ -75,6 +75,7 @@
       "discount": "Descuento: {name}",
       "discountField": "Descuento (%)",
       "discountInvalid": "Escribe un descuento de 0 a 100, con dos decimales como mucho",
+      "rule": "Regla de descuento: {rule}",
       "remove": "Quitar: {name}",
       "delivery": "Entrega",
       "note": "Nota del pedido",

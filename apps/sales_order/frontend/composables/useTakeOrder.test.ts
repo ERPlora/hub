@@ -63,7 +63,7 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect(await s.take().deliver({ payment: 'credit', days: 30 })).toBe('FACT-2026-000871');
     expect(s.sent().at(-1)?.body).toEqual({
       customer_id: 'c1',
-      lines: [{ product_id: 'p17', boxes: 2, discount: '0' }],
+      lines: [{ product_id: 'p17', boxes: 2, discount: null }],
       delivery_date: '2026-12-11',
       note: '',
       weights: [{ product_id: 'p17', kilos: '10.35' }],
@@ -82,7 +82,7 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     await s.take().change('o142');
     expect([s.draft().editing.value?.number, s.draft().customer.value?.name, s.draft().items.value.length]).toEqual(['P-2026-0142', 'Bar La Plaza', 1]);
     expect(await s.take().save()).toBe('P-2026-0142');
-    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/orders/update', body: { id: 'o142', lines: [{ product_id: 'p1', boxes: 10, discount: '0' }] } });
+    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/orders/update', body: { id: 'o142', lines: [{ product_id: 'p1', boxes: 10, discount: null }] } });
   });
 
   it.each([

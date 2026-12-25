@@ -54,8 +54,8 @@ describe('ProductTabs (SALES_ORDER-F02, F03)', () => {
     await s.find('sales-order-repeat').trigger('click');
     await flush();
     expect(s.draft.linesIn()).toEqual([
-      { product_id: 'p1', boxes: 10, discount: '0' },
-      { product_id: 'p5', boxes: 4, discount: '0' },
+      { product_id: 'p1', boxes: 10, discount: null },
+      { product_id: 'p5', boxes: 4, discount: null },
     ]);
   });
 

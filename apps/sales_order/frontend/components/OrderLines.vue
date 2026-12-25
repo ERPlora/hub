@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The lines of the order on screen (SALES_ORDER-F04): each with its price (sold by weight, its kilos and its price per
-// kilo), its amount («≈» until weighed), its boxes with − and +, the tag that opens its «Discount (%)» and the bin.
-// A refused discount stays open, as typed and with its reason, until it is put right or its line goes.
+// kilo), its discount (with the Price lists rule it comes from), its amount («≈» until weighed), its boxes with − and +,
+// the tag that opens its «Discount (%)» and the bin. Empty, the field leaves the line its rule's discount, written as
+// its placeholder. A refused discount stays open, as typed and with its reason, until it is put right or its line goes.
 import { decimalFieldText, DecimalInput, formatMoney, formatQuantity, QuantityStepper } from '@erplora/ui/components';
 import { vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonIcon, IonItem, IonList } from '@ionic/vue';
@@ -10,6 +11,7 @@ import { type ComponentPublicInstance, ref } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { DraftItem, OrderDraft } from '../composables/useOrderDraft';
+import { discountNote } from '../lib/discount';
 import { lineAmount, lineKilos } from '../lib/totals';
 
 const props = defineProps<{ draft: OrderDraft }>();
@@ -25,6 +27,16 @@ const shown = (item: DraftItem) => open.value === item.productId || refused(item
 const fieldText = (item: DraftItem) => props.draft.refusedDiscounts.value[item.productId] ?? typed.value[item.productId] ?? '';
 
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
+/** The rule whose discount the line has while none is typed in it. */
+const ruleOf = (item: DraftItem) => (item.typed ? null : item.offer);
+const ruleDiscount = (item: DraftItem) => {
+  const rule = ruleOf(item);
+  return rule ? decimalFieldText(rule.discount, locale.value) : undefined;
+};
+const ruleName = (item: DraftItem) => {
+  const rule = ruleOf(item);
+  return rule ? t('sales_order.panel.rule', { rule: rule.rule }) : undefined;
+};
 const estimated = (item: DraftItem) => item.weighed && item.kilos === null;
 
 function meta(item: DraftItem): string {
@@ -35,7 +47,7 @@ function meta(item: DraftItem): string {
 
 function toggle(item: DraftItem): void {
   open.value = open.value === item.productId ? null : item.productId;
-  typed.value = { ...typed.value, [item.productId]: item.discount === '0' ? '' : decimalFieldText(item.discount, locale.value) };
+  typed.value = { ...typed.value, [item.productId]: item.typed ? decimalFieldText(item.discount, locale.value) : '' };
 }
 
 function discount(item: DraftItem, text: string): void {
@@ -78,7 +90,7 @@ function boxes(item: DraftItem, text: string): void {
         <div class="order-lines__head">
           <div class="order-lines__text">
             <span class="order-lines__name">{{ item.name }}</span>
-            <span class="order-lines__meta">{{ meta(item) }}<template v-if="item.discount !== '0'"> · −{{ formatQuantity(item.discount, locale) }} %</template></span>
+            <span class="order-lines__meta">{{ meta(item) }}<template v-if="discountNote(item, locale)"> · {{ discountNote(item, locale) }}</template></span>
           </div>
           <strong class="order-lines__amount">{{ estimated(item) ? '≈ ' : '' }}{{ price(lineAmount(item)) }}</strong>
         </div>
@@ -129,6 +141,8 @@ function boxes(item: DraftItem, text: string): void {
           :model-value="fieldText(item)"
           :testid="`sales-order-line-${item.productId}-discount-field`"
           :label="$t('sales_order.panel.discountField')"
+          :placeholder="ruleDiscount(item)"
+          :helper-text="ruleName(item)"
           :error-text="refused(item) ? $t('sales_order.panel.discountInvalid') : undefined"
           @update:model-value="discount(item, $event)"
         />
