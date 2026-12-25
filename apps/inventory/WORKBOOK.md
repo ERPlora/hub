@@ -472,8 +472,8 @@ Actor: administrador, responsable
 Pantalla: Productos
 Pasos:
 1. En **Productos**, pulsa «Eliminar» en la fila.
-2. La ventana «Eliminar producto» dice, por ejemplo, «Café con leche (CAF-01) — se eliminará del
-   catálogo (borrado lógico; sus movimientos de stock se conservan)».
+2. La ventana «Eliminar producto» dice, por ejemplo, «Café con leche (CAF-01) — sale del catálogo y
+   del TPV. Sus movimientos de stock y sus ventas se conservan».
 3. Pulsa «Eliminar» (o «Cancelar»). La fila desaparece.
 Entra: el producto elegido.
 Sale: el producto queda eliminado e inactivo, fuera de todas las listas y del TPV. Su SKU y su
