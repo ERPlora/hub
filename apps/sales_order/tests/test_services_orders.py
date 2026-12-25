@@ -6,7 +6,6 @@ import uuid
 from decimal import Decimal
 
 import pytest
-from django.utils import timezone
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from live.models import OutboxEvent
 
@@ -21,12 +20,6 @@ def outbox() -> list[tuple[str, dict]]:
     """The events of Sales orders in the outbox, in their order."""
     recorded = OutboxEvent.objects.filter(name__startswith="sales_order.").order_by("created_at", "id")
     return [(event.name, event.payload) for event in recorded]
-
-
-@pytest.fixture
-def thursday(monkeypatch):
-    """Thursday 10 December 2026 at noon in Madrid."""
-    monkeypatch.setattr(timezone, "now", lambda: dt.datetime(2026, 12, 10, 11, 0, tzinfo=dt.UTC))
 
 
 def test_an_order_is_saved_pending_with_its_lines_at_the_customer_s_price(shop, thursday):

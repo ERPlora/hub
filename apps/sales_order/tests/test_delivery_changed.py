@@ -2,22 +2,14 @@
 one its window shows and its invoice takes, an order changed by someone else while its window was open is not invoiced,
 and a product deleted since is named, by the name the order keeps of it."""
 
-import datetime as dt
 from decimal import Decimal
 
 import pytest
-from django.utils import timezone
 from live.errors import Conflict
 
 from .conftest import HUB_DB, lines, run, take
 
-pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
-
-
-@pytest.fixture(autouse=True)
-def thursday(monkeypatch):
-    """Thursday 10 December 2026 at noon in Madrid."""
-    monkeypatch.setattr(timezone, "now", lambda: dt.datetime(2026, 12, 10, 11, 0, tzinfo=dt.UTC))
+pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves", "thursday")]
 
 
 def rate_from_today(key: str, rate: str) -> None:
