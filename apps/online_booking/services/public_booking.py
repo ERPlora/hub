@@ -22,6 +22,7 @@ from apps.customer.search import normalize
 from apps.online_booking.events import BOOKING_CREATED
 from apps.online_booking.models import Booking, Settings
 from apps.online_booking.queries.bookings import ONLINE, S
+from apps.online_booking.queries.links import booked_services
 from apps.online_booking.queries.offer import chosen_member, services_to_book
 from apps.online_booking.queries.settings import page_settings
 from apps.online_booking.queries.visitors import PUBLIC, delegated, hash_token, visitor_key
@@ -194,6 +195,7 @@ def _answer(own: Settings, appointment: Appointment, token: str) -> dict:
         "start": appointment.start.astimezone(zone),
         "end": appointment.end.astimezone(zone),
         "timezone": getattr(zone, "key", str(zone)),
+        "services": booked_services(appointment),
         "service_names": ", ".join(line.name for line in appointment.lines.all()),
         "staff_name": appointment.staff_name,
         "message": own.confirmation_message or str(default),

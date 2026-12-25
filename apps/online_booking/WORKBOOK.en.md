@@ -178,7 +178,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:a047b38e7fa4 -->
+<!-- from WORKBOOK.md sha256:11808836effe -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
@@ -190,9 +190,10 @@ Steps:
    business's currency, its country's: "20,00 zł" in Poland; grouped from four digits: "1.234,56 €"), with how
    it is priced as on the till ("From €65.00", "€65.00 / hour", "Variable · €65.00" or "Free"), and their duration
    if Services shows them ("Show prices", "Show duration"; without prices, no pricing either). A "Free" service is booked at 0, and
-   at 0 it reaches her check at the till.
+   at 0 it reaches her check at the till. If not every professional charges the same, it shows "From" with the lowest price.
 3. If the business allows it, she picks a professional among those who do all those services, or "No
-   preference".
+   preference". With one chosen, each service they do shows the price and the duration it has with that person, which
+   are the ones booked and charged.
 4. She taps the day in the calendar, which opens whole in the middle of the screen, and it is chosen with nothing
    more to press: the **free times** the diary would give the customer show (business hours, the professional's
    shift and absences, blocks, other appointments and the buffer of their services after each one; never inside
@@ -202,7 +203,7 @@ Steps:
 6. She presses **Book**: the appointment goes into the diary with the origin "Online booking", **Confirmed**
    or **Pending** depending on "Confirm the customer's bookings automatically" (and always Pending if a
    service has "Requires confirmation" in Services), and the customer sees her appointment number (such as APT-20261016-0003),
-   the confirmation message and her **personal link**.
+   the confirmation message, her services with the price they are booked at and her **personal link**.
 In: the services booked online (Services), the professionals who do them (Services and Staff),
 the free times and the booking rules (Appointments), the cards of Customers.
 Out: the appointment (`appointment.appointment.created` and, if it is born confirmed, `appointment.appointment.confirmed`),
@@ -365,7 +366,7 @@ If it fails: Appointments is never left halfway and the relay retries on its own
 Involved: APPOINTMENT-F23, CUSTOMER-F13
 
 ### ONLINE_BOOKING-F10 The customer sees her booking with her link
-<!-- from WORKBOOK.md sha256:674c2c23cbb2 -->
+<!-- from WORKBOOK.md sha256:4797ef43674b -->
 Status: done
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
@@ -373,8 +374,8 @@ itself; in development, the preview)
 Steps:
 1. She opens the link of her confirmation.
 2. She sees whose business it is, with its name and its logo if it has one, as on the booking page; and the number,
-   the status, the day and the time, the services, the professional, the cancellation policy and whether she can still
-   cancel and until when. Never the card's name: whoever has the link does not find out whom a mobile belongs to.
+   the status, the day and the time, the services with the price they were booked at (if the business shows prices), the
+   professional, the cancellation policy and whether she can still cancel and until when. Never the card's name: whoever has the link does not find out whom a mobile belongs to.
 In: the link she got when booking; the cancellation rules of Appointments.
 Out: nothing is written. The link stays valid, and keeps saying whose business it is, even if the business switches the
 page off.

@@ -7,11 +7,11 @@ from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import get, operation
 
-from apps.appointment.queries.booking import bookable_members, check_member
+from apps.appointment.queries.booking import bookable_members, check_member, who_does
 from apps.appointment.schemas.availability import SlotsIn
 from apps.online_booking.models import Settings
 from apps.online_booking.schemas.public import PublicServicePage, PublicServicesIn, PublicSlotsIn, PublicSlotsOut
-from apps.online_booking.service_price import shown_price
+from apps.online_booking.service_price import shown_terms
 from apps.service.models.catalog import Service
 from apps.service.queries.settings import current_settings as service_settings
 from apps.staff.models import Member
@@ -69,10 +69,6 @@ def chosen_member(own: Settings, staff_id, services: list[Service]) -> Member | 
     return member
 
 
-def _professionals(members: list[Member]) -> list[dict]:
-    return [{"id": member.id, "name": member.full_name} for member in members]
-
-
 @operation(
     "online_booking.public.services",
     kind="query",
@@ -108,18 +104,15 @@ def public_services(ctx: OperationContext, params: PublicServicesIn) -> dict:
     )
 
     def out(service: Service) -> dict:
+        terms = shown_terms(service, who_does(service), shown)
+        if not own.allow_staff_selection:
+            terms["professionals"] = []
         return {
             "id": service.id,
             "name": service.name,
             "description": service.short_description or service.description,
             "category": service.category.name if service.category else "",
-            **shown_price(service, shown.show_prices),
-            "duration_minutes": service.duration_minutes
-            if shown.show_duration
-            else None,
-            "professionals": _professionals(bookable_members([service]))
-            if own.allow_staff_selection
-            else [],
+            **terms,
         }
 
     return {

@@ -231,6 +231,35 @@ def test_the_professionals_own_length_and_price_are_what_is_booked(salon):
     assert run("online_booking.booking.get", {"number": booked.number}).total == 2500
 
 
+@pytest.mark.parametrize("person", ["ana", "bea"])
+def test_the_price_told_with_the_chosen_professional_is_the_one_booked_told_and_charged(salon, person):
+    from apps.service.models.catalog import Assignment
+
+    Assignment.objects.filter(service=salon.cut, member=salon.bea).update(custom_duration=45, custom_price=2500)
+    member = getattr(salon, person)
+    row = next(row for row in public("services").rows if row.id == salon.cut.id)
+    told = next(who for who in row.professionals if who.id == member.id)
+    assert (told.price, told.duration_minutes) == {"ana": (2000, 30), "bea": (2500, 45)}[person]
+    assert (row.price, row.pricing_type) == (2000, "from")
+
+    booked = public("book", booking_data(salon, "10:00", staff_id=str(member.id)))
+    seen = public("booking", {"token": booked.token})
+    for answer in (booked, seen):
+        assert [(line.name, line.price, line.pricing_type) for line in answer.services] == [
+            ("Haircut", told.price, "fixed")
+        ]
+    appointment = Appointment.objects.get(number=booked.number)
+    assert appointment.duration_minutes == told.duration_minutes
+    assert run("online_booking.booking.get", {"number": booked.number}).total == told.price
+
+
+def test_the_booking_tells_no_price_when_the_business_hides_them(salon):
+    run("service.settings.update", {"show_prices": False})
+    booked = public("book", booking_data(salon, "10:00"))
+    seen = public("booking", {"token": booked.token})
+    assert [line.price for line in (*booked.services, *seen.services)] == [None, None]
+
+
 def test_services_settings_decide_what_the_page_shows(salon):
     run("service.settings.update", {"show_prices": False})
     cut = next(row for row in public("services").rows if row.name == "Haircut")

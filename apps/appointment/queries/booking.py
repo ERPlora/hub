@@ -66,8 +66,19 @@ def _assignments(services: list[Service]) -> QuerySet[Assignment]:
 
 def bookable_members(services: list[Service]) -> list[Member]:
     """Whoever may do every service: its assigned professionals, or the bookable team when nobody is."""
+    return _team_of(services, list(_assignments(services)))
+
+
+def who_does(service: Service) -> list[tuple[Member, Assignment | None]]:
+    """Whoever may do ``service`` (``bookable_members``), each with the assignment that keeps their own price and
+    length, if any."""
+    assigned = list(_assignments([service]))
+    own = {a.member_id: a for a in assigned}
+    return [(member, own.get(member.id)) for member in _team_of([service], assigned)]
+
+
+def _team_of(services: list[Service], assigned: list[Assignment]) -> list[Member]:
     team = Member.objects.filter(status=Member.Status.ACTIVE, is_bookable=True)
-    assigned = _assignments(services)
     for service in services:
         ids = [a.member_id for a in assigned if a.service_id == service.id]
         if ids:
@@ -108,9 +119,16 @@ def booked_price(service: Service, assignment: Assignment | None) -> int:
     return service.price
 
 
+def booked_minutes(service: Service, assignment: Assignment | None) -> int:
+    """How long a booking of ``service`` takes: the professional's own length if set, or the service's."""
+    if assignment and assignment.custom_duration is not None:
+        return assignment.custom_duration
+    return service.duration_minutes
+
+
 def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
-    """Each service as the booking freezes it: its name, its price (``booked_price``) and the professional's own
-    length if set."""
+    """Each service as the booking freezes it: its name, its price (``booked_price``) and its length
+    (``booked_minutes``)."""
     own = (
         {
             a.service_id: a
@@ -129,11 +147,7 @@ def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
                 "service": service,
                 "name": service.name,
                 "price": booked_price(service, assignment),
-                "duration_minutes": (
-                    assignment.custom_duration
-                    if assignment and assignment.custom_duration is not None
-                    else service.duration_minutes
-                ),
+                "duration_minutes": booked_minutes(service, assignment),
                 "position": position,
             }
         )
