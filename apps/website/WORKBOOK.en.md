@@ -60,7 +60,7 @@ phone or with the assistant open beside it), the **Edit / Preview** tab switches
 **Publish**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:4cd49435c1de -->
+<!-- from WORKBOOK.md sha256:8b8846a7ef45 -->
 At the top, the status: «Your website is not online yet…» (never published), «Your website is offline…» (taken
 offline) or «Your website is online at …» (with the address), and «You have changes that are not published yet.»
 when the draft has changed since the last publication. Next to it, **Save**, **Publish**, **Take offline** (only when
@@ -102,7 +102,7 @@ a phone or with the assistant open beside it), an **Edit / Preview** tab switche
   - **Google reviews**: **Show**, heading (empty = «What our customers say») and **Google Maps link or Place ID**: the
     link of the business's listing on Google Maps (the address bar's or its **Share** button's) or its Place ID (it
     starts with ChIJ). Below, a note says how they stand (WEBSITE-F12).
-  - **Contact**: **Show**, heading, phone, WhatsApp (with the country code), email, Instagram, Facebook, TikTok and X
+  - **Contact**: **Show**, heading, phone, WhatsApp (without a country code, a number of the business's country), email, Instagram, Facebook, TikTok and X
     (secure links, starting with https) and, if **Show opening hours** is on, the week's opening hours: each day open or closed and up
     to three time slots (a closing time earlier than the opening one runs past midnight).
   - **Location**: **Show**, heading, up to four address lines and a map link (secure, opened apart).
@@ -196,7 +196,7 @@ and in Spanish when the browser asks for neither, as a search engine does; what 
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:8b622d9a39fd -->
+<!-- from WORKBOOK.md sha256:8889704eaa01 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -208,11 +208,14 @@ Steps:
 In: the template, the colours and the whole content of the nine sections. Images are named by their upload
 (WEBSITE-F04); where they are served is written by the server.
 Out: the saved draft; customers see nothing until it is published (WEBSITE-F07). Notice `website.site.updated`
-(only if something changed).
+(only if something changed). The WhatsApp is kept with its country code: one written without it («600 000 111») is a
+number of the business's country (+34 600 000 111 in Spain).
 If it fails: «The website could not be saved» and the reason under each field (an opening hour's, under its day), until that
 field is corrected, without losing what was typed. On **Save** or **Publish** the page goes to the first refused field
 and unfolds its section if it was folded; when the draft saves on its own, the page does not move. The reasons: texts
 too long, a link that does not start with https, «Enter a phone number: digits, spaces and an optional + in front.»,
+«This is not a valid number of the business's country: check the digits or write it with its country code (+44…).»
+(the WhatsApp),
 «Enter a valid email address.», «The opening and the closing time cannot be the same.», «Each day can only appear
 once.», «Paste the link of your business on Google Maps, or its Place ID.» or «This image was not uploaded to this
 business's website: upload it again.».

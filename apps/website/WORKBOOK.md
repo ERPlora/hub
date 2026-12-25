@@ -106,8 +106,8 @@ entre los dos.
   - **Reseñas de Google**: **Mostrar**, encabezado (vacío = «Lo que dicen nuestros clientes») y **Enlace de Google
     Maps o Place ID**: el enlace de la ficha del negocio en Google Maps (el de la barra de direcciones o el de su botón
     **Compartir**) o su Place ID (empieza por ChIJ). Debajo, una nota dice cómo están (WEBSITE-F12).
-  - **Contacto**: **Mostrar**, encabezado, teléfono, WhatsApp (con prefijo), correo, Instagram, Facebook, TikTok y X
-    (enlaces seguros, que empiezan por https) y, si se activa **Mostrar el horario**, el horario de la semana: cada día
+  - **Contacto**: **Mostrar**, encabezado, teléfono, WhatsApp (sin prefijo, del país del negocio), correo, Instagram,
+    Facebook, TikTok y X (enlaces seguros, que empiezan por https) y, si se activa **Mostrar el horario**, el horario de la semana: cada día
     abierto o cerrado y hasta tres franjas (una hora de cierre anterior a la de apertura pasa de medianoche).
   - **Ubicación**: **Mostrar**, encabezado, hasta cuatro líneas de dirección y un enlace al mapa (seguro, se abre
     aparte).
@@ -208,11 +208,14 @@ Pasos:
 Entra: la plantilla, los colores y el contenido completo de las nueve secciones. Las imágenes se nombran por su
 subida (WEBSITE-F04); la dirección donde se sirven la pone el servidor.
 Sale: el borrador guardado; los clientes no ven nada hasta publicar (WEBSITE-F07). Aviso `website.site.updated`
-(solo si algo cambió).
+(solo si algo cambió). El WhatsApp se guarda con el prefijo de su país: uno escrito sin él («600 000 111») es un número
+del país del negocio (+34 600 000 111 en España).
 Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo (el de un horario, bajo su día), hasta que se corrige ese campo, sin perder lo escrito. Al
 pulsar **Guardar** o **Publicar**, la página va al primer campo rechazado y despliega su sección si estaba plegada; cuando el
 borrador se guarda solo, la página no se mueve. Los motivos: textos demasiado
 largos, un enlace que no empieza por https, «Escribe un teléfono: números, espacios y, si quieres, un + delante.»,
+«No es un número válido del país del negocio: revisa las cifras o escríbelo con el prefijo de su país (+44…).» (el
+WhatsApp),
 «Escribe un correo electrónico válido.», «La hora de apertura y la de cierre no pueden ser la misma.», «Cada día solo
 puede aparecer una vez.», «Pega el enlace de tu negocio en Google Maps, o su Place ID.» o «Esta imagen no se subió a
 la página web de este negocio: vuelve a subirla.».
