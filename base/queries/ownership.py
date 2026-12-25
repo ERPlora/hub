@@ -18,10 +18,6 @@ from base.permissions import is_a_person
 from base.sensitive import VIEW_BUSINESS_TOTALS
 
 
-#: Every «see everyone's» permission an ``Owned`` names: of them, an API key holds those its maker holds (BASE-F125).
-_SEE_ALL: set[str] = set()
-
-
 @dataclass(frozen=True)
 class Me:
     """A person as the apps record them: ``username`` is what a record keeps as who did it (a sale's «charged by»), and
@@ -51,20 +47,15 @@ def _person(ctx: OperationContext, username: str) -> Me:
     return Me(username=username, records=frozenset(records))
 
 
-def _reads_as(ctx: OperationContext) -> str | None:
-    """Whose own the caller reads: a person, theirs; an API key, its maker's, as a key never sees more than whoever
-    made it; ``None`` for a caller with no one behind (an automation, the platform, a key made before its maker was
-    recorded), which reaches what its permission opens."""
+def reads_as(ctx: OperationContext) -> str | None:
+    """Whose own the caller reads, by username: a person, theirs; an API key, its maker's, as a key never sees more
+    than whoever made it; ``None`` for a caller with no one behind (an automation, the platform, a key made before its
+    maker was recorded), which reaches what its permission opens."""
     if is_a_person(ctx.actor):
         return ctx.actor.get_username()
     if isinstance(ctx.actor, KeyCaller) and ctx.actor.owner:
         return ctx.actor.owner
     return None
-
-
-def see_all_permissions() -> frozenset[str]:
-    """The «see everyone's» permissions of every declaration (``Owned.all_permission``)."""
-    return frozenset(_SEE_ALL)
 
 
 @dataclass(frozen=True)
@@ -77,17 +68,14 @@ class Owned:
     all_permission: str
     mine: Callable[[Me], Q]
 
-    def __post_init__(self) -> None:
-        _SEE_ALL.add(self.all_permission)
-
     def sees_all(self, ctx: OperationContext) -> bool:
-        return ctx.has(self.all_permission) or _reads_as(ctx) is None
+        return ctx.has(self.all_permission) or reads_as(ctx) is None
 
     def visible(self, ctx: OperationContext) -> QuerySet:
         if self.sees_all(ctx):
             return self.model.objects.all()
         only_theirs()
-        return self.theirs(_person(ctx, _reads_as(ctx)))
+        return self.theirs(_person(ctx, reads_as(ctx)))
 
     def theirs(self, person: Me) -> QuerySet:
         """The rows that are ``person``'s, whatever the caller holds: what a model whose rows follow these reads them
@@ -98,7 +86,7 @@ class Owned:
         """The rows a caller's figures add up (a period's totals, a day's takings, the close by person): the whole
         business's only with ``base.view_business_totals`` besides the «see all» permission. A person without both
         counts their own, even if they may open everyone's rows one by one."""
-        whose = _reads_as(ctx)
+        whose = reads_as(ctx)
         if ctx.has(VIEW_BUSINESS_TOTALS) or whose is None:
             return self.visible(ctx)
         only_theirs()

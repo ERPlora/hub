@@ -18,11 +18,12 @@ from base.models.access import Credential
 from base.models import Hub, HubUser, Membership
 from base.models.profile import Profile
 from base.models.roles import BusinessRole
-from base.permissions import ADMINISTER_HUB, INVITATION_ALONE, MANAGE_ROLES, VIEW_HOME, RoleHeld, is_a_person, role_label
+from base.permissions import ADMINISTER_HUB, INVITATION_ALONE, MANAGE_ROLES, VIEW_HOME, RoleHeld, role_label
 from base.schemas.people import PersonDetailOut, PersonIn, PersonListIn, PersonListOut
 from base.schemas.sessions import HubUserGetIn, HubUserOut
 from base.text_search import named_as
 
+from .ownership import reads_as
 from .seats import members_of, seats_taken
 from .usage import _is_count
 
@@ -114,10 +115,10 @@ def role_name(person: dict[str, Any]) -> str:
 
 def hub_user_of(ctx: OperationContext) -> HubUser | None:
     """The caller's ``HubUser`` in the active hub's database, read only (``base.services.sessions.acting_hub_user``
-    makes it); ``None`` for the platform, an API key, nobody, or a person who has none there yet."""
-    if not is_a_person(ctx.actor):
-        return None
-    return HubUser.objects.filter(username=ctx.actor.get_username()).first()
+    makes it): an API key's is its maker's, whose own it reads as theirs (BASE-F125). ``None`` for the platform, a key
+    made before its maker was recorded, nobody, or a person who has none there yet."""
+    username = reads_as(ctx)
+    return None if username is None else HubUser.objects.filter(username=username).first()
 
 
 # Not an assistant tool: what the cards of the writes that link a person read to name them (``REFERS``).

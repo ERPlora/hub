@@ -10,7 +10,7 @@ from live.context import OperationContext, Scope, system_context
 from live.errors import PermissionDenied
 from live.operations import get as get_operation
 
-from base.api_keys import KeyCaller
+from base.api_keys import KeyCaller, key_permissions
 from base.operations import call
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
@@ -56,3 +56,12 @@ def test_a_person_still_reads_only_what_their_role_gives_them(tea):
     person = OperationContext(scope=tea, actor="saas:1", permissions=CHARGES)
     with pytest.raises(PermissionDenied):
         call(person, "inventory.product.get", {"product": "TEA"})
+
+
+def test_the_door_never_gives_a_key_what_changes_another_app_even_if_its_maker_may(tea):
+    charging = key_permissions(get_operation("sale.checkout.steps"), SELLER)
+    key = KeyCaller(key_id="k1", name="Shop", prefix="erpk_live_ab", permissions=charging, maker_holds=SELLER)
+
+    assert ("sale.take_payment" in charging, "inventory.add_product" in charging) == (True, False)
+    with pytest.raises(PermissionDenied):
+        call(OperationContext(scope=tea, actor=key, permissions=charging), "inventory.product.create", TEA | {"sku": "TEA2"})
