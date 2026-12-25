@@ -70,6 +70,47 @@ def test_a_price_list_with_vat_has_it_taken_out():
     assert priced.price == 1596  # 19,31 € with 21 % of VAT
 
 
+def test_a_price_list_with_the_tax_included_prices_its_customers_without_its_vat():
+    # 3,00 € with 21 % of VAT is 2,48 € without it, whether the business sells with VAT or without it.
+    folders = product("Carpetas", "CAR-01", 500)
+    group, listed = hospitality(tax_included=True)
+    for price, start in ((300, "1"), (250, "12")):
+        run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "CAR-01", "price": price, "min_quantity": start})
+    office = customer("Gestoría Centro")
+    in_group(office, group)
+
+    for business_carries in (True, False):
+        prices_with_tax(business_carries)
+        pricer = Pricer(ctx_for(), office.id)
+        assert [(each.price, each.price_list) for each in pricer.priced([folders])] == [(248, "Tarifa Hostelería")]
+        assert [pricer.price(folders, boxes).price for boxes in (2, 12)] == [248, 207]
+
+
+def test_between_a_price_list_with_vat_and_one_without_it_the_lower_price_without_vat_wins():
+    prices_with_tax(True)
+    folders = product("Carpetas", "CAR-01", 500)
+    with_vat, listed = hospitality(tax_included=True)
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "CAR-01", "price": 300})
+    without_vat = run("customer.group.create", {"name": "Autónomos"})
+    other = run(
+        "pricing.price_list.create",
+        {"code": "AUTO", "name": "Tarifa Autónomos", "customer_group_id": str(without_vat.id), "tax_included": False},
+    )
+    item = run("pricing.price_item.add", {"price_list_id": str(other.id), "product": "CAR-01", "price": 260})
+    office = customer("Gestoría Centro")
+    run("customer.customer.set_groups", {"id": str(office.id), "group_ids": [str(with_vat.id), str(without_vat.id)]})
+
+    assert (Pricer(ctx_for(), office.id).price(folders).price, Pricer(ctx_for(), office.id).price(folders).price_list) == (
+        248,
+        "Tarifa Hostelería",
+    )
+    run("pricing.price_item.update", {"id": str(item.id), "price": 240})
+    assert (Pricer(ctx_for(), office.id).price(folders).price, Pricer(ctx_for(), office.id).price(folders).price_list) == (
+        240,
+        "Tarifa Autónomos",
+    )
+
+
 def test_a_product_sold_by_weight_is_priced_per_kilo_whatever_its_unit_of_weight():
     prices_with_tax(False)
     loin = product("Lomo de cerdo caja", "LOM-01", 810, unit="kg", box_weight="5")

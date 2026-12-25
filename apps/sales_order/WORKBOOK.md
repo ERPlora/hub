@@ -479,7 +479,9 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   las demás por sus operaciones con `base.operations.call`, sin importar sus modelos. `requires = ["customer",
   "inventory", "pricing", "invoice"]`; Impuestos llega con ellas y se llama por su nombre. Ventas no se requiere: si
   está, se lee su ajuste de IVA con `answer_if_on` como la plataforma.
-- **Precio**: el de `pricing.price.resolve` con el cliente, `tax_included=false` y la cantidad de la línea: sus cajas o,
+- **Precio**: el de `pricing.price.resolve` con el cliente y la cantidad de la línea, preguntado dos veces, con
+  `tax_included=false` y con `tax_included=true`, porque Tarifas solo compara precios de la misma base: gana el más bajo
+  sin IVA, como compara Business Central, y a igual precio el de las tarifas sin IVA. La cantidad: sus cajas o,
   en uno al peso, sus kilos por el peso aproximado de la caja, en la unidad del producto, nunca menos de una caja o de un
   kilo. Así vale el precio por volumen de la tarifa desde su cantidad. El precio de una caja (o un kilo) es el
   `line_amount` de una sola; si las cajas llegan a otro precio, el `line_amount` de todas repartido entre ellas,
