@@ -1991,7 +1991,7 @@ Pasos:
    partida a mano sigue igual que siempre.
 5. Al guardar el presupuesto o al emitir la factura, cada partida recuerda de qué producto o servicio salió, y al convertir
    el presupuesto en factura la partida de la factura lo conserva y empieza con el tipo que tiene hoy su categoría fiscal,
-   el que tomará la factura (INVOICE-F35). Mientras no se le cambie el tipo, la partida lleva la
+   el que tomará la factura. Mientras no se le cambie el tipo, la partida lleva la
    categoría fiscal de su producto o su servicio, que es la que dice cómo tributa (por ejemplo, exenta); con el tipo
    cambiado, cuenta como un tipo escrito a mano.
 Entra: lo que se busca; los productos de Inventario y los servicios de Servicios, pedidos por su nombre

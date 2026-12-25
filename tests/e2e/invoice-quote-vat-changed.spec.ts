@@ -8,11 +8,11 @@
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
-import { api } from './hub-api';
 import { cleanInvoices, deleteQuotes, invoiceOf, issueSheet, readyToInvoice } from './invoice-helpers';
 import { login } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
+import { post } from './signed-in';
 import { A } from './stack';
 
 const RUN = Date.now().toString(36);
@@ -27,12 +27,6 @@ const ROWS = [
 const TODAY_S_TOTAL = 12111;
 let card = '';
 let yesterday = '';
-
-async function post<T>(context: BrowserContext, path: string, body: unknown, status = 200): Promise<T> {
-  const res = await api<T>(context, A, 'POST', path, body);
-  expect(res.status, `${path} ${JSON.stringify(res.data)}`).toBe(status);
-  return res.data;
-}
 
 /** The business's today and yesterday, on its own clock: the deployment's, Madrid's, while it chose none. */
 function days(): { today: string; yesterday: string } {

@@ -2043,7 +2043,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:ed58a2838afc -->
+<!-- from WORKBOOK.md sha256:c0f46762aa3d -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -2067,7 +2067,7 @@ Steps:
    stays as always.
 5. When the quote is saved or the invoice issued, each item remembers which product or service it came from, and when the
    quote is converted into an invoice the invoice's item keeps it and starts with the rate its tax category has today, the
-   one the invoice takes (INVOICE-F35). While its rate is not changed, the item carries the tax
+   one the invoice takes. While its rate is not changed, the item carries the tax
    category of its product or service, which is what says how it is taxed (for example, exempt); with the rate changed,
    it counts as a rate written by hand.
 In: what is searched; the products of Inventory and the services of Services, asked by their name
