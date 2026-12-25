@@ -114,11 +114,13 @@ def test_the_model_is_told_to_write_the_dates_and_the_amounts_of_the_texts_with_
 
 
 def test_a_source_the_period_does_not_date_holds_every_day_and_the_code_keeps_the_period_in_it():
-    """«This month's expenses» from a list the period does not filter: summed whole, it would give every expense."""
+    """«The expenses» from a list the period does not filter: summed whole, it would give every expense. A block's
+    request names no period, which is the report's, so it is kept also when the request does not say «this month»."""
     assert (
         "already filtered by its filters, and by the report's period when the source says the period sets its dates. A "
-        "source that has no dates of the period holds every day: when what is asked is about the period, keep only its "
-        "rows whose date is within it."
+        "source that has no dates of the period holds every day. What is asked is about the report's period, also when "
+        "the request does not name it: keep only the rows of such a source whose date is within it, unless what is "
+        "asked is about every day (how many customers there are)."
     ) in " ".join(writer.WRITE.split())
     assert "Use them to name the period and to keep it in a source that has no dates of the period." in writer.WRITE
     assert "the data is already filtered by it" not in writer.WRITE

@@ -188,6 +188,14 @@ ion-modal.pos-sheet .pos-sheet-confirm {
   font-weight: 700;
   text-transform: none;
 }
+/* A sheet's main button that still waits for a choice (PosSheetConfirm.vue): it takes the tap, and looks unavailable. */
+ion-modal.pos-sheet .pos-sheet-confirm--waiting {
+  opacity: 0.75;
+}
+/* What a sheet's button points at while it waits for it to be chosen (bringPointedIntoView). */
+ion-modal.pos-sheet [data-pointed] {
+  box-shadow: inset 0 0 0 2px var(--ion-color-warning, #f59e0b);
+}
 ion-modal.pos-sheet .pos-sheet-danger {
   --background: var(--ion-color-danger, #c5000f);
   --color: var(--ion-color-danger-contrast, #fff);
