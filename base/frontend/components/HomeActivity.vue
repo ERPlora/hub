@@ -11,6 +11,7 @@ import { saleStatus } from '../lib/home';
 import { formatValue } from '../lib/home-panels';
 import { useBaseI18n } from '../lib/i18n';
 import { useBusinessMoney } from '../lib/money';
+import { useBusinessZone } from '../lib/zone';
 
 /**
  * The fields «Activity» reads of a row of `sale.sale.list`. base is the platform and requires no module, so it keeps
@@ -34,6 +35,7 @@ const PAGE_SIZES = [15, 25, 50, 100];
 const SALE_STATUSES = ['completed', 'voided', 'refunded'] as const;
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const session = useSession();
 const money = useBusinessMoney();
 const salesOn = (session.me.value?.apps ?? []).some((app) => app.label === 'sale' && app.state === 'on');
@@ -51,7 +53,7 @@ const columns = computed(() => [
   {
     key: 'created_at',
     label: t('base.activity.columns.date'),
-    format: (value: unknown) => formatDateTime(value as string, locale.value),
+    format: (value: unknown) => formatDateTime(value as string, locale.value, { timeZone: zone.value }),
     // The widest date and time the format prints («May 30, 2028, 10:44 AM», 158 px) whole, with room to spare.
     minWidth: '10.5rem',
   },

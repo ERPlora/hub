@@ -32,6 +32,7 @@ from apps.invoice.schemas.document_templates import ShownTemplate, StartingBlock
 from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetailsOut
 from apps.invoice.schemas.fields import (
     A_SERIES,
+    CAN_OPEN,
     DIRECTION,
     MAX_AMOUNT,
     DocumentAmountsOut,
@@ -51,6 +52,7 @@ from apps.invoice.schemas.fields import (
     check_tax_id,
 )
 from apps.invoice.withholding import RATES
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
 
 RATE_OR_CATEGORY = _("Enter the VAT % of the line, or its tax category.")
@@ -209,7 +211,7 @@ class ManualIssueIn(Schema):
     ] = Field(
         None,
         description="Code of the series of its year instead of its id (FACT for invoices, TICKET for tickets). "
-        "Without series, the default series of the year, else FACT.",
+        "Without series, the default one, also when its new year is not open yet, else FACT.",
     )
     issue_date: dt.date | None = Field(
         None,
@@ -243,7 +245,7 @@ ManualLines = Annotated[
 ]
 
 
-class InvoiceCreateIn(ManualTermsIn):
+class InvoiceCreateIn(AttemptIn, ManualTermsIn):
     """A manual invoice: VAT on top of each price, closed once per rate."""
 
     customer_contact: _text(NAME_MAX_LENGTH) = Field("", description=CONTACT, json_schema_extra=IN_OWN_WORDS)
@@ -330,6 +332,7 @@ class InvoiceLinkOut(Schema):
     status: str
     issue_date: dt.date
     total_amount: int = Field(json_schema_extra={"money": True})
+    can_open: bool = Field(description=CAN_OPEN)
 
 
 class InvoiceRowOut(DocumentAmountsOut):
@@ -349,6 +352,10 @@ class InvoiceRowOut(DocumentAmountsOut):
     rectifies_number: str
     substituted: bool = Field(description="A ticket replaced by a full invoice (F3).")
     overdue: bool = Field(description="Issued and not paid, and its due date has passed.")
+    shown_status: Literal[*Invoice.Status.values, "overdue"] = Field(
+        description="Its status as the list shows it: overdue when it is, else status.",
+        json_schema_extra={"choices_of": "invoice_shown_status"},
+    )
     can_mark_paid: bool
     can_rectify: bool
     can_substitute: bool

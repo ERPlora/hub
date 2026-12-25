@@ -30,7 +30,7 @@ async function setup(path = '/reservation/availability', options: MountOptions =
 
 describe('AvailabilityPage', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     vi.setSystemTime(new Date('2026-10-15T10:00:00Z'));
   });
   afterEach(() => {
@@ -55,6 +55,14 @@ describe('AvailabilityPage', () => {
     expect(s.tables().map((table) => [table.testid, table.routeQuery])).toEqual([['reservation-availability-occupancy', true]]);
     expect(s.followed()).toEqual([1, 0, 0]);
     expect(s.params('reservation.availability.day')).toEqual([{ date: '2026-10-15' }]);
+  });
+
+  it('left open past midnight, moves on to the new day while nobody chose another', async () => {
+    const s = await setup();
+    vi.setSystemTime(new Date('2026-10-15T21:59:30Z'));
+    vi.advanceTimersByTime(60_000);
+    await flush();
+    expect(s.params('reservation.availability.day').at(-1)).toEqual({ date: '2026-10-16' });
   });
 
   it('switches to the time slots, saying so in the address and leaving the occupancy’s state behind', async () => {

@@ -52,11 +52,11 @@ class ApproverOut(Schema):
     id: str = Field(description="The person's id in the hub, to approve with their PIN.")
     name: str
     initials: str
+    pin_length: int = Field(description="How many digits this person's PIN has: their pad enters at the last one.")
 
 
 class ApproversOut(Schema):
     people: list[ApproverOut]
-    pin_length: Literal[4, 6] = Field(description="Digits of the business's PIN, for the pad.")
 
 
 #: How an action of the record was let through: a manager's PIN or badge, or the role of whoever did it.

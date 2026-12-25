@@ -81,7 +81,7 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:19ac10dc41ef -->
+<!-- from WORKBOOK.md sha256:0cec8474125a -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
@@ -90,8 +90,9 @@ calculates all the blocks again, **Export as PDF** and **Export as Excel**. A sa
 bar, **Copy link** (just the icon; on the phone, inside the "⋮") copies it and says "Link copied"; a notebook not saved
 yet, which is only its own person's, does not carry it.
 
-At the bottom, the box "What do you want to see?". With the notebook empty, up to
-three suggested questions come out above it: those for the starting data if it came from a list and, if not, those for
+At the bottom, the box "What would you like to see?". With the notebook empty, up to
+three suggested questions come out above it: those for the starting data if it came from a list
+("Summarize this data" if that list has no questions of its own, like that of Expenses) and, if not, those for
 all the data you can see; tapping one asks for it.
 
 On a wide screen, beside the blocks, this report's **conversation**: what was asked in this notebook and what the
@@ -120,13 +121,13 @@ figure. It is calculated when Home opens, with the permissions of whoever looks,
 |---|---|---|---|---|
 | Reports | the table loading | "There are no reports yet", with **New report**; with a search, "No results" | "The reports could not be loaded." with **Retry** | "You do not have permission" / "This app is not available in this business" (BASE-F26) instead of the table |
 | Notebook | when opening a report, each block with its steps; when asking, the assistant's wait while it decides and, as soon as the calculation starts, the new block with its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…"); while saving, **Save** waits | the suggested questions above the box | that of each block, in the block (see below); that of saving or exporting, in a short-lived notice with its reason | the same as Reports |
-| Block | its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…") | "There is no data in this period.", with what was asked | "This block could not be calculated." with **Retry**; "The calculation took too long." with **Ask for a change**; "There is too much data in the sales to calculate at once: shorten the period or filter more." with **Ask for a change**; "The calculation could not be done right now: try again in a moment." with **Retry** if the calculation is not available; "You have used your plan's assistant messages this month." without **Retry** | "You cannot see the sales: ask whoever runs the business for that permission." or "The sales are not available: their app is off.", without figures |
+| Block | its steps ("Looking up your data…", "Analyzing the data…", "Preparing the result…") | "No data in this period.", with what was asked | "This block could not be calculated." with **Retry**; "The calculation took too long." with **Ask for a change**; "There is too much data in the sales to calculate at once: shorten the period or filter more." with **Ask for a change**; "The calculation could not be done right now: try again in a moment." with **Retry** if the calculation is not available; "You have used the assistant's messages in your plan this month." without **Retry** | "You cannot see the sales: ask whoever runs the business for that permission." or "The sales are not available: their app is off.", without figures |
 | Home panel | that of any panel | "No data" | "Could not be loaded" with **Retry** | it does not come out |
 
 Also, in the notebook: if the calculation adjusted itself, the block says so underneath ("The analysis was adjusted to
 get this result."); if what was asked cannot be answered with the business's data, the assistant says so and offers
-the suggested questions, without a block; with the month's messages spent, "You have used your plan's assistant
-messages this month." with **See plans**, and what is already there can still be seen, recalculated and exported.
+the suggested questions, without a block; with the month's messages spent, "You have used the assistant's messages in
+your plan this month." with **See plans**, and what is already there can still be seen, recalculated and exported.
 
 ## Flows
 <!-- from WORKBOOK.md sha256:3171a275cf53 -->
@@ -176,7 +177,7 @@ calculated."; after the
 time, "The calculation took too long."; a source over the limit, "There is too much data in the
 sales to calculate at once: shorten the period or filter more.", with nothing calculated on half the data; if the
 calculation is not available, "The calculation could not be done right now: try again in a moment." with **Retry**. A source the person cannot read, or of an app that is off, is not read: the block says which. If no source
-has rows in the period, nothing is calculated and the block says "There is no data in this period.". The calculation
+has rows in the period, nothing is calculated and the block says "No data in this period.". The calculation
 has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
@@ -191,7 +192,7 @@ Steps:
    starting data and nothing to choose first, with three suggested questions for all the data they can see: "How much
    did I sell this month?", "Which products sell the most and which the least?", "At what times do I sell most?";
    without permission to see the sales, those for what they do see.
-2. Write in "What do you want to see?" what they want, in their own words, or tap a suggested one. To speak instead
+2. Write in "What would you like to see?" what they want, in their own words, or tap a suggested one. To speak instead
    of writing, the device keyboard's microphone writes in the box; it is not asked by itself: the person reviews it
    and presses **Ask**.
 3. While the assistant decides what to calculate, its wait shows: three blinking dots where the block will come
@@ -210,15 +211,15 @@ expenses" gives a block with both.
 Out: a block at the end of the notebook, already kept with it (an unsaved notebook belongs only to whoever opened it);
 `reports.block.calculated`. One message of the month's assistant per request, also if the calculation adjusts
 itself.
-If it fails: without data in the period, the block says "There is no data in this period." and keeps what was asked.
+If it fails: without data in the period, the block says "No data in this period." and keeps what was asked.
 If what was asked cannot be answered with the business's data (tomorrow's weather, another business's data), the
 assistant says so and offers the suggested questions, without a block. If the assistant answers in words alone,
 without a block, the notebook says so under what was asked, "That question did not give a block. Ask it another way or
 try one of these:", with the suggested questions and **Retry**, which asks it again and spends another message. If
 the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**. If what was asked
 needs data the block does not read, the block calculates with what it reads and its sentence says which it does not
-read. With the month's messages spent, "You have used your plan's assistant messages this month." with **See plans**.
-Offline or with the assistant down, its usual notice with **Retry**.
+read. With the month's messages spent, "You have used the assistant's messages in your plan this month." with **See
+plans**. Offline or with the assistant down, its usual notice with **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
@@ -338,7 +339,7 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:6809e5d970c5 -->
+<!-- from WORKBOOK.md sha256:cd7947e9392d -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
@@ -347,7 +348,8 @@ Steps:
 1. On the list, with the filters they want set, press **Analyze** (the chart icon, on the table's toolbar, next to
    **Download**; on a phone, in the toolbar's "⋮" menu, with its icon and its name).
 2. A new notebook opens with that list and its filters as starting data, which the header says with the list's name and
-   its filters as the list shows them ("Sales · Status: Voided"), with the list's dates as the period (its days,
+   its filters as the list shows them ("Sales · Status: Voided"), those picked outside its table too
+   ("Agenda · Status: Confirmed"), with the list's dates as the period (its days,
    "Dec 1 – 5, 2026", or "All" if it has no dates set; a list without dates leaves "This month") and the suggested
    questions for that data, with no conversation: what was said in another report does not show in this one.
 3. Ask for what they want to see, as in REPORTS-F02.
@@ -357,11 +359,13 @@ sales, is calculated only with the rows the list showed, also when it is calcula
 duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. It spends no
 messages until something is asked.
 If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out. If
-the report cannot be opened: "The report could not be opened: <reason>" and the list stays as it was.
+the report cannot be opened: "The report could not be opened: <reason>" and the list stays as it was. If a period the
+list does not take is chosen afterwards (the appointments of the Agenda are read at most 62 days at a time, never in
+"All"), the block says "Agenda cannot be read for this period: choose a shorter one.".
 Involved: REPORTS-F02, BASE-F138, SALE-F28, INVENTORY-F11, CUSTOMER-F02, INVOICE-F16, CASH_REGISTER-F11
 
 ### REPORTS-F10 Export the report to PDF and to Excel
-<!-- from WORKBOOK.md sha256:786b2f5fb5a0 -->
+<!-- from WORKBOOK.md sha256:ace5083c8e12 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -383,10 +387,11 @@ Steps:
 In: the report and, for each block, the last result whoever exports calculated.
 Out: the downloaded file, with the report's name ("Untitled report" if it has not been saved). It spends no messages
 and calculates nothing.
-If it fails: "The report could not be exported." with **Retry**. A block without a result comes out in the file with
-what was asked and its reason ("This block has not been calculated.", "No data in this period.", "The calculation took
-too long.", "This block could not be calculated." or the one of its data, such as "You cannot see the sales…"), and the
-rest comes out the same. A file the calculation prepared does not go inside: it is downloaded from its block.
+If it fails: "The action could not be completed: …" with the reason; it is chosen again in the "⋮". A block without a
+result comes out in the file with what was asked and its reason ("This block has not been calculated.", "No data in
+this period.", "The calculation took too long.", "This block could not be calculated." or the one of its data, such as
+"You cannot see the sales…"), and the rest comes out the same. A file the calculation prepared does not go inside: it
+is downloaded from its block.
 Involved: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Download a block's table as CSV and its chart as an image

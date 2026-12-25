@@ -11,7 +11,6 @@ import PinPad from './PinPad.vue';
 const props = withDefaults(
   defineProps<{
     people: PinPerson[];
-    pinLength: number;
     /** Over the faces («Choose your user», «Who is taking over?»). */
     chooseLabel: string;
     /** The pad's arrow back to the faces. */
@@ -66,7 +65,7 @@ function onComplete(pin: string): void {
         {{ chosen.name }}
       </p>
       <PinPad
-        :length="pinLength"
+        :length="chosen.pin_length"
         :label="t('base.access.pinOf', { name: chosen.name })"
         :error="error"
         :disabled="busy"

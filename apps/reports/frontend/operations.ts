@@ -31,11 +31,10 @@ export interface SourceIn {
 }
 
 /** The data a notebook is opened with: a list and its filters, with those filters as the list showed them, and the
- *  list's name and its two filters of days as the list gave them. */
+ *  list's name. Its days, among its filters, are the report's period when none is given. */
 export interface ReportSourceIn extends SourceIn {
   shown?: string[];
   name?: string;
-  dates?: [string, string] | null;
 }
 
 export interface SourceOut {
@@ -45,6 +44,8 @@ export interface SourceOut {
   params: Record<string, unknown>;
   /** The filters of the data a notebook was opened with, as its list showed them; none for a block's. */
   shown: string[];
+  /** Its filters of its first and last day, which the report's period sets. */
+  dates: string[];
 }
 
 export type Output =

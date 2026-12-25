@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Analyze», the piece Reports puts on the toolbar of every list that downloads (`table_tools` of its AppConfig): a new
 // report whose starting data are this list, by the name of its read, with the filters it has set now as the list shows
-// them, its title (or its screen's name) as their name and its days as the report's period. Reports reads every row in
+// them and its title (or its screen's name) as their name; the server makes the list's days the report's period. Reports reads every row in
 // its own order, so the list's paging and order never travel, nor a filter left empty. The shell mounts it only where
 // Reports is on and for whoever may ask for reports; in a phone's folded menu it is a row with its icon and its name.
 import { type DataTableToolProps, useTableToolMenu } from '@erplora/ui/components';
@@ -11,7 +11,6 @@ import { IonButton, IonItem, IonLabel, IonSpinner } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { dateKeys, reportPeriod } from '../lib/report-period';
 import { filterTexts } from '../../../../base/frontend/lib/filter-texts';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { screenTitle } from '../../../../base/frontend/lib/screen-title';
@@ -45,7 +44,9 @@ const cut = (text: string): string => (text.length > SHOWN_LENGTH ? `${text.slic
 
 function shownOf(params: Record<string, unknown>): string[] {
   const search = typeof params.search === 'string' ? [t('base.analyze.search', { text: params.search })] : [];
-  const shown = filterTexts(props.filterColumns, props.filters, { locale: locale.value, t });
+  // A day the list reads as its first and last one is the report's period, so it is no filter to say.
+  const columns = props.filterColumns.filter(({ key, filter }) => filter?.type !== 'date' || (filter.key ?? key) in params);
+  const shown = filterTexts(columns, props.filters, { locale: locale.value, t });
   return [...shown, ...search].slice(0, SHOWN_MAX).map(cut);
 }
 
@@ -53,14 +54,12 @@ async function analyze(): Promise<void> {
   if (pending.value) return;
   pending.value = true;
   try {
-    const dates = dateKeys(props.filterColumns);
-    const { params, period } = reportPeriod(filtersOf(props.listQuery.params), dates);
+    const params = filtersOf(props.listQuery.params);
     const source = { key: props.listQuery.operation, params, shown: shownOf(params) };
     const title = props.title || screenTitle(session.menu.value, route.path, t);
     const named = title ? { name: title } : {};
     const report = await client.api.call('reports.report.create', {
-      sources: [{ ...source, ...named, ...(dates ? { dates } : {}) }],
-      ...period,
+      sources: [{ ...source, ...named }],
     });
     await router.push(`/reports/reports/${report.id}`);
   } catch (error) {

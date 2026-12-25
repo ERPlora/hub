@@ -1,6 +1,6 @@
 // «Analyze», the piece Reports puts on the toolbar of every list that downloads (REPORTS-F09): a new report whose
-// starting data are that list, by the name of its read, with the filters it has set, its title as their name and its
-// days as the report's period. In the toolbar, the chart icon alone, named and titled «Analyze»; in the folded menu of a
+// starting data are that list, by the name of its read, with the filters it has set, its days among them (the server
+// makes them the report's period), and its title as their name. In the toolbar, the chart icon alone, named and titled «Analyze»; in the folded menu of a
 // phone, a row with its icon and its name. It asks `reports.report.create` once, opens the new report, and tells a
 // refusal with its reason. Whether it is there at all (Reports on, «reports.manage») is the shell's (table-tools.ts).
 import type { DataTableColumn, TableToolMenu } from '@erplora/ui/components';
@@ -67,7 +67,7 @@ describe('AnalyzeButton', () => {
     expect((await mount()).wrapper.getComponent(HubIcon).props('name')).toBe('ion:trending-up-outline');
   });
 
-  it('opens a new report with the list by its read, its filters, its name and its days as the period', async () => {
+  it('opens a new report with the list by its read, its filters, its days among them, and its name', async () => {
     const params = {
       search: 'ana',
       status: 'completed',
@@ -90,25 +90,30 @@ describe('AnalyzeButton', () => {
         sources: [
           {
             key: 'expense.expense.list',
-            params: { search: 'ana', status: 'completed', total_from: 0 },
+            params: { search: 'ana', status: 'completed', date_from: '2026-12-01', date_to: '2026-12-05', total_from: 0 },
             shown: ['Status: Completed', '“ana”'],
             name: 'Expenses',
-            dates: ['date_from', 'date_to'],
           },
         ],
-        period: 'custom',
-        period_from: '2026-12-01',
-        period_to: '2026-12-05',
       },
     ]);
     expect(m.router.currentRoute.value.path).toBe('/reports/reports/r-7');
   });
 
-  it('a list without days sends no period nor days, the report keeps its own; without a title, its screen names it', async () => {
+  it('without a title, its screen names the list', async () => {
     const m = await mount({ props: { title: '', filterColumns: [], listQuery: { operation: 'inventory.category.list', params: {} } }, path: '/inventory/categories' });
     expect(await analyzed(m)).toEqual([{ sources: [{ key: 'inventory.category.list', params: {}, shown: [] }] }]);
     const screen = await mount({ props: { title: '', filterColumns: [] }, path: '/inventory/categories', menu: MENU });
     expect(await analyzed(screen)).toMatchObject([{ sources: [{ name: 'Categorías' }] }]);
+  });
+
+  it('leaves out of the header a day the list reads as its first and last one, and says a day it filters by as such', async () => {
+    const day = (key: string, label: string) => ({ key, label, filter: { type: 'date' } });
+    const columns = [day('due_date', 'Due'), day('received_since', 'Received since')];
+    const filters = { due_date: '2026-12-24', received_since: '2026-12-20' };
+    const params = { due_from: '2026-12-24', due_to: '2026-12-24', received_since: '2026-12-20' };
+    const m = await mount({ props: { filterColumns: columns, filters, listQuery: { operation: 'task.task.list', params } } });
+    expect(await analyzed(m)).toMatchObject([{ sources: [{ params, shown: ['Received since: Dec 20, 2026'] }] }]);
   });
 
   it('says at most what a report keeps of each filter', async () => {

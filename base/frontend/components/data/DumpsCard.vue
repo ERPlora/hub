@@ -4,7 +4,7 @@
 // and how big — each with «Download», whose link (15 minutes, `base.hub.dump_link`) is asked on each click and handed
 // to the browser; and what a copy is next to «Export». ResetPanel reads the live `base.hub.dumps` and hands it here:
 // reading, could not read (with «Retry»), none yet.
-import { EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { EmptyState, formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonSkeletonText } from '@ionic/vue';
 import { ref } from 'vue';
@@ -14,19 +14,20 @@ import { formatSize } from '../../lib/files';
 import { useBaseI18n } from '../../lib/i18n';
 import type { HubDump, HubDumps } from '../../operations/dumps';
 import '../../data.css';
+import { useBusinessZone } from '../../lib/zone';
 
 defineProps<{ dumps?: HubDumps; failed?: boolean }>();
 const emit = defineEmits<{ retry: [] }>();
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const client = useLiveClient();
 
 const asking = ref<string | null>(null);
 const refused = ref<Record<string, string>>({});
 
 function when(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return formatDateTime(iso, locale.value, { timeZone: zone.value });
 }
 
 async function download(dump: HubDump): Promise<void> {

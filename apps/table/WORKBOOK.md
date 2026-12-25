@@ -542,8 +542,9 @@ Pasos:
 3. Si quieres, antes de sentar «Asignar cliente» le pone la ficha a la cuenta. Si el grupo es de una
    reserva y no eliges ninguna, la cuenta lleva el cliente de la reserva.
 4. La mesa pasa a Ocupada y en Ventas nace su cuenta abierta con el título «Mesa N» (la ve **Cuentas
-   abiertas** del TPV). Quien sienta es el camarero de la cuenta: su nombre o, si no tiene ninguno, lo que
-   va antes de la @ de su correo, nunca el correo entero.
+   abiertas** del TPV). Quien sienta es el camarero de la cuenta: su nombre (el de Mi perfil, si no el de su
+   ficha de Personal vinculada, si no el de su cuenta) o, si no tiene ninguno, lo que va antes de la @ de su correo,
+   nunca el correo entero.
 5. Con el asistente: «sienta a tres en la mesa 4» (con su zona si el número se repite).
 Entra: la mesa y los comensales; si el grupo es de una reserva, sus comensales y su cliente.
 Sale: la cuenta de mesa abierta con sus comensales, la hora y el camarero (avisa:
@@ -573,8 +574,8 @@ Pasos:
    manteniendo pulsada la mesa (en el ordenador, con el clic derecho).
 Entra: la mesa tocada y su cuenta abierta.
 Sale: nada en Mesas.
-Si falla: si la cuenta ya se cobró o anuló desde otro sitio, Ventas avisa al llegar «Esa cuenta ya no
-está abierta (se cobró, se anuló o no existe): el TPV sigue como estaba.».
+Si falla: si la cuenta ya se cobró o anuló desde otro sitio, Ventas avisa al llegar «Esa cuenta ya no está abierta: se
+cobró, se anuló o no existe.», y el TPV sigue como estaba.
 Implicados: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABLE-F21, TABLE-F32,
 SALE-F19
 
@@ -931,12 +932,14 @@ Pasos:
    retención; unos comensales a 0, que son sin decir, no salen.
 2. Desde una hora antes la mesa sale Reservada, con el nombre y la hora; pedirlo otra vez con la misma
    referencia cambia la misma retención.
-3. Para soltarla, pide soltarla con la misma referencia.
+3. Para soltarla, pide soltarla («suelta la mesa que guardamos para Pedro»). Su tarjeta dice la retención por su
+   mesa con su zona, el nombre y las horas («Liberar en Mesas: 12 (Sala) · Pedro · 27 nov 2026, 21:00–23:00»), nunca
+   su referencia.
 Entra: mesa, referencia, desde, hasta, comensales y nombre.
 Sale: la retención (avisa: `table.table.held`) o su liberación, que borra el nombre (avisa:
 `table.table.hold_released`).
-Si falla: «Esa mesa no existe en este negocio.»; soltar una retención que ya no está: «Esa retención
-ya no está: se soltó, ha vencido, o esa reserva nunca llegó a retener una mesa.».
+Si falla: «Esa mesa no existe en este negocio.»; soltar una retención que ya no está no saca tarjeta, y el asistente
+dice: «Esa retención ya no está: se soltó, ha vencido, o esa reserva nunca llegó a retener una mesa.».
 Implicados: TABLE-F09, TABLE-F28
 
 ### TABLE-F31 Olvidar el nombre de un cliente cuyos datos se borran (RGPD)

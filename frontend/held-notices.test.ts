@@ -34,7 +34,6 @@ const STAYS: Record<string, string> = {
   'apps/verifactu/frontend/pages/ConfigPage.vue#problem': FISCAL,
   'apps/whatsapp_inbox/frontend/components/ChannelSettings.vue#retry.error': ONE_TAP,
   'base/frontend/components/ApiKeysPanel.vue#copyError': ONE_TAP,
-  'base/frontend/components/DeviceModeCard.vue#error': ONE_TAP,
   'base/frontend/components/DevicesCard.vue#pruneError': ONE_TAP,
   'base/frontend/components/DevicesCard.vue#removeError': ONE_TAP,
   'base/frontend/components/PinPolicyCard.vue#error': ONE_TAP,

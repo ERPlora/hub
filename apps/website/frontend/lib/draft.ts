@@ -41,6 +41,9 @@ export function sameDraft(a: SaveIn, b: SaveIn): boolean {
   return kept(a) === kept(b);
 }
 
+/** The server's message for `path` itself. */
+export const errorAt = (fields: Readonly<Record<string, string>> | undefined, path: string): string | undefined => fields?.[path];
+
 /** The server's message for `path`, or for the first field under it. */
 export function errorUnder(fields: Readonly<Record<string, string>> | undefined, path: string): string | undefined {
   if (!fields) return undefined;

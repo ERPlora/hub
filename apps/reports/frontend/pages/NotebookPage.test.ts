@@ -103,7 +103,8 @@ describe('NotebookPage', () => {
     expect((m.find('notebook-title').element as HTMLInputElement).value).toBe('November review');
     expect(m.wrapper.findAll('[data-testid="notebook-title"]')).toHaveLength(1);
     expect(m.wrapper.text()).toContain('Sales');
-    expect(m.wrapper.text()).toContain('completed');
+    expect(m.wrapper.text()).toContain('Status: Completed');
+    expect(m.wrapper.text()).not.toContain('completed');
     expect(m.wrapper.text()).toContain('This month');
     expect(m.sent().filter((call) => call.path === '/api/reports/reports/detail')).toHaveLength(1);
     expect(m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => call.body)).toEqual([{ id: 'b1' }]);
@@ -123,7 +124,7 @@ describe('NotebookPage', () => {
     const m = await setup({
       ...report(),
       blocks: [],
-      sources: [{ key: 'sales', label: 'Sales', params: { payment_method_name: 'Card' }, shown: ['Payment: Card'] }],
+      sources: [{ key: 'sales', label: 'Sales', params: { payment_method_name: 'Card' }, shown: ['Payment: Card'], dates: [] }],
       period: 'custom',
       period_from: '2026-12-01',
       period_to: '2026-12-05',
@@ -137,7 +138,7 @@ describe('NotebookPage', () => {
     const m = await setup({
       ...report(),
       blocks: [],
-      sources: [{ key: 'sale_lines', label: 'Sale lines', params: {}, shown: [] }],
+      sources: [{ key: 'sale_lines', label: 'Sale lines', params: {}, shown: [], dates: [] }],
     });
     expect(m.wrapper.text()).toContain('Sale lines');
     expect(m.find('notebook-suggestion-0').text()).toBe('Which products sell the most and which the least?');

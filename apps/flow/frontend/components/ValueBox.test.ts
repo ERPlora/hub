@@ -32,6 +32,37 @@ describe('ValueBox', () => {
     expect(s.emitted()).toEqual([10000]);
   });
 
+  describe('what an action asks for as a number, with the Hub in Spanish (hub#4309)', () => {
+    async function figure(modelValue: unknown, asked = true) {
+      const m = await mountFlow(ValueBox, { locale: 'es', props: { modelValue, figure: asked, label: 'Cantidad', testid: 'vb', steps: TASK_STEPS, catalog: TASK_CATALOG, pick: async () => null } });
+      const box = () => m.find('vb-text-0').element as HTMLTextAreaElement;
+      const type = async (text: string) => {
+        box().value = text;
+        await m.find('vb-text-0').trigger('input');
+        const value = m.wrapper.emitted('update:modelValue')?.at(-1)?.[0];
+        await m.wrapper.setProps({ modelValue: value as never });
+        return value;
+      };
+      return { box, type };
+    }
+
+    it('is read with its comma, and what is being typed is not rewritten', async () => {
+      const s = await figure('');
+      for (const [text, value] of [['2,', '2,'], ['2,0', 2], ['2,05', 2.05], ['2.5', 2.5]] as const) {
+        expect(await s.type(text)).toBe(value);
+        expect(s.box().value).toBe(text);
+      }
+    });
+
+    it.each([2.5, '2.5', '2,5'])('one saved as %j opens with its comma', async (saved) => {
+      expect((await figure(saved)).box().value).toBe('2,5');
+    });
+
+    it('a text is left as it is where no number is asked for', async () => {
+      expect((await figure('2.5', false)).box().value).toBe('2.5');
+    });
+  });
+
   // As wide as its words, over the lines they need: a line as wide as the one after the pill cut «…de parte d» with room
   // to spare. Its width is measured in a browser (screens-text-fits.spec.ts).
   it('each piece of text is a box of as many lines as its words need', async () => {

@@ -155,6 +155,7 @@
       "slotNoStaff": "Reservar a las {time}",
       "dayBookNoStaff": "Reservar el {day}",
       "moved": "Cita movida.",
+      "booked": "Cita {number} reservada: {day}, {time}.",
       "resized": "Duración cambiada.",
       "resize": "Arrastra para cambiar la duración",
       "moveError": "No se ha podido mover la cita.",

@@ -21,7 +21,7 @@ from apps.chat.queries.messages import message_out, preview
 from apps.chat.schemas.conversations import SendIn
 from apps.chat.schemas.messages import MessageOut
 from base.queries.files import refuse_past_the_plans_space
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 from .reply_emails import queue
 from .sending import keep_file
@@ -64,7 +64,7 @@ def send(ctx: OperationContext, data: SendIn) -> dict:
             message = Message.objects.create(
                 conversation=conversation,
                 author=Message.Author.TEAM,
-                author_name=actor_name(ctx.actor)[:SIGNATURE_LENGTH],
+                author_name=acting_name(ctx)[:SIGNATURE_LENGTH],
                 text=data.text,
                 client_key=data.client_key,
             )

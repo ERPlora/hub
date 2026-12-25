@@ -36,7 +36,8 @@ REPO = Path(__file__).resolve().parent.parent
 #: as its own: this one, or the one that lends them to the hook's worktree when these tests run there.
 LENDER = Path(os.environ.get("CHECKS_DEPENDENCIES_FROM") or REPO)
 COMMAND = "scripts/checks.sh"
-HELPERS = ("scripts/checks.py", "scripts/affected_tests.py", "scripts/no_database.py")
+HELPERS = ("scripts/checks.py", "scripts/affected_tests.py", "scripts/branch_base.py",
+           "scripts/no_database.py")
 KNOTTY = "".join(
     ["def knotty(a, b, c, d, e):\n"]
     + [f"{'    ' * (depth + 1)}if {name}:\n" for depth, name in enumerate("abcdea")]
@@ -799,7 +800,7 @@ def test_the_vitest_tests_that_walk_the_repository_run_with_every_change_the_fro
 def test_by_default_the_change_is_what_differs_from_where_head_left_origin_main(tmp_path, monkeypatch):
     helper = load_helper()
     monkeypatch.chdir(tmp_path)
-    for variable in [key for key in os.environ if key.startswith("GIT_")]:
+    for variable in [key for key in os.environ if key.startswith("GIT_") or key == "COMPARE_WITH"]:
         monkeypatch.delenv(variable)
     subprocess.run(["git", "init", "-q"], check=True)
     commit(tmp_path, {"kept.txt": "kept\n", "gone.txt": "gone\n"})
@@ -812,6 +813,12 @@ def test_by_default_the_change_is_what_differs_from_where_head_left_origin_main(
 
     assert helper.comparison_point(None) == left
     assert helper.touched(left) == ["added.txt", "kept.txt", "untracked.txt"]
+
+    subprocess.run(["git", "update-ref", "refs/remotes/origin/develop", "HEAD"], check=True)
+    commit(tmp_path, {"later.txt": "later\n"})
+    assert helper.comparison_point(None) == helper.git("rev-parse", "HEAD^").strip(), "where it left origin/develop"
+    subprocess.run(["git", "reset", "-q", "--soft", "HEAD^"], check=True)
+    subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/develop"], check=True)
 
     subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
     assert helper.comparison_point(None) == left, "on origin/main itself, HEAD's parent"

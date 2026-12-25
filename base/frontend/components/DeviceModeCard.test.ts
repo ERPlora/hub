@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { EMPLOYEE, errorFrame, flush, installedApp, ionProp, leaveInstalledApp, mountBase, subId } from '../__tests__/mount-base';
+import { EMPLOYEE, errorFrame, flush, installedApp, ionProp, ionValue, leaveInstalledApp, mountBase, subId } from '../__tests__/mount-base';
 import type { DeviceCurrent } from '../operations/devices';
 import DeviceModeCard from './DeviceModeCard.vue';
 
@@ -11,8 +11,7 @@ async function card(data: DeviceCurrent | null = SHARED, options: Parameters<typ
   const call = await mounted.live();
   if (data) await mounted.result(call, 'base.device.current', data);
   const choose = async (mode: string) => {
-    mounted.wrapper.get('[data-testid="device-mode"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: mode } }));
-    await flush();
+    await ionValue(mounted.wrapper.get('[data-testid="device-mode"]').element, mode);
   };
   const sent = () => mounted.net.api.filter((c) => c.url.startsWith('/api/device/mode')).map((c) => JSON.parse(String(c.init.body)));
   return { ...mounted, call, choose, sent };
@@ -47,6 +46,23 @@ describe('DeviceModeCard', () => {
     await choose('personal');
     expect(ionProp(wrapper, 'device-mode', 'value')).toBe('shared');
     expect(wrapper.get('[data-testid="device-mode-error"]').text()).toContain('Could not change this device.');
+  });
+
+  it('without connection the mark goes back to the saved choice, which can be asked for again', async () => {
+    let online = false;
+    const answer = () => {
+      if (!online) throw new TypeError('Failed to fetch');
+      return Response.json({ ...SHARED, mode: 'personal' });
+    };
+    const { wrapper, choose, sent } = await card(SHARED, {}, answer);
+    await choose('personal');
+    expect(ionProp(wrapper, 'device-mode', 'value')).toBe('shared');
+    expect(wrapper.find('[data-testid="device-mode-error"]').exists()).toBe(true);
+    online = true;
+    await choose('personal');
+    expect(sent().at(-1)).toEqual({ mode: 'personal' });
+    expect(ionProp(wrapper, 'device-mode', 'value')).toBe('personal');
+    expect(wrapper.find('[data-testid="device-mode-error"]').exists()).toBe(false);
   });
 
   it('whoever does not run the hub sees it, disabled, and why', async () => {

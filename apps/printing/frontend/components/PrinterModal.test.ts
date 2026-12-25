@@ -114,6 +114,17 @@ describe('PrinterModal', () => {
     expect(s.sent()[0].body).toMatchObject({ kind: 'system', address: '', port: null, usage: 'receipt' });
   });
 
+  it('a network printer’s address says how to print its configuration sheet, letting go of FEED as it starts', async () => {
+    const en = await setup();
+    expect(prop(en.field('address'), 'helperText')).toBe(
+      'Type the IP on its configuration sheet: to print it, switch the printer on holding the feed button (FEED) down and let go as soon as it starts printing.',
+    );
+    const es = await setup(null, null, 'es');
+    expect(prop(es.field('address'), 'helperText')).toBe(
+      'Escribe la IP de su hoja de configuración: para imprimirla, enciende la impresora con el botón de avance (FEED) pulsado y suéltalo en cuanto empiece a imprimir.',
+    );
+  });
+
   it('edits a printer from its values and saves it by its id', async () => {
     const s = await setup(TILL);
     expect(s.inDoc('printing-printer')?.getAttribute('aria-label')).toBe('Edit printer');
