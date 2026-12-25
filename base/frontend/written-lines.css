@@ -1,0 +1,4 @@
+/* A text somebody wrote in a box of several lines, read in those same lines. */
+.written-lines {
+  white-space: pre-line;
+}

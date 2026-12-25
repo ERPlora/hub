@@ -224,7 +224,7 @@ async function noted(): Promise<void> {
             >{{ line.combo.components.map(dishLabel).join(', ') }}</span>
             <span
               v-if="line.notes"
-              class="pos-bill__note"
+              class="pos-bill__note written-lines"
             >{{ line.notes }}</span>
           </li>
         </ul>

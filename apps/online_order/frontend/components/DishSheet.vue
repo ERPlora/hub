@@ -156,7 +156,10 @@ function add(): void {
         tabindex="-1"
         data-testid="oo-dish-about"
       >
-        <p v-if="dish.description">
+        <p
+          v-if="dish.description"
+          class="written-lines"
+        >
           {{ dish.description }}
         </p>
         <AllergenRow :codes="dish.allergens" />

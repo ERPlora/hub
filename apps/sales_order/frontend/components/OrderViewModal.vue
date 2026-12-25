@@ -86,7 +86,9 @@ const figures = computed(() => {
           :key="label"
         >
           <dt>{{ label }}</dt>
-          <dd>{{ value }}</dd>
+          <dd class="written-lines">
+            {{ value }}
+          </dd>
         </div>
       </dl>
       <table class="order-view__lines">
