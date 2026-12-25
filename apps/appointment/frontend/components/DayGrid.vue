@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // «By professional · Day» (APPOINTMENT-F01, F04, F25), as the day view of the salon agendas: a column per bookable
 // professional, then whoever keeps appointments that day without taking bookings (warned above), then «Unassigned»;
-// the calendar's hours down the side, with what is blocked or closed (Schedules) painted. It opens at the business's
-// time now today, at its opening hour another day. Tapping a free slot books there (a button per slot; a closed hour
-// has none); tapping an appointment opens it; dragging one moves it to another time or column with pointer events (a
+// the calendar's hours down the side, and those of any appointment outside them, with what is blocked or closed
+// (Schedules) painted. It opens at the business's time now today, at its opening hour another day. Tapping a free slot
+// books there (a button per slot of the calendar; a closed hour has none); tapping an appointment opens it; dragging one moves it to another time or column with pointer events (a
 // finger holds it 400 ms first, as Vagaro asks, so a scroll moves nothing), and its bottom grip stretches it. A drag
-// snaps to the slot interval, lands in the column under the pointer, never in the past or outside the window; a stretch
-// never goes below one slot nor past the window's end; only what may still move drags; the server decides. Its size
+// snaps to the slot interval, lands in the column under the pointer, never in the past or outside the grid; a stretch
+// never goes below one slot nor past the grid's end; only what may still move drags; the server decides. Its size
 // (APPOINTMENT-F29) is the page's: the pixels a minute takes down.
 import { InlineFeedback } from '@erplora/ui/components';
 import type { OutputOf } from '@erplora/ui/sdk';
@@ -16,6 +16,7 @@ import { useGridStart } from '../composables/useGridStart';
 import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
+import { drawnHours } from '../lib/grid-hours';
 import { allows, customerLabel } from '../lib/states';
 import { type Across, sideBySide, type Stretch } from '../lib/tracks';
 import type { LaneOut } from '../operations/agenda';
@@ -64,10 +65,11 @@ const LINE_PX = 16;
 const PADDING_PX = 6;
 const UNASSIGNED = 'unassigned';
 
-const windowStart = computed(() => props.startHour * 60);
-const windowEnd = computed(() => props.endHour * 60);
+const drawn = computed(() => drawnHours(props.day, { start: props.startHour, end: props.endHour }, props.appointments));
+const windowStart = computed(() => drawn.value.start * 60);
+const windowEnd = computed(() => drawn.value.end * 60);
 const height = computed(() => (windowEnd.value - windowStart.value) * props.pxPerMinute);
-const hours = computed(() => Array.from({ length: props.endHour - props.startHour }, (_, i) => props.startHour + i));
+const drawnMarks = computed(() => Array.from({ length: drawn.value.end - drawn.value.start }, (_, i) => drawn.value.start + i));
 
 interface Lane {
   key: string;
@@ -160,7 +162,7 @@ useGridStart(scroller, startsAt, () => props.pxPerMinute);
 const step = computed(() => Math.max(5, props.slotInterval));
 const slots = computed(() => {
   const out: number[] = [];
-  for (let minute = windowStart.value; minute < windowEnd.value; minute += step.value) if (!isClosed(minute)) out.push(minute);
+  for (let minute = props.startHour * 60; minute < props.endHour * 60; minute += step.value) if (!isClosed(minute)) out.push(minute);
   return out;
 });
 
@@ -317,7 +319,7 @@ const label = (row: AppointmentRow): string =>
         </div>
         <div class="day-grid__axis">
           <span
-            v-for="hour in hours"
+            v-for="hour in drawnMarks"
             :key="hour"
             class="day-grid__hour"
             data-testid="appointment-grid-hour"

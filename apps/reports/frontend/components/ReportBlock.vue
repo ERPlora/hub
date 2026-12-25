@@ -3,7 +3,7 @@ import { InlineFeedback, type Money } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useNarrowPage, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
-import { computed, shallowRef } from 'vue';
+import { computed, nextTick, shallowRef, useTemplateRef } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { BlockOut, ChartView, Output } from '../operations';
@@ -67,9 +67,14 @@ async function exportCsv(): Promise<void> {
   }
 }
 
-function beginChange(): void {
+const changeField = useTemplateRef<{ $el: HTMLIonInputElement }>('changeField');
+
+// The field comes out at the foot of the block, which may be below the screen: the focus brings it into view.
+async function beginChange(): Promise<void> {
   editing.value = true;
   changeText.value = '';
+  await nextTick();
+  await changeField.value?.$el.setFocus();
 }
 
 function change(): void {
@@ -253,6 +258,7 @@ function change(): void {
       @submit.prevent="change"
     >
       <ion-input
+        ref="changeField"
         v-model="changeText"
         mode="md"
         fill="outline"
