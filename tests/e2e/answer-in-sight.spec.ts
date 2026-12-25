@@ -52,6 +52,8 @@ for (const size of SIZES) {
     const name = shown(page).locator('[data-testid=invoice-issuer-legal-name]');
     await expect(name).toBeVisible();
     await name.locator('input').fill('');
+    // The stack's issuer may have no name yet: «Save» needs a change to turn on.
+    await shown(page).locator('[data-testid=invoice-issuer-city] input').fill('E2E Sight');
     const save = shown(page).locator('[data-testid=invoice-issuer-save]');
     await save.scrollIntoViewIfNeeded();
     await save.click();

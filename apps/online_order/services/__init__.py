@@ -28,6 +28,7 @@ from apps.online_order.delivery_order import delivery_terms
 from apps.online_order.measures import PORTION, Measure, amount, measure_of, units
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
 from apps.online_order.pickup import ahead_check, customer_card, pickup_moment
+from apps.online_order.refused_line import on_line
 from apps.online_order.sale_check import into_sale_check
 from apps.online_order.queries import COMBO_PAGE, ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
 from apps.online_order.queries.ordering_ahead import current_settings, refuse_while_delivery_off, refuse_while_pickup_off
@@ -212,11 +213,12 @@ def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> 
         set_menus = {row.id: row for row in every_row(caller, "combo.combo.for_sale", page_size=COMBO_PAGE)}
     priced, total = [], 0
     for index, line in enumerate(lines):
-        own, measure = (
-            _dish(caller, index, line, dishes, known)
-            if line.product_id
-            else _set_menu(caller, index, line, set_menus, channel)
-        )
+        with on_line(index):
+            own, measure = (
+                _dish(caller, index, line, dishes, known)
+                if line.product_id
+                else _set_menu(caller, index, line, set_menus, channel)
+            )
         total += amount(index, line.quantity, own.unit_price, measure)
         own.position, own.quantity, own.notes = index, line.quantity, _printable_note(line.notes)
         priced.append(own)

@@ -14,7 +14,7 @@ import ExpenseForm from '../components/ExpenseForm.vue';
 import ExpenseNotices from '../components/ExpenseNotices.vue';
 import ExpenseReviewComplete from '../components/ExpenseReviewComplete.vue';
 import ExpenseReadonly from '../components/ExpenseReadonly.vue';
-import { draftOf, inputOf, refusesAmount, unplacedErrors, type ExpenseDraft } from '../lib/expenseDraft';
+import { draftOf, inputOf, refusesAmount, unplacedErrors, withChangesSince, type ExpenseDraft } from '../lib/expenseDraft';
 import { inputVat } from '../lib/inputVat';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
@@ -69,7 +69,15 @@ function take(expense: ExpenseDetail): void {
   synced.value = JSON.stringify(draft.value);
 }
 
-/** What the form holds has nothing left to save: it was just saved, or its expense discarded. */
+/** The Hub saved `sent`: the form shows what it kept, and what was typed meanwhile stays, still to save. */
+function takeSaved(corrected: ExpenseDetail, sent: ExpenseDraft): void {
+  const now = draft.value;
+  locallySaved.value = corrected;
+  take(corrected);
+  if (now && draft.value) draft.value = withChangesSince(sent, now, draft.value);
+}
+
+/** What the form holds has nothing left to save: its expense was confirmed or discarded. */
 function settle(): void {
   synced.value = JSON.stringify(draft.value);
 }
@@ -123,11 +131,10 @@ function heldBack(form: ExpenseDraft): boolean {
 
 async function saveCurrent(): Promise<void> {
   if (!draft.value || readonly.value || pending.value || heldBack(draft.value)) return;
+  const sent = draft.value;
   try {
-    const corrected = await update.run(inputOf(draft.value, money.value));
-    locallySaved.value = corrected;
-    take(corrected);
-    editing.value = false;
+    takeSaved(await update.run(inputOf(sent, money.value)), sent);
+    editing.value = editing.value && dirty.value;
     toastSuccess(t('expense.review.saved'));
   } catch (error) {
     showFailure(error);
@@ -141,6 +148,7 @@ function openQueueExpense(id: string, replace = false): void {
 }
 
 function finishConfirmation(confirmed: ExpenseDetail): void {
+  settle();
   summary.value = {
     count: summary.value.count + 1,
     total: summary.value.total + confirmed.total,
@@ -155,9 +163,10 @@ function finishConfirmation(confirmed: ExpenseDetail): void {
 
 async function confirmCurrent(): Promise<void> {
   if (!draft.value || readonly.value || pending.value || heldBack(draft.value)) return;
+  const sent = draft.value;
   try {
-    await update.run(inputOf(draft.value, money.value));
-    settle();
+    await update.run(inputOf(sent, money.value));
+    synced.value = JSON.stringify(sent);
     finishConfirmation(await confirmCommand.run({ id: props.id }));
   } catch (error) {
     if ((error as { code?: string })?.code !== 'expense.possible_duplicate') return showFailure(error);

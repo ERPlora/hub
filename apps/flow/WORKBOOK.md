@@ -613,7 +613,8 @@ Pasos:
    hará nada hasta que se los concedas en la pestaña Permisos; si no se ha abierto **Probar**, «Todavía no
    la has probado…». No impide encenderla.
 2. Pulsa **Guardar** («Guardando…» y después «Guardada.»): se guarda el documento y, si el interruptor
-   cambió, después se enciende o se pausa.
+   cambió, después se enciende o se pausa. Lo que se cambia mientras se guarda se queda en el editor, sin guardar
+   hasta el siguiente **Guardar**, también en una automatización recién creada.
 Entra: lo que hay en el editor y sus cambios sin guardar.
 Sale: la automatización guardada (`flow.flow.updated`; `flow.flow.enabled` o `flow.flow.paused` si
 cambió el interruptor). Cambiar el disparador o los pasos sube su versión: lo que ya estaba en marcha

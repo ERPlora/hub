@@ -3,16 +3,17 @@
 // timezone», named as erplora.com names it, and the note (it is the Hub's); below, «Week starts»
 // (Monday or Sunday; another stored day is offered too) and «Save» (`schedule.settings.update`) for
 // whoever may change the settings. «Week starts» only shows once the settings were read: a value never
-// read would be the default dressed as the business's choice. A refused save is said above the form.
-import { formatTimeZone, InlineFeedback, useRefusal } from '@erplora/ui/components';
+// read would be the default dressed as the business's choice.
+import { formatTimeZone, InlineFeedback, SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
+import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale } from '../composables/useT';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import type { SettingsOut } from '../operations';
 
 const tabs = useAppTabs('schedule');
 
@@ -22,23 +23,14 @@ const canManage = computed(() => session.can('schedule.manage_settings'));
 const { data: settings, status, error, refresh } = useLive('schedule.settings.get', {});
 const locale = useLocale();
 const zoneName = computed(() => (settings.value ? formatTimeZone(settings.value.timezone, locale.value) : ''));
-const saving = useCommand('schedule.settings.update');
 
 const blocked = computed(() => blockingError(error.value));
 const loadFailed = computed(() => status.value === 'error' && !blocked.value && !settings.value);
 
-/** «Week starts» as chosen on screen (ISO: 1 = Monday … 7 = Sunday). */
-const weekStartsOn = ref<number | null>(null);
-const saved = ref(false);
-useUnsavedScreen(() => !!settings.value && weekStartsOn.value !== null && weekStartsOn.value !== settings.value.week_starts_on);
-
-watch(
-  settings,
-  (now) => {
-    if (now) weekStartsOn.value = now.week_starts_on;
-  },
-  { immediate: true },
-);
+const form = useSettingsForm(settings, useCommand('schedule.settings.update'), {
+  toForm: (now: SettingsOut) => ({ week_starts_on: now.week_starts_on }),
+});
+const { form: chosen, fieldErrors } = form;
 
 /** Monday and Sunday, as the old screen; another stored day (from the API) stays offered. */
 const options = computed(() => {
@@ -48,31 +40,8 @@ const options = computed(() => {
   return days;
 });
 
-function choose(value: unknown): void {
-  weekStartsOn.value = Number(value);
-  saved.value = false;
-  changed();
-}
-
-async function save(): Promise<void> {
-  if (weekStartsOn.value === null || saving.pending.value) return;
-  saved.value = false;
-  try {
-    await saving.run({ week_starts_on: weekStartsOn.value });
-    saved.value = true;
-  } catch {
-    // The page paints the error; what was chosen stays.
-  }
-}
-
 /** The day's name: ISO 1 = Monday … 7 = Sunday, the catalogue counts Monday = 0. */
 const dayKey = (iso: number): string => `schedule.days.${iso - 1}`;
-const { showsError, changed } = useRefusal(saving.error);
-const saveError = computed(() => {
-  const failure = saving.error.value;
-  if (!failure || !showsError.value) return '';
-  return Object.values(failure.fields ?? {})[0] ?? failure.message;
-});
 </script>
 
 <template>
@@ -125,28 +94,24 @@ const saveError = computed(() => {
             {{ $t('schedule.settings.timezoneNote') }}
           </p>
         </section>
-        <InlineFeedback
-          v-if="saveError"
-          tone="danger"
-          answers
-          data-testid="schedule-settings-save-error"
-        >
-          {{ saveError }}
-        </InlineFeedback>
         <form
+          v-if="chosen"
           class="schedule-settings__form"
-          @submit.prevent="save"
+          novalidate
+          @submit.prevent="form.save()"
         >
           <ion-select
             data-testid="schedule-settings-week-start"
-            :value="weekStartsOn"
+            :value="chosen.week_starts_on"
             :label="$t('schedule.settings.weekStarts')"
             label-placement="floating"
             fill="outline"
             mode="md"
             interface="popover"
             :disabled="!canManage"
-            @ion-change="choose($event.detail.value)"
+            :error-text="fieldErrors.week_starts_on"
+            :class="{ 'ion-invalid ion-touched': fieldErrors.week_starts_on }"
+            @ion-change="form.set('week_starts_on', Number($event.detail.value))"
           >
             <ion-select-option
               v-for="day in options"
@@ -156,19 +121,13 @@ const saveError = computed(() => {
               {{ $t(dayKey(day)) }}
             </ion-select-option>
           </ion-select>
-          <ion-button
-            v-if="canManage"
-            data-testid="schedule-settings-submit"
-            :disabled="saving.pending.value"
-            @click="save"
-          >
-            {{ $t('schedule.save') }}
-          </ion-button>
-          <span
-            v-if="saved"
-            class="schedule-settings__saved"
-            data-testid="schedule-settings-saved"
-          >{{ $t('schedule.settings.saved') }}</span>
+          <SettingsFormFooter
+            :settings="form"
+            testid="schedule-settings"
+            :save-label="$t('schedule.save')"
+            :saved-label="$t('schedule.settings.saved')"
+            :readonly="!canManage"
+          />
         </form>
       </template>
     </template>
@@ -196,17 +155,8 @@ const saveError = computed(() => {
   font-size: 0.85rem;
 }
 .schedule-settings__form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
   gap: 0.75rem;
   max-width: 32rem;
-}
-.schedule-settings__form ion-select {
-  flex: 1 1 12rem;
-}
-.schedule-settings__saved {
-  color: var(--ion-color-success-shade, #2b8a3e);
-  font-size: 0.85rem;
 }
 </style>

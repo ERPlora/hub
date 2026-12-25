@@ -112,6 +112,7 @@ test('INVOICE-F21: without the issuer the action center says so once; its button
     // Saved with the required fields empty, each says it is required, and the message goes as it is written (hub#2523).
     const required = ['legal-name', 'tax-id', 'address'].map((hook) => form.locator(`[data-testid=invoice-issuer-${hook}]`));
     for (const field of required) await field.locator('input').fill('');
+    await form.locator('[data-testid=invoice-issuer-city] input').fill('Sevilla');
     await form.locator('[data-testid=invoice-issuer-save]').click();
     for (const field of required) await expect(field.locator('.error-text')).toHaveText('This field is required.');
     await flowShots(page, 'INVOICE-F21-required', async (p) => {
@@ -125,7 +126,7 @@ test('INVOICE-F21: without the issuer the action center says so once; its button
     await form.locator('[data-testid=invoice-issuer-save]').click();
     await expect(taxId.locator('.error-text')).toHaveText('That tax ID is not valid.');
     await expect(taxId).toHaveClass(/ion-invalid/);
-    await expect(form.locator('[data-testid=invoice-issuer-error]')).toHaveCount(0);
+    await expect(form.locator('[data-testid=invoice-issuer-save-error]')).toHaveCount(0);
     await flowShots(page, 'INVOICE-F21-refused', async (p) => {
       await expect(shown(p).locator('[data-testid=invoice-issuer-tax-id]')).toHaveClass(/ion-invalid/);
     });
@@ -133,7 +134,7 @@ test('INVOICE-F21: without the issuer the action center says so once; its button
     await expect(taxId).not.toHaveClass(/ion-invalid/);
     await expect(taxId.locator('.error-text')).toBeHidden();
     await form.locator('[data-testid=invoice-issuer-save]').click();
-    await expect(toastSaying(page, 'Issuer saved.')).toBeVisible();
+    await expect(form.locator('[data-testid=invoice-issuer-saved]')).toHaveText('Issuer saved.');
     await expect(form.locator('[data-testid=invoice-issuer-missing]')).toHaveCount(0);
     const saved = await issuerNow(context);
     expect([saved.configured, saved.legal_name, saved.tax_id, saved.address, saved.country]).toEqual([true, ISSUER['legal-name'], ISSUER['tax-id'], ISSUER.address, 'ES']);

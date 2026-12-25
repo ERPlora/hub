@@ -63,6 +63,7 @@
       "photo": "Foto de {name}",
       "loadingOptions": "Cargando sus suplementos…",
       "optionsError": "No se han podido cargar sus suplementos.",
+      "dishGone": "Este plato ya no está en la carta.",
       "rule": {
         "optional": "Opcional",
         "optionalUpTo": "Opcional · hasta {max}",
@@ -91,10 +92,12 @@
       "emptyMessage": "Añade platos de la carta.",
       "offline": "Sin conexión. Compruébala y vuelve a enviar el pedido.",
       "failed": "No se ha podido enviar el pedido.",
+      "optionGone": "«{name}» ya no se ofrece con este plato: quítalo de tu pedido y vuelve a añadirlo.",
       "choose": "Elige tus opciones en «{name}» para añadirlo."
     },
     "sent": {
       "title": "Tus pedidos",
+      "done": "Pedido enviado",
       "pending": "Pendiente",
       "pendingMessage": "El local lo confirmará enseguida.",
       "accepted": "Aceptado",

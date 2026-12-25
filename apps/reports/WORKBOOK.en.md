@@ -339,7 +339,7 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:cd7947e9392d -->
+<!-- from WORKBOOK.md sha256:8e45aba5fc15 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
@@ -356,8 +356,9 @@ Steps:
 In: the list, its filters and its dates.
 Out: the new notebook, unsaved (`reports.report.created`). Every block that reads that data, or the lines of those
 sales, is calculated only with the rows the list showed, also when it is calculated again, when the report is
-duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. It spends no
-messages until something is asked.
+duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. The lines are read
+with the Sales list's search as the list makes it (by number or customer), and a block of the lines can also search
+for what was sold within them. It spends no messages until something is asked.
 If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out. If
 the report cannot be opened: "The report could not be opened: <reason>" and the list stays as it was. If a period the
 list does not take is chosen afterwards (the appointments of the Agenda are read at most 62 days at a time, never in
