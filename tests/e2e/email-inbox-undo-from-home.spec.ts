@@ -5,7 +5,7 @@
 // what was written, kept as a draft. In the three sizes, in Spanish.
 import { expect, test } from '@playwright/test';
 
-import { eachSpecOwnsTheInbox, ownerAt } from './email-inbox-helpers';
+import { eachSpecOwnsTheInbox, INBOX_SIZES as SIZES, ownerAt } from './email-inbox-helpers';
 import { testid } from './page-on-view';
 import { capturedAtSizes } from './service-helpers';
 import { fromSideMenu } from './topbar';
@@ -13,11 +13,6 @@ import { fromSideMenu } from './topbar';
 const RUN = Date.now();
 const TO = 'comercial@distribuciones.example';
 const TEXT = 'Os paso el pedido de la semana.';
-const SIZES = [
-  { label: '1440x900', width: 1440, height: 900 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '375x667', width: 375, height: 667 },
-] as const;
 
 eachSpecOwnsTheInbox({ connect: 'citas@salon.example' });
 
