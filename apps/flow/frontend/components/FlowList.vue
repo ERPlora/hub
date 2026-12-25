@@ -23,10 +23,11 @@ import { toastError, toastInfo, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { describeTrigger, runStatusPill, statePill } from '../lib/phrasing';
+import { describeTrigger, formatDate, runStatusPill, statePill } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { TriggerKind } from '../operations/fields';
 import type { FlowListIn, FlowOut, FlowState } from '../operations/flows';
@@ -91,11 +92,13 @@ const duplicating = useCommand('flow.flow.duplicate');
 const copying = ref('');
 const deleting = useCommand('flow.flow.delete');
 
-async function attempt(work: () => Promise<void>): Promise<void> {
+async function attempt(work: () => Promise<void>): Promise<boolean> {
   try {
     await work();
+    return true;
   } catch (failure) {
     toastError(wording(failure as ApiError, phrasing.value.t('flow.errors.action')));
+    return false;
   }
 }
 
@@ -104,8 +107,10 @@ async function setEnabled(flow: Pick<FlowOut, 'id'>, enabled: boolean): Promise<
   if (saved.enabled && saved.missing_grants.length) toastInfo(phrasing.value.t('flow.list.enabledMissing'));
 }
 
-function toggle(flow: FlowOut, enabled: boolean): void {
-  if (enabled !== flow.enabled) void attempt(() => setEnabled(flow, enabled));
+const { backIfRefused, repaint } = useBackIfRefused();
+
+async function toggle(flow: FlowOut, enabled: boolean): Promise<void> {
+  if (enabled !== flow.enabled) await backIfRefused(attempt(() => setEnabled(flow, enabled)));
 }
 
 async function bulk(enabled: boolean): Promise<void> {
@@ -149,7 +154,7 @@ function clearFilters(): void {
 }
 
 function when(iso: string): string {
-  return new Intl.DateTimeFormat(phrasing.value.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return formatDate(iso, phrasing.value.locale, phrasing.value.timeZone);
 }
 
 const STATES: readonly FlowState[] = ['active', 'paused', 'unfinished'];
@@ -297,6 +302,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
         >
           <StatusPill v-bind="statePill(row, phrasing)" />
           <IonToggle
+            :key="repaint"
             :checked="row.enabled"
             :aria-label="$t('flow.list.enable', { name: row.name })"
             :data-testid="`flow-list-toggle-${row.id}`"

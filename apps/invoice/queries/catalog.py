@@ -3,7 +3,8 @@
 Invoicing requires neither Inventory nor Services: it asks them by name, with the writer's own permissions, and an
 app that is off, absent or not theirs to read is a catalog they do not get. A price the till charges with its tax
 included (Sales' setting; without Sales, as at any till) has it taken out with Taxes' own split, at today's rule of its
-category, so the item ends where a typed line would start: without tax, in whole cents.
+category, so the item ends where a typed line would start: without tax, in whole cents. One whose category has no rule
+is found too, without figures (nothing says how much tax its price carries) and with the reason.
 """
 
 from decimal import Decimal
@@ -11,11 +12,13 @@ from functools import cache
 from heapq import merge
 from itertools import islice
 
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.operations import operation
 
 from apps.invoice.schemas.catalog import CatalogItemListIn, CatalogItemsOut
 from apps.tax.queries.calculation import split_amount
+from apps.tax.queries.categories import tax_category_name
 from apps.tax.queries.resolution import resolve_tax
 from base.business import quantity_text
 from base.operations import answer_if_on, prices_carry_tax
@@ -28,6 +31,10 @@ CATALOGS = (
     ("service", "service.service.list", {"status": "active"}),
 )
 ONE_UNIT = (Decimal(1), "ud")
+NO_RULE_YET = _(
+    "“%(name)s” cannot be added yet: no tax rule applies to its tax category “%(category)s” here. "
+    "Create its rule in Taxes › Rules."
+)
 
 
 @operation(
@@ -50,18 +57,20 @@ ONE_UNIT = (Decimal(1), "ud")
         },
         "description": "Search the products (Inventory) and services (Services) a quote or a manual invoice can take "
         "as an item line: each with its description, its unit_price without tax in cents and the rate and key of its "
-        "tax category, as they go into a line. sources says which of the two catalogs this person can take from.",
+        "tax category, as they go into a line; one no tax rule applies to comes without price or rate, and "
+        "no_tax_rule says what is missing. sources says which of the two catalogs this person can take from.",
     },
 )
 def list_catalog_items(ctx: OperationContext, params: CatalogItemListIn) -> dict:
     priced = _pricer(tax_included=prices_carry_tax(ctx))
+    named = cache(tax_category_name)
     sources, found = [], []
     for source, name, asked in CATALOGS:
         page = answer_if_on(ctx, name, {**asked, "search": params.search, "limit": params.limit})
         if page is None:
             continue
         sources.append(source)
-        found.append([item for row in page.rows if (item := _item(source, row, priced, ctx.language))])
+        found.append([_item(source, row, priced, named, ctx.language) for row in page.rows])
     # Each catalog keeps the order of its own list, so cutting never drops an item for one that list puts after it.
     rows = merge(*found, key=lambda item: item["description"].casefold())
     return {"sources": sources, "rows": list(islice(rows, params.limit))}
@@ -69,7 +78,7 @@ def list_catalog_items(ctx: OperationContext, params: CatalogItemListIn) -> dict
 
 def _pricer(*, tax_included: bool):
     """``priced(category, price)``: ``(unit price without tax, rate)`` at today's rule of the category, ``None`` when
-    no rule applies to it (it could not be invoiced either). One reading of each category's rule per search."""
+    no rule applies to it. One reading of each category's rule per search."""
     resolved = cache(lambda category: resolve_tax(category_key=category))
 
     def priced(category: str, price: int) -> tuple[int, Decimal] | None:
@@ -84,11 +93,9 @@ def _pricer(*, tax_included: bool):
     return priced
 
 
-def _item(source: str, row, priced, language: str) -> dict | None:
+def _item(source: str, row, priced, named, language: str) -> dict:
     figures = priced(row.tax_category_key, row.price)
-    if figures is None:
-        return None
-    unit_price, tax_rate = figures
+    unit_price, tax_rate = figures or (None, None)
     return {
         "source": source,
         "id": row.id,
@@ -97,6 +104,7 @@ def _item(source: str, row, priced, language: str) -> dict | None:
         "unit_price": unit_price,
         "tax_rate": tax_rate,
         "tax_category_key": row.tax_category_key,
+        "no_tax_rule": "" if figures else str(NO_RULE_YET) % {"name": row.name, "category": named(row.tax_category_key)},
     }
 
 

@@ -3,16 +3,18 @@
 // downloaded with no «Location»), and one whose value is missing comes empty where the screen says «Unassigned» (a tip
 // to nobody). So in every table that downloads, each column is a field of its rows (its `key`, or the one `exportKey`
 // names), and one that says something in the place of a missing value gives the file the same words: `exportOptions`
-// with the text of `value: ''`, or a field the server already writes in words.
+// with the text of `value: ''`, or a field the server already writes in words. A column the file writes in the words of
+// a closed list (a status) paints the field the file writes and works it out from no other: an overdue invoice painted
+// «Overdue» from two fields of its row (its status and whether it is overdue) was «Issued» in the file, which writes one.
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { flatten } from './__tests__/app-catalogues';
-import { type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
+import { keyedBy, keyedByFormat, keyTemplate, rowIn, type Scope, said, saidByFormat, scopeOf, standsInForNothing } from './__tests__/cell-words';
 import { frontendSources, HUB, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { rowFields } from './__tests__/row-types';
 import { type Column, columnsOf, downloads, filterOf, textOf } from './__tests__/table-columns';
-import { elements, INTERPOLATION, templateRoot, type TemplateNode } from './__tests__/template-ast';
+import { DIRECTIVE, elements, INTERPOLATION, templateRoot, type TemplateNode } from './__tests__/template-ast';
 import { NO_CLOCK } from '../../vitest.load';
 import { readTexts } from '../../vitest.offload';
 
@@ -60,6 +62,55 @@ function slotStandsIn(root: TemplateNode | undefined, name: string, scope: Scope
   });
 }
 
+/** How the catalogue keys of a closed list's words start (`invoice.status.`), when its options name them in place. */
+function wordsHead(column: Column): string | undefined {
+  const options = column.props.get('exportOptions') ?? filterOf(column).get('options');
+  let head: string | undefined;
+  const visit = (node: ts.Node): void => {
+    head ??= keyTemplate(node)?.head.text;
+    if (head === undefined) ts.forEachChild(node, visit);
+  };
+  if (options) visit(options);
+  return head;
+}
+
+/** Whether the file writes `column` in the words of a closed list of codes: its select filter's, or `exportOptions` that
+ *  name each code (`t(`expense.bank.${…}`)`), not only the words of an empty value. */
+function closedList(column: Column): boolean {
+  const filter = filterOf(column);
+  if (textOf(filter.get('type')) === 'select' && !filter.has('key')) return true;
+  return column.props.has('exportOptions') && wordsHead(column) !== undefined;
+}
+
+/** The words a person reads of an element: what it paints and the texts it is bound. */
+const WORDS = new Set(['label', 'title', 'aria-label', 'text']);
+
+function boundWords(node: TemplateNode): ts.Expression[] {
+  return (node.props ?? [])
+    .filter((prop) => prop.type === DIRECTIVE && prop.name === 'bind' && WORDS.has(prop.arg?.content ?? ''))
+    .flatMap((prop) => expressionOf({ content: { content: prop.exp?.content ?? '' } } as unknown as TemplateNode));
+}
+
+/** The fields of its row the slot `name` of a component's table picks the words of a closed list by (`head`). */
+function slotReads(root: TemplateNode | undefined, name: string, scope: Scope, head: string | undefined): string[] {
+  const slots = [...(root ? elements(root) : [])].filter(
+    (node) => node.tag === 'template' && (node.props ?? []).some((prop) => prop.name === 'slot' && prop.arg?.content === name),
+  );
+  const words = slots.flatMap((slot) => [...painted(slot), ...[...elements(slot)].flatMap(boundWords)]);
+  return [...new Set(words.flatMap((expression) => keyedBy(expression, rowIn('row', scope), head)))];
+}
+
+/** What the table of a closed list paints its words from, in its cell and in its text, beside the field `written` the
+ *  file writes. */
+function paintedFromOthers(column: Column, written: string, root: TemplateNode | undefined, scope: Scope): string[] {
+  if (!closedList(column)) return [];
+  const cell = textOf(column.props.get('cell'));
+  const format = column.props.get('format');
+  const head = wordsHead(column);
+  const reads = [...(cell ? slotReads(root, cell, scope, head) : []), ...(format ? keyedByFormat(format, scope, head) : [])];
+  return [...new Set(reads)].filter((field) => field !== written);
+}
+
 /** The columns of `text` (the component `path`) the file would leave out or write empty, as `<line> <key>: <why>`.
  *  `fields` are those of its rows. */
 function holes(text: string, path: string, fields: ReadonlySet<string>, words: Scope['text']): string[] {
@@ -70,6 +121,8 @@ function holes(text: string, path: string, fields: ReadonlySet<string>, words: S
     const at = `${column.line + offset} ${column.key}`;
     const written = (textOf(column.props.get('exportKey')) ?? column.key).split('.')[0];
     if (!fields.has(written)) return [`${at}: no field of its rows`];
+    const others = paintedFromOthers(column, written, root, scope);
+    if (others.length) return [`${at}: another value in the file, painted from ${others.join(', ')}`];
     if (sayTheFile(column)) return [];
     const cell = textOf(column.props.get('cell'));
     const format = column.props.get('format');
@@ -120,6 +173,48 @@ describe('guardrail: the file of a list says in each cell what its table shows',
       '12 group: empty in the file',
       '13 table: empty in the file',
       '14 last: empty in the file',
+    ]);
+  });
+
+  const statuses = [
+    '<script setup lang="ts">',
+    "import type { DataTableColumn } from '@erplora/ui/components';",
+    'interface Bill { id: string; number: string; status: string; overdue: boolean; shown_status: string; guest: string; every: string; day: string }',
+    "const shownOf = (bill: Bill): string => (bill.overdue ? 'overdue' : bill.status);",
+    "const guestOf = (bill: Bill): string => bill.guest || t('bill.nobody');",
+    'const columns = computed<DataTableColumn<Bill>[]>(() => [',
+    "  { key: 'status', label: 'Status', format: (_, row) => t(`bill.status.${shownOf(row)}`), filter: { type: 'select', options } },",
+    "  { key: 'status', label: 'Status', format: (_, row) => t(`bill.status.${row.overdue ? 'overdue' : row.status}`), filter: { type: 'select', options } },",
+    "  { key: 'status', exportKey: 'shown_status', label: 'Status', cell: 'status', filter: { type: 'select', options } },",
+    "  { key: 'status', exportKey: 'shown_status', label: 'Status', format: (_, row) => t(`bill.status.${row.shown_status}`), filter: { type: 'select', options } },",
+    "  { key: 'status', label: 'Status', format: (value) => t(`bill.status.${String(value)}`), filter: { type: 'select', options } },",
+    "  { key: 'guest', label: 'Guest', format: (_, row) => `${guestOf(row)} · ${t(`bill.every.${row.every}`)}`, exportOptions: [{ value: '', label: t('bill.nobody') }] },",
+    "  { key: 'number', label: 'Number', format: (_, row) => `${row.number} · ${shownOf(row)}` },",
+    "  { key: 'every', label: 'Every', format: (_, row) => `${t(`bill.every.${row.every}`)} · ${t(`bill.day.${row.day}`)}`, filter: { type: 'select', options: EVERY.map((value) => ({ value, label: t(`bill.every.${value}`) })) } },",
+    "  { key: 'status', exportKey: 'shown_status', label: 'Status', cell: 'pill', format: (_, row) => t(`bill.status.${shownOf(row)}`), filter: { type: 'select', options } },",
+    "  { key: 'status', exportKey: 'shown_status', label: 'Status', cell: 'pill', format: (_, row) => t(`bill.status.${row.shown_status}`), filter: { type: 'select', options } },",
+    ']);',
+    '</script>',
+    '<template>',
+    '  <DataTable :table="table" :columns="columns">',
+    '    <template #status="{ row }">',
+    '      <StatusPill :tone="toneOf(row)" :label="t(`bill.status.${shownOf(row)}`)" />',
+    '    </template>',
+    '    <template #pill="{ row }">',
+    '      <StatusPill :label="t(`bill.status.${row.shown_status}`)" />',
+    '    </template>',
+    '  </DataTable>',
+    '</template>',
+  ].join('\n');
+
+  it('finds the closed lists whose table paints a value worked out from other fields than the one the file writes', () => {
+    const path = `${HUB}/apps/invoice/frontend/pages/Bills.vue`;
+    const fields = rowFields(new Map([[path, statuses]])).get(path)!;
+    expect(holes(statuses, path, fields, (key) => words.get(key))).toEqual([
+      '7 status: another value in the file, painted from overdue',
+      '8 status: another value in the file, painted from overdue',
+      '9 status: another value in the file, painted from overdue, status',
+      '15 status: another value in the file, painted from overdue, status',
     ]);
   });
 

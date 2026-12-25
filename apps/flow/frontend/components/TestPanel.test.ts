@@ -85,6 +85,30 @@ describe('TestPanel', () => {
     expect(internalCodesIn(screenText(m.wrapper), catalogNames(catalog))).toEqual([]);
   });
 
+  it('says a figure with decimals it would send as the language writes it, and what goes to another system as it goes', async () => {
+    const would = { ...ANSWER.steps[2], outcome: 'would_run' as const, params: { quantity: '9.750', price: 2.5 }, empty: [], errors: {} };
+    const call = { ...would, id: 's4', kind: 'http' as const, outcome: 'would_call' as const, operation: '', params: { host: 'https://api.example.com', body: '2.5' } };
+    const m = await mountFlow(TestPanel, { props: { document: DOC, flowId: 'f1', catalog: CATALOG }, answers: { '/api/flow/flows/test': [200, { ...ANSWER, steps: [would, call] }] }, locale: 'es' });
+    await settle();
+    const said = m.find('flow-test-step-s3').text();
+    expect(said).toContain('9,75');
+    expect(said).toContain('2,5');
+    expect(m.find('flow-test-step-s4').text()).toContain('2.5');
+  });
+
+  // hub#4327 (FLOW-F13): the customer of the event a step would send was said by its internal id.
+  it('leaves out the reference of a record a step would send, and says the rest; a call says what it sends', async () => {
+    const id = '01a2a748-e608-71f1-99bb-e3872f12a695';
+    const would = { ...ANSWER.steps[2], outcome: 'would_run' as const, params: { title: 'Hi', customer_id: id }, empty: [], errors: {} };
+    const call = { ...would, id: 's4', kind: 'http' as const, outcome: 'would_call' as const, operation: '', params: { host: 'https://api.example.com', body: id } };
+    const m = await mountFlow(TestPanel, { props: { document: DOC, flowId: 'f1', catalog: CATALOG }, answers: { '/api/flow/flows/test': [200, { ...ANSWER, steps: [would, call] }] }, locale: 'es' });
+    await settle();
+    const step = m.find('flow-test-step-s3');
+    expect(step.findAll('.flow-test__value').map((row) => row.text())).toEqual(['TítuloHi']);
+    expect(internalCodesIn(screenText(step), catalogNames(CATALOG))).toEqual([]);
+    expect(m.find('flow-test-step-s4').text()).toContain(id);
+  });
+
   it('waits for the catalog before it says what it would send: a value of a closed list is never said as the action keeps it', async () => {
     const priority = { name: 'priority', type: 'choice', required: false, description: '', choices: ['low', 'medium', 'high', 'urgent'] };
     const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields: [priority] }] } as unknown as CatalogOut;

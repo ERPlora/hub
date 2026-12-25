@@ -420,6 +420,24 @@ def test_the_products_that_sell_most_and_least_are_calculated_from_the_lines_of_
     assert block.result.outputs[1].labels == ["Coffee", "Lunch", "Water"]
 
 
+def test_a_block_asked_in_spanish_for_the_sales_in_cash_or_by_card_reads_them_instead_of_finding_no_data(
+    function, ana, factory_data
+):
+    """One sale in cash and three by card today: the chat keeps the method as the sales list shows it in Spanish."""
+    products()
+    run("cash_register.session.open", {"opening_balance": 10000})
+    charge("in-cash-0001", ("LUN", "1"), method="cash")
+    for n in range(1, 4):
+        charge(f"by-card-000{n}", ("COF", "1"))
+    fn = function(done(), done())
+    spanish, report = person_ctx(ana, language="es"), notebook(period="today")
+    in_cash = ask(report, spanish, key="sales", params={"payment_method_name": "Efectivo"})
+    by_card = ask(report, spanish, key="sales", params={"payment_method_name": "Tarjeta"})
+    assert (in_cash.result.status, by_card.result.status) == ("done", "done")
+    assert [row["total"] for row in fn.table(0, "sales")] == ["12.00"]
+    assert [row["total"] for row in fn.table(1, "sales")] == ["1.50", "1.50", "1.50"]
+
+
 # The data a notebook was opened with («Analyze» on a list)
 
 

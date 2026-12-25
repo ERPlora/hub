@@ -123,8 +123,8 @@ Pasos:
 2. Cambia lo que haga falta y pulsa «Guardar». Solo se cambia lo que has tocado; lo demás queda como
    estaba.
 3. Vuelves a la ficha con los datos nuevos, y el elemento sube al principio de la lista.
-4. Sin abrir el formulario, en la misma ficha: «Marcar como hecho» (o «Reabrir») cambia el estado, y
-   «Guardar nota» guarda la nota escrita.
+4. Sin abrir el formulario, en la misma ficha: «Marcar como hecho» (o «Reabrir») cambia el estado y
+   sale «Marcado como hecho.» (o «Reabierto.»), y «Guardar nota» guarda la nota escrita.
 Entra: el elemento tal como está guardado.
 Sale: el elemento cambiado; Demo avisa del cambio (`demo.item.updated`). Guardar sin cambiar nada
 no avisa a nadie.

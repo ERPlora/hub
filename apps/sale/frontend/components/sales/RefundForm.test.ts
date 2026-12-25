@@ -181,6 +181,15 @@ describe('RefundForm: why it cannot go yet', () => {
     expect(s.cards()[0].props('error')).toBe('Cash: €20.00 is more than the €10.00 still refundable.');
   });
 
+  it('takes an amount written with its thousands grouped (hub#4234)', async () => {
+    const s = await setup(options({ tenders: [tender('p1', { charged: 200000, remaining: 200000 })] }), 'es');
+    await s.reason('Roto');
+    await s.setAmount(0, '1.234,50');
+    expect(s.blocked()).toBeNull();
+    await s.confirm();
+    expect(s.refunds().at(-1)?.body).toMatchObject({ allocations: [{ payment_id: 'p1', amount: 123450 }] });
+  });
+
   it('what is not an amount, or nothing at all, says so', async () => {
     const s = await setup();
     await s.reason('Broken');

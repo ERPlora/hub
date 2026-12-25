@@ -185,6 +185,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :maxlength="20"
           :disabled="editing"
           :value="form.code"
+          :helper-text="editing ? undefined : $t('invoice.series.form.codeHint')"
           :error-text="fieldErrors.code"
           :class="invalid(fieldErrors.code)"
           @ion-input="set('code', String($event.detail.value ?? ''))"
@@ -245,6 +246,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :maxlength="20"
           :disabled="locked"
           :value="form.prefix"
+          :helper-text="$t('invoice.series.form.prefixHint')"
           :error-text="fieldErrors.prefix"
           :class="invalid(fieldErrors.prefix)"
           @ion-input="set('prefix', String($event.detail.value ?? ''))"
@@ -269,16 +271,6 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :error-text="fieldErrors.next_number"
           @update:model-value="set('nextNumber', $event)"
         />
-        <p
-          v-if="!editing"
-          class="invoice-series-form__hint"
-          data-testid="invoice-series-code-hint"
-        >
-          {{ $t('invoice.series.form.codeHint') }}
-        </p>
-        <p class="invoice-series-form__hint">
-          {{ $t('invoice.series.form.prefixHint') }}
-        </p>
         <InlineFeedback
           v-if="locked"
           tone="warning"

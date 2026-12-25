@@ -45,6 +45,13 @@ async function setup(series: SeriesOut | null = null, locale: 'en' | 'es' = 'en'
   return { ...m, field, submit };
 }
 
+type Mounted = Awaited<ReturnType<typeof setup>>;
+const helpers = (s: Mounted) =>
+  Object.fromEntries(['code', 'prefix', 'next-number'].map((key) => [key, prop(s.field(key), 'helperText') || '']));
+/** The texts written between the fields, tied to none of them. */
+const looseParagraphs = (s: Mounted) =>
+  [...(s.inDoc('invoice-series-form')?.querySelectorAll('.invoice-series-form > p') ?? [])].map((p) => p.textContent?.trim());
+
 describe('SeriesFormModal: creating', () => {
   it('is «New numbering series» with the fields and hints of the old panel, this year and number 1', async () => {
     const s = await setup();
@@ -62,6 +69,16 @@ describe('SeriesFormModal: creating', () => {
     expect([prop(s.field('format'), 'value'), s.field('format-other')]).toEqual(['', null]);
     expect(prop(s.field('type'), 'helperText') || 'no helper text').toBe('no helper text');
     expect(s.inDoc('invoice-series-form-submit')?.textContent?.trim()).toBe('Create series');
+  });
+
+  it('explains the code and the prefix under their own fields, and nothing loose under the next number', async () => {
+    const s = await setup();
+    expect(helpers(s)).toEqual({
+      code: 'Internal identifier of the series (it cannot change once created). Sales number in TICKET, FACT and RECT.',
+      prefix: 'Text before the number (for example FAC → FAC-2026-000001); empty takes the code.',
+      'next-number': '',
+    });
+    expect(looseParagraphs(s)).toEqual([]);
   });
 
   it('creates it with what was typed, says so and closes', async () => {
@@ -242,6 +259,16 @@ describe('SeriesFormModal: editing', () => {
     expect(prop(s.field('format'), 'disabled')).toBe(false);
     expect(s.inDoc('invoice-series-preview')?.textContent).toContain('FACT-2026-000001');
     expect(s.inDoc('invoice-series-form-submit')?.textContent?.trim()).toBe('Save');
+  });
+
+  it('explains only the prefix, under its field, and keeps the next number as the last text', async () => {
+    const s = await setup(SERIES, 'es');
+    expect(helpers(s)).toEqual({
+      code: '',
+      prefix: 'Texto antepuesto al número (ej. FAC → FAC-2026-000001); vacío toma el código.',
+      'next-number': '',
+    });
+    expect(looseParagraphs(s)).toEqual(['Siguiente número: FACT-2026-000001']);
   });
 
   it('«Next number» follows the next number and the format typed, as the server writes it without using it', async () => {

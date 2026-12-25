@@ -1,7 +1,7 @@
 // The book's clock is the business's, never the device's. A reservation keeps its day (`YYYY-MM-DD`) and its
 // wall-clock time (`21:00:00`), as said on the phone: both are read as text and painted in UTC arithmetic,
-// so no zone of the device can shift them. «Today» and «now» are asked of the business's zone (the
-// settings bring it). Pages never format by hand: they call these.
+// so no zone of the device can shift them. «Today» and «now» come from
+// `useWallNow`, in the business's zone (the settings bring it). Pages never format by hand: they call these.
 import { formatTimeOfDay } from '@erplora/ui/components';
 
 const formats = new Map<string, Intl.DateTimeFormat>();
@@ -22,15 +22,6 @@ function formatIn(locale: string, options: Intl.DateTimeFormatOptions): Intl.Dat
 
 const asUtc = (day: string, time = '00:00'): Date => new Date(`${day}T${time}:00Z`);
 const iso = (date: Date): string => date.toISOString().slice(0, 10);
-
-/** Today in the business's zone (`2026-10-15`). */
-export function todayIn(zone: string, now: Date = new Date()): string {
-  try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-  } catch {
-    return iso(now);
-  }
-}
 
 /** `day` moved `count` days on the calendar. */
 export function addDays(day: string, count: number): string {

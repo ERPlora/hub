@@ -156,6 +156,15 @@ describe('SeriesList', () => {
     expect(actions.filter((action) => action.disabled?.(series('r1', { is_active: false }))).map((action) => action.id)).toEqual([]);
   });
 
+  it('a switch the server refuses goes back to what the series is', async () => {
+    const s = await setup();
+    await s.result(OP, page([series('r1')], 1, 100));
+    s.answer(409, { error: { code: 'appointment.recurring_not_found', message: 'That repeating appointment no longer exists.' } });
+    await ionChecked(s.find('appointment-series-toggle-r1').element, false);
+    await settle();
+    expect((s.find('appointment-series-toggle-r1').element as HTMLElement & { checked?: boolean }).checked).toBe(true);
+  });
+
   it('«Book appointments» the server refuses says why in a toast', async () => {
     const s = await setup();
     await s.result(OP, page([series('r1')], 1, 100));

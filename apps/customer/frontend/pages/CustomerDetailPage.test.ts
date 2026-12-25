@@ -23,6 +23,7 @@ import {
   subId,
   VIEWER,
 } from '../__tests__/mount-customer';
+import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import ActivityPanel from '../components/ActivityPanel.vue';
 import ConsentPanel from '../components/ConsentPanel.vue';
 import HealthPanel from '../components/HealthPanel.vue';
@@ -237,15 +238,18 @@ describe('CustomerDetailPage: the buttons the profile allows', () => {
     const s = await setup();
     await s.show(DETAIL);
     await s.click(open);
-    let answer!: (r: Response) => void;
-    s.net.onApi(() => new Promise<Response>((r) => (answer = r)));
-    (document.querySelector(`[data-testid="${submit}"]`) as HTMLElement).click();
-    await flush();
-    s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
-    await flush();
-    const goneShown = s.testid('customer-detail-gone').exists();
-    answer(json({}));
-    await flush();
+    const goneShown = await raceRemoval('notice', {
+      net: s.net,
+      saysGone: () => s.testid('customer-detail-gone').exists(),
+      remove: async () => {
+        (document.querySelector(`[data-testid="${submit}"]`) as HTMLElement).click();
+        await flush();
+      },
+      notice: () => s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable')),
+      answer: {},
+      settle: flush,
+      root: s.wrapper.element,
+    });
     return { s, goneShown };
   }
 

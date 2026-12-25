@@ -1,4 +1,4 @@
-// The colour of a group or a tag (CUSTOMER-F27, F28): a name of the theme («primary» by default), as
+// The colour of a tag (CUSTOMER-F28): a name of the theme («primary» by default), as
 // the server stores it. The form offers the theme's colours by name; a colour stored before that is
 // not one of them is kept as an option, so saving never rewrites it.
 import { describe, expect, it } from 'vitest';

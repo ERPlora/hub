@@ -34,6 +34,7 @@ import { refusal } from '../lib/refusal';
 import type { AeatRecordListIn, AeatRecordOut } from '../operations/aeat_records';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { judged } from '../../../../base/frontend/lib/judged';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('verifactu');
 
@@ -44,6 +45,7 @@ const canSend = computed(() => session.can('verifactu.transmit_record'));
 const canConfigure = computed(() => session.can('verifactu.configure'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const { confirm } = useConfirm();
 const narrow = useNarrowPage();
 
@@ -104,7 +106,7 @@ const aeatColumns = computed<DataTableColumn<AeatRecordOut>[]>(() => [
     sortable: true,
     priority: 4,
     minWidth: '9rem',
-    format: (_, row) => formatDateTime(row.queried_at, locale.value),
+    format: (_, row) => formatDateTime(row.queried_at, locale.value, { timeZone: zone.value }),
   },
 ]);
 
@@ -211,7 +213,7 @@ async function continueManually(): Promise<void> {
       >
         {{ integrity.text }}
         <template v-if="head?.validated_at">
-          {{ $t('verifactu.recovery.checked', { count: head.total, date: formatDateTime(head.validated_at, locale) }) }}
+          {{ $t('verifactu.recovery.checked', { count: head.total, date: formatDateTime(head.validated_at, locale, { timeZone: zone }) }) }}
         </template>
       </InlineFeedback>
       <p class="verifactu-recovery__note">

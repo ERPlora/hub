@@ -1,19 +1,10 @@
 // The book's clock is the business's, never the device's: a reservation keeps its day (`YYYY-MM-DD`) and
-// its wall-clock time (`21:00:00`), read as text and painted in the reader's language; «today» is asked
-// of the business's zone.
+// its wall-clock time (`21:00:00`), read as text and painted in the reader's language.
 import { describe, expect, it } from 'vitest';
 
-import { addDays, formatDay, formatDayInSentence, formatShortDate, formatTime, todayIn, weekdayOf } from './clock';
-
-// Wednesday 14 October 2026, 23:30 UTC = Thursday 15, 01:30 in Madrid.
-const LATE = new Date('2026-10-14T23:30:00Z');
+import { addDays, formatDay, formatDayInSentence, formatShortDate, formatTime, weekdayOf } from './clock';
 
 describe('the book’s clock', () => {
-  it('asks today and now of the business’s zone, not the device’s', () => {
-    expect(todayIn('Europe/Madrid', LATE)).toBe('2026-10-15');
-    expect(todayIn('UTC', LATE)).toBe('2026-10-14');
-  });
-
   it('steps days on the calendar across months and the change of time', () => {
     expect(addDays('2026-10-31', 1)).toBe('2026-11-01');
     expect(addDays('2026-10-25', -1)).toBe('2026-10-24');

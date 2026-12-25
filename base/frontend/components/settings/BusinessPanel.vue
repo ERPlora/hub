@@ -3,12 +3,13 @@
 // erplora.com owns it and pushes every change. «Change on erplora.com» leaves the Hub by `openExternalLink` (the
 // installed app opens nothing on a `_blank` link) and is never offered in the Google Play copy (`managementOffered`).
 // Below, the business's logo, the one thing of the business uploaded here (`BusinessLogoField`).
-import { InlineFeedback } from '@erplora/ui/components';
+import { formatTimeZone, InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { HubIcon, openExternalLink, useSession } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonSpinner } from '@ionic/vue';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
+import { ADD_APPS } from '../../lib/apps';
 import { useBaseI18n } from '../../lib/i18n';
 import { managementOffered } from '../../lib/management';
 import BusinessLogoField from './BusinessLogoField.vue';
@@ -31,13 +32,14 @@ const clock = setInterval(() => {
 }, CLOCK_TICK_MS);
 onBeforeUnmount(() => clearInterval(clock));
 
-/** «Atlantic/Canary · 10:30»: the zone and the time it is there; a zone this browser does not know, as it is. */
+/** «Canarias (hora de Europa occidental) · 10:30»: the zone as erplora.com names it and the time it is there; a zone
+ *  this browser does not know, as it is. */
 const zone = computed(() => {
   const name = data.value?.timezone ?? '';
   try {
     // The language's short time, the one `formatTimeOfDay` writes; an unknown zone throws here and shows no time.
     const time = new Intl.DateTimeFormat(locale.value, { timeZone: name, timeStyle: 'short' }).format(now.value);
-    return `${name} · ${time}`;
+    return `${formatTimeZone(name, locale.value, new Date(now.value))} · ${time}`;
   } catch {
     return name;
   }
@@ -56,7 +58,7 @@ const invoiceOn = computed(() => session.me.value?.apps.some((app) => app.label 
 /** Invoicing's issuer for whoever may write it; Apps to install it while it is not on; nothing otherwise. */
 const fiscal = computed(() => {
   if (invoiceOn.value) return session.can('invoice.manage_issuer') ? { to: '/invoice/issuer', hint: 'fiscalHint' } : null;
-  return { to: '/apps', hint: 'fiscalInstall' };
+  return { to: ADD_APPS, hint: 'fiscalInstall' };
 });
 
 const shown = (text: string | undefined) => text || t('base.settingsBusiness.none');

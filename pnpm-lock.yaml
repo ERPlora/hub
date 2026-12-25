@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@ionic/core@8.8.9':
-    hash: 5670a63a59d1c34cabbf6291ced3e280949856358a24a2d8b9609cbefe7847dd
+    hash: 8dac7c9282855e41e208cf1d7346eede603175cc737e80f8defa9141844906ef
     path: packages/ui/patches/@ionic__core@8.8.9.patch
   '@ionic/vue-router@8.8.9':
     hash: 1817d9909dac5e550918cea9f0320bdc1698b41f05d01a86d76f5761948037c4
@@ -119,6 +119,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.0.10
         version: 6.0.10(vite@6.4.4(@types/node@26.6.5)(jiti@2.7.0)(lightningcss@1.32.0))(vue@3.5.44(typescript@5.9.3))
+      cldr-dates-full:
+        specifier: ^49.0.0
+        version: 49.1.0(cldr-numbers-full@49.1.0(cldr-core@49.1.0))
       ionicons:
         specifier: ^8.1.0
         version: 8.1.0
@@ -1156,6 +1159,19 @@ packages:
   check-error@2.1.3:
     resolution: {integrity: sha512-PAJdDJusoxnwm1VwW07VWwUN1sl7smmC3OKggvndJFadxxDRyFJBX/ggnu/KE4kQAB7a3Dp8f/YXC1FlUprWmA==}
     engines: {node: '>= 16'}
+
+  cldr-core@49.1.0:
+    resolution: {integrity: sha512-PJ3npAl91v2ZMRGXC/Hk/8yS5RdvRVxMMe1LWWeWvaE0DEGT2or6ywa/jD85TJTEUtqxmQFUWWIgmMTv3fouvw==}
+
+  cldr-dates-full@49.1.0:
+    resolution: {integrity: sha512-VfalrULQofx8lI88s9KpUk9ADG+XrwsHwXjRpmz5p4MSqE5pjQ/Hkrr0lKiPRWj6rcwPGWU2ZgDPnAtqNHHLGg==}
+    peerDependencies:
+      cldr-numbers-full: 49.1.0
+
+  cldr-numbers-full@49.1.0:
+    resolution: {integrity: sha512-LLqREplc2LOWqpT4LFKN3g+QiArgI0MOrscozID8WKKktUk/PSLbGiVl04/ddTRPQZKjyncG6ICy29hrw0hSrg==}
+    peerDependencies:
+      cldr-core: 49.1.0
 
   cliui@6.0.0:
     resolution: {integrity: sha512-t6wbgtoCXvAzst7QgXxJYqPt0usEfbgQdftEPbLL/cvv6HPE5VgvqCuAIDR0NgU52ds6rFwqrgakNLrHEjCbrQ==}
@@ -2468,7 +2484,7 @@ snapshots:
 
   '@intlify/shared@11.4.14': {}
 
-  '@ionic/core@8.8.9(patch_hash=5670a63a59d1c34cabbf6291ced3e280949856358a24a2d8b9609cbefe7847dd)':
+  '@ionic/core@8.8.9(patch_hash=8dac7c9282855e41e208cf1d7346eede603175cc737e80f8defa9141844906ef)':
     dependencies:
       '@stencil/core': 4.43.5
       ionicons: 8.1.0
@@ -2484,7 +2500,7 @@ snapshots:
 
   '@ionic/vue@8.8.9(patch_hash=1a640e5b4cedf7baeb3296aadf01bfa30b0b4279a5073d9eb24bc9fd1b097980)(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))':
     dependencies:
-      '@ionic/core': 8.8.9(patch_hash=5670a63a59d1c34cabbf6291ced3e280949856358a24a2d8b9609cbefe7847dd)
+      '@ionic/core': 8.8.9(patch_hash=8dac7c9282855e41e208cf1d7346eede603175cc737e80f8defa9141844906ef)
       '@stencil/vue-output-target': 0.10.7(@stencil/core@4.43.5)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
       ionicons: 8.1.0
     transitivePeerDependencies:
@@ -3117,6 +3133,16 @@ snapshots:
   change-case@5.4.4: {}
 
   check-error@2.1.3: {}
+
+  cldr-core@49.1.0: {}
+
+  cldr-dates-full@49.1.0(cldr-numbers-full@49.1.0(cldr-core@49.1.0)):
+    dependencies:
+      cldr-numbers-full: 49.1.0(cldr-core@49.1.0)
+
+  cldr-numbers-full@49.1.0(cldr-core@49.1.0):
+    dependencies:
+      cldr-core: 49.1.0
 
   cliui@6.0.0:
     dependencies:

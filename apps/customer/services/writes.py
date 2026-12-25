@@ -14,7 +14,7 @@ from live.operations import atomic
 from apps.customer.models import Customer
 from apps.customer.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country, only_card_with_email
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 PHONE_INVALID = _(
     "This is not a valid phone number of its country: check the digits or write it with its "
@@ -27,7 +27,7 @@ CLOCK_SKEW = timedelta(minutes=5)
 
 def _actor(ctx: OperationContext) -> str:
     """Who writes, as a colleague reads it on the card: never their e-mail address."""
-    return actor_name(ctx.actor)[:128]
+    return acting_name(ctx)[:128]
 
 
 def _e164(raw: str, ctx: OperationContext, field: str = "phone") -> str:

@@ -96,6 +96,18 @@ def test_a_series_number_fits_numserie_with_its_widest_sequence():
     assert not fiscal.number_fits("{prefix}-{year}-{seq}", prefix="Fª", code="S", year=2026)
 
 
+@pytest.mark.parametrize("sign", ['"', "'", "<", ">", "="])
+def test_a_number_never_carries_a_sign_numserie_forbids(sign):
+    """hub#4270: the AEAT refuses " ' < > = in NumSerieFactura, printable ASCII as they are («L'ALZ-2026-000001»)."""
+    assert not fiscal.format_is_valid(f"F{sign}{{year}}-{{seq}}")
+    assert not fiscal.number_fits("", prefix=f"L{sign}ALZ", code="S", year=2026)
+
+
+def test_the_other_printable_signs_still_go_in_a_number():
+    assert fiscal.format_is_valid("{prefix}#{year}&({seq:04d})")
+    assert fiscal.number_fits("", prefix="F+1 & 2", code="S", year=2026)
+
+
 # Closing what a sale charged: the money never moves
 
 

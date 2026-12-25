@@ -63,6 +63,9 @@ class Credential(UUIDModel):
 
     username = models.CharField(_("person"), max_length=150, unique=True)
     pin_hash = models.CharField(_("PIN"), max_length=128, blank=True)
+    # A hash does not tell how many digits its PIN has, and the pad enters at the last one: a PIN keeps its own length
+    # after the business changes the one new PINs need.
+    pin_length = models.PositiveSmallIntegerField(_("PIN digits"), db_default=4, default=4)
     pin_set_at = models.DateTimeField(_("PIN set at"), null=True, blank=True)
     badge_digest = models.CharField(_("badge"), max_length=64, blank=True)
     badge_set_at = models.DateTimeField(_("badge set at"), null=True, blank=True)

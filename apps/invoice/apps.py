@@ -205,10 +205,12 @@ class InvoiceConfig(LiveAppConfig):
     fiscal_archive_models = ("Issuer", "InvoiceSeries", "Invoice", "InvoiceLine")
 
     def ready(self) -> None:
-        # A quote's status as its list shows it, expired included, which no model field holds.
+        # A quote's and an invoice's status as their lists show them, expired and overdue included, which no model field
+        # holds.
         from apps.invoice.models_quote import SHOWN_STATUSES  # the models are not loaded yet when this module is
+        from apps.invoice.queries.overdue import SHOWN_STATUSES as SHOWN_INVOICE_STATUSES
 
-        self.choices = {**self.choices, "shown_status": SHOWN_STATUSES}
+        self.choices = {**self.choices, "shown_status": SHOWN_STATUSES, "invoice_shown_status": SHOWN_INVOICE_STATUSES}
 
     def fiscal_documents_kept(self) -> bool:
         """The platform asks (``base.tenancy.offboarding``) before it drops the database of a business that left: its

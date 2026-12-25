@@ -66,8 +66,9 @@ describe('BusinessPanel', () => {
     expect(value(m.wrapper, 'country')).toBe('España');
     expect(value(m.wrapper, 'currency')).toBe('EUR · Euro');
     expect(value(m.wrapper, 'language')).toBe('Español');
-    // The zone with the time it is there now (Canary Islands: UTC+1 in October).
-    expect(value(m.wrapper, 'timezone')).toBe('Atlantic/Canary · 10:30');
+    // The zone as erplora.com names it where it is picked, with the time it is there now (Canary Islands: UTC+1 in
+    // October).
+    expect(value(m.wrapper, 'timezone')).toBe('Canarias (hora de Europa occidental) · 10:30');
     expect(part(m.wrapper, 'language', 'title')).toBe('Idioma del negocio');
     expect(part(m.wrapper, 'language', 'hint')).toBe('El de quien no haya elegido el suyo');
     expect(part(m.wrapper, 'currency', 'hint')).toBe('La de su país, para precios y totales');
@@ -77,15 +78,23 @@ describe('BusinessPanel', () => {
     const m = await panel();
     vi.advanceTimersByTime(30 * 60 * 1000);
     await flush();
-    expect(value(m.wrapper, 'timezone')).toBe('Atlantic/Canary · 11:00');
+    expect(value(m.wrapper, 'timezone')).toBe('Canarias (hora de Europa occidental) · 11:00');
   });
 
   it('writes the time of the zone as the language does, as every other time of the Hub (hub#3048)', async () => {
     const m = await panel({ locale: 'en' });
-    expect(value(m.wrapper, 'timezone').replace(/\s/g, ' ')).toBe('Atlantic/Canary · 10:30 AM');
+    expect(value(m.wrapper, 'timezone').replace(/\s/g, ' ')).toBe('Canaries (Western European Time) · 10:30 AM');
     vi.setSystemTime(new Date('2026-10-24T08:05:00Z'));
     const es = await panel();
-    expect(value(es.wrapper, 'timezone')).toBe('Atlantic/Canary · 9:05');
+    expect(value(es.wrapper, 'timezone')).toBe('Canarias (hora de Europa occidental) · 9:05');
+  });
+
+  it('names the zone by its city in the person’s language, never by its identifier', async () => {
+    const business = { ...BUSINESS, timezone: 'Europe/Madrid' };
+    const es = await panel({ business });
+    expect(value(es.wrapper, 'timezone')).toBe('Madrid (hora de Europa central) · 11:30');
+    const en = await panel({ business, locale: 'en' });
+    expect(value(en.wrapper, 'timezone').replace(/\s/g, ' ')).toBe('Madrid (Central European Time) · 11:30 AM');
   });
 
   it('a zone the browser does not know is shown as it is, without a time', async () => {
@@ -182,12 +191,12 @@ describe('BusinessPanel', () => {
     expect(m.router.currentRoute.value.path).toBe('/invoice/issuer');
   });
 
-  it('without Invoicing on, «Fiscal data» says to install it and opens Apps', async () => {
+  it('without Invoicing on, «Fiscal data» says to install it and opens Apps on «Add apps», where an app that is off is', async () => {
     const m = await panel({ session: OWNER });
     expect(part(m.wrapper, 'fiscal', 'hint')).toBe('Instala la app Facturación para escribir los datos fiscales');
     await m.wrapper.get('[data-testid="business-fiscal"]').trigger('click');
     await flush();
-    expect(m.router.currentRoute.value.path).toBe('/apps');
+    expect(m.router.currentRoute.value.fullPath).toBe('/apps#all');
   });
 
   it('whoever may not write the issuer is not offered it', async () => {

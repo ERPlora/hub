@@ -1,7 +1,36 @@
+import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, nextTick, ref, type Ref } from 'vue';
 
 import { currentExpensePeriod, expensePeriod, expenseRange } from '../lib/expensePeriod';
 import { HOME_PERIOD_KEY, useHomePeriod } from './useHomePeriod';
+
+type Storage = Parameters<typeof useHomePeriod>[0];
+
+/** The Home as Ionic's outlet renders it, with a panel that follows the period; `away` leaves it and comes back. */
+function onHome(storage: Storage, today: () => string) {
+  const home = ref<Record<string, unknown> | null>(null);
+  let period: ReturnType<typeof useHomePeriod> | undefined;
+  const Panel = defineComponent(() => {
+    period = useHomePeriod(storage, today);
+    return () => h('span');
+  });
+  const Home = defineComponent(() => () => h('main', [h(Panel)]));
+  const Outlet = defineComponent(function IonRouterOutlet() {
+    return () => h(Home, { ref: home });
+  });
+  mount(Outlet);
+  const fire = (screen: Ref<Record<string, unknown> | null>, hook: string) => {
+    for (const run of (screen.value?.[hook] as Array<() => void> | undefined) ?? []) run();
+  };
+  return {
+    period: period as ReturnType<typeof useHomePeriod>,
+    away: () => {
+      fire(home, 'onIonViewDidLeave');
+      fire(home, 'onIonViewWillEnter');
+    },
+  };
+}
 
 function memory(initial?: string) {
   const kept = new Map<string, string>(initial === undefined ? [] : [[HOME_PERIOD_KEY, initial]]);
@@ -9,6 +38,12 @@ function memory(initial?: string) {
 }
 
 const now = currentExpensePeriod();
+
+/** A browser that keeps nothing: it refuses to read and to write. */
+const refusing = {
+  getItem: () => { throw new Error('denied'); },
+  setItem: () => { throw new Error('full'); },
+};
 
 describe('useHomePeriod', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -50,12 +85,53 @@ describe('useHomePeriod', () => {
     expect(home.selection.value).toEqual(now);
   });
 
+  it('opens on the period in course on the day it is given, the business\'s', () => {
+    expect(useHomePeriod(memory(), () => '2027-01-01').selection.value.period).toBe('2027-01');
+    expect(useHomePeriod(memory('half'), () => '2027-01-01').selection.value.period).toBe('2027-H1');
+  });
+
+  it('follows the day while nothing is chosen, so it opens on the business\'s once its zone is known', async () => {
+    const today = ref('2026-12-31');
+    const home = useHomePeriod(memory('quarter'), () => today.value);
+    today.value = '2027-01-01';
+    await nextTick();
+    expect(home.selection.value.period).toBe('2027-Q1');
+    home.choose(expensePeriod('quarter', 2025, 2));
+    today.value = '2027-04-01';
+    await nextTick();
+    expect(home.selection.value.period).toBe('2025-Q2');
+  });
+
+  it('starts a new visit when the Home comes back: the period in course of the kind chosen last', () => {
+    const { period, away } = onHome(memory(), () => '2026-12-24');
+    period.choose(expensePeriod('quarter', 2026, 4));
+    period.choose(expensePeriod('quarter', 2025, 2));
+    away();
+    expect(period.selection.value.period).toBe('2026-Q4');
+    period.choose(expenseRange('2026-07-01', '2027-06-30'));
+    away();
+    expect(period.selection.value.period).toBe('2026-Q4');
+  });
+
+  it('comes back on the day it is then, so a Home left open into a new month opens on that month', () => {
+    let today = '2026-12-31';
+    const { period, away } = onHome(memory(), () => today);
+    expect(period.selection.value.period).toBe('2026-12');
+    today = '2027-01-01';
+    away();
+    expect(period.selection.value.period).toBe('2027-01');
+  });
+
+  it('keeps the kind chosen for the visits of a browser that keeps nothing', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { period, away } = onHome(refusing, () => '2026-12-24');
+    period.choose(expensePeriod('year', 2025));
+    away();
+    expect(period.selection.value.period).toBe('2026');
+  });
+
   it('works for the visit on a browser that keeps nothing', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const refusing = {
-      getItem: () => { throw new Error('denied'); },
-      setItem: () => { throw new Error('full'); },
-    };
     const home = useHomePeriod(refusing);
     expect(home.selection.value).toEqual(now);
     home.choose(expensePeriod('year', now.year));

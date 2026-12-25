@@ -32,6 +32,7 @@ describe('FlowEditorPage', () => {
     // «Loading…» read out as a status, the one LoadingNote of flow (hub#969).
     expect(s.find('flow-editor-loading').text()).toBe('Loading…');
     expect(s.find('flow-editor-loading').attributes('role')).toBe('status');
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Automations');
     await s.result('flow.flow.detail', FLOW);
     const editor = s.wrapper.findComponent(FlowEditor);
     expect(editor.props()).toMatchObject({ flow: FLOW, tab: 'permissions', draft: null });
@@ -49,11 +50,18 @@ describe('FlowEditorPage', () => {
     expect(again.wrapper.findComponent(FlowEditor).props('savedNow')).toBe(false);
   });
 
+  it('one saved without a name is called untitled in the bar', async () => {
+    const s = await setup();
+    await s.result('flow.flow.detail', { ...FLOW, name: '' });
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Untitled automation');
+  });
+
   it('one that does not exist says so', async () => {
     const s = await setup('/flow/automations/f9');
     s.call.push(errorFrame(s.subId('flow.flow.detail'), 'not_found'));
     await settle();
     expect(s.find('flow-editor-missing').text()).toContain('That automation does not exist in this business.');
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Automations');
   });
 
   it('the automation carries «Copy link» in the bar once it is read: it is at its own address', async () => {

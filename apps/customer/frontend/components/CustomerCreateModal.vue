@@ -6,13 +6,13 @@
 // its field (F11: a phone that is not one of its country) until that field is corrected, anything else on top of the
 // form.
 import { FormModal, missingOf } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { ref, useTemplateRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { blankCustomer, createInput } from '../lib/customerForm';
+import { useCustomerCreate } from '../lib/useCustomerCreate';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomerDetailOut } from '../operations/cards';
 import CustomerForm from './CustomerForm.vue';
@@ -22,7 +22,7 @@ const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ created: [customer: CustomerDetailOut] }>();
 
 const { t } = useCustomerI18n();
-const { run: create, pending, error } = useCommand('customer.customer.create');
+const { create, start, pending, error } = useCustomerCreate();
 
 const form = ref(blankCustomer());
 const cardForm = useTemplateRef<InstanceType<typeof CustomerForm>>('cardForm');
@@ -31,7 +31,7 @@ const cardForm = useTemplateRef<InstanceType<typeof CustomerForm>>('cardForm');
 watch(open, (isOpen) => {
   if (!isOpen) return;
   form.value = blankCustomer();
-  error.value = null;
+  start();
 });
 
 async function save(): Promise<void> {
