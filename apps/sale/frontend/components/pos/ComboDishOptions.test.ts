@@ -137,10 +137,10 @@ describe('ComboSheet: the options of a dish', () => {
     await settle();
     const add = () => s.inDoc('pos-menu-add');
     expect(add()?.getAttribute('aria-disabled')).toBe('true');
-    expect(add()?.classList.contains('pos-menu__add--waiting')).toBe(true);
+    expect(add()?.classList.contains('pos-sheet-confirm--waiting')).toBe(true);
     await click(within(s, 'steak', 'pos-option-rare'));
     expect(add()?.hasAttribute('aria-disabled')).toBe(false);
-    expect(add()?.classList.contains('pos-menu__add--waiting')).toBe(false);
+    expect(add()?.classList.contains('pos-sheet-confirm--waiting')).toBe(false);
   });
 
   it('a screen reader hears «Add» unavailable while a group of a dish is short and available once it is complete', async () => {

@@ -134,9 +134,6 @@ function supplement(cents: number): string {
 .pos-options__group + .pos-options__group {
   border-top: 1px solid var(--ep-border, rgba(0, 0, 0, 0.08));
 }
-.pos-options__group--missing {
-  box-shadow: inset 0 0 0 2px var(--ion-color-warning, #f59e0b);
-}
 .pos-options__head {
   display: flex;
   align-items: baseline;
