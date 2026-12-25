@@ -44,6 +44,13 @@ export async function unfoldPinnedMenu(page: Page): Promise<void> {
   await expect(pane).not.toHaveClass(/\brail\b/);
 }
 
+/** The side menu's entry `nav-<id>`, pressed: pinned from 992 px, through the bar's menu button's drawer below. */
+export async function fromSideMenu(page: Page, id: string): Promise<void> {
+  const entry = page.locator(`ion-menu.dash-menu [data-testid=nav-${id}]`);
+  if (!(await entry.isVisible())) await topbar(page).locator('ion-menu-button').click();
+  await entry.click();
+}
+
 /** The shell's «⋮» of the screen on view: on a narrow page's bar only. */
 export const topbarMore = (page: Page): Locator => shown(page).locator('[data-testid=topbar-more]');
 
