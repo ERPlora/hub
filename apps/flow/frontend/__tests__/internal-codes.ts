@@ -1,5 +1,5 @@
 // What a screen of Automations must never show a person: the name an operation or an event has inside the Hub
-// («task.task.create», «sale.sale.completed»), the id of a step («s4»), a name in snake case («in_progress»), the name
+// («task.task.create», «sale.sale.completed»), the id of a step («s4») or of a record, a name in snake case («in_progress»), the name
 // of a permission to call another system («http:https://…»), the path of a datum («input.by_customer», «secret.SHOP_TOKEN») or the values
 // of a closed list, an action's or an event's, as they are kept («low, medium, high, urgent»; in a field of a form or after
 // the words of a comparison or of an example, «high», «inbound», «invoice») or a yes or a no as it is kept («true»). Each of them has its words. The tests of the screens and the browser walks of Automations share it, so a
@@ -26,6 +26,7 @@ const SECRET_PATH = /(?<![\p{L}\p{N}_.@/{-])secret\.[A-Za-z_][A-Za-z0-9_]*/gu;
 const STEP_ID = /(?<![\p{L}\p{N}_.-])s\d+(?![\p{L}\p{N}_])/gu;
 const SNAKE = /(?<![\p{L}\p{N}_.@/-])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\p{L}\p{N}_@])/gu;
 const CALL_GRANT = /http:https?:\/\//gu;
+const RECORD_ID = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/giu;
 const YES_NO = /(?<![\p{L}\p{N}_.-])(?:true|false)(?![\p{L}\p{N}_])/gu;
 
 /** What of a catalog (`flow.catalog.read`) names things inside the Hub; the browser walks read it through the API. */
@@ -88,7 +89,7 @@ export function internalCodesIn(text: string, names: CatalogNames): string[] {
     found.push(name);
     return ' ';
   });
-  for (const pattern of [STEP_ID, SNAKE, CALL_GRANT, YES_NO]) for (const match of rest.matchAll(pattern)) found.push(match[0]);
+  for (const pattern of [STEP_ID, SNAKE, CALL_GRANT, RECORD_ID, YES_NO]) for (const match of rest.matchAll(pattern)) found.push(match[0]);
   // A list of one is a word like any other inside a sentence.
   for (const values of names.choiceLists) if (values.length > 1 && text.includes(values.join(', '))) found.push(values.join(', '));
   found.push(...saidAsKept(text, keptValues(names)));

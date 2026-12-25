@@ -58,3 +58,8 @@ def test_the_category_events_are_grouped():
         events.CATEGORY_DEACTIVATED,
         events.CATEGORY_ACTIVATED,
     ]
+
+
+def test_the_switch_of_a_category_is_grouped():
+    # Both decide whether what carries the category can be sold at it (TAX-F21): what shows that follows them.
+    assert events.CATEGORY_SWITCHED == [events.CATEGORY_DEACTIVATED, events.CATEGORY_ACTIVATED]

@@ -189,7 +189,7 @@ const charged = shallowRef<SaleOut | null>(null);
 const finished = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
 /** The last refusal as a form says it: one about how the sale is paid goes once the way to pay changes (SALE-F08). */
-const said = useRefusal(() => (checkout.failure.value?.kind === 'refused' ? checkout.failure.value : null));
+const said = useRefusal(() => (checkout.failure.value?.kind === 'refused' ? checkout.failure.value : null), { inView: useTemplateRef('panel') });
 watch([tender.method, tender.legs], () => said.changed('payments'));
 const failure = computed(() => (checkout.failure.value?.kind === 'refused' && !said.showsError.value ? null : checkout.failure.value));
 const busy = computed(() => checkout.busy.value || (charged.value !== null && !finished.value));
@@ -293,6 +293,7 @@ function goToDrawer(): void {
 
 <template>
   <div
+    ref="panel"
     class="sale-checkout"
     data-testid="sale-checkout"
   >

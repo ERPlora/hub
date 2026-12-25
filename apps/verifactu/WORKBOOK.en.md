@@ -383,7 +383,7 @@ If it fails: the Hub's apps page says so.
 Involved: INVOICE-F01, BASE-F18, BASE-F31, BASE-F38
 
 ### VERIFACTU-F02 Upload the business's own certificate
-<!-- from WORKBOOK.md sha256:ad2579eb45e2 -->
+<!-- from WORKBOOK.md sha256:153dc0d79dea -->
 Status: done — in the Hub; encrypted in the hub's DB with `FISCAL_CERTIFICATE_KEY`
 Actor: owner and administrator (configure)
 Screen: Configuration
@@ -414,8 +414,8 @@ Steps:
 In: the `.p12`/`.pfx` in base64 and its password (`verifactu.certificate.upload`).
 Out: the certificate kept (`OwnCertificate`), an event "Own certificate of … uploaded" and the notice
 `verifactu.config.changed`; when the AEAT's test environment accepts or refuses it, the event "The AEAT's test environment accepted the own certificate of …: the business can go live
-with it." or "The AEAT's test environment refused the own certificate of … (reason): upload another one." and the
-same notice. The file and the password are never shown again: neither in the API, nor in the
+with it." or "The AEAT's test environment refused the own certificate of … (…): upload another one.", with the reason,
+and the same notice. The file and the password are never shown again: neither in the API, nor in the
 admin, nor in the snapshot, nor in the server's logs.
 If it fails: the certificate is not kept and the screen says why:
 - if this server cannot keep certificates yet, "This server cannot keep certificates yet: ERPlora has to set its
@@ -612,7 +612,7 @@ business already has records in production." and the button does not show.
 Involved: VERIFACTU-F08
 
 ### VERIFACTU-F10 Test the connection with the AEAT
-<!-- from WORKBOOK.md sha256:4d74d99e7fc2 -->
+<!-- from WORKBOOK.md sha256:25c1f5ed6598 -->
 Status: done — with the SaaS gateway's probe (`/internal/verifactu/probe`)
 Actor: administrator; the employee and the manager, from the assistant
 Screen: Settings
@@ -625,7 +625,7 @@ Steps:
 4. In a business outside Spain, on top it says "VeriFactu is only for businesses in Spain." and "Test the
    connection" is disabled.
 5. Asked of the assistant ("check whether it already connects to the tax office, without sending anything"), its card
-   names it as the button does: "Test the connection in VeriFactu.", and after "Run it" the receipt says "Done: Test the
+   names it as the button does: "Test the connection in VeriFactu", and after "Run it" the receipt says "Done: Test the
    connection in VeriFactu".
 In: the Hub's configuration; the answer of the gateway's probe.
 Out: the result as a "Connection test" event (it announces `verifactu.diagnostic.run`), without creating any
@@ -1025,7 +1025,7 @@ that the earlier one was rejected.
 Involved: INVOICE-F07
 
 ### VERIFACTU-F31 Watch the submissions from the screens
-<!-- from WORKBOOK.md sha256:d0de00813f89 -->
+<!-- from WORKBOOK.md sha256:c45028b204e4 -->
 Status: done — also from the four Home panels
 Actor: employee, manager, administrator
 Screen: Records, Contingency, Events, Home
@@ -1033,10 +1033,11 @@ Steps:
 1. **Records** and **Contingency** say what is still to arrive; **Events**, what happened. The three update by
    themselves.
 2. On the **Home**, the panel "VeriFactu pending" (on by default) counts what is not at the AEAT yet (pending, sent
-   with no answer or rejected); from "Customize panel" you add "Contingency queue" (what waits in the queue, with "In
-   contingency queue" under the figure, in orange if it waits and in red if an attempt has already failed),
-   "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and their sentence).
-   All of them update by themselves and whoever can look up the records sees them.
+   with no answer or rejected); a rejected one already corrected does not count, because its correction does: an
+   invoice corrected several times adds only one. From "Customize panel" you add "Contingency queue" (what waits in
+   the queue, with "In contingency queue" under the figure, in orange if it waits and in red if an attempt has
+   already failed), "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and
+   their sentence). All of them update by themselves and whoever can look up the records sees them.
 3. The summaries (pending, by status, queue and latest events) can be asked of the assistant or through the API. To
    "how many invoices do we still have to reach the tax agency?", the assistant counts the same as the "VeriFactu
    pending" panel, the rejected ones too, which are never in the queue: an empty queue does not mean everything is at

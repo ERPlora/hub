@@ -65,6 +65,23 @@ def test_the_payment_filter_finds_a_split_sale_by_any_of_its_methods(menu):
     assert {row.id for row in listed(payment_method_name="Card")} == {split.id, card.id}
 
 
+def test_the_payment_filter_finds_a_factory_method_by_the_name_the_list_shows_in_any_language_and_case(menu):
+    split = charge("tenders-key-0001", SPLIT)
+    cash = charge("tenders-key-0002", [{"method": "cash", "tendered": 500}])
+    card = charge("tenders-key-0003", [{"method": "card"}])
+    assert {row.id for row in listed(payment_method_name="Efectivo")} == {split.id, cash.id}
+    assert {row.id for row in listed(payment_method_name="tarjeta")} == {split.id, card.id}
+    assert {row.id for row in listed(payment_method_name=" CARD ")} == {split.id, card.id}
+    assert listed(payment_method_name="Transferencia") == []
+
+
+def test_the_payment_filter_finds_a_method_of_the_business_by_its_name_in_any_case(menu):
+    run("sale.payment_method.create", {"name": "Bizum", "type": "other"})
+    bizum = charge("tenders-key-0001", [{"method": "Bizum"}])
+    charge("tenders-key-0002", [{"method": "card"}])
+    assert [row.id for row in listed(payment_method_name="bizum")] == [bizum.id]
+
+
 def test_a_sale_with_two_tenders_of_the_filtered_method_is_listed_once(menu):
     twice = charge("tenders-key-0001", [{"method": "card", "amount": 200}, {"method": "card"}])
     page = run("sale.sale.list", {"payment_method_name": "Card"})

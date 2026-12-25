@@ -2,7 +2,7 @@
 // overwritten while it is being written, «Add line» shown at once and undone on a 409, «Mark done»
 // / «Reopen», «Edit» (its own page) and «Delete» behind a confirmation.
 import { InlineFeedback } from '@erplora/ui/components';
-import { AppPage, toastError } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonTextarea } from '@ionic/vue';
 import { describe, expect, it } from 'vitest';
 
@@ -311,11 +311,13 @@ describe('ItemDetailPage: edit, status and delete', () => {
     expect(s.testid('demo-detail-toggle').text()).toBe('Mark done');
     await s.click('demo-detail-toggle');
     expect([s.net.api[0].url, s.body()]).toEqual(['/api/demo/items/update', { id: 'i1', status: 'done' }]);
+    expect(toastSuccess).toHaveBeenLastCalledWith('Marked as done.');
     await s.show({ ...ITEM, status: 'done' }, 2);
     expect(s.testid('demo-detail-toggle').text()).toBe('Reopen');
     expect(s.testid('demo-detail-status').text()).toBe('Done');
     await s.click('demo-detail-toggle');
     expect(s.body()).toEqual({ id: 'i1', status: 'open' });
+    expect(toastSuccess).toHaveBeenLastCalledWith('Reopened.');
   });
 
   it('a failed command says why in a toast', async () => {

@@ -13,7 +13,7 @@ from live.context import OperationContext, Scope
 from apps.website.catalog_items import product_item, service_item
 from apps.website.schemas import CatalogSection
 from base.apps_on import active_apps
-from base.catalog_groups import Group, every_row, in_order, product_groups
+from base.catalog_groups import Group, every_row, in_order, product_categories, product_groups
 
 #: Each source (its app's label) and what the delegated context may read of it.
 SOURCES = {
@@ -32,7 +32,7 @@ def read_catalog(ctx: OperationContext, section: CatalogSection) -> dict[str, An
     if section.source is None or not _source_on(ctx.scope, section.source):
         return snapshot
     reader = replace(ctx, permissions=ctx.permissions | SOURCES[section.source])
-    wanted = {str(category_id) for category_id in section.category_ids}
+    wanted = _still_there(reader, section)
     groups = _service_groups(reader) if section.source == "service" else _product_groups(reader)
     snapshot["groups"] = [
         {"name": name, "items": items}
@@ -45,6 +45,20 @@ def read_catalog(ctx: OperationContext, section: CatalogSection) -> dict[str, An
 def _source_on(scope: Scope, source: str) -> bool:
     """Whether the catalog's ``source`` (an app's label) is on in ``scope``'s hub, as the website's own guard asks."""
     return source in active_apps(scope)
+
+
+def _still_there(ctx: OperationContext, section: CatalogSection) -> set[str]:
+    """The chosen categories that still exist in the source: a deleted one no longer counts, so when none is left the
+    catalog shows every category, as the editor then says."""
+    chosen = {str(category_id) for category_id in section.category_ids}
+    if not chosen:
+        return chosen
+    return chosen & {str(row.id) for row in source_categories(ctx, section.source)}
+
+
+def source_categories(ctx: OperationContext, source: str) -> list[Any]:
+    """The categories of the catalog's ``source`` (Services' or Inventory's), in their order."""
+    return _service_categories(ctx) if source == "service" else product_categories(ctx)
 
 
 def _service_categories(ctx: OperationContext) -> list[Any]:

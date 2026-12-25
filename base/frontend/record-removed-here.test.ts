@@ -4,10 +4,16 @@
 // did not know it was the one removing it said that the record did not exist (Customers, Price lists, Tasks). This guard
 // reads every source of the Hub that follows one record live by its id (`useLive('<app>.<entity>.get|detail', () => ({ id:
 // <a prop or a ref> }))`) and removes it, by a command of that record's own entity or by a dialog that says so
-// (`@deleted`, `@erased`, `@discarded`): each one goes through the piece.
+// (`@deleted`, `@erased`, `@discarded`): each one goes through the piece. And each one races that removal against the live
+// notice in its own tests (`<Name>.test.ts` or `<Name>.<what>.test.ts` beside it) through `__tests__/removal-race.ts`,
+// which counts any inline notice the screen paints meanwhile and not only the one its test names, so a second way of
+// saying that the record is missing («could not be loaded») does not slip by.
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
-import { findingsByApp, hubFrontends } from './__tests__/frontend-sources';
+import { findingsByApp, HUB, hubFrontends } from './__tests__/frontend-sources';
 import { NO_CLOCK } from '../../vitest.load';
 
 const FOLLOWED = /useLive\(\s*'([a-z_]+)\.([a-z_]+)\.(?:get|detail)'\s*,\s*\(\)\s*=>\s*\(\{\s*id:\s*(?:props\.[A-Za-z]+|[A-Za-z_]+\.value)\b/g;
@@ -35,6 +41,29 @@ export function removalLine(text: string): number | null {
 export function removedWithoutThePiece(text: string): number[] {
   const line = removalLine(text);
   return line !== null && !THROUGH_THE_PIECE.test(text) ? [line] : [];
+}
+
+const RACED = /\braceRemoval\(/;
+
+/** The line that removes a record the source follows when none of its own tests races that removal through the shared
+ *  race. */
+export function removedUnraced(text: string, tests: string[]): number[] {
+  const line = removalLine(text);
+  return line !== null && !tests.some((test) => RACED.test(test)) ? [line] : [];
+}
+
+/** The tests of `file` beside it: `<Name>.test.ts` and `<Name>.<what>.test.ts`. */
+function ownTests(file: string): string[] {
+  const name = basename(file).replace(/\.(vue|ts)$/, '');
+  const own = (entry: string) => entry === `${name}.test.ts` || (entry.startsWith(`${name}.`) && entry.endsWith('.test.ts'));
+  return readdirSync(dirname(file))
+    .filter(own)
+    .map((entry) => readFileSync(join(dirname(file), entry), 'utf8'));
+}
+
+/** `removedUnraced` with the tests beside `file`, read only when it removes the record it follows. */
+export function removedUnracedBeside(text: string, file: string): number[] {
+  return removedUnraced(text, removalLine(text) === null ? [] : ownTests(file));
 }
 
 const removing = (text: string): number[] => {
@@ -84,6 +113,26 @@ describe('guardrail: a record removed from the screen that follows it goes throu
   it('no source of the Hub removes the record it follows without going through the piece', async () => {
     const found = Object.values(await findingsByApp(hubFrontends({ ui: false }), removedWithoutThePiece)).flat();
     expect(found, 'remove it through useRemovedPage or useRemovedHere (base/frontend/lib/removed-here.ts) and read removingHere before saying the record is gone').toEqual([]);
+  }, NO_CLOCK);
+
+  it('counts a source that removes the record it follows unless one of its own tests races that removal through the shared race', () => {
+    const task = "const detail = useLive('task.task.detail', () => ({ id: current.value }));\nconst remove = useCommand('task.task.delete');";
+    expect(removedUnraced(task, [])).toEqual([2]);
+    expect(removedUnraced(task, ["it('deletes', () => { expect(s.inDoc('task-sheet-gone')).toBeNull(); });"])).toEqual([2]);
+    expect(removedUnraced(task, ["it('opens', () => {});", 'expect(await raceRemoval(first, race)).toBe(false);'])).toEqual([]);
+    expect(removedUnraced("useLive('task.task.list', {});", [])).toEqual([]);
+  });
+
+  it('reads the tests beside the source: those of the task sheet race its removal, those of the box beside it do not', () => {
+    const task = "const detail = useLive('task.task.detail', () => ({ id: current.value }));\nconst remove = useCommand('task.task.delete');";
+    const beside = (name: string) => join(HUB, 'apps', 'task', 'frontend', 'components', name);
+    expect(removedUnracedBeside(task, beside('TaskSheet.vue'))).toEqual([]);
+    expect(removedUnracedBeside(task, beside('ComposeBox.vue'))).toEqual([2]);
+  });
+
+  it('every source of the Hub that removes the record it follows races that removal in its own tests through the shared race', async () => {
+    const found = Object.values(await findingsByApp(hubFrontends({ ui: false }), removedUnracedBeside)).flat();
+    expect(found, 'race the removal in <Name>.test.ts with raceRemoval (base/frontend/__tests__/removal-race.ts), which watches every inline notice of the screen').toEqual([]);
   }, NO_CLOCK);
 
   it('reads the screens that remove the record they follow', async () => {

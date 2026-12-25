@@ -29,8 +29,8 @@ async function setup(props: Record<string, unknown> = {}, options: { locale?: 'e
 
 const ROWS = [
   orderRow({ id: 'o1', label: 'Current' }),
-  orderRow({ id: 'o2', label: 'Ana — terrace', provisional_total: 1250, created_at: '2026-10-14T08:30:00' }),
-  orderRow({ id: 'o3', label: '', provisional_total: 480, created_at: '2026-10-14T09:15:00' }),
+  orderRow({ id: 'o2', label: 'Ana — terrace', provisional_total: 1250, created_at: '2026-10-14T08:30:00+02:00' }),
+  orderRow({ id: 'o3', label: '', provisional_total: 480, created_at: '2026-10-14T09:15:00+02:00' }),
 ];
 
 describe('OpenChecksPopover: the list', () => {

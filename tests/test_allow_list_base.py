@@ -1,19 +1,12 @@
 """Where the exception lists of the size and function limits are compared with origin/main."""
 
-import subprocess
 from pathlib import Path
 
 import pytest
 from allow_list_base import comparison_point, file_at_base, grep_at_base
+from scratch_git import run_git
 
 ALLOW_FILE = ".file-size-allow"
-
-
-def run_git(repo: Path, *args: str) -> str:
-    """Git in a scratch repository, without the machine's hooks or signing."""
-    command = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", "-c", "user.name=t"]
-    command += ["-c", "user.email=t@example.com", *args]
-    return subprocess.run(command, cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
 
 
 def commit(repo: Path, allow: str | None) -> str:
@@ -44,6 +37,15 @@ def test_a_branch_is_compared_with_where_it_left_origin_main(scratch_repo):
     run_git(scratch_repo, "update-ref", "refs/remotes/origin/main", left_at)
     commit(scratch_repo, "1300 base/x.py hub#1\n")
     assert comparison_point(scratch_repo) == left_at
+    assert file_at_base(ALLOW_FILE, scratch_repo) == "1200 base/x.py hub#1\n"
+
+
+def test_a_branch_that_left_develop_is_compared_with_develop_and_not_with_the_older_main(scratch_repo, monkeypatch):
+    monkeypatch.delenv("COMPARE_WITH", raising=False)
+    run_git(scratch_repo, "update-ref", "refs/remotes/origin/main", commit(scratch_repo, "1300 base/x.py hub#1\n"))
+    left_at = commit(scratch_repo, "1200 base/x.py hub#1\n")
+    run_git(scratch_repo, "update-ref", "refs/remotes/origin/develop", left_at)
+    commit(scratch_repo, "1300 base/x.py hub#1\n")
     assert file_at_base(ALLOW_FILE, scratch_repo) == "1200 base/x.py hub#1\n"
 
 
