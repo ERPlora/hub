@@ -218,24 +218,24 @@ def shell_access(request: HttpRequest, slug: str) -> dict[str, Any]:
         SessionOwner.objects.filter(session_id=request.session.session_key).values_list("credential", flat=True).first()
         or SessionOwner.Credential.ACCOUNT
     )
+    session = access.token_digest(request.session.session_key)
+    return {"credential": credential, "session": session, **_way_in(request, slug)}
+
+
+# Not an assistant tool: what an open till follows to offer «Switch user» and to arm its idle lock again.
+@operation("base.session.idle", kind="query", permission=VIEW_HOME, input=SessionIdleIn, output=SessionIdleOut, ai=INTERNAL)
+def session_idle(ctx: OperationContext, data: SessionIdleIn) -> dict[str, Any]:
+    """``shell_access``'s ``switch_user`` and ``idle_minutes`` for the device that asks, followed live: when somebody
+    of the business chooses a PIN or loses theirs, people come or go, the business changes its PIN pad, or this device
+    stops being a shared one, a till already open offers «Switch user» and counts with the new minutes without
+    reloading. The Home's permission, which every role of the business holds: a live query needs one."""
+    return _way_in(ctx.request, ctx.scope.key)
+
+
+def _way_in(request: HttpRequest | None, slug: str) -> dict[str, Any]:
     settings = access_settings()
     offered = _pin_offered_here(request, settings)
-    return {
-        "credential": credential,
-        "switch_user": offered and bool(pin_people(slug)),
-        "idle_minutes": _idle_minutes(offered, settings),
-        "session": access.token_digest(request.session.session_key),
-    }
-
-
-# Not an assistant tool: what an open till follows to arm its idle lock again.
-@operation("base.session.idle", kind="query", permission=VIEW_HOME, input=SessionIdleIn, output=SessionIdleOut, ai=INTERNAL)
-def session_idle(ctx: OperationContext, data: SessionIdleIn) -> dict[str, int | None]:
-    """``shell_access``'s ``idle_minutes`` for the device that asks, followed live: when the business changes «Ask
-    again after inactivity», or this device stops being a shared one, a till already open counts with the new minutes
-    without reloading. The Home's permission, which every role of the business holds: a live query needs one."""
-    settings = access_settings()
-    return {"idle_minutes": _idle_minutes(_pin_offered_here(ctx.request, settings), settings)}
+    return {"switch_user": offered and bool(pin_people(slug)), "idle_minutes": _idle_minutes(offered, settings)}
 
 
 def _pin_offered_here(request: HttpRequest | None, settings: AccessSettings) -> bool:

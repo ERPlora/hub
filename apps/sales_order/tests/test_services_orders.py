@@ -132,6 +132,26 @@ def test_each_line_takes_the_volume_price_its_boxes_reach_also_when_its_boxes_ch
     changed = run("sales_order.order.update", {"id": str(order.id), "lines": lines((shop.beer, 9))})
     assert ([(line.boxes, line.unit_price, line.amount) for line in changed.lines], changed.base_amount) == ([(9, 1596, 14364)], 14364)
 
+def test_a_line_without_a_typed_discount_takes_the_one_of_its_price_lists_rule(shop):
+    # PRICING-F10 and F13: «buy 2, get 1» for everything; a discount typed in the line prevails, also a typed 0.
+    run(
+        "pricing.rule.create",
+        {"code": "3X2", "name": "Compra 2, llévate 1", "rule_type": "buy_x_get_y", "buy_quantity": 2, "get_quantity": 1},
+    )
+
+    order = take(shop.arcos, (shop.cola, 6), (shop.water, 6, "0"), (shop.beer, 2))
+
+    assert [(line.boxes, line.unit_price, line.discount, line.rule, line.amount) for line in order.lines] == [
+        (6, 1440, Decimal("33.33"), "Compra 2, llévate 1", 5760),
+        (6, 690, Decimal("0.00"), "", 4140),
+        (2, 1680, Decimal("0.00"), "", 3360),
+    ]
+    changed = run("sales_order.order.update", {"id": str(order.id), "lines": lines((shop.cola, 7))})
+    assert [(line.discount, line.rule, line.amount) for line in changed.lines] == [
+        (Decimal("28.57"), "Compra 2, llévate 1", 7203)
+    ]
+
+
 def test_a_change_of_the_note_alone_keeps_the_prices(shop):
     order = take(shop.plaza, (shop.beer, 10))
     run("pricing.price_item.update", {"id": str(_price_item(shop)), "price": 1500})

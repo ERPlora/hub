@@ -26,8 +26,9 @@ def lines(*boxes: int) -> list[dict]:
 
 
 def test_a_line_orders_whole_boxes_with_an_optional_discount():
+    # Without a typed discount, the line takes its Price lists rule's when it is saved.
     line = LineIn(product_id=PRODUCT, boxes=10)
-    assert (line.boxes, line.discount) == (10, Decimal("0"))
+    assert (line.boxes, line.discount) == (10, None)
     assert LineIn(product_id=PRODUCT, boxes=1, discount="5,5".replace(",", ".")).discount == Decimal("5.5")
 
 

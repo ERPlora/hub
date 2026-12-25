@@ -245,6 +245,13 @@ def test_the_save_card_says_when_the_draft_did_not_change(language, expected):
     assert summary(a_save(), language) == {"summary": expected}
 
 
+def test_the_save_card_reads_the_whatsapp_as_the_save_keeps_it():
+    """The same number written another way is no change; one the save refuses is a change, said, not an error."""
+    save_draft(full_content(contact={"whatsapp": "+34600123456"}))
+    assert summary(a_save(full_content(contact={"whatsapp": "600 123 456"}))) == {"summary": "No changes"}
+    assert summary(a_save(full_content(contact={"whatsapp": "600111"}))) == {"summary": "Content: Contact (WhatsApp)"}
+
+
 def test_the_save_card_of_the_site_sent_back_as_read_says_nothing_changed(hub_files):
     """The read names each image by its file and the assistant sends those names back: they are no change."""
     photo = an_image("terraza.png", 1)

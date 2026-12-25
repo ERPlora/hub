@@ -2,7 +2,9 @@
 
 - ``website.site.save`` keeps the draft (template, theme, content); the images it names must be uploads of this hub,
   and their URLs are written here, never taken from the client. Its assistant card sums up the changes against the
-  saved draft (``_save_summary``), never the whole site's loose values.
+  saved draft (``_save_summary``), never the whole site's loose values. Its WhatsApp is kept in E.164, one written
+  without its country code read as a number of the business's country (``base.phones``): WhatsApp opens a chat only
+  with the whole international number.
 - ``website.site.publish`` copies the draft to what visitors see, with the catalog's snapshot, under a new version,
   and puts it online; after the COMMIT the previous version's cached page goes.
 - ``website.site.unpublish`` takes it offline (``/`` jumps to the login again); publishing again goes on from the
@@ -20,6 +22,7 @@ it rather than failing on the duplicate.
 """
 
 import uuid
+from contextlib import suppress
 from functools import partial
 from typing import Any
 
@@ -46,7 +49,8 @@ from apps.website.schemas import (
 )
 from apps.website.storage import FOLDER, image_url
 from base import public_images
-from base.operations import business_currency, hub_id
+from base.operations import business_country, business_currency, hub_id
+from base.phones import InvalidPhone, to_e164
 from base.schemas.public_images import ImageUploadIn
 
 
@@ -77,6 +81,24 @@ def _with_image_urls(hub: uuid.UUID, content: Content) -> Content:
     return content
 
 
+WHATSAPP_INVALID = pgettext_lazy(
+    "website",
+    "This is not a valid number of the business's country: check the digits or write it with its country code (+44…).",
+)
+
+
+def _with_whatsapp_read(scope: Scope, content: Content) -> Content:
+    """``content`` with its WhatsApp in E.164, read in the business's country; 422 under its field for a number that is
+    not one of its country."""
+    if content.contact.whatsapp:
+        try:
+            content.contact.whatsapp = to_e164(content.contact.whatsapp, business_country(scope))
+        except InvalidPhone:
+            refused = str(WHATSAPP_INVALID)
+            raise InvalidPayload(refused, fields={"content.contact.whatsapp": refused}) from None
+    return content
+
+
 SUMMARY = pgettext_lazy("assistant card", "Summary")
 DESIGN_CHANGED = pgettext_lazy("assistant card", "Design: %(template)s")
 THEME_CHANGED = pgettext_lazy("assistant card", "Theme: %(theme)s")
@@ -91,6 +113,9 @@ NO_CHANGES = pgettext_lazy("assistant card", "No changes")
 def _save_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
     before = draft(current_site())
     data = SaveIn.model_validate(arguments)
+    # The WhatsApp as the save keeps it, so the same number written otherwise is no change; one it refuses stays as sent.
+    with suppress(InvalidPayload):
+        _with_whatsapp_read(ctx.scope, data.content)
     sent = data.model_dump(mode="json")
     by_name = {field["name"]: field for field in fields}
     parts = []
@@ -184,7 +209,7 @@ def _at(section: dict, path: str) -> Any:
 )
 def save_site(ctx: OperationContext, data: SaveIn) -> dict:
     site, created = _locked_site()
-    content = _with_image_urls(hub_id(ctx.scope), data.content)
+    content = _with_whatsapp_read(ctx.scope, _with_image_urls(hub_id(ctx.scope), data.content))
     new = {"template": data.template, "theme": data.theme.model_dump(), "content": kept(content)}
     place = reviews_place(new["content"])
     if place is not None and place != reviews_place(site.content or {}):

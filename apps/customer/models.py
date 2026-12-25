@@ -106,7 +106,7 @@ class Customer(Attempted, UUIDModel):
 
     name = models.CharField(_("name"), max_length=200)
     email = models.CharField(_("email"), max_length=254, blank=True)
-    # E.164 (``+34600111222``) or empty: every write goes through apps.customer.phones.
+    # E.164 (``+34600111222``) or empty: every write goes through base.phones.
     phone = models.CharField(_("phone"), max_length=16, blank=True)
     tax_id = models.CharField(_("tax ID"), max_length=32, blank=True)
     company_name = models.CharField(_("company"), max_length=200, blank=True)

@@ -15,7 +15,7 @@ from apps.appointment.queries.booking import bookable_members
 from apps.appointment.queries.business import now
 from apps.appointment.schemas import booking as diary_booking
 from apps.customer.models import Customer
-from apps.customer.phones import InvalidPhone, to_e164
+from base.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country
 from apps.customer.schemas.cards import CustomerCreateIn
 from apps.customer.search import normalize

@@ -4,7 +4,7 @@ prefix read in the business's country, whether the card was chosen or found by t
 A reservation is how the inbox finds the guest's conversation (RESERVATION-F19, WHATSAPP_INBOX-F26): it looks for
 exactly the international number, so a phone kept as typed («600111222») tells nobody. Taking, changing a
 reservation and writing somebody on the waitlist read the typed phone with Customers' own rules
-(``apps.customer.phones.to_e164``), as Appointments does when its phone is edited: a number of another country keeps
+(``base.phones.to_e164``), as Appointments does when its phone is edited: a number of another country keeps
 its own prefix, and one that is not a valid number of its country is refused with Customers' reason, on the phone
 field, before any other check. The real Customers app; nothing is mocked.
 """

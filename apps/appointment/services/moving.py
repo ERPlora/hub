@@ -29,7 +29,7 @@ from apps.appointment.services.writes import (
     _save_lines,
     _wall_text,
 )
-from apps.customer.phones import InvalidPhone, to_e164
+from base.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country, find_customer
 from apps.staff.queries.reads import resolve_member
 

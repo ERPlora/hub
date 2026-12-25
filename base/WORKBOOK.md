@@ -714,7 +714,8 @@ se abre igual (desde una baldosa, «Mis apps», el menú o cualquier botón), en
 trae la versión nueva; nunca se queda el toque sin hacer nada. Si el servidor no responde (sin conexión o con la red
 inestable), la persona se queda donde estaba y un aviso dice «No se ha podido abrir Reservas. Comprueba la conexión e
 inténtalo de nuevo.» («esa página» si la pantalla no es de una app), con «Reintentar», que vuelve a probar y la abre
-en cuanto el servidor responde.
+en cuanto el servidor responde. Si lo que no se abrió era una pestaña de la barra de abajo, la barra sigue marcando la
+pestaña de la pantalla que se ve, y tocar otra vez la otra la abre en cuanto hay conexión.
 Implicados: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 Ver los paneles de las apps en Inicio
@@ -2124,7 +2125,8 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Cambiar de usuario
 Pasos:
   1. En una caja compartida de un negocio que pide PIN, abre la tarjeta de usuario del menú y pulsa «Cambiar de
-     usuario» (no sale en ningún otro caso).
+     usuario» (no sale en ningún otro caso). Sale en cuanto alguien del negocio se pone su PIN, también desde otro
+     dispositivo, y se va si deja de haber PIN o el negocio quita el pinpad, sin recargar la caja.
   2. Sobre la pantalla en curso se abre **Cambiar de usuario**: «La venta sigue abierta. A partir de ahora queda a
      nombre de quien entre aquí.» y «¿Quién se pone?» con una cara por persona.
   3. Toca la tuya y teclea el PIN, o pasa tu placa. La flecha («Otra persona») vuelve a las caras; «Cancelar»
@@ -3746,7 +3748,8 @@ Pasos:
      su navegador. Intro lo envía y Mayús+Intro salta de línea; en una pantalla táctil lo envía el avión («Enviar»).
      Con teclado y ratón el cursor se queda en el cuadro para escribir el siguiente; en una pantalla táctil el teclado
      se cierra y el cuadro queda abajo, con el mensaje a la vista.
-  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta, y lee hacia atrás con «Ver mensajes
+  3. Ve toda la conversación, los mensajes de soporte con el nombre de quien contesta y cada mensaje con su hora,
+     separados por días («Hoy», «Ayer» o la fecha) en el reloj del negocio, y lee hacia atrás con «Ver mensajes
      anteriores». Las fotos y los vídeos se ven ahí mismo; cualquier otro archivo se descarga. En la app de ERPlora, una
      foto o un archivo, al tocarlo, se guarda en la carpeta de descargas del dispositivo, y un aviso dice dónde.
   4. Cuando soporte contesta, sube sin recargar a su campana «1 respuesta nueva de soporte», con «Leer la respuesta», y

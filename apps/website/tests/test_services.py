@@ -202,6 +202,38 @@ def test_a_published_site_keeps_every_image_unnamed_and_has_no_changes(hub_files
     assert run("website.site.get").has_changes is False
 
 
+@pytest.mark.parametrize(
+    ("country", "typed", "kept"),
+    [
+        ("ES", "600 000 111", "+34600000111"),
+        ("ES", "0034 611 222 333", "+34611222333"),
+        ("ES", "+44 7911 123456", "+447911123456"),
+        ("PT", "912 345 678", "+351912345678"),
+    ],
+)
+def test_a_whatsapp_without_its_country_code_is_kept_as_a_number_of_the_business_s_country(country, typed, kept):
+    """WhatsApp only opens a chat with the whole international number: one written as everyone writes it, without the
+    country code, is read in the business's country, as a customer's card reads a phone."""
+    Hub.objects.filter(slug=A.key).update(country=country)
+    out = save(full_content(contact={"whatsapp": typed}))
+    assert out.content.contact.whatsapp == kept
+    assert Site.objects.get().content["contact"]["whatsapp"] == kept
+
+
+@pytest.mark.parametrize("typed", ["600111", "0034 600", "612 345 6789"])
+def test_a_whatsapp_that_is_no_number_of_the_business_s_country_is_refused_under_its_field(typed):
+    Hub.objects.filter(slug=A.key).update(country="ES")
+    with pytest.raises(InvalidPayload) as refused:
+        save(full_content(contact={"whatsapp": typed}))
+    assert refused.value.fields == {"content.contact.whatsapp": str(services.WHATSAPP_INVALID)}
+    assert not Site.objects.exists()
+
+
+def test_the_phone_and_an_empty_whatsapp_are_kept_as_they_are_written():
+    out = save(full_content(contact={"phone": "600 000 111", "whatsapp": ""}))
+    assert (out.content.contact.phone, out.content.contact.whatsapp) == ("600 000 111", "")
+
+
 # Publish
 
 
