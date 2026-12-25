@@ -567,7 +567,7 @@ business.".
 Involved: none
 
 ### STAFF-F18 Approve or reject time off
-<!-- from WORKBOOK.md sha256:2f5d77d1cced -->
+<!-- from WORKBOOK.md sha256:2da8c7dbc7e3 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
@@ -576,7 +576,7 @@ Steps:
    window with its own address: with **Copy link** it goes to someone else, and Back closes it.
 2. Tap **Approve** or **Reject**: the row turns **Approved** or **Rejected**.
 In: the time off and the person's other approved ones.
-Out: the new status and, when approving, who approved (by their name in My profile or, without it, their
+Out: the new status and, when approving, who approved (by their name in My profile, else their record's, else their
 account's, or, if they have none, by what goes before the @ of their e-mail) and when (`staff.time_off.approved` or
 `staff.time_off.rejected`). **Approved** takes those hours off the availability (STAFF-F16) and counts in
 "On leave today"; Rejected changes nothing. It does not notify the person nor look at their appointments.

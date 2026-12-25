@@ -9,12 +9,15 @@
 // changed (no category = `category_id: null`), and below the form who performs the service. «Photo» (SERVICE-F34/F35,
 // for who may edit services): a library image (Hair and Beauty first) or a photo of its own, sent once the service is
 // saved (`set_image`, `upload_image`, «Uploading photo…»); if the service saved and the photo did not, the form says so
-// with «Retry» (only the photo goes again) and the service keeps the photo it had.
+// with «Retry» (only the photo goes again) and the service keeps the photo it had. A new service whose answer is lost on
+// its way says it could not be confirmed, and «Create service» again is the same attempt, which the server answers with
+// the service it had created.
 import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
-import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
@@ -66,7 +69,7 @@ const { data: settings } = useLive('service.settings.get', {});
 const { data: taxes } = useLive('tax.category.list', { limit: 1 });
 const noTaxes = computed(() => taxes.value !== undefined && taxes.value.total === 0);
 
-const creation = useCommand('service.service.create');
+const creation = useAttemptedWrite('service.service.create', 'service');
 const update = useCommand('service.service.update');
 const setImage = useCommand('service.service.set_image');
 const uploadImage = useCommand('service.service.upload_image');
@@ -75,7 +78,10 @@ const photo = useImageSave({
   upload: (id, data) => uploadImage.run({ id, data_base64: data }),
 });
 const pending = computed(() => creation.pending.value || update.pending.value || photo.pending.value);
-const error = computed(() => (props.service ? update.error.value : creation.error.value));
+const createError = computed(() =>
+  creation.lost.value ? new ApiError(0, 'answer_lost', t('service.services.form.unknown')) : creation.error.value,
+);
+const error = computed(() => (props.service ? update.error.value : createError.value));
 const title = computed(() =>
   props.service ? t('service.services.form.titleEdit', { name: props.service.name }) : t('service.services.form.titleNew'),
 );
@@ -117,7 +123,7 @@ watch(
     photo.reset();
     taxTouched.value = false;
     tried.value = false;
-    creation.error.value = null;
+    creation.start();
     update.error.value = null;
   },
   { immediate: true },

@@ -711,8 +711,8 @@ Pasos:
    **Esperan respuesta**; no se descarta: se va sola cuando la conversación se contesta, se deja pendiente, se cierra o pasa a otra persona. En la
    app instalada llega la notificación del sistema «Conversación asignada a ti», con el contacto y el asunto; al
    tocarla se abre la conversación. **Asignármela** no avisa a nadie.
-Entra: a quién: a mí, a una persona con acceso a la cuenta o a nadie. Cada persona sale por su nombre de Mi perfil o,
-sin él, el de su cuenta, o lo que va antes de la @ de su correo, nunca el correo entero.
+Entra: a quién: a mí, a una persona con acceso a la cuenta o a nadie. Cada persona sale por su nombre de Mi perfil,
+si no el de su ficha de Personal, si no el de su cuenta o, sin ninguno, por lo que va antes de la @ de su correo, nunca el correo entero.
 Sale: la conversación queda asignada, con quién la asignó y cuándo; aviso `email_inbox.conversation.assigned`; el
 recuento de la campana (`email_inbox.conversation.count_assigned`) y los avisos del dispositivo
 (`email_inbox.conversation.assigned_notices`).

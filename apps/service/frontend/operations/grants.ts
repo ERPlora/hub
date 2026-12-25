@@ -83,10 +83,12 @@ export interface VoidIn extends ByIdIn {
   reason: string;
 }
 
+/** `attempt_key`: the same on a retry, which answers with what the first try made (also in `RedeemIn`). */
 export interface AdjustIn extends ByIdIn {
   uses_delta?: number;
   days_delta?: number;
   reason: string;
+  attempt_key?: string;
 }
 
 export interface RedeemIn extends ByIdIn {
@@ -98,6 +100,7 @@ export interface RedeemIn extends ByIdIn {
   appointment_id?: string | null;
   sale_id?: string | null;
   note?: string;
+  attempt_key?: string;
 }
 
 export interface RedemptionOut {

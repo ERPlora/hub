@@ -2,7 +2,7 @@
 // figures, then the live `customer.customer.list` in a server-side DataTable — Name, Email, Phone,
 // Stage, Spent —, search on the server (name, phone, email, tax id, company), filters behind the table's
 // funnel, sort by any column but Email and Phone,
-// 50 a page; «Add» and «Import CSV» to whoever manages cards, «Export CSV» to whoever exports;
+// 50 a page; «Add» and «Import» to whoever manages cards, «Download» to whoever exports;
 // a row opens the card; «Delete» on a row (owner, admin) asks first. Every state of the screen.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
@@ -228,7 +228,7 @@ describe('CustomerListPage: the screen', () => {
     const empty = s.wrapper.findComponent(EmptyState);
     expect([empty.props('heading'), empty.props('message'), empty.props('icon')]).toEqual([
       'No customers.',
-      'Add the first one with “Add” or bring yours with “Import CSV”.',
+      'Add the first one with “Add” or bring yours with “Import”.',
       'people-outline',
     ]);
   });

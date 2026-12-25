@@ -8,7 +8,8 @@ from django.contrib.auth import get_user_model
 from live.context import OperationContext
 
 from apps.sale.queries.other_apps import call_app
-from base.queries.people import actor_names, person_label as profile_name
+from base.operations import current_business_scope
+from base.queries.people import actor_names, person_label, without_address
 
 
 def person_names(usernames: Iterable[str]) -> dict[str, str]:
@@ -22,14 +23,14 @@ def person_names(usernames: Iterable[str]) -> dict[str, str]:
 
 def cashier_name(username: str) -> str:
     """Who charged, for the paper the customer takes: their name in this business («My profile», else their
-    account's). Empty without one: an account without a name is named by its e-mail, and neither that nor the
-    username goes on a customer's paper."""
+    Staff record, else their account's). Empty without one: an account without a name is named by its e-mail, and
+    neither that, nor what goes before its «@», nor the username goes on a customer's paper."""
     users = get_user_model()
     user = users.objects.filter(**{users.USERNAME_FIELD: username}).first() if username else None
     if user is None:
         return ""
-    name = profile_name(user)
-    return "" if "@" in name or name == user.get_username() else name
+    name = person_label(user, current_business_scope())
+    return "" if "@" in name or name in (user.get_username(), without_address(user.email)) else name
 
 
 def member_name(ctx: OperationContext, staff_id: UUID | None) -> str:

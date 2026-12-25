@@ -238,7 +238,15 @@ describe('PreviewPage', () => {
       method: 'POST',
       path: '/api/online_booking/public/book',
       query: {},
-      body: { service_ids: ['v1'], start: '2030-03-05T10:00', name: 'Marta Gil', phone: '612 345 678', email: '', notes: '' },
+      body: {
+        service_ids: ['v1'],
+        start: '2030-03-05T10:00',
+        name: 'Marta Gil',
+        phone: '612 345 678',
+        email: '',
+        notes: '',
+        attempt_key: expect.stringMatching(/^booking-[0-9a-f-]{36}$/),
+      },
     });
     expect(s.el('booked')?.textContent).toContain('Booking APT-20300304-0001');
     expect(s.el('booked')?.textContent).toContain('Your booking is confirmed. See you soon!');

@@ -9,6 +9,8 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
+from base.attempts import Attempted
+
 ACTOR_MAX_LENGTH = 128
 #: SHA-256 in hex: the link's hash and the visitor's fingerprint.
 HASH_LENGTH = 64
@@ -65,7 +67,7 @@ class Settings(UUIDModel):
         return str(_("Online booking settings"))
 
 
-class Booking(UUIDModel):
+class Booking(Attempted, UUIDModel):
     """An appointment booked on the public page: the hash of the customer's link and the visitor's fingerprint."""
 
     appointment = models.OneToOneField(

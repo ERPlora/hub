@@ -10,7 +10,7 @@ from live.context import OperationContext
 from live.errors import Conflict, PermissionDenied
 
 from apps.staff.models import Member, TimeOff
-from base.queries.people import team_name_at, with_own_names
+from base.queries.people import team_name_at, with_shown_names
 
 from .reads import TERMINATED, actor_user_id
 
@@ -118,7 +118,7 @@ def _away_on(day: dt.date) -> QuerySet[TimeOff]:
 
 
 def _with_approver(time_off: QuerySet[TimeOff]) -> QuerySet[TimeOff]:
-    return with_own_names(time_off.select_related("approved_by"), "approved_by")
+    return with_shown_names(time_off.select_related("approved_by"), "approved_by")
 
 
 def _name_approvers(rows: list[TimeOff]) -> None:

@@ -43,7 +43,7 @@ def line_row(line: Line, document_number: str = "") -> dict:
 def named(ctx: OperationContext, lines: list[Line]) -> list[Line]:
     """``lines`` with whoever wrote each named as the team knows them now. Sales keeps the account that charged, voided
     or refunded, which no colleague should read; the drawer keeps a name already, which is no account and stays."""
-    names = team_names(ctx.scope, {line.created_by for line in lines})
+    names = team_names({line.created_by for line in lines})
     return [replace(line, created_by=names.get(line.created_by, line.created_by)) for line in lines]
 
 
