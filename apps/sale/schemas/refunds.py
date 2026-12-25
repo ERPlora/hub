@@ -25,6 +25,7 @@ from apps.sale.schemas.fields import (
 )
 from apps.sale.schemas.sales import SaleRefIn
 from base.attempt_key import AttemptKey
+from base.who_acted import says_platform
 
 
 class AllocationIn(Closed):
@@ -142,6 +143,7 @@ class RefundRow(Schema):
     note: str = Field(description="Note.")
     created_at: datetime = Field(description="When.")
     created_by: str = Field(description="Who.")
+    by_platform: bool = says_platform("created_by")
     invoice_status: FiscalStatus = Field(
         description="Its rectifying invoice: issued, pending (waits: «Issue now»), unavailable or none."
     )

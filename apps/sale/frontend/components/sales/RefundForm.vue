@@ -4,8 +4,10 @@
 // a full refund split by tender to begin with, the marked lines' share when lines are marked, the full
 // one again with «Refund everything»; every amount can be edited. «Refund <amount>» says why it cannot
 // go yet (aria-disabled: the tap answers, never dies). `sale.sale.refund` carries the attempt key born
-// when the window opened and kept on a retry, so a lost answer never refunds twice; a refusal is read
-// inside the window, which stays open. `sale.sale.refund` decides it all again. A line a voucher paid
+// when the window opened and kept on a retry, so a lost answer never refunds twice: «Refund» again on the same form
+// sends what the first try sent, though the live options may already count it (its lines «Already returned», nothing
+// left), or the server would refuse the key for other lines (hub#4532). A refusal is read inside the window, which
+// stays open. `sale.sale.refund` decides it all again. A line a voucher paid
 // (SALE-F32) gives its session back when it is marked, also with no money at all: a sale paid whole with a
 // voucher (0,00 €) opens with its sessions to mark. Whoever refunds with a manager's approval (BASE-F84) reads so
 // while the window is open and is asked for it on «Refund»: approved with the manager's PIN, the very same attempt goes
@@ -18,18 +20,18 @@ import { toastError, toastSuccess, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
+import { newAttemptKey } from '../../../../../base/frontend/lib/attempt';
 import { useAccess } from '../../../../../base/frontend/lib/use-access';
 
 import { useLocale, useT } from '../../composables/useT';
 import { withApproval } from '../../lib/approval';
 import { formatMoney, moneyOf } from '../../lib/format';
 import { refusal } from '../../lib/refusal';
-import type { RefundOptionsOut, TenderOption } from '../../operations/refunds';
+import type { RefundIn, RefundOptionsOut, TenderOption } from '../../operations/refunds';
 import {
   allocations,
   alsoReturned,
   amountInput,
-  attemptKey,
   parseAmount,
   type Picked,
   proposal,
@@ -55,7 +57,7 @@ const money = (cents: number): string => formatMoney(cents, locale.value, saleMo
 const command = useCommand('sale.sale.refund');
 
 /** This attempt's key: born with the window, the same on every retry. */
-const key = attemptKey(props.saleId);
+const key = newAttemptKey(`refund-${props.saleId}`);
 
 /** What the person typed per tender, the method chosen where one is needed, the units marked, the reason. */
 const typed = ref<Record<string, string>>({});
@@ -67,12 +69,20 @@ const failure = shallowRef<{ message: string; unknown: boolean } | null>(null);
 const refused = useRefusal(failure);
 watch([typed, destinations, picked, reason], () => refused.changed(), { deep: true });
 const failureText = computed(() => (failure.value?.unknown || refused.showsError.value ? failure.value?.message : undefined));
+const form = (): string => JSON.stringify({ typed: typed.value, destinations: destinations.value, picked: picked.value, reason: reason.value });
 const original = ref<string>();
-const unsaved = computed(() => original.value !== undefined && JSON.stringify({ typed: typed.value, destinations: destinations.value, picked: picked.value, reason: reason.value }) !== original.value);
+const unsaved = computed(() => original.value !== undefined && form() !== original.value);
+/** The refund whose answer never came, and the form it went from. */
+const lost = shallowRef<{ input: RefundIn; form: string } | null>(null);
+/** «Refund» now sends that same refund again: nothing of the form has changed since. */
+const resending = computed(() => lost.value !== null && lost.value.form === form());
 
 const tenders = computed<TenderOption[]>(() => [...(data.value?.tenders ?? [])].sort((a, b) => a.position - b.position));
 const nothingLeft = computed(
-  () => !!data.value && (data.value.status !== 'completed' || (refundableTotal(tenders.value) <= 0 && sessionsLeft(data.value.lines) === 0)),
+  () =>
+    !!data.value &&
+    !resending.value &&
+    (data.value.status !== 'completed' || (refundableTotal(tenders.value) <= 0 && sessionsLeft(data.value.lines) === 0)),
 );
 /** The voucher sessions marked to go back (SALE-F32). */
 const sessions = computed(() => (data.value ? sessionsPicked(data.value.lines, picked.value) : 0));
@@ -88,7 +98,7 @@ const stopSeeding = watch(
   (now) => {
     if (!now) return;
     propose(now, picked.value);
-    original.value = JSON.stringify({ typed: typed.value, destinations: destinations.value, picked: picked.value, reason: reason.value });
+    original.value = form();
     stopSeeding();
   },
   { immediate: true, flush: 'sync' },
@@ -119,6 +129,7 @@ const block = computed(() => refundBlock(tenders.value, amounts.value, destinati
 const unitsHeld = ref(false);
 
 const blockText = computed(() => {
+  if (resending.value) return '';
   if (unitsHeld.value) return t('sale.refund.wholeUnits');
   const now = block.value;
   if (!now) return '';
@@ -136,28 +147,33 @@ function cardError(tender: TenderOption): string | undefined {
   return undefined;
 }
 
+function refundInput(options: RefundOptionsOut): RefundIn {
+  const lines = refundLines(options.lines, picked.value);
+  return {
+    sale_id: props.saleId,
+    reason: reason.value.trim(),
+    idempotency_key: key,
+    allocations: allocations(tenders.value, amounts.value, destinations.value),
+    ...(lines.length ? { lines } : {}),
+  };
+}
+
 async function confirm(): Promise<void> {
   if (command.pending.value || !data.value || nothingLeft.value) return;
   if (blockText.value) {
     toastError(blockText.value);
     return;
   }
-  const lines = refundLines(data.value.lines, picked.value);
+  const input = lost.value && resending.value ? lost.value.input : refundInput(data.value);
   failure.value = null;
   try {
-    const input = {
-      sale_id: props.saleId,
-      reason: reason.value.trim(),
-      idempotency_key: key,
-      allocations: allocations(tenders.value, amounts.value, destinations.value),
-      ...(lines.length ? { lines } : {}),
-    };
     await withApproval(() => command.run(input));
   } catch (err) {
     // Unworded (no network, a proxy's page): it may have gone through; the same key never repeats it.
     const unknown = t('sale.refund.unknown');
     const message = refusal(err, unknown)?.message ?? unknown;
     failure.value = { message, unknown: message === unknown };
+    lost.value = message === unknown ? { input, form: form() } : null;
     return;
   }
   toastSuccess(t('sale.refund.done'));

@@ -104,6 +104,13 @@ describe('ResetPanel', () => {
     expect(sent.map((call) => call.url)).toEqual(['/api/settings/data/imports/undo']);
   });
 
+  it('says the platform brought the import no person brought, never its mark', async () => {
+    const m = await panel(plan(), [load({ created_by: 'system', by_platform: true })]);
+    const row = m.wrapper.get('[data-testid="undo-row"]').text();
+    expect(row).toContain('Done by the platform');
+    expect(row).not.toContain('system');
+  });
+
   it('lists the imports that can be undone and undoes one, saying what went per app', async () => {
     const m = await panel((sent) =>
       sent.url.endsWith('/undo')

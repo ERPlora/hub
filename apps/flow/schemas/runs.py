@@ -11,6 +11,7 @@ from ninja import Field, Schema
 from apps.flow.models import EVENT_MAX_LENGTH
 from apps.flow.schemas.fields import A_RUN, In, Page, PageIn, RunStatus, TriggerKind
 from apps.flow.schemas.flows import FlowRefIn
+from base.who_acted import says_platform
 
 
 class RunIn(FlowRefIn):
@@ -78,6 +79,7 @@ class RunOut(Schema):
     started_at: dt.datetime
     finished_at: dt.datetime | None
     started_by: str
+    by_platform: bool = says_platform("started_by")
     resumable: bool = Field(
         description="Whether it stopped by an error at a step and can still be resumed there (`flow.run.retry`)."
     )

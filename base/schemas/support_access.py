@@ -3,6 +3,7 @@
 import datetime as dt
 
 from ninja import Field, Schema
+from base.who_acted import PersonName
 
 
 class SupportAccessIn(Schema):
@@ -17,7 +18,7 @@ class SupportVisitOut(Schema):
 class SupportAccessOut(Schema):
     enabled: bool = Field(description="Whether ERPlora's support may enter the business; off by default.")
     can_change: bool = Field(description="Whether who asks may change it (who runs the business).")
-    updated_by: str = Field(description="Who changed it last; empty if nobody has.")
+    updated_by: PersonName = Field(description="Who changed it last; empty if nobody has.")
     updated_at: dt.datetime | None
     visits: list[SupportVisitOut] = Field(description="The last times support entered, the most recent first.")
 

@@ -153,7 +153,8 @@ ordenador (debajo en la tableta y el teléfono) la tarjeta **Arqueos**: los arqu
 notas, y el total contado al final de la fila. Vacía: «Sin arqueos en esta sesión.». Debajo, una sola tabla,
 **Movimientos**, de lo más reciente a lo más antiguo, 50 por página, que se desplaza con la página; si no caben, se
 quedan el cuándo y el importe, y lo demás espera al abrir la fila: Cuándo, Tipo, Importe con su signo, Método, Concepto
-(el Tipo de una línea que apunta otra app es el nombre de esa app, «Propinas») y Quién la apuntó, o «—» si no consta.
+(el Tipo de una línea que apunta otra app es el nombre de esa app, «Propinas») y Quién la apuntó, o «Lo hizo la
+plataforma» si no fue una persona.
 Vacía: «Sin movimientos en esta sesión.». El botón «Imprimir» saca el informe en papel: «Informe parcial (X)» si la
 sesión está abierta, «Cierre de caja (Z)» si está cerrada (CASH_REGISTER-F16).
 
@@ -511,7 +512,9 @@ Pasos:
    esperado, contado, diferencia y las notas. Las cifras son las de todo el cajón: también lo que cobró un
    compañero mientras la sesión estaba abierta. Quien abrió, cerró, contó o apuntó un movimiento sale por su
    nombre o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero, también en
-   las sesiones de antes.
+   las sesiones de antes. Lo que no hizo una persona (una venta pagada por internet, una automatización, una
+   recuperación desde una copia aparte) dice «Lo hizo la plataforma», en los movimientos, en los arqueos y en quién
+   abrió y cerró.
 3. Repasa Movimientos: cada venta se nombra por su documento, con el número que le dio Facturación, el mismo
    de su papel («Tique TICKET-2026-000031», «Factura FACT-2026-000012») o, mientras no lo tiene, con el de la
    venta; una devolución, «Devolución de …», y una anulación, «Anulación de …», llevan el del documento de su
@@ -952,7 +955,10 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `0004_actors_without_address`, en la base de datos de cada negocio. Las líneas que escribe Ventas (cobro, anulación
   y devolución, también sus copias al cerrar la sesión) guardan el usuario de la cuenta, como Ventas: la lista de
   movimientos las nombra al leerlas con `team_names` de `base.queries.people`, como el equipo conoce hoy a esa persona,
-  en la sesión abierta, en la cerrada y en «Cobros fuera de turno».
+  en la sesión abierta, en la cerrada y en «Cobros fuera de turno». Lo que no hizo una persona se guarda con la marca de
+  quien lo hizo (`system`, `flow_run:<id>`, `copy_recovery:<id>`) y sale con ella en la API, acompañada de un booleano
+  que lo dice (`by_platform`, `opened_by_platform`, `closed_by_platform`: `says_platform` de `base/who_acted.py`); la
+  pantalla lo escribe con `whoDidIt` (`base/frontend/lib/who-acted.ts`) y el papel con `name_on_paper`.
 - **Asistente**: cada operación declara `ai` (descripción; en las escrituras, `risk`: `high` en abrir,
   cerrar, cerrar sola, apuntar y contar; y sus `asks`, 2–3 frases en `en` y `es` como las diría quien
   la usa: Caja está en `LIVE_ASSISTANT_ASKS_REQUIRED`, `live.E020`, hub#1087) y cada campo de

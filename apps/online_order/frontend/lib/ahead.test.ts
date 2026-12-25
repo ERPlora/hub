@@ -15,6 +15,7 @@ const MENU: PublicMenuOut = {
   delivery_zones: [CENTRE],
   groups: [],
   combos: [],
+  quoted_total: false,
 };
 
 describe('aheadWays', () => {

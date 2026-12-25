@@ -16,6 +16,7 @@ import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { formatDay } from '../lib/dates';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { HealthTestResult } from '../operations/health';
+import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
@@ -134,7 +135,7 @@ async function takeBack(): Promise<void> {
 const consentLine = computed(() => {
   const block = data.value;
   if (!block?.consent_at) return '';
-  return [t('customer.health.given', { when: formatDateTime(block.consent_at, locale.value, { timeZone: zone.value }) }), block.consent_by]
+  return [t('customer.health.given', { when: formatDateTime(block.consent_at, locale.value, { timeZone: zone.value }) }), whoDidIt(t, block.consent_by, block.consent_by_platform)]
     .filter(Boolean)
     .join(' · ');
 });

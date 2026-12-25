@@ -5,7 +5,9 @@
 // its opening hours), it says so and «Send order» stays off. Ordered ahead (`ahead`), it also asks who orders, how and
 // when, with the server's reason under each field. For delivery, the zone of the postal code adds its charge to the
 // total, and «Send order» waits while the dishes do not reach the zone's minimum (the server prices both again). What is
-// refused of a line is said under it.
+// refused of a line is said under it. While the business's prices do not carry the VAT, the dishes and the total are the
+// server's (`figures`), which the till adds the VAT to once on each rate's lines; «Send order» waits while they are
+// worked out.
 import {
   EmptyState,
   FormModal,
@@ -15,11 +17,12 @@ import {
   type Money,
   QuantityStepper,
 } from '@erplora/ui/components';
-import { IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
+import { IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { dishLabel } from '../../../sale/frontend/lib/comboChoice';
+import type { OrderFigures } from '../composables/useOrderQuote';
 import { type AheadDetails, type Way, zoneFor } from '../lib/ahead';
 import { basketTotal, type BasketLine, lineAmount, MAX_MEASURE, MAX_QUANTITY, PORTION_UNIT } from '../lib/basket';
 import { lineField } from '../lib/refused-line';
@@ -38,23 +41,30 @@ const props = defineProps<{
   ways?: readonly Way[];
   /** Where the business delivers. */
   zones?: readonly MenuZoneOut[];
+  /** The server's dishes and total, while the business's prices do not carry the VAT. */
+  figures?: OrderFigures | null;
 }>();
 const open = defineModel<boolean>('open', { required: true });
 defineEmits<{ quantity: [key: number, quantity: number]; send: []; 'update:ahead': [details: AheadDetails] }>();
 
 const { t, locale } = useBaseI18n();
 const money = (minor: number) => formatMoney(minor, locale.value, props.money);
-const dishes = computed(() => basketTotal(props.lines));
+const dishes = computed(() => (props.figures ? props.figures.dishes : basketTotal(props.lines)));
 const zone = computed(() =>
   props.ahead?.way === 'delivery' ? zoneFor(props.zones ?? [], props.ahead.postal_code) : undefined,
 );
-const total = computed(() => money(dishes.value + (zone.value?.delivery_fee ?? 0)));
-const charge = computed(() =>
-  zone.value?.delivery_fee
-    ? t('online_order.delivery.fee', { amount: money(zone.value.delivery_fee) })
-    : t('online_order.delivery.free'),
+const cents = computed(() =>
+  props.figures ? props.figures.total : basketTotal(props.lines) + (zone.value?.delivery_fee ?? 0),
 );
-const belowMinimum = computed(() => !!zone.value && dishes.value < zone.value.min_order);
+const total = computed(() => (cents.value === null ? null : money(cents.value)));
+const working = computed(() => cents.value === null && !props.figures?.failed);
+const fee = computed(() => props.figures?.delivery_fee ?? zone.value?.delivery_fee ?? 0);
+const charge = computed(() =>
+  zone.value?.delivery_fee ? t('online_order.delivery.fee', { amount: money(fee.value) }) : t('online_order.delivery.free'),
+);
+/** A line's amount: its share of the server's total, or what the menu's prices make it. */
+const amountOf = (line: BasketLine, index: number) => props.figures?.lines?.[index] ?? lineAmount(line);
+const belowMinimum = computed(() => !!zone.value && dishes.value !== null && dishes.value < zone.value.min_order);
 
 function picked(line: BasketLine): string {
   return line.picks.map((pick) => dishLabel({ product_name: pick.name, quantity: 1, modifiers: pick.options?.map((option) => option.name) })).join(', ');
@@ -66,7 +76,7 @@ function picked(line: BasketLine): string {
     v-model:open="open"
     :title="t('online_order.order.title')"
     :submit-label="t('online_order.order.send')"
-    :submit-disabled="!lines.length || closed || belowMinimum"
+    :submit-disabled="!lines.length || closed || belowMinimum || working"
     :pending="pending"
     :error="error"
     size="md"
@@ -100,7 +110,7 @@ function picked(line: BasketLine): string {
       >
         <!-- Each line in a box with its reason, which goes as soon as something of that box changes. -->
         <div
-          v-for="line in lines"
+          v-for="(line, index) in lines"
           :key="line.key"
         >
           <ion-item :data-testid="`oo-order-line-${line.key}`">
@@ -115,7 +125,7 @@ function picked(line: BasketLine): string {
               >
                 {{ line.notes }}
               </p>
-              <p>{{ money(lineAmount(line)) }}</p>
+              <p>{{ money(amountOf(line, index)) }}</p>
             </ion-label>
             <QuantityStepper
               :quantity="line.quantity"
@@ -152,7 +162,16 @@ function picked(line: BasketLine): string {
             <strong>{{ t('online_order.order.total') }}</strong>
           </ion-label>
           <ion-note slot="end">
-            <strong>{{ total }}</strong>
+            <strong v-if="total">{{ total }}</strong>
+            <ion-spinner
+              v-else-if="working"
+              name="dots"
+              :aria-label="t('online_order.order.totalWorking')"
+              data-testid="oo-order-total-pending"
+            />
+            <template v-else>
+              {{ t('online_order.order.totalUnknown') }}
+            </template>
           </ion-note>
         </ion-item>
       </ion-list>

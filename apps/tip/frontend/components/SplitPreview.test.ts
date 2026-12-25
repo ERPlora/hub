@@ -203,6 +203,7 @@ const APPROVED: PoolOut = {
   settled: true,
   settled_at: '2026-11-25T22:30:00Z',
   settled_by: 'Ana',
+  settled_by_platform: false,
   paid: false,
   rows: [{ ...line('Bea', { tips: 3000, total: 2000 }), role_name: 'Waiter' }],
   tips: 3000,

@@ -32,6 +32,7 @@ from base.assistant.cards import moment
 from base.business import babel_locale, business_zone
 from base.list_writing import BusinessWriting
 from base.schemas.list_export import ListColumnIn, ListExportIn, ListExportOut
+from base.who_acted import name_on_paper, platform_fields
 
 #: The attribute of a module's ``LiveAppConfig`` naming the formats of its lists it writes itself: list → format →
 #: its own export, a read that takes the list's filters.
@@ -179,13 +180,15 @@ def _heading(data: ListExportIn, now: dt.datetime, language: str) -> list[str]:
 
 class _Cells:
     """A row of the list as the cells of the table's columns: an amount in its currency, a moment on the business's
-    clock, a value of a closed list in the table's words, and an empty one too when the table has words for it."""
+    clock, a value of a closed list in the table's words, an empty one too when the table has words for it, and what the
+    platform did said as the screens say it, never by the mark it signs with."""
 
     def __init__(self, ctx: OperationContext, op: Operation, columns: list[ListColumnIn]) -> None:
         self.columns = columns
         self.money = list_reading.money_columns(op)
         self.currency = platform.business_currency(ctx.scope)
         self.zone = business_zone()
+        self.by_platform = platform_fields(list_reading.row_schema(op))
 
     def of(self, row) -> list[list_files.Cell]:
         values = row.model_dump()
@@ -197,6 +200,8 @@ class _Cells:
         said = column.options.get(_option_key(value))
         if value is None or said is not None:
             return said
+        if values.get(self.by_platform.get(column.key, "")):
+            return name_on_paper(value)
         if column.key in self.money and isinstance(value, int) and not isinstance(value, bool):
             return Money(value, currency)
         return self._plain(value)

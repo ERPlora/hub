@@ -262,8 +262,9 @@ Pantalla: Cobro
 Pasos:
 1. Con las propinas encendidas, pulsa «Cobrar · <total>»: la hoja **Cobro** enseña la fila «Propina» con las
    sugerencias de la forma de pago elegida y su importe debajo. La fila llega con la hoja: los medios de pago y el
-   teclado esperan a las sugerencias y no se mueven cuando llegan. Sin «Pedir propina al cobrar», la hoja no la enseña
-   en ningún momento.
+   teclado esperan a las sugerencias y no se mueven cuando llegan. En un móvil y en una tableta en vertical, las
+   sugerencias van en una sola línea que se desliza de lado, para que en un móvil bajo el teclado del efectivo quepa
+   entero encima de «Cobrar». Sin «Pedir propina al cobrar», la hoja no la enseña en ningún momento.
 2. Debajo de las sugerencias, «Para <nombre>» dice a quién va la propina: quien atiende la cuenta (SALE-F16) o, con
    «Atiende yo», quien tiene la sesión. Si esa persona no tiene ficha en Personal, dice «Sin asignar». Para dársela a
    otra persona, se cambia quién atiende antes de cobrar.
@@ -456,7 +457,7 @@ Pantalla: Reparto
 Pasos:
 1. En **Propinas → Reparto**, pulsa «Vista previa», elige el día y revisa lo de cada persona.
 2. Pulsa «Aprobar» y confirma: sale «Reparto aprobado.», la tabla pasa a lo fijado y la franja dice cuándo y quién lo
-   aprobó.
+   aprobó («la plataforma» si no fue una persona).
 3. Para corregir algo de un día aprobado, pulsa «Reabrir»: sale «Reparto reabierto.»; corrige y vuelve a aprobar.
 Entra: las propinas, lo declarado, las ventas y las jornadas fichadas del día de todo el equipo, aunque quien aprueba no
 pueda ver todas las ventas o jornadas, y las reglas de ahora. Una jornada que pasa de medianoche es entera del día en que

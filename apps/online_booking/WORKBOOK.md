@@ -181,7 +181,8 @@ Pasos:
 2. Elige uno o varios servicios (hasta 5) de los **reservables online**, con su precio (en la moneda del negocio,
    la de su país: «20,00 zł» en Polonia; agrupado desde cuatro cifras: «1.234,56 €»), con su tarifa como en el
    TPV («Desde 65,00 €», «65,00 € / hora», «Variable · 65,00 €» o «Gratis»), y su duración si Servicios los
-   enseña («Mostrar precios», «Mostrar duración»; sin precios, tampoco la tarifa).
+   enseña («Mostrar precios», «Mostrar duración»; sin precios, tampoco la tarifa). El precio es el que se cobra: con su
+   IVA si el negocio vende con los precios sin IVA (Ventas › Ajustes, «Precios con IVA incluido» apagado).
 3. Si el negocio lo permite, elige profesional entre los que hacen todos esos servicios, o «Sin
    preferencia».
 4. Toca el día en el calendario, que se abre entero en el centro de la pantalla, y queda elegido sin pulsar más:

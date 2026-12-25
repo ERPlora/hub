@@ -593,7 +593,7 @@ approval is needed", "This needs a manager's approval.". Nothing changes.
 Involved: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, INVOICE-F29, INVOICE-F35, BASE-F84
 
 ### CUSTOMER-F14 Record the consent of a channel
-<!-- from WORKBOOK.md sha256:267361b6ee06 -->
+<!-- from WORKBOOK.md sha256:4a43433ada52 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
@@ -613,7 +613,7 @@ In: the channel, the origin ("at the counter" to begin with) and, if there is on
 the sentence and its version: the server puts them, the same on the card, on the assistant's card and in
 the API, in the language of whoever records it. The server also puts the address, with the card's at
 that moment (the email, the phone for WhatsApp, SMS and calls, or the postal address), and who records it
-comes from the session.
+comes from the session; among what was decided, one no person recorded says "Done by the platform".
 Out: a new fact that is never edited or deleted, with the sentence and its version as the proof, a
 "Consent given" entry in the activity and the consent-given notice (`customer.consent.granted`).
 If it fails: a date in the future is rejected next to its field; "This customer is no longer available."

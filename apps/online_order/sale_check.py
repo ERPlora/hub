@@ -29,15 +29,23 @@ def send_round(ctx: OperationContext, check_id, channel: str) -> None:
 
 def _sale_line(check_id, line: OrderLine) -> tuple[str, dict]:
     """The operation of Sales that adds ``line`` to the check, and its input: the dish or the set menu by its ids."""
-    common = {"order_id": str(check_id), "quantity": line.quantity, "notes": line.notes}
+    kind, fields = sale_line_input(line)
+    name = "sale.order.add_line" if kind == "product" else "sale.order.add_combo_line"
+    return name, {"order_id": str(check_id), **fields}
+
+
+def sale_line_input(line: OrderLine) -> tuple[str, dict]:
+    """``line`` as Sales takes it, ``product`` (a dish with its options) or ``combo`` (a set menu with its dishes), by
+    their ids: the same for putting it on a check and for valuing it."""
+    common = {"quantity": line.quantity, "notes": line.notes}
     if line.product_id:
         options = [pick["option_id"] for pick in line.picks]
-        return "sale.order.add_line", {**common, "product_id": str(line.product_id), "option_ids": options}
+        return "product", {**common, "product_id": str(line.product_id), "option_ids": options}
     choices = [
         {"option_id": pick["option_id"], "quantity": pick["quantity"], "option_ids": _option_ids(pick)}
         for pick in line.picks
     ]
-    return "sale.order.add_combo_line", {**common, "combo_id": str(line.combo_id), "choices": choices}
+    return "combo", {**common, "combo_id": str(line.combo_id), "choices": choices}
 
 
 def _option_ids(dish: dict) -> list[str]:

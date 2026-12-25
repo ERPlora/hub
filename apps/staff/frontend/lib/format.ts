@@ -82,6 +82,11 @@ export function formatTime(value: string | null | undefined, locale: string): st
   return value ? formatTimeOfDay(value, locale) : '';
 }
 
+/** From one time to another: «9:00–13:00», «9:00 AM–1:00 PM». */
+export function formatHours(from: string | null | undefined, to: string | null | undefined, locale: string): string {
+  return `${formatTime(from, locale)}–${formatTime(to, locale)}`;
+}
+
 /** The days of a time-off request as the API gives them. */
 export interface TimeOffDays {
   start_date: string;
@@ -91,11 +96,18 @@ export interface TimeOffDays {
   is_full_day: boolean;
 }
 
-/** Its first or last day, with the hour when it covers only part of the day («11/10/2026 9:00 AM»). */
+/** The hours a time off of several days takes from each of them («11:00–14:00»); `null` for whole days or a single day. */
+export function dailyHours(request: TimeOffDays, locale: string): string | null {
+  const { start_date: first, end_date: last, start_time: from, end_time: to } = request;
+  return request.is_full_day || first === last || !from || !to ? null : formatHours(from, to, locale);
+}
+
+/** Its first or last day, with the hour when it covers part of that single day («11/10/2026 9:00 AM»). Over several
+ *  days the hours are each day's (`dailyHours`): beside the first and the last they would read as one long stretch. */
 export function dayOfTimeOff(request: TimeOffDays, edge: 'start' | 'end', locale: string): string {
   const day = formatDate(request[`${edge}_date`], locale);
   const time = request[`${edge}_time`];
-  return request.is_full_day || !time ? day : `${day} ${formatTime(time, locale)}`;
+  return request.is_full_day || !time || request.start_date !== request.end_date ? day : `${day} ${formatTime(time, locale)}`;
 }
 
 /** A working day as the API gives it. */
@@ -113,11 +125,10 @@ export interface DaySpan {
  */
 export function hoursSummary(days: readonly DaySpan[], dayLabel: (weekday: number) => string, locale: string): string[] {
   if (!days.length) return [DASH];
-  const span = (from: string, to: string) => `${formatTime(from, locale)}–${formatTime(to, locale)}`;
   const runs: { first: number; last: number; hours: string }[] = [];
   for (const day of [...days].sort((a, b) => a.weekday - b.weekday)) {
-    const pause = day.break_start && day.break_end ? ` (${span(day.break_start, day.break_end)})` : '';
-    const hours = `${span(day.start_time, day.end_time)}${pause}`;
+    const pause = day.break_start && day.break_end ? ` (${formatHours(day.break_start, day.break_end, locale)})` : '';
+    const hours = `${formatHours(day.start_time, day.end_time, locale)}${pause}`;
     const run = runs.at(-1);
     if (run && run.hours === hours && run.last === day.weekday - 1) run.last = day.weekday;
     else runs.push({ first: day.weekday, last: day.weekday, hours });

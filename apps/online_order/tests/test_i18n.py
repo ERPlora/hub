@@ -5,7 +5,8 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.online_order import delivery_order, pickup, queries, schemas, services
+from apps.online_order import delivery_order, order_prices, pickup, queries, schemas, services
+from apps.online_order.queries import set_menus
 from apps.online_order.models import DeliveryPostalCode, DeliveryZone, Order, OrderLine, Settings, TableCode
 from apps.online_order.queries import delivery_zones as zone_reads
 from apps.online_order.queries import ordering_ahead, qr_cards
@@ -29,7 +30,8 @@ def visible_texts() -> set[str]:
         *config_texts(apps.get_app_config("online_order")),
         *model_texts((TableCode, Order, OrderLine, Settings, DeliveryZone, DeliveryPostalCode)),
         services.TOO_MANY_ORDERS,
-        services.NOT_ON_MENU,
+        order_prices.NOT_ON_MENU,
+        set_menus.NOT_ON_MENU,
         services.DECIDED,
         services.CLOSED,
         pickup.PICKUP_PAST,

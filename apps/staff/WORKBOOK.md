@@ -150,6 +150,11 @@ en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arri
 (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la cierra y deja la
 lista como estaba.
 
+Una ausencia de un solo día con horas las lleva junto al día («10/11/2026 9:00»); una de varios días con horas enseña
+solo los días en **Desde** y **Hasta** y, debajo del primero, las horas que falta cada uno («11:00–14:00 cada día»); en
+su ventana van en **Cada día**. Al descargar la lista, las horas van en dos columnas, **Cada día desde** y **Cada día
+hasta**.
+
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,
 Horas** (la semana resumida, con cada hora escrita como la enseñan los campos de la ventana, en el reloj
@@ -531,7 +536,8 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Ausencias
 Pasos:
 1. En **Ausencias**, pulsa **+**, elige el Miembro, el Tipo (viene Vacaciones), Desde y Hasta,
-   «Día completo» (o sus horas) y, si quieres, el Motivo.
+   «Día completo» (o sus horas) y, si quieres, el Motivo. Con más de un día, bajo las horas dice «Las mismas
+   horas cada día».
 2. Pulsa Guardar: la ausencia sale como **Pendiente**.
 3. Por el asistente, la tarjeta de confirmación pone delante de quién es, el tipo y sus días como un periodo
    («21–31 dic 2026»; con sus horas si es una parte del día).
@@ -552,7 +558,9 @@ Actor: propietario, administrador, responsable, asistente
 Pantalla: Ausencias
 Pasos:
 1. Localiza la ausencia **Pendiente** (el filtro de Estado ayuda); al tocarla, se abre con su motivo y sus notas, en
-   una ventana con su propia dirección: con **Copiar enlace** se manda a otra persona, y el atrás la cierra.
+   una ventana con su propia dirección: con **Copiar enlace** se manda a otra persona, y el atrás la cierra. Si es de
+   varios días con horas, la fila, la ventana y la tarjeta del asistente dicen los días y, aparte, las horas de cada día;
+   de la de un solo día con horas, la tarjeta dice el día y sus horas.
 2. Pulsa **Aprobar** o **Rechazar**: la fila pasa a **Aprobada** o **Rechazada**.
 Entra: la ausencia y las otras aprobadas de la misma persona.
 Sale: el estado nuevo y, al aprobar, quién aprobó (por su nombre de Mi perfil, si no el de su ficha, si no el de su cuenta o,
@@ -688,7 +696,7 @@ Actor: empleado (y cualquier persona con ficha vinculada), asistente
 Pantalla: Ausencias
 Pasos:
 1. En **Ausencias**, pulsa **+**: el formulario no pide Miembro, la ausencia es tuya.
-2. Elige el Tipo, las fechas, «Día completo» (o sus horas) y, si quieres, el Motivo, y guarda.
+2. Elige el Tipo, las fechas, «Día completo» (o sus horas, las mismas cada día) y, si quieres, el Motivo, y guarda.
 3. Sale como **Pendiente** hasta que un responsable la apruebe o la rechace; mientras
    esté pendiente puedes retirarla con **Cancelar**.
 Entra: tu ficha, por tu cuenta vinculada (STAFF-F03).
