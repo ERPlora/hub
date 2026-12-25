@@ -190,6 +190,16 @@ def _sent(ctx: OperationContext, message: Message, data: RecordIn) -> bool:
     return False
 
 
+def _answered(ctx: OperationContext, message: Message) -> str | None:
+    """The status of an email its server took or refused, once the scheduled draft it was, if any, knows: none when it
+    never left and is that draft again. The drafts' side is reached by its operation's name: its module imports this
+    one."""
+    if message.status not in (Message.Status.SENT, Message.Status.FAILED):
+        return message.status
+    back = get("email_inbox.draft.record_delivery")(ctx, DeliveryRefIn(id=message.pk)).back
+    return None if back else message.status
+
+
 def _kept(ctx: OperationContext, message: Message, data: RecordIn) -> None:
     """Record what the mailbox answered to the copy: kept (or with nowhere to keep it), or to try again."""
     if data.kind in (transmit.DONE, transmit.NOWHERE):
@@ -235,7 +245,8 @@ def record_delivery(ctx: OperationContext, data: RecordIn) -> dict:
             "in_sent_folder",
         ]
     )
-    return {"status": message.status, "copy_due": copy_due}
+    status = _answered(ctx, message) if data.step == SEND else message.status
+    return {"status": status, "copy_due": copy_due}
 
 
 # Not an assistant tool: the worker's scheduled task.

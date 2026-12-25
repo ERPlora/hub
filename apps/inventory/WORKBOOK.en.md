@@ -375,7 +375,7 @@ same, in the browser too (hub#1023).
 All the flows are common to both verticals (restaurant and hair salon).
 
 ### INVENTORY-F01 Create a product
-<!-- from WORKBOOK.md sha256:19391567f0a4 -->
+<!-- from WORKBOOK.md sha256:d81ff4eef02d -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -424,7 +424,7 @@ it is taxed.". An unreadable amount: "This is not an amount. Type a figure, for 
 respect the step allowed for this unit: use multiples of …". A SKU another live product already has: "That SKU already
 exists in the catalog"; a repeated EAN-13: "Another product of the catalog already has that EAN-13". A
 tax category that is no longer in Taxes is refused, also if it arrives through the assistant or the
-API. Every refusal shows inside the panel and nothing is saved. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. Only whoever sees the costs writes the cost: a
+API. Every refusal shows inside the panel and nothing is saved. If, on pressing "Save", the first marked field is out of view (the panel scrolled down to its end), the panel scrolls up to it, also when the panel marks it itself without sending anything (a negative price). A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. Only whoever sees the costs writes the cost: a
 creation with a cost by someone who does not see them, through the assistant or the API, is refused as an
 operation they may not run and nothing is saved; without a cost, the product is created with cost 0.
 Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F31, BASE-F35, BASE-F119, BASE-F114 (the ERPlora staff bring back from a separate copy
