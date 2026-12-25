@@ -1573,7 +1573,7 @@ be exported.
 Involved: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:647ecebf50de -->
+<!-- from WORKBOOK.md sha256:cc68880b3de0 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1595,7 +1595,8 @@ Steps:
      leave this screen: it goes on by itself.", and then "Emptying Inventory, Customers…". Meanwhile no other is
      offered: "A reset is under way: wait for it to finish.".
   6. "Business reset:" shows with one line per section ("Inventory — 85 rows removed") and "A full copy of the data from
-     before is kept in «Copies».", and the list is worked out again.
+     before is kept in «Copies».", and the list is worked out again. It shows only if the reset ends with the tab open:
+     once you open it again it is gone, and its copy stays, with its date, in "Copies of the data".
   7. Below, "Copies of the data": one row per copy, with why it was made ("Before a reset" or "When the business was
      deleted"), its date, its size and "Download". With none: "No copies yet: one is made before each reset.". A copy
      keeps all the business's data as it was for 90 days: you download it to keep it yourself and it cannot be loaded in
@@ -1605,7 +1606,8 @@ Out: a copy of all the business's data, kept for 90 days, and then what is ticke
 (`base.hub.data_reset`).
 If it fails: the reason shows in the dialog, which does not close: a name that is not the business's, "The
 name does not match.". If the copy cannot be made, nothing is emptied: "Nothing was emptied", with "The copy of the
-data could not be made, so nothing was emptied." and "Try again", with the same sections. If emptying is what fails,
+data could not be made, so nothing was emptied." and "Try again", with the same sections; it shows with the
+date and time of the attempt and stays until another reset is asked for. If emptying is what fails,
 the copy is kept: "The sections could not be emptied, so nothing was removed. The copy of the data from before is
 kept.". Who does not administer the business reads "Only an administrator can undo imports or reset the business.".
 An administrator undoes imports, but instead of "Reset the business" and "Copies of the data" reads "Only the
