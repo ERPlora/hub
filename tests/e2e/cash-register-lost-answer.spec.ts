@@ -2,7 +2,7 @@
 // be confirmed, «Registrar» again closes it with the one already recorded, and the session has one, its expected cash
 // counting it once.
 // flow: CASH_REGISTER-F05, CASH_REGISTER-F06
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { sessionsReady } from './cash-register-flows-helpers';
@@ -43,45 +43,48 @@ async function lostThenAgain(page: Page, window: Locator, path: string, unknown:
   await save.click();
 }
 
-test('CASH_REGISTER-F05: «Registrar» after a lost answer keeps the movement already recorded', async ({ browser }) => {
+/** Signed in in Spanish, a session just opened, its window `action` (movement or count) open on its row; then `check`,
+ *  and the browser closed whatever happens. */
+async function inWindowOf(
+  browser: Browser,
+  action: 'movement' | 'count',
+  check: (on: { context: BrowserContext; page: Page; session: string; window: Locator }) => Promise<void>,
+): Promise<void> {
   const { context, page } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/cash_register/sessions');
   try {
     const session = await freshSession(context, opened);
     await page.reload();
     await sessionsReady(page);
-    await rowAction(page, 'cash-register-sessions', session, 'movement');
-    const movement = dialog(page, 'cash-register-movement');
-    await fill(movement, 'cash-register-movement-amount', '10,00');
-    await fill(movement, 'cash-register-movement-concept', 'Cambio del banco');
+    await rowAction(page, 'cash-register-sessions', session, action);
+    await check({ context, page, session, window: dialog(page, `cash-register-${action}`) });
+  } finally {
+    await context.close();
+  }
+}
+
+test('CASH_REGISTER-F05: «Registrar» after a lost answer keeps the movement already recorded', async ({ browser }) => {
+  await inWindowOf(browser, 'movement', async ({ context, page, session, window }) => {
+    await fill(window, 'cash-register-movement-amount', '10,00');
+    await fill(window, 'cash-register-movement-concept', 'Cambio del banco');
     const unknown = 'No hemos podido confirmar si el movimiento se registró. Si vuelves a registrarlo no se duplicará.';
-    await lostThenAgain(page, movement, '/cash_register/movements', unknown, 'cash-register-movement-lost-answer');
+    await lostThenAgain(page, window, '/cash_register/movements', unknown, 'cash-register-movement-lost-answer');
 
     await expect(toastSaying(page, 'Movimiento de entrada registrado (10,00 €)')).toBeVisible();
-    await expect(movement).toBeHidden();
+    await expect(window).toBeHidden();
     expect(await listed(context, '/cash_register/movements', session)).toBe(1);
     const current = await api<{ session: { expected_balance: number } }>(context, A, 'GET', '/cash_register/sessions/current');
     expect(current.data.session.expected_balance).toBe(2000);
-  } finally {
-    await context.close();
-  }
+  });
 });
 
 test('CASH_REGISTER-F06: «Registrar arqueo» after a lost answer keeps the count already recorded', async ({ browser }) => {
-  const { context, page } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/cash_register/sessions');
-  try {
-    const session = await freshSession(context, opened);
-    await page.reload();
-    await sessionsReady(page);
-    await rowAction(page, 'cash-register-sessions', session, 'count');
-    const count = dialog(page, 'cash-register-count');
-    await fill(count, 'cash-register-count-denom-10', '1');
+  await inWindowOf(browser, 'count', async ({ context, page, session, window }) => {
+    await fill(window, 'cash-register-count-denom-10', '1');
     const unknown = 'No hemos podido confirmar si el arqueo se registró. Si vuelves a registrarlo no se duplicará.';
-    await lostThenAgain(page, count, '/cash_register/counts', unknown, 'cash-register-count-lost-answer');
+    await lostThenAgain(page, window, '/cash_register/counts', unknown, 'cash-register-count-lost-answer');
 
     await expect(toastSaying(page, 'Arqueo registrado · total contado 10,00 €')).toBeVisible();
-    await expect(count).toBeHidden();
+    await expect(window).toBeHidden();
     expect(await listed(context, '/cash_register/counts', session)).toBe(1);
-  } finally {
-    await context.close();
-  }
+  });
 });
