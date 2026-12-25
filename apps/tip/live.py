@@ -36,7 +36,8 @@ live(
     "tip.policy.preview",
     on=[*TIP_EVENTS, DECLARATION_ADDED, *RULE_EVENTS, *SHIFT_EVENTS, SALE_COMPLETED, SALE_VOIDED, SALE_REFUNDED],
 )
-# Whether someone of the day was paid, which stops approving or reopening it, moves with the payouts.
-live("tip.pool.get", on=[*POOL_EVENTS, PAYOUT_PAID])
+# Whether someone of the day was paid, which stops approving or reopening it, moves with the payouts and with whose its
+# late tips are.
+live("tip.pool.get", on=[*TIP_EVENTS, *POOL_EVENTS, PAYOUT_PAID])
 # Without split rules each one's own tips are pending; with them, the approved days.
 live("tip.payout.due", on=[*TIP_EVENTS, *RULE_EVENTS, *POOL_EVENTS, PAYOUT_PAID])

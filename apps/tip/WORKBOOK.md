@@ -284,7 +284,7 @@ propina no se guarda (se corta la red), la hoja dice «La venta está cobrada, p
 guardado.» con «Reintentar» y «Cerrar», y detrás la cuenta ya está vacía, como en cualquier cobro; el
 reintento no la duplica, y también se puede anotar después (TIP-F03, TIP-F04).
 Con quien atiende sin ficha en Personal, la propina se guarda «Sin asignar» y entra en el reparto o se asigna
-al ajustarla (TIP-F06).
+al ajustarla (TIP-F06). Con el reparto del día ya aprobado, la propina se guarda igual, aparte de lo fijado (TIP-F11).
 Implicados: SALE-F39, SALE-F16, CASH_REGISTER-F18
 
 ### TIP-F03 Anotar una propina con tarjeta
@@ -466,9 +466,11 @@ que se anotan, de 00:00 a 24:00 en la hora del negocio. El Informe, la lista de 
 propina el día en que se anota. Las ventas de un reparto a otro puesto van con la misma jornada (TIP-F09).
 Sale: lo de cada persona, fijado (avisa: `tip.pool.settled`, `tip.pool.reopened`): sus propinas, lo declarado, lo que
 aporta, lo que recibe y lo que le queda; cambiar después las reglas no lo toca, y entra en lo pendiente de pagar (TIP-F12).
-Mientras el día está aprobado, sus propinas no se anotan, ni se ajustan ni se anulan, ni se declara en sus jornadas: «Ese
-día ya está repartido: reábrelo para añadir propinas.» y «Ese día ya está repartido: reábrelo para cambiar sus
-propinas.». Anular o devolver entera una venta de ese día sigue anulando su propina, porque el cliente recupera lo que
+Mientras el día está aprobado, las propinas que entraron en su reparto no se ajustan ni se anulan, no se echa nada al bote
+ni se declara en sus jornadas: «Ese día ya está repartido: reábrelo para añadir propinas.» y «Ese día ya está repartido:
+reábrelo para cambiar sus propinas.»; si ya no se puede reabrir, «Ese día ya tiene propinas pagadas.». La propina de una
+venta sí se anota, porque el cliente ya la ha pagado: queda fuera de lo fijado, pendiente de pagar a quien atendió
+(TIP-F12), y se ajusta o se anula como cualquiera; al reabrir el día, entra en su reparto. Anular o devolver entera una venta de ese día sigue anulando su propina, porque el cliente recupera lo que
 pagó; lo fijado no cambia hasta que se reabre.
 Si falla: sin reglas, «Sin reparto: cada propina es de quien atendió.» (no hay nada que aprobar: en el Informe se le
 pagan a cada uno sus propinas); un día sin propinas, «Ese día no tiene propinas.»; un día ya aprobado, «Ese día ya está
@@ -476,7 +478,7 @@ repartido.»; con una jornada de ese día abierta o por revisar, «Hay jornadas 
 corrígelas en Control horario antes de aprobar.»; con Control horario apagado, «Control horario no está activo: el
 reparto sale de las jornadas fichadas.»; aprobar un día hasta el que ya se pagaron propinas sin reglas de reparto (eran
 de quien atendió), «Ese día ya tiene propinas pagadas.»; reabrir un día sin aprobar, «Ese día no está repartido.»;
-reabrir un día en el que ya se pagó a alguien de su reparto, «Ese día ya tiene propinas pagadas.».
+reabrir un día en el que ya se pagó a alguien de su reparto, o una propina anotada después de aprobarlo, «Ese día ya tiene propinas pagadas.».
 Implicados: TIP-F10, TIP-F12, ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pagar las propinas
@@ -489,8 +491,8 @@ Pasos:
 2. En la ventana para pagarle, con su nombre en el título, elige «En efectivo, de la caja» o «Por otra vía» (transferencia, nómina) y el importe
    (de fábrica, todo lo pendiente), y pulsa «Pagar»: sale «Propinas pagadas.» y la línea baja sola.
 Entra: lo pendiente de esa persona: lo que le queda de cada día aprobado menos lo que declaró ese día (ese efectivo ya lo
-tiene en mano) y sus propinas de los días sin aprobar en los que eran suyas (sin reglas de reparto, o hasta el último pago
-hecho sin reglas); menos lo ya pagado.
+tiene en mano), sus propinas anotadas con el día ya aprobado (TIP-F11) y las de los días sin aprobar en los que eran suyas
+(sin reglas de reparto, o hasta el último pago hecho sin reglas); menos lo ya pagado.
 Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pago de Propinas» y baja el esperado
 (CASH_REGISTER-F18), para que la caja no salga descuadrada. Lo pagado y lo pendiente de cada persona salen en el
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
@@ -560,7 +562,7 @@ acción, y la tarjeta del asistente enseña lo que encuentra: «Bote de sala» c
 cuando se dijo «card», «Camarero» cuando se dijo «camarero». Si lo dicho vale para varios o para ninguno (una venta que
 no existe o está anulada, dos formas de pago del tipo dicho, una venta con dos propinas, un puesto que el negocio no
 tiene o ha retirado), no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. Tampoco
-sale al ajustar o anular una propina que ya no cambia, porque está anulada o su día ya está repartido: el asistente lo
+sale al ajustar o anular una propina que ya no cambia, porque está anulada o ya entró en un reparto aprobado: el asistente lo
 dice antes del «sí». El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar la venta recibe otra
 propina, no se toca nada.
 
@@ -679,12 +681,13 @@ pago del papel (SALE-F39), fuera del bloque fiscal.
   de quién pulsa «Aprobar». Solo lo ve quien gestiona las propinas. El informe por turno sigue leyendo las jornadas con
   los permisos de quien pregunta.
 - **Lo pendiente de pagar** de una persona es lo que le queda de cada día aprobado menos lo que declaró ese día (ese
-  efectivo ya lo tiene), más sus propinas de los días sin aprobar en los que eran suyas, menos lo ya pagado. Sus propinas
+  efectivo ya lo tiene), más las que se anotaron con su día ya aprobado, más las de los días sin aprobar en los que eran
+  suyas, menos lo ya pagado. Sus propinas
   de un día sin aprobar son suyas mientras el negocio no tiene reglas de reparto, y siempre en los días hasta el último
   pago hecho sin reglas: lo pagado como propinas de quien atendió no se reparte después, así que crear la primera regla
   no deja a nadie a deber, y esos días ya no se aprueban. Sale negativo si declaró más de lo que le toca: entonces no hay
   nada que pagarle, y el total pendiente no lo resta. Reabrir un día borra lo fijado; no se reabre si a alguien de su
-  reparto ya se le pagó después de aprobarlo. Reabrir y pagar bloquean a las mismas personas, así que un pago en curso
+  reparto ya se le pagó después de aprobarlo, ni si ya se pagó una propina anotada después. Reabrir y pagar bloquean a las mismas personas, así que un pago en curso
   frena la reapertura de su día.
 - **El reparto se calcula, no se guarda**, hasta que se aprueba (TIP-F11): la vista previa aplica las reglas de ahora a
   las propinas, lo declarado, las ventas y las jornadas del día. Primero cada persona da su reparto a otro puesto (nunca
