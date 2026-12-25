@@ -139,6 +139,20 @@ describe('useTablePayment', () => {
     expect(s.paying.late.value).toBe(true);
   });
 
+  it('counts a second payment from its own start, not from what was left of the first', async () => {
+    sessionStorage.setItem(KEY, 'pay-1');
+    const again = { ...payment('unconfirmed', 'pay-2'), started_at: new Date(Date.parse(STARTED) + 90_000).toISOString() };
+    const s = host([payment('unconfirmed'), payment('not_paid'), again]);
+    await flush();
+    await vi.advanceTimersByTimeAsync(90_000);
+    s.paying.track('pay-2');
+    await flush();
+    await vi.advanceTimersByTimeAsync(CONFIRMATION_WAIT_MS - 1);
+    expect(s.paying.late.value).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(s.paying.late.value).toBe(true);
+  });
+
   it('is no longer late once the bank answers', async () => {
     sessionStorage.setItem(KEY, 'pay-1');
     const waiting = Array.from({ length: CONFIRMATION_WAIT_MS / REREAD_MS + 1 }, () => payment('unconfirmed'));
