@@ -72,6 +72,9 @@ function set<K extends keyof TimeOffForm>(field: K, value: TimeOffForm[K]): void
   form.value = { ...form.value, [field]: value };
 }
 
+/** The hours are each day's: said once the time off has more than one. */
+const severalDays = computed(() => !!form.value.start_date && form.value.end_date > form.value.start_date);
+
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
@@ -187,6 +190,7 @@ async function save(): Promise<void> {
             :model-value="form.start_time"
             :label="$t('staff.timeOff.form.startTime')"
             required
+            :helper-text="severalDays ? $t('staff.timeOff.form.sameHours') : undefined"
             :error-text="fieldErrors.start_time"
             @update:model-value="set('start_time', $event)"
           />

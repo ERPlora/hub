@@ -174,11 +174,15 @@
         "all": "Todas",
         "mine": "Mis ausencias"
       },
+      "eachDay": "{hours} cada día",
       "columns": {
         "member": "Miembro",
         "type": "Tipo",
         "from": "Desde",
         "to": "Hasta",
+        "hours": "Horas",
+        "eachDayFrom": "Cada día desde",
+        "eachDayUntil": "Cada día hasta",
         "status": "Estado",
         "reason": "Motivo"
       },
@@ -214,6 +218,7 @@
         "fullDay": "Día completo",
         "startTime": "Desde (hora)",
         "endTime": "Hasta (hora)",
+        "sameHours": "Las mismas horas cada día",
         "reason": "Motivo"
       }
     },

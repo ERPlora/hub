@@ -1,6 +1,8 @@
 """The time off of the staff: the list, who is away today, a person's own and who reads the reason (STAFF-F08, F17–F20)."""
 
+import base64
 import datetime as dt
+import json
 
 import pytest
 from django.utils import translation
@@ -11,6 +13,8 @@ from apps.staff.queries.time_off import list_time_off
 from apps.staff.schemas.fields import ByIdIn
 from apps.staff.schemas.members import MemberStatsIn
 from apps.staff.schemas.time_off import MyTimeOffIn, TimeOffListIn, TodayIn
+
+from base.schemas.list_export import ListExportIn
 
 from .conftest import HUB_DB, LATE_EVENING_UTC, TERMINATED, ctx_for, make_member, make_time_off, run, t, today
 
@@ -216,3 +220,26 @@ def test_my_time_off_is_empty_without_a_record(make_user):
             run("staff.time_off.mine", MyTimeOffIn(), "hub_employee", actor=actor).total
             == 0
         )
+
+
+def test_the_downloaded_time_off_says_the_hours_it_takes_from_each_day():
+    """A part-day absence read as whole days in the file: its rows carried the days alone."""
+    bea = make_member("Bea", "Soto")
+    make_time_off(bea, "2026-12-28", "2026-12-30", hours=("11:00", "14:00"))
+    make_time_off(bea, "2026-11-02", "2026-11-06")
+    keys = ("start_date", "end_date", "start_time", "end_time")
+    asked = ListExportIn(
+        operation="staff.time_off.list",
+        params=json.dumps({"sort": "-start_date"}),
+        format="csv",
+        columns=json.dumps([{"key": key, "label": key} for key in keys]),
+    )
+
+    file = run("base.list.export", asked, "hub_manager")
+
+    lines = base64.b64decode(file.content_base64).decode("utf-8-sig").splitlines()
+    assert [line.replace(";", ",") for line in lines] == [
+        "start_date,end_date,start_time,end_time",
+        "2026-12-28,2026-12-30,11:00,14:00",
+        "2026-11-02,2026-11-06,,",
+    ]

@@ -92,6 +92,17 @@ describe('TimeOffDetailModal (STAFF-F08, F18)', () => {
     ]);
   });
 
+  it('several days with hours: the days, and the hours of each day apart', async () => {
+    const s = await setup('es');
+    await s.show({ ...REQUEST, is_full_day: false, start_time: '11:00:00', end_time: '14:00:00' });
+    expect(s.fields().slice(2, 6)).toEqual([
+      ['Desde', '15/12/2026'],
+      ['Hasta', '17/12/2026'],
+      ['Horas', '11:00–14:00 cada día'],
+      ['Estado', 'Aprobada'],
+    ]);
+  });
+
   it('a request the server does not give says why, and nothing else', async () => {
     const s = await setup();
     s.net.lastStream().push(errorFrame(s.subId(OP), 'not_found'));

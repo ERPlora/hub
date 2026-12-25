@@ -174,11 +174,15 @@
         "all": "All",
         "mine": "My time off"
       },
+      "eachDay": "{hours} each day",
       "columns": {
         "member": "Member",
         "type": "Type",
         "from": "From",
         "to": "To",
+        "hours": "Hours",
+        "eachDayFrom": "Each day from",
+        "eachDayUntil": "Each day until",
         "status": "Status",
         "reason": "Reason"
       },
@@ -214,6 +218,7 @@
         "fullDay": "Full day",
         "startTime": "From (time)",
         "endTime": "To (time)",
+        "sameHours": "The same hours each day",
         "reason": "Reason"
       }
     },

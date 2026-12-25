@@ -134,10 +134,13 @@ takes the whole screen. At the top, beside close, **Copy link** (the icon alone)
 copied". The browser's or the phone's Back closes it and leaves the list as it was.
 
 ### Time Off
-<!-- from WORKBOOK.md sha256:5b0f71086c06 -->
+<!-- from WORKBOOK.md sha256:e61e1956c180 -->
 Above the table, **Today’s time off**: who is away today, with the type and, if it is only part of the
 day, its hours. Below, the table with a search by name and columns **Member, Type, From, To,
-Status**, with filters by member, type, status and dates. Row actions: **Approve**, **Reject** and
+Status**, with filters by member, type, status and dates. A time off of a single day with hours has them beside the day
+("11/10/2026 9:00 AM"); one of several days with hours shows only the days in **From** and **To** and, in one more
+column, **Hours**, those of each day ("11:00 AM–2:00 PM each day"). When the list is downloaded, the hours go in two
+columns, **Each day from** and **Each day until**. Row actions: **Approve**, **Reject** and
 **Cancel**, where they apply. **+** opens the form: **Member** (only for whoever manages time off; the
 employee asks for it for themselves), **Type** (Vacation, Sick leave, Personal, Training or Other),
 **From, To, Full day** (if it is turned off, **From (time)** and **To (time)**) and **Reason**. The reason
@@ -145,11 +148,12 @@ and the notes are only seen by whoever has the permission and by the person them
 time off**, their own with their reason, and a time off opens with its reason and its notes.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8c3e719c1abb -->
+<!-- from WORKBOOK.md sha256:0772a5163bbb -->
 A time off opens in a window over the list, with its own address: on a reload or when its link is opened, also in
 another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link** (the
 icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves the list
-as it was.
+as it was. One of several days with hours has its days in **From** and **To** and, apart, **Hours**: "11:00 AM–2:00 PM
+each day".
 
 ### Schedules
 <!-- from WORKBOOK.md sha256:af328a2d3801 -->
@@ -544,13 +548,14 @@ backwards or of more than 731 days is refused in the field.
 Involved: APPOINTMENT-F01, APPOINTMENT-F02, APPOINTMENT-F04, APPOINTMENT-F13
 
 ### STAFF-F17 Register time off
-<!-- from WORKBOOK.md sha256:bf0bc72c8790 -->
+<!-- from WORKBOOK.md sha256:3d9d32751b6c -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
 Steps:
 1. In **Time Off**, tap **+**, choose the Member, the Type (Vacation comes), From and To, "Full day" (or
-   its hours) and, if you want, the Reason.
+   its hours) and, if you want, the Reason. With more than one day, under the hours it says "The same hours each
+   day".
 2. Tap Save: the time off shows as **Pending**.
 3. Through the assistant, the confirmation card puts first whose it is, the kind and its days as one period ("Dec
    21 – 31, 2026"; with its hours if it is part of the day).
@@ -567,13 +572,14 @@ business.".
 Involved: none
 
 ### STAFF-F18 Approve or reject time off
-<!-- from WORKBOOK.md sha256:2da8c7dbc7e3 -->
+<!-- from WORKBOOK.md sha256:41930ddccba8 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
 Steps:
 1. Find the **Pending** time off (the Status filter helps); tapping it opens it with its reason and its notes, in a
-   window with its own address: with **Copy link** it goes to someone else, and Back closes it.
+   window with its own address: with **Copy link** it goes to someone else, and Back closes it. If it is of several days
+   with hours, the row, the window and the assistant's card say the days and, apart, the hours of each day.
 2. Tap **Approve** or **Reject**: the row turns **Approved** or **Rejected**.
 In: the time off and the person's other approved ones.
 Out: the new status and, when approving, who approved (by their name in My profile, else their record's, else their
@@ -709,13 +715,13 @@ and the table keeps working. While they arrive, each figure shows "…".
 Involved: none
 
 ### STAFF-F24 Ask for my own time off
-<!-- from WORKBOOK.md sha256:7869dfa45891 -->
+<!-- from WORKBOOK.md sha256:04d853fd7624 -->
 Status: done (server and screen)
 Actor: employee (and any person with a linked record), assistant
 Screen: Time Off
 Steps:
 1. In **Time Off**, tap **+**: the form does not ask for the Member, the time off is yours.
-2. Choose the Type, the dates, "Full day" (or its hours) and, if you want, the Reason, and save.
+2. Choose the Type, the dates, "Full day" (or its hours, the same each day) and, if you want, the Reason, and save.
 3. It shows as **Pending** until a manager approves or rejects it; while it is pending you can
    withdraw it with **Cancel**.
 In: your record, through your linked account (STAFF-F03).

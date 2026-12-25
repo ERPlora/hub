@@ -29,7 +29,7 @@ import TimeOffDetailModal from '../components/TimeOffDetailModal.vue';
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
-import { dayOfTimeOff, formatDate } from '../lib/format';
+import { dailyHours, dayOfTimeOff, formatDate } from '../lib/format';
 import { memberSearch } from '../lib/pickers';
 import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/time_off';
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
@@ -114,6 +114,14 @@ const filterFields = computed<DataTableFilterField[]>(() =>
     : [],
 );
 
+/** «11:00–14:00 each day» for a time off of several days with hours; nothing for any other. */
+function hoursOfEachDay(row: TimeOffOut): string | null {
+  const hours = dailyHours(row, locale.value);
+  return hours && t('staff.timeOff.eachDay', { hours });
+}
+/** «Hours» is a column only while a request listed has them apart from its days. */
+const showsHours = computed(() => (result.value?.rows ?? []).some((row) => hoursOfEachDay(row)));
+
 const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
   {
     key: 'member_name',
@@ -133,6 +141,9 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
   // Room for a part day's hour («12/10/2026 9:00 AM»).
   { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', format: (_, row) => dayOfTimeOff(row, 'start', locale.value) },
   { key: 'end_date', label: t('staff.timeOff.columns.to'), sortable: sortable.value, priority: 3, minWidth: '10.25rem', format: (_, row) => dayOfTimeOff(row, 'end', locale.value) },
+  ...(showsHours.value
+    ? [{ key: 'hours', label: t('staff.timeOff.columns.hours'), priority: 2, minWidth: '14rem', format: (_: unknown, row: TimeOffOut) => hoursOfEachDay(row) ?? '—' }]
+    : []),
   {
     key: 'status',
     label: t('staff.timeOff.columns.status'),
@@ -153,7 +164,11 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
           format: (_: unknown, row: TimeOffOut) => (row as TimeOffDetailOut).reason?.trim() || '—',
         },
       ]
-    : []),
+    : [
+        // The days of the download carry no hour, so its hours go in columns of their own.
+        { key: 'start_time', label: t('staff.timeOff.columns.eachDayFrom'), exportOnly: true },
+        { key: 'end_time', label: t('staff.timeOff.columns.eachDayUntil'), exportOnly: true },
+      ]),
 ]);
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
@@ -235,7 +250,7 @@ const cancelMessage = computed(() =>
     ? t('staff.timeOff.cancel.message', {
         name: cancelling.value.member_name,
         from: formatDate(cancelling.value.start_date, locale.value),
-        to: formatDate(cancelling.value.end_date, locale.value),
+        to: [formatDate(cancelling.value.end_date, locale.value), hoursOfEachDay(cancelling.value)].filter(Boolean).join(', '),
       })
     : '',
 );
