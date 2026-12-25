@@ -32,17 +32,21 @@ def leaves_others_out(request: HttpRequest, slug: str) -> bool:
 def hold(request: HttpRequest, slug: str, entry: dict) -> None:
     """Keep ``entry`` (what opens its session, JSON) for :data:`HOLD_SECONDS` on ``slug``."""
     until = timezone.now() + dt.timedelta(seconds=HOLD_SECONDS)
-    request.session[HELD_ENTRY_KEY] = {**entry, "hub": slug, "until": until.isoformat()}
+    removed = queries.devices.was_removed(request)
+    request.session[HELD_ENTRY_KEY] = {**entry, "hub": slug, "until": until.isoformat(), "removed": removed}
     if not request.user.is_authenticated:
         request.session.set_expiry(HOLD_SECONDS)
 
 
 def held(request: HttpRequest, slug: str) -> dict | None:
-    """The entry this browser holds on ``slug`` and still in time, else ``None``."""
+    """The entry this browser holds on ``slug`` and still in time, else ``None``: also when the business removed its
+    device while it waited. On one removed before, whoever holds the entry signed in on it."""
     entry = request.session.get(HELD_ENTRY_KEY)
     if not isinstance(entry, dict) or entry.get("hub") != slug:
         return None
     if dt.datetime.fromisoformat(entry["until"]) <= timezone.now():
+        return None
+    if queries.devices.was_removed(request) and not entry.get("removed"):
         return None
     return entry
 

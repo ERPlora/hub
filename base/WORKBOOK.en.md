@@ -2438,7 +2438,7 @@ a shorter one and save again.".
 Involved: BASE-F68
 
 ### BASE-F70 Remove a device that was lost
-<!-- from WORKBOOK.md sha256:070ac8d9a451 -->
+<!-- from WORKBOOK.md sha256:796b61238f25 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2457,7 +2457,8 @@ Steps:
 In: the device.
 Out: the device forgotten and its sessions ended: the device is cut off, not the person, who can enter on it
 again with their account. When the business is opened on it, erplora.com closes the session that browser had open and
-asks to sign in again; the person's sessions on other devices do not change.
+asks to sign in again; an entry waiting for an answer on it does not let it in either (BASE-F57). The person's
+sessions on other devices do not change.
 If it fails: "Could not remove this device. Check the connection and try again." or "That device is no longer
 registered here. Refresh the list."; what was refused never stays as done.
 Involved: BASE-F58, BASE-F68, BASE-F98

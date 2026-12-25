@@ -2363,7 +2363,8 @@ Pasos:
 Entra: el dispositivo.
 Sale: el dispositivo olvidado y sus sesiones cerradas: se corta el dispositivo, no la persona, que puede volver a
 entrar en él con su cuenta. Al abrir el negocio en él, erplora.com cierra la sesión que tuviera abierta ese navegador y
-pide entrar de nuevo; las sesiones de la persona en otros dispositivos no cambian.
+pide entrar de nuevo; tampoco entra con una entrada que esperaba respuesta en él (BASE-F57). Las sesiones de la
+persona en otros dispositivos no cambian.
 Si falla: «No se pudo quitar este dispositivo. Comprueba la conexión e inténtalo de nuevo.» o «Ese dispositivo ya
 no está registrado aquí. Actualiza la lista.»; nunca queda como hecho lo que se rechazó.
 Implicados: BASE-F58, BASE-F68, BASE-F98
