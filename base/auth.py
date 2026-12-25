@@ -65,12 +65,11 @@ DEMO_DOOR_PATH = "/demo/"
 #: prefix; the launcher, the sign-in and the demo stay at the root.
 SAAS_PANEL_PATH = "/dashboard"
 
-#: A till's jump (``queries.access.is_till``): erplora.com keeps no session after it, so the next person at the till
-#: finds nobody's account behind the business.
+#: What a jump may ask of erplora.com (``base.account_jump``). From a till (``queries.access.is_till``): keep no session
+#: after it, so the next person at the till finds nobody's account behind the business.
 TILL_JUMP = {"device": "shared"}
-#: «Enter with your account» on a till's Access: erplora.com also asks for the credentials again, whatever session the
-#: browser has (OIDC's ``prompt=login``).
-TILL_ACCOUNT_JUMP = {"prompt": "login", **TILL_JUMP}
+#: Close whatever session the browser has and ask for the credentials (OIDC's ``prompt=login``).
+SIGN_IN_AGAIN = {"prompt": "login"}
 
 #: The ``state`` of this browser's jump to the SaaS's login, signed; only the callback reads it.
 STATE_COOKIE = "hub_login_state"
@@ -165,14 +164,14 @@ def login_redirect(
     error: str | None = None,
     audience: str = HUB_SESSION_AUDIENCE,
     *,
-    till: Mapping[str, str] | None = None,
+    asks: Mapping[str, str] | None = None,
 ) -> HttpResponseRedirect:
-    """The jump to the SaaS's login with a fresh ``state``, left in this browser's cookie for the callback; from a till,
-    with what it asks of the SaaS (:data:`TILL_JUMP`, :data:`TILL_ACCOUNT_JUMP`)."""
+    """The jump to the SaaS's login with a fresh ``state``, left in this browser's cookie for the callback, and
+    with what it asks of the SaaS, if anything (:data:`TILL_JUMP`, :data:`SIGN_IN_AGAIN`)."""
 
     def url_for(state: str) -> str:
         url = login_url(slug, next_path, state=state, error=error, audience=audience)
-        return f"{url}&{urlencode(till)}" if till else url
+        return f"{url}&{urlencode(asks)}" if asks else url
 
     return _jump(url_for)
 

@@ -1926,7 +1926,8 @@ Pasos:
      este negocio; en una caja que sí lo ofrece sale **Acceso** y pulsa la pestaña «Cuenta» y después «Entrar con
      tu cuenta».
   2. En erplora.com entra como siempre: email y contraseña, Google o su código de verificación. En una caja lo pide
-     siempre, aunque ese navegador ya tenga abierta la sesión de erplora.com de alguien.
+     siempre, aunque ese navegador ya tenga abierta la sesión de erplora.com de alguien; en un dispositivo que se
+     quitó del negocio, también (BASE-F70).
   3. Vuelve al negocio ya dentro, en la pantalla que había pedido (un enlace a una pestaña, como
      `/settings#data` o `/system#plan`, vuelve a esa pestaña) o en **Inicio**. Si este dispositivo pide PIN,
      el negocio ya entra en sus cajas con PIN y la persona aún no tiene uno, antes le pide elegirlo (BASE-F54). Si
@@ -2078,7 +2079,8 @@ Pasos:
   3. En una caja con pinpad, **Acceso** dice arriba «Tu sesión ha terminado» — «Caducó o se cerró. Vuelve a
      entrar.» y, debajo, el teclado entero, sin desplazar la pantalla (también en una tablet en horizontal o un móvil
      bajo): el aviso ocupa el sitio del logotipo y de «…o pasa tu placa…», y la siguiente persona entra con su PIN. En un dispositivo sin pinpad va a la entrada de erplora.com,
-     que la devuelve dentro si su sesión allí sigue abierta.
+     que la devuelve dentro si su sesión allí sigue abierta. Si la sesión se cerró porque quitaron el dispositivo,
+     erplora.com pide siempre la cuenta (BASE-F70).
 Entra: la sesión que ya no existe.
 Sale: nada guardado; la venta a medias la conserva su app.
 Si falla: sin red, la pantalla no da la sesión por terminada.
@@ -2360,7 +2362,8 @@ Pasos:
      entrar.».
 Entra: el dispositivo.
 Sale: el dispositivo olvidado y sus sesiones cerradas: se corta el dispositivo, no la persona, que puede volver a
-entrar en él con su cuenta.
+entrar en él con su cuenta. Al abrir el negocio en él, erplora.com cierra la sesión que tuviera abierta ese navegador y
+pide entrar de nuevo; las sesiones de la persona en otros dispositivos no cambian.
 Si falla: «No se pudo quitar este dispositivo. Comprueba la conexión e inténtalo de nuevo.» o «Ese dispositivo ya
 no está registrado aquí. Actualiza la lista.»; nunca queda como hecho lo que se rechazó.
 Implicados: BASE-F58, BASE-F68, BASE-F98
@@ -5317,6 +5320,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`base.throttle:{limit:pin:<hub>:<persona>}` y `…}:until`) para que el clúster de Valkey de AWS las guarde en la
   misma ranura. Sin eso el clúster rechazaba la lectura (`CROSSSLOT`), el freno se apartaba y el pinpad aceptó
   nueve PIN erróneos seguidos en producción (hub#440).
+- El salto a erplora.com sale de `base/account_jump.py`: lleva `prompt=login` desde un navegador cuya cookie
+  `hub_device` nombra un dispositivo que el negocio ya no conoce (`queries.devices.was_removed`), hasta que alguien entra
+  ahí y la cookie es la de un dispositivo nuevo.
 - `way_in` (sin sesión, pidiendo HTML): al Acceso (`/login`) si el dispositivo ofrece el pinpad
   (`queries.access.pin_door_open`), con `notice=ended` si llegó la cookie de una sesión que ya no existe, o si otra entrada
   cerró la suya (`notice=device_limit`); si no, el salto de siempre a la entrada de erplora.com, que devuelve dentro

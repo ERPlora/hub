@@ -1996,7 +1996,7 @@ on erplora.com: its data does not change.".
 Involved: HUBS-F15, HUBS-F08, BASE-F64
 
 ### BASE-F52 Enter with the erplora.com account
-<!-- from WORKBOOK.md sha256:56418ab8c03c -->
+<!-- from WORKBOOK.md sha256:06432203e853 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2005,7 +2005,8 @@ Steps:
      erplora.com's sign-in for this business; on a till that does offer it, **Access** shows and they tap the
      "Account" tab and then "Enter with your account".
   2. At erplora.com they sign in as always: email and password, Google or their verification code. On a till it
-     always asks, even if that browser already has someone's erplora.com session open.
+     always asks, even if that browser already has someone's erplora.com session open; on a device that was
+     removed from the business, too (BASE-F70).
   3. They come back to the business already in, on the screen they had asked for (a link to a tab, such as
      `/settings#data` or `/system#plan`, comes back to that tab) or on **Home**. If this device asks for a PIN,
      the business already enters its tills with a PIN and the person has none yet, it first asks them to choose
@@ -2150,7 +2151,7 @@ device of the business: it neither asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
-<!-- from WORKBOOK.md sha256:6ceac70f5a65 -->
+<!-- from WORKBOOK.md sha256:8fadbaaab84d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2163,7 +2164,8 @@ Steps:
      closed. Enter again." and, below it, the whole keypad, without scrolling the screen (also on a tablet in
      landscape or a low phone): the notice takes the place of the logo and of "…or pass your badge…", and the next
      person enters with their PIN. On a device without the PIN pad it goes to erplora.com's sign-in, which brings
-     them back in if their session there is still open.
+     them back in if their session there is still open. If the session ended because the device was removed,
+     erplora.com always asks for the account (BASE-F70).
 In: the session that no longer exists.
 Out: nothing saved; the half-made sale is kept by its app.
 If it fails: without a network, the screen does not take the session as ended.
@@ -2436,7 +2438,7 @@ a shorter one and save again.".
 Involved: BASE-F68
 
 ### BASE-F70 Remove a device that was lost
-<!-- from WORKBOOK.md sha256:8c7769592960 -->
+<!-- from WORKBOOK.md sha256:070ac8d9a451 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2454,7 +2456,8 @@ Steps:
      session and you will have to enter again.".
 In: the device.
 Out: the device forgotten and its sessions ended: the device is cut off, not the person, who can enter on it
-again with their account.
+again with their account. When the business is opened on it, erplora.com closes the session that browser had open and
+asks to sign in again; the person's sessions on other devices do not change.
 If it fails: "Could not remove this device. Check the connection and try again." or "That device is no longer
 registered here. Refresh the list."; what was refused never stays as done.
 Involved: BASE-F58, BASE-F68, BASE-F98
