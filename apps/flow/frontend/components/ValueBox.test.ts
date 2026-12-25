@@ -66,6 +66,10 @@ describe('ValueBox', () => {
       expect((await figure('1.000')).box().value).toBe('1.000');
       expect((await figure('136.791')).box().value).toBe('136.791');
     });
+
+    it('a number saved with three decimals opens with its comma: it is a number, not something typed', async () => {
+      expect((await figure(2.375)).box().value).toBe('2,375');
+    });
   });
 
   // As wide as its words, over the lines they need: a line as wide as the one after the pill cut «…de parte d» with room

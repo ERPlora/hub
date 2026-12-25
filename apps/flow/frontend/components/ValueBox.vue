@@ -92,7 +92,7 @@ const typed = ref<{ text: string; value: unknown } | null>(null);
 /** The parts of the value, a figure alone in the language's decimal mark; one that reads two ways, as it was written. */
 const shownParts = computed<ValuePart[]>(() => {
   const value = props.modelValue;
-  const asWritten = !(typeof value === 'number' || isDecimalText(value)) || !!twoWaysText(String(value), phrasing.value.locale);
+  const asWritten = typeof value !== 'number' && (!isDecimalText(value) || !!twoWaysText(value, phrasing.value.locale));
   if (!props.figure || asWritten) return valueToParts(value);
   return [{ kind: 'text', text: typed.value?.value === value ? typed.value.text : figureText(value, phrasing.value.locale) }];
 });
