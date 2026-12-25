@@ -522,7 +522,8 @@ def test_the_average_time_the_kitchen_takes_to_get_a_ticket_out_is_calculated_fr
 SOLD = (
     "One row per sale. Its `revenue` is what it counts as sold, as the Sales figures count it: its total minus what was "
     "refunded of it, also in part, and 0 when it was voided. What was sold is the sum of `revenue`, and the sales sold "
-    "are those completed or refunded, never the voided."
+    "are those completed or refunded, never the voided. What was refunded is the sum of `refunded_total`, also of the "
+    "sales refunded only in part, which stay completed."
 )
 
 
@@ -542,7 +543,10 @@ def test_what_was_sold_is_what_sales_counts_with_a_sale_refunded_in_part_and_one
     sold = {row["status"]: row["revenue"] for row in fn.table(source="sales") if row["number"] != whole.number}
     assert sold == {"completed": "7.80", "voided": "0.00"}
     revenue = sum(Decimal(row["revenue"]) for row in fn.table(source="sales"))
-    assert revenue == Decimal(run("sale.sale.stats", {}).total_revenue) / 100 == Decimal("19.80")
+    figures = run("sale.sale.stats", {})
+    assert revenue == Decimal(figures.total_revenue) / 100 == Decimal("19.80")
+    refunded = sum(Decimal(row["refunded_total"]) for row in fn.table(source="sales"))
+    assert refunded == Decimal(figures.refunded_total) / 100 == Decimal("4.20")
     assert SOLD in door.sent[0]["messages"][0]["content"]
 
 

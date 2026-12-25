@@ -587,7 +587,8 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo dice de esa
   fuente. Lo vendido es lo mismo que en Ventas y en Inicio: cada venta trae `revenue`, lo que cuenta como vendido según
   las cifras de Ventas (su total menos lo devuelto, también en parte, y 0 si se anuló), y la fuente de las ventas le
-  dice al modelo que lo vendido es su suma.
+  dice al modelo que lo vendido es su suma y que lo devuelto es la suma de `refunded_total`, también de las ventas
+  devueltas solo en parte, que siguen completadas.
 - **Los nombres de los registros**: una columna de una lista que guarda el id o la clave de otro registro lleva la
   marca con la que la tarjeta del asistente lo nombra (`refers`, `base.schemas.assistant.names`), y la fuente lleva a
   su lado `<dato>_name` (`<dato>_names` para una lista de ellos; el dato sin `_id`, `_ids` ni `_key`) con su nombre,
