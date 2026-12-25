@@ -7,7 +7,7 @@ from live.errors import InvalidPayload
 from live.operations import atomic, operation
 from live.outbox import record_event
 
-from apps.customer.phones import InvalidPhone
+from base.phones import InvalidPhone
 from apps.whatsapp_inbox import clock, events
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.queries.reads import RECEIVE, e164, preview

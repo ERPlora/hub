@@ -60,6 +60,30 @@ test('WEBSITE-F01: the draft saves on its own after typing, and a refused field 
   expect((await getSite()).content.contact.email).toBe('');
 });
 
+// flow: WEBSITE-F01
+test('WEBSITE-F01: a WhatsApp without its country code is a number of the business’s country, and one that is none says why under its field', async () => {
+  const { page } = owner;
+  await reset(page);
+  await openSection(page, 'contact');
+  const whatsapp = page.getByTestId('website-field-contact-whatsapp');
+  await expect(whatsapp).toContainText(
+    "Without a country code it is read as a number of this business's country; for another one, write its code (+44…).",
+  );
+  await field(page, 'website-field-contact-whatsapp').fill('600111');
+  await page.getByTestId('website-save').click();
+  await expect(whatsapp).toHaveClass(/ion-invalid/);
+  await expect(whatsapp).toContainText(
+    "This is not a valid number of the business's country: check the digits or write it with its country code (+44…).",
+  );
+  await expect(field(page, 'website-field-contact-whatsapp')).toHaveValue('600111');
+  await threeShots(page, 'F01-whatsapp', () => whatsapp, () => showView(page, 'Edit'));
+  // As a business in Spain writes it: the chat is with +34 600 000 111.
+  await field(page, 'website-field-contact-whatsapp').fill('600 000 111');
+  await save(page);
+  expect((await getSite()).content.contact.whatsapp).toBe('+34600000111');
+  await threeShots(page, 'F01-whatsapp-kept', () => whatsapp, () => showView(page, 'Edit'));
+});
+
 // flow: WEBSITE-F02
 test('WEBSITE-F02: a design, a palette with its colours changed and the background go to the draft and its preview', async () => {
   const { page } = owner;

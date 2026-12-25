@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Sales & POS → Sales (SALE-F28–F31; the old `erp-sales-list`): «Sales», the period (Today to begin
-// with, 7 days, 30 days, All) counted from the hub's business day, the six figures of the period (the
+// with, 7 days, 30 days, All) counted from the business's day on its clock, which turns at midnight by itself, the six figures of the period (the
 // whole business's or one's own sales') and the live `sale.sale.list` in a server-side DataTable — Date,
 // Number, Customer, Payment, Status («<amount> left to refund» under a sale partly refunded), Total —,
 // with search, the filters behind the table's funnel (date, payment, status, total on their columns; a
@@ -29,7 +29,7 @@ import {
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, reactive, ref, shallowRef } from 'vue';
 
 import DocumentModal from '../components/document/DocumentModal.vue';
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
@@ -38,7 +38,6 @@ import { type DayBounds, type Period, PERIODS, periodBounds } from '../component
 import RefundModal from '../components/sales/RefundModal.vue';
 import SalesKpis from '../components/sales/SalesKpis.vue';
 import SalesWeek from '../components/sales/SalesWeek.vue';
-import { useBusinessDay } from '../components/sales/useBusinessDay';
 import VoidSaleModal from '../components/sales/VoidSaleModal.vue';
 import { useReceiptsHere } from '../composables/useReceiptsHere';
 import { useLocale, useT } from '../composables/useT';
@@ -50,7 +49,7 @@ import type { SaleListIn, SaleRow } from '../operations/sales';
 import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
-import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useBusinessClock, useWallNow } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('sale');
 
@@ -67,25 +66,21 @@ const voidAccess = useAccess('sale.void_sale');
 const refundAccess = useAccess('sale.refund_sale');
 const t = useT();
 const locale = useLocale();
-const zone = useBusinessZone();
+const { zone, unread: dayUnread } = useBusinessClock();
 /** «Total» is typed in the business's currency; each row is painted in its own sale's (flow business-currency). */
 const business = useBusinessMoney();
 const client = useLiveClient();
 
-// ── The period: from the hub's business day; a date range of the filters replaces it ────────────
-const day = useBusinessDay();
-onMounted(() => void day.read());
+// ── The period: from the business's day; a date range of the filters replaces it ────────────
+const { today } = useWallNow(() => zone.value);
 /** A period replaces a date range of the filters: a pick takes the range out of the address with it, and the table
  *  lets it go. */
 const period = useAddressChoice('period', PERIODS, { alongside: () => ({ date_from: null, date_to: null }) });
-// The day may have turned while the screen was open: asked again once the address says the new period, so its answer
-// never races the pick.
-watch(period, () => void day.read());
 /** The table's filters (its funnel), as typed: the total in euros. A filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 
 const bounds = computed<DayBounds>(() => {
-  if (!hasDateRange(filters.value)) return periodBounds(period.value, day.today.value);
+  if (!hasDateRange(filters.value)) return periodBounds(period.value, today.value);
   const { date_from, date_to } = filterQuery(filters.value, business.value);
   return { ...(date_from ? { date_from } : {}), ...(date_to ? { date_to } : {}) };
 });
@@ -298,7 +293,7 @@ function beginRefund(row: SaleRow): void {
       </ion-segment-button>
     </ion-segment>
     <InlineFeedback
-      v-if="day.error.value"
+      v-if="dayUnread"
       class="sales-page__notice"
       tone="warning"
       data-testid="sales-business-day-error"

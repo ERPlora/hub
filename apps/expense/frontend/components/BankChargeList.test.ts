@@ -157,7 +157,7 @@ describe('BankChargeList', () => {
   });
 
   it('opened from the Dashboard’s card, remembers on a reload that «No invoice» was taken away', async () => {
-    const dashboard = await mountExpense({ render: () => h(BankChargesCard, { period: readExpensePeriod('2026-10') }) }, { session: BANK_OWNER });
+    const dashboard = await mountExpense({ render: () => h(BankChargesCard, { period: readExpensePeriod('2026-12-24', { period: '2026-10' }) }) }, { session: BANK_OWNER });
     await dashboard.live();
     await dashboard.result('expense.charge.summary', { statements: 1, missing: 3, missing_amount: 17689, difference: 0 });
     const dates = { date_from: '2026-10-01', date_to: '2026-10-31' };

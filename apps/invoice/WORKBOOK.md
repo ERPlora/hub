@@ -317,7 +317,8 @@ persona del negocio que elijas, que se lo reenvía al cliente.» y, al enviar, e
 sale su A4, el que
 genera el servidor, el mismo de su PDF, centrado y en papel blanco (en una pantalla estrecha, encogido al ancho), y no se
 cambia. Mientras no hay cambios sin guardar, la hoja se pone al día sola; lo que llega del servidor nunca pisa lo
-escrito.
+escrito. Lo que se escribe mientras se guarda se queda en la hoja como un cambio sin guardar, también en uno nuevo al
+pasar a su página: lo manda el siguiente «Guardar», y Atrás pregunta antes.
 Cargando: la forma de la hoja con líneas grises. Error al abrir: «Presupuesto no encontrado» o «No se pudo cargar el
 presupuesto»; en uno nuevo, «No se pudieron leer los modelos», con «Reintentar».
 

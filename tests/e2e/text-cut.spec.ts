@@ -173,6 +173,28 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, '<div style="width: 60px; overflow-wrap: anywhere">https://erplora.com/p/salon-aurora/book</div>')).toEqual([]);
   });
 
+  // «Transferencia» read «Transferenci / a» in the window that delivers a sales order, on a phone: thirteen letters, in a
+  // button that asked for `hyphens: auto`, which breaks a word at a syllable only where the browser has the dictionary of
+  // the text's language. Broken with no hyphen, a word is cut, however long it is.
+  test('e2e-text-cut: a word of any length split with no hyphen is split, also in a box that asks for hyphens', async ({ page }) => {
+    const box = (style: string, lang = '') => `<div class="pay" ${lang} style="width: 90px; overflow-wrap: anywhere; ${style}">Transferencia</div>`;
+    const split = [{ kind: 'split-word', box: 'div.pay', text: 'Transferencia' }];
+    expect(await pageOf(page, box(''))).toEqual(split);
+    expect(await pageOf(page, box('hyphens: auto', 'lang="zxx"')), 'in a language no browser can hyphenate').toEqual(split);
+    const hyphenates = await page.evaluate(() => {
+      const probe = Object.assign(document.createElement('div'), { lang: 'es', textContent: 'Transferencia' });
+      probe.style.cssText = 'width: 0; hyphens: auto; overflow-wrap: normal';
+      document.body.append(probe);
+      const range = document.createRange();
+      range.selectNodeContents(probe);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1;
+    });
+    expect(await pageOf(page, box('hyphens: auto')), `this browser ${hyphenates ? 'draws' : 'cannot draw'} its hyphen`).toEqual(hyphenates ? [] : split);
+    expect(await pageOf(page, '<div style="width: 90px">Transferencia</div>'), 'one line past its box is not a split').toEqual([]);
+    const answer = `<div class="assistant-md" lang="zxx"><table><tr><td style="width: 40px; hyphens: auto; overflow-wrap: anywhere">Transferencia</td></tr></table></div>`;
+    expect(await pageOf(page, answer), 'a table of the assistant’s answer shares its bubble out, breaking its words').toEqual([]);
+  });
+
   // The till's tile of a service of variable pricing squeezed its duration beside «Variable · 60,00 €».
   test('e2e-text-cut: a figure and its unit, alone in their box, over two lines are split; in a sentence or an answer of the assistant they may wrap', async ({ page }) => {
     const box = (width: number, text: string) => `<div style="width: ${width}px; font: 11px Arial"><span>${text}</span></div>`;

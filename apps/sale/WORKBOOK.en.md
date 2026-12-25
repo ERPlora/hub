@@ -1225,15 +1225,16 @@ charging them is refused ("Services is not active in this business…").
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:78376a34876b -->
+<!-- from WORKBOOK.md sha256:fd52c99b810a -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
 Screen: Sales
 Steps:
 1. Open **Sales & POS → Sales**. At the top, the period ("Today" by default, "7 days", "30 days",
-   "All"), counted in the business day. The period chosen goes in the address, like the search and the
-   filters: on reloading, going back or opening the link it stays the same.
+   "All"), counted in the business day, which moves to the new day by itself at midnight, on the business's
+   clock, while the screen stays open: the figures and the table move with it. The period chosen goes in the
+   address, like the search and the filters: on reloading, going back or opening the link it stays the same.
 2. The period's figures: "Tickets", "Revenue", "Avg. ticket", "VAT", "Discounts" and "Voided". "Revenue"
    and "VAT" already take off what was refunded, and so does the taxable base the assistant gives: a
    refund's tax and base are what its rectifying invoice took off, the same ones Home's income takes off,

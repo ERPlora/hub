@@ -237,7 +237,7 @@ describe('DayGrid', () => {
 
   // Two appointments of the same professional at once share the column side by side (a track each, as Google Calendar),
   // never one on top of the other; one that follows takes the whole column back.
-  it('appointments at the same time share the column, each in its own track', async () => {
+  it('appointments at the same time share the column, each in its own track; the one after them takes it whole', async () => {
     const s = await setup([row('a1', 's1', '10:00', 60), row('a2', 's1', '10:30', 30), row('a3', 's1', '11:00', 30)]);
     const across = (id: string) => {
       const style = s.block(id).attributes('style') ?? '';
@@ -246,7 +246,7 @@ describe('DayGrid', () => {
     expect([across('a1'), across('a2'), across('a3')]).toEqual([
       ['0', '50'],
       ['50', '50'],
-      ['0', '50'],
+      ['0', '100'],
     ]);
   });
 

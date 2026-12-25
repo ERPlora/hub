@@ -1,18 +1,19 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of every app
 // of the Hub (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at
-// the three sizes and on a phone of 320, in Roboto, the font the tablets draw it in, reads its texts whole (text-cut.ts), and so does the
+// the three sizes, on a phone of 320 and, every screen, on one of 360 with the interface at its largest (text-fits-sizes.ts), in Roboto,
+// the font the tablets draw it in, reads its texts whole (text-cut.ts), and so does the
 // window each «+» of its lists opens (text-fits-windows.ts): no text cut by its box with no title to read it whole, no field's hint
-// longer than its field, no short word split over two lines, and nothing past the right edge of the page. Every screen
+// longer than its field, no word split over two lines with no hyphen, and nothing past the right edge of the page. Every screen
 // of one record of every app, its id in the address, opens a record of the seed's, in Spanish and in English, and one
 // with none fails: an automation's editor, with each kind of step open with its «More options», the labels of their
 // fields too, its History; and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
-// says whose they are; with them, the email inbox with an account and the notice of an upload that refused a file. Any text cut fails, with a screenshot of where it showed. The walk of every screen
+// says whose they are, and the window that delivers a sales order, its choices three to a row; with them, the email inbox with an account and the notice of an upload that refused a file. Any text cut fails, with a screenshot of where it showed. The walk of every screen
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
 // it about 460 px; on a branch, CI runs its tests tagged @screens over the apps whose interface the branch changes
 // (TEXT_FITS_APPS), so the PR that cuts a text is the one that turns red; the browser smoke, which stops a merge, runs
 // the agenda «By professional», day and week, which sits behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
 // gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A screen or a window
-// with pickers, which open empty, is measured again with the longest option chosen in each (text-fits-pickers.ts). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
+// with pickers, which open empty, is measured again with the longest option chosen in each (text-fits-pickers.ts). A cut already seen that waits on its issue is declared with it (text-fits-declared.ts): it is
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
 // The sections of Settings › Data & copies, behind their tab, read whole in both languages, the options of a choice too.
 // The assistant's answer with a table as wide as a real one fits its bubble at the three sizes and at 320, in its panel (beside the
@@ -35,6 +36,7 @@ import { A } from './stack';
 import { settled } from './still';
 import { heldMegabytes } from './page-heap';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
+import { DECLARED } from './text-fits-declared';
 import { appOf, hubApps, measuredApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
 import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { chooseInPickers, pickersIn } from './text-fits-pickers';
@@ -43,40 +45,13 @@ import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './tex
 import { type Language, TABLE_ROWS, TABLE_TURN } from './text-fits-table';
 import { visitorCuts } from './text-fits-website';
 import { openSection } from './website-helpers';
+import { atSize, NIGHT_SIZES, ONE_SHORT, SIDEWAYS, SIDEWAYS_ASSISTANT, type Size, SIZES, WALK_SIZES } from './text-fits-sizes';
 import { addButtons, backClosesTheWindow, refuseWrites, WINDOW, windowOfAdd } from './text-fits-windows';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
-interface Size {
-  label: string;
-  width: number;
-  height: number;
-  /** With the assistant's panel docked beside the screen. */
-  assistant?: boolean;
-}
-
-/** The three sizes, the tablet at the 800 px a real Android one has upright (a label that fits at 820 may not there), and
- *  the narrowest phone the market still supports: what fits at 375 may not at 320. */
-const SIZES: readonly Size[] = [
-  { label: '1440', width: 1440, height: 900 },
-  { label: '800', width: 800, height: 1280 },
-  { label: '375', width: 375, height: 667 },
-  { label: '320', width: 320, height: 568 },
-];
-
-/** The sizes of the nightly walk: those, a tablet of 820, and each tablet with the assistant docked beside the screen. No window
- *  rule changes between 800 and 820, but a box's do: a table shows one more column, the kitchen's bar leaves its narrow layout. */
-const besideAssistant = (size: Size): Size[] => [size, { ...size, label: `${size.label}-assistant`, assistant: true }];
-const NIGHT_SIZES: readonly Size[] = [SIZES[0], ...[SIZES[1], { label: '820', width: 820, height: 1180 }].flatMap(besideAssistant), ...SIZES.slice(2)];
-
-/** A tablet turned sideways, where the windows of the till lay out in two columns narrower than a desk's. */
-const SIDEWAYS: Size = { label: '1280', width: 1280, height: 800 };
-/** The same with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
-const SIDEWAYS_ASSISTANT: Size = { ...SIDEWAYS, label: '1280-assistant', assistant: true };
 /** The sections of the website editor, folded until a person opens them. */
 const WEBSITE_SECTIONS = ['topbar', 'hero', 'about', 'catalog', 'gallery', 'reviews', 'contact', 'location'];
-/** A window one pixel short of the room the website editor needs for its form and its preview side by side. */
-const ONE_SHORT: Size = { label: '1149', width: 1149, height: 800 };
 
 /** The screens behind a switch: the agenda's «By professional», by day and by week, on the booked day. `whole`: what
  *  must read whole on the screen itself, «…» or not. */
@@ -113,8 +88,6 @@ const LANGUAGES: ReadonlyArray<{ code: Language; name: string }> = [
   { code: 'en', name: 'English' },
 ];
 
-/** The cuts of the walk already seen that wait on their issue, in each language: its fix removes the line. */
-const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = { en: [], es: [] };
 
 /** Where the assistant writes its answers, opened at `address` (with `app` on): its panel, beside the screen or over it
  *  on a phone, and the conversation of a report. `answer` is its last answer's bubble; only `scan` is read. */
@@ -208,7 +181,7 @@ async function measured(page: Page, screen: string, { whole, sizes = SIZES, more
   const out: SeenCut[] = [];
   for (const size of sizes) {
     const where = `${screen} at ${size.label}`;
-    await withinTime(`resizing ${where}`, page.setViewportSize({ width: size.width, height: size.height }), STEP_MS);
+    await withinTime(`resizing ${where}`, atSize(page, size), STEP_MS);
     if (size.assistant) await withinTime(`docking the assistant beside ${where}`, docked(page), STEP_MS);
     if (atEach) await withinTime(`opening ${where}`, atEach(page), STEP_MS);
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
@@ -369,7 +342,7 @@ async function tableCuts(host: TableHost): Promise<SeenCut[]> {
     await expect(host.answer(page).locator('table tbody tr')).toHaveCount(TABLE_ROWS);
     for (const size of host.sizes) {
       const where = `${host.screen} in ${language.name} at ${size.label}`;
-      await withinTime(`resizing ${where}`, page.setViewportSize({ width: size.width, height: size.height }), STEP_MS);
+      await withinTime(`resizing ${where}`, atSize(page, size), STEP_MS);
       if (host.reopen) await withinTime(`opening again ${where}`, host.reopen(page), STEP_MS);
       await withinTime(`settling ${where}`, settled(page), STEP_MS);
       await host.answer(page).scrollIntoViewIfNeeded();
@@ -452,7 +425,7 @@ async function chosenCuts(screen: string, within?: string): Promise<SeenCut[]> {
 
 /** The page at the size of a desk, still. */
 async function onDesk(screen: string): Promise<void> {
-  await withinTime(`resizing ${screen}`, page.setViewportSize({ width: SIZES[0].width, height: SIZES[0].height }), STEP_MS);
+  await withinTime(`resizing ${screen}`, atSize(page, SIZES[0]), STEP_MS);
   await withinTime(`settling ${screen}`, settled(page), STEP_MS);
 }
 
@@ -475,15 +448,15 @@ async function windowCuts(address: string, screen: string): Promise<SeenCut[]> {
 }
 
 for (const language of LANGUAGES) {
-  test(`every screen of every app, and the window each «+» of its lists opens, reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant @screens`, async () => {
+  test(`every screen of every app, and the window each «+» of its lists opens, reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320, beside the assistant and with the interface at 120 % @screens`, async () => {
     test.setTimeout(300_000);
     await speaking(language.code);
     const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
     test.setTimeout(300_000 + 30_000 * screens.length);
-    const seen = MEASURED.includes('appointment') ? await agendaCuts(NIGHT_SIZES) : [];
+    const seen = MEASURED.includes('appointment') ? await agendaCuts(WALK_SIZES) : [];
     for (const screen of screens) {
       await opened(addressOf(screen));
-      seen.push(...(await measured(page, screen, { whole: WHOLE[screen], sizes: NIGHT_SIZES })));
+      seen.push(...(await measured(page, screen, { whole: WHOLE[screen], sizes: WALK_SIZES })));
       const pickers = await pickersIn(shown(page)).count();
       seen.push(...(await windowCuts(addressOf(screen), screen)));
       if (!pickers) continue;

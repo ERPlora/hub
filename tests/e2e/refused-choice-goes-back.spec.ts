@@ -79,7 +79,10 @@ test('BASE-F62: «This device» goes back to the saved choice, and takes the cha
 test('BASE-F64: the theme, the palette and the language of «My profile» go back to the saved ones, and the notice says so', async ({ page }) => {
   await login(page, A, '/profile', OWNER);
   const mode = shown(page).getByTestId('profile-mode');
-  const modeButton = (value: string) => mode.locator('ion-segment-button').nth(['system', 'light', 'dark'].indexOf(value));
+  const modeButton = (value: string) => shown(page).getByTestId(`profile-mode-${value}`);
+  /** The mode the theme's buttons say is the chosen one: `system` while the person follows the business. */
+  const pressedMode = async (): Promise<string> =>
+    ((await mode.locator('button[aria-pressed="true"]').getAttribute('data-testid')) ?? '').replace('profile-mode-', '');
   const language = shown(page).getByTestId('profile-language');
   const palettes = shown(page).locator('[data-testid^=profile-palette-]');
   const marked = () => palettes.evaluateAll((all) => all.map((one) => one.getAttribute('aria-checked')));
@@ -87,7 +90,7 @@ test('BASE-F64: the theme, the palette and the language of «My profile» go bac
   const business = shown(page).getByTestId('profile-appearance-business');
   await expect(mode).toBeVisible();
   const followedTheBusiness = await business.evaluate((button) => (button as HTMLIonButtonElement).disabled);
-  const saved = { mode: await chosen(mode), language: await chosen(language), palettes: await marked() };
+  const saved = { mode: await pressedMode(), language: await chosen(language), palettes: await marked() };
   const otherMode = saved.mode === 'dark' ? 'light' : 'dark';
   const otherLanguage = saved.language === 'es' ? 'English' : 'Español';
   const spoken = await page.locator('html').getAttribute('lang');
@@ -96,8 +99,8 @@ test('BASE-F64: the theme, the palette and the language of «My profile» go bac
   await withoutConnection(page.context(), async () => {
     await modeButton(otherMode).click();
     await expect(notice).toContainText(refusal);
-    await expect(mode).toHaveJSProperty('value', saved.mode);
-    await expect(modeButton(String(saved.mode))).toHaveClass(/segment-button-checked/);
+    await expect(modeButton(saved.mode)).toHaveAttribute('aria-pressed', 'true');
+    await expect(modeButton(otherMode)).toHaveAttribute('aria-pressed', 'false');
 
     await palettes.nth(saved.palettes[1] === 'true' ? 2 : 1).click();
     await expect(notice).toContainText(refusal);
@@ -114,11 +117,11 @@ test('BASE-F64: the theme, the palette and the language of «My profile» go bac
 
   await modeButton(otherMode).click();
   await expect(notice).toHaveCount(0);
-  await expect(mode).toHaveJSProperty('value', otherMode);
+  await expect(modeButton(otherMode)).toHaveAttribute('aria-pressed', 'true');
   const restored = page.waitForResponse((response) => response.url().endsWith('/api/me/preferences') && response.ok());
-  await (followedTheBusiness ? business : modeButton(String(saved.mode))).click();
+  await (followedTheBusiness ? business : modeButton(saved.mode)).click();
   await restored;
-  await expect(mode).toHaveJSProperty('value', saved.mode);
+  await expect(modeButton(saved.mode)).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the switches of a repeating appointment, an automation and a professional go back, and so does a conversation’s status', async ({ browser }) => {

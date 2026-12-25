@@ -89,7 +89,7 @@ const answered = computed(() => {
   return { tone: doc.status === 'accepted' ? ('success' as const) : ('neutral' as const), heading: t(`invoice.sheet.answered.${doc.status}`, { date }) };
 });
 
-useUnsavedScreen(() => editable.value && draft.dirty.value);
+useUnsavedScreen(() => editable.value && actions.unsaved.value);
 useAssistantPageTools(() => (editable.value && ready.value ? [proposals.tool] : []));
 
 const emailing = shallowRef(false);

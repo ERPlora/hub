@@ -4,6 +4,7 @@ import { nextTick, shallowRef } from 'vue';
 
 import { business, flush, mountComposable } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
+import { takeSavedQuote } from '../lib/savedQuote';
 import type { QuoteOut } from '../operations/quotes';
 import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
 import { useQuoteSheetActions } from './useQuoteSheetActions';
@@ -120,6 +121,88 @@ describe('useQuoteSheetActions: Save', () => {
     await s.actions.save();
     expect(s.sent()[0].body).not.toHaveProperty('attempt_key');
     expect(s.actions.heading.value).toBe('The quote could not be saved');
+  });
+});
+
+describe('useQuoteSheetActions: what is written while the server answers', () => {
+  /** Presses `press`, writes `write` before the server answers, and lets it answer. */
+  async function whileSaving(press: () => Promise<unknown>, write: () => void): Promise<void> {
+    const pressed = press();
+    write();
+    await pressed;
+    await nextTick();
+  }
+
+  it('stays on a saved quote’s sheet as a change not saved yet, which the next Save sends', async () => {
+    const s = await setup(DRAFT);
+    s.draft.contact.value = 'Coral Verde';
+    s.answerBy({ '/api/invoice/quotes/update': [200, { ...DRAFT, customer_contact: 'Coral Verde', valid_until: '2027-01-31' }] });
+    await whileSaving(s.actions.save, () => {
+      const [first] = s.draft.lines.lines.value;
+      s.draft.lines.lines.value = [{ ...first, description: 'Slow with scrolling' }, { uid: 9, kind: 'note', description: 'New', quantity: '', price: '', taxRate: '' }];
+    });
+    expect(s.draft.lines.lines.value.map((line) => [line.uid, line.description])).toEqual([
+      [1, 'Slow with scrolling'],
+      [9, 'New'],
+    ]);
+    // What nobody touched meanwhile is as the server kept it.
+    expect([s.draft.contact.value, s.draft.validUntil.value]).toEqual(['Coral Verde', '2027-01-31']);
+    expect(s.actions.unsaved.value).toBe(true);
+
+    await s.actions.save();
+    expect(s.sent().map((call) => (call.body as { lines: { description: string }[] }).lines.map((line) => line.description))).toEqual([
+      ['Hours of work'],
+      ['Slow with scrolling', 'New'],
+    ]);
+    expect(s.draft.dirty.value).toBe(false);
+  });
+
+  it('a footnote begun before Save and written meanwhile stays shown', async () => {
+    const s = await setup({ ...DRAFT, notes: '' });
+    s.draft.noteShown.value = true;
+    s.answerBy({ '/api/invoice/quotes/update': [200, { ...DRAFT, notes: '' }] });
+    await whileSaving(s.actions.save, () => (s.draft.notes.value = 'Thank you'));
+    expect([s.draft.noteShown.value, s.draft.notes.value, s.draft.dirty.value]).toEqual([true, 'Thank you', true]);
+  });
+
+  it('stays when «Download PDF» saved first', async () => {
+    const s = await setup(DRAFT);
+    s.draft.contact.value = 'Coral Verde';
+    s.answerBy({ '/api/invoice/quotes/update': [200, { ...DRAFT, customer_contact: 'Coral Verde' }] });
+    await whileSaving(s.actions.pdf, () => (s.draft.notes.value = 'Written meanwhile'));
+    expect([s.draft.notes.value, s.draft.dirty.value]).toEqual(['Written meanwhile', true]);
+  });
+
+  it('goes with a new quote to its own page, with what is typed until that page opens', async () => {
+    const s = await setup(null);
+    fill(s.draft);
+    const made = { ...DRAFT, id: 'q7', number: 'PRE-2026-000007', customer_name: 'Foster Food', valid_until: '2027-01-31' };
+    s.answerBy({ '/api/invoice/quotes': [201, made] });
+    await whileSaving(s.actions.save, () => (s.draft.customerName.value = 'Foster Food Ltd'));
+    s.draft.contact.value = 'Ann';
+    // It goes along, so leaving the sheet of the new quote asks nothing.
+    expect(s.actions.unsaved.value).toBe(false);
+    expect(takeSavedQuote('q1')).toBeNull();
+
+    const own = await setup(null);
+    const taken = takeSavedQuote('q7');
+    own.draft.load(taken!.quote, taken!.written());
+    expect([own.draft.customerName.value, own.draft.contact.value, own.draft.validUntil.value]).toEqual(['Foster Food Ltd', 'Ann', '2027-01-31']);
+    expect(own.draft.dirty.value).toBe(true);
+    expect(takeSavedQuote('q7')).toBeNull();
+  });
+
+  it('a new quote nobody wrote on meanwhile opens on its own page with nothing to save, also after a row above its rows was removed', async () => {
+    const s = await setup(null);
+    fill(s.draft);
+    s.draft.lines.lines.value = s.draft.lines.lines.value.map((line) => ({ ...line, uid: 3 }));
+    s.answerBy({ '/api/invoice/quotes': [201, { ...DRAFT, id: 'q7', customer_name: 'Foster Food' }] });
+    await s.actions.save();
+
+    const own = await setup(null);
+    const taken = takeSavedQuote('q7');
+    own.draft.load(taken!.quote, taken!.written());
+    expect(own.draft.dirty.value).toBe(false);
   });
 });
 

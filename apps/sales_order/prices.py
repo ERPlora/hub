@@ -2,10 +2,12 @@
 list, else the catalog's) for the boxes ordered, so a volume price applies from the quantity it starts at, with the VAT
 Taxes says for the product's category taken out when that price carries it. A product sold by weight (a unit of weight
 and a price by weight, INVENTORY-F26) is priced per kilo, its boxes counted by their weight; any other, per box, which
-is one of its unit. Both apps are asked by their operations, with the permissions of whoever asks."""
+is one of its unit. The discount rule of Price lists that applies to those boxes («buy 2, get 1», 10 % from 5) is the
+line's discount, as the part of the line it takes off. Both apps are asked by their operations, with the permissions of
+whoever asks."""
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
 from live.context import OperationContext
@@ -13,6 +15,8 @@ from live.errors import OperationError
 
 from apps.sales_order.totals import KILO_IN, half_up
 from base.operations import call, prices_carry_tax
+
+HUNDREDTH = Decimal("0.01")
 
 
 @dataclass(frozen=True)
@@ -24,11 +28,22 @@ class Priced:
     tax_category_key: str
     #: The price list the price comes from; none, the catalog's.
     price_list: str | None
+    #: The part of the line the discount rule of Price lists for its boxes takes off, %; 0 without one.
+    discount: Decimal = Decimal(0)
+    #: That rule's name; none without one.
+    rule: str | None = None
 
 
 def weighed(product) -> bool:
     """Whether ``product`` (a row of Inventory) is sold by weight: measured and priced by a unit of weight."""
     return product.unit in KILO_IN and product.pricing_unit in KILO_IN
+
+
+def rule_discount(answer) -> Decimal:
+    """What the discount rule in Price lists' ``answer`` takes off its line, as a percent of it with two decimals."""
+    if answer.discount <= 0 or answer.line_amount <= 0:
+        return Decimal(0)
+    return (Decimal(100 * answer.discount) / answer.line_amount).quantize(HUNDREDTH, rounding=ROUND_HALF_UP)
 
 
 def priced_quantity(product) -> Decimal:
@@ -63,7 +78,7 @@ class Pricer:
         if product.needs_tax_setup or not product.tax_category_key:
             return None
         try:
-            resolved, amount = self.resolved(product, boxes)
+            resolved, amount, line = self.resolved(product, boxes)
             carries = resolved.tax_included if resolved.tax_included is not None else self.business_carries()
             figures = call(
                 self.ctx,
@@ -72,28 +87,32 @@ class Pricer:
             )
         except OperationError:
             return None
+        discount = rule_discount(line)
         return Priced(
             product_id=product.id,
             price=figures.base,
             tax_rate=figures.tax_rate_pct,
             tax_category_key=product.tax_category_key,
             price_list=resolved.price_list_name,
+            discount=discount,
+            rule=line.rule_name if discount else None,
         )
 
     def resolved(self, product, boxes: int | None):
-        """Price lists' answer for ``boxes`` of ``product`` and what one box (or kilo) comes to at its price: the
-        amount Price lists gives for one, unless the boxes reach another price (a volume price), whose amount for
-        all of them is shared out among them."""
+        """Price lists' answer the price of ``boxes`` of ``product`` comes from, what one box (or kilo) comes to at that
+        price and its answer for all those boxes, whose discount rule is the line's. The amount is the one Price lists
+        gives for one, unless the boxes reach another price (a volume price), whose amount for all of them is shared out
+        among them."""
         one = priced_quantity(product)
         single = self.resolve(product, one)
         # Never less than what the price is for: a box of half a kilo is priced as a kilo, as its price list says.
         quantity = one if boxes is None else max(one, ordered_quantity(product, boxes))
         if quantity == one:
-            return single, single.line_amount
+            return single, single.line_amount, single
         reached = self.resolve(product, quantity)
         if (reached.unit_price, reached.price_list_id) == (single.unit_price, single.price_list_id):
-            return single, single.line_amount
-        return reached, half_up(reached.line_amount * one / quantity)
+            return single, single.line_amount, reached
+        return reached, half_up(reached.line_amount * one / quantity), reached
 
     def resolve(self, product, quantity: Decimal):
         return call(

@@ -241,7 +241,7 @@ every case you do not clock in and you can clock in at the counter.
 Involved: ATTENDANCE-F04, ATTENDANCE-F12, BASE-F62
 
 ### ATTENDANCE-F04 Set the workplace location and when a forgotten working day is reviewed
-<!-- from WORKBOOK.md sha256:f9349e38a201 -->
+<!-- from WORKBOOK.md sha256:51a31310e71e -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Settings
@@ -253,7 +253,9 @@ Steps:
    Settings › This device.".
 3. From the workplace itself, tap "Use my current location": the latitude and the longitude are filled
    in and you see the accuracy read. You can also type them by hand, with a comma or a point as the
-   decimal mark ("40,4168", "-3,7038"); they are shown with the one of the Hub's language.
+   decimal mark ("40,4168", "-3,7038"); they are shown with the one of the Hub's language. A negative
+   sign is typed with "-" or with the "±" button at the end of each field, because a phone's decimal
+   keyboard has no minus sign.
 4. In "Flag for review after (hours)" put from 1 to 24 hours (12 if you leave it).
 5. Tap "Save" and you see "Settings saved.". Only what changed is sent.
    What is changed while it is saving is not lost: it stays on screen, still to save.

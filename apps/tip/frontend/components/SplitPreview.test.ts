@@ -66,6 +66,19 @@ async function setup(locale: 'en' | 'es' = 'en', path = '/tip/split?view=preview
 }
 
 describe('SplitPreview: a day’s split', () => {
+  it('left open past midnight on the business’s clock, today’s preview moves to the new day by itself', async () => {
+    vi.useRealTimers(); // the clock of every test fakes the date alone: this one ticks each minute too
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(new Date('2026-11-25T22:59:30Z')); // 23:59:30 in Madrid
+    const s = await setup();
+    expect(s.params(OP)).toEqual([{ day: '2026-11-25' }]);
+    vi.advanceTimersByTime(60_000);
+    await flush();
+    await s.reopen();
+    expect(s.params(OP)).toEqual([{ day: '2026-11-26' }]);
+    expect(picked(s.inDoc('tip-split-preview-day'))).toBe('2026-11-26');
+  });
+
   it('follows today’s preview, loading until the first result', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ day: '2026-11-25' }]);

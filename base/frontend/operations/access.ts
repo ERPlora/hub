@@ -44,8 +44,10 @@ export interface SessionAccess {
   key: string;
 }
 
-/** `base.SessionIdleOut`: after how many idle minutes this device's till locks; null, it does not. */
+/** `base.SessionIdleOut`: whether this device offers «Switch user», and after how many idle minutes its till locks
+ *  (null: it does not). */
 export interface SessionIdle {
+  switch_user: boolean;
   idle_minutes: number | null;
 }
 

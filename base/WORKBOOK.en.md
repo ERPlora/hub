@@ -691,7 +691,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:c89fd44dbfad -->
+<!-- from WORKBOOK.md sha256:f62d60527682 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -748,7 +748,9 @@ After an ERPlora update, a screen that tab had not opened yet still opens (from 
 any button), in a fresh load of the page, which already brings the new version; a tap never does nothing. If
 the server does not answer (offline or on a flaky network), the person stays where they were and a notice says
 "Could not open Reservations. Check the connection and try again." ("that page" when the screen is not an app's), with
-"Retry", which tries again and opens it as soon as the server answers.
+"Retry", which tries again and opens it as soon as the server answers. If what did not open was a tab of the bar at
+the bottom, the bar still marks the tab of the screen on view, and touching the other one again opens it as soon as
+there is a connection.
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 See the apps' panels on the Home
@@ -811,7 +813,7 @@ app offering panels: "No active app offers widgets yet.".
 Involved: REPORTS-F13, SALE-F28, BASE-F119
 
 ### BASE-F08 Keep the panels up to date without reloading
-<!-- from WORKBOOK.md sha256:190755a33ee0 -->
+<!-- from WORKBOOK.md sha256:bbc224466384 -->
 Status: done
 Actor: system
 Screen: Home · Summary
@@ -821,6 +823,9 @@ Steps:
      itself, without emptying meanwhile.
   3. A panel whose data is not followed live is painted once on coming in and does not move until the
      Home is loaded again.
+  4. At midnight, on the business's clock, the Hub asks again for the data of everything open, on the Home
+     and on any other screen: what says "today" (the day's sales, what is due or overdue, who is away today,
+     today's hours) moves to the new day by itself, even when the app has been open for days.
 In: the business notices each panel declares.
 Out: nothing saved.
 If it fails: if the new data does not come, the panel says "Unavailable" (a figure, "Couldn't load" with
@@ -2204,13 +2209,15 @@ counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale
-<!-- from WORKBOOK.md sha256:f422c0e62b90 -->
+<!-- from WORKBOOK.md sha256:cb989a029a85 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Switch user
 Steps:
   1. On a shared till of a business that asks for a PIN, they open the user card of the menu and tap "Switch
-     user" (it does not show in any other case).
+     user" (it does not show in any other case). It shows as soon as somebody of the business chooses their PIN, from
+     another device too, and goes away when nobody has a PIN any more or the business turns the PIN pad off, without
+     reloading the till.
   2. **Switch user** opens over the screen in use: "The sale stays open. From now on it is in the name of
      whoever enters here." and "Who is taking over?" with a face per person.
   3. They tap theirs and type the PIN, or pass their badge. The arrow ("Someone else") goes back to the faces;
@@ -3854,7 +3861,7 @@ the support address to write to directly. In both cases what was written stays a
 Involved: BASE-F135, ACCOUNTS-F38
 
 ### BASE-F135 Talk to support in the chat
-<!-- from WORKBOOK.md sha256:c4022efe1019 -->
+<!-- from WORKBOOK.md sha256:d49936394661 -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: Support, The bell
@@ -3869,7 +3876,8 @@ Steps:
      Enter sends it and Shift+Enter breaks the line; on a touch screen the paper plane ("Send") sends it. With a
      keyboard and a mouse the cursor stays in the box to write the next one; on a touch screen the keyboard closes and
      the box stays at the bottom, with the message in view.
-  3. They see the whole conversation, support's messages with the name of who answers, and read back with "See earlier
+  3. They see the whole conversation, support's messages with the name of who answers and each message with its time,
+     split by days ("Today", "Yesterday" or the date) on the business's clock, and read back with "See earlier
      messages". Photos and videos show right there; any other file is downloaded. In the ERPlora app, a photo or a file,
      when tapped, is saved in the device's downloads folder, and a notice says where.
   4. When support answers, "1 new answer from support" comes up in their bell without reloading, with "Read the answer",
