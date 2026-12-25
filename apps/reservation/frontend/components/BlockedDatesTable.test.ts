@@ -1,6 +1,6 @@
 // Availability › Blocked dates (RESERVATION-F02): Date, Reason and Hours (the whole day or from–to), with «Add blocked
 // date» and «Remove» (asks first) for whoever may change them.
-import { ConfirmDialog } from '@erplora/ui/components';
+import { ConfirmDialog, type DataTableColumn } from '@erplora/ui/components';
 import { columnHeaders } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 
@@ -8,6 +8,7 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { itActsLikeAnAvailabilityList, tableOf } from '../__tests__/availability-views';
 import { flush, type MountOptions, mountReservation, page } from '../__tests__/mount-reservation';
 import { blockedRow } from '../__tests__/rows';
+import type { BlockedDateOut } from '../operations/blocked_dates';
 import BlockedDateFormModal from './BlockedDateFormModal.vue';
 import BlockedDatesTable from './BlockedDatesTable.vue';
 
@@ -56,13 +57,29 @@ describe('BlockedDatesTable', () => {
     layOutPhone();
     const s = await setup();
     await s.show();
-    expect(columnHeaders(s.table())).toEqual(['Date', 'Reason', 'Full day']);
+    expect(columnHeaders(s.table())).toEqual(['Date', 'Reason', 'Hours']);
+  });
+
+  it('filters the hours by whole day or some hours, the two things its cells say', async () => {
+    const s = await setup();
+    await s.show();
+    const hours = (s.tprop('columns') as DataTableColumn<BlockedDateOut>[]).find((column) => column.key === 'is_full_day');
+    expect(hours?.filter).toEqual({
+      type: 'select',
+      options: [
+        { value: 'true', label: 'Whole day' },
+        { value: 'false', label: 'Some hours' },
+      ],
+    });
   });
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show();
     expect(s.cells(0).slice(0, 3)).toEqual(['25/12/2026', 'Christmas', 'Todo el día']);
+    expect(columnHeaders(s.table())).toEqual(['Fecha', 'Motivo', 'Horas']);
+    const hours = (s.tprop('columns') as DataTableColumn<BlockedDateOut>[]).find((column) => column.key === 'is_full_day');
+    expect(hours?.filter).toMatchObject({ options: [{ label: 'Todo el día' }, { label: 'Unas horas' }] });
   });
 
   itActsLikeAnAvailabilityList(setup, { op: OP, testid: TESTID, add: 'Add blocked date' });
