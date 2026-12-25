@@ -10,7 +10,7 @@ import UpgradePlanLink from '../../../../base/frontend/components/UpgradePlanLin
 import type { ReadingFailure } from '../operations/expense';
 import type { ExpenseDetail } from '../operations/expense';
 
-const props = defineProps<{ expense: ExpenseDetail }>();
+const props = defineProps<{ expense: ExpenseDetail; /** The person only looks: a notice says what happened, not what to do. */ readonly?: boolean }>();
 const emit = defineEmits<{ readAgain: [] }>();
 const { locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -39,7 +39,12 @@ const headings: Record<Exclude<ReadingFailure, ''>, string> = {
       data-testid="expense-nothing-found"
       :heading="$t('expense.notices.nothingFound')"
     >
-      {{ $t('expense.notices.fillByHand') }}
+      <template
+        v-if="!readonly"
+        #default
+      >
+        {{ $t('expense.notices.fillByHand') }}
+      </template>
     </InlineFeedback>
     <InlineFeedback
       v-if="expense.document_currency"
@@ -47,7 +52,12 @@ const headings: Record<Exclude<ReadingFailure, ''>, string> = {
       data-testid="expense-document-currency"
       :heading="$t('expense.notices.otherCurrency', { currency: expense.document_currency })"
     >
-      {{ $t('expense.notices.inBusinessCurrency', { currency: money?.currency ?? '—' }) }}
+      <template
+        v-if="!readonly"
+        #default
+      >
+        {{ $t('expense.notices.inBusinessCurrency', { currency: money?.currency ?? '—' }) }}
+      </template>
     </InlineFeedback>
     <InlineFeedback
       v-if="failure"
@@ -55,8 +65,16 @@ const headings: Record<Exclude<ReadingFailure, ''>, string> = {
       :heading="$t(headings[failure])"
       role="alert"
     >
-      {{ $t('expense.notices.manual') }}
-      <template #actions>
+      <template
+        v-if="!readonly"
+        #default
+      >
+        {{ $t('expense.notices.manual') }}
+      </template>
+      <template
+        v-if="!readonly"
+        #actions
+      >
         <ion-button
           v-if="canRetry"
           fill="clear"
@@ -84,7 +102,9 @@ const headings: Record<Exclude<ReadingFailure, ''>, string> = {
       :heading="$t('expense.notices.duplicate')"
       role="alert"
     >
-      {{ $t('expense.notices.duplicateBody') }}
+      <template v-if="!readonly">
+        {{ $t('expense.notices.duplicateBody') }}
+      </template>
       <ul class="expense-notices__duplicates">
         <li
           v-for="duplicate in expense.duplicates"

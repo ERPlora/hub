@@ -1,5 +1,6 @@
 // The review of an expense: once it is confirmed it no longer says why its reading failed nor offers «Volver a leer»
-// (EXPENSE-F17, EXPENSE-F08); once «Es otra factura» confirms it, neither it nor the invoice it looked like keeps the
+// (EXPENSE-F17, EXPENSE-F08), and whoever only sees the expenses reads the reason with nothing to do about it; the VAT
+// the form works out takes its reason away (EXPENSE-F04); once «Es otra factura» confirms it, neither it nor the invoice it looked like keeps the
 // «Posible duplicado» mark (EXPENSE-F05); and its buttons below keep their room from the window's edges (EXPENSE-F04).
 import { type Browser, type BrowserContext, expect, type Page, test, type ViewportSize } from '@playwright/test';
 
@@ -14,7 +15,7 @@ import { localOwner } from './reports-local-auth';
 import { settled } from './still';
 
 const RUN = Date.now();
-const KEYS = { failed: `failed-${RUN}`, earlier: `earlier-${RUN}`, again: `again-${RUN}`, edges: `edges-${RUN}` };
+const KEYS = { failed: `failed-${RUN}`, earlier: `earlier-${RUN}`, again: `again-${RUN}`, edges: `edges-${RUN}`, looked: `looked-${RUN}`, worked: `worked-${RUN}` };
 const SUPPLIER = `Publicidad Local ${RUN}`;
 const NOT_ANSWERED = 'El asistente no contestó';
 const DUPLICATE = 'Posible duplicado';
@@ -53,11 +54,11 @@ test.afterAll(() => {
   forgetExpenses(Object.values(KEYS));
 });
 
-/** The owner of `a` in Spanish on the review of `id`, at `size`, signed in without the trip through the SaaS, once
+/** The owner of `a` (or its `role`) in Spanish on the review of `id`, at `size`, signed in without the trip through the SaaS, once
  *  `ready` shows. The first screen after the apps are turned on can find the business still busy and stay blank: then it
  *  is opened once more. */
-async function reviewOf(browser: Browser, size: ViewportSize, id: string, ready: string): Promise<{ context: BrowserContext; page: Page }> {
-  const { context, page } = await localOwner(browser, size, { language: 'es' });
+async function reviewOf(browser: Browser, size: ViewportSize, id: string, ready: string, role: 'OWNER' | 'ACCOUNTANT' = 'OWNER'): Promise<{ context: BrowserContext; page: Page }> {
+  const { context, page } = await localOwner(browser, size, { language: 'es', role });
   const path = `/expense/expenses/${id}`;
   await openWhenFree(page, path);
   const opened = await shown(page).getByTestId(ready).waitFor(LOADS).then(() => true, () => false);
@@ -91,6 +92,37 @@ test('EXPENSE-F17: a confirmed expense whose reading failed shows neither the re
   await expect(shown(page).getByTestId('expense-form')).toBeVisible();
   await saysNothing();
   await saveSessionForTheSweep(context);
+  await context.close();
+});
+
+test('EXPENSE-F17: the accountant reads why it was not read, with neither «Volver a leer» nor «Puedes rellenarlo a mano»', async ({ browser }) => {
+  const id = invoice(KEYS.looked, 'to_review', `Solo mirar ${RUN}`, 'unavailable');
+  const { context, page } = await reviewOf(browser, FLEET_SIZES[0], id, 'expense-readonly', 'ACCOUNTANT');
+  await atEachSize(page, 'expense-review-accountant', async () => {
+    await expect(shown(page).getByText(NOT_ANSWERED)).toBeVisible();
+    await expect(shown(page).getByTestId('expense-read-again')).toHaveCount(0);
+    await expect(shown(page).getByText(/a mano/)).toHaveCount(0);
+  });
+  await context.close();
+});
+
+test('EXPENSE-F04: the VAT and the total the form works out lose the reason «Confirmar» gave them', async ({ browser }) => {
+  const id = invoice(KEYS.worked, 'to_review', `Cuota ${RUN}`);
+  const { context, page } = await reviewOf(browser, FLEET_SIZES[0], id, 'expense-confirm');
+  const field = (name: string) => shown(page).locator(`ion-input[data-testid="${name}"], [data-testid="${name}"] ion-input`).first();
+  await page.route('**/api/expense/expenses/confirm', async (route) => {
+    const reason = ['Revisa este importe.'];
+    await route.fulfill({
+      status: 422,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'invalid_input', message: 'Revisa los datos marcados.', fields: { 'vat_breakdown.0.tax': reason, total: reason } } }),
+    });
+  });
+  await shown(page).getByTestId('expense-confirm').click();
+  for (const name of ['expense-vat-tax-0', 'expense-form-total']) await expect(field(name)).toHaveClass(/ion-invalid/);
+  await field('expense-vat-base-0').locator('input').fill('200');
+  await expect(field('expense-vat-tax-0').locator('input')).toHaveValue('42,00');
+  for (const name of ['expense-vat-tax-0', 'expense-form-total']) await expect(field(name)).not.toHaveClass(/ion-invalid/);
   await context.close();
 });
 

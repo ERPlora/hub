@@ -105,8 +105,30 @@ describe('ExpenseDetailPage: a refused field’s reason goes once corrected', ()
     expect(reasonOf(s, 'expense-form-supplier')).toBe(TO_FILL);
   });
 
+  it('the VAT and the total the form works out take their own reasons away (EXPENSE-F04)', async () => {
+    const s = await openEmpty();
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    await confirmRefused(s, { supplier_name: TO_FILL, 'vat_breakdown.0.base': TO_FILL, 'vat_breakdown.0.tax': TO_FILL, total: TO_FILL }, expenseDetail({ ...EMPTY, vat_breakdown: [] }));
+    expect(reasonOf(s, 'expense-vat-tax-0')).toBe(TO_FILL);
+
+    await type(s, 'expense-vat-base-0', '200');
+    expect(field(s, 'expense-vat-tax-0').value).toBe('42.00');
+    expect(['expense-vat-base-0', 'expense-vat-tax-0', 'expense-form-total'].map((each) => reasonOf(s, each))).toEqual([undefined, undefined, undefined]);
+    expect(reasonOf(s, 'expense-form-supplier')).toBe(TO_FILL);
+  });
+
+  it('a worked-out VAT that empties again keeps its reason: it is still missing', async () => {
+    const s = await openEmpty();
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    await type(s, 'expense-vat-base-0', '200');
+    await confirmRefused(s, { 'vat_breakdown.0.tax': TO_FILL }, expenseDetail({ ...EMPTY, vat_breakdown: [] }));
+    await type(s, 'expense-vat-base-0', '');
+    expect(reasonOf(s, 'expense-vat-tax-0')).toBe(TO_FILL);
+  });
+
   it('a field of a VAT line is told apart by its name, even with the same words as another', async () => {
-    const s = await openReview();
+    // Its VAT was typed by hand, so it does not follow the base and the rate.
+    const s = await openReview(expenseDetail({ vat_breakdown: [{ base: 10000, rate: '21.00', tax: 2000 }] }));
     const same = 'Enter a whole number.';
     const line = ['expense-vat-base-0', 'expense-vat-rate-0', 'expense-vat-tax-0'];
     for (const typed of line) {

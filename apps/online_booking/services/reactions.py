@@ -23,7 +23,8 @@ SYSTEM = "system.online_booking"
     },
 )
 def erase_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
+    # What her attempt sent is kept as a digest of her name and mobile: it goes with them.
     rows = Booking.objects.filter(appointment__customer_id=data.id).exclude(
-        token_hash__isnull=True, requester=""
+        token_hash__isnull=True, requester="", attempt_key__isnull=True
     )
-    return {"changed": rows.update(token_hash=None, requester="")}
+    return {"changed": rows.update(token_hash=None, requester="", attempt_key=None, attempt_digest="")}

@@ -57,16 +57,18 @@ export function filtersInUse(values: DataTableFilters, money?: Money): number {
   return Object.keys(filterQuery(values, money)).length;
 }
 
-/** The «Payment» lookup: the first methods matching what is typed, from the server; `seen` keeps the name the
- *  person saw of each one, for «Analyze» to say it. */
-export function paymentMethodSearch(
-  client: Pick<LiveClient, 'api'>,
-  seen: Record<string, string> = {},
-): (search: string) => Promise<DataTableFilterOption[]> {
+/** The «Payment» lookup: the first methods matching what is typed, from the server. */
+export function paymentMethodSearch(client: Pick<LiveClient, 'api'>): (search: string) => Promise<DataTableFilterOption[]> {
   return async (search) => {
     const text = search.trim();
     const answer = await client.api.call('sale.sale.payment_methods', { ...(text ? { search: text } : {}), limit: METHODS_PAGE });
-    for (const method of answer.rows) seen[method.name] = method.display_name;
     return answer.rows.map((method) => ({ value: method.name, label: method.display_name }));
   };
+}
+
+/** The name the reader knows a method by, from the one a sale keeps; a method the business no longer has goes by the
+ *  latter, as its sales show it. */
+export async function paymentMethodName(client: Pick<LiveClient, 'api'>, stored: string): Promise<string> {
+  const found = await paymentMethodSearch(client)(stored);
+  return found.find((method) => method.value === stored)?.label ?? stored;
 }

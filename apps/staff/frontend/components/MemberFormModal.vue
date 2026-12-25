@@ -25,7 +25,7 @@ import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES } from '../lib/enums';
 import { currencySymbol, moneyText, useBusinessMoney } from '../lib/format';
 import { blankMemberForm, createPayload, formFromRecord, type MemberForm, patchPayload } from '../lib/memberForm';
-import { accountSearch, asCombo, roleSearch } from '../lib/pickers';
+import { accountName, accountSearch, asCombo, roleSearch } from '../lib/pickers';
 import type { MemberOut } from '../operations/members';
 
 const props = defineProps<{
@@ -88,8 +88,8 @@ const userChoice = computed<ComboOption>(() =>
 async function nameAccount(userId: string, ticket: number): Promise<void> {
   const gone = t('staff.members.form.hubUserGone');
   try {
-    const answer = await client.api.call('staff.account.list', { user_id: userId, limit: 1 });
-    if (ticket === opening) userLabel.value = answer.rows[0]?.name ?? gone;
+    const name = await accountName(client, userId);
+    if (ticket === opening) userLabel.value = name;
   } catch {
     if (ticket === opening) userLabel.value = gone;
   }

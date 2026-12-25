@@ -36,6 +36,7 @@ class MembershipRow(Schema):
     customer: str = Field(description="The card's name.")
     phone: str | None = PHONE
     email: str | None = EMAIL
+    tax_id: str = Field(description="The card's tax id.")
     groups: list[str] = Field(description="The names of its active groups.")
     tags: list[str] = Field(description="The names of its active tags.")
 

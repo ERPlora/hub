@@ -28,6 +28,7 @@ from apps.online_booking.queries.visitors import PUBLIC, delegated, hash_token, 
 from apps.online_booking.schemas.public import BookedOut, PublicBookIn
 from apps.service.models.catalog import Service
 from apps.staff.models import Member
+from base.attempts import attempt_of, done_before
 from base.business import business_zone
 
 from .bookings import _diary
@@ -66,6 +67,10 @@ PHONE_INVALID = _(
 DEFAULT_CONFIRMED = _("Your booking is confirmed. See you soon!")
 DEFAULT_PENDING = _(
     "We have received your booking. The business will confirm it shortly."
+)
+KEY_REUSED = _(
+    "Your booking %(number)s was already made, as it was before your latest changes. Booking again makes another one; "
+    "to change that one, call the business."
 )
 
 
@@ -164,6 +169,38 @@ def _book(
     raise Conflict(str(TIME_TAKEN), code="online_booking.time_taken", fields={"start": str(TIME_TAKEN)})
 
 
+def _reused(booking: Booking) -> Conflict:
+    return Conflict(str(KEY_REUSED) % {"number": booking.appointment.number}, code="online_booking.attempt_key_reused")
+
+
+def _booked_before(data: PublicBookIn) -> Booking | None:
+    """The booking this very attempt made: its answer was lost on its way, and «Book» sent it again."""
+    return done_before(data, lambda key: Booking.objects.select_related("appointment").filter(attempt_key=key).first(), _reused)
+
+
+def _new_link(booking: Booking) -> str:
+    """Her link, made again: the one in the lost answer never reached her, and only its hash is kept."""
+    token = secrets.token_urlsafe(32)
+    Booking.objects.filter(pk=booking.pk).update(token_hash=hash_token(token))
+    return token
+
+
+def _answer(own: Settings, appointment: Appointment, token: str) -> dict:
+    default = DEFAULT_PENDING if appointment.status == S.PENDING else DEFAULT_CONFIRMED
+    zone = business_zone()
+    return {
+        "number": appointment.number,
+        "status": appointment.status,
+        "start": appointment.start.astimezone(zone),
+        "end": appointment.end.astimezone(zone),
+        "timezone": getattr(zone, "key", str(zone)),
+        "service_names": ", ".join(line.name for line in appointment.lines.all()),
+        "staff_name": appointment.staff_name,
+        "message": own.confirmation_message or str(default),
+        "token": token,
+    }
+
+
 @operation(
     "online_booking.public.book",
     kind="command",
@@ -190,6 +227,9 @@ def _book(
 def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
     # First: the hub's public bookings wait for each other here (the limits and a new mobile's card).
     own = page_settings(lock=True)
+    if (already := _booked_before(data)) is not None:
+        appointment = Appointment.objects.prefetch_related("lines").get(pk=already.appointment_id)
+        return _answer(own, appointment, _new_link(already))
     acting = delegated(ctx)
     services = services_to_book(data.service_ids)
     member = chosen_member(own, data.staff_id, services)
@@ -206,7 +246,7 @@ def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
         appointment.refresh_from_db()
     token = secrets.token_urlsafe(32)
     Booking.objects.create(
-        appointment=appointment, token_hash=hash_token(token), requester=visitor
+        appointment=appointment, token_hash=hash_token(token), requester=visitor, **attempt_of(data)
     )
     record_event(
         acting,
@@ -218,16 +258,4 @@ def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
             "start": appointment.start.isoformat(),
         },
     )
-    default = DEFAULT_PENDING if appointment.status == S.PENDING else DEFAULT_CONFIRMED
-    zone = business_zone()
-    return {
-        "number": appointment.number,
-        "status": appointment.status,
-        "start": appointment.start.astimezone(zone),
-        "end": appointment.end.astimezone(zone),
-        "timezone": getattr(zone, "key", str(zone)),
-        "service_names": ", ".join(line.name for line in appointment.lines.all()),
-        "staff_name": appointment.staff_name,
-        "message": own.confirmation_message or str(default),
-        "token": token,
-    }
+    return _answer(own, appointment, token)

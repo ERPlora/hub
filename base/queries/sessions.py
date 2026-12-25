@@ -13,7 +13,7 @@ from base.permissions import VIEW_HOME, role_label
 from base.schemas.sessions import SessionAccessIn, SessionAccessOut, SessionMeIn, SessionMeOut
 
 from .apps import _can_see, _may_use, open_entries
-from .people import hub_user_of, person_label, staff_names
+from .people import hub_user_of, person_label
 from .roles import approvable_of, signed_in_role_held
 
 
@@ -137,6 +137,5 @@ def _user(ctx: OperationContext, person: HubUser | None = None) -> dict[str, str
     # «mine» by it; without one there yet (the platform's host), the session's user. Named as in this hub: its «My
     # profile» name, else its Staff record's, else its account's.
     if person is None:
-        return {"id": str(actor.pk), "label": person_label(actor)}
-    staff_name = staff_names(ctx.scope, [person.username]).get(person.username, "")
-    return {"id": str(person.pk), "label": person_label(actor, staff_name)}
+        return {"id": str(actor.pk), "label": person_label(actor, None)}
+    return {"id": str(person.pk), "label": person_label(actor, ctx.scope)}

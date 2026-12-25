@@ -398,7 +398,7 @@ or tags: "No groups." / "No tags.".
 Involved: CUSTOMER-F01, CUSTOMER-F27, CUSTOMER-F28, CUSTOMER-F33, BASE-F114
 
 ### CUSTOMER-F07 Delete a card
-<!-- from WORKBOOK.md sha256:b4ff969d2b2b -->
+<!-- from WORKBOOK.md sha256:e743e82449cf -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -407,7 +407,8 @@ Steps:
 2. A dialog asks "Delete customer" — "Delete Ana García? They no longer show in the list, at the till or in
    the search by phone. Their sales are kept." with **Cancel** and **Delete**.
 3. On confirming, "Customer Ana García deleted" shows and the card disappears from the list, the till and
-   the search by phone.
+   the search by phone. The card closes and goes back to the list without it or any of its parts (health, consent,
+   activity, other apps' blocks) ever saying that the customer is no longer available.
 In: the card.
 Out: the card marked as deleted KEEPING its details, its activity, its consents, its purchases and its
 linked orders, and the card-deleted notice (`customer.customer.deleted`). A card with purchases is
@@ -419,7 +420,7 @@ notifies again.
 Involved: SERVICE-F29, INVOICE-F29, INVOICE-F35, CUSTOMER-F33 (the deleted card can come back as it was)
 
 ### CUSTOMER-F08 Import cards from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:5555b04551e6 -->
+<!-- from WORKBOOK.md sha256:9d718c91b9ba -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customers
@@ -452,10 +453,11 @@ already had); the stage `customer` is also read as "Active". A row
 without source comes in as "Import".
 If it fails: a file that cannot be read (a damaged Excel) says it could not be read and imports nothing. A bad row is
 skipped with its reason and the others are created. A row with the same name,
-phone and email as a card already there (because it was already imported or because the file repeats it)
-is skipped with "There is already a card with this name, phone and email: it is not created again."; so,
-importing the same file again after a cut halfway only creates what was missing. It is enough for one of
-the three to change for it to be created (a mother and her daughter may share a phone).
+phone, email and tax ID as a card already there (because it was already imported or because the file repeats it)
+is skipped with "There is already a card with this name, phone and email, and no different tax ID: it is not created again.";
+so, importing the same file again after a cut halfway only creates what was missing. It is enough for one of the four to
+change for it to be created: a mother and her daughter may share a phone, and two customers with the same name, without
+phone or email, are two if their tax ID is different. If the row or the card has no tax ID, the other three decide.
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F09 Download the cards in CSV to import them back
@@ -1031,7 +1033,7 @@ does not manage cards sees the block without buttons.
 Involved: CUSTOMER-F05, CUSTOMER-F13, CUSTOMER-F16, SALE-F41, APPOINTMENT-F04
 
 ### CUSTOMER-F33 Recover a deleted card
-<!-- from WORKBOOK.md sha256:d22a2a0e055b -->
+<!-- from WORKBOOK.md sha256:21b74a557231 -->
 Status: done
 Actor: ERPlora's staff, when the business asks (in the business no screen undoes a deletion)
 Screen: none of the business; the Hubs admin › Separate copies › "Recover into the business…" (BASE-F114)
@@ -1057,7 +1059,7 @@ its notice (`customer.group.created`, `customer.tag.created`, `customer.field.cr
 If it fails: a card merged into another (CUSTOMER-F13) or with its personal data erased (CUSTOMER-F16) never comes
 back: its history lives on in the other card, or its data no longer exists ("This customer is no longer
 available."). Nor does it come back if the business has already created the same person again (the same name, phone
-and email, CUSTOMER-F12): the one it made stays. A card the business no longer has at all is created again
+and email, and no different tax ID, CUSTOMER-F12): the one it made stays. A card the business no longer has at all is created again
 (CUSTOMER-F01), with its groups, tags and custom fields from the copy: the group, tag or field the business has with
 that name is that one, without making another, and one it no longer has is made again as it was (CUSTOMER-F06,
 CUSTOMER-F04, CUSTOMER-F29). A value of a field the business deactivated, or one its field no longer accepts (no

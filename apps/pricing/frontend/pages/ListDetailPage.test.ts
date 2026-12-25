@@ -274,10 +274,8 @@ describe('ListDetailPage', () => {
         await click(s.find('pricing-detail-delete').element);
         await click(s.inDoc('pricing-list-delete-submit'));
       },
-      notice: () => {
-        s.net.lastStream().push(errorFrame(s.subId(LIST), 'pricing.price_list_not_found'));
-        s.net.lastStream().push(errorFrame(s.subId(ITEMS), 'pricing.price_list_not_found'));
-      },
+      record: 'l1',
+      code: 'pricing.price_list_not_found',
       answer: { id: 'l1', code: 'VIP' },
       settle,
     });

@@ -10,11 +10,10 @@ import { capture } from './captures';
 import { aMonday } from './appointment-helpers';
 import { turnOnMissing } from './app-commands';
 import { openWhenFree } from './busy-page';
-import { pickDay } from './date-time-fields';
 import { createCategory, createProduct } from './inventory-helpers';
 import { cleanTickets } from './kitchen-helpers';
 import { signedInSpanish } from './login';
-import { cast, keepTheBusiness } from './online-booking-helpers';
+import { cast, fillTheBookingPage, keepTheBusiness } from './online-booking-helpers';
 import { endPhoneRun, newTableCode, runTable, startPhoneRun } from './online-order-helpers';
 import { FLEET_SIZES, horizontalOverflow, scrolledTo, shown } from './page-on-view';
 import { chargeByApi, drawerOff, stamp } from './sale-helpers';
@@ -60,12 +59,7 @@ test('ONLINE_BOOKING-F01: the confirmation and the policy, on the page and on th
     const who = await cast(owner, `${TAG} ${RUN}`, day);
     const policy = 'Avísanos con 24 h.\nSi no, se cobra la mitad.';
     await post(owner, '/online_booking/settings', { confirmation_message: '¡Gracias!\nTrae tu última factura.', cancellation_policy: policy }, 200);
-    await page.goto(`${A}/p/a/book`);
-    await page.locator(`[data-testid=ob-preview-service-${who.service.id}]`).click();
-    await pickDay(page, page.locator('[data-testid=ob-preview-day]'), day);
-    await page.locator('[data-testid="ob-preview-time-10:00"]').click();
-    await page.locator('[data-testid=ob-preview-name] input').fill(`${TAG} Marta ${RUN}`);
-    await page.locator('[data-testid=ob-preview-phone] input').fill(`6${String(Date.now()).slice(-8)}`);
+    await fillTheBookingPage(page, who, day, `${TAG} Marta ${RUN}`);
     await page.locator('[data-testid=ob-preview-book]').click();
     await readInItsLines(page, page.locator('[data-testid=ob-preview-booked]'), '¡Gracias!\nTrae tu última factura.', 'booked');
 

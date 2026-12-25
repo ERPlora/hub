@@ -26,7 +26,7 @@ from apps.email_inbox.schemas.accounts import (
     EmailAgentPage,
 )
 from base.models import HubUser, Membership
-from base.queries.people import by_shown_name, team_name
+from base.queries.people import SHOWN_NAMES, by_shown_name, team_name, team_name_at, with_shown_names
 from base.text_search import contains_text
 
 VIEW = "email_inbox.view"
@@ -60,7 +60,7 @@ def people_of(accounts: list[Account]) -> dict[UUID, list[dict]]:
     """``{account id: [{id, name}]}``: who sees each of ``accounts``, by the name the team sees, in that order."""
     pairs = list(AccountAccess.objects.filter(account__in=accounts).values_list("account_id", "person_id"))
     people = by_shown_name(HubUser.objects.filter(pk__in={person for _account, person in pairs}))
-    named = {person.pk: {"id": person.pk, "name": team_name(person, person.own_name)} for person in people}
+    named = {person.pk: {"id": person.pk, "name": team_name(person)} for person in people}
     order = {person: index for index, person in enumerate(named)}
     seen: dict[UUID, list[dict]] = defaultdict(list)
     for account, person in sorted(pairs, key=lambda pair: order[pair[1]]):
@@ -69,10 +69,10 @@ def people_of(accounts: list[Account]) -> dict[UUID, list[dict]]:
 
 
 def _settings(account: Account, people: dict[UUID, list[dict]]) -> dict:
-    connector = account.connected_by
+    connector = account.connected_by_id
     return {
         "people": people.get(account.pk, []),
-        "connected_by": {"id": connector.pk, "name": team_name(connector)} if connector else None,
+        "connected_by": {"id": connector, "name": team_name_at(account, "connected_by")} if connector else None,
         "signed_in_as": account.signed_in_as or None,
         # A Microsoft account has no servers: its fields are empty.
         **{field: getattr(account, field) or None for field in SERVER_FIELDS},
@@ -120,7 +120,9 @@ def _row(account: Account, unread: int) -> dict:
 def list_accounts(ctx: OperationContext, data: EmailAccountListIn) -> dict:
     if data.settings:
         require(ctx, CONFIGURE)
-    accounts = list((Account.objects.all() if data.settings else access.accounts_of(ctx)).select_related("connected_by"))
+        accounts = list(with_shown_names(Account.objects.select_related("connected_by"), "connected_by"))
+    else:
+        accounts = list(access.accounts_of(ctx))
     unread = _unread(accounts)
     people = people_of(accounts) if data.settings else {}
     rows = []
@@ -196,11 +198,11 @@ def list_agents(ctx: OperationContext, data: EmailAgentListIn) -> dict:
         people = people.filter(email_accounts__account=access.account(ctx, data.account_id))
     rows = by_shown_name(people)
     if data.search:
-        rows = rows.filter(contains_text(data.search, "own_name", "name"))
+        rows = rows.filter(contains_text(data.search, *SHOWN_NAMES, "name"))
     found = rows[data.offset : data.offset + data.limit]
     return {
         "rows": [
-            {"id": person.pk, "name": team_name(person, person.own_name), "role": roles[person.username]}
+            {"id": person.pk, "name": team_name(person), "role": roles[person.username]}
             for person in found
         ],
         "total": rows.count(),

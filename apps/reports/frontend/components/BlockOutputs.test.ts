@@ -99,6 +99,12 @@ describe('BlockOutputs', () => {
     expect(sheet).toMatch(/\.block-outputs caption\s*\{[^}]*position:\s*sticky;[^}]*inset-inline-start:\s*0;[^}]*max-inline-size:\s*100cqi;/);
   });
 
+  it('holds only the sideways scroll of a table, so a finger on it still moves the report up and down', () => {
+    const region = /\.block-outputs__scroll\s*\{([^}]*)\}/.exec(sheet)![1];
+    expect(region).toMatch(/overscroll-behavior-x:\s*contain;/);
+    expect(region).not.toMatch(/overscroll-behavior(-y)?:/);
+  });
+
   it('labels an image and offers a returned file for download', async () => {
     const m = await setup([
       { type: 'image', media_type: 'image/png', data: 'aW1hZ2U=' },

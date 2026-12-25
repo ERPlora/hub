@@ -1,4 +1,4 @@
-// The summary of «Import CSV» (CUSTOMER-F08): «Import: 3 rows — 2 created, 1 skipped.», each count
+// The summary of «Import» (CUSTOMER-F08): «Import: 3 rows — 2 created, 1 skipped.», each count
 // in singular when it is 1, each skipped row with its reasons, the rows to review and any refused block; it stays
 // on screen until «Close» or the next import.
 import { InlineFeedback } from '@erplora/ui/components';

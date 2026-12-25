@@ -43,14 +43,16 @@ def _me(ctx: OperationContext, people: QuerySet[HubUser], caller: Caller) -> Hub
 
 
 def _named(people: QuerySet[HubUser], reference: str) -> HubUser:
-    """The one person called ``reference``: the name a colleague reads («My profile», else the account's) or its first
-    word, the username or the email."""
+    """The one person called ``reference``: the name a colleague reads («My profile», else their Staff record,
+    else the account's) or its first word, the username or the email."""
     matches = list(
         people.filter(
             Q(username__iexact=reference)
             | Q(email__iexact=reference)
             | Q(own_name__iexact=reference)
             | Q(own_name__istartswith=f"{reference} ")
+            | Q(staff_name__iexact=reference)
+            | Q(staff_name__istartswith=f"{reference} ")
             | Q(name__iexact=reference)
             | Q(name__istartswith=f"{reference} ")
         ).order_by("id")[:2]
@@ -95,7 +97,7 @@ def said_assignee(ctx: OperationContext, assignee_id: UUID | None, reference: st
     if assignee_id is None and not reference:
         return {"id": None, "name": ""}
     person = assignee(ctx, assignee_id=assignee_id, reference=reference, unassign=False, caller=hub_user_of)
-    return {"id": person.pk, "name": team_name(person, person.own_name)}
+    return {"id": person.pk, "name": team_name(person)}
 
 
 def _taken(row: Any, code: str) -> Conflict:

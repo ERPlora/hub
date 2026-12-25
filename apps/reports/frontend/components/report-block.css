@@ -184,12 +184,14 @@
   min-width: 0;
 }
 
+/* Only the sideways scroll stays in the table: held up and down too, a finger on a table that fits never moved the
+ * report. */
 .block-outputs__scroll {
   container-type: inline-size;
   inline-size: 100%;
   max-inline-size: 100%;
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
 }
 
 .block-outputs table {

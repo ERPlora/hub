@@ -9,6 +9,7 @@ from base.schemas.api_keys import ApiDocSettingsUpdateIn, ApiKeyCreateIn, ApiKey
 from base.schemas.approvals import ApprovalExportIn, ApprovalIn, ApprovalListIn, ApproversIn
 from base.schemas.people import BadgeSetIn, PersonIn, PersonListIn
 from base.schemas.roles import RoleAssignIn, RoleCreateIn, RoleDetailIn, RoleIn, RoleListIn, RoleUpdateIn
+from base.schemas.sessions import HubUserGetIn
 
 router = Router()
 
@@ -24,6 +25,11 @@ async def person_list(request, params: Query[PersonListIn]):
 @bind(router, "base.person.detail", "/people/detail")
 async def person_detail(request, data: Query[PersonIn]):
     return await run_operation(request, queries.people.person_detail, data)
+
+
+@bind(router, "base.hub_user.get", "/people/name")
+async def hub_user_get(request, data: Query[HubUserGetIn]):
+    return await run_operation(request, queries.people.hub_user_get, data)
 
 
 @bind(router, "base.person.pin_remove", "/people/pin/remove")
