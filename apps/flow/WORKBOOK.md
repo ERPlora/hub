@@ -886,7 +886,7 @@ Siguió con los pasos siguientes.») y la ejecución termina bien si el resto va
 si la ejecución se paró o siguió: eso lo dicen su estado y esa frase.
 **Probar** dice «Se saltaría: no se cumple su «Solo si…»». Sin opciones, un paso que falla para la
 ejecución, como siempre.
-Si falla: un «Solo si…» marcado sin ninguna condición o con una fila sin su «Dato» (FLOW-F11), que lee un dato que
+Si falla: un «Solo si…» marcado sin ninguna condición o con una fila sin su «Dato», que lee un dato que
 no deja ningún paso anterior, con una comparación que no existe, o un «Si falla» en una espera o en un «Solo
 sigue si…», no se guarda. Un «Solo si…» que ya no se puede leer (escrito en crudo en la administración) para la ejecución con «Ya no se puede leer el «Solo
 si…» de este paso…», y esa ejecución no se reanuda: hay que corregir el paso.

@@ -882,7 +882,7 @@ the free texts of their history.
 Involved: FLOW-F12, FLOW-F15, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F25 "Only if…" and "If it fails, it carries on" on each step
-<!-- from WORKBOOK.md sha256:cd4927853561 -->
+<!-- from WORKBOOK.md sha256:f9c12f34fec1 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -904,7 +904,7 @@ carries on" leaves "…: the reason. It carried on with the next steps." ("Call 
 answered 403. It carried on with the next steps.") and the run finishes well if the rest goes well. The reason says
 only what failed, never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
 fails stops the run, as always.
-If it fails: an "Only if…" ticked without any condition or with a row without its "Data" (FLOW-F11), that reads data
+If it fails: an "Only if…" ticked without any condition or with a row without its "Data", that reads data
 no previous step leaves, with a comparison that does not exist,
 or an "If it fails" on a wait or on an "Only continue if…", is not saved. An "Only if…" that can no longer be
 read (written raw in the administration) stops the run with "The "Only if…" of this step can no longer be
