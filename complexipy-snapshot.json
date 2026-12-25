@@ -118,16 +118,6 @@
     ]
   },
   {
-    "path": "apps/kitchen/services/by_hand.py",
-    "file_name": "by_hand.py",
-    "functions": [
-      {
-        "name": "create_ticket",
-        "complexity": 25
-      }
-    ]
-  },
-  {
     "path": "apps/pricing/schemas/rules.py",
     "file_name": "rules.py",
     "functions": [
