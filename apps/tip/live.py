@@ -17,9 +17,10 @@ from apps.tip.events import (
     TIP_EVENTS,
 )
 
-live("tip.tip.list", on=TIP_EVENTS)
+# A day approved or reopened changes which tips can still be adjusted.
+live("tip.tip.list", on=[*TIP_EVENTS, *POOL_EVENTS])
 # By its sale's number, a tip added to that sale changes which one is read.
-live("tip.tip.get", on=TIP_EVENTS)
+live("tip.tip.get", on=[*TIP_EVENTS, *POOL_EVENTS])
 # Its payment methods are Sales': a new one or one switched off changes what can be set.
 live("tip.settings.get", on=[SETTINGS_UPDATED, PAYMENT_METHOD_CREATED, SALE_SETTINGS_UPDATED])
 # What the charge proposes is the settings' suggestions of a payment method.

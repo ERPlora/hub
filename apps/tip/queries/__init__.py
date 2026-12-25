@@ -156,6 +156,15 @@ def tips() -> QuerySet[Tip]:
 
 
 def tip_row(tip: Tip) -> dict:
+    return tip_rows([tip])[0]
+
+
+def tip_rows(found: list[Tip]) -> list[dict]:
+    shared = shared_out(found)
+    return [{**_row(tip), "shared_out": tip.id in shared} for tip in found]
+
+
+def _row(tip: Tip) -> dict:
     return {
         "id": tip.id,
         "sale_id": tip.sale_id,
@@ -201,7 +210,7 @@ def changeable_tip(ref: TipRefIn, *, lock: bool = False) -> Tip:
     tip = find_tip(ref, lock=lock)
     if tip.status == Tip.Status.VOIDED:
         raise Conflict(str(TIP_VOIDED), code="tip.tip_voided")
-    if shared_out(tip):
+    if shared_out([tip]):
         refuse_on_settled(split_day(tip), TO_CHANGE)
     return tip
 
@@ -292,7 +301,7 @@ def list_tips(ctx: OperationContext, params: TipListIn) -> dict:
     order = list_order(*TIP_ORDER[params.sort], descending=params.dir == "desc", nulls_last=True)
     rows = rows.order_by(*order)
     return {
-        "rows": [tip_row(tip) for tip in rows[params.offset : params.offset + params.limit]],
+        "rows": tip_rows(list(rows[params.offset : params.offset + params.limit])),
         "total": rows.count(),
         "limit": params.limit,
         "offset": params.offset,

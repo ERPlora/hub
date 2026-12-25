@@ -104,19 +104,19 @@ Tips opens from the **Tips** menu. Whoever manages has **Tips**, **Tip pooling**
 also **My tips**; whoever cannot manage sees only **My tips**.
 
 ### Tips
-<!-- from WORKBOOK.md sha256:38c860d30a65 -->
+<!-- from WORKBOOK.md sha256:04ba55f04713 -->
 The list of the tips recorded, from the newest to the oldest, with their sale, who they go to, the payment method, the
 amount and their status. Choose the period, search by sale or person, filter, and sort by date, person, amount
 or status. With **+** you record one that was not
-set when charging or one of the pool with no ticket; on each row you adjust it or void it, with its reason, while its
-day is not distributed.
+set when charging or one of the pool with no ticket; on each row you adjust it or void it, with its reason, as long as
+it has not gone into an approved distribution.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c30e86c159bf -->
+<!-- from WORKBOOK.md sha256:75ace0c10b1a -->
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
 Status) with the search "Search sale or person…", filters (person, payment method, status), 50 per page; on a
-phone the date and the amount show, and the rest shows when the row opens. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
-distributed). Empty: "There are no tips yet."; loading: "Loading tips…". The period goes in the address, like the search
+phone the date and the amount show, and the rest shows when the row opens. **+** "Record tip" and, per row, "Adjust" and "Void" (only on an active tip that
+has not gone into an approved distribution, TIP-F11). Empty: "There are no tips yet."; loading: "Loading tips…". The period goes in the address, like the search
 and the filters: on reloading, going back or opening the link it stays the same.
 
 ### Tip pooling
@@ -360,13 +360,14 @@ manages the tips records one to the pool.".
 Involved: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Adjust or void a tip
-<!-- from WORKBOOK.md sha256:5987e0784124 -->
+<!-- from WORKBOOK.md sha256:fa74397ed0fc -->
 Status: done
 Vertical: common
 Actor: manager, assistant
 Screen: Tips
 Steps:
-1. In the tip's row, press "Adjust": change the amount or the person and write the "Reason".
+1. In the tip's row, press "Adjust": change the amount or the person and write the "Reason". A tip that already went into
+   the approved distribution of its day offers neither "Adjust" nor "Void" until the day is reopened.
 2. Or press "Void", write the "Reason" and confirm.
 3. Voiding or fully refunding a sale voids its tip by itself: the customer gets back what they paid, tip included.
    The refund window of **Sales** says so before confirming and adds it to what goes back: "€1.50 of the sale +

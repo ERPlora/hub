@@ -114,13 +114,13 @@ y también **Mis propinas**; quien no puede gestionar ve solo **Mis propinas**.
 ### Propinas
 La lista de las propinas anotadas, de la más reciente a la más antigua, con su venta, a quién van, la forma de pago, el
 importe y su estado. Elige el periodo, busca por venta o persona, filtra y ordena por fecha, persona, importe o
-estado. Con **+** anotas la que no se puso al cobrar o la del bote sin tique; en cada fila la ajustas o la anulas, con su motivo, mientras su día no esté repartido.
+estado. Con **+** anotas la que no se puso al cobrar o la del bote sin tique; en cada fila la ajustas o la anulas, con su motivo, mientras no haya entrado en un reparto aprobado.
 
 #### Detalle
 Título «Propinas», periodo («Hoy», «7 días», «30 días»), tabla (Fecha, Venta, Para, Forma de pago, Importe,
 Estado) con el buscador «Buscar venta o persona…», filtros (persona, forma de pago, estado), 50 por página; en el
-teléfono se ven la fecha y el importe, y lo demás sale al abrir la fila. **+** «Anotar propina» y, por fila, «Ajustar» y «Anular» (solo mientras su día no
-está repartido). Vacía: «Todavía no hay propinas.»; cargando: «Cargando propinas…». El periodo va en la dirección,
+teléfono se ven la fecha y el importe, y lo demás sale al abrir la fila. **+** «Anotar propina» y, por fila, «Ajustar» y «Anular» (solo en una propina
+activa que no haya entrado en un reparto aprobado, TIP-F11). Vacía: «Todavía no hay propinas.»; cargando: «Cargando propinas…». El periodo va en la dirección,
 como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace sigue el mismo.
 
 ### Reparto
@@ -351,7 +351,8 @@ Vertical: común
 Actor: responsable, asistente
 Pantalla: Propinas
 Pasos:
-1. En la fila de la propina, pulsa «Ajustar»: cambia el importe o la persona y escribe el «Motivo».
+1. En la fila de la propina, pulsa «Ajustar»: cambia el importe o la persona y escribe el «Motivo». Una propina que ya
+   entró en el reparto aprobado de su día no ofrece «Ajustar» ni «Anular» hasta que el día se reabre.
 2. O pulsa «Anular», escribe el «Motivo» y confirma.
 3. Anular o devolver entera una venta anula su propina sola: el cliente recupera lo que pagó, propina incluida.
    La ventana de la devolución de **Ventas** lo dice antes de confirmar y lo suma a lo que se devuelve: «1,50 € de

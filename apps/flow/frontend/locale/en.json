@@ -3403,6 +3403,7 @@
       "settled": "Approved",
       "settled_at": "Approved on",
       "settled_by": "Approved by",
+      "shared_out": "In an approved distribution",
       "payout_id": "Payout of tips",
       "people": "People",
       "pool_id": "Approved day of the tip split",

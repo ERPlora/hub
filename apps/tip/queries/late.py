@@ -3,6 +3,8 @@ them, so they are kept: out of what was fixed and owed to whoever they belong to
 again with them in it."""
 
 import datetime as dt
+from collections.abc import Sequence
+from uuid import UUID
 
 from django.db.models import Exists, F, OuterRef, QuerySet, Subquery
 
@@ -29,6 +31,8 @@ def late_paid(day: dt.date) -> bool:
     return late_of(day).filter(Exists(since)).exists()
 
 
-def shared_out(tip: Tip) -> bool:
-    """``tip`` is in the approved split of its day, so it does not change until the day is reopened."""
-    return Pool.objects.filter(day=split_day(tip), created_at__gte=tip.created_at).exists()
+def shared_out(tips: Sequence[Tip]) -> set[UUID]:
+    """Those of ``tips`` in the approved split of their day: they do not change until the day is reopened."""
+    days = {tip.id: split_day(tip) for tip in tips}
+    approved_at = dict(Pool.objects.filter(day__in=set(days.values())).values_list("day", "created_at"))
+    return {tip.id for tip in tips if (at := approved_at.get(days[tip.id])) and tip.created_at <= at}

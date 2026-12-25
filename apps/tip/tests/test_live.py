@@ -27,8 +27,9 @@ def test_the_registry_is_valid():
 
 def test_each_query_and_its_events():
     assert tip_queries() == {
-        "tip.tip.list": TIPS,
-        "tip.tip.get": TIPS,
+        # A day approved or reopened changes which tips can still be adjusted.
+        "tip.tip.list": [*TIPS, *POOLS],
+        "tip.tip.get": [*TIPS, *POOLS],
         # Its payment methods are Sales': a new one or one switched off changes what can be set.
         "tip.settings.get": ["tip.settings.updated", "sale.payment_method.created", "sale.settings.updated"],
         # What the charge proposes is the settings' suggestions of a payment method.
