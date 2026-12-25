@@ -2920,6 +2920,7 @@
       "rule_type": "Tipo de regla",
       "rush": "Urgente",
       "rush_count": "Urgentes",
+      "said_label": "Nombre dicho al enviar",
       "sale": "Venta",
       "sale_id": "Venta",
       "sale_order_id": "Cuenta",
