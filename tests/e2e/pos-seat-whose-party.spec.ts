@@ -48,8 +48,9 @@ test('Of two bookings at a table, the one picked in the till is seated with its 
     await expect(party(page, bea.id)).toContainText(`${TAG} Bea`);
     await expect(party(page, bea.id)).toContainText('4 pax');
     await expect(party(page, 'walk-in')).toHaveText('No reservation');
-    // Stacked on «Choose table», the question dims it, as the picker dims the till: Ionic leaves a stacked window bare.
-    await expect(question(page)).toHaveCSS('--backdrop-opacity', '0.4');
+    // Stacked on «Choose table», the question dims it as deep as the picker dims the till: a till's sheet keeps its own
+    // backdrop over another window too.
+    await expect(question(page)).toHaveCSS('--backdrop-opacity', '0.6');
     expect(sessionsAt(table.id)).toBe('0');
     await page.mouse.move(0, 0); // the tap on the table left the pointer over a button: no hover in the captures
     await shots(page, 'SALE-F19-whose-party', async () => {

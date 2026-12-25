@@ -35,14 +35,18 @@ repositorio como texto y ningún cambio les es ajeno: los del tamaño de cada fi
 import-linter y de la complejidad cognitiva, con sus listas de excepciones, que solo encogen (`.file-size-allow`, las
 de `pyproject.toml` y `complexipy-snapshot.json`), y el que exige que cada módulo de Python que añade la rama traiga su
 test con su nombre, el mismo que se corre cuando el módulo cambia (abajo); no cuentan los ficheros solo movidos ni un
-`__init__.py` que solo importa. Con ellos pasa las pruebas que la CI elige para el cambio fuera de las carpetas de las
-apps, con su mismo selector (`scripts/affected_tests.py`) y sin lista propia: las que leen un fichero que toca el
+`__init__.py` que solo importa. Con ellos pasa las pruebas que la CI elige para el cambio fuera de la app que cambia,
+con su mismo selector (`scripts/affected_tests.py`) y sin lista propia: las que leen un fichero que toca el
 cambio (los WORKBOOK, los specs del e2e, `.file-size-allow`) y, cuando toca una app o algo que la CI no sabe acotar, las
 de la carpeta `tests/` que recorren todas las apps (la fila «Operaciones» de cada README, la ayuda publicada, las
-traducciones de los WORKBOOK…). Las de `base/` que recorren todas las apps, las del asistente y la tenencia, quedan para
-la CI: tardan más que el resto del comando. Ninguna prueba que necesite una base de datos corre aquí
+traducciones de los WORKBOOK…). Ninguna de estas necesita una base de datos aquí
 (`scripts/no_database.py` las salta antes de montar sus fixtures, por su marca o porque una fixture la abre, y el resumen dice cuántas): sin ella se paran en un error en
-vez de en lo que comprueban, y las corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/develop` o de `origin/main`, el punto más cercano
+vez de en lo que comprueban, y las corre la CI. Con ese mismo cambio, las pruebas de las apps que recorren todas las
+apps a través del código de una app (las palabras de cada acción y de cada dato del editor de Automatizaciones, los
+nombres repetidos, las fuentes de Informes…) corren con la base de datos, junto a las de lo tocado (abajo): una
+operación o un campo nuevo de cualquier app necesita su nombre en Automatizaciones. Las de `base/`, `config/` y
+`control/` que recorren todas las apps, las del asistente, la API y la tenencia, quedan para la CI: tardan más que el
+resto del comando. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/develop` o de `origin/main`, el punto más cercano
 (`scripts/branch_base.py`; en esas ramas, del commit anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
 
 - ESLint sobre sus ficheros TypeScript, JavaScript y Vue y, si toca alguno, la comprobación de tipos (`pnpm typecheck`)
@@ -54,8 +58,8 @@ vez de en lo que comprueban, y las corre la CI. Después comprueba lo que toca e
   eso `vitest related` no las encuentra. Corren con todo cambio salvo uno solo de los ficheros propios del servidor, la
   misma regla con la que la CI decide si corre el frontend (`scripts/affected_tests.py`).
 - pytest sobre sus ficheros de prueba y sobre el `test_<módulo>.py` de cada módulo tocado (también
-  `test_<paquete>_<módulo>.py`, para un módulo de un paquete como `services/`) en la carpeta `tests/` más cercana,
-  contra el Postgres de `compose.yaml` y en una base de pruebas propia de cada checkout (`TEST_DB_NAME` la cambia). Un
+  `test_<paquete>_<módulo>.py`, para un módulo de un paquete como `services/`) en la carpeta `tests/` más cercana, y
+  sobre las de las apps que recorren todas las apps cuando el cambio toca una (arriba), contra el Postgres de `compose.yaml` y en una base de pruebas propia de cada checkout (`TEST_DB_NAME` la cambia). Un
   `WORKBOOK.md` o su `WORKBOOK.en.md` corre el `test_workbook.py` de su app, si lo tiene. Las pruebas de una carpeta con su propio `pyproject.toml`, como
   `reports_runner/`, corren con `uv run --locked` en el entorno de esa carpeta, nunca en el del Hub.
 

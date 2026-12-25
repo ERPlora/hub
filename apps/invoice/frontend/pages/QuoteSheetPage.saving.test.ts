@@ -14,7 +14,7 @@ describe('QuoteSheetPage: what is typed while it saves', () => {
     const s = await mountInvoice(QuoteSheetPage, { path: '/invoice/quotes/q1', props: { id: 'q1' }, session: MAKER });
     await s.live();
     await s.result('base.business.get', business());
-    await s.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+    await s.result('invoice.quote.line_defaults', { tax_rate: '21.00' });
     await s.result('invoice.quote.get', DRAFT);
     await s.find('sheet-contact').setValue('Coral');
     const saved = { ...DRAFT, customer_contact: 'Coral' };
