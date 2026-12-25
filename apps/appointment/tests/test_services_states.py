@@ -12,7 +12,7 @@ from live.errors import Conflict, NotFound
 from apps.appointment.models.appointments import History
 from apps.appointment.services.states import CANCELLATION_NOTICE
 
-from .conftest import HUB_DB, MONDAY, at, make_appointment, make_customer, make_settings, run
+from .conftest import HUB_DB, MONDAY, at, make_appointment, make_customer, make_settings, pin_clock, run
 from .write_checks import actions, book, events, refused
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
@@ -167,6 +167,24 @@ def test_the_notice_to_cancel_online_says_its_hours(salon):
     assert caught.value.message == (
         "This appointment can only be cancelled online 1440 hours ahead. Please contact the business."
     )
+
+
+STARTED = {
+    "en": "This appointment has already started and cannot be cancelled online. Please contact the business.",
+    "es": "Esta cita ya ha empezado y no se puede cancelar online. Ponte en contacto con el negocio.",
+}
+
+
+@pytest.mark.parametrize(("hours", "when"), [(0, "10:05"), (24, "10:05"), (24, "10:00")])
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_an_appointment_already_started_says_so_whatever_the_notice(salon, monkeypatch, hours, when, language):
+    out = book(salon, "10:00")
+    make_settings(cancellation_notice_hours=hours)
+    pin_clock(monkeypatch, at(MONDAY, when))
+    mine = {"id": str(out.id), "on_behalf_of_customer": True, "customer_id": str(salon.lucia.id)}
+    with translation.override(language), pytest.raises(Conflict) as caught:
+        run("appointment.appointment.cancel", mine)
+    assert (caught.value.code, caught.value.message) == ("appointment.cancellation_notice_required", STARTED[language])
 
 
 @pytest.mark.parametrize(
