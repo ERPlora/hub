@@ -231,9 +231,8 @@ check("select runs scripts/affected_tests.py with test.yml's base into the step'
       and select_run[6:] == [">>", '"$GITHUB_OUTPUT"'])
 whole_suite = select_run[5] if len(select_run) > 5 and select_run[4] == "--shards" else ""
 check("the whole suite runs in at least 6 shards: in 4, a slow runner took one past 25 minutes", whole_suite.isdigit() and int(whole_suite) >= 6)
-check("select hands on the step's paths, shards and frontend (screens, smoke and heavy-runner: test_ci_screens/smoke/runners.py)",
-      {name: value for name, value in (select_job.get("outputs") or {}).items()
-       if name not in ("screens", "smoke", "heavy-runner")}
+check("select hands on the step's paths, shards and frontend (the others: test_ci_screens/smoke/runners.py)",
+      {name: value for name, value in (select_job.get("outputs") or {}).items() if name not in ("screens", "smoke", "heavy-runner")}
       == {name: f"${{{{ inputs.light && steps.light.outputs.{name} || steps.{select_step.get('id')}.outputs.{name} }}}}"
           for name in ("paths", "shards", "frontend")})
 select_checkout = next((step for step in steps(select_job) if "actions/checkout" in str(step.get("uses", ""))), {})
