@@ -21,7 +21,7 @@ from apps.cash_register.models import Settings as DrawerSettings
 from apps.demo.models import Item
 from apps.reservation.models import Settings as BookSettings
 from apps.sale.models.settings import Settings as TillSettings
-from base import assistant
+from base import assistant, home
 from base.models import Membership
 from base.models.activation import AppActivation
 from base.models.profile import Profile
@@ -129,21 +129,28 @@ def came_with_another(hub, label: str) -> None:
 
 
 def test_the_plan_says_how_many_apps_it_counts_and_which_ones(in_business_a):
-    """Apps says «21 apps on · 14 of 40 of your plan»: told only the apps on, the assistant could not explain why
+    """Apps says «21 apps on · 14 of 20 of your plan»: told only the apps on, the assistant could not explain why
     the two figures differ."""
-    registered(in_business_a, plan={**STARTER, "max_apps": 40})
+    registered(in_business_a, plan={**STARTER, "max_apps": 20})
     chose_only(in_business_a, "demo", "customer")
     came_with_another(in_business_a, "inventory")
     text = facts(in_business_a)
     assert "- Apps on: Customers, Demo, Inventory." in text
     assert (
-        "- Plan: starter. Apps it counts: 2 of 40 (only those the business chose, not one that came with another app "
+        "- Plan: starter. Apps it counts: 2 of 20 (only those the business chose, not one that came with another app "
         "or was on from the start)."
     ) in text
 
 
 def test_a_plan_with_no_limit_of_apps_says_so(in_business_a):
     registered(in_business_a, plan={**STARTER, "max_apps": 0})
+    chose_only(in_business_a, "demo")
+    assert "- Plan: starter. Apps it counts: 1, with no limit (only those the business chose" in facts(in_business_a)
+
+
+def test_a_cap_of_apps_the_store_never_reaches_is_told_as_no_limit(in_business_a):
+    """Starter's 40 with fewer apps in the store never stops anyone: as Apps says it, never «1 of 40»."""
+    registered(in_business_a, plan={**STARTER, "max_apps": len(home.shown_modules.shown_modules())})
     chose_only(in_business_a, "demo")
     assert "- Plan: starter. Apps it counts: 1, with no limit (only those the business chose" in facts(in_business_a)
 

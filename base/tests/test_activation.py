@@ -216,10 +216,13 @@ def test_turning_off_one_another_app_on_needs_is_a_programming_error():
         ({"plan": {"max_apps": -3}}, None),
         ({"plan": {"max_apps": True}}, None),
         ({"plan": {"max_apps": "20"}}, None),
+        ({"plan": {"max_apps": 31}}, 31),
+        ({"plan": {"max_apps": 32}}, None),  # the whole store fits: the cap never stops anyone
+        ({"plan": {"max_apps": 40}}, None),  # Starter's 40 with a store of 32, «Unlimited» on erplora.com
     ],
 )
-def test_the_limit_is_the_plans_max_apps_and_zero_or_none_is_no_limit(photo, limit):
-    assert activation.plan_limit(photo) == limit
+def test_the_limit_is_the_plans_max_apps_and_zero_none_or_one_the_store_never_reaches_is_no_limit(photo, limit):
+    assert activation.plan_limit(photo, 32) == limit
 
 
 def test_only_the_chosen_modules_on_count():

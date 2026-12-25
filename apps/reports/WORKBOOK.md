@@ -337,7 +337,9 @@ Pasos:
 Entra: la lista, sus filtros y sus fechas.
 Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que lee esos datos, o las líneas de esas
 ventas, se calcula solo con las filas que enseñaba la lista, también al calcularlo otra vez, al duplicar el informe y al
-abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. No gasta mensajes hasta que se pide algo.
+abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. Las líneas se leen con la búsqueda de la
+lista de Ventas tal como la hace la lista (por número o cliente), y un bloque de las líneas puede buscar además lo
+vendido dentro de ellas. No gasta mensajes hasta que se pide algo.
 Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale. Si no se puede abrir el
 informe: «No se ha podido abrir el informe: <motivo>» y la lista sigue como estaba. Si después se elige un periodo que
 la lista no admite (las citas de la Agenda se leen de 62 días en 62 días como mucho, nunca en «Todo»), el bloque dice
