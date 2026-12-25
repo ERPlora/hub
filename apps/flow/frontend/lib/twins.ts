@@ -1,8 +1,8 @@
 // A record an action takes two ways: by its id (`project_id`, `id`) or by the words a person says it by (`project`: its
 // code or its name; `task`: its number or its title). The catalog names, beside the words, the datum that takes the same
-// record by its id (`by_id`). Neither takes what the other does, so a step offers and paints the record once, by its
-// words, and keeps its value under the one that takes it: a datum of the automation inserted alone that is an id, under
-// the id; anything else, under the words (WORKBOOK FLOW-F11).
+// record by its id (`by_id`). Neither takes what the other does, so a step, and what an «Ask the assistant» step fixes,
+// offer and paint the record once, by its words, and keep its value under the one that takes it: a datum of the
+// automation inserted alone that is an id, under the id; anything else, under the words (WORKBOOK FLOW-F11, FLOW-F37).
 import { isPath } from './paths';
 
 /** What of a datum an action asks for (the catalog's `FieldOut`) tells the two ways apart. */
@@ -17,14 +17,19 @@ function twins(fields: readonly Datum[]): Map<string, string> {
   return new Map(fields.flatMap((field): [string, string][] => (field.by_id ? [[field.name, field.by_id]] : [])));
 }
 
-/** What «Add information» offers: each optional datum without a value, a record taken two ways once, by its words. */
-export function offeredFields<F extends Datum>(fields: readonly F[], params: Readonly<Record<string, unknown>>): F[] {
+/** What «Fix a datum» offers: each datum without a value, a record taken two ways once, by its words. */
+export function unsetFields<F extends Datum>(fields: readonly F[], params: Readonly<Record<string, unknown>>): F[] {
   const pairs = twins(fields);
   const ids = new Set(pairs.values());
   return fields.filter((field) => {
     const id = pairs.get(field.name);
-    return !field.required && !ids.has(field.name) && !(field.name in params) && !(id && id in params);
+    return !ids.has(field.name) && !(field.name in params) && !(id && id in params);
   });
+}
+
+/** What «Add information» offers: the optional ones of those. */
+export function offeredFields<F extends Datum>(fields: readonly F[], params: Readonly<Record<string, unknown>>): F[] {
+  return unsetFields(fields, params).filter((field) => !field.required);
 }
 
 /** The datum whose words paint `name`: those of the record for its id, else its own. */

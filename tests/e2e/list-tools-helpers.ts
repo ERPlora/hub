@@ -30,7 +30,9 @@ export async function openFilters(page: Page, table: string): Promise<void> {
 /** «Download» of the list whose table is `table` in `format`, and the file the browser receives. */
 export async function downloadFrom(page: Page, table: string, format: ListFormat): Promise<Download> {
   const own = page.locator(`[data-testid="${table}-download"]:visible`);
-  const opener = (await own.count()) ? own : page.locator(`[data-testid="${table}-list-actions"]:visible`);
+  const folded = page.locator(`[data-testid="${table}-list-actions"]:visible`);
+  await expect(own.or(folded).first()).toBeVisible();
+  const opener = (await own.count()) ? own : folded;
   await expect(opener).toBeEnabled();
   const downloaded = page.waitForEvent('download');
   await opener.click();
@@ -47,10 +49,12 @@ export async function importInto(page: Page, table: string, path: string): Promi
  *  its row in «List actions» where the tools fold. */
 export async function pressPiece(page: Page, table: string, name: string): Promise<void> {
   const own = page.getByRole('button', { name, exact: true });
+  const folded = page.locator(`[data-testid="${table}-list-actions"]:visible`);
+  await expect(own.or(folded).first()).toBeVisible();
   if (await own.isVisible()) {
     await own.click();
     return;
   }
-  await page.locator(`[data-testid="${table}-list-actions"]:visible`).click();
+  await folded.click();
   await page.locator('ion-popover ion-item', { hasText: name }).click();
 }

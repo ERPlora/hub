@@ -556,7 +556,7 @@ If it fails: a failure on loading shows with "Retry".
 Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:f7b7940199dc -->
+<!-- from WORKBOOK.md sha256:13f479d5ae2e -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -570,8 +570,9 @@ Steps:
 3. If you want, before seating "Assign customer" puts the card on the check. If the party is a booking's
    and you pick none, the check carries the booking's customer.
 4. The table turns Occupied and its open check is born in Sales with the title "Table N" (**Open
-   checks** of the till sees it). Whoever seats is the server of the check: their name or, if they have
-   none, what goes before the @ of their e-mail, never the whole e-mail.
+   checks** of the till sees it). Whoever seats is the server of the check: their name (the one in My profile,
+   else the one of their linked Staff record, else their account's) or, if they have none, what goes before the @ of
+   their e-mail, never the whole e-mail.
 5. With the assistant: "seat 3 at table 4" (with its zone if the number repeats).
 In: the table and the guests; if the party is a booking's, its guests and its customer.
 Out: the table check opened with its guests, the time and the server (announces:
@@ -588,7 +589,7 @@ cannot do it.
 Involved: TABLE-F08, TABLE-F28, TABLE-F32, SALE-F19, FLOW-F12, BASE-F119
 
 ### TABLE-F11 Go back to an occupied table to order more or charge it
-<!-- from WORKBOOK.md sha256:2c577bdb3aee -->
+<!-- from WORKBOOK.md sha256:04341937c350 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -604,7 +605,7 @@ Steps:
 In: the tapped table and its open check.
 Out: nothing in Tables.
 If it fails: if the check was already charged or voided from somewhere else, Sales warns on arrival
-"That check is not open any more (charged, voided or gone): the till carries on as it was.".
+"That check is not open any more: it was charged, voided or does not exist.", and the till carries on as it was.
 Involved: TABLE-F13, TABLE-F14, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F18, TABLE-F21, TABLE-F32,
 SALE-F19
 
@@ -975,7 +976,7 @@ back.
 Involved: TABLE-F09, TABLE-F25
 
 ### TABLE-F30 Hold or release a table by hand
-<!-- from WORKBOOK.md sha256:90630c0169c0 -->
+<!-- from WORKBOOK.md sha256:3e2b36f0b371 -->
 Status: done
 Actor: manager, employee, assistant
 Screen: assistant and API
@@ -985,12 +986,15 @@ Steps:
    hold; guests at 0, which is not said, do not show.
 2. From an hour before, the table shows Reserved, with the name and the time; asking for it again with
    the same reference changes the same hold.
-3. To release it, ask to release it with the same reference.
+3. To release it, ask to release it ("release the table we kept for Pedro"). Its card says the hold by its table
+   with its zone, the name and the hours ("Release in Tables: 12 (Sala) · Pedro · Nov 27, 2026, 9:00 – 11:00 PM"),
+   never its reference.
 In: table, reference, from, until, guests and name.
 Out: the hold (announces: `table.table.held`) or its release, which erases the name (announces:
 `table.table.hold_released`).
-If it fails: "That table does not exist in this business."; releasing a hold that is no longer there:
-"That hold is not there any more: it was released, it expired, or that booking never held a table.".
+If it fails: "That table does not exist in this business."; releasing a hold that is no longer there draws no card,
+and the assistant says: "That hold is not there any more: it was released, it expired, or that booking never held a
+table.".
 Involved: TABLE-F09, TABLE-F28
 
 ### TABLE-F31 Forget the name of a customer whose data are erased (GDPR)

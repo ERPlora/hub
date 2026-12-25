@@ -8,7 +8,7 @@ import type { DraftLine } from '../components/lines';
 import { centsFromAmount, type Money, typedRate } from './format';
 import { typed } from './quote';
 import { type FreeKind, type FreeSheetBlock, insertBlock, newBlock, type SheetBlock } from './sheetBlocks';
-import { QUANTITY, RATE } from './sheetFigures';
+import { RATE } from './sheetFigures';
 
 export type BlockPlace = 'before' | 'after' | 'end';
 export interface ProposedRows {
@@ -72,6 +72,9 @@ export function objectAt(list: unknown[], index: number, what: string): Args {
   return value as Args;
 }
 
+/** The tool asks for a number: its dot is the decimal mark, never thousands. */
+const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
+
 /** An item's quantity as the sheet types it; `at` names the row in what the model hears. */
 export function quantityOf(row: Args, at: string, locale: string): string {
   const text = String(row.quantity ?? 1).trim();
@@ -80,12 +83,22 @@ export function quantityOf(row: Args, at: string, locale: string): string {
   return typed(value, locale, 3);
 }
 
+const PLAIN_NUMBER = /^-?\d+(?:\.(\d+))?$/;
+
+/** A proposed price in minor units of `money`. The tool asks for a number, so a plain one keeps its dot as the decimal
+ *  mark, never as thousands («45.555» is no price in euros); any other text is read as the sheet reads what is typed. */
+function proposedCents(price: number | string, money: Money): number | undefined {
+  const text = String(price).trim();
+  const decimals = PLAIN_NUMBER.exec(text)?.[1]?.length ?? 0;
+  return decimals > money.decimals ? undefined : centsFromAmount(text, money);
+}
+
 /** An item's unit price as the sheet types it, in the business's money. */
 export function priceOf(row: Args, at: string, sheet: ProposalSheet): string {
   const money = sheet.money;
   if (!money) throw new Error('The business’s currency is not known yet: try again in a moment.');
   if (!given(row.price)) throw new Error(`${at} has no price: ask the person how much it costs.`);
-  const cents = centsFromAmount(String(row.price).trim(), money);
+  const cents = proposedCents(row.price, money);
   if (cents === undefined) {
     throw new Error(`${at}: the price «${row.price}» is not an amount in ${money.currency} with up to ${money.decimals} decimals: ask the person.`);
   }

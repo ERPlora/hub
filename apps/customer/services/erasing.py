@@ -71,6 +71,7 @@ def _erase_card(ctx: OperationContext, customer: Customer, reason: str) -> None:
         for field in (*MERGE_FILLED, "notes"):
             setattr(customer, field, "")
         customer.name = ERASED_NAME
+        customer.attempt_key, customer.attempt_digest = None, ""
         customer.birthday = customer.anniversary = None
         customer.preferred_channel = Customer.PreferredChannel.NONE
         customer.is_active = False

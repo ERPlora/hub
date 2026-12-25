@@ -270,7 +270,9 @@
       "submit": "Issue invoice",
       "done": "Invoice {number} issued",
       "failed": "Could not create the invoice",
-      "notAnAmount": "Line {line}: the price is not an amount. Type a figure, such as 12.50.",
+      "unknown": "We couldn’t confirm whether the invoice was issued",
+      "retryIsSafe": "Retry won’t issue it twice.",
+      "unreadablePrice": "Line {line}, price: {problem}",
       "defaultsFailed": "Could not read the business’s tax territory: type the rate of each line."
     },
     "series": {
@@ -486,7 +488,8 @@
         "field": "Product or service",
         "placeholder": "Name or SKU",
         "product": "Product",
-        "service": "Service"
+        "service": "Service",
+        "noRule": "Tax rule missing"
       },
       "totals": {
         "base": "Tax base",
@@ -545,6 +548,7 @@
         "note": "Write the text of the note.",
         "block": "Write the text of the block.",
         "item": "Write its description, quantity, price and rate.",
+        "quantityTwoWays": "This quantity can be read in two ways: “{typed}” could be {grouped} or {decimal}. Write one of the two so there is no doubt.",
         "noItem": "Add at least one item.",
         "fix": "Some parts of the quote are not complete yet.",
         "fixInvoice": "Some parts of the invoice are not complete yet.",
@@ -559,6 +563,8 @@
       },
       "sent": "Quote {number} marked as sent",
       "saveFailed": "The quote could not be saved",
+      "unknown": "We couldn’t confirm whether the quote was saved",
+      "retryIsSafe": "Retry won’t save it twice.",
       "keptOnSheet": "Your changes are still on the sheet.",
       "answered": {
         "accepted": "Accepted on {date}",

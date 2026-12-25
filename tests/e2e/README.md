@@ -59,7 +59,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `table-columns.ts` | cómo reparte su ancho una lista `DataTable`, columna a columna, cuando deja de moverse (`steady`): lo que mide cada una, lo que corta y si la cabecera cae encima de sus celdas |
 | `declared-cuts.ts` | los cortes de `screens-text-fits.spec.ts` ya vistos que esperan su issue: se declaran en el spec con su pantalla, tamaño, tipo, texto e issue, y `againstDeclared` separa lo visto que no está declarado de lo declarado que ya no aparece (los dos hacen fallar el recorrido: la línea se quita con su arreglo) |
 | `decimal-points.ts` | los números escritos con punto decimal que una persona lee en una pantalla en español (`pointedDecimals`): textos, valores y pistas de los campos, títulos y etiquetas, también en un marco como el A4 de una factura; deja pasar los miles («1.234»), las direcciones web, las versiones y un documento enviado tal cual (`pre`) |
-| `decimal-figures-seed.ts` | cifras con decimales en cada app para `numbers-in-language.spec.ts`: un artículo por kilos vendido, pedido, facturado, presupuestado y en cocina, un IVA, una comisión, tarifas, descuentos, un reparto de propinas y una automatización con una condición, y las pantallas que los enseñan (`seedDecimalFigures`, `removeDecimalFigures`) |
+| `decimal-figures-seed.ts` | cifras con decimales en cada app para `numbers-in-language.spec.ts`: un artículo por kilos vendido, pedido, facturado, presupuestado y en cocina, un IVA, una comisión, tarifas, descuentos, un reparto de propinas, un cliente con un campo propio de número y una automatización con una condición, y las pantallas que los enseñan (`seedDecimalFigures`, `removeDecimalFigures`) |
 | `detectors.ts` | los dos detectores que corren en la página: qué se mueve (`movingInPage`) y si una captura repite su parte de arriba (`repeatedTop`) |
 | `menu-cleanup.ts` | lo que una spec del TPV hizo en Menús y en Suplementos, borrado por los nombres que les dio (`cleanMenusAndGroups`) |
 | `demo-items.ts` | los elementos de la app de demo: crearlos, leerlos y borrarlos todos (`clearItems`) por la API, y la lista |
@@ -351,7 +351,8 @@ pila propia usan el mismo script, que **nunca escribe en GitHub**: lo que sale e
 Recorre la demo de punta a punta (plan `knowledge/raw/plans/2026-10-17-demo-hubs-fase-1.md` §3, README del Hub «Demo»):
 `/demo/` del SaaS → «Try the demo» → `demo-<hex>.localhost:<puerto>` con la shell y la sesión «Demo» → crea un ítem
 → `manage.py demo_expire <slug>` (por `execFileSync`, desde este checkout y con el `DB_NAME` de la ejecución) → 410
-«This demo has ended» → su enlace → `/demo/?state=expired` del SaaS → otra demo. Pide dos cosas que el resto de
+«This demo has ended» → su enlace → `/demo/?state=expired` del SaaS, que lleva a la puerta en el idioma del navegador
+(`/en/demo/?state=expired`) → otra demo. Pide dos cosas que el resto de
 specs no piden:
 
 - **El SaaS con la puerta de la demo** (`ERPlora/saas` con `/demo/?state=expired`, en `main` desde el 2026-10-17) y
@@ -361,7 +362,7 @@ specs no piden:
 
 Y, como toda spec, el SaaS arrancado como dice la receta, también con `DEMO_SPAWN_RATELIMIT=100/h` (arriba, «Sus límites
 por dirección subidos»): cada pasada abre dos demos desde `127.0.0.1` y, con el tope de 3 por hora del SaaS, la segunda
-pasada de la hora no encuentra su demo. Cuando la puerta contesta a «Try the demo» con `/demo/?state=<resultado>` en vez
+pasada de la hora no encuentra su demo. Cuando la puerta contesta a «Try the demo» con `/en/demo/?state=<resultado>` en vez
 de abrir la demo (`throttled`, `full`, `unavailable`…), la spec cae al momento diciendo ese resultado
 (`demo-door.ts`) y, con `throttled`, esa variable.
 

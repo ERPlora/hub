@@ -282,6 +282,14 @@ describe('ServiceProfessionals', () => {
     ]);
   });
 
+  it('a refused switch goes back to what the assignment is', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.answer(404, { error: { code: 'not_found', message: 'That assignment does not exist.' } });
+    await ionChecked(s.el('service-professionals-active-a2'), false);
+    expect(s.el('service-professionals-active-a2').checked).toBe(true);
+  });
+
   it('changes someone’s own minutes and price; empty brings back the service’s', async () => {
     const s = await setup();
     await s.show(page(ROWS));

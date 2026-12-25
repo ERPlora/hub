@@ -234,7 +234,6 @@ onBeforeUnmount(() => {
               <PinDoor
                 v-else-if="door"
                 :people="door.people"
-                :pin-length="door.pin_length"
                 :choose-label="t('base.access.chooseUser')"
                 :back-label="t('base.access.changeUser')"
                 :error="refusal"

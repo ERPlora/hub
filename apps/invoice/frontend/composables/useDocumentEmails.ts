@@ -12,6 +12,7 @@ import { type DocumentKind, emailLine, emailWords, lastFailure } from '../lib/em
 import type { EmailListOut, InvoiceEmailOut } from '../operations/emails';
 import '../operations/emails';
 import { useLocale, useT } from './useT';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 export interface DocumentEmails {
   /** The email on the customer's card; empty without one or for whoever does not see it. */
@@ -51,6 +52,7 @@ export function useDocumentEmails(kind: DocumentKind, id: () => string): Documen
   const t = useT();
   const words = emailWords(t, kind);
   const locale = useLocale();
+  const zone = useBusinessZone();
   const download = useCopies(kind, id);
   const { data } = follow(kind, id);
   const list = computed<EmailListOut | undefined>(() => data.value ?? undefined);
@@ -61,7 +63,7 @@ export function useDocumentEmails(kind: DocumentKind, id: () => string): Documen
     recipients: computed(() => list.value?.recipients ?? null),
     fact: computed(() => {
       if (!emails.value.length) return null;
-      const when = (moment: string) => formatDateTime(moment, locale.value);
+      const when = (moment: string) => formatDateTime(moment, locale.value, { timeZone: zone.value });
       const value = emails.value.map((email) => ({
         text: emailLine(email, words, when),
         note: email.copy_error,

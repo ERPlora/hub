@@ -141,9 +141,14 @@ describe('centsFromAmount', () => {
 
 describe('formatDay', () => {
   it('a day as the reader writes it (what «Expires on» shows)', () => {
-    expect(formatDay('2026-11-14T10:00:00Z', 'es')).toBe('14/11/2026');
-    expect(formatDay('2026-11-14T10:00:00Z', 'en')).toBe('11/14/2026');
-    expect(formatDay(null, 'es')).toBe('—');
+    expect(formatDay('2026-11-14T10:00:00Z', 'es', 'Europe/Madrid')).toBe('14/11/2026');
+    expect(formatDay('2026-11-14T10:00:00Z', 'en', 'Europe/Madrid')).toBe('11/14/2026');
+    expect(formatDay(null, 'es', 'Europe/Madrid')).toBe('—');
+  });
+
+  it('is the day on the business’s clock, whatever the device’s', () => {
+    expect(formatDay('2026-12-24T06:34:00Z', 'es', 'Europe/Madrid')).toBe('24/12/2026');
+    expect(formatDay('2026-12-24T06:34:00Z', 'es', 'America/Los_Angeles')).toBe('23/12/2026');
   });
 });
 

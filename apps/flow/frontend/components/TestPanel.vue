@@ -16,7 +16,7 @@ import { wording } from '../lib/refusal';
 import { choiceLabel, yesNoLabel } from '../lib/choices';
 import { cleanTrigger, type FlowDocument } from '../lib/document';
 import { figureText } from '../lib/figures';
-import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, type FlowWords, quoted } from '../lib/phrasing';
+import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, type FlowWords, formatDate, quoted } from '../lib/phrasing';
 import { isRecordId } from '../lib/recordId';
 import type { CatalogOut } from '../operations/catalog';
 import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
@@ -58,7 +58,7 @@ const sampleLine = computed(() => {
   const answer = result.value;
   if (!answer) return '';
   if (answer.sample.found) {
-    const date = answer.sample.at ? new Intl.DateTimeFormat(phrasing.value.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(answer.sample.at)) : '';
+    const date = answer.sample.at ? formatDate(answer.sample.at, phrasing.value.locale, phrasing.value.timeZone) : '';
     return phrasing.value.t('flow.test.with', { event: eventLabel(answer.sample.event, props.catalog, phrasing.value), date });
   }
   return props.document.trigger.kind === 'event' ? phrasing.value.t('flow.test.noSample') : phrasing.value.t('flow.test.noEvent');
@@ -170,6 +170,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       data-testid="flow-test-error"
     >
       {{ wording(error, $t('flow.errors.read')) }}

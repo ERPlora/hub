@@ -14,7 +14,7 @@ from base.permissions import VIEW_HOME, role_held, role_label
 from base.schemas.profile import ProfileIn, ProfileOut
 from base.storage import media_url
 
-from .access import access_settings, has_pin
+from .access import access_settings, pin_length_of
 
 
 def chosen_language(username: str) -> str:
@@ -47,6 +47,7 @@ def profile_get(ctx: OperationContext, data: ProfileIn) -> dict[str, Any]:
     user = signed_in(ctx)
     profile = Profile.objects.filter(username=user.get_username()).first()
     held = role_held(user, ctx.scope)
+    current_pin_length = pin_length_of(user)
     return {
         "first_name": profile.first_name if profile else user.first_name,
         "last_name": profile.last_name if profile else user.last_name,
@@ -56,7 +57,8 @@ def profile_get(ctx: OperationContext, data: ProfileIn) -> dict[str, Any]:
         "theme_mode": profile.theme_mode if profile else "",
         "palette": profile.palette if profile else "",
         "role": role_label(held) if held is not None else "",
-        "has_pin": has_pin(user),
+        "has_pin": current_pin_length is not None,
+        "current_pin_length": current_pin_length,
         "pin_length": access_settings().pin_length,
     }
 

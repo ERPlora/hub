@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { EUR, PAINTING } from '../__tests__/proposals';
 import type { DraftLine } from '../components/lines';
+import { readQuantity } from './quantity';
+import { typedPrice } from './quote';
 import { blockAt, readProposal, rowsAt, sectionOf, withBlock, withRows, type ProposalSheet } from './sheetProposals';
 import type { SheetBlock } from './sheetBlocks';
 
@@ -30,11 +32,25 @@ describe('readProposal: the rows', () => {
     expect([english.quantity, english.price, english.taxRate]).toEqual(['2.25', '12.5', '5.5']);
   });
 
+  it('writes a quantity of three decimals so that the sheet reads the same figure back, in each language', () => {
+    for (const locale of ['es', 'en']) {
+      const [item] = rowsOf({ rows: [{ description: 'Saffron', quantity: 1.125, price: 8 }] }, { locale })!.lines;
+      expect(item.quantity).toBe(locale === 'es' ? '1,125' : '1.125');
+      expect(readQuantity(item.quantity, locale)).toEqual({ ok: true, thousandths: 1125 });
+    }
+    expect(() => rowsOf({ rows: [{ description: 'Saffron', quantity: 1.1255, price: 8 }] })).toThrow('Row 1: the quantity «1.1255»');
+  });
+
   it('reads a section and a note by their text alone', () => {
     expect(rowsOf({ rows: [{ kind: 'section', description: 'Upkeep 2027' }, { kind: 'note', description: 'Ask for the keys', price: 9 }] })!.lines).toEqual([
       { uid: 1, kind: 'section', description: 'Upkeep 2027', quantity: '', price: '', taxRate: '' },
       { uid: 2, kind: 'note', description: 'Ask for the keys', quantity: '', price: '', taxRate: '' },
     ]);
+  });
+
+  it('reads a price the person wrote with its thousands grouped, and a number always with its decimals (hub#4234)', () => {
+    const priced = (price: unknown) => rowsOf({ rows: [{ description: 'Paint', price }] })!.lines[0].price;
+    expect(['1.234,50', '1,234.50', '1.250,00 €', 1234.5, '1234.5'].map(priced)).toEqual([typedPrice(123450, SHEET.locale, SHEET.money!), typedPrice(123450, SHEET.locale, SHEET.money!), typedPrice(125000, SHEET.locale, SHEET.money!), typedPrice(123450, SHEET.locale, SHEET.money!), typedPrice(123450, SHEET.locale, SHEET.money!)]);
   });
 
   it('puts them at the end of the section named, whatever its capitals', () => {
@@ -44,6 +60,8 @@ describe('readProposal: the rows', () => {
   it.each([
     [{ rows: [{ description: 'Paint', price: 'cheap' }] }, 'Row 1: the price «cheap» is not an amount in EUR with up to 2 decimals'],
     [{ rows: [{ description: 'Paint', price: 45.555 }] }, 'Row 1: the price «45.555» is not an amount in EUR with up to 2 decimals'],
+    [{ rows: [{ description: 'Paint', price: '45.555' }] }, 'Row 1: the price «45.555» is not an amount in EUR with up to 2 decimals'],
+    [{ rows: [{ description: 'Paint', price: '1.250 €' }] }, 'Row 1: the price «1.250 €» is not an amount in EUR with up to 2 decimals'],
     [{ rows: [{ description: 'Paint', price: -5 }] }, 'Row 1: the price «-5» is not an amount'],
     [{ rows: [{ description: 'Paint' }] }, 'Row 1 has no price'],
     [{ rows: [{ description: 'Paint', price: 5, quantity: 0 }] }, 'Row 1: the quantity «0» is not a number above zero'],

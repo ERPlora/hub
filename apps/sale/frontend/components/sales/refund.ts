@@ -11,9 +11,9 @@
 //   - a line a voucher paid (SALE-F32) is worth 0: marking it gives its session back, also with no money;
 //   - what another app keeps with the sale (its tip) goes back by itself, and is said, only when the refund leaves
 //     nothing to refund: all the money left and every voucher session.
-import { decimalMark } from '@erplora/ui/components';
+import { decimalMark, parseMoney } from '@erplora/ui/components';
 
-import { centsFromAmount, type Money, moneyDecimals } from '../../lib/format';
+import { type Money, moneyDecimals } from '../../lib/format';
 import type { AllocationIn, AlsoReturned, LineOption, RefundLineIn, RefundOptionsOut, TenderOption } from '../../operations/refunds';
 
 /** Units picked per line, in thousandths of a unit (quantities carry up to 3 decimals). */
@@ -102,10 +102,11 @@ export function amountInput(cents: number, locale: string, money?: Money): strin
   return `${digits.slice(0, -decimals)}${decimalMark(locale)}${digits.slice(-decimals)}`;
 }
 
-/** What was typed, in minor units of the sale's `money`: blank is 0; anything that is not an amount is `NaN`. */
+/** What was typed, in minor units of the sale's `money`, read as every money field reads it («1.234,50»): blank is 0;
+ *  anything that is not an amount, or reads two ways («1.250»), is `NaN`. */
 export function parseAmount(text: string, money?: Money): number {
-  if (!text.trim()) return 0;
-  return centsFromAmount(text, money) ?? Number.NaN;
+  const read = parseMoney(text, { money });
+  return read.ok ? (read.cents ?? 0) : Number.NaN;
 }
 
 /** The lines a voucher paid that are marked: each gives its session back. */

@@ -15,6 +15,7 @@ import inspect
 import json
 import subprocess
 import sys
+import textwrap
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -124,6 +125,16 @@ SEEN_IN_THE_MERGE_QUEUE = [
 ]
 #: The same, of the ones that walk every app through the helpers of another module of a tests folder.
 SEEN_THROUGH_A_HELPER = ["base/tests/test_locale_quotes.py", "tests/test_guardrails_validation_messages.py"]
+#: The same, inside the apps: the one that walks every app through its app's own code, Automations' catalog of the
+#: actions of every app.
+SEEN_INSIDE_THE_APPS_IN_THE_MERGE_QUEUE = ["apps/flow/tests/test_action_words.py"]
+#: The Hub's tests inside the apps that check something of every app's actions through Automations' catalog.
+WALKING_INSIDE_THE_APPS = [
+    "apps/flow/tests/test_action_words.py", "apps/flow/tests/test_catalog_twins.py",
+    "apps/flow/tests/test_choice_words.py", "apps/flow/tests/test_data_names_apart.py",
+    "apps/flow/tests/test_field_words.py", "apps/flow/tests/test_fields_of.py",
+    "apps/flow/tests/test_refusal_words.py", "apps/flow/tests/test_step_amounts.py",
+]
 #: The Hub's tests seen opening a file of the frontend outside the apps in a whole run of the suite, by their own code
 #: or through a helper of a tests folder: some through a function that calls another one of its module or of another
 #: helper, some through the module-level code of a test module they import from.
@@ -662,6 +673,82 @@ def test_when_a_test_outside_the_apps_cannot_be_read_it_runs_the_whole_suite_and
     assert "::warning" in log and "tests/test_broken.py" in log
 
 
+#: An app's own code that walks every app, as Automations' catalog of the actions of every app: a function that walks
+#: them, one that calls it and one that reads a single operation.
+CATALOG = (
+    "from live.operations import get, registry\n\n\n"
+    "def every_operation():\n    return sorted(registry)\n\n\n"
+    "def ask_first_catalog():\n    return every_operation()\n\n\n"
+    'def one_operation():\n    return get("sale.sale.create")\n'
+)
+#: An app's package that imports its modules and walks every app with a function of its own.
+QUERIES = (
+    "from live.operations import registry\n\nfrom . import catalog\n\n\ndef every_name():\n    return list(registry)\n"
+)
+#: An app's module with a constant that walks every app, a function that reads it and one that does not.
+PHRASING = (
+    "from live.operations import registry\n\nLABELS = {name: name.title() for name in registry}\n\n\n"
+    "def label(name):\n    return LABELS[name]\n\n\ndef plain(name):\n    return name\n"
+)
+#: A helper of an app's tests folder that grants a person what every app declares, as most apps' conftest.py do.
+PEOPLE = "from live.meta import all_live_app_configs\n\n\ndef ctx_for(role):\n    return all_live_app_configs(), role\n"
+
+
+def a_test(imports: str, check: str) -> str:
+    return f"{imports}\n\n\ndef test_it():\n    assert {check}\n"
+
+
+USES_THE_APP_S_WALKER = {
+    "its-package": a_test("from apps.flow import queries", "queries.catalog.ask_first_catalog()"),
+    "its-module": a_test("from apps.flow.queries import catalog", "catalog.every_operation()"),
+    "its-function": a_test("from apps.flow.queries.catalog import ask_first_catalog", "ask_first_catalog()"),
+    "a-whole-import": a_test("import apps.flow.queries.catalog", "apps.flow.queries.catalog.ask_first_catalog()"),
+    "a-function-of-its-package": a_test("from apps.flow.queries import every_name", "every_name()"),
+    "a-function-reading-a-walking-constant": a_test("from apps.flow.phrasing import label", 'label("sale.x.y")'),
+}
+USES_NO_WALKER = {
+    "its-own-operations": a_test("from live.operations import registry\n\nfrom apps.flow.models import Flow",
+                                 '[name for name in registry if name.startswith("flow.")] and Flow'),
+    "one-operation": a_test("from apps.flow.queries.catalog import one_operation", "one_operation()"),
+    "a-function-beside-a-walking-constant": a_test("from apps.flow.phrasing import plain", 'plain("x")'),
+    "a-helper-granting-every-app-s-permissions": a_test("from apps.flow.tests.people import ctx_for", 'ctx_for("a")'),
+}
+
+
+def walking_app(tmp_path: Path, test: str, extra: dict[str, str] | None = None) -> Path:
+    """The repository, with the Automations app's code that walks every app, a service that calls it and
+    test_words.py, one of its tests."""
+    return build(tmp_path, {
+        **(extra or {}), "apps/flow/queries/__init__.py": QUERIES,
+        "apps/flow/queries/catalog.py": CATALOG, "apps/flow/phrasing.py": PHRASING, "apps/flow/tests/people.py": PEOPLE,
+        "apps/flow/services.py": "from apps.flow.queries.catalog import ask_first_catalog\n\n\ndef offer():\n"
+                                 "    return ask_first_catalog()\n",
+        "apps/flow/tests/test_words.py": test,
+    })
+
+
+@pytest.mark.parametrize("test", USES_THE_APP_S_WALKER.values(), ids=USES_THE_APP_S_WALKER)
+def test_a_change_to_any_app_runs_the_tests_inside_an_app_that_use_its_code_walking_every_app(tmp_path, test):
+    repo = walking_app(tmp_path, test)
+    commit(repo, "apps/website/services.py")
+    assert select(repo)[0] == {"paths": "apps/flow/tests/test_words.py apps/website", "shards": [1, 2]}
+
+
+@pytest.mark.parametrize("test", USES_NO_WALKER.values(), ids=USES_NO_WALKER)
+def test_a_test_inside_an_app_that_reads_every_app_only_for_its_own_does_not_run_for_another_app_s_change(
+    tmp_path, test
+):
+    repo = walking_app(tmp_path, test)
+    commit(repo, "apps/website/services.py")
+    assert select(repo)[0] == {"paths": "apps/website", "shards": [1]}
+
+
+def test_the_tests_inside_an_app_that_walk_every_app_do_not_run_when_the_branch_changes_no_app(tmp_path):
+    repo = walking_app(tmp_path, USES_THE_APP_S_WALKER["its-function"], dict.fromkeys(READERS, A_TEST))
+    commit(repo, "tests/e2e/sale-pos.spec.ts")
+    assert select(repo)[0] == {"paths": " ".join(E2E_TESTS), "shards": [1, 2, 3]}
+
+
 def attribute(owner: object, name: str) -> object:
     """An attribute, read without running a property: a lazy object's (settings), from the object it wraps, which
     holds it whether or not a test has overridden a setting before."""
@@ -751,3 +838,73 @@ def test_every_test_seen_walking_every_app_through_a_helper_runs_when_an_app_cha
 def test_every_test_seen_reading_the_frontend_runs_when_the_frontend_outside_the_apps_changes():
     module = script()
     assert sorted(set(SEEN_READING_THE_FRONTEND) - module.frontend_tests(ROOT, module.testpaths(ROOT))) == []
+
+
+def test_every_test_seen_walking_every_app_through_its_app_s_code_runs_when_an_app_changes():
+    module = script()
+    assert sorted(set(WALKING_INSIDE_THE_APPS) - module.every_app_tests(ROOT, module.testpaths(ROOT))) == []
+
+
+@functools.cache
+def collections_of_every_app() -> frozenset[int]:
+    return frozenset(id(found) for found in map(running, script().EVERY_APP) if found is not None)
+
+
+def own_code(found: object) -> bool:
+    """Whether found is a function or a class of an app's own code, not of its tests."""
+    if not (inspect.isfunction(found) or inspect.isclass(found)):
+        return False
+    module = found.__module__ or ""
+    return module.startswith("apps.") and ".tests" not in module
+
+
+@functools.cache
+def code_of(found: object) -> tuple[ast.AST, ...]:
+    """A function's or a class's code; none for a class built at run time, which has no source."""
+    try:
+        source = inspect.getsource(found)
+    except OSError:
+        return ()
+    return tuple(ast.walk(ast.parse(textwrap.dedent(source))))
+
+
+def walks(found: object, seen: set[int]) -> bool:
+    """Whether a function or a class of an app's own code reaches one of the collections of every app, by its code or
+    through the functions and classes of its module that it names."""
+    seen.add(id(found))
+    names = vars(sys.modules[found.__module__])
+    for node in code_of(found):
+        named = value(node, names)
+        if id(named) in collections_of_every_app():
+            return True
+        if own_code(named) and named.__module__ == found.__module__ and id(named) not in seen and walks(named, seen):
+            return True
+    return False
+
+
+@functools.cache
+def walker(found: object) -> bool:
+    return walks(found, set())
+
+
+def uses_a_walker(path: Path) -> bool:
+    """Whether a test module's code uses a function or a class of an app's own code that walks every app, through any
+    import of the Hub."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    names = imported(tree)
+    return any(own_code(named := value(node, names)) and walker(named) for node in ast.walk(tree))
+
+
+def inside_the_apps() -> Iterator[str]:
+    """Every test module of the apps' tests folders, by its path."""
+    module = script()
+    for path in sorted((ROOT / module.APPS).rglob("*.py")):
+        if "tests" in path.relative_to(ROOT).parts[:-1] and module.TEST_MODULE.fullmatch(path.name):
+            yield str(path.relative_to(ROOT))
+
+
+def test_every_test_inside_the_apps_that_uses_an_app_s_code_walking_every_app_runs_when_an_app_changes():
+    module = script()
+    using = {path for path in inside_the_apps() if uses_a_walker(ROOT / path)}
+    assert set(SEEN_INSIDE_THE_APPS_IN_THE_MERGE_QUEUE) <= using
+    assert sorted(using - module.every_app_tests(ROOT, module.testpaths(ROOT))) == []

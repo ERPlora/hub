@@ -9,7 +9,7 @@ import { computed, shallowRef, watch } from 'vue';
 
 import { useTaxKind } from '../../../tax/frontend/composables/useTaxName';
 import { blankItem, blankLine, type DraftLine, linePayload, linesReady, unreadablePrice } from '../components/lines';
-import { typedRate, useBusinessMoney } from '../lib/format';
+import { amountProblem, type Money, typedRate, useBusinessMoney } from '../lib/format';
 import type { ManualLineIn } from '../operations/invoices';
 import { useLocale, useT } from './useT';
 
@@ -29,7 +29,7 @@ export function useDocumentLines() {
   /** The business's money: each price is read in it (its symbol is no part of it; its own decimals). */
   const money = useBusinessMoney();
   const lines = shallowRef<DraftLine[]>([blankLine(1)]);
-  /** The form's own refusal (a price that is not an amount), before anything is sent. */
+  /** The form's own refusal (a price that cannot be read), before anything is sent. */
   const refused = shallowRef<string | null>(null);
 
   watch(defaultRate, (now, before) => {
@@ -38,7 +38,7 @@ export function useDocumentLines() {
 
   /** One blank line at the territory's rate known now. */
   const blank = (): DraftLine[] => [blankLine(1, defaultRate.value)];
-  const ready = computed(() => !!money.value && linesReady(lines.value));
+  const ready = computed(() => !!money.value && linesReady(lines.value, locale.value));
   /** Without the territory's general rate a line starts blank: the person types it. */
   const territoryUnknown = computed(() => (defaults.error.value ? t('invoice.create.defaultsFailed') : null));
 
@@ -50,16 +50,23 @@ export function useDocumentLines() {
     refused.value = null;
   }
 
+  /** Which line has a price that cannot be read in `business`, and why. */
+  function priceRefusal(business: Money): string | null {
+    const line = unreadablePrice(lines.value, business);
+    if (line === null) return null;
+    const problem = amountProblem(lines.value[line - 1].price, { t, locale: locale.value, money: business });
+    return t('invoice.create.unreadablePrice', { line, problem });
+  }
+
   /** The lines as a command takes them, each price in minor units of the business's money; `null` while the money is
-   *  unknown or a price is not an amount (then `refused` names its line). The blank items leave the sheet first, so what
+   *  unknown or a price cannot be read (then `refused` names its line). The blank items leave the sheet first, so what
    *  is sent is the sheet row for row: a refusal names a row, and a save reloads the rows, by their place. */
   function payload(): ManualLineIn[] | null {
     const business = money.value;
     if (!business) return null;
     if (lines.value.some(blankItem)) lines.value = lines.value.filter((line) => !blankItem(line));
-    const unreadable = unreadablePrice(lines.value, business);
-    refused.value = unreadable === null ? null : t('invoice.create.notAnAmount', { line: unreadable });
-    return refused.value ? null : lines.value.map((line) => linePayload(line, business));
+    refused.value = priceRefusal(business);
+    return refused.value ? null : lines.value.map((line) => linePayload(line, locale.value, business));
   }
 
   return { tax, defaultRate, money, lines, refused, ready, territoryUnknown, blank, reset, payload };

@@ -4,6 +4,7 @@
 // server computes the tax, closed once per rate; the form only checks that each line can be sent. A section or a note
 // is its description alone and travels so, in its place.
 import { centsFromAmount, type Money } from '../lib/format';
+import { readQuantity, sentQuantity } from '../lib/quantity';
 import type { LineKind } from '../operations/fields';
 import type { ConvertLineIn } from '../operations/quotes';
 
@@ -27,8 +28,6 @@ export interface DraftLine {
 /** A line made before it has a place in the table. */
 export type NewLine = Omit<DraftLine, 'uid'>;
 
-const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
-
 /** One unit at `taxRate` (the territory's general rate, as typed; blank while it is not known or the
  *  territory has no rule of its own tax), as the old form started a line at 21. */
 export function blankLine(uid: number, taxRate = ''): DraftLine {
@@ -38,19 +37,18 @@ export function blankLine(uid: number, taxRate = ''): DraftLine {
 /** An item nobody wrote, as a new sheet or «+ Item» leaves it: neither a description nor a price. It is not sent. */
 export const blankItem = (line: DraftLine): boolean => line.kind === 'item' && !line.description.trim() && !line.price.trim();
 
-function quantityOf(text: string): number | undefined {
-  const trimmed = text.trim();
-  return QUANTITY.test(trimmed) ? Number(trimmed.replace(',', '.')) : undefined;
+/** An item has a description, a quantity above zero that reads one way in the page's `locale`, a price and a rate written. */
+export function itemReady(line: DraftLine, locale: string): boolean {
+  const quantity = readQuantity(line.quantity, locale);
+  return line.description.trim() !== '' && quantity.ok && quantity.thousandths > 0 && line.price.trim() !== '' && line.taxRate.trim() !== '';
 }
 
-const figuresReady = (line: DraftLine): boolean => (quantityOf(line.quantity) ?? 0) > 0 && line.price.trim() !== '' && line.taxRate.trim() !== '';
-
-/** Every line has a description and every item a quantity above zero, a price and a rate written. */
-export function linesReady(lines: readonly DraftLine[]): boolean {
-  return lines.length > 0 && lines.every((line) => line.description.trim() !== '' && (line.kind !== 'item' || figuresReady(line)));
+/** Every item is ready, and every section and note has its description. */
+export function linesReady(lines: readonly DraftLine[], locale: string): boolean {
+  return lines.length > 0 && lines.every((line) => (line.kind === 'item' ? itemReady(line, locale) : line.description.trim() !== ''));
 }
 
-/** The 1-based number of the first line whose price is not an amount of the business's `money`, or `null`. */
+/** The 1-based number of the first line whose price cannot be read in the business's `money`, or `null`. */
 export function unreadablePrice(lines: readonly DraftLine[], money?: Money): number | null {
   const index = lines.findIndex((line) => line.kind === 'item' && centsFromAmount(line.price, money) === undefined);
   return index === -1 ? null : index + 1;
@@ -62,13 +60,13 @@ export function edited(line: DraftLine, field: 'description' | 'quantity' | 'pri
   return { ...line, [field]: value, ...(retyped ? { taxCategoryKey: undefined } : {}) };
 }
 
-/** A line as the command takes it, its price in minor units of the business's `money` (call it once
- *  `unreadablePrice` found none). */
-export function linePayload(line: DraftLine, money?: Money): ConvertLineIn {
+/** A line as the command takes it, its quantity read in the page's `locale` and its price in minor units of the
+ *  business's `money` (call it once `linesReady` and `unreadablePrice` find nothing wrong). */
+export function linePayload(line: DraftLine, locale: string, money?: Money): ConvertLineIn {
   if (line.kind !== 'item') return { kind: line.kind, description: line.description.trim() };
   const item = {
     description: line.description.trim(),
-    quantity: line.quantity.trim().replace(',', '.'),
+    quantity: sentQuantity(line.quantity, locale),
     unit_price: centsFromAmount(line.price, money) ?? 0,
     tax_rate: line.taxRate.trim().replace(',', '.'),
     ...(line.taxCategoryKey ? { tax_category_key: line.taxCategoryKey } : {}),
