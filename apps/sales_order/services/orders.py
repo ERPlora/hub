@@ -108,6 +108,7 @@ def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -
                 weighed=sold_by_weight,
                 box_weight=product.box_weight if sold_by_weight else None,
                 unit_price=priced.price,
+                price_quantity=priced.per,
                 discount=discount,
                 rule=rule,
                 tax_category_key=priced.tax_category_key,

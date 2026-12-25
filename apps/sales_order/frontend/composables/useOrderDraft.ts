@@ -16,8 +16,9 @@ export interface DraftItem {
   productId: string;
   name: string;
   unit: string;
-  /** Cents without VAT, per box or per kilo. */
+  /** Cents without VAT, per `priceQuantity` boxes or per kilo. */
   price: number;
+  priceQuantity: string;
   taxRate: string;
   weighed: boolean;
   boxWeight: string | null;
@@ -60,6 +61,7 @@ function itemOf(row: ProductRow, boxes: number): DraftItem {
     name: row.name,
     unit: row.unit,
     price: row.price,
+    priceQuantity: row.price_quantity,
     taxRate: row.tax_rate,
     weighed: row.weighed,
     boxWeight: row.box_weight,
@@ -75,6 +77,7 @@ function itemOf(row: ProductRow, boxes: number): DraftItem {
 const lineOf = (item: DraftItem): DraftLine => ({
   boxes: item.boxes,
   price: item.price,
+  priceQuantity: item.priceQuantity,
   taxRate: item.taxRate,
   discount: item.discount,
   weighed: item.weighed,
@@ -161,7 +164,7 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
 function reprice({ items }: DraftState, rows: ProductRow[]): void {
   for (const item of items.value) {
     const row = rows.find((each) => each.product_id === item.productId);
-    if (row) takeOffer(Object.assign(item, { price: row.price, taxRate: row.tax_rate, outOfStock: row.out_of_stock }), row);
+    if (row) takeOffer(Object.assign(item, { price: row.price, priceQuantity: row.price_quantity, taxRate: row.tax_rate, outOfStock: row.out_of_stock }), row);
   }
 }
 
@@ -177,6 +180,7 @@ function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void
     name: line.name,
     unit: line.unit,
     price: line.unit_price,
+    priceQuantity: line.price_quantity,
     taxRate: line.tax_rate,
     weighed: line.weighed,
     boxWeight: line.box_weight,

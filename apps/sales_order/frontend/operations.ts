@@ -70,7 +70,10 @@ export interface LineOut {
   weighed: boolean;
   box_weight: string | null;
   kilos: string | null;
+  /** Without VAT, per `price_quantity` boxes or per kilo, before the discount. */
   unit_price: number;
+  /** The boxes `unit_price` is for: those the product is priced for (a hundred screws); one box, or a kilo, for most. */
+  price_quantity: string;
   discount: string;
   /** The Price lists rule the discount comes from; empty when it was typed or there is none. */
   rule: string;
@@ -159,8 +162,10 @@ export interface ProductRow {
   weighed: boolean;
   /** Kilos of a box, of one sold by weight. */
   box_weight: string | null;
-  /** Without VAT: per box, or per kilo of one sold by weight. */
+  /** Without VAT: per `price_quantity` boxes, or per kilo of one sold by weight. */
   price: number;
+  /** The boxes `price` is for: those the product is priced for (a hundred screws); one box, or a kilo, for most. */
+  price_quantity: string;
   /** Percent the Price lists rule for its boxes takes off the line; «0.00» without one. */
   discount: string;
   /** That rule's name. */

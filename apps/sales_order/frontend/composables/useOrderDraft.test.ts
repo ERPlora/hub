@@ -96,6 +96,17 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
     expect(draft.figures.value.base).toBe(15960 + 5472);
   });
 
+  it('keeps a price for a hundred units as it is set, from the catalog, a new price or a saved order', () => {
+    const screws = productRow({ product_id: 'p9', name: 'Tornillo', price: 350, price_quantity: '100.000' });
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(screws, 250);
+    expect(draft.figures.value.base).toBe(875);
+    draft.reprice([productRow({ product_id: 'p9', price: 3000, price_quantity: '1000.000' })]);
+    expect(draft.figures.value.base).toBe(750);
+    draft.load(orderOut({ lines: [lineOut({ product_id: 'p9', boxes: 250, unit_price: 350, price_quantity: '100.000' })] }), customerRow());
+    expect(draft.figures.value.base).toBe(875);
+  });
+
   it('takes a pending order to change it, with its discounts, its delivery and its note', () => {
     const draft = useOrderDraft('2026-12-10');
     const order = orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut({ discount: '5.00' })] });

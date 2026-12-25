@@ -2,7 +2,8 @@
 list, else the catalog's) for the boxes ordered, so a volume price applies from the quantity it starts at, with the VAT
 Taxes says for the product's category taken out when that price carries it. A product sold by weight (a unit of weight
 and a price by weight, INVENTORY-F26) is priced per kilo, its boxes counted by their weight; any other, per box, which
-is one of its unit. The discount rule of Price lists that applies to those boxes («buy 2, get 1», 10 % from 5) is the
+is one of its unit, or per the boxes its price is set for (3,50 € a hundred screws), so the line multiplies that price
+once and never one box's rounded to the cent. The discount rule of Price lists that applies to those boxes («buy 2, get 1», 10 % from 5) is the
 line's discount, as the part of the line it takes off. Both apps are asked by their operations, with the permissions of
 whoever asks."""
 
@@ -22,7 +23,7 @@ HUNDREDTH = Decimal("0.01")
 @dataclass(frozen=True)
 class Priced:
     product_id: UUID
-    #: Without VAT, in cents: per box, or per kilo of a product sold by weight.
+    #: Without VAT, in cents: per ``per`` boxes, or per kilo of a product sold by weight.
     price: int
     tax_rate: Decimal
     tax_category_key: str
@@ -32,11 +33,19 @@ class Priced:
     discount: Decimal = Decimal(0)
     #: That rule's name; none without one.
     rule: str | None = None
+    #: The boxes ``price`` is for: those its price is set for (a hundred screws); one box, or a kilo, for most.
+    per: Decimal = Decimal(1)
 
 
 def weighed(product) -> bool:
     """Whether ``product`` (a row of Inventory) is sold by weight: measured and priced by a unit of weight."""
     return product.unit in KILO_IN and product.pricing_unit in KILO_IN
+
+
+def priced_as_set(product) -> bool:
+    """Whether ``product`` keeps its price as it is set, for the quantity of its own unit it is set for: one that is not
+    sold by weight and is priced in its own unit."""
+    return not weighed(product) and product.pricing_unit == product.unit
 
 
 def rule_discount(answer) -> Decimal:
@@ -96,17 +105,21 @@ class Pricer:
             price_list=resolved.price_list_name,
             discount=discount,
             rule=line.rule_name if discount else None,
+            per=product.price_quantity if priced_as_set(product) else Decimal(1),
         )
 
     def resolved(self, product, boxes: int | None):
-        """Price lists' answer the price of ``boxes`` of ``product`` comes from, what one box (or kilo) comes to at that
-        price and its answer for all those boxes, whose discount rule is the line's. The amount is the one Price lists
-        gives for one, unless the boxes reach another price (a volume price), whose amount for all of them is shared out
-        among them."""
+        """Price lists' answer the price of ``boxes`` of ``product`` comes from, what the boxes its price is for (or a
+        kilo) come to at that price and its answer for all those boxes, whose discount rule is the line's. A price kept
+        as it is set is the one Price lists answers for those boxes; by weight, the amount Price lists gives for a kilo,
+        unless the boxes reach another price (a volume price), whose amount for all of them is shared out among them."""
         one = priced_quantity(product)
-        single = self.resolve(product, one)
         # Never less than what the price is for: a box of half a kilo is priced as a kilo, as its price list says.
         quantity = one if boxes is None else max(one, ordered_quantity(product, boxes))
+        if priced_as_set(product):
+            answer = self.resolve(product, quantity)
+            return answer, answer.unit_price, answer
+        single = self.resolve(product, one)
         if quantity == one:
             return single, single.line_amount, single
         reached = self.resolve(product, quantity)

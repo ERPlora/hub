@@ -55,6 +55,7 @@ def _row(product, priced: Priced, last: int | None) -> dict:
         "weighed": weighed(product),
         "box_weight": product.box_weight if weighed(product) else None,
         "price": priced.price,
+        "price_quantity": priced.per,
         "discount": priced.discount,
         "rule": priced.rule,
         "tax_rate": priced.tax_rate,

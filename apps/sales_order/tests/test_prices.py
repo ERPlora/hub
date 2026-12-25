@@ -137,8 +137,33 @@ def test_boxes_that_reach_no_other_price_keep_the_price_of_one():
     pricer = Pricer(ctx_for(), customer("Restaurante La Huerta").id)
 
     assert [pricer.price(cheese, boxes).price for boxes in (1, 3)] == [799, 799]
-    # Rounded per unit as before (2,25 € the hundred, 2 cents each), not shared out from the amount of two (5 cents).
-    assert [pricer.price(screws, boxes).price for boxes in (1, 2)] == [2, 2]
+    # A price for a hundred stays that of the hundred, never one screw's rounded to the cent (2 cents).
+    assert [(pricer.price(screws, boxes).price, pricer.price(screws, boxes).per) for boxes in (1, 2)] == [
+        (225, Decimal(100))
+    ] * 2
+
+def test_a_price_for_a_hundred_units_is_the_hundred_s_without_its_vat_for_any_boxes():
+    # The price as it is set (3,00 € the hundred with VAT): the line multiplies it once, as the till does.
+    prices_with_tax(True)
+    screws = product("Tornillo", "TOR-01", 350, unit="ud", price_quantity="100", pricing_unit="ud")
+    group, listed = hospitality(tax_included=None)
+    for price, start in ((300, "1"), (250, "1000")):
+        run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "TOR-01", "price": price, "min_quantity": start})
+    plaza = customer("Bar La Plaza")
+    in_group(plaza, group)
+
+    pricer = Pricer(ctx_for(), plaza.id)
+
+    assert [(each.price, each.per) for each in pricer.priced([screws])] == [(248, Decimal(100))]
+    assert [(pricer.price(screws, boxes).price, pricer.price(screws, boxes).per) for boxes in (1, 100, 1000)] == [
+        (248, Decimal(100)),
+        (248, Decimal(100)),
+        (207, Decimal(100)),
+    ]
+    beer = product("Cerveza rubia caja 24 × 33 cl", "CER-01", 2033)
+    loin = product("Lomo de cerdo caja", "LOM-01", 810, unit="kg", box_weight="5")
+    assert [each.per for each in pricer.priced([beer, loin])] == [Decimal(1), Decimal(1)]
+
 
 def test_a_product_whose_vat_cannot_be_resolved_is_left_out():
     prices_with_tax(False)

@@ -20,7 +20,7 @@ from apps.invoice.schemas.catalog import CatalogItemListIn, CatalogItemsOut
 from apps.tax.queries.calculation import split_amount
 from apps.tax.queries.categories import tax_category_name
 from apps.tax.queries.resolution import resolve_tax
-from base.business import quantity_text
+from base.business import name_per_quantity
 from base.operations import answer_if_on, prices_carry_tax
 
 SALE_SETTINGS = "sale.settings.get"
@@ -112,4 +112,4 @@ def _per_quantity(product, language: str) -> str:
     """A product's name, and the quantity its price is for when that is not one unit: «Saffron (100 g)»."""
     if (product.price_quantity, product.pricing_unit) == ONE_UNIT:
         return product.name
-    return f"{product.name} ({quantity_text(product.price_quantity, language=language)} {product.pricing_unit})"
+    return name_per_quantity(product.name, product.price_quantity, product.pricing_unit, language=language)

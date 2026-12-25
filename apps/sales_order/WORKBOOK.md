@@ -182,7 +182,9 @@ Pasos:
 3. Pon la cantidad de cajas de cada producto con − y + o tecleándola: la línea sale en el pedido con su importe. Su
    precio es el de la tarifa para esas cajas: con un precio por volumen («desde 10»), la línea pasa a él al llegar a esa
    cantidad y vuelve al de antes si se baja de ella. Un producto al peso cuenta sus cajas por su peso aproximado; si no
-   llegan a un kilo, su precio es el de un kilo.
+   llegan a un kilo, su precio es el de un kilo. Un producto con su precio puesto para varias unidades (tornillos a
+   3,50 € las 100) se pide por unidades, y su línea sale de ese precio por la parte que se pide, redondeada al céntimo
+   una sola vez: 250 tornillos, 8,75 €.
 4. Un producto al peso enseña el peso aproximado de la caja y el precio por kilo, y su importe sale con «≈».
 5. En la tableta y el teléfono, la barra de abajo va sumando; «Revisar pedido» abre el pedido.
 6. Con líneas apuntadas, «Cambiar de cliente» y elige otro: cada línea pasa al precio del cliente nuevo, el que dice su
@@ -267,7 +269,8 @@ Entra: el pedido (el de pantalla, que se guarda a la vez, o uno pendiente de la 
 Facturación lee para la factura.
 Sale: en un solo paso, la factura de Facturación con una línea por línea del pedido (por las cajas, o por los kilos
 reales en una al peso, al precio del pedido con su descuento; la de un producto al peso dice en su A4 y en su PDF los
-kilos y el precio por kilo: «10,35 kg» a «8,10 € / kg»), sin cobrar y con su vencimiento a crédito, o cobrada;
+kilos y el precio por kilo: «10,35 kg» a «8,10 € / kg»; la de un producto con el precio puesto para varias unidades va
+como sale del catálogo de Facturación, por esas unidades: «Tornillo (100 ud)», 2,5 a 3,50 €), sin cobrar y con su vencimiento a crédito, o cobrada;
 el pedido facturado con su factura; y el aviso de la entrega (`sales_order.order.delivered`, con las líneas y sus
 cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
 Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana

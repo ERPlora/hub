@@ -241,9 +241,13 @@ msgstr "peso aproximado por caja"
 msgid "real kilos"
 msgstr "kilos reales"
 
-#: models.py:87
+#: models.py:89
 msgid "price"
 msgstr "precio"
+
+#: models.py:91
+msgid "price quantity"
+msgstr "cantidad de precio"
 
 #: models.py:88
 msgid "discount"

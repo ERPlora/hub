@@ -181,7 +181,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:06329e6c2c01 -->
+<!-- from WORKBOOK.md sha256:ceaecebb11d8 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -192,7 +192,9 @@ Steps:
 3. Put the number of boxes of each product with − and + or by typing it: the line comes out in the order with its
    amount. Its price is the price list's for those boxes: with a volume price ("from 10"), the line moves to it on
    reaching that quantity and back to the one before if it goes below it. A product sold by weight counts its boxes by
-   their approximate weight; if they do not reach a kilo, its price is a kilo's.
+   their approximate weight; if they do not reach a kilo, its price is a kilo's. A product with its price set for
+   several units (screws at €3.50 the 100) is ordered by the unit, and its line comes from that price for the share
+   ordered, rounded to the cent only once: 250 screws, €8.75.
 4. A product sold by weight shows the approximate weight of the box and the price per kilo, and its amount comes with
    "≈".
 5. On a tablet and a phone, the bar at the bottom keeps adding up; "Review order" opens the order.
@@ -267,7 +269,7 @@ that discount.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:23d922808937 -->
+<!-- from WORKBOOK.md sha256:1e9a974699ad -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -282,7 +284,8 @@ In: the order (the one on screen, which is saved at the same time, or a pending 
 card, which Invoicing reads for the invoice.
 Out: in a single step, the invoice of Invoicing with one line per line of the order (by the boxes, or by the real kilos
 on a line sold by weight, at the order's price with its discount; the line of a product sold by weight says on its A4
-and in its PDF the kilos and the price per kilo: "10.35 kg" at "€8.10 / kg"), unpaid and with its due date on credit,
+and in its PDF the kilos and the price per kilo: "10.35 kg" at "€8.10 / kg"; that of a product with its price set for
+several units goes as Invoicing's catalog gives it, by those units: "Tornillo (100 ud)", 2.5 at €3.50), unpaid and with its due date on credit,
 or paid; the order invoiced with its invoice; and the notice of the delivery (`sales_order.order.delivered`, with the
 lines and their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
