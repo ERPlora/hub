@@ -3106,6 +3106,7 @@
       "low_stock": "Low stock",
       "out_of_stock": "Out of stock",
       "payment": "How it is paid",
+      "payment_status": "Payment status",
       "taken_by_name": "Sales rep",
       "to_weigh": "Lines to weigh",
       "weighed": "Sold by weight",
