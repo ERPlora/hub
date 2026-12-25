@@ -324,6 +324,85 @@ def test_an_appointment_with_an_open_check_is_not_cancelled_marked_no_show_nor_d
     assert Appointment.objects.get(pk=booked.id).status == "confirmed"
 
 
+def services(*names: str) -> dict:
+    return {"services": [{"service": name} for name in names]}
+
+
+#: Every door that changes what the open check charges: the panel's, the assistant's and the API's (both are the same
+#: two operations), each with the services or the professional.
+CHANGES_THE_CHECK = [
+    ("appointment.appointment.update", services("Haircut", "Colour", "Perm")),
+    ("appointment.appointment.update", services("Haircut")),
+    ("appointment.appointment.update", {"staff": "Bea"}),
+    ("appointment.appointment.update", {"staff": "Bea", "notes": "Wants Bea"}),
+    ("appointment.appointment.reschedule", services("Perm")),
+    ("appointment.appointment.reschedule", {"staff": "Bea", "start": wall(MONDAY, "12:00")}),
+]
+
+
+@pytest.mark.parametrize(("name", "data"), CHANGES_THE_CHECK)
+def test_with_its_check_open_the_services_and_the_professional_do_not_change(booked, name, data):
+    make_service("Perm", price=15000, duration=60)
+    make_member("Bea", "Ruiz")
+    run("appointment.appointment.charge", {"id": str(booked.id)})
+    before = run("appointment.appointment.get", {"id": str(booked.id)})
+    with pytest.raises(Conflict) as refused:
+        run(name, {"id": str(booked.id), **data})
+    assert refused.value.code == "appointment.check_open"
+    assert run("appointment.appointment.get", {"id": str(booked.id)}) == before
+
+
+def test_with_its_check_open_the_time_the_length_and_the_notes_still_change(booked):
+    run("appointment.appointment.charge", {"id": str(booked.id)})
+    # The panel sends only what changed; the assistant may repeat the services and the professional it already has.
+    run(
+        "appointment.appointment.update",
+        {
+            "id": str(booked.id),
+            "start": wall(MONDAY, "12:00"),
+            "duration_minutes": 120,
+            "notes": "Comes later",
+            "staff": "Ana",
+            **services("Haircut", "Colour"),
+        },
+    )
+    after = run("appointment.appointment.get", {"id": str(booked.id)})
+    assert (f"{after.start:%H:%M}", after.duration_minutes, after.notes, after.total) == ("12:00", 120, "Comes later", 6500)
+
+
+def test_once_its_check_is_voided_the_services_change_again(booked):
+    opened = run("appointment.appointment.charge", {"id": str(booked.id)})
+    run("sale.order.void", {"order_id": str(opened.order_id)})
+    relay("sale.order.voided")
+    changed = run("appointment.appointment.update", {"id": str(booked.id), **services("Haircut")})
+    assert changed.total == 2000
+
+
+def test_a_series_edited_from_a_date_on_leaves_the_appointment_with_an_open_check_as_it_was(booked):
+    make_member("Bea", "Ruiz")
+    series = run(
+        "appointment.recurring.create",
+        {
+            "customer": "Lucía Pérez",
+            "staff": "Ana",
+            "frequency": "weekly",
+            "start_date": MONDAY.isoformat(),
+            "time": "16:00",
+            "max_occurrences": 3,
+            **services("Haircut"),
+        },
+    )
+    first, *rest = Appointment.objects.filter(recurring__isnull=False).order_by("start")
+    run("appointment.appointment.charge", {"id": str(first.id)})
+    edited = run(
+        "appointment.recurring.update",
+        {"id": str(series.recurring.id), "from_date": MONDAY.isoformat(), "staff": "Bea", **services("Colour")},
+    )
+    assert (edited.locked, edited.moved) == (1, len(rest))
+    kept = run("appointment.appointment.get", {"id": str(first.id)})
+    assert (kept.staff_name, kept.service_names) == ("Ana López", "Haircut")
+
+
 def test_a_voided_sale_frees_the_appointment_for_a_new_check(booked):
     opened = run("appointment.appointment.charge", {"id": str(booked.id)})
     sale = run(

@@ -401,7 +401,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:76090ba050ef -->
+<!-- from WORKBOOK.md sha256:65594b793080 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -429,7 +429,8 @@ duration, the professional's own if they have one; a new professional keeps the 
 its history and the `appointment.appointment.rescheduled` event.
 If it fails: the reason in the panel and in a notice; a dragged block goes back to its place and a stretched
 one to its size. An appointment in progress, completed, cancelled or no-show does not move (**Edit** is greyed
-out). An employee only moves their own; an automation allowed to move them, those of any professional, by the
+out). With its check open at the till its day, time, length and notes change, but not its services nor its
+professional: "This appointment has a check open in the till: charge it or void it there first." An employee only moves their own; an automation allowed to move them, those of any professional, by the
 customer's rules. If her allergies cannot be read, the panel says "The customer's allergies could not be loaded."
 and the appointment can still be edited.
 Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
@@ -709,7 +710,7 @@ blocked period does not exist in this business.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
-<!-- from WORKBOOK.md sha256:93504c7b0c7a -->
+<!-- from WORKBOOK.md sha256:661137f14358 -->
 Status: done
 Actor: manager, employee (their own appointments), with the right to sell in Sales
 Screen: Agenda
@@ -728,7 +729,8 @@ Steps:
 4. An appointment has **a single check**: while it is still open, the button is called **Go to the check**
    and goes back to it (it never opens another one, even if it is tapped at the same time on two devices);
    if the check is voided at the till, **Charge** opens a new one. With the check open, the appointment is
-   not cancelled, nor marked as no-show, nor deleted: first the check is charged or voided.
+   not cancelled, nor marked as no-show, nor deleted, nor given other services or another professional: first
+   the check is charged or voided. Its day, time, length and notes do change.
 5. When it is charged, the appointment is **charged** and, if it was not already, **Completed**; **Charge**
    is greyed out. If the sale is voided, the appointment stops being charged and **Charge** is active
    again. In its history, «Charged», the «Completed» the charge brings and «Sale voided» say who charged

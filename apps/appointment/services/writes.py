@@ -73,7 +73,8 @@ def _short(moment: dt.datetime) -> str:
 
 def _refuse_with_open_check(appointment: Appointment) -> None:
     """A check open in the till for it (not charged yet) holds it: cancelling, a no-show or deleting it
-    would leave that check charging an appointment that is gone (the market: void the check first)."""
+    would leave that check charging an appointment that is gone, and other services or another professional
+    would leave it charging what the appointment no longer says (the market: void the check first)."""
     if appointment.order_id and not appointment.sale_id:
         raise Conflict(str(CHECK_OPEN), code="appointment.check_open")
 

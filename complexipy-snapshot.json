@@ -1,15 +1,5 @@
 [
   {
-    "path": "apps/appointment/services/moving.py",
-    "file_name": "moving.py",
-    "functions": [
-      {
-        "name": "_move",
-        "complexity": 27
-      }
-    ]
-  },
-  {
     "path": "apps/appointment/services/series.py",
     "file_name": "series.py",
     "functions": [

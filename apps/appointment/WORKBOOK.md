@@ -400,7 +400,9 @@ Sale: la cita movida (servicios nuevos traen su nombre y precio del catálogo y 
 del profesional si la tiene; un profesional nuevo conserva el precio y la duración), su historial y el
 aviso `appointment.appointment.rescheduled`.
 Si falla: el motivo en el panel y en un aviso; un bloque arrastrado vuelve a su sitio y uno estirado, a su
-tamaño. Una cita en curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Un
+tamaño. Una cita en curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Con su
+cuenta abierta en el TPV se cambian el día, la hora, la duración y las notas, pero no los servicios ni el
+profesional: «Esta cita tiene una cuenta abierta en el TPV: cóbrala o anúlala allí primero.» Un
 empleado solo mueve las suyas; una automatización a la que se permite moverlas, las de cualquier profesional,
 con las reglas de la clienta. Si no se pueden leer las alergias, el panel dice «No se pudieron cargar las
 alergias de la clienta.» y se puede seguir editando la cita.
@@ -684,7 +686,8 @@ Pasos:
 4. Una cita tiene **una sola cuenta**: mientras sigue abierta, el botón se llama **Ir a la cuenta** y
    vuelve a ella (nunca abre otra, aunque se pulse a la vez en dos dispositivos); si se anula la cuenta
    en el TPV, **Cobrar** abre una nueva. Con la cuenta abierta, la cita no se cancela, ni se marca como
-   no presentada, ni se borra: primero se cobra o se anula la cuenta.
+   no presentada, ni se borra, ni cambia de servicios ni de profesional: primero se cobra o se anula la
+   cuenta. El día, la hora, la duración y las notas sí se cambian.
 5. Al cobrarla, la cita queda **cobrada** y, si no lo estaba, **Completada**; **Cobrar** sale en gris.
    Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a estar activo. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
@@ -1275,8 +1278,8 @@ cada flujo hecho con pantalla, su título, sus pasos y «Si falla», sin nombres
   `appointment.recurring.restored`, si encaja como una reserva de APPOINTMENT-F01 o una serie de APPOINTMENT-F12.
 - Mover una cita de una serie con «Esta y todas las siguientes» es APPOINTMENT-F14; reservar las citas de una serie,
   APPOINTMENT-F13; cobrar en el TPV, APPOINTMENT-F17 con SALE-F38 (la línea de servicio) y SALE-F27 (el bono).
-- Que una cuenta abierta en el TPV frene cancelar, marcar como no presentada y borrar la cita (APPOINTMENT-F17) es como
-  lo hace el mercado. Los avisos de una serie llevan sus datos («{n} citas reservadas», «el {fecha}», «¿Borrar las
+- Que una cuenta abierta en el TPV frene cancelar, marcar como no presentada, borrar la cita y cambiarle los servicios
+  o el profesional (APPOINTMENT-F17) es como lo hace el mercado. Los avisos de una serie llevan sus datos («{n} citas reservadas», «el {fecha}», «¿Borrar las
   citas periódicas de {nombre}?») y la cuenta del TPV se titula «{clienta} · {nº de cita}»: la ayuda los cuenta con
   un ejemplo o con palabras.
 
