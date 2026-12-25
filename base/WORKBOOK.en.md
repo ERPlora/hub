@@ -2141,9 +2141,9 @@ in the queue instead of "Device off" (PRINTING-F18, PRINTING-F01).
 If it fails: with no limit in the plan, or if entering leaves nobody out (entering again on the same device, or the
 others have no session), it enters without asking. If which device is left out cannot be read, the question says
 "Could not reach the business. Check the connection and try again." and still lets one enter or cancel. A person who
-meanwhile can no longer enter, because they were taken out of the business or their account was deactivated: "This
-account can no longer enter this business.". ERPlora's support's entry is no device of the business: it neither asks
-nor closes anything.
+meanwhile can no longer enter, because they were taken out of the business or their account was deactivated:
+"This account can no longer enter this business.". ERPlora's support's entry is no device of the business: it neither
+asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
