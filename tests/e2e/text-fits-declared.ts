@@ -5,23 +5,14 @@ import type { Language } from './text-fits-table';
 
 const CLASS = 'hub#3631';
 const largest = (screen: string, kind: string, text: string): DeclaredCut => ({ screen, size: '360-120', kind, text, issue: CLASS });
-/** A supplier's name beside its last column on a phone breaks at a syllable, with a hyphen, only where the browser has
- *  the dictionary of the page's language: the walk's Chrome has none, and breaks it at any letter. */
-const suppliers = (atPhone: string[], atLargest: string[]): DeclaredCut[] => [
-  ...atPhone.map((text) => ({ screen: '/expense/suppliers', size: '375', kind: 'split-word', text, issue: CLASS })),
-  ...atLargest.map((text) => largest('/expense/suppliers', 'split-word', text)),
-];
-const SUPPLIERS = suppliers(['Comercializadora', 'Distribuciones', 'Mediterráneo', 'Kaffeemaschinen'], ['Comercializadora', 'Kaffeemaschinen']);
 
 export const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
   es: [
     largest('/invoice/invoices/new', 'cut', '22/12/2026'),
     largest('/verifactu/config', 'ellipsis', 'Nombre y apellidos de quien firma'),
-    ...SUPPLIERS,
   ],
   en: [
     largest('/invoice/invoices/new', 'cut', '12/22/2026'),
     largest('/invoice/invoices/new', 'ellipsis', 'Payment method'),
-    ...SUPPLIERS,
   ],
 };

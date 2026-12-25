@@ -219,20 +219,21 @@ notice says so ("Saved in Drafts"). Opening it from "Drafts" picks it up where i
 "Scheduled" as in the thread: its text, when it leaves and its buttons.
 
 #### Drafts
-<!-- from WORKBOOK.md sha256:c8d79cca74d5 -->
+<!-- from WORKBOOK.md sha256:72b9932a7723 -->
 It opens with **Drafts** in the accounts column (on the phone, in the selector). A table with your drafts, the most
-recent at the top: **To**, **Subject** with the start of the text, **Account** and **Saved** (the time if it is today,
-"Yesterday", or the date, on the business's clock); the search looks at the addresses, the subject and the text.
+recent at the top: **To**, with the whole subject and the start of the text under it, as the inbox puts the subject under
+the contact, **Account** and **Saved** (the time if it is today, "Yesterday", or the date, on the business's clock); the
+search looks at the addresses, the subject and the text, and the download has the subject in a column of its own.
 Tapping the row (or **Open**) opens a reply in its conversation and a new email on its page, with what was written.
 With no drafts: "You have no drafts.". You only see yours; somebody else's half-written reply is seen in its
 conversation.
 
 #### Scheduled
-<!-- from WORKBOOK.md sha256:c7bbc5cd21c7 -->
+<!-- from WORKBOOK.md sha256:0bdecf999bcb -->
 It opens with **Scheduled** in the accounts column (on the phone, in the selector). A table with your scheduled emails,
-the one that leaves first at the top: **To**, **Subject** with the start of the text, **Account** and **Sends** (the day
-and the time on the business's clock, or "Not sent" if it could not leave); the search looks at the addresses, the
-subject and the text, and it downloads in Excel, PDF or CSV. Row actions: **Send now** (on one not sent, **Retry**),
+the one that leaves first at the top: **To**, with the whole subject and the start of the text under it, **Account**
+and **Sends** (the day and the time on the business's clock, or "Not sent" if it could not leave); the search looks at
+the addresses, the subject and the text, and it downloads in Excel, PDF or CSV. Row actions: **Send now** (on one not sent, **Retry**),
 **Change the time** and, in the three dots, **Cancel the send**. Tapping the row opens a reply in its conversation and a
 new email on its page. With nothing scheduled: "Nothing is scheduled.". You see yours and, of the accounts you see, the
 "Not sent" ones of whoever no longer has access to their account or is no longer on the team, with **Take the draft**
@@ -1005,14 +1006,14 @@ sees: "This draft is Luis's: take it to write in it.".
 Involved: EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F26 See my drafts in "Drafts"
-<!-- from WORKBOOK.md sha256:f2cc672333c4 -->
+<!-- from WORKBOOK.md sha256:70e26a8ad7a5 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. In the accounts column, tap **Drafts** (on the phone, in the accounts selector): the table shows your drafts, the
-   most recent at the top, with To, Subject and the start of the text, Account and Saved.
+   most recent at the top, with To and, under it, the whole subject and the start of the text, Account and Saved.
 2. Search by an address, the subject or the text (by an address, only whoever sees contact details).
 3. Tap one: a reply opens its conversation with the composer as you left it; a new email, its page.
 In: whoever looks, with the accounts they have access to.
@@ -1077,15 +1078,16 @@ scheduled and it says so. If at its time it cannot leave, EMAIL_INBOX-F30.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, EMAIL_INBOX-F29, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F29 See my scheduled emails, send them now, change their time or cancel them
-<!-- from WORKBOOK.md sha256:bebfa8cc0428 -->
+<!-- from WORKBOOK.md sha256:13f149a49769 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. In the accounts column, tap **Scheduled** (on the phone, in the accounts selector): the table shows your scheduled
-   emails, the one that leaves first at the top, with To, Subject and the start of the text, Account and Sends. Search
-   by an address (only whoever sees the contact details), the subject or the text, and download it if needed.
+   emails, the one that leaves first at the top, with To and, under it, the whole subject and the start of the text,
+   Account and Sends. Search by an address (only whoever sees the contact details), the subject or the text, and
+   download it if needed.
 2. **Send now** sends it at once, without waiting for its time; the notice "Sent" comes up.
 3. **Change the time** opens "Send later" with **Day** and **Time**: with **Schedule** it leaves at the new time and
    never at the old one.
