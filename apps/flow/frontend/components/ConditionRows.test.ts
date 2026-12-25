@@ -39,7 +39,16 @@ describe('ConditionRows', () => {
     const said = (testid: string) => (s.el(testid) as HTMLIonSelectElement & { errorText?: string }).errorText;
     expect([said('cond-path-0'), said('cond-path-1')]).toEqual([undefined, 'Choose the “Data” of this condition.']);
     expect(s.el('cond-path-1').classList.contains('ion-invalid')).toBe(true);
-    expect(s.find('cond-error').exists()).toBe(false);
+    expect(s.find('cond-reason').exists()).toBe(false);
+  });
+
+  it('with nothing to choose as its datum, what is missing is said under the rows, not in the greyed field', async () => {
+    const s = await setup({ '': { eq: 200 } });
+    await s.wrapper.setProps({ choices: [], error: 'Choose the “Data” of this condition.' } as never);
+    const field = s.el('cond-path-0') as HTMLIonSelectElement & { errorText?: string };
+    expect([field.disabled, field.errorText]).toEqual([true, undefined]);
+    expect(field.classList.contains('ion-invalid')).toBe(true);
+    expect(s.find('cond-reason').text()).toBe('Choose the “Data” of this condition.');
   });
 
   it('an empty row counts from the moment it is added', async () => {
@@ -51,7 +60,7 @@ describe('ConditionRows', () => {
   it('what is wrong with rows that have their datum is said under them', async () => {
     const s = await setup({});
     await s.wrapper.setProps({ error: 'Add at least one comparison.' } as never);
-    expect(s.find('cond-error').text()).toBe('Add at least one comparison.');
+    expect(s.find('cond-reason').text()).toBe('Add at least one comparison.');
   });
 
   it('paints one row per comparison, the data in words', async () => {

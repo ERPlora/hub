@@ -129,7 +129,10 @@ describe('FlowEditor: a refused save', () => {
       steps: [{ ...call('s1', 'https://one.example.com'), run_if: half } as FlowOut['steps'][number], { id: 's2', kind: 'condition', when: half }],
     };
     const m = await refused(flow, { 'trigger.event.filter': CHOOSE, 'steps.0.http.run_if': CHOOSE, 'steps.1.condition.when': CHOOSE });
-    const said = (testid: string) => (m.find(`${testid}-path-0`).element as HTMLElement & { errorText?: string }).errorText ?? '';
+    const said = (testid: string) => {
+      const under = m.find(`${testid}-reason`);
+      return under.exists() ? under.text() : ((m.find(`${testid}-path-0`).element as HTMLElement & { errorText?: string }).errorText ?? '');
+    };
     expect(said('flow-trigger-filter')).toBe(CHOOSE);
     expect(m.find('flow-trigger-error').exists()).toBe(false);
     await click(m.find('flow-trigger-filter-remove-0').element);

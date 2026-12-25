@@ -29,7 +29,8 @@ async function save(editor: Locator, answered: () => Promise<void>): Promise<voi
 /** Saving is refused: the row of `rows` is marked, says why and keeps the 200. */
 async function refusedAt(editor: Locator, rows: string): Promise<void> {
   await save(editor, () => expect(editor.locator(`[data-testid=${rows}-path-0]`)).toHaveClass(/ion-invalid/));
-  await expect(editor.locator(`[data-testid=${rows}-path-0] .error-text`)).toHaveText(CHOOSE);
+  const reason = editor.locator(`[data-testid=${rows}-path-0] .error-text, [data-testid=${rows}-reason]`);
+  await expect(reason.filter({ hasText: CHOOSE })).toBeVisible();
   await expect(editor.locator(`[data-testid=${rows}-value-0] input`)).toHaveValue('200');
 }
 

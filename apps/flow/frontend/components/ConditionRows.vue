@@ -31,10 +31,11 @@ const props = defineProps<{
   choices: readonly DataChoice[];
   steps: readonly Step[];
   catalog: CatalogOut | null;
-  /** Why the last save refused the condition: said at the rows without their datum, or under them all. */
+  /** Why the last save refused the condition: said at the rows without their datum, or under them all when every row has
+   *  one or there is none to choose (a disabled field fades its text). */
   error?: string;
   /** Prefix of the hooks: `<testid>-row-<n>`, `-path-<n>`, `-op-<n>`, `-value-<n>`, `-pill-<n>`, `-unpill-<n>`,
-   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`, `-error`, and those of `NoDataNote`. */
+   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`, `-reason`, and those of `NoDataNote`. */
   testid: string;
   /** The data an app puts a condition on (FLOW-F36): their rows keep their datum and never come off; the value changes. */
   lockedBy?: { app: string; paths: readonly string[] } | null;
@@ -176,7 +177,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         interface="popover"
         :interface-options="WRAPPED_LIST"
         :disabled="locked(row) || !paths.length"
-        :error-text="row.path ? undefined : error"
+        :error-text="row.path || !paths.length ? undefined : error"
         :class="{ 'ion-invalid ion-touched': !row.path && !!error }"
         @ion-change="setPath(index, String($event.detail.value))"
       >
@@ -306,9 +307,9 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
       </IonButton>
     </div>
     <span
-      v-if="error && rows.every((row) => row.path)"
-      class="flow-conditions__error"
-      :data-testid="`${testid}-error`"
+      v-if="error && (!paths.length || rows.every((row) => row.path))"
+      class="flow-conditions__reason"
+      :data-testid="`${testid}-reason`"
     >{{ error }}</span>
     <IonButton
       size="small"
@@ -391,7 +392,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
   font-size: 0.78rem;
   color: var(--ep-text-muted);
 }
-.flow-conditions__error {
+.flow-conditions__reason {
   font-size: 0.82rem;
   color: var(--ion-color-danger);
 }
