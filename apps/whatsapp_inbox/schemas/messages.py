@@ -27,7 +27,8 @@ class MessageOut(Schema):
         description="live, or history brought by connecting the number."
     )
     kind: str = Field(
-        description="Meta's type: text, image, audio, video, document, sticker, location, template…"
+        description="Meta's type: text, image, audio, video, document, sticker, location, template…; a button the "
+        "customer tapped is button, also on a message with buttons, and interactive is an option she chose from a list."
     )
     body: str = Field(description="The text.")
     media_url: str = Field(description="The attachment, at erplora.com.")
