@@ -7,6 +7,7 @@ import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { forgetExpenses } from './expense-helpers';
 import { newAutomationIn } from './flow-helpers';
+import { fetchWhenFree } from './hub-api';
 import { cleanInvoices, issuerNow, restoreIssuer } from './invoice-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
@@ -25,7 +26,8 @@ test.afterAll(() => {
   psql(`delete from flow_flow where name like '%${KEY}'`);
 });
 
-/** The next POST to `path` is saved by the Hub, but its answer waits for `release`; `saved` ends once the Hub answered. */
+/** The next POST to `path` is saved by the Hub (sent again while the Hub is busy), but its answer waits for `release`;
+ *  `saved` ends once the Hub answered. */
 async function holdTheAnswer(page: Page, path: string): Promise<{ saved: Promise<void>; release: () => void }> {
   let release = (): void => undefined;
   let answered = (): void => undefined;
@@ -35,7 +37,7 @@ async function holdTheAnswer(page: Page, path: string): Promise<{ saved: Promise
   await page.route(`**/api${path}`, async (route) => {
     if (held || route.request().method() !== 'POST') return route.continue();
     held = true;
-    const response = await route.fetch();
+    const response = await fetchWhenFree(route);
     answered();
     await gate;
     return route.fulfill({ response });
