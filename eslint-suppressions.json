@@ -105,11 +105,6 @@
       "count": 1
     }
   },
-  "apps/pricing/frontend/components/RuleFormModal.vue": {
-    "vue/max-lines-per-block": {
-      "count": 1
-    }
-  },
   "apps/pricing/frontend/lib/rules.ts": {
     "max-params": {
       "count": 1

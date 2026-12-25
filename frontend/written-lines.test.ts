@@ -22,7 +22,6 @@ const ON_PURPOSE: Readonly<Record<string, string>> = {
   // The Hub's own words, or a developer's: nobody of the business writes them.
   'apps/flow/frontend/components/RecipeShelf.vue: recipe.description': 'a recipe of the Hub',
   'apps/flow/frontend/components/RecipeShelf.vue: grant.reason': 'a recipe of the Hub',
-  'apps/inventory/frontend/pages/DashboardPage.vue: <KpiTile :note="kpi.note">': 'a figure of the Hub',
   'apps/redsys/frontend/components/PaymentDetailModal.vue: $t(`redsys.payments.refund.reasons.${refund.reason}`)': 'the key of a message',
   'apps/verifactu/frontend/components/RepresentationGrant.vue: grant.reason': 'ERPlora says it when it reviews the document',
   "apps/verifactu/frontend/components/RepresentationGrant.vue: step.reason ? `: ${step.reason}` : ''": 'ERPlora says it when it reviews the document',

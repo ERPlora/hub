@@ -22,8 +22,8 @@
 //   `hyphens: auto` draws the hyphen only where the browser has the dictionary of the text's language: elsewhere the
 //   word breaks at any letter, and is split. Not in the assistant's answer, whose table shares a phone's bubble out among
 //   its columns and breaks their words on purpose, never scrolling sideways.
-//   So is a figure and its unit that are a text of their own («120 min»): one datum, unlike the same words inside a
-//   sentence or in the assistant's answer, whose table shares its bubble out among its columns: those may wrap.
+//   So is a figure and its unit that are a text of their own («120 min», «≈ 1.177,61 €»): one datum, unlike the same
+//   words inside a sentence or in the assistant's answer, whose table shares its bubble out among its columns: those may wrap.
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
 // - A date or time field without room for the widest day or time of the page's language, whatever it holds.
@@ -367,7 +367,7 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     if (cs.wordBreak === 'break-all' || cs.lineBreak === 'anywhere') return;
     const content = node.textContent ?? '';
     const answer = !!block.closest('.assistant-md');
-    if (/^\d[\d.,:]*\s\S{1,4}$/.test(content.trim()) && !answer) {
+    if (/^(≈\s)?\d[\d.,:]*\s\S{1,4}$/.test(content.trim()) && !answer) {
       note({ kind: 'split-word', box: pathOf(block), text: words(content) });
       return;
     }
