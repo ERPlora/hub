@@ -2,13 +2,13 @@
 // quantity and a counted stock. «1.250,75» is saved as what it is; «1.250», which reads two ways, says so under its field
 // and nothing is saved until it is clear. In Spanish, at a computer's, a tablet's and a phone's size.
 // flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { cardOf, cleanUp, createCard, e2eName } from './customer-helpers';
 import { api } from './hub-api';
 import { cleanInventory, createProduct, fill, presentedDialog, productBySku, productsReady, searchProducts, stamp } from './inventory-helpers';
-import { saveSessionForTheSweep, signedInSpanish } from './login';
+import { whileSignedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { cleanPricing, newList, pick, ready, TAG } from './pricing-helpers';
 import { psql } from './psql';
@@ -22,21 +22,6 @@ test.afterAll(() => {
   cleanPricing();
   cleanInventory();
 });
-
-async function inSpanish(
-  browser: Browser,
-  size: { width: number; height: number },
-  address: string,
-  run: (page: Page, context: BrowserContext) => Promise<void>,
-): Promise<void> {
-  const { context, page } = await signedInSpanish(browser, size, address);
-  try {
-    await saveSessionForTheSweep(context);
-    await run(page, context);
-  } finally {
-    await context.close();
-  }
-}
 
 /** Saves with «1.250» in `field`, sees both readings under it and captures them as `name`. */
 async function asksWhichOne(page: Page, field: Locator, save: Locator, name: string): Promise<void> {
@@ -53,7 +38,7 @@ for (const size of FLEET_SIZES) {
   const label = `${size.width}x${size.height}`;
 
   test(`CUSTOMER-F04: a customer's own number keeps its thousands, and asks which one «1.250» is, at ${label}`, async ({ browser }) => {
-    await inSpanish(browser, size, '/customer/customers', async (page, context) => {
+    await whileSignedInSpanish(browser, size, '/customer/customers', async (page, context) => {
       const created = await api<{ id: string }>(context, A, 'POST', '/customer/fields', { name: e2eName('Superficie'), field_type: 'number' });
       expect(created.status).toBe(201);
       const card = await createCard(context, { name: e2eName('Estudio') });
@@ -76,7 +61,7 @@ for (const size of FLEET_SIZES) {
   });
 
   test(`PRICING-F07: a price from «1.250» units asks which one it is before it is saved, at ${label}`, async ({ browser }) => {
-    await inSpanish(browser, size, '/pricing/lists', async (page, context) => {
+    await whileSignedInSpanish(browser, size, '/pricing/lists', async (page, context) => {
       const s = stamp();
       const list = await newList(page, s, 'MILES');
       const name = `${TAG} Tornillo ${s}`;
@@ -100,7 +85,7 @@ for (const size of FLEET_SIZES) {
   });
 
   test(`INVENTORY-F26: a count of «1.250» kilos asks which one it is before it is saved, at ${label}`, async ({ browser }) => {
-    await inSpanish(browser, size, '/inventory/products', async (page, context) => {
+    await whileSignedInSpanish(browser, size, '/inventory/products', async (page, context) => {
       const sku = `E2E-HARINA-${stamp()}`;
       const flour = await createProduct(context, { name: 'E2E Harina', sku, price: 90, unit: 'kg', initial_stock: '5' });
       await productsReady(page);
