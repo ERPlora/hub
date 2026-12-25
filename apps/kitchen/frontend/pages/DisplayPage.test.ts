@@ -28,7 +28,8 @@ function memoryStorage(): Storage {
 }
 
 const play = vi.fn();
-vi.mock('../lib/chime', () => ({
+vi.mock('@erplora/ui/shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
   Chime: class {
     play = play;
   },

@@ -11,8 +11,8 @@ import { click, EMPLOYEE, errorFrame, flush, ionChecked, ionValue, type MountOpt
 import SettingsPage from './SettingsPage.vue';
 
 const play = vi.fn();
-vi.mock('../lib/chime', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../lib/chime')>()),
+vi.mock('@erplora/ui/shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
   Chime: class {
     play = play;
   },
