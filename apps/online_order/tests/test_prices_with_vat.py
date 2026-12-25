@@ -8,7 +8,7 @@ from apps.combo.tests.conftest import GENERIC, make_product
 from apps.online_order.models import Order
 from apps.sale.models.orders import Order as Check
 
-from .conftest import HUB_DB, ctx_for, dish, employee, run, visitor, week
+from .conftest import HUB_DB, ctx_for, deliver, dish, employee, run, visitor, week
 from .test_pickup_accept import accept, order_ahead
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
@@ -70,3 +70,29 @@ def test_with_prices_that_carry_vat_the_order_comes_to_its_dishes(open_for_picku
     assert sent.total == 2 * 1250 + 2450
     accept(sent.id)
     assert till_total(Check.objects.get()) == sent.total
+
+
+def test_a_dish_s_options_and_a_set_menu_with_its_supplements_show_their_vat(without_vat, pickup_on, aioli, menu_of_the_day, dishes):
+    options = run("online_order.public.options", {"product_id": str(dishes["croquettes"].id)}, visitor())
+    menu = run("online_order.public.menu", {}, visitor()).combos[0]
+    supplements = {choice.name: choice.price_delta for course in menu.courses for choice in course.choices}
+    # Aioli 0,50 € and the menu 13,50 € (hake +2,00 €), all of food at 10 %.
+    assert (options.groups[0].options[0].price_delta, menu.price, supplements["Hake"]) == (55, 1485, 220)
+
+
+def test_a_delivery_shows_its_charge_with_vat_and_comes_to_what_the_till_charges(without_vat, noon, delivery_on, paper, centre):
+    week()
+    zone = run("online_order.public.menu", {}, visitor()).delivery_zones[0]
+    # The charge of 2,50 € is delivering food, at 10 %; the minimum is what the dishes must come to as shown.
+    assert (zone.delivery_fee, zone.min_order) == (275, 1000)
+    sent = deliver(dish(paper["pen"]))
+    assert sent.total == 1513 + 275
+    accept(sent.id)
+    assert till_total(Check.objects.get()) == sent.total
+
+
+def test_the_minimum_of_a_delivery_is_reached_by_the_dishes_as_the_customer_sees_them(without_vat, noon, delivery_on, centre):
+    week()
+    # 9,00 € + 21 % = 10,89 €: over the 10,00 € the zone asks, as the page says.
+    notebook = make_product("Notebook", price=900, sku="NOTE", tax=GENERIC)
+    assert deliver(dish(notebook)).total == 1089 + 275

@@ -128,6 +128,10 @@ class PublicMenuOut(Schema):
     )
     groups: list[MenuGroupOut] = Field(description="The dishes on sale shown on the menu, by category in their order.")
     combos: list[MenuComboOut] = Field(description="The menus on sale; none while Menus and combos is off.")
+    quoted_total: bool = Field(
+        description="Whether the order's total is asked of online_order.public.quote: the business's prices do not "
+        "carry the VAT, so each price shown comes with it and the till adds it once on each rate's lines."
+    )
 
 
 class OptionOut(AllergensOut):
