@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
+import type { AssistantStep, Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';
@@ -293,5 +293,79 @@ describe('AssistantStepPanel fixed data', () => {
     await m.wrapper.setProps({ catalog: BOOKING });
     expect(m.wrapper.find('[data-testid="flow-assistant-pins-loading-s1"]').exists()).toBe(false);
     expect(m.find('flow-assistant-pin-s1-reservation.reservation.cancel-on_behalf_of').exists()).toBe(true);
+  });
+});
+
+// «Fix a datum» offers each datum of each tool once, by its own name: a record a tool takes by its id or by its words
+// (the customer by `customer_id` or `customer`) is one datum, named by its words, as «Add information» (FLOW-F11).
+describe('AssistantStepPanel «Fix a datum» (hub#4355)', () => {
+  const SLOTS = 'appointment.availability.slots';
+  const CANCEL = 'appointment.appointment.cancel';
+  const datum = (name: string, { required = false, type = 'string', by_id = null as string | null } = {}) => ({ name, type, required, description: '', choices: [], by_id });
+  const APPOINTMENTS: CatalogOut = {
+    off_apps: [],
+    events: [],
+    actions: [
+      {
+        ...action(SLOTS, 'query', true),
+        app: 'appointment',
+        app_name: 'Citas',
+        fields: [datum('service_ids', { type: 'array' }), datum('services', { type: 'array', by_id: 'service_ids' }), datum('date', { required: true, type: 'date' }), datum('staff_id', { type: 'uuid' }), datum('staff', { by_id: 'staff_id' })],
+      },
+      {
+        ...action(CANCEL, 'command', true, true),
+        app: 'appointment',
+        app_name: 'Citas',
+        fields: [datum('on_behalf_of_customer', { type: 'boolean' }), datum('customer_id', { type: 'uuid' }), datum('customer', { by_id: 'customer_id' }), datum('id', { type: 'uuid' }), datum('number', { by_id: 'id' }), datum('reason')],
+      },
+    ],
+  };
+  const BOTH: Step = { ...STEP, tools: [SLOTS, CANCEL] };
+
+  async function mount(step: Step, fixedByApp: FixedByAppOut | null = null) {
+    const m = await mountFlow(AssistantStepPanel, { locale: 'es', props: { step, index: 0, steps: [step], catalog: APPOINTMENTS, errors: {}, pick: async () => null, fixedByApp } });
+    const emitted = () => (m.wrapper.emitted('update:step') ?? []).map(([value]) => value as AssistantStep);
+    const offered = () =>
+      (m.wrapper.findAllComponents({ name: 'Combo' }).find((candidate) => candidate.props('testid') === 'flow-assistant-addpin-s1')!.props('options') as { id: string; label: string; hint: string }[]).map(
+        ({ id, label, hint }) => [id, label, hint],
+      );
+    const box = (field: string, tool = CANCEL) => m.wrapper.findAllComponents(ValueBox).find((candidate) => candidate.props('testid') === `flow-assistant-pin-s1-${tool}-${field}`)!;
+    return { ...m, emitted, offered, box };
+  }
+
+  it('offers each datum once and by its own name: the services, the professional and the customer by their words, never by their id beside them', async () => {
+    const s = await mount(BOTH);
+    expect(s.offered()).toEqual([
+      [`${SLOTS}|services`, 'Servicios', 'Buscar horas libres'],
+      [`${SLOTS}|date`, 'Fecha', 'Buscar horas libres'],
+      [`${SLOTS}|staff`, 'Profesional', 'Buscar horas libres'],
+      [`${CANCEL}|on_behalf_of_customer`, 'En nombre del cliente', 'Anular una cita'],
+      [`${CANCEL}|customer`, 'Cliente', 'Anular una cita'],
+      [`${CANCEL}|number`, 'Número', 'Anular una cita'],
+      [`${CANCEL}|reason`, 'Motivo', 'Anular una cita'],
+    ]);
+  });
+
+  it('keeps a customer fixed to a card under its id, read by the customer, and one fixed by a name under the words', async () => {
+    const s = await mount({ ...BOTH, pinned: { [CANCEL]: { customer: '' } } });
+    s.box('customer').vm.$emit('update:modelValue', 'input.customer_id');
+    expect(s.emitted().at(-1)!.pinned).toEqual({ [CANCEL]: { customer_id: 'input.customer_id' } });
+
+    const card = await mount({ ...BOTH, pinned: { [CANCEL]: { customer_id: 'input.customer_id' } } });
+    expect(card.box('customer_id').props('label')).toBe('Anular una cita › Cliente');
+    expect(card.offered().map(([id]) => id)).not.toContain(`${CANCEL}|customer`);
+    card.box('customer_id').vm.$emit('update:modelValue', 'Ana');
+    expect(card.emitted().at(-1)!.pinned).toEqual({ [CANCEL]: { customer: 'Ana' } });
+    // The appointment fixed by its id reads as its words say it, never «Id».
+    const byItsId = await mount({ ...BOTH, pinned: { [CANCEL]: { id: 'input.appointment_id' } } });
+    expect(byItsId.box('id').props('label')).toBe('Anular una cita › Número');
+  });
+
+  it('a customer its app fixes by the card stays under the card, whatever is written in it (FLOW-F36)', async () => {
+    const fixedByApp: FixedByAppOut = { app: 'whatsapp_inbox', app_name: 'Bandeja de WhatsApp', event: '', filter: [], pinned: { s1: { [CANCEL]: ['customer_id'] } } };
+    const s = await mount({ ...BOTH, pinned: { [CANCEL]: { customer_id: 'input.customer_id' } } }, fixedByApp);
+    expect(s.box('customer_id').props('label')).toBe('Anular una cita › Cliente');
+    s.box('customer_id').vm.$emit('update:modelValue', 'Ana');
+    expect(s.emitted().at(-1)!.pinned).toEqual({ [CANCEL]: { customer_id: 'Ana' } });
   });
 });

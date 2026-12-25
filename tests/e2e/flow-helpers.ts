@@ -16,6 +16,7 @@ import { psql } from './psql';
 import { type Credentials, OWNER } from './saas-sign-in';
 import { A } from './stack';
 import { type CatalogShape, catalogNames, internalCodesIn, internalCodesInValues } from '../../apps/flow/frontend/__tests__/internal-codes';
+import { saidTwice } from '../../apps/flow/frontend/__tests__/said-twice';
 import { settledCapture } from './screen';
 import { toastSaying } from './toast-helpers';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
@@ -350,7 +351,8 @@ export async function questionSays(stage: { context: BrowserContext; page: Page;
 /** Fails if what the owner sees on Automations — the page shown and a dialog or a list open over it, their text and
  *  what their fields hold — shows an internal code instead of its words: the name of an operation or an event of this
  *  business's catalog, the path of a datum, the id of a step, a name in snake case or the values of a closed list (or a
- *  yes or a no) as they are kept (`internalCodesIn`, `internalCodesInValues`). */
+ *  yes or a no) as they are kept (`internalCodesIn`, `internalCodesInValues`); or if a list open over it offers two
+ *  entries that read the same (`saidTwice`). */
 export async function expectInWords(page: Page, context: BrowserContext): Promise<void> {
   const catalog = await api<CatalogShape>(context, A, 'GET', '/flow/catalog');
   expect(catalog.status, JSON.stringify(catalog.data)).toBe(200);
@@ -361,6 +363,10 @@ export async function expectInWords(page: Page, context: BrowserContext): Promis
     box.locator('input:visible, textarea:visible').evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value));
   const values = [...(await held(shown(page))), ...(await held(overlays))];
   expect([...internalCodesIn(texts.join('\n'), names), ...internalCodesInValues(values, names)]).toEqual([]);
+  const lists = await page
+    .locator('ion-popover:not(.overlay-hidden)')
+    .evaluateAll((popovers) => popovers.map((popover) => [...popover.querySelectorAll<HTMLElement>('[role=option], ion-radio')].map((entry) => entry.innerText)));
+  expect(lists.flatMap(saidTwice), 'an open list offers two entries alike').toEqual([]);
 }
 
 /** The automation `id` open with the last event that starts it read: a business that is busy refuses that read, and the

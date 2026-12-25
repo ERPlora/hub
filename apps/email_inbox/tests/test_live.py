@@ -93,7 +93,9 @@ def test_the_registry_is_valid():
 
 def test_what_the_bell_and_the_device_are_told_follows_its_events():
     followed = live_registry.subscribable
-    awaiting = [E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.MESSAGE_MOVED, E.STATUS_CHANGED, E.MOVED, E.ERASED, *REACH]
+    awaiting = [
+        E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.MESSAGE_FAILED, E.MESSAGE_MOVED, E.STATUS_CHANGED, E.MOVED, E.ERASED, *REACH
+    ]
     assert followed["email_inbox.conversation.count_awaiting_reply"] == awaiting
     assert followed["email_inbox.conversation.count_assigned"] == [*awaiting, E.ASSIGNED]
     assert followed["email_inbox.conversation.notices"] == [*awaiting, *CARD]
