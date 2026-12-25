@@ -18,7 +18,7 @@ from live.operations import get as operation
 from apps.flow.tests.test_api import get
 from apps.inventory.models import Product
 from apps.inventory.schemas.imports import ProductImportIn
-from apps.inventory.schemas.products import ProductFiltersIn, ProductIn, ProductPatchIn
+from apps.inventory.schemas.products import ProductFiltersIn, ProductCreateIn, ProductPatchIn
 from apps.inventory.schemas.stock import ReceiveIn
 from apps.tax.models import TaxCategory
 from base.sensitive import VIEW_COSTS
@@ -33,7 +33,7 @@ TAX = "test.general"
 @pytest.fixture
 def coffee(db):
     TaxCategory.objects.get_or_create(key=TAX, defaults={"name": "General"})
-    data = ProductIn(name="Coffee", sku="COF", price=180, cost=150, tax_category_key=TAX, initial_stock="3")
+    data = ProductCreateIn(name="Coffee", sku="COF", price=180, cost=150, tax_category_key=TAX, initial_stock="3")
     created = operation("inventory.product.create")(ctx_for(), data)
     operation("inventory.stock.receive")(ctx_for(), ReceiveIn(items=[{"product": "COF", "qty": "2", "unit_cost": 160}]))
     return created
@@ -92,19 +92,19 @@ ADD = ("inventory.add_product", "inventory.view_product")
 
 
 def test_a_new_product_with_a_cost_is_refused_to_who_does_not_see_the_costs_and_nothing_is_saved(coffee):
-    data = ProductIn(name="Tea", sku="TEA", price=150, cost=90, tax_category_key=TAX)
+    data = ProductCreateIn(name="Tea", sku="TEA", price=150, cost=90, tax_category_key=TAX)
     with pytest.raises(PermissionDenied):
         run("inventory.product.create", data, ctx_with(*ADD))
     assert not Product.objects.filter(sku="TEA").exists()
 
 
 def test_without_a_cost_they_add_it_and_it_costs_nothing(coffee):
-    run("inventory.product.create", ProductIn(name="Tea", sku="TEA", price=150, tax_category_key=TAX), ctx_with(*ADD))
+    run("inventory.product.create", ProductCreateIn(name="Tea", sku="TEA", price=150, tax_category_key=TAX), ctx_with(*ADD))
     assert Product.objects.get(sku="TEA").cost == 0
 
 
 def test_with_the_costs_the_new_product_keeps_its_cost(coffee):
-    data = ProductIn(name="Tea", sku="TEA", price=150, cost=90, tax_category_key=TAX)
+    data = ProductCreateIn(name="Tea", sku="TEA", price=150, cost=90, tax_category_key=TAX)
     run("inventory.product.create", data, ctx_with(*ADD, VIEW_COSTS))
     assert Product.objects.get(sku="TEA").cost == 90
 

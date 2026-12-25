@@ -1,0 +1,121 @@
+// flow: BASE-F132, CUSTOMER-F01, TASK-F01, BASE-F64 — the Hub on an iPhone, in Safari or installed on its home screen:
+// the on-screen keyboard covers the bottom of the screen instead of shrinking the page. Every box of a form, in a
+// window (a new customer, with «Más datos» open, a new task) and in a page (My profile), stays in view over the
+// keyboard while the person types in it, the last ones too, and what is typed reaches it. The keyboard is the stand-in
+// of ios-keyboard.ts, 385 px tall over a 375x762 screen, as measured on an iPhone 13 mini.
+import { expect, type Locator, type Page, test } from '@playwright/test';
+
+import { capture } from './captures';
+import { IPHONE, keyboardDown, keyboardUp, placeOf, withIphoneKeyboard } from './ios-keyboard';
+import { appsOnForTheFile } from './local-owner-apps';
+import { shown } from './page-on-view';
+import { signInOwner } from './reports-local-auth';
+import { A } from './stack';
+import { settled } from './still';
+
+const KEY = 'BASE-IPHONE-KEYBOARD-FIELD-IN-VIEW';
+const SCREEN = { width: 375, height: 762 };
+const KEYBOARD = 385;
+const BOXES =
+  'input:not(.cloned-input):not([readonly]):not([disabled]):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea:not([readonly])';
+
+// Safari's user agent and a finger: Ionic tells an iPhone by them, and the keyboard is ios-keyboard.ts's stand-in. The
+// spec runs in the stack's browser, like every other (it was also run in Playwright's WebKit).
+test.use({ viewport: SCREEN, hasTouch: true, isMobile: true, userAgent: IPHONE, locale: 'es-ES' });
+test.describe.configure({ timeout: 180_000 });
+appsOnForTheFile(['customer', 'task']);
+
+interface Form {
+  name: string;
+  path: string;
+  open: (page: Page) => Promise<Locator>;
+}
+
+const FORMS: Form[] = [
+  {
+    name: 'Customers › New customer, with «Más datos» open',
+    path: '/customer/customers',
+    open: async (page) => {
+      await shown(page).getByTestId('customer-list-add').tap();
+      const form = page.getByTestId('customer-create');
+      await form.getByTestId('customer-form-more').locator('summary').tap();
+      return form;
+    },
+  },
+  {
+    name: 'Tasks › New task',
+    path: '/task/tasks',
+    open: async (page) => {
+      await shown(page).getByTestId('task-tasks-add').tap();
+      return page.getByTestId('task-form');
+    },
+  },
+  {
+    name: 'My profile',
+    path: '/profile',
+    open: async (page) => {
+      await expect(shown(page).getByTestId('profile-photo')).toBeVisible();
+      return shown(page);
+    },
+  },
+];
+
+/** A search box leaves its list open when the cursor goes: a tap anywhere else closes it, as the person does before
+ *  the next box. */
+async function closeOpenList(page: Page): Promise<void> {
+  const lists = page.locator('ion-popover:not(.overlay-hidden)');
+  if ((await lists.count()) === 0) return;
+  await page.touchscreen.tap(SCREEN.width / 2, 10);
+  await expect(lists).toHaveCount(0);
+  await settled(page);
+}
+
+/** A box that takes a short word whole (not a day of two figures). */
+const takesWords = (el: HTMLElement): boolean =>
+  el instanceof HTMLTextAreaElement ||
+  (el instanceof HTMLInputElement && ['text', 'email', 'search'].includes(el.type) && !(el.maxLength > 0 && el.maxLength < 3));
+
+/** The boxes a finger can type in, in the order the person meets them. */
+async function boxesOf(where: Locator): Promise<Locator[]> {
+  const all = where.locator(BOXES);
+  const boxes: Locator[] = [];
+  for (let n = 0; n < (await all.count()); n++) if (await all.nth(n).isVisible()) boxes.push(all.nth(n));
+  return boxes;
+}
+
+for (const form of FORMS) {
+  test(`${form.name}: every box stays in view over the iPhone's keyboard while the person types in it`, async ({ browser }) => {
+    const context = await browser.newContext();
+    await withIphoneKeyboard(context);
+    await signInOwner(context, 'es');
+    const page = await context.newPage();
+    await page.goto(`${A}${form.path}`);
+    await settled(page);
+    const where = await form.open(page);
+    await settled(page);
+    const boxes = await boxesOf(where);
+    expect(boxes.length, 'boxes to type in').toBeGreaterThan(2);
+
+    for (const [n, box] of boxes.entries()) {
+      const name = `box ${n + 1} of ${boxes.length} («${(await box.getAttribute('aria-label')) ?? (await box.getAttribute('name')) ?? ''}»)`;
+      await box.tap();
+      await keyboardUp(page, KEYBOARD);
+      await settled(page);
+      await expect(box, `${name} has the cursor`).toBeFocused();
+      const place = await placeOf(box);
+      expect(place.top, `${name} is not above the screen`).toBeGreaterThanOrEqual(0);
+      expect(place.bottom, `${name} ends over the keyboard, at ${SCREEN.height - KEYBOARD} px`).toBeLessThanOrEqual(place.inView);
+      expect(place.reached, `${name} is not under anything (a finger there lands on ${place.hit})`).toBe(true);
+      if (await box.evaluate(takesWords)) {
+        await box.pressSequentially('Abc');
+        await expect(box, `what is typed reaches ${name}`).toHaveValue(/Abc$/);
+      }
+      if (n === boxes.length - 1) await capture(page, `${KEY}-${form.path.replaceAll('/', '-').slice(1)}-last-box`);
+      await keyboardDown(page);
+      await box.blur();
+      await settled(page);
+      await closeOpenList(page);
+    }
+    await context.close();
+  });
+}

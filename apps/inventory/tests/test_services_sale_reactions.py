@@ -12,7 +12,7 @@ from live.operations import get
 from apps.inventory import events
 from apps.inventory.models import Product, SaleStock, StockMovement
 from apps.inventory.schemas.fields import ProductRefIn
-from apps.inventory.schemas.products import ProductIn
+from apps.inventory.schemas.products import ProductCreateIn
 from apps.inventory.schemas.sale_reactions import SaleStockOut
 from apps.inventory.tests.test_services import (
     clear_outbox,
@@ -408,7 +408,7 @@ def test_the_real_refund_of_sales_reaches_the_stock():
     """With the payload Sales really records (its app is imported here only, in the tests)."""
     from apps.sale.tests.conftest import ctx_for as sale_ctx_for, run as sale_run
 
-    run("inventory.product.create", ProductIn(name="Coffee", sku="COF", price=1210, tax_category_key="product.generic", initial_stock="10"))
+    run("inventory.product.create", ProductCreateIn(name="Coffee", sku="COF", price=1210, tax_category_key="product.generic", initial_stock="10"))
     sale = sale_run("sale.sale.complete", {"idempotency_key": "inv-svc-refund-01", "lines": [{"product": "COF", "quantity": "2"}], "payments": [{"method": "card"}]}, sale_ctx_for(scope=A))
     events.react(A, "sale.sale.completed", OutboxEvent.objects.filter(name="sale.sale.completed").latest("created_at").payload)
     sale_run(

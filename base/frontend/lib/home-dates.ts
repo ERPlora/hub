@@ -36,10 +36,11 @@ export function formatDay(day: Date, style: DayStyle, locale: string): string {
   return found.format(day);
 }
 
-/** When a moment is read: «now» and the IANA time zone (the device's when omitted; tests pin both). */
+/** When a moment is read: «now» (tests pin it) and the IANA time zone: the business's (`useBusinessZone`), or undefined
+ *  for the device's, until the business answers or where the screen says the device's on purpose. */
 export interface MomentOptions {
   now?: Date;
-  timeZone?: string;
+  timeZone: string | undefined;
 }
 
 /** An instant as ISO 8601 sends it: a day, `T`, hours and minutes, optional seconds and fraction, optional offset. */
@@ -86,7 +87,7 @@ function relativeDay(offset: 0 | -1, locale: string): string {
  *  was today («4:23»), «Ayer 18:10» if yesterday, else the short date and the time («20 oct, 18:10»; the year only
  *  when it is another); `detail` says it whole («23 oct 2026, 4:23»). A civil day `YYYY-MM-DD` says «Hoy», «Ayer» or
  *  its date, in no zone. Not a date: `undefined`. */
-export function formatMoment(value: string, locale: string, options: MomentOptions = {}): { text: string; detail: string } | undefined {
+export function formatMoment(value: string, locale: string, options: MomentOptions): { text: string; detail: string } | undefined {
   const timeZone = options.timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
   const now = options.now ?? new Date();
   const civil = isoDay(value);

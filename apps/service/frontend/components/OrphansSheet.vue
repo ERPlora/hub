@@ -5,6 +5,7 @@
 import { DataTable, type DataTableColumn, EmptyState, StatusPill, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed } from 'vue';
 
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, useBusinessMoney } from '../lib/format';
 import type { OrphanOut } from '../operations/grants';
@@ -15,6 +16,7 @@ const open = defineModel<boolean>('open', { default: false });
 const t = useT();
 const locale = useLocale();
 const money = useBusinessMoney();
+const zone = useBusinessZone();
 
 const table = useServerTable({ sort: '-customer_deleted_at' });
 const { data: result, status, error, refresh } = useLiveList('service.grant.list_orphans', () => ({}), () => table.windows.value);
@@ -28,7 +30,7 @@ const columns = computed<DataTableColumn<OrphanOut>[]>(() => [
   { key: 'package_name', label: t('service.orphans.columns.voucher') },
   { key: 'remaining', label: t('service.orphans.columns.left'), priority: 1, cell: 'left' },
   { key: 'amount', label: t('service.orphans.columns.amount'), priority: 2, align: 'right', format: (_, row) => formatMoney(row.amount, locale.value, money.value) },
-  { key: 'customer_deleted_at', label: t('service.orphans.columns.deleted'), priority: 3, format: (_, row) => formatDate(row.customer_deleted_at, locale.value) },
+  { key: 'customer_deleted_at', label: t('service.orphans.columns.deleted'), priority: 3, format: (_, row) => formatDate(row.customer_deleted_at, locale.value, zone.value) },
   // A reference is one long word: shown whole or under the row, never cut.
   { key: 'customer_id', label: t('service.orphans.columns.reference'), priority: 4, minWidth: '19rem' },
 ]);

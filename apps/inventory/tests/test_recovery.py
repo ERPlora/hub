@@ -32,7 +32,7 @@ from apps.inventory.models import (
 )
 from apps.inventory.schemas.categories import CategoryRecoverIn
 from apps.inventory.schemas.product_categories import ProductCategoryIn
-from apps.inventory.schemas.products import ProductIn
+from apps.inventory.schemas.products import ProductCreateIn
 from apps.tax.models import TaxCategory
 from base.recovery import actor_of
 from base.tenancy.context import current_alias, use_hub
@@ -236,7 +236,7 @@ def test_a_lacking_product_without_a_tax_category_names_none_and_its_create_says
 
     assert "tax_category_key" not in lacking
     with pytest.raises(ValueError, match="tax_category_key"):
-        ProductIn.model_validate({key: value for key, value in lacking.items() if key != "id"})
+        ProductCreateIn.model_validate({key: value for key, value in lacking.items() if key != "id"})
 
 
 def made_by_a_recovery(name: str, sku: str, **fields) -> Product:

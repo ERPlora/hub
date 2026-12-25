@@ -4,7 +4,7 @@ from live.errors import Conflict
 
 from apps.inventory.models import Product
 from apps.inventory.schemas.fields import ProductRefIn
-from apps.inventory.schemas.products import ProductIn
+from apps.inventory.schemas.products import ProductCreateIn
 from apps.inventory.services import skus
 from apps.inventory.tests.test_services import TAX, create, general, refused, run
 
@@ -19,7 +19,7 @@ pytestmark = HUB_DB
 def without_sku(name, sku=None, **fields):
     """``inventory.product.create`` as the form sends it with the SKU left empty (or as ``sku`` says)."""
     data = {"name": name, "price": 450, "tax_category_key": TAX, **fields}
-    return run("inventory.product.create", ProductIn(**data) if sku is None else ProductIn(sku=sku, **data))
+    return run("inventory.product.create", ProductCreateIn(**data) if sku is None else ProductCreateIn(sku=sku, **data))
 
 
 def test_a_product_created_without_sku_gets_the_next_number_from_10000():

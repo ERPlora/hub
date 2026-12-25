@@ -165,3 +165,51 @@ def test_a_backup_of_business_b_carries_its_menus_and_none_of_business_a_s(ctx, 
         data = data_of(theirs, ["combo"])
 
     assert [menu["name"] for menu in data["combo.combo"]] == ["Brunch"]
+
+
+def two_hampers(ctx):
+    """Two Christmas hampers named alike, one cheap and one dear."""
+    for price in (2990, 5990):
+        call(ctx, "combo.combo.create", name="Christmas hamper", price=price, tax_category_key=FOOD)
+
+
+def the_hampers(ctx) -> list[tuple]:
+    return sorted((row.name, row.price) for row in call(ctx, "combo.combo.list", limit=100).rows)
+
+
+def hampers_parts(report: dict) -> tuple:
+    [menus] = app_report(report, "combo")["datasets"]
+    return menus["created"], menus["already"], menus["failed"]
+
+
+def test_two_menus_named_alike_both_come_back_and_the_report_says_so(ctx):
+    two_hampers(ctx)
+    file = exported(ctx, APPS)
+    retire_all(ctx)
+
+    report = loaded_back(ctx, file)
+
+    assert the_hampers(ctx) == [("Christmas hamper", 2990), ("Christmas hamper", 5990)]
+    assert hampers_parts(report) == (2, 0, 0)
+    assert report["status"] == "complete"
+
+
+@pytest.mark.parametrize("gone", [2990, 5990])
+def test_of_two_menus_named_alike_the_one_missing_comes_back_whichever_it_is(ctx, gone):
+    two_hampers(ctx)
+    file = exported(ctx, APPS)
+    call(ctx, "combo.combo.delete", id=next(row.id for row in call(ctx, "combo.combo.list", limit=100).rows if row.price == gone))
+
+    report = loaded_back(ctx, file)
+
+    assert the_hampers(ctx) == [("Christmas hamper", 2990), ("Christmas hamper", 5990)]
+    assert hampers_parts(report) == (1, 1, 0)
+
+
+def test_loading_two_menus_named_alike_again_duplicates_neither(ctx):
+    two_hampers(ctx)
+
+    report = loaded_back(ctx, exported(ctx, APPS))
+
+    assert the_hampers(ctx) == [("Christmas hamper", 2990), ("Christmas hamper", 5990)]
+    assert hampers_parts(report) == (0, 2, 0)

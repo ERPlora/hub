@@ -9,7 +9,7 @@ import type { Component } from 'vue';
 
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 import type { MovementOut } from '../operations/movements';
-import { errorFrame, flush, mountService, page, settle } from '../__tests__/mount-service';
+import { business, errorFrame, flush, type MountOptions, mountService, page, settle } from '../__tests__/mount-service';
 import { PACKAGE } from '../__tests__/package';
 import MovementsSheet from './MovementsSheet.vue';
 
@@ -45,8 +45,8 @@ const ROWS = [
 /** The box the sheet gives its table on a tablet or a desk: Ionic's 600 px sheet, its padding and the table's border. */
 const SHEET_BOX_PX = 566;
 
-async function setup(locale: 'en' | 'es' = 'en') {
-  const m = await mountService(MovementsSheet, { props: { open: true, pkg: PACKAGE }, locale });
+async function setup(locale: 'en' | 'es' = 'en', more: MountOptions = {}) {
+  const m = await mountService(MovementsSheet, { props: { open: true, pkg: PACKAGE }, locale, ...more });
   await settle();
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
@@ -86,6 +86,15 @@ describe('MovementsSheet', () => {
     expect(s.cells('m2').slice(2, 5)).toEqual(['+2 sessions · +30 days', 'Lucía Pérez', 'Given by boss — closed']);
     expect(s.cells('m1').slice(2)).toEqual(['Cut', 'Lucía Pérez', '', 'Ana López', '20261123-0003']);
     expect(s.cells('m0').slice(2, 4)).toEqual(['No service on the line', 'cust-2']);
+  });
+
+  it.each([
+    ['Europe/Madrid', '25 dic 2026'],
+    ['America/Los_Angeles', '24 dic 2026'],
+  ])('dates a movement on the clock of a business in %s, whatever the device’s', async (timezone, said) => {
+    const s = await setup('es', { business: business({ timezone }) });
+    await s.show(page([movement('m1', { at: '2026-12-25T05:25:00Z' })]));
+    expect(s.cells('m1')[0]).toBe(said);
   });
 
   it('on a phone, the date and the movement; the rest waits under the row', async () => {

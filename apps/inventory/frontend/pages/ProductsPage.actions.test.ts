@@ -145,7 +145,7 @@ describe('ProductsPage: actions', () => {
     await s.act('delete');
     expect(mocks.confirm).toHaveBeenCalledWith({
       title: 'Delete product',
-      message: 'Coffee (CAF-1) — will be removed from the catalog (soft delete; its stock movements are kept)',
+      message: 'Coffee (CAF-1) — it leaves the catalog and the till. Its stock movements and its sales are kept.',
       confirmLabel: 'Delete',
       tone: 'danger',
     });
@@ -154,6 +154,18 @@ describe('ProductsPage: actions', () => {
     await s.act('delete');
     expect(toastError).toHaveBeenLastCalledWith('Not found');
     expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
+  });
+
+  it('INVENTORY-F04 in Spanish: the confirmation says what happens in the words of the business', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(LIST);
+    mocks.confirm.mockResolvedValue(false);
+    await s.act('delete');
+    expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Eliminar producto',
+      message: 'Coffee (CAF-1) — sale del catálogo y del TPV. Sus movimientos de stock y sus ventas se conservan.',
+    }));
+    expect(s.calls('/api/inventory/products/delete')).toHaveLength(0);
   });
 
   it('whoever only views: no «+», no import, only «Details», «Yes»/«No» instead of the switch', async () => {

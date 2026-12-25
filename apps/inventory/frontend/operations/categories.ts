@@ -28,6 +28,11 @@ export interface CategoryIn {
   tax_category_key?: string | null;
 }
 
+/** `attempt_key`: the same on a retry, which answers with the category the first try made. */
+export interface CategoryCreateIn extends CategoryIn {
+  attempt_key?: string;
+}
+
 /** Only the fields sent change; `tax_category_key: ""` clears it. */
 export interface CategoryPatchIn extends CategoryRefIn {
   name?: string;
@@ -66,7 +71,7 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'inventory.category.list': { input: CategoryListIn; output: Page<CategoryOut> };
     'inventory.category.get': { input: CategoryRefIn; output: CategoryOut };
-    'inventory.category.create': { input: CategoryIn; output: CategoryOut };
+    'inventory.category.create': { input: CategoryCreateIn; output: CategoryOut };
     'inventory.category.update': { input: CategoryPatchIn; output: CategoryOut };
     'inventory.category.delete': { input: CategoryRefIn; output: DeletedOut };
     'inventory.category.reorder': { input: CategoryReorderIn; output: CategoryReorderOut };
