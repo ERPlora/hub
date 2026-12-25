@@ -4,9 +4,11 @@
 // sending it, struck, with «Voided»); and, to whoever may change tickets, «Mark rush» / «Remove rush» while it
 // cooks — a VIP round keeps its priority, so it never offers it. The words are the kitchen's. The
 // container rushes it (`rush`, with the way it goes).
+import { formatTimeOfDay } from '@erplora/ui/components';
 import type { OutputOf } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
+import { wallClockIn } from '../../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../composables/useT';
 import { orderTicketQuantity } from '../../lib/format';
 
@@ -23,15 +25,8 @@ const rushed = computed(() => props.ticket.priority === 'rush');
 const cooking = computed(() => props.ticket.status === 'pending' || props.ticket.status === 'preparing');
 const rushable = computed(() => props.canRush && cooking.value && props.ticket.priority !== 'vip');
 
-const time = computed(() => {
-  const moment = new Date(props.ticket.received_at);
-  try {
-    return new Intl.DateTimeFormat(locale.value, { timeStyle: 'short', timeZone: props.timeZone }).format(moment);
-  } catch {
-    // A zone the browser does not know: the device's own, never no time at all.
-    return new Intl.DateTimeFormat(locale.value, { timeStyle: 'short' }).format(moment);
-  }
-});
+// A zone the browser does not know falls back to the device's clock, never to no time at all.
+const time = computed(() => formatTimeOfDay(wallClockIn(props.timeZone, new Date(props.ticket.received_at)).slice(11), locale.value));
 
 const dishes = computed(() =>
   props.ticket.items.map((item) => ({

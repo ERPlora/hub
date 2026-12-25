@@ -22,6 +22,8 @@ export interface PageIn {
 export interface DocumentLinkOut {
   id: string;
   number: string;
+  /** Whether whoever looks may open it; if not, only its number is shown. */
+  can_open: boolean;
 }
 
 /** A row of a quote's or a manual invoice's table: an item, a section's title (it groups the items under it, up to the

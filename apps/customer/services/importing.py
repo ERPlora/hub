@@ -1,6 +1,7 @@
 """Cards imported from a CSV file (CUSTOMER-F08)."""
 
 import pydantic
+from django.db.models import TextChoices
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.ninja import field_message
@@ -17,6 +18,7 @@ from apps.customer.schemas.cards import CustomerIn
 from apps.customer.schemas.importing import ImportIn, ImportOut, ImportRowIn
 from apps.customer.services.writes import PHONE_INVALID
 from base.assistant import file_rows
+from base.choice_names import choice_named
 
 COUNTRY_IMPORTED_EMPTY = _(
     "Country not recognised: imported without country, check it on the card."
@@ -26,6 +28,13 @@ ALREADY_IMPORTED = _(
 )
 #: What the export put in front of a cell a spreadsheet would run (queries.FORMULA_STARTS).
 EXPORT_GUARD = ("'=", "'+", "'-", "'@")
+
+
+def _fixed_value(choices: type[TextChoices], written: str, blank: str) -> str:
+    """The code a cell says by itself or by the name the app shows; ``blank`` for an empty cell, and what names no value
+    as written, for the schema to refuse."""
+    text = written.strip()
+    return choice_named(choices, text) or text if text else blank
 
 
 def _import_row(
@@ -42,15 +51,16 @@ def _import_row(
     country = country_from_text(written)
     if written and not country:
         warnings["country"] = str(COUNTRY_IMPORTED_EMPTY)
-    stage = raw["lifecycle_stage"].strip().lower()
+    stage = _fixed_value(Customer.Stage, raw["lifecycle_stage"], Customer.Stage.ACTIVE)
     candidate = {
         **{field: value for field, value in raw.items() if value.strip()},
         "country": country,
         # «customer» is how the product's older files called an active customer.
-        "lifecycle_stage": "active" if stage in ("", "customer") else stage,
-        "source": raw["source"].strip().lower() or Customer.Source.IMPORT,
-        "preferred_channel": raw["preferred_channel"].strip().lower()
-        or Customer.PreferredChannel.NONE,
+        "lifecycle_stage": Customer.Stage.ACTIVE if stage.lower() == "customer" else stage,
+        "source": _fixed_value(Customer.Source, raw["source"], Customer.Source.IMPORT),
+        "preferred_channel": _fixed_value(
+            Customer.PreferredChannel, raw["preferred_channel"], Customer.PreferredChannel.NONE
+        ),
         "birthday": raw["birthday"].strip() or None,
         "anniversary": raw["anniversary"].strip() or None,
     }

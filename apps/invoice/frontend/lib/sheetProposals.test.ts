@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EUR, PAINTING } from '../__tests__/proposals';
 import type { DraftLine } from '../components/lines';
+import { readQuantity } from './quantity';
 import { typedPrice } from './quote';
 import { blockAt, readProposal, rowsAt, sectionOf, withBlock, withRows, type ProposalSheet } from './sheetProposals';
 import type { SheetBlock } from './sheetBlocks';
@@ -29,6 +30,15 @@ describe('readProposal: the rows', () => {
     expect([item.quantity, item.price, item.taxRate]).toEqual(['1,5', '45,5', '10']);
     const [english] = rowsOf({ rows: [{ description: 'Hours', quantity: 2.25, price: '12.50', tax_rate: 5.5 }] }, { locale: 'en' })!.lines;
     expect([english.quantity, english.price, english.taxRate]).toEqual(['2.25', '12.5', '5.5']);
+  });
+
+  it('writes a quantity of three decimals so that the sheet reads the same figure back, in each language', () => {
+    for (const locale of ['es', 'en']) {
+      const [item] = rowsOf({ rows: [{ description: 'Saffron', quantity: 1.125, price: 8 }] }, { locale })!.lines;
+      expect(item.quantity).toBe(locale === 'es' ? '1,125' : '1.125');
+      expect(readQuantity(item.quantity, locale)).toEqual({ ok: true, thousandths: 1125 });
+    }
+    expect(() => rowsOf({ rows: [{ description: 'Saffron', quantity: 1.1255, price: 8 }] })).toThrow('Row 1: the quantity «1.1255»');
   });
 
   it('reads a section and a note by their text alone', () => {

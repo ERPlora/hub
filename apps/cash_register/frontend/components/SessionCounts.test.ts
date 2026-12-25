@@ -42,11 +42,11 @@ describe('SessionCounts', () => {
     await s.result(OP, page([OPENING, CLOSING]));
     expect(s.find('cash-register-session-counts').element.tagName).toBe('ION-LIST');
     expect(s.items()).toHaveLength(2);
-    expect(s.row(0)).toEqual({ icon: 'ion:log-in-outline', type: 'Opening', detail: `${formatDateTime(OPENING.counted_at, 'en')} · ana`, total: '€150.00' });
+    expect(s.row(0)).toEqual({ icon: 'ion:log-in-outline', type: 'Opening', detail: `${formatDateTime(OPENING.counted_at, 'en', { timeZone: 'Europe/Madrid' })} · ana`, total: '€150.00' });
     expect(s.row(1)).toEqual({
       icon: 'ion:log-out-outline',
       type: 'Closing',
-      detail: `${formatDateTime(CLOSING.counted_at, 'en')} · Luis Gómez · evening`,
+      detail: `${formatDateTime(CLOSING.counted_at, 'en', { timeZone: 'Europe/Madrid' })} · Luis Gómez · evening`,
       total: '€100.15',
     });
     expect(s.wrapper.find('ion-searchbar').exists()).toBe(false);
@@ -57,8 +57,8 @@ describe('SessionCounts', () => {
     const s = await setup('es');
     await s.result(OP, page([{ ...CLOSING, id: 'c2', counted_by: 'Marta Ruiz', notes: '' }, { ...CLOSING, id: 'c3', counted_by: 'Paula Gómez', notes: '' }]));
     expect([s.row(0).detail, s.row(1).detail]).toEqual([
-      `${formatDateTime(CLOSING.counted_at, 'es')} · Marta Ruiz`,
-      `${formatDateTime(CLOSING.counted_at, 'es')} · Paula Gómez`,
+      `${formatDateTime(CLOSING.counted_at, 'es', { timeZone: 'Europe/Madrid' })} · Marta Ruiz`,
+      `${formatDateTime(CLOSING.counted_at, 'es', { timeZone: 'Europe/Madrid' })} · Paula Gómez`,
     ]);
   });
 

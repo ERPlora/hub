@@ -70,6 +70,8 @@ export interface MountOptions {
   provide?: Record<symbol, unknown>;
   /** Mounted into this element of the document, where Ionic loads its elements and draws their native parts. */
   attachTo?: HTMLElement;
+  /** What `base.business.get` answers in place of Bar Plaza (`business()`); `null`: it never answers. */
+  business?: Business | null;
 }
 
 export async function mountExpense(component: Component, options: MountOptions = {}) {

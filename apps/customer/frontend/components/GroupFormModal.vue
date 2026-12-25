@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // «New group» and «Edit · {name}» (CUSTOMER-F27), the product's panel of the Groups table as the
-// shared FormModal: Name (required), Description, Color and Order; editing adds «Active» (a group
-// not active is no longer offered on the cards, which keep it). Saved: «Group created» / «Group
-// updated» and it closes; the live table paints the change. A name taken by another active group is
-// said under «Name»; anything else on top of the form.
+// shared FormModal: Name (required), Description and Order; editing adds «Active» (a group
+// not active is no longer offered on the cards, which keep it). It asks no colour, which no screen shows;
+// a colour already saved stays. Saved: «Group created» / «Group updated» and it closes; the live table
+// paints the change. A name taken by another active group is said under «Name»; anything else on top of
+// the form.
 import { DecimalInput, FormModal, missingOf, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
@@ -15,7 +16,6 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { GroupRow } from '../operations/groups';
-import ColorSelect from './ColorSelect.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -29,7 +29,6 @@ const error = computed(() => create.error.value ?? update.error.value);
 
 const name = ref('');
 const description = ref('');
-const color = ref('primary');
 const order = ref('0');
 const active = ref(true);
 
@@ -41,7 +40,6 @@ watch(
     update.error.value = null;
     name.value = props.group?.name ?? '';
     description.value = props.group?.description ?? '';
-    color.value = props.group?.color || 'primary';
     order.value = String(props.group?.sort_order ?? 0);
     active.value = props.group?.is_active ?? true;
   },
@@ -55,7 +53,6 @@ async function save(): Promise<void> {
   const fields = {
     name: name.value.trim(),
     description: description.value.trim(),
-    color: color.value,
     sort_order: (serverWhole(order.value) ?? 0) as number,
   };
   try {
@@ -70,7 +67,7 @@ async function save(): Promise<void> {
   toastSuccess(t(props.group ? 'customer.groups.updated' : 'customer.groups.created'));
 }
 
-const canDismiss = useUnsavedFormOnOpen('customer-group-form', () => ({ name: name.value, description: description.value, color: color.value, order: order.value, active: active.value }), open);
+const canDismiss = useUnsavedFormOnOpen('customer-group-form', () => ({ name: name.value, description: description.value, order: order.value, active: active.value }), open);
 </script>
 
 <template>
@@ -111,14 +108,6 @@ const canDismiss = useUnsavedFormOnOpen('customer-group-form', () => ({ name: na
           name="description"
           :error-text="fieldErrors.description"
           :class="invalid(fieldErrors.description)"
-        />
-        <ColorSelect
-          v-model="color"
-          testid="customer-group-form-color"
-          :label="$t('customer.groups.color')"
-          :stored="group?.color ?? ''"
-          name="color"
-          :error-text="fieldErrors.color"
         />
         <DecimalInput
           v-model="order"

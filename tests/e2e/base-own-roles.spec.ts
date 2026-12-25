@@ -17,6 +17,7 @@ import { cutLabels } from './field-labels';
 import { spanishPerson } from './home-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { rowAction } from './service-helpers';
+import { noQuestion } from './unsaved-back-helpers';
 
 const SIZES = [
   { width: 375, height: 667 },
@@ -189,6 +190,13 @@ for (const size of SIZES) {
       const toReview = (opened: Locator) => opened.locator('[data-testid="roles-to-review"]');
       await expectInOpenedRow(page, named(page, role.label), (opened) => expect(toReview(opened)).toHaveText('Por revisar', ONE_LOOK));
       await snap(page, 'list', size.width, 'BASE-F131');
+
+      // Untouched, it is left at once: what is left to review is nothing to discard.
+      await named(page, role.label).click();
+      await expect(testid(page, 'role-review')).toBeVisible();
+      await testid(page, 'topbar-back').click();
+      await expect(named(page, role.label)).toBeVisible();
+      await noQuestion(page);
 
       await named(page, role.label).click();
       await expect(testid(page, 'role-review')).toContainText('Permisos nuevos por revisar');

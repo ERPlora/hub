@@ -3,17 +3,7 @@
 // business (`can`, from the server) uploads, makes folders, renames, moves and deletes; everyone opens and downloads.
 // The open folder is in the address (`?folder=`). Every refusal reads its own sentence and every notice is a sentence,
 // never a translation key.
-import {
-  EmptyState,
-  FileDropOverlay,
-  FilePicker,
-  FormModal,
-  InlineFeedback,
-  UsageMeter,
-  syncSearchbarInputName,
-  useConfirm,
-  useFileDrop,
-} from '@erplora/ui/components';
+import { EmptyState, FileDropOverlay, FilePicker, formatDateTime, FormModal, InlineFeedback, syncSearchbarInputName, UsageMeter, useConfirm, useFileDrop } from '@erplora/ui/components';
 import { type ApiError, fetchFile, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import {
@@ -57,6 +47,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { fileUrl } from '../lib/file-url';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FileItem } from '../operations/files';
+import { useBusinessZone } from '../lib/zone';
 
 /** A file or a folder of the open folder, as the actions take it. */
 interface Entry {
@@ -67,6 +58,7 @@ interface Entry {
 }
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const route = useRoute();
 const router = useRouter();
 const { confirm } = useConfirm();
@@ -124,7 +116,7 @@ const spacePercent = computed(() => {
 });
 
 const when = (iso: string | null) =>
-  iso ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)) : '';
+  formatDateTime(iso, locale.value, { timeZone: zone.value });
 
 /** The sentence of a refusal, by its code; with the file's extension or the plan's space where it says them. */
 function reasonOf(failure: unknown, name = ''): string {

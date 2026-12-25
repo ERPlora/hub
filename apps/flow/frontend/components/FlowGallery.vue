@@ -195,6 +195,7 @@ const T = (card: FlowTemplate, key: string): string =>
             <InlineFeedback
               v-if="errors[card.id]"
               tone="danger"
+              answers
               :data-testid="`flow-card-error-${card.id}`"
             >
               {{ wording(errors[card.id], $t('flow.errors.action')) }}

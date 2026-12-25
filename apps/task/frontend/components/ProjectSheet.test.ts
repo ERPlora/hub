@@ -222,6 +222,7 @@ describe('ProjectSheet', () => {
     const saidGone = await raceRemoval(first, {
       net: s.net,
       saysGone: () => s.inDoc('task-project-sheet-gone') !== null,
+      root: s.wrapper.element.parentElement!,
       remove: async () => {
         await click(s.el('task-project-sheet-delete'));
         s.wrapper.findComponent(ConfirmDialog).vm.$emit('confirm');

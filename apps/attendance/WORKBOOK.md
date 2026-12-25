@@ -187,7 +187,7 @@ Pasos:
 4. Si pulsa «Fichar salida» en plena pausa, la pausa se termina en ese mismo momento.
 5. En «Hoy», «Pausas» suma el tiempo de pausa y «Trabajado» ya lo descuenta.
 6. También se le puede pedir al asistente («pon que estoy en pausa», «ya he vuelto»): antes de hacerlo pide
-   confirmación con «Empezar la pausa en Control horario.» o «Terminar la pausa en Control horario.», y el
+   confirmación con «Empezar la pausa en Control horario» o «Terminar la pausa en Control horario», y el
    recibo repite lo mismo. Si se nombra a otra persona, la tarjeta dice cuál por su nombre.
 Entra: la jornada abierta de la persona (ATTENDANCE-F01).
 Sale: cada pausa guardada dentro de su jornada; los avisos de pausa empezada y terminada.
@@ -328,7 +328,9 @@ Pasos:
    dejar «Salida (vacía = sigue abierta)» vacía reabre la jornada.
 3. Escribe el «Motivo» (obligatorio, al menos 3 caracteres) y pulsa «Guardar corrección».
 4. Ve «Jornada corregida.» en un aviso que flota y se va solo, sin mover la tabla; la fila enseña las horas
-   nuevas y el tiempo trabajado recalculado.
+   nuevas y el tiempo trabajado recalculado. De cada pausa solo se descuenta la parte que cae dentro de las horas
+   nuevas, y la que queda entera fuera no cuenta como pausa de la jornada (las pausas guardan la hora a la que se
+   ficharon).
 5. Una jornada «Por revisar» se cierra así: se le pone la salida y queda «Cerrada». Una pausa que
    seguía en curso se termina en la nueva salida.
 Entra: la jornada (ATTENDANCE-F07).

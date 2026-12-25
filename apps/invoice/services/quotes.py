@@ -15,17 +15,19 @@ from live.outbox import record_event
 from apps.customer.queries.reads import find_customer
 from apps.invoice import assistant_cards, events, fiscal
 from apps.invoice.line_kinds import QUOTE_FIGURES, LineKind
-from apps.invoice.models_quote import Quote, QuoteLine
+from apps.invoice.models_quote import Quote, QuoteLine, QuoteSeries
 from apps.invoice.queries.document_templates import find_template, new_document
 from apps.invoice.queries.manual_figures import item_key
-from apps.invoice.queries.quotes import find_quote, quote_detail
+from apps.invoice.queries.quotes import find_quote, live_card, quote_detail
 from apps.invoice.schemas.blocks import stored_blocks
 from apps.invoice.schemas.quotes import QuoteCreateIn, QuoteDecisionIn, QuoteLineIn, QuoteOut, QuoteUpdateIn
+from apps.invoice.services.attempts import quoted_before
 from apps.invoice.services.quote_numbering import quote_series_of_year, take_quote_number
 from apps.invoice.services.writes import _now, _today, actor
 from apps.tax.queries.calculation import round_half_up
 from apps.tax.queries.jurisdiction import business_tax_kind
 from base import operations as base_operations
+from base.attempts import attempt_of
 
 #: How long a quote is valid when it does not say (Odoo's default validity, Stripe's default expiry).
 VALIDITY = dt.timedelta(days=30)
@@ -50,7 +52,7 @@ def _card(ctx: OperationContext, data):
     return find_customer(ctx, data.customer_id, data.customer)
 
 
-def _card_name(card) -> str:
+def card_name(card) -> str:
     return (card.company_name or card.name) if card is not None else ""
 
 
@@ -150,7 +152,11 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
     valid_until = data.valid_until or date + VALIDITY
     _in_order(date, valid_until)
     start = new_document(data.template_id, data.blocks, data.notes)
-    series = quote_series_of_year(date.year, ctx)
+    series = QuoteSeries.objects.select_for_update().get(pk=quote_series_of_year(date.year, ctx).pk)
+    # Looked for with the series held: the same attempt may be saving it at the same time.
+    already = quoted_before(data)
+    if already is not None:
+        return quote_detail(ctx, already)
     sequence, number = take_quote_number(series)
     quote = Quote(
         series=series,
@@ -159,35 +165,50 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
         date=date,
         valid_until=valid_until,
         customer=card,
-        customer_name=data.customer_name or _card_name(card),
+        customer_name=data.customer_name or card_name(card),
         customer_contact=data.customer_contact,
         **start,
         currency=base_operations.business_currency(ctx.scope),
         created_by=actor(ctx),
         updated_by=actor(ctx),
+        **attempt_of(data),
     )
     quote.base_amount = quote.tax_amount = quote.total_amount = 0
     quote.save(force_insert=True)
     _write_lines(quote, _lines(quote, data.lines))
     quote.save(update_fields=["base_amount", "tax_amount", "total_amount"])
     record_event(ctx, events.QUOTE_CREATED, {"quote_id": str(quote.id), "number": number, "total": quote.total_amount})
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)
 
 
-def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[str]:
-    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it."""
-    unlinked = data.customer_id == ""
-    card = None if unlinked else _card(ctx, data)
-    wanted = {
+def _wanted_card(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn):
+    """The card ``data`` asks for: the quote's own as it is today, none when it unlinks, or the one it names."""
+    if data.customer_id is not None and data.customer_id == quote.customer_id:
+        return live_card(quote)
+    return None if data.customer_id == "" else _card(ctx, data)
+
+
+def _wanted(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> dict:
+    """What ``data`` asks of each field of ``quote``; ``None`` leaves the field as it is. An empty validity is 30
+    days after its date, as when it is made."""
+    card = _wanted_card(ctx, quote, data)
+    return {
         "customer_id": card.id if card is not None else None,
-        "customer_name": data.customer_name or _card_name(card) or None,
+        "customer_name": data.customer_name or card_name(card) or None,
         "date": data.date,
-        "valid_until": data.valid_until,
+        "valid_until": (data.date or quote.date) + VALIDITY if data.valid_until == "" else data.valid_until,
         "customer_contact": data.customer_contact,
         "notes": data.notes,
         "blocks": stored_blocks(data.blocks) if data.blocks is not None else None,
         "template_id": find_template(data.template_id).id if data.template_id is not None else None,
     }
+
+
+def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[str]:
+    """Apply to ``quote`` what ``data`` changes and name each field that changed; an empty card unlinks it, and
+    the quote's own, deleted since, leaves it with the name written."""
+    unlinked = data.customer_id == ""
+    wanted = _wanted(ctx, quote, data)
     changed = [field for field, value in wanted.items() if value is not None and getattr(quote, field) != value]
     for field in changed:
         setattr(quote, field, wanted[field])
@@ -246,7 +267,7 @@ def update_quote(ctx: OperationContext, data: QuoteUpdateIn) -> dict:
         record_event(
             ctx, events.QUOTE_UPDATED, {"quote_id": str(quote.id), "number": quote.number, "fields": sorted(changed)}
         )
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)
 
 
 def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: str) -> dict:
@@ -257,7 +278,7 @@ def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: st
     quote.updated_by = actor(ctx)
     quote.save(update_fields=["status", "decided_at", "decided_by", "updated_by", "updated_at"])
     record_event(ctx, event, {"quote_id": str(quote.id), "number": quote.number})
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)
 
 
 @operation(
@@ -357,4 +378,4 @@ def mark_quote_sent(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
     quote = find_quote(data.quote_id, data.number, lock=True)
     if not mark_draft_sent(ctx, quote):
         raise Conflict(str(NOT_DRAFT), code="invoice.quote_not_draft")
-    return quote_detail(quote)
+    return quote_detail(ctx, quote)

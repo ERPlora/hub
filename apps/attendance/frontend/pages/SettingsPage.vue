@@ -272,6 +272,7 @@ async function useMyLocation(): Promise<void> {
             v-if="problem"
             class="attendance-settings__location-error"
             tone="danger"
+            answers
             data-testid="attendance-settings-location-error"
           >
             {{ problem }}

@@ -3,13 +3,14 @@
 // status this screen does not know is painted as «Failed» with its own text, never as a success. «Retry what is
 // missing» is offered only when the server says it can; what waits for an app being set up comes in by itself, so
 // there is nothing to press for it.
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { formatDateTime, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { pendingApps, RETRY_BLOCKED_KEY, statusPill, stillLoading } from '../../lib/data';
 import { useBaseI18n } from '../../lib/i18n';
+import { useBusinessZone } from '../../lib/zone';
 import type { DatasetLoad, ImportRow } from '../../operations/blueprints';
 import '../../data.css';
 
@@ -20,6 +21,7 @@ const props = withDefaults(
 const emit = defineEmits<{ retry: []; templates: [] }>();
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const router = useRouter();
 
 const HEADLINE = {
@@ -32,10 +34,7 @@ const waiting = computed(() => stillLoading(props.load.report));
 const failing = computed(() => pendingApps(props.load.report).failing);
 
 const when = computed(() => {
-  const date = new Date(props.load.created_at);
-  return Number.isNaN(date.getTime())
-    ? props.load.created_at
-    : new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return formatDateTime(props.load.created_at, locale.value, { timeZone: zone.value });
 });
 
 /** A retry that cannot run for a reason the person can act on: the button stays, off, with why. */
