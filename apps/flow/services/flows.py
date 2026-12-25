@@ -10,7 +10,7 @@ from live.outbox import record_event
 
 from apps.flow import assistant_card, document, events, recipes
 from apps.flow.models import Draft, Flow, FlowRun, Question
-from apps.flow.queries.catalog import asked_first, grantable_operations
+from apps.flow.queries.catalog import asked_first, grantable_operations, yes_permission
 from apps.flow.queries.flows import flow_row, live_flows, resolve_flow
 from apps.flow.queries.problems import HIGH_RISK_CODE, operation_problem
 from apps.flow.queries.reads import MANAGE
@@ -351,7 +351,7 @@ def grant(ctx: OperationContext, data: GrantIn) -> dict:
     beyond = {
         f"operations.{index}": beyond_caller(name)
         for index, name in enumerate(data.operations)
-        if not name.startswith(document.HTTP_GRANT) and not ctx.has(offered[name].permission)
+        if not name.startswith(document.HTTP_GRANT) and not ctx.has(yes_permission(offered[name]))
     }
     if beyond:
         raise PermissionDenied(next(iter(beyond.values())), fields=beyond)
