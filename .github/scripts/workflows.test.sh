@@ -75,7 +75,14 @@ check("rollback.yml shares the deploy lock", (rollback.get("concurrency") or {})
 # --- deploy.yml: tests and image build side by side ----------------------------------------------
 check("deploy.yml has the jobs test, build and deploy", {"test", "build", "deploy"} <= set(jobs))
 check("test runs test.yml", jobs.get("test", {}).get("uses") == "./.github/workflows/test.yml")
-check("build does not wait for test", "test" not in needs(build))
+queue_job = jobs.get("queue", {})
+queue_step = next((step for step in steps(queue_job) if "queue-verdict.sh" in str(step.get("run", ""))), {})
+check("queue asks for the merge queue's verdict on the commit, only reading, and hands it on",
+      (queue_job.get("outputs") or {}).get("passed") == f"${{{{ steps.{queue_step.get('id')}.outputs.passed }}}}"
+      and queue_job.get("permissions") == {"contents": "read", "actions": "read"}
+      and (queue_step.get("env") or {}) == {"GH_TOKEN": "${{ github.token }}"})
+check("test and deploy read that verdict", "queue" in needs(jobs.get("test", {})) and "queue" in needs(deploy_job))
+check("build does not wait for test nor for the queue's verdict", not needs(build))
 check("deploy needs test and build", {"test", "build"} <= set(needs(deploy_job)))
 check("deploy requires test to succeed", "needs.test.result == 'success'" in deploy_if)
 check("deploy requires build to succeed", "needs.build.result == 'success'" in deploy_if)
