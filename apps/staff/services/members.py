@@ -274,7 +274,7 @@ def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member | None
             "es": (
                 "Pablo se va del negocio, dalo de baja hoy",
                 "Lucía ya no viene: termina su contrato y libera su usuario",
-                "Ana trabajó hasta el viernes: dala de baja",
+                "el último día de Ana fue el viernes: dala de baja",
             ),
         },
         "description": "Terminates a staff member (named by id or by name) for good, at once: stamps the last day "
