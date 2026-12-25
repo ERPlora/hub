@@ -6,12 +6,11 @@ import { api } from './hub-api';
 import { capture } from './captures';
 import { item, png, upload } from './base-files-helpers';
 import { hostPage } from './login';
+import { FLEET_SIZES } from './page-on-view';
 import { A } from './stack';
 import { settled } from './still';
 
 const NAME = `wide-photo-${Date.now()}.png`;
-/** A tablet held upright and a low phone. */
-const SIZES = [{ width: 820, height: 1180 }, { width: 375, height: 667 }] as const;
 
 /** How much of the photo lies past the left edge of the viewer's body with the body scrolled all the way left: what
  *  no one can scroll to. */
@@ -25,13 +24,13 @@ async function cutOnTheLeft(body: Locator, image: Locator): Promise<number> {
 }
 
 test('BASE-F74: a photo zoomed in past the viewer scrolls to its left edge', async ({ browser }) => {
-  const { context, page } = await hostPage(browser, A, { viewport: SIZES[0], next: '/files' });
+  const { context, page } = await hostPage(browser, A, { viewport: FLEET_SIZES[1], next: '/files' });
   try {
     await upload(page, [{ name: NAME, mimeType: 'image/png', buffer: png(1600, 400) }]);
     const preview = page.locator('[data-testid="file-preview"]').last();
     const body = preview.locator('.file-preview-body');
     const image = preview.getByTestId('file-preview-image');
-    for (const size of SIZES) {
+    for (const size of FLEET_SIZES) {
       const label = `${size.width}x${size.height}`;
       await page.setViewportSize(size);
       await item(page, NAME).getByTestId('files-item-main').click();

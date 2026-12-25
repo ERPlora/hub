@@ -228,18 +228,28 @@ function mediaFailed(): void {
           size="small"
           fill="clear"
           data-testid="file-preview-zoom-out"
+          :aria-label="t('base.files.preview.zoomOut')"
+          :title="t('base.files.preview.zoomOut')"
           @click="zoomBy(-25)"
         >
-          {{ t('base.files.preview.zoomOut') }}
+          <HubIcon
+            slot="icon-only"
+            name="ion:remove-outline"
+          />
         </ion-button>
         <ion-button
           v-show="zoomable && state === 'ready'"
           size="small"
           fill="clear"
           data-testid="file-preview-zoom-in"
+          :aria-label="t('base.files.preview.zoomIn')"
+          :title="t('base.files.preview.zoomIn')"
           @click="zoomBy(25)"
         >
-          {{ t('base.files.preview.zoomIn') }}
+          <HubIcon
+            slot="icon-only"
+            name="ion:add-outline"
+          />
         </ion-button>
         <ion-button
           size="small"
