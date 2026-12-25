@@ -89,9 +89,10 @@ boxes, which changes on reaching a volume price of its price list), "N left" if 
 of stock can be ordered.
 
 #### The order
-<!-- from WORKBOOK.md sha256:8a8172471aad -->
+<!-- from WORKBOOK.md sha256:f0718c89cd75 -->
 On a desktop it stays on the right; on a tablet and a phone, the bar at the bottom says how many lines it has (and how
 many still to weigh) and how much it adds up to without VAT, and "Review order" opens it. Each line has its quantity,
+its discount ("−28.57 % · Buy 2, get 1" when it is a Price lists rule's; the row of the catalog says it the same way),
 the tag ("Discount") that opens "Discount (%)" and the bin ("Remove"). Below, "Delivery" (the next weekday by default)
 and "Order note"; at the bottom, the breakdown by VAT rate and the total, "Save order" and "Deliver and invoice".
 
@@ -179,7 +180,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:0ed7df2cfedf -->
+<!-- from WORKBOOK.md sha256:06329e6c2c01 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -197,8 +198,9 @@ Steps:
 6. With lines put down, "Change customer" and choose another: each line takes the new customer's price, the one its row
    says, and the bar, the breakdown and the total follow it. It is the price the order is saved with.
 In: the active products of Inventory with their tax category, their stock, their unit and their weight per box; each
-one's price for that customer and those boxes, from Price lists (their group's price list or, without one, the catalog's), without VAT;
-each product's VAT rate, from Taxes.
+one's price for that customer and those boxes, from Price lists (their group's price list or, without one, the catalog's), without VAT,
+and the discount of the Price lists rule that applies to those boxes ("Buy 2, get 1", 10 % from 5), which the line
+takes as its discount; each product's VAT rate, from Taxes.
 Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
 If it fails: "The products could not be loaded" with "Retry". A product without a tax category, or with one that was
 deactivated in Taxes, does not come out: it could not be invoiced. If the prices of the new customer or of the boxes changed do not load, the order says "The prices for this customer could not
@@ -206,14 +208,14 @@ be loaded" with "Retry", and until they are it is neither saved nor delivered.
 Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
 ### SALES_ORDER-F03 Repeat the last order with today's prices
-<!-- from WORKBOOK.md sha256:33398017fe58 -->
+<!-- from WORKBOOK.md sha256:ed5941d9af92 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Steps:
 1. In **Usual**, press "Repeat the last order" (it says its date and how many lines it had).
-2. The quantities of that order go to the new order, with today's prices and without their discounts. "Lines of 3 Dec,
-   at today's prices" comes out.
+2. The quantities of that order go to the new order, with today's prices and without the discounts typed in it: each
+   line takes the one of the Price lists rule that applies today, if any. "Lines of 3 Dec, at today's prices" comes out.
 3. Change what is needed and go on.
 In: the customer's last order that is not cancelled.
 Out: the lines on screen.
@@ -221,35 +223,40 @@ If it fails: a product that is no longer sold does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
-<!-- from WORKBOOK.md sha256:62c42cbd497b -->
+<!-- from WORKBOOK.md sha256:ad1c1d118acc -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Operations: none
 Steps:
 1. In the order, change the quantity of a line or remove it with the bin.
-2. The tag opens "Discount (%)" of that line: the line goes down and the tag is filled.
+2. A line with a Price lists discount rule for its boxes already has its discount, with the rule's name ("−28.57 % ·
+   Buy 2, get 1"), and it follows its boxes: "Buy 2, get 1" is 33.33 % with 6 boxes and 28.57 % with 7. The tag opens
+   "Discount (%)" of that line, which shows the rule's in grey and the rule under it ("Discount rule: Buy 2, get 1").
+   What is typed prevails over the rule, a 0 too: the line goes down or up and the tag is filled; emptying the field
+   gives it back the rule's.
 3. Choose the "Delivery" day (not before today) and write the "Order note" if needed.
 4. The breakdown says the base of each VAT rate, the total without VAT, the VAT and the total. With products sold by
    weight still to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to
    weigh".
-In: the lines on screen.
+In: the lines on screen; from Price lists, the discount rule of each one for its boxes.
 Out: the order reviewed, on screen.
 If it fails: a discount out of 0 to 100 or with more than two decimals says under its field "Write a discount from 0 to
 100, with at most two decimals", and the field stays open with what was typed until it is put right or the line is
 removed. While it says so, "Save order" and "Deliver and invoice" do not go on: they take you to that field.
-Involved: SALES_ORDER-F02
+Involved: SALES_ORDER-F02, PRICING-F10, PRICING-F13
 
 ### SALES_ORDER-F05 Save the order to deliver it later
-<!-- from WORKBOOK.md sha256:7bf41be767e0 -->
+<!-- from WORKBOOK.md sha256:50f4f6cc3a6e -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Steps:
 1. Press "Save order".
 2. The order is saved **pending delivery**, with its number (P-2026-0142: the year and the next of the year), whoever
-   took it as the sales rep and today's price of each line for its boxes. With products sold by weight, it is saved with the
-   estimated total, without asking for anything else.
+   took it as the sales rep and today's price of each line for its boxes, with its discount: the one typed in it or,
+   without one, its Price lists rule's, which the line keeps with the rule's name. With products sold by weight, it is
+   saved with the estimated total, without asking for anything else.
 3. "Order P-2026-0142 saved" comes out and the screen goes back to choosing the customer.
 In: the customer, the lines, the delivery and the note.
 Out: the pending order. Sales orders tells of a new order (`sales_order.order.created`).
@@ -333,14 +340,15 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:d3757c0ed3f3 -->
+<!-- from WORKBOOK.md sha256:6d4b63b6a534 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
 Steps:
 1. In **Orders**, "⋮" → "Change" of a pending order: the taking of the order opens with "Change P-2026-0142", its
    customer, its lines with their discounts, its delivery and its note. Each line comes at today's price, the one it
-   is saved with, even if the order was taken at another. The customer does not change: for another one, it is
+   is saved with, even if the order was taken at another; a discount typed in it stays, and a Price lists rule's is
+   the one of the rule that applies today. The customer does not change: for another one, it is
    cancelled and a new order is taken. The order is in the screen's address: on a reload it opens again, as it was
    saved.
 2. Change what is needed and press "Save order": "Order P-2026-0142 updated" comes out. Or "Deliver and invoice" saves
@@ -371,13 +379,13 @@ in Invoicing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F12 Repeat an order from the list
-<!-- from WORKBOOK.md sha256:5d2c3d46de50 -->
+<!-- from WORKBOOK.md sha256:71a26c084ab2 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Orders
 Steps:
 1. In **Orders**, "⋮" → "Repeat" of any order.
-2. **New order** opens with its customer and its quantities, with today's prices and without their discounts: "Lines
+2. **New order** opens with its customer and its quantities, with today's prices and without the discounts typed in it: "Lines
    of P-2026-0137, at today's prices".
 3. Go on as in a new order.
 In: the order repeated.
@@ -416,7 +424,7 @@ Involved: CUSTOMER-F16
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:745a1a142c1f -->
+<!-- from WORKBOOK.md sha256:466eaedda999 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -425,7 +433,7 @@ Involved: CUSTOMER-F16
 | The customers to choose from, with their last order and what they owe, and the three recent ones | view | F01 | `sales_order.order.customers` |
 | A customer's usual (what they have ordered, with the quantity of the last time) and their last order, with today's prices | view | F02, F03 | `sales_order.order.usual` |
 | The catalog for a customer: products by category or search, with their price without VAT, their VAT and their stock | view | F02 | `sales_order.order.catalog` |
-| Some products at a customer's price for their boxes, as the catalog has them, for the lines already put down on changing the customer or the boxes | view | F02 | `sales_order.order.prices` |
+| Some products at a customer's price for their boxes and with the discount of their Price lists rule, as the catalog has them, for the lines already put down on changing the customer or the boxes | view | F02 | `sales_order.order.prices` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:bd4bdda0d75a -->
@@ -456,13 +464,13 @@ Involved: CUSTOMER-F16
 | Data erased (`customer.customer.erased`) | Customers | Erases the name copied on the card's orders | F14 | `sales_order.order.forget_customer` |
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:cefaa68e66b3 -->
+<!-- from WORKBOOK.md sha256:b22cba9139f3 -->
 
 | From | What for | Flows | Service |
 |---|---|---|---|
 | Customers | The customers to choose from and the customer's card | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
 | Inventory | The active products, with their category, their stock, their unit and their weight per box; the categories | F02 | `inventory.product.list`, `inventory.category.list` |
-| Price lists | The price of each product for the customer and its boxes | F02, F05 | `pricing.price.resolve` |
+| Price lists | The price of each product for the customer and its boxes, and the discount of its rule | F02, F05 | `pricing.price.resolve` |
 | Taxes | Each product's VAT rate and, if its price carries VAT, the price without it | F02, F05 | `tax.rate.calculate` |
 | Sales | Whether the business's prices carry VAT ("Prices include VAT"); without Sales, yes | F02 | `sale.settings.get` |
 | Invoicing | What each customer owes and what is overdue | F01 | `invoice.invoice.owed` |

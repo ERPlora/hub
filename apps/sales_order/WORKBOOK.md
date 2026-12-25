@@ -89,7 +89,8 @@ con − y + (se puede teclear) con el importe de la línea. Un producto sin stoc
 
 #### El pedido
 En el escritorio queda a la derecha; en la tableta y el teléfono, la barra de abajo dice cuántas líneas lleva (y
-cuántas sin pesar) y cuánto suma sin IVA, y «Revisar pedido» lo abre. Cada línea lleva su cantidad, la etiqueta
+cuántas sin pesar) y cuánto suma sin IVA, y «Revisar pedido» lo abre. Cada línea lleva su cantidad, su descuento
+(«−28,57 % · Compra 2, llévate 1» si es el de una regla de Tarifas; la fila del catálogo lo dice igual), la etiqueta
 («Descuento») que abre «Descuento (%)» y la papelera («Quitar»). Debajo, «Entrega» (el siguiente día laborable de
 entrada) y «Nota del pedido»; abajo, el desglose por tipo de IVA y el total, «Guardar pedido» y «Entregar y facturar».
 
@@ -186,8 +187,9 @@ Pasos:
 6. Con líneas apuntadas, «Cambiar de cliente» y elige otro: cada línea pasa al precio del cliente nuevo, el que dice su
    fila, y la barra, el desglose y el total lo siguen. Es el precio con el que se guarda.
 Entra: los productos activos de Inventario con su categoría fiscal, su stock, su unidad y su peso por caja; el precio
-de cada uno para ese cliente y esas cajas, de Tarifas (la tarifa de su grupo o, sin ella, el del catálogo), sin IVA; el
-tipo de IVA de cada producto, de Impuestos.
+de cada uno para ese cliente y esas cajas, de Tarifas (la tarifa de su grupo o, sin ella, el del catálogo), sin IVA, y
+el descuento de la regla de Tarifas que vale para esas cajas («Compra 2, llévate 1», 10 % desde 5), que la línea lleva
+como su descuento; el tipo de IVA de cada producto, de Impuestos.
 Sale: las líneas en pantalla, sin guardar todavía. Un producto sin stock se puede pedir, con su aviso.
 Si falla: «No se pudieron cargar los productos» con «Reintentar». Un producto sin categoría fiscal, o con una que se
 desactivó en Impuestos, no sale: no se podría facturar. Si no se cargan los precios del cliente nuevo o de las cajas
@@ -201,8 +203,8 @@ Actor: empleado, responsable, administrador
 Pantalla: Nuevo pedido
 Pasos:
 1. En **Habitual**, pulsa «Repetir el último pedido» (dice su fecha y cuántas líneas tenía).
-2. Las cantidades de ese pedido pasan al pedido nuevo, con los precios de hoy y sin sus descuentos. Sale «Líneas del 3
-   dic, con los precios de hoy».
+2. Las cantidades de ese pedido pasan al pedido nuevo, con los precios de hoy y sin los descuentos escritos a mano: cada
+   línea lleva el de la regla de Tarifas que vale hoy, si la hay. Sale «Líneas del 3 dic, con los precios de hoy».
 3. Cambia lo que haga falta y sigue.
 Entra: el último pedido del cliente que no está cancelado.
 Sale: las líneas en pantalla.
@@ -216,16 +218,20 @@ Pantalla: Nuevo pedido
 Operaciones: ninguna
 Pasos:
 1. En el pedido, cambia la cantidad de una línea o quítala con la papelera.
-2. La etiqueta abre «Descuento (%)» de esa línea: la línea baja y la etiqueta se rellena.
+2. Una línea con una regla de descuento de Tarifas para sus cajas ya lleva su descuento, con el nombre de la regla
+   («−28,57 % · Compra 2, llévate 1»), y sigue a sus cajas: «Compra 2, llévate 1» es un 33,33 % con 6 cajas y un
+   28,57 % con 7. La etiqueta abre «Descuento (%)» de esa línea, que enseña en gris el de la regla y la regla debajo
+   («Regla de descuento: Compra 2, llévate 1»). Lo que se escribe manda sobre la regla, también un 0: la línea baja o
+   sube y la etiqueta se rellena; vaciar el campo le devuelve el de la regla.
 3. Elige el día de «Entrega» (no antes de hoy) y escribe la «Nota del pedido» si hace falta.
 4. El desglose dice la base de cada tipo de IVA, el total sin IVA, el IVA y el total. Con productos al peso sin pesar,
    las cifras que dependen de ellos salen con «≈» y abajo «Estimado: N líneas sin pesar».
-Entra: las líneas en pantalla.
+Entra: las líneas en pantalla; de Tarifas, la regla de descuento de cada una para sus cajas.
 Sale: el pedido revisado, en pantalla.
 Si falla: un descuento fuera de 0 a 100 o con más de dos decimales dice debajo de su campo «Escribe un descuento de 0 a
 100, con dos decimales como mucho», y el campo sigue abierto con lo escrito hasta corregirlo o quitar la línea. Mientras
 lo diga, «Guardar pedido» y «Entregar y facturar» no siguen: llevan a ese campo.
-Implicados: SALES_ORDER-F02
+Implicados: SALES_ORDER-F02, PRICING-F10, PRICING-F13
 
 ### SALES_ORDER-F05 Guardar el pedido para entregarlo después
 Estado: hecho
@@ -234,8 +240,9 @@ Pantalla: Nuevo pedido
 Pasos:
 1. Pulsa «Guardar pedido».
 2. El pedido se guarda **pendiente de entrega**, con su número (P-2026-0142: el año y el siguiente del año), quien lo
-   tomó como comercial y el precio de hoy de cada línea para sus cajas. Con productos al peso, se guarda con el total estimado, sin
-   pedir nada más.
+   tomó como comercial y el precio de hoy de cada línea para sus cajas, con su descuento: el escrito a mano o, sin él, el
+   de su regla de Tarifas, que la línea guarda con el nombre de la regla. Con productos al peso, se guarda con el total
+   estimado, sin pedir nada más.
 3. Sale «Pedido P-2026-0142 guardado» y la pantalla vuelve a elegir cliente.
 Entra: el cliente, las líneas, la entrega y la nota.
 Sale: el pedido pendiente. Pedidos de venta avisa de un pedido nuevo (`sales_order.order.created`).
@@ -321,7 +328,8 @@ Pantalla: Nuevo pedido
 Pasos:
 1. En **Pedidos**, «⋮» → «Cambiar» de un pedido pendiente: se abre la toma del pedido con «Cambiar P-2026-0142», su
    cliente, sus líneas con sus descuentos, su entrega y su nota. Cada línea sale con el precio de hoy, el que se
-   guarda, aunque el pedido se tomara con otro. El cliente no se cambia: para otro, se cancela y se toma un pedido
+   guarda, aunque el pedido se tomara con otro; el descuento escrito a mano se queda y el de una regla de Tarifas es el
+   de la regla que vale hoy. El cliente no se cambia: para otro, se cancela y se toma un pedido
    nuevo. El pedido va en la dirección de la pantalla: al recargar vuelve a abrirse, como estaba guardado.
 2. Cambia lo que haga falta y pulsa «Guardar pedido»: sale «Pedido P-2026-0142 actualizado». O «Entregar y facturar»
    lo guarda y lo factura a la vez.
@@ -355,7 +363,7 @@ Actor: empleado, responsable, administrador
 Pantalla: Pedidos
 Pasos:
 1. En **Pedidos**, «⋮» → «Repetir» de cualquier pedido.
-2. Se abre **Nuevo pedido** con su cliente y sus cantidades, con los precios de hoy y sin sus descuentos: «Líneas de
+2. Se abre **Nuevo pedido** con su cliente y sus cantidades, con los precios de hoy y sin los descuentos escritos a mano: «Líneas de
    P-2026-0137, con los precios de hoy».
 3. Sigue como en un pedido nuevo.
 Entra: el pedido que se repite.
@@ -399,7 +407,7 @@ Implicados: CUSTOMER-F16
 | Los clientes para elegir, con su último pedido y lo que deben, y los tres recientes | ver | F01 | `sales_order.order.customers` |
 | Lo habitual de un cliente (lo que ha pedido, con la cantidad de la última vez) y su último pedido, con los precios de hoy | ver | F02, F03 | `sales_order.order.usual` |
 | El catálogo para un cliente: productos por categoría o búsqueda, con su precio sin IVA, su IVA y su stock | ver | F02 | `sales_order.order.catalog` |
-| Unos productos con el precio de un cliente para sus cajas, como el catálogo, para las líneas ya apuntadas al cambiar de cliente o de cajas | ver | F02 | `sales_order.order.prices` |
+| Unos productos con el precio de un cliente para sus cajas y el descuento de su regla de Tarifas, como el catálogo, para las líneas ya apuntadas al cambiar de cliente o de cajas | ver | F02 | `sales_order.order.prices` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -432,7 +440,7 @@ Implicados: CUSTOMER-F16
 |---|---|---|---|
 | Clientes | Los clientes para elegir y la ficha del cliente | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
 | Inventario | Los productos activos, con su categoría, su stock, su unidad y su peso por caja; las categorías | F02 | `inventory.product.list`, `inventory.category.list` |
-| Tarifas | El precio de cada producto para el cliente y sus cajas | F02, F05 | `pricing.price.resolve` |
+| Tarifas | El precio de cada producto para el cliente y sus cajas, y el descuento de su regla | F02, F05 | `pricing.price.resolve` |
 | Impuestos | El tipo de IVA de cada producto y, si su precio lleva IVA, el precio sin él | F02, F05 | `tax.rate.calculate` |
 | Ventas | Si los precios del negocio llevan IVA («Los precios incluyen el IVA»); sin Ventas, sí | F02 | `sale.settings.get` |
 | Facturación | Lo que debe cada cliente y lo que tiene vencido | F01 | `invoice.invoice.owed` |
@@ -463,6 +471,13 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   Importe de una línea = la cantidad × el precio con su descuento, redondeado al céntimo; el IVA, una vez por tipo sobre
   la base de ese tipo: lo mismo que cierra la factura. La pantalla vuelve a pedir el precio de las líneas
   (`sales_order.order.prices`, con sus cajas) al cambiar de cliente o las cajas de una línea.
+- **Descuento de una regla**: el `discount` que `pricing.price.resolve` da para las cajas de la línea, pasado a
+  porcentaje de su `line_amount` con dos decimales, es el descuento de la línea mientras no se escriba otro
+  (`discount` de la línea en `null`, o sin él); la línea guarda el nombre de la regla en `rule` (vacío si el descuento se
+  escribió o no hay regla). Como el importe es la cantidad por el precio de una caja ya descontado y redondeado al
+  céntimo, igual que en la factura, «Compra 2, llévate 1» puede quedar a un céntimo por caja de pagar justo las que no
+  son gratis (7 cajas a 3,18 €: 15,89 €, no 15,90 €). Al cambiar un pedido, una línea con `rule` vuelve a seguir a la
+  regla y una sin ella con descuento lo conserva como escrito.
 - **Al peso**: un producto con unidad de peso (kg, g o t) cuyo precio va por una unidad de peso. La línea guarda las
   cajas, el peso aproximado por caja (el de Inventario, o un kilo si no dice ninguno) y, al entregar, los kilos reales.
   Mientras falte el peso, su importe y el total son estimados (`estimated`).
@@ -490,4 +505,3 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
 - No mezcla cajas y unidades sueltas en la misma línea: la caja es el producto.
 - No recoge la firma del cliente ni lleva rutas ni el stock de la furgoneta.
 - No guarda condiciones de pago en la ficha del cliente: el vencimiento se elige al facturar.
-- No aplica los descuentos automáticos de Tarifas: solo el precio de su tarifa y el descuento de cada línea.
