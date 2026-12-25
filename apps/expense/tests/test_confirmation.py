@@ -127,6 +127,18 @@ def test_a_possible_duplicate_stops_the_confirmation_until_the_person_says_it_is
     assert confirm(again, other_invoice=True).registry_number == 2
 
 
+def test_once_confirmed_as_another_invoice_neither_expense_is_a_possible_duplicate_any_more():
+    earlier = ready_to_confirm()
+    confirm(earlier)
+    again = ready_to_confirm()
+    confirmed = confirm(again, other_invoice=True)
+    flags = {row.id: row.possible_duplicate for row in run("expense.expense.list", {}).rows}
+    assert flags == {earlier.id: False, again.id: False}
+    assert (confirmed.possible_duplicate, confirmed.duplicates) == (False, [])
+    shown = run("expense.expense.get", {"id": str(earlier.id)})
+    assert (shown.possible_duplicate, shown.duplicates) == (False, [])
+
+
 def test_an_expense_being_read_is_not_confirmed():
     with pytest.raises(Conflict) as refused:
         confirm(make_expense(status="reading"))

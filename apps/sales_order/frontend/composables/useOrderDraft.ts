@@ -1,7 +1,7 @@
 // The order on screen (SALES_ORDER-F02 to F04, F10, F12): its customer, its lines in the order they were added (one per
 // product), the delivery day and the note, and what it adds up to with `lib/totals`. Nothing is saved here: the page
 // sends `linesIn()` and `weightsIn()` with its operations.
-import { computed, type Ref, ref } from 'vue';
+import { computed, type MaybeRefOrGetter, type Ref, ref, toValue } from 'vue';
 
 import { type DraftLine, readKilos, totals } from '../lib/totals';
 import type { CustomerRow, LineIn, OrderOut, ProductRow, WeightIn } from '../operations';
@@ -190,12 +190,21 @@ function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void
   }));
 }
 
-/** An order started on `today`, the business's day (YYYY-MM-DD). */
-export function useOrderDraft(today: string) {
+/** The delivery day: the weekday after `today` while nobody chose one (`chosen` is `null`), also once the day changes. */
+function useDelivery(today: MaybeRefOrGetter<string>) {
+  const chosen = ref<string | null>(null);
+  const offered = computed(() => nextWeekday(toValue(today)));
+  const delivery = computed({ get: () => chosen.value ?? offered.value, set: (day: string) => (chosen.value = day) });
+  return { chosen, offered, delivery };
+}
+
+/** An order taken on `today`, the business's day (YYYY-MM-DD), which moves on with the screen open. */
+export function useOrderDraft(today: MaybeRefOrGetter<string>) {
+  const { chosen, offered, delivery } = useDelivery(today);
   const state: DraftState = {
     customer: ref<CustomerRow | null>(null),
     items: ref<DraftItem[]>([]),
-    delivery: ref(nextWeekday(today)),
+    delivery,
     note: ref(''),
     editing: ref<{ id: string; number: string } | null>(null),
     refusedDiscounts: ref({}),
@@ -204,7 +213,7 @@ export function useOrderDraft(today: string) {
   const { items, refusedDiscounts } = state;
   const figures = computed(() => totals(items.value.map(lineOf)));
   /** The lines, the delivery day and the note, to tell what changed since the order was started or taken. */
-  const content = () => JSON.stringify([items.value, state.delivery.value, state.note.value]);
+  const content = () => JSON.stringify([items.value, chosen.value, state.note.value]);
   const opened = ref(content());
 
   function reset(): void {
@@ -213,7 +222,7 @@ export function useOrderDraft(today: string) {
     state.editing.value = null;
     refusedDiscounts.value = {};
     state.note.value = '';
-    state.delivery.value = nextWeekday(today);
+    chosen.value = null;
     opened.value = content();
   }
 
@@ -229,7 +238,8 @@ export function useOrderDraft(today: string) {
     refusedLine: computed(() => items.value.find((item) => item.productId in refusedDiscounts.value)?.productId ?? null),
     unsaved: computed(() => content() !== opened.value),
     ...lineActions(state),
-    setDelivery: (day: string) => (state.delivery.value = day),
+    /** The day offered to a new order, chosen again, is none; a saved order keeps its own. */
+    setDelivery: (day: string) => (chosen.value = !state.editing.value && day === offered.value ? null : day),
     setNote: (text: string) => (state.note.value = text),
     /** A price read again is nothing the person wrote: an order with nothing to save still has nothing to save. */
     reprice: (rows: ProductRow[]) => {

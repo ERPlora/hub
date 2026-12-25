@@ -3,7 +3,7 @@
 // `heading`, why, that what was written stays on the sheet, and offers «Retry».
 import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 import type { SheetFailure } from '../lib/sheetProblems';
@@ -18,6 +18,12 @@ const props = defineProps<{
 const emit = defineEmits<{ retry: [] }>();
 
 const t = useT();
+/** Each try that stops is a notice of its own, also when it says the same: it comes into view again. */
+const tries = ref(0);
+watch(
+  () => props.failure,
+  () => (tries.value += 1),
+);
 const text = computed(() => {
   if (!props.failure.retry) return '';
   const said = props.failure.message === props.heading ? '' : `${props.failure.message} `;
@@ -27,7 +33,9 @@ const text = computed(() => {
 
 <template>
   <InlineFeedback
+    :key="tries"
     tone="danger"
+    answers
     role="alert"
     :heading="failure.retry ? heading : failure.message"
     :data-testid="`${testid}-failure`"

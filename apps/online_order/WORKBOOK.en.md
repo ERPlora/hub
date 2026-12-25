@@ -122,7 +122,7 @@ sheet's too, and a notice names the printer ("Sent to Till.") or says they wait 
 now. The ✕ closes the window. The QR is drawn inside the card: it asks nothing more of the internet.
 
 #### Table page (the customer, with no session)
-<!-- from WORKBOOK.md sha256:0b375781bf54 -->
+<!-- from WORKBOOK.md sha256:d641f431a245 -->
 The one the customer sees on their phone when they scan their table's QR: the business's menu, with the table they are
 at above it. From here they build their order and send it to the restaurant.
 
@@ -145,7 +145,7 @@ orders in within its opening hours and it is closed now, the top says "Orders ar
 "Ask the staff.", and in the order **Send order** stays off with the same notice. The amounts are the menu's; the
 restaurant prices the order again when it arrives. Once sent, the order shows at the top, under **Your orders**: each
 order that phone has sent, the newest first, with what it asks for ("2× Croquettes (Aioli) · 1× Menu of the day
-(Lentils, Hake)"), its total, the time and its status: **Pending** ("The restaurant will confirm it shortly."),
+(Lentils, Hake)"), its total, the restaurant's time and its status: **Pending** ("The restaurant will confirm it shortly."),
 **Accepted** ("It is on the table's check and on its way to the kitchen."), **Rejected** ("The restaurant did not
 accept it. Ask the staff for help.") or **Cancelled** ("You cancelled it."). A **Pending** one has **Cancel order**
 (the cross icon), which asks first ("Cancel this order?", with **Cancel order** and **Keep it**); once cancelled, what

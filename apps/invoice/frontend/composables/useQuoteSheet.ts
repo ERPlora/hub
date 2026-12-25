@@ -8,7 +8,7 @@ import { useSession } from '@erplora/ui/shell';
 import { computed, watch } from 'vue';
 
 import { snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
-import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useBusinessZone, useWallNow } from '../../../../base/frontend/lib/zone';
 import type { QuoteOut } from '../operations/quotes';
 import { useCustomerMatch } from './useCustomerMatch';
 import { useQuoteDraft } from './useQuoteDraft';
@@ -48,7 +48,7 @@ export function useQuoteSheet(id: () => string | undefined) {
 
   const ready = computed(() => (id() ? !!quote.value : templates.ready.value));
   const editable = computed(() => canAdd.value && (!quote.value || WRITABLE.has(quote.value.status)));
-  const today = computed(() => todayIn(zone.value));
+  const { today } = useWallNow(() => zone.value);
 
   /** The tax ID and the address of the card the quote is linked to, read once it opens. */
   async function readCard(doc: QuoteOut): Promise<void> {

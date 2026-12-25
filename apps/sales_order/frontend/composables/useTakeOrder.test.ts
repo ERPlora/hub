@@ -69,7 +69,32 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
       weights: [{ product_id: 'p17', kilos: '10.35' }],
       payment: 'credit',
       days: 30,
+      attempt_key: expect.stringMatching(/^sales-order-[\w-]{36}$/),
     });
+  });
+
+  it('a delivery whose answer was lost goes again as the same attempt; the next order is another (hub#4292)', async () => {
+    const s = await setup({ '/api/sales_order/orders/deliver': [502, 'Bad gateway'] });
+    const deliver = async (answer: Answers[string]) => {
+      s.answerBy({ '/api/sales_order/orders/deliver': answer });
+      s.draft().customer.value = customerRow();
+      s.draft().setBoxes(productRow(), 10);
+      return s.take().deliver({ payment: 'cash', days: 30 });
+    };
+    const keys = () => s.sent().filter((sent) => sent.path.endsWith('/deliver')).map((sent) => (sent.body as { attempt_key: string }).attempt_key);
+    const invoiced: Answers[string] = [200, orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000871' })];
+
+    expect(await deliver([502, 'Bad gateway'])).toBeNull();
+    expect(s.take().refusal.value?.message).toBe('No hemos podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no se duplicará.');
+    expect(await deliver(invoiced)).toBe('FACT-2026-000871');
+    expect(await deliver(invoiced)).toBe('FACT-2026-000871');
+    expect(await deliver([409, { error: { code: 'sales_order.attempt_key_reused', message: 'Ya se entregó.' } }])).toBeNull();
+    expect(s.take().refusal.value?.message).toBe('Ya se entregó.');
+    await deliver(invoiced);
+
+    const [lost, retry, next, reused, another] = keys();
+    expect(retry).toBe(lost);
+    expect(new Set([lost, next, reused, another]).size).toBe(4);
   });
 
   it('changes a pending order by its id, and delivers it the same way', async () => {

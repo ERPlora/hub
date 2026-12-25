@@ -119,7 +119,8 @@
       "dueOn": "Due on {date}",
       "issue": "Issue invoice",
       "backToWeigh": "Back to weighing",
-      "issued": "Invoice {number} issued"
+      "issued": "Invoice {number} issued",
+      "unknown": "We couldn’t confirm whether the invoice was issued. Tapping Issue invoice again won’t issue it twice."
     },
     "orders": {
       "search": "Search order or customer…",

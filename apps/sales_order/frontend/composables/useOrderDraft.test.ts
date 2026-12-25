@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ref } from 'vue';
 
 import { COLA, customerRow, LOIN, orderOut, productRow, lineOut } from '../__tests__/mount-sales-order';
 import { nextWeekday, useOrderDraft } from './useOrderDraft';
@@ -193,5 +194,58 @@ describe('the discount of a Price lists rule (PRICING-F13)', () => {
     draft.reprice([productRow()]);
     expect(draft.linesIn().map((line) => line.discount)).toEqual([null, '5']);
     expect(draft.items.value[0].discount).toBe('0');
+  });
+});
+
+describe('an order left on screen from one day to the next (SALES_ORDER-F04)', () => {
+  // Thursday to Friday: the weekday after moves from the Friday to the Monday.
+  const THURSDAY = '2026-12-10';
+  const FRIDAY = '2026-12-11';
+
+  it('delivers the weekday after the new day while nobody chose one, with nothing to save because of it', () => {
+    const today = ref(THURSDAY);
+    const draft = useOrderDraft(today);
+    expect(draft.delivery.value).toBe('2026-12-11');
+    today.value = FRIDAY;
+    expect(draft.delivery.value).toBe('2026-12-14');
+    expect(draft.unsaved.value).toBe(false);
+  });
+
+  it('starts the next order from the day it is, not from the one the screen opened on', () => {
+    const today = ref(THURSDAY);
+    const draft = useOrderDraft(today);
+    draft.setDelivery('2026-12-22');
+    today.value = FRIDAY;
+    draft.reset();
+    expect(draft.delivery.value).toBe('2026-12-14');
+  });
+
+  it('keeps the day the person chose, and the one of an order being changed', () => {
+    const today = ref(THURSDAY);
+    const draft = useOrderDraft(today);
+    draft.setDelivery('2026-12-15');
+    today.value = FRIDAY;
+    expect(draft.delivery.value).toBe('2026-12-15');
+    draft.load(orderOut({ delivery_date: '2026-12-14' }), customerRow());
+    today.value = '2026-12-14';
+    expect(draft.delivery.value).toBe('2026-12-14');
+  });
+
+  it('keeps the day chosen for an order being changed, also when it is the one a new order would offer', () => {
+    const today = ref(THURSDAY);
+    const draft = useOrderDraft(today);
+    draft.load(orderOut({ delivery_date: '2026-12-15' }), customerRow());
+    draft.setDelivery('2026-12-11');
+    expect(draft.unsaved.value).toBe(true);
+    today.value = FRIDAY;
+    expect(draft.delivery.value).toBe('2026-12-11');
+  });
+
+  it('choosing the day it offered again leaves nothing to save', () => {
+    const draft = useOrderDraft(THURSDAY);
+    draft.setDelivery('2026-12-15');
+    expect(draft.unsaved.value).toBe(true);
+    draft.setDelivery('2026-12-11');
+    expect(draft.unsaved.value).toBe(false);
   });
 });

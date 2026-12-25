@@ -10,6 +10,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints, ValidationInfo, field_validator
 
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
 
 T = TypeVar("T")
@@ -127,7 +128,7 @@ class WeightIn(Schema):
     kilos: Kilos = Field(description="Its real kilos, as weighed.")
 
 
-class DeliverIn(Schema):
+class DeliverIn(AttemptIn):
     """A pending order (its id or number), or a new one (its customer and lines), saved in the same step; with its
     lines too, a pending order is changed to them first."""
 

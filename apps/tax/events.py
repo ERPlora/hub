@@ -29,6 +29,8 @@ ALL = [
 ]
 #: Every event that changes a category's row: its name, or whether it is offered to choose.
 CATEGORY_EVENTS = [CATEGORY_CREATED, CATEGORY_RENAMED, CATEGORY_DEACTIVATED, CATEGORY_ACTIVATED]
+#: Every event that decides whether what carries a category can be sold at it (TAX-F21): what shows that follows them.
+CATEGORY_SWITCHED = [CATEGORY_DEACTIVATED, CATEGORY_ACTIVATED]
 #: Every event that may change which rules apply today (TAX-F17, the Home's «Your taxes»): a rule, never the region.
 RULE_IN_FORCE_EVENTS = [RULE_CREATED, RULE_ENDED, RULE_DEACTIVATED, RULE_ACTIVATED]
 #: Every event that changes which rate applies: a rule, or the business's region.

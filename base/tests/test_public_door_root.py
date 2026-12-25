@@ -43,7 +43,7 @@ def test_the_chat_page_is_its_light_page_for_a_visitor_without_a_session(client,
     assert response.status_code == 200
     assert "assets/chat-page-abc123.js" in response.content.decode()
     # The address names no business: the page learns whose it is, and where its calls go, from the door's block.
-    assert door_block(response) == {"slug": A.key, "currency": "EUR", "currency_decimals": 2}
+    assert door_block(response) == {"slug": A.key, "currency": "EUR", "currency_decimals": 2, "timezone": "Europe/Madrid"}
     assert "no-store" in response["Cache-Control"]
 
 

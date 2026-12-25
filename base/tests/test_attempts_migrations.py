@@ -1,0 +1,41 @@
+"""The migrations that give a record its attempt (``base.attempts.Attempted``), both ways, on a business's own database
+cloned from the template and through the migrator's alias, as ``migrate_hubs`` runs them. Forward, the table takes the
+two columns, with no attempt for what was made before; back, both go and nothing else changes."""
+
+import pytest
+
+from apps.whatsapp_inbox.tests.test_migrations import database, migrate
+
+#: The fixture taken from the inbox's migration tests: a business's database cloned from the template.
+__all__ = ["database"]
+
+ATTEMPT = {"attempt_key", "attempt_digest"}
+
+
+def columns(database, table: str) -> dict[str, bool]:
+    """Each column of ``table`` and whether it may be empty."""
+    with database.cursor() as cursor:
+        return {column.name: column.null_ok for column in database.introspection.get_table_description(cursor, table)}
+
+
+@pytest.mark.parametrize(
+    ("app", "before", "after", "table"),
+    [
+        ("invoice", "0028_line_unit", "0029_attempt_key", "invoice_invoice"),
+        ("invoice", "0028_line_unit", "0029_attempt_key", "invoice_quote"),
+        ("customer", "0008_custom_data", "0009_attempt_key", "customer_customer"),
+        ("sales_order", "0001_initial", "0002_attempt_key", "sales_order_salesorder"),
+    ],
+)
+def test_the_table_takes_its_attempt_and_the_reverse_takes_it_away(database, app, before, after, table):
+    migrate(database, [(app, before)])
+    without = columns(database, table)
+    assert not ATTEMPT & set(without)
+
+    migrate(database, [(app, after)])
+    with_it = columns(database, table)
+    assert set(with_it) == set(without) | ATTEMPT
+    assert with_it["attempt_key"]
+
+    migrate(database, [(app, before)])
+    assert columns(database, table) == without
