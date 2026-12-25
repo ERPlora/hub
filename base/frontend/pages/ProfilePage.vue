@@ -7,7 +7,7 @@ import { ImageUpload, type ImageUploadValue, InlineFeedback, SettingsFormFooter,
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, setThemeScale, THEME_PALETTES, THEME_SCALES, type ThemePalette, themeScale, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonRange, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
-import { computed, getCurrentInstance, ref, watch } from 'vue';
+import { computed, getCurrentInstance, ref, shallowRef, watch } from 'vue';
 
 import { sessionChanged } from '../lib/access';
 import { paintAppearance } from '../lib/appearance';
@@ -50,7 +50,10 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 const photo = computed<ImageUploadValue | null>(() =>
   profile.value?.avatar_url ? { id: 'avatar', url: profile.value.avatar_url } : null,
 );
-const photoNote = ref('');
+// The notes keep what to say, not the words: they are painted in the language chosen here, also after changing it.
+const PHOTO_NOTES = { saved: 'base.profile.photo.saved', removed: 'base.profile.photo.removed', failed: 'base.profile.photo.failed' };
+const photoNote = ref<keyof typeof PHOTO_NOTES | ''>('');
+const photoNoteText = computed(() => (photoNote.value ? t(PHOTO_NOTES[photoNote.value]) : ''));
 
 function asBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -68,7 +71,7 @@ async function uploadPhoto(file: File): Promise<ImageUploadValue> {
       content_type: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
       data_base64: await asBase64(file),
     });
-    photoNote.value = t('base.profile.photo.saved');
+    photoNote.value = 'saved';
     return { id: 'avatar', url: answer.avatar_url };
   } catch (reason) {
     throw new Error(reason instanceof ApiError && reason.message ? reason.message : t('base.profile.photo.failed'));
@@ -80,9 +83,9 @@ async function onPhoto(value: ImageUploadValue | null): Promise<void> {
   photoNote.value = '';
   try {
     await avatarRemove.run({});
-    photoNote.value = t('base.profile.photo.removed');
+    photoNote.value = 'removed';
   } catch {
-    photoNote.value = t('base.profile.photo.failed');
+    photoNote.value = 'failed';
   }
 }
 
@@ -138,25 +141,28 @@ function chooseScale(scale: number): void {
 // ── PIN ──
 const pin = ref({ current: '', fresh: '', repeat: '' });
 useUnsavedScreen(() => Object.values(pin.value).some(Boolean));
-const pinError = ref('');
+/** How the PIN card's notice says itself, asked when it is painted: one of its sentences, or the Hub's refusal as it came. */
+const pinError = shallowRef<(() => string) | null>(null);
+const pinErrorText = computed(() => pinError.value?.() ?? '');
 const pinSaved = ref(false);
 
 function setPin(field: 'current' | 'fresh' | 'repeat', value: unknown): void {
   pin.value = { ...pin.value, [field]: value === null || value === undefined ? '' : String(value) };
   pinSaved.value = false;
-  pinError.value = '';
+  pinError.value = null;
 }
 
 async function savePin(): Promise<void> {
   const current = profile.value;
   if (!current || pinCommand.pending.value) return;
-  pinError.value = '';
+  pinError.value = null;
   if (!new RegExp(`^\\d{${current.pin_length}}$`).test(pin.value.fresh)) {
-    pinError.value = t('base.profile.pin.length', { n: current.pin_length });
+    const n = current.pin_length;
+    pinError.value = () => t('base.profile.pin.length', { n });
     return;
   }
   if (pin.value.fresh !== pin.value.repeat) {
-    pinError.value = t('base.profile.pin.mismatch');
+    pinError.value = () => t('base.profile.pin.mismatch');
     return;
   }
   try {
@@ -164,7 +170,8 @@ async function savePin(): Promise<void> {
     pin.value = { current: '', fresh: '', repeat: '' };
     pinSaved.value = true;
   } catch (reason) {
-    pinError.value = reason instanceof ApiError && reason.message ? reason.message : t('base.profile.data.failed');
+    const refusal = reason instanceof ApiError && reason.message ? reason.message : '';
+    pinError.value = () => refusal || t('base.profile.data.failed');
   }
 }
 
@@ -303,12 +310,12 @@ const text = (value: unknown): string => (value === null || value === undefined 
             @update:model-value="onPhoto"
           />
           <p
-            v-if="photoNote"
+            v-if="photoNoteText"
             class="profile__note"
             role="status"
             data-testid="profile-photo-note"
           >
-            {{ photoNote }}
+            {{ photoNoteText }}
           </p>
         </section>
 
@@ -484,12 +491,12 @@ const text = (value: unknown): string => (value === null || value === undefined 
             @ion-input="setPin('repeat', $event.detail.value)"
           />
           <p
-            v-if="pinError"
+            v-if="pinErrorText"
             class="profile__error"
             role="alert"
             data-testid="profile-pin-error"
           >
-            {{ pinError }}
+            {{ pinErrorText }}
           </p>
           <InlineFeedback
             v-if="pinSaved"

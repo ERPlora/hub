@@ -120,8 +120,8 @@ def check_assignment(ctx: OperationContext, row: Any, target: UUID | None, *, in
 
 
 def give(ctx: OperationContext, row: Any, person: HubUser | None, *, at: dt.datetime) -> tuple[str, ...]:
-    """Give ``row`` to ``person`` (``None``: to nobody), writing down who gave it (the caller's person; nobody for the
-    platform or a key) and when; the fields to save. Letting it go forgets both."""
+    """Give ``row`` to ``person`` (``None``: to nobody), writing down who gave it (the caller's person, an API key's
+    maker; nobody for the platform) and when; the fields to save. Letting it go forgets both."""
     row.assigned_to = person
     row.assigned_by = None if person is None else acting_hub_user(ctx)
     row.assigned_at = None if person is None else at

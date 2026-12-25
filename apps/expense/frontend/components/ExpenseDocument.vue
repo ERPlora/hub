@@ -184,9 +184,12 @@ function zoomBy(step: number): void {
   font-weight: 650;
   overflow-wrap: anywhere;
 }
+/* At the top, or a flex row stretches the photo to its height. Centred only while it fits: zoomed past the box, a
+   centred document overflows on the left too, where no scroll reaches. */
 .expense-document__stage {
   display: flex;
-  justify-content: center;
+  align-items: flex-start;
+  justify-content: safe center;
   min-height: 240px;
   padding: 16px;
   overflow: auto;
