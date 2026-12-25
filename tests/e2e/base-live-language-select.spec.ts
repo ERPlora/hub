@@ -1,8 +1,8 @@
 // flow: BASE-F64, FLOW-F02
 // Choosing a language in «My profile» changes the open app at once, without reloading, and a select says its chosen
-// option in the new language too: the order of the Automations list, left open behind «My profile» and come back to
-// with the browser's Back (the same list, never painted again), follows the screen in both directions, at a phone, a
-// tablet and a desk. Its automations are named «E2E LiveLanguageSelect …».
+// option, and is heard by its name, in the new language too: the order of the Automations list, left open behind
+// «My profile» and come back to with the browser's Back (the same list, never painted again), follows the screen in
+// both directions, at a phone, a tablet and a desk. Its automations are named «E2E LiveLanguageSelect …».
 import { expect, type Page, test } from '@playwright/test';
 
 import { openUserCard } from './access-door';
@@ -22,6 +22,9 @@ test.afterAll(() => deleteFlowsNamed(TAG));
 
 /** The text the order select paints for its chosen option, inside its shadow root: what the person reads. */
 const orderText = (page: Page) => shown(page).locator('[data-testid=flow-list-sort] .select-text');
+
+/** The name a screen reader hears for the order select: the one of the button Ionic draws inside it. */
+const orderHeard = (page: Page) => shown(page).locator('[data-testid=flow-list-sort] button');
 
 /** «My profile» opened from the user menu, on top of the screen that was open: nothing is reloaded. */
 async function openProfile(page: Page): Promise<void> {
@@ -61,6 +64,7 @@ for (const viewport of THREE_SIZES) {
       await chooseLanguage(page, 'English');
       await backToTheList(page);
       await expect(orderText(page)).toHaveText('Last touched');
+      await expect(orderHeard(page)).toHaveAttribute('aria-label', 'Order, Last touched');
       // Every select of the screen, and every other text of it, says the new language; the recipes come from the server
       // again in it, a moment after the screen's own words.
       await expect(() => expectOneLanguage(shown(page), 'en', `Automations at ${viewport.label}, after choosing English`)).toPass({ timeout: 15_000 });
@@ -70,6 +74,7 @@ for (const viewport of THREE_SIZES) {
       await chooseLanguage(page, 'Español');
       await backToTheList(page);
       await expect(orderText(page)).toHaveText('Últimas tocadas primero');
+      await expect(orderHeard(page)).toHaveAttribute('aria-label', 'Orden, Últimas tocadas primero');
       await expect(() => expectOneLanguage(shown(page), 'es', `Automations at ${viewport.label}, back in Spanish`)).toPass({ timeout: 15_000 });
       await expect(page.locator('html')).toHaveAttribute('data-same-document', 'yes');
       await capture(page, `hub-4347-order-in-spanish-${viewport.label}`);
