@@ -51,6 +51,12 @@ describe('pricePer', () => {
     expect(pricePer({ price_quantity: '1.000', pricing_unit: 'ud' }, 'es')).toBe('');
     expect(pricePer({ price_quantity: '1', pricing_unit: '' }, 'es')).toBe('');
   });
+
+  // hub#4437: screws at 3,50 € the hundred read as 3,50 € each.
+  it('says how many units a price is for when that is more than one', () => {
+    expect(pricePer({ price_quantity: '100.000', pricing_unit: 'ud' }, 'es')).toBe('100 ud');
+    expect(pricePer({ price_quantity: '1500', pricing_unit: 'ud' }, 'en')).toBe('1,500 ud');
+  });
 });
 
 describe('perUnitPrice', () => {
@@ -59,6 +65,7 @@ describe('perUnitPrice', () => {
     expect(perUnitPrice('6,50 €', { price_quantity: '100.000', pricing_unit: 'g' }, 'es')).toBe('6,50 € / 100 g');
     expect(perUnitPrice('€6.50', { price_quantity: '1500.000', pricing_unit: 'g' }, 'en')).toBe('€6.50 / 1,500 g');
     expect(perUnitPrice('7,50 €', { price_quantity: '1.000', pricing_unit: 'ud' }, 'es')).toBe('7,50 €');
+    expect(perUnitPrice('3,50 €', { price_quantity: '100.000', pricing_unit: 'ud' }, 'es')).toBe('3,50 € / 100 ud');
   });
 
   it('leaves the dash of an unknown money alone: there is no price to say what it is for', () => {

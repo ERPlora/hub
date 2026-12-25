@@ -84,6 +84,39 @@ def test_without_erplora_lifting_it_the_option_is_read_from_meta_s_object(chat, 
     assert (Message.objects.get(pk=out.id).reply_id, Message.objects.get(pk=out.id).body) == ("Sí", "Sí")
 
 
+def _meta(kind: str, tapped: dict) -> dict:
+    return {"context": {"from": "34910000000", "id": "wamid.Q1"}, "type": kind, **tapped}
+
+
+TEMPLATE_BUTTON = _meta("button", {"button": {"payload": "Sí", "text": "Sí"}})
+MESSAGE_BUTTON = _meta(
+    "interactive", {"interactive": {"type": "button_reply", "button_reply": {"id": "cancel", "title": "No puedo ir"}}}
+)
+LIST_ROW = _meta(
+    "interactive", {"interactive": {"type": "list_reply", "list_reply": {"id": "mon", "title": "El lunes"}}}
+)
+
+
+@pytest.mark.parametrize(
+    ("meta", "kind"),
+    [(TEMPLATE_BUTTON, "button"), (MESSAGE_BUTTON, "button"), (LIST_ROW, "interactive")],
+    ids=["a template's quick reply", "a button of a message with buttons", "a row of a list"],
+)
+def test_a_button_she_taps_is_a_button_reply_whatever_message_had_it_and_a_list_row_a_menu_reply(chat, meta, kind):
+    """Meta sends a button of a message with buttons and a row of a list both as ``interactive``: the thread, the inbox
+    list and whoever reads the message tell them apart by what she tapped (hub#4424)."""
+    out = receive("wamid.A1", type=meta["type"], text="", reply_to="wamid.Q1", payload=meta)
+    thread = run("whatsapp_inbox.message.list", {"conversation": "+34600111222"}).rows
+    inbox = run("whatsapp_inbox.conversation.list").rows
+    assert (thread[0].id, thread[0].kind, inbox[0].last_message_kind) == (out.id, kind, kind)
+
+
+def test_a_history_placeholder_completed_by_a_tapped_button_is_a_button_reply(chat):
+    receive("wamid.A1", type="media_placeholder", text="", source="history")
+    receive("wamid.A1", type="interactive", text="", source="history", payload=MESSAGE_BUTTON)
+    assert Message.objects.get(wa_message_id="wamid.A1").kind == "button"
+
+
 def test_a_reply_to_nothing_this_hub_sent_leaves_both_empty_never_absent(chat):
     out = receive("wamid.A1", type="button", text="Sí", reply_to="wamid.OTHER_HUB", reply={"id": "yes", "title": "Sí"})
     event = received_event(out.id)

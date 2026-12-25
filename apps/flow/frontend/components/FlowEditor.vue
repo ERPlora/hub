@@ -231,7 +231,8 @@ const warnings = computed(() => {
   if (!doc.value.enabled) return [];
   const out: string[] = [];
   if (missing.value.length) out.push(phrasing.value.t('flow.list.enabledMissing'));
-  if (!tested.value) out.push(phrasing.value.t('flow.editor.notTested'));
+  // «Try it» saves nothing, so after leaving only a run in its History says it was tried.
+  if (!tested.value && !props.flow?.last_run) out.push(phrasing.value.t('flow.editor.notTested'));
   return out;
 });
 

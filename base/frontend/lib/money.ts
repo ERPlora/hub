@@ -1,7 +1,7 @@
 // The business's currency for the Home's amounts, as this hub's `base.business.get` says it, never a call to
 // erplora.com. One subscription serves the whole tab however many pieces ask (the SDK shares it). Until the business
 // answers an amount is a dash, never euros by default nor guessed decimals.
-import { type DataTableFilters, formatMoney as writeMoney, type Money, moneyExamples, parseMoney, quantityWithUnit } from '@erplora/ui/components';
+import { type DataTableFilters, formatMoney as writeMoney, formatQuantity, type Money, moneyExamples, parseMoney } from '@erplora/ui/components';
 import { type ApiError, useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, type Ref } from 'vue';
 
@@ -20,10 +20,12 @@ export interface PricedPer {
   pricing_unit: string | null;
 }
 
-/** What a price is for when that is not one unit: «kg», «100 g»; nothing for a price of one unit. */
+/** What a price is for when that is not one unit: «kg», «100 g», «100 ud»; nothing for a price of one unit. */
 export function pricePer({ price_quantity, pricing_unit }: PricedPer, locale: string): string {
-  if (!pricing_unit || pricing_unit === 'ud') return '';
-  return Number(price_quantity) === 1 ? pricing_unit : quantityWithUnit(price_quantity, pricing_unit, locale);
+  if (!pricing_unit) return '';
+  // Unlike a quantity of units («2»), a price for many says what it counts: «3,50 € / 100 ud».
+  if (Number(price_quantity) !== 1) return `${formatQuantity(price_quantity, locale)} ${pricing_unit}`;
+  return pricing_unit === 'ud' ? '' : pricing_unit;
 }
 
 /** What `formatMoney` writes while the business has not said its money. */

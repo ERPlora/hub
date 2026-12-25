@@ -325,7 +325,7 @@ sales) and the charge appears in F17.
 Involved: SALE-F08
 
 ### CASH_REGISTER-F05 Record cash in or cash out
-<!-- from WORKBOOK.md sha256:247e014b28fb -->
+<!-- from WORKBOOK.md sha256:f6a0d1e2be20 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -351,12 +351,17 @@ session closed on another device: "That cash session is closed: a closed session
 movements.". "Register" is grey while the business has not yet said its currency, because the amount is
 read in it (without it, "1500" yen would be saved as 150,000). If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, "Register" lights up.
+If the server's answer does not arrive (the connection drops): "We couldn’t confirm whether the movement was recorded.
+Recording it again won’t record it twice.", and the window stays open with what was written; pressing "Register"
+again, if the movement had already been recorded, keeps that one and records no other. If something is changed first
+and it had already been recorded, no other is recorded: "This movement was already recorded as it was before your
+latest changes: it is in the session's detail. Recording again records another one.".
 A wrong movement is neither edited nor deleted: the opposite one is recorded with a concept
 that says why.
 Involved: CASH_REGISTER-F01, TIP-F12
 
 ### CASH_REGISTER-F06 Count the drawer by notes and coins
-<!-- from WORKBOOK.md sha256:83146957fee1 -->
+<!-- from WORKBOOK.md sha256:b6d3db92121c -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator
@@ -380,6 +385,10 @@ total, "Count the drawer: give its notes and coins or its total."; pieces that a
 "Enter a whole number of pieces." under their box, and the count is not registered; a total typed by hand that is not an amount says
 so under the field on leaving it (it is read as the float when opening the session) and "Register count"
 registers nothing.
+If the server's answer does not arrive: "We couldn’t confirm whether the count was recorded. Recording it again won’t
+record it twice."; pressing "Register count" again, if it had already been recorded, keeps that one and records no
+other. If something is changed first and it had already been recorded: "This count was already recorded as it was
+before your latest changes: it is in the session's detail. Recording again records another one.".
 Involved: CASH_REGISTER-F09
 
 ### CASH_REGISTER-F07 Blind count: who sees the expected cash
