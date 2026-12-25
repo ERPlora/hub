@@ -1224,7 +1224,7 @@ charging them is refused ("Services is not active in this business…").
 Involved: SERVICE-F22, SERVICE-F23, SERVICE-F24, SERVICE-F25, SALE-F28, STAFF-F21
 
 ### SALE-F28 Look up the sales history and figures
-<!-- from WORKBOOK.md sha256:3ab7fca568d1 -->
+<!-- from WORKBOOK.md sha256:78376a34876b -->
 Status: done
 Vertical: common
 Actor: employee (the history and the figures of their sales), manager (everyone's)
@@ -1251,9 +1251,11 @@ Steps:
    refund" if part was refunded) and Total. A sale charged with several methods shows them all under
    "Payment", once each and in the order they were charged: "Cash + Card". Search with "Search
    number or customer…", filter by status, payment, date or total, or sort; the payment filter finds a
-   sale by any of its methods, one the POS does not offer ("Online payment") too. An employee only sees
-   their own sales: the ones they charged and the ones attributed to their Staff record (the "Served by"
-   chip). The manager, the owner and the administrator see everyone's.
+   sale by any of its methods, one the POS does not offer ("Online payment") too, and by the method's
+   name as the list shows it, in any language and whatever the case ("Efectivo", "cash"): that is how the
+   assistant and a **Reports** block that ask for it in the person's words find it too. An employee only
+   sees their own sales: the ones they charged and the ones attributed to their Staff record (the
+   "Served by" chip). The manager, the owner and the administrator see everyone's.
 4. Tap a row to see its document. The table reloads by itself when a sale is charged, voided
    or refunded.
 5. Today's figures are also on **Home**, on the board: "Today's sales" and
