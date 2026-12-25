@@ -4,9 +4,10 @@
 // sending says «Sent» with «Undo», which brings the text back and sends nothing; let go, it leaves through the account's
 // SMTP server once; sent and left, the worker's task sends it; a reply on its way takes the composer's place, with
 // «Undo» for its author and who sends it for the others, after a reload too; each draft opened from «Drafts» shows its
-// own words; a new email refused says why and keeps what is written, and one with a mistyped Bcc says which address and
-// marks it; «Drafts» lists the person's own; attachments over 25 MB say what they may weigh and are not sent. Each
-// screen captured at 1280, 820 and 390 (the heavy attachments at 1440, 820 and 375), in Spanish.
+// own words; each row's «Abrir», and its arrow on a phone, says whom its draft is for; a new email refused says why
+// and keeps what is written, and one with a mistyped Bcc says which address and marks it; «Drafts» lists the
+// person's own; attachments over 25 MB say what they may weigh and are not sent. Each screen captured at 1280, 820
+// and 390 (the heavy attachments at 1440, 820 and 375), in Spanish.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -227,6 +228,30 @@ test('each new email opened from «Drafts» shows its own words, one after anoth
   }
   const left = await api<{ rows: { id: string }[] }>(context, A, 'GET', '/email_inbox/drafts');
   for (const row of left.data.rows) await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: row.id });
+});
+
+test('each «Abrir» of «Drafts», and its arrow on a phone, says whom its draft is for', async ({ browser }) => {
+  const { context, page } = await ownerAt(browser);
+  const [account] = await emailAccounts(context);
+  const saved = await api<{ id: string }>(context, A, 'POST', '/email_inbox/drafts/save', {
+    send_key: crypto.randomUUID(),
+    account_id: account.id,
+    to: [{ address: `compras.${RUN}@frutas.example`, name: 'Frutas Dávila' }],
+    subject: `Pedido de cerezas ${RUN}`,
+    text: 'Una caja de cerezas.',
+    version: 0,
+  });
+  expect(saved.status, JSON.stringify(saved.data)).toBe(200);
+  await shown(page).locator('[data-testid=email-inbox-drafts-folder]').click();
+  const open = shown(page).locator(`[data-testid="email-inbox-drafts-row-${saved.data.id}-open"]`);
+  await capturedAtSizes(page, 'email-inbox-drafts-open-named', SIZES, async () => {
+    await expect(open).toHaveAttribute('title', 'Abrir: Frutas Dávila');
+    await expect(shown(page).getByRole('button', { name: 'Abrir: Frutas Dávila', exact: true })).toBeVisible();
+  });
+  await page.setViewportSize({ width: 375, height: 667 });
+  const arrow = shown(page).locator(`[data-testid="email-inbox-drafts-row-${saved.data.id}-expand"]`);
+  await expect(arrow).toHaveAttribute('title', 'Mostrar campos ocultos: Frutas Dávila');
+  await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: saved.data.id });
 });
 
 test('a new email refused says why and keeps what is written', async ({ browser }) => {

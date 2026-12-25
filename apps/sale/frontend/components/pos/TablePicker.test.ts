@@ -38,7 +38,7 @@ describe('TablePicker: the tables', () => {
     const tile = (id: string) => m.find(`pos-table-tile-${id}`);
     /** What the tile says, line by line, after the drawn table. */
     const lines = (id: string) => [...tile(id).element.children].slice(1).map((line) => line.textContent ?? '');
-    const time = shortTime(HOLD.held_from, 'en');
+    const time = shortTime(HOLD.held_from, 'en', 'Europe/Madrid');
     expect(lines('t1')).toEqual(['4', 'Terrace', '4 pax', 'Available']);
     expect(lines('t3')).toEqual(['6', 'Terrace', '4 pax', 'Reserved', `Marta${time}`]);
     expect(tile('t3').findAll('.pos-table-tile__hold span').map((part) => part.text())).toEqual(['Marta', time]);

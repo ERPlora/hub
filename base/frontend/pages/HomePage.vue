@@ -20,6 +20,7 @@ import { heading } from '../lib/home';
 import { useBaseI18n } from '../lib/i18n';
 import { useNow } from '../lib/now';
 import '../home.css';
+import { useBusinessZone } from '../lib/zone';
 
 type Tab = 'summary' | 'activity';
 
@@ -29,6 +30,7 @@ const ACTIVITY_HASH = '#actividad';
 const CLOCK_TICK_MS = 60_000;
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const route = useRoute();
 const router = useRouter();
 
@@ -40,7 +42,7 @@ const title = computed(() => {
 });
 const today = computed(() =>
   t('base.home.today', {
-    date: new Intl.DateTimeFormat(locale.value, { weekday: 'long', day: 'numeric', month: 'long' }).format(now.value),
+    date: new Intl.DateTimeFormat(locale.value, { weekday: 'long', day: 'numeric', month: 'long', timeZone: zone.value }).format(now.value),
   }),
 );
 

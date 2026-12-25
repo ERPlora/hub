@@ -9,7 +9,7 @@ from typing import Any
 
 from django.db.models import Choices
 from django.utils import translation
-from live.assistant import description, risk
+from live.assistant import description, input_schema, output_schema, risk
 from live.context import OperationContext, Scope
 from live.meta import LiveAppConfig, module_configs
 from live.operations import Operation, operation, registry
@@ -222,7 +222,7 @@ def by_id(name: str, props: dict, optional: set[str]) -> str | None:
 def action_fields(op: Operation) -> list[dict]:
     """What an operation asks for: one field each, with its type, whether it is required, its words and, for a record
     it also takes by its id, the datum that does (``by_id``)."""
-    schema = op.input.model_json_schema()
+    schema = input_schema(op)
     defs = schema.get("$defs", {})
     props = schema.get("properties", {})
     optional = set(props) - set(schema.get("required", []))
@@ -247,7 +247,7 @@ def action_fields(op: Operation) -> list[dict]:
 def step_fields(op: Operation) -> dict[str, dict]:
     """The fields a step of ``op`` leaves for the next ones (``steps.<id>.<field>``), by name, with their schema: its
     output's, a list's first row's."""
-    return _step_fields(op, op.output.model_json_schema())
+    return _step_fields(op, output_schema(op))
 
 
 def _step_fields(op: Operation, schema: dict) -> dict[str, dict]:
@@ -263,7 +263,7 @@ def step_data(op: Operation) -> dict[str, dict]:
     its schema: the fields ``step_fields`` gives and, at any depth, those of an object among them — the line a step
     adds to a cart (``item.unit_price``), the invoice of a sale (``invoice.total_amount``) —; never inside a list,
     which no path names."""
-    schema = op.output.model_json_schema()
+    schema = output_schema(op)
     defs = schema.get("$defs", {})
     found: dict[str, dict] = {}
 

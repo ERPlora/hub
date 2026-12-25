@@ -271,7 +271,10 @@ class SaleFiltersIn(PageIn):
     )
     status: SaleStatus | None = Field(None, description="Only sales of this status.")
     payment_method_name: str | None = Field(
-        None, max_length=60, description="Only sales paid with this method, in full or in part."
+        None,
+        max_length=60,
+        description="Only sales paid with this method, in full or in part: its name as the list shows it, in any "
+        "language and case («Efectivo», «card»).",
     )
     customer_name: str | None = Field(
         None, max_length=200, description="Part of the customer's name."

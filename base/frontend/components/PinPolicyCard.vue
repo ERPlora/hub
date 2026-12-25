@@ -165,6 +165,7 @@ function onDigits(value: unknown): void {
     <InlineFeedback
       v-if="error"
       tone="danger"
+      answers
       data-testid="pin-policy-error"
       :heading="t('base.pinPolicy.failed')"
     />

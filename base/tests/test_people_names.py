@@ -9,23 +9,27 @@ own in «My profile» goes first; without either, the account's, as before.
 
 import ast
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from django.apps import apps
 from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.context import OperationContext
 from live.operations import get as get_operation
 
 from apps.staff.models import Member
+from base import business_mail
 from base.models import HubUser, Membership
 from base.models.approvals import Approval
 from base.models.profile import Profile
 from base.permissions import VIEW_HOME
-from base.queries.people import actor_name, face_name, own_name, team_name, team_names
+from base.queries.people import acting_name, actor_name, face_name, own_name, team_name, team_names
 from base.schemas.approvals import ApprovalIn, ApproversIn
+from base.schemas.people import PersonListIn
 from base.schemas.profile import PreferencesIn, ProfileUpdateIn
-from base.schemas.sessions import SessionMeIn
+from base.schemas.sessions import GrantorsIn, SessionMeIn
 from base.services import sessions
 from base.tenancy.context import current_alias
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
@@ -169,14 +173,17 @@ class TestWhoApproves:
         zeta = make_user("saas:7", host=A.key, role=Membership.Role.OWNER, first_name="zeta.qa", email="zeta.qa@example.com")
         with_pin(zeta, "9071")
         staff_record(zeta, "Zeta", "Propietaria")
+        staff_record(ana)  # who asks for it is named as their face would be too
         asks = OperationContext(scope=A, actor=ana, permissions=frozenset({VIEW_HOME}), request=rf.post("/"))
         face = get_operation("base.approval.approvers")(asks, ApproversIn(operation=APPROVABLE)).people[0]
 
         given = ApprovalIn(operation=APPROVABLE, fingerprint="0" * 64, person=face.id, pin="9071")
         answer = get_operation("base.approval.approve")(asks, given)
 
-        said = (face.name, answer.approver, Approval.objects.get().approved_by_name)
+        approval = Approval.objects.get()
+        said = (face.name, answer.approver, approval.approved_by_name)
         assert said == ("Zeta Propietaria",) * 3
+        assert approval.requested_by_name == "Ana Estilista QA"
 
 
 class TestTheUserMenuCard:
@@ -194,9 +201,68 @@ class TestTheUserMenuCard:
         assert self.me(ana)["label"] == "ana.qa@example.com"
 
 
+def employees(user, search: str | None = None) -> list:
+    return get_operation("base.person.list")(as_person(user), PersonListIn(search=search)).people
+
+
+class TestThePeopleOfTheBusiness:
+    """Employees › Personal (and ``GET /api/people``), «No access» and «Send to» name each person as their face on the
+    till does: a person whose only name is their Staff record is called by it, not by what goes before the «@»."""
+
+    def test_employees_names_a_person_by_their_staff_record(self, ana, olga):
+        staff_record(ana)
+
+        shown = [(person.name, person.initials) for person in employees(olga)]
+
+        assert shown == [("Olga Ruiz", "OR"), ("Ana Estilista QA", "AE")]
+        assert [person.id for person in employees(olga, search="Estilista")] == [ana.username]
+
+    def test_no_access_names_whom_to_ask_by_their_staff_record(self, ana, olga):
+        olga.first_name = "olga@example.com"
+        olga.save()
+        staff_record(olga, "Olga", "Propietaria")
+
+        grantors = get_operation("base.access.grantors")(as_person(ana), GrantorsIn()).grantors
+
+        assert [grantor.name for grantor in grantors] == ["Olga Propietaria"]
+
+    def test_send_to_offers_each_person_by_their_staff_record(self, ana, olga):
+        staff_record(ana)
+
+        offered = [recipient.name for recipient in business_mail.recipients(as_person(olga))]
+
+        assert offered == ["Olga Ruiz", "Ana Estilista QA"]
+
+    def test_with_staff_off_they_show_as_before(self, ana, olga):
+        staff_record(ana)
+        set_rows()  # every module off
+
+        assert [person.name for person in employees(olga)] == ["Olga Ruiz", "ana.qa"]
+
+
 class TestWhoActed:
-    """What a person does is signed with the name a colleague reads on the grid: «My profile», else their account's,
-    else what goes before the «@» of their e-mail; never an address (CUSTOMER-F03, APPOINTMENT-F10)."""
+    """What a person does is signed with the name a colleague reads on the grid: «My profile», else their Staff record,
+    else their account's, else what goes before the «@» of their e-mail; never an address (CUSTOMER-F03,
+    APPOINTMENT-F10, TABLE-F10)."""
+
+    def test_their_staff_record_signs_what_they_do(self, ana, olga):
+        staff_record(ana)
+
+        assert [actor_name(ana), actor_name(olga)] == ["Ana Estilista QA", "Olga Ruiz"]
+
+    def test_whoever_acts_in_an_operation_is_read_from_staff_once(self, ana):
+        staff_record(ana)
+        business, ctx = connections[current_alias()], as_person(ana)
+        with CaptureQueriesContext(business) as first:
+            acting_name(ctx)
+        with CaptureQueriesContext(business) as again:
+            again_named = acting_name(ctx)
+        Member.objects.filter(user__username=ana.username).update(first_name="Anita")
+
+        assert (again_named, len(again.captured_queries)) == ("Ana Estilista QA", 0)
+        assert any('"staff_member"' in query["sql"] for query in first.captured_queries)
+        # The next operation, with its own context, reads the record as it is then.
+        assert acting_name(as_person(ana)) == "Anita Estilista QA"
 
     def test_a_name_of_their_own_in_my_profile_signs_what_they_do(self, ana, olga):
         Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
@@ -349,3 +415,89 @@ def test_only_the_common_piece_names_a_person_of_the_team_from_their_account():
     assert found == []
     assert all((HUB / path).is_file() and names_from_the_account((HUB / path).read_text()) for path in NOT_THE_TEAM)
 
+
+
+#: What names a person from their «My profile» and their account alone: the Staff record is the caller's to bring, so
+#: outside the piece a person is named through what reads it (``actor_name``, ``face_in``, ``faces_of``, ``people_of``).
+WITHOUT_THE_RECORD = frozenset({"face_name", "preferred_name"})
+
+
+def outside_the_piece(check: Callable[[str], list[int]]) -> list[str]:
+    """``path:line`` of what ``check`` finds in the hub's own code (its apps and its platform) but the piece."""
+    return [
+        f"{path.relative_to(HUB)}:{number}"
+        for folder in ("apps", "base")
+        for path in sorted((HUB / folder).rglob("*.py"))
+        if path != THE_PIECE and not {"tests", "migrations"} & set(path.parts)
+        for number in check(path.read_text())
+    ]
+
+
+def _called(node: ast.Call) -> str:
+    """The name ``node`` calls, bare or through a module (``face_name(…)``, ``queries.people.face_name(…)``)."""
+    return node.func.id if isinstance(node.func, ast.Name) else getattr(node.func, "attr", "")
+
+
+def calls_without_the_record(source: str) -> list[int]:
+    """The lines of ``source`` that import or call a function of ``WITHOUT_THE_RECORD``: an import counts by itself,
+    since under another name (``import face_name as shown``) its calls no longer say what they call."""
+    return [
+        node.lineno
+        for node in ast.walk(ast.parse(source))
+        if (isinstance(node, ast.ImportFrom) and any(alias.name in WITHOUT_THE_RECORD for alias in node.names))
+        or (isinstance(node, ast.Call) and _called(node) in WITHOUT_THE_RECORD)
+    ]
+
+
+def test_the_check_finds_a_name_that_skips_the_staff_record():
+    skipping = [
+        "who = face_name(user)",
+        "who = queries.people.face_name(ctx.actor)[:150]",
+        "who = preferred_name(a, b)",
+        "from base.queries.people import face_name as shown",
+        "from base.queries.people import actor_name, preferred_name",
+    ]
+    kept = [
+        "who = actor_name(user)",
+        "who = queries.people.face_in(ctx.scope, user)",
+        "who = faces_of(scope, people)",
+        "from base.queries.people import actor_names, face_in as face",
+    ]
+
+    assert [calls_without_the_record(line) for line in skipping] == [[1]] * len(skipping)
+    assert [calls_without_the_record(line) for line in kept] == [[]] * len(kept)
+    assert calls_without_the_record("from base.queries.people import face_name as shown\nwho = shown(user)") == [1]
+
+
+def signs_on_every_call(source: str) -> list[int]:
+    """The lines of ``source`` that name whoever acts in an operation with ``actor_name(<ctx>.actor)``, which reads
+    Staff on every call: an operation that signs many rows names them once with ``acting_name(ctx)``."""
+    return [
+        node.lineno
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Call)
+        and _called(node) == "actor_name"
+        and node.args
+        and isinstance(node.args[0], ast.Attribute)
+        and node.args[0].attr == "actor"
+    ]
+
+
+def test_the_check_finds_whoever_acts_named_on_every_call():
+    per_call = ["who = actor_name(ctx.actor)[:128]", "who = queries.people.actor_name(self.ctx.actor)"]
+    kept = ["who = acting_name(ctx)", "who = actor_name(user)", "names = actor_names(users)"]
+
+    assert [signs_on_every_call(line) for line in per_call] == [[1]] * len(per_call)
+    assert [signs_on_every_call(line) for line in kept] == [[]] * len(kept)
+
+
+def test_outside_the_piece_whoever_acts_is_named_once_per_operation():
+    """Creating ten services, booking a year of weekly appointments or cancelling the unconfirmed reservations signs
+    every row: whoever acts is read from Staff once for the whole operation, not once a row."""
+    assert outside_the_piece(signs_on_every_call) == []
+
+
+def test_outside_the_piece_nobody_names_a_person_without_their_staff_record():
+    """A person whose only name is their Staff record (an invited account erplora.com named by its address) is called
+    by it on every screen: a ``face_name(user)`` of its own would sign them with what goes before the «@»."""
+    assert outside_the_piece(calls_without_the_record) == []

@@ -46,7 +46,7 @@ async function setup(props: Record<string, unknown> = {}, options: MountOptions 
 describe('MembershipEditor', () => {
   it('lists the active groups and the inactive ones the card has, its own ticked', async () => {
     const s = await setup();
-    expect(s.params('customer.group.list')).toEqual([{ limit: 100, sort: 'name' }]);
+    expect(s.params('customer.group.list')).toEqual([{ limit: 100, sort: 'sort_order' }]);
     expect(s.params('customer.tag.list'), 'only the list it edits').toEqual([]);
     await s.result(s.call, 'customer.group.list', GROUPS);
     expect(s.wrapper.get('h3').text()).toBe('Groups');
@@ -236,7 +236,7 @@ describe('MembershipEditor', () => {
     await s.save().trigger('click');
     await flush();
     expect(s.wrapper.get('[data-testid="customer-groups-error"]').text()).toContain('That group no longer exists.');
-    expect(s.params('customer.group.list')).toEqual([{ limit: 100, sort: 'name', search: 'Gold' }]);
+    expect(s.params('customer.group.list')).toEqual([{ limit: 100, sort: 'sort_order', search: 'Gold' }]);
     await s.save().trigger('click');
     await flush();
     expect(s.net.api.map((r) => (sent(r).body as { group_ids: string[] }).group_ids)).toEqual([['g1', 'g5'], ['g1']]);
@@ -364,7 +364,7 @@ describe('MembershipEditor', () => {
     bar.value = 'st';
     bar.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'st' } }));
     await flush();
-    expect(s.params('customer.group.list')).toEqual([{ limit: 100, sort: 'name', search: 'st' }]);
+    expect(s.params('customer.group.list')).toEqual([{ limit: 100, sort: 'sort_order', search: 'st' }]);
     s.net.onApi(() => json({ id: 'c1' }));
     await s.save().trigger('click');
     await flush();

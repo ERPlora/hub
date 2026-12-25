@@ -52,6 +52,12 @@ describe('the public door of a page without a session', () => {
     expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}))).money.value).toBeUndefined();
   });
 
+  it('the hours are on the business’s clock the page’s HTML carries; without the block, the clock is unknown', () => {
+    const block = JSON.stringify({ currency: 'EUR', currency_decimals: 2, timezone: 'Atlantic/Canary' });
+    expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}), doc(block))).timeZone).toBe('Atlantic/Canary');
+    expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}))).timeZone).toBeUndefined();
+  });
+
   it('names the business whose page it is, for a page whose address does not (the chat’s `/chat`)', () => {
     expect(doorSlug(doc(JSON.stringify({ slug: 'salon-lucia', currency: 'EUR', currency_decimals: 2 })))).toBe('salon-lucia');
     expect(doorSlug(doc())).toBe('');

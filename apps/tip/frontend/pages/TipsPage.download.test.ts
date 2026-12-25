@@ -5,7 +5,7 @@ import type { DataTableColumn, DataTableLookupFilter } from '@erplora/ui/compone
 import { downloadList, listQueryOf, offeredListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 
-import { mountWithDownload } from '../../../../base/frontend/__tests__/list-download';
+import { filtersSaid, mountWithDownload } from '../../../../base/frontend/__tests__/list-download';
 import { flush, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
 import TipsPage from './TipsPage.vue';
@@ -42,6 +42,11 @@ describe('TipsPage: the query of the list', () => {
     expect(s.exportList).toHaveBeenCalledWith(request);
     expect(request).toMatchObject({ operation: OP, params, format: 'xlsx' });
     expect(request.columns.find((column) => column.key === 'status')?.options).toMatchObject({ voided: 'Voided' });
+  });
+
+  it('says the days of the period picked above the table', async () => {
+    const s = await setup();
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Date: Nov 25, 2026']);
   });
 
   it('gives the file the words of a tip to the pool and of one to nobody, as the list shows them', async () => {
