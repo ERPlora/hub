@@ -4,7 +4,8 @@
 // «Estado» beside each person in Employees › Staff.
 import { expect, type Page, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { openWhenFree } from './busy-page';
+import { capture } from './captures';
 import { forgetFailed, plantFailed } from './failed-events';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
@@ -39,7 +40,7 @@ test.afterAll(() => forgetFailed(TAG, ['a']));
 
 /** What Safari on an iPhone does that Chrome does not, at the iPhone's default text size: WebKit on iOS supports
  *  `-webkit-touch-callout`, so Ionic gives the page the system's body text, 17px. */
-async function asOnAnIphone(page: Page): Promise<void> {
+async function asOnAnIphone(page: Page, next: string): Promise<void> {
   await page.addInitScript(() => {
     const supports = CSS.supports.bind(CSS);
     CSS.supports = ((...args: [string, string?]) =>
@@ -50,13 +51,14 @@ async function asOnAnIphone(page: Page): Promise<void> {
       document.head.append(style);
     });
   });
-  await page.reload();
+  await openWhenFree({ goto: () => page.reload() }, next);
 }
 
 /** What the list paints, column by column, once it stops moving, with the page's root font at `rootPx`. */
 async function paintedAt(page: Page, testid: string, rootPx: string): Promise<Painted> {
   const table = shown(page).locator(`.data-table:has([data-testid="${testid}-row"]), .data-table[data-testid="${testid}"]`).first();
-  await expect(table.locator('tbody tr.data-table__row').first()).toBeVisible();
+  // A page loaded again on a busy machine can take a while to paint its first row.
+  await expect(table.locator('tbody tr.data-table__row').first()).toBeVisible({ timeout: 30_000 });
   await untilStill(page);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(rootPx);
   return steady(table);
@@ -72,11 +74,11 @@ for (const list of LISTS) {
         await saveSessionForTheSweep(context);
         const android = await paintedAt(page, list.testid, '16px');
         expect(labelsOf(android)).toEqual(list.expected);
-        await asOnAnIphone(page);
+        await asOnAnIphone(page, list.next);
         const iphone = await paintedAt(page, list.testid, '17px');
         expect(labelsOf(iphone)).toEqual(labelsOf(android));
         expectWhole(iphone, [...list.expected]);
-        await page.screenshot({ path: shot(`LIST-COLUMNS-ROOT-FONT-${list.testid}-${width}-iphone`) });
+        await capture(page, `LIST-COLUMNS-ROOT-FONT-${list.testid}-${width}-iphone`);
       } finally {
         await context.close();
       }
