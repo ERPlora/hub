@@ -5,6 +5,9 @@ import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@play
 
 import { A, STACK } from './stack';
 
+/** Who signs in: a role of `Membership.Role`. */
+type LocalRole = 'OWNER' | 'ACCOUNTANT';
+
 interface Cookies {
   session: string;
   csrf: string;
@@ -12,15 +15,16 @@ interface Cookies {
 
 // The owner's person in the business is made as every real entry makes it: without it the session names the owner by
 // its account until its first write, and what a screen keeps for «this person» (an assistant's conversation) is dropped.
-function ownerCookies(): Cookies {
+function cookiesOf(role: LocalRole): Cookies {
+  const [username, name] = role === 'OWNER' ? ['reports-e2e-owner', 'Reports'] : [`local-e2e-${role.toLowerCase()}`, 'Local'];
   const python = [
     'import json',
     'from django.contrib.auth import get_user_model',
     'from django.test import Client',
     'from base.models import Membership',
     'from base.services.sessions import ensure_hub_user',
-    'user, _ = get_user_model().objects.get_or_create(username="reports-e2e-owner", defaults={"email": "reports@example.com", "first_name": "Reports"})',
-    'Membership.objects.update_or_create(user=user, host="a", defaults={"role": Membership.Role.OWNER})',
+    `user, _ = get_user_model().objects.get_or_create(username="${username}", defaults={"email": "${name.toLowerCase()}@example.com", "first_name": "${name}"})`,
+    `Membership.objects.update_or_create(user=user, host="a", defaults={"role": Membership.Role.${role}})`,
     'ensure_hub_user(user)',
     'client = Client(HTTP_HOST="a.localhost")',
     'client.force_login(user)',
@@ -39,9 +43,10 @@ export function inBusinessA<T>(python: string): T {
   return JSON.parse(output.trim().split('\n').at(-1)!) as T;
 }
 
-/** Signs `context` in as the owner of `a`; in `language` (its cookie, as the language picker leaves it) when asked. */
-export async function signInOwner(context: BrowserContext, language?: 'es'): Promise<void> {
-  const cookies = ownerCookies();
+/** Signs `context` in as the owner of `a` (or as its `role`); in `language` (its cookie, as the language picker leaves
+ *  it) when asked. */
+export async function signInOwner(context: BrowserContext, language?: 'es', role: LocalRole = 'OWNER'): Promise<void> {
+  const cookies = cookiesOf(role);
   await context.addCookies([
     { name: 'sessionid', value: cookies.session, domain: 'a.localhost', path: '/' },
     { name: 'csrftoken', value: cookies.csrf, domain: 'a.localhost', path: '/' },
@@ -49,15 +54,15 @@ export async function signInOwner(context: BrowserContext, language?: 'es'): Pro
   ]);
 }
 
-/** The owner of `a`, signed in on Reports; in `language` (its cookie, as the language picker leaves it) when asked. */
+/** The owner of `a` (or its `role`), signed in on Reports; in `language` (its cookie, as the language picker leaves it) when asked. */
 export async function localOwner(
   browser: Browser,
   viewport: { width: number; height: number },
-  options: Pick<BrowserContextOptions, 'hasTouch'> & { language?: 'es' } = {},
+  options: Pick<BrowserContextOptions, 'hasTouch'> & { language?: 'es'; role?: LocalRole } = {},
 ): Promise<{ context: BrowserContext; page: Page }> {
-  const { language, ...contextOptions } = options;
+  const { language, role, ...contextOptions } = options;
   const context = await browser.newContext({ ...contextOptions, baseURL: A, viewport, ...(language ? { locale: 'es-ES' } : {}) });
-  await signInOwner(context, language);
+  await signInOwner(context, language, role);
   const page = await context.newPage();
   await page.goto(`${A}/reports/reports`);
   return { context, page };
