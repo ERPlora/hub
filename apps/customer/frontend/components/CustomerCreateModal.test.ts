@@ -110,6 +110,25 @@ describe('CustomerCreateModal', () => {
     expect(s.open.value).toBe(true);
   });
 
+  it('a lost answer says so and «Save» goes as the same attempt; the next card is another (hub#4292)', async () => {
+    const s = await setup('es');
+    const keys = () => s.net.api.map((call) => (sent(call).body as { attempt_key: string }).attempt_key);
+    s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+    await s.type('customer-form-name', 'Ana');
+    await s.save();
+    expect(s.el('customer-create-error')?.textContent).toContain('No hemos podido confirmar si la ficha se creó. Si vuelves a guardar no se duplicará.');
+    s.net.onApi(() => json({ id: 'c9', name: 'Ana' }, 201));
+    await s.save();
+    s.open.value = true;
+    await flush();
+    await s.type('customer-form-name', 'Ana');
+    await s.save();
+    const [lost, retry, next] = keys();
+    expect(lost).toMatch(/^customer-[\w-]{36}$/);
+    expect(retry).toBe(lost);
+    expect(next).not.toBe(lost);
+  });
+
   it('starts empty again the next time it opens', async () => {
     const s = await setup();
     s.net.onApi(() => json({ id: 'c9', name: 'Ana' }, 201));

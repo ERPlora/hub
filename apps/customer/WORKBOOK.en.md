@@ -236,7 +236,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:9191970cd3f5 -->
+<!-- from WORKBOOK.md sha256:32bf55b59a4b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
@@ -262,7 +262,10 @@ valid email.". A phone that is not a number of its country: "This is not a valid
 country: check the digits or write it with its international prefix (+44…).". A country that does not
 exist: "Choose a country from the list.". A day that does not exist in "Birthday" or "Anniversary" (a 31st of
 February), or one missing its day or its month: "Enter a valid date.". Nothing is saved. Custom fields are not
-asked for when adding.
+asked for when adding. If the server's answer does not arrive (the connection drops): "We couldn’t confirm whether the
+customer was created. Saving again won’t create them twice."; pressing **Save** again, if the card had already been
+created, keeps that one. If something is changed first and it had already been created, no other is made: "The card of Ana
+was already created, as it was before your latest changes. Open it in Customers: saving again makes another card.".
 Involved: WHATSAPP_INBOX-F04, BASE-F114 (the ERPlora staff bring back from a separate copy the cards that were lost, each by this same creation, with its groups and tags, CUSTOMER-F06, and its custom fields, CUSTOMER-F04)
 
 ### CUSTOMER-F02 Search and filter cards
@@ -687,7 +690,7 @@ read. Choose them again if the sale needs one." (or with the reason Customers gi
 Involved: SALE-F04, SALE-F05, SALE-F17, INVOICE-F02
 
 ### CUSTOMER-F18 Create a customer from the till's search
-<!-- from WORKBOOK.md sha256:e391f1f1044e -->
+<!-- from WORKBOOK.md sha256:527ba58aa3b8 -->
 Status: done — the search is `CustomerSearch` (see "Till customer search · API"); Sales & POS mounts it on its screen
 Actor: everyone who manages cards
 Screen: Till customer search
@@ -706,7 +709,8 @@ customer.
 If it fails: without a name, the button creates nothing and marks "Name" ("Fill in this field."); a phone that is not of its country shows inside the
 form; if it cannot be looked up who has that phone, or whoever creates it does not see the customers' contact
 details (BASE-F119), the card is created without asking (the sale is not blocked; if it was the same person they
-are joined with CUSTOMER-F13).
+are joined with CUSTOMER-F13). If the server's answer does not arrive, the same notice as when adding a card shows, and
+pressing **Create and assign** again makes no other.
 Involved: SALE-F05, WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F19 Link the customer to the open order

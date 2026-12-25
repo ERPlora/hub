@@ -254,6 +254,10 @@ un email válido.». Un teléfono que no es un número de su país: «No es un t
 revisa las cifras o escríbelo con su prefijo internacional (+44…).». Un país que no existe: «Elige
 un país de la lista.». Un día que no existe en «Cumpleaños» o «Aniversario» (un 31 de febrero), o al que le falta el
 día o el mes: «Introduce una fecha válida.». No se guarda nada. Los campos personalizados no se piden en el alta.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la ficha se creó. Si vuelves
+a guardar no se duplicará.»; al volver a pulsar **Guardar**, si la ficha ya se había creado, se queda esa. Si antes se
+cambia algo y ya se había creado, no se crea otra: «La ficha de Ana ya está creada, tal como estaba antes de tus últimos
+cambios. Ábrela en Clientes: si vuelves a guardar, saldrá otra ficha.».
 Implicados: WHATSAPP_INBOX-F04, BASE-F114 (el personal de ERPlora recupera desde una copia aparte las fichas que se perdieron, cada una por esta misma alta, con sus grupos y etiquetas, CUSTOMER-F06, y sus campos propios, CUSTOMER-F04)
 
 ### CUSTOMER-F02 Buscar y filtrar fichas
@@ -671,7 +675,8 @@ Sale: la ficha con origen «En el local», el teléfono en E.164, el aviso de fi
 con cliente.
 Si falla: sin nombre, el botón no crea nada y marca «Nombre» («Rellena este campo.»); un teléfono que no es de su país sale dentro del formulario;
 si no se puede consultar quién tiene ese teléfono, o quien la crea no ve el contacto de los clientes (BASE-F119),
-la ficha se crea sin preguntar (la venta no se bloquea; si era la misma persona se juntan con CUSTOMER-F13).
+la ficha se crea sin preguntar (la venta no se bloquea; si era la misma persona se juntan con CUSTOMER-F13). Si la respuesta del servidor no llega, sale
+el mismo aviso que al añadir una ficha, y volver a pulsar **Crear y asignar** no crea otra.
 Implicados: SALE-F05, WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F19 Enlazar el cliente al pedido abierto

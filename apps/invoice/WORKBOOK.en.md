@@ -565,7 +565,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:e71b8292d17b -->
+<!-- from WORKBOOK.md sha256:9a70c2f5ce2f -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -645,9 +645,13 @@ names it in the reader's language (e.g. "Product — generic") and with "Create 
 issued, no number is used, and what was typed stays on the sheet. A field's message goes as soon as that field is
 corrected (also when a customer's card fills it, and the tax ID's when the country or the document type changes), the
 notice that only points at fields as soon as anything is changed, and both come back if the next try is refused too. If
-the server does not answer, above the sheet "Could not create the invoice" shows, that what was typed is still on the
-sheet, and "Retry". If the tax territory cannot be read, the rate column is called "Tax %", the item comes without a rate
-and above the sheet it warns "Could not read the business’s tax territory: type the rate of each line."; the invoice is
+the server's answer does not arrive (the connection drops), above the sheet "We couldn’t confirm whether the invoice was
+issued" shows, "Retry won’t issue it twice.", that what was typed is still on the sheet, and "Retry": if the invoice had
+already gone out, that one opens, without issuing another or spending a number; if not, it is issued. If something is
+changed before issuing again and the invoice had already gone out, nothing is issued and the sheet says which one it is:
+"Invoice FACT-2026-000004 was already issued, as it was before your latest changes. Open it in Invoices: issuing again
+makes another invoice.". If the tax territory cannot be read, the rate column is called "Tax %", the item comes without a
+rate and above the sheet it warns "Could not read the business’s tax territory: type the rate of each line."; the invoice is
 issued anyway, with the territory's tax. If the currency cannot be read, the sheet says so ("The business's currency
 could not be read", with the reason) and offers "Retry", which asks for it again; as soon as it arrives, "Issue invoice"
 lights up. Leaving the sheet with something written asks "Discard changes?" first. Asked of the assistant, what
@@ -1610,7 +1614,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:6ebae94fd0b3 -->
+<!-- from WORKBOOK.md sha256:7ba4f97e306b -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1665,11 +1669,13 @@ comes from something that is not an item of that quote, "That row is not an item
 issuing a manual invoice: on an invoice series, without the customer's name, tax ID or address, "Some parts of the
 invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
 details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
-issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was.
+issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was. If the
+server's answer does not arrive, "Retry" opens the invoice that had already gone out, as with an invoice by hand: that part of the
+quote is not invoiced twice.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:a42a4473764a -->
+<!-- from WORKBOOK.md sha256:ab26facc2688 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1720,7 +1726,11 @@ written, the table's when an item is written, a row's or a block's when it chang
 change, and a new "Save" with something half done says again what is missing. What the server refuses shows and goes
 the same way. The rest, as when making a quote.
 If it cannot be saved, above the sheet shows "The quote could not be saved", the reason and "Your changes are still on
-the sheet.", with "Retry", and what was written stays. Leaving with unsaved changes asks "Discard changes?". An
+the sheet.", with "Retry", and what was written stays. If the server's answer to a new quote does not arrive (the
+connection drops), "We couldn’t confirm whether the quote was saved" and "Retry won’t save it twice." show: if it had
+already been saved, that one opens, without spending another number. If something is changed first and it had already been
+saved, no other is saved and the sheet says which one it is: "Quote PRE-2026-000004 was already saved, as it was before
+your latest changes. Open it in Quotes: saving again makes another quote.". Leaving with unsaved changes asks "Discard changes?". An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
 it is a draft or pending.".
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47

@@ -201,7 +201,7 @@ function invoiceIt(): void {
         <SheetFailure
           v-if="actions.failure.value"
           :failure="actions.failure.value"
-          :heading="$t('invoice.sheet.saveFailed')"
+          :heading="actions.heading.value"
           testid="quote-sheet"
           @retry="actions.save()"
         />

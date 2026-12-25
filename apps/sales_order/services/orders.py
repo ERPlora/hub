@@ -137,8 +137,8 @@ def _taken_by(ctx: OperationContext) -> dict:
     return {"taken_by": username[:150], "taken_by_name": acting_name(ctx)[:255]}
 
 
-def new_order(ctx: OperationContext, data: OrderIn) -> SalesOrder:
-    """An order saved pending delivery, with its event; every check first."""
+def new_order(ctx: OperationContext, data: OrderIn, **attempt: str) -> SalesOrder:
+    """An order saved pending delivery, with its event and the ``attempt`` that makes it; every check first."""
     name = customer_name(ctx, data.customer_id)
     day = delivery_day(data.delivery_date)
     lines = built_lines(ctx, data.customer_id, data.lines)
@@ -149,6 +149,7 @@ def new_order(ctx: OperationContext, data: OrderIn) -> SalesOrder:
         delivery_date=day,
         note=data.note,
         **_taken_by(ctx),
+        **attempt,
     )
     order.save()
     save_lines(order, lines)

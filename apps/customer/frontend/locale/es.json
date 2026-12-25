@@ -97,7 +97,8 @@
     },
     "create": {
       "title": "Nuevo cliente",
-      "created": "Cliente {name} creado"
+      "created": "Cliente {name} creado",
+      "unknown": "No hemos podido confirmar si la ficha se creó. Si vuelves a guardar no se duplicará."
     },
     "form": {
       "name": "Nombre",
