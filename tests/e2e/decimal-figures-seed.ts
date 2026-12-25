@@ -1,11 +1,12 @@
 // The figures with decimals numbers-in-language.spec.ts puts in the business before it walks the screens, through each
 // app's own API: an article by the kilo with its stock, sold, refunded, ordered, invoiced, quoted and in the kitchen; a
 // tax rate, a commission, a price list, discounts and a split of tips; a customer whose card has a number field of the
-// business's own; and an automation with a condition. The quantities are under a whole: «0.750» is always a decimal,
-// where «1.750» could be Spanish thousands.
+// business's own; an automation with a condition; and an expense with its VAT and its withholding. The quantities are
+// under a whole: «0.750» is always a decimal, where «1.750» could be Spanish thousands.
 import type { BrowserContext, Page } from '@playwright/test';
 
 import { cleanUp as cleanCustomers, createCard, PREFIX } from './customer-helpers';
+import { forgetExpenses, insertExpense } from './expense-helpers';
 import { deleteFlowsNamed } from './flow-helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { deleteQuotes, deliver } from './invoice-helpers';
@@ -22,6 +23,9 @@ const RUN = stamp();
 const TEAM = 'E2E Num';
 const BUYER = 'e2e Peso y medida SL';
 const TAX = `e2e.inv.num.${RUN.toLowerCase()}`;
+/** The name of the document of the seed's expense, the same every run, so that a run that fell leaves none behind. */
+const EXPENSE = 'num-figures';
+const EXPENSE_ROWS = `select id from expense_expense where file_key = 'e2e/${EXPENSE}.pdf'`;
 
 /** A screen the walk opens on a record of the seed's, and what to press there to see it; `says`: the
  *  figure it must show, so that a screen that opened without it never passes. */
@@ -44,6 +48,8 @@ export function removeDecimalFigures(): void {
     ].join('; '),
   );
   deleteQuotes(`select id from invoice_quote where customer_name = '${BUYER}'`);
+  psql(`delete from expense_expensetaxline where expense_id in (${EXPENSE_ROWS})`);
+  forgetExpenses([EXPENSE]);
   cleanSalesOrders();
   cleanSales();
   cleanPricing();
@@ -137,6 +143,19 @@ async function seedAutomation(context: BrowserContext): Promise<FigureScreen> {
   return { screen: 'an automation with a condition under one', address: `/flow/automations/${flow.id}`, open: (page) => shown(page).locator('[data-testid=flow-step-open-s1]').click(), says: /menor que 0[.,]75/ };
 }
 
+/** An expense of 10,00 € at a VAT of 5.2 % with a withholding of 7.5 %, as it is once confirmed (hub#3354: its VAT read
+ *  «21.00»). Expenses come from a document read by the server, so it goes straight into the database. */
+function seedExpense(): FigureScreen {
+  insertExpense(EXPENSE, 'NUM-1', { supplier: `${TEAM} Proveedor`, total: 977 });
+  psql(`update expense_expense set withholding_rate = 7.5, withholding_amount = 75 where id in (${EXPENSE_ROWS})`);
+  psql(
+    'insert into expense_expensetaxline (id, base, rate, tax, position, expense_id, custom_data) ' +
+      `select gen_random_uuid(), 1000, 5.2, 52, 1, id, '{}'::jsonb from expense_expense where id in (${EXPENSE_ROWS})`,
+  );
+  const id = psql(EXPENSE_ROWS).split('\n')[0];
+  return { screen: 'an expense with a VAT and a withholding under ten', address: `/expense/expenses/${id}`, says: /7,5 %/ };
+}
+
 /** Puts the figures in the business open in `context`, its apps on and its issuer set. */
 export async function seedDecimalFigures(context: BrowserContext): Promise<FigureScreen[]> {
   await post(context, '/tax/categories', { key: TAX, name: `E2E ${TAX}` });
@@ -153,6 +172,6 @@ export async function seedDecimalFigures(context: BrowserContext): Promise<Figur
   });
   const screens = [await seedPrices(context, product.id), ...(await seedSales(context, product)), ...(await seedOrders(context, product.id)), await seedCard(context)];
   await seedTeam(context);
-  screens.push(await seedAutomation(context));
+  screens.push(await seedAutomation(context), seedExpense());
   return [...screens, { screen: 'the sheet of an article by the kilo', address: `/inventory/products?search=${product.sku}`, open: (page) => rowAction(page, 'inventory-products', product.id, 'edit'), says: /0,25/ }];
 }

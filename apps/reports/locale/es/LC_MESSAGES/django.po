@@ -293,6 +293,16 @@ msgstr "bloque"
 msgid "blocks"
 msgstr "bloques"
 
+#: periods.py:14
+#, python-format
+msgid "on %(day)s"
+msgstr "el %(day)s"
+
+#: periods.py:15
+#, python-format
+msgid "between %(start)s and %(end)s"
+msgstr "entre el %(start)s y el %(end)s"
+
 #: queries.py:39
 msgid "This report no longer exists."
 msgstr "Este informe ya no existe."
