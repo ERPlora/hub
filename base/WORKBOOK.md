@@ -1361,7 +1361,9 @@ menos una app.» y no se puede importar; si ninguna de sus apps se puede activar
 puede cargarse en tu negocio: ninguna de sus apps se puede activar aquí.». Una app que no se pudo activar (el
 tope de apps del plan, una app que el plan no incluye) se queda desactivada, no carga nada y el informe dice
 por qué; el resto se carga. Un fichero no se guarda: si una de sus apps aún se está preparando, su fila dice «Se está
-preparando para este negocio. Vuelve a subir el archivo dentro de un minuto para traer sus datos.».
+preparando para este negocio. Vuelve a subir el archivo dentro de un minuto para traer sus datos.». Una copia antigua no
+dice el NIF del cliente en sus grupos, etiquetas y campos propios: si en el negocio hay varias fichas con ese nombre,
+teléfono y email, lo que ninguna tiene ya no se le pone a ninguna y el informe lo dice.
 Implicados: BASE-F22, INVENTORY-F01, INVENTORY-F12, INVENTORY-F26, INVENTORY-F36, VERIFACTU-F01, BASE-F32
 
 ### BASE-F32 Leer el informe de la importación
@@ -3930,7 +3932,9 @@ Pasos:
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
      lo elegido como lo dice la lista (la persona o el cliente, por su nombre), también lo que se elige fuera de la
-     tabla (el estado de la Agenda, el periodo de Ventas); la cabecera de la tabla se repite en cada
+     tabla (el estado de la Agenda, el periodo de Ventas), y también al recargar o al abrir la lista desde su enlace,
+     igual que el panel de filtros y **Analizar** (REPORTS-F09). Si no puede ver el nombre de lo elegido, o ya no
+     existe, dice «No disponible»; la cabecera de la tabla se repite en cada
      página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las fechas van como se escriben en
      su idioma.
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
@@ -4185,7 +4189,7 @@ Pasos:
       que a la ficha nueva (hub#1356); lo que el negocio aún tiene se queda como está, aunque la sacara de un grupo o le
       quitara un valor antes de eliminarla, y un valor que ya tiene en un campo que el negocio volvió a crear se queda.
       Nunca vuelve una ficha cuyos datos personales se borraron (RGPD) ni una que se unió a otra, ni se repite una que el
-      negocio ya volvió a crear (el mismo nombre, teléfono y email). Con Productos, «Categorías de productos: se
+      negocio ya volvió a crear (el mismo nombre, teléfono y email, y sin otro NIF). Con Productos, «Categorías de productos: se
       creó 1; Productos: se restauró 1, se creó 1; Enlaces de productos a categorías: se creó 1» (las categorías, los
       productos y los enlaces que volvieron, cada uno con su cuenta): primero vuelve
       cada categoría de productos que el negocio ya no tiene (la eliminó o la perdió), como una nueva, creada como la
@@ -6244,7 +6248,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   recuperación en marcha (fuera de una, `None`): con él la lectura de una app distingue lo que trajo esta misma
   recuperación de lo que dejó una anterior (Servicios, hub#1494). Clientes responde con `recoverable_cards_in_copy`,
   `cards_deleted_in_business` con `customer.customer.restore`, que le devuelve lo que el negocio borró después
-  (hub#1356), y `cards_not_in_business` (con `has_live_twin`, la regla de la importación) con
+  (hub#1356), y `cards_not_in_business` (con `live_twin`, la regla de la importación) con
   `customer.customer.recover`, que rehace la ficha con sus grupos, etiquetas y campos (hub#1285). Ninguna app cuyos
   registros llegan a Hacienda responde (contrato en `test_recovery.py`). Tests: `base/tenancy/tests/test_recovery.py`
   (dos BD reales: la copia y el negocio), `apps/customer/tests/test_recovery.py`,
@@ -6433,7 +6437,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `sale.sale.list` | F09 |
 | `sale.sale.stats` | F119 |
 | `inventory.product.export`, `inventory.category.export`, `customer.customer.export`, `invoice.invoice.export` | F112 |
-| `base.hub_user.get` | F97, en las tarjetas de Personal y de la Bandeja de WhatsApp |
+| `base.hub_user.get` | F97, en las tarjetas de Personal y de la Bandeja de WhatsApp; F138, el filtro por persona de la Bandeja de correo |
 | `base.location.list` | F93 |
 | `base.hub.cut_finish` | ninguno: `manage.py cut_shared_hubs` y el migrador, al dar a un negocio su propia base de datos |
 | `base.hub.by_slugs`, `base.hub.seed_local` | ninguno: `manage.py seed_local_hubs`, solo en desarrollo |

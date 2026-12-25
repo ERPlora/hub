@@ -14,6 +14,7 @@ from live.models import UUIDModel
 from apps.service.models.catalog import Service
 from apps.service.models.packages import Package
 from apps.service.models.settings import ACTOR_MAX_LENGTH
+from base.attempts import Attempted
 
 #: The most a voucher's sessions move in one adjustment, and the most days it is extended.
 MAX_ADJUST_USES = 100
@@ -96,7 +97,7 @@ class Grant(UUIDModel):
         return f"{self.package_id} → {self.customer_id}"
 
 
-class GrantAdjustment(UUIDModel):
+class GrantAdjustment(Attempted, UUIDModel):
     """A courtesy or a correction on a voucher sold: sessions added or taken, days added; never edited."""
 
     grant = models.ForeignKey(
@@ -132,7 +133,7 @@ class GrantAdjustment(UUIDModel):
         return f"{self.grant_id}: {self.uses_delta:+d} / +{self.days_delta}"
 
 
-class Redemption(UUIDModel):
+class Redemption(Attempted, UUIDModel):
     """A session of a voucher sold: held for a line of the till, delivered, released, expired or given back.
 
     A session spent outside the till is born ``consumed``. One held at the till (``held``) covers one

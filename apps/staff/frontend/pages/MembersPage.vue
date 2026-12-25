@@ -33,9 +33,10 @@ import TerminateDialog from '../components/TerminateDialog.vue';
 import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES, memberStatusTone } from '../lib/enums';
 import { formatMoney, useBusinessMoney } from '../lib/format';
-import { accountSearch, remembering, roleSearch } from '../lib/pickers';
+import { accountName, accountSearch, roleSearch } from '../lib/pickers';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import type { MemberListIn, MemberOut } from '../operations/members';
+import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');
@@ -93,8 +94,16 @@ const rates = computed(() => new Map((pay.value?.rows ?? []).map((row) => [row.i
 const { data: mine } = useLive('staff.member.mine', {});
 
 /** Role (every one, by name) and Hub user filters search the server: there may be more than 100. */
-const findRoles = roleSearch(client, { activeOnly: false, by: 'name' });
-const accounts = remembering(accountSearch(client));
+const byRole = useSearchedFilter({
+  value: () => filters.value.role_name,
+  search: roleSearch(client, { activeOnly: false, by: 'name' }),
+  nameOf: (name) => name,
+});
+const byAccount = useSearchedFilter({
+  value: () => (canLink.value ? filters.value.user_id : undefined),
+  search: accountSearch(client),
+  nameOf: (id) => accountName(client, id),
+});
 
 /** The filters with no column of their own, after the columns' (the old table's order otherwise). */
 const filterFields = computed<DataTableFilterField[]>(() => [
@@ -104,7 +113,7 @@ const filterFields = computed<DataTableFilterField[]>(() => [
   { type: 'daterange', key: 'hire_date', label: t('staff.members.filters.hireDate'), keys: ['hire_date_from', 'hire_date_to'] },
   { type: 'text', key: 'color', label: t('staff.members.filters.color') },
   ...(canLink.value
-    ? [{ type: 'lookup' as const, key: 'user_id', label: t('staff.members.filters.user'), load: accounts.load, selected: accounts.selected(filters.value.user_id) }]
+    ? [{ ...byAccount.value, type: 'lookup' as const, key: 'user_id', label: t('staff.members.filters.user') }]
     : []),
 ]);
 
@@ -112,7 +121,7 @@ const dash = (value: unknown): string => (value === null || value === undefined 
 
 const columns = computed<DataTableColumn<MemberOut>[]>(() => [
   { key: 'name', label: t('staff.members.columns.name'), sortable: true, exportKey: 'full_name', format: (_, row) => row.full_name },
-  { key: 'role_name', label: t('staff.members.columns.role'), sortable: true, priority: 2, minWidth: '9rem', format: dash, filter: { type: 'lookup', load: findRoles } },
+  { key: 'role_name', label: t('staff.members.columns.role'), sortable: true, priority: 2, minWidth: '9rem', format: dash, filter: byRole.value },
   ...(canContact.value
     ? [
         { key: 'email', label: t('staff.members.columns.email'), priority: 4, minWidth: '14rem', format: dash, filter: { type: 'text' as const } },

@@ -16,7 +16,7 @@ pytestmark = HUB_DB
 
 
 def rows(page) -> list[tuple]:
-    return [(row.customer, row.phone, row.email, row.groups, row.tags) for row in page.rows]
+    return [(row.customer, row.phone, row.email, row.tax_id, row.groups, row.tags) for row in page.rows]
 
 
 def test_each_card_comes_with_its_active_groups_and_tags_by_name_only_live_cards_that_have_some():
@@ -26,7 +26,7 @@ def test_each_card_comes_with_its_active_groups_and_tags_by_name_only_live_cards
     lucia = card("Lucía Pérez", phone="+34600111222")
     lucia.groups.add(vip, freelancers, old)
     lucia.tags.add(allergic, retired)
-    ana = card("Ana García", email="ana@example.com")
+    ana = card("Ana García", email="ana@example.com", tax_id="00000001R")
     ana.tags.add(allergic)
     card("Bea").groups.add(old)
     card("Gone", deleted_at=timezone.now()).groups.add(vip)
@@ -35,8 +35,8 @@ def test_each_card_comes_with_its_active_groups_and_tags_by_name_only_live_cards
     page = run("customer.membership.list", PageIn())
 
     assert rows(page) == [
-        ("Ana García", "", "ana@example.com", [], ["Allergic"]),
-        ("Lucía Pérez", "+34600111222", "", ["Freelancers", "VIP"], ["Allergic"]),
+        ("Ana García", "", "ana@example.com", "00000001R", [], ["Allergic"]),
+        ("Lucía Pérez", "+34600111222", "", "", ["Freelancers", "VIP"], ["Allergic"]),
     ]
     assert page.total == 2
 

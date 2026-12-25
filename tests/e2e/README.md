@@ -70,7 +70,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `live-streams.ts` | los `/api/live` que abre una página, con `decodeSubs` |
 | `backup-file.ts` | la copia del negocio: el dueño de `a` de toda la spec con sus apps encendidas y, al acabar, apagadas otra vez (`ownerWith`, `letGo`), la captura cuando la pantalla está quieta y sin desborde (`snap`), cargar el archivo desde Importar (`importBack`) y las filas de una parte del archivo (`rowsIn`) |
 | `outbox-relay.ts` | el relevo del outbox que el worker hace en cada vuelta, jugado por la spec en la BD de un hub (`relayPass`): el worker de la pila del e2e no releva nada, así que lo que una app deja para otra (la ronda que Ventas manda a Cocina) espera a que la spec lo corra |
-| `removal-race.ts` | un registro borrado desde la pantalla que lo sigue frente al aviso en vivo de que ya no existe: la respuesta al borrado retenida como en una conexión lenta (`holdAnswer`) y si la página llegó a pintar el aviso aunque fuera un momento, vigilado desde dentro (`saidMeanwhile`) |
+| `removal-race.ts` | un registro borrado desde la pantalla que lo sigue frente al aviso en vivo de que ya no existe: la respuesta al borrado retenida como en una conexión lenta (`holdAnswer`), el fallo de una lectura en vivo que llega después que los de las demás, para que las partes de una pantalla se enteren antes que ella (`holdLiveFailures`), y si la página llegó a pintar el aviso aunque fuera un momento, vigilado desde dentro (`saidMeanwhile`) |
 
 ## El login
 

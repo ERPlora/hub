@@ -12,6 +12,44 @@ export async function holdAnswer(page: Page, path: string, ms = 1500): Promise<v
   });
 }
 
+/** The failures of the live read `op` reach the page `ms` late, after those of every other read: the parts of a screen hear
+ *  that its record is gone before the screen does. Before the page opens. */
+export async function holdLiveFailures(page: Page, op: string, ms = 1000): Promise<void> {
+  await page.addInitScript(
+    ({ op, ms }) => {
+      const held = new Set<string>();
+      const follow = (subs: { id: string; op: string }[]) => subs.filter((sub) => sub.op === op).forEach((sub) => held.add(sub.id));
+      const late = (frame: string) => /^event: error$/m.test(frame) && [...held].some((id) => frame.includes(`"${id}"`));
+      const plain = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const url = new URL(input instanceof Request ? input.url : input, location.href);
+        if (url.pathname !== '/api/live') return plain(input, init);
+        const asked = url.searchParams.get('s');
+        if (asked === null) {
+          follow((JSON.parse(String(init?.body)) as { add: { id: string; op: string }[] }).add);
+          return plain(input, init);
+        }
+        follow(JSON.parse(atob(asked.replace(/-/g, '+').replace(/_/g, '/'))) as { id: string; op: string }[]);
+        const response = await plain(input, init);
+        let rest = '';
+        const frames = new TransformStream<string, string>({
+          transform(chunk, out) {
+            const parts = (rest + chunk).split('\n\n');
+            rest = parts.pop() ?? '';
+            for (const frame of parts) {
+              if (late(frame)) setTimeout(() => out.enqueue(`${frame}\n\n`), ms);
+              else out.enqueue(`${frame}\n\n`);
+            }
+          },
+        });
+        const body = response.body?.pipeThrough(new TextDecoderStream()).pipeThrough(frames).pipeThrough(new TextEncoderStream());
+        return new Response(body, { status: response.status, headers: response.headers });
+      };
+    },
+    { op, ms },
+  );
+}
+
 /** From now on, whether the page painted `selector` or showed text matching `text`, even for a moment. */
 export async function saidMeanwhile(page: Page, sign: { selector?: string; text?: string }): Promise<() => Promise<boolean>> {
   await page.evaluate(({ selector, text }) => {

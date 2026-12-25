@@ -5,9 +5,10 @@
 import type { DataTableFilterField, DataTableFilterOption, DataTableFilters } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { computed, reactive, type Ref, ref } from 'vue';
+import { computed, type Ref, ref } from 'vue';
 
 import { formatDay, isoDay } from '../../../../base/frontend/lib/home-dates';
+import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import type { AccountOut } from '../operations/accounts';
 import type { ConversationStatus, ViewName } from '../operations/conversations';
 import type { InboxFilters } from './useInboxList';
@@ -51,7 +52,7 @@ function usePeople(accountId: () => string, accounts: () => readonly AccountOut[
 }
 
 /** Each applied filter named for its chip: «Status: Open», «Unread», «Assigned to: Marta». */
-function useChips(filters: Ref<DataTableFilters>, names: Ref<Readonly<Record<string, string>>>) {
+function useChips(filters: Ref<DataTableFilters>, nameOf: (key: string) => string | undefined) {
   const t = useT();
   const locale = useLocale();
 
@@ -62,7 +63,7 @@ function useChips(filters: Ref<DataTableFilters>, names: Ref<Readonly<Record<str
       return day ? formatDay(day, 'date', locale.value) : value;
     }
     if (key === 'unread' || key === 'awaiting_reply') return value === 'true' ? '' : t('email_inbox.inbox.filters.no');
-    return names.value[value] ?? value;
+    return nameOf(key) ?? value;
   }
 
   return computed(() =>
@@ -88,49 +89,40 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
   const t = useT();
   const client = useLiveClient();
   const filters = ref<DataTableFilters>({});
-  /** The names of what was picked in a lookup, for its chip; «Me» and «Unassigned» are known before any lookup, since a
-   * link to the inbox (the bell's «Assigned to: Me») applies them from the address. */
-  const named = reactive<Record<string, string>>({});
   const people = usePeople(accountId, accounts);
   const fixed = computed<DataTableFilterOption[]>(() => [
     { value: 'me', label: t('email_inbox.inbox.filters.me') },
     { value: 'none', label: t('email_inbox.inbox.filters.none') },
   ]);
-  const names = computed<Record<string, string>>(() => ({ ...Object.fromEntries(fixed.value.map((o) => [o.value, o.label])), ...named }));
 
-  function remember(options: DataTableFilterOption[]): DataTableFilterOption[] {
-    for (const option of options) named[option.value] = option.label;
-    return options;
-  }
-
-  async function assignees(search: string): Promise<DataTableFilterOption[]> {
-    const offered = fixed.value.filter((option) => !search || option.label.toLowerCase().includes(search.toLowerCase()));
-    return remember([...offered, ...(await people(search))]);
-  }
-
-  async function customers(search: string): Promise<DataTableFilterOption[]> {
-    const page = await client.api.call('customer.customer.list', { ...(search ? { search } : {}), limit: LOOKUP_ROWS });
-    return remember(page.rows.map((row) => ({ value: row.id, label: row.name })));
-  }
-
-  /** What was picked in the lookup `key`, by its name: what the heading of a downloaded list says. */
-  function picked(key: string): { selected?: DataTableFilterOption } {
-    const value = filters.value[key];
-    const label = value ? names.value[value] : undefined;
-    return value && label ? { selected: { value, label } } : {};
-  }
+  const byAssignee = useSearchedFilter({
+    value: () => filters.value.assigned,
+    search: async (search) => {
+      const offered = fixed.value.filter((option) => !search || option.label.toLowerCase().includes(search.toLowerCase()));
+      return [...offered, ...(await people(search))];
+    },
+    nameOf: (value) => fixed.value.find((option) => option.value === value)?.label ?? client.api.call('base.hub_user.get', { id: value }).then((person) => person.name),
+  });
+  const byCustomer = useSearchedFilter({
+    value: () => filters.value.customer_id,
+    search: async (search) => {
+      const page = await client.api.call('customer.customer.list', { ...(search ? { search } : {}), limit: LOOKUP_ROWS });
+      return page.rows.map((row) => ({ value: row.id, label: row.name }));
+    },
+    nameOf: async (id) => (await client.api.call('customer.customer.detail', { id })).name,
+  });
 
   const fields = computed<DataTableFilterField[]>(() => [
     { key: 'status', type: 'select', label: t(LABELS.status), options: STATUSES.map((value) => ({ value, label: t(`email_inbox.status.${value}`) })) },
-    { key: 'assigned', type: 'lookup', label: t(LABELS.assigned), load: assignees, ...picked('assigned') },
+    { ...byAssignee.value, type: 'lookup', key: 'assigned', label: t(LABELS.assigned) },
     { key: 'unread', type: 'boolean', label: t(LABELS.unread) },
-    { key: 'customer_id', type: 'lookup', label: t(LABELS.customer_id), load: customers, ...picked('customer_id') },
+    { ...byCustomer.value, type: 'lookup', key: 'customer_id', label: t(LABELS.customer_id) },
     { key: 'awaiting_reply', type: 'boolean', label: t(LABELS.awaiting_reply) },
     { key: 'received_since', type: 'date', label: t(LABELS.received_since) },
   ]);
 
   const screenFilters = useScreenFilters(accounts);
-  const chips = useChips(filters, names);
+  const chips = useChips(filters, (key) => (key === 'assigned' ? byAssignee : byCustomer).value.selected?.label);
 
   function remove(key: string): void {
     const rest = { ...filters.value };

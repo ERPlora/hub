@@ -86,6 +86,19 @@ def test_a_change_keeps_the_block_s_title_and_data_and_a_new_title_comes_only_wh
     assert "keeps its title, its data" in run["description"] and "only the change" in run["description"]
 
 
+def test_a_new_block_is_titled_without_a_period_because_the_report_s_period_changes_for_every_block():
+    """«Sales of this month» stayed the title of a block whose report was then set to «This year»: a block keeps its
+    title when the period changes, so the title it starts with never names one."""
+    run = tools()["run_block"]
+    assert (
+        "- `request`: what the block answers, in the person's words and language, as its title, without naming a "
+        "period (this month, today, this year): the report's period, above the notebook, sets the dates of every "
+        "block and the person changes it for all of them, so «Sales», never «Sales this month»."
+    ) in run["description"]
+    request = run["parameters"]["properties"]["request"]["description"]
+    assert "as its title, without naming a period" in request
+
+
 def test_a_comparison_names_every_kind_of_data_it_compares_and_a_change_adds_the_data_it_asks_for():
     """«This month's sales to compare with the expenses» asked with the sales alone can never be calculated: the block
     names both, and a change that asks for the expenses adds them."""

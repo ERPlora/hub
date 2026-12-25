@@ -22,6 +22,7 @@ from base.models.activation import AppActivation
 from base.models import Hub, Membership
 from base.models.blueprints import ImportBatch
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
+from base.tests.staff_named import named_only_in_staff
 from base.tests.test_services_data import born, call, manager, owner, person
 
 __all__ = ["born", "in_business_a", "manager", "owner"]
@@ -308,6 +309,13 @@ def test_the_loads_come_newest_first_and_the_last_unfinished_one_is_offered_agai
     assert loads.unfinished.id == partial.id
     assert (loads.unfinished.retry, loads.unfinished.retry_blocked) == (True, "")
     assert [load.undoable for load in loads.imports] == [True, True]
+
+
+def test_a_load_says_who_made_it_by_the_name_of_their_staff_record(owner):
+    named_only_in_staff(owner.actor)
+    call(owner, "base.blueprint.import", template="hair_salon.es")
+
+    assert [load.created_by for load in call(owner, "base.import.list").imports] == ["Irene Propietaria"]
 
 
 def test_a_load_that_went_in_whole_is_not_offered_again(owner):

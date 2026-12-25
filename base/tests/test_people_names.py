@@ -8,12 +8,14 @@ own in «My profile» goes first; without either, the account's, as before.
 """
 
 import ast
+import inspect
 import json
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from django.apps import apps
+from django.contrib.auth import get_user_model
 from django.db import connections
 from django.test.utils import CaptureQueriesContext
 from live.context import OperationContext
@@ -25,7 +27,17 @@ from base.models import HubUser, Membership
 from base.models.approvals import Approval
 from base.models.profile import Profile
 from base.permissions import VIEW_HOME
-from base.queries.people import acting_name, actor_name, face_name, own_name, team_name, team_names
+from base.queries.people import (
+    acting_name,
+    actor_name,
+    by_shown_name,
+    face_in,
+    face_name,
+    team_name,
+    team_name_at,
+    team_names,
+    with_shown_names,
+)
 from base.schemas.approvals import ApprovalIn, ApproversIn
 from base.schemas.people import PersonListIn
 from base.schemas.profile import PreferencesIn, ProfileUpdateIn
@@ -57,6 +69,12 @@ def olga(make_user):
 
 def staff_record(user, first_name="Ana", last_name="Estilista QA") -> Member:
     return Member.objects.create(first_name=first_name, last_name=last_name, user=sessions.ensure_hub_user(user))
+
+
+def names_in_order(*users) -> list[str]:
+    """How a page of ``users`` names them, in the order it lists them."""
+    people = by_shown_name(HubUser.objects.filter(pk__in=[sessions.ensure_hub_user(user).pk for user in users]))
+    return [team_name(person) for person in people]
 
 
 def faces(client) -> list[tuple[str, str]]:
@@ -146,7 +164,7 @@ class TestAPreferenceIsNotAName:
     def test_the_menu_and_what_reads_the_team_say_it_too(self, zeta):
         me = get_operation("base.session.me")(as_person(zeta), SessionMeIn())
 
-        assert (me.user.label, team_names(A, ["saas:7"])) == ("Zeta Propietaria", {"saas:7": "Zeta Propietaria"})
+        assert (me.user.label, team_names(["saas:7"])) == ("Zeta Propietaria", {"saas:7": "Zeta Propietaria"})
 
     def test_a_name_they_write_in_my_profile_goes_first(self, client, zeta):
         a_device(client)
@@ -327,19 +345,48 @@ class TestTheirPersonInThisBusiness:
         staff_record(ana)
         Profile.objects.create(username=olga.username, first_name="Olga", last_name="Jefa")
 
-        assert team_names(A, ["saas:1", "saas:2", "saas:3", "saas:9"]) == {
+        assert team_names(["saas:1", "saas:2", "saas:3", "saas:9"]) == {
             "saas:1": "Ana Estilista QA",
             "saas:2": "Olga Jefa",
             "saas:3": "luis.qa",
         }
 
+    def test_their_staff_record_names_them_however_they_were_read(self, ana, olga):
+        record = staff_record(ana)
+        read = HubUser.objects.get(username=ana.username)
+        [shown] = by_shown_name(HubUser.objects.filter(username=ana.username))
+        [row] = with_shown_names(Member.objects.filter(pk=record.pk), "user")
+
+        assert [team_name(read), team_name(shown), team_name_at(record, "user"), team_name_at(row, "user")] == [
+            "Ana Estilista QA"
+        ] * 4
+        assert team_name(read) == face_in(A, ana)
+
+    def test_they_are_sorted_by_the_name_they_show(self, ana, olga):
+        staff_record(ana, "Zoe", "Estilista")
+
+        assert names_in_order(ana, olga) == ["Olga Ruiz", "Zoe Estilista"]
+
+    def test_a_profile_made_by_choosing_a_language_does_not_sort_them_by_their_address(self, ana, olga):
+        get_operation("base.profile.preferences_set")(as_person(ana), PreferencesIn(language="es"))
+        staff_record(ana, "Zoe", "Estilista")
+
+        assert names_in_order(ana, olga) == ["Olga Ruiz", "Zoe Estilista"]
+
+    def test_with_staff_off_a_page_of_them_shows_as_before(self, ana):
+        staff_record(ana)
+        set_rows()  # every module off
+
+        assert [team_name(person) for person in by_shown_name(HubUser.objects.all())] == ["ana.qa"]
+
     def test_a_page_of_them_is_named_by_its_own_query(self, ana, olga, django_assert_num_queries):
-        Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")
+        Profile.objects.create(username=olga.username, first_name="Olga", last_name="Jefa")
+        staff_record(ana)
         found = [sessions.ensure_hub_user(person).pk for person in (ana, olga)]
-        rows = HubUser.objects.filter(pk__in=found).annotate(own=own_name("username")).order_by("username")
+        rows = by_shown_name(HubUser.objects.filter(pk__in=found))
 
         with django_assert_num_queries(1, connection=connections[current_alias()]):
-            assert [team_name(row, row.own) for row in rows] == ["QA Empleado", "Olga Ruiz"]
+            assert [team_name(row) for row in rows] == ["Ana Estilista QA", "Olga Jefa"]
 
 
 #: The hub's own code: its apps and its platform.
@@ -418,7 +465,8 @@ def test_only_the_common_piece_names_a_person_of_the_team_from_their_account():
 
 
 #: What names a person from their «My profile» and their account alone: the Staff record is the caller's to bring, so
-#: outside the piece a person is named through what reads it (``actor_name``, ``face_in``, ``faces_of``, ``people_of``).
+#: outside the piece a person is named through what reads it by itself (``actor_name``, ``face_in``, ``faces_of``,
+#: ``people_of``, ``team_name``, ``person_label``).
 WITHOUT_THE_RECORD = frozenset({"face_name", "preferred_name"})
 
 
@@ -501,3 +549,64 @@ def test_outside_the_piece_nobody_names_a_person_without_their_staff_record():
     """A person whose only name is their Staff record (an invited account erplora.com named by its address) is called
     by it on every screen: a ``face_name(user)`` of its own would sign them with what goes before the «@»."""
     assert outside_the_piece(calls_without_the_record) == []
+
+
+#: What names a person of the team when it is read off their account as it is.
+OF_THE_ACCOUNT = frozenset({"name", "first_name", "last_name", "email", "get_full_name"})
+
+
+def fields_to_a_person() -> frozenset[str]:
+    """How the hub's models call the person they point to (``created_by``, ``saved_by``, ``author``…)."""
+    people = (HubUser, get_user_model())
+    return frozenset(
+        field.name for model in apps.get_models() for field in model._meta.concrete_fields if field.related_model in people
+    )
+
+
+def reads_the_account_of(source: str, fields: frozenset[str]) -> list[int]:
+    """The lines of ``source`` that take a name from the account of the person at one of ``fields``: the attribute
+    (``report.saved_by.name``) or the column of a query (``"saved_by__name"``). What an admin page searches in
+    (``search_fields``) finds a person and names nobody."""
+    columns = {f"{field}__{said}" for field in fields for said in OF_THE_ACCOUNT}
+    tree = ast.parse(source)
+    searched = {
+        column
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign) and any(getattr(target, "id", "") == "search_fields" for target in node.targets)
+        for column in ast.walk(node.value)
+    }
+    found = []
+    for node in ast.walk(tree):
+        if node in searched:
+            continue
+        attribute = isinstance(node, ast.Attribute) and node.attr in OF_THE_ACCOUNT and isinstance(node.value, ast.Attribute)
+        if attribute and node.value.attr in fields:
+            found.append(node.lineno)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.lstrip("-") in columns:
+            found.append(node.lineno)
+    return found
+
+
+def test_the_check_finds_a_name_read_off_the_account_of_whoever_a_row_points_to():
+    fields = fields_to_a_person()
+    assert {"created_by", "saved_by", "author", "assigned_to", "approved_by", "connected_by", "sent_by"} <= fields
+    taken = ["who = report.saved_by.name", 'rows.values("author__name")', 'rows.order_by("-saved_by__email")']
+    kept = ["who = team_name(report.saved_by)", "who = customer.name", 'rows.values("customer__name")', 'search_fields = ("user__email",)']
+
+    assert [reads_the_account_of(line, fields) for line in taken] == [[1]] * len(taken)
+    assert [reads_the_account_of(line, fields) for line in kept] == [[]] * len(kept)
+
+
+def test_outside_the_piece_nobody_reads_a_name_off_the_account_of_whoever_a_row_points_to():
+    """``report.saved_by.name`` says what erplora.com calls the account, which without a name is what goes before the
+    «@» of its address: a row's person is named with ``team_name_at``."""
+    fields = fields_to_a_person()
+    assert outside_the_piece(lambda source: reads_the_account_of(source, fields)) == []
+
+
+def test_naming_a_person_of_the_team_never_leaves_their_staff_record_to_the_caller():
+    """What the apps name a person with takes the person alone: there is no name for a caller to forget."""
+    assert [list(inspect.signature(named).parameters) for named in (team_name, team_name_at)] == [
+        ["person"],
+        ["row", "field"],
+    ]

@@ -9,7 +9,7 @@ import { computed, useTemplateRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { expectedTotal, totalMismatch, withTotal, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
+import { expectedTotal, totalMismatch, withTotal, workedOutAfter, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
 import { paymentOptions } from '../lib/payment';
 import type { ExpenseCategory, ExpenseKind } from '../operations/expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
@@ -17,7 +17,7 @@ import ExpenseVatLine from './ExpenseVatLine.vue';
 
 const props = defineProps<{ error?: FormModalError | null; readonly: boolean; tried?: boolean }>();
 const model = defineModel<ExpenseDraft>({ required: true });
-/** A refused field's reason goes as soon as the person changes that field. */
+/** A refused field's reason goes as soon as that field changes, by the person or worked out from what they type. */
 const { fieldErrors: errors, changed } = useFormRefusal(useTemplateRef('expenseForm'), () => props.error);
 const vatLinesChanged = useGroupChange('vatGroup');
 const { t, locale } = useBaseI18n();
@@ -31,7 +31,10 @@ const kindOptions = computed(() => ['invoice', 'receipt'].map((value) => ({ valu
 const paidOptions = computed(() => paymentOptions(t));
 
 function change<K extends keyof ExpenseDraft>(field: K, value: ExpenseDraft[K]): void {
-  model.value = withTotal(model.value, { [field]: value }, { locale: locale.value, money: money.value });
+  const before = model.value;
+  const after = withTotal(before, { [field]: value }, { locale: locale.value, money: money.value });
+  for (const amount of workedOutAfter(field, before, after)) changed(amount);
+  model.value = after;
 }
 
 function input(field: keyof ExpenseDraft, event: CustomEvent): void {

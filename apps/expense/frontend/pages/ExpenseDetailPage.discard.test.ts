@@ -37,7 +37,8 @@ describe('ExpenseDetailPage discard', () => {
         await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
         await flush();
       },
-      notice: () => mounted.net.lastStream().push(errorFrame(mounted.subId('expense.expense.get', { id: detail.id }), 'not_found')),
+      record: detail.id,
+      code: 'not_found',
       answer: { id: detail.id },
       settle: flush,
     });

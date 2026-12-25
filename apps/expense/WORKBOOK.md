@@ -120,7 +120,8 @@ documento se lee, ya se ve, y los datos salen en gris con «Este gasto aún se e
 lectura, el formulario se rellena solo, sin recargar. Mientras el gasto está por revisar, si la
 lectura no pudo hacerse, el motivo sale arriba y el formulario queda vacío para rellenarlo a mano, y si
 puede ser un duplicado, el aviso sale arriba con los gastos con los que coincide; un gasto confirmado no
-enseña ninguno de los dos. Acciones: «Confirmar»,
+enseña ninguno de los dos. A quien solo ve los gastos, el aviso le dice por qué no se leyó o que puede ser un
+duplicado, sin ofrecerle nada que hacer. Acciones: «Confirmar»,
 «Descartar» (solo sin confirmar), «Marcar como pagada», «Volver a leer» (si el asistente no contestó o
 se acabaron los mensajes) y abrir el documento.
 Si el gasto va con un cargo del extracto del banco, bajo el formulario sale «Pago visto en el extracto» con la fecha y
@@ -326,7 +327,8 @@ una línea, y no se confirma nada; lo que no tiene un campo en el formulario sal
 siempre el proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el número y al
 menos una línea de IVA: sin ninguna, bajo «Tipos de IVA» sale «Añade al menos una línea de IVA. Si la
 factura no lleva IVA, pon 0 %.». El NIF del proveedor no hace falta: la factura de un proveedor
-extranjero puede no traer ninguno. El motivo de un campo se quita en cuanto se corrige ese campo; al
+extranjero puede no traer ninguno. El motivo de un campo se quita en cuanto se corrige ese campo, también el del IVA de
+una línea y el del total cuando los calcula el programa; al
 pasar de «Factura» a «Tique» se quitan los del número y de las líneas de IVA, y al pasar a «Factura», el
 del total; al añadir una línea de IVA se quita «Añade al menos una línea de IVA», y al quitar una línea,
 los motivos de esa línea y de las que vienen detrás. Volver a pulsar «Confirmar» vuelve a decir lo que
@@ -579,7 +581,8 @@ Entra: el gasto «Por revisar» con ese motivo.
 Sale: el gasto «Leyendo»; Gastos avisa (`expense.expense.updated`) y, al terminar, lo de EXPENSE-F03.
 Lo escrito a mano se queda donde la lectura no proponga nada.
 Si falla: con otro motivo (un documento que no se puede leer), «Este documento no se puede volver a
-leer: rellena el gasto a mano».
+leer: rellena el gasto a mano». Quien solo ve los gastos (la gestoría) lee por qué no se leyó, sin «Volver a leer» ni
+«Puedes rellenarlo a mano».
 Implicados: EXPENSE-F03, EXPENSE-F06
 
 ### EXPENSE-F18 Enviar los gastos a la gestoría cada mes o cada trimestre

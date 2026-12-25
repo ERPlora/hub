@@ -371,7 +371,8 @@ describe('ItemDetailPage: edit, status and delete', () => {
         s.wrapper.findComponent(AlertStub).vm.$emit('didDismiss', new CustomEvent('didDismiss', { detail: { role: 'destructive' } }));
         await flush();
       },
-      notice: () => s.call.push(errorFrame(subId(s.client, 'demo.item.detail'), 'not_found')),
+      record: 'i1',
+      code: 'not_found',
       answer: { id: 'i1' },
       settle: flush,
     });

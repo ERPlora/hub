@@ -340,6 +340,7 @@ function onEnter(event: KeyboardEvent): void {
         <section class="expense-review__form-pane">
           <ExpenseNotices
             :expense="current"
+            :readonly="readonly"
             @read-again="readAgain"
           />
           <ExpenseReadonly

@@ -51,6 +51,9 @@ class ImportRowOut(Schema):
     id: UUID | None = Field(
         description="The new customer's id; empty when the row was skipped."
     )
+    already: UUID | None = Field(
+        description="The id of the customer the row already is, when it was skipped for that."
+    )
     errors: dict[str, str] = Field(description="Why the row was skipped, per column.")
     warnings: dict[str, str] = Field(
         description="What to review on a created row, per column."

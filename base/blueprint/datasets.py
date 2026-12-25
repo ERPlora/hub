@@ -308,16 +308,13 @@ def _customer_rows(ctx: OperationContext) -> list[dict]:
     ]
 
 
-def customer_identity(name: str, phone: str, email: str) -> str:
-    return f"{natural_key(name)}\x00{phone.strip()}\x00{natural_key(email)}"
-
-
 def _card_cells(row: dict) -> dict:
     return {name: text_of(row, name) for name in CUSTOMER_FIELDS}
 
 
 def _import_cards(ctx: OperationContext, chunk: list[dict], loaded: Loaded) -> None:
-    """One call of the import for ``chunk``; a row it refuses fails alone."""
+    """One call of the import for ``chunk``; a row it refuses fails alone. The import tells which rows the business had
+    already; one that repeats a card this load made is refused."""
     try:
         result = call(ctx, "customer.customer.import", rows=[_card_cells(row) for row in chunk])
     except (OperationError, pydantic.ValidationError) as exc:
@@ -326,6 +323,9 @@ def _import_cards(ctx: OperationContext, chunk: list[dict], loaded: Loaded) -> N
         return
     for outcome in result.rows:
         row = chunk[outcome.index]
+        if outcome.already is not None and str(outcome.already) not in loaded.created:
+            loaded.already += 1
+            continue
         if outcome.id is None:
             loaded.refuse(text_of(row, "name"), next(iter(outcome.errors.values()), ""))
             continue
@@ -335,18 +335,14 @@ def _import_cards(ctx: OperationContext, chunk: list[dict], loaded: Loaded) -> N
 
 
 def _customer_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {customer_identity(row.name, row.phone, row.email) for row in pages(ctx, "customer.customer.list")}
-    fresh = []
+    named = []
     for row in rows:
-        values = _card_cells(row)
-        if not values["name"]:
-            loaded.refuse("", str(NO_NAME))
-        elif customer_identity(values["name"], values["phone"], values["email"]) in existing:
-            loaded.already += 1
+        if text_of(row, "name"):
+            named.append(row)
         else:
-            fresh.append(row)
-    for start in range(0, len(fresh), CUSTOMER_BATCH):
-        _import_cards(ctx, fresh[start : start + CUSTOMER_BATCH], loaded)
+            loaded.refuse("", str(NO_NAME))
+    for start in range(0, len(named), CUSTOMER_BATCH):
+        _import_cards(ctx, named[start : start + CUSTOMER_BATCH], loaded)
 
 
 #: The datasets the platform holds for Inventory, Services, Tables and Customers, in load order: what a row names is loaded

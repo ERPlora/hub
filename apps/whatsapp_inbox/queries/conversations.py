@@ -30,7 +30,7 @@ from apps.whatsapp_inbox.schemas.conversations import (
 )
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from base.ordering import list_order
-from base.queries.people import team_name_at, with_own_names
+from base.queries.people import team_name_at, with_shown_names
 from base.text_search import contains_text
 
 CONVERSATION_NOT_FOUND = _("That conversation does not exist in this business.")
@@ -239,7 +239,7 @@ _SORTS = {
     },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
-    rows = with_own_names(live_conversations().select_related("customer", "assigned_to"), "assigned_to")
+    rows = with_shown_names(live_conversations().select_related("customer", "assigned_to"), "assigned_to")
     rows = _searched(ctx, rows, (params.search or "").strip())
     if params.status:
         rows = rows.filter(status=params.status)

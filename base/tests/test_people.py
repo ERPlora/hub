@@ -11,6 +11,7 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+from uuid import uuid7
 
 import pytest
 from django.contrib.auth.hashers import make_password
@@ -281,6 +282,13 @@ class TestOnePerson:
         client.force_login(adam)
         assert code(get(client, "/people/detail", person="saas:9")) == "base.person_not_found"
         assert code(get(client, "/people/detail", person="saas:404")) == "base.person_not_found"
+
+    def test_any_of_the_team_reads_the_name_of_who_a_list_is_filtered_by(self, client, eva, olga):
+        """A list opened from its link holds a person by their id; its filter says their name."""
+        owner = sessions.ensure_hub_user(olga)
+        client.force_login(eva)
+        assert get(client, "/people/name", id=str(owner.pk)).json() == {"id": str(owner.pk), "name": "Olga"}
+        assert code(get(client, "/people/name", id=str(uuid7()))) == "base.person_not_found"
 
     def test_an_employee_cannot_open_it(self, client, eva):
         client.force_login(eva)

@@ -57,7 +57,7 @@
       "search": "Search product…",
       "new": "New product",
       "empty": "No products",
-      "emptyMessage": "Add the first one with “New product” or import a CSV.",
+      "emptyMessage": "Add the first one with “New product” or bring yours with “Import”.",
       "noResults": "No product matches the search or the filters.",
       "loadError": "The products could not be loaded",
       "active": "Active",

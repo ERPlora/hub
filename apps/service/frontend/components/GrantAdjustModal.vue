@@ -3,12 +3,14 @@
 // or removes sessions (only a voucher with a limit; removing, up to what is left) and/or extends the
 // expiry (only one that expires; up to 366 days), with a required Reason and the preview «After the
 // adjustment: 3 sessions left · expires {when}» (one session in the singular). Adjust sends `service.grant.adjust` with
-// the sessions signed (removing is negative) and closes; a refusal stays in the dialog.
+// the sessions signed (removing is negative) and closes; a refusal stays in the dialog. An answer lost on its way says
+// the adjustment could not be confirmed, and Adjust again is the same attempt, which the server does not make twice.
 import { DecimalInput, FormModal, InlineFeedback, missingOf, serverWhole } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { ApiError } from '@erplora/ui/sdk';
 import { IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useLocale, useT } from '../composables/useT';
@@ -22,7 +24,8 @@ const canDismiss = useUnsavedFormOnOpen('service-grant-adjust', () => ({ directi
 
 const t = useT();
 const locale = useLocale();
-const adjusting = useCommand('service.grant.adjust');
+const adjusting = useAttemptedWrite('service.grant.adjust', 'voucher-adjustment');
+const error = computed(() => (adjusting.lost.value ? new ApiError(0, 'answer_lost', t('service.adjust.unknown')) : adjusting.error.value));
 const direction = ref<'add' | 'remove'>('add');
 const uses = ref('');
 const days = ref('');
@@ -34,7 +37,7 @@ watch(open, (isOpen) => {
   uses.value = '';
   days.value = '';
   reason.value = '';
-  adjusting.error.value = null;
+  adjusting.start();
 });
 
 const limited = computed(() => props.grant?.max_uses !== null && props.grant?.max_uses !== undefined);
@@ -96,7 +99,7 @@ async function confirm(): Promise<void> {
     :submit-label="t('service.adjust.confirm')"
     :cancel-label="t('service.cancel')"
     :pending="adjusting.pending.value"
-    :error="adjusting.error.value"
+    :error="error"
     :missing="missingOf({ uses_delta: !limited || moves, days_delta: limited || !expires || moves, reason })"
     :submit-disabled="!limited && !expires"
     @submit="confirm"

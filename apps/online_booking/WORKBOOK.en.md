@@ -178,7 +178,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:1d3dd4b9f6f7 -->
+<!-- from WORKBOOK.md sha256:22c93bf06528 -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
@@ -226,6 +226,12 @@ the booking goes in anyway). Two customers who book the same time of the same
 professional at once: one gets in and the other gets "That time is no longer free. Pick another one.". With that
 notice in sight, the page reads the day's free times again: the taken one goes and what she had already written stays
 (name, mobile, email and note). Tapping the same day again in the calendar reads them again too.
+If the server's answer does not arrive (the phone's coverage comes and goes): "We couldn’t confirm whether your booking
+was made. Booking again won’t book it twice.", with everything chosen and written still there; pressing **Book** again,
+if the booking had already been made, shows that one, with its number and a link that opens it (the one in the lost
+answer no longer works), with "No preference" or with her professional, and it counts once for the limits. If something
+is changed first and it had already been made, no other one is made: "Your booking APT-… was already made, as it was
+before your latest changes. Booking again makes another one; to change that one, call the business.".
 Involved: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13,
 WEBSITE-F10
 

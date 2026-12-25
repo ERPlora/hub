@@ -109,7 +109,7 @@ receipts here" and the formats; on a phone or a tablet there is no dragging. Wit
 after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:2bed32c05517 -->
+<!-- from WORKBOOK.md sha256:a8375b4ad780 -->
 The document on one side and the form on the other (on a phone, or on the tablet with the assistant beside it, the
 document folded on top). The document zooms in and out from its bar: a photo always keeps its proportions
 and, zoomed in, can be scrolled through whole. Fields:
@@ -120,7 +120,8 @@ withholding. While the
 document is being read, it is already in view and the data show in grey with "This expense is still being
 read"; when the reading ends, the form fills in by itself, without reloading. While the expense is to review, if the reading could not be done, the reason shows on top and
 the form stays empty to fill in by hand, and if it may be a duplicate, the warning shows on top with the expenses it
-matches; a confirmed expense shows neither.
+matches; a confirmed expense shows neither. To whoever only sees the expenses, the warning says why it was not read or
+that it may be a duplicate, offering nothing to do.
 Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (if the assistant did not
 answer or the messages ran out) and opening the document. If the expense goes with a charge of the bank statement,
 "Payment seen in the statement" shows under the form with the charge's date and description.
@@ -306,7 +307,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:9ca23153a354 -->
+<!-- from WORKBOOK.md sha256:3dd3d1eef626 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -335,7 +336,8 @@ the VAT of a row, and nothing is confirmed; what has no field in the form shows 
 supplier, the date and the total (or the VAT rows) are always needed; for an invoice, also the number
 and at least one VAT row: with none, under "VAT rates" it says "Add at least one VAT line. If the
 invoice has no VAT, use 0%.". The supplier's tax ID is not needed: the invoice of a foreign supplier may
-carry none. A field's reason goes as soon as that field is corrected; going from "Invoice" to "Receipt"
+carry none. A field's reason goes as soon as that field is corrected, also those
+of a row's VAT and of the total when the program works them out; going from "Invoice" to "Receipt"
 takes away those of the number and of the VAT rows, and going to "Invoice", the total's; adding a VAT row
 takes away "Add at least one VAT line", and removing a row, the reasons of that row and of the ones after
 it. Tapping "Confirm" again says again what is still missing. If "Confirm" is refused, what was changed
@@ -586,7 +588,7 @@ with "The assistant did not answer".
 Involved: EXPENSE-F03
 
 ### EXPENSE-F17 Read a document again
-<!-- from WORKBOOK.md sha256:dcda040d9e70 -->
+<!-- from WORKBOOK.md sha256:71c19022b59d -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -598,7 +600,8 @@ In: the expense "To review" with that reason.
 Out: the expense "Reading"; Expenses announces it (`expense.expense.updated`) and, when it ends, that of
 EXPENSE-F03. What was written by hand stays where the reading proposes nothing.
 If it fails: with another reason (a document that cannot be read), "This document cannot be read again:
-fill in the expense by hand".
+fill in the expense by hand". Whoever only sees the expenses (the accountant) reads why it was not read, without "Read
+again" or "You can fill it in by hand".
 Involved: EXPENSE-F03, EXPENSE-F06
 
 ### EXPENSE-F18 Send the expenses to the accountant every month or every quarter

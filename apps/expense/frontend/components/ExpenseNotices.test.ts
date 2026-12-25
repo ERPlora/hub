@@ -74,6 +74,29 @@ describe('ExpenseNotices', () => {
     },
   );
 
+  it.each(['quota', 'unavailable', 'unreadable'] as const)(
+    'to whoever only looks, says why it was not read (%s) and offers neither reading it again nor filling it in',
+    async (failure) => {
+      const mounted = await mountExpense(ExpenseNotices, { props: { readonly: true, expense: expenseDetail({ reading_failure: failure }) } });
+      expect(mounted.wrapper.findAllComponents(InlineFeedback)).toHaveLength(1);
+      expect(mounted.wrapper.text()).not.toContain('by hand');
+      expect(mounted.wrapper.findAll('ion-button')).toHaveLength(0);
+    },
+  );
+
+  it('asks nothing else of whoever only looks: not to fill it in, nor its amounts, nor to decide on a duplicate', async () => {
+    const duplicate = { id: 'other', status: 'confirmed' as const, supplier_name: 'Iberdrola', number: 'F-1', issue_date: '2026-12-01', total: 12100 };
+    const mounted = await mountExpense(ExpenseNotices, {
+      props: { readonly: true, expense: expenseDetail({ ...NOTHING_READ, no_data: true, document_currency: 'USD', possible_duplicate: true, duplicates: [duplicate] }) },
+    });
+    await mounted.live();
+    expect(mounted.wrapper.findAllComponents(InlineFeedback).map((notice) => notice.props('heading'))).toEqual([
+      'We could not find invoice data in this document.', 'This document is in USD', 'Possible duplicate',
+    ]);
+    expect(mounted.wrapper.text()).not.toMatch(/by hand|Write its amounts|You can discard/);
+    expect(mounted.wrapper.find('[data-testid="expense-duplicate-other"]').exists()).toBe(true);
+  });
+
   it('links each possible duplicate without using its file name', async () => {
     const duplicate = { id: 'other', status: 'confirmed' as const, supplier_name: 'Iberdrola', number: 'F-1', issue_date: '2026-12-01', total: 12100 };
     const mounted = await mountExpense(ExpenseNotices, {

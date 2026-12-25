@@ -14,6 +14,7 @@ from apps.staff.schemas.fields import ByIdIn
 from apps.staff.schemas.time_off import MyTimeOffIn
 from base.models.profile import Profile
 from base.tenancy.context import current_alias
+from base.tests.staff_named import named_only_in_staff
 
 from .conftest import HUB_DB, TERMINATED, make_member, make_time_off, run
 
@@ -77,3 +78,14 @@ def test_the_approvers_of_my_time_off_are_named_by_its_own_queries_however_many_
 
     with django_assert_num_queries(len(one), connection=business):
         assert run("staff.time_off.mine", MyTimeOffIn(), "hub_employee", actor=me).total == 3
+
+
+def test_an_approver_named_only_in_staff_is_called_by_it(make_user):
+    me = make_user("saas:5", role="hub_employee")
+    leave = make_time_off(
+        make_member(user=me.person), "2026-10-12", approved_by=named_only_in_staff(make_user("saas:9")).person
+    )
+
+    mine = run("staff.time_off.mine", MyTimeOffIn(), "hub_employee", actor=me).rows
+    assert [row.approved_by_name for row in mine] == ["Irene Propietaria"]
+    assert run("staff.time_off.detail", ByIdIn(id=leave.id)).approved_by_name == "Irene Propietaria"

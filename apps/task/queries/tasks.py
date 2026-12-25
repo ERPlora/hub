@@ -10,7 +10,7 @@ from live.context import OperationContext
 from live.operations import operation
 
 from base.ordering import list_order_for
-from base.queries.people import with_own_names
+from base.queries.people import with_shown_names
 from base.text_search import contains_text
 from apps.task.models import Comment, Task
 from apps.task.queries.reads import Caller, _full_name, _page, business_today, resolve_project, resolve_task, user_name
@@ -48,7 +48,7 @@ def annotated(tasks: QuerySet[Task], caller: "Caller") -> QuerySet[Task]:
     comments = (
         Comment.objects.filter(task=OuterRef("pk")).order_by().values("task").annotate(n=Count("id")).values("n")
     )
-    rows = with_own_names(tasks.select_related("project", "parent", "assigned_to", "created_by"), "created_by")
+    rows = with_shown_names(tasks.select_related("project", "parent", "assigned_to", "created_by"), "created_by")
     return rows.annotate(
         assignee_name=_full_name("assigned_to"),
         subtask_count=Coalesce(Subquery(subtasks, output_field=IntegerField()), 0),

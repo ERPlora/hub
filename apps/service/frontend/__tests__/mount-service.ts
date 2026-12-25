@@ -4,7 +4,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { type BusinessMountOptions, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { type BusinessMountOptions, mountInShell, overBase, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business as baseBusiness } from '../../../../base/frontend/__tests__/business';
 import type { Business } from '../../../../base/frontend/operations/business';
 import en from '../locale/en.json';
@@ -83,6 +83,23 @@ export async function mountService(component: Component, options: MountOptions =
     messages: overBase(en, es),
     business: business(),
   });
+}
+
+/** A dialog of the app mounted closed (`props.open: false`) and opened as its page opens it, `update:open` writing the
+ *  prop back. */
+export async function mountOpen(component: Component, options: MountOptions = {}) {
+  const m = await mountService(component, options);
+  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
+  await m.wrapper.setProps({ open: true });
+  await settle();
+  return m;
+}
+
+/** The dialog closed and opened again by its page. */
+export async function reopen(wrapper: { setProps: (props: { open: boolean }) => Promise<void> }): Promise<void> {
+  await wrapper.setProps({ open: false });
+  await wrapper.setProps({ open: true });
+  await settle();
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

@@ -50,6 +50,11 @@ export interface ServiceIn {
   notes?: string;
 }
 
+/** `attempt_key`: the same on a retry, which answers with the service the first try made. */
+export interface ServiceCreateIn extends ServiceIn {
+  attempt_key?: string;
+}
+
 /** Only the fields sent change; `category_id: null` leaves it without a category. */
 export interface ServicePatchIn extends ServiceRefIn {
   name?: string;
@@ -145,7 +150,7 @@ declare module '@erplora/ui/sdk' {
     'service.service.list': { input: ServiceListIn; output: Page<ServiceOut> };
     'service.service.get': { input: ServiceRefIn; output: ServiceOut };
     'service.service.list_for_sale': { input: ServiceForSaleIn; output: Page<ServiceSaleOut> };
-    'service.service.create': { input: ServiceIn; output: ServiceOut };
+    'service.service.create': { input: ServiceCreateIn; output: ServiceOut };
     'service.service.bulk_create': { input: ServiceBulkIn; output: ServicesOut };
     'service.service.update': { input: ServicePatchIn; output: ServiceOut };
     'service.service.archive': { input: ServiceRefIn; output: ServiceOut };
