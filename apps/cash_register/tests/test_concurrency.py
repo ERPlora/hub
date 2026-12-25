@@ -2,13 +2,17 @@
 
 Two opens at once open one session (the other is told one is open) and burn one number; two closes at
 once close it once (the other is told it is closed); a cash-out racing the close either lands before it
-(and is in the frozen expected) or is refused, never written into a closed shift.
+(and is in the frozen expected) or is refused, never written into a closed shift; the same attempt at a
+movement or a count sent three times at once records it once.
 """
+
+from functools import partial
 
 import pytest
 
-from apps.cash_register.models import Movement, Session, SessionCounter
+from apps.cash_register.models import Count, Movement, Session, SessionCounter
 from apps.cash_register.tests.conftest import HUB_DB_COMMITTED, run
+from apps.cash_register.tests.test_attempts import KEY, add, count
 from base.tenancy.tests.concurrency import at_once
 
 #: Committed, each session in its own thread, on a plan with room for both at once: on Free's one transaction at a time
@@ -67,3 +71,11 @@ def test_a_cash_out_racing_the_close_never_lands_in_a_closed_shift():
     else:
         assert getattr(results[0], "code", None) == "cash_register.session_not_open"
         assert session.expected_balance == 10000
+
+
+def test_the_same_attempt_at_a_movement_or_a_count_three_times_at_once_records_it_once():
+    run("cash_register.session.open", {"opening_balance": 10000})
+    movements = at_once(*[partial(add, attempt_key=KEY)] * 3)
+    counts = at_once(*[partial(count, attempt_key=KEY)] * 3)
+    assert (len({movement.key for movement in movements}), len({one.id for one in counts})) == (1, 1)
+    assert (Movement.objects.count(), Count.objects.count()) == (1, 1)
