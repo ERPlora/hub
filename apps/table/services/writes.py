@@ -32,6 +32,11 @@ SESSION_NOT_ACTIVE = _(
     "That check is not open: it does not exist in this business, or it has already been closed, "
     "transferred, merged or parked."
 )
+#: What the assistant is told of every write that sits a party at a table.
+WHOSE_PARTY = (
+    "At a table a reservation shows Reserved, ask whose party it is: that reservation's (reservation_id, from the "
+    "table's reservations in table.table.get) or nobody's (walk_in)."
+)
 BILL_MISMATCH = _("This table's bill has changed. Reload the list and try again.")
 ORDER_NOT_OPEN = _("That check is no longer open in Sales.")
 ORDER_ELSEWHERE = _("That check is already at table %(table)s.")
@@ -152,19 +157,24 @@ def _seatable_table(table_id, said, zone_said) -> Table:
     return table
 
 
+def _party_of(data) -> str | None:
+    """The reservation whose party sits, as the events of seating it carry it to Reservations."""
+    return str(data.reservation_id) if data.reservation_id else None
+
+
 def _seat_at(
     session: TableSession,
     table: Table,
     reason: str,
     now: dt.datetime,
-    holds=None,
+    spent=None,
 ) -> None:
-    """``holds``: the ones the party spends, when the screen said whose party it is (``_seating_holds``)."""
+    """``spent``: the holds the party spends (``_seating_holds``); none when nobody new sits."""
     SessionMove.objects.create(
         session=session, table=table, assigned_at=now, assignment_reason=reason
     )
-    spent = _seating_holds(table, now) if holds is None else holds
-    spent.update(status=Hold.Status.CONSUMED, spent_by=session, label="", updated_at=now)
+    if spent is not None:
+        spent.update(status=Hold.Status.CONSUMED, spent_by=session, label="", updated_at=now)
 
 
 def _release(session: TableSession, reason: str, now: dt.datetime) -> None:
@@ -173,16 +183,16 @@ def _release(session: TableSession, reason: str, now: dt.datetime) -> None:
     )
 
 
-def _seating_holds(table: Table, now: dt.datetime, reservation_id: UUID | None = None, walk_in: bool = False):
+def _seating_holds(table: Table, now: dt.datetime, party):
     """The holds a party sitting at ``table`` now spends: the ones already painting it Reserved (never a later
-    one); when the party is a reservation's, only that reservation's (a later party's hold stays); when it has none,
-    only the ones set aside by hand."""
+    one); when ``party`` (what the write was asked with) says it is a reservation's, only that reservation's (a later
+    party's hold stays); when it has none, only the ones set aside by hand."""
     holds = reserving_holds(now).filter(table=table)
-    if reservation_id is not None:
+    if party.reservation_id is not None:
         holds = holds.filter(
-            source=Hold.Source.RESERVATION, source_ref=str(reservation_id)
+            source=Hold.Source.RESERVATION, source_ref=str(party.reservation_id)
         )
-    elif walk_in:
+    elif party.walk_in:
         holds = holds.exclude(source=Hold.Source.RESERVATION)
     return holds
 
@@ -240,7 +250,7 @@ def _reseat(ctx: OperationContext, session: TableSession, data) -> dict:
     session.status, session.table = S.OPEN, table
     _stamp(session, ctx)
     session.save()
-    _seat_at(session, table, SessionMove.Reason.RESTORED, now)
+    _seat_at(session, table, SessionMove.Reason.RESTORED, now, _seating_holds(table, now, data))
     retitle(ctx, session.order_id, table)
-    _event(ctx, events.SESSION_RESTORED, session)
+    _event(ctx, events.SESSION_RESTORED, session, reservation_id=_party_of(data))
     return session_out(session)
