@@ -11,9 +11,11 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, field_validator, model_validator
 
 from apps.table.schemas.fields import (
+    A_HOLD,
     A_SEAT_SAID,
     A_SEAT_ZONE_SAID,
     A_TABLE,
+    HOLD,
     MAX_GUESTS,
     SAY_WHICH_TABLE,
     In,
@@ -84,11 +86,21 @@ class HoldByReservationIn(In):
     reservation_id: UUID = Field(description="The reservation of Reservations whose hold of a table is wanted.")
 
 
-class HoldReleaseIn(In):
+class HoldRefIn(In):
+    source_ref: _text(100, 1) = Field(description="The hold's reference.")
     source: HoldSource = Field(
         "manual", description="Who held it: manual (by hand) or reservation."
     )
-    source_ref: _text(100, 1) = Field(description="The hold's reference.")
+
+
+class HoldReleaseIn(HoldRefIn):
+    # The key the hold was set aside with, which no person can judge: the card says the hold it names instead.
+    source_ref: _text(100, 1) = Field(description="The hold's reference.", title=HOLD, json_schema_extra=A_HOLD)
+
+
+class HoldFoundOut(Schema):
+    id: UUID = Field(description="The hold's id.")
+    label: str = Field(description="Its table with its zone, whom it is for and when.")
 
 
 class HoldOut(Schema):

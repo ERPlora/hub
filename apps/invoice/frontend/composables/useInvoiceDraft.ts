@@ -48,7 +48,7 @@ export function useInvoiceDraft() {
 
   /** What cannot be sent yet: the rows and the blocks, and an invoice's (F1) recipient, by the command's fields. */
   function problems(): Record<string, string> {
-    const found = rowsProblems({ lines: lines.lines.value, blocks: blocks.value }, t);
+    const found = rowsProblems({ lines: lines.lines.value, blocks: blocks.value }, t, locale.value);
     return terms.full.value ? { ...recipientProblems(terms.recipient.value, t), ...found } : found;
   }
 

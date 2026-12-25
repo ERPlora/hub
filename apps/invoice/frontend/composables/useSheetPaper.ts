@@ -8,17 +8,18 @@ import { computed, shallowRef } from 'vue';
 import { rateHeader } from '../lib/invoice';
 import { sheetFigures } from '../lib/sheetFigures';
 import type { DocumentLines } from './useDocumentLines';
-import { useT } from './useT';
+import { useLocale, useT } from './useT';
 
 export function useSheetPaper(lines: DocumentLines) {
   const t = useT();
+  const locale = useLocale();
   const session = useSession();
   const { issuer: read, sees } = lines.reads;
   const issuer = session.can(sees) ? useLive(read, () => ({})).data : shallowRef(undefined);
   const business = useLive('base.business.get', () => ({})).data;
   const brand = computed(() => issuer.value?.legal_name || business.value?.name || '');
   const logo = () => business.value?.logo_url ?? '';
-  const figures = computed(() => sheetFigures(lines.lines.value, lines.money.value));
+  const figures = computed(() => sheetFigures(lines.lines.value, lines.money.value, locale.value));
   const rateLabel = computed(() => rateHeader(lines.tax.value ? [lines.tax.value] : [], t));
   return { issuer, brand, logo, figures, rateLabel };
 }

@@ -14,9 +14,10 @@
 //     its key again each time the network comes back: the device's link, or the live connection.
 import { useOnline } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
-import { ApiError, useLiveClient } from '@erplora/ui/sdk';
+import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { onScopeDispose, readonly, shallowRef, watch } from 'vue';
 
+import { answerLost, newAttemptKey } from '../../../../../base/frontend/lib/attempt';
 import { throughManager } from '../../lib/approval';
 import type { CompleteIn } from '../../operations/checkout';
 import type { SaleOut } from '../../operations/sales';
@@ -37,13 +38,10 @@ export interface UseCheckoutOptions {
   onCharged: (sale: SaleOut) => void;
 }
 
-const newKey = (): string => `sale-${globalThis.crypto.randomUUID()}`;
+const newKey = (): string => newAttemptKey('sale');
 
-/** The answer never arrived or could not be read: whether it charged is unknown. */
-function answerLost(error: unknown): boolean {
-  if (!(error instanceof ApiError)) return true;
-  return error.status === 0 || error.status >= 500 || error.code === 'unexpected_response' || error.code === 'sale.checkout_in_progress';
-}
+/** Whether it charged is unknown: no answer, or the same attempt is still being recorded. */
+const chargeUnknown = (error: unknown): boolean => answerLost(error) || (error as ApiError).code === 'sale.checkout_in_progress';
 
 export function useCheckout(options: UseCheckoutOptions) {
   const client = useLiveClient();
@@ -83,7 +81,7 @@ export function useCheckout(options: UseCheckoutOptions) {
     try {
       options.onCharged(await send({ ...input, idempotency_key: attemptKey }));
     } catch (error) {
-      if (!answerLost(error)) {
+      if (!chargeUnknown(error)) {
         const refused = error as ApiError;
         failure.value = {
           kind: 'refused',

@@ -30,7 +30,9 @@ export async function openFilters(page: Page, table: string): Promise<void> {
 /** «Download» of the list whose table is `table` in `format`, and the file the browser receives. */
 export async function downloadFrom(page: Page, table: string, format: ListFormat): Promise<Download> {
   const own = page.locator(`[data-testid="${table}-download"]:visible`);
-  const opener = (await own.count()) ? own : page.locator(`[data-testid="${table}-list-actions"]:visible`);
+  const folded = page.locator(`[data-testid="${table}-list-actions"]:visible`);
+  await expect(own.or(folded).first()).toBeVisible();
+  const opener = (await own.count()) ? own : folded;
   await expect(opener).toBeEnabled();
   const downloaded = page.waitForEvent('download');
   await opener.click();

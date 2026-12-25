@@ -157,6 +157,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.email.resume",
         "invoice.email.next_resume",
         "invoice.email.forget_customer",
+        "invoice.customer.reassign",
         "invoice.invoice.line_defaults",
         "invoice.catalog_item.search",
         "invoice.quote.line_defaults",
@@ -243,8 +244,9 @@ def test_every_operation_is_described_for_the_assistant():
     # the name of a line's product or service, what a manual invoice will be and the records a write takes by the words
     # a person said (queries/said.py) are the assistant's card's own; what each customer owes is a read of Sales orders'
     # screen; what the documents of the Invoices list add up to is that list's strip of figures (the assistant asks the
-    # revenue); the next number a series or the quotes would give with what is typed is their window's line; what a
-    # quote's sheet reads to be written are the invoice sheet's tools, read with the permissions of quotes.
+    # revenue); the next number a series or the quotes would give with what is typed is their window's line; moving the
+    # documents of a merged card is a reaction of the platform; what a quote's sheet reads to be written are the invoice
+    # sheet's tools, read with the permissions of quotes.
     for internal in (
         "invoice.record.get",
         "invoice.invoice.create_preview",
@@ -253,6 +255,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.sale",
         "invoice.invoice.customer",
         "invoice.quote.customer",
+        "invoice.customer.reassign",
         "invoice.public.ticket",
         "invoice.invoice.page",
         "invoice.quote.page",

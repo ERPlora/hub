@@ -100,7 +100,8 @@ def test_each_query_and_its_events():
         "invoice.issuer.get": ["invoice.issuer.updated"],
         "invoice.quote.issuer": ["invoice.issuer.updated"],
         "invoice.quote.list": [*QUOTES, "invoice.invoice.rectified"],
-        "invoice.quote.get": [*QUOTES, "invoice.invoice.rectified", *TEMPLATE_KEPT],
+        # The card a quote goes on with: merged, deleted, erased or restored (INVOICE-F35).
+        "invoice.quote.get": [*QUOTES, "invoice.invoice.rectified", *TEMPLATE_KEPT, *EMAILS[4:]],
         "invoice.quote_email.list": QUOTE_EMAILS,
         "invoice.quote_numbering.get": ["invoice.quote.created", "invoice.quote_numbering.updated"],
         "invoice.quote_numbering.preview": ["invoice.quote.created", "invoice.quote_numbering.updated"],

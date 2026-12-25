@@ -2,6 +2,8 @@
 // the tile's initials and gradient, the title a check is parked under, the quick-note chips, the line a
 // second tap on a product raises. Money and totals are never worked out here: the server's operations
 // say them; the words of a refusal are `lib/refusal.ts`'s.
+import { formatDateTime } from '@erplora/ui/components';
+
 import type { Translate } from '../../composables/useT';
 import type { OrderLineOut } from '../../operations/orders';
 
@@ -19,24 +21,14 @@ export function tableTitle(t: Translate, table: { number: string | null; zone_na
     : t('sale.pos.table.chip', { number: table.number });
 }
 
-const timeFormats = new Map<string, Intl.DateTimeFormat>();
-
-/** The hour and minutes in the reader's language («9:05», «9:05 AM»). */
-export function shortTime(value: Date | string, locale: string): string {
-  let format = timeFormats.get(locale);
-  if (!format) {
-    try {
-      format = new Intl.DateTimeFormat(locale, { timeStyle: 'short' });
-    } catch {
-      format = new Intl.DateTimeFormat('en', { timeStyle: 'short' });
-    }
-    timeFormats.set(locale, format);
-  }
-  return format.format(value instanceof Date ? value : new Date(value));
+/** The hour and minutes on the business's clock, in the reader's language («9:05», «9:05 AM»). */
+export function shortTime(value: Date | string, locale: string, timeZone: string | undefined): string {
+  return formatDateTime(value, locale, { only: 'time', timeZone });
 }
 
 /** The title a check is parked under unless the person writes another: its own, or the time when it has none. */
-export const parkedTitle = (title: string, locale: string): string => title || shortTime(new Date(), locale);
+export const parkedTitle = (title: string, locale: string, timeZone: string | undefined): string =>
+  title || shortTime(new Date(), locale, timeZone);
 
 const parts = (note: string): string[] =>
   note

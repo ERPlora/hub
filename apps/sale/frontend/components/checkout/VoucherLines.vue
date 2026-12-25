@@ -157,6 +157,7 @@ const splitLine = (row: Row) =>
       <InlineFeedback
         v-if="failures[row.id]"
         tone="danger"
+        answers
         :data-testid="`voucher-${row.id}-error`"
       >
         {{ failures[row.id] }}

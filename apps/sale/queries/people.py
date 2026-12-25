@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from live.context import OperationContext
 
 from apps.sale.queries.other_apps import call_app
-from base.queries.people import actor_name, person_label as profile_name
+from base.queries.people import actor_names, person_label as profile_name
 
 
 def person_names(usernames: Iterable[str]) -> dict[str, str]:
@@ -17,8 +17,7 @@ def person_names(usernames: Iterable[str]) -> dict[str, str]:
     if not wanted:
         return {}
     users = get_user_model()
-    found = users.objects.filter(**{f"{users.USERNAME_FIELD}__in": wanted})
-    return {user.get_username(): actor_name(user) for user in found}
+    return actor_names(users.objects.filter(**{f"{users.USERNAME_FIELD}__in": wanted}))
 
 
 def cashier_name(username: str) -> str:

@@ -139,7 +139,7 @@ una al peso, la cantidad con su unidad, que se puede teclear) y el total; **Envi
 cerrado, arriba dice «Ahora no se aceptan pedidos» con «Pregunta al personal.», y en el pedido **Enviar pedido** se
 queda apagado con el mismo aviso. Los importes son los de la carta; el local vuelve a ponerles precio al
 recibir el pedido. Enviado, el pedido sale arriba, en **Tus pedidos**: cada pedido que ha enviado ese móvil, el más
-nuevo primero, con lo que pide («2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), su total, la hora y su
+nuevo primero, con lo que pide («2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), su total, la hora del local y su
 estado: **Pendiente** («El local lo confirmará enseguida.»), **Aceptado** («Ya está en la cuenta de la mesa y va a
 cocina.»), **Rechazado** («El local no lo ha aceptado. Pide ayuda al personal.») o **Cancelado** («Lo has cancelado.»).
 Uno **Pendiente** lleva **Cancelar pedido** (el icono de la equis), que pregunta antes («¿Cancelar este pedido?», con

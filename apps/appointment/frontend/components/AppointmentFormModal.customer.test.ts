@@ -61,7 +61,7 @@ describe('AppointmentFormModal: a new customer without leaving the agenda (CUSTO
     await createAndAssign(s);
     expect(customerCalls(s)).toEqual([
       { method: 'GET', path: '/api/customer/customers/by_phone', query: { phone: '600 999 888' }, body: undefined },
-      { method: 'POST', path: '/api/customer/customers', query: {}, body: { name: 'Marta Ruiz', phone: '600 999 888', source: 'walk_in' } },
+      { method: 'POST', path: '/api/customer/customers', query: {}, body: { name: 'Marta Ruiz', phone: '600 999 888', source: 'walk_in', attempt_key: expect.stringMatching(/^customer-/) } },
     ]);
     // The search closes and the appointment's «Customer» is the new card.
     expect(s.inDoc('customer-search-quick-form')).toBeNull();
@@ -81,7 +81,7 @@ describe('AppointmentFormModal: a new customer without leaving the agenda (CUSTO
   it('a card that cannot be created says why inside the search; what was chosen and typed stays, and a retry assigns her', async () => {
     const s = await quickAddReady([500, { error: { code: 'internal_error', message: 'Internal error' } }]);
     await createAndAssign(s);
-    expect(s.inDoc('customer-search-quick-error')?.textContent?.trim()).toBe('Internal error');
+    expect(s.inDoc('customer-search-quick-error')?.textContent?.trim()).toBe('We couldn’t confirm whether the customer was created. Saving again won’t create them twice.');
     expect(s.inDoc('customer-search-trigger')?.textContent?.trim()).toBe('Assign customer');
     const typed = (id: string) => (s.inDoc(id) as Control).value;
     expect([typed('customer-search-quick-name'), typed('customer-search-quick-phone')]).toEqual(['Marta Ruiz', '600 999 888']);

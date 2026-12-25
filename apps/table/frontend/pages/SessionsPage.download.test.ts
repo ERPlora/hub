@@ -5,6 +5,7 @@ import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { flush, mountTable } from '../__tests__/mount-table';
 import SessionsPage from './SessionsPage.vue';
 
@@ -23,5 +24,18 @@ describe('SessionsPage: the download of the list', () => {
     const request = await downloadList(m.wrapper, 'pdf');
     expect(exportList).toHaveBeenCalledWith(request);
     expect(request.columns.find((column) => column.label === 'Status')?.key).toBe('status_label');
+  });
+
+  it('says the status of the tab by its name, once, also where the table filters by it', async () => {
+    const provide = provideListTools({ exportList: vi.fn(async () => undefined) });
+    const open = await mountTable(SessionsPage, { path: '/table/sessions', provide });
+    await open.live();
+    expect(filtersSaid(await downloadList(open.wrapper, 'pdf'))).toEqual(['Status: Open']);
+    const all = await mountTable(SessionsPage, { path: '/table/sessions?view=all', provide });
+    await all.live();
+    expect(filtersSaid(await downloadList(all.wrapper, 'pdf'))).toEqual([]);
+    all.wrapper.findComponent(DataTable as unknown as Component).vm.$emit('filtersChange', { status: 'merged' });
+    await flush();
+    expect(filtersSaid(await downloadList(all.wrapper, 'pdf'))).toEqual(['Status: Merged']);
   });
 });

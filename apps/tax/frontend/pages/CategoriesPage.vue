@@ -25,7 +25,7 @@ import SetupNotice from '../components/SetupNotice.vue';
 import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
-import { useStatusFilter } from '../composables/useStatusFilter';
+import { useStatusFilter, useStatusScreenFilter } from '../composables/useStatusFilter';
 import { useLocale, useT } from '../composables/useT';
 import { formatPercent } from '../lib/format';
 import { chargesNoTax } from '../lib/rules';
@@ -40,6 +40,7 @@ const t = useT();
 const locale = useLocale();
 
 const categoryStatus = useStatusFilter();
+const screenFilters = useStatusScreenFilter();
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 
@@ -180,6 +181,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryRowOut }):
       v-model:filters="filters"
       testid="tax-categories"
       :table="table"
+      :screen-filters="screenFilters"
       fill
       server-side
       searchable

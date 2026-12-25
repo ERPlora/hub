@@ -13,6 +13,7 @@ from . import (
     tags as tags,
     custom_fields as custom_fields,
     field_values as field_values,
+    memberships as memberships,
     records as records,
     activity as activity,
     purchases as purchases,

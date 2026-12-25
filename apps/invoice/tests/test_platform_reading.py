@@ -85,7 +85,7 @@ def test_the_page_and_the_list_say_it_comes_from_erplora_com_already_paid(platfo
     for row in rows:
         page = read(row.number)
         for said in (row, page):
-            assert (said.source_type, said.status, said.can_mark_paid) == ("platform", "paid", False)
+            assert (said.source_type, said.status, said.shown_status, said.can_mark_paid) == ("platform", "paid", "paid", False)
         assert page.paid_at is None
 
 

@@ -626,7 +626,8 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Abre la conversación; al pie del hilo, toca «Escribe una respuesta…». **Para** ya trae la dirección de respuesta del
    correo al que contestas (la que pide el correo, si la trae; si no, la de quien lo envió); en **Para** y en **Cc** se
-   puede añadir a alguien más.
+   puede añadir a alguien más. Una dirección pegada de otro programa de correo con su nombre, «Ana López
+   <ana@…>», queda en una sola ficha con ese nombre, y el correo le llega con él.
 2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
    Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro), o el reloj para que salga más tarde (EMAIL_INBOX-F28).
    Mientras escribes, lo escrito se guarda solo como borrador (EMAIL_INBOX-F24).
@@ -748,6 +749,8 @@ Pasos:
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.
 Entra: el texto de la nota.
 Sale: aviso `email_inbox.note.added` / `email_inbox.note.deleted`.
+Salir con la nota a medias pregunta antes «¿Descartar los cambios?»; «Seguir editando» deja a la vista la nota que se
+estaba escribiendo.
 Si falla: el motivo en la conversación; el empleado no borra la nota de otra persona.
 Implicados: ninguna otra app
 
@@ -934,7 +937,8 @@ Pasos:
    **Cancelar** lo deja.
 5. Si la conversación sale de la bandeja porque el buzón ya no tiene ninguno de sus correos (se archivó o se borró
    desde el programa de correo), lo escrito no se pierde: queda como correo nuevo de su cuenta, con sus destinatarios,
-   «Re:» y el asunto de la conversación, su texto y sus adjuntos, en «Borradores» (o en «Programados», y sale a su hora).
+   el asunto de la conversación con «Re» delante, su texto y sus adjuntos, en «Borradores» (o en «Programados», y sale
+   a su hora).
 Entra: lo escrito (Para, Cc, Asunto en un correo nuevo, el texto y los adjuntos) y una clave propia del borrador, que es
 la de su envío.
 Sale: el borrador, de quien lo escribe, guardado en el Hub y nunca en la carpeta Borradores del buzón; avisos
@@ -1120,7 +1124,7 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. En la cabecera de un correo del hilo, pulsa **Reenviar**.
-2. Se abre el redactor de un correo nuevo con el aviso «Se enviará en una conversación nueva con quien lo reciba.»:
+2. Se abre, a la vista aunque el hilo sea largo, el redactor de un correo nuevo con el aviso «Se enviará en una conversación nueva con quien lo reciba.»:
    **Desde** la cuenta de la conversación (se puede elegir otra de las tuyas), **Para** vacío, **Asunto** «Fwd: …», el
    correo reenviado debajo (se ve con **…**) y sus adjuntos en fichas, que se quitan con su aspa. Se guarda solo como
    borrador (EMAIL_INBOX-F24).

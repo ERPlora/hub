@@ -127,6 +127,15 @@ describe('useQuoteDraft', () => {
     });
   });
 
+  it('sends a change whose validity was cleared as an empty one, which the quote takes as 30 days after its date', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load(SECTIONED);
+    d.validUntil.value = '';
+    expect(d.dirty.value).toBe(true);
+    expect(d.payload(true)).toMatchObject({ date: '2026-11-20', valid_until: '' });
+  });
+
   it('keeps on each item the product or the service it was taken from and its tax category, and sends them back', async () => {
     const s = await setup();
     const d = s.draft();
