@@ -9,7 +9,9 @@ import { entersChoosingPin, pressPin } from './access-door';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { businessByPin, joinsAsEmployee, saasPost, type SaasBusiness, type SaasOwner } from './saas-owner';
+import { signInOnView } from './saas-sign-in';
 import { capturedAtEachSize } from './screen';
+import { SAAS } from './stack';
 
 const SAAS_STEP = 30_000;
 const OWNER_PIN = '4826';
@@ -50,6 +52,10 @@ test('BASE-F80: back in the business, their face is on the shared device again a
   expect(removed.status(), await removed.text()).toBe(200);
   await expect(face).toHaveCount(0, { timeout: SAAS_STEP });
 
+  // Their browser was born a till of a business that enters by PIN, where erplora.com keeps no session (BASE-F52): they
+  // sign in there again to accept.
+  await employee.page.goto(`${SAAS}/launch`);
+  await signInOnView(employee.page, origin, employee.credentials);
   await joinsAsEmployee(owner, employee, business);
   await expect(face).toBeVisible({ timeout: SAAS_STEP });
   await capturedAtEachSize(till, 'BASE-F80-switch-user', 'pin-face');

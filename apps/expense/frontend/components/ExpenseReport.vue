@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import { EXPENSES_TONE, monthsChart } from '../lib/report';
@@ -26,7 +27,8 @@ const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const route = useRoute();
 const router = useRouter();
-const period = computed(() => readExpensePeriod(typeof route.query.period === 'string' ? route.query.period : undefined));
+const today = useBusinessToday();
+const period = computed(() => readExpensePeriod(today.value, { period: typeof route.query.period === 'string' ? route.query.period : undefined }));
 const summary = useLive('expense.balance.summary', () => ({ period: period.value.period }));
 const breakdown = useLive('expense.balance.breakdown', () => ({ period: period.value.period }));
 // What is owed and when it falls due are of any date: a period the server refuses keeps them.

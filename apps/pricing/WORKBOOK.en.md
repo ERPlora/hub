@@ -1,10 +1,10 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:b0ac524e03b3 -->
+<!-- from WORKBOOK.md sha256:452317e876e4 -->
 
 Price Lists keeps other prices for your products and services, and the automatic discounts. A price list is a price
 other than the catalog's: for a customer group, between some dates or from a quantity on. A discount rule lowers
 the amount of a line, such as 10% or "buy 2, get 1 free". With them, Price Lists works out the price that applies:
-the lowest, with the best discount. Today Sales orders, the assistant and the API ask for it; the till still
+the lowest, with the best discount. Sales orders applies it, and the assistant and the API look it up; the till still
 charges the catalog price.
 
 ### In detail
@@ -128,7 +128,7 @@ leaves the screen without going through the tabs. On changing tab, the table lef
 filters and its page.
 
 #### Price lists
-<!-- from WORKBOOK.md sha256:9bccb0bc2b98 -->
+<!-- from WORKBOOK.md sha256:6a4824095ca5 -->
 
 **Price lists**: search box "Search code or name…", columns **Name** (with the tag
 **General** if it is the general price list), **Code**, **Currency**, **Customer group** ("Everybody" if it is
@@ -143,7 +143,9 @@ customer group and the validity last.
 
 - **+** opens **New price list**: **Code** and **Name** (required), **Currency** (the business's),
   **Tax** (Business default by default), **Customer group** (search box; empty = none), **From** and
-  **Until**, and **General list** (a toggle; not possible with a group).
+  **Until**, and **General list** (a toggle; not possible with a group nor in a currency other than the business's,
+  and below it says which of the two stops it: "A list with a customer group cannot be general." or "The general list
+  goes in the business's currency (EUR).").
 - Row actions: **Open** (also by tapping the row), **Edit**, **Make general** (in the "⋮" menu;
   only on an active one, without a group, in the business's currency and that is not general yet; asks for
   confirmation), **Deactivate** (in the "⋮" menu; asks for confirmation; not on the general one), **Activate** (on the

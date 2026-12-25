@@ -179,7 +179,8 @@ describe('BookingsPage', () => {
     const s = await setup();
     await s.show(page(ROWS));
     expect(s.actions().map((a) => a.id)).toEqual(['confirm', 'complete', 'no_show', 'cancel', 'delete']);
-    expect(s.enabled(ROWS[1])).toEqual(['complete', 'cancel', 'delete']);
+    // A confirmed booking whose time has not come: No-show is offered too, and the server says why not.
+    expect(s.enabled(ROWS[1])).toEqual(['complete', 'no_show', 'cancel', 'delete']);
     const manager = await setup({ session: MANAGER });
     expect(manager.actions().map((a) => a.id)).toEqual(['confirm', 'complete', 'no_show', 'cancel']);
     expect((manager.wrapper.findComponent(AppPage).props('tabs') as Array<{ id: string }>).map((t) => t.id)).toEqual(['bookings']);

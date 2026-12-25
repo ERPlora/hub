@@ -1,4 +1,4 @@
-// TASK-F04 to F11 in the task's sheet: «TSK-… — Title» with its status and priority, the description,
+// TASK-F04 to F11 in the task's sheet: «TSK-… — Title» with its status, priority and tags, the description,
 // Due (red «Overdue» when past), Completed, Assigned to («Unassigned»), Project, Created and Created by;
 // Status and Complete; Assign to (a person, searched) with Assign, Assign to me and Unassign; Edit and
 // Delete; the subtasks with Open (and Back) and «Add subtask»; the comments, newest first, signed, with
@@ -97,6 +97,14 @@ describe('TaskSheet', () => {
     expect(s.text('task-sheet-created-by')).toBe('Created by: Marta Jefa');
     expect(s.text('task-sheet-subtasks-heading')).toBe('Subtasks (1)');
     expect(s.text('task-sheet-comments-heading')).toBe('Comments (2)');
+  });
+
+  it('shows the tags typed for the task next to its status and priority (hub#4403)', async () => {
+    const s = await setup({ detail: { ...TASK, tags: ['urgente-cliente', 'contrato'] } });
+    const tags = s.el('task-sheet-tags');
+    expect(tags.getAttribute('aria-label')).toBe('Tags');
+    expect([...tags.querySelectorAll('li')].map((tag) => tag.textContent?.trim())).toEqual(['urgente-cliente', 'contrato']);
+    expect((await setup()).inDoc('task-sheet-tags')).toBeNull();
   });
 
   it('changes the status and completes', async () => {

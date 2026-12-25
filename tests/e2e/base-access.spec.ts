@@ -21,9 +21,11 @@ import { INTERFACE_SIZE_KEY } from './screen';
 import { collectProblems } from './problems';
 import { psql } from './psql';
 import { settled, untilStill } from './still';
+import { cutTexts } from './text-cut';
 import { MY_APPS_DOOR } from './topbar';
 import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, signUpOnSaas } from './saas-owner';
 import { cleanSales } from './sale-helpers';
+import { signInOnView } from './saas-sign-in';
 import { SAAS, STACK } from './stack';
 
 const SAAS_STEP = 30_000;
@@ -77,13 +79,6 @@ async function fill(field: Locator, value: string): Promise<void> {
   await field.locator('input').fill(value);
 }
 
-/** The labels of a segment that do not fit their button (its text ends in «…»). */
-async function cutLabels(segment: Locator): Promise<string[]> {
-  return segment
-    .locator('ion-label')
-    .evaluateAll((labels) => labels.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent ?? ''));
-}
-
 /** The name the session gives the person in hand (`base.session.me`). */
 async function whoIsIn(page: Page, origin: string): Promise<string | null> {
   const me = await api<{ user: { label: string } | null }>(page.context(), origin, 'GET', '/me');
@@ -100,7 +95,7 @@ let business: Business;
 let origin: string;
 let till: Page;
 let problems: Awaited<ReturnType<typeof collectProblems>>;
-/** Every answer of 400 or more the till got: its method and path. */
+/** Every answer of 400 or more the till got from the hub, its method and path (erplora.com's, its own suite judges). */
 const refused: string[] = [];
 /** `sql` on the business this file signs up: its tables live in its own database,
  *  control's where they are (`psql`). */
@@ -149,7 +144,8 @@ test('the owner enters with the account, names themselves and chooses their PIN 
   await atEverySize(page, 'BASE-G125', async () => {
     await expect(shown(page).getByTestId('profile-summary')).toContainText('Ana López');
     // «System (auto)», «Light» and «Dark» whole at every size, never «System (au…».
-    expect(await cutLabels(shown(page).getByTestId('profile-mode'))).toEqual([]);
+    await expect(shown(page).getByTestId('profile-mode').getByRole('button')).toHaveCount(3);
+    expect(await cutTexts(page, '', '.ion-page:not(.ion-page-hidden) [data-testid=profile-mode]')).toEqual([]);
     await toTop(page);
   });
 });
@@ -290,7 +286,7 @@ test('the employee enters on a till, creates their PIN there, and the first devi
   till = await employee.context.newPage();
   problems = await collectProblems(till);
   till.on('response', (response) => {
-    if (response.status() >= 400) refused.push(`${response.status()} ${response.request().method()} ${new URL(response.url()).pathname}`);
+    if (response.status() >= 400 && new URL(response.url()).origin !== SAAS) refused.push(`${response.status()} ${response.request().method()} ${new URL(response.url()).pathname}`);
   });
   await till.goto(`${origin}/`);
   // One device at a time: before entering, the till asks, naming the first device (BASE-F57), and the employee enters.
@@ -481,11 +477,8 @@ test('the device nobody uses goes; removing the one in hand ends its session', a
   const before = refused.length;
   expect((await problems()).console).toHaveLength(before);
   await mine.getByTestId('device-remove-confirm').click();
-  // Its session ended and the hub no longer knows the browser: erplora.com's sign-in, whose session is alive, brings
-  // the person of this browser's account back in, on a device the hub trusts anew.
-  await expect(till).toHaveURL(`${origin}/`, { timeout: SAAS_STEP });
-  expect(await whoIsIn(till, origin)).toBe('Bea');
-  expect(own(`SELECT count(*) FROM base_trusteddevice WHERE id = '${inHand}'`)).toBe('0');
+  // Its session ended and the hub no longer knows the browser: erplora.com keeps no session on a till, and asks.
+  await expect(till.getByTestId('login-form')).toBeVisible({ timeout: SAAS_STEP });
   const seen = await problems();
   // Then, at most, the live stream hears that the session ended before the page leaves (the SDK's way to know,
   // `host-closed.ts`: a race with the navigation), and nothing else.
@@ -494,4 +487,9 @@ test('the device nobody uses goes; removing the one in hand ends its session', a
   expect(seen.console, seen.console.join('\n')).toHaveLength(refused.length);
   expect(seen.page, seen.page.join('\n')).toEqual([]);
   expect(seen.csp).toEqual([]);
+  // The person signs in and is back in, on a device the hub trusts anew.
+  await signInOnView(till, origin, employee.credentials);
+  await expect(till).toHaveURL(`${origin}/`, { timeout: SAAS_STEP });
+  expect(await whoIsIn(till, origin)).toBe('Bea');
+  expect(own(`SELECT count(*) FROM base_trusteddevice WHERE id = '${inHand}'`)).toBe('0');
 });

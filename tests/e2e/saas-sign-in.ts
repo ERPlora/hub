@@ -2,7 +2,7 @@
 // the run's mail folder.
 import type { Page, Request as PageRequest, Response as PageResponse } from '@playwright/test';
 
-import { alongTheTrip, type TripWatch } from './login-trip';
+import { alongTheTrip, loginTimeout, type TripWatch, watchTrip } from './login-trip';
 import { mailDirFrom, readMailCode } from './mail';
 import { REPO_DIR } from './paths';
 import { SAAS } from './stack';
@@ -132,5 +132,15 @@ export async function signInWithCode(
   }
   if (answer.status() >= 400) {
     throw new Error(`login on ${origin}: code rejected, the SaaS answered ${answer.status()} ${which()}${await saidIn(answer)}`);
+  }
+}
+
+/** erplora.com's sign-in form on view filled with `credentials` (and its mailed code), on its way back to `origin`. */
+export async function signInOnView(page: Page, origin: string, credentials: Credentials): Promise<void> {
+  const trip = watchTrip(page, origin);
+  try {
+    await signInWithCode(page, origin, credentials, trip, loginTimeout());
+  } finally {
+    trip.stop();
   }
 }

@@ -111,7 +111,8 @@ fila abre la revisión; al subir un solo documento, su revisión se abre sola.
 
 ### Revisión del gasto
 El documento a un lado y el formulario al otro (en el móvil, o en la tableta con el asistente al lado, el
-documento plegado arriba). Campos: Tipo
+documento plegado arriba). El documento se amplía y se reduce desde su barra: una foto se ve siempre con su proporción
+y, ampliada, se recorre entera. Campos: Tipo
 («Factura» o «Tique»), Proveedor (nombre y NIF), Número, Fecha, una línea por tipo de IVA (Base, Tipo y
 Cuota), Retención (tipo e importe), Total, Categoría, Pago («Pagada» o «Pendiente» y Vencimiento). Con
 líneas de IVA, el total lo calcula el programa: la suma de bases y cuotas menos la retención. Mientras el
@@ -417,7 +418,8 @@ Actor: propietario, administrador, responsable, gestoría
 Pantalla: Gastos, Panel
 Pasos:
 1. Abre **Gastos**: sale la lista del mes en curso, del más reciente al más antiguo, 50 por página (hasta
-   100), con la base, el IVA y el total de cada gasto.
+   100), con la base, el IVA y el total de cada gasto. El mes en curso es el del negocio, y pasa solo al
+   siguiente a medianoche aunque la pantalla siga abierta; también en el Panel y en el panel del Inicio.
 2. Cambia el periodo: Mes, Trimestre, Semestre o Año, con flechas al anterior y al siguiente, también de
    años pasados; «Fechas», con la fecha de inicio y la de fin que quiera (al elegirlo, salen las del periodo
    que tenía), o «Todas las fechas». Las fechas son las de emisión del documento, nunca la de subida ni

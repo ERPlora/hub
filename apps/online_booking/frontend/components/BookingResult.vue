@@ -36,6 +36,8 @@ const startsAt = computed(() => {
   return start ? `${formatDay(dayOf(start), locale.value)} · ${formatTime(timeOf(start), locale.value)}` : '';
 });
 
+const cancelled = computed(() => props.seen?.status === 'cancelled');
+
 // Cancelling asks first, as on her link's page; the confirmation has done its job once the booking shows as cancelled.
 // It opens without the last refusal: only what this attempt is refused with shows in it.
 const asking = ref(false);
@@ -43,8 +45,8 @@ const refusal = ref<ApiError | null>(null);
 watch(() => props.cancelError, (error) => {
   refusal.value = error;
 });
-watch(() => props.seen?.status, (status) => {
-  if (status === 'cancelled') asking.value = false;
+watch(cancelled, (now) => {
+  if (now) asking.value = false;
 });
 
 function ask(): void {
@@ -55,7 +57,7 @@ function ask(): void {
 
 <template>
   <InlineFeedback
-    v-if="booked"
+    v-if="booked && !cancelled"
     tone="success"
     class="written-lines"
     data-testid="ob-preview-booked"
@@ -89,7 +91,7 @@ function ask(): void {
     <p v-if="seen.staff_name">
       {{ seen.staff_name }}
     </p>
-    <p v-if="seen.status !== 'cancelled'">
+    <p v-if="!cancelled">
       {{ seen.can_cancel ? $t('online_booking.preview.cancelUntil', { when: cancelUntil }) : $t('online_booking.preview.noCancel') }}
     </p>
     <p
@@ -101,7 +103,7 @@ function ask(): void {
     </p>
   </div>
   <InlineFeedback
-    v-if="seen?.status === 'cancelled'"
+    v-if="cancelled"
     tone="neutral"
     data-testid="ob-personal-cancelled"
     role="status"
@@ -119,7 +121,7 @@ function ask(): void {
       {{ $t('online_booking.preview.view') }}
     </ion-button>
     <ion-button
-      v-if="seen?.can_cancel || (booked !== null && !personal)"
+      v-if="!cancelled && (seen?.can_cancel || (booked !== null && !personal))"
       data-testid="ob-preview-cancel"
       color="danger"
       fill="outline"

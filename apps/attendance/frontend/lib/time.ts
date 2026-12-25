@@ -98,11 +98,6 @@ export function toLocalInput(iso: string, timeZone: Zone): string {
   return wallClockIn(timeZone, Date.parse(iso));
 }
 
-/** The business month `YYYY-MM` of an instant. */
-export function monthOf(ms: number, timeZone: Zone): string {
-  return wallClockIn(timeZone, ms).slice(0, 7);
-}
-
 /** `count` months ending at `month`, newest first (49 = this month and the four years the law keeps). */
 export function recentMonths(month: string, count: number): string[] {
   const [y, m] = month.split('-').map(Number);

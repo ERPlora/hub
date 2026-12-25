@@ -197,7 +197,7 @@ from the last fingerprint of the application you used before, when migrating. Bo
 confirmation.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bbf0271c7062 -->
+<!-- from WORKBOOK.md sha256:430a44a88176 -->
 Menu **VeriFactu → Recovery**. Title "Chain recovery". Field "Issuer tax ID" (filled with Invoicing's issuer's)
 and the current environment. Block "Chain integrity" with the last verdict ("Fingerprint chain intact ✓",
 "Fingerprint chain BROKEN ✗" with the sequence, or "Not validated yet") and the note "This recomputes the SHA-256
@@ -206,7 +206,8 @@ taken as the invoice declared them.". Buttons "Validate chain", "Query AEAT"
 and "Recover chain from AEAT". Table "Latest records at the AEAT": "Invoice", "Date", "Fingerprint", "Status",
 "CSV" and "Queried on"; empty: "No AEAT data. Press «Query AEAT».". Block "Continue chain manually (migration)" with
 "Last fingerprint (64 hex)", "Invoice number" and "Date" and "Continue from this fingerprint". Both recoveries ask
-for confirmation ("Confirm recovery" / "Cancel"). When done: "Operation completed.".
+for confirmation ("Confirm recovery" / "Cancel"). When done, "Operation completed." or the reason for the refusal shows
+above the buttons of the block pressed, and the screen brings it into view.
 
 ### Configuration
 <!-- from WORKBOOK.md sha256:4ee5489fcdf6 -->
@@ -269,7 +270,7 @@ the AEAT without sending anything, create a test invoice while in testing and re
 ERPlora signs for the version of the system you run, with the identifying data every record carries.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:528a0ab70d30 -->
+<!-- from WORKBOOK.md sha256:7767613f8ae5 -->
 Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
 - **"Sending"**: with ERPlora's route available, a sentence with its icon says which route the records go out by
   and what is missing (VERIFACTU-F04), with "Open Configuration": with your certificate, "You file directly with the
@@ -300,16 +301,17 @@ disabled while any remain. Notices and diagnostics do not bring back the authori
 "Test the connection" is secondary in testing.
 In a business outside Spain, on top shows "VeriFactu is only for businesses in Spain." as the only reason, and "Go
 live", "Test the connection" and "Create test invoice" are disabled.
-Screen notices: the result of each action in a strip on top (green if it went well, red if not).
+Screen notices: the result of each action in a strip on top (green if it went well, red if not); the red one is brought
+into view even when the button pressed is further down.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:b3a48e6d6109 -->
+<!-- from WORKBOOK.md sha256:6d607561767a -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives. |
 | Empty | Each table's own text (or "No results" with a search or filter). |
-| Error | The table's notice with "Retry"; a refusal of an action shows above its buttons. |
+| Error | The table's notice with "Retry"; a refusal of an action shows above its buttons and the screen brings it into view. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive (`app_inactive`) | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
@@ -983,7 +985,7 @@ records of this chain have to go out first.".
 Involved: VERIFACTU-F26
 
 ### VERIFACTU-F29 Continue the chain of another application (migration)
-<!-- from WORKBOOK.md sha256:eb446f59f29d -->
+<!-- from WORKBOOK.md sha256:f84d27e40bbe -->
 Status: done
 Actor: administrator
 Screen: Recovery
@@ -999,7 +1001,7 @@ Out: a new anchor (it announces `verifactu.chain.recovered`).
 If it fails: a fingerprint that does not have 64 hexadecimal characters, "The fingerprint must be 64 hexadecimal
 characters" under the fingerprint's field, without asking to confirm, and it goes as soon as it is corrected; with
 no number or date, which are part of the chaining, the field asks for it; with pending records in the chain, "The
-pending records of this chain have to go out first.".
+pending records of this chain have to go out first.", above "Continue from this fingerprint".
 Involved: none
 
 ### VERIFACTU-F30 Cancel a record sent by error

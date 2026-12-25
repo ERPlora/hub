@@ -122,6 +122,22 @@ describe('SettingsPage (ATTENDANCE-F04)', () => {
     expect(s.sent().map((call) => call.body)).toEqual([{ workplace_lat: 40.4155, workplace_lng: -3.7074 }]);
   });
 
+  // An iPhone's decimal keyboard has no minus, and almost all of Spain lies west of Greenwich (Madrid, «-3,7038»).
+  it('each coordinate has a ± button that changes its sign, as an iPhone’s decimal keyboard has no minus', async () => {
+    const s = await setup({ locale: 'es' });
+    const signs = ['workplace_lat-sign', 'workplace_lng-sign'];
+    expect(signs.map((name) => s.find(`attendance-settings-${name}`).exists())).toEqual([true, true]);
+    s.answerBy({ '/api/attendance/settings': [200, DEFAULTS] });
+    await ionValue(s.field('workplace_lat'), '33,8688', 'ionInput');
+    await click(s.field('workplace_lat-sign'));
+    await ionValue(s.field('workplace_lng'), '3,7038', 'ionInput');
+    await click(s.field('workplace_lng-sign'));
+    expect([s.field('workplace_lat').value, s.field('workplace_lng').value]).toEqual(['-33,8688', '-3,7038']);
+    await click(s.field('save'));
+    await settle();
+    expect(s.sent().map((call) => call.body)).toEqual([{ workplace_lat: -33.8688, workplace_lng: -3.7038 }]);
+  });
+
   // The workplace is one place: changing either coordinate sends both, and emptying them sends none.
   it.each([
     [{ workplace_lat: '40.5' }, { workplace_lat: 40.5, workplace_lng: -3.7 }],
@@ -356,6 +372,7 @@ describe('SettingsPage (ATTENDANCE-F04)', () => {
     const s = await setup({ session: EMPLOYEE, data: { ...DEFAULTS, require_location: true, workplace_lat: 40.4, workplace_lng: -3.7, workplace_set: true } });
     expect(s.find('attendance-settings-read-only').text()).toContain('Only a manager or an administrator can change these settings.');
     expect([s.field('require_location').disabled, s.field('workplace_lat').disabled, s.field('auto_close_after_hours').disabled]).toEqual([true, true, true]);
+    expect(['workplace_lat-sign', 'workplace_lng-sign'].map((name) => s.find(`attendance-settings-${name}`).exists() && s.field(name).disabled)).toEqual([true, true]);
     expect(s.find('attendance-settings-save').exists()).toBe(false);
     expect(s.find('attendance-settings-use-location').exists()).toBe(false);
     await s.find('attendance-settings-form').trigger('submit');

@@ -35,6 +35,8 @@ class ProductRow(Schema):
         description="What this customer pays, without VAT, per box (per kilo if sold by weight), in cents.",
         json_schema_extra={"money": True},
     )
+    discount: Decimal = Field(description="What the Price lists rule for its boxes takes off the line, %; 0 without one.")
+    rule: str | None = Field(description="That rule's name; none without one.")
     tax_rate: Decimal = Field(description="Its VAT, %.")
     tax_category_key: str
     tracks_stock: bool

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, effectScope, h } from 'vue';
 
 import { business, BYE, errorFrame, flush, HELLO, mountBase } from '../__tests__/mount-base';
-import { todayIn, useBusinessClock, useBusinessZone, useWallNow, wallClockIn } from './zone';
+import { todayIn, useBusinessClock, useBusinessToday, useBusinessZone, useWallNow, wallClockIn } from './zone';
 
 const Probe = defineComponent({
   setup() {
@@ -109,5 +109,33 @@ describe('useBusinessClock', () => {
     call.push(BYE);
     await flush();
     expect(m.wrapper.find('[data-testid="clock"]').text()).toBe('unknown true');
+  });
+});
+
+describe('useBusinessToday', () => {
+  const Today = defineComponent({
+    setup() {
+      const today = useBusinessToday();
+      return () => h('span', { 'data-testid': 'today' }, today.value);
+    },
+  });
+
+  it('is today on the business’s clock once it answers, and turns at its midnight while the screen stays open', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-06T22:59:30Z')); // 23:59:30 in Madrid, 11:59:30 in Tokyo the next day
+      const m = await mountBase(Today);
+      const call = await m.live();
+      const shown = () => m.wrapper.find('[data-testid="today"]').text();
+      await m.result(call, 'base.business.get', business({ timezone: 'Asia/Tokyo' }));
+      expect(shown()).toBe('2026-12-07');
+      await m.result(call, 'base.business.get', business({ timezone: 'Europe/Madrid' }), 2);
+      expect(shown()).toBe('2026-12-06');
+      vi.advanceTimersByTime(60_000);
+      await flush();
+      expect(shown()).toBe('2026-12-07');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

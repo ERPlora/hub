@@ -4,7 +4,6 @@
 import { onPageReturn } from '@erplora/ui/sdk';
 import { readonly, ref, watch } from 'vue';
 
-import { todayIn } from '../../../../base/frontend/lib/zone';
 import {
   changeExpensePeriodKind,
   currentExpensePeriod,
@@ -27,13 +26,10 @@ function rememberedKind(storage: PeriodStorage | undefined): ExpensePeriodKind {
   }
 }
 
-/** `today` is the day it is (`YYYY-MM-DD`), the business's when the panel knows its zone. */
-export function useHomePeriod(
-  storage: PeriodStorage | undefined = globalThis.localStorage,
-  today: () => string = () => todayIn(undefined),
-) {
+/** `today` is the day it is (`YYYY-MM-DD`), the business's (`useBusinessToday`). */
+export function useHomePeriod(today: () => string, storage: PeriodStorage | undefined = globalThis.localStorage) {
   let kind = rememberedKind(storage);
-  const inCourse = () => changeExpensePeriodKind(currentExpensePeriod(today()), kind);
+  const inCourse = () => changeExpensePeriodKind(currentExpensePeriod(today()), kind, today());
   const selection = ref(inCourse());
   let chosen = false;
   function open(): void {

@@ -336,7 +336,8 @@ Pasos:
 1. En la lista, toca una conversación: se abre su ventana encima de la lista, con el cliente, su correo, su ficha de
    Clientes (con el enlace a ella) si está unida, su estado, si el cliente recibe los correos de las respuestas y el
    hilo, del mensaje más antiguo al más nuevo.
-2. Los mensajes del cliente van a la izquierda y los del equipo a la derecha, con el nombre de quien contestó; las fotos
+2. Los mensajes del cliente van a la izquierda y los del equipo a la derecha, con el nombre de quien contestó y la hora
+   de cada uno, separados por días («Hoy», «Ayer» o la fecha), en el reloj del negocio como en la lista; las fotos
    se ven en su sitio y los demás archivos son un enlace con su nombre y su tamaño, que se abre o se descarga al
    tocarlo. **Ver anteriores** trae los más antiguos. Al tocar una foto se abre entera en el visor de Archivos, encima de
    la conversación, con **Descargar** y **Cerrar**; en la app instalada, el botón Atrás del dispositivo cierra la foto y

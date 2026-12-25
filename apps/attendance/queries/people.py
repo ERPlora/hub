@@ -32,8 +32,8 @@ def member_name_expression() -> Concat:
 
 
 def actor_user(ctx: OperationContext) -> HubUser | None:
-    """The caller's person in the business's database (``base.HubUser``), read only; ``None`` for the platform itself,
-    an API key, an anonymous caller or a person it does not know yet (whom no record names)."""
+    """The caller's person in the business's database (``base.HubUser``), read only, an API key's being its maker's;
+    ``None`` for the platform itself, an anonymous caller or a person it does not know yet (whom no record names)."""
     return hub_user_of(ctx)
 
 

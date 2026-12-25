@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:631e078dc3c4 -->
+<!-- from WORKBOOK.md sha256:975b6722fa6e -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
@@ -109,12 +109,14 @@ the view and **Day · Week** go in the address too.
   service…" (it also searches the number and the professional) and, on each row, **Charge, Edit, Confirm, Start, Complete, No-show, Cancel, History and
   Delete**. The one that does not apply to the appointment's state is greyed out, not hidden; **Charge** is
   greyed out if the appointment is already charged and is called **Go to the check** while its check is
-  still open at the till (then No-show, Cancel and Delete are greyed out). The actions name the appointment by its
+  still open at the till (then No-show, Cancel and Delete are greyed out). **No-show** can be tapped before the
+  appointment's time, and then it says why not yet (APPOINTMENT-F09). The actions name the appointment by its
   time and its customer ("Charge: 10:00 · Lucía Pérez"); what does not fit on the phone shows when the row opens,
   the customer first.
 - **By professional · Day**: like the day view of hair salon agendas, one column per bookable professional and an
   "Unassigned" column if there are appointments without a professional (two appointments that overlap share the
-  column, side by side); the calendar hours run downwards, at the scale of the usual agendas, which the magnifier
+  column, side by side, and one that overlaps none takes the whole column even if two others are at the same time
+  at another hour of the day); the calendar hours run downwards, at the scale of the usual agendas, which the magnifier
   above the agenda changes: **Zoom out** shows more hours and **Zoom in**, more of each appointment
   (APPOINTMENT-F29). The agenda takes the
   height the screen leaves and scrolls inside, with the professionals' names at the top and the hours on the left
@@ -175,11 +177,12 @@ the view and **Day · Week** go in the address too.
   and **Remove repeating block** (**This one only** / **This and the following ones**).
 
 #### Repeating
-<!-- from WORKBOOK.md sha256:cadd54e1f660 -->
+<!-- from WORKBOOK.md sha256:61b0223ca081 -->
 Third segment of the Agenda. Table: Customer, Service, Professional, Repeats (for example "Every
 week · Monday · 11:00"), Starts, Ends ("No end", "After {n} appointments" or the date; with a number and a date,
 whichever comes first, as the old series does when it is split) and **Active** (switch). On each row: **Edit
-series**, **Book appointments** and **Delete** (asks for confirmation), which name the
+series**, **Book appointments** (on a paused series too, which then asks to reactivate it: APPOINTMENT-F13) and
+**Delete** (asks for confirmation), which name the
 series by its customer and how it repeats ("Edit series: Lucía Pérez · Every week · Monday · 11:00"); what does not
 fit on the phone shows when the row opens, how it repeats first. The
 add button opens **New repeating appointment** (Customer, Services, Professional, Repeats, Day of the

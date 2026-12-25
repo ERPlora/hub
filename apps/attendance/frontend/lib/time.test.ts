@@ -15,7 +15,6 @@ import {
   localDate,
   monthBounds,
   monthLabel,
-  monthOf,
   recentMonths,
   timeOfDay,
   toLocalInput,
@@ -37,8 +36,6 @@ describe("the business's zone (hub#779)", () => {
     expect(localDate(NIGHT, CANARY)).toBe('2026-11-02');
     expect(formatDayTime(NIGHT, es(CANARY))).toBe('lun, 2 nov · 23:30');
     expect(toLocalInput(NIGHT, CANARY)).toBe('2026-11-02T23:30');
-    expect(monthOf(Date.parse('2026-10-31T23:30:00Z'), CANARY)).toBe('2026-10');
-    expect(monthOf(Date.parse('2026-10-31T23:30:00Z'), MADRID)).toBe('2026-11');
     expect(plain(timeOfDay(NIGHT, '2026-11-02', en(CANARY)))).toBe('11:30 PM');
     // A night shift's day: 23:30 UTC of the 3rd is the 3rd in the Canaries, already the 4th in Madrid.
     expect(timeOfDay('2026-11-03T23:30:00Z', '2026-11-02', es(CANARY))).toBe('23:30 (3/11)');
@@ -120,11 +117,6 @@ describe('days', () => {
 });
 
 describe('months', () => {
-  it('monthOf is the business month of an instant', () => {
-    // 23:30 UTC on 31 October is already 1 November in Madrid.
-    expect(monthOf(Date.parse('2026-10-31T23:30:00Z'), MADRID)).toBe('2026-11');
-  });
-
   it('recentMonths offers the four years the law keeps, newest first', () => {
     const months = recentMonths('2026-10', 49);
     expect(months).toHaveLength(49);

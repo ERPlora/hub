@@ -379,7 +379,7 @@ async function update(card: Card): Promise<void> {
 }
 
 .wa-autoreply__warning {
-  color: var(--ep-warning-text, var(--ion-color-warning-shade));
+  color: var(--ep-warning-text);
 }
 
 .wa-autoreply__outdated {

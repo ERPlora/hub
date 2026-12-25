@@ -23,6 +23,7 @@ const STAYS: Record<string, string> = {
   'apps/invoice/frontend/pages/InvoiceDocumentPage.vue#paid.refused': ONE_TAP,
   'apps/invoice/frontend/pages/PublicInvoicePage.vue#loadFailure': READING,
   'apps/kitchen/frontend/pages/DisplayPage.vue#actionError': ONE_TAP,
+  'apps/online_booking/frontend/pages/PreviewPage.vue#slotsError': 'useFreeTimes empties it when the services, the professional or the day change',
   'apps/reports/frontend/components/ReportBlock.vue#csvError': ONE_TAP,
   'apps/sale/frontend/components/checkout/CheckoutSteps.vue#failures': 'the sale is already charged: what is left is to try again',
   'apps/sale/frontend/components/pos/KitchenTickets.vue#refused': ONE_TAP,

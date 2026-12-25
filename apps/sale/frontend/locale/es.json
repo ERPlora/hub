@@ -44,7 +44,7 @@
       "soldOut": "«{name}» está agotado.",
       "catalogBlocked": "{count} artículo no se puede vender: le falta configurar el {tax}. | {count} artículos no se pueden vender: les falta configurar el {tax}.",
       "catalogBlockedFix": "Revisar el catálogo",
-      "catalogAppInactive": "{app} no está activa, así que no hay rejilla de productos. Puedes cobrar ventas a precio libre; actívala desde Aplicaciones para vender desde un catálogo.",
+      "catalogAppInactive": "{app} no está activa, así que no hay rejilla de productos. Puedes cobrar ventas a precio libre; actívala desde Apps para vender desde un catálogo.",
       "catalogLoadFailed": "No se ha podido cargar el catálogo.",
       "appInventory": "Inventario",
       "parkCurrentSale": "Aparcar esta cuenta",

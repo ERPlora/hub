@@ -10,10 +10,10 @@ The door (:class:`KeyDoor`) asks ``base.services.api_keys.authenticate_api_key``
 the request's hub — the hub's own database: a key of another business does not exist there — and then this module's
 rules: what the key may do (read, create, update or delete on each app, ``base.api_actions``), its pace (requests a
 minute) and the brake on an address that tries tokens nobody issued (``AttemptLimit``, as the PIN's).
-A caller that passes gets, of the operation's own permission, base's data permissions and the «see everyone's» ones,
-those whoever made the key holds today (:class:`KeyCaller`): a key never does more than its maker. The operation then
-checks, as for anyone, the hub, the app's right and that permission; what it reads of another app on the way, it reads
-as far as the maker may (:func:`reading_on_the_way`).
+A caller that passes holds what whoever made the key holds today, but what changes another app
+(:func:`key_permissions`, :class:`KeyCaller`): inside the operation it opened, a key reads and changes as its maker would,
+and never does more. The operation then checks, as for anyone, the hub, the app's right and that permission; what it
+reads of another app on the way, it reads as far as the maker may (:func:`reading_on_the_way`).
 """
 
 import dataclasses
@@ -25,10 +25,12 @@ from dataclasses import dataclass, field
 
 from django.core.cache import cache
 from live.context import OperationContext
-from live.operations import Operation, get
+from live.meta import declared_permissions
+from live.operations import Operation, get, registry
 from ninja import NinjaAPI
 from ninja.security import HttpBearer
 
+from base.sensitive import DATA_PERMISSIONS
 from base.throttle import AttemptLimit
 
 logger = logging.getLogger(__name__)
@@ -70,10 +72,10 @@ def over_pace(key_id: object, rate_per_minute: int, *, now: float | None = None)
 
 @dataclass(frozen=True)
 class KeyCaller:
-    """Who calls when a key does: the key, by its name. It holds what its maker holds today of the operation it opened
-    and of the data, and is no person (no ``get_username``): what an app writes as «who did it» is ``str(caller)``.
-    ``owner`` is how the business knows its maker (``HubUser.username``), whose own it reads as theirs
-    (``base.queries.ownership``); empty for a key made before its maker was recorded. ``maker_holds`` is all its maker
+    """Who calls when a key does: the key, by its name. It holds what its maker holds today, but what changes another
+    app (:func:`key_permissions`), and is no person (no ``get_username``): what an app writes as «who did it» is
+    ``str(caller)``. ``owner`` is how the business knows its maker (``HubUser.username``), whose own it reads as theirs
+    (``base.queries.ownership.reads_as``); empty for a key made before its maker was recorded. ``maker_holds`` is all its maker
     may do today: the ceiling of what the operation it opened reads of other apps on the way (:func:`reading_on_the_way`)."""
 
     key_id: str
@@ -86,6 +88,21 @@ class KeyCaller:
 
     def __str__(self) -> str:
         return f"API · {self.name}"
+
+
+def key_permissions(op: Operation, held: frozenset[str] | None) -> frozenset[str]:
+    """What a key holds inside ``op``, the operation it opened, when its maker holds ``held`` today: all of it but the
+    permissions that open a command of another app. So the key reads as its maker does on the screen, everyone's or
+    only theirs, and changes in ``op``'s app what its maker may (someone else's task); it never changes another app on
+    the way. A key made before its maker was recorded (``held`` is ``None``) holds ``op``'s permission and base's data
+    ones."""
+    own = frozenset({op.permission}) if op.permission else frozenset()
+    if held is None:
+        return own | DATA_PERMISSIONS
+    changes_elsewhere = {
+        other.permission for other in registry.values() if other.kind == "command" and other.app_label != op.app_label
+    }
+    return held & (own | (declared_permissions() - changes_elsewhere))
 
 
 def reading_on_the_way(ctx: OperationContext, op: Operation) -> OperationContext:

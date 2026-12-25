@@ -137,17 +137,6 @@ class TestAnApiKey:
         assert me(ctx_of(key_of("ana"))) is None
 
 
-def test_the_see_all_permissions_are_the_ones_the_declarations_name():
-    assert {
-        "sale.view_all_sales",
-        "cash_register.view_all_sessions",
-        "invoice.view_all_invoices",
-        "appointment.view_appointment",
-        "staff.view_compensation",
-        "demo.view_all_items",
-    } <= ownership.see_all_permissions()
-
-
 class TestCounted:
     """The rows a caller's figures add up: a period's totals, a day's takings, the close by person."""
 

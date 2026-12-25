@@ -17,6 +17,7 @@
         "test": "Test",
         "live": "Live"
       },
+      "liveOnlyOnProduction": "The live environment can only be chosen in the production Hub.",
       "tablePayments": "Pay the check from the table",
       "tablePaymentsHint": "The customer sees their check on their table's page and pays it by card.",
       "testing": "You are in test: customers see the payment, but nothing is charged.",

@@ -923,7 +923,8 @@ Pasos:
    atrás la cierra.
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
    «Prefijo» (si se deja vacío, vuelve a ser el código), «Formato del número» y «Siguiente número». «Código», «Tipo de
-   factura» y «Año» están bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
+   factura» y «Año» están bloqueados y lo dice «El código, el tipo y el año no cambian una vez creada la serie.», bajo el
+   tipo. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
    dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
    «Invoices» en inglés) y, si no se toca, guardar no lo cambia. Si se le pide al asistente, su tarjeta dice el formato
    nuevo por el primer número que da.

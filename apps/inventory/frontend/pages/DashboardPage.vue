@@ -198,7 +198,7 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
 .inventory-dashboard__note {
   margin: 0 0 1rem;
   font-size: 0.85rem;
-  color: var(--ion-color-warning-shade, var(--ion-color-warning));
+  color: var(--ep-warning-text);
 }
 
 .inventory-dashboard__low h2 {

@@ -10,7 +10,7 @@ from django.db.models import QuerySet
 from live.context import OperationContext
 
 from apps.customer.models import Customer
-from apps.customer.phones import candidates
+from base.phones import candidates
 from apps.customer.search import normalize, search_term
 from base import listing
 

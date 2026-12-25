@@ -75,6 +75,7 @@
       "discount": "Discount: {name}",
       "discountField": "Discount (%)",
       "discountInvalid": "Write a discount from 0 to 100, with at most two decimals",
+      "rule": "Discount rule: {rule}",
       "remove": "Remove: {name}",
       "delivery": "Delivery",
       "note": "Order note",

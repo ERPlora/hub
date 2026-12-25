@@ -177,7 +177,8 @@ Pantalla: Ajustes
 Pasos:
 1. Abre **Redsys → Ajustes** y escribe el **Código de comercio (FUC)**, el **Terminal** y la **Clave secreta** que te dio
    tu banco.
-2. Elige el **Entorno**: **Pruebas**, con los datos del TPV virtual de pruebas, o **Real**.
+2. Elige el **Entorno**: **Pruebas**, con los datos del TPV virtual de pruebas, o **Real**. En un Hub que no es el de
+   producción, **Real** sale apagada y debajo dice «El entorno Real solo se puede elegir en el Hub de producción.».
 3. Pulsa **Guardar**. La clave deja de verse: el campo dice «Guardada» y, para cambiarla, se escribe otra encima.
 4. Haz un pago de prueba desde el QR de una mesa: si algún dato no es el bueno, la página de Redsys lo dice y en
    **Pagos online** no llega ningún «Pago de prueba».

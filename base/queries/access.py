@@ -92,9 +92,18 @@ def pin_door_open(request: HttpRequest, slug: str) -> bool:
     """Whether this browser enters ``slug`` by the PIN pad: a shared device of the hub, a business that asks, and
     somebody of it with a PIN to choose."""
     device = device_of(request)
-    if device is None or not access.pin_offered(device.mode, access_settings().pin_policy):
-        return False
-    return bool(pin_people(slug))
+    return device is not None and _enters_by_pin(device.mode, slug)
+
+
+def is_till(request: HttpRequest, slug: str) -> bool:
+    """Whether this browser is a till of ``slug``: it enters by the PIN pad, or will once its first entry with an
+    account makes it a device of the hub, which is born shared."""
+    device = device_of(request)
+    return _enters_by_pin(device.mode if device is not None else access.SHARED, slug)
+
+
+def _enters_by_pin(mode: str, slug: str) -> bool:
+    return access.pin_offered(mode, access_settings().pin_policy) and bool(pin_people(slug))
 
 
 @operation(
@@ -208,23 +217,23 @@ def shell_access(request: HttpRequest, slug: str) -> dict[str, Any]:
         SessionOwner.objects.filter(session_id=request.session.session_key).values_list("credential", flat=True).first()
         or SessionOwner.Credential.ACCOUNT
     )
+    return {"credential": credential, **_way_in(request, slug)}
+
+
+# Not an assistant tool: what an open till follows to offer «Switch user» and to arm its idle lock again.
+@operation("base.session.idle", kind="query", permission=VIEW_HOME, input=SessionIdleIn, output=SessionIdleOut, ai=INTERNAL)
+def session_idle(ctx: OperationContext, data: SessionIdleIn) -> dict[str, Any]:
+    """``shell_access``'s ``switch_user`` and ``idle_minutes`` for the device that asks, followed live: when somebody
+    of the business chooses a PIN or loses theirs, people come or go, the business changes its PIN pad, or this device
+    stops being a shared one, a till already open offers «Switch user» and counts with the new minutes without
+    reloading. The Home's permission, which every role of the business holds: a live query needs one."""
+    return _way_in(ctx.request, ctx.scope.key)
+
+
+def _way_in(request: HttpRequest | None, slug: str) -> dict[str, Any]:
     settings = access_settings()
     offered = _pin_offered_here(request, settings)
-    return {
-        "credential": credential,
-        "switch_user": offered and bool(pin_people(slug)),
-        "idle_minutes": _idle_minutes(offered, settings),
-    }
-
-
-# Not an assistant tool: what an open till follows to arm its idle lock again.
-@operation("base.session.idle", kind="query", permission=VIEW_HOME, input=SessionIdleIn, output=SessionIdleOut, ai=INTERNAL)
-def session_idle(ctx: OperationContext, data: SessionIdleIn) -> dict[str, int | None]:
-    """``shell_access``'s ``idle_minutes`` for the device that asks, followed live: when the business changes «Ask
-    again after inactivity», or this device stops being a shared one, a till already open counts with the new minutes
-    without reloading. The Home's permission, which every role of the business holds: a live query needs one."""
-    settings = access_settings()
-    return {"idle_minutes": _idle_minutes(_pin_offered_here(ctx.request, settings), settings)}
+    return {"switch_user": offered and bool(pin_people(slug)), "idle_minutes": _idle_minutes(offered, settings)}
 
 
 def _pin_offered_here(request: HttpRequest | None, settings: AccessSettings) -> bool:

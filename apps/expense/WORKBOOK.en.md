@@ -109,9 +109,10 @@ receipts here" and the formats; on a phone or a tablet there is no dragging. Wit
 after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:e3e7303eb3b3 -->
+<!-- from WORKBOOK.md sha256:2bed32c05517 -->
 The document on one side and the form on the other (on a phone, or on the tablet with the assistant beside it, the
-document folded on top). Fields:
+document folded on top). The document zooms in and out from its bar: a photo always keeps its proportions
+and, zoomed in, can be scrolled through whole. Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
 Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" or "Pending" and Due
 date). With VAT rows, the total is worked out by the program: the sum of bases and VAT less the
@@ -424,13 +425,14 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:beba3b20c47b -->
+<!-- from WORKBOOK.md sha256:b66280daa792 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Expenses, Dashboard
 Steps:
 1. Open **Expenses**: the list of the current month shows, newest first, 50 per page (up to 100), with the
-   base, the VAT and the total of each expense.
+   base, the VAT and the total of each expense. The current month is the business's, and it moves to the next
+   one by itself at midnight while the screen stays open; on the Dashboard and the Home's panel too.
 2. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
    also of past years; "Dates", with whatever start date and end date you want (on choosing it, those of
    the period you had come up), or "All dates". The dates are the document's issue dates, never when it was

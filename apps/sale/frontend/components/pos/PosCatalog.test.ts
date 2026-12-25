@@ -266,7 +266,7 @@ describe('PosCatalog: states', () => {
     s.net.lastStream().push(errorFrame(s.subId(PRODUCTS, { sort: 'name' }), 'app_inactive'));
     await s.reopen();
     expect(s.find('pos-grid-empty').text()).toBe(
-      'Inventario no está activa, así que no hay rejilla de productos. Puedes cobrar ventas a precio libre; actívala desde Aplicaciones para vender desde un catálogo.',
+      'Inventario no está activa, así que no hay rejilla de productos. Puedes cobrar ventas a precio libre; actívala desde Apps para vender desde un catálogo.',
     );
     expect(s.find('pos-open-price-tile').exists()).toBe(true);
     expect(s.find('pos-catalog-error').exists()).toBe(false);

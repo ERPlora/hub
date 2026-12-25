@@ -212,6 +212,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           mode="md"
           interface="popover"
           :disabled="editing"
+          :helper-text="editing ? $t('invoice.series.form.fixedHint') : undefined"
           :value="form.invoiceType"
           :error-text="fieldErrors.invoice_type"
           :class="invalid(fieldErrors.invoice_type)"

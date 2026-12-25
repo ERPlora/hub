@@ -1,20 +1,20 @@
 <script setup lang="ts">
 // Tip pooling → «Preview» (TIP-F10): a day's split under the rules of now, live (`tip.policy.preview`), today (the
-// hub's business day) to begin with: the day's tips, declared cash and unassigned above, and a line per person with
+// business's day, which turns at midnight by itself) to begin with: the day's tips, declared cash and unassigned above, and a line per person with
 // their role, hours, tips, what they declared, contribute, receive and are left with. Nothing is saved. A day without
 // tips is the empty state, not a failure; with rules and Time clock off, the server's words take the lines' place.
 // An approved day (`tip.pool.get`, TIP-F11) shows what was fixed instead, and the day's strip above the lines says
 // whether it is approved and offers to approve or reopen it.
 import { DataTable, type DataTableColumn, DateField, EmptyState, InlineFeedback, StatCard, type StatCardTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { computed, onMounted } from 'vue';
+import { computed } from 'vue';
 
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
-import { useBusinessDay } from '../../../sale/frontend/components/sales/useBusinessDay';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 import { hoursText } from '../lib/split';
 import type { PoolOut } from '../operations/pools';
 import type { PreviewLineOut, PreviewOut } from '../operations/split';
@@ -33,10 +33,9 @@ const t = useT();
 const locale = useLocale();
 const money = useBusinessMoney();
 
-const businessDay = useBusinessDay();
-onMounted(() => void businessDay.read());
-/** The day picked, in the address; none: the hub's business day. */
-const day = useAddressDay('day', () => businessDay.today.value);
+const today = useBusinessToday();
+/** The day picked, in the address; none: the business's day. */
+const day = useAddressDay('day', () => today.value);
 
 const { data, status, error, refresh } = useLive('tip.policy.preview', () => ({ day: day.value }));
 const pool = useLive('tip.pool.get', () => ({ day: day.value }));

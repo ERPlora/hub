@@ -12,8 +12,8 @@ Estado de la app: completa (2026-10-21)
 Tarifas guarda otros precios para tus productos y servicios, y los descuentos automáticos. Una tarifa es un precio
 distinto del de la ficha: para un grupo de clientes, entre unas fechas o a partir de una cantidad. Una regla de
 descuento baja el importe de una línea, como un 10 % o «compra 2 y llévate 1». Con ellas, Tarifas calcula el precio
-que toca: el más bajo, con el mejor descuento. Hoy se lo piden Pedidos de venta, el asistente y la API; el TPV
-todavía cobra el precio de la ficha.
+que toca: el más bajo, con el mejor descuento. Pedidos de venta lo aplica y el asistente y la API lo consultan; el
+TPV todavía cobra el precio de la ficha.
 
 ### En detalle
 
@@ -144,7 +144,9 @@ de clientes y la vigencia.
 
 - **+** abre **Nueva tarifa**: **Código** y **Nombre** (obligatorios), **Divisa** (la del negocio),
   **Impuesto** (Según el negocio por defecto), **Grupo de clientes** (buscador; vacío = ninguno), **Desde** y
-  **Hasta**, y **Tarifa general** (un interruptor; no se puede con grupo).
+  **Hasta**, y **Tarifa general** (un interruptor; no se puede con grupo ni en otra divisa que la del negocio, y debajo
+  dice cuál de las dos lo impide: «Una tarifa con grupo de clientes no puede ser la general.» o «La tarifa general va
+  en la moneda del negocio (EUR).»).
 - Acciones de fila: **Abrir** (también pulsando la fila), **Editar**, **Hacer general** (en el menú «⋮»;
   solo en una activa, sin grupo, en la divisa del negocio y que no lo sea; pide confirmación),
   **Desactivar** (en el menú «⋮»; pide confirmación; no en la general), **Activar** (en las inactivas) y **Borrar** (en

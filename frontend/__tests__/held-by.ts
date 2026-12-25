@@ -13,7 +13,7 @@ function closes(text: string, at: number): number {
 }
 
 const squeeze = (text: string): string => text.replace(/\s+/g, ' ').trim();
-const uncommented = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|\s)\/\/.*$/gm, '$1');
+export const uncommented = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|\s)\/\/.*$/gm, '$1');
 
 /** What the script's `name` works out: the body of its `computed` or of its function. A ref, a prop or what a module
  *  hands back is state, and stays by its name. */
