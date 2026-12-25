@@ -340,6 +340,19 @@ def test_a_change_renames_the_block_only_when_the_person_asks_for_it(function, d
     assert (renamed.request, Block.objects.get().request) == ("Our customers", "Our customers")
 
 
+def test_a_new_block_is_kept_without_the_period_the_chat_named_and_the_code_hears_what_was_asked(function, door, ana):
+    """«How much did I sell this month?» gave a block titled «Ventas del mes» five times in thirteen, though the chat is
+    told to leave the period out: set to «This year», the report read «Ventas del mes» over the figures of the year.
+    The code is still written from what was asked; a title the person asks for keeps its period."""
+    Customer.objects.create(name="Ana García")
+    function(done(), done())
+    block = ask(notebook(period="this_month"), person_ctx(ana), request="Ventas del mes")
+    assert (block.request, Block.objects.get().request) == ("Ventas", "Ventas")
+    assert "Calculate: Ventas del mes\n" in door.sent[0]["messages"][0]["content"]
+    named = ask(notebook(period="this_month"), person_ctx(ana), request="Ventas del mes", title="Ventas del mes")
+    assert named.request == "Ventas del mes"
+
+
 def test_a_change_of_a_block_whose_list_no_longer_takes_its_data_leaves_it_as_it_was(function, door, ana):
     gone = [{"key": "customers", "params": {"no_such_filter": 1}}]
     report, kept = customers_block(gone)

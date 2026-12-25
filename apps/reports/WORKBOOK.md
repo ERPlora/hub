@@ -608,7 +608,11 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   y `today`): «este mes» se mueve con el tiempo. Una fuente sin días del periodo llega entera, y el código se queda con
   las filas del periodo, porque lo pedido es del periodo del informe aunque no lo nombre (el título de un bloque no lo
   nombra): «los gastos» son los del periodo, y solo lo que habla de todos los días («cuántos clientes hay») las lee
-  todas.
+  todas. Al asistente se le pide el título sin el periodo y, como a veces lo nombra igual («Ventas del mes»), el Hub
+  quita del título con el que nace un bloque el periodo que nombra, en español y en inglés (`titles.py`): el código se
+  sigue escribiendo con lo pedido entero. Lo que agrupa por una unidad de tiempo («por hora del día», «por día de la
+  semana») no es un periodo y se queda; un título con dos periodos (una comparación), o el que la persona pide para el
+  bloque, se queda como se pidió.
   Con él llegan el idioma y la moneda del negocio (`language`, `currency`), con los que el código escribe sus textos,
   sus cabeceras y los importes de la frase.
 - **Los datos de partida** del informe (`Report.sources`) filtran cada bloque que lee esa fuente, o una cuya lista
