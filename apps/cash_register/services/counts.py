@@ -11,6 +11,7 @@ from apps.cash_register.queries.currency import count_total, normalized_count
 from apps.cash_register.queries.people import actor
 from apps.cash_register.queries.sessions import session_to_close
 from apps.cash_register.schemas.counts import CountAddIn, CountOut
+from apps.cash_register.services.attempts import record, recorded_before
 from apps.sale.queries.business import business_currency
 
 
@@ -42,6 +43,9 @@ from apps.sale.queries.business import business_currency
     },
 )
 def add_count(ctx: OperationContext, data: CountAddIn) -> dict:
+    already = recorded_before(Count, data)
+    if already is not None:
+        return count_row(already)
     session = session_to_close(ctx, data.session_id, data.session, lock=True)
     currency = business_currency(ctx)
     sent = data.denominations.model_dump() if data.denominations is not None else {}
@@ -49,7 +53,9 @@ def add_count(ctx: OperationContext, data: CountAddIn) -> dict:
     total = (
         data.total if data.total is not None else count_total(denominations, currency)
     )
-    count = Count.objects.create(
+    count, now = record(
+        Count,
+        data,
         session=session,
         type=data.type,
         denominations=denominations,
@@ -57,6 +63,8 @@ def add_count(ctx: OperationContext, data: CountAddIn) -> dict:
         notes=data.notes,
         counted_by=actor(ctx),
     )
+    if not now:
+        return count_row(count)
     record_event(
         ctx,
         events.COUNT_ADDED,

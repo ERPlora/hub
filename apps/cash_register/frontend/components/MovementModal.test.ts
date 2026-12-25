@@ -15,6 +15,8 @@ import MovementModal from './MovementModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
 const SESSION = { id: 's1', number: 'S-261014-0001' };
+const MOVEMENT_KEY = expect.stringMatching(/^cash-movement-[0-9a-f-]{36}$/);
+const keys = (sent: Array<{ body?: unknown }>) => sent.map((call) => (call.body as { attempt_key: string }).attempt_key);
 
 async function setup(locale: 'en' | 'es' = 'en') {
   const m = await mountCash(MovementModal, { props: { open: true, session: SESSION }, locale });
@@ -47,7 +49,7 @@ describe('MovementModal', () => {
         method: 'POST',
         path: '/api/cash_register/movements',
         query: {},
-        body: { session_id: 's1', type: 'out', amount: 2000, description: 'Bread supplier' },
+        body: { session_id: 's1', type: 'out', amount: 2000, description: 'Bread supplier', attempt_key: MOVEMENT_KEY },
       },
     ]);
     expect(plain(vi.mocked(toastSuccess).mock.calls[0][0])).toBe('Cash-out recorded (€20.00)');
@@ -84,6 +86,55 @@ describe('MovementModal', () => {
     s.answer(201, { key: 'm1' });
     await s.submit();
     expect(plain(vi.mocked(toastSuccess).mock.calls[0][0])).toBe('Movimiento de entrada registrado (12,50 €)');
+  });
+});
+
+describe('MovementModal: an answer lost on its way (hub#4531)', () => {
+  async function lostOnce(locale: 'en' | 'es' = 'en') {
+    const s = await setup(locale);
+    await ionValue(s.inDoc('cash-register-movement-amount'), '10', 'ionInput');
+    await ionValue(s.inDoc('cash-register-movement-concept'), 'Change from the bank', 'ionInput');
+    s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+    await s.submit();
+    return s;
+  }
+
+  it('says it could not confirm the movement, not that it failed, and stays open with what was written', async () => {
+    const s = await lostOnce();
+    expect(s.inDoc('cash-register-movement-error')?.textContent?.trim()).toBe(
+      'We couldn’t confirm whether the movement was recorded. Recording it again won’t record it twice.',
+    );
+    expect(prop(s.inDoc('cash-register-movement-amount'), 'value')).toBe('10');
+    expect(s.wrapper.emitted('update:open')).toBeUndefined();
+  });
+
+  it('«Register» again is the same attempt, and the movement the server had recorded closes the window', async () => {
+    const s = await lostOnce();
+    s.answer(201, { key: 'm1', type: 'in', amount: 1000 });
+    await s.submit();
+    const [first, again] = keys(s.sent());
+    expect([first, again]).toEqual([MOVEMENT_KEY, first]);
+    expect(plain(vi.mocked(toastSuccess).mock.calls[0][0])).toBe('Cash-in recorded (€10.00)');
+    expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
+  });
+
+  it('opened again, it sends another attempt', async () => {
+    const s = await lostOnce();
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await ionValue(s.inDoc('cash-register-movement-amount'), '10', 'ionInput');
+    s.answer(201, { key: 'm2', type: 'in', amount: 1000 });
+    await s.submit();
+    const [first, reopened] = keys(s.sent());
+    expect([first, reopened]).toEqual([MOVEMENT_KEY, MOVEMENT_KEY]);
+    expect(reopened).not.toBe(first);
+  });
+
+  it('speaks Spanish', async () => {
+    const s = await lostOnce('es');
+    expect(s.inDoc('cash-register-movement-error')?.textContent?.trim()).toBe(
+      'No hemos podido confirmar si el movimiento se registró. Si vuelves a registrarlo no se duplicará.',
+    );
   });
 });
 
@@ -132,7 +183,7 @@ describe('MovementModal: before the business answers its money (hub#921)', () =>
     m.answer(201, { key: 'm1', type: 'in', amount: 1500 });
     await expectWaitsForTheYen(m, 'cash-register-movement-submit', 'cash-register-movement-amount');
     await click(m.inDoc('cash-register-movement-submit'));
-    expect(m.sent().map((call) => call.body)).toEqual([{ session_id: 's1', type: 'in', amount: 1500, description: 'Change' }]);
+    expect(m.sent().map((call) => call.body)).toEqual([{ session_id: 's1', type: 'in', amount: 1500, description: 'Change', attempt_key: MOVEMENT_KEY }]);
     expect(plain(vi.mocked(toastSuccess).mock.calls[0][0])).toBe('Cash-in recorded (¥1,500)');
   });
 });

@@ -164,7 +164,7 @@ def test_a_block_asked_in_words_has_its_code_written_on_the_hub_and_run_on_the_b
     [(event, tenant)] = fn.calls
     assert (tenant, event["code"], event["timeout_seconds"]) == (str(hub_a.pk), CODE, runner.CODE_SECONDS)
     assert [row["name"] for row in fn.table()] == ["Ana García", "Bea López"]
-    assert set(event["params"]) == {"period", "date_from", "date_to", "today", "language", "currency"}
+    assert set(event["params"]) == {"period", "date_from", "date_to", "period_in_words", "today", "language", "currency"}
     assert event["params"]["period"] == "this_month"
     assert fn.held == [False]
     [turn] = door.sent
@@ -374,6 +374,16 @@ def test_the_code_hears_the_businesss_language_and_currency_to_write_its_texts_a
     ask(notebook(), person_ctx(ana, language="en"))
     [(event, _tenant)] = fn.calls
     assert (event["params"]["language"], event["params"]["currency"]) == ("es", "EUR")
+
+
+def test_the_code_hears_the_period_in_the_businesss_words_to_name_it_inside_its_sentence(function, ana, hub_a):
+    """«Durante 1 de enero – 25 de diciembre de 2026 se vendieron…»: the period's label does not fit in a sentence."""
+    Hub.objects.filter(pk=hub_a.pk).update(language="es")
+    Customer.objects.create(name="Ana García")
+    fn = function(done())
+    ask(notebook(period="custom", period_from=dt.date(2026, 1, 1), period_to=dt.date(2026, 12, 25)), person_ctx(ana))
+    [(event, _tenant)] = fn.calls
+    assert event["params"]["period_in_words"] == "entre el 1 de enero y el 25 de diciembre de 2026"
 
 
 def test_without_the_function_the_block_fails_with_retry_and_nothing_is_calculated_in_the_hub(settings, ana):

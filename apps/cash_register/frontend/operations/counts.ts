@@ -31,6 +31,8 @@ export interface CountAddIn extends SessionRefIn {
   denominations?: Denominations;
   total?: number;
   notes?: string;
+  /** The same on a retry, which answers with the count the first try recorded. */
+  attempt_key?: string;
 }
 
 declare module '@erplora/ui/sdk' {

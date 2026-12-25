@@ -4,6 +4,7 @@ clock, and the week starts on Monday."""
 import datetime as dt
 
 import pytest
+from django.utils import translation
 
 from apps.reports import periods
 
@@ -48,3 +49,24 @@ def test_today_is_the_businesss_day_not_the_servers(monkeypatch):
     # 23:30 in UTC on the 1st is already the 2nd in Madrid in winter (UTC+1).
     monkeypatch.setattr(periods, "now", lambda: dt.datetime(2026, 12, 1, 23, 30, tzinfo=dt.UTC))
     assert periods.today(zone=dt.timezone(dt.timedelta(hours=1))) == dt.date(2026, 12, 2)
+
+
+@pytest.mark.parametrize(
+    ("language", "start", "end", "expected"),
+    [
+        ("es", "2026-12-25", "2026-12-25", "el 25 de diciembre de 2026"),
+        ("es", "2026-01-01", "2026-12-25", "entre el 1 de enero y el 25 de diciembre de 2026"),
+        ("es", "2025-12-01", "2026-01-05", "entre el 1 de diciembre de 2025 y el 5 de enero de 2026"),
+        ("en", "2026-12-25", "2026-12-25", "on December 25, 2026"),
+        ("en", "2026-01-01", "2026-12-25", "between January 1 and December 25, 2026"),
+        ("en", "2025-12-01", "2026-01-05", "between December 1, 2025 and January 5, 2026"),
+    ],
+)
+def test_a_sentence_names_the_period_in_the_businesss_words_with_its_own_preposition(language, start, end, expected):
+    """«Durante 1 de enero – 25 de diciembre de 2026 se vendieron…»: the label of a title does not fit in a sentence."""
+    with translation.override("en" if language == "es" else "es"):
+        assert periods.in_words(*days(start, end), language) == expected
+
+
+def test_the_whole_time_has_no_words_for_a_sentence():
+    assert periods.in_words(None, None, "es") is None

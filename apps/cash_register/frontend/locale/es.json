@@ -101,7 +101,8 @@
       "cancel": "Cancelar",
       "doneIn": "Movimiento de entrada registrado ({amount})",
       "doneOut": "Movimiento de salida registrado ({amount})",
-      "failed": "No se pudo registrar el movimiento"
+      "failed": "No se pudo registrar el movimiento",
+      "unknown": "No hemos podido confirmar si el movimiento se registró. Si vuelves a registrarlo no se duplicará."
     },
     "count": {
       "title": "Arqueo de caja · {number}",
@@ -117,6 +118,7 @@
       "cancel": "Cancelar",
       "done": "Arqueo registrado · total contado {total}",
       "failed": "No se pudo registrar el arqueo",
+      "unknown": "No hemos podido confirmar si el arqueo se registró. Si vuelves a registrarlo no se duplicará.",
       "loading": "Cargando los billetes y monedas…",
       "nothing": "Cuenta el cajón: indica los billetes y monedas o el total."
     },
