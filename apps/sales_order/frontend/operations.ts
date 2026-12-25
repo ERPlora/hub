@@ -77,6 +77,8 @@ export interface LineOut {
   discount: string;
   /** The Price lists rule the discount comes from; empty when it was typed or there is none. */
   rule: string;
+  /** Whether the discount was typed in the line: it stays when the order is changed, also a 0. */
+  discount_typed: boolean;
   tax_rate: string;
   tax_category_key: string;
   amount: number;

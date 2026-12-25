@@ -198,6 +198,7 @@ class LineOut(Schema):
     price_quantity: Decimal = Field(description="The boxes that price is for: those the product is priced for (a hundred screws); one box, or a kilo, for most.")
     discount: Decimal
     rule: str = Field(description="The Price lists rule the discount comes from; empty when it was typed or there is none.")
+    discount_typed: bool = Field(description="Whether the discount was typed in the line: it stays when the order is changed, also a 0.")
     tax_rate: Decimal
     tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
     amount: int = Field(

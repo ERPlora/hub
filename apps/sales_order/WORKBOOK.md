@@ -495,8 +495,8 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   (`discount` de la línea en `null`, o sin él); la línea guarda el nombre de la regla en `rule` (vacío si el descuento se
   escribió o no hay regla). Como el importe es la cantidad por el precio de una caja ya descontado y redondeado al
   céntimo, igual que en la factura, «Compra 2, llévate 1» puede quedar a un céntimo por caja de pagar justo las que no
-  son gratis (7 cajas a 3,18 €: 15,89 €, no 15,90 €). Al cambiar un pedido, una línea con `rule` vuelve a seguir a la
-  regla y una sin ella con descuento lo conserva como escrito.
+  son gratis (7 cajas a 3,18 €: 15,89 €, no 15,90 €). La línea guarda si su descuento se escribió (`discount_typed`,
+  también un 0): al cambiar un pedido, la escrita lo conserva y las demás siguen a la regla que vale hoy.
 - **Al peso**: un producto con unidad de peso (kg, g o t) cuyo precio va por una unidad de peso. La línea guarda las
   cajas, el peso aproximado por caja (el de Inventario, o un kilo si no dice ninguno) y, al entregar, los kilos reales.
   Mientras falte el peso, su importe y el total son estimados (`estimated`).

@@ -2,7 +2,6 @@
 cancelled. Every check runs before anything is written; each line takes the customer's price of today."""
 
 import datetime as dt
-from decimal import Decimal
 from uuid import UUID
 
 from django.db.models import F
@@ -77,11 +76,11 @@ def _product(ctx: OperationContext, index: int, line: LineIn):
     return product
 
 
-def _discount(line: LineIn, priced: Priced) -> tuple[Decimal, str]:
-    """The line's discount and the rule it comes from: the one typed in it prevails, also a typed 0."""
+def _discount(line: LineIn, priced: Priced) -> dict:
+    """The line's discount, the rule it comes from and whether it was typed: the one typed in it prevails, also a 0."""
     if line.discount is not None:
-        return line.discount, ""
-    return priced.discount, priced.rule or ""
+        return {"discount": line.discount, "rule": "", "discount_typed": True}
+    return {"discount": priced.discount, "rule": priced.rule or "", "discount_typed": False}
 
 
 def _priced(pricer: Pricer, index: int, product, boxes: int) -> Priced:
@@ -105,7 +104,6 @@ def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -
         product = _product(ctx, index, line)
         priced = _priced(pricer, index, product, line.boxes)
         sold_by_weight = weighed(product)
-        discount, rule = _discount(line, priced)
         built.append(
             SalesOrderLine(
                 position=index + 1,
@@ -118,8 +116,7 @@ def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -
                 box_weight=product.box_weight if sold_by_weight else None,
                 unit_price=priced.price,
                 price_quantity=priced.per,
-                discount=discount,
-                rule=rule,
+                **_discount(line, priced),
                 tax_category_key=priced.tax_category_key,
                 tax_rate=priced.tax_rate,
                 amount=0,

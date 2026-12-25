@@ -152,6 +152,21 @@ def test_a_line_without_a_typed_discount_takes_the_one_of_its_price_lists_rule(s
     ]
 
 
+def test_the_order_says_which_discounts_were_typed_also_a_typed_0(shop):
+    # SALES_ORDER-F10: a line saved with a typed 0 and none of its rule reads apart from one that had no rule.
+    run("pricing.rule.create", {"code": "VOL", "name": "10 % desde 5", "rule_type": "percent", "percent": "10", "min_quantity": "5"})
+
+    order = take(shop.arcos, (shop.cola, 6), (shop.water, 6, "0"), (shop.beer, 2, "5"))
+
+    assert [(line.discount, line.rule, line.discount_typed) for line in order.lines] == [
+        (Decimal("10.00"), "10 % desde 5", False),
+        (Decimal("0.00"), "", True),
+        (Decimal("5.00"), "", True),
+    ]
+    again = run("sales_order.order.get", {"id": str(order.id)})
+    assert [line.discount_typed for line in again.lines] == [False, True, True]
+
+
 def test_a_change_of_the_note_alone_keeps_the_prices(shop):
     order = take(shop.plaza, (shop.beer, 10))
     run("pricing.price_item.update", {"id": str(_price_item(shop)), "price": 1500})

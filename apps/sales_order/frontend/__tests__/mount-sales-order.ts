@@ -115,6 +115,7 @@ export function lineOut(overrides: Partial<LineOut> = {}): LineOut {
     price_quantity: '1.000',
     discount: '0.00',
     rule: '',
+    discount_typed: false,
     tax_rate: '21.00',
     tax_category_key: 'product.generic',
     amount: 15960,
