@@ -23,11 +23,12 @@ const marksFields = (script: string): boolean => /\buseRefusal\(/.test(script) &
 const showsWhatIsMissing = (script: string): boolean =>
   /\bbringMarkIntoView\(/.test(script) || (/\bsayItAllAgain\(\)/.test(script) && knowsItsForm(script));
 
-/** The ref one notice says each press with (`:tone="result.tone"`), when a press sets it red: one notice for the success
- *  and the refusal. A tone the page works out from what it read (a `computed`) answers no press. */
+/** The ref one notice says each press with (`:tone="result.tone"`): one notice for the success and the refusal. The
+ *  page sets a ref when something is pressed, whichever function writes it; a tone it works out from what it read (a
+ *  `computed`) answers no press. */
 function pressOutcome(element: Element, script: string): string | undefined {
   const name = /^([\w$]+)\??\.tone$/.exec(bound(element, 'tone') ?? '')?.[1];
-  return name && new RegExp(String.raw`\b${name}\.value\s*=[^;]*\btone:\s*'danger'`).test(script) ? name : undefined;
+  return name && new RegExp(String.raw`\bconst ${name} = (?:shallowRef|ref)\b`).test(script) ? name : undefined;
 }
 
 /** Each answer of the component at `path` that may stay out of view, as `<file>#<what says it>`. */

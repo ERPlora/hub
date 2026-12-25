@@ -49,6 +49,8 @@ describe('unseenAnswers: a refusal painted where the person who pressed may not 
     expect(scanOf(outcome, `<FormModal>${said('')}</FormModal>`)).toEqual([]);
     const read = "const result = computed(() => (broken.value ? { tone: 'danger' as const, text: 'No' } : null));";
     expect(scanOf(read, said(''))).toEqual([]);
+    const handed = "const result = shallowRef<Result>(null);\nasync function act(said = result) {\n  said.value = { tone: 'danger', text: 'No' };\n}";
+    expect(scanOf(handed, said(''))).toEqual([`${FILE}#result`]);
   });
 
   it('leaves alone the windows, whose form does it, and what says something else', () => {
