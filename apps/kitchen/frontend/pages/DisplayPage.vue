@@ -129,8 +129,9 @@ const recallItems = useCommand('kitchen.item.recall');
 const rush = useCommand('kitchen.ticket.set_rush');
 const serve = useCommand('kitchen.ticket.serve');
 const actionError = ref<ApiError | null>(null);
-const passWarning = ref(false);
-const rushWarning = ref(false);
+/** How many papers in a row did not print: each one says so again, wherever the board is scrolled. */
+const passWarning = ref(0);
+const rushWarning = ref(0);
 const scope = () => (station.value ? { station: station.value } : {});
 
 async function act(run: () => Promise<TicketOut>, after?: (ticket: TicketOut) => void): Promise<void> {
@@ -145,7 +146,7 @@ async function act(run: () => Promise<TicketOut>, after?: (ticket: TicketOut) =>
 
 const afterBump = (ticket: TicketOut) => {
   // The pass prints when a ticket turns ready: the warning stays until a later pass comes out.
-  if (ticket.status === 'ready') passWarning.value = !!ticket.print_error;
+  if (ticket.status === 'ready') passWarning.value = ticket.print_error ? passWarning.value + 1 : 0;
 };
 
 function onBump(ticket: TicketOut, itemIds: string[]): void {
@@ -160,7 +161,7 @@ function onRush(ticket: TicketOut, value: boolean): void {
   void act(
     () => rush.run({ ticket_id: ticket.id, rush: value }),
     (answer) => {
-      if (value) rushWarning.value = !!answer.print_error;
+      if (value) rushWarning.value = answer.print_error ? rushWarning.value + 1 : 0;
     },
   );
 }
@@ -191,6 +192,37 @@ const emptyKey = computed(() => (view.value === 'ready' ? 'kitchen.display.empty
       :class="{ 'kds--fullscreen': fullscreen }"
       data-testid="kitchen-display"
     >
+      <!-- Above the bar: below it, it would cover them once the board is scrolled. -->
+      <InlineFeedback
+        v-if="actionError"
+        tone="danger"
+        answers
+        class="ion-margin-bottom"
+        data-testid="kitchen-display-action-error"
+        :heading="$t('kitchen.display.actionError')"
+      >
+        {{ actionError.message }}
+      </InlineFeedback>
+      <InlineFeedback
+        v-if="passWarning"
+        :key="`passWarning-${passWarning}`"
+        tone="warning"
+        answers
+        class="ion-margin-bottom"
+        data-testid="kitchen-display-pass-warning"
+      >
+        {{ $t('kitchen.display.passPrintFailed') }}
+      </InlineFeedback>
+      <InlineFeedback
+        v-if="rushWarning"
+        :key="`rushWarning-${rushWarning}`"
+        tone="warning"
+        answers
+        class="ion-margin-bottom"
+        data-testid="kitchen-display-rush-warning"
+      >
+        {{ $t('kitchen.display.rushNoticeFailed') }}
+      </InlineFeedback>
       <KdsDisplayToolbar
         v-model:view="view"
         v-model:station="station"
@@ -220,32 +252,6 @@ const emptyKey = computed(() => (view.value === 'ready' ? 'kitchen.display.empty
         >
           {{ $t('kitchen.live.retry') }}
         </ion-button>
-      </InlineFeedback>
-      <InlineFeedback
-        v-if="actionError"
-        tone="danger"
-        answers
-        class="ion-margin-bottom"
-        data-testid="kitchen-display-action-error"
-        :heading="$t('kitchen.display.actionError')"
-      >
-        {{ actionError.message }}
-      </InlineFeedback>
-      <InlineFeedback
-        v-if="passWarning"
-        tone="warning"
-        class="ion-margin-bottom"
-        data-testid="kitchen-display-pass-warning"
-      >
-        {{ $t('kitchen.display.passPrintFailed') }}
-      </InlineFeedback>
-      <InlineFeedback
-        v-if="rushWarning"
-        tone="warning"
-        class="ion-margin-bottom"
-        data-testid="kitchen-display-rush-warning"
-      >
-        {{ $t('kitchen.display.rushNoticeFailed') }}
       </InlineFeedback>
       <InlineFeedback
         v-if="moreThanShown"

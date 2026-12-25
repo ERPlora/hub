@@ -53,7 +53,13 @@ export const VIEWER: SessionMe = withMenu('kitchen', {
 export const PopoverStub = defineComponent({
   name: 'IonPopover',
   props: { isOpen: Boolean, event: { type: null, default: undefined } },
-  emits: ['didDismiss'],
+  emits: ['willDismiss', 'didDismiss'],
+  // Ionic says it is gone however it was closed, by the person or by the page.
+  watch: {
+    isOpen(open: boolean): void {
+      if (!open) this.$emit('didDismiss');
+    },
+  },
   template: '<div v-if="isOpen" data-stub="ion-popover"><slot /></div>',
 });
 
