@@ -16,7 +16,7 @@ import DeviceModal from '../components/DeviceModal.vue';
 import { useListBlock } from '../composables/useListBlock';
 import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
-import { waited } from '../lib/format';
+import { printerName, waited } from '../lib/format';
 import { refusal } from '../lib/refusal';
 import type { DeviceOut } from '../operations/devices';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -46,9 +46,7 @@ const signedOut = computed(() => rows.value.filter((row) => row.signed_out));
 const { blocked, tableError } = useListBlock(list, () => t('printing.devices.loadError'));
 
 function printerNames(device: DeviceOut): string {
-  return device.printers
-    .map((printer) => (printer.is_active ? printer.name : t('printing.devices.inactive', { name: printer.name })))
-    .join(', ');
+  return device.printers.map((printer) => printerName(printer, t)).join(', ');
 }
 
 /** What the device the page runs on does, and who sets it up when it prints nothing. */
