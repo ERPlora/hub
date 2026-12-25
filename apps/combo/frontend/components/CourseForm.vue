@@ -136,6 +136,7 @@ const loose = computed(() => {
         name="min_choices"
         :model-value="form.min"
         :label="$t('combo.courseForm.min')"
+        :helper-text="$t('combo.courseForm.minHelp')"
         :error-text="fields.min_choices"
         @update:model-value="form = { ...form, min: $event }"
       />
@@ -145,16 +146,11 @@ const loose = computed(() => {
         name="max_choices"
         :model-value="form.max"
         :label="$t('combo.courseForm.max')"
+        :helper-text="$t('combo.courseForm.maxHelp')"
         :error-text="fields.max_choices"
         @update:model-value="form = { ...form, max: $event }"
       />
     </div>
-    <p class="combo-course-form__help">
-      {{ $t('combo.courseForm.minHelp') }}
-    </p>
-    <p class="combo-course-form__help">
-      {{ $t('combo.courseForm.maxHelp') }}
-    </p>
     <ion-checkbox
       data-testid="combo-course-form-repeat"
       :checked="form.repeat"
@@ -214,11 +210,6 @@ const loose = computed(() => {
 .combo-course-form__row > * {
   flex: 1 1 12rem;
   min-width: 0;
-}
-.combo-course-form__help {
-  margin: 0;
-  font-size: 0.82rem;
-  opacity: 0.75;
 }
 /* The checkbox's label is long («The same option may be picked more than once»): Ionic keeps it on
    one line, which at 390 px runs past the card. */

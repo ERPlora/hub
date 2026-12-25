@@ -23,22 +23,29 @@ describe('manual invoice lines', () => {
   });
 
   it('is ready with a description, a quantity above zero, a price and a rate', () => {
-    expect(linesReady([line()])).toBe(true);
-    expect(linesReady([line({ description: ' ' })])).toBe(false);
-    expect(linesReady([line({ quantity: '0' })])).toBe(false);
-    expect(linesReady([line({ quantity: 'x' })])).toBe(false);
-    expect(linesReady([line({ price: '' })])).toBe(false);
-    expect(linesReady([line({ taxRate: ' ' })])).toBe(false);
-    expect(linesReady([])).toBe(false);
+    expect(linesReady([line()], 'es')).toBe(true);
+    expect(linesReady([line({ description: ' ' })], 'es')).toBe(false);
+    expect(linesReady([line({ quantity: '0' })], 'es')).toBe(false);
+    expect(linesReady([line({ quantity: 'x' })], 'es')).toBe(false);
+    expect(linesReady([line({ price: '' })], 'es')).toBe(false);
+    expect(linesReady([line({ taxRate: ' ' })], 'es')).toBe(false);
+    expect(linesReady([], 'es')).toBe(false);
   });
 
   it('travels with the quantity as a dotted decimal, the price in cents and the rate', () => {
-    expect(linePayload(line({ quantity: '1,5', taxRate: '10' }))).toEqual({ description: 'Course', quantity: '1.5', unit_price: 1250, tax_rate: '10' });
+    expect(linePayload(line({ quantity: '1,5', taxRate: '10' }), 'es')).toEqual({ description: 'Course', quantity: '1.5', unit_price: 1250, tax_rate: '10' });
+  });
+
+  it('sends a quantity with its thousands grouped, and is not ready with one that reads two ways', () => {
+    expect(linePayload(line({ quantity: '1.250,5' }), 'es')).toMatchObject({ quantity: '1250.5' });
+    expect(linesReady([line({ quantity: '1.250,5' })], 'es')).toBe(true);
+    expect(linesReady([line({ quantity: '2.500' })], 'es')).toBe(false);
+    expect(linesReady([line({ quantity: '2.500' })], 'en')).toBe(true);
   });
 
   it('an item of a quote’s invoice names the quote’s item it invoices; a section or a note never does', () => {
-    expect(linePayload(line({ source: 2 }))).toEqual({ description: 'Course', quantity: '1', unit_price: 1250, tax_rate: '21', quote_position: 2 });
-    expect(linePayload(line({ kind: 'section', source: 2 }))).toEqual({ kind: 'section', description: 'Course' });
+    expect(linePayload(line({ source: 2 }), 'es')).toEqual({ description: 'Course', quantity: '1', unit_price: 1250, tax_rate: '21', quote_position: 2 });
+    expect(linePayload(line({ kind: 'section', source: 2 }), 'es')).toEqual({ kind: 'section', description: 'Course' });
   });
 
   it('names the first line whose price is not an amount', () => {
@@ -50,16 +57,16 @@ describe('manual invoice lines', () => {
     const PLN = { currency: 'PLN', decimals: 2 };
     const JPY = { currency: 'JPY', decimals: 0 };
     expect(unreadablePrice([line({ price: '12,50 zł' })], PLN)).toBeNull();
-    expect(linePayload(line({ price: '12,50 zł' }), PLN).unit_price).toBe(1250);
+    expect(linePayload(line({ price: '12,50 zł' }), 'es', PLN).unit_price).toBe(1250);
     expect(unreadablePrice([line({ price: '1.234' })], JPY)).toBeNull();
-    expect(linePayload(line({ price: '1.234' }), JPY).unit_price).toBe(1234);
+    expect(linePayload(line({ price: '1.234' }), 'es', JPY).unit_price).toBe(1234);
     expect(unreadablePrice([line(), line({ price: '12,50 zł' })])).toBe(2);
   });
 
   it('reads a price with its thousands grouped, and names the one that reads two ways (hub#4234)', () => {
     const EUR = { currency: 'EUR', decimals: 2 };
     expect(unreadablePrice([line({ price: '1.234,50' }), line({ price: '1,234.50' })], EUR)).toBeNull();
-    expect(linePayload(line({ price: '1.234,50' }), EUR).unit_price).toBe(123450);
+    expect(linePayload(line({ price: '1.234,50' }), 'es', EUR).unit_price).toBe(123450);
     expect(unreadablePrice([line(), line({ price: '1.250' })], EUR)).toBe(2);
   });
 
@@ -67,7 +74,7 @@ describe('manual invoice lines', () => {
     const taken = line({ productId: 'p1', taxCategoryKey: 'product.generic' });
 
     it('travels with its product or its service and the tax category its rate comes from', () => {
-      expect(linePayload(taken)).toEqual({
+      expect(linePayload(taken, 'es')).toEqual({
         description: 'Course',
         quantity: '1',
         unit_price: 1250,
@@ -75,7 +82,7 @@ describe('manual invoice lines', () => {
         tax_category_key: 'product.generic',
         product_id: 'p1',
       });
-      expect(linePayload(line({ serviceId: 's1', source: 2 }))).toEqual({
+      expect(linePayload(line({ serviceId: 's1', source: 2 }), 'es')).toEqual({
         description: 'Course',
         quantity: '1',
         unit_price: 1250,
@@ -90,7 +97,7 @@ describe('manual invoice lines', () => {
       expect(edited(taken, 'taxRate', '21')).toEqual(taken);
       const retyped = edited(taken, 'taxRate', '10');
       expect(retyped).toEqual({ ...taken, taxRate: '10', taxCategoryKey: undefined });
-      expect(linePayload(retyped)).toEqual({ description: 'Course', quantity: '1', unit_price: 1250, tax_rate: '10', product_id: 'p1' });
+      expect(linePayload(retyped, 'es')).toEqual({ description: 'Course', quantity: '1', unit_price: 1250, tax_rate: '10', product_id: 'p1' });
     });
   });
 
@@ -99,14 +106,14 @@ describe('manual invoice lines', () => {
     const note = line({ kind: 'note', description: 'Tiles apart', quantity: '', price: '', taxRate: '' });
 
     it('is ready with its description alone', () => {
-      expect(linesReady([section, line(), note])).toBe(true);
-      expect(linesReady([{ ...section, description: ' ' }, line()])).toBe(false);
-      expect(linesReady([{ ...note, description: '' }, line()])).toBe(false);
+      expect(linesReady([section, line(), note], 'es')).toBe(true);
+      expect(linesReady([{ ...section, description: ' ' }, line()], 'es')).toBe(false);
+      expect(linesReady([{ ...note, description: '' }, line()], 'es')).toBe(false);
     });
 
     it('travels as its kind and its description, without figures', () => {
-      expect(linePayload(section)).toEqual({ kind: 'section', description: 'Kitchen' });
-      expect(linePayload({ ...note, description: ' Tiles apart ' })).toEqual({ kind: 'note', description: 'Tiles apart' });
+      expect(linePayload(section, 'es')).toEqual({ kind: 'section', description: 'Kitchen' });
+      expect(linePayload({ ...note, description: ' Tiles apart ' }, 'es')).toEqual({ kind: 'note', description: 'Tiles apart' });
     });
 
     it('has no price to read', () => {

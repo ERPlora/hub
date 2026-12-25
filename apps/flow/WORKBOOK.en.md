@@ -560,7 +560,7 @@ another action.") and saving from it is refused with that same reason. After tur
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F12 Grant and withdraw the permissions
-<!-- from WORKBOOK.md sha256:5649e9baf731 -->
+<!-- from WORKBOOK.md sha256:6382ecdc471e -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -586,8 +586,11 @@ up. Booking with only the name and phone of whoever books finds or creates their
 allowing anything of Customers. What is allowed on appointments (booking, moving, confirming or editing them)
 counts for those of any professional, also after the **Approve** of "Ask me first": an automation is nobody
 of the team, so Appointments treats it as the customer, who books with whoever she likes, and judges it by
-her rules (the minimum notice, the opening hours and never a time already past).
-Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
+her rules (the minimum notice, the opening hours and never a time already past). What is allowed on tasks
+(commenting, editing, changing the status, completing or assigning) counts for any task of the business, and only
+whoever can change them all grants it.
+Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04, TASK-F05,
+TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
 <!-- from WORKBOOK.md sha256:e09dca9f32a7 -->
@@ -900,9 +903,9 @@ Steps:
 In: the conditions and the box of each step.
 Out: the step with its options, on **Save**. When it runs, a step whose "Only if…" does not hold is not done
 and the history says "Skipped: its "Only if…" did not hold (…)"; one that fails with "If it fails, it
-carries on" leaves "…: the reason. It carried on with the next steps." ("Call api.example.com: "api.example.com"
-answered 403. It carried on with the next steps.") and the run finishes well if the rest goes well. The reason says
-only what failed, never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
+carries on" leaves "…: the reason. It carried on with the next steps." ("Call …: "api.example.com" answered 403. It
+carried on with the next steps.") and the run finishes well if the rest goes well. The reason says only what failed,
+never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
 fails stops the run, as always.
 If it fails: an "Only if…" ticked without any condition or with a row without its "Data", that reads data
 no previous step leaves, with a comparison that does not exist,

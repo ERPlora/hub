@@ -37,7 +37,7 @@ watch(
 
 const missing = computed(() => detail.error.value?.code === 'not_found');
 const blocked = computed(() => blockingError(detail.error.value));
-const title = computed(() => flow.value?.name || t('flow.unnamed'));
+const title = computed(() => (flow.value ? flow.value.name || t('flow.unnamed') : t('flow.title')));
 </script>
 
 <template>

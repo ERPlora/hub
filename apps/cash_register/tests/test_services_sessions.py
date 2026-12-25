@@ -259,11 +259,14 @@ def test_who_opened_and_closed_is_written_as_a_person_reads_it(make_user):
     user = make_user("saas:0199e4f0-aaaa")
     user.first_name, user.email = "", "ana@example.com"
     user.save()
-    ctx = OperationContext(scope=A, actor=user, permissions=ctx_for().permissions)
-    assert run("cash_register.session.open", {"opening_balance": 100}, ctx).opened_by == "ana"
+    def ctx() -> OperationContext:
+        # Each request brings its own context, and whoever acts is named once for it.
+        return OperationContext(scope=A, actor=user, permissions=ctx_for().permissions)
+
+    assert run("cash_register.session.open", {"opening_balance": 100}, ctx()).opened_by == "ana"
     user.first_name, user.last_name = "Ana", "López"
     user.save()
-    closed = run("cash_register.session.close", {"closing_balance": 100}, ctx)
+    closed = run("cash_register.session.close", {"closing_balance": 100}, ctx())
     assert closed.closed_by == "Ana López"
 
 

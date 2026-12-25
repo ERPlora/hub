@@ -96,6 +96,16 @@ def test_the_date_and_the_series_said_are_the_ones_the_card_shows(issuer, today)
     ]
 
 
+def test_a_date_before_the_first_year_of_its_series_shows_the_number_that_year_is_born_with(issuer, today):
+    last_year = today.year - 1
+    run("invoice.series.create", {"code": "PROY", "invoice_type": "F1", "year": today.year, "prefix": "P"})
+
+    preview = preview_of({"lines": HOUR, "issue_date": f"{last_year}-12-31", "series_code": "PROY", **RECIPIENT})
+
+    assert shown(preview)[0] == ("next_number", "text", f"P-{last_year}-000001")
+    assert not InvoiceSeries.objects.filter(year=last_year).exists()
+
+
 def test_without_series_the_card_numbers_it_in_the_default_one_of_its_year(issuer, today):
     run("invoice.series.create", {"code": "EVT", "invoice_type": "F1", "year": today.year, "is_default": True})
     first = run(CREATE, {"lines": HOUR, **RECIPIENT})

@@ -58,8 +58,8 @@ def get(client, path, host=HOST, headers=None, **params):
     return client.get(f"/api{path}", params, HTTP_HOST=host, headers=headers or {})
 
 
-def post(client, path, data, host=HOST):
-    return client.post(f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=host)
+def post(client, path, data, host=HOST, **headers):
+    return client.post(f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=host, **headers)
 
 
 def logged_in(client, role):
@@ -113,6 +113,23 @@ def test_what_confirming_lacks_is_said_field_by_field(client):
     response = post(logged_in(client, "hub_admin"), "/expense/expenses/confirm", {"id": str(expense.id)})
     assert response.status_code == 422
     assert set(response.json()["error"]["fields"]) == {"number", "vat_breakdown"}
+
+
+# The form sends a VAT line's base left empty, and the VAT it cannot work out without it, as null: the type check said
+# «Introduce un número entero.» of amounts that take cents.
+@HUB_DB
+def test_a_vat_line_left_empty_says_to_fill_it_in(client):
+    expense = ready_to_confirm()
+    line = {"base": None, "rate": "21", "tax": None}
+    response = post(
+        logged_in(client, "hub_admin"),
+        "/expense/expenses/update",
+        {"id": str(expense.id), "vat_breakdown": [line]},
+        HTTP_ACCEPT_LANGUAGE="es",
+    )
+    assert response.status_code == 422
+    fill_in = "Rellena esto para confirmar el gasto."
+    assert response.json()["error"]["fields"] == {"vat_breakdown.0.base": fill_in, "vat_breakdown.0.tax": fill_in}
 
 
 @HUB_DB

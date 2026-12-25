@@ -27,6 +27,7 @@ from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.operations import get
 
+from apps.customer.schemas.importing import ImportRowIn
 from base import blueprint, catalog
 from base.models import Membership
 from base.permissions import access_for
@@ -513,6 +514,16 @@ def test_a_backup_keeps_a_customers_cell_that_starts_like_a_formula_as_it_was_ty
     [row] = blueprint.export.export_data(ctx, {"customer": ["customer.customer"]}, purpose="backup")["customer.customer"]
 
     assert row["phone"] == "+34600111222"
+
+
+def test_a_backup_carries_every_datum_of_a_card_the_customers_import_takes(ctx):
+    """What a backup holds of a card is what bringing it back writes: a datum left out comes back empty, untold."""
+    call(ctx, "customer.customer.create", name="Lucía Pérez", birthday="1988-03-05", preferred_channel="email")
+
+    [row] = blueprint.export.export_data(ctx, {"customer": ["customer.customer"]}, purpose="backup")["customer.customer"]
+
+    assert set(row) == {*ImportRowIn.model_fields, "is_active"}
+    assert (row["birthday"], row["preferred_channel"]) == ("1988-03-05", "email")
 
 
 # ── Exporting: the same datasets, read by each app's list ─────────────────────────────────────────────────────────
