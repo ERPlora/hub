@@ -92,8 +92,11 @@ if (props.widget.kind === 'timeline') {
   });
   onUnmounted(() => clearInterval(clock));
 }
+// A timeline says its moments on the device's clock, as the Home's WORKBOOK says (timeZone undefined).
 const view = computed(() =>
-  source ? widgetView(props.widget, source.data.value, locale.value, { now: now.value, money: money?.value }) : { kind: 'empty' as const },
+  source
+    ? widgetView(props.widget, source.data.value, locale.value, { now: now.value, money: money?.value, timeZone: undefined })
+    : { kind: 'empty' as const },
 );
 const figure = isFigure(props.widget);
 const ownCard = computed(() => Boolean(custom) && !props.widget.framed && !unavailable.value);

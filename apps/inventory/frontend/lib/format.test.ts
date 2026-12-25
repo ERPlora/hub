@@ -97,7 +97,7 @@ describe('formatShortDateTime', () => {
   });
 
   it('paints nothing for what is not a date', () => {
-    expect(formatShortDateTime('', 'es')).toBe('');
-    expect(formatShortDateTime('soon', 'es')).toBe('soon');
+    expect(formatShortDateTime('', 'es', 'Europe/Madrid')).toBe('');
+    expect(formatShortDateTime('soon', 'es', 'Europe/Madrid')).toBe('soon');
   });
 });

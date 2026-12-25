@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { byWhom } from '../../../../base/frontend/lib/who-acted';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, sessionsAndDays } from '../lib/format';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import type { MovementKind, MovementOut } from '../operations/movements';
 import type { PackageOut } from '../operations/packages';
 import SheetModal from './SheetModal.vue';
@@ -29,6 +30,7 @@ const SESSION: readonly MovementKind[] = ['held', 'consumed', 'released', 'expir
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 
 const table = useServerTable({ sort: '-at' });
 const { data: result, status, error, refresh } = useLiveList('service.movement.list', () => ({ package_id: props.pkg.id }), () => table.windows.value);
@@ -49,7 +51,7 @@ function who(movement: MovementOut): string {
 }
 
 const columns = computed<DataTableColumn<MovementOut>[]>(() => [
-  { key: 'at', label: t('service.movements.columns.date'), minWidth: '6.5rem', format: (_, row) => formatDate(row.at, locale.value) },
+  { key: 'at', label: t('service.movements.columns.date'), minWidth: '6.5rem', format: (_, row) => formatDate(row.at, locale.value, zone.value) },
   { key: 'kind', label: t('service.movements.columns.movement'), priority: 1, cell: 'kind' },
   { key: 'what', label: t('service.movements.columns.detail'), priority: 2, minWidth: '8rem', cell: 'what' },
   { key: 'customer', label: t('service.movements.columns.customer'), priority: 3, minWidth: '9rem', cell: 'customer' },
