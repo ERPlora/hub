@@ -549,6 +549,7 @@ En la pantalla Archivos:
 | BASE-F140 | Recoger y desplegar el menú lateral | hecho |
 | BASE-F141 | Ver, descargar e imprimir la tarjeta de un QR | hecho |
 | BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
+| BASE-F143 | Irse de la página del navegador con cambios sin guardar | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -700,10 +701,6 @@ Pasos:
      abiertas» en el TPV, o el panel de filtros de una lista. Vale igual en la primera pantalla que se abre (un marcador,
      un enlace o un QR) y en las páginas de los clientes. El panel del asistente, que acompaña a la pantalla, se queda
      abierto. Sin nada abierto, vuelve a la pantalla anterior, como siempre en el navegador.
-  8. En el navegador, irse de la página entera con cambios sin guardar en la pantalla que se ve (el Atrás cuando esa
-     pantalla es la primera que se abrió, recargar, cerrar la pestaña o ir a otra dirección) lo pregunta el propio
-     navegador, con su aviso y sus palabras: quedarse deja la pantalla como estaba, con lo escrito. Sin cambios, o una
-     vez guardados o descartados, no pregunta.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:
@@ -3974,6 +3971,23 @@ Si falla: si los archivos del negocio no se pueden cargar, la ventana dice «No 
 «factura».»; si el archivo elegido no se puede traer, «No se pudo abrir «carta.pdf»:» y el motivo, y la ventana sigue
 abierta; si el explorador no da el archivo, «No se pudo abrir el archivo. Inténtalo de nuevo.».
 Implicados: BASE-F72, BASE-F73, BASE-F94
+
+### BASE-F143 Irse de la página del navegador con cambios sin guardar
+Estado: hecho
+Actor: cualquiera que haya entrado en el negocio
+Pantalla: toda pantalla con su «Guardar» (unos ajustes, una ficha, una hoja, un editor), en un navegador
+Operaciones: ninguna
+Pasos:
+  1. Cambia algo en la pantalla y, sin guardar, se va de la página entera: con el Atrás del navegador cuando esa pantalla
+     es la primera que abrió (un marcador, un enlace), al recargar, al cerrar la pestaña o al ir a otra dirección.
+  2. Pregunta el propio navegador, con su aviso y sus palabras. Si se queda, la pantalla sigue como estaba, con lo
+     escrito, y la siguiente salida vuelve a preguntar; si sale, lo escrito se pierde.
+  3. Sin cambios, o una vez guardados o descartados, sale al momento. Las demás salidas, dentro del Hub, las pregunta la
+     propia pantalla (BASE-F05).
+Entra: nada.
+Sale: nada guardado.
+Si falla: si es el Hub quien cierra la sesión (BASE-F58, BASE-F59), sale sin preguntar.
+Implicados: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho

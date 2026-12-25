@@ -1,4 +1,4 @@
-// flow: BASE-F05, INVOICE-F36, INVOICE-F03 — the page itself goes away with something written and not saved: Back on a
+// flow: BASE-F143, INVOICE-F36, INVOICE-F03 — the page itself goes away with something written and not saved: Back on a
 // sheet opened by its address (a bookmark), the first page of the visit, or a reload. Nothing of the Hub sees that Back,
 // so it used to leave and lose what was written (hub#4336); now the browser asks, with its own question, every time.
 // With nothing written it leaves at once, and a session that ended leaves without waiting for an answer.
@@ -69,7 +69,7 @@ for (const size of [DESK, PHONE]) {
       });
     }
 
-    test('with nothing written, Back leaves at once', async ({ page }) => {
+    test('BASE-F143: with nothing written, Back leaves at once', async ({ page }) => {
       await login(page, A);
       await firstPage(page, QUOTE);
       await row(page).click();
@@ -80,7 +80,7 @@ for (const size of [DESK, PHONE]) {
   });
 }
 
-test('a reload asks too, and what stays is the sheet as it was, in the three sizes', async ({ page }) => {
+test('BASE-F143: a reload asks too, and what stays is the sheet as it was, in the three sizes', async ({ page }) => {
   await writtenSheet(page, QUOTE);
   for (const size of FLEET_SIZES) {
     await page.setViewportSize(size);
@@ -91,7 +91,7 @@ test('a reload asks too, and what stays is the sheet as it was, in the three siz
   }
 });
 
-test('once discarded, the screen left behind no longer asks', async ({ page }) => {
+test('BASE-F143: once discarded, the screen left behind no longer asks', async ({ page }) => {
   await writtenSheet(page, QUOTE);
   await shown(page).locator('[data-testid=topbar-back]').click();
   await page.locator('ion-modal.ep-confirm-dialog').last().locator('.ep-form-modal__submit').click();

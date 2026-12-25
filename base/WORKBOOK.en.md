@@ -440,7 +440,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:054d8804fc30 -->
+<!-- from WORKBOOK.md sha256:f7f1a80bf2be -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -581,6 +581,7 @@ On the Employees screens and the API documentation:
 | BASE-F140 | Collapse and expand the side menu | done |
 | BASE-F141 | See, download and print a QR card | done |
 | BASE-F142 | Choose where a file comes from on Android | done |
+| BASE-F143 | Leave the browser's page with unsaved changes | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
@@ -688,7 +689,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:b30c63b1992d -->
+<!-- from WORKBOOK.md sha256:a2125aef56ea -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -734,10 +735,6 @@ Steps:
      side menu, the check's drawer, the product search and "Open checks" in the till, or a list's filters panel. It is
      the same on the first screen opened (a bookmark, a link or a QR) and on the customers' pages. The assistant's panel,
      which goes along with the screen, stays open. With nothing open, it goes back to the previous screen, as always in the browser.
-  8. In the browser, leaving the page altogether with unsaved changes on the screen in view (Back when that screen is the
-     first one opened, a reload, closing the tab or going to another address) is asked by the browser itself, with its
-     own notice and words: staying leaves the screen as it was, with what was written. With no changes, or once they are
-     saved or discarded, it does not ask.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:
@@ -4102,6 +4099,24 @@ with none, "No files"; if the search finds nothing, "No file matches “invoice�
 "“letter.pdf” could not be opened:" and the reason, and the window stays open; if the explorer does not give the file,
 "The file could not be opened. Try again.".
 Involved: BASE-F72, BASE-F73, BASE-F94
+
+### BASE-F143 Leave the browser's page with unsaved changes
+<!-- from WORKBOOK.md sha256:9a83517b8224 -->
+Status: done
+Actor: anyone who has entered the business
+Screen: every screen with its "Save" (some settings, a card, a sheet, an editor), in a browser
+Operations: none
+Steps:
+  1. They change something on the screen and, without saving, leave the page altogether: with the browser's Back when that
+     screen is the first one they opened (a bookmark, a link), on a reload, closing the tab or going to another address.
+  2. The browser itself asks, with its own notice and words. If they stay, the screen is as it was, with what was
+     written, and the next way out asks again; if they leave, what was written is lost.
+  3. With no changes, or once they are saved or discarded, it leaves at once. The other ways out, within the Hub, are
+     asked by the screen itself (BASE-F05).
+In: nothing.
+Out: nothing saved.
+If it fails: if it is the Hub that closes the session (BASE-F58, BASE-F59), it leaves without asking.
+Involved: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->
