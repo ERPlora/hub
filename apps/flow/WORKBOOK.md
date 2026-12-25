@@ -458,7 +458,9 @@ Pasos:
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
-     obligatorios marcados) y **Añadir información** para los opcionales, cada uno una sola vez. Un registro
+     obligatorios marcados) y **Añadir información** para los opcionales, cada uno una sola vez. La clave
+     con la que una acción evita guardar dos veces lo mismo tras un corte no sale nunca: la pone quien
+     escribe, una por vez, y fija haría que solo la primera ejecución creara algo. Un registro
      que la acción toma por su id o por las palabras con que se dice (el proyecto, la tarea superior y la
      persona que la hace de «Crear una tarea», la tarea de «Completar una tarea», el cliente de una cita, la
      factura por su número, la sesión de caja) es un solo campo con el nombre de sus palabras («Proyecto»,
@@ -1265,7 +1267,7 @@ Pasos:
    nombre, con la consulta o la acción debajo: un registro que se toma por su id o por sus palabras (el «Cliente»
    y la «Profesional» de una cita, los «Servicios» de «Buscar horas libres») es un solo dato, como en **Añadir
    información**, y un dato insertado solo que es un id vale como el registro por su id, sin que cambie
-   de nombre. Uno de sí o no se elige entre «Sí» y «No», y uno de lista cerrada por sus nombres («Origen»:
+   de nombre; la clave que evita guardar dos veces lo mismo tampoco se fija. Uno de sí o no se elige entre «Sí» y «No», y uno de lista cerrada por sus nombres («Origen»:
    «WhatsApp»). Sale como «Anular una reserva › En nombre del cliente», y uno por el id de su registro, con el
    nombre de este («Anular una cita › Cliente»); × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la
    app de la receta desde la que la montaste no tiene ×: dice «Lo fija …: puedes cambiarlo, pero no quitarlo.».
