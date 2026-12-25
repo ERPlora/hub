@@ -108,6 +108,9 @@ class RedeemedUser:
     name: str
     locale: str
     role: str
+    #: The account's own, apart; both empty when it has none, and then ``name`` is its address.
+    first_name: str = ""
+    last_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -313,6 +316,8 @@ def _user_from(answer: bytes, slug: str, audience: str) -> RedeemResult:
             name=_text(payload, "name"),
             locale=_text(payload, "locale"),
             role=role,
+            first_name=_text(payload, "first_name"),
+            last_name=_text(payload, "last_name"),
         )
     )
 

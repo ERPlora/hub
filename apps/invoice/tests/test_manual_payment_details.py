@@ -1,6 +1,9 @@
 """The payment details of a manual invoice (INVOICE-F03, INVOICE-F27): the business's unless the invoice says its own or
-none, kept with it, printed on its A4 page, its PDF and its email next to its due date, and nothing VeriFactu declares.
-The records are sealed in VeriFactu's testing environment and never sent: nothing here leaves the machine."""
+none, kept with it and by the full invoice that replaces its ticket (INVOICE-F05), printed on its A4 page, its PDF and its
+email next to its due date, and nothing VeriFactu declares. The records are sealed in VeriFactu's testing environment and
+never sent: nothing here leaves the machine."""
+
+import datetime as dt
 
 import pytest
 from django.core import mail
@@ -9,7 +12,7 @@ from pydantic import ValidationError
 from apps.invoice.models import Invoice
 from apps.invoice.tests.conftest import A, HUB_DB, fields, run
 from apps.invoice.tests.emailed import ANA, owner, send
-from apps.invoice.tests.manual import HUNDRED, NOON, line, manual, page, stored
+from apps.invoice.tests.manual import HUNDRED, LINE, NOON, RECIPIENT, line, manual, page, stored
 from apps.invoice.tests.printed import text, words
 from apps.invoice.tests.test_withholding_verifactu import undone
 from base.models import Hub
@@ -34,6 +37,16 @@ def details(answer) -> tuple[str, str]:
 def kept(answer) -> tuple[str, str]:
     invoice = stored(answer)
     return invoice.payment_method, invoice.payment_iban
+
+
+def ticket(**more):
+    """A receipt issued by hand, in TICKET."""
+    return run("invoice.invoice.create", {"series_code": "TICKET", "lines": [LINE], **more})
+
+
+def full_invoice(receipt):
+    """The full invoice that replaces ``receipt``, for Talleres Pérez."""
+    return run("invoice.invoice.substitute", {"number": receipt.number, **RECIPIENT}).invoice
 
 
 # What an invoice carries
@@ -80,6 +93,34 @@ def test_a_ticket_charged_at_the_till_carries_none(charge, product):
     assert details(ticket) == ("", "")
 
 
+# What the full invoice of a ticket carries
+
+
+def test_the_full_invoice_of_a_ticket_keeps_the_ticket_s_payment_details_not_the_business_s_of_today(at):
+    at(NOON)
+    business_details()
+    receipt = ticket(due_date="2026-12-24")
+    business_details(payment_method="Bizum", payment_iban="")
+    full = full_invoice(receipt)
+    assert (full.invoice_type, full.due_date, *details(full)) == ("F3", dt.date(2026, 12, 24), "Bank transfer", IBAN)
+    assert kept(full) == ("Bank transfer", COMPACT)
+
+
+def test_the_full_invoice_of_a_ticket_that_says_its_own_or_none_says_the_same():
+    business_details()
+    assert details(full_invoice(ticket(payment_method="Cash", payment_iban=""))) == ("Cash", "")
+    assert details(full_invoice(ticket(payment_method="", payment_iban=GERMAN))) == ("", GERMAN)
+    assert details(full_invoice(ticket(payment_method="", payment_iban=""))) == ("", "")
+
+
+def test_the_full_invoice_of_a_ticket_charged_at_the_till_carries_none(charge, product):
+    business_details()
+    product()
+    sale = charge("paid-at-the-till")
+    receipt = run("invoice.invoice.by_source", {"sale_id": str(sale.id)}).invoice
+    assert details(full_invoice(receipt)) == ("", "")
+
+
 # Where they are printed
 
 
@@ -94,6 +135,12 @@ def test_a_page_without_them_says_nothing_of_them():
     html = page(manual())
     assert "Payment method" not in html
     assert "IBAN" not in html
+
+
+def test_the_page_of_the_full_invoice_of_a_ticket_says_them():
+    business_details()
+    html = page(full_invoice(ticket()))
+    assert html.index("Payment method") < html.index("Bank transfer") < html.index(IBAN)
 
 
 def test_its_pdf_says_them():
@@ -133,3 +180,12 @@ def test_the_record_of_an_invoice_is_the_same_with_them_and_without_them(at):
     carried = undone(lambda: manual(lines=[HUNDRED, line(3333, "10")]))
     assert carried == plain
     assert len(plain["fingerprint"]) == 64
+
+
+def test_the_record_of_the_full_invoice_of_a_ticket_is_the_same_with_them_and_without_them(at):
+    at(NOON)
+    plain = undone(lambda: full_invoice(ticket()))
+    business_details()
+    carried = undone(lambda: full_invoice(ticket()))
+    assert carried == plain
+    assert plain["invoice_type"] == "F3"

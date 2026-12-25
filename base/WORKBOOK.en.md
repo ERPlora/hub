@@ -2268,7 +2268,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:6d5763f58f25 -->
+<!-- from WORKBOOK.md sha256:35306cc67395 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2283,8 +2283,9 @@ Steps:
      email you sign in with.") and tap "Save my details": "Profile saved", and the side menu already says the new name, without reloading.
      The button turns on when something changes, and what is changed while it saves stays as typed, unsaved until
      it is tapped again.
-     If their erplora.com account has no name, "First name" brings what goes before the @ of their email, never the
-     whole address.
+     Until they change them here, "First name" and "Last name" bring those of their erplora.com account, each in its
+     own field. If their erplora.com account has no name, "First name" brings what goes before the @ of their email,
+     never the whole address.
   3. "Choose image" uploads a JPG, PNG or WebP photo of up to 2 MB ("Photo updated"); "Remove" deletes it
      ("Photo removed").
   4. In "Preferences", "Language" ("Use the business’s language", "Español", "English") and "Appearance" ("Theme
