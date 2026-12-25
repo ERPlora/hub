@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { fileOf, gone, markDocument, sameDocument } from './gone-files';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
@@ -33,39 +34,22 @@ const SIZES = [
   { width: 375, height: 667 },
 ] as const;
 
-/** A screen's file as Vite serves it (dev) or as the build names it (`<Page>-<hash>.js`). */
-const fileOf = (page: string): RegExp => new RegExp(`/${page}(\\.vue|-[\\w-]+\\.js)(\\?.*)?$`);
-
-/** The next request for `file` gets the 404 of a file the new image no longer has; the ones after it, the file. */
-async function goneOnce(page: Page, file: RegExp): Promise<() => number> {
-  let refused = 0;
-  await page.route(file, async (route) => {
-    if (refused > 0) return route.fallback();
-    refused += 1;
-    return route.fulfill({ status: 404, contentType: 'text/plain', body: 'Not Found' });
-  });
-  return () => refused;
-}
-
 /** Home, signed in, with a mark on the document: a fresh document no longer has it. */
 async function homeOf(browser: Browser, size: (typeof SIZES)[number]) {
   const context = await browser.newContext({ locale: 'en-US', viewport: size });
   const page = await context.newPage();
   await login(page, A, '/');
   await expect(shown(page).getByTestId('home-my-apps-add')).toBeVisible();
-  await page.evaluate(() => ((window as unknown as { tabBeforeTheTap?: true }).tabBeforeTheTap = true));
+  await markDocument(page);
   return { context, page };
 }
-
-const sameDocument = (page: Page) =>
-  page.evaluate(() => (window as unknown as { tabBeforeTheTap?: true }).tabBeforeTheTap === true);
 
 test('BASE-F05: after a deploy, «Add apps» on Home opens Apps in a fresh document instead of doing nothing', async ({
   browser,
 }) => {
   const { context, page } = await homeOf(browser, SIZES[0]);
   try {
-    const refused = await goneOnce(page, fileOf('AppsPage'));
+    const { refused } = await gone(page, fileOf('AppsPage'));
     await shown(page).getByTestId('home-my-apps-add').click();
     await expect(page).toHaveURL(`${A}/apps#all`);
     await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
@@ -81,7 +65,7 @@ test('BASE-F05: after a deploy, «Employees» in the side menu opens in a fresh 
 }) => {
   const { context, page } = await homeOf(browser, SIZES[0]);
   try {
-    const refused = await goneOnce(page, fileOf('EmployeesPage'));
+    const { refused } = await gone(page, fileOf('EmployeesPage'));
     await page.getByTestId('nav-employees').click();
     await expect(page).toHaveURL(`${A}/employees`);
     await expect(shown(page).getByRole('heading', { name: 'Employees' }).first()).toBeVisible();

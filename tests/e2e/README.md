@@ -39,6 +39,7 @@ Una spec importa cada ayuda del módulo que la lleva; ninguno reexporta lo de ot
 | `page-on-view.ts` | la página a la vista (`shown`, `testid`), lo que ha elegido un selector de Ionic (`chosen`), los tres tamaños de siempre (`THREE_SIZES`), los mismos con el teléfono bajo delante (`FOUR_SIZES`), `scrolledTo` y `horizontalOverflow` |
 | `still.ts` | la espera de «nada se mueve» (`settled`, `untilStill`, `painted`, `exposeMovingInPage`), y lo que se mueve ahora o a otra velocidad para las specs que miden esa espera (`moving`, `playbackRate`) |
 | `captures.ts` | las capturas (`capture`, `shot`) y las medidas para el informe (`record`) |
+| `gone-files.ts` | los ficheros que el servidor que contesta ya no tiene, como mientras se publica una versión: el de una pantalla (`fileOf`) o el del arranque de la página (`ENTRY`), negados las veces que diga la spec (`gone`), y la marca del documento para distinguir uno nuevo (`markDocument`, `sameDocument`) |
 | `app-commands.ts` | las apps de la spec, con los comandos de Apps (`turnOn`, `turnOnMissing`, `turnOffTurnedOn`, `APP_SET_UP_MS`) |
 | `local-owner-apps.ts` | las apps que necesita un fichero de specs, encendidas por el dueño local de `a` antes de la primera y apagadas después de la última solo las que encendió (`appsOnForTheFile`) |
 | `psql.ts` | el SQL de una spec en las bases de la pila, cada sentencia donde viven sus tablas (`psql`), y las personas que lee allí (`usernamesOf`, `hubUserIdOf`) |

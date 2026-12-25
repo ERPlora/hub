@@ -1,0 +1,167 @@
+// flow: BASE-F05 (base/WORKBOOK.md, «Abrir una app desde «Mis apps»», «Si falla»)
+// While a new version rolls out, the old and the new server answer side by side: a screen the tab never opened is gone,
+// so the shell opens it in a fresh document (base-stale-chunk.spec.ts), and that document's own files may then be asked
+// of the server that does not have them. The page stayed blank, with no word, until the app was closed. Here the
+// server stops serving the page's entry to the fresh document: once, and the page loads again by itself and paints;
+// for good, and after its one try the page says so with «Retry», which paints it once the file is back.
+import { expect, type Browser, type Page, test } from '@playwright/test';
+
+import { capture } from './captures';
+import { ENTRY, fileOf, gone, markDocument, sameDocument } from './gone-files';
+import { login, signedInSpanish } from './login';
+import { FLEET_SIZES, shown } from './page-on-view';
+import { A } from './stack';
+
+const STOPPED_LOADING = 'ERPlora could not load. It may be updating, or the connection may have dropped: try again in a moment.';
+
+/** Home, signed in, its document marked. */
+async function homeOf(browser: Browser, size: (typeof FLEET_SIZES)[number]) {
+  const context = await browser.newContext({ locale: 'en-US', viewport: size });
+  const page = await context.newPage();
+  await login(page, A, '/');
+  await expect(shown(page).getByTestId('home-my-apps-add')).toBeVisible();
+  await markDocument(page);
+  return { context, page };
+}
+
+/** «Add apps» on Home with Apps' file gone, as after a deploy: the shell opens Apps in a fresh document. */
+async function addAppsAfterADeploy(page: Page): Promise<void> {
+  await gone(page, fileOf('AppsPage'));
+  await shown(page).getByTestId('home-my-apps-add').click();
+  await expect(page).toHaveURL(`${A}/apps#all`);
+}
+
+const notice = (page: Page) => page.getByRole('alert').filter({ hasText: STOPPED_LOADING });
+
+for (const size of FLEET_SIZES) {
+  test(`BASE-F05: during a deploy, a fresh page whose entry is gone loads again by itself and paints, at ${size.width}x${size.height}`, async ({
+    browser,
+  }) => {
+    const { context, page } = await homeOf(browser, size);
+    try {
+      const entry = await gone(page, ENTRY);
+      await addAppsAfterADeploy(page);
+      await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
+      expect(entry.refused()).toBe(1);
+      expect(await sameDocument(page)).toBe(false);
+      await capture(page, `start-file-gone-1-apps-reloaded-${size.width}x${size.height}`);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+for (const size of FLEET_SIZES) {
+  test(`BASE-F05: a page whose entry stays gone says so instead of staying blank, and «Retry» paints it once the file is back, at ${size.width}x${size.height}`, async ({
+    browser,
+  }) => {
+    const { context, page } = await homeOf(browser, size);
+    try {
+      const entry = await gone(page, ENTRY, Number.POSITIVE_INFINITY);
+      await addAppsAfterADeploy(page);
+      await expect(notice(page)).toBeVisible();
+      await expect(notice(page).getByRole('button', { name: 'Retry' })).toBeVisible();
+      expect(entry.refused(), 'the fresh document and its one reload').toBe(2);
+      await capture(page, `start-file-gone-2-notice-${size.width}x${size.height}`);
+
+      entry.back();
+      await notice(page).getByRole('button', { name: 'Retry' }).click();
+      await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
+      await expect(notice(page)).toHaveCount(0);
+      expect(entry.refused()).toBe(2);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test('BASE-F05: in Spanish, the page whose entry stays gone says so in Spanish, with «Reintentar»', async ({ browser }) => {
+  const size = FLEET_SIZES[1];
+  const { context, page } = await signedInSpanish(browser, size, '/');
+  try {
+    await expect(shown(page).getByTestId('home-my-apps-add')).toBeVisible();
+    await gone(page, ENTRY, Number.POSITIVE_INFINITY);
+    await gone(page, fileOf('AppsPage'));
+    await shown(page).getByTestId('home-my-apps-add').click();
+    const aviso = page
+      .getByRole('alert')
+      .filter({ hasText: 'ERPlora no ha podido cargar. Puede que se esté actualizando o que se haya cortado la conexión: vuelve a intentarlo en un momento.' });
+    await expect(aviso).toBeVisible();
+    await expect(aviso.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+    await capture(page, `start-file-gone-3-notice-es-${size.width}x${size.height}`);
+  } finally {
+    await context.close();
+  }
+});
+
+test('BASE-F05: a file that is not of the build failing while the page starts leaves the page to start, without a reload', async ({
+  browser,
+}) => {
+  const { context, page } = await homeOf(browser, FLEET_SIZES[0]);
+  try {
+    // One more stylesheet, not of the build, that does not load: added once the page is read, so after the guard runs
+    // and before the app mounts (which the page notes, to tell the test).
+    await page.addInitScript(() => {
+      document.addEventListener('readystatechange', () => {
+        if (document.readyState !== 'interactive') return;
+        const sheet = document.createElement('link');
+        sheet.rel = 'stylesheet';
+        sheet.href = '/static/elsewhere/missing.css';
+        sheet.addEventListener('error', () => {
+          (window as unknown as { failedBeforeMount?: boolean }).failedBeforeMount = !document.querySelector('[data-v-app]');
+        });
+        document.head.append(sheet);
+      });
+    });
+    let documents = 0;
+    page.on('request', (request) => {
+      if (request.isNavigationRequest() && new URL(request.url()).pathname === '/apps') documents += 1;
+    });
+    await page.goto(`${A}/apps`, { waitUntil: 'commit' });
+    await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { failedBeforeMount?: boolean }).failedBeforeMount)).toBe(true);
+    expect(documents).toBe(1);
+  } finally {
+    await context.close();
+  }
+});
+
+// The build's dynamic imports go through Vite's preload helper, which raises `vite:preloadError` on the window when a
+// file of a screen (or its stylesheet) does not load; the dev server these specs run on has no such helper, so these
+// two raise the event themselves, where the build would.
+test('BASE-F05: a file of the first screen that Vite says did not load (its vite:preloadError) loads the page again by itself', async ({
+  browser,
+}) => {
+  const { context, page } = await homeOf(browser, FLEET_SIZES[0]);
+  try {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('e2e.preloadErrorRaised')) return;
+      sessionStorage.setItem('e2e.preloadErrorRaised', '1');
+      document.addEventListener('DOMContentLoaded', () => window.dispatchEvent(new Event('vite:preloadError', { cancelable: true })));
+    });
+    let documents = 0;
+    page.on('request', (request) => {
+      if (request.isNavigationRequest() && new URL(request.url()).pathname === '/apps') documents += 1;
+    });
+    await page.goto(`${A}/apps`, { waitUntil: 'commit' });
+    await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
+    expect(documents, 'the page and its one reload').toBe(2);
+  } finally {
+    await context.close();
+  }
+});
+
+test('BASE-F05: a vite:preloadError once the screen is up leaves the page as it is, to the screen’s own recovery', async ({
+  browser,
+}) => {
+  const { context, page } = await homeOf(browser, FLEET_SIZES[0]);
+  try {
+    await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError', { cancelable: true })));
+    await shown(page).getByTestId('home-my-apps-add').click();
+    await expect(page).toHaveURL(`${A}/apps#all`);
+    await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
+    expect(await sameDocument(page)).toBe(true);
+  } finally {
+    await context.close();
+  }
+});
