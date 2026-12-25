@@ -5,15 +5,12 @@
 // for the demo, and the door's own 30 s (`not_ready`, PUBLIC-F29 of the SaaS) is waited past with its «Try again».
 
 import type { DemoRow } from './demo-born';
+import { pathWithoutLanguage } from './saas-address';
 
 /** What the README's recipes start the SaaS of a stack with. Every pass of demo.spec.ts starts two demos from
  *  127.0.0.1, and the SaaS's own limit, 3 new demos an hour per address (its `DEMO_SPAWN_RATELIMIT`, counted in the
  *  memory of its runserver), refused the second pass of the hour. The production limit does not change. */
 export const E2E_DEMO_SPAWN_RATELIMIT = '100/h';
-
-/** The language the SaaS's public web puts before an address without one, sending the visitor to `/en/demo/` or
- *  `/es/demo/` with what follows the `?` kept. */
-const LANGUAGE_PREFIX = /^\/[a-z]{2}(?=\/)/;
 
 /** The outcome the door answered with: `throttled` for `<door>?state=throttled`, with or without the visitor's
  *  language before it; `null` anywhere else, the demo's host or the door without one, where a demo being prepared is
@@ -21,7 +18,7 @@ const LANGUAGE_PREFIX = /^\/[a-z]{2}(?=\/)/;
 export function doorOutcome(url: string, door: string): string | null {
   const at = new URL(url);
   const expected = new URL(door);
-  if (at.origin !== expected.origin || at.pathname.replace(LANGUAGE_PREFIX, '') !== expected.pathname) return null;
+  if (at.origin !== expected.origin || pathWithoutLanguage(at) !== expected.pathname) return null;
   return at.searchParams.get('state') || null;
 }
 

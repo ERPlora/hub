@@ -192,8 +192,10 @@ class LineOut(Schema):
     box_weight: Decimal | None = Field(description="Of a line sold by weight, the kilos of a box, more or less.")
     kilos: Decimal | None = Field(description="Of a line sold by weight, its real kilos once weighed.")
     unit_price: int = Field(
-        description="Without VAT, per box or per kilo, before the discount, in cents.", json_schema_extra={"money": True}
+        description="Without VAT, per price_quantity boxes or per kilo, before the discount, in cents.",
+        json_schema_extra={"money": True},
     )
+    price_quantity: Decimal = Field(description="The boxes that price is for: those the product is priced for (a hundred screws); one box, or a kilo, for most.")
     discount: Decimal
     rule: str = Field(description="The Price lists rule the discount comes from; empty when it was typed or there is none.")
     tax_rate: Decimal

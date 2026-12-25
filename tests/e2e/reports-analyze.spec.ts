@@ -119,6 +119,34 @@ test('REPORTS-F03 — a change is asked in words for its block, and how it is ca
   }
 });
 
+// hub#4087: the field comes out at the foot of the block, under its chart and its table.
+for (const size of REPORT_SIZES) {
+  test(`REPORTS-F03 — «Ask for a change» brings its field into view with the cursor in it, at ${size.width}`, async ({ browser }) => {
+    const { context, page } = await localOwner(browser, size);
+    try {
+      await newNotebook(page);
+      const turn = playedTurn(page);
+      await page.route('**/api/reports/blocks/run', async (route) => {
+        const answered = answerBlock((route.request().postDataJSON() as { report_id: string }).report_id);
+        const table = { type: 'table', columns: ['Hour', 'Sales'], rows: Array.from({ length: 30 }, (_, hour) => [`${hour + 1}`, `${hour * 10}`]) };
+        answered.result.outputs.push(table as never);
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answered) });
+      });
+      turn.script.push(asks(call('run-1', 'run_block', { request: 'Sales by hour', sources: [{ key: 'sales', params: {} }] })), says('Added.'));
+      await askNotebook(page, 'Sales by hour');
+      const menu = testid(page, 'block-e2e-block-menu');
+      await menu.evaluate((element) => element.scrollIntoView({ block: 'start' }));
+      await openBlockItem(page, 'edit');
+      const field = testid(page, 'block-e2e-block-change-input');
+      await expect(field.locator('input')).toBeFocused();
+      await expect(field).toBeInViewport({ ratio: 0.95 });
+      await captureReports(page, `reports-ask-change-${size.width}`, 'light');
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 test('REPORTS-F02 — a request answered in words alone is said plainly, with the suggestions and «Retry», which asks it again', async ({ browser }) => {
   const { context, page } = await localOwner(browser, { width: 1280, height: 900 });
   try {

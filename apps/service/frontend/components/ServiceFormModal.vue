@@ -6,7 +6,8 @@
 // «No category») and Tax category (searched in Taxes; the settings' default comes chosen; no empty
 // option). «Create service» needs a name and a tax category, and waits in grey until the business has answered its
 // money (the price is read in it; hub#918), saying so with «Retry» if that read fails (hub#938); with no tax category in Taxes at all it says where to make them. A row opens «Editing service — {name}»: «Save changes» sends only what
-// changed (no category = `category_id: null`), and below the form who performs the service. «Photo» (SERVICE-F34/F35,
+// changed (no category = `category_id: null`), and below the form who performs the service, whose rows typed and not
+// saved it sends first and counts as unsaved changes (hub#4539). «Photo» (SERVICE-F34/F35,
 // for who may edit services): a library image (Hair and Beauty first) or a photo of its own, sent once the service is
 // saved (`set_image`, `upload_image`, «Uploading photo…»); if the service saved and the photo did not, the form says so
 // with «Retry» (only the photo goes again) and the service keeps the photo it had. A new service whose answer is lost on
@@ -15,7 +16,7 @@
 import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
@@ -45,7 +46,12 @@ const props = withDefaults(
 
 const open = defineModel<boolean>('open', { default: false });
 
-const canDismiss = useUnsavedForm('service-form', () => ({ form: open.value ? form.value : original.value, image: image.value }), () => ({ form: original.value, image: draftOf(props.service) }));
+const professionals = useTemplateRef<InstanceType<typeof ServiceProfessionals>>('professionals');
+const canDismiss = useUnsavedForm(
+  'service-form',
+  () => ({ form: open.value ? form.value : original.value, image: image.value, rows: open.value && !!professionals.value?.unsaved }),
+  () => ({ form: original.value, image: draftOf(props.service), rows: false }),
+);
 
 interface Form {
   name: string;
@@ -77,7 +83,7 @@ const photo = useImageSave({
   set: (id, image) => setImage.run({ id, image }),
   upload: (id, data) => uploadImage.run({ id, data_base64: data }),
 });
-const pending = computed(() => creation.pending.value || update.pending.value || photo.pending.value);
+const pending = computed(() => creation.pending.value || update.pending.value || photo.pending.value || !!professionals.value?.saving);
 const createError = computed(() =>
   creation.lost.value ? new ApiError(0, 'answer_lost', t('service.services.form.unknown')) : creation.error.value,
 );
@@ -176,6 +182,8 @@ async function save(): Promise<void> {
   const read = parseMoney(f.price, { money: business });
   if (!read.ok || !f.tax) return;
   const price = read.cents ?? 0;
+  // A row that cannot be sent keeps the window open, with the reason in its section and the service not sent yet.
+  if (professionals.value && !(await professionals.value.saveTyped(business))) return;
   let saved: { id: string };
   try {
     if (props.service) saved = await update.run(patch(props.service, price));
@@ -343,6 +351,7 @@ function retryPhoto(): void {
         />
         <ServiceProfessionals
           v-if="service"
+          ref="professionals"
           :service-id="service.id"
           :can-change="canChange"
         />

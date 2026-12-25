@@ -3,8 +3,8 @@
 // «7 days» or «30 days», counted back from the hub's business day — live and newest first (`tip.tip.list`) in a
 // server-side DataTable: Date, Sale («To the pool» for the jar's), For («Unassigned» for nobody's), Payment method,
 // Amount and Status; «Search sale or person…», filters by person, payment and status, 50 a page.
-// «Record tip» records one of a sale or to the pool; an active tip offers «Adjust» and «Void». What changes comes back
-// through the stream by itself.
+// «Record tip» records one of a sale or to the pool; an active tip offers «Adjust» and «Void» unless it went into the
+// approved split of its day. What changes comes back through the stream by itself.
 import {
   DataTable,
   type DataTableAction,
@@ -136,15 +136,15 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
   },
 ]);
 
-const voided = (row: TipOut): boolean => row.status === 'voided';
+const unchangeable = (row: TipOut): boolean => row.status === 'voided' || row.shared_out;
 /** The days of the period picked in the toolbar. */
 const screenFilters = computed<DataTableFilterField[]>(() => [{ key: 'date', type: 'daterange', label: t('tip.list.columns.date') }]);
 
 const actions = computed<DataTableAction<TipOut>[]>(() =>
   canManage.value
     ? [
-        { id: 'adjust', label: t('tip.list.actions.adjust'), icon: 'ion:create-outline', hidden: voided },
-        { id: 'void', label: t('tip.list.actions.void'), icon: 'ion:ban-outline', color: 'danger', hidden: voided },
+        { id: 'adjust', label: t('tip.list.actions.adjust'), icon: 'ion:create-outline', hidden: unchangeable },
+        { id: 'void', label: t('tip.list.actions.void'), icon: 'ion:ban-outline', color: 'danger', hidden: unchangeable },
       ]
     : [],
 );
@@ -155,7 +155,7 @@ const voiding = ref(false);
 const chosen = shallowRef<TipOut | null>(null);
 
 function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
-  if (!canManage.value || voided(row)) return;
+  if (!canManage.value || unchangeable(row)) return;
   chosen.value = row;
   if (actionId === 'adjust') adjusting.value = true;
   else if (actionId === 'void') voiding.value = true;

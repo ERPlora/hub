@@ -1,6 +1,8 @@
 // The tabs of one browser share the session of the hub. When somebody else enters in one of them («Switch user», or
 // signing out and in again), the others still show whoever left and the live stream no longer takes their changes, so
 // each loads again as whoever is in now.
+import { leaveWithoutAsking } from '@erplora/ui/shell';
+
 import type { ShellAccess } from './access';
 import { readJsonBlock } from './embedded';
 
@@ -20,6 +22,8 @@ export function followOtherTabs(doc: Document, { reload = () => window.location.
   const check = (): void => {
     if (sessionIn(shared) === mine) return;
     stop();
+    // What is unsaved here is of whoever left: the browser's question would keep their screen on view.
+    leaveWithoutAsking();
     reload();
   };
   // `storage` reaches a tab in the background too; one the browser had frozen hears nothing until it is shown again.

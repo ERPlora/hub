@@ -162,6 +162,12 @@ def price_per(price_quantity: Decimal | str | int, pricing_unit: str, *, languag
     return "" if pricing_unit == COUNT_UNIT else pricing_unit
 
 
+def name_per_quantity(name: str, price_quantity: Decimal, unit: str, *, language: str | None = None) -> str:
+    """``name`` with the quantity of ``unit`` its price is for, as an invoice line names an item priced for more than one
+    unit, so its quantity counts those and its price is theirs: «Tornillo (100 ud)», «Saffron (100 g)»."""
+    return f"{name} ({quantity_text(price_quantity, language=language)} {unit})"
+
+
 def per_unit_price(money: str, price_quantity: Decimal | str | int, pricing_unit: str, *, language: str | None = None) -> str:
     """A price as written (``money``) with what it is for when that is not one unit, as the till and the table's menu
     write it in the browser (``perUnitPrice``): «32,00 € / kg», «6,50 € / 100 g»; a price for units, as written."""

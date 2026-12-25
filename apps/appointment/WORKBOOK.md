@@ -112,10 +112,13 @@ dirección.
   en el TPV (entonces No-show, Cancelar y Borrar salen en gris). **No-show** se puede pulsar antes de la hora de la cita
   y entonces dice por qué todavía no (APPOINTMENT-F09). Las acciones nombran la cita por su hora y su
   cliente («Cobrar: 10:00 · Lucía Pérez»); lo que no cabe en el teléfono sale al abrir la fila, primero el cliente.
+  Confirmar, Iniciar, Completar, No-show y Cancelar dicen en un aviso que se va solo de quién es la cita y cómo queda
+  («Cita de …: ….»), porque en el teléfono el Estado no cabe en la fila.
 - **Por profesional · Día**: como la vista de día de las agendas de peluquería, una columna por profesional
   reservable y una columna «Sin asignar» si hay citas sin profesional (dos citas que se pisan comparten la columna,
   una al lado de la otra, y la que no se pisa con ninguna la ocupa entera aunque a otra hora del día haya dos a la
-  vez); las horas del calendario van hacia abajo, a la escala de las agendas habituales, que la lupa
+  vez); las horas del calendario van hacia abajo (y, si ese día hay una cita antes o después de ellas, también las
+  horas enteras que hacen falta para verla, sin huecos libres que tocar), a la escala de las agendas habituales, que la lupa
   de encima de la agenda cambia: **Alejar** enseña más horas y **Acercar**, más de cada cita (APPOINTMENT-F29). La agenda
   ocupa el alto que deja la pantalla y se desplaza por dentro, con los nombres de los profesionales arriba y las horas
   a la izquierda siempre a la vista (en el teléfono, o con muchos profesionales, también de lado); hoy se abre media
@@ -364,7 +367,7 @@ Pasos:
    confirmar», «Tus clientes esperan a que les confirmes las citas antes de que empiecen.», abre esa misma lista con
    «Confirmar las citas», y su plazo es el comienzo de la más próxima) o busca la cita **Pendiente**.
 2. Pulsa **Confirmar** en su fila.
-3. La cita pasa a **Confirmada**, sale de la lista de las por confirmar, el historial dice «Confirmada» y el aviso
+3. La cita pasa a **Confirmada**, un aviso lo dice, sale de la lista de las por confirmar, el historial dice «Confirmada» y el aviso
    **N por confirmar** baja; la campana también, al momento, y deja de contarla.
 Entra: una cita pendiente (la que reservó la clienta con la confirmación automática apagada).
 Sale: la cita confirmada, su línea de historial y el aviso `appointment.appointment.confirmed`.
@@ -388,7 +391,7 @@ Pasos:
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
    otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
-   ni más allá del final de la ventana del calendario. Un aviso que flota y se va solo dice «Cita movida.» o
+   ni más allá del final de la agenda de ese día. Un aviso que flota y se va solo dice «Cita movida.» o
    «Duración cambiada.».
 4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de profesional» o «Cambio
    de servicio».
@@ -411,7 +414,7 @@ Pasos:
 1. Pulsa **Cancelar** en una cita pendiente, confirmada o no presentada.
 2. «¿Cancelar la cita de Lucía (martes 14, 10:00)? Su hora queda libre.» con el motivo opcional; pulsa
    **Cancelar la cita**.
-3. La cita pasa a **Cancelada** (el hueco queda libre) y el historial dice «Cancelada», quién y el
+3. La cita pasa a **Cancelada** (el hueco queda libre), un aviso lo dice y el historial dice «Cancelada», quién y el
    motivo.
 Entra: una cita pendiente, confirmada o no presentada, sin su cuenta abierta en el TPV.
 Sale: el aviso `appointment.appointment.cancelled`.
@@ -454,7 +457,7 @@ Actor: empleado (las suyas), responsable
 Pantalla: Agenda
 Pasos:
 1. Cuando llega la clienta, pulsa **Iniciar** en su cita pendiente o confirmada.
-2. La cita pasa a **En curso** y el historial dice «Servicio iniciado».
+2. La cita pasa a **En curso**, un aviso lo dice y el historial dice «Servicio iniciado».
 Entra: una cita pendiente o confirmada.
 Sale: el aviso `appointment.appointment.started`.
 Si falla: «Esta cita no se puede iniciar en su estado actual.»
@@ -466,7 +469,7 @@ Actor: empleado (las suyas), responsable
 Pantalla: Agenda
 Pasos:
 1. Al terminar, pulsa **Completar** en la cita en curso (o confirmada).
-2. La cita pasa a **Completada**. Cobrarla en el TPV también la completa.
+2. La cita pasa a **Completada** y un aviso lo dice. Cobrarla en el TPV también la completa.
 Entra: una cita en curso o confirmada.
 Sale: el aviso `appointment.appointment.completed`.
 Si falla: «Esta cita no se puede completar en su estado actual.»
@@ -478,7 +481,7 @@ Actor: empleado (las suyas), responsable
 Pantalla: Agenda
 Pasos:
 1. Pasada la hora de la cita, pulsa **No-show** en una cita pendiente o confirmada.
-2. La cita pasa a **No-show**, el hueco se libera y el historial dice «No se presentó».
+2. La cita pasa a **No-show**, un aviso lo dice, el hueco se libera y el historial dice «No se presentó».
 Entra: una cita pendiente o confirmada cuya hora ya ha pasado.
 Sale: el aviso `appointment.appointment.marked_no_show`.
 Si falla: antes de su hora, «Todavía no es la hora de esta cita: no se puede marcar como no
@@ -736,6 +739,8 @@ Pasos:
 1. Abre la pestaña **Ajustes** de Citas.
 2. Cambia los ajustes y pulsa **Guardar**: «Ajustes guardados.» Se guarda solo lo que cambia.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
+   «El calendario empieza a las (hora)» y «El calendario termina a las (hora)» marcan las horas que se ofrecen y las
+   que la agenda del día enseña siempre; una cita ya reservada fuera de ellas se sigue viendo.
    Con **Ofrecer reservar la próxima cita al cobrar una** (encendido de fábrica), al cobrar una cita entera
    el TPV ofrece reservar la siguiente.
 Entra: los ajustes actuales de Citas.

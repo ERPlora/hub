@@ -457,6 +457,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
     <CancelDialog
       v-model:open="actions.cancelOpen.value"
       :appointment="actions.target.value"
+      @cancelled="actions.changed"
     />
     <HistoryModal
       v-model:open="actions.historyOpen.value"
