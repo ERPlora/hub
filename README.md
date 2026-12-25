@@ -598,20 +598,29 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
    guardarraíles, las apps tocadas, los módulos de prueba tocados y los que llevan el nombre de cada módulo tocado. Con
    ellos van las apps que dependen de las tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos.
    Lo que se deja fuera sale escrito en el registro del job `select`.
-3. **`develop` llega a producción en dos promociones**, cada una una rama `release/<sha corto>` con su PR:
-   `develop` → `pre`, que despliega pre, y `pre` → `main`, que despliega producción cuando ese despliegue de pre ha
-   acabado en verde, con su `/readyz`. En esas ramas no hay diferencia con `develop`, así que su check solo pasa los
-   lints y los tests sueltos; la batería completa la corre una vez por etapa la cola de fusión de la rama a la que
-   entran. Las dos colas fusionan con merge commit, para que las tres ramas no se separen. Un push a `develop` no lanza
-   pruebas.
+3. **`develop` llega a producción en dos promociones**, y las hace solo `promote.yml` (`scripts/promote.py`): `develop` →
+   `pre`, que despliega pre, y `pre` → `main`, que despliega producción cuando ese despliegue de pre ha acabado en verde,
+   con su `/readyz`. Cada una es una PR desde una rama `release/<sha corto>`; la batería completa la corre una vez por etapa
+   la cola de fusión de la rama a la que entra, y fusiona con merge commit, para que las tres ramas no se separen. A `pre`
+   sale con seis cambios, o cuando el más antiguo lleva 30 minutos. Un push a `develop` no lanza pruebas.
 4. **El despliegue no repite la batería de la cola** (`.github/scripts/queue-verdict.sh`): la cola deja en `pre` y en
    `main` el mismo commit que ha probado. Si ese commit no pasó por la cola, salió en rojo o algún trabajo pidió un
    runner propio (con `BIG_RUNNERS` distinta de `off`, los trozos de pytest), `deploy.yml` corre la batería entera antes
    de desplegar.
-5. **Si un lote sale en rojo**, la rama a la que iba no cambia. Hacia `pre`, el cambio culpable se revierte en `develop`
-   y la siguiente promoción lo vuelve a probar todo.
-6. **Un arreglo urgente hace el mismo camino**: PR a `develop`, `pre` y `main`. Lo que haya entrado en `pre` o en `main`
-   por otro lado se trae con una PR a `develop` fusionada con «Create a merge commit».
+5. **Si un lote sale en rojo**, la rama a la que iba no cambia. Hacia `pre` se prueban mitades hasta dar con el cambio
+   culpable, y se abre el Bug «Promoción a pre parada» con el run: se revierte en `develop` con una PR cuyo título empiece por
+   «Revert». Hacia `main` se prueba una vez más y, si repite, espera al siguiente lote. El Bug se cierra solo al avanzar.
+6. **Un arreglo urgente hace el mismo camino**, sin esperar a más cambios: `gh workflow run promote.yml -f now=pre`. Lo que
+   haya entrado en `pre` o en `main` por otro lado se trae con una PR a `develop` fusionada con «Create a merge commit».
+
+`promote.yml` actúa como una GitHub App propia, instalada solo en este repo, porque lo que hace el token de un job no lanza
+otros workflows y no puede mover un commit que cambie uno. Su Client ID está en la variable `PROMOTE_APP_CLIENT_ID` del
+environment `promotion`, que solo puede usar `main`; entra por OIDC, sin clave guardada.
+
+```bash
+gh variable set PROMOTE --body on -R ERPlora/hub            # enciende las promociones; borrarla las para
+gh variable set PROMOTE_MAIN --body manual -R ERPlora/hub   # pre → main espera a `gh workflow run promote.yml -f now=main`
+```
 
 El push de una rama no dice a dónde irá su PR, así que lo dice la variable del repo `LIGHT_BRANCHES`: con `on`, toda rama
 de trabajo pasa el check ligero, comparada con `origin/develop`; sin ella, las PRs van a `main` y su rama se prueba como
