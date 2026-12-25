@@ -23,7 +23,6 @@ const ENDS_WITH_THE_SAVE: Record<string, string> = {
   'apps/email_inbox/frontend/pages/InboxPage.vue': 'a draft saves itself; what is sent closes',
   'apps/flow/frontend/components/SecretsBox.vue': 'the secret is kept and its two fields empty',
   'apps/invoice/frontend/pages/InvoiceSheetPage.vue': 'the invoice is issued',
-  'apps/invoice/frontend/pages/QuoteSheetPage.vue': 'hub#4350: the sheet of a quote does not keep it yet',
   'apps/sales_order/frontend/components/OrderPanel.vue': 'the order is put down and a new one starts',
   'apps/sales_order/frontend/pages/NewOrderPage.vue': 'the order is put down and a new one starts',
   'base/frontend/components/DevicesCard.vue': 'the name’s field closes',

@@ -4,8 +4,11 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { business, flush, mountComposable, OWNER } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES, RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
+import { leaveSavedQuote } from '../lib/savedQuote';
 import type { QuoteOut } from '../operations/quotes';
+import { useQuoteDraft } from './useQuoteDraft';
 import { useQuoteSheet } from './useQuoteSheet';
+import type { Written } from './useWritten';
 
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
@@ -82,6 +85,41 @@ describe('useQuoteSheet', () => {
     s.sheet().draft.contact.value = 'Coral Verde';
     await s.result('invoice.quote.get', { ...QUOTE, status: 'draft', notes: 'Other' }, {}, 2);
     expect(s.sheet().draft.contact.value).toBe('Coral Verde');
+  });
+
+  it('a quote just made opens at once with what was written while it was saved, and the server’s copy leaves it', async () => {
+    const made = { ...QUOTE, id: 'q7', status: 'draft' } satisfies QuoteOut;
+    let written!: Written;
+    await mountComposable(() => {
+      const draft = useQuoteDraft();
+      draft.load(made);
+      const sent = draft.written();
+      draft.contact.value = 'Coral Verde';
+      written = draft.writtenSince(sent);
+    });
+    leaveSavedQuote({ quote: made, written: () => written });
+    const s = await setup('q7');
+    expect(s.sheet().ready.value).toBe(true);
+    expect(s.sheet().draft.contact.value).toBe('Coral Verde');
+    expect(s.sheet().draft.customerName.value).toBe(QUOTE.customer_name);
+    await s.result('invoice.quote.get', made);
+    expect(s.sheet().draft.contact.value).toBe('Coral Verde');
+    expect(s.sheet().draft.dirty.value).toBe(true);
+  });
+
+  it('the tax details of the customer’s card stay on the sheet when something is written while it is saved', async () => {
+    const s = await setup('q1');
+    await s.result('invoice.quote.get', { ...QUOTE, status: 'draft' });
+    await new Promise((done) => setTimeout(done, 0));
+    s.sheet().draft.contact.value = 'Coral Verde';
+    const saved = { ...QUOTE, status: 'draft', customer_contact: 'Coral Verde' } satisfies QuoteOut;
+    s.answerBy({ '/api/invoice/quotes/update': [200, saved] });
+    const pressed = s.sheet().actions.save();
+    s.sheet().draft.notes.value = 'Written meanwhile';
+    await pressed;
+    await s.result('invoice.quote.get', saved, {}, 2);
+    expect(s.sheet().draft.card.value).toMatchObject({ customer_id: 'c1', customer_tax_id: 'B11111111', customer_address: expect.stringContaining('Rúa Nova 1') });
+    expect(s.sheet().draft.notes.value).toBe('Written meanwhile');
   });
 
   it('a new sheet starts with the texts, the logo and the colour of the template for new documents', async () => {
