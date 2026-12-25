@@ -641,21 +641,24 @@ is done with the party in front: an automation cannot do it.
 Involved: TABLE-F10, TABLE-F13, TABLE-F24, SALE-F19, FLOW-F12
 
 ### TABLE-F13 Take the table away from a check (park it)
-<!-- from WORKBOOK.md sha256:659be89591c4 -->
+<!-- from WORKBOOK.md sha256:3a89446cb15d -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service); also in Sales → Sell, "Choose table" → "Remove from table" (SALE-F19)
 Steps:
 1. On the plan, press and hold the occupied table and, in its window, tap "Remove table".
 2. The table stays Available for others; the table check turns "Parked", without a table, keeping
-   guests, server and time; the check stays open in Sales (**Open checks**).
+   guests, server and time; the check stays open in Sales (**Open checks**) and loses the title the table
+   gave it ("Table 5"), and so do its tickets under way. A title a person wrote
+   ("Ana — terrace") stays.
 3. To carry on with it at a table, **Sessions → Seat again**.
 In: the table check.
 Out: the parked check (announces: `table.session.parked`) and the table free if it has no other check
 left. If Sales then charges it whole or voids it, the table check stays "Closed" (without a table).
 If it fails: "That check is not open: it does not exist in this business, or it has already been
-closed, transferred, merged or parked.".
-Involved: TABLE-F24, SALE-F19
+closed, transferred, merged or parked.". If the check carries the table's title, whoever cannot build checks in
+Sales cannot take its table away either. It is done with the party in front: an automation cannot do it.
+Involved: TABLE-F24, SALE-F19, KITCHEN-F05, FLOW-F12
 
 ### TABLE-F14 Correct the guests of an occupied table
 <!-- from WORKBOOK.md sha256:169423a1ddf0 -->
@@ -1232,7 +1235,7 @@ Kitchen does not call Tables: the ticket carries the title of its check, the one
 hears every notice of Tables, like those of any app.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:8e5066d4e11f -->
+<!-- from WORKBOOK.md sha256:5efcafcac44d -->
 
 | Permission | Owner | Administrator | Manager | Employee | Service |
 |---|---|---|---|---|---|
@@ -1254,4 +1257,5 @@ hears every notice of Tables, like those of any app.
 
 The roles arrive from the SaaS with a prefix (`hub_owner`, `hub_admin`, `hub_manager`, `hub_employee`).
 Seating, splitting and joining also ask for "Build the
-check" of Sales (`sale.add_sale`), which every role but the accountancy firm has.
+check" of Sales (`sale.add_sale`), which every role but the accountancy firm has. Transferring, seating again and
+taking the table away ask for it too when they change the title of the check.

@@ -36,6 +36,7 @@ from apps.table.services.writes import (
     _reseat,
     _settled,
     _stamp,
+    untitle,
 )
 
 SESSION_NOT_PARKED = _(
@@ -93,6 +94,9 @@ def set_guests(ctx: OperationContext, data: SessionGuestsIn) -> dict:
         "stays open in Sales with its guests, waiter and time, and can be seated again later.",
         "risk": "normal",
         "check": "table.session.get",
+        # Taking the party off its table, by the waiter: the check loses its title in Sales with their own
+        # session, never by an automation (TABLE-F13).
+        "in_person": True,
         "asks": {
             "en": (
                 "park table 4's check, they moved to the bar",
@@ -110,6 +114,7 @@ def set_guests(ctx: OperationContext, data: SessionGuestsIn) -> dict:
 def park_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     session = _open_session(data)
     table_id = session.table_id
+    untitle(ctx, session)
     now = timezone.now()
     _release(session, SessionMove.Release.PARKED, now)
     session.status, session.table = S.PARKED, None

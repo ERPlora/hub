@@ -83,7 +83,7 @@
       },
       "delete": {
         "title": "Delete product",
-        "message": "{name} ({sku}) — will be removed from the catalog (soft delete; its stock movements are kept)",
+        "message": "{name} ({sku}) — it leaves the catalog and the till. Its stock movements and its sales are kept.",
         "confirm": "Delete"
       },
       "label": {

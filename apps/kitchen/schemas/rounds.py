@@ -60,7 +60,9 @@ class TicketReceiveIn(Reaction):
 
     order_id: UUID = Field(description="The check the round was fired from.", json_schema_extra=A_CHECK)
     round_no: int = Field(ge=1, description="The round fired.")
-    label: str = Field("", description="What the kitchen reads as the check's name.")
+    said_label: str = Field(
+        "", description="What the kitchen reads as the check's name, when the send said one; empty: the check's title."
+    )
     # A closed list, so the card says each by its label: what Sales sends is read before (``_channel``, ``_priority``),
     # and anything else still becomes dine_in and normal, never a refusal.
     channel: OrderType = Field(
@@ -77,7 +79,7 @@ class TicketReceiveIn(Reaction):
         default_factory=list, title=DISHES, description="The lines sent."
     )
 
-    @field_validator("label", "waiter", mode="before")
+    @field_validator("said_label", "waiter", mode="before")
     @classmethod
     def _short(cls, value):
         return (value or "")[:120] if isinstance(value, str) else ""

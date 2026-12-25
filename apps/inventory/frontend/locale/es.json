@@ -83,7 +83,7 @@
       },
       "delete": {
         "title": "Eliminar producto",
-        "message": "{name} ({sku}) — se eliminará del catálogo (borrado lógico; sus movimientos de stock se conservan)",
+        "message": "{name} ({sku}) — sale del catálogo y del TPV. Sus movimientos de stock y sus ventas se conservan.",
         "confirm": "Eliminar"
       },
       "label": {

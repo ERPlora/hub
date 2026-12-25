@@ -907,7 +907,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:856e38fc4f31 -->
+<!-- from WORKBOOK.md sha256:b592b433b8f0 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -954,7 +954,7 @@ Steps:
 4. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
    customer sent from their phone opened also carries "Online order".
 5. "Remove from table", in the same window, releases the table without charging: the table is left free
-   and the check stays open in **Open checks**.
+   and the check stays open in **Open checks**, without the title the table gave it.
 In: the tables, their state, the zones and the check's table, from Tables (`table.table.list`,
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), and the tables' orders that wait,
 from Online orders (`online_order.order.list`, by its name: Sales does not require Online orders),
@@ -2042,7 +2042,7 @@ the quick notes and what is refundable can be followed live.
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:49da67bde134 -->
+<!-- from WORKBOOK.md sha256:1ec0f3aad6e1 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -2056,11 +2056,11 @@ the quick notes and what is refundable can be followed live.
 | Sale with its document | A document that could not be issued in the charge, the void or the refund is issued later (the charge's retry, "Issue now" or Invoicing's reaction) | The sale, the document, its number, the refund (`refund_id`) or whether it is the void's (`void`); one per document | `sale.sale.invoiced` |
 | Check opened | Open or split | The check | `sale.order.opened` |
 | Check changed | Any change of lines, discounts or title, and its first printed bill | The check | `sale.order.changed` |
-| Order sent | Send to the kitchen | The check, its title, the channel, the round, who serves and the lines with their notes, their product's and their modifiers' allergens (in a menu, each dish's) and the customer's allergy | `sale.order.fired` |
+| Order sent | Send to the kitchen | The check, its title, the name said for that round if one was given, the channel, the round, who serves and the lines with their notes, their product's and their modifiers' allergens (in a menu, each dish's) and the customer's allergy | `sale.order.fired` |
 | Check closed | Charge the last of a check | The check | `sale.order.completed` |
 | Check voided | Void an open check | The check | `sale.order.voided` |
 | Checks merged | Merge | The absorbed one and the one that stays | `sale.order.merged` |
-| Check with a new title | Change the title of an open check, also when moving it to another table or seating it again | The check | `sale.order.relabeled` |
+| Check with a new title | Change the title of an open check, also when moving it to another table, seating it again or taking its table away | The check | `sale.order.relabeled` |
 | Line removed | Remove or void a line | The check and the line | `sale.order.line_removed` |
 | Line voided | Void a sent line | The check, the line and the reason | `sale.order.line_voided` |
 | Payment method, settings, section, quick note | Creating or changing them | Which one | `sale.payment_method.created`, `sale.settings.updated`, `sale.department.*`, `sale.quick_note.*` |

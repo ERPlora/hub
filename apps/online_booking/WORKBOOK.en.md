@@ -387,7 +387,7 @@ name, or at another business's address, opens no page.
 Involved: APPOINTMENT-F06
 
 ### ONLINE_BOOKING-F11 The customer cancels her booking with her link
-<!-- from WORKBOOK.md sha256:ee49de8fea09 -->
+<!-- from WORKBOOK.md sha256:62103f6f183c -->
 Status: done
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
@@ -401,7 +401,8 @@ Steps:
 In: the link of a pending or confirmed booking, not charged.
 Out: `appointment.appointment.cancelled`.
 If it fails: "Online cancellation is not available. Please contact the business."; "This appointment can only
-be cancelled online 24 hours ahead…"; one already cancelled or completed, the reason from Appointments.
+be cancelled online 24 hours ahead…"; once its time has come, whatever the notice, "This appointment has already
+started and cannot be cancelled online…"; one already cancelled or completed, the reason from Appointments.
 Involved: APPOINTMENT-F06, APPOINTMENT-F19, ONLINE_BOOKING-F14
 
 ### ONLINE_BOOKING-F12 Erase a customer's data (GDPR)

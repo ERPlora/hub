@@ -116,11 +116,21 @@ def test_a_table_without_a_zone_is_said_in_the_persons_language(coffees, languag
     assert said({"order_id": order_id, "product": "coffee"}, language)["order_id"] == where
 
 
-def test_a_check_taken_off_its_table_is_said_by_its_title(coffees, dining_room):
-    order_id = seated_in_spanish()
+def off_its_table(order_id: str) -> str:
+    """How the card says the check once its table was taken away."""
     (session,) = run("table.session.by_order", {"order_id": order_id}).rows
     run("table.session.park", {"id": str(session.id)})
-    assert said({"order_id": order_id, "product": "coffee"})["order_id"] == "Mesa 4"
+    return said({"order_id": order_id, "product": "coffee"})["order_id"]
+
+
+def test_a_check_taken_off_its_table_is_said_by_its_amount_and_hour_never_by_the_table_it_left(coffees, dining_room):
+    assert off_its_table(seated_in_spanish()).startswith("€0.00 · ")
+
+
+def test_a_check_taken_off_its_table_is_said_by_the_title_a_person_wrote(coffees, dining_room):
+    order_id = seated_in_spanish()
+    run("sale.order.set_label", {"order_id": order_id, "label": "Ana — terrace"})
+    assert off_its_table(order_id) == "Ana — terrace"
 
 
 def test_without_tables_a_check_is_said_by_its_title(coffees, dining_room, monkeypatch):

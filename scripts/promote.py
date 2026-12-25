@@ -8,8 +8,9 @@ the branch it enters tests whole, once for the batch, and merges with a merge co
 
 From develop to pre: the tip, once MIN_CHANGES wait or the oldest has waited MAX_AGE_MIN minutes. A red batch is closed
 and its first half is tried, then the half that is left: what passes enters pre, so an intermittent failure clears
-itself. With one guilty change left, or after MAX_HALVINGS, it stops until a change whose title starts with «Revert»
-enters develop.
+itself. A red half may hold a change that a later one already fixed, so the tip is tried before that half is cut any
+further, and once more before it is blamed if develop has moved since: a tip that passes takes everything in. With one
+guilty change left, or after MAX_HALVINGS, it stops until a change whose title starts with «Revert» enters develop.
 A branch that fails before the queue takes it was never tested whole: the same batch is tried once more, and the second
 time somebody is told.
 From pre to main: the newest commit of pre whose deploy ended in green, which asks /readyz last. A red batch is tried
@@ -24,6 +25,7 @@ import os
 import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from itertools import pairwise
 
 from scripts import promotion_github as github
 from scripts.promotion_alarm import clear_alarm, raise_alarm
@@ -43,6 +45,14 @@ class Plan:
     halving: int = 0
     stopped: str = ""
     healthy: bool = True
+    reds: tuple[Promotion, ...] = ()  # the red promotions that explain the stop: the blamed batch first
+
+
+@dataclass(frozen=True)
+class Red:
+    """A promotion that went red, and where it ends among the changes that wait."""
+    end: int
+    promotion: Promotion
 
 
 def setting(name: str, default: str, known: tuple[str, ...]) -> str:
@@ -56,28 +66,30 @@ def age_minutes(change: Change) -> float:
     return (datetime.now(UTC) - datetime.fromisoformat(change.date)).total_seconds() / 60
 
 
-def red_bound(changes: list[Change], promotions: list[Promotion]) -> int | None:
-    """The smallest red batch still outside pre, as an index of changes, since the last promotion of the tip."""
-    red = set()
+def reds_of_the_hunt(changes: list[Change], promotions: list[Promotion]) -> list[Red]:
+    """The red batches still outside pre since the last promotion that started from the tip, newest first."""
+    position = {change.sha: index for index, change in enumerate(changes)}
+    reds = []
     for promotion in promotions:
-        if promotion.state == "CLOSED":
-            red.add(promotion.head)
+        if promotion.state == "CLOSED" and promotion.head in position:
+            reds.append(Red(position[promotion.head], promotion))
         if promotion.halving == 0:
             break
-    return next((index for index, change in enumerate(changes) if change.sha in red), None)
+    return reds
 
 
 def plan_for_pre(changes: list[Change], promotions: list[Promotion]) -> Plan:
-    red = red_bound(changes, promotions)
-    if red is not None:
-        return after_red(changes, red, promotions[0])
+    reds = reds_of_the_hunt(changes, promotions)
+    if reds:
+        return after_red(changes, reds, promotions[0])
     if len(changes) >= MIN_CHANGES or age_minutes(changes[0]) >= MAX_AGE_MIN:
         return Plan(tuple(changes))
     print(f"{len(changes)} changes wait for pre")
     return Plan()
 
 
-def after_red(changes: list[Change], red: int, latest: Promotion) -> Plan:
+def after_red(changes: list[Change], reds: list[Red], latest: Promotion) -> Plan:
+    red = min(item.end for item in reds)
     if any(change.is_revert for change in changes[red + 1:]):
         return Plan(tuple(changes), healthy=False)
     batch = changes[:red + 1]
@@ -85,12 +97,28 @@ def after_red(changes: list[Change], red: int, latest: Promotion) -> Plan:
     first_cut = max((index for index, change in enumerate(batch) if change.is_revert), default=0)
     cuts = range(first_cut, red)
     # A batch that cannot be cut is tried twice: the first red may be an intermittent failure.
-    if latest.state == "CLOSED" and (latest.halving >= MAX_HALVINGS or (not cuts and latest.halving > 0)):
-        return Plan(stopped=f"{'Culpable' if len(batch) == 1 else 'Quedan sospechosas'}: {names(batch)}.", healthy=False)
+    stops = latest.state == "CLOSED" and (latest.halving >= MAX_HALVINGS or (not cuts and latest.halving > 0))
+    if tip_is_due(changes, reds, latest, stops):
+        return Plan(tuple(changes), latest.halving, healthy=False)
+    if stops:
+        blamed = next(item.promotion for item in reds if item.end == red)
+        widest = max(reds, key=lambda item: item.end)
+        return Plan(stopped=f"{'Culpable' if len(batch) == 1 else 'Quedan sospechosas'}: {names(batch)}.", healthy=False,
+                    reds=(blamed, widest.promotion) if widest.end > red else (blamed,))
     if latest.halving >= MAX_HALVINGS:
         return Plan(tuple(changes), healthy=False)
     cut = cuts[(len(cuts) - 1) // 2] if cuts else red
     return Plan(tuple(changes[:cut + 1]), latest.halving + 1, healthy=False)
+
+
+def tip_is_due(changes: list[Change], reds: list[Red], latest: Promotion, stops: bool) -> bool:
+    """Whether the smallest red batch, just tried, may be red for something that a later change already fixed."""
+    ends = [item.end for item in reds]
+    if latest.halving == 0 or reds[0].promotion != latest or ends[0] != min(ends) or ends[0] == len(changes) - 1:
+        return False
+    # Halves only get smaller, so a red one that ends after the one before it was the tip.
+    tried = any(newer > older for newer, older in pairwise(ends))
+    return not tried or (stops and max(ends) < len(changes) - 1)
 
 
 def plan_for_main(changes: list[Change], promotions: list[Promotion], now: bool) -> Plan:
@@ -177,8 +205,12 @@ def advance(stage: Stage, now: bool) -> None:
     promotions = [promotion for promotion in promotions if not promotion.untested]
     plan = plan_for(stage, promotions, now)
     if plan.stopped:
-        run = github.queue_run(stage, promotions[0])
-        raise_alarm(stage, f"stopped {promotions[0].number}", f"{plan.stopped} La batería completa cae en {run}")
+        blamed, *widest = plan.reds or promotions[:1]
+        text = f"{plan.stopped} La batería completa cae en {github.queue_run(stage, blamed)}"
+        if widest:
+            text += (f" y, con los cambios que le siguen, en {github.queue_run(stage, widest[0])}: si allí caen otras"
+                     " pruebas, este fallo puede estar ya arreglado y el que queda ser de un cambio posterior.")
+        raise_alarm(stage, f"stopped {blamed.number}", text)
     elif plan.healthy and promotions and promotions[0].state == "MERGED":
         clear_alarm(stage)
     if plan.batch:
