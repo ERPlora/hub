@@ -22,6 +22,7 @@ from apps.cash_register.schemas.fields import (
     _text,
 )
 from apps.cash_register.schemas.sessions import SessionRefIn
+from base.attempt_key import AttemptIn
 from base.sensitive import COSTS
 
 class MovementListIn(PageIn):
@@ -83,7 +84,7 @@ class MovementRow(AppMark):
 MovementPage = Page[MovementRow]
 
 
-class MovementAddIn(SessionRefIn):
+class MovementAddIn(AttemptIn, SessionRefIn):
     type: ManualType = Field(description="in (cash brought in) or out (cash taken out).")
     amount: PositiveCents = Field(description="How much, in cents, always positive: the type gives the sign.")
     method_type: MethodType = Field("cash", description="cash by default; card, transfer or other do not count for the drawer.")

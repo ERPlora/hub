@@ -23,6 +23,7 @@ from apps.cash_register.schemas.fields import (
     _text,
 )
 from apps.cash_register.schemas.sessions import SessionRefIn
+from base.attempt_key import AttemptIn
 
 COUNT_SOMETHING = _("Count the drawer: give its notes and coins or its total.")
 
@@ -76,7 +77,7 @@ class CountOut(Schema):
 CountPage = Page[CountOut]
 
 
-class CountAddIn(SessionRefIn):
+class CountAddIn(AttemptIn, SessionRefIn):
     type: CountType = Field(
         "closing",
         description="closing (end of the shift) or opening (check the float).",

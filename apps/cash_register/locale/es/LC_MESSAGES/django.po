@@ -83,6 +83,12 @@ msgstr "creado el"
 msgid "created by"
 msgstr "creado por"
 
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
 msgid "drawer"
 msgstr "cajón"
 
@@ -323,6 +329,12 @@ msgstr "Escribe el efectivo contado para cerrar la sesión."
 
 msgid "This cash-out would leave the drawer below zero and a negative balance is not allowed."
 msgstr "Esta salida dejaría la caja en negativo y el saldo negativo no está permitido."
+
+msgid "This movement was already recorded as it was before your latest changes: it is in the session's detail. Recording again records another one."
+msgstr "Este movimiento ya quedó registrado tal como estaba antes de tus últimos cambios: está en el detalle de la sesión. Si vuelves a registrar, se apunta otro."
+
+msgid "This count was already recorded as it was before your latest changes: it is in the session's detail. Recording again records another one."
+msgstr "Este arqueo ya quedó registrado tal como estaba antes de tus últimos cambios: está en el detalle de la sesión. Si vuelves a registrar, se apunta otro."
 
 msgid "There is already a drawer with that name."
 msgstr "Ya hay un cajón con ese nombre."

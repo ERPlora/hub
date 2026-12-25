@@ -40,6 +40,8 @@ export interface MovementAddIn extends SessionRefIn {
   amount: number;
   method_type?: MethodType;
   description?: string;
+  /** The same on a retry, which answers with the movement the first try recorded. */
+  attempt_key?: string;
 }
 
 declare module '@erplora/ui/sdk' {
