@@ -14,8 +14,8 @@ import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import { useAttemptedWrite } from '../composables/useAttemptedWrite';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/money';
 import { refusal } from '../lib/refusal';

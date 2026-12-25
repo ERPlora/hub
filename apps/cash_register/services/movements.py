@@ -51,9 +51,13 @@ NEGATIVE_BALANCE = _(
 )
 def add_movement(ctx: OperationContext, data: MovementAddIn) -> dict:
     already = recorded_before(Movement, data)
+    if already is None:
+        session = session_to_close(ctx, data.session_id, data.session, lock=True)
+        # The same attempt may have recorded it while this one waited for the session: a cash-out that emptied the
+        # drawer must not be read as one more that would leave it below zero.
+        already = recorded_before(Movement, data)
     if already is not None:
         return line_row(stored_line(already))
-    session = session_to_close(ctx, data.session_id, data.session, lock=True)
     if (
         data.type == Movement.Type.OUT
         and data.method_type == "cash"

@@ -13,9 +13,9 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { type ComponentPublicInstance, computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { useAttemptedWrite } from '../composables/useAttemptedWrite';
 import { useLocale, useT } from '../composables/useT';
 import { countTotal, pieces } from '../lib/count';
 import { formatFace, formatMoney } from '../lib/money';

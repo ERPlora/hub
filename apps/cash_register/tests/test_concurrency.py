@@ -80,3 +80,12 @@ def test_the_same_attempt_at_a_movement_or_a_count_three_times_at_once_records_i
     assert (len({movement.key for movement in movements}), len({one.id for one in counts})) == (1, 1)
     assert (Movement.objects.count(), Count.objects.count()) == (1, 1)
     assert (len(events("cash_register.movement.added")), len(events("cash_register.count.added"))) == (1, 1)
+
+
+def test_the_same_cash_out_that_empties_the_drawer_three_times_at_once_is_answered_as_recorded():
+    run("cash_register.session.open", {"opening_balance": 1000})
+    out = partial(add, type="out", amount=1000, attempt_key=KEY)
+    answers = at_once(out, out, out)
+    assert [getattr(answer, "code", None) for answer in answers] == [None, None, None]
+    assert len({answer.key for answer in answers}) == 1
+    assert Movement.objects.count() == 1
