@@ -14,6 +14,15 @@ export interface CatalogEventOut {
   choices?: Record<string, EventChoiceOut[]>;
 }
 
+/** What each value of a list is. */
+export interface ItemOut {
+  type: string;
+  choices: string[];
+  /** Each value is a record: the datum that says it in words (`service`) and the one that takes it by its id. */
+  words?: string | null;
+  by_id?: string | null;
+}
+
 export interface FieldOut {
   name: string;
   type: string;
@@ -22,6 +31,8 @@ export interface FieldOut {
   choices: string[];
   /** The datum that takes by its id the record this one says in words: the action takes it either way, never both. */
   by_id?: string | null;
+  /** Of an `array`, what each of its values is. */
+  item?: ItemOut | null;
 }
 
 export interface CatalogActionOut {

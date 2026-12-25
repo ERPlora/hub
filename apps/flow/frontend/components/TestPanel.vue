@@ -13,10 +13,9 @@ import { computed, onMounted, ref, shallowRef } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { choiceLabel, yesNoLabel } from '../lib/choices';
 import { cleanTrigger, type FlowDocument } from '../lib/document';
-import { figureText } from '../lib/figures';
 import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, type FlowWords, formatDate, quoted } from '../lib/phrasing';
+import { sentText } from '../lib/sent';
 import { isRecordId } from '../lib/recordId';
 import type { CatalogOut } from '../operations/catalog';
 import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
@@ -96,17 +95,11 @@ function outcome(step: TestStepOut): string {
   return phrasing.value.t(`flow.test.outcomes.${step.outcome}`, { action });
 }
 
-function shown(value: unknown, asSent: boolean): string {
-  if (typeof value === 'object' && value !== null) return JSON.stringify(value);
-  return asSent ? String(value) : figureText(value, phrasing.value.locale);
-}
-
-/** A value it would send in words: a yes or a no as Yes or No, one of a closed list by its name («High», never «high»),
- *  a figure in the language's decimal mark; the rest, and what a call sends to another system, as it is. */
-function said(step: TestStepOut, field: string, value: unknown): string {
-  if (typeof value === 'boolean') return yesNoLabel(value, phrasing.value);
-  const choices = props.catalog?.actions.find((action) => action.name === step.operation)?.fields.find((candidate) => candidate.name === field)?.choices ?? [];
-  return choices.includes(String(value)) ? choiceLabel({ action: step.operation, field }, String(value), phrasing.value) : shown(value, step.kind === 'http');
+/** A value it would send, in words; a text or a figure a call sends to another system, as it is. */
+function said(step: TestStepOut, name: string, value: unknown): string {
+  if (step.kind === 'http' && (typeof value === 'string' || typeof value === 'number')) return String(value);
+  const field = props.catalog?.actions.find((action) => action.name === step.operation)?.fields.find((candidate) => candidate.name === name);
+  return sentText(value, { operation: step.operation, field }, phrasing.value);
 }
 
 /** What a step does («Create a task»), or its kind if the automation no longer has it: never its id. */

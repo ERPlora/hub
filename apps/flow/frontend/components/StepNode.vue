@@ -17,6 +17,7 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { catalogOptions } from '../lib/catalogOptions';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
+import { blankOf } from '../lib/lists';
 import { actionLabel, describeCondition, describeDelay, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
 import { entryName, offeredFields, paramsWith } from '../lib/twins';
 import type { CatalogOut, FieldOut } from '../operations/catalog';
@@ -132,7 +133,7 @@ function setAction(option: ComboOption | null): void {
   const next: Record<string, unknown> = {};
   for (const field of chosen?.fields ?? []) {
     if (field.name in step.params) next[field.name] = step.params[field.name];
-    else if (field.required) next[field.name] = '';
+    else if (field.required) next[field.name] = blankOf(field);
   }
   emit('update:step', { ...step, operation: option?.id ?? '', params: next });
 }
@@ -141,6 +142,8 @@ function setParam(name: string, value: unknown): void {
   const step = props.step;
   if (step.kind === 'command' || step.kind === 'query') emit('update:step', { ...step, params: paramsWith(action.value?.fields ?? [], step.params, { name, value }) });
 }
+
+const addParam = (name: string): void => setParam(name, blankOf(addable.value.find((field) => field.name === name)));
 
 function removeParam(name: string): void {
   const step = props.step;
@@ -592,7 +595,7 @@ const summary = computed(() => {
             fill="outline"
             mode="md"
             interface="popover"
-            @ion-change="$event.detail.value && setParam(String($event.detail.value), '')"
+            @ion-change="$event.detail.value && addParam(String($event.detail.value))"
           >
             <IonSelectOption
               v-for="field in addable"

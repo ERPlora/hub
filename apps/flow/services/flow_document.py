@@ -62,7 +62,7 @@ def _taken_off(ctx: OperationContext, flow: Flow, trigger: Any, steps: list[Any]
         wanted = fixed["pinned"].get(step.id) if step.kind == "assistant" else None
         for tool, fields in (wanted or {}).items():
             have = (step.pinned or {}).get(tool) or {}
-            gone = next((field for field in fields if _blank(have.get(field))), None)
+            gone = next((field for field in fields if document.blank(have.get(field))), None)
             if tool in step.tools and gone is not None:
                 problems[f"steps.{index}.pinned"] = str(FIXED_PIN) % {
                     "app": fixed["app_name"], "field": phrasing.field_label(gone, said), "name": phrasing.action_words(tool, said)
@@ -70,10 +70,6 @@ def _taken_off(ctx: OperationContext, flow: Flow, trigger: Any, steps: list[Any]
                 break
     if problems:
         raise InvalidPayload(next(iter(problems.values())), code=RECIPE_FIXED_CODE, fields=problems)
-
-
-def _blank(value: Any) -> bool:
-    return value is None or (isinstance(value, str) and not value.strip())
 
 
 def _check(

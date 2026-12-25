@@ -450,7 +450,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:f56b1c279d01 -->
+<!-- from WORKBOOK.md sha256:6be4c6839c10 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -472,7 +472,12 @@ Steps:
      number, the cash session) is a single field with the name of its words ("Project", "Who does it",
      "Task", never "Id"): what is typed ("Marketing") counts as its name, its code or its number, and a
      piece of data inserted alone that is an id (the customer of the event, the one a step before found)
-     counts as the record by its id, without the field changing its name.
+     counts as the record by its id, without the field changing its name. A piece of data that takes several values
+     (a task's tags, the services of an appointment, the allergens of a product) is filled in one by one, each value
+     in its own box, with **Add another value** and × to take it off; if a piece of data that is already a list is
+     inserted, all its values count. What holds rows with several pieces of data inside (the lines of a quote) is not
+     typed: it is not in **Add information** and, if the action asks for it, it only takes inserted data ("Only a
+     piece of data of the automation fits here.").
    - **Look something up**: "What to look up" (a query of the active apps, chosen the same way: "Look for
      WhatsApp conversations", with "WhatsApp inbox" under it), its data and "What to keep"
      ("The first row it finds, field by field" or "Only how many there are"). If it finds nothing, the
@@ -545,7 +550,8 @@ Out: the steps, on **Save**. Each action or query that is named starts asking fo
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of
 a step that does not come before, a day or a time written another way ("15/01/2027", saved before they were chosen:
-"Enter a valid date."), an empty condition or a wait out of range, next to the step. A condition row
+"Enter a valid date."), a text where a list goes ("Add its values one by one.") or where rows go, an empty
+condition or a wait out of range, next to the step. A condition row
 without its "Data" is marked, with what was typed ("Choose the "Data" of this condition."), and a step without any
 row says "Add at least one comparison.". What is wrong with the wait shows under
 "How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. If "Which data?"
@@ -596,7 +602,7 @@ Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APP
 TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:51a3730648ea -->
+<!-- from WORKBOOK.md sha256:a4b5b9efd4b5 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -606,7 +612,8 @@ Steps:
    is only what your automation WOULD do." and with which data it tries ("With what really happened the
    last time: …") or "This has not happened in your business lately…".
 3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
-   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"; a number with decimals with
+   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"; a day or a time as its
+   language writes them; several values, one after another ("Tags: urgent, fiscal"); a number with decimals with
    the mark of the language, except in what goes to another system; the reference of a record, which is only its
    identifier, is not shown), and points out: if
    it would not even start because of its "Only when…", what would come out empty, what the action would

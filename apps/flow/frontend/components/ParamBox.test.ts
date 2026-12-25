@@ -54,3 +54,59 @@ describe('ParamBox: a day, a time or both (hub#4445)', () => {
     expect((s.find('pb-text-0').element as HTMLTextAreaElement).value).toBe('15/01/2027');
   });
 });
+
+describe('ParamBox: a list (hub#4475)', () => {
+  const TAGS = { name: 'tags', type: 'array', item: { type: 'string', choices: [] } } as const;
+  const SERVICES = { name: 'services', type: 'array', required: true, item: { type: 'object', choices: [], words: 'service', by_id: 'service_id' } } as const;
+  const list = (given: object, value: unknown) => setup(given as Partial<FieldOut>, value);
+  async function type(s: Awaited<ReturnType<typeof setup>>, id: string, text: string) {
+    (s.find(id).element as HTMLTextAreaElement).value = text;
+    await s.find(id).trigger('input');
+    const value = s.emitted().at(-1);
+    await s.wrapper.setProps({ modelValue: value as never });
+    return value;
+  }
+
+  it('is filled with its values one by one, and goes as a list', async () => {
+    const s = await list(TAGS, []);
+    expect(await type(s, 'pb-0-text-0', 'urgente')).toEqual(['urgente']);
+    await click(s.find('pb-add').element);
+    expect(await type(s, 'pb-1-text-0', 'fiscal')).toEqual(['urgente', 'fiscal']);
+    await click(s.find('pb-remove-0').element);
+    expect(s.emitted().at(-1)).toEqual(['fiscal']);
+  });
+
+  it('a record goes in the datum that takes it by its name, or by its id when a datum that is one is inserted', async () => {
+    const s = await list(SERVICES, []);
+    expect(await type(s, 'pb-0-text-0', 'Corte')).toEqual([{ service: 'Corte' }]);
+    expect((s.find('pb-0-text-0').element as HTMLTextAreaElement).value).toBe('Corte');
+    const byId = await list(SERVICES, []);
+    await byId.wrapper.setProps({ pick: async () => 'input.service_id' });
+    await click(byId.find('pb-0-insert').element);
+    expect(byId.emitted()).toEqual([[{ service_id: 'input.service_id' }]]);
+  });
+
+  it('one of a closed list is chosen by its words', async () => {
+    const s = await list({ name: 'allergens', type: 'array', item: { type: 'choice', choices: ['egg', 'fish'] } }, ['egg']);
+    expect(s.find('pb-0-choice').element).toMatchObject({ value: 'egg' });
+  });
+
+  it('a text written before it was a list shows as its first value', async () => {
+    const s = await list(TAGS, 'fiscal');
+    expect((s.find('pb-0-text-0').element as HTMLTextAreaElement).value).toBe('fiscal');
+  });
+
+  it('what takes rows of data is never typed: only a datum of the automation goes there', async () => {
+    const lines = { name: 'lines', type: 'array', required: true, item: { type: 'object', choices: [] } };
+    const s = await list(lines, '');
+    expect(s.find('pb-text-0').exists()).toBe(false);
+    expect(s.wrapper.text()).toContain('Aquí solo cabe un dato de la automatización');
+    await click(s.find('pb-insert').element);
+    expect(s.emitted()).toEqual(['steps.s1.number']);
+    const filled = await list(lines, [{ description: 'Corte' }]);
+    expect(filled.wrapper.text()).toContain('Ya relleno');
+    expect(filled.wrapper.text()).not.toContain('{');
+    const typed = await list(lines, 'Corte 20');
+    expect((typed.find('pb-text-0').element as HTMLTextAreaElement).value).toBe('Corte 20');
+  });
+});

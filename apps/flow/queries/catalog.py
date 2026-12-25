@@ -221,9 +221,28 @@ def by_id(name: str, props: dict, optional: set[str]) -> str | None:
     return next((other for other in named if other in optional and other != name), None)
 
 
+def _list_item(prop: dict, defs: dict) -> dict | None:
+    """What each value of the list ``prop`` is: its type and its closed list and, for a record said by its words or by
+    its id (``{service | service_id}``), the datum of each; ``None`` when it is no list."""
+    for branch in prop.get("anyOf", []):
+        if branch.get("type") != "null":
+            return _list_item(branch, defs)
+    prop = _resolve_ref(prop, defs)
+    if prop.get("type") != "array":
+        return None
+    item = prop.get("items", {})
+    kind, choices = _field_type(item, defs)
+    record = _resolve_ref(item, defs)
+    props = record.get("properties", {})
+    optional = set(props) - set(record.get("required", []))
+    said = {name: other for name in props if len(props) == 2 and (other := by_id(name, props, optional))}
+    words, its_id = next(iter(said.items()), (None, None))
+    return {"type": kind, "choices": choices, "words": words, "by_id": its_id}
+
+
 def action_fields(op: Operation) -> list[dict]:
-    """What an operation asks for: one field each, with its type, whether it is required, its words and, for a record
-    it also takes by its id, the datum that does (``by_id``)."""
+    """What an operation asks for: one field each, with its type, whether it is required, its words, for a record
+    it also takes by its id, the datum that does (``by_id``) and, for a list, what each value is (``item``)."""
     schema = input_schema(op)
     defs = schema.get("$defs", {})
     props = schema.get("properties", {})
@@ -241,6 +260,7 @@ def action_fields(op: Operation) -> list[dict]:
                 or prop.get("description", ""),
                 "choices": choices,
                 "by_id": by_id(name, props, optional),
+                "item": _list_item(prop, defs) if kind == "array" else None,
             }
         )
     return fields

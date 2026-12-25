@@ -42,6 +42,10 @@ const props = defineProps<{
   figure?: boolean;
   /** What it takes is a day, a time or both. */
   moment?: Moment;
+  /** What it takes are rows of data: only a datum of the automation is inserted, nothing is typed. */
+  onlyData?: boolean;
+  /** Its label is painted by what holds it, and here only names it. */
+  bare?: boolean;
 }>();
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
@@ -75,6 +79,11 @@ function setMoment(value: string | null): void {
 
 /** Chosen in a field that paints its own label and its error. */
 const ownField = computed(() => searching.value || picked.value !== undefined);
+
+/** Rows of data that came with the automation: said, never written out. */
+const filled = computed(() => !!props.onlyData && typeof props.modelValue === 'object' && props.modelValue !== null);
+/** Whether there is nothing to type in: rows of data, unless a text was written before they were told apart. */
+const untyped = computed(() => !!props.onlyData && (filled.value || valueToParts(props.modelValue).every((part) => part.kind === 'field')));
 
 /** The figure being typed and the value it was sent as: while the box holds it, it shows what is typed. */
 const typed = ref<{ text: string; value: unknown } | null>(null);
@@ -130,7 +139,7 @@ function unpill(index: number): void {
 
 async function insert(): Promise<void> {
   const path = await props.pick();
-  if (path) send(choosing.value || picked.value !== undefined ? [{ kind: 'field', path }] : withRow(segments.value, { kind: 'field', path }));
+  if (path) send(choosing.value || picked.value !== undefined || filled.value ? [{ kind: 'field', path }] : withRow(segments.value, { kind: 'field', path }));
 }
 </script>
 
@@ -140,7 +149,7 @@ async function insert(): Promise<void> {
     :data-testid="testid"
   >
     <span
-      v-if="!ownField"
+      v-if="!ownField && !bare"
       class="flow-value__label"
       :data-testid="`${testid}-label`"
     >{{ label }}<span
@@ -190,12 +199,16 @@ async function insert(): Promise<void> {
           {{ option.label }}
         </IonSelectOption>
       </IonSelect>
+      <span
+        v-if="untyped && segments.length === 1"
+        class="flow-value__helper"
+      >{{ $t(filled ? 'flow.steps.filledIn' : 'flow.steps.onlyData') }}</span>
       <template
         v-for="(part, index) in choosing ? [] : segments"
         :key="index"
       >
         <textarea
-          v-if="part.kind === 'text'"
+          v-if="part.kind === 'text' && !untyped"
           class="flow-value__text"
           rows="1"
           :aria-label="label"
@@ -205,7 +218,7 @@ async function insert(): Promise<void> {
           @keydown.enter.prevent
         />
         <span
-          v-else
+          v-else-if="part.kind === 'field'"
           class="flow-value__pill"
         >
           <span :data-testid="`${testid}-pill-${index}`">{{ pathLabel(part.path, { steps, catalog, p: phrasing }) }}</span>

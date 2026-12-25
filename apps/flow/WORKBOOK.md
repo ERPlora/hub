@@ -464,7 +464,12 @@ Pasos:
      factura por su número, la sesión de caja) es un solo campo con el nombre de sus palabras («Proyecto»,
      «Quién la hace», «Tarea», nunca «Id»): lo que se escribe («Marketing») vale como su nombre, su código o
      su número, y un dato insertado solo que es un id (el cliente del aviso, el que encontró un paso anterior)
-     vale como el registro por su id, sin que el campo cambie de nombre.
+     vale como el registro por su id, sin que el campo cambie de nombre. Un dato que admite varios valores (las
+     etiquetas de una tarea, los servicios de una cita, los alérgenos de un producto) se rellena uno a uno, cada
+     valor en su caja, con **Añadir otro valor** y × para quitarlo; si se inserta un dato que ya es una lista, cuentan
+     todos sus valores. Lo que lleva filas con varios datos dentro (las líneas de un presupuesto) no se escribe: no
+     sale en **Añadir información** y, si la acción lo pide, solo admite un dato insertado («Aquí solo cabe un dato
+     de la automatización.»).
    - **Consultar algo**: «Qué consultar» (una consulta de las apps activas, elegida igual: «Buscar
      conversaciones de WhatsApp», con «Bandeja de WhatsApp» debajo), sus datos y «Qué guardar»
      («La primera fila que encuentre, campo a campo» o «Solo cuántas hay»). Si no encuentra nada, la
@@ -537,7 +542,8 @@ también lo que deja un paso: a quién se envió un correo es «Para», como en 
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
 de un paso que no va antes, un día o una hora escritos de otra forma («15/01/2027», guardado antes de que se
-eligieran: «Introduce una fecha válida.»), una condición vacía o una espera fuera de rango, junto al paso. Una fila de
+eligieran: «Introduce una fecha válida.»), un texto donde va una lista («Añade sus valores uno a uno.») o donde van filas,
+una condición vacía o una espera fuera de rango, junto al paso. Una fila de
 condición sin su «Dato» queda marcada, con lo escrito («Elige el «Dato» de esta condición.»), y un paso sin ninguna
 fila dice «Añade al menos una condición.». Lo de la espera sale debajo de
 «Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. Si «¿Qué dato?» se
@@ -595,7 +601,8 @@ Pasos:
    lo que HARÍA tu automatización.» y con qué datos prueba («Con lo que pasó de verdad la última vez
    que …») o «Esto no ha pasado en tu negocio últimamente…».
 3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»; un sí
-   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»; un número con decimales, con la
+   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»; un día o una hora, como
+   los escribe su idioma; varios valores, uno tras otro («Etiquetas: urgente, fiscal»); un número con decimales, con la
    marca del idioma, salvo en lo que va a otro sistema; la referencia de un registro, que solo es su
    identificador, no se enseña), y señala: si ni siquiera
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:

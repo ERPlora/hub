@@ -1,13 +1,15 @@
 <script setup lang="ts">
 // A datum an action or a read asks for (WORKBOOK FLOW-F11, FLOW-F37), in the box of what it takes: one of a closed list
-// by its words, Yes or No, a number, a day or a time; anything else, text with data inserted.
+// by its words, Yes or No, a number, a day or a time; a list, its values one by one; anything else, text with data inserted.
 import { computed } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { fieldOptions } from '../lib/choices';
+import { isList, onlyData } from '../lib/lists';
 import { momentOf } from '../lib/moments';
-import type { CatalogOut, FieldOut } from '../operations/catalog';
+import type { CatalogOut, FieldOut, ItemOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
+import ListBox from './ListBox.vue';
 import ValueBox from './ValueBox.vue';
 
 const props = defineProps<{
@@ -26,6 +28,8 @@ const props = defineProps<{
   required?: boolean;
   helper?: string;
   errorText?: string;
+  /** One of the values of a list, whose label is painted once above them. */
+  bare?: boolean;
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
 const phrasing = usePhrasing();
@@ -33,13 +37,32 @@ const phrasing = usePhrasing();
 const takes = computed(() => {
   const field = props.field;
   if (!field) return {};
-  return { options: fieldOptions(props.operation, field, phrasing.value), figure: field.type === 'number', moment: momentOf(field.type) };
+  return { options: fieldOptions(props.operation, field, phrasing.value), figure: field.type === 'number', moment: momentOf(field.type), onlyData: onlyData(field) };
 });
+/** The datum when it is filled in with several values. */
+const list = computed(() => (props.field && isList(props.field) ? (props.field as FieldOut & { item: ItemOut }) : undefined));
 </script>
 
 <template>
+  <ListBox
+    v-if="list"
+    :testid="testid"
+    :model-value="modelValue"
+    :field="list"
+    :operation="operation"
+    :label="label"
+    :required="required"
+    :helper="helper"
+    :error-text="errorText"
+    :steps="steps"
+    :catalog="catalog"
+    :pick="pick"
+    @update:model-value="emit('update:modelValue', $event)"
+  />
   <ValueBox
+    v-else
     v-bind="takes"
+    :bare="bare"
     :testid="testid"
     :model-value="modelValue"
     :label="label"

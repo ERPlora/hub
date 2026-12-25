@@ -14,30 +14,45 @@ from base.validation_messages import refused_fields
 
 from .catalog import action_fields, grantable_operations
 
+NOT_A_LIST = _("Add its values one by one.")
+ONLY_DATA = _("Only a piece of data of the automation fits here.")
 PINNED_REFUSED = _("“%(field)s” of “%(name)s”: %(reason)s")
 
 #: What a datum of each type has to be to be taken, whatever else its action asks of it.
 SHAPES = {
     kind: pydantic.create_model(f"{shape.__name__}Datum", value=(shape, ...))
-    for kind, shape in (("date", dt.date), ("time", dt.time), ("date-time", dt.datetime))
+    for kind, shape in (("date", dt.date), ("time", dt.time), ("date-time", dt.datetime), ("array", list), ("object", dict))
 }
 
 
-def _blank(value: Any) -> bool:
-    return value is None or (isinstance(value, str) and not value.strip())
+def _only_data(field: dict) -> bool:
+    """Whether ``field`` takes rows, or several data together, which nobody can type."""
+    item = field["item"]
+    return field["type"] == "object" or bool(item and item["type"] == "object" and not item["words"])
 
 
-def literal_problem(field: dict, value: Any) -> str | None:
-    """Why the datum ``field`` of an action (``action_fields``) can never take ``value``, or ``None``: nothing is said of
-    one still empty nor of what is only known when it runs."""
-    shape = SHAPES.get(field["type"])
-    if shape is None or _blank(value) or document.references(value):
+def _shape_problem(kind: str, value: Any) -> str | None:
+    """Why ``value`` is no datum of type ``kind``; ``None`` for one still empty or only known when it runs."""
+    shape = SHAPES.get(kind)
+    if shape is None or document.blank(value) or (isinstance(value, str) and document.references(value)):
         return None
     try:
         shape.model_validate({"value": value})
     except pydantic.ValidationError as invalid:
         return next(iter(refused_fields(invalid).values()))
     return None
+
+
+def literal_problem(field: dict, value: Any) -> str | None:
+    """Why the datum ``field`` of an action (``action_fields``) can never take ``value``, or ``None``: nothing is said of
+    one still empty nor of what is only known when it runs."""
+    if document.blank(value) or document.is_path(value):
+        return None
+    if isinstance(value, str) and field["type"] in ("array", "object"):
+        return str(ONLY_DATA if _only_data(field) else NOT_A_LIST)
+    if isinstance(value, list) and field["item"]:
+        return next((problem for one in value if (problem := _shape_problem(field["item"]["type"], one))), None)
+    return _shape_problem(field["type"], value)
 
 
 def _refused(scope: Scope, name: str, values: dict[str, Any]) -> Iterator[tuple[str, str]]:

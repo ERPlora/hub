@@ -13,6 +13,7 @@ import { computed, nextTick, ref } from 'vue';
 import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
 import { asCallText } from '../lib/document';
+import { blankOf } from '../lib/lists';
 import { actionLabel, fieldLabel, quoted } from '../lib/phrasing';
 import { entryName, paramsWith, unsetFields } from '../lib/twins';
 import type { CatalogOut } from '../operations/catalog';
@@ -140,7 +141,7 @@ async function addPin(option: ComboOption | null): Promise<void> {
   chosenPin.value = option;
   if (option) {
     const [tool = '', field = ''] = String(option.id).split('|');
-    setPin(tool, field, '');
+    setPin(tool, field, blankOf(fieldsOf(tool).find((candidate) => candidate.name === field)));
   }
   await nextTick();
   chosenPin.value = null;

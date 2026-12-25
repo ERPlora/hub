@@ -639,6 +639,12 @@ msgstr "«%(name)s» tiene datos fijos, pero el asistente no puede usarla: añá
 msgid "“%(field)s” is no datum of “%(name)s”."
 msgstr "«%(field)s» no es un dato de «%(name)s»."
 
+msgid "Add its values one by one."
+msgstr "Añade sus valores uno a uno."
+
+msgid "Only a piece of data of the automation fits here."
+msgstr "Aquí solo cabe un dato de la automatización."
+
 msgid "“%(field)s” of “%(name)s”: %(reason)s"
 msgstr "«%(field)s» de «%(name)s»: %(reason)s"
 

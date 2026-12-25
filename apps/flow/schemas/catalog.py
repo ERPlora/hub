@@ -51,6 +51,13 @@ class CatalogEventOut(Schema):
     )
 
 
+class ItemOut(Schema):
+    type: str
+    choices: list[str]
+    words: str | None = Field(None, description="Each value is a record: the datum that says it in words (`service`).")
+    by_id: str | None = Field(None, description="Of that record, the datum that takes it by its id (`service_id`).")
+
+
 class FieldOut(Schema):
     name: str
     type: str
@@ -61,6 +68,10 @@ class FieldOut(Schema):
         None,
         description="The datum that takes by its id the record this one says in words: the action takes it either way, "
         "never both (`assigned_to_id` for `assignee`, `id` for `task`).",
+    )
+    item: ItemOut | None = Field(
+        None,
+        description="Of an `array`, what each of its values is: it always takes a list, also for one value.",
     )
 
 
