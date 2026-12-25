@@ -403,7 +403,8 @@ Pasos:
 5. Si después su cuenta se pasa a otra mesa (TABLE-F15), se junta con otra (TABLE-F16) o se vuelve a
    sentar (TABLE-F24), también después de dividirla (TABLE-F17), la comanda en marcha dice el título nuevo
    de la cuenta («Mesa 9») en la pantalla, en «Comandas» y para el asistente («marca urgente lo de la mesa
-   9»), sin recargar. Una comanda Servida o Cancelada se queda con el título que tenía.
+   9»), sin recargar. Si se le quita la mesa (TABLE-F13), la comanda en marcha deja de decirla: sin otro
+   título, dice su tipo («En sala»). Una comanda Servida o Cancelada se queda con el título que tenía.
 Entra: de Ventas, las líneas enviadas de la cuenta (su ronda, su hora de envío, su producto, su
 cantidad, su nota, sus suplementos, su categoría y, si es un menú, sus platos), el título de su cuenta y,
 cuando el envío lo hace Cocina, la prioridad, el canal y quién envía.
@@ -411,12 +412,12 @@ Sale: la comanda «Por preparar» con sus platos y «Recibida» en el Historial,
 (avisa: comanda recibida).
 Si falla: una ronda de solo servicios no abre comanda. Lo que se envió antes de que existiera Cocina en
 el negocio no aparece. Una misma ronda nunca abre dos comandas, aunque llegue dos veces. Ningún fallo de
-aquí bloquea al camarero. Si la cuenta no tiene título, la comanda se queda con lo que dijo el envío
-(«Recoge Ana»). Si sus platos acabaron en dos cuentas (una cuenta dividida), la comanda sigue a la cuenta
+aquí bloquea al camarero. Si la cuenta no tiene título, la comanda dice el nombre que se dio al enviarla
+(«Recoge Ana»), si se dio uno. Si sus platos acabaron en dos cuentas (una cuenta dividida), la comanda sigue a la cuenta
 que la envió (o a la que quedó, si se juntó con otra) mientras tenga alguno de sus platos; si todos pasaron
 a otra cuenta, sigue a esa, y si pasaron a dos cuentas nuevas de títulos distintos, se queda con el suyo.
 Implicados: SALE-F20, KITCHEN-F04, KITCHEN-F06, KITCHEN-F07, KITCHEN-F08, KITCHEN-F16, KITCHEN-F18, BASE-F119,
-TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F24
+TABLE-F13, TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F24
 
 ### KITCHEN-F06 Un menú del día en la comanda
 Estado: hecho
@@ -1104,7 +1105,7 @@ que no tiene ningún papel: solo el sistema (`*`).
   `inventory.Category` con clave ajena. Las cuentas y las líneas de Ventas, por UUID opaco
   (`Ticket.order_id`, `TicketItem.sale_line_id`): sin clave ajena, como Mesas.
 - **Modelos**: `Station`, `ProductRoute`, `CategoryRoute`, `KitchenSettings` (una fila), `DayCounter`
-  (uno por día del negocio), `Ticket` (la comanda: número, día, cuenta y ronda, etiqueta, tipo,
+  (uno por día del negocio), `Ticket` (la comanda: número, día, cuenta y ronda, etiqueta, nombre dicho al enviarla, tipo,
   prioridad, estado, camarero, horas de recibida, empezada, lista, servida y cancelada, urgencias,
   total informativo, borrado lógico), `TicketItem` (el plato: línea de Ventas, nombre, cantidad, nota,
   estación, destino, función e impresora congelados, estado, motivo de anulación) y `LogEntry`.

@@ -36,6 +36,7 @@ from apps.table.services.writes import (
     _reseat,
     _settled,
     _stamp,
+    untitle,
 )
 
 SESSION_NOT_PARKED = _(
@@ -110,6 +111,7 @@ def set_guests(ctx: OperationContext, data: SessionGuestsIn) -> dict:
 def park_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     session = _open_session(data)
     table_id = session.table_id
+    untitle(ctx, session)
     now = timezone.now()
     _release(session, SessionMove.Release.PARKED, now)
     session.status, session.table = S.PARKED, None

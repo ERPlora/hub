@@ -94,6 +94,8 @@ def fire(ctx: OperationContext, data: OrderFireIn) -> dict:
         {
             "order_id": str(order.id),
             "label": data.label or order.label,
+            # The name said for this round, apart from the check's title.
+            "said_label": data.label,
             "channel": data.channel,
             "priority": data.priority,
             "round_no": round_no,

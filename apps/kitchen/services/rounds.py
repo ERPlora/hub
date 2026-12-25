@@ -37,15 +37,16 @@ def _enrich(  # noqa: PLR0913
     ctx: OperationContext,
     ticket: Ticket,
     *,
-    label: str,
+    said: str,
     channel: str,
     priority: str,
     waiter: str,
 ) -> Ticket:
-    """What only the send knows (its label, channel, priority and who sent it), on the round's ticket (locked
-    by ``_round_ticket``)."""
-    before = (ticket.label, ticket.order_type, ticket.priority, ticket.waiter)
-    ticket.label = (label or ticket.label)[:120]
+    """What only the send knows (the name ``said`` for the round, channel, priority and who sent it), on the round's
+    ticket (locked by ``_round_ticket``). Its check's title is already on it, as it is now (``begin``)."""
+    before = (ticket.label, ticket.said_label, ticket.order_type, ticket.priority, ticket.waiter)
+    ticket.label = (said or ticket.label)[:120]
+    ticket.said_label = (said or ticket.said_label)[:120]
     ticket.order_type = channel
     ticket.waiter = (waiter or ticket.waiter)[:ACTOR_MAX_LENGTH]
     if (
@@ -54,9 +55,9 @@ def _enrich(  # noqa: PLR0913
         and ticket.priority == "normal"
     ):
         ticket.priority = priority
-    if (ticket.label, ticket.order_type, ticket.priority, ticket.waiter) != before:
+    if (ticket.label, ticket.said_label, ticket.order_type, ticket.priority, ticket.waiter) != before:
         ticket.save(
-            update_fields=["label", "order_type", "priority", "waiter", "updated_at"]
+            update_fields=["label", "said_label", "order_type", "priority", "waiter", "updated_at"]
         )
         _ticket_event(ctx, events.TICKET_UPDATED, ticket, priority=ticket.priority)
     return ticket
@@ -112,7 +113,7 @@ def send(ctx: OperationContext, data: TicketSendIn) -> dict:
     ticket = _enrich(
         ctx,
         ticket,
-        label=data.label or fired.order.label,
+        said=data.label,
         channel=data.channel,
         priority=data.priority,
         # Whoever the till names, else who serves the check (kept on it), else who sends it.
@@ -157,7 +158,7 @@ def receive(ctx: OperationContext, data: TicketReceiveIn) -> dict:
     ticket = _enrich(
         ctx,
         ticket,
-        label=data.label,
+        said=data.said_label,
         channel=data.channel,
         priority=data.priority,
         waiter=data.waiter,

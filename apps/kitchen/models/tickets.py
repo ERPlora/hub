@@ -56,6 +56,8 @@ class Ticket(Audited):
     order_id = models.UUIDField(_("check"), null=True, blank=True)
     round_no = models.PositiveIntegerField(_("round"), default=1)
     label = models.CharField(_("label"), max_length=120, blank=True)
+    #: The name said when sending its round («Pickup Ana»): what it goes by while its check has no title.
+    said_label = models.CharField(_("name said when sending"), max_length=120, blank=True, default="", db_default="")
     order_type = models.CharField(
         _("type"), max_length=10, choices=OrderType.choices, default=OrderType.DINE_IN
     )

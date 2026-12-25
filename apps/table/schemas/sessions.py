@@ -12,6 +12,7 @@ from ninja import Field, Schema
 from pydantic import model_validator
 
 from apps.table.schemas.fields import (
+    A_BROUGHT_CHECK,
     A_CHECK,
     A_CHECK_SAID,
     A_CHECK_ZONE_SAID,
@@ -195,7 +196,7 @@ class SessionOpenIn(In):
     order_id: UUID | None = Field(
         None,
         description="An open check of Sales to bring to the table (e.g. a bar check); empty = a new one.",
-        json_schema_extra=A_SALES_CHECK,
+        json_schema_extra=A_BROUGHT_CHECK,
     )
     customer_id: UUID | None = Field(None, description="The customer of the check.", json_schema_extra=A_CUSTOMER)
     customer: Said | None = Field(
@@ -325,7 +326,7 @@ class SessionRestoreIn(In):
 
 class SessionLinkOrderIn(SessionRefIn):
     order_id: UUID = Field(
-        description="The open check of Sales that becomes the table's.", json_schema_extra=A_SALES_CHECK
+        description="The open check of Sales that becomes the table's.", json_schema_extra=A_BROUGHT_CHECK
     )
 
 

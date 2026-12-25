@@ -88,6 +88,13 @@ def retitle(ctx: OperationContext, order_id: UUID | None, table: Table) -> None:
         )
 
 
+def untitle(ctx: OperationContext, session: TableSession) -> None:
+    """Takes from the check of Sales the title its table gave it, before it leaves the table; one a person wrote stays."""
+    order = Order.objects.select_for_update().filter(pk=session.order_id, status=Order.Status.OPEN).first()
+    if order is not None and order.label == title(ctx, session.table):
+        call_app(ctx, "sale.order.set_label", {"order_id": str(order.pk), "label": ""})
+
+
 def settle(sessions) -> None:
     """Closes the open and parked checks of ``sessions`` whose check of Sales already ended (charged in
     full or voided), at the hour Sales closed it: what the reads already show. A parked one has no

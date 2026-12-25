@@ -616,14 +616,16 @@ Pantalla: Plano de sala (Servicio); también en Ventas → Vender, «Elegir mesa
 Pasos:
 1. En el plano, mantén pulsada la mesa ocupada y, en su ventana, pulsa «Quitar mesa».
 2. La mesa queda Disponible para otros; la cuenta de mesa pasa a «Aparcada», sin mesa, conservando
-   comensales, camarero y hora; la cuenta sigue abierta en Ventas (**Cuentas abiertas**).
+   comensales, camarero y hora; la cuenta sigue abierta en Ventas (**Cuentas abiertas**) y pierde el
+   título que le puso la mesa («Mesa 5»), y con él sus comandas en marcha (KITCHEN-F05). Un título escrito
+   por una persona («Ana — terraza») se conserva.
 3. Para seguir con ella en una mesa, **Sesiones → Volver a sentar**.
 Entra: la cuenta de mesa.
 Sale: la cuenta aparcada (avisa: `table.session.parked`) y la mesa libre si no le queda otra cuenta. Si
 luego Ventas la cobra entera o la anula, la cuenta de mesa queda «Cerrada» (sin mesa).
 Si falla: «Esa cuenta no está abierta: no existe en este negocio, o ya se ha cerrado, trasladado,
 fusionado o aparcado.».
-Implicados: TABLE-F24, SALE-F19
+Implicados: TABLE-F24, SALE-F19, KITCHEN-F05
 
 ### TABLE-F14 Corregir los comensales de una mesa ocupada
 Estado: hecho
