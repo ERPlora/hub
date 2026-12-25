@@ -276,7 +276,8 @@ Pasos:
 2. El informe queda en **Informes**. Guardar otra vez un informe abierto cambia su nombre si se cambió y dice quién lo
    guardó por última vez.
 Entra: el nombre y el cuaderno con sus bloques.
-Sale: el informe en **Informes**, con quién lo guardó y cuándo (`reports.report.updated`); lo ven todas las personas que
+Sale: el informe en **Informes**, con quién lo guardó (por su nombre de Mi perfil, si no el de su ficha de Personal, si
+no el de su cuenta) y cuándo (`reports.report.updated`); lo ven todas las personas que
 pueden ver Informes. Un cuaderno sin guardar es solo de quien lo abrió y se descarta cuando esa persona empieza otro.
 Si falla: sin nombre, o con más de 120 caracteres, no se guarda y el campo lo dice; si el cuaderno ya no existe, «Este
 informe ya no existe.».

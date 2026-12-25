@@ -371,7 +371,7 @@ if erplora.com no longer keeps it, the tab says so.
 Involved: erplora.com (keeps the attachments)
 
 ### WHATSAPP_INBOX-F07 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:7bcc5a510b14 -->
+<!-- from WORKBOOK.md sha256:52f23df4d586 -->
 Status: done
 Actor: employee (to themselves), manager, administrator, owner
 Screen: Inbox
@@ -387,8 +387,8 @@ Steps:
    when the conversation is answered, left pending, closed or passed to someone else. In the installed app comes the
    system notification "WhatsApp conversation assigned to you", with the contact and the last thing the customer
    wrote; tapping it opens the conversation. **Assign to me** tells nobody.
-In: to whom: to me, to a person on the team or to nobody. Each person shows by their name in My profile or, without
-it, their account's, or, if they have none, by what goes before the @ of their e-mail, never the whole e-mail; they
+In: to whom: to me, to a person on the team or to nobody. Each person shows by their name in My profile, else their
+Staff record's, else their account's, or, if they have none, by what goes before the @ of their e-mail, never the whole e-mail; they
 are sorted, searched and assigned by that name, also from the assistant.
 Out: the conversation is assigned, with who assigned it and when; notice `whatsapp_inbox.conversation.assigned`; the
 bell's count (`whatsapp_inbox.conversation.count_assigned`) and the device's notices

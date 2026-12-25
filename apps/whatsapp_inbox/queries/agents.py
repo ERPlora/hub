@@ -5,7 +5,7 @@ from live.operations import operation
 
 from apps.whatsapp_inbox.queries.reads import page
 from apps.whatsapp_inbox.schemas.agents import AgentListIn, AgentPage
-from base.queries.people import by_shown_name, team, team_name, team_roles
+from base.queries.people import SHOWN_NAMES, by_shown_name, team, team_name, team_roles
 from base.text_search import contains_text
 
 
@@ -36,9 +36,9 @@ def list_agents(ctx: OperationContext, params: AgentListIn) -> dict:
     rows = by_shown_name(team(ctx, roles))
     if params.search:
         text = params.search.strip()
-        rows = rows.filter(contains_text(text, "own_name", "name", "username", "email"))
+        rows = rows.filter(contains_text(text, *SHOWN_NAMES, "name", "username", "email"))
     return page(
         rows,
         params,
-        lambda person: {"id": person.pk, "name": team_name(person, person.own_name), "role": roles[person.username]},
+        lambda person: {"id": person.pk, "name": team_name(person), "role": roles[person.username]},
     )

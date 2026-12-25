@@ -713,7 +713,7 @@ has it.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F15 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:808cd3ca5ba1 -->
+<!-- from WORKBOOK.md sha256:bed0770d2a2d -->
 Status: done
 Vertical: common
 Actor: employee (to themselves), manager, administrator, owner
@@ -729,8 +729,8 @@ Steps:
    for a reply**; it is not dismissed: it goes away on its own when the conversation is answered, left pending, closed or passed to someone
    else. In the installed app comes the system notification "Conversation assigned to you", with the contact and the
    subject; tapping it opens the conversation. **Assign to me** tells nobody.
-In: to whom: to me, to a person with access to the account or to nobody. Each person shows by their name in My profile
-or, without it, their account's, or what goes before the @ of their email, never the whole email.
+In: to whom: to me, to a person with access to the account or to nobody. Each person shows by their name in My profile,
+else their Staff record's, else their account's, or, if they have none, by what goes before the @ of their email, never the whole email.
 Out: the conversation is assigned, with who assigned it and when; notice `email_inbox.conversation.assigned`; the
 bell's count (`email_inbox.conversation.count_assigned`) and the device's notices
 (`email_inbox.conversation.assigned_notices`).

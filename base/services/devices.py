@@ -162,7 +162,7 @@ def badge_owner(slug: str, raw: str):
 
 
 def _actor_label(ctx: OperationContext) -> str:
-    return queries.people.person_label(ctx.actor)[:150] if hasattr(ctx.actor, "get_username") else str(ctx.actor)[:150]
+    return queries.people.acting_name(ctx)[:150]
 
 
 @operation(

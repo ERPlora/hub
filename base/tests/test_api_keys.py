@@ -30,6 +30,7 @@ from base.models.api_keys import ApiKey
 from base.models import Membership
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
+from base.tests.staff_named import named_only_in_staff
 from base.tests.routes import bound_routes, spa_routes
 
 HUB_DB = pytest.mark.django_db(databases=hubs.HUB_DATABASES)
@@ -147,6 +148,14 @@ class TestCreate:
         made = create(client, hub_a)["key"]
         listed = get(client, host(hub_a), "/keys").json()["keys"]
         assert [made["created_by"], *(key["created_by"] for key in listed)] == ["marta", "marta"]
+
+    def test_whoever_made_it_is_named_by_their_staff_record_when_nothing_else_does(self, client, hub_a):
+        user = member(hub_a.slug, username="saas:9")
+        with use_hub(hub_a):
+            named_only_in_staff(user)
+        client.force_login(user)
+
+        assert create(client, hub_a)["key"]["created_by"] == "Irene Propietaria"
 
     def test_its_event_carries_no_token(self, admin_on_a, hub_a):
         token = create(admin_on_a, hub_a)["token"]

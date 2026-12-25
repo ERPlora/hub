@@ -358,7 +358,7 @@ Pantalla: Registros
 Pasos:
 1. En «Registros», en una jornada, pulsa «Historial».
 2. En «Historial de correcciones» ve cada cambio, del más reciente al más antiguo: quién (por su nombre de Mi
-   perfil o, sin él, el de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo; o
+   perfil, si no el de su ficha de Personal, si no el de su cuenta o, sin ninguno, por lo que va antes de la @ de su correo; o
    «Sistema»), cuándo, lo de «Antes», lo de «Después» y el «Motivo».
 3. Si nadie la ha corregido, ve «Esta jornada no se ha corregido nunca.».
 Entra: las correcciones de ATTENDANCE-F08 y ATTENDANCE-F13.
