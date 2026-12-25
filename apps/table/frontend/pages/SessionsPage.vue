@@ -340,7 +340,7 @@ async function confirmDelete(): Promise<void> {
   min-height: 44px;
 }
 .table-sessions__time--warning {
-  color: var(--ion-color-warning-shade, #b06c00);
+  color: var(--ep-warning-text);
   font-weight: 600;
 }
 .table-sessions__time--critical {

@@ -131,7 +131,7 @@ const why = computed(() => t(`sale.refund.reasons.${REASONS.has(props.tender.rea
 }
 .sale-refund-tender__reason {
   margin: 0;
-  color: var(--ion-color-warning-shade, #b07a00);
+  color: var(--ep-warning-text);
   font-size: 0.85rem;
 }
 </style>

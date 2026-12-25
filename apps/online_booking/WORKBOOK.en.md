@@ -178,7 +178,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:e3ae5493078b -->
+<!-- from WORKBOOK.md sha256:1d3dd4b9f6f7 -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
@@ -223,7 +223,9 @@ has upcoming bookings…", without saying how many); the form's hidden field fil
 ("We could not take this booking. Try again, or call the business.", without saying why); the invisible reCAPTCHA
 check, which does not see a person ("We could not check that you are a person. Try again."; if Google does not answer,
 the booking goes in anyway). Two customers who book the same time of the same
-professional at once: one gets in and the other gets "That time is no longer free".
+professional at once: one gets in and the other gets "That time is no longer free. Pick another one.". With that
+notice in sight, the page reads the day's free times again: the taken one goes and what she had already written stays
+(name, mobile, email and note). Tapping the same day again in the calendar reads them again too.
 Involved: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13,
 WEBSITE-F10
 
@@ -375,7 +377,7 @@ name, or at another business's address, opens no page.
 Involved: APPOINTMENT-F06
 
 ### ONLINE_BOOKING-F11 The customer cancels her booking with her link
-<!-- from WORKBOOK.md sha256:023038c3814c -->
+<!-- from WORKBOOK.md sha256:ee49de8fea09 -->
 Status: done
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
@@ -384,7 +386,8 @@ Steps:
 1. From her link she presses **Cancel the booking**, confirms the booking's number and time, and may write a reason.
 2. She presses **Cancel the booking** again in the confirmation. The policy of Appointments applies: "Let the customer
    cancel her booking" and "Minimum notice to cancel". The appointment becomes **Cancelled**, the page says "This
-   booking is cancelled." and does not offer the action again; its history records "requested by the customer".
+   booking is cancelled.", no longer says it is confirmed or received, and does not offer the action again; its history
+   records "requested by the customer".
 In: the link of a pending or confirmed booking, not charged.
 Out: `appointment.appointment.cancelled`.
 If it fails: "Online cancellation is not available. Please contact the business."; "This appointment can only
