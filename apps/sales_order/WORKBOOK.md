@@ -518,7 +518,8 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
   manda la que leyó (`order_version`) y, si ya hay otra, `sales_order.order_changed` y nada se factura, como el cobro
   del TPV con su `order_version`.
 - **IVA de hoy**: un pedido pendiente se lee (`sales_order.order.get`) con el tipo de IVA de hoy en cada línea y su
-  desglose y total con él, y `tax_changed` dice si alguno cambió desde que se tomó; no se guarda hasta entregarlo.
+  desglose y total con él, y `tax_changed` dice si alguno cambió desde que se tomó; no se guarda hasta entregarlo. Quien ve los pedidos y no
+  Impuestos (`tax.view`) lo lee como se tomó.
 - **Numeración**: `P-<año>-<NNNN>`, con un contador por año (`OrderCounter`) que sube con `UPDATE … RETURNING` en la
   transacción del pedido, nunca con una secuencia.
 - **Entregar y facturar** (`sales_order.order.deliver`) es una sola operación: guarda el pedido si viene de pantalla,

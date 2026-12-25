@@ -5,9 +5,10 @@ and a product deleted since is named, by the name the order keeps of it."""
 from decimal import Decimal
 
 import pytest
+from live.context import OperationContext
 from live.errors import Conflict
 
-from .conftest import HUB_DB, lines, run, take
+from .conftest import HUB_DB, A, lines, run, take
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves", "thursday")]
 
@@ -39,6 +40,16 @@ def test_a_pending_order_reads_with_today_s_vat_and_says_it_changed(shop):
     )
     # The list keeps the order as it was taken until it is delivered.
     assert run("sales_order.order.list", {}).rows[0].total_amount == 23866
+
+
+def test_whoever_sees_the_orders_and_not_taxes_reads_a_pending_order_as_it_was_taken(shop):
+    order = take(shop.plaza, (shop.beer, 10), (shop.water, 6))
+    rate_from_today("product.generic", "22")
+    viewer = OperationContext(scope=A, actor="viewer", permissions=frozenset({"sales_order.view"}), language="en")
+
+    seen = run("sales_order.order.get", {"id": str(order.id)}, viewer)
+
+    assert (figures(seen), seen.tax_changed) == (figures(order), False)
 
 
 def test_the_invoice_of_an_order_whose_vat_changed_is_the_total_its_window_showed(shop):

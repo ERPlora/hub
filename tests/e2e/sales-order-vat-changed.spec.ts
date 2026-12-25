@@ -9,7 +9,7 @@ import { api } from './hub-api';
 import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, hook, type Shop, shopFor, snapOrder } from './sales-order-helpers';
+import { cleanSalesOrders, hook, made, type Shop, shopFor, snapOrder } from './sales-order-helpers';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
@@ -24,12 +24,6 @@ test.afterAll(() => {
   cleanSalesOrders();
   cleanInvoices();
 });
-
-async function made<T>(context: BrowserContext, path: string, body: Record<string, unknown>): Promise<T> {
-  const answer = await api<T>(context, A, 'POST', path, body);
-  expect([200, 201], `${path}: ${answer.status} ${JSON.stringify(answer.data)}`).toContain(answer.status);
-  return answer.data;
-}
 
 /** The business's day `days` from today (YYYY-MM-DD), on the zone of the specs, the business's. */
 function day(days: number): string {
