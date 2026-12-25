@@ -274,7 +274,7 @@ const footer = computed(() =>
               </div>
               <div
                 v-if="line.note"
-                class="sale-receipt__note"
+                class="sale-receipt__note written-lines"
               >
                 {{ line.note }}
               </div>

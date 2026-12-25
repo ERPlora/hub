@@ -30,6 +30,8 @@ describe('BookingResult', () => {
   it('shows the confirmation and emits seeing the booking and booking another', async () => {
     const s = await setup();
     expect(s.inDoc('ob-preview-booked')?.textContent).toContain('Your booking is confirmed.');
+    // The business writes it in several lines: the notice reads them as written.
+    expect(s.inDoc('ob-preview-booked')?.classList).toContain('written-lines');
     await click(s.inDoc('ob-preview-view'));
     await click(s.inDoc('ob-preview-again'));
     expect(s.wrapper.emitted('view')).toEqual([[]]);

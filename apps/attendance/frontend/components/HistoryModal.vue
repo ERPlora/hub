@@ -106,7 +106,9 @@ function span(start: string | null, end: string | null, status: RecordStatus): s
         </h3>
         <p>{{ $t('attendance.history.before') }}: {{ span(item.old_clock_in_at, item.old_clock_out_at, item.old_status) }}</p>
         <p>{{ $t('attendance.history.after') }}: {{ span(item.new_clock_in_at, item.new_clock_out_at, item.new_status) }}</p>
-        <p>{{ $t('attendance.history.reason') }}: {{ item.reason }}</p>
+        <p class="written-lines">
+          {{ $t('attendance.history.reason') }}: {{ item.reason }}
+        </p>
       </li>
     </ul>
     <template #footer="{ cancel }">

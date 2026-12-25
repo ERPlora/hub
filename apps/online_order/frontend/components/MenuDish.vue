@@ -57,7 +57,10 @@ const priceText = computed(() =>
     </ion-thumbnail>
     <ion-label class="ion-text-wrap">
       <h3>{{ name }}</h3>
-      <p v-if="detail">
+      <p
+        v-if="detail"
+        class="written-lines"
+      >
         {{ detail }}
       </p>
       <AllergenRow :codes="allergens" />

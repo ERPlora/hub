@@ -109,7 +109,10 @@ function picked(line: BasketLine): string {
               <p v-if="line.picks.length">
                 {{ picked(line) }}
               </p>
-              <p v-if="line.notes">
+              <p
+                v-if="line.notes"
+                class="written-lines"
+              >
                 {{ line.notes }}
               </p>
               <p>{{ money(lineAmount(line)) }}</p>
