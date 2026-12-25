@@ -420,7 +420,9 @@ Pasos:
    semana», «Semana pasada», «Este mes», «Mes pasado», «Este año», «Año pasado», «Personalizado» (desde y hasta) o
    «Todo».
 2. Todos los bloques se calculan otra vez con ese periodo, y la frase de cada uno nombra el periodo nuevo con sus
-   fechas, también la de un bloque pedido para un solo día: con «Este año», «1 de enero – 24 de diciembre de 2026».
+   fechas, como se dice dentro de una frase, también la de un bloque pedido para un solo día: con «Hoy», «el 24 de
+   diciembre de 2026», y con «Este año», «entre el 1 de enero y el 24 de diciembre de 2026». Un título o una etiqueta
+   lo escriben como fechas sueltas: «1 de enero – 24 de diciembre de 2026».
 Entra: el periodo nuevo; los días se cuentan con el reloj del negocio, la semana empieza el lunes y «Este …» llega hasta
 hoy.
 Sale: el periodo guardado con el informe (`reports.report.updated`) y los resultados nuevos. No gasta mensajes. Los datos
