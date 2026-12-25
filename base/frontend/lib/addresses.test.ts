@@ -39,6 +39,7 @@ describe('mailboxes', () => {
       { address: 'ana@x.example', name: 'Ana López' },
       { address: 'luis@x.example', name: 'Luis Gil' },
     ]);
+    expect(mailboxes('Ana López\nLuis Gil <luis@x.example>').at(-1)).toEqual({ address: 'luis@x.example', name: 'Luis Gil' });
   });
 
   it('ends a named address at its closing bracket, as a one-line field leaves a list pasted one per line', () => {
