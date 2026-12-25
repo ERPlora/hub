@@ -103,8 +103,11 @@ def public_services(ctx: OperationContext, params: PublicServicesIn) -> dict:
         "id",
     )
 
+    offered = list(rows[params.offset : params.offset + params.limit])
+    doing = who_does(offered)
+
     def out(service: Service) -> dict:
-        terms = shown_terms(service, who_does(service), shown)
+        terms = shown_terms(service, doing[service.id], shown)
         if not own.allow_staff_selection:
             terms["professionals"] = []
         return {
@@ -116,10 +119,7 @@ def public_services(ctx: OperationContext, params: PublicServicesIn) -> dict:
         }
 
     return {
-        "rows": [
-            out(service)
-            for service in rows[params.offset : params.offset + params.limit]
-        ],
+        "rows": [out(service) for service in offered],
         "total": rows.count(),
         "limit": params.limit,
         "offset": params.offset,

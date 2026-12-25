@@ -66,24 +66,33 @@ def _assignments(services: list[Service]) -> QuerySet[Assignment]:
 
 def bookable_members(services: list[Service]) -> list[Member]:
     """Whoever may do every service: its assigned professionals, or the bookable team when nobody is."""
-    return _team_of(services, list(_assignments(services)))
+    return _doing(services, list(_assignments(services)), _team())
 
 
-def who_does(service: Service) -> list[tuple[Member, Assignment | None]]:
-    """Whoever may do ``service`` (``bookable_members``), each with the assignment that keeps their own price and
-    length, if any."""
-    assigned = list(_assignments([service]))
-    own = {a.member_id: a for a in assigned}
-    return [(member, own.get(member.id)) for member in _team_of([service], assigned)]
-
-
-def _team_of(services: list[Service], assigned: list[Assignment]) -> list[Member]:
-    team = Member.objects.filter(status=Member.Status.ACTIVE, is_bookable=True)
+def who_does(services: list[Service]) -> dict[UUID, list[tuple[Member, Assignment | None]]]:
+    """Whoever may do each of ``services`` (``bookable_members`` of it alone), by its id, with the assignment that keeps
+    their own price and length, if any. The team and the assignments are read once, however many services there are."""
+    team, assigned = _team(), {service.id: [] for service in services}
+    for assignment in _assignments(services):
+        assigned[assignment.service_id].append(assignment)
+    out = {}
     for service in services:
-        ids = [a.member_id for a in assigned if a.service_id == service.id]
+        own = {a.member_id: a for a in assigned[service.id]}
+        out[service.id] = [(m, own.get(m.id)) for m in _doing([service], assigned[service.id], team)]
+    return out
+
+
+def _team() -> list[Member]:
+    team = Member.objects.filter(status=Member.Status.ACTIVE, is_bookable=True)
+    return list(team.order_by("first_name", "last_name", "id"))
+
+
+def _doing(services: list[Service], assigned: list[Assignment], team: list[Member]) -> list[Member]:
+    for service in services:
+        ids = {a.member_id for a in assigned if a.service_id == service.id}
         if ids:
-            team = team.filter(pk__in=ids)
-    return list(team.order_by("first_name", "last_name", "id")[:MAX_PROFESSIONALS])
+            team = [member for member in team if member.id in ids]
+    return team[:MAX_PROFESSIONALS]
 
 
 def check_member(member: Member, services: list[Service]) -> None:
