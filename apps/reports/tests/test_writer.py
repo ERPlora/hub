@@ -130,9 +130,24 @@ def test_the_code_names_the_period_from_params_because_it_runs_again_with_any_ot
     assert (
         "The same code runs again, unchanged, each time the person picks another period for the report (a single day, "
         "a week, a year or the whole time), so it never assumes the period it is written with. Every text names the "
-        'period from `params` each time it runs, with `fmt.date_range(params["date_from"], params["date_to"])`, which '
-        "writes a single day as its date, and names none when they are null; never by one date alone (`date_from`, "
-        "`date_to` or `today`), by a date typed in the code nor by a word such as today or this month."
+        "period from `params` each time it runs, never by one date alone (`date_from`, `date_to` or `today`), by a date "
+        "typed in the code nor by a word such as today or this month."
+    ) in " ".join(writer.WRITE.split())
+
+
+def test_a_sentence_names_the_period_in_its_words_and_a_title_by_its_label():
+    """The label inside a sentence read «Durante 1 de enero – 25 de diciembre de 2026 se vendieron…»."""
+    assert (
+        'A sentence names it with `params["period_in_words"]`, already in words with its own preposition (in Spanish '
+        "«el 25 de diciembre de 2026» for a single day and «entre el 1 de enero y el 25 de diciembre de 2026»), put as "
+        "it comes inside the sentence, never at its start nor after another word such as during or in. A title, a "
+        'label or a column names it with `fmt.date_range(params["date_from"], params["date_to"])`, which writes a '
+        "single day as its date. For the whole time both dates and `period_in_words` are null: name no period."
+    ) in " ".join(writer.WRITE.split())
+    assert "Every text names the period from `params` each time it runs, with" not in " ".join(writer.WRITE.split())
+    assert (
+        "`params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time), "
+        "`period_in_words` and `today`; and the business's `language` and `currency`."
     ) in " ".join(writer.WRITE.split())
 
 

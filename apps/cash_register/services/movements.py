@@ -15,6 +15,7 @@ from apps.cash_register.queries.people import actor
 from apps.cash_register.queries.sessions import session_to_close
 from apps.cash_register.queries.settings import current_settings
 from apps.cash_register.schemas.movements import MovementAddIn, MovementRow
+from apps.cash_register.services.attempts import record, recorded_before
 
 NEGATIVE_BALANCE = _(
     "This cash-out would leave the drawer below zero and a negative balance is not allowed."
@@ -49,7 +50,14 @@ NEGATIVE_BALANCE = _(
     },
 )
 def add_movement(ctx: OperationContext, data: MovementAddIn) -> dict:
-    session = session_to_close(ctx, data.session_id, data.session, lock=True)
+    already = recorded_before(Movement, data)
+    if already is None:
+        session = session_to_close(ctx, data.session_id, data.session, lock=True)
+        # The same attempt may have recorded it while this one waited for the session: a cash-out that emptied the
+        # drawer must not be read as one more that would leave it below zero.
+        already = recorded_before(Movement, data)
+    if already is not None:
+        return line_row(stored_line(already))
     if (
         data.type == Movement.Type.OUT
         and data.method_type == "cash"
@@ -57,7 +65,9 @@ def add_movement(ctx: OperationContext, data: MovementAddIn) -> dict:
         and expected_now(session) - data.amount < 0
     ):
         raise Conflict(str(NEGATIVE_BALANCE), code="cash_register.negative_balance_not_allowed")
-    movement = Movement.objects.create(
+    movement, now = record(
+        Movement,
+        data,
         session=session,
         type=data.type,
         amount=data.amount,
@@ -66,6 +76,8 @@ def add_movement(ctx: OperationContext, data: MovementAddIn) -> dict:
         app=data.app or "",
         created_by=actor(ctx),
     )
+    if not now:
+        return line_row(stored_line(movement))
     record_event(
         ctx,
         events.MOVEMENT_ADDED,
