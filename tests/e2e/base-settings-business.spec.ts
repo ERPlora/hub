@@ -140,7 +140,7 @@ test('Settings › Business and Printing, and a change made on erplora.com', asy
   await shown(page).getByTestId('tab-tickets').click();
   await expect(page).toHaveURL(`${origin}/settings#tickets`);
   const printers = shown(page).getByTestId('tickets-printers');
-  await expect(printers.getByTestId('settings-row-title')).toHaveText('Printers and ticket');
+  await expect(printers.getByTestId('settings-row-title')).toHaveText('Printers and receipt');
   await atEverySize(page, ['BASE-G96'], async () => {
     await expect(printers).toBeVisible();
   });

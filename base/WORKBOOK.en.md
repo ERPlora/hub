@@ -220,7 +220,7 @@ issuer.
 
 ### Settings · Printing
 <!-- from WORKBOOK.md sha256:35026ff0c1c7 -->
-The "Printing" tab: a single row, "Printers and ticket", which opens the Printing app.
+The "Printing" tab: a single row, "Printers and receipt", which opens the Printing app.
 
 ### Settings · Data and backups
 <!-- from WORKBOOK.md sha256:8ebc254aa44f -->
@@ -1906,9 +1906,9 @@ Steps:
   3. Old links still take you to their place: the one of the old "General" opens "General", the one of the old
      taxes tab opens "Business", and the one of a tab that no longer exists, or that the person does not have, opens
      the first.
-  4. In "Printing", "Printers and ticket" ("Add your printer and set up the printed and digital ticket") opens
+  4. In "Printing", "Printers and receipt" ("Add your printer and set up the printed and digital receipt") opens
      the Printing app; when it is not there, it says "Install the Printing app to add your printer and set up the
-     ticket" and takes you to Apps, to "Add apps".
+     receipt" and takes you to Apps, to "Add apps".
 In: the business's apps.
 Out: nothing saved.
 If it fails: it does not fail: it is navigation. Each tab says in itself when it could not load its own.
@@ -4709,7 +4709,7 @@ Screen: Settings · General
 Operations: none
 Steps:
   1. In the ERPlora app on a computer, **Settings › General** carries under "This device" the switch "Start on
-     login" ("Open ERPlora when you sign in to this computer, so tickets always have somewhere to print."), off
+     login" ("Open ERPlora when you sign in to this computer, so receipts always have somewhere to print."), off
      from the factory. In a browser and in the Android app it does not show.
   2. When it is moved, the Hub asks the app, which records it in the system and reads back what the system says;
      meanwhile the switch waits.

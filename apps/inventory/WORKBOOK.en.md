@@ -261,7 +261,7 @@ filters by Type and by Reference; most recent first; 50 per page.
 
 Empty: "No movements yet. They appear when you use Receive stock or Count stock on a product in
 Products, and with every sale.". No matches: "No movement matches the search or the filters. A sale is
-found by the number of its ticket, invoice or sale.". Error: the table's notice with "Retry".
+found by the number of its receipt, invoice or sale.". Error: the table's notice with "Retry".
 
 ### Categories
 <!-- from WORKBOOK.md sha256:681ba19eda47 -->
