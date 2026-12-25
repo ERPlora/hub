@@ -57,4 +57,19 @@ describe('ServiceFormModal, an answer lost on its way', () => {
       'No hemos podido confirmar si el servicio se creó. Si vuelves a crearlo no se duplicará.',
     );
   });
+
+  it('opened again, it is another attempt', async () => {
+    const s = await setup();
+    s.answerBy({ [CREATE]: () => Promise.reject(new TypeError('Failed to fetch')) });
+    await s.create();
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect(s.inDoc('service-form-error')).toBeNull();
+    await ionValue(s.inDoc('service-form-name') as HTMLElement, 'Beard', 'ionInput');
+    await ionValue(s.inDoc('service-form-price') as HTMLElement, '12', 'ionInput');
+    await s.create();
+    const [lost, reopened] = s.keys();
+    expect(reopened).not.toBe(lost);
+  });
 });

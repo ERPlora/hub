@@ -195,4 +195,23 @@ describe('GrantAdjustModal: an answer lost on its way', () => {
     expect(again).toBe(lost);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
+
+  it('opened again, it is another attempt', async () => {
+    const s = await setup();
+    s.answerBy({ '/api/service/grants/adjust': () => Promise.reject(new TypeError('Failed to fetch')) });
+    const adjust = async () => {
+      await ionValue(s.el('service-grant-adjust-uses'), '1', 'ionInput');
+      await ionValue(s.el('service-grant-adjust-reason'), 'courtesy', 'ionInput');
+      await click(s.el('service-grant-adjust-submit'));
+      await settle();
+    };
+    await adjust();
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect(s.el('service-grant-adjust-error')).toBeNull();
+    await adjust();
+    const [lost, reopened] = s.sent().map((call) => (call.body as { attempt_key: string }).attempt_key);
+    expect(reopened).not.toBe(lost);
+  });
 });
