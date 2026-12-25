@@ -1,17 +1,20 @@
 // What a person reads on a screen and whether it is all in the screen's language: the master QA's check (BASE-F107),
 // against the hub's own catalogues (translations.ts), for any spec that walks a screen in Spanish.
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 import { HUB_DIR } from './paths';
 import { type Language, loadCatalog, rawKeys, wrongLanguage } from './translations';
 
+/** The whole page, or only the part of it given (a screen without the side menu). */
+const rootOf = (where: Page | Locator): Locator => ('goto' in where ? where.locator('body') : where);
+
 /**
- * Every text a person reads on the page: the visible text, in shadow roots too, and the names a control shows. Not
- * what the page writes as code (`<code>`, `<kbd>`, `<samp>`, `<pre>`): an identifier, such as an event's name in
- * System › Logs (BASE-F42), is the same in every language.
+ * Every text a person reads on the page, or on the part of it given: the visible text, in shadow roots too, and the
+ * names a control shows. Not what the page writes as code (`<code>`, `<kbd>`, `<samp>`, `<pre>`): an identifier, such
+ * as an event's name in System › Logs (BASE-F42), is the same in every language.
  */
-export function visibleTexts(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+export function visibleTexts(where: Page | Locator): Promise<string[]> {
+  return rootOf(where).evaluate((root) => {
     const texts: string[] = [];
     const shows = (el: Element) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const code = (el: Element) => el.closest('code, kbd, samp, pre') !== null;
@@ -31,7 +34,7 @@ export function visibleTexts(page: Page): Promise<string[]> {
         }
       }
     };
-    visit(document.body);
+    visit(root);
     return texts;
   });
 }
@@ -39,8 +42,9 @@ export function visibleTexts(page: Page): Promise<string[]> {
 /** The hub's catalogues, read once. */
 let catalog: ReturnType<typeof loadCatalog> | undefined;
 
-/** Every text of the screen in `language`: none that only the other language writes, and no message key. */
-export async function expectOneLanguage(page: Page, language: Language, where: string): Promise<void> {
+/** Every text of the screen, or of the part of it given, in `language`: none that only the other language writes, and
+ *  no message key. */
+export async function expectOneLanguage(page: Page | Locator, language: Language, where: string): Promise<void> {
   catalog ??= loadCatalog(HUB_DIR);
   const texts = await visibleTexts(page);
   expect(wrongLanguage(texts, language, catalog), `${where}: texts in the other language`).toEqual([]);
