@@ -19,7 +19,6 @@ const NOBODY_PRESSED: Record<string, string> = {
   'apps/invoice/frontend/pages/PublicInvoicePage.vue#loadFailure': 'the receipt could not be read',
   'apps/online_booking/frontend/components/PersonalBooking.vue#loadError': 'the booking could not be read',
   'apps/online_booking/frontend/pages/PreviewPage.vue#slotsError': 'the free times could not be read',
-  'apps/printing/frontend/components/PrinterDetailsFields.vue#said': 'what the photo just taken says, right under its buttons',
   'apps/sale/frontend/components/pos/PosLoadState.vue#error': 'the till could not be read',
   'apps/website/frontend/components/SaveNotice.vue#error': 'the draft also saves itself; a press is answered by the page (useRefusedSave)',
   'apps/whatsapp_inbox/frontend/components/NumberConnection.vue#prepare.error': 'how to connect the number could not be read; «Retry» is on the notice itself',
