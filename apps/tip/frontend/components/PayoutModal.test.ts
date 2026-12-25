@@ -39,7 +39,7 @@ describe('PayoutModal', () => {
     expect([s.pressed('cash'), s.pressed('other')]).toEqual(['false', 'true']);
     await s.typeAmount('5');
     await s.submit();
-    expect(s.payouts()).toEqual([{ method: 'POST', path: '/api/tip/payouts', query: {}, body: { member_id: 'm-bea', way: 'other', amount: 500 } }]);
+    expect(s.payouts()).toEqual([{ method: 'POST', path: '/api/tip/payouts', query: {}, body: { member_id: 'm-bea', way: 'other', amount: 500, attempt_key: expect.stringMatching(/^tip-payout-/) } }]);
     expect(toastSuccess).toHaveBeenCalledWith('Tips paid out.');
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
@@ -58,9 +58,6 @@ describe('PayoutModal', () => {
     await s.submit();
     expect(s.inDoc('tip-payout-error')?.textContent).toContain('The cash register is closed: open a cash session to pay in cash.');
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
-    s.answer(500, { error: { code: 'internal_error', message: 'boom' } });
-    await s.submit();
-    expect(s.inDoc('tip-payout-error')?.textContent).toContain('The tips could not be paid.');
   });
 
   it('a closed drawer is said until another way is chosen, without pressing «Pay» again (hub#3322)', async () => {

@@ -11,6 +11,9 @@ import { EMPLOYEE, MANAGER, mountTip } from '../__tests__/mount-tip';
 import type { SettingsOut } from '../operations';
 import TipFormModal from './TipFormModal.vue';
 
+/** The key of the attempt every tip travels with. */
+const KEY = expect.stringMatching(/^tip-[0-9a-f-]{36}$/);
+
 const SETTINGS: SettingsOut = {
   enabled: true,
   allow_custom: true,
@@ -60,7 +63,7 @@ describe('TipFormModal', () => {
     await s.type('amount', '2,50');
     await s.submit();
     expect(s.posted()).toEqual([
-      { method: 'POST', path: '/api/tip/tips', query: {}, body: { sale: '20261125-0007', method_id: 'm-card', amount: 250 } },
+      { method: 'POST', path: '/api/tip/tips', query: {}, body: { sale: '20261125-0007', method_id: 'm-card', amount: 250, attempt_key: KEY } },
     ]);
     expect(toastSuccess).toHaveBeenCalledWith('Tip recorded.');
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
@@ -76,7 +79,7 @@ describe('TipFormModal', () => {
     );
     await s.type('amount', '12');
     await s.submit();
-    expect(s.posted().map((call) => call.body)).toEqual([{ pool: true, amount: 1200 }]);
+    expect(s.posted().map((call) => call.body)).toEqual([{ pool: true, amount: 1200, attempt_key: KEY }]);
   });
 
   it('whoever does not manage the tips records one of a sale only: the pool is not offered', async () => {
@@ -87,7 +90,7 @@ describe('TipFormModal', () => {
     await s.pick('method', 'm-card');
     await s.type('amount', '3');
     await s.submit();
-    expect(s.posted().map((call) => call.body)).toEqual([{ sale: '20261125-0008', method_id: 'm-card', amount: 300 }]);
+    expect(s.posted().map((call) => call.body)).toEqual([{ sale: '20261125-0008', method_id: 'm-card', amount: 300, attempt_key: KEY }]);
   });
 
   it('an amount that is no tip is said under its field and nothing is sent', async () => {

@@ -35,13 +35,16 @@ def columns(database, table: str) -> dict[str, bool]:
         ("inventory", "0011_document_number_receipt", "0012_attempt_key", "inventory_stockmovement"),
         ("task", "0003_custom_data", "0004_attempt_key", "task_task"),
         ("task", "0003_custom_data", "0004_attempt_key", "task_comment"),
+        ("tip", "0006_tip_shift_day", "0007_attempt_key", "tip_tip"),
+        ("tip", "0006_tip_shift_day", "0007_attempt_key", "tip_payout"),
         ("online_booking", "0004_custom_data", "0005_attempt_key", "online_booking_booking"),
     ],
 )
 def test_the_table_takes_its_attempt_and_the_reverse_takes_it_away(database, app, before, after, table):
     migrate(database, [(app, before)])
     without = columns(database, table)
-    assert not ATTEMPT & set(without)
+    # A tip already kept the key of its charge's attempt, not what the attempt sent.
+    assert ATTEMPT & set(without) == ({"attempt_key"} if table == "tip_tip" else set())
 
     migrate(database, [(app, after)])
     with_it = columns(database, table)
