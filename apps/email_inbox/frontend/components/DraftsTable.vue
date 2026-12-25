@@ -188,12 +188,12 @@ function moveTo(at: string): void {
           class="ei-draft__subject"
           data-testid="email-inbox-draft-subject"
         >{{ row.subject }}</span>
-        <span
+        <small
           v-if="row.preview"
           class="ei-draft__preview"
           data-testid="email-inbox-draft-preview"
           :title="row.preview"
-        >{{ row.preview }}</span>
+        >{{ row.preview }}</small>
       </span>
     </template>
     <template #sends="{ row }">
