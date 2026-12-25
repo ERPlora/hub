@@ -1279,7 +1279,8 @@ Pasos:
 6. Ajusta **Vueltas como mucho** (de 1 a 10; de fábrica, 6) y, si quieres, **Más opciones**.
 7. Pulsa **Guardar** y, en **Permisos**, concede cada consulta o acción que puede usar.
 Entra: el encargo, lo que puede usar, sus datos fijos, cómo hace los cambios y las vueltas.
-Sale: el paso. Los pasos de después pueden insertar «Texto», lo que ha contestado, y, si un cambio esperó tu
+Sale: el paso. Los pasos de después pueden insertar «Texto», lo que ha contestado, sin las marcas de formato
+del chat (negritas, cursivas, tachados ni almohadillas de título), y, si un cambio esperó tu
 respuesta, «Aprobada», «Nota» y «Contestada por». **Probar** dice «Se lo pediría al asistente: …» con el encargo
 rellenado, sin pedírselo, y cada dato fijo con el valor que tendría, o qué no se usaría por quedar vacío
 (FLOW-F13). Cada consulta o acción que nombra pasa a pedir su permiso.
@@ -1317,7 +1318,7 @@ Pasos:
    su moneda, como los enseñan las pantallas (BASE-F93).
 4. Lo que quiere cambiar:
    - con «Que me lo pregunte», no se hace: espera en **Esperan tu respuesta** como «El asistente quiere cambiar
-     algo en «…»», con lo que quiere hacer justo debajo («Anular una reserva»), lo que dijo y los datos que
+     algo en «…»», con lo que quiere hacer justo debajo («Anular una reserva»), lo que dijo, sin marcas de formato, y los datos que
      mandaría, dichos en palabras y en el idioma de quien la abre como en la tarjeta del chat (FLOW-F29), y la ejecución se para ahí («El asistente quiere «…»: espera un
      sí hasta el ….»). Espera un cambio cada vez: si pide varios a la vez, los de detrás del primero no se hacen.
      Un sí lo hace en ese momento, como la automatización, y el paso vuelve al asistente con lo que ha pasado (el
