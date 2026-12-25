@@ -210,3 +210,11 @@ def test_its_only_footer_is_the_one_the_business_writes_as_on_the_receipt_on_scr
 
     assert with_footer == [*without_footer, "Hope to see you soon", "Bar Ana"]
     assert "Thank you for your purchase" not in without_footer
+
+
+def test_a_line_s_note_keeps_the_lines_it_was_written_in_as_the_printer_s_paper_does(bar):
+    sale = charge(lines=[{"product": "COF", "quantity": "1", "notes": "Oat milk\nVery hot"}])
+
+    printed = _lines(pdf(sale))
+
+    assert printed.index("Very hot") == printed.index("Oat milk") + 1

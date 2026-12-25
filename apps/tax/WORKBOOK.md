@@ -330,7 +330,10 @@ Sale: la regla componente (`tax.rule.created`). Las ventas de esa categoría lle
 siendo las de la raíz.
 Si falla: «No se ha podido crear el componente: tiene que colgar de una regla raíz con el mismo país,
 región y categoría, y una raíz que no cobra impuesto no admite componentes con tipo.», debajo de la
-regla raíz. Un componente de un componente no existe: solo hay un nivel.
+regla raíz. Si ninguna raíz lo admite, «Regla raíz» sale apagada y lo dice debajo antes de pulsar «Añadir»: «No hay
+ninguna regla raíz de la que colgar un componente: tiene que ser del mismo país, región y categoría, y una raíz que
+no cobra impuesto no admite componentes con tipo.»; sin país o categoría, «Elige antes el país y la categoría: las
+reglas raíz son suyas.». Un componente de un componente no existe: solo hay un nivel.
 Implicados: INVOICE-F01, SALE-F01
 
 ### TAX-F07 Cambiar un tipo a partir de una fecha
@@ -581,7 +584,7 @@ Sale: la misma categoría, con la misma clave, con el texto nuevo (`tax.category
 nombran con él. Guardar el mismo texto no cambia nada. Lo ya vendido y lo ya enviado a VeriFactu no cambia: cada línea
 guarda la clave, el tipo y la regla con que se cobró.
 Si falla: un nombre vacío sale debajo de su campo; una categoría de fábrica no se cambia («Una categoría fiscal de
-fábrica no se puede cambiar.»); una que ya no existe, «Esta categoría fiscal no existe.». No se guarda nada.
+fábrica no se puede cambiar.»); una que ya no existe, «Esa categoría fiscal no existe.». No se guarda nada.
 Implicados: ninguno
 
 ### TAX-F21 Desactivar y reactivar una categoría fiscal propia
@@ -601,12 +604,13 @@ del precio libre, un menú o una opción, y lo que todavía la tiene no se vende
 Productos y Servicios lo marcan «Sin configurar», el TPV no añade ese producto, ese servicio, una línea de esa sección
 ni esa opción, ni un menú que se cobra a ese tipo en el local (para llevar, un menú se cobra siempre por plato), y un
 pedido de venta no lleva ese producto.
-Reactivarla lo deja vender otra vez con sus reglas. Lo ya vendido y lo ya enviado a VeriFactu no cambia.
+Reactivarla lo deja vender otra vez con sus reglas. Las dos cosas llegan al momento a un TPV ya abierto, sin recargar.
+Lo ya vendido y lo ya enviado a VeriFactu no cambia.
 Si falla: una de fábrica no se desactiva («Una categoría fiscal de fábrica no se puede cambiar.»); desactivar una ya
 desactivada o reactivar una ya activa: «Esa categoría fiscal ya está desactivada.» / «Esa categoría fiscal ya está
 activa.»; reactivar sale en un aviso.
-Implicados: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F09, SALE-F35, SALES_ORDER-F02,
-SERVICE-F01
+Implicados: COMBO-F02, INVENTORY-F02, MODIFIER-F04, MODIFIER-F07, SALE-F01, SALE-F07, SALE-F09, SALE-F35,
+SALES_ORDER-F02, SERVICE-F01
 
 ## Servicios: lo que entra y lo que sale
 

@@ -116,13 +116,13 @@ turn on or off customers paying their check from the table.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:7a4f942c70eb -->
-Menu **Redsys → Settings**. **Merchant code (FUC)**, **Terminal** and **Secret key**; below the key, "The signing key in
-Redsys's portal. Turn on the online notification there, by HTTP and synchronous.". Once saved, the key is not shown
-again: the field says "Saved" and is only typed to change it. **Environment**: **Test** (the default) or **Live**. **Pay
-the check from the table**, off by default, with "Customers see their check on their table's page and pay it by card."
-below; without the full details it cannot be turned on. **Save**, off without changes. With the **Test** environment and
-paying from the table on, a notice says "You are in test: customers see the payment, but nothing is charged.". It updates
-on its own if another person changes the settings.
+Menu **Redsys → Settings**. **Merchant code (FUC)**, **Terminal** and **Secret key**; below the key, "The signing key
+from the Redsys portal. There, turn on the online notification by HTTP and synchronous.". Once saved, the key is not
+shown again: the field says "Saved" and is only typed to change it. **Environment**: **Test** (the default) or
+**Live**. **Pay the check from the table**, off by default, with "The customer sees their check on their table's page
+and pays it by card." below; without the full details it cannot be turned on. **Save**, off without changes. With the
+**Test** environment and paying from the table on, a notice says "You are in test: customers see the payment, but
+nothing is charged.". It updates on its own if another person changes the settings.
 
 #### Table page (the customer, without a session)
 <!-- from WORKBOOK.md sha256:4913404b7d20 -->
@@ -171,7 +171,7 @@ not on the check. Back from the bank, at the top, **Your payment** with the amou
 | REDSYS-F11 | Settle a refund Redsys has not made | done | restaurant |
 
 ### REDSYS-F01 Enter the details of the bank's online terminal
-<!-- from WORKBOOK.md sha256:5215851d5213 -->
+<!-- from WORKBOOK.md sha256:87b7665aa907 -->
 Status: done
 Vertical: restaurant
 Actor: owner, administrator; the assistant, with the session of whoever speaks, everything but the secret key
@@ -179,7 +179,8 @@ Screen: Settings
 Steps:
 1. Open **Redsys → Settings** and type the **Merchant code (FUC)**, the **Terminal** and the **Secret key** your bank gave
    you.
-2. Choose the **Environment**: **Test**, with the details of the test terminal, or **Live**.
+2. Choose the **Environment**: **Test**, with the details of the test terminal, or **Live**. On a Hub that is not the
+   production one, **Live** is off and below it says "The live environment can only be chosen in the production Hub.".
 3. Press **Save**. The key is no longer shown: the field says "Saved" and, to change it, another one is typed over it.
 4. Make a test payment from a table's QR: if a detail is not the right one, Redsys's page says so and no "Test payment"
    arrives in **Online payments**.
@@ -228,7 +229,7 @@ In: the table's open check in Sales, with what is left to charge and its total, 
 Out: the payment attempt, with the check, the lines the customer had in front of them, the amount and an order number that
 is never repeated, unconfirmed; notice `redsys.payment.started`. The check stays open and unlocked at the POS.
 If it fails: no payment is created and the page says the reason. The check changed since it was opened ("The check has
-changed. Look it over and pay again."); it is already charged or nothing is left to pay ("This check is already paid.");
+changed. Review it and pay again."); it is already charged or nothing is left to pay ("This check is already paid.");
 the table's check is split ("This table's check is split: pay it with the staff."); the business asks for a customer on
 every sale and the check has none ("This check is paid with the staff."); too many attempts in a row ("Too many attempts
 in a row. Wait a few minutes or pay with the staff."); a QR that no longer works ("This QR is no longer active"); no

@@ -30,7 +30,6 @@ address is locked out; it is not counted, nor what fails on the platform's side 
 after a good code (a role or a user that cannot enter here).
 """
 
-import dataclasses
 import json
 import logging
 import math
@@ -92,8 +91,21 @@ def auth_login(request: HttpRequest) -> HttpResponseRedirect:
     if request.GET.get("account"):
         # «Enter with your account» of the hub's Access page: erplora.com's sign-in, whatever the device offers.
         slug = HostScopeResolver().resolve(request).key
-        return auth.demo_login_redirect(slug, next_path) if _is_demo(request) else auth.login_redirect(slug, next_path)
+        if _is_demo(request):
+            return auth.demo_login_redirect(slug, next_path)
+        return account_jump(request, slug, next_path, sign_in_again=True)
     return way_in(request, next_path)
+
+
+def account_jump(
+    request: HttpRequest, slug: str, next_path: str, error: str | None = None, *, sign_in_again: bool = False
+) -> HttpResponseRedirect:
+    """The jump to erplora.com's sign-in for this hub, as a till's when this browser is one: erplora.com keeps no
+    session after it and, from «Enter with your account» (``sign_in_again``), asks for the credentials again."""
+    if not queries.access.is_till(request, slug):
+        return auth.login_redirect(slug, next_path, error=error)
+    till = auth.TILL_ACCOUNT_JUMP if sign_in_again else auth.TILL_JUMP
+    return auth.login_redirect(slug, next_path, error=error, till=till)
 
 
 def _is_demo(request: HttpRequest) -> bool:
@@ -130,7 +142,7 @@ def auth_callback(request: HttpRequest) -> HttpResponse:
         return _demo_callback(request, request.hub, next_path)
     result = auth.redeem_code(request.POST.get("code"), slug)
     if not result.ok:
-        return (result.refused and _refused_attempt(request)) or auth.login_redirect(slug, next_path, error=result.error)
+        return (result.refused and _refused_attempt(request)) or account_jump(request, slug, next_path, result.error)
     answer = _open_session(request, result.user, slug, next_path)
     if answer is not None:
         return answer
@@ -157,7 +169,7 @@ def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next
     """The session of the code's person on ``slug``: a member's, or ERPlora's support's; else the response that
     refuses it, or the Access page holding a member's entry that would sign another device out (``base.entry_hold``)."""
     if user.role != Membership.SUPPORT and entry_hold.leaves_others_out(request, slug):
-        entry_hold.hold(request, slug, {"kind": entry_hold.ACCOUNT, "user": dataclasses.asdict(user), "next": next_path})
+        entry_hold.hold_account(request, slug, user, next_path)
         return auth.forget_state(with_language(HttpResponseRedirect(held_page(next_path)), account_language(user, slug)))
     try:
         if user.role == Membership.SUPPORT:
@@ -166,7 +178,7 @@ def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next
             sessions.open_session_from_saas(request, user, slug)
     except sessions.InactiveUser:
         logger.warning("Login on hub %r refused: the hub's user %r is deactivated.", slug, user.user_id)
-        return auth.login_redirect(slug, next_path, error=USER_INACTIVE)
+        return account_jump(request, slug, next_path, USER_INACTIVE)
     except support_entry.SupportAccessOff:
         logger.info("Support entry on hub %r refused: the business does not let support in.", slug)
         return auth.forget_state(_support_access_off(next_path, user.locale))
@@ -270,9 +282,9 @@ def with_language(response: HttpResponse, locale: str) -> HttpResponse:
 @require_POST
 def auth_logout(request: HttpRequest) -> HttpResponseRedirect:
     """Close the Hub's session, then on to the SaaS's page that asks whether to close its own (``SAAS_LOGOUT_PATH``); a
-    demo's goes back to the demo door. On a device with the PIN pad it goes back to the hub's Access: the
-    next person enters with their PIN, and erplora.com's session in this browser is whoever made it a device's, not the
-    person signing out."""
+    demo's goes back to the demo door. On a device with the PIN pad it goes back to the hub's Access, for the next
+    person: erplora.com keeps no session after a till's jump, and «Enter with your account» there asks for the
+    credentials again (:func:`account_jump`)."""
     demo = _is_demo(request)
     pin_pad = not demo and _hub_slug_of(request) is not None and queries.access.pin_door_open(request, _hub_slug_of(request))
     logout(request)
@@ -323,7 +335,7 @@ def way_in(request: HttpRequest, next_path: str) -> HttpResponseRedirect:
     if access_page is not None:
         return HttpResponseRedirect(access_page)
     slug = HostScopeResolver().resolve(request).key
-    return auth.demo_login_redirect(slug, next_path) if _is_demo(request) else auth.login_redirect(slug, next_path)
+    return auth.demo_login_redirect(slug, next_path) if _is_demo(request) else account_jump(request, slug, next_path)
 
 
 def access_page_url(request: HttpRequest, next_path: str) -> str | None:

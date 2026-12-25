@@ -35,6 +35,15 @@ class TestLoginUrl:
         url = auth.login_url("a", "/admin/hub/a/", state="s1", audience="hub-admin")
         assert url == "http://localhost:8001/hub-login/?hub=a&audience=hub-admin&next=/admin/hub/a/&state=s1"
 
+    @pytest.mark.parametrize(
+        ("till", "asks"),
+        [(auth.TILL_JUMP, "device=shared"), (auth.TILL_ACCOUNT_JUMP, "prompt=login&device=shared")],
+    )
+    def test_a_till_s_jump_says_what_it_asks_of_the_saas_after_the_state(self, till, asks):
+        url = auth.login_redirect("a", "/", till=till)["Location"]
+        state = parse_qs(urlsplit(url).query)["state"][0]
+        assert url == f"http://localhost:8001/hub-login/?hub=a&next=/&state={state}&{asks}"
+
     def test_an_unknown_audience_is_a_programming_error(self):
         with pytest.raises(ValueError):
             auth.login_url("a", "/", state="s1", audience="everything")
@@ -133,6 +142,12 @@ class TestRedeemCode:
         fake_saas(body={"user_id": 7, "email": "bo@example.com", "role": "hub_employee"})
         user = auth.redeem_code("c1", "a").user
         assert (user.user_id, user.name, user.locale) == ("7", "", "")
+        assert (user.first_name, user.last_name) == ("", "")
+
+    def test_the_first_and_the_last_name_of_the_account_come_apart(self, fake_saas):
+        fake_saas(body={**ANA, "name": "Olga Propietaria", "first_name": "Olga", "last_name": "Propietaria"})
+        user = auth.redeem_code("c1", "a").user
+        assert (user.name, user.first_name, user.last_name) == ("Olga Propietaria", "Olga", "Propietaria")
 
     @pytest.mark.parametrize("role", ["hub_owner", "hub_admin", "hub_manager", "hub_employee", "hub_accountant"])
     def test_the_role_from_the_saas_is_kept_as_it_is(self, fake_saas, role):

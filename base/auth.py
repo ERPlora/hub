@@ -37,7 +37,7 @@ import secrets
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
@@ -64,6 +64,13 @@ DEMO_DOOR_PATH = "/demo/"
 #: erplora.com's panel (its businesses, Store, Billing, Account, Support): every page of it lives under this
 #: prefix; the launcher, the sign-in and the demo stay at the root.
 SAAS_PANEL_PATH = "/dashboard"
+
+#: A till's jump (``queries.access.is_till``): erplora.com keeps no session after it, so the next person at the till
+#: finds nobody's account behind the business.
+TILL_JUMP = {"device": "shared"}
+#: «Enter with your account» on a till's Access: erplora.com also asks for the credentials again, whatever session the
+#: browser has (OIDC's ``prompt=login``).
+TILL_ACCOUNT_JUMP = {"prompt": "login", **TILL_JUMP}
 
 #: The ``state`` of this browser's jump to the SaaS's login, signed; only the callback reads it.
 STATE_COOKIE = "hub_login_state"
@@ -108,6 +115,9 @@ class RedeemedUser:
     name: str
     locale: str
     role: str
+    #: The account's own, apart; both empty when it has none, and then ``name`` is its address.
+    first_name: str = ""
+    last_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -153,10 +163,21 @@ def login_url(
 
 
 def login_redirect(
-    slug: str, next_path: str, error: str | None = None, audience: str = HUB_SESSION_AUDIENCE
+    slug: str,
+    next_path: str,
+    error: str | None = None,
+    audience: str = HUB_SESSION_AUDIENCE,
+    *,
+    till: Mapping[str, str] | None = None,
 ) -> HttpResponseRedirect:
-    """The jump to the SaaS's login with a fresh ``state``, left in this browser's cookie for the callback."""
-    return _jump(lambda state: login_url(slug, next_path, state=state, error=error, audience=audience))
+    """The jump to the SaaS's login with a fresh ``state``, left in this browser's cookie for the callback; from a till,
+    with what it asks of the SaaS (:data:`TILL_JUMP`, :data:`TILL_ACCOUNT_JUMP`)."""
+
+    def url_for(state: str) -> str:
+        url = login_url(slug, next_path, state=state, error=error, audience=audience)
+        return f"{url}&{urlencode(till)}" if till else url
+
+    return _jump(url_for)
 
 
 def demo_enter_url(slug: str, next_path: str, *, state: str) -> str:
@@ -313,6 +334,8 @@ def _user_from(answer: bytes, slug: str, audience: str) -> RedeemResult:
             name=_text(payload, "name"),
             locale=_text(payload, "locale"),
             role=role,
+            first_name=_text(payload, "first_name"),
+            last_name=_text(payload, "last_name"),
         )
     )
 

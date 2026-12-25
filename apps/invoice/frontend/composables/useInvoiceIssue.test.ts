@@ -33,7 +33,8 @@ async function setup(by?: IssueBy) {
     await flush();
   };
   const issued = () => m.sent().filter((sent) => sent.path === ISSUE);
-  return { ...m, draft, issue, run, issued };
+  const keys = () => issued().map((sent) => (sent.body as { attempt_key: string }).attempt_key);
+  return { ...m, draft, issue, run, issued, keys };
 }
 
 describe('useInvoiceIssue', () => {
@@ -61,7 +62,16 @@ describe('useInvoiceIssue', () => {
     s.draft.lines.lines.value = [{ ...ITEM, price: 'ten' }];
     await s.run();
     expect(s.issued()).toEqual([]);
-    expect(s.issue.failure.value?.message).toBe('Line 1: the price is not an amount. Type a figure, such as 12.50.');
+    expect(s.issue.failure.value?.message).toBe('Line 1, price: This is not an amount. Type a figure, for example 12.50.');
+  });
+
+  it('more rows than fit: the reason is above the sheet and under the table (hub#4300)', async () => {
+    const s = await setup();
+    const lines = 'At most 100 rows fit, counting items, sections and notes, and there are 101.';
+    s.answerBy({ [ISSUE]: [422, { error: { ...CHECK, fields: { lines } } }] });
+    await s.run();
+    expect(s.issue.failure.value).toEqual({ message: lines, retry: false });
+    expect(s.issue.problems.value).toEqual({ lines });
   });
 
   it('a refusal stays, each field under where it is written: a row under its row', async () => {
@@ -98,11 +108,40 @@ describe('useInvoiceIssue', () => {
     expect(s.issue.failure.value).toBeNull();
   });
 
-  it('a server that cannot take it offers to try again', async () => {
+  it('an answer that never came offers to try again, and says that trying again makes no other invoice', async () => {
     const s = await setup();
-    s.answerBy({ [ISSUE]: [503, { error: { code: 'internal_error', message: '' } }] });
+    s.answerBy({ [ISSUE]: () => Promise.reject(new TypeError('Failed to fetch')) });
     await s.run();
-    expect(s.issue.failure.value).toEqual({ message: 'Could not create the invoice', retry: true });
+    expect(s.issue.failure.value).toEqual({ message: 'Retry won’t issue it twice.', retry: true });
+  });
+
+  it('the retry of a lost answer is the same attempt, and opens the invoice it had issued (hub#4292)', async () => {
+    const s = await setup();
+    s.answerBy({ [ISSUE]: [502, 'Bad gateway'] });
+    await s.run();
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.run();
+    const [first, retry] = s.keys();
+    expect(first).toMatch(/^invoice-[\w-]{36}$/);
+    expect(retry).toBe(first);
+    expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i9');
+  });
+
+  it('a lost answer keeps its attempt through a refusal: only an attempt already used starts another', async () => {
+    const s = await setup();
+    s.answerBy({ [ISSUE]: [502, 'Bad gateway'] });
+    await s.run();
+    s.answerBy({ [ISSUE]: [422, { error: CHECK }] });
+    await s.run();
+    const used = 'Invoice FACT-2026-000004 was already issued.';
+    s.answerBy({ [ISSUE]: [409, { error: { code: 'invoice.attempt_key_reused', message: used } }] });
+    await s.run();
+    expect(s.issue.failure.value).toEqual({ message: used, retry: false });
+    s.answerBy({ [ISSUE]: [201, CREATED] });
+    await s.run();
+    const [lost, refused, reused, another] = s.keys();
+    expect([refused, reused]).toEqual([lost, lost]);
+    expect(another).not.toBe(lost);
   });
 
   it('a second press while it is issuing sends nothing more', async () => {
@@ -120,7 +159,7 @@ describe('useInvoiceIssue', () => {
     const s = await setup(by);
     await s.run();
     expect([by.mock.calls.length, s.issued()]).toEqual([1, []]);
-    expect(by.mock.calls[0]).toEqual([s.draft.payload()]);
+    expect(by.mock.calls[0]).toEqual([{ ...s.draft.payload(), attempt_key: expect.stringMatching(/^invoice-[\w-]{36}$/) }]);
     expect(toastSuccess).toHaveBeenCalledWith('Invoice FACT-2026-000007 issued');
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i7');
   });

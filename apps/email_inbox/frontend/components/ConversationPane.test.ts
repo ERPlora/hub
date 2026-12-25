@@ -19,7 +19,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { conversation, errorFrame, flush, message, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
+import { conversation, errorFrame, flush, ionValue, message, mountInbox, READER, words, prop } from '../__tests__/mount-inbox';
 import ConversationHead from './ConversationHead.vue';
 import ConversationPane from './ConversationPane.vue';
 import CustomerLink from './CustomerLink.vue';
@@ -216,6 +216,14 @@ describe('ConversationPane', () => {
     expect(m.wrapper.emitted('sent')).toEqual([[sent]]);
   });
 
+  it('a refused status goes back to the one the conversation has', async () => {
+    const m = await mountPane({ answer: [409, { error: { code: 'internal_error', message: 'Not now.' } }] });
+    await m.result('email_inbox.conversation.detail', conversation({ status: 'open' }));
+    await ionValue(m.find('email-inbox-detail-status-choice').element, 'closed');
+    expect(m.find('email-inbox-action-error').text()).toContain('Not now.');
+    expect((m.find('email-inbox-detail-status-choice').element as HTMLElement & { value?: string }).value).toBe('open');
+  });
+
   it('shows its scheduled emails after the thread, and its author acts on them through the server', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());
@@ -295,6 +303,25 @@ describe('ConversationPane: reply to all, forward and move', () => {
     m.wrapper.findComponent(EmailComposer).vm.$emit('discarded');
     await flush();
     expect(m.wrapper.findComponent(EmailComposer).props('forwardOf'), 'thrown away, the reply is back').toBeUndefined();
+  });
+
+  it('opens the forward pressed before the emails of the conversation have come, once they do', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    m.wrapper.findComponent(ConversationHead).vm.$emit('answer', 'forward');
+    await flush();
+    await m.result('email_inbox.message.list', ROWS);
+    expect(m.wrapper.findComponent(EmailComposer).props('forwardOf')?.id).toBe('m2');
+  });
+
+  it.each(['forward', 'reply'])('brings the composer into view for a %s: the button pressed may be a whole thread away', async (mode) => {
+    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    const m = await opened();
+    m.wrapper.findComponent(ConversationHead).vm.$emit('answer', mode);
+    await flush();
+    await m.result('email_inbox.draft.for_conversation', { draft: null, scheduled: [], reply_to: [] });
+    await vi.waitFor(() => expect(seen.mock.contexts).toEqual([m.wrapper.findComponent(InboxComposer).element]));
+    seen.mockRestore();
   });
 
   it('answers the email whose button was pressed, from its composer', async () => {

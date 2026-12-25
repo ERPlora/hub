@@ -20,6 +20,7 @@ import { environmentTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
 import type { DiagnosticOut } from '../operations/diagnostics';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('verifactu');
 
@@ -28,6 +29,7 @@ const canConfigure = computed(() => session.can('verifactu.configure'));
 const canSend = computed(() => session.can('verifactu.transmit_record'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const { confirm } = useConfirm();
 
 const { data: config, status, error } = useLive('verifactu.config.get', () => ({}));
@@ -138,7 +140,13 @@ async function createTestInvoice(): Promise<void> {
   toastSuccess(t('verifactu.settings.testCreated', { number: answer.number }));
 }
 
-const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings.notConfigured') : value ? t('verifactu.settings.ready') : t('verifactu.settings.notReady'));
+// A configured gateway is not asked when the business's own certificate cannot be read.
+const gatewayState = computed(() => {
+  const answer = result.value;
+  if (!answer?.gateway_configured) return t('verifactu.settings.notConfigured');
+  if (answer.gateway_ready === null) return t('verifactu.settings.gatewayUnchecked');
+  return t(answer.gateway_ready ? 'verifactu.settings.gatewayReady' : 'verifactu.settings.gatewayNotReady');
+});
 </script>
 
 <template>
@@ -167,6 +175,7 @@ const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings
     <InlineFeedback
       v-if="refused"
       tone="danger"
+      answers
       data-testid="verifactu-settings-error"
     >
       {{ refused }}
@@ -295,16 +304,16 @@ const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings
         >
           <dl class="verifactu-settings__fields">
             <dt>{{ $t('verifactu.settings.ranAt') }}</dt>
-            <dd>{{ formatDateTime(result.ran_at, locale) }}</dd>
+            <dd>{{ formatDateTime(result.ran_at, locale, { timeZone: zone }) }}</dd>
             <DiagnosticRouteRow :diagnostic="diagnosticRoute" />
             <dt>{{ $t('verifactu.filters.environment') }}</dt>
             <dd>{{ $t(`verifactu.env.${result.environment}`) }}</dd>
             <dt>{{ $t('verifactu.settings.gateway') }}</dt>
-            <dd>{{ result.gateway_configured ? yesNo(result.gateway_ready) : $t('verifactu.settings.notConfigured') }}</dd>
+            <dd>{{ gatewayState }}</dd>
             <dt>{{ $t('verifactu.settings.issuer') }}</dt>
-            <dd>{{ yesNo(result.issuer_ready) }}</dd>
-            <dt>{{ $t('verifactu.settings.routeReady') }}</dt>
-            <dd>{{ yesNo(result.route_ready) }}</dd>
+            <dd>{{ result.issuer_ready ? $t('verifactu.settings.issuerReady') : $t('verifactu.settings.issuerNotReady') }}</dd>
+            <dt>{{ $t('verifactu.settings.routeStatus') }}</dt>
+            <dd>{{ result.route_ready ? $t('verifactu.settings.routeReady') : $t('verifactu.settings.routeNotReady') }}</dd>
           </dl>
           <InlineFeedback
             v-if="result.can_send"
@@ -396,10 +405,11 @@ const yesNo = (value: boolean | null) => (value === null ? t('verifactu.settings
   gap: 0.25rem 1rem;
   margin: 0.75rem 0;
 }
-.verifactu-settings__fields dt {
+/* :deep reaches the rows a child component lays out, as «Filed through» (DiagnosticRouteRow, with several roots). */
+.verifactu-settings__fields :deep(dt) {
   color: var(--ion-color-medium, #8a8577);
 }
-.verifactu-settings__fields dd {
+.verifactu-settings__fields :deep(dd) {
   margin: 0;
 }
 .verifactu-settings__fields code {

@@ -10,7 +10,7 @@ from live.errors import AppInactive, PermissionDenied
 from live.live_registry import live_registry
 from live.operations import get
 
-from base import activation, apps_on, events
+from base import activation, apps_on, events, home
 from base.entitlement import EntitlementBlocked
 from base.models import Hub
 from base.tenancy.context import current_alias, use_hub
@@ -180,6 +180,20 @@ def test_the_counter_counts_only_the_apps_this_business_shows(settings):
     This business has every app on: of its 21 roots, the one out of the store is not shown."""
     settings.SHOW_UNLISTED_MODULES = False
     assert app_list()["enabled"] == 20
+
+
+@HUB_DB
+@pytest.mark.parametrize("over", [0, 8], ids=["the-whole-store", "more-than-the-store"])
+@pytest.mark.parametrize("unlisted", [True, False], ids=["with-the-reference-app", "a-customer-s-store"])
+def test_a_cap_the_store_never_reaches_is_no_limit(settings, over, unlisted):
+    """Starter's 40 with fewer apps in the store never stops anyone: «… · No limit», as erplora.com says it, never
+    «2 of 40 of your plan»; one app fewer than the store keeps its number."""
+    settings.SHOW_UNLISTED_MODULES = unlisted
+    store = len(home.shown_modules.shown_modules())
+    with_limit(A.key, store + over)
+    assert app_list()["max_apps"] is None
+    with_limit(A.key, store - 1)
+    assert app_list()["max_apps"] == store - 1
 
 
 def test_the_list_the_menu_and_the_home_follow_every_change():

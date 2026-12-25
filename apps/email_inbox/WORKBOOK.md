@@ -626,7 +626,9 @@ Pantalla: Bandeja de entrada
 Pasos:
 1. Abre la conversación; al pie del hilo, toca «Escribe una respuesta…». **Para** ya trae la dirección de respuesta del
    correo al que contestas (la que pide el correo, si la trae; si no, la de quien lo envió); en **Para** y en **Cc** se
-   puede añadir a alguien más.
+   puede añadir a alguien más. Una dirección pegada de otro programa de correo con su nombre, «Ana López
+   <ana@…>», queda en una sola ficha con ese nombre, y el correo le llega con él. Una lista pegada con una dirección
+   por línea, como sale de una hoja de cálculo, da una ficha por dirección, y ninguna queda dentro del nombre de otra.
 2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
    Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro), o el reloj para que salga más tarde (EMAIL_INBOX-F28).
    Mientras escribes, lo escrito se guarda solo como borrador (EMAIL_INBOX-F24).
@@ -748,6 +750,8 @@ Pasos:
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.
 Entra: el texto de la nota.
 Sale: aviso `email_inbox.note.added` / `email_inbox.note.deleted`.
+Salir con la nota a medias pregunta antes «¿Descartar los cambios?»; «Seguir editando» deja a la vista la nota que se
+estaba escribiendo.
 Si falla: el motivo en la conversación; el empleado no borra la nota de otra persona.
 Implicados: ninguna otra app
 
@@ -934,7 +938,8 @@ Pasos:
    **Cancelar** lo deja.
 5. Si la conversación sale de la bandeja porque el buzón ya no tiene ninguno de sus correos (se archivó o se borró
    desde el programa de correo), lo escrito no se pierde: queda como correo nuevo de su cuenta, con sus destinatarios,
-   «Re:» y el asunto de la conversación, su texto y sus adjuntos, en «Borradores» (o en «Programados», y sale a su hora).
+   el asunto de la conversación con «Re» delante, su texto y sus adjuntos, en «Borradores» (o en «Programados», y sale
+   a su hora).
 Entra: lo escrito (Para, Cc, Asunto en un correo nuevo, el texto y los adjuntos) y una clave propia del borrador, que es
 la de su envío.
 Sale: el borrador, de quien lo escribe, guardado en el Hub y nunca en la carpeta Borradores del buzón; avisos
@@ -1062,8 +1067,9 @@ Si falla: solo quien lo programó lo envía, le cambia la hora o lo cancela; los
 lo programó tenga acceso a la cuenta nadie más lo toma. Si ya ha salido,
 «Este correo ya ha salido.». Si en la conversación ya hay otra respuesta a medias o saliendo, cancelar no pisa ninguna:
 «Ya hay otra respuesta a medias en esta conversación: envíala o descártala antes.» (o la de una respuesta saliendo), y
-el programado sigue como estaba. Si no puede salir al enviarlo ahora, lo dice con el motivo y sigue programado. Si ha
-cambiado en otra pestaña o en otro dispositivo, no se pisa y lo dice. Sin programados, «No hay nada programado.».
+el programado sigue como estaba. Si no puede salir al enviarlo ahora, lo dice con el motivo y sigue programado; si
+el servidor no lo acepta al enviarlo, vuelve a «Programados» como «No enviado» (EMAIL_INBOX-F30). Si ha cambiado en otra
+pestaña o en otro dispositivo, no se pisa y lo dice. Sin programados, «No hay nada programado.».
 Implicados: EMAIL_INBOX-F24, EMAIL_INBOX-F28, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F30 Un correo programado que no sale
@@ -1072,10 +1078,12 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. A su hora, el Hub no puede enviarlo: la cuenta ha dejado de aceptar la contraseña o el permiso de Microsoft, quien
-   lo programó ya no tiene acceso a la cuenta, o falla otra cosa.
+1. A su hora, el Hub no puede enviarlo: la cuenta ha dejado de aceptar la contraseña o el permiso de Microsoft
+   (también si la bandeja aún no lo sabía y lo rechaza el servidor al enviarlo), quien lo programó ya no tiene acceso a
+   la cuenta, el servidor no lo acepta (por ejemplo, porque pesa demasiado) o falla otra cosa.
 2. No se reintenta solo: se queda en «Programados» con «No enviado», y en su hilo dice «No enviado» con el motivo, en
-   el idioma de quien lo programó. La conversación dice «No enviado» en su fila.
+   el idioma de quien lo programó (si lo rechazó el servidor, lo que dijo). La conversación dice «No enviado» en su
+   fila y, si esperaba respuesta antes de que saliera, vuelve a esperarla.
 3. A quien lo programó le llega el aviso «1 correo programado no se ha enviado» en la campana, que abre «Programados»,
    y en el dispositivo «Un correo programado no se ha enviado», con a quién iba y el motivo, que abre ese correo. Si ya
    no tiene acceso a la cuenta, o ya no está en el equipo, no le llega nada de una cuenta que no ve: el aviso va a quien
@@ -1117,7 +1125,7 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. En la cabecera de un correo del hilo, pulsa **Reenviar**.
-2. Se abre el redactor de un correo nuevo con el aviso «Se enviará en una conversación nueva con quien lo reciba.»:
+2. Se abre, a la vista aunque el hilo sea largo, el redactor de un correo nuevo con el aviso «Se enviará en una conversación nueva con quien lo reciba.»:
    **Desde** la cuenta de la conversación (se puede elegir otra de las tuyas), **Para** vacío, **Asunto** «Fwd: …», el
    correo reenviado debajo (se ve con **…**) y sus adjuntos en fichas, que se quitan con su aspa. Se guarda solo como
    borrador (EMAIL_INBOX-F24).

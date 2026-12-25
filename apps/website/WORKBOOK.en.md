@@ -60,7 +60,7 @@ phone or with the assistant open beside it), the **Edit / Preview** tab switches
 **Publish**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:4cd49435c1de -->
+<!-- from WORKBOOK.md sha256:faceea191cdf -->
 At the top, the status: «Your website is not online yet…» (never published), «Your website is offline…» (taken
 offline) or «Your website is online at …» (with the address), and «You have changes that are not published yet.»
 when the draft has changed since the last publication. Next to it, **Save**, **Publish**, **Take offline** (only when
@@ -93,7 +93,7 @@ a phone or with the assistant open beside it), an **Edit / Preview** tab switche
     under the field) and logo; **Log in** always.
   - **Header** (always): title (up to 80; empty = the business name), tagline (up to 160) and cover photo.
   - **About us**: **Show** switch, heading (empty = «About us»), text (up to 4000, with **bold**, lists and links in
-    Markdown; no HTML) and a photo.
+    Markdown; no HTML; each line written is read on its own line and a blank one separates paragraphs) and a photo.
   - **Catalog**: **Show**, heading (empty = «Our products» or «Our services»), **What to show** (Nothing, Products or
     Services; only those of the apps on in the business), the **Categories** (none chosen = all) and **Show prices**.
   - **Gallery**: **Show**, heading (empty = «Gallery») and up to 12 photos, in the order they will be seen: each with
@@ -123,7 +123,7 @@ card: «Scan to see our catalog», its QR and «Catalog»; its address is the pa
 right at the catalog: it is the QR for the tables or the counter.
 
 #### The public page
-<!-- from WORKBOOK.md sha256:41de12ea0f0b -->
+<!-- from WORKBOOK.md sha256:a95bd659dc1b -->
 The chosen template with what is published, at the business's address: a sticky see-through top bar with the
 logo, the name, the sections' menu (folded on a phone) and **Log in** (an outline pill); a header with the cover photo
 (or, without one, a soft gradient of the palette, never empty), the title in large type, the tagline and two pills:
@@ -138,7 +138,7 @@ a row on a phone, three on a tablet, four on a computer) that grow a little unde
 the Google reviews with the rating in large type, its stars (rounded to the half star) and «128 reviews on Google»,
 the **See on Google** and **Write a review** buttons (they open on Google) and up to five cards with the author's
 initial and name (linked to their profile), when they wrote it (linked to the review), its stars and its text as
-written (cut at 280 characters, whole under the pointer), and below «Rating and reviews from Google Maps. The most
+written (cut at 280 characters, whole under the pointer), and below «Rating and reviews from», Google Maps and «The most
 relevant first, as Google orders them.»;
 the contact as chips with an icon (phone, email),
 WhatsApp as a button and the socials as pills, and the opening hours as a list with **today** highlighted (the
@@ -196,7 +196,7 @@ and in Spanish when the browser asks for neither, as a search engine does; what 
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:bed9a065b0e8 -->
+<!-- from WORKBOOK.md sha256:8b622d9a39fd -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -209,8 +209,9 @@ In: the template, the colours and the whole content of the nine sections. Images
 (WEBSITE-F04); where they are served is written by the server.
 Out: the saved draft; customers see nothing until it is published (WEBSITE-F07). Notice `website.site.updated`
 (only if something changed).
-If it fails: «The website could not be saved» and the reason under each field, until that field is corrected, without
-losing what was typed: texts
+If it fails: «The website could not be saved» and the reason under each field (an opening hour's, under its day), until that
+field is corrected, without losing what was typed. On **Save** or **Publish** the page goes to the first refused field
+and unfolds its section if it was folded; when the draft saves on its own, the page does not move. The reasons: texts
 too long, a link that does not start with https, «Enter a phone number: digits, spaces and an optional + in front.»,
 «Enter a valid email address.», «The opening and the closing time cannot be the same.», «Each day can only appear
 once.», «Paste the link of your business on Google Maps, or its Place ID.» or «This image was not uploaded to this
@@ -256,7 +257,7 @@ If it fails: the same as when saving the draft; hiding never deletes what was wr
 Involved: WEBSITE-F01, WEBSITE-F10
 
 ### WEBSITE-F04 Upload an image
-<!-- from WORKBOOK.md sha256:954d2a6261bd -->
+<!-- from WORKBOOK.md sha256:6bdf23f9e47e -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, API
 Screen: Website
@@ -269,15 +270,15 @@ In: a jpeg, png or webp file of up to 5 MB and 8000 pixels a side; its content i
 Out: the image kept in the business's file store under a name taken from its content (the same image twice is one
 file), served from the business's own address and kept a year by the browser; the name of the file it was first
 uploaded with is kept too, which is how the assistant names it. Notice `website.image.uploaded`.
-If it fails: under the field: «The file did not arrive whole: choose it again.», «The file is empty.», «The image may
-weigh 5 MB at most.», «This file is not a PNG image.» (or JPEG, WEBP), «The image may be 8000 pixels a side at
-most.» or, if the image does not fit in your plan's space (the same one Files' files take), «There is no space left
-for that file…» with the space your plan includes, as in Files. An image uploaded before takes no more and is accepted
-anyway.
+If it fails: under the field: «The file did not arrive whole: choose it again.», «The file is empty.», «The image is
+larger than 5 MB. Choose a smaller one.», «This file is not a PNG image.» (or JPEG, WEBP), «The image may be 8000 pixels
+a side at most.» or, if the image does not fit in your plan's space (the same one Files' files take), «There is no
+space left for that file…» with the space your plan includes, as in Files. An image uploaded before takes no more and
+is accepted anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
-<!-- from WORKBOOK.md sha256:29bf0b919f91 -->
+<!-- from WORKBOOK.md sha256:75afcbba28e9 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -286,8 +287,8 @@ Steps:
 2. In **What to show**, choose **Products** (Inventory's on sale: active, not sold out and not hidden from the
    website) or **Services** (those
    offered); only those of the apps on in the business are offered.
-3. If you want, choose the **Categories** (none = **All categories**) and whether prices show with **Show prices**.
-   It saves by itself, like the rest of the draft.
+3. If you want, choose the **Categories** (none = **All categories**; one that is deleted stops counting, and when none
+   is left they all show) and whether prices show with **Show prices**. It saves by itself, like the rest of the draft.
 In: the source, the chosen categories and whether prices show.
 Out: on the preview and, once published, on the page: the catalog grouped by category in their order (what has no
 category, last), up to 200 items, with pills to jump between categories when there are two or more. Each product

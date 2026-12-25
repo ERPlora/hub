@@ -3,7 +3,8 @@
 // SERVER's to say: `tax.rule.parent_candidates` answers with the predicate `tax.rule.create` checks
 // (the same country, region and category, whatever the dates — a root starting in 2027 too —, one that
 // charges no tax only for a component at 0 %). Nothing is asked until the country and the category are
-// chosen; a rate still being typed is not sent (the server then reads it as one that charges tax).
+// chosen; a rate still being typed is not sent (the server then reads it as one that charges tax). With no
+// root to offer the box is off and says why under itself, once the server has answered.
 import { type UseLive, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, type EffectScope, effectScope, onScopeDispose, shallowRef, watch } from 'vue';
@@ -65,6 +66,12 @@ onScopeDispose(() => scope?.stop());
 
 const candidates = computed(() => (slot.value ? (live.value?.data.value?.rows ?? []) : []));
 
+/** Why the box is off: no country or category yet, or no root of that slot takes a component. */
+const offWhy = computed(() => {
+  if (!slot.value) return t('tax.rules.form.parentFirst');
+  return live.value?.status.value === 'live' ? t('tax.rules.form.parentNone') : undefined;
+});
+
 // A root chosen for another slot, or no longer offered, is not one any more.
 watch(candidates, (now) => {
   if (value.value && live.value?.status.value === 'live' && !now.some((rule) => rule.id === value.value)) value.value = '';
@@ -87,12 +94,13 @@ const label = (rule: RuleOut): string =>
     data-testid="tax-rule-form-parent_id"
     :value="value"
     :label="$t('tax.rules.form.parent')"
-    :placeholder="candidates.length ? $t('tax.rules.form.parentPlaceholder') : $t('tax.rules.form.parentNone')"
+    :placeholder="$t('tax.rules.form.parentPlaceholder')"
     label-placement="floating"
     fill="outline"
     mode="md"
     interface="popover"
     :disabled="!candidates.length"
+    :helper-text="candidates.length ? undefined : offWhy"
     :error-text="errorText"
     :class="{ 'ion-invalid': !!errorText, 'ion-touched': !!errorText }"
     @ion-change="value = String($event.detail.value ?? '')"

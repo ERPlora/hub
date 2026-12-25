@@ -18,6 +18,7 @@
     "noResults": "No results",
     "noResultsMessage": "Nothing matches your search or filters.",
     "status": {
+      "name": "Status",
       "label": "Filter by status",
       "active": "Active",
       "inactive": "Deactivated",
@@ -134,7 +135,8 @@
         "regimePlaceholder": "optional (jurisdiction code, e.g. 01)",
         "parent": "Root rule (component of)",
         "parentPlaceholder": "Choose a root rule",
-        "parentNone": "No compatible root rule for this country/region/category",
+        "parentFirst": "Choose the country and the category first: the root rules are theirs.",
+        "parentNone": "There is no root rule to hang a component from: it has to be of the same country, region and category, and a root that charges no tax admits no component with a rate.",
         "noParent": "None (this is a root rule)",
         "parentInactive": "deactivated",
         "componentLabel": "Component label",

@@ -8,6 +8,7 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   type DataTableLink,
   type DataTableListQuery,
   EmptyState,
@@ -17,13 +18,12 @@ import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatShortDate, formatShortDay, formatTime, timeOf } from '../lib/clock';
-import { ACTIONS, type AgendaAction, allows, customerLabel, hasOpenCheck, STATUS_TONE } from '../lib/states';
+import { ACTIONS, type AgendaAction, allows, APPOINTMENT_STATUSES, customerLabel, hasOpenCheck, STATUS_TONE } from '../lib/states';
 import type { AppointmentRow } from '../operations/appointments';
 
 const props = withDefaults(
   defineProps<{
     rows: AppointmentRow[];
-    now: Date;
     canAdd: boolean;
     canDelete: boolean;
     loading?: boolean;
@@ -55,6 +55,12 @@ const tableLink: DataTableLink = {
     return { ...props.listQuery, params: { ...props.listQuery.params, ...(words ? { search: words } : {}) } };
   }),
 };
+
+/** The agenda's own bar filters the list by them, outside the table. */
+const screenFilters = computed<DataTableFilterField[]>(() => [
+  { key: 'status', type: 'select', label: t('appointment.list.columns.status'), options: APPOINTMENT_STATUSES.map((value) => ({ value, label: t(`appointment.status.${value}`) })) },
+  { key: 'date', type: 'daterange', label: t('appointment.toolbar.date') },
+]);
 
 const ICONS: Record<AgendaAction, string> = {
   charge: 'cash-outline',
@@ -109,7 +115,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     icon: ICONS[id],
     color: COLORS[id] ?? 'medium',
     pinned: id === 'charge',
-    disabled: (row: AppointmentRow) => !allows(id, row, props.now),
+    disabled: (row: AppointmentRow) => !allows(id, row),
   })),
 );
 </script>
@@ -120,6 +126,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     fill
     searchable
     :table="tableLink"
+    :screen-filters="screenFilters"
     :rows="rows"
     :columns="columns"
     :actions="actions"

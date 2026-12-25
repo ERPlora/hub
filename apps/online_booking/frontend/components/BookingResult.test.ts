@@ -30,6 +30,8 @@ describe('BookingResult', () => {
   it('shows the confirmation and emits seeing the booking and booking another', async () => {
     const s = await setup();
     expect(s.inDoc('ob-preview-booked')?.textContent).toContain('Your booking is confirmed.');
+    // The business writes it in several lines: the notice reads them as written.
+    expect(s.inDoc('ob-preview-booked')?.classList).toContain('written-lines');
     await click(s.inDoc('ob-preview-view'));
     await click(s.inDoc('ob-preview-again'));
     expect(s.wrapper.emitted('view')).toEqual([[]]);
@@ -64,6 +66,26 @@ describe('BookingResult', () => {
     await settle();
     expect(s.wrapper.findComponent(CancelDialog).props('open')).toBe(false);
     expect(s.inDoc('ob-personal-cancelled')?.textContent).toContain('This booking is cancelled.');
+  });
+
+  it.each([
+    ['en', 'This booking is cancelled.'],
+    ['es', 'Esta reserva está cancelada.'],
+  ] as const)('once cancelled it only says so (%s): neither the confirmation nor the way to cancel stays', async (locale, words) => {
+    const s = await setup(locale);
+    await s.wrapper.setProps({ seen: CANCELLED });
+    expect(s.inDoc('ob-personal-cancelled')?.textContent).toContain(words);
+    expect(s.inDoc('ob-preview-status')?.textContent).toContain('APT-1');
+    expect([s.inDoc('ob-preview-booked'), s.inDoc('ob-preview-cancel')]).toEqual([null, null]);
+    expect(s.wrapper.text()).not.toContain(BOOKED.message);
+    expect(s.inDoc('ob-preview-again')).not.toBeNull();
+  });
+
+  it('a booking past its time to cancel keeps its confirmation, with Cancel off', async () => {
+    const s = await setup();
+    await s.wrapper.setProps({ seen: { ...CANCELLED, status: 'confirmed' } as PublicBookingOut });
+    expect(s.inDoc('ob-preview-booked')).not.toBeNull();
+    expect((s.inDoc('ob-preview-cancel') as (HTMLElement & { disabled?: boolean }) | null)?.disabled).toBe(true);
   });
 
   it('keeps a refusal and the wait inside the confirmation, in Spanish', async () => {

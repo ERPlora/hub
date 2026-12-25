@@ -31,6 +31,8 @@ const DETAILS = [
   { field: 'terminal', label: 'redsys.settings.terminal', maxlength: 3 },
 ] as const;
 const ENVIRONMENTS: readonly Environment[] = ['test', 'live'];
+/** The line beside the environment that says why «Live» is off on a Hub that is not production. */
+const LIVE_WHY = 'redsys-settings-environment-live-why';
 /** What the server takes; Redsys's keys are 32 characters. */
 const KEY_MAX_LENGTH = 256;
 
@@ -165,6 +167,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
         <ion-segment
           data-testid="redsys-settings-environment"
           :aria-label="$t('redsys.settings.environment')"
+          :aria-describedby="data.live_allowed ? undefined : LIVE_WHY"
           :value="form.environment"
           @ion-change="set('environment', $event.detail.value as Environment)"
         >
@@ -178,6 +181,14 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
             <ion-label>{{ $t(`redsys.settings.environments.${environment}`) }}</ion-label>
           </ion-segment-button>
         </ion-segment>
+        <p
+          v-if="!data.live_allowed"
+          :id="LIVE_WHY"
+          class="settings-card__help"
+          :data-testid="LIVE_WHY"
+        >
+          {{ $t('redsys.settings.liveOnlyOnProduction') }}
+        </p>
       </div>
       <div class="settings-card__field">
         <ion-toggle

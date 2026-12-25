@@ -60,25 +60,27 @@ export interface AmountFilterSay {
   signed?: readonly string[];
 }
 
-/** What the table says under each of `ends` typed in `values` that is no amount of the business's money: the money
- *  field's own words (`MoneyInput`) — not an amount, with its example in that money («12,50», «12» in yen),
- *  negative, or «1.000» that reads two ways, with both readings — so every list says it alike (hub#1196). An empty
- *  end or an amount says nothing, and nothing is judged while the money is unknown, as the money field does not
- *  (hub#945). */
+/** Why `typed` is no amount of `say`'s money, in the money field's own words (`MoneyInput`): not an amount, with its
+ *  example in that money («12,50», «12» in yen), negative, or «1.000» that reads two ways, with both readings.
+ *  `undefined` when it is one or is empty, and while the money is unknown, as the money field does not judge it. */
+export function amountProblem(typed: string, say: Omit<AmountFilterSay, 'signed'> & FilterAmountOptions): string | undefined {
+  const { money, t, locale, signed } = say;
+  if (!money) return undefined;
+  const read = parseMoney(typed, { money, signed });
+  if (read.ok) return undefined;
+  if (read.reason === 'not_amount') return t('base.money.filter.notAmount', { amount: moneyExamples(locale, money).amount });
+  if (read.reason === 'negative') return t('base.money.filter.negative');
+  const grouped = writeMoney(read.grouped, locale, money);
+  return t('base.money.filter.ambiguous', { typed: typed.trim(), grouped, decimal: writeMoney(read.decimal, locale, money) });
+}
+
+/** What the table says under each of `ends` typed in `values` that is no amount of the business's money
+ *  (`amountProblem`), so every list says it alike. */
 export function amountFilterErrors(values: DataTableFilters, ends: readonly string[], say: AmountFilterSay): Record<string, string> {
   const errors: Record<string, string> = {};
-  const { money, t, locale } = say;
-  if (!money) return errors;
   for (const end of ends) {
-    const typed = values[end] ?? '';
-    const read = parseMoney(typed, { money, signed: say.signed?.includes(end) });
-    if (read.ok) continue;
-    if (read.reason === 'not_amount') errors[end] = t('base.money.filter.notAmount', { amount: moneyExamples(locale, money).amount });
-    else if (read.reason === 'negative') errors[end] = t('base.money.filter.negative');
-    else {
-      const grouped = writeMoney(read.grouped, locale, money);
-      errors[end] = t('base.money.filter.ambiguous', { typed: typed.trim(), grouped, decimal: writeMoney(read.decimal, locale, money) });
-    }
+    const problem = amountProblem(values[end] ?? '', { ...say, signed: say.signed?.includes(end) });
+    if (problem) errors[end] = problem;
   }
   return errors;
 }

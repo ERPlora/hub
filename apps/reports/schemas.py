@@ -76,7 +76,7 @@ class SourceIn(Schema):
 
 class ReportSourceIn(SourceIn):
     """The data a notebook is opened with: a list and its filters, with those filters as the list showed them, and the
-    list's name and the filters of its days as the list gave them."""
+    list's name as its screen gives it."""
 
     shown: list[Shown] = Field(
         default_factory=list,
@@ -85,17 +85,6 @@ class ReportSourceIn(SourceIn):
         "header.",
     )
     name: str = Field("", max_length=120, description="The list's name as its screen gives it («Expenses»).")
-    dates: tuple[str, str] | None = Field(
-        None, description="The list's two filters of its first and last day, which the report's period sets."
-    )
-
-    @model_validator(mode="after")
-    def _its_lists_days(self):
-        accepted = registry[sources.source_of(self.key).operation].input.model_fields
-        if self.dates is not None and not all(name in accepted for name in self.dates):
-            error = {"type": PydanticCustomError("invalid_filter", gettext(NOT_A_FILTER)), "loc": ("dates",), "input": self.dates}
-            raise ValidationError.from_exception_data("ReportSourceIn", [error])
-        return self
 
 
 class SourceOut(Schema):
@@ -104,6 +93,9 @@ class SourceOut(Schema):
     label: str
     params: dict[str, Any]
     shown: list[str] = Field(default_factory=list)
+    dates: list[str] = Field(
+        default_factory=list, description="Its filters of its first and last day, which the report's period sets."
+    )
 
 
 # What a block asks for

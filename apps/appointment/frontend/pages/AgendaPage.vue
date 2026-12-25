@@ -37,7 +37,7 @@ import { useGridZoom } from '../composables/useGridZoom';
 import { useLocale, useT } from '../composables/useT';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import type { BlockPreset } from '../lib/blocks';
-import { formatTime, wallInput, weekDays } from '../lib/clock';
+import { dayOf, formatDayMonth, formatTime, timeOf, wallInput, weekDays } from '../lib/clock';
 import type { OutcomeText } from '../lib/outcome';
 import { sayOutcome } from '../lib/say-outcome';
 import { allows, STATUS_CHOICES } from '../lib/states';
@@ -186,7 +186,7 @@ async function nextOf(id: string): Promise<BookingPreset | null> {
 }
 
 function openRow(row: AppointmentRow): void {
-  void actions.run(canChange.value && allows('edit', row, clock.value) ? 'edit' : 'history', row);
+  void actions.run(canChange.value && allows('edit', row) ? 'edit' : 'history', row);
 }
 
 // Blocked time
@@ -239,6 +239,14 @@ function onResize(resize: { row: AppointmentRow; minutes: number }): void {
 function onSeriesEdited(outcome: OutcomeText): void {
   actions.notice.value = null;
   sayOutcome(outcome);
+}
+
+/** Said out loud: the day booked, or the one it was moved to, may not be on screen. */
+function onSaved(saved: AppointmentOut): void {
+  const on = dayOf(saved.start);
+  if (!editing.value) {
+    actions.done(t('appointment.grid.booked', { number: saved.number, day: formatDayMonth(on, locale.value), time: formatTime(timeOf(saved.start), locale.value) }));
+  } else if (!days.value.includes(on)) actions.done(t('appointment.grid.moved'));
 }
 
 const zoom = useGridZoom();
@@ -299,7 +307,6 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
 
     <ToConfirmList
       v-if="onlyToConfirm"
-      :now="clock"
       :can-delete="canDelete"
       @action="actions.run($event.actionId, $event.row)"
       @back="onlyToConfirm = false"
@@ -308,7 +315,6 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       v-else-if="view === 'list'"
       :rows="list.rows.value"
       :list-query="{ operation: 'appointment.appointment.list', params: listParams }"
-      :now="clock"
       :can-add="canAdd"
       :can-delete="canDelete"
       :loading="list.status.value === 'loading'"
@@ -433,6 +439,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       :preset="preset"
       :own-staff="ownStaff"
       :business-now="businessNow"
+      @saved="onSaved"
       @outcome="onSeriesEdited"
     />
     <BlockedTimeModal

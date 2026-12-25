@@ -118,16 +118,6 @@
     ]
   },
   {
-    "path": "apps/invoice/services/recipient.py",
-    "file_name": "recipient.py",
-    "functions": [
-      {
-        "name": "_recipient",
-        "complexity": 26
-      }
-    ]
-  },
-  {
     "path": "apps/kitchen/services/by_hand.py",
     "file_name": "by_hand.py",
     "functions": [
@@ -372,16 +362,6 @@
       {
         "name": "install",
         "complexity": 19
-      }
-    ]
-  },
-  {
-    "path": "base/blueprint/datasets.py",
-    "file_name": "datasets.py",
-    "functions": [
-      {
-        "name": "_customer_load",
-        "complexity": 17
       }
     ]
   },

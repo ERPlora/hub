@@ -300,6 +300,7 @@ async function update(card: Card): Promise<void> {
           <InlineFeedback
             v-if="errors[card.key]"
             tone="danger"
+            answers
             :data-testid="`whatsapp-inbox-autoreply-${card.key}-error`"
             :heading="errors[card.key]"
           />
@@ -378,7 +379,7 @@ async function update(card: Card): Promise<void> {
 }
 
 .wa-autoreply__warning {
-  color: var(--ep-warning-text, var(--ion-color-warning-shade));
+  color: var(--ep-warning-text);
 }
 
 .wa-autoreply__outdated {

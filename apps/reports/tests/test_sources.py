@@ -116,10 +116,25 @@ def menu():
         run("inventory.product.create", data, system_context(A))
 
 
-def charge(key: str, *lines: tuple[str, str]):
-    """A sale charged by card with a line of each ``(sku, quantity)``."""
+def charge(key: str, *lines: tuple[str, str], method: str = "card"):
+    """A sale charged with ``method`` (by card by default) with a line of each ``(sku, quantity)``."""
     data = {"idempotency_key": key, "lines": [{"product": sku, "quantity": quantity} for sku, quantity in lines]}
-    return run("sale.sale.complete", {**data, "payments": [{"method": "card"}]})
+    return run("sale.sale.complete", {**data, "payments": [{"method": method}]})
+
+
+def test_a_block_asked_in_spanish_reads_the_sales_charged_in_cash_or_by_card_by_the_name_the_list_shows(menu):
+    run("cash_register.session.open", {"opening_balance": 10000})
+    in_cash = charge("source-cash-0001", ("COF", "2"), method="cash")
+    by_card = [charge(f"source-card-000{n}", ("LUN", "1")) for n in range(1, 4)]
+    spanish = ctx_for(language="es")
+    cash_sales = table(read("sales", spanish, payment_method_name="Efectivo"))
+    card_sales = table(read("sales", spanish, payment_method_name="Tarjeta"))
+    cash_lines = table(read("sale_lines", spanish, payment_method_name="Efectivo"))
+    assert [(row["number"], row["total"], row["payment_method_name"]) for row in cash_sales] == [
+        (in_cash.number, "3.00", "Efectivo")
+    ]
+    assert [row["number"] for row in card_sales] == [sale.number for sale in by_card]
+    assert [(row["number"], row["name"]) for row in cash_lines] == [(in_cash.number, "Coffee")]
 
 
 def test_the_lines_of_the_sales_say_what_was_sold_of_each_product_in_units_of_its_currency(menu):
@@ -276,6 +291,17 @@ def test_the_lists_a_notebook_was_opened_with_are_offered_right_after_reports_ow
     assert keys[:7] == ["sales", "sale_lines", "products", "customers", "invoices", "cash_sessions", "inventory.category.list"]
     assert keys.count("inventory.category.list") == 1 and keys.count("sales") == 1
     assert "inventory.category.list" not in offered_keys(ctx_with("sale.view_sale"), opened)
+
+
+@pytest.mark.parametrize("period", [WHOLE_TIME, (dt.date(2026, 1, 1), dt.date(2026, 12, 31))])
+def test_a_list_that_only_reads_a_few_days_at_once_refuses_a_period_it_cannot_read(period):
+    days = {"date_from": "2026-12-01", "date_to": "2026-12-07"}
+    opened = [{"key": "appointment.appointment.list", "params": days, "name": "Agenda", "dates": ["date_from", "date_to"]}]
+    asked = SourceIn(key="appointment.appointment.list", params=days)
+    with pytest.raises(sources.SourceRefused) as refused:
+        sources.read(ctx_for("hub_admin"), asked, period, opened)
+    assert refused.value.code == "source_unavailable"
+    assert refused.value.message == "Agenda cannot be read for this period: choose a shorter one."
 
 
 # Every list of an app on: an app added tomorrow brings its lists without Reports naming them

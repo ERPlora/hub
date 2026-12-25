@@ -277,6 +277,11 @@ msgctxt "invoice status"
 msgid "Cancelled"
 msgstr "Cancelada"
 
+#: queries/overdue.py
+msgctxt "invoice status"
+msgid "Overdue"
+msgstr "Vencida"
+
 #: models.py:209
 msgid "POS sale"
 msgstr "Venta del TPV"
@@ -607,12 +612,12 @@ msgstr "Escribe un código de país ISO 3166-1, como ES o FR."
 #, python-brace-format
 msgid ""
 "The format needs the year ({year}) and a sequence placeholder ({seq} or "
-"{seq:01d}…{seq:09d}), and fits in one line of 60 characters without accents "
-"or symbols such as º or ª."
+"{seq:01d}…{seq:09d}), and fits in one line of 60 characters without accents, "
+"symbols such as º or ª, or the signs \" ' < > =."
 msgstr ""
 "El formato necesita el año ({year}) y un marcador de secuencia ({seq} o "
-"{seq:01d}…{seq:09d}), y cabe en una línea de 60 caracteres sin tildes ni "
-"símbolos como º o ª."
+"{seq:01d}…{seq:09d}), y cabe en una línea de 60 caracteres sin tildes, "
+"símbolos como º o ª ni los signos \" ' < > =."
 
 #: schemas.py:67
 msgid ""
@@ -877,6 +882,15 @@ msgstr "Esa devolución no existe."
 #, python-format
 msgid "There is no tax category “%(category)s”."
 msgstr "No hay ninguna categoría fiscal «%(category)s»."
+
+#: queries/catalog.py
+#, python-format
+msgid ""
+"“%(name)s” cannot be added yet: no tax rule applies to its tax category "
+"“%(category)s” here. Create its rule in Taxes › Rules."
+msgstr ""
+"«%(name)s» no se puede añadir todavía: ninguna regla fiscal se aplica aquí a "
+"su categoría fiscal «%(category)s». Crea su regla en Impuestos › Reglas."
 
 #: queries/manual_figures.py
 #, python-format
@@ -1617,6 +1631,14 @@ msgid "Add at least one item."
 msgstr "Añade al menos una partida."
 
 #: schemas/blocks.py
+#, python-format
+msgid "At most %(most)s row fits, counting items, sections and notes, and there are %(rows)s."
+msgid_plural "At most %(most)s rows fit, counting items, sections and notes, and there are %(rows)s."
+msgstr[0] "Cabe %(most)s fila como máximo entre partidas, secciones y notas, y hay %(rows)s."
+msgstr[1] "Caben %(most)s filas como máximo entre partidas, secciones y notas, y hay %(rows)s."
+msgstr[2] "Caben %(most)s filas como máximo entre partidas, secciones y notas, y hay %(rows)s."
+
+#: schemas/blocks.py
 msgid "The lines go in one place only: send at most one block of kind lines."
 msgstr "Las líneas van en un solo sitio: envía como mucho un bloque de clase lines."
 
@@ -1737,7 +1759,7 @@ msgstr "Ese periodo aún no ha empezado."
 msgid "That range of dates is not valid."
 msgstr "Ese rango de fechas no es válido."
 
-#: services/series.py
+#: queries/series.py
 #, python-format
 msgid ""
 "The %(code)s series already numbers like this (%(number)s): choose another "
@@ -1748,3 +1770,30 @@ msgstr ""
 
 msgid "That address is no longer anyone's of the business. Choose another person and send it again."
 msgstr "Esa dirección ya no es de nadie del negocio. Elige a otra persona y vuelve a enviarlo."
+
+#: services/attempts.py
+#, python-format
+msgid ""
+"Invoice %(number)s was already issued, as it was before your latest changes. "
+"Open it in Invoices: issuing again makes another invoice."
+msgstr ""
+"La factura %(number)s ya está emitida, tal como estaba antes de tus últimos "
+"cambios. Ábrela en Facturas: si vuelves a emitir, saldrá otra factura."
+
+#: models.py
+msgid "attempt key"
+msgstr "clave del intento"
+
+#: models.py
+msgid "attempt content"
+msgstr "contenido del intento"
+
+#: services/attempts.py
+#, python-format
+msgid ""
+"Quote %(number)s was already saved, as it was before your latest changes. "
+"Open it in Quotes: saving again makes another quote."
+msgstr ""
+"El presupuesto %(number)s ya está guardado, tal como estaba antes de tus "
+"últimos cambios. Ábrelo en Presupuestos: si vuelves a guardar, saldrá otro "
+"presupuesto."

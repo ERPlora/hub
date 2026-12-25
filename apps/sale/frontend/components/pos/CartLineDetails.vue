@@ -71,7 +71,7 @@ const hasMatch = computed(() => !!directMatch.value || menuMatches.value.length 
   </InlineFeedback>
   <p
     v-if="line.notes"
-    class="pos-line__note"
+    class="pos-line__note written-lines"
   >
     <HubIcon name="ion:chatbubbles-outline" />{{ line.notes }}
   </p>

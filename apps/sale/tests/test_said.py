@@ -170,6 +170,12 @@ def test_a_payment_method_is_found_by_its_name_or_its_type():
     assert refused(read, {"method": "Cheque"}) == "sale.payment_method_not_available"
 
 
+def test_a_factory_method_is_found_by_its_name_in_any_language_before_another_method_of_its_type():
+    run("sale.payment_method.create", {"name": "Visa", "type": "card"})
+    card = next(row for row in run("sale.payment_method.list", {}).rows if row.name == "Card")
+    assert found("sale.payment_method.find", {"method": "tarjeta"}) == (str(card.id), "Card")
+
+
 def test_the_customer_of_a_charge_is_found_by_their_words_and_none_said_finds_none(customer):
     """As Customers finds them; a charge that names nobody (a check keeps its own customer) finds nobody."""
     luis = str(customer("Luis Gómez").id)

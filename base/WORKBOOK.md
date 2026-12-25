@@ -194,7 +194,9 @@ incluido, se ve al abrir la fila. El «⋮» ofrece «Abrir» y, cuando toca, «
 
 #### La cuenta de apps y los avisos
 Cuentan las de «Mis apps», también las que nacen activadas, como Impuestos, y las que llegaron con otra. Sin límite:
-«27 apps activadas · Sin límite». Un negocio recién dado de alta: «1 app activada · 0 de 20 de tu plan» (hub#1286).
+«27 apps activadas · Sin límite». También es sin límite un tope que las apps de ERPlora no alcanzan, porque nunca frena a
+nadie: el de Starter, con menos apps que su tope, como lo dice erplora.com. Un negocio recién dado de alta: «1 app
+activada · 0 de 20 de tu plan» (hub#1286).
 El aviso del límite del plan y el de por qué no se ha cambiado una app flotan sobre la pantalla, sin mover la tabla;
 mientras las apps elegidas llenan el plan, el contador ofrece «Mejorar plan» al propietario en el navegador.
 
@@ -211,8 +213,8 @@ pantalla» — «Tu rol en este negocio no la abre.», los nombres de quien pued
 ### Ajustes · Negocio
 La segunda pestaña de las de abajo de «Ajustes» («General», «Negocio», «Impresión» y «Datos y copias»). La
 tarjeta «Tu negocio» enseña, sin campos que rellenar, «Nombre del negocio», «País», «Zona
-horaria» (con la hora que es allí), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué
-sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
+horaria» (con el nombre con que se elige en erplora.com y la hora que es allí: «Canarias (hora de Europa
+occidental) · 15:38»), «Moneda» e «Idioma del negocio», cada uno con una línea que dice para qué sirve. Debajo, dónde se cambian y, para el propietario y el administrador, «Cambiar en erplora.com» (en la app instalada, en el navegador del dispositivo; en la de Google Play no está). Más abajo,
 la tarjeta «Logo», con el logo del negocio y cómo sale en el papel, y «Datos fiscales», que abre el emisor de
 Facturación.
 
@@ -549,6 +551,7 @@ En la pantalla Archivos:
 | BASE-F140 | Recoger y desplegar el menú lateral | hecho |
 | BASE-F141 | Ver, descargar e imprimir la tarjeta de un QR | hecho |
 | BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
+| BASE-F143 | Irse de la página del navegador con cambios sin guardar | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -590,8 +593,8 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Inicio · Resumen
 Pasos:
   1. Tras entrar se abre el Inicio (también desde «Inicio» en el menú lateral).
-  2. Arriba, el nombre del negocio (el de erplora.com) y «Hoy» con la fecha larga en el idioma de la
-     aplicación; mientras el negocio no tiene nombre, «Buenos días», «Buenas tardes» o «Buenas noches». La fecha y
+  2. Arriba, el nombre del negocio (el de erplora.com) y «Hoy» con la fecha larga del negocio, en su zona horaria
+     aunque el dispositivo esté en otra, en el idioma de la aplicación; mientras el negocio no tiene nombre, «Buenos días», «Buenas tardes» o «Buenas noches». La fecha y
      el saludo cambian solos al pasar de día o de franja, aunque la aplicación lleve días abierta sin recargarse.
   3. Para quien administra el negocio, bajo el saludo, una fila con cómo está lo que el negocio necesita para
      trabajar y «Ver sistema», que lleva a Sistema. Cada app encendida que la persona puede ver dice lo suyo en una
@@ -1182,8 +1185,8 @@ Pasos:
      cualquier idioma del Hub, sin mirar mayúsculas ni acentos, o, si ninguna se llama así, por la única con una
      palabra de su nombre que empieza así («booking» es Reservas online). «Reservas» es Reservas, nunca Reservas online
      aunque empiece igual. La tarjeta la pone con su nombre entero, nunca con su identificador, y antes del
-     sí nombra las que necesita y están desactivadas, como el aviso del paso 2: «Activar en Apps: Reservas · Otras
-     apps: Reservas necesita Horarios y Mesas: se activan con ella.». Si ya estaba activada el asistente lo dice
+     sí nombra las que necesita y están desactivadas, como el aviso del paso 2: «Activar en Apps: Reservas · Otras apps»
+     y «Reservas necesita Horarios y Mesas: se activan con ella.». Si ya estaba activada el asistente lo dice
      («Clientes ya estaba activada») en vez de «activada».
   5. Si el país del negocio la exige (VeriFactu en España), la tarjeta dice además, antes del sí, que ya no se podrá
      desactivar, con el motivo de Apps: «Activar en Apps: VeriFactu · Una vez activada: VeriFactu es obligatoria para
@@ -1477,9 +1480,10 @@ Caja, los cajones en uso; de Demo, sus elementos con sus líneas; de Página web
 (la plantilla, los colores y lo que dice cada sección), con sus imágenes propias dentro, como WebP de 2560 px de lado
 como mucho, y las categorías de su catálogo por su nombre: llega como borrador sin publicar y lo que Google dice de las
 reseñas se vuelve a leer (una web que el negocio nunca ha guardado no viaja ni cuenta, una web guardada no la pisa un
-archivo, y una imagen o una categoría que no entra lo dice el informe); y, solo en una copia de seguridad, los clientes, con lo
-que cada ficha guarda en sus campos propios (un valor cuyo campo no está en el negocio que carga no entra y el informe lo
-dice). Nunca el historial (ventas, cobros, sesiones
+archivo, y una imagen o una categoría que no entra lo dice el informe); y, solo en una copia de seguridad, los clientes,
+cada ficha con su cumpleaños, su aniversario, su canal preferido, si está activa, los grupos y las etiquetas en los que
+está y lo que guarda en sus campos propios (un grupo, una etiqueta o un campo que el negocio que carga no tiene no entra, y el informe
+lo dice). Nunca el historial (ventas, cobros, sesiones
 de caja, reservas y citas, fichajes, comandas, tareas hechas, ejecuciones), las personas y sus accesos, los PIN, los datos
 fiscales, los ajustes de cada app (como los medios de pago de Ventas) ni lo ligado a algo de fuera del negocio (WhatsApp, impresoras, códigos QR ya impresos,
 secretos). Cargado en otro negocio, o en este mismo (BASE-F30), devuelve lo que lleva tal como era. En el
@@ -1535,7 +1539,8 @@ Pasos:
      de esta pantalla: sigue sola.», y luego «Vaciando: Inventario, Clientes…». Mientras tanto no se ofrece otro: «Se
      está restableciendo el negocio: espera a que termine.».
   6. Sale «Negocio restablecido:» con una línea por sección («Inventario — 85 filas borradas») y «Se guarda una copia
-     completa de los datos de antes en «Copias».», y la lista se recalcula.
+     completa de los datos de antes en «Copias».», y la lista se recalcula. Sale solo si acaba con la pestaña abierta: al
+     volver a abrirla ya no sale, y queda su copia, con su fecha, en «Copias de los datos».
   7. Abajo, «Copias de los datos»: una fila por copia, con por qué se hizo («Antes de restablecer» o «Al eliminar el
      negocio»), su fecha, lo que ocupa y «Descargar». Sin ninguna: «Todavía no hay copias: se hace una antes de cada
      restablecimiento.». Una copia guarda 90 días todos los datos del negocio tal como estaban: se descarga para
@@ -1546,9 +1551,9 @@ Sale: una copia de todos los datos del negocio, guardada 90 días, y después el
 (`base.hub.data_reset`).
 Si falla: el motivo sale en la ventana, que no se cierra: un nombre que no es el del negocio, «El nombre no
 coincide.». Si la copia no se puede hacer, no se vacía nada: «No se ha vaciado nada», con «No se ha podido hacer la
-copia de los datos, así que no se ha vaciado nada.» y «Volver a intentarlo», con las mismas secciones. Si lo que falla
-es vaciar, la copia se guarda: «No se han podido vaciar las secciones, así que no se ha quitado nada. La copia de los
-datos de antes se guarda.». Quien no administra el negocio lee «Solo un administrador puede deshacer importaciones o
+copia de los datos, así que no se ha vaciado nada.» y «Volver a intentarlo», con las mismas secciones; sale con la fecha
+y la hora del intento y se queda hasta que se pide otro. Si lo que falla es vaciar, la copia se guarda: «No se han podido
+vaciar las secciones, así que no se ha quitado nada. La copia de los datos de antes se guarda.». Quien no administra el negocio lee «Solo un administrador puede deshacer importaciones o
 restablecer el negocio.». Un administrador deshace importaciones, pero en lugar de «Restablecer el negocio»
 y «Copias de los datos» lee «Solo el propietario del negocio puede restablecerlo o descargar las copias de sus datos.»:
 restablecer, ver las copias y descargarlas es solo del propietario, también por la API y desde el asistente, que le
@@ -1634,8 +1639,9 @@ Pasos:
      tope, cualquiera dice «Completo».
   4. Personas, dispositivos y apps al tope no cambian el color de arriba: un negocio Gratis con 1 de 1 dispositivo está
      bien. Debajo de la línea verde se lee «Personas al completo: para añadir más, amplía el plan.».
-  5. Con tope 0, «3 · Sin límite», sin barra. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no
-     incluye asistente», sin barra, y no son motivo de nada.
+  5. Con tope 0, «3 · Sin límite», sin barra; las apps, también con un tope que las apps de ERPlora no alcanzan, como
+     en Apps. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no incluye asistente», sin barra, y
+     no son motivo de nada.
   6. Al final de la lista, «Capacidad»: «2 de 5 conexiones», el máximo medido hoy frente a lo que de verdad
      tiene (lo que incluye su plan o, si es menos, lo que da el servicio), con su barra. Nunca va por porcentaje, porque
      con tope 1 la primera operación del día ya es el 100 %, sino por las veces que a alguien le salió «Demasiadas
@@ -1890,10 +1896,10 @@ Sale: el logo del negocio y su versión para el papel (blanco y negro, como much
 con tramado), guardados juntos; `base.business.get` da sus dos direcciones (`logo_url`, `logo_print_url`), servidas
 desde la dirección del propio negocio. Evento `base.business.logo_changed`.
 Si falla: un archivo que no es una imagen JPG, PNG o WebP, que pesa más de 5 MB o que mide más de 8000 píxeles por lado
-se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La imagen puede pesar 5 MB como mucho.») y el
-logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se puede quitar,
-debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo: «Solo el
-propietario o un administrador cambian el logo.».
+se rechaza debajo de la imagen («Este archivo no es una imagen PNG.», «La imagen ocupa más de 5 MB. Elige una más
+pequeña.») y el logo se queda como estaba; uno que no cabe en el espacio del plan, con el aviso de Archivos. Si no se
+puede quitar, debajo sale «No se pudo quitar el logo.». Quien no administra el negocio lo ve sin poder cambiarlo:
+«Solo el propietario o un administrador cambian el logo.».
 Implicados: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Cambiar el idioma del negocio en erplora.com
@@ -1926,7 +1932,8 @@ Pasos:
   1. Abre el negocio sin sesión. En un dispositivo que no ofrece PIN va directo a la entrada de erplora.com para
      este negocio; en una caja que sí lo ofrece sale **Acceso** y pulsa la pestaña «Cuenta» y después «Entrar con
      tu cuenta».
-  2. En erplora.com entra como siempre: email y contraseña, Google o su código de verificación.
+  2. En erplora.com entra como siempre: email y contraseña, Google o su código de verificación. En una caja lo pide
+     siempre, aunque ese navegador ya tenga abierta la sesión de erplora.com de alguien.
   3. Vuelve al negocio ya dentro, en la pantalla que había pedido (un enlace a una pestaña, como
      `/settings#data` o `/system#plan`, vuelve a esa pestaña) o en **Inicio**. Si este dispositivo pide PIN,
      el negocio ya entra en sus cajas con PIN y la persona aún no tiene uno, antes le pide elegirlo (BASE-F54). Si
@@ -1935,7 +1942,9 @@ Pasos:
 Entra: la cuenta que comprueba erplora.com; este navegador.
 Sale: la sesión de la persona en este negocio y este navegador convertido en un dispositivo de confianza del
 negocio (sale en «Dispositivos», compartido mientras nadie diga lo contrario). La sesión dura un turno de 12 horas
-en un dispositivo compartido, 30 días en uno personal y como mucho 1 hora si el negocio pide siempre el PIN.
+en un dispositivo compartido, 30 días en uno personal y como mucho 1 hora si el negocio pide siempre el PIN. En una
+caja (también en el primer navegador que entra en un negocio que ya entra con PIN) erplora.com no se queda con la
+sesión: la siguiente persona no encuentra detrás la cuenta de nadie.
 Si falla: erplora.com dice por qué no entra (credenciales, verificación, «No tienes acceso a este hub»); el
 negocio no guarda nada hasta que vuelve con la persona identificada.
 Implicados: BASE-F13, BASE-F57
@@ -1947,7 +1956,9 @@ Pantalla: Acceso
 Operaciones: ninguna
 Pasos:
   1. En erplora.com, con la sesión abierta, pulsa entrar en su negocio.
-  2. El negocio se abre con la persona ya dentro, en **Inicio**, sin pasar por ninguna pantalla de entrada.
+  2. El negocio se abre con la persona ya dentro, en **Inicio**, sin pasar por ninguna pantalla de entrada. En una
+     caja del negocio no: antes se identifica ahí, con el PIN en **Acceso** o entrando de nuevo en erplora.com
+     (BASE-F52).
 Entra: el pase de un solo uso que da erplora.com.
 Sale: lo mismo que BASE-F52: la sesión y este navegador como dispositivo de confianza del negocio, así que
 después ofrece el pinpad, sale en «Dispositivos» y su modo se puede cambiar.
@@ -1986,8 +1997,9 @@ Pasos:
      ficha de Personal vinculada (STAFF-F03), y si tampoco la tiene, el de su cuenta. Es igual para todos los roles, y
      lo que va antes de la @ de su correo no cuenta como nombre mientras haya otro. Con una sola persona, ya sale
      elegida.
-  2. Toca tu nombre: sale «PIN de {name}» y el teclado con tantos círculos como dígitos tenga el PIN del negocio.
-     La flecha («Cambiar usuario») vuelve a las caras. El teclado se ve entero, hasta el 0 y el de borrar, sin
+  2. Toca tu nombre: sale «PIN de {name}» y el teclado con tantos círculos como dígitos tenga tu PIN, también si lo
+     elegiste antes de que el negocio cambiara los dígitos del PIN (BASE-F66). La flecha («Cambiar usuario») vuelve a
+     las caras. El teclado se ve entero, hasta el 0 y el de borrar, sin
      desplazar la pantalla: en una tablet en horizontal (también dentro de su navegador), un portátil o un móvil
      bajo, el nombre sale sin la cara grande y las teclas se juntan algo, siempre del tamaño de un dedo.
   3. Teclea el PIN: entra solo al último dígito, sin botón.
@@ -2040,7 +2052,8 @@ Pasos:
   3. «Cancelar» no cierra nada: el otro dispositivo sigue con su sesión y esta pantalla se queda en **Acceso**, desde
      donde se puede volver a entrar. La pregunta espera 5 minutos; pasados, **Acceso** dice «Aquí ya no hay ninguna
      entrada pendiente: vuelve a entrar.».
-  4. «Entrar aquí» entra donde iba, y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
+  4. «Entrar aquí» entra donde iba, con el rol que la persona tiene en el negocio en ese momento (si se lo cambiaron
+     mientras esperaba, con el nuevo), y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
      deja de ponerse al día.
   5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
      — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
@@ -2050,16 +2063,17 @@ Pasos:
      la pantalla: también en una tablet en horizontal (en la app o en su navegador), un portátil o un móvil bajo.
   6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
      erplora.com.
-Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio; lo que cada app dice de un
-dispositivo (Impresión: las impresoras activas en las que imprime).
+Entra: los dispositivos que cubre el plan y las personas del negocio con su rol, que erplora.com le pasa al negocio;
+lo que cada app dice de un dispositivo (Impresión: las impresoras activas en las que imprime).
 Sale: mientras pregunta, nada. Al entrar, las sesiones de los dispositivos que sobran, cerradas, y el motivo guardado
 en cada uno para decírselo. Si el que pierde la sesión es el que imprime, Impresión lo dice en su lista de
 dispositivos y en la cola en vez de «Dispositivo apagado» (PRINTING-F18, PRINTING-F01).
 Si falla: sin tope en el plan, o si entrar no deja fuera a nadie (se vuelve a entrar en el mismo dispositivo, o los
 demás no tienen sesión), se entra sin preguntar. Si no se puede leer qué dispositivo se queda fuera, la pregunta dice
 «No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo.» y deja igualmente entrar o
-cancelar. Una persona que mientras tanto ya no puede entrar: «Esta cuenta ya no puede entrar en este negocio.». La
-entrada del soporte de ERPlora no es un dispositivo del negocio: ni pregunta ni cierra nada.
+cancelar. Una persona que mientras tanto ya no puede entrar, porque la quitaron del negocio o desactivaron su cuenta:
+«Esta cuenta ya no puede entrar en este negocio.». La entrada del soporte de ERPlora no es un dispositivo del negocio:
+ni pregunta ni cierra nada.
 Implicados: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 La sesión termina mientras se trabaja
@@ -2087,15 +2101,19 @@ Pantalla: Acceso
 Pasos:
   1. El negocio eligió en **Ajustes › General**, bajo «Volver a preguntar tras inactividad», unos minutos (1, 5,
      10, 15 o 30) y este dispositivo es compartido.
-  2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos.
-  3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad.
+  2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos en ninguna de las pestañas del negocio
+     abiertas en ese navegador; abrir una también cuenta. Con el negocio en dos pestañas, la que nadie toca no cierra
+     la sesión de la que se está usando.
+  3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad, también con algo escrito sin guardar en la pantalla:
+     no hay nadie delante para contestar, así que no pregunta.
 Entra: los minutos del negocio, que llegan con la propia página. Si el negocio los cambia con la caja ya abierta, o
 este dispositivo deja de ser compartido, la caja cuenta con los nuevos desde ese momento, sin recargar: con «1 min»
 se cierra al minuto sin tocarla y con «Hasta cerrar sesión» deja de cerrarse.
 Sale: la sesión cerrada en el negocio. La cuenta abierta la conserva su app.
 Si falla: con «Hasta cerrar sesión», en un dispositivo personal o donde no se pide PIN no se cierra nada; aunque
 la pantalla se quede colgada, una sesión abierta mientras el negocio pide siempre el PIN no dura más de 1 hora. Si
-la caja no consigue leer los minutos nuevos, sigue con los que tenía.
+la caja no consigue leer los minutos nuevos, sigue con los que tenía. Si el navegador no deja guardar datos de la
+página, cada pestaña cuenta sus propios minutos.
 Implicados: BASE-F67
 
 ### BASE-F60 Cambiar de usuario sin perder la venta
@@ -2129,14 +2147,16 @@ Operaciones: ninguna
 Pasos:
   1. Abre la tarjeta de usuario arriba del menú lateral (en el móvil, primero el menú con el botón de la barra).
   2. Pulsa «Cerrar sesión».
-  3. En una caja con pinpad vuelve a **Acceso**, lista para la siguiente persona. En otro dispositivo, erplora.com
-     pregunta «¿Cerrar la sesión de erplora.com?»: «Cerrar sesión» la cierra también y erplora.com pide entrar de
+  3. En una caja con pinpad vuelve a **Acceso**, lista para la siguiente persona, sin la cuenta de erplora.com de nadie
+     detrás: «Entrar con tu cuenta» pide de nuevo entrar en erplora.com. En otro dispositivo, erplora.com
+     pregunta si se cierra también su sesión: «Cerrar sesión» la cierra también y erplora.com pide entrar de
      nuevo; «Seguir conectado» la deja abierta y enseña los negocios de la cuenta.
   4. Si se lo pide al asistente («ciérrame la sesión en esta tableta»), le dice que se cierra con «Cerrar sesión» de
      la tarjeta de usuario: ninguna herramienta cierra la sesión, y quitar el dispositivo (BASE-F70) es para uno
      perdido.
 Entra: la sesión.
-Sale: la sesión cerrada en el negocio; la de erplora.com, solo si la persona lo confirma.
+Sale: la sesión cerrada en el negocio; la de erplora.com, en otro dispositivo, solo si la persona lo confirma (una
+caja no la guarda, BASE-F52).
 Si falla: si el negocio no contesta, la sesión caduca sola.
 Implicados: BASE-F113 (en la app de Android, antes de salir deja de estar a la escucha); HUB_APP-F04 (ERPlora/app: dentro
 de la aplicación, «Cambiar de negocio» de la barra cierra la sesión igual y solo después olvida el negocio)
@@ -2191,6 +2211,9 @@ Pasos:
      abierta, la pantalla lo dice al momento, sin recargar.
   2. En «Datos de la cuenta» cambia «Nombre», «Apellidos» o «Correo electrónico» («Solo para contactarte: no es el
      correo con el que entras.») y pulsa «Guardar mis datos»: «Perfil guardado», y el menú lateral ya dice el nombre nuevo, sin recargar.
+     El botón se enciende al cambiar algo, y lo que se cambia mientras se guarda se queda como se escribió, sin
+     guardar hasta que se pulse otra vez.
+     Mientras no los cambie aquí, «Nombre» y «Apellidos» traen los de su cuenta de erplora.com, cada uno en el suyo.
      Si su cuenta de erplora.com no tiene nombre, «Nombre» trae lo que va antes de la @ de su correo, nunca el correo
      entero.
   3. «Elegir imagen» sube una foto JPG, PNG o WebP de hasta 2 MB («Foto actualizada»); «Quitar» la borra («Foto
@@ -2222,11 +2245,12 @@ como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo d
 El tamaño de la interfaz se queda en el navegador de este dispositivo, para quien entre después, también tras cerrar
 la sesión; «Cambiar de negocio» en la app lo borra con lo demás que el negocio guardaba en él.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
-conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: «No se pudo guardar el perfil»; foto rechazada:
+conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: el motivo bajo su campo o,
+sin campo, «No se pudo guardar el perfil» encima del botón; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
-preferencias. Comprueba la conexión e inténtalo de nuevo.»; un navegador que no deja guardar el tamaño: «Este
-dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que recargues la página.», y el tamaño
-elegido se ve igual.
+preferencias», con el motivo debajo, y el idioma, la paleta o el tema vuelven a lo que había guardado; un navegador
+que no deja guardar el tamaño: «Este dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que
+recargues la página.», y el tamaño elegido se ve igual.
 Implicados: BASE-F51
 
 ### BASE-F65 Cambiar mi PIN desde Mi perfil
@@ -2238,7 +2262,8 @@ Pasos:
      nadie más; si aún no tienes uno, lo estableces aquí para poder entrar también desde la caja.
   2. Si ya tiene PIN, escribe «PIN actual».
   3. Escribe «PIN nuevo» y «Repite el PIN nuevo» y pulsa «Cambiar PIN» (o «Establecer PIN»): «PIN actualizado».
-Entra: la sesión; los dígitos del PIN del negocio.
+Entra: la sesión; los dígitos del PIN del negocio, para el PIN nuevo. El «PIN actual» se escribe con los dígitos que
+tenga, aunque el negocio los haya cambiado después (BASE-F66).
 Sale: el PIN nuevo, guardado cifrado; las cajas lo aceptan al momento.
 Si falla: longitud distinta: «El PIN debe tener 4 dígitos.»; los dos no coinciden: «Los dos PIN no
 coinciden.»; fácil de adivinar: «Ese PIN es demasiado fácil de adivinar: evita dígitos repetidos (1111) y
@@ -2254,14 +2279,16 @@ Actor: propietario, administrador
 Pantalla: Ajustes · General
 Pasos:
   1. Con el pinpad encendido, bajo «Dígitos del PIN» elige «4 dígitos» o «6 dígitos».
-  2. Se guarda al momento. Debajo: «Todo el mundo teclea el mismo número de dígitos, que es lo que permite que el
-     teclado entre al último en vez de pedirte confirmar. Los PIN que ya se usan siguen funcionando hasta que su
-     dueño los cambie.».
-  3. Desde ese momento, el pinpad, la pantalla donde cada persona crea su PIN y **Mi perfil** piden esa longitud.
+  2. Se guarda al momento. Debajo: «Cada persona teclea tantos dígitos como tiene su PIN, así que el teclado entra al
+     último en vez de pedirte confirmar. Los PIN nuevos tienen esta longitud; los que ya se usan conservan la suya
+     hasta que su dueño los cambie.».
+  3. Desde ese momento, la pantalla donde cada persona crea su PIN y **Mi perfil** piden esa longitud para un PIN
+     nuevo. Quien ya tiene PIN lo sigue tecleando con sus dígitos hasta que lo cambie: su teclado, en **Acceso**, en
+     **Cambiar de usuario** y al aprobar algo con su PIN, tiene tantos círculos como su PIN.
 Entra: la elección.
-Sale: la longitud del PIN del negocio. No toca los PIN que ya hay.
+Sale: la longitud de los PIN nuevos del negocio. No toca los PIN que ya hay.
 Si falla: «No se pudo cambiar. Comprueba la conexión e inténtalo de nuevo.».
-Implicados: BASE-F67
+Implicados: BASE-F55, BASE-F60, BASE-F65, BASE-F67, BASE-F84
 
 ### BASE-F67 Decidir si se pide PIN en la caja y cuándo se vuelve a pedir
 Estado: hecho
@@ -2637,7 +2664,9 @@ Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Personal
 Pasos:
   1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (sus iniciales y
-     su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea), **Email** (solo para quien ve el
+     su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea). El nombre es el de su Mi perfil,
+     si no el de su ficha de Personal vinculada, si no el de su cuenta y, sin ninguno, lo que va antes de la @ de su
+     correo; la API dice el mismo, **Email** (solo para quien ve el
      contacto del equipo: propietario, administrador y encargado), **Rol** (el que manda en este negocio: el propio del
      negocio, por su nombre, si se le ha dado uno, y si no el de su invitación; la gestoría, la última), **Acceso** y
      **Estado**.
@@ -3092,7 +3121,7 @@ Pasos:
   4. Mientras responde, «Enviar» se convierte en «Detener», «Adjuntar archivo» se apaga y la respuesta va
      apareciendo; la conversación baja sola hasta el final. Se puede ir escribiendo la siguiente
      pregunta, pero no se envía hasta que acaba esta.
-  5. Si pregunta cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿Cómo abro la caja?»),
+  5. Si pregunta cómo se hace algo en ERPlora, qué significa una opción o qué incluye un plan («¿cómo abro la caja?»),
      el asistente busca en la documentación de ERPlora (la ayuda, la de cada app, el manual de las pantallas propias
      del Hub, como el Inicio o los avisos, y los planes) y contesta solo con lo que dice, y termina la respuesta con
      una línea «Fuente: …» que nombra la sección de la que sale (sus títulos o, si no los tiene, su ruta), para que la
@@ -3202,7 +3231,7 @@ Pantalla: Tarjeta de confirmación del asistente
 Pasos:
   1. La persona le pide algo que cambia datos («crea el servicio Corte a 15 € de 30 minutos»). Lo que la acción
      necesita y la persona no ha dicho, el asistente lo busca con sus herramientas; si ninguna lo da, se lo pregunta
-     en una sola pregunta corta y nunca se lo inventa («¿Con qué impuesto lo vendes?»), y si la petición vale para
+     en una sola pregunta corta y nunca se lo inventa («¿con qué impuesto lo vendes?»), y si la petición vale para
      varios registros, le pregunta cuál. Nunca pregunta en su texto si sigue adelante: eso lo pregunta la tarjeta.
   2. Antes de hacerlo sale, encima de todo, «¿Ejecutar esta acción?» con la acción, la app y todos los datos que manda
      en una línea, también los que el asistente eligió sin preguntar, por ejemplo «Crear en Servicios: Corte · Precio:
@@ -3212,8 +3241,8 @@ Pasos:
      nombre); en un alta es el nombre de lo nuevo, nunca otro registro de su clase, que se leería como el nuevo: «Crear
      en Empleados: Cajero · A partir de: Empleado». Una acción que no toca ningún registro, como cambiar los ajustes de
      una app o los de Mi perfil, no tiene ese primero: todos sus datos llevan delante el nombre de su dato, también el
-     primero y también un texto («Cambiar en Ventas / TPV: Pie del recibo: ¡Gracias por su visita!», nunca «¡Gracias por
-     su visita!» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
+     primero y también un texto («Cambiar en Ventas / TPV: Pie del recibo: Gracias por su visita», nunca «Gracias por su
+     visita» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
      importe, un sí o un no o un valor de una lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
      que su precio; «Cambiar en Mi perfil: Paleta de tema: Océano» y «Cambiar en Control horario: Radio permitido
@@ -3342,7 +3371,7 @@ Pasos:
      entrada o salida de efectivo «Registrar movimiento en Caja», como sus pantallas, nunca «Añadir»; y la prueba en
      vivo de VeriFactu, como sus botones, «Probar la conexión en VeriFactu» y «Crear factura de prueba en VeriFactu»,
      nunca «Ejecutar» ni «Crear». Una acción que no lleva ningún dato que enseñar dice solo su acción y su app, acabada
-     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu.». Lo que se abre o se crea sin decir
+     en punto y sin dos puntos vacíos detrás: «Probar la conexión en VeriFactu». Lo que se abre o se crea sin decir
      nada de ello sale como lo llama su pantalla, para que se sepa qué es: «Abrir en Ventas / TPV: Cuenta nueva, vacía y
      sin mesa ni título», «Crear en Mesas: Nueva mesa».
   3. «Ejecutar» lo hace con la sesión de quien preguntó, con los mismos permisos y las mismas comprobaciones que el
@@ -3886,7 +3915,8 @@ Pasos:
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
-     lo elegido como lo dice la lista (la persona o el cliente, por su nombre); la cabecera de la tabla se repite en cada
+     lo elegido como lo dice la lista (la persona o el cliente, por su nombre), también lo que se elige fuera de la
+     tabla (el estado de la Agenda, el periodo de Ventas); la cabecera de la tabla se repite en cada
      página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las fechas van como se escriben en
      su idioma.
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
@@ -3971,6 +4001,23 @@ Si falla: si los archivos del negocio no se pueden cargar, la ventana dice «No 
 «factura».»; si el archivo elegido no se puede traer, «No se pudo abrir «carta.pdf»:» y el motivo, y la ventana sigue
 abierta; si el explorador no da el archivo, «No se pudo abrir el archivo. Inténtalo de nuevo.».
 Implicados: BASE-F72, BASE-F73, BASE-F94
+
+### BASE-F143 Irse de la página del navegador con cambios sin guardar
+Estado: hecho
+Actor: cualquiera que haya entrado en el negocio
+Pantalla: toda pantalla con su «Guardar» (unos ajustes, una ficha, una hoja, un editor), en un navegador
+Operaciones: ninguna
+Pasos:
+  1. Cambia algo en la pantalla y, sin guardar, se va de la página entera: con el Atrás del navegador cuando esa pantalla
+     es la primera que abrió (un marcador, un enlace), al recargar, al cerrar la pestaña o al ir a otra dirección.
+  2. Pregunta el propio navegador, con su aviso y sus palabras. Si se queda, la pantalla sigue como estaba, con lo
+     escrito, y la siguiente salida vuelve a preguntar; si sale, lo escrito se pierde.
+  3. Sin cambios, o una vez guardados o descartados, sale al momento. Las demás salidas, dentro del Hub, las pregunta la
+     propia pantalla (BASE-F05).
+Entra: nada.
+Sale: nada guardado.
+Si falla: si es el Hub quien cierra la sesión (BASE-F58, BASE-F59), sale sin preguntar.
+Implicados: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
 
 ### BASE-F113 Seguir avisando con la pantalla apagada (app de Android)
 Estado: hecho
@@ -4107,14 +4154,8 @@ Pasos:
      categorías, Enlaces de subcategorías a categorías**, **Citas, Citas periódicas**, **Precios de tarifa**,
      **Menús, Platos de menú, Elecciones de menú de productos** y **Grupos de suplementos, Opciones de suplementos,
      Grupos de suplementos de categorías, Grupos de suplementos de productos**). Pulsa **Recuperar**.
-  10. Sale «1 copia aparte devolverá Clientes, Categorías de productos, Productos, Enlaces de productos a categorías,
-      Categorías de servicios, Servicios, Enlaces de servicios a categorías, Enlaces de subcategorías a categorías,
-      Citas, Citas periódicas, Precios de tarifa, Menús, Platos de menú, Elecciones de menú de productos, Grupos de
-      suplementos, Opciones de suplementos, Grupos de suplementos de categorías, Grupos de suplementos de productos a su
-      negocio en unos minutos:
-      Recuperaciones dice cómo
-      fue.». En
-      Recuperaciones la ve «Pedida» con la copia, qué se pidió y cuándo.
+  10. Sale «1 copia aparte devolverá … a su negocio en unos minutos: Recuperaciones dice cómo fue.»,
+      con el nombre de cada cosa marcada. En Recuperaciones la ve «Pedida» con la copia, qué se pidió y cuándo.
   11. Unos minutos después dice «Hecha» y qué volvió, cada cosa aparte y con su nombre: «Clientes: se restauró 1, se
       crearon 2» o «Clientes: se crearon 2, 1 sin crear». Su ficha dice además cuáles no volvieron y por qué (por su identificador en la copia, sin datos
       personales). Si uno volvió sin algo de lo que tenía, su cuenta lo dice («Servicios: se crearon 2, 1 con notas») y
@@ -4312,9 +4353,10 @@ restauración sola: el negocio sigue con su base de siempre y su ficha dice por 
 la restauración y lo que no admite lo dice el aviso igual; si falla al hacerla, no queda nada de ella y Copias aparte dice
 por qué («restore_aside_<paso>: …»); el negocio no se entera. Recuperar solo se puede desde una copia hecha y una sola
 vez a la vez por copia; si no, el aviso lo dice («Solo una copia aparte ya hecha devuelve algo.»), y sin nada marcado la
-página lo vuelve a pedir. Lo que no se puede traer de una app lo dice su resultado y lo demás sigue: la app está apagada en
-el negocio («Clientes: nada (app_inactive: …)»; en una app que devuelve varias cosas, cada una lo dice: «Categorías de
-servicios: nada (app_inactive: …); Servicios: nada (app_inactive: …)»), o la copia no la tenía, le falta la migración que su lectura necesita o
+página lo vuelve a pedir. Lo que no se puede traer de una app lo
+dice su resultado y lo demás sigue: la app está apagada en el negocio («Clientes: nada (app_inactive: …)»; en una app
+que devuelve varias cosas, cada una lo dice: «Categorías de servicios: nada (app_inactive: …); Servicios: nada
+(app_inactive: …)»), o la copia no la tenía, le falta la migración que su lectura necesita o
 tiene una que este código no conoce (`recover_not_in_copy`, `recover_copy_behind`, `recover_copy_ahead`). Lo que la
 operación de crear no acepta hoy (un teléfono que ya no vale, un producto sin categoría fiscal o con una que Impuestos
 ya no tiene activa, un servicio cuya categoría fiscal se desactivó (`service.tax_category_unknown`), una hora ocupada,
@@ -4441,8 +4483,8 @@ Pasos:
      negocio, aunque llegue a ella porque la caja cambió de usuario con la ficha abierta (BASE-F60).
   2. En lugar de la pantalla, en la misma dirección, sale «Sin acceso»: «No tienes acceso a esta pantalla» — «Tu rol en
      este negocio no la abre.». Mientras busca a quién pedirlo: «Buscando quién puede darte acceso…».
-  3. Debajo, «Pide acceso a una de estas personas:» y el nombre de cada una, con su avatar: quien le puede cambiar el
-     rol en erplora.com (HUBS-F26). Un empleado ve al propietario y a los administradores; un responsable, solo al
+  3. Debajo, «Pide acceso a una de estas personas:» y el nombre de cada una, el mismo que en **Empleados › Personal**
+     (BASE-F81), con su avatar: quien le puede cambiar el rol en erplora.com (HUBS-F26). Un empleado ve al propietario y a los administradores; un responsable, solo al
      propietario. Solo el nombre: ni el email ni el teléfono. Cuentan también los invitados que aún no han entrado.
   4. «Ir al Inicio» lleva al Inicio.
 Entra: la sesión de la persona, que dice qué pantallas de cada app tiene cerradas por su rol y qué permisos tiene,
@@ -4492,8 +4534,12 @@ Pasos:
      el propietario, como antes.
   2. Una llave nunca hace más que quien la creó, con lo que esa persona puede hoy en el negocio: abre una operación
      solo si su creador tiene su permiso; recibe un dato delicado (los costes, el contacto, los totales del negocio)
-     solo si su creador lo ve, y si no le llega vacío (BASE-F119); y en lo que tiene dueño (las ventas, las cajas,
-     las facturas, las citas, las comisiones) lee todo solo si su creador lo ve todo, y si no, solo lo de su creador.
+     solo si su creador lo ve, y si no le llega vacío (BASE-F119); en lo que tiene dueño (las ventas, las cajas, las
+     facturas, las citas, las comisiones, las tareas, las jornadas de Control horario, las propinas) lee todo solo si
+     su creador lo ve todo, y si no, solo lo de su creador, que es también lo que la llave llama «lo mío»; y dentro
+     de la app que abre cambia lo que su creador puede cambiar (la tarea de otra persona, solo si su creador puede).
+     Lo que crea o firma es de su creador: la tarea que crea es de quien la creó y la vuelve a abrir, y una jornada
+     que corrige queda corregida por esa persona, nunca por el sistema.
      Lo que la operación que abre lee por dentro de otra app (vender un artículo por su línea lee su ficha de
      Inventario) lo lee si su creador puede leerlo, como en pantalla, y solo ahí: no le abre las llamadas de esa app
      ni le deja cambiar nada en ella. Al dar una cita o atender a una clienta, la llave sigue del lado de la clienta,
@@ -5277,7 +5323,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   conozca (`zone_of`); sin contexto, `HubContextMissing`, como un modelo de hub. La usan la tarjeta del asistente, los
   avisos del Inicio y los textos de las automatizaciones (`base.home.device_notices.moment`), el CSV de autorizaciones y las apps; una
   lectura nueva del reloj del despliegue la para `tests/test_guardrails_zone.py`. En pantalla, `useBusinessZone`
-  (`base/frontend/lib/zone.ts`), que también siguen Fichajes, Tareas y la bandeja de WhatsApp (hub#779). Las fechas de
+  (`base/frontend/lib/zone.ts`), que también siguen Fichajes, Tareas y la bandeja de WhatsApp (hub#779): toda pantalla
+  escribe un instante con esa zona (la `timeZone` de `formatDateTime` o de `Intl.DateTimeFormat`, o el `format` propio de
+  una columna `dateTime`), y una que lo escribe sin nombrar zona la para `tests/test_guardrails_zone.py` (hub#4296). Las fechas de
   la factura, el día y el número de una venta, el «hoy» de Impuestos y las horas de VeriFactu (la de generación de cada
   registro, con su huso) van juntos en ese reloj, porque llegan a un registro fiscal (lo congela
   `tests/test_guardrails_fiscal_clock.py`). Solo Ajustes › Negocio del hub de plataforma dice a propósito la zona del
@@ -5321,8 +5369,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   cambio): la página abierta se entera del cierre por una llamada (la reconexión de su flujo vivo, cualquier llamada que
   recibe el 401) y recarga, y si la respuesta de esa llamada borrase la cookie, como hace Django, la recarga llegaría sin
   ella y Acceso no diría «Tu sesión ha terminado» (gh:hub#4032). Cerrar la sesión la sigue borrando en su propia
-  respuesta. Lo recorre `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria
-  quita del negocio en erplora.com.
+  respuesta. Dentro de la app instalada, antes de recargar la página pregunta si el negocio ya no existe (HUB_APP-F05 de
+  ERPlora/app) con `GET /api/me`, que no cierra nada (`base/frontend/lib/change-business.ts`): preguntarlo cerrando la
+  sesión borraría la cookie, y la app saldría a Acceso sin el aviso. Lo recorre
+  `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria quita del negocio en
+  erplora.com, en un navegador y dentro de la app.
 - Operaciones (`base/queries/`, `base/services/`; rutas en `base/api/access.py` y `frontend/generated/operations.json`):
   `base.access.door` (sin sesión: la cookie decide; nunca da caras a quien el PIN no dejaría entrar, ni correos:
   `queries.people.face_name`, gh:hub#2536), `base.access.faces` (viva, `base.view_home`), `base.pin.set` (freno
@@ -5382,7 +5433,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `ShellChrome.test.ts`, `lib/management.test.ts`; e2e
   `tests/e2e/base-chrome.spec.ts` y `base-access.spec.ts` (BASE-G56). En `frontend/main.ts`, el menú de usuario lleva «Perfil» y «Cambiar de usuario», y `startWayIn`
   (`base/frontend/lib/access.ts`) arma el bloqueo por inactividad con esos minutos (gh:hub#2537, #2677: no hay
-  lectura aparte que pueda fallar), pinta la apariencia propia y, tras un cambio de usuario (anunciado en
+  lectura aparte que pueda fallar), contados desde la última actividad de cualquier pestaña del navegador, que cada
+  una deja en `localStorage` (`erplora.base.lastActivity`; gh:hub#4400), pinta la apariencia propia y, tras un cambio de usuario (anunciado en
   `sessionStorage`), dice «Ahora atiende {name}» y olvida la apariencia anterior. Cambiar de usuario abre la sesión
   nueva sobre la vieja y recarga la pantalla en curso (`location.replace`): nada de quien se fue queda en memoria
   (gh:hub#2538, #2539); la cuenta abierta de Ventas la recuerda su app (`useCurrentCheck`). Guardar el nombre en Mi
@@ -5471,7 +5523,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   "<permiso>"}`, un permiso suyo (uno de otra app, o que no declara, no abre nada: la puerta se lo da a cualquiera; ni
   una página que también da otra app; `base.E020` lo dice al arrancar);
   hoy, Reservas online (`{"book": "online_booking.public"}`). `GET /p/<slug>/<página>` es el HTML del shell
-  (`base.spa.shell`), con el dinero del negocio en el bloque `public-door`, y la ruta de la app de ese camino pinta la
+  (`base.spa.shell`), con el dinero y la zona horaria del negocio en el bloque `public-door`, y la ruta de la app de ese camino pinta la
   página; `GET /p/<slug>/<página>/<clave>` (un solo segmento de letras, cifras, `-` y `_`: el enlace personal de una
   clienta) es el mismo HTML, para la ruta de la página que lee la clave; la puerta no la lee ni dice si abre algo, y la
   ruta va antes de las de `/p/media` y `/p/catalog` para que un negocio que se llame así también abra la suya; `POST /p/<slug>/api/<operación>` corre en el proceso una operación de esa app que pide justo ese permiso,
@@ -5718,8 +5770,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, `database=False`, `ai=AI(…)`, en
   `base/queries/app_help.py`; su ruta, `GET /api/help`, en `base/api_help.py`, que monta `config/api.py`) lee la parte
   del cliente del WORKBOOK del módulo con `base/workbook_help.py`, sin tocar la base de datos. Con `offset` deja fuera los
-  primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez; la
-  ventana de ayuda no lo manda. Un módulo tiene la ayuda
+  primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez, y las
+  pantallas, que llegaron en la primera página: repetidas en cada una, las de base no dejaban sitio a un flujo largo y la
+  lectura no seguía; la ventana de ayuda no lo manda. Un módulo tiene la ayuda
   lista cuando declara `help = Help(…)` (`live.meta.Help`, con un vídeo de YouTube opcional por idioma, que valida
   `live.E023` y que `register_apps` registra también en el catálogo de erplora.com, para su ficha pública, con los vídeos
   cortos de cada tarea, para su documentación pública), y el JSON `hub-home` de `base/spa.py` nombra esas apps en `help_apps`. Con ellas, `HelpButton.vue`

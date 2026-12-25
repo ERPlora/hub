@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // A quote written on its sheet (INVOICE-F36), a whole page that is the document itself: what is seen is what its PDF
-// prints. The bar holds Back, its title, «Copy link» once saved and what can be done with it (download its PDF, email
-// it, mark it as sent, accepted or rejected, «Save»); an accepted or partially invoiced one opens the sheet of its next
-// invoice (INVOICE-F35). While a draft or pending, whoever makes quotes writes it; answered or invoiced, or for whoever
-// only looks, the page is the A4 the server prints of it, with a button for each of its invoices. On a phone the total
-// and «Save» stay below. Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its colour
-// (INVOICE-F39). While it is written, the page offers the assistant its tool, and what the assistant proposes waits on
-// the sheet for the person to accept or undo it (INVOICE-F40).
+// prints. The bar holds Back, its title, «Copy link» once saved and what can be done with it (download its PDF,
+// email it, mark it as sent, accepted or rejected, «Save»); an accepted or partially invoiced one opens the sheet of
+// its next invoice (INVOICE-F35). While a draft or pending, whoever makes quotes writes it; answered or invoiced, or
+// for whoever only looks, the page is the A4 the server prints of it, with a button for each of its invoices they may
+// open. While the bar folds its actions into «⋮» (a phone, or a tablet whose title has no room) the total and «Save» stay below.
+// Its template is chosen in the bar or in «⋮», and the sheet shows its logo and its colour (INVOICE-F39). While it
+// is written, the page offers the assistant its tool, and what the assistant proposes waits on the sheet for the
+// person to accept or undo it (INVOICE-F40).
 import { CopyLinkButton, InlineFeedback, StatusPill, useAssistantPageTools } from '@erplora/ui/components';
-import { AppPage, TopbarButton, useNarrowPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
+import { AppPage, TopbarButton, useBarFolded, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -43,7 +44,7 @@ const t = useT();
 const locale = useLocale();
 const router = useRouter();
 const session = useSession();
-const phone = useNarrowPage();
+const folded = useBarFolded();
 const canAdd = computed(() => session.can('invoice.add_quote'));
 const canInvoice = computed(() => canAdd.value && session.can('invoice.add_invoice'));
 
@@ -54,7 +55,10 @@ const menu = useTemplateMenu(templates);
 
 const readonly = computed(() => !editable.value);
 const status = computed(() => (quote.value ? quoteStatus(quote.value) : null));
-const title = computed(() => (quote.value ? t('invoice.quotes.detail.title', { number: quote.value.number }) : t('invoice.quotes.form.newTitle')));
+const title = computed(() => {
+  if (quote.value) return t('invoice.quotes.detail.title', { number: quote.value.number });
+  return props.id ? t('invoice.title') : t('invoice.quotes.form.newTitle');
+});
 const open = computed(() => canAdd.value && (quote.value?.status === 'draft' || quote.value?.status === 'pending'));
 const convertible = computed(() => canInvoice.value && (quote.value?.status === 'accepted' || quote.value?.status === 'partially_invoiced'));
 const totals = computed(() =>
@@ -70,6 +74,8 @@ const loadError = computed(() => {
   const notFound = error.code === 'invoice.quote_not_found' || error.code === 'not_found';
   return notFound ? t('invoice.quotes.detail.notFound') : t('invoice.quotes.detail.loadError');
 });
+
+const openInvoices = computed(() => quote.value?.invoices.filter((invoice) => invoice.can_open) ?? []);
 
 const answered = computed(() => {
   const doc = quote.value;
@@ -153,7 +159,7 @@ function invoiceIt(): void {
         :menu="menu"
       />
       <ion-button
-        v-if="convertible && !phone"
+        v-if="convertible && !folded"
         fill="solid"
         class="sheet-desk__primary"
         data-testid="quote-sheet-convert"
@@ -162,7 +168,7 @@ function invoiceIt(): void {
         {{ $t('invoice.quotes.convert.button') }}
       </ion-button>
       <ion-button
-        v-if="editable && ready && !phone"
+        v-if="editable && ready && !folded"
         fill="solid"
         class="sheet-desk__primary"
         :disabled="actions.busy.value"
@@ -195,7 +201,7 @@ function invoiceIt(): void {
         <SheetFailure
           v-if="actions.failure.value"
           :failure="actions.failure.value"
-          :heading="$t('invoice.sheet.saveFailed')"
+          :heading="actions.heading.value"
           testid="quote-sheet"
           @retry="actions.save()"
         />
@@ -207,11 +213,11 @@ function invoiceIt(): void {
         >
           {{ $t('invoice.sheet.answered.locked') }}
           <template
-            v-if="quote?.invoices.length"
+            v-if="openInvoices.length"
             #actions
           >
             <ion-button
-              v-for="invoice in quote.invoices"
+              v-for="invoice in openInvoices"
               :key="invoice.id"
               fill="outline"
               :router-link="`/invoice/invoices/${invoice.id}`"
@@ -285,6 +291,7 @@ function invoiceIt(): void {
           :tax="lines.tax.value"
           :rate-label="rateLabel"
           :default-rate="lines.defaultRate.value"
+          :catalog="lines.reads.catalog"
           :errors="actions.problems.value"
           :readonly="readonly"
           :proposals="proposals"
@@ -297,7 +304,7 @@ function invoiceIt(): void {
     </div>
 
     <template
-      v-if="phone && ready && (editable || convertible)"
+      v-if="folded && ready && (editable || convertible)"
       #footer
     >
       <SheetFoot

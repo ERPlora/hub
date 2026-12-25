@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setThemeScale, themeScale } from '@erplora/ui/shell';
 
 import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
+import { ionValue } from '../__tests__/mount-in-shell';
+import { itKeepsWhatIsTypedWhileSaving } from '../__tests__/typed-while-saving';
 import { onSessionChanged } from '../lib/access';
 import type { Profile } from '../operations/profile';
 import ProfilePage from './ProfilePage.vue';
@@ -20,6 +22,7 @@ const PROFILE: Profile = {
   palette: '',
   role: 'Owner',
   has_pin: true,
+  current_pin_length: 4,
   pin_length: 4,
 };
 
@@ -51,6 +54,11 @@ async function profile(data: Profile | null = PROFILE, answer: Answer = ok, loca
     await flush();
   };
   return { ...mounted, call, calls, type };
+}
+
+async function chooseSpanish(wrapper: Awaited<ReturnType<typeof profile>>['wrapper']): Promise<void> {
+  wrapper.get('[data-testid="profile-language"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'es' } }));
+  await flush();
 }
 
 let device: Storage;
@@ -101,6 +109,22 @@ describe('ProfilePage — who I am', () => {
       { first_name: 'Ana María', last_name: 'López', contact_email: 'ana.maria@bar.example' },
     ]);
     expect(wrapper.get('[data-testid="profile-saved"]').text()).toBe('Profile saved');
+  });
+
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await profile();
+    await s.type('profile-first-name', 'Ana María');
+    const saved = { ...PROFILE, first_name: 'Ana María' };
+    const value = (testid: string) => (s.wrapper.get(`[data-testid="${testid}"]`).element as HTMLInputElement).value;
+    return {
+      ...s,
+      answer: saved,
+      save: () => s.wrapper.get('[data-testid="profile-save"]').trigger('click'),
+      type: () => s.type('profile-last-name', 'Gil Prado'),
+      live: () => s.result(s.call, 'base.profile.get', saved, 2),
+      shown: () => [value('profile-first-name'), value('profile-last-name'), s.wrapper.find('[data-testid="profile-saved"]').exists()],
+      typed: ['Ana María', 'Gil Prado', false],
+    };
   });
 
   it('a saved name tells the shell its session changed, so the side menu takes it without a reload', async () => {
@@ -165,7 +189,7 @@ describe('ProfilePage — preferences', () => {
       const select = wrapper.get('[data-testid="profile-language"]');
       select.element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'es' } }));
       await flush();
-      expect(calls('/api/me/preferences')).toEqual([{ language: 'es', theme_mode: '', palette: '' }]);
+      expect(calls('/api/me/preferences')).toEqual([{ language: 'es' }]);
       expect(wrapper.vm.$i18n.locale).toBe('es');
       expect(changed).toHaveBeenCalledOnce();
     } finally {
@@ -180,10 +204,64 @@ describe('ProfilePage — preferences', () => {
     await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
     await flush();
     expect(calls('/api/me/preferences')).toEqual([
-      { language: '', theme_mode: 'dark', palette: '' },
-      { language: '', theme_mode: 'dark', palette: 'forest' },
+      { theme_mode: 'dark' },
+      { palette: 'forest' },
     ]);
     expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('dark', 'forest');
+  });
+
+  describe('a preference that is not saved', () => {
+    const refuse: Answer = (url, body) =>
+      url.startsWith('/api/me/preferences')
+        ? Response.json({ error: { code: 'unexpected', message: 'The server is not answering.' } }, { status: 500 })
+        : ok(url, body);
+    const shownValue = (element: Element) => (element as HTMLElement & { value: string }).value;
+
+    it.each([
+      ['profile-language', 'es', 'en'],
+      ['profile-mode', 'dark', 'light'],
+    ])('«%s» goes back to the saved choice and nothing is applied', async (testid, wanted, kept) => {
+      const { wrapper } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light' }, refuse);
+      shell.applyUserThemePreferences.mockClear();
+      await ionValue(wrapper.get(`[data-testid="${testid}"]`).element, wanted);
+      expect(shownValue(wrapper.get(`[data-testid="${testid}"]`).element)).toBe(kept);
+      expect(wrapper.vm.$i18n.locale).toBe('en');
+      expect(shell.applyUserThemePreferences).not.toHaveBeenCalled();
+    });
+
+    it('the palette’s mark stays on the saved one', async () => {
+      const { wrapper } = await profile({ ...PROFILE, palette: 'ocean' }, refuse);
+      await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
+      await flush();
+      expect(wrapper.get('[data-testid="profile-palette-forest"]').attributes('aria-checked')).toBe('false');
+      expect(wrapper.get('[data-testid="profile-palette-ocean"]').attributes('aria-checked')).toBe('true');
+    });
+
+    it('says the preferences were not saved, with the reason under it, until something else is chosen', async () => {
+      const { wrapper } = await profile(PROFILE, refuse, 'es');
+      await ionValue(wrapper.get('[data-testid="profile-mode"]').element, 'dark');
+      const error = wrapper.get('[data-testid="profile-prefs-error"]');
+      expect(error.get('.heading').text()).toBe('No se pudieron guardar tus preferencias');
+      expect(error.text()).toContain('The server is not answering.');
+      expect(error.get('.box').attributes('role'), 'a screen reader says it at once').toBe('alert');
+      await ionValue(wrapper.get('[data-testid="profile-scale"]').element, 80);
+      expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(false);
+    });
+
+    it('of two changes in a row, the refused one goes back and says so, and the other one stays', async () => {
+      const { wrapper, calls } = await profile({ ...PROFILE, language: 'en', theme_mode: 'light', palette: 'ocean' }, (url, body) =>
+        (body && 'theme_mode' in body ? refuse : ok)(url, body),
+      );
+      const mode = wrapper.get('[data-testid="profile-mode"]').element;
+      mode.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'dark' } }));
+      await wrapper.get('[data-testid="profile-palette-forest"]').trigger('click');
+      await flush();
+      expect(calls('/api/me/preferences')).toEqual([{ theme_mode: 'dark' }, { palette: 'forest' }]);
+      expect(shownValue(wrapper.get('[data-testid="profile-mode"]').element)).toBe('light');
+      expect(wrapper.get('[data-testid="profile-palette-forest"]').attributes('aria-checked')).toBe('true');
+      expect(shell.applyUserThemePreferences).toHaveBeenLastCalledWith('light', 'forest');
+      expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(true);
+    });
   });
 
   it('the interface size goes from 60 % to 120 % and says it is kept on this device', async () => {
@@ -222,7 +300,7 @@ describe('ProfilePage — preferences', () => {
     const { wrapper, calls } = await profile({ ...PROFILE, theme_mode: 'dark', palette: 'forest' });
     await wrapper.get('[data-testid="profile-appearance-business"]').trigger('click');
     await flush();
-    expect(calls('/api/me/preferences')).toEqual([{ language: '', theme_mode: '', palette: '' }]);
+    expect(calls('/api/me/preferences')).toEqual([{ theme_mode: '', palette: '' }]);
     expect(shell.resetUserThemePreferences).toHaveBeenCalled();
     expect(themeScale.value).toBe(120);
   });
@@ -246,6 +324,12 @@ describe('ProfilePage — my PIN', () => {
     expect(wrapper.get('[data-testid="profile-pin-saved"]').text()).toBe('PIN updated');
   });
 
+  it('the current PIN takes the digits it has, also after the business changed the length a new one needs', async () => {
+    const { wrapper } = await profile({ ...PROFILE, current_pin_length: 6, pin_length: 4 });
+    const most = (testid: string) => (wrapper.get(`[data-testid="${testid}"]`).element as HTMLElement & { maxlength?: number }).maxlength;
+    expect([most('profile-pin-current'), most('profile-pin-new'), most('profile-pin-repeat')]).toEqual([6, 4, 4]);
+  });
+
   it('without one: «Set PIN», no current PIN asked', async () => {
     const { wrapper, calls, type } = await profile({ ...PROFILE, has_pin: false });
     expect(wrapper.find('[data-testid="profile-pin-current"]').exists()).toBe(false);
@@ -258,9 +342,9 @@ describe('ProfilePage — my PIN', () => {
   });
 
   it.each([
-    ['907', '907', 'The PIN must have 4 digits.'],
-    ['9071', '9072', 'The two PINs do not match.'],
-  ])('%s and %s: «%s», and nothing is sent', async (fresh, repeat, message) => {
+    ['907', '907', 'The PIN must have 4 digits.', 'El PIN debe tener 4 dígitos.'],
+    ['9071', '9072', 'The two PINs do not match.', 'Los dos PIN no coinciden.'],
+  ])('%s and %s: «%s», nothing is sent, and it is said again in the language chosen after it (hub#4440)', async (fresh, repeat, message, spanish) => {
     const { wrapper, calls, type } = await profile({ ...PROFILE, has_pin: false });
     await type('profile-pin-new', fresh);
     await type('profile-pin-repeat', repeat);
@@ -268,6 +352,10 @@ describe('ProfilePage — my PIN', () => {
     await flush();
     expect(calls('/api/me/pin')).toEqual([]);
     expect(wrapper.get('[data-testid="profile-pin-error"]').text()).toBe(message);
+
+    await chooseSpanish(wrapper);
+
+    expect(wrapper.get('[data-testid="profile-pin-error"]').text()).toBe(spanish);
   });
 
   it('the Hub’s refusal (wrong current PIN, taken, too easy) is its sentence', async () => {
@@ -289,6 +377,24 @@ describe('ProfilePage — my PIN', () => {
     );
     await type('profile-pin-current', '1111');
     expect(wrapper.find('[data-testid="profile-pin-error"]').exists()).toBe(false);
+  });
+});
+
+describe('ProfilePage — what it says follows the language chosen here (hub#4440)', () => {
+  it.each([
+    ['a new photo', { content_type: 'image/png', name: 'me.png' }, 'Photo updated', 'Foto actualizada'],
+    ['the photo removed', null, 'Photo removed', 'Foto quitada'],
+  ])('the note of %s says it again in the new language', async (_what, chosen, english, spanish) => {
+    const { wrapper } = await profile({ ...PROFILE, avatar_url: '/media/avatars/old.png' });
+    const upload = wrapper.findComponent({ name: 'ImageUpload' });
+    if (chosen) await upload.props('upload')(new File(['png'], chosen.name, { type: chosen.content_type }));
+    else upload.vm.$emit('update:modelValue', null);
+    await flush();
+    expect(wrapper.get('[data-testid="profile-photo-note"]').text()).toBe(english);
+
+    await chooseSpanish(wrapper);
+
+    expect(wrapper.get('[data-testid="profile-photo-note"]').text()).toBe(spanish);
   });
 });
 

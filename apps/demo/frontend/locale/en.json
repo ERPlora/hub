@@ -42,6 +42,8 @@
       "updatedElsewhereBody": "Someone changed this note while you were writing it. Your text is still here.",
       "reload": "Reload",
       "edit": "Edit",
+      "isDone": "Marked as done.",
+      "isOpen": "Reopened.",
       "markDone": "Mark done",
       "reopen": "Reopen",
       "delete": "Delete",

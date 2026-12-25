@@ -5,6 +5,7 @@ import { click, flush, mountInvoice } from '../__tests__/mount-invoice';
 import { sheetProposals } from '../__tests__/proposals';
 import { plain } from '../lib/format';
 import { sheetFigures } from '../lib/sheetFigures';
+import { INVOICE_SHEET } from '../lib/sheetReads';
 import CatalogPicker from './CatalogPicker.vue';
 import type { DraftLine } from './lines';
 import SheetLinesEditor from './SheetLinesEditor.vue';
@@ -25,10 +26,11 @@ async function setup(extra: Record<string, unknown> = {}, proposed?: Record<stri
     h(SheetLinesEditor, {
       lines: lines.value,
       'onUpdate:lines': (now: DraftLine[]) => (lines.value = now),
-      figures: sheetFigures(lines.value, EUR),
+      figures: sheetFigures(lines.value, EUR, 'en'),
       money: EUR,
       rateLabel: 'VAT %',
       defaultRate: '21',
+      catalog: INVOICE_SHEET.catalog,
       errors: {},
       proposals,
       ...extra,
@@ -139,7 +141,7 @@ describe('SheetLinesEditor', () => {
   it('gives the focus back to the handle of a row the keyboard moved and Escape put back', async () => {
     const lines = ref<DraftLine[]>(ROWS.map((row) => ({ ...row })));
     const Host = defineComponent(() => () =>
-      h(SheetLinesEditor, { lines: lines.value, 'onUpdate:lines': (now: DraftLine[]) => (lines.value = now), figures: sheetFigures(lines.value, EUR), money: EUR, rateLabel: 'VAT %', defaultRate: '21', errors: {} }),
+      h(SheetLinesEditor, { lines: lines.value, 'onUpdate:lines': (now: DraftLine[]) => (lines.value = now), figures: sheetFigures(lines.value, EUR, 'en'), money: EUR, rateLabel: 'VAT %', defaultRate: '21', catalog: INVOICE_SHEET.catalog, errors: {} }),
     );
     const m = await mountInvoice(Host, { attachTo: document.body } as never);
     const focused = () => document.activeElement?.getAttribute('data-testid');

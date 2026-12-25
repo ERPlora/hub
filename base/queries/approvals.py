@@ -10,14 +10,14 @@ from live.context import OperationContext
 from live.meta import all_live_app_configs
 from live.operations import AI, operation
 
-from base import access, approvals as approval_rules, blueprint, business
+from base import approvals as approval_rules, blueprint, business
 from base.models.approvals import Approval
 from base.ordering import list_order
 from base.permissions import ADMINISTER_HUB, VIEW_HOME, access_for
 from base.schemas.approvals import ApprovalExportIn, ApprovalExportOut, ApprovalListIn, ApprovalListOut, ApproversIn, ApproversOut
 from base.text_search import contains_text
 
-from .access import access_settings, pin_people
+from .access import pin_people
 from .people import faces_of
 
 
@@ -217,9 +217,8 @@ def approval_approvers(ctx: OperationContext, data: ApproversIn) -> dict:
     """«Who approves it?»: the people of the business with a PIN who may do the action themselves, by name;
     nobody for an action no app names."""
     found = approval_rules.approvable(data.operation)
-    pin_length = access.pin_length_or_default(access_settings().pin_length)
     if found is None:
-        return {"people": [], "pin_length": pin_length}
+        return {"people": []}
     op = found[0]
     approvers = [(credential, user) for credential, user in pin_people(ctx.scope.key) if holds(user, ctx.scope, op.permission)]
-    return {"people": faces_of(ctx.scope, approvers), "pin_length": pin_length}
+    return {"people": faces_of(ctx.scope, approvers)}

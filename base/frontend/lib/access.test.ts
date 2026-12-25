@@ -1,4 +1,5 @@
 import { ApiError, type SubListener } from '@erplora/ui/sdk';
+import { leaveWithoutAsking } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { memoryStorage } from '../__tests__/mount-base';
@@ -7,7 +8,6 @@ import {
   announceSwitch,
   BADGE_MAX_GAP_MS,
   createBadgeReader,
-  createIdleLock,
   enterWith,
   onSessionChanged,
   readAccess,
@@ -17,6 +17,8 @@ import {
   startWayIn,
   takeSwitchAnnouncement,
 } from './access';
+
+vi.mock('@erplora/ui/shell', async (original) => ({ ...(await original<object>()), leaveWithoutAsking: vi.fn() }));
 
 function reply(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -155,42 +157,6 @@ describe('createBadgeReader', () => {
   });
 });
 
-describe('createIdleLock', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
-
-  it('locks once after the minutes without a touch, a key or the wheel', () => {
-    const onIdle = vi.fn();
-    const stop = createIdleLock(5, onIdle, window);
-    vi.advanceTimersByTime(5 * 60_000 - 1);
-    expect(onIdle).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
-    expect(onIdle).toHaveBeenCalledOnce();
-    vi.advanceTimersByTime(30 * 60_000);
-    expect(onIdle).toHaveBeenCalledOnce();
-    stop();
-  });
-
-  it.each(['pointerdown', 'keydown', 'wheel', 'touchstart'])('a %s starts the minutes again', (type) => {
-    const onIdle = vi.fn();
-    const stop = createIdleLock(1, onIdle, window);
-    vi.advanceTimersByTime(50_000);
-    window.dispatchEvent(new Event(type));
-    vi.advanceTimersByTime(50_000);
-    expect(onIdle).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(10_000);
-    expect(onIdle).toHaveBeenCalledOnce();
-    stop();
-  });
-
-  it('stopped, it never locks', () => {
-    const onIdle = vi.fn();
-    createIdleLock(1, onIdle, window)();
-    vi.advanceTimersByTime(10 * 60_000);
-    expect(onIdle).not.toHaveBeenCalled();
-  });
-});
-
 /** A page of the hub whose `hub-home` block is `home`. */
 function withHome(home: unknown): Document {
   const doc = document.implementation.createHTMLDocument('hub');
@@ -234,8 +200,14 @@ describe('the «Now serving» note across the reload', () => {
 });
 
 describe('startWayIn — what the shell does with the session’s way in, once mounted', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('localStorage', memoryStorage());
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   /** The tab's live stream, with `answer` sending what `base.session.idle` re-runs to. */
   function liveStream() {
@@ -255,7 +227,7 @@ describe('startWayIn — what the shell does with the session’s way in, once m
       reset: vi.fn(),
       label: () => 'Bea',
       storage,
-      target: window,
+      target: window as EventTarget,
       stream: liveStream(),
     };
   }
@@ -268,6 +240,19 @@ describe('startWayIn — what the shell does with the session’s way in, once m
     const stop = startWayIn(withHome({ access: { ...ACCOUNT, credential: 'pin', idle_minutes: 5 }, preferences: NONE }), d);
     vi.advanceTimersByTime(5 * 60_000);
     expect(d.logout).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  // Nobody is at the till to answer the browser, and its question would keep the session open.
+  it('the idle lock leaves without the browser asking about what was not saved', () => {
+    vi.mocked(leaveWithoutAsking).mockClear();
+    const d = deps();
+    d.logout.mockImplementation(() => expect(leaveWithoutAsking).toHaveBeenCalledOnce());
+    const stop = startWayIn(withHome({ access: { ...ACCOUNT, credential: 'pin', idle_minutes: 5 }, preferences: NONE }), d);
+    expect(leaveWithoutAsking).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(5 * 60_000);
+    expect(d.logout).toHaveBeenCalledOnce();
+    expect(leaveWithoutAsking).toHaveBeenCalledOnce();
     stop();
   });
 
@@ -320,6 +305,21 @@ describe('startWayIn — what the shell does with the session’s way in, once m
     vi.advanceTimersByTime(60_000);
     expect(d.logout).toHaveBeenCalledOnce();
     stop();
+  });
+
+  it('the idle lock counts the activity of the other tabs of the browser', () => {
+    const [inUse, untouched] = [deps(), deps()];
+    inUse.target = new EventTarget();
+    untouched.target = new EventTarget();
+    const page = () => withHome({ access: { ...ACCOUNT, credential: 'pin', idle_minutes: 5 }, preferences: NONE });
+    const stops = [startWayIn(page(), inUse), startWayIn(page(), untouched)];
+    vi.advanceTimersByTime(4 * 60_000);
+    inUse.target.dispatchEvent(new Event('pointerdown'));
+    vi.advanceTimersByTime(60_000);
+    expect(untouched.logout).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(4 * 60_000);
+    expect(untouched.logout).toHaveBeenCalledOnce();
+    for (const stop of stops) stop();
   });
 
   it('a live read that fails keeps the minutes the till had', () => {

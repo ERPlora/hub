@@ -197,7 +197,7 @@ from the last fingerprint of the application you used before, when migrating. Bo
 confirmation.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:bbf0271c7062 -->
+<!-- from WORKBOOK.md sha256:430a44a88176 -->
 Menu **VeriFactu → Recovery**. Title "Chain recovery". Field "Issuer tax ID" (filled with Invoicing's issuer's)
 and the current environment. Block "Chain integrity" with the last verdict ("Fingerprint chain intact ✓",
 "Fingerprint chain BROKEN ✗" with the sequence, or "Not validated yet") and the note "This recomputes the SHA-256
@@ -206,7 +206,8 @@ taken as the invoice declared them.". Buttons "Validate chain", "Query AEAT"
 and "Recover chain from AEAT". Table "Latest records at the AEAT": "Invoice", "Date", "Fingerprint", "Status",
 "CSV" and "Queried on"; empty: "No AEAT data. Press «Query AEAT».". Block "Continue chain manually (migration)" with
 "Last fingerprint (64 hex)", "Invoice number" and "Date" and "Continue from this fingerprint". Both recoveries ask
-for confirmation ("Confirm recovery" / "Cancel"). When done: "Operation completed.".
+for confirmation ("Confirm recovery" / "Cancel"). When done, "Operation completed." or the reason for the refusal shows
+above the buttons of the block pressed, and the screen brings it into view.
 
 ### Configuration
 <!-- from WORKBOOK.md sha256:4ee5489fcdf6 -->
@@ -269,7 +270,7 @@ the AEAT without sending anything, create a test invoice while in testing and re
 ERPlora signs for the version of the system you run, with the identifying data every record carries.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:082815cc9ee5 -->
+<!-- from WORKBOOK.md sha256:7767613f8ae5 -->
 Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
 - **"Sending"**: with ERPlora's route available, a sentence with its icon says which route the records go out by
   and what is missing (VERIFACTU-F04), with "Open Configuration": with your certificate, "You file directly with the
@@ -284,8 +285,10 @@ Menu **VeriFactu → Settings**. Title "VeriFactu settings". Three blocks:
   and its confirmation; in production, "New sales and invoices are refused until this is fixed:" and the reason, if
   there is no route to the AEAT, and "Records are waiting:" and why, if they wait.
 - **"Live test"**: "Test the connection" and "Create test invoice"; below, the result of the last test ("Tested
-  on", "Filed through", "Environment", "ERPlora's gateway", "Issuer", "Route ready" and "This business can send." or
-  "It cannot send yet:" with the reasons), or "No test run yet.".
+  on", "Filed through", "Environment", "ERPlora's gateway", "Issuer", "Route" and "This business can send." or
+  "It cannot send yet:" with the reasons), or "No test run yet.". The gateway shows "ready", "not ready", "not
+  checked" (it is not asked when the own certificate cannot be read) or "not configured on this server"; the issuer,
+  "ready" or "not ready", and the route, "ready" or "not ready".
 - **"Responsible declaration"**: "Read the signed declaration", "Declaration version" and the "Identifying data of
   this system" (Producer, Producer tax ID, System name, System code, Installed version, Installation number,
   VERI\*FACTU only, Can serve several taxpayers, Serves several taxpayers: always "S").
@@ -298,16 +301,17 @@ disabled while any remain. Notices and diagnostics do not bring back the authori
 "Test the connection" is secondary in testing.
 In a business outside Spain, on top shows "VeriFactu is only for businesses in Spain." as the only reason, and "Go
 live", "Test the connection" and "Create test invoice" are disabled.
-Screen notices: the result of each action in a strip on top (green if it went well, red if not).
+Screen notices: the result of each action in a strip on top (green if it went well, red if not); the red one is brought
+into view even when the button pressed is further down.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:b3a48e6d6109 -->
+<!-- from WORKBOOK.md sha256:6d607561767a -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives. |
 | Empty | Each table's own text (or "No results" with a search or filter). |
-| Error | The table's notice with "Retry"; a refusal of an action shows above its buttons. |
+| Error | The table's notice with "Retry"; a refusal of an action shows above its buttons and the screen brings it into view. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive (`app_inactive`) | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
@@ -381,7 +385,7 @@ If it fails: the Hub's apps page says so.
 Involved: INVOICE-F01, BASE-F18, BASE-F31, BASE-F38
 
 ### VERIFACTU-F02 Upload the business's own certificate
-<!-- from WORKBOOK.md sha256:ad2579eb45e2 -->
+<!-- from WORKBOOK.md sha256:153dc0d79dea -->
 Status: done — in the Hub; encrypted in the hub's DB with `FISCAL_CERTIFICATE_KEY`
 Actor: owner and administrator (configure)
 Screen: Configuration
@@ -412,8 +416,8 @@ Steps:
 In: the `.p12`/`.pfx` in base64 and its password (`verifactu.certificate.upload`).
 Out: the certificate kept (`OwnCertificate`), an event "Own certificate of … uploaded" and the notice
 `verifactu.config.changed`; when the AEAT's test environment accepts or refuses it, the event "The AEAT's test environment accepted the own certificate of …: the business can go live
-with it." or "The AEAT's test environment refused the own certificate of … (reason): upload another one." and the
-same notice. The file and the password are never shown again: neither in the API, nor in the
+with it." or "The AEAT's test environment refused the own certificate of … (…): upload another one.", with the reason,
+and the same notice. The file and the password are never shown again: neither in the API, nor in the
 admin, nor in the snapshot, nor in the server's logs.
 If it fails: the certificate is not kept and the screen says why:
 - if this server cannot keep certificates yet, "This server cannot keep certificates yet: ERPlora has to set its
@@ -610,7 +614,7 @@ business already has records in production." and the button does not show.
 Involved: VERIFACTU-F08
 
 ### VERIFACTU-F10 Test the connection with the AEAT
-<!-- from WORKBOOK.md sha256:4d74d99e7fc2 -->
+<!-- from WORKBOOK.md sha256:25c1f5ed6598 -->
 Status: done — with the SaaS gateway's probe (`/internal/verifactu/probe`)
 Actor: administrator; the employee and the manager, from the assistant
 Screen: Settings
@@ -623,7 +627,7 @@ Steps:
 4. In a business outside Spain, on top it says "VeriFactu is only for businesses in Spain." and "Test the
    connection" is disabled.
 5. Asked of the assistant ("check whether it already connects to the tax office, without sending anything"), its card
-   names it as the button does: "Test the connection in VeriFactu.", and after "Run it" the receipt says "Done: Test the
+   names it as the button does: "Test the connection in VeriFactu", and after "Run it" the receipt says "Done: Test the
    connection in VeriFactu".
 In: the Hub's configuration; the answer of the gateway's probe.
 Out: the result as a "Connection test" event (it announces `verifactu.diagnostic.run`), without creating any
@@ -981,7 +985,7 @@ records of this chain have to go out first.".
 Involved: VERIFACTU-F26
 
 ### VERIFACTU-F29 Continue the chain of another application (migration)
-<!-- from WORKBOOK.md sha256:eb446f59f29d -->
+<!-- from WORKBOOK.md sha256:f84d27e40bbe -->
 Status: done
 Actor: administrator
 Screen: Recovery
@@ -997,7 +1001,7 @@ Out: a new anchor (it announces `verifactu.chain.recovered`).
 If it fails: a fingerprint that does not have 64 hexadecimal characters, "The fingerprint must be 64 hexadecimal
 characters" under the fingerprint's field, without asking to confirm, and it goes as soon as it is corrected; with
 no number or date, which are part of the chaining, the field asks for it; with pending records in the chain, "The
-pending records of this chain have to go out first.".
+pending records of this chain have to go out first.", above "Continue from this fingerprint".
 Involved: none
 
 ### VERIFACTU-F30 Cancel a record sent by error
@@ -1023,7 +1027,7 @@ that the earlier one was rejected.
 Involved: INVOICE-F07
 
 ### VERIFACTU-F31 Watch the submissions from the screens
-<!-- from WORKBOOK.md sha256:d0de00813f89 -->
+<!-- from WORKBOOK.md sha256:c45028b204e4 -->
 Status: done — also from the four Home panels
 Actor: employee, manager, administrator
 Screen: Records, Contingency, Events, Home
@@ -1031,10 +1035,11 @@ Steps:
 1. **Records** and **Contingency** say what is still to arrive; **Events**, what happened. The three update by
    themselves.
 2. On the **Home**, the panel "VeriFactu pending" (on by default) counts what is not at the AEAT yet (pending, sent
-   with no answer or rejected); from "Customize panel" you add "Contingency queue" (what waits in the queue, with "In
-   contingency queue" under the figure, in orange if it waits and in red if an attempt has already failed),
-   "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and their sentence).
-   All of them update by themselves and whoever can look up the records sees them.
+   with no answer or rejected); a rejected one already corrected does not count, because its correction does: an
+   invoice corrected several times adds only one. From "Customize panel" you add "Contingency queue" (what waits in
+   the queue, with "In contingency queue" under the figure, in orange if it waits and in red if an attempt has
+   already failed), "Records by status" and "Recent AEAT events" (the last eight, with their time, their type and
+   their sentence). All of them update by themselves and whoever can look up the records sees them.
 3. The summaries (pending, by status, queue and latest events) can be asked of the assistant or through the API. To
    "how many invoices do we still have to reach the tax agency?", the assistant counts the same as the "VeriFactu
    pending" panel, the rejected ones too, which are never in the queue: an empty queue does not mean everything is at

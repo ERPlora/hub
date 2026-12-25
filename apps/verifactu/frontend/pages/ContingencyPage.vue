@@ -19,6 +19,7 @@ import { statusTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
 import type { QueueRowOut } from '../operations/contingency';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('verifactu');
 
@@ -27,6 +28,7 @@ const session = useSession();
 const canSend = computed(() => session.can('verifactu.transmit_record'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 
 const table = useServerTable('verifactu.contingency.list', { sort: 'next_attempt_at', dir: 'asc', maxSearch: 120 });
 const { data: result, status, error, refresh } = table;
@@ -62,7 +64,7 @@ const columns = computed<DataTableColumn<QueueRowOut>[]>(() => [
     sortable: true,
     priority: 2,
     minWidth: '9rem',
-    format: (_, row) => formatDateTime(row.next_attempt_at, locale.value),
+    format: (_, row) => formatDateTime(row.next_attempt_at, locale.value, { timeZone: zone.value }),
   },
   { key: 'last_error', label: t('verifactu.contingency.columns.lastError'), priority: 4, minWidth: '10rem', format: (_, row) => row.last_error || '—' },
 ]);
@@ -132,6 +134,7 @@ async function onAction({ actionId, row }: { actionId: string; row: QueueRowOut 
     <InlineFeedback
       v-if="outcome"
       :tone="outcome.tone"
+      answers
       data-testid="verifactu-queue-result"
     >
       {{ outcome.text }}

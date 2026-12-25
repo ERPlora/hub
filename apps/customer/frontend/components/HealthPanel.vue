@@ -10,12 +10,13 @@ import { ConfirmDialog, DateField, formatDateTime, InlineFeedback, useRefusal } 
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 
 import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { formatDay } from '../lib/dates';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { HealthTestResult } from '../operations/health';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
   customerId: string;
@@ -29,6 +30,7 @@ const NOTICE_VERSION = 'health-v1';
 const FIELDS = ['allergies', 'sensitivity_test_on', 'sensitivity_test_result'] as const;
 
 const { t, locale } = useCustomerI18n();
+const zone = useBusinessZone();
 
 const { data, error, status } = useLive('customer.health.detail', () => ({ customer_id: props.customerId }));
 
@@ -42,10 +44,13 @@ const failure = computed(() =>
   [grant.error.value, showsError.value ? update.error.value : null].map((err) => refusalOutsideFields(err, FIELDS)).find(Boolean) ?? '',
 );
 // The reasons the fields carry (a 422, or a 409 that names its field): each goes once its field is changed, the panel's with any change.
-const { fieldErrors, showsError, changed } = useRefusal(() => {
-  const err = update.error.value;
-  return err && { message: err.message, fields: refusalFields(err) };
-});
+const { fieldErrors, showsError, changed } = useRefusal(
+  () => {
+    const err = update.error.value;
+    return err && { message: err.message, fields: refusalFields(err) };
+  },
+  { inView: useTemplateRef('panel') },
+);
 const invalid = (key: string) => ({ 'ion-invalid': !!fieldErrors.value[key], 'ion-touched': !!fieldErrors.value[key] });
 
 /** The permission is being asked and not answered yet. */
@@ -129,7 +134,7 @@ async function takeBack(): Promise<void> {
 const consentLine = computed(() => {
   const block = data.value;
   if (!block?.consent_at) return '';
-  return [t('customer.health.given', { when: formatDateTime(block.consent_at, locale.value) }), block.consent_by]
+  return [t('customer.health.given', { when: formatDateTime(block.consent_at, locale.value, { timeZone: zone.value }) }), block.consent_by]
     .filter(Boolean)
     .join(' · ');
 });
@@ -144,6 +149,7 @@ const testLine = computed(() => {
 
 <template>
   <div
+    ref="panel"
     class="customer-health"
     data-testid="customer-health"
   >
@@ -167,6 +173,7 @@ const testLine = computed(() => {
       <InlineFeedback
         v-if="failure"
         tone="danger"
+        answers
         data-testid="customer-health-failure"
       >
         {{ failure }}
@@ -184,7 +191,7 @@ const testLine = computed(() => {
           class="customer-health__muted"
           data-testid="customer-health-withdrawn"
         >
-          {{ $t('customer.health.withdrawnOn', { when: formatDateTime(data.consent_at, locale) }) }}
+          {{ $t('customer.health.withdrawnOn', { when: formatDateTime(data.consent_at, locale, { timeZone: zone }) }) }}
         </p>
         <template v-if="editable">
           <ion-button
@@ -306,7 +313,7 @@ const testLine = computed(() => {
           data-testid="customer-health-data"
         >
           <p
-            class="customer-health__line"
+            class="customer-health__line written-lines"
             :class="{ 'customer-health__alert': !!data.allergies }"
             data-testid="customer-health-allergies"
           >

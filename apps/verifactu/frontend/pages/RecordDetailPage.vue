@@ -19,6 +19,7 @@ import { useLocale, useT } from '../composables/useT';
 import { answerCounts, formatDate, formatMoney } from '../lib/format';
 import { environmentTone, statusTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ id: string }>();
 
@@ -27,6 +28,7 @@ const canTransmit = computed(() => session.can('verifactu.transmit_record'));
 const canCorrect = computed(() => session.can('verifactu.correct_record'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const { confirm } = useConfirm();
 
 const { data: record, status, error } = useLive('verifactu.record.get', () => ({ record_id: props.id }));
@@ -55,7 +57,7 @@ const waitingWhen = computed(() =>
     : t('verifactu.detail.waitingWhenResolved'),
 );
 
-const when = (value: string | null | undefined) => (value ? formatDateTime(value, locale.value) : '—');
+const when = (value: string | null | undefined) => (value ? formatDateTime(value, locale.value, { timeZone: zone.value }) : '—');
 
 const invoiceFields = computed(() => {
   const r = record.value;
@@ -362,6 +364,7 @@ async function correctIt(): Promise<void> {
       <InlineFeedback
         v-if="refused"
         tone="danger"
+        answers
         data-testid="verifactu-record-error"
       >
         {{ refused }}

@@ -26,6 +26,7 @@ import type { LetterheadOut, SaleOut } from '../../operations/sales';
 import type { SettingsOut } from '../../operations/settings';
 import type { FiscalRecord } from '../../../../invoice/frontend/components/FiscalRecordFollower.vue';
 import '../../../../../base/frontend/lib/print-no-page-margin.css';
+import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 const props = withDefaults(
   defineProps<{
@@ -46,13 +47,14 @@ const props = withDefaults(
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 
 /** The taxes the paper names short («IVA 10 %»); any other keeps the label its rule gave it. */
 const TAX_NAMES = new Set(['vat', 'surcharge', 'igic', 'ipsi']);
 
 const money = (cents: number): string => formatMoney(cents, locale.value, moneyOf(props.sale));
 
-const when = computed(() => formatDateTime(props.sale.created_at, locale.value));
+const when = computed(() => formatDateTime(props.sale.created_at, locale.value, { timeZone: zone.value }));
 /** A sale charged as a full invoice says so on top and is numbered «No.», never «Receipt». */
 const isInvoice = computed(() => props.sale.document_type === 'invoice');
 /** The fiscal number Invoicing gave it («FACT-2026-000012»); the sale's own while it has none. */
@@ -272,7 +274,7 @@ const footer = computed(() =>
               </div>
               <div
                 v-if="line.note"
-                class="sale-receipt__note"
+                class="sale-receipt__note written-lines"
               >
                 {{ line.note }}
               </div>

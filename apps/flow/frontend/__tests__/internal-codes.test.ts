@@ -38,6 +38,12 @@ describe('internal codes on a screen of Automations', () => {
     expect(internalCodesIn('Allow http:https://api.example.com', NAMES)).toEqual(['http:https://']);
   });
 
+  it('finds the id of a record, alone or inside a text', () => {
+    const id = '01a2a748-e608-71f1-99bb-e3872f12a695';
+    expect(internalCodesIn(`Product\ne.g. ${id}`, NAMES)).toEqual([id]);
+    expect(internalCodesIn('Phone 600-111-222 · Invoice 2026-0001', NAMES)).toEqual([]);
+  });
+
   it('finds the values of a list written as they are kept', () => {
     expect(internalCodesIn('Priority low, medium, high, urgent', NAMES)).toEqual(['low, medium, high, urgent']);
   });

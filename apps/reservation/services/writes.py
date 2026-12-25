@@ -3,13 +3,13 @@
 from live.context import OperationContext
 
 from apps.reservation.models import ACTOR_MAX_LENGTH, Reservation
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 S = Reservation.Status
 
 
 def actor_label(ctx: OperationContext) -> str:
-    return actor_name(ctx.actor)[:ACTOR_MAX_LENGTH]
+    return acting_name(ctx)[:ACTOR_MAX_LENGTH]
 
 
 def _stamp(row, ctx: OperationContext, *, created: bool = False) -> None:

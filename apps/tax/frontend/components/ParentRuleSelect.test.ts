@@ -1,14 +1,14 @@
 // «Root rule (component of)» of a new rule (TAX-F06): the roots it may hang from are the SERVER's to
 // say (`tax.rule.parent_candidates`, the predicate `tax.rule.create` checks), asked for the country,
 // region, category and rate of the form — a root that starts in 2027 included (TAX-F07 then F06). Until
-// the country and the category are chosen nothing is asked and the box says there is no root.
+// the country and the category are chosen nothing is asked; off, the box says why under itself.
 import { describe, expect, it } from 'vitest';
 
 import type { RuleOut } from '../operations/rules';
 import { flush, mountTax } from '../__tests__/mount-tax';
 import ParentRuleSelect from './ParentRuleSelect.vue';
 
-type Control = HTMLElement & { value?: unknown; placeholder?: string; disabled?: boolean; label?: string; errorText?: string };
+type Control = HTMLElement & { value?: unknown; placeholder?: string; disabled?: boolean; label?: string; errorText?: string; helperText?: string };
 
 const OP = 'tax.rule.parent_candidates';
 
@@ -45,13 +45,13 @@ async function setup(props: Record<string, unknown> = SLOT, locale: 'en' | 'es' 
 }
 
 describe('ParentRuleSelect (TAX-F06)', () => {
-  it('asks nothing until the country and the category are chosen, and says there is no root', async () => {
+  it('asks nothing until the country and the category are chosen, and says so under itself', async () => {
     const s = await setup({ country: '', region: '', category: 'restaurant.food', rate: '' });
     expect(s.params(OP)).toEqual([]);
-    expect([s.select().label, s.select().disabled, s.select().placeholder]).toEqual([
+    expect([s.select().label, s.select().disabled, s.select().helperText]).toEqual([
       'Root rule (component of)',
       true,
-      'No compatible root rule for this country/region/category',
+      'Choose the country and the category first: the root rules are theirs.',
     ]);
   });
 
@@ -75,10 +75,16 @@ describe('ParentRuleSelect (TAX-F06)', () => {
     expect(s.params(OP)[0]).toMatchObject({ rate_pct: '0' });
   });
 
-  it('with no root to offer it stays disabled', async () => {
+  it('with no root to offer it stays disabled and says why under itself (TAX-F06), not while it still asks', async () => {
     const s = await setup();
+    expect([s.select().disabled, s.select().helperText]).toEqual([true, undefined]);
     await s.result(OP, { rows: [], total: 0, limit: 50, offset: 0 });
-    expect(s.select().disabled).toBe(true);
+    expect([s.select().disabled, s.select().helperText]).toEqual([
+      true,
+      'There is no root rule to hang a component from: it has to be of the same country, region and category, and a root that charges no tax admits no component with a rate.',
+    ]);
+    await s.result(OP, { rows: [root('food')], total: 1, limit: 50, offset: 0 }, {}, 2);
+    expect([s.select().disabled, s.select().helperText || 'no helper text']).toEqual([false, 'no helper text']);
   });
 
   it('a chosen root the server no longer offers is dropped', async () => {
@@ -93,6 +99,12 @@ describe('ParentRuleSelect (TAX-F06)', () => {
     const s = await setup(SLOT, 'es');
     await s.result(OP, { rows: [root('future')], total: 1, limit: 50, offset: 0 });
     expect(String(s.options()[1][1]).replace(/[  ]/g, ' ')).toBe('10,00 % · IVA · 1 ene 2027');
+    await s.result(OP, { rows: [], total: 0, limit: 50, offset: 0 }, {}, 2);
+    expect(s.select().helperText).toBe(
+      'No hay ninguna regla raíz de la que colgar un componente: tiene que ser del mismo país, región y categoría, y una raíz que no cobra impuesto no admite componentes con tipo.',
+    );
+    await s.wrapper.setProps({ country: '' });
     await flush();
+    expect(s.select().helperText).toBe('Elige antes el país y la categoría: las reglas raíz son suyas.');
   });
 });

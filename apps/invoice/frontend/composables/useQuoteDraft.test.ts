@@ -6,7 +6,7 @@ import { RENOVATIONS } from '../__tests__/template';
 import type { QuoteOut } from '../operations/quotes';
 import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
 
-const DEFAULTS = 'invoice.invoice.line_defaults';
+const DEFAULTS = 'invoice.quote.line_defaults';
 const CARD = { customer_id: 'c9', customer_name: 'Foster Food SL', display_name: 'Foster Food', customer_tax_id: 'B12345678', customer_address: 'C/ Cerrajeros 19, 28830 San Fernando, Spain', customer_country: 'ES' };
 
 const SECTIONED: QuoteOut = {
@@ -125,6 +125,15 @@ describe('useQuoteDraft', () => {
         { kind: 'lines' },
       ],
     });
+  });
+
+  it('sends a change whose validity was cleared as an empty one, which the quote takes as 30 days after its date', async () => {
+    const s = await setup();
+    const d = s.draft();
+    d.load(SECTIONED);
+    d.validUntil.value = '';
+    expect(d.dirty.value).toBe(true);
+    expect(d.payload(true)).toMatchObject({ date: '2026-11-20', valid_until: '' });
   });
 
   it('keeps on each item the product or the service it was taken from and its tax category, and sends them back', async () => {

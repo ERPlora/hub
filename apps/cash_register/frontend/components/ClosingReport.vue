@@ -10,14 +10,16 @@ import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/money';
 import { summaryItems } from '../lib/summary';
 import type { SessionOut } from '../operations/sessions';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = withDefaults(defineProps<{ session: SessionOut; printedAt?: Date | null }>(), { printedAt: null });
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const business = useBusinessMoney();
-const items = computed(() => summaryItems(props.session, t, locale.value, (iso) => formatDateTime(iso, locale.value), business.value));
-const printedOn = computed(() => (props.printedAt ? formatDateTime(props.printedAt, locale.value) : ''));
+const items = computed(() => summaryItems(props.session, t, locale.value, (iso) => formatDateTime(iso, locale.value, { timeZone: zone.value }), business.value));
+const printedOn = computed(() => (props.printedAt ? formatDateTime(props.printedAt, locale.value, { timeZone: zone.value }) : ''));
 </script>
 
 <template>

@@ -124,6 +124,7 @@
       "titleEdit": "Edit reservation",
       "customer": "Customer",
       "name": "Name",
+      "forWhom": "Say who the reservation is for: a customer, or the guest's name.",
       "phone": "Phone",
       "email": "Email",
       "date": "Date",

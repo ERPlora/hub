@@ -166,20 +166,21 @@ the top you see the business's time zone, the Hub's, with which all the hours ar
 the settings, its address says "No access".
 
 #### Detail
-<!-- from WORKBOOK.md sha256:c1518b2004ad -->
-At the top, read-only, **Business timezone** with its name (for example, Europe/Madrid) and the note "It
+<!-- from WORKBOOK.md sha256:ff936aacd1d5 -->
+At the top, read-only, **Business timezone** with the name it is picked by on erplora.com (for example,
+"Madrid (Central European Time)") and the note "It
 is the Hub's, and the single clock the schedule is read with.". Below, **Week starts** (Monday or Sunday)
 and **Save**, which confirms with "Saved". To whoever cannot change the settings, its address says
 "No access".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ebc4bed48a9a -->
+<!-- from WORKBOOK.md sha256:975db21bfbef -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives; the week is not painted until the settings are there too (otherwise it would be sorted wrong). |
 | Empty | "No special days." or "No overrides."; with a search or a filter, "No results". The week always has seven rows. |
-| Error | The table's notice with "Retry", which says which one did not load ("The opening hours could not be loaded.", "The special days could not be loaded.", "The overrides could not be loaded." or "The settings could not be loaded.") and then the cause. A form's refusal shows inside the form, without losing what was typed, and each refused field (date, name, reason, notes) says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888); that of deleting or confirming the week, in a notice that floats and leaves on its own, without moving the table; that of saving the settings, above the form. With the settings unread, **Week starts** is not shown, so as not to save a value that has not been read. |
+| Error | The table's notice with "Retry", which says which one did not load ("The opening hours could not be loaded.", "The special days could not be loaded.", "The overrides could not be loaded." or "The settings could not be loaded.") and then the cause. A form's refusal shows inside the form, without losing what was typed, and each refused field (date, name, reason, notes) says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888); that of deleting or confirming the week, in a notice that floats and leaves on its own, without moving the table; that of saving the settings, under **Week starts** or, if it names no field, above **Save**. With the settings unread, **Week starts** is not shown, so as not to save a value that has not been read. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
@@ -370,13 +371,14 @@ without a name, is refused whole (422) before creating anything.
 Involved: none
 
 ### SCHEDULE-F08 Choose which day the week starts on
-<!-- from WORKBOOK.md sha256:1dd1e4f1dc19 -->
+<!-- from WORKBOOK.md sha256:e65aecdc5b5e -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Settings
 Steps:
 1. In **Settings**, choose Monday or Sunday in **Week starts**.
-2. Tap **Save**.
+2. Tap **Save**, which turns on when something changes. Another day chosen while it saves stays chosen, unsaved until
+   the next **Save**.
 3. The **Hours** table opens on the chosen day.
 4. Asked of the assistant, its card says the day by its name ("Week starts on: Monday"), never its number.
 In: the start day (the screen offers Monday or Sunday; the server accepts from 1, Monday, to 7, Sunday,
@@ -387,12 +389,13 @@ If it fails: if it cannot be saved, the reason shows under the field and nothing
 Involved: none
 
 ### SCHEDULE-F09 See the time zone the schedule is read with
-<!-- from WORKBOOK.md sha256:92b84971149c -->
+<!-- from WORKBOOK.md sha256:f54efa06e348 -->
 Status: done (server and screen)
 Actor: everyone
 Screen: Settings
 Steps:
-1. Open **Settings**; at the top, "Business timezone" shows with its name (Europe/Madrid).
+1. Open **Settings**; at the top, "Business timezone" shows with the name it is picked by on erplora.com
+   ("Madrid (Central European Time)").
 2. Read the note "It is the Hub's, and the single clock the schedule is read with.": the week, the special
    days, the temporary changes and what the assistant answers when you ask whether the business is open are read
    with that clock.

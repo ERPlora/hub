@@ -13,7 +13,6 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 
 import { fileUrl } from '../lib/file-url';
 import {
-  cellText,
   delimiterOf,
   extensionOf,
   formatSize,
@@ -30,6 +29,8 @@ import {
 import { useBaseI18n } from '../lib/i18n';
 import { type DocumentNode, readDocument, readSheets } from '../lib/office';
 import { renderPdf } from '../lib/pdf';
+import { sheetCellText } from '../lib/sheet-formats';
+import { decodeText } from '../lib/table-file';
 import type { FileItem } from '../operations/files';
 import FileDocument from './FileDocument.vue';
 import FileJsonTree from './FileJsonTree.vue';
@@ -132,7 +133,10 @@ async function draw(viewer: string, file: PreviewedFile, blob: Blob, mine: numbe
       if (mine !== loading) return;
       sheets.value = read.map((sheet) => {
         const shown = sheetRows(sheet.rows);
-        return { name: sheet.name, cut: shown.cut, rows: shown.rows.map((row) => row.map((cell) => cellText(cell, locale.value, words))) };
+        const rows = shown.rows.map((row, at) =>
+          row.map((value, column) => sheetCellText({ value, format: sheet.formats[at]?.[column] }, locale.value, words)),
+        );
+        return { name: sheet.name, cut: shown.cut, rows };
       });
     } else {
       const nodes = await readDocument(bytes);
@@ -141,7 +145,8 @@ async function draw(viewer: string, file: PreviewedFile, blob: Blob, mine: numbe
     }
     return;
   }
-  const content = await blob.text();
+  // As the imports read it: UTF-8, else what Excel and Notepad save on Windows.
+  const content = decodeText(await blob.arrayBuffer());
   if (mine !== loading) return;
   if (viewer === 'table') {
     const separator = extensionOf(file.name) === 'tsv' ? '\t' : delimiterOf(content);
@@ -223,18 +228,28 @@ function mediaFailed(): void {
           size="small"
           fill="clear"
           data-testid="file-preview-zoom-out"
+          :aria-label="t('base.files.preview.zoomOut')"
+          :title="t('base.files.preview.zoomOut')"
           @click="zoomBy(-25)"
         >
-          {{ t('base.files.preview.zoomOut') }}
+          <HubIcon
+            slot="icon-only"
+            name="ion:remove-outline"
+          />
         </ion-button>
         <ion-button
           v-show="zoomable && state === 'ready'"
           size="small"
           fill="clear"
           data-testid="file-preview-zoom-in"
+          :aria-label="t('base.files.preview.zoomIn')"
+          :title="t('base.files.preview.zoomIn')"
           @click="zoomBy(25)"
         >
-          {{ t('base.files.preview.zoomIn') }}
+          <HubIcon
+            slot="icon-only"
+            name="ion:add-outline"
+          />
         </ion-button>
         <ion-button
           size="small"
@@ -429,10 +444,12 @@ ion-modal.modal-default.show-modal ~ .file-preview.modal-default {
   container-type: size;
 }
 
+/* Centred only while it fits: zoomed past the body, a centred photo or PDF runs off on the left too, where no scroll
+   reaches. */
 .file-preview-stage {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: safe center;
   gap: 12px;
   min-height: 100%;
   padding: 16px;

@@ -144,7 +144,7 @@ const actions = computed<DataTableAction<BookingRow>[]>(() =>
     label: t(`online_booking.bookings.actions.${id}`),
     icon: ICONS[id],
     color: COLORS[id],
-    disabled: (row: BookingRow) => !allowed(id, row, new Date()),
+    disabled: (row: BookingRow) => !allowed(id, row),
   })),
 );
 

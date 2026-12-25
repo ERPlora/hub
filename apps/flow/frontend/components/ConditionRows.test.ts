@@ -52,6 +52,74 @@ describe('ConditionRows', () => {
     expect(s.find('cond-hint-0').text()).toBe('Separate the values with commas.');
   });
 
+  // hub#4309: «2,5» was kept as the text «2,5», which no stock is under: the automation never went on, without a word.
+  describe('a figure with decimals, with the Hub in Spanish', () => {
+    async function inSpanish(modelValue: Record<string, Record<string, unknown>>) {
+      const m = await mountFlow(ConditionRows, { locale: 'es', props: { modelValue, choices: CHOICES, steps: [], catalog: null, testid: 'cond' } });
+      const value = () => (m.find('cond-value-0').element as unknown as { value: string }).value;
+      const type = (text: string) => ionValue(m.find('cond-value-0').element, text, 'ionInput');
+      const last = () => (m.wrapper.emitted('update:modelValue') ?? []).at(-1)?.[0];
+      const compare = (op: string) => ionValue(m.find('cond-op-0').element, op);
+      return { ...m, value, type, last, compare };
+    }
+
+    it.each(['2,5', '2.5'])('«%s» is sent as the number, and stays as typed while it is typed', async (text) => {
+      const s = await inSpanish({ 'input.total': { lt: 1 } });
+      await s.type(text);
+      expect(s.last()).toEqual({ 'input.total': { lt: 2.5 } });
+      await s.wrapper.setProps({ modelValue: s.last() as never });
+      expect(s.value()).toBe(text);
+    });
+
+    it('the zero of a figure half typed is not taken off («2,0» on the way to «2,05»)', async () => {
+      const s = await inSpanish({ 'input.total': { lt: 1 } });
+      await s.type('2,0');
+      expect(s.last()).toEqual({ 'input.total': { lt: 2 } });
+      expect(s.value()).toBe('2,0');
+    });
+
+    it.each([2.5, '2.5', '2,5'])('one saved as %j opens with its comma', async (saved) => {
+      expect((await inSpanish({ 'input.total': { lt: saved } })).value()).toBe('2,5');
+    });
+
+    it('«one of» takes them separated by semicolons, says so and opens them the same', async () => {
+      const s = await inSpanish({ 'input.total': { in: [2.5, 3] } });
+      expect(s.value()).toBe('2,5; 3');
+      expect(s.find('cond-hint-0').text()).toBe('Separa los valores con comas; si alguno lleva decimales, con punto y coma (2,5; 3).');
+      await s.type('2,5; 4');
+      expect(s.last()).toEqual({ 'input.total': { in: [2.5, 4] } });
+    });
+
+    it('«contains» looks for the text as it is typed; another comparison reads its figure', async () => {
+      const s = await inSpanish({ 'input.total': { contains: 'v' } });
+      await s.type('2,5');
+      expect(s.last()).toEqual({ 'input.total': { contains: '2,5' } });
+      await s.compare('lt');
+      expect(s.last()).toEqual({ 'input.total': { lt: 2.5 } });
+      await s.compare('contains');
+      expect(s.last()).toEqual({ 'input.total': { contains: '2,5' } });
+      expect(s.value()).toBe('2,5');
+      await s.compare('in');
+      expect(s.last()).toEqual({ 'input.total': { in: [2.5] } });
+    });
+
+    it('what was typed does not come back once the value is another', async () => {
+      const s = await inSpanish({ 'input.total': { lt: 1 } });
+      await s.type('2,5');
+      await s.compare('exists');
+      await s.compare('lt');
+      expect(s.last()).toEqual({ 'input.total': { lt: '' } });
+      expect(s.value()).toBe('');
+    });
+
+    it('a text with a comma in it stays a text', async () => {
+      const s = await inSpanish({ 'input.total': { eq: 'v 2,5' } });
+      expect(s.value()).toBe('v 2,5');
+      await s.type('v 3,5');
+      expect(s.last()).toEqual({ 'input.total': { eq: 'v 3,5' } });
+    });
+  });
+
   it('adds a row, which counts once its data is chosen, and removes one', async () => {
     const s = await setup({ 'input.total': { gte: 1 } });
     await click(s.el('cond-add'));

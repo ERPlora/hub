@@ -4,7 +4,7 @@
 // asks first). Without a tax ID the buttons are off; each is shown to whoever may use it. «Latest records at the AEAT»
 // is a server-side DataTable, as the old one: search «Search invoice or CSV…», sort on every column and
 // the funnel's State and Date filters.
-import { DataTable, EmptyState } from '@erplora/ui/components';
+import { DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -204,7 +204,7 @@ describe('RecoveryPage', () => {
     await s.press();
     expect(s.hash().errorText).toBe('The fingerprint must be 64 hexadecimal characters');
     expect(s.hash().classList.contains('ion-invalid')).toBe(true);
-    expect(s.find('verifactu-recovery-result').exists()).toBe(false);
+    expect([s.find('verifactu-recovery-result').exists(), s.find('verifactu-recovery-manual-result').exists()]).toEqual([false, false]);
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(s.anchors()).toEqual([]);
   });
@@ -262,6 +262,39 @@ describe('RecoveryPage', () => {
       query: {},
       body: { issuer_nif: 'B12345674', fingerprint: 'ab'.repeat(32), invoice_number: 'OLD-1', issue_date: '2026-10-01' },
     });
+  });
+
+  /** The notice `testid`, which has to come into view: the button pressed may be far from where the page was looking. */
+  function answerOf(s: Awaited<ReturnType<typeof setup>>, testid: string) {
+    const notice = s.wrapper.findAllComponents(InlineFeedback).find((found) => found.attributes('data-testid') === testid);
+    return { text: notice?.text(), answers: notice?.props('answers'), element: notice?.element as Element | undefined };
+  }
+  const above = (notice: Element | undefined, button: Element): boolean =>
+    !!notice && notice.closest('section') === button.closest('section') && !!(button.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_PRECEDING);
+
+  it('says why «Continue from this fingerprint» was refused right above it, brought into view, and not at the top', async () => {
+    const s = await migration('ab'.repeat(32));
+    mocks.confirm.mockResolvedValue(true);
+    s.answer(409, { error: { code: 'verifactu.pending_in_chain', message: 'The pending records of this chain have to go out first.' } });
+    await s.press();
+    const said = answerOf(s, 'verifactu-recovery-manual-result');
+    expect([said.text, said.answers]).toEqual(['The pending records of this chain have to go out first.', true]);
+    expect(above(said.element, s.find('verifactu-recovery-manual').element)).toBe(true);
+    expect(s.find('verifactu-recovery-result').exists()).toBe(false);
+  });
+
+  it('says what the chain’s buttons did right above them, brought into view, and takes away the other block’s answer', async () => {
+    const s = await migration('ab'.repeat(32));
+    mocks.confirm.mockResolvedValue(true);
+    s.answer(200, { issuer_nif: 'B12345674', environment: 'testing', sequence: 0, invoice_number: 'OLD-1', fingerprint: 'AB'.repeat(32), found: 0 });
+    await s.press();
+    expect(answerOf(s, 'verifactu-recovery-manual-result').text).toBe('Operation completed.');
+    s.answer(200, { issuer_nif: 'B12345674', environment: 'testing', valid: true, total: 3, first_invalid_sequence: null });
+    await click(s.find('verifactu-recovery-validate').element);
+    const said = answerOf(s, 'verifactu-recovery-result');
+    expect([said.text, said.answers]).toEqual(['Operation completed.', true]);
+    expect(above(said.element, s.find('verifactu-recovery-validate').element)).toBe(true);
+    expect(s.find('verifactu-recovery-manual-result').exists()).toBe(false);
   });
 
   it.each([

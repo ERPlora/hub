@@ -5,6 +5,7 @@ import { mountInvoice } from '../__tests__/mount-invoice';
 import { sheetProposals } from '../__tests__/proposals';
 import { useSheetBlocks } from '../composables/useSheetBlocks';
 import { sheetFigures } from '../lib/sheetFigures';
+import { INVOICE_SHEET } from '../lib/sheetReads';
 import type { SheetBlock } from '../lib/sheetBlocks';
 import type { DraftLine } from './lines';
 import SheetBody from './SheetBody.vue';
@@ -30,11 +31,12 @@ async function setup(extra: Record<string, unknown> = {}, proposed?: Record<stri
           'onUpdate:lines': (now: DraftLine[]) => (lines.value = now),
           notes: notes.value,
           'onUpdate:notes': (now: string) => (notes.value = now),
-          figures: sheetFigures(lines.value, MONEY),
-          totals: sheetFigures(lines.value, MONEY),
+          figures: sheetFigures(lines.value, MONEY, 'en'),
+          totals: sheetFigures(lines.value, MONEY, 'en'),
           money: MONEY,
           rateLabel: 'VAT %',
           defaultRate: '21',
+          catalog: INVOICE_SHEET.catalog,
           errors: { 'row-1': 'Write its description, quantity, price and rate.' },
           proposals,
           ...extra,

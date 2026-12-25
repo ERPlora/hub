@@ -3,9 +3,10 @@
 
 from decimal import Decimal
 
+from django.contrib.postgres.aggregates import ArrayAgg
 from django.core.exceptions import EmptyResultSet
-from django.db.models import QuerySet, Sum
-from django.db.models.functions import TruncMonth
+from django.db.models import Exists, F, OuterRef, Q, QuerySet, Sum, TextField, Value
+from django.db.models.functions import Cast, Coalesce, NullIf, TruncMonth
 from live.context import OperationContext
 from live.operations import operation
 
@@ -28,6 +29,11 @@ RATES_SQL = """
     WHERE document.id IN ({documents})
     GROUP BY entry->>'rate'
 """
+
+#: Whom a document counts for: its customer's card, else the tax ID written on it, else the name.
+WHO = Coalesce(
+    Cast("customer_id", TextField()), NullIf("customer_tax_id", Value("")), "customer_name", output_field=TextField()
+)
 
 
 def _months(own: QuerySet[Invoice], up_to) -> list[dict]:
@@ -55,19 +61,25 @@ def _rates(documents: QuerySet[Invoice]) -> list[dict]:
     return [{"rate": rate, "base": base} for rate, base in sorted(rows, key=lambda row: Decimal(row[0]), reverse=True) if base]
 
 
-def _customers(documents: QuerySet[Invoice]) -> list[dict]:
-    """The customers with the most revenue; a rectification of the full invoice that replaced a ticket takes off the
-    ticket, which counted with no customer, so it takes off none."""
+def _customers(own: QuerySet[Invoice], documents: QuerySet[Invoice]) -> list[dict]:
+    """The customers with the most revenue, each under the name of its latest document: two cards with the same name stay
+    apart and a renamed card stays one. A ticket replaced by its full invoice counts as that invoice, which repeats its
+    figures and names its customer, so the invoice's rectifications take off from the same customer."""
+    replaced = Exists(own.filter(invoice_type=REPLACEMENT, substitutes=OuterRef("pk")))
+    in_place = own.filter(invoice_type=REPLACEMENT, substitutes__in=documents)
     best = (
-        documents.exclude(customer_name="")
-        .exclude(rectifies__invoice_type=REPLACEMENT)
+        own.filter(Q(pk__in=documents.exclude(replaced)) | Q(pk__in=in_place))
+        .exclude(customer_name="")
         .order_by()
-        .values("customer_name")
+        .annotate(who=WHO)
+        .values("who")
         .annotate(base=Sum("base_amount"))
+        .alias(names=ArrayAgg("customer_name", order_by=("-issue_date", "-issued_at")))
         .filter(base__gt=0)
-        .order_by("-base", "customer_name")[:BEST_CUSTOMERS]
+        .annotate(name=F("names__0"))
+        .order_by("-base", "name")[:BEST_CUSTOMERS]
     )
-    return [{"name": row["customer_name"], "base": row["base"]} for row in best]
+    return [{"name": row["name"], "base": row["base"]} for row in best]
 
 
 @operation(
@@ -109,5 +121,5 @@ def revenue_breakdown(ctx: OperationContext, params: RevenueIn) -> dict:
         "tax_kind": business_tax_kind(),
         "months": _months(own, period.up_to),
         "rates": _rates(documents),
-        "customers": _customers(documents),
+        "customers": _customers(own, documents),
     }

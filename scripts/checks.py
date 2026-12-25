@@ -3,12 +3,14 @@ commit, in a temporary worktree.
 
 1. Every guardrail test of the tests folder (``tests/test_guardrails*.py``), whichever file the change touches: they
    read the repository as text, so no test is related to the change. Beside them, the tests the CI chooses for the
-   change beyond the apps' folders (scripts/affected_tests.py, ``swept``): those that read a file it touches and, on a
-   change to an app or to anything the CI cannot narrow, those of the tests folder that walk every app. They run without
-   a network or a database, on four workers when they are many: the ones that need a database are skipped
-   (scripts/no_database.py), and the CI runs them.
+   change beyond the changed app's own (scripts/affected_tests.py, ``swept``): those that read a file it touches and, on
+   a change to an app or to anything the CI cannot narrow, those of the tests folder that walk every app. They run
+   without a network or a database, on four workers when they are many: the ones that need a database are skipped
+   (scripts/no_database.py), and the CI runs them. Those of the apps that walk every app through an app's code, as
+   the words of every action and datum of Automations' editor do, run on the database with the touched tests (2).
 2. What the change touches: what differs from <since>, uncommitted and untracked files included; by default, where HEAD
-   left origin/main, or HEAD's parent on origin/main itself (the point the guardrails' exception lists compare with).
+   left origin/develop or origin/main, the nearer, or HEAD's parent on that branch itself (the point the guardrails'
+   exception lists compare with, scripts/branch_base.py).
    - ESLint on its TypeScript, JavaScript and Vue files, the typecheck when it touches any, and the Vitest tests related
      to them and to its .json files (``frontend_data``).
    - Every Vitest test that walks the folders of the repository, with any change but one to the server's own files
@@ -38,7 +40,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts.affected_tests import WholeSuite, app_graph, every_app_tests, narrowed, read_by, server_only, testpaths
+from scripts.affected_tests import (
+    APPS,
+    WholeSuite,
+    app_graph,
+    every_app_tests,
+    narrowed,
+    read_by,
+    server_only,
+    testpaths,
+)
+from scripts.branch_base import MAIN, merge_base
 
 #: How a Vitest test lists the files of a folder, instead of importing them one by one.
 WALKS = re.compile(r"readdirSync\(|\breaddir\(|opendir\(|globSync\(|import\.meta\.glob[<(]|\bglob\(|fast-glob|tinyglobby|globby")
@@ -60,7 +72,6 @@ NEEDED = {
     "node_modules": (Path("node_modules"), "pnpm install"),
     str(UI): (UI / "package.json", "git submodule update --init"),
 }
-BASE_REF = "origin/main"
 LENDER = "CHECKS_DEPENDENCIES_FROM"
 
 
@@ -74,7 +85,10 @@ def git(*args: str) -> str:
 def comparison_point(since: str | None) -> str:
     if since:
         return since
-    point = git("merge-base", "HEAD", BASE_REF).strip()
+    left = merge_base(Path.cwd())
+    if left.returncode != 0:
+        sys.exit(f"checks: where HEAD left origin/main could not be found: {left.stderr.strip()}")
+    point = left.stdout.strip()
     return point if point != git("rev-parse", "HEAD").strip() else git("rev-parse", "HEAD^").strip()
 
 
@@ -115,19 +129,20 @@ def walks_every_app(files: list[str]) -> bool:
         return True
 
 
-def tests_folder_walkers(root: Path) -> set[str]:
-    """The tests of the tests folder that the CI runs on a change to any app, as it chooses them among all of pytest's
-    test folders: some walk every app through a helper of base's tests."""
-    return {test for test in every_app_tests(root, testpaths(root)) if Path(test).parts[0] == TESTS}
+def every_app_walkers(root: Path) -> set[str]:
+    """The tests of the tests folder and of the apps that the CI runs on a change to any app, as it chooses them among
+    all of pytest's test folders: some walk every app through a helper of base's tests, others through an app's code."""
+    return {test for test in every_app_tests(root, testpaths(root)) if Path(test).parts[0] in {TESTS, APPS}}
 
 
 def swept(files: list[str]) -> set[str]:
-    """The tests the CI chooses for these changes beyond the apps' folders that this command runs: those that read one
-    of the files (``read_by``), wherever they are, and, when the CI runs the tests that walk every app, those of the
-    tests folder. Base's, which walk every app through the assistant and the tenancy, take longer than the whole command
-    and stay with the CI; so do this command's own tests, each of which runs it again."""
+    """The tests the CI chooses for these changes beyond the changed app's own that this command runs: those that read
+    one of the files (``read_by``), wherever they are, and, when the CI runs the tests that walk every app, those of the
+    tests folder and of the apps. Base's, config's and control's, which walk every app through the assistant, the API
+    and the tenancy, take longer than the whole command and stay with the CI; so do this command's own tests, each of
+    which runs it again."""
     read = {test for path in files for test in read_by(path) if Path(test).is_file()}
-    every = tests_folder_walkers(Path.cwd()) if walks_every_app(files) else set()
+    every = every_app_walkers(Path.cwd()) if walks_every_app(files) else set()
     return (read | every) - {test.as_posix() for test in named_tests(Path("scripts/checks.py"))}
 
 
@@ -285,7 +300,7 @@ def repository_failed(chosen: set[str], lent: dict[str, str]) -> bool:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scripts/checks.sh", description="The checks a change passes before a push.")
     parser.add_argument("mode", choices=["fast"])
-    parser.add_argument("since", nargs="?", help=f"the commit to compare with (default: where HEAD left {BASE_REF})")
+    parser.add_argument("since", nargs="?", help=f"the commit to compare with (default: where HEAD left {MAIN})")
     args = parser.parse_args(argv)
     point = comparison_point(args.since)
     files = touched(point)
@@ -293,11 +308,15 @@ def main(argv: list[str] | None = None) -> int:
     data = [path for path in files if frontend_data(path)]
     roots = testpaths(Path.cwd())
     reaching = [path for path in files if not server_only(path, roots)]
-    tests = sorted({test for path in files for test in tests_of(Path(path))})
+    own = {test.as_posix() for path in files for test in tests_of(Path(path))}
+    chosen = swept(changed(point)) - own
+    # The apps' tests open a hub's database: they run with the touched ones, and the rest read the repository as text.
+    on_database = {test for test in chosen if Path(test).parts[0] == APPS}
+    tests = sorted(Path(test) for test in own | on_database)
     # Before every check: a Python test may read packages/ui as much as a frontend one, and a Vitest one run uv.
     lender = os.environ.get(LENDER)
     lent = borrow(Path(lender)) if lender else {}
-    failed = repository_failed(swept(changed(point)) - {test.as_posix() for test in tests}, lent)
+    failed = repository_failed(chosen - on_database, lent)
     if reaching:
         failed = frontend_failed(frontend, data, lent) or failed
     if tests:

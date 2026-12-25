@@ -21,6 +21,7 @@ import { fileToBase64 } from '../lib/files';
 import { refusal } from '../lib/refusal';
 import type { RepresentationDocument, RepresentationOut, RepresentationSubmitIn } from '../operations/authorisation';
 import type { ConfigOut } from '../operations-config';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ config: ConfigOut; canConfigure: boolean }>();
 
@@ -55,6 +56,7 @@ const TONES: Record<RepresentationOut['status'], InlineFeedbackTone> = {
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const client = useLiveClient();
 const send = useCommand('verifactu.representation.submit');
 
@@ -82,7 +84,7 @@ const downloading = shallowRef(false);
 const downloaded = shallowRef(false);
 const problem = shallowRef<string | null>(null);
 
-const date = (value: string | null | undefined) => (value ? formatDateTime(value, locale.value) : '—');
+const date = (value: string | null | undefined) => (value ? formatDateTime(value, locale.value, { timeZone: zone.value }) : '—');
 const company = computed(() => grant.value.company);
 const issuerReady = computed(() => props.config.issuer_nif.trim() !== '');
 const canResend = computed(() => grant.value.status === 'submitted' || grant.value.status === 'approved');
@@ -473,6 +475,7 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
       <InlineFeedback
         v-if="problem"
         tone="danger"
+        answers
         data-testid="verifactu-grant-error"
       >
         {{ problem }}

@@ -91,14 +91,14 @@ for (const vp of VIEWPORTS) {
 
     // F09 and F08: the business zone, read only; the week starts on Sunday, and Hours opens on it.
     await page.goto(`${A}/schedule/settings`);
-    await expect(view.locator('[data-testid=schedule-settings-timezone]')).toContainText('Europe/Madrid');
+    await expect(view.locator('[data-testid=schedule-settings-timezone]')).toContainText('Madrid (Central European Time)');
     await noHorizontalScroll(page, `settings ${vp.label}`);
     await settled(page);
     await page.screenshot({ path: shot(`APP-SCHEDULE-SCHEDULE-F09-${vp.label}`) });
     await view.locator('[data-testid=schedule-settings-week-start]').click();
     await page.locator('ion-popover ion-radio', { hasText: 'Sunday' }).click();
     await expect(page.locator('ion-popover.select-popover')).toHaveCount(0);
-    await view.locator('[data-testid=schedule-settings-submit]').click();
+    await view.locator('[data-testid=schedule-settings-save]').click();
     await expect(view.locator('[data-testid=schedule-settings-saved]')).toHaveText('Saved');
     await settled(page);
     await page.screenshot({ path: shot(`APP-SCHEDULE-SCHEDULE-F08-${vp.label}`) });

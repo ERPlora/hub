@@ -63,8 +63,10 @@ const comments = useLive('task.comment.list', () => ({ task_id: current.value, l
 const mine = useLive('staff.member.mine', {});
 
 const task = computed(() => (detail.data.value?.id === current.value ? detail.data.value : undefined));
-/** Deleted from this sheet, the notice that the task is gone is that deletion. */
-const gone = computed(() => detail.error.value?.code === 'not_found' && !removingHere.value);
+const notFound = computed(() => detail.error.value?.code === 'not_found');
+/** Deleted from this sheet, the notice that the task is gone is that deletion: neither gone nor a failure to load it. */
+const gone = computed(() => notFound.value && !removingHere.value);
+const loadFailed = computed(() => detail.status.value === 'error' && !notFound.value);
 const myMemberId = computed(() => mine.data.value?.member?.id ?? null);
 const canChange = computed(() => task.value?.can_change === true);
 const canDelete = computed(() => session.can('task.delete'));
@@ -229,7 +231,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
         {{ t('task.sheet.gone') }}
       </InlineFeedback>
       <InlineFeedback
-        v-else-if="detail.status.value === 'error'"
+        v-else-if="loadFailed"
         tone="danger"
         data-testid="task-sheet-load-error"
         :heading="t('task.sheet.loadError')"
@@ -370,6 +372,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
         <InlineFeedback
           v-if="actionError"
           tone="danger"
+          answers
           dismissible
           data-testid="task-sheet-error"
           :heading="t('task.tasks.rowError')"
@@ -506,7 +509,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
   font-weight: 600;
 }
 .task-sheet__due--today {
-  color: var(--ion-color-warning-shade, #b37400);
+  color: var(--ep-warning-text);
   font-weight: 600;
 }
 .task-sheet__actions {

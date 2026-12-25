@@ -1,7 +1,8 @@
 // flow: KITCHEN-F09, KITCHEN-F21, KITCHEN-F22, KITCHEN-F23 — Kitchen → Tickets in Chrome, with the real Sales,
 // Inventory, Kitchen and Printing apps: a round sent from a check of Sales is moved from its row — «Fire», «Ready»,
 // «Recall», «Ready» again and «Served» — and «⋮ → Reprint» queues its copy (F21, F09); another is cancelled after a
-// dialog that says the check in the till does not change, with its reason (F22); «New ticket» makes one
+// dialog that says the check in the till does not change, with its reason, and its row no longer offers «Reprint»
+// (F22, F09); «New ticket» makes one
 // by hand from page 2 and the list comes back to page 1 to show it (F23); a dish refused by the server is
 // marked with its reason, in English and in Spanish, and what no field shows the dialog says itself (F23, hub#833). On a
 // tablet the ticket's number reads whole. Each screen in 390×844, 834×1112 and 1440×900 (`APP-KITCHEN-<flow>-<size>`). What a
@@ -20,7 +21,7 @@ import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { capture } from './kitchen-helpers';
 import { cleanSales, stamp } from './sale-helpers';
-import { ownerPage, rowAction } from './service-helpers';
+import { offersRowAction, ownerPage, rowAction } from './service-helpers';
 import { fleetShots, forgetDevices, setUpFromItself, waitsIn } from './printing-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
 
@@ -201,6 +202,14 @@ test('KITCHEN-F22: «Cancel» asks first, says the check in the till does not ch
     expect(await statusOf(context, sent.id)).toBe('cancelled');
     const history = await api<{ rows: { action: string; notes: string }[] }>(context, A, 'GET', `/kitchen/log?ticket_id=${sent.id}`);
     expect(history.data.rows.map((entry) => [entry.action, entry.notes])).toContainEqual(['cancelled', 'Guest left']);
+
+    // F09: what was left of a cancelled ticket already went out on its void slip, so its row no longer offers
+    // «Reprint», which only said its stations were screen only (hub#4381); «Detail» is still there.
+    await fleetShots(page, 'KITCHEN-F09-cancelled', async (p) => {
+      await expect(rowOf(p, sent.id)).toContainText('Cancelled');
+      await expect.poll(() => offersRowAction(p, 'kitchen-tickets', sent.id, 'detail')).toBe(true);
+      expect(await offersRowAction(p, 'kitchen-tickets', sent.id, 'reprint')).toBe(false);
+    });
   } finally {
     await context.close();
   }
