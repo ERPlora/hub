@@ -166,7 +166,7 @@ configurar · Falta la categoría fiscal», con su icono y «Sin configurar» si
 producto…» por nombre o SKU, sin distinguir mayúsculas ni tildes («cafe» encuentra «Café con leche»); orden por columna; filtros por nombre, SKU, precio desde/hasta, stock
 desde/hasta y estado («Sí», «No», «Sin configurar», «Agotado»): un extremo que no se puede leer lo dice debajo
 de su campo, con las mismas palabras que el precio del producto («Esto no es un importe…», «Este importe no
-puede ser negativo.», las dos lecturas de «1.250» o «Esto no es una cantidad…»), y no filtra; 50 por página.
+puede ser negativo.», «Esto no es una cantidad…» o las dos lecturas de «1.250», también en el stock), y no filtra; 50 por página.
 Es la misma tabla en el teléfono: el nombre se ve siempre y las columnas que no caben salen de la tabla (primero el
 SKU; el stock, la última) y se ven al abrir la fila con su flecha, cada dato con su nombre delante («SKU QA-AGUA-01»,
 «Precio 1,50 €»).
@@ -1038,7 +1038,7 @@ Pasos:
 2. Cada una tiene su escalón: el gramo dentro del kilo, el mililitro dentro del litro, el kilo
    dentro de la tonelada, el cuarto de hora en la hora y la unidad entera en las demás.
 3. El stock inicial, el umbral, la recepción, el recuento y la baja solo admiten cantidades de ese
-   escalón.
+   escalón. Se escriben con coma o con punto («2,5») y también con sus miles («1.250,5»).
 4. En el TPV el artículo se vende tecleando la cantidad (0,532 kg) y la venta baja esa cantidad
    exacta, sin redondear.
 5. Con una unidad de peso («Kilogramo (kg)», «Gramo (g)» o «Tonelada (t)»), el artículo se vende al peso y el
@@ -1053,7 +1053,8 @@ el stock en gramos). Una copia de seguridad o una plantilla de «Datos y copias�
 unidad se refiere, y el producto que entra al cargarla (BASE-F31) se cobra al mismo precio.
 Si falla: «La cantidad no respeta el incremento permitido para esta unidad: usa múltiplos de …», igual en
 pantalla, por el asistente y por la API. La unidad de un producto
-con stock no se cambia. Un peso por caja de cero o con más de tres decimales sale debajo de su campo y no se guarda.
+con stock no se cambia. Una cantidad que se puede leer de dos maneras, como «1.250», dice las dos bajo su campo («Esta
+cifra se puede leer de dos maneras…») y no se guarda hasta que quede clara. Un peso por caja de cero o con más de tres decimales sale debajo de su campo y no se guarda.
 Implicados: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35, SALES_ORDER-F02, SALES_ORDER-F07
 
 ### INVENTORY-F27 Entregar el catálogo al TPV, a Cocina y a Menús

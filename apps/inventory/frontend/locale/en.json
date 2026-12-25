@@ -25,6 +25,7 @@
       "saving": "Saving…",
       "loading": "Loading…",
       "noQuantity": "This is not a quantity. Type a figure with up to three decimals, for example 2.5.",
+      "quantityTwoWays": "This quantity can be read in two ways: “{typed}” could be {grouped} or {decimal}. Write one of the two so there is no doubt.",
       "notPositive": "Type a quantity greater than 0.",
       "stepHint": "In {unit}, in steps of {step}"
     },

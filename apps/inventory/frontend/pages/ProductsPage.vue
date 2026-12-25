@@ -38,7 +38,7 @@ import { useProductImport } from '../composables/useProductImport';
 import { useT } from '../composables/useT';
 import { useUnits } from '../composables/useUnits';
 import { amountFilterErrors, formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
-import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductStatus, unreadableQuantities } from '../lib/productFilters';
+import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductStatus, quantityFilterErrors } from '../lib/productFilters';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
@@ -67,11 +67,11 @@ const filters = ref<DataTableFilters>({});
 const table = useServerTable<NonNullable<InputOf<'inventory.product.list'>['sort']>>({
   operation: 'inventory.product.list',
   sort: 'name',
-  filters: () => filterParams(filters.value, business.value),
+  filters: () => filterParams(filters.value, locale.value, business.value),
 });
 // Only the filters that really apply narrow the list (an amount it cannot read does not).
-table.restart({ narrowed: filtersInUse(filters.value, business.value) > 0 });
-watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, business.value) > 0 }));
+table.restart({ narrowed: filtersInUse(filters.value, locale.value, business.value) > 0 });
+watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, locale.value, business.value) > 0 }));
 
 /** The search, filters and sort of every window of the list; its export and «Analyze» take them too. */
 const { data: result, status: listStatus, error, refresh } = useLiveList('inventory.product.list', () => table.query.value, () => table.windows.value);
@@ -83,7 +83,7 @@ const inactive = computed(() => error.value?.code === 'app_inactive');
 const filterErrors = computed<Record<string, string>>(() => ({
   ...(error.value?.fields ?? {}),
   ...amountFilterErrors(filters.value, PRICE_ENDS, { t, locale: locale.value, money: business.value }),
-  ...Object.fromEntries(unreadableQuantities(filters.value).map((name) => [name, t('inventory.common.noQuantity')])),
+  ...quantityFilterErrors(filters.value, { t, locale: locale.value }),
 }));
 /** A refused filter is said under it and the rows stay; any other failure replaces them. */
 const tableError = computed(() =>
