@@ -24,6 +24,7 @@ const door = openPublicDoor(useLiveClient().config, {
     'online_order.public.check',
     'online_order.public.pay',
     'online_order.public.payment',
+    'online_order.public.quote',
   ],
 });
 const pay = code ? useTablePay(door.api, code) : undefined;

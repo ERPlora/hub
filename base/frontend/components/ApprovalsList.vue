@@ -18,6 +18,7 @@ import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
 import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
+import { whoDidIt } from '../lib/who-acted';
 import { useBusinessZone } from '../lib/zone';
 
 const { t, locale } = useBaseI18n();
@@ -73,7 +74,13 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
     sortable: true,
   },
   { key: 'approved_by', label: t('base.approvals.columns.approvedBy'), priority: 2, sortable: true },
-  { key: 'requested_by', label: t('base.approvals.columns.requestedBy'), priority: 4, sortable: true },
+  {
+    key: 'requested_by',
+    label: t('base.approvals.columns.requestedBy'),
+    priority: 4,
+    sortable: true,
+    format: (_, row) => whoDidIt(t, row.requested_by, row.requested_by_platform),
+  },
   {
     key: 'way',
     label: t('base.approvals.columns.way'),

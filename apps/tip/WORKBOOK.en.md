@@ -265,7 +265,7 @@ the screen shows locked with "You do not have permission to change these setting
 Involved: SALE-F37
 
 ### TIP-F02 Suggest the tip when charging
-<!-- from WORKBOOK.md sha256:7ea3c67de909 -->
+<!-- from WORKBOOK.md sha256:bdf2841f6f74 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -273,8 +273,9 @@ Screen: Charge
 Steps:
 1. With tips turned on, press "Charge · <total>": the **Charge** sheet shows the "Tip" row with the
    suggestions of the chosen payment method and their amount below. The row comes with the sheet: the payment
-   methods and the keypad wait for the suggestions and do not move when they come. Without "Ask for a tip when
-   charging", the sheet never shows it.
+   methods and the keypad wait for the suggestions and do not move when they come. On a phone and on a tablet
+   upright, the suggestions go in a single line that slides sideways, so that on a low phone the cash keypad fits
+   whole above "Charge". Without "Ask for a tip when charging", the sheet never shows it.
 2. Below the suggestions, "For <name>" says who the tip goes to: whoever serves the check (SALE-F16) or, with
    "Served by me", whoever holds the session. If that person has no record in Staff, it says "Unassigned". To give it
    to someone else, change who serves before charging.
@@ -471,7 +472,7 @@ clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
-<!-- from WORKBOOK.md sha256:47ed7e0da4cf -->
+<!-- from WORKBOOK.md sha256:adafde31bc6e -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -479,7 +480,7 @@ Screen: Tip pooling
 Steps:
 1. In **Tips → Tip pooling**, press "Preview", choose the day and review each person's share.
 2. Press "Approve" and confirm: "Distribution approved." shows, the table turns to what is fixed and the strip says
-   when and by whom it was approved.
+   when and by whom it was approved ("the platform" if it was not a person).
 3. To correct something of an approved day, press "Reopen": "Distribution reopened." shows; correct it and approve it
    again.
 In: the day's tips, declarations, sales and clocked working days of the whole team, even when whoever approves cannot

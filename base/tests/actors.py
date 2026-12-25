@@ -1,4 +1,4 @@
-"""Who can do something in a hub, as an operation's context names them (``base.relay.by_platform``)."""
+"""Who can do something in a hub, as an operation's context names them (``base.actors.by_platform``)."""
 
 import pytest
 

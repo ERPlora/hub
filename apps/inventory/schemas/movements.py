@@ -9,6 +9,7 @@ from ninja import Field, Schema
 
 from apps.inventory.schemas.fields import Page, PageIn
 from base.sensitive import COSTS
+from base.who_acted import says_platform
 
 MovementType = Literal["initial", "reception", "sale", "void", "count", "write_off", "refund"]
 MovementSort = Literal[
@@ -76,6 +77,7 @@ class MovementOut(Schema):
         json_schema_extra={"money": True, **COSTS},
     )
     actor: str = Field(description="Who made it.")
+    by_platform: bool = says_platform("actor")
     created_at: datetime = Field(description="When.")
 
 

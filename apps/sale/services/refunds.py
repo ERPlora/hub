@@ -20,7 +20,6 @@ from apps.sale.queries.payment_methods import active_methods, held_methods, meth
 from apps.sale.queries.refunds import tender_options
 from apps.sale.queries.sales import returned_by_line, sessions_to_return, visible_sale
 from apps.sale.schemas.refunds import AllocationIn, RefundIn, RefundOut
-from apps.sale.services.checkout import KEY_REUSED
 from apps.sale.services.documents import _fiscal_document, _issue_waiting_document
 
 REFUND_REQUIRES_COMPLETED = _("There is no money left to refund on this sale.")
@@ -35,6 +34,9 @@ REFUND_LINE_UNKNOWN = _("That line is not one of this sale's.")
 REFUND_LINE_DUPLICATED = _("Each line of the sale can be named only once.")
 REFUND_LINE_ALREADY_RETURNED = _(
     "One of the lines marked already came back with another refund. Open the refund again to see what is left."
+)
+REFUND_KEY_REUSED = _(
+    "That refund was already recorded with other lines or on another sale. Open the refund again to see what is left."
 )
 REFUND_LINE_QUANTITY_EXCEEDED = _(
     "One of the lines marked has fewer units left to return: another refund took part of them. Open the refund again "
@@ -142,7 +144,7 @@ def _refund_replay(data: RefundIn) -> dict | None:
     same_sale = existing.sale_id == data.sale_id if data.sale_id is not None else existing.sale.number == (data.sale or "").strip()
     same_lines = set(existing.lines.values_list("sale_line_id", flat=True)) == {line.line_id for line in data.lines}
     if not (same_sale and same_lines):
-        raise Conflict(str(KEY_REUSED), code="sale.idempotency_key_reused")
+        raise Conflict(str(REFUND_KEY_REUSED), code="sale.idempotency_key_reused")
     return {
         "already": True,
         "refund_id": existing.id,

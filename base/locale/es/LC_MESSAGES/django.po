@@ -3388,3 +3388,8 @@ msgstr "clave del intento"
 #: attempts.py
 msgid "attempt content"
 msgstr "contenido del intento"
+
+#: who_acted.py
+msgctxt "who acted"
+msgid "Done by the platform"
+msgstr "Lo hizo la plataforma"

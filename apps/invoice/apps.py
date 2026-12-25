@@ -10,6 +10,9 @@ from apps.invoice.events import INVOICE_EVENTS, ISSUER_UPDATED, SERIES_EVENTS
 from apps.invoice.line_kinds import BLOCK_KINDS, CATALOG_SOURCES, LINE_UNITS
 from apps.invoice.revenue_periods import PERIOD_NAMES
 
+#: Who the documents asked for from the ticket's public page say issued them.
+PUBLIC_ACTOR = "ticket code"
+
 
 class InvoiceConfig(LiveAppConfig):
     name = "apps.invoice"
@@ -75,6 +78,7 @@ class InvoiceConfig(LiveAppConfig):
     }
     # The page base's public door serves without a session at /p/<slug>/invoice/<code> (INVOICE-F04): whoever opens
     # it holds ``invoice.public`` and nothing else.
+    public_actor = PUBLIC_ACTOR
     public_pages = {"invoice": "invoice.public"}
     # The templates' own logos: the documents that show them reach the customer, as the business's logo does.
     public_media = ["invoice/logos/"]

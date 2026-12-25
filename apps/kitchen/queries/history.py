@@ -11,7 +11,7 @@ from apps.kitchen.queries.reads import start_of
 from apps.kitchen.schemas.history import LogListIn, LogPage
 from apps.sale.queries.people import person_names
 from base.ordering import list_order_for
-from base.relay import by_platform
+from base.actors import by_platform
 from base.text_search import contains_text
 
 

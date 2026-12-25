@@ -18,7 +18,7 @@ from pydantic import ValidationError
 from apps.modifier.tests.conftest import group as modifier_group
 from apps.modifier.tests.conftest import link as modifier_link
 from apps.modifier.tests.conftest import option as modifier_option
-from apps.online_order import services
+from apps.online_order import order_prices, services
 from apps.online_order.models import Order, TableCode
 from apps.online_order.schemas import PublicSendIn
 from base.tenancy.context import use_hub
@@ -32,6 +32,8 @@ pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 SEND = "online_order.public.send"
 #: What Tables asks, as the business, while it reads a table: the tables with an order that waits.
 WAITING = "online_order.order.waiting_tables"
+#: Read as the platform: whoever orders needs no right in Sales to be priced as it sells.
+SETTINGS = "sale.settings.get"
 
 
 
@@ -145,7 +147,7 @@ def test_options_with_modifiers_off_write_nothing(table_code, dishes, hub_a):
         send(table_code, dish(dishes["croquettes"], option_ids=[str(aioli.id)]))
     assert (refused.value.code, refused.value.fields, Order.objects.count()) == (
         "online_order.not_on_menu",
-        {"lines.0": str(services.NOT_ON_MENU)},
+        {"lines.0": str(order_prices.NOT_ON_MENU)},
         0,
     )
 
@@ -188,7 +190,7 @@ def test_a_dish_the_menu_does_not_offer_writes_nothing(table_code, dishes, which
         send(table_code, dish(dishes["cola"]), dish(product))
     assert (refused.value.code, refused.value.fields) == (
         "online_order.not_on_menu",
-        {"lines.1": str(services.NOT_ON_MENU)},
+        {"lines.1": str(order_prices.NOT_ON_MENU)},
     )
     assert Order.objects.count() == 0
 
@@ -321,9 +323,11 @@ def test_the_send_reads_the_menu_and_writes_nothing_else(monkeypatch, table_code
         "modifier.selection.resolve",
         "combo.combo.for_sale",
         "combo.combo.resolve",
+        # Whether the business's prices carry the VAT: they do, so the order comes to its lines' amounts.
+        "sale.settings.get",
     }
     assert [name for name, kind, _held in called if kind == "command"] == [SEND]
-    assert {held for name, _kind, held in called if name not in (SEND, WAITING)} == {
+    assert {held for name, _kind, held in called if name not in (SEND, WAITING, SETTINGS)} == {
         frozenset({"online_order.public"} | services.ORDER_READS)
     }
     assert {held for name, _kind, held in called if name == WAITING} == {frozenset({"*"})}

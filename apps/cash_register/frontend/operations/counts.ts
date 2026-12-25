@@ -24,6 +24,8 @@ export interface CountOut {
   notes: string;
   counted_at: string;
   counted_by: string;
+  /** The platform did it, not a person. */
+  by_platform: boolean;
 }
 
 export interface CountAddIn extends SessionRefIn {

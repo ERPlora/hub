@@ -40,6 +40,7 @@ from apps.kitchen.schemas.fields import (
 )
 from base.allergens import Allergy, AllergyInDish
 from base.schemas.assistant import IN_OWN_WORDS
+from base.who_acted import PersonName
 
 
 class ItemOut(Schema):
@@ -103,7 +104,7 @@ class TicketOut(Schema):
         description="pending, preparing, ready, served or cancelled."
     )
     round_no: int = Field(description="The round of its check (1 the first).")
-    waiter: str = Field(description="Who sent it; empty when nobody of the staff did (an online order's round).")
+    waiter: PersonName = Field(description="Who sent it; empty when nobody of the staff did (an online order's round).")
     online: bool = Field(description="Its check is an online order's: the card and the paper say «Online order».")
     notes: str = Field(description="Notes of the whole ticket.")
     order_id: UUID | None = Field(
@@ -204,7 +205,7 @@ class NoticeOut(Schema):
     number: str = Field(description="The ticket's number, YYYYMMDD-NNNN.")
     label: str = Field(description="Where the ticket goes; empty when it has no label.")
     dish_names: str = Field(description="The dishes, separated by commas.")
-    waiter: str = Field(description="Who attends the check; empty when nobody is named.")
+    waiter: PersonName = Field(description="Who attends the check; empty when nobody is named.")
 
 
 class NoticesOut(Schema):

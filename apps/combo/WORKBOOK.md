@@ -659,7 +659,8 @@ Pasos:
    varios menús), la fila empieza en la primera y se desliza de lado entera, y la del menú abierto se ve al abrir.
 4. Del menú que se ve: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y cada plato
    («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si lo tiene
-   («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»).
+   («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»). Los precios son los que se cobran: con su IVA si el negocio
+   vende con los precios sin IVA (Ventas › Ajustes, «Precios con IVA incluido» apagado).
 5. La página lee los menús al abrirse: un plato que se agota, un precio que cambia o un menú que se quita de la venta
    se ve al volver a abrirla, sin publicar nada otra vez; igual el aspecto de la web, que es el de su última
    publicación.
