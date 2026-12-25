@@ -3,6 +3,8 @@
 // them: a tap on a screen not opened yet in that tab did nothing and said nothing until the app was restarted. Here
 // the server stops serving one screen's file once, as after a deploy, and the tap must open it anyway, in a fresh
 // document (which names the new files); offline, the screen the person is on stays and a toast says so, with «Retry».
+// A tab of the bar at the bottom that cannot open leaves the bar on the screen's tab, so a tap once the connection is
+// back opens it: left on the touched tab, that tap did nothing.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -10,7 +12,7 @@ import { join } from 'node:path';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { toastWithId } from './toast-helpers';
@@ -111,6 +113,40 @@ for (const size of SIZES) {
       await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
       expect(await sameDocument(page)).toBe(false);
       await evidence(page, `2-apps-after-retry-${size.width}x${size.height}`);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+for (const size of SIZES) {
+  test(`BASE-F05: offline, a tab of the bottom bar that cannot open keeps the bar on the screen's tab, and a tap once the connection is back opens it, at ${size.width}x${size.height}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ locale: 'en-US', viewport: size });
+    const page = await context.newPage();
+    const tab = (id: string) => shown(page).locator(`ion-footer [data-testid=tab-${id}]`);
+    try {
+      await login(page, A, '/inventory/movements');
+      await saveSessionForTheSweep(context);
+      await expect(tab('movements')).toHaveClass(/segment-button-checked/);
+
+      await context.setOffline(true);
+      await tab('categories').click();
+      const notice = toastWithId(page, 'view-load-failed');
+      await expect(notice).toBeVisible();
+      await expect(page).toHaveURL(`${A}/inventory/movements`);
+      await expect(tab('movements'), 'the bar marks the screen on view').toHaveClass(/segment-button-checked/);
+      await expect(tab('categories')).not.toHaveClass(/segment-button-checked/);
+      await evidence(page, `3-tabbar-offline-${size.width}x${size.height}`);
+
+      await context.setOffline(false);
+      await notice.getByRole('button', { name: 'Close' }).click();
+      await expect(notice).toBeHidden();
+      await tab('categories').click();
+      await expect(page).toHaveURL(`${A}/inventory/categories`);
+      await expect(tab('categories')).toHaveClass(/segment-button-checked/);
+      await evidence(page, `4-categories-after-the-tap-${size.width}x${size.height}`);
     } finally {
       await context.close();
     }

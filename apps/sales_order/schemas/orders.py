@@ -61,8 +61,13 @@ class Page(Schema, Generic[T]):
 class LineIn(Schema):
     product_id: UUID = Field(description="The product's id in Inventory.", json_schema_extra=A_PRODUCT)
     boxes: int = Field(ge=1, le=9999, description="How many boxes: the product is the box.")
-    discount: Decimal = Field(
-        Decimal(0), ge=0, le=100, max_digits=5, decimal_places=2, description="Discount of the line, % (0 to 100)."
+    discount: Decimal | None = Field(
+        None,
+        ge=0,
+        le=100,
+        max_digits=5,
+        decimal_places=2,
+        description="Discount typed for the line, % (0 to 100); none, the one of the Price lists rule for its boxes, if any.",
     )
 
 
@@ -190,6 +195,7 @@ class LineOut(Schema):
         description="Without VAT, per box or per kilo, before the discount, in cents.", json_schema_extra={"money": True}
     )
     discount: Decimal
+    rule: str = Field(description="The Price lists rule the discount comes from; empty when it was typed or there is none.")
     tax_rate: Decimal
     tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
     amount: int = Field(

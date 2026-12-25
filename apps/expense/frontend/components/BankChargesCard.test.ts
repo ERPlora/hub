@@ -7,7 +7,7 @@ import { readExpensePeriod } from '../lib/expensePeriod';
 import type { ChargeSummary } from '../operations/bank';
 import BankChargesCard from './BankChargesCard.vue';
 
-const OCTOBER = readExpensePeriod('2026-10');
+const OCTOBER = readExpensePeriod('2026-12-24', { period: '2026-10' });
 const DATES = { date_from: '2026-10-01', date_to: '2026-10-31' };
 
 function figures(fields: Partial<ChargeSummary> = {}): ChargeSummary {

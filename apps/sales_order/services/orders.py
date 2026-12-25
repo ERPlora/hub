@@ -2,6 +2,7 @@
 cancelled. Every check runs before anything is written; each line takes the customer's price of today."""
 
 import datetime as dt
+from decimal import Decimal
 from uuid import UUID
 
 from django.db.models import F
@@ -14,7 +15,7 @@ from live.outbox import record_event
 
 from apps.sales_order import events
 from apps.sales_order.models import OrderCounter, SalesOrder, SalesOrderLine
-from apps.sales_order.prices import Pricer, weighed
+from apps.sales_order.prices import Priced, Pricer, weighed
 from apps.sales_order.queries.orders import as_line, find_order, load_order
 from apps.sales_order.schemas.orders import LineIn, OrderIn, OrderOut, OrderPatchIn, OrderRefIn
 from apps.sales_order.totals import line_amount, totals
@@ -76,9 +77,17 @@ def _product(ctx: OperationContext, index: int, line: LineIn):
     return product
 
 
+def _discount(line: LineIn, priced: Priced) -> tuple[Decimal, str]:
+    """The line's discount and the rule it comes from: the one typed in it prevails, also a typed 0."""
+    if line.discount is not None:
+        return line.discount, ""
+    return priced.discount, priced.rule or ""
+
+
 def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -> list[SalesOrderLine]:
-    """The lines as they will be kept, each priced for the customer today for its boxes; a product no longer sold, or that
-    cannot be priced or taxed, refuses the whole order by its line."""
+    """The lines as they will be kept, each priced for the customer today for its boxes, with the discount typed in it or,
+    without one, its Price lists rule's; a product no longer sold, or that cannot be priced or taxed, refuses the whole
+    order by its line."""
     pricer = Pricer(ctx, customer_id)
     built = []
     for index, line in enumerate(lines):
@@ -87,6 +96,7 @@ def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -
         if priced is None:
             raise _gone(index, product.name)
         sold_by_weight = weighed(product)
+        discount, rule = _discount(line, priced)
         built.append(
             SalesOrderLine(
                 position=index + 1,
@@ -98,7 +108,8 @@ def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -
                 weighed=sold_by_weight,
                 box_weight=product.box_weight if sold_by_weight else None,
                 unit_price=priced.price,
-                discount=line.discount,
+                discount=discount,
+                rule=rule,
                 tax_category_key=priced.tax_category_key,
                 tax_rate=priced.tax_rate,
                 amount=0,
@@ -203,7 +214,8 @@ ORDER_ASKS = {
     expose_api=True,
     ai={
         "description": "Save a sales order, pending delivery: each line a product and its boxes (and "
-        "a discount %, if any), priced at its price list of today, without VAT. It is delivered the next "
+        "a discount %, if any; without one, the Price lists discount rule for its boxes), priced at its price list "
+        "of today, without VAT. It is delivered the next "
         "weekday unless delivery_date says another day. It issues no invoice: sales_order.order.deliver does.",
         "risk": "normal",
         "asks": ORDER_ASKS,

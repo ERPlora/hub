@@ -1,7 +1,7 @@
 """Write operations of the customer app: one operation = one transaction, with its event in the outbox.
 
 Writes on a card lock its row first, so two writes on the same card never interleave. Every write of
-a phone goes through ``apps.customer.phones`` (E.164 or a refusal); consent is only written by its two
+a phone goes through ``base.phones`` (E.164 or a refusal); consent is only written by its two
 commands; events carry ids only.
 """
 

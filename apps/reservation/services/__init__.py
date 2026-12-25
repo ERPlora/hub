@@ -14,7 +14,7 @@ Each one is one transaction with its events in the outbox; a refusal writes noth
   The events of the contract (``status_changed``, ``updated``) are recorded as well, for the relay.
 - **Customers**: with no card chosen and a phone, the live card with that number is used, or one is
   created, with the caller's session. A typed phone is kept as Customers keeps it (E.164 in the business's
-  country, ``apps.customer.phones``), whether the card was chosen or found: the inbox finds the guest's
+  country, ``base.phones``), whether the card was chosen or found: the inbox finds the guest's
   conversation by exactly that number (RESERVATION-F19). One that is not a number of its country is refused
   first, with Customers' reason on the phone field.
 """

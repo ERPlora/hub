@@ -283,13 +283,16 @@ describe('main.ts', () => {
     }
   });
 
-  // A till open while the business changes «Ask again after inactivity» follows the new minutes without reloading.
-  it('follows the idle minutes the business changes while the till is open', async () => {
+  // A till open while its way in changes (the business's «Ask again after inactivity», somebody's new PIN) follows it
+  // without reloading: the new idle minutes, and «Switch user» in the user menu.
+  it('follows the idle minutes and «Switch user» that change while the till is open', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     try {
-      await bootWithHome({ name: 'Bar A', access: { credential: 'pin', switch_user: true, idle_minutes: null } });
-      const idle = sdk.client.stream.subscribe.mock.calls.findLast(([op]) => op === 'base.session.idle');
-      idle?.[2]({ type: 'result', data: { idle_minutes: 1 }, rev: 1 });
+      await bootWithHome({ name: 'Bar A', access: { credential: 'pin', switch_user: false, idle_minutes: null } });
+      for (const [op, , listener] of sdk.client.stream.subscribe.mock.calls) {
+        if (op === 'base.session.idle') listener({ type: 'result', data: { idle_minutes: 1, switch_user: true }, rev: 1 });
+      }
+      expect(shellOptions().userMenu?.items?.map((item) => item.id)).toEqual(['profile', 'switch-user']);
       await vi.advanceTimersByTimeAsync(60_000);
       expect(logout).toHaveBeenCalledOnce();
     } finally {

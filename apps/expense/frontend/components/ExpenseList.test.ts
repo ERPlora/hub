@@ -35,6 +35,22 @@ describe('ExpenseList', () => {
     expect(s.prop('loading')).toBe(true);
   });
 
+  it('left open past midnight on the business’s clock, the month in course moves to the new one by itself', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-31T22:59:30Z')); // 23:59:30 in Madrid
+      const s = await setup();
+      expect(s.params('expense.expense.list')).toEqual([expect.objectContaining({ date_from: '2026-12-01', date_to: '2026-12-31' })]);
+      vi.advanceTimersByTime(60_000);
+      await flush();
+      await s.reopen();
+      expect(s.params('expense.expense.list')).toEqual([expect.objectContaining({ date_from: '2027-01-01', date_to: '2027-01-31' })]);
+      expect(s.wrapper.get('[data-testid="expense-period-current"]').text()).toBe('January 2027');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('paints supplier, register, number, date, base, VAT, total, status and payment, the supplier naming the row', async () => {
     const s = await setup();
     await showRows(s);

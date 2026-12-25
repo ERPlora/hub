@@ -949,7 +949,7 @@ la que solo se le autorizó reservar.
   primera) y, si no hay, se crea (`customer.customer.create`, origen Teléfono, En el local, WhatsApp o
   Web), antes de la puerta. La reserva copia el nombre, el teléfono y el correo de la ficha elegida si no
   se escriben otros. **El teléfono tecleado** (alta, cambio y lista de espera) pasa siempre por
-  `typed_phone` = `apps.customer.phones.to_e164(raw, business_country(ctx))`, lo primero de la operación,
+  `typed_phone` = `base.phones.to_e164(raw, business_country(ctx))`, lo primero de la operación,
   con la ficha elegida o sin ella (como Citas al editar el teléfono): E.164, el `+` de otro país se
   respeta, y uno inválido es `InvalidPayload` `reservation.phone_invalid` con el `PHONE_INVALID` de
   Clientes en `guest_phone` (texto prestado: vive en el catálogo de Clientes, `test_i18n.BORROWED`). La

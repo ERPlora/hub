@@ -21,6 +21,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
@@ -63,7 +64,8 @@ function query(name: string): string {
 const status = computed(() => (STATUSES.includes(query('status') as ExpenseListStatus) ? query('status') as ExpenseListStatus : undefined));
 const kind = computed(() => (['invoice', 'receipt'].includes(query('kind')) ? query('kind') as ExpenseKind : undefined));
 const category = computed(() => (CATEGORIES.includes(query('category') as ExpenseCategory) ? query('category') as ExpenseCategory : undefined));
-const period = computed(() => readExpensePeriod(query('period') || undefined, query('date_from') || undefined, query('date_to') || undefined));
+const today = useBusinessToday();
+const period = computed(() => readExpensePeriod(today.value, { period: query('period') || undefined, dateFrom: query('date_from') || undefined, dateTo: query('date_to') || undefined }));
 const everyDate = computed(() => query('period') === ALL_DATES);
 /** What narrows the list: its search, filters and period; its figures add it up without the status. */
 const filterParams = computed(() => ({

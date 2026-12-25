@@ -119,7 +119,7 @@
       "showPrices": "Mostrar precios",
       "phone": "Teléfono",
       "whatsapp": "WhatsApp",
-      "whatsappHelp": "Con el prefijo del país, por ejemplo +34 600 123 456",
+      "whatsappHelp": "Sin prefijo se lee como un número del país del negocio; si es de otro, escribe su prefijo (+44…).",
       "email": "Correo",
       "instagram": "Instagram",
       "facebook": "Facebook",

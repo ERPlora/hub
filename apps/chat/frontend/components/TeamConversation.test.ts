@@ -65,6 +65,17 @@ async function pick(s: Awaited<ReturnType<typeof setup>>, option: string): Promi
 }
 
 describe('TeamConversation', () => {
+  it('says the day and the hour of each message on the business\'s clock, as the list of conversations does', async () => {
+    const s = await setup(conversationRow(), { locale: 'es' });
+    await s.result(MESSAGES, { messages: [message('m1', { created_at: '2026-11-30T23:30:00Z' })], has_more: false }, {}, 2);
+    const said = () => [s.text('support-chat-day'), s.find('support-chat-message').get('time').text()];
+
+    await s.result('base.business.get', { timezone: 'America/Los_Angeles' });
+    expect(said()).toEqual(['30 de noviembre de 2026', '15:30']);
+    await s.result('base.business.get', { timezone: 'Europe/Madrid' }, {}, 2);
+    expect(said()).toEqual(['1 de diciembre de 2026', '0:30']);
+  });
+
   it('says the customer’s email above the thread and links their card for whoever opens the customers', async () => {
     const s = await setup(conversationRow(), { session: { ...TEAM, permissions: ['chat.reply', 'customer.view'] } });
     expect(s.text('chat-team-email')).toBe('carmen@correo.example');
