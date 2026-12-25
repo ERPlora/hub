@@ -111,7 +111,8 @@ fila abre la revisión; al subir un solo documento, su revisión se abre sola.
 
 ### Revisión del gasto
 El documento a un lado y el formulario al otro (en el móvil, o en la tableta con el asistente al lado, el
-documento plegado arriba). Campos: Tipo
+documento plegado arriba). El documento se amplía y se reduce desde su barra: una foto se ve siempre con su proporción
+y, ampliada, se recorre entera. Campos: Tipo
 («Factura» o «Tique»), Proveedor (nombre y NIF), Número, Fecha, una línea por tipo de IVA (Base, Tipo y
 Cuota), Retención (tipo e importe), Total, Categoría, Pago («Pagada» o «Pendiente» y Vencimiento). Con
 líneas de IVA, el total lo calcula el programa: la suma de bases y cuotas menos la retención. Mientras el
