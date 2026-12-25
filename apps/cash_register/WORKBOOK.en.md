@@ -90,9 +90,10 @@ Tap **Open session** to start the shift with the money in the drawer. In the row
 report to print.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:987d3bd3271b -->
-Menu **Cash register**. At the top, the title "Cash register" and the "Open session" button (off while a
-session is open: "There is already an open cash session. Close it before opening another one."). Below,
+<!-- from WORKBOOK.md sha256:b071cb767715 -->
+Menu **Cash register**. At the top, the title "Cash register" and the "Open session" button (with a session
+open, tapping it says "There is already an open cash session. Close it before opening another one." and does not
+open the window). Below,
 the cash figures: "Current session" and "Recent discrepancies" (CASH_REGISTER-F12; the same figures also show
 on the **Home** panels). Then the table of
 sessions, from the most recent to the oldest, 50 per page: Session, Opened on, Status ("Open", "Closed"),
@@ -132,7 +133,7 @@ Two notices may show above the table:
 - "Sale lines in no shift": how many sale lines (charges, voids, refunds) and how much cash fell in no
   shift, with "View" for their list (CASH_REGISTER-F17).
 - "Session S-… was due to close by itself at 04:00": the auto-close is on and the session is still open
-  from an earlier day; "Open session" turns on and, when opening, the old one closes by itself
+  from an earlier day; "Open session" opens the window and, when opening, the old one closes by itself
   (CASH_REGISTER-F10). That session no longer takes movements, counts or a close: only "Detail" is left
   in its row.
 
@@ -273,7 +274,7 @@ something is typed in it, without tapping "Save" again.
 Involved: CASH_REGISTER-F03
 
 ### CASH_REGISTER-F03 Open the cash shift with the starting float
-<!-- from WORKBOOK.md sha256:44ebbff2c1cf -->
+<!-- from WORKBOOK.md sha256:0e195f3ea9fe -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -285,8 +286,9 @@ Steps:
    float" as it reads ("150.50"; empty is 0) and, if you want, "Notes".
 3. Tap "Open session".
 4. "Session opened" shows; the session appears at the top of the table as "Open", with its number (for
-   example, S-261014-0001: the business day and a sequence number, set by the system) and "Open session"
-   turns off.
+   example, S-261014-0001: the business day and a sequence number, set by the system). While it stays open,
+   tapping "Open session" says "There is already an open cash session. Close it before opening another one." in a
+   notice and does not open the window.
 In: drawer, float and notes; the business's settings.
 Out: the open session, in the name of whoever opens it (announces: `cash_register.session.opened`). The
 float counts towards the expected cash from that moment.
@@ -442,7 +444,7 @@ is asked for anyway; if not, it closes with a single click.
 Involved: SALE-F17, SALE-F18, KITCHEN-F31, PRINTING-F01
 
 ### CASH_REGISTER-F09 Close the shift: expected, counted and difference
-<!-- from WORKBOOK.md sha256:65188d360e59 -->
+<!-- from WORKBOOK.md sha256:2c9e93f380a2 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -455,7 +457,7 @@ Steps:
    you type. Add "Closing notes" if you want.
 3. Tap "Close session" (twice if the shift review warned of something still pending).
 4. "Session S-… closed · expected … · counted … · difference …" shows; the row becomes "Closed" with the
-   three amounts fixed for good and "Open session" turns on again.
+   three amounts fixed for good and "Open session" opens the window again.
 5. With the assistant, before closing anything it shows you the close's summary: the session's number,
    the counted cash and, if you may see the expected cash, the expected cash and the difference (with the
    blind count it does not tell them to whoever may not see them: the assistant does not know them

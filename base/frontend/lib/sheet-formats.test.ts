@@ -8,11 +8,16 @@ const spaced = (text: string) => text.replace(/\s/g, ' ');
 describe('the number format of a cell', () => {
   it('tells a percentage, a time of day and a duration from what else a format shows', () => {
     expect(['0%', '0.00%', '0.0%;[Red]-0.0%'].map(formatOf)).toEqual(['percent', 'percent', 'percent']);
-    expect(['hh:mm', 'h:mm AM/PM', 'h:mm:ss', 'mm:ss'].map(formatOf)).toEqual(['time', 'time', 'time', 'time']);
-    expect(['[h]:mm', '[hh]:mm:ss'].map(formatOf)).toEqual(['duration', 'duration']);
+    expect(['hh:mm', 'h:mm AM/PM'].map(formatOf)).toEqual(['time', 'time']);
+    expect(['[h]:mm', '[hh]:mm'].map(formatOf)).toEqual(['duration', 'duration']);
     // A date, an amount, a number with a unit written in it, a text and the general one show their value.
     expect(['dd/mm/yyyy', 'dd/mm/yyyy hh:mm', '#,##0 "€"', '0.0" h"', '#,##0.00\\ [$€-C0A]', '@', 'General', ''].map(formatOf))
       .toEqual(Array(8).fill(undefined));
+  });
+
+  it('tells a time and a duration that show their seconds', () => {
+    expect(['h:mm:ss', 'hh:mm:ss AM/PM', 'mm:ss'].map(formatOf)).toEqual(['time-seconds', 'time-seconds', 'time-seconds']);
+    expect(['[h]:mm:ss', '[hh]:mm:ss'].map(formatOf)).toEqual(['duration-seconds', 'duration-seconds']);
   });
 });
 
@@ -60,6 +65,24 @@ describe('a cell of a spreadsheet, with its format', () => {
   it('a duration as its hours and minutes, past 24 hours too', () => {
     expect(sheetCellText({ value: new Date('1899-12-31T01:30:00Z'), format: 'duration' }, 'es', words)).toBe('25:30');
     expect(sheetCellText({ value: 0.3125, format: 'duration' }, 'en', words)).toBe('7:30');
+  });
+
+  it('a time or a duration that shows its seconds keeps them, as the sheet shows them', () => {
+    expect(sheetCellText({ value: new Date('1899-12-30T08:59:45Z'), format: 'time-seconds' }, 'es', words)).toBe('8:59:45');
+    expect(sheetCellText({ value: 23 / 24 + 59 / 1440 + 40 / 86400, format: 'time-seconds' }, 'es', words)).toBe('23:59:40');
+    expect(spaced(sheetCellText({ value: new Date('1899-12-30T17:30:20Z'), format: 'time-seconds' }, 'en', words))).toBe('5:30:20 PM');
+    expect(sheetCellText({ value: 8 / 24 + 30 / 1440 + 35 / 86400, format: 'duration-seconds' }, 'es', words)).toBe('8:30:35');
+    expect(sheetCellText({ value: new Date('1899-12-31T14:59:30Z'), format: 'duration-seconds' }, 'es', words)).toBe('38:59:30');
+    // A whole date shown by its time alone, with its seconds.
+    expect(sheetCellText({ value: new Date('2026-11-03T18:45:30Z'), format: 'time-seconds' }, 'es', words)).toBe('18:45:30');
+  });
+
+  it('a time or a duration without its seconds cuts them, as the sheet does, and never rounds up the minute', () => {
+    expect(sheetCellText({ value: new Date('1899-12-30T08:59:45Z'), format: 'time' }, 'es', words)).toBe('8:59');
+    expect(sheetCellText({ value: 23 / 24 + 59 / 1440 + 40 / 86400, format: 'time' }, 'es', words)).toBe('23:59');
+    expect(sheetCellText({ value: 8 / 24 + 30 / 1440 + 35 / 86400, format: 'duration' }, 'es', words)).toBe('8:30');
+    // A share of a day that a hair misses its whole minute, as a sheet stores 9:30, is still 9:30.
+    expect(sheetCellText({ value: 0.395833333, format: 'duration' }, 'es', words)).toBe('9:30');
   });
 
   it('the rest as the sheet shows its value', () => {

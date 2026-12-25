@@ -124,6 +124,7 @@
       "departmentSearch": "Buscar una sección…",
       "departmentsLoadFailed": "No se han podido cargar las secciones.",
       "addAmount": "Añadir {amount}",
+      "chooseSection": "Elige la sección",
       "numpadClear": "Borrar",
       "lineNoteOf": "Nota en {name}",
       "lineNoteQuickLoading": "Cargando notas rápidas…",

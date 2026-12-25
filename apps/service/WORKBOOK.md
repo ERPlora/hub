@@ -327,11 +327,14 @@ Pasos:
 1. Toca la fila del servicio o su **Editar**: se abre «Editando servicio — Corte de mujer» con sus datos. Esa ventana tiene su propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el
    atrás la cierra.
 2. Cambia Nombre, Tarifa, Precio, Duración, Margen después, Categoría o Categoría fiscal (esta no se puede vaciar).
-3. Pulsa **Guardar cambios**: el formulario se cierra y la tabla se pone al día sola.
+3. Pulsa **Guardar cambios**: se guarda también lo escrito en las filas de «Profesionales que lo hacen» (sus minutos y
+   su precio propios), el formulario se cierra y la tabla se pone al día sola. Cerrar la ventana con algo escrito sin
+   guardar, también en esas filas, pregunta «¿Descartar los cambios?».
 Entra: el servicio completo.
 Sale: el servicio cambiado (`service.service.updated`); se cambia solo lo que se tocó. Las citas ya
 reservadas conservan el nombre, el precio y la duración que tenían; los bonos ya vendidos no cambian.
-Si falla: los mismos motivos que al darlo de alta, cada uno debajo de su campo; un servicio que ya no existe,
+Si falla: los mismos motivos que al darlo de alta, cada uno debajo de su campo; una fila de «Profesionales que lo hacen»
+que no se puede guardar deja la ventana abierta, con el motivo en esa sección y lo escrito como estaba; un servicio que ya no existe,
 «Ese servicio no existe en este negocio.», también desde su enlace, que deja la lista; quien no puede editar los
 servicios ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.». Un servicio cuya categoría se
 eliminó sale «Sin categoría» y se guarda sin problema.
@@ -967,8 +970,8 @@ Actor: responsable, asistente
 Pantalla: Servicios (Editando servicio)
 Pasos:
 1. En «Profesionales que lo hacen», cambia los «Minutos (opcional)» o el precio propio («Precio (EUR,
-   opcional)» en España) de una persona y pulsa **Guardar**. Lo que se cambia mientras se guarda se
-   queda como se escribió, sin guardar.
+   opcional)» en España) de una persona y pulsa **Guardar**, o **Guardar cambios** de la ventana, que lo guarda con lo
+   demás. Lo que se cambia mientras se guarda se queda como se escribió, sin guardar.
 2. Pulsa «Hacerlo su servicio principal»: sale «Servicio principal» (uno por persona, el anterior deja
    de serlo).
 3. Apaga «Lo hace» para que deje de hacerlo sin quitarla, o pulsa «Quitar».

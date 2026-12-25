@@ -4,7 +4,8 @@
 // who and what as far as its length lets it. Tapping a free slot books there (with that professional and time; in a
 // column that takes no bookings, only the time); tapping an appointment opens it; dragging one moves it to another
 // time or column (the mouse at once, a finger after holding it), never into the past; its bottom grip stretches it
-// in slot steps, never below one slot nor past the window; the blocked periods are painted.
+// in slot steps, never below one slot nor past the grid's end; the blocked periods are painted. The hours outside the
+// calendar's: `DayGrid.hours.test.ts`.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LaneOut } from '../operations/agenda';
@@ -200,17 +201,6 @@ describe('DayGrid', () => {
     expect(s.block('a2').attributes('style')).toContain('height: 60px');
   });
 
-  it('an hour over the jump is seen in a window that opens after its start plus its length', async () => {
-    // 01:30 plus 60 real minutes ends at 03:30 on the wall; its start plus its length would end at 02:30, before 03:00.
-    const s = await setup(
-      [row('a1', 's1', '10:00', 60, { start: '2027-03-28T01:30:00+01:00', end: '2027-03-28T03:30:00+02:00' })],
-      { day: '2027-03-28', startHour: 3, endHour: 6 },
-    );
-    const style = s.block('a1').attributes('style');
-    expect(style).toContain('top: 0px');
-    expect(style).toContain('height: 60px');
-  });
-
   it('two appointments the jump of the clock makes overlap on the wall take a track each', async () => {
     const s = await setup(
       [
@@ -223,11 +213,7 @@ describe('DayGrid', () => {
     expect(left('a1')).not.toBe(left('a2'));
   });
 
-  it('an appointment that ends the next day is painted up to the end of the window', async () => {
-    const s = await setup(
-      [row('a1', 's1', '10:00', 60, { start: '2026-10-19T19:30:00+02:00', end: '2026-10-19T20:30:00+02:00' })],
-    );
-    expect(s.block('a1').attributes('style')).toContain('height: 60px');
+  it('an appointment that ends the next day is painted up to midnight', async () => {
     const overnight = await setup(
       [row('a2', 's1', '10:00', 60, { start: '2026-10-19T23:30:00+02:00', end: '2026-10-20T00:30:00+02:00' })],
       { startHour: 22, endHour: 24 },

@@ -68,4 +68,36 @@ describe('useGridStart', () => {
     await nextTick();
     expect(scroller.value.scrollTop).toBe(450);
   });
+
+  // The day's appointments arrive after the grid is on screen, and one before the calendar's hours starts it earlier.
+  it('when the grid starts earlier, it opens as if it always had; once the person scrolls, their minute stays', async () => {
+    const scroller = ref<{ scrollTop: number } | null>(null);
+    const state = shallowRef(at({ day: '2026-10-20', closed: [] }));
+    await mountComposable(() => useGridStart(scroller as never, () => state.value, () => 2));
+    scroller.value = { scrollTop: 0 };
+    await nextTick();
+    state.value = at({ day: '2026-10-20', closed: [], windowStart: 420 });
+    await nextTick();
+    await nextTick();
+    expect(scroller.value.scrollTop, 'the first appointment is in view').toBe(0);
+
+    scroller.value.scrollTop = 200; // 08:40
+    state.value = at({ day: '2026-10-20', closed: [], windowStart: 360 });
+    await nextTick();
+    await nextTick();
+    expect(scroller.value.scrollTop).toBe(320);
+  });
+
+  it('another day that also starts at another hour opens where that day does', async () => {
+    const scroller = ref<{ scrollTop: number } | null>(null);
+    const state = shallowRef(at({ day: '2026-10-20' }));
+    await mountComposable(() => useGridStart(scroller as never, () => state.value, () => 2));
+    scroller.value = { scrollTop: 0 };
+    await nextTick();
+    scroller.value.scrollTop = 300;
+    state.value = at({ day: '2026-10-21', windowStart: 420 });
+    await nextTick();
+    await nextTick();
+    expect(scroller.value.scrollTop).toBe((540 - 420) * 2);
+  });
 });

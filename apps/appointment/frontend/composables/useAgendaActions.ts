@@ -11,6 +11,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { type Ref, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { customerLabel } from '../lib/states';
 import type { AppointmentRow } from '../operations/appointments';
 import { useT } from './useT';
 
@@ -34,6 +35,8 @@ export interface AgendaActions {
   deleting: ReturnType<typeof useCommand<'appointment.appointment.delete'>>;
   /** Says what was done, in place of the refusal on the page, if there is one. */
   done(text: string): void;
+  /** Says whose appointment changed and its new state: on a phone the list folds «Status» away. */
+  changed(row: AppointmentRow): void;
   run(action: string, row: AppointmentRow): Promise<void>;
   move(row: AppointmentRow, move: Move): Promise<void>;
   confirmDelete(): Promise<void>;
@@ -77,12 +80,16 @@ export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => voi
     toastSuccess(text, { id: 'appointment-agenda-outcome' });
   }
 
+  function changed(row: AppointmentRow): void {
+    done(t('appointment.actions.changed', { customer: customerLabel(row, t), status: t(`appointment.status.${row.status}`) }));
+  }
+
   async function run(action: string, row: AppointmentRow): Promise<void> {
     notice.value = null;
     target.value = row;
     if (action in commands) {
       try {
-        await commands[action as keyof typeof commands].run({ id: row.id });
+        changed(await commands[action as keyof typeof commands].run({ id: row.id }));
       } catch (error) {
         refused(error);
       }
@@ -147,5 +154,5 @@ export function useAgendaActions(options: { onEdit: (row: AppointmentRow) => voi
     deleteOpen.value = false;
   }
 
-  return { notice, target, cancelOpen, deleteOpen, historyOpen, overlap, deleting, done, run, move, confirmDelete, confirmOverlap };
+  return { notice, target, cancelOpen, deleteOpen, historyOpen, overlap, deleting, done, changed, run, move, confirmDelete, confirmOverlap };
 }

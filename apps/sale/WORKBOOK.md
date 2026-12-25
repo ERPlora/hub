@@ -594,8 +594,9 @@ Pasos:
 Entra: las secciones del negocio (SALE-F35) o, si no hay, las categorías de IVA de Impuestos.
 Sale: una línea sin artículo de catálogo, con su importe y su categoría de IVA, que se cobra como
 cualquier otra.
-Si falla: «Añadir» no se puede pulsar sin importe y sección, ni mientras el negocio no haya dicho todavía
-su moneda (lo tecleado se queda y se lee en cuanto llega). Si la moneda no se puede leer, la hoja lo dice
+Si falla: sin sección, el botón dice «Elige la sección» y, al pulsarlo, marca las secciones y las trae a la
+vista, como un suplemento o un menú a medias. «Añadir» no se puede pulsar sin importe (marca 0,00 €), ni mientras
+el negocio no haya dicho todavía su moneda (lo tecleado se queda y se lee en cuanto llega). Si la moneda no se puede leer, la hoja lo dice
 («No se ha podido leer la moneda del negocio», con el motivo) y ofrece «Reintentar»; en cuanto llega,
 «Añadir» se enciende. Sin secciones ni categorías, «No hay categorías de IVA que elegir. Configura antes
 tus tipos de IVA, en Impuestos.». Si en «Hace falta una aprobación» se pulsa «Cancelar», la línea no

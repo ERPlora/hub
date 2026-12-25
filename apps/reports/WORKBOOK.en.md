@@ -81,7 +81,7 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0cec8474125a -->
+<!-- from WORKBOOK.md sha256:fde0c500e5c4 -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
@@ -106,7 +106,8 @@ table or its image. In its row, with a chart, the selector **Lines**, **Bars** o
 those its data allows); beside it, **See the data** (the table icon) and **Repeat the calculation**.
 In its "⋮": **Ask for a change** (the pencil icon), which opens the box to change that block, **Duplicate**, **Move
 up**, **Move down**, **Download CSV**, **Download image**, **Put on Home** (or **Remove from Home**) and **Delete**. On a
-narrow screen, the selector and **See the data** move into the "⋮".
+narrow screen, the selector and **See the data** move into the "⋮". A table wider than the block slides sideways; with
+the finger on it, up and down moves the report, as in the rest of the notebook.
 
 #### The block as a Home panel
 <!-- from WORKBOOK.md sha256:71f2a3d79614 -->
@@ -182,7 +183,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:188146e5b73d -->
+<!-- from WORKBOOK.md sha256:61882a4a85f2 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -201,7 +202,9 @@ Steps:
    it has one, without repeating what was asked. The conversation is this report's: what was asked in another one does
    not show here.
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
-   a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point. In the
+   a bar chart or a bar list. Its title says what it answers, without the period ("Sales", not "Sales this month"): the
+   period is the report's, at the top, and holds for all its blocks. Moving the finger or the mouse over the chart shows
+   the value of that point. In the
    table and in the values of a chart, the amounts carry the business's currency and its decimals and the percentages
    their sign, as the figures.
 5. If the calculation adjusted itself, the block says so underneath: "The analysis was adjusted to get this result.".
@@ -223,13 +226,14 @@ plans**. Offline or with the assistant down, its usual notice with **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:64f15826c723 -->
+<!-- from WORKBOOK.md sha256:7f2c73818ff4 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. In the block's "⋮", press **Ask for a change** (the pencil icon).
+1. In the block's "⋮", press **Ask for a change** (the pencil icon): the field comes out at the foot of the block, in view and
+   with the cursor in it.
 2. Write the change: "sort it from lowest to highest", "only the card payments", "by weeks instead of by days".
 3. While the assistant decides how to change the block, the block stays as it was, with its last result, and the
    assistant's wait (three blinking dots) shows at the end of the notebook, under the last block. As soon as the
@@ -435,7 +439,7 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:3d5c4a0a38f2 -->
+<!-- from WORKBOOK.md sha256:dfc3d6d3b2c7 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -446,7 +450,8 @@ Steps:
 2. Every block is calculated again with that period, and each one's sentence names the new period by its dates, as
    they are said inside a sentence, also that of a block asked for a single day: with "Today", "on December 24, 2026",
    and with "This year", "between January 1 and December 24, 2026". A title or a label writes it as bare dates:
-   "Jan 1 – Dec 24, 2026".
+   "Jan 1 – Dec 24, 2026". Each block's title stays as it was and still holds, because it does not name the period
+   (REPORTS-F02); one the person asked for with a period ("call it Sales of December") stays as they asked.
 In: the new period; the days are counted on the business's clock, the week starts on Monday and "This …" goes up to
 today.
 Out: the period kept with the report (`reports.report.updated`) and the new results. It spends no messages. Data

@@ -6,8 +6,6 @@
 // tap marks that group, and brings it into view, instead of adding. A tap at a full group's ceiling is answered, naming the group. The
 // ids go up in the order they were chosen; the server's refusal is read over the button.
 import { AllergenRow } from '@erplora/ui/components';
-import { vNativeAria } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
 import { computed, useTemplateRef, watch } from 'vue';
 
 import type { ProductOut } from '../../../../inventory/frontend/operations/products';
@@ -19,6 +17,7 @@ import { addedCents, chosenIds, missingGroup } from '../../lib/modifierChoice';
 import { bringPointedIntoView } from '../../lib/pointedIntoView';
 import ChoiceGroupSection, { modifierSections } from './ChoiceGroupSection.vue';
 import PosSheet from './PosSheet.vue';
+import PosSheetConfirm from './PosSheetConfirm.vue';
 import PosSheetRefusal from './PosSheetRefusal.vue';
 
 const props = defineProps<{
@@ -90,24 +89,15 @@ function add(): void {
           testid="pos-options-error"
           :holds="choice"
         />
-        <ion-button
-          v-native-aria="{ 'aria-disabled': missing ? 'true' : undefined }"
-          expand="block"
-          class="pos-sheet-confirm"
-          :class="{ 'pos-options__add--waiting': !!missing }"
+        <PosSheetConfirm
+          testid="pos-options-add"
+          :waiting="!!missing"
           :disabled="pending"
-          data-testid="pos-options-add"
-          @click="add"
+          @press="add"
         >
           {{ missing ? t('sale.pos.options.chooseToContinue') : t('sale.pos.options.add', { price }) }}
-        </ion-button>
+        </PosSheetConfirm>
       </div>
     </template>
   </PosSheet>
 </template>
-
-<style scoped>
-.pos-options__add--waiting {
-  opacity: 0.75;
-}
-</style>

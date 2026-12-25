@@ -606,7 +606,7 @@ check stays in **Sell**.
 Involved: CASH_REGISTER-F03, CASH_REGISTER-F04, CASH_REGISTER-F17
 
 ### SALE-F09 Sell at an open price by section
-<!-- from WORKBOOK.md sha256:03d646a46c76 -->
+<!-- from WORKBOOK.md sha256:f94640ae2353 -->
 Status: done
 Vertical: common
 Actor: manager (employee with the open-price permission); cashier, with a manager's approval
@@ -624,8 +624,9 @@ Steps:
 In: the business's sections (SALE-F35) or, if there are none, Taxes' VAT categories.
 Out: a line with no catalog article, with its amount and its VAT category, which is charged like any
 other.
-If it fails: "Add" cannot be pressed without an amount and a section, nor while the business has not yet
-said its currency (what was typed stays and is read as soon as it arrives). If the currency cannot be read,
+If it fails: without a section, the button says "Choose the section" and, pressed, marks the sections and brings
+them into view, as an unfinished option or menu does. "Add" cannot be pressed without an amount (it reads €0.00),
+nor while the business has not yet said its currency (what was typed stays and is read as soon as it arrives). If the currency cannot be read,
 the sheet says so ("The business's currency could not be read", with the reason) and offers "Retry"; as soon
 as it arrives, "Add" lights up. With no sections or categories, "There are no tax categories to choose from.
 Set up your VAT first, in Taxes.". If "Cancel" is pressed in "An approval is needed", the line does not go in

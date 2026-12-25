@@ -1,10 +1,10 @@
-// What the guardrail over a window's main button reads (frontend/silent-buttons.test.ts): the
-// windows and the page forms whose button is off, and the fields a window says are missing without anything in it that
-// marks them.
+// What the guardrail over a window's main button reads (frontend/silent-buttons.test.ts): the windows, the sheets of the
+// till and the pages whose button is off, and the fields a window says are missing without anything in it that marks
+// them.
 import { dirname, join } from 'node:path';
 
 import { bound, readWhole, type Reader, walk, windows } from './form-modal-field-names';
-import { inFull, onlyRuns } from './held-by';
+import { inFull, onlyRuns, saysWhy } from './held-by';
 
 type Element = Parameters<Parameters<typeof walk>[1]>[0];
 
@@ -18,13 +18,22 @@ function elementsOf(nodes: Parameters<typeof walk>[0], wanted: (element: Element
   return found;
 }
 
-const isFooter = (element: Element): boolean =>
-  element.tag === 'template' && element.props.some((p) => p.type === 7 && p.name === 'slot' && p.arg?.content === 'footer');
+/** The windows, by the slot their main buttons go in: a form's dialog, a sheet of the till and a paper's window. */
+const FOOTS: Readonly<Record<string, string>> = { FormModal: 'footer', PosSheet: 'foot', PaperModal: 'footer' };
 
-const isWindow = (element: Element): boolean => element.tag === 'FormModal';
-const isButton = (element: Element): boolean => element.tag === 'ion-button' || element.tag === 'button';
+const isWindow = (element: Element): boolean => element.tag in FOOTS;
+const isFootOf =
+  (window: Element) =>
+  (element: Element): boolean =>
+    element.tag === 'template' && element.props.some((p) => p.type === 7 && p.name === 'slot' && p.arg?.content === FOOTS[window.tag]);
+/** A button as a template writes it, also the main button of a till sheet (PosSheetConfirm). */
+const BUTTONS = new Set(['ion-button', 'IonButton', 'button', 'PosSheetConfirm']);
+const isButton = (element: Element): boolean => BUTTONS.has(element.tag);
 const submits = (element: Element): boolean => element.props.some((p) => p.type === 6 && p.name === 'type' && p.value?.content === 'submit');
 const heldBy = (button: Element): string[] => [bound(button, 'disabled') ?? ''].filter(Boolean);
+/** A button whose reason is only its title, which a finger never sees: `:title="blocked ? why : undefined"`. */
+const titledOnly = (button: Element): boolean => heldBy(button).some((held) => saysWhy(held, bound(button, 'title')));
+const isPage = (file: string): boolean => /(?:^|\/)pages\//.test(file);
 
 /** A text left blank, as the pages ask for it (`!name.trim()`, `name.value.trim().length > 0`). */
 const BLANK = /\.trim\(\)/;
@@ -44,17 +53,18 @@ function sentFrom(file: string, page: NonNullable<ReturnType<typeof readWhole>>[
   });
 }
 
-/** What turns off the buttons of a page's own form: the one that submits it, any of a page that marks what is missing
- *  (`useMissingFields`) and, wherever it is, one off for a text left blank. */
-function heldInThePage(nodes: Parameters<typeof walk>[0], script: string): string[] {
+/** What turns off the buttons outside a window: every one of a page, the one that submits a form, any of a page that
+ *  marks what is missing (`useMissingFields`) and, wherever it is, one off for a text left blank. */
+function heldInThePage(nodes: Parameters<typeof walk>[0], script: string, page: boolean): string[] {
   const inWindows = new Set(elementsOf(nodes, isWindow).flatMap((window) => elementsOf(window.children, isButton)));
   return elementsOf(nodes, (element) => isButton(element) && !inWindows.has(element)).flatMap((button) =>
-    heldBy(button).filter((held) => marksMissing(script) || submits(button) || BLANK.test(inFull(held, script))),
+    heldBy(button).filter((held) => page || marksMissing(script) || submits(button) || BLANK.test(inFull(held, script))),
   );
 }
 
 /** Every main button at `file` that is off for more than something running, as `<file>#<what turns it off>`, with what
- *  its names work out. A `submit-hint` does not excuse it: the hint may be empty while the button is off. */
+ *  its names work out, and every button anywhere whose reason is only its title. A `submit-hint` does not excuse it:
+ *  the hint may be empty while the button is off. */
 export function silentButtons(file: string, readFile: Reader): string[] {
   const whole = readWhole(file, readFile);
   if (!whole) return [];
@@ -62,9 +72,11 @@ export function silentButtons(file: string, readFile: Reader): string[] {
   const inItsPart = marksMissing(whole.script) ? sentFrom(file, whole.template, readFile) : [];
   const inTheWindows = elementsOf(nodes, isWindow).flatMap((window) => [
     bound(window, 'submit-disabled') ?? '',
-    ...elementsOf(window.children, isFooter).flatMap((footer) => elementsOf(footer.children, isButton).flatMap(heldBy)),
+    ...elementsOf(window.children, isFootOf(window)).flatMap((foot) => elementsOf(foot.children, isButton).flatMap(heldBy)),
   ]);
-  return [...reasons(file, whole.script, [...inTheWindows, ...heldInThePage(nodes, whole.script)]), ...inItsPart];
+  const titled = elementsOf(nodes, (element) => isButton(element) && titledOnly(element)).flatMap(heldBy);
+  const held = [...inTheWindows, ...heldInThePage(nodes, whole.script, isPage(file)), ...titled];
+  return [...new Set([...reasons(file, whole.script, held), ...inItsPart])];
 }
 
 /** The text of the first balanced `{…}` of `text` from `at`, without its braces, and where it ends. */
