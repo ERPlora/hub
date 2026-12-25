@@ -77,13 +77,13 @@ def _product(ctx: OperationContext, index: int, line: LineIn):
 
 
 def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -> list[SalesOrderLine]:
-    """The lines as they will be kept, each priced for the customer today; a product no longer sold, or that cannot be
-    priced or taxed, refuses the whole order by its line."""
+    """The lines as they will be kept, each priced for the customer today for its boxes; a product no longer sold, or that
+    cannot be priced or taxed, refuses the whole order by its line."""
     pricer = Pricer(ctx, customer_id)
     built = []
     for index, line in enumerate(lines):
         product = _product(ctx, index, line)
-        priced = pricer.price(product)
+        priced = pricer.price(product, line.boxes)
         if priced is None:
             raise _gone(index, product.name)
         sold_by_weight = weighed(product)

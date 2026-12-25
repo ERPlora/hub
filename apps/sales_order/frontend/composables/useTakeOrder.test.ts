@@ -5,6 +5,9 @@ import { type Answers, COLA, customerRow, flush, lineOut, LOIN, mountSalesOrder,
 import { useOrderDraft } from './useOrderDraft';
 import { useTakeOrder } from './useTakeOrder';
 
+/** What the lines are priced at once their boxes are put down. */
+const PRICES: Answers = { '/api/sales_order/prices': [200, { rows: [productRow(), LOIN] }] };
+
 async function setup(answers: Answers = {}) {
   let draft!: ReturnType<typeof useOrderDraft>;
   let take!: ReturnType<typeof useTakeOrder>;
@@ -22,10 +25,11 @@ async function setup(answers: Answers = {}) {
 
 describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
   it('saves a new order and starts again with another customer', async () => {
-    const s = await setup({ '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] });
+    const s = await setup({ '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })], ...PRICES });
     s.draft().customer.value = customerRow();
     s.draft().setBoxes(productRow(), 10);
     s.draft().setDiscount('p1', '5');
+    await flush();
 
     expect(await s.take().save()).toBe('P-2026-0143');
     expect(s.sent().at(-1)?.body).toEqual({
@@ -50,10 +54,11 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
   });
 
   it('delivers and invoices the order on screen in one step, with its kilos and how it is paid', async () => {
-    const s = await setup({ '/api/sales_order/orders/deliver': [200, orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000871' })] });
+    const s = await setup({ '/api/sales_order/orders/deliver': [200, orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000871' })], ...PRICES });
     s.draft().customer.value = customerRow();
     s.draft().setBoxes(LOIN, 2);
     s.draft().setKilos('p17', '10,35');
+    await flush();
 
     expect(await s.take().deliver({ payment: 'credit', days: 30 })).toBe('FACT-2026-000871');
     expect(s.sent().at(-1)?.body).toEqual({
@@ -95,14 +100,17 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
     expect(s.draft().unsaved.value).toBe(false);
   });
 
-  it('repeats an order for its customer at today’s prices', async () => {
+  it('repeats an order for its customer at today’s prices for its boxes, asking for them once', async () => {
     const order = orderOut({ number: 'P-2026-0137', lines: [lineOut(), lineOut({ id: 'l2', product_id: 'p5', boxes: 4 })] });
     const s = await setup({
       '/api/sales_order/orders/detail': [200, order],
       '/api/sales_order/customers': [200, { ...page([customerRow()]), recent: [] }],
-      '/api/sales_order/usual': [200, { price_list: null, last_order: null, rows: [productRow({ price: 1500 }), COLA] }],
+      '/api/sales_order/prices': [200, { rows: [productRow({ price: 1500 }), COLA] }],
     });
     expect(await s.take().repeat('o137')).toBe('P-2026-0137');
+    await flush();
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/prices')).toMatchObject([{ query: { customer_id: 'c1', product_ids: 'p5', boxes: '4' } }]);
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/usual')).toEqual([]);
     expect([s.draft().editing.value, s.draft().items.value.map((item) => [item.productId, item.boxes, item.price])]).toEqual([
       null,
       [
@@ -124,6 +132,25 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
 
     expect(s.sent().at(-1)).toMatchObject({ path: '/api/sales_order/prices', query: { customer_id: 'c2', product_ids: 'p1' } });
     expect([s.take().pricing.value, s.draft().items.value[0].price]).toEqual(['ready', 1680]);
+  });
+
+  it('prices the lines again for their boxes when the boxes change, at the volume price they reach', async () => {
+    const s = await setup({ '/api/sales_order/prices': [200, { rows: [productRow({ price: 1490 })] }] });
+    s.draft().customer.value = customerRow();
+    s.draft().setBoxes(productRow(), 12);
+    await flush();
+
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/prices')).toMatchObject([{ query: { customer_id: 'c1', product_ids: 'p1', boxes: '12' } }]);
+    expect([s.take().pricing.value, s.draft().items.value[0].price]).toEqual(['ready', 1490]);
+
+    s.draft().setLineBoxes('p1', 9);
+    await flush();
+    const asked = () => s.sent().filter((call) => call.path === '/api/sales_order/prices');
+    expect(asked().at(-1)).toMatchObject({ query: { boxes: '9' } });
+
+    s.draft().setLineBoxes('p1', 9);
+    await flush();
+    expect(asked()).toHaveLength(2);
   });
 
   it('says when the lines could not be priced for the customer chosen instead, until they are', async () => {
@@ -149,12 +176,14 @@ describe('useTakeOrder (SALES_ORDER-F05, F06, F10, F12)', () => {
   ])('keeps the prices of the last customer chosen when the %s for the one before comes later', async (_said, before) => {
     let late!: (answer: Response) => void;
     const answers = [
+      () => Promise.resolve(Response.json({ rows: [productRow()] })),
       () => new Promise<Response>((resolve) => (late = resolve)),
       () => Promise.resolve(Response.json({ rows: [productRow({ price: 1680 })] })),
     ];
     const s = await setup({ '/api/sales_order/prices': () => answers.shift()!() });
     s.draft().customer.value = customerRow({ id: 'c2' });
     s.draft().setBoxes(productRow(), 10);
+    await flush();
     const first = s.take().reprice();
     s.draft().customer.value = customerRow({ id: 'c3' });
     await s.take().reprice();

@@ -6,13 +6,11 @@
 // flow: SALES_ORDER-F01 SALES_ORDER-F02 SALES_ORDER-F05 SALES_ORDER-F10
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
-import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, customerWithoutGroup, hook, orderPanel, shopFor } from './sales-order-helpers';
+import { shown, THREE_SIZES } from './page-on-view';
+import { cleanSalesOrders, customerWithoutGroup, hook, orderPanel, savedOrderOf, shopFor, snapOrder } from './sales-order-helpers';
 import { A } from './stack';
-import { settled } from './still';
 import { toastSaying } from './toast-helpers';
 
 interface Customer {
@@ -55,12 +53,6 @@ async function rowPriceOf(page: Page, productId: string): Promise<string> {
   return plain(await price.textContent());
 }
 
-async function snap(page: Page, flow: string): Promise<void> {
-  await settled(page);
-  expect(await horizontalOverflow(page), `${flow}: no sideways scroll`).toBeLessThanOrEqual(0);
-  await capture(page, `APP-SALES-ORDER-${flow}`);
-}
-
 /** Puts down three boxes of `productId` for `first` and changes the customer to `then`: the price the row of the catalog
  *  shows for `then`, and the order with its line. */
 async function changeCustomer(page: Page, productId: string, first: Customer, then: Customer) {
@@ -75,11 +67,7 @@ async function changeCustomer(page: Page, productId: string, first: Customer, th
   return { rowPrice, panel, line: hook(panel, `sales-order-line-${productId}`) };
 }
 
-async function savedOrder(context: BrowserContext, customer: Customer): Promise<Saved> {
-  const listed = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/sales_order/orders?search=${encodeURIComponent(customer.name)}`);
-  expect(listed.data.rows, JSON.stringify(listed.data)).toHaveLength(1);
-  return (await api<Saved>(context, A, 'GET', `/sales_order/orders/detail?id=${listed.data.rows[0].id}`)).data;
-}
+const savedOrder = (context: BrowserContext, customer: Customer) => savedOrderOf<Saved>(context, customer.name);
 
 /** Saves the order on screen: what its line and its total said is what was saved for `customer`. The line's amount. */
 async function savedAsShown(page: Page, context: BrowserContext, panel: Locator, line: Locator, customer: Customer, said: RegExp) {
@@ -99,7 +87,7 @@ async function savedAsShown(page: Page, context: BrowserContext, panel: Locator,
 async function changeAndSave(page: Page, context: BrowserContext, productId: string, first: Customer, then: Customer, flow: string) {
   const { rowPrice, panel, line } = await changeCustomer(page, productId, first, then);
   await expect(line.locator('.order-lines__meta')).toHaveText(rowPrice);
-  await snap(page, flow);
+  await snapOrder(page, flow);
   await savedAsShown(page, context, panel, line, then, /Pedido P-\d{4}-\d{4} guardado/);
 }
 
@@ -115,7 +103,7 @@ async function changeAtTodaysPrice(page: Page, context: BrowserContext, productI
   const panel = await orderPanel(page);
   const line = hook(panel, `sales-order-line-${productId}`);
   await expect(line.locator('.order-lines__meta')).toHaveText(rowPrice);
-  await snap(page, flow);
+  await snapOrder(page, flow);
   const lineAmount = await savedAsShown(page, context, panel, line, customer, /Pedido P-\d{4}-\d{4} actualizado/);
   expect(lineAmount).not.toBe(plain(euros(pending.lines[0].amount)));
 }
@@ -127,7 +115,7 @@ async function failAndRetry(page: Page, productId: string, first: Customer, then
   const { rowPrice, panel, line } = await changeCustomer(page, productId, first, then);
   await expect(hook(panel, 'sales-order-prices-failed')).toContainText('No se pudieron cargar los precios de este cliente');
   await expect(hook(panel, 'sales-order-save')).toHaveJSProperty('disabled', true);
-  await snap(page, flow);
+  await snapOrder(page, flow);
 
   await page.unroute(prices);
   await hook(panel, 'sales-order-prices-retry').click();
