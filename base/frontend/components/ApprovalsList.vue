@@ -18,8 +18,10 @@ import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
 import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
+import { useBusinessZone } from '../lib/zone';
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const filters = ref<DataTableFilters>({});
 const list = useServerTable<ApprovalSort, 'split'>({
   operation: 'base.approval.list',
@@ -66,7 +68,7 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
     priority: 1,
     // «12/6/26, 4:40 PM» whole.
     minWidth: '9.5rem',
-    format: (value: unknown) => formatDateTime(value as string, locale.value),
+    format: (value: unknown) => formatDateTime(value as string, locale.value, { timeZone: zone.value }),
     filter: { type: 'daterange' },
     sortable: true,
   },

@@ -28,6 +28,7 @@ MOVE_TO_ZONE = gettext_noop("Move to zone")
 ZONE = gettext_noop("Zone")
 TABLE = gettext_noop("Table")
 CHECK = gettext_noop("Check")
+HOLD = gettext_noop("Hold")
 
 #: The marks of the ids of the records a write names (``names``): the read that names each one, and by what.
 A_ZONE = names("table.zone.get")
@@ -36,6 +37,7 @@ A_CHECK = names("table.session.get", name=("label",))
 A_SALES_CHECK = names("sale.order.get", by="order_id", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
 A_RESERVATION = names("table.hold.by_reservation", by="reservation_id", name=("label",))
+A_HOLD = names("table.hold.find", by="source_ref", within=("source",), name=("label",))
 A_LINE = names("table.session.line")
 
 # Said by words, a check, a table, a zone and a customer are read as the write will find them, so the card names the

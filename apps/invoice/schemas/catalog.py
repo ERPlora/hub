@@ -30,14 +30,17 @@ class CatalogItemOut(Schema):
         description="Its name, and the quantity its price is for when that is not one unit (e.g. «Saffron (100 g)»)."
     )
     sku: str = Field(description="Its code; empty when it has none.")
-    unit_price: int = Field(
+    unit_price: int | None = Field(
         description="Its price without tax, in cents, as an item's unit_price: a price that includes the tax "
-        "(Sales' «Prices include VAT»; without Sales, it does) has it taken out.",
+        "(Sales' «Prices include VAT»; without Sales, it does) has it taken out. Empty while no tax rule applies to it.",
         json_schema_extra={"money": True},
     )
-    tax_rate: Decimal = Field(description="The rate of its tax category today, %.")
+    tax_rate: Decimal | None = Field(description="The rate of its tax category today, %; empty while no tax rule applies.")
     tax_category_key: str = Field(
         description="Its tax category, which says how it is taxed (exempt, for one).", json_schema_extra=ITS_TAX_CATEGORY
+    )
+    no_tax_rule: str = Field(
+        description="Why it cannot be taken into a line yet: no tax rule applies to its tax category. Empty when it can."
     )
 
 

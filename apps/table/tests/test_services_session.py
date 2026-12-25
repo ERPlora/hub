@@ -19,8 +19,10 @@ from django.utils import timezone, translation
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 
 from apps.sale.models.orders import Order
+from apps.staff.models import Member
 from apps.table.models import Hold, SessionMove, Table, TableSession
 from base.models import Hub
+from base.services.sessions import ensure_hub_user
 
 from .conftest import (
     HUB_DB,
@@ -133,6 +135,17 @@ def test_a_waiter_seats_and_the_waiter_is_who_seats(make_user):
     make_table("4")
     session = run("table.session.open", {"table": "4"}, ctx_for(EMPLOYEE, actor=luis))
     assert (session.waiter_id, session.waiter_name) == (str(luis.pk), "Luis Pérez")
+
+
+def test_a_waiter_whose_only_name_is_their_staff_record_is_named_by_it(make_user):
+    # erplora.com names an account without a name by its address; the business named her in Staff.
+    irene = make_user("irene", role="hub_owner")
+    irene.first_name = irene.email = "irene+qa@example.com"
+    irene.save()
+    Member.objects.create(first_name="Irene", last_name="Propietaria", user=ensure_hub_user(irene))
+    make_table("4")
+    session = run("table.session.open", {"table": "4"}, ctx_for(MANAGER, actor=irene))
+    assert session.waiter_name == "Irene Propietaria"
 
 
 def test_a_taken_blocked_or_inactive_table_is_not_seated(room):

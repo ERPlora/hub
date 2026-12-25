@@ -132,7 +132,8 @@ def test_on_the_customers_behalf_an_employee_still_changes_only_her_own_agenda(s
     assert Appointment.objects.get(pk=own.id).staff_id == salon.bea.id
     moved = move(ctx_for("hub_employee", actor=user), move.input.model_validate({**asked, "start": wall(MONDAY, "11:00")}))
     assert moved.start == at(MONDAY, "11:00")
-    assert History.objects.get(appointment_id=own.id, action="rescheduled").actor == "bea"
+    # Her account is linked to the record «Bea Ruiz»: what she does is signed with it, as her face on the till.
+    assert History.objects.get(appointment_id=own.id, action="rescheduled").actor == "Bea Ruiz"
 
 
 def test_editing_notes_or_contact_writes_only_that(salon):

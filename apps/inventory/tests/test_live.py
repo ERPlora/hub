@@ -6,10 +6,14 @@ from live.live_registry import live_registry
 from live.operations import get
 
 from apps.inventory import events
+from apps.tax import events as tax_events
 
 EVENTS_SOURCE = Path(events.__file__).read_text()
+TAX_EVENTS_SOURCE = Path(tax_events.__file__).read_text()
 PRODUCT = [events.PRODUCT_CREATED, events.PRODUCT_UPDATED, events.PRODUCT_DELETED, events.PRODUCT_RESTORED]
 LINKS = [events.PRODUCT_CATEGORIZED, events.PRODUCT_UNCATEGORIZED]
+#: Taxes switching a category off or on decides whether the products that carry it can be sold (TAX-F21).
+TAX_SWITCH = ["tax.category.deactivated", "tax.category.activated"]
 
 
 def inventory_queries():
@@ -22,7 +26,7 @@ def test_the_registry_is_valid():
 
 def test_each_live_query_and_its_events():
     assert inventory_queries() == {
-        "inventory.product.list": [*PRODUCT, *LINKS, events.STOCK_CHANGED, events.CONFIG_UPDATED],
+        "inventory.product.list": [*PRODUCT, *LINKS, events.STOCK_CHANGED, events.CONFIG_UPDATED, *TAX_SWITCH],
         # A new product changes no existing detail; a deleted one brought back is its own again (INVENTORY-F34).
         "inventory.product.get": [
             events.PRODUCT_UPDATED,
@@ -31,9 +35,10 @@ def test_each_live_query_and_its_events():
             *LINKS,
             events.STOCK_CHANGED,
             events.CONFIG_UPDATED,
+            *TAX_SWITCH,
         ],
         # The sale catalog carries no stock: a movement does not re-run it.
-        "inventory.product.list_for_sale": [*PRODUCT, events.CONFIG_UPDATED],
+        "inventory.product.list_for_sale": [*PRODUCT, events.CONFIG_UPDATED, *TAX_SWITCH],
         "inventory.product.list_low_stock": [*PRODUCT, events.STOCK_CHANGED, events.CONFIG_UPDATED],
         "inventory.product_category.list": [
             *LINKS,
@@ -69,7 +74,18 @@ def test_every_live_query_is_a_read_with_a_permission():
 def test_every_event_is_a_literal_of_events_py():
     for on in inventory_queries().values():
         for event in on:
-            assert f'"{event}"' in EVENTS_SOURCE, event
+            assert any(f'"{event}"' in source for source in (EVENTS_SOURCE, TAX_EVENTS_SOURCE)), event
+
+
+def test_a_tax_category_switched_off_or_on_re_runs_what_the_till_and_the_products_show_of_it():
+    """hub#4378: an open till marks «VAT missing», and sells again, the products of a category Taxes switches off or
+    back on, with no reload; the products list and a product's detail say «Not configured» the same way."""
+    for event in TAX_SWITCH:
+        assert live_registry.affected([event]) >= {
+            "inventory.product.list",
+            "inventory.product.get",
+            "inventory.product.list_for_sale",
+        }, event
 
 
 def test_a_stock_movement_re_runs_the_panel_the_low_stock_the_list_and_the_ledger():

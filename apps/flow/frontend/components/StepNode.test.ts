@@ -325,4 +325,13 @@ describe('StepNode', () => {
     const unparam = (await setup(steps[5])).find('flow-step-unparam-s1-priority');
     expect([unparam.text(), unparam.attributes('aria-label'), unparam.attributes('title')]).toEqual(['', 'Remove this information', 'Remove this information']);
   });
+
+  it('a datum the action asks for as a number is a figure, and no other (hub#4309)', async () => {
+    const field = (name: string, type: string) => ({ name, type, required: true, description: '', choices: [] });
+    const fields = [field('quantity', 'number'), field('title', 'string')];
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields }] } as unknown as CatalogOut;
+    const step: Step = { id: 's1', kind: 'command', operation: CATALOG.actions[0].name, params: { quantity: 2.5, title: '2.5' } };
+    const m = await mountFlow(StepNode, { locale: 'es', props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
+    expect(m.wrapper.findAllComponents(ValueBox).map((box) => box.props('figure'))).toEqual([true, false]);
+  });
 });
