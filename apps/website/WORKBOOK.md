@@ -300,8 +300,10 @@ categoría, al final), hasta 200 elementos, con píldoras para saltar de categor
 su foto (la propia o la de la librería de imágenes; sin foto, un degradado con su inicial), su descripción y sus
 alérgenos por su nombre, en el idioma del visitante («Alérgenos: Gluten, Leche»); cada servicio, su duración. Precios, en la
 moneda del negocio (la de su país) con sus decimales; en un negocio de España: «15,00 €», «Desde 40,00 €», «20,00 € /
-hora» o «Gratis»; un precio variable no se muestra. Un producto que se vende al peso o por medida dice a qué se refiere
-su precio, como la carta del QR de las mesas: «32,00 € / kg», «6,50 € / 100 g». Al publicar se guarda una copia, y la
+hora» o «Gratis»; un precio variable no se muestra. Cada precio es el que paga el cliente, como lo cobra el TPV: con
+su IVA cuando los precios del negocio no lo llevan (Ventas › Ajustes, «Precios con IVA incluido» apagado). Un producto
+que se vende al peso o por medida dice a qué se refiere su precio, como la carta del QR de las mesas: «32,00 € / kg»,
+«6,50 € / 100 g». Al publicar se guarda una copia, y la
 página la refresca al abrirse con los productos o servicios de ese momento; si el país del negocio cambia, la página y
 la vista previa salen ya en la nueva moneda, sin volver a publicar. Aviso `website.site.updated`.
 Si falla: sin Inventario ni Servicios activos, la nota «Activa Inventario o Servicios para mostrar aquí tus productos

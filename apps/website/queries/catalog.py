@@ -6,6 +6,7 @@ never an error.
 """
 
 from dataclasses import replace
+from functools import partial
 from typing import Any
 
 from live.context import OperationContext, Scope
@@ -14,6 +15,7 @@ from apps.website.catalog_items import product_item, service_item
 from apps.website.schemas import CatalogSection
 from base.apps_on import active_apps
 from base.catalog_groups import Group, every_row, in_order, product_categories, product_groups
+from base.consumer_prices import Pricer, consumer_prices
 
 #: Each source (its app's label) and what the delegated context may read of it.
 SOURCES = {
@@ -23,7 +25,8 @@ SOURCES = {
 
 
 def read_catalog(ctx: OperationContext, section: CatalogSection) -> dict[str, Any]:
-    """The snapshot of ``section``'s source: ``{source, show_prices, groups: [{name, items}]}``.
+    """The snapshot of ``section``'s source: ``{source, show_prices, groups: [{name, items}]}``, at the prices the
+    customer pays.
 
     Read by the source's operations with ``ctx`` allowed to read it (and nothing else); empty when the section has
     no source or the source's app is not on in the hub.
@@ -33,7 +36,8 @@ def read_catalog(ctx: OperationContext, section: CatalogSection) -> dict[str, An
         return snapshot
     reader = replace(ctx, permissions=ctx.permissions | SOURCES[section.source])
     wanted = _still_there(reader, section)
-    groups = _service_groups(reader) if section.source == "service" else _product_groups(reader)
+    priced = consumer_prices(reader)
+    groups = _service_groups(reader, priced) if section.source == "service" else _product_groups(reader, priced)
     snapshot["groups"] = [
         {"name": name, "items": items}
         for category_id, name, items in groups
@@ -65,17 +69,17 @@ def _service_categories(ctx: OperationContext) -> list[Any]:
     return list(every_row(ctx, "service.category.list", sort="sort_order"))
 
 
-def _service_groups(ctx: OperationContext) -> list[Group]:
+def _service_groups(ctx: OperationContext, priced: Pricer) -> list[Group]:
     """Services' offered services by category, in the categories' order; those without one last."""
     order = {str(row.id): position for position, row in enumerate(_service_categories(ctx))}
     grouped: dict[str, tuple[str, list[dict]]] = {}
     for row in every_row(ctx, "service.service.list_for_sale"):
         category_id = str(row.category_id) if row.category_id else ""
-        grouped.setdefault(category_id, (row.category_name or "", []))[1].append(service_item(row))
+        grouped.setdefault(category_id, (row.category_name or "", []))[1].append(service_item(row, priced))
     return in_order(grouped, order)
 
 
-def _product_groups(ctx: OperationContext) -> list[Group]:
+def _product_groups(ctx: OperationContext, priced: Pricer) -> list[Group]:
     """Inventory's products on sale that it shows on the website, by category in their order; without one, last."""
     products = every_row(ctx, "inventory.product.list_for_sale", show_on_website=True)
-    return product_groups(ctx, products, product_item)
+    return product_groups(ctx, products, partial(product_item, priced=priced))
