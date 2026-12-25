@@ -7,6 +7,7 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 import { capture } from './captures';
 import { hostPage, saveSessionForTheSweep } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
+import { chooseLanguage } from './profile-language';
 import { A } from './stack';
 
 async function openProfile(page: Page): Promise<void> {
@@ -17,17 +18,6 @@ async function openProfile(page: Page): Promise<void> {
 
 const LABELS = { '': 'Use the business’s language', en: 'English', es: 'Español' } as const;
 type Language = keyof typeof LABELS;
-
-async function chooseLanguage(page: Page, label: (typeof LABELS)[Language]): Promise<void> {
-  const saving = page.waitForResponse(
-    (response) => response.url().endsWith('/api/me/preferences') && response.request().method() === 'POST',
-  );
-  await shown(page).getByTestId('profile-language').click();
-  await page.locator('ion-select-popover ion-radio').filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) }).click();
-  expect((await saving).status()).toBe(200);
-  // The next choice opens a popover of its own: a select tapped while this one is still leaving opens none.
-  await expect(page.locator('ion-select-popover')).toHaveCount(0);
-}
 
 async function backHome(page: Page): Promise<void> {
   await shown(page).getByTestId('topbar-back').click();
