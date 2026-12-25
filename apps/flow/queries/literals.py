@@ -8,6 +8,7 @@ from typing import Any
 import pydantic
 from django.utils.translation import gettext_lazy as _
 from live.context import Scope
+from live.operations import Operation
 
 from apps.flow import document, phrasing
 from base.validation_messages import refused_fields
@@ -55,12 +56,24 @@ def literal_problem(field: dict, value: Any) -> str | None:
     return _shape_problem(field["type"], value)
 
 
+def _takes(op: Operation, name: str, value: Any) -> bool:
+    """Whether the datum ``name`` of ``op`` takes ``value`` as it is, though it is not of the type the catalog gives it:
+    a birthday without its year (``--05-12``) is no date, and its action takes it."""
+    declared = op.input.model_fields[name]
+    try:
+        pydantic.create_model("Datum", value=(declared.annotation, declared)).model_validate({"value": value})
+    except pydantic.ValidationError:
+        return False
+    return True
+
+
 def _refused(scope: Scope, name: str, values: dict[str, Any]) -> Iterator[tuple[str, str]]:
     """Each datum of ``values`` the operation ``name`` can never take, with why; none of one not available here."""
     op = grantable_operations(scope).get(name)
     for field in action_fields(op) if op else ():
-        problem = literal_problem(field, values.get(field["name"]))
-        if problem is not None:
+        value = values.get(field["name"])
+        problem = literal_problem(field, value)
+        if problem is not None and not _takes(op, field["name"], value):
             yield field["name"], problem
 
 

@@ -379,6 +379,19 @@ def output_lists(op: Operation, said: phrasing.Phrasing) -> dict[str, list[dict[
     return found
 
 
+def step_lists(steps: Iterable[dict], language: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    """``output_lists`` of every action and read of ``steps``, by path (``steps.s1.priority``), in ``language`` or the
+    active one: what a condition on what an earlier step leaves is chosen from and how the assistant's card says it
+    (FLOW-F10, FLOW-F25), as ``event_choices`` does for what an event brings. A read that only counts leaves none."""
+    said = phrasing.Phrasing(language or (translation.get_language() or "en").split("-")[0])
+    found = {}
+    for step in steps:
+        op = registry.get(str(step.get("operation") or ""))
+        if op is not None and step.get("result") != "count":
+            found |= {f"steps.{step.get('id')}.{datum}": values for datum, values in output_lists(op, said).items()}
+    return found
+
+
 def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> dict:
     return {
         "name": name,

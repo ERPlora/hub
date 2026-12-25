@@ -5,8 +5,7 @@ the values of a list, with their words, as it does with an event's, and the assi
 import pytest
 
 from apps.flow import phrasing
-from apps.flow.queries.catalog import output_lists
-from apps.flow.queries.step_lists import step_lists
+from apps.flow.queries.catalog import output_lists, step_lists
 from live.operations import registry
 
 from .conftest import HUB_DB, ctx_for, run

@@ -14,8 +14,7 @@ from apps.flow import phrasing
 from apps.flow.models import Flow
 from base.text_search import contains_text, plain_text
 
-from .catalog import event_choices
-from .step_lists import step_lists
+from .catalog import event_choices, step_lists
 
 
 def said_like(term: str, flows: QuerySet[Flow], language: str) -> Q:

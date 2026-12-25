@@ -76,6 +76,11 @@ describe('ParamBox: a list (hub#4475)', () => {
     expect(s.emitted().at(-1)).toEqual(['fiscal']);
   });
 
+  it('a value emptied is not sent with the others', async () => {
+    const s = await list(TAGS, ['urgente', 'fiscal']);
+    expect(await type(s, 'pb-0-text-0', '')).toEqual(['fiscal']);
+  });
+
   it('a record goes in the datum that takes it by its name, or by its id when a datum that is one is inserted', async () => {
     const s = await list(SERVICES, []);
     expect(await type(s, 'pb-0-text-0', 'Corte')).toEqual([{ service: 'Corte' }]);

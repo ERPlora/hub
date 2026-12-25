@@ -34,6 +34,16 @@ def test_a_date_and_a_datum_of_the_automation_are_saved(kept):
     assert run("flow.flow.create", create_task(due_date=kept)).id
 
 
+def test_a_day_its_action_takes_another_way_is_saved():
+    """A birthday without its year (`--05-12`) is no date, and «Create a customer» takes it as it is."""
+    step = {"id": "s1", "kind": "command", "operation": "customer.customer.create", "params": {"name": "Ana", "birthday": "--05-12"}}
+    assert run("flow.flow.create", {"name": "Birthdays", "trigger": {"kind": "manual"}, "steps": [step]}).id
+    step["params"]["birthday"] = "12/05"
+    assert refusals({"name": "Birthdays", "trigger": {"kind": "manual"}, "steps": [step]}) == {
+        "steps.0.params.birthday": "Enter a valid date."
+    }
+
+
 def test_a_date_the_assistant_step_fixes_is_refused_with_its_name():
     step = {
         "id": "s1", "kind": "assistant", "prompt": "Create it", "tools": ["task.task.create"],

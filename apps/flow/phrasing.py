@@ -38,7 +38,7 @@ def screen_words(language: str) -> dict:
 class Phrasing:
     """The words of the screens in ``language``, the steps of the automation a text speaks of and the values, with
     their words, of the data that take one of a list: what its event brings, by datum (``queries.catalog.event_choices``),
-    and what its steps leave, by path (``queries.step_lists``): ``FlowWords`` of ``frontend/lib/phrasing.ts``."""
+    and what its steps leave, by path (``queries.catalog.step_lists``): ``FlowWords`` of ``frontend/lib/phrasing.ts``."""
 
     language: str
     steps: tuple[dict, ...] = ()

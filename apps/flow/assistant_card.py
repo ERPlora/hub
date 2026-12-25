@@ -9,8 +9,7 @@ from live.errors import OperationError
 from pydantic import BaseModel, ValidationError
 
 from apps.flow import phrasing
-from apps.flow.queries.catalog import event_choices
-from apps.flow.queries.step_lists import step_lists
+from apps.flow.queries.catalog import event_choices, step_lists
 from apps.flow.queries.flows import resolve_flow
 from apps.flow.schemas.drafts import DraftProposeIn
 from apps.flow.schemas.fields import STARTS_WITH, UNTITLED
