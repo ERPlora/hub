@@ -80,7 +80,8 @@ def _attempted(key: str | None) -> Tip | None:
         "served it unless another member of the team is named, or, with pool, cash to the pool of no sale nor person "
         "(only whoever manages the tips may). "
         "A tip enters the open drawer as its own line (in cash it raises the expected cash); in cash with the drawer on "
-        "and closed it is refused. A voided or wholly refunded sale takes no tip.",
+        "and closed it is refused. A voided or wholly refunded sale takes no tip. With the split of its day already approved, the "
+        "tip of a sale is recorded and owed apart to whoever it belongs to; one to the pool is refused.",
         "risk": "normal",
         "check": ("tip.tip.sale", "tip.tip.method"),
     },
@@ -93,7 +94,8 @@ def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
     sale = _sale(data)
     member = _member(data.member_id, sale)
     working_day = shift_day(ctx, member.id if member else None)
-    refuse_on_settled(working_day or business_today(), TO_ADD)
+    if data.pool:
+        refuse_on_settled(working_day or business_today(), TO_ADD)
     method = find_method(None, PaymentMethod.Type.CASH) if data.pool else find_method(data.method_id, data.method)
     tip = Tip(
         sale=sale,

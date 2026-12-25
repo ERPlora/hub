@@ -46,10 +46,11 @@ la caja la enseña en su propia línea.
   y, si está apagado, 409 `tip.attendance_off`. Las jornadas y las ventas se leen como la plataforma, no como quien
   pregunta: el reparto es dinero y sale igual lo mire quien lo mire.
 - **Aprobar y reabrir el día** (F11, `tip.pool.settle`, `tip.pool.reopen`, `tip.pool.get`): aprobar fija lo de cada
-  persona (`Pool` y `PoolShare`) con ese mismo cálculo; mientras el día está aprobado no se anotan, ajustan ni anulan
-  sus propinas ni se declara en sus jornadas (409 `tip.day_settled`). Reabrir borra lo fijado, salvo que a alguien de
+  persona (`Pool` y `PoolShare`) con ese mismo cálculo; mientras el día está aprobado no se ajustan ni anulan
+  sus propinas, ni se echa al bote ni se declara en sus jornadas (409 `tip.day_settled`). La propina de una venta sí se
+  anota: queda fuera de lo fijado y pendiente de pagar a quien atendió (`queries/late.py`). Reabrir borra lo fijado, salvo que a alguien de
   ese día se le haya pagado después.
-- **Pagar** (F12, `tip.payout.add`, `tip.payout.due`): lo pendiente es lo fijado menos lo declarado, más las propias
+- **Pagar** (F12, `tip.payout.add`, `tip.payout.due`): lo pendiente es lo fijado menos lo declarado, más las propinas anotadas con su día ya aprobado, más las propias
   propinas de los días sin aprobar en los que eran de quien atendió (sin reglas, o hasta el último pago hecho sin
   reglas, días que ya no se aprueban), menos lo pagado; en efectivo sale de la sesión abierta como «Pago de Propinas»
   (`cash_register.movement.add`). Reabrir y pagar bloquean a las mismas personas.

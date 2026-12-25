@@ -233,6 +233,9 @@ class TipOut(Schema):
     method_type: MethodType = Field(description="cash, card, transfer or other.")
     amount: int = Field(description="In cents.", json_schema_extra={"money": True})
     status: Status = Field(description="active or voided.")
+    shared_out: bool = Field(
+        description="It went into the approved split of its day, so it is neither adjusted nor voided until that day is reopened."
+    )
     created_at: datetime = Field(description="When it was recorded.")
     created_by: str = Field(description="Who recorded it.")
     adjusted_at: datetime | None = Field(description="When it was last adjusted.")
