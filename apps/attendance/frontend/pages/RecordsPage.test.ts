@@ -109,6 +109,17 @@ describe("RecordsPage on the business's clock (hub#779)", () => {
     vi.setSystemTime(new Date(NOW));
   });
 
+  it('left open past the last midnight of the month, it moves to the new month by itself', async () => {
+    vi.setSystemTime(new Date('2026-10-31T22:59:30Z')); // 23:59:30 in Madrid
+    const s = await setup();
+    expect(s.list()[0]).toMatchObject(OCTOBER);
+    vi.advanceTimersByTime(60_000);
+    await flush();
+    await s.reopen();
+    expect(s.list()[0]).toMatchObject({ date_from: '2026-11-01', date_to: '2026-11-30' });
+    expect(s.find('attendance-records-month').findAll('ion-select-option')[0].text()).toBe('November 2026');
+  });
+
   it('a month the person chose stays when the zone answers again', async () => {
     const s = await setup({}, 'Atlantic/Canary');
     const month = s.find('attendance-records-month');
