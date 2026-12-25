@@ -8,10 +8,12 @@ import { saveFile } from '../lib/download';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { attachmentBlob, attachmentUrl, useSupportChat } from '../lib/support-chat';
+import { useBusinessZone } from '../lib/zone';
 
 const { t } = useBaseI18n();
 const supportEmail = readJsonBlock<HubHome>('hub-home')?.support_email ?? '';
 const { thread, loading, failed, refusal, send, loadEarlier, retry } = useSupportChat();
+const zone = useBusinessZone();
 
 /** A browser opens or downloads the file by itself; the installed app's webview does neither, so it is saved. */
 async function saveInTheApp(attachment: SupportChatAttachment, event: MouseEvent): Promise<void> {
@@ -44,6 +46,7 @@ async function saveInTheApp(attachment: SupportChatAttachment, event: MouseEvent
       :failed="failed"
       :has-more="thread.hasMore"
       :support-email="supportEmail"
+      :time-zone="zone"
       :attachment-url="attachmentUrl"
       :send="send"
       @retry="retry"

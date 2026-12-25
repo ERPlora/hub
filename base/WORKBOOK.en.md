@@ -3853,7 +3853,7 @@ the support address to write to directly. In both cases what was written stays a
 Involved: BASE-F135, ACCOUNTS-F38
 
 ### BASE-F135 Talk to support in the chat
-<!-- from WORKBOOK.md sha256:c4022efe1019 -->
+<!-- from WORKBOOK.md sha256:d49936394661 -->
 Status: done
 Actor: owner, administrator, manager, employee (whoever entered with their erplora.com account)
 Screen: Support, The bell
@@ -3868,7 +3868,8 @@ Steps:
      Enter sends it and Shift+Enter breaks the line; on a touch screen the paper plane ("Send") sends it. With a
      keyboard and a mouse the cursor stays in the box to write the next one; on a touch screen the keyboard closes and
      the box stays at the bottom, with the message in view.
-  3. They see the whole conversation, support's messages with the name of who answers, and read back with "See earlier
+  3. They see the whole conversation, support's messages with the name of who answers and each message with its time,
+     split by days ("Today", "Yesterday" or the date) on the business's clock, and read back with "See earlier
      messages". Photos and videos show right there; any other file is downloaded. In the ERPlora app, a photo or a file,
      when tapped, is saved in the device's downloads folder, and a notice says where.
   4. When support answers, "1 new answer from support" comes up in their bell without reloading, with "Read the answer",
