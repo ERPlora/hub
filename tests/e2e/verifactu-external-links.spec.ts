@@ -15,6 +15,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInvoices, ensureIssuer, issuedIds, snapshotSeries } from './invoice-helpers';
+import { pathWithoutLanguage } from './saas-address';
 import { stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
 
@@ -176,7 +177,8 @@ for (const link of LINKS) {
     const before = page.url();
     await (link.tap ? link.tap(page) : target.click());
     const tab = await opened;
-    await tab.waitForURL(address);
+    const wanted = new URL(address);
+    await tab.waitForURL((url) => url.origin === wanted.origin && pathWithoutLanguage(url) === wanted.pathname && url.search === wanted.search);
     await tab.close();
     expect(page.url()).toBe(before);
   });

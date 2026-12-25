@@ -18,16 +18,18 @@ from apps.tip.schemas.pools import PoolDayIn, PoolOut
 TO_ADD = _("That day is already distributed: reopen it to add tips.")
 #: Adjusting or voiding a tip of an approved day.
 TO_CHANGE = _("That day is already distributed: reopen it to change its tips.")
-
-
-def settled(day: dt.date) -> bool:
-    return Pool.objects.filter(day=day).exists()
+#: A day that is neither approved nor reopened any more.
+ALREADY_PAID = _("That day already has tips paid out.")
 
 
 def refuse_on_settled(day: dt.date, message) -> None:
-    """409 ``tip.day_settled`` with ``message`` when ``day`` is approved."""
-    if settled(day):
-        raise Conflict(str(message), code="tip.day_settled")
+    """409 when ``day`` is approved: ``tip.day_settled`` with ``message``, or ``tip.day_paid`` when it cannot be reopened."""
+    pool = Pool.objects.filter(day=day).first()
+    if pool is None:
+        return
+    if day_paid(day, pool):
+        raise Conflict(str(ALREADY_PAID), code="tip.day_paid")
+    raise Conflict(str(message), code="tip.day_settled")
 
 
 def pools():

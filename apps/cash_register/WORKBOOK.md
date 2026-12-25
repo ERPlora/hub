@@ -90,8 +90,8 @@ sesión** para empezar el turno con el dinero que hay en el cajón. En la fila d
 imprimir.
 
 #### Detalle
-Menú **Caja**. Arriba, el título «Caja» y el botón «Abrir sesión» (apagado mientras haya una sesión
-abierta: «Ya hay una sesión de caja abierta. Ciérrala antes de abrir otra.»). Debajo, las cifras de la
+Menú **Caja**. Arriba, el título «Caja» y el botón «Abrir sesión» (con una sesión abierta, al pulsarlo
+dice «Ya hay una sesión de caja abierta. Ciérrala antes de abrir otra.» y no abre la ventana). Debajo, las cifras de la
 caja: «Sesión actual» y «Descuadres recientes» (CASH_REGISTER-F12; las mismas cifras salen también en
 los paneles del **Inicio**). Después, la tabla de
 sesiones, de la más reciente a la más antigua, 50 por página: Sesión, Abierta el, Estado («Abierta»,
@@ -132,7 +132,7 @@ Encima de la tabla pueden salir dos avisos:
 - «Cobros fuera de turno»: cuántas líneas de venta (cobros, anulaciones, devoluciones) y cuánto
   efectivo no entraron en ningún turno, con «Ver» para su lista (CASH_REGISTER-F17).
 - «La sesión S-… debía cerrarse sola a las 04:00»: el cierre automático está encendido y la sesión
-  sigue abierta de un día anterior; «Abrir sesión» se enciende y, al abrir, la vieja se cierra sola
+  sigue abierta de un día anterior; «Abrir sesión» abre la ventana y, al abrir, la vieja se cierra sola
   (CASH_REGISTER-F10). Esa sesión ya no admite movimientos, arqueos ni cierre: en su fila solo queda
   «Detalle».
 
@@ -275,8 +275,9 @@ Pasos:
    como se lee («150,50»; vacío es 0) y, si quieres, «Notas».
 3. Pulsa «Abrir sesión».
 4. Sale «Sesión abierta»; la sesión aparece arriba de la tabla como «Abierta», con su número (por
-   ejemplo, S-261014-0001: el día de negocio y un correlativo, que pone el sistema) y «Abrir sesión» se
-   apaga.
+   ejemplo, S-261014-0001: el día de negocio y un correlativo, que pone el sistema). Mientras siga abierta,
+   pulsar «Abrir sesión» dice «Ya hay una sesión de caja abierta. Ciérrala antes de abrir otra.» en un aviso
+   y no abre la ventana.
 Entra: cajón, fondo y notas; los ajustes del negocio.
 Sale: la sesión abierta, a nombre de quien la abre (avisa: `cash_register.session.opened`). El fondo
 cuenta para el esperado desde ese momento.
@@ -436,7 +437,7 @@ Pasos:
    escribes. Añade «Notas de cierre» si quieres.
 3. Pulsa «Cerrar sesión» (dos veces si la revisión del turno avisó de algo pendiente).
 4. Sale «Sesión S-… cerrada · esperado … · contado … · diferencia …»; la fila pasa a «Cerrada» con los
-   tres importes fijos para siempre y «Abrir sesión» vuelve a encenderse.
+   tres importes fijos para siempre y «Abrir sesión» vuelve a abrir la ventana.
 5. Con el asistente, antes de cerrar nada te enseña el resumen del cierre: el número de la sesión, el
    efectivo contado y, si puedes ver el esperado, el esperado y la diferencia (con el arqueo ciego, a
    quien no lo ve no se lo dice: el asistente tampoco lo conoce), y lo que la revisión del turno

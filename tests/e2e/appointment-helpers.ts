@@ -20,13 +20,14 @@ export function aMonday(weeks = 0): string {
   return day.toISOString().slice(0, 10);
 }
 
-/** A cut (`<tag> Corte`) that a professional (`<tag> Ana <lastName>`) performs, and `day` open from 09:00 to 18:00, through
- *  each app's own API: what a booking needs. `salonCleanUp(tag)` takes it away. */
+/** A cut (`<tag> Corte`) that a professional (`<tag> Ana <lastName>`) performs, and `day` open from 09:00 to 18:00 unless
+ *  `hours` says others, through each app's own API: what a booking needs. `salonCleanUp(tag)` takes it away. */
 export async function openForACut(
   context: BrowserContext,
   tag: string,
   day: string,
   lastName = 'López',
+  hours = { open_time: '09:00', close_time: '18:00' },
 ): Promise<{ service: { id: string; name: string }; member: { id: string; full_name: string } }> {
   const service = await post<{ id: string; name: string }>(context, '/service/services', {
     name: `${tag} Corte`,
@@ -43,7 +44,7 @@ export async function openForACut(
     date: day,
     name: `${tag} Abierto`,
     is_closed: false,
-    intervals: [{ open_time: '09:00', close_time: '18:00' }],
+    intervals: [hours],
   });
   return { service, member };
 }

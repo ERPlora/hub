@@ -196,6 +196,19 @@ def test_a_price_for_many_units_says_how_many():
 
 
 @pytest.mark.parametrize(
+    ("price_quantity", "unit", "language", "name"),
+    [
+        (Decimal("100.000"), "ud", "es", "Tornillo (100 ud)"),
+        ("0.5", "kg", "es", "Tornillo (0,5 kg)"),
+        ("1500", "g", "en", "Tornillo (1,500 g)"),
+    ],
+)
+def test_an_item_priced_for_more_than_one_unit_is_named_with_that_quantity(price_quantity, unit, language, name):
+    # How an invoice line names it, so that its quantity counts those units and its price is theirs.
+    assert business.name_per_quantity("Tornillo", Decimal(price_quantity), unit, language=language) == name
+
+
+@pytest.mark.parametrize(
     ("percent", "language", "text"),
     [
         ("21.00", "es", "21\xa0%"),
