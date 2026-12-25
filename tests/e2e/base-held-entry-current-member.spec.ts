@@ -4,11 +4,13 @@
 // what «Entrar aquí» enters with: given another role, they enter with that one; taken out of the business, they read
 // «Esta cuenta ya no puede entrar en este negocio.» and stay out, and the owner's browser keeps its session. Two fresh
 // accounts and their business, signed up on the SaaS's screens; the owner changes the role and takes the employee out
-// through erplora.com's API, which sends the business's photo to this Hub.
+// through erplora.com's API, which sends the business's photo to this Hub. Captures of the refusal at the fleet's three
+// sizes.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { login } from './login';
 import { shown } from './page-on-view';
+import { fleetShots } from './printing-helpers';
 import { psql } from './psql';
 import {
   businessOnSaas,
@@ -24,6 +26,7 @@ import { MY_APPS_DOOR } from './topbar';
 
 test.describe.configure({ mode: 'serial' });
 
+const KEY = 'BASE-HELD-ENTRY-CURRENT-MEMBER';
 /** A trip through erplora.com and back, or a change the SaaS pushes here, on a loaded machine. */
 const TRIP = { timeout: 60_000 };
 
@@ -124,7 +127,11 @@ test('BASE-F57: taken out of the business while the question waits, «Entrar aqu
   expect(removed.status(), await removed.text()).toBe(200);
   await expect.poll(employeeInThePhoto, TRIP).toBe('');
   await page.getByTestId('entry-hold-submit').click();
-  await expect(page.getByTestId('entry-hold')).toContainText('Esta cuenta ya no puede entrar en este negocio.', TRIP);
+  const refused = 'Esta cuenta ya no puede entrar en este negocio.';
+  await expect(page.getByTestId('entry-hold')).toContainText(refused, TRIP);
+  await fleetShots(page, `${KEY}-refused`, async (p) => {
+    await expect(p.getByTestId('entry-hold')).toContainText(refused);
+  });
   expect(await signedIn(employee.context), 'the employee stays out').toBe(false);
   expect(employeeRoleHere()).toBe('');
   expect(await signedIn(owner.context), 'the owner keeps their session').toBe(true);
