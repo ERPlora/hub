@@ -196,7 +196,7 @@ describe('GrantAdjustModal: an answer lost on its way', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
-  it('opened again, it is another attempt', async () => {
+  it('sends another attempt once the window is opened again', async () => {
     const s = await setup();
     s.answerBy({ '/api/service/grants/adjust': () => Promise.reject(new TypeError('Failed to fetch')) });
     const adjust = async () => {
