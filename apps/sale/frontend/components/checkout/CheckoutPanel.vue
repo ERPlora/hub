@@ -611,8 +611,10 @@ function goToDrawer(): void {
   background: var(--ion-background-color, #fff);
 }
 
-/* A low phone (375x667, 360x640): a tighter sheet, so the whole cash keypad stands above the foot as it opens; the
-   keys and the tap targets keep their size (hub#630). */
+/* A low phone (375x667, 360x640, 320x568): a tighter sheet, so the whole cash keypad stands above the foot as it opens,
+   also under a «Tip» row; the keys keep their size (hub#630) and the buttons above them come down to the touch minimum
+   (hub#4516). The figure goes up beside the title, between it and «Close» (the foot's «Charge» says it too), only when
+   nothing stands above it: a note or an error keeps the figure on its own row. */
 @media (max-width: 820px) and (max-height: 700px) {
   .sheet-h {
     margin-bottom: 0;
@@ -624,11 +626,6 @@ function goToDrawer(): void {
     font-size: 2rem;
   }
 
-  .pay,
-  .pay :deep(.checkout-tender) {
-    gap: 0.6rem;
-  }
-
   .pay :deep(.pay-methods) {
     margin-bottom: 0;
   }
@@ -636,11 +633,7 @@ function goToDrawer(): void {
   .sheet-foot {
     padding: 0.5rem 1rem calc(0.5rem + var(--ion-safe-area-bottom, 0px));
   }
-}
 
-/* Lower still (320x568): the figure goes up beside the title, between it and «Close» (the foot's «Charge» says it too).
-   Only when nothing stands above it: a note or an error keeps the figure on its own row. */
-@media (max-width: 820px) and (max-height: 620px) {
   .pay-total:first-child {
     display: flex;
     justify-content: flex-end;
@@ -668,6 +661,7 @@ function goToDrawer(): void {
 
   .pay,
   .pay :deep(.checkout-tender) {
+    --ep-touch-lg: var(--ep-touch-min, 48px);
     gap: 0.4rem;
   }
 }

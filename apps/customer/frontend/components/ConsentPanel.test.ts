@@ -22,9 +22,10 @@ const STATE: ConsentStateRow[] = [
     notice_version: 'counter-v1',
     occurred_at: '2026-10-01T10:00:00Z',
     recorded_by: 'Ana',
+  by_platform: false,
     evidence: '',
   },
-  { ...({} as ConsentStateRow), purpose: 'marketing', channel: 'postal', state: 'withdrawn', contact_point: '', source: 'phone', notice_version: '', occurred_at: '2026-09-01T10:00:00Z', recorded_by: 'Luis', evidence: '' },
+  { ...({} as ConsentStateRow), purpose: 'marketing', channel: 'postal', state: 'withdrawn', contact_point: '', source: 'phone', notice_version: '', occurred_at: '2026-09-01T10:00:00Z', recorded_by: 'Luis', by_platform: false, evidence: '' },
 ];
 const FACT: ConsentRow = {
   id: 'k1',
@@ -39,6 +40,7 @@ const FACT: ConsentRow = {
   evidence: '',
   reason: '',
   recorded_by: 'Ana',
+  by_platform: false,
   occurred_at: '2026-10-01T10:00:00Z',
   created_at: '2026-10-01T10:00:00Z',
 };
@@ -134,6 +136,14 @@ describe('ConsentPanel: everything that was decided', () => {
     expect(fact.text()).toContain('Given — Email (at the counter)');
     expect(fact.text()).toContain('I want to receive offers…');
     expect(fact.text()).toContain(`${formatDateTime('2026-10-01T10:00:00Z', 'en')} · Ana`);
+  });
+
+  it('says the platform recorded what no person did, never its mark', async () => {
+    const s = await setup();
+    await s.result(s.call, 'customer.consent.history', pageOf([{ ...FACT, recorded_by: 'system', by_platform: true }]));
+    expect(s.wrapper.get('[data-testid="customer-consent-fact-k1"]').text()).toContain(
+      `${formatDateTime('2026-10-01T10:00:00Z', 'en')} · Done by the platform`,
+    );
   });
 
   it('a health permission (CUSTOMER-F32) has no channel: the history names its purpose', async () => {

@@ -268,6 +268,15 @@ describe('PosCart: «Check» and «Current order» with Kitchen (SALE-F20)', () 
     }
   });
 
+  it('«Send order» takes the tap while a write of the check is on its way, as «Charge» does (hub#4522)', async () => {
+    // A weight typed into a line is saved as its box loses focus: by the very tap on «Send order».
+    const m = await setup({ kitchen: true, order: WITH_ROUND, busy: true }, 'es');
+    // Ionic's `disabled` is a property of the element, not an attribute.
+    expect((m.find('pos-kitchen-send').element as HTMLElement & { disabled?: boolean }).disabled).toBe(false);
+    await click(m.find('pos-kitchen-send').element);
+    expect(m.cart().emitted('send')).toEqual([[false]]);
+  });
+
   it('another check on screen, or the till opened anew on one, starts on «Check» with «Send order (N)» in it (hub#1017)', async () => {
     const shown = ref<ReturnType<typeof order> | null>(order({ id: 'o9', lines: [line({ id: 'l1' })] }));
     const m = await mountSale({ setup: () => () => h(PosCart, props({ kitchen: true, order: shown.value })) }, { locale: 'en' });

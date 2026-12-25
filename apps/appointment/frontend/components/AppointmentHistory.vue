@@ -12,6 +12,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatDay, formatTime, timeOf } from '../lib/clock';
 import type { HistoryOut } from '../operations/appointments';
+import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 
 const props = defineProps<{ appointmentId: string }>();
 
@@ -28,7 +29,7 @@ const text = (value: unknown): string => (Array.isArray(value) ? value.join(', '
 
 function who(line: HistoryOut): string {
   if (line.by_customer) return t('appointment.history.byCustomer');
-  return line.by_platform ? t('appointment.history.byPlatform') : line.actor;
+  return whoDidIt(t, line.actor, line.by_platform);
 }
 
 /** What changed, as a person reads it; empty when the action says it all. */

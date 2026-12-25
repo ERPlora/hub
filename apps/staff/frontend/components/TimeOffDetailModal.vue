@@ -8,7 +8,7 @@ import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
-import { dayOfTimeOff } from '../lib/format';
+import { dailyHours, dayOfTimeOff } from '../lib/format';
 import RecordFields from './RecordFields.vue';
 
 const props = defineProps<{ timeOffId: string }>();
@@ -27,11 +27,13 @@ const title = computed(() =>
 const fields = computed<Array<[string, string]>>(() => {
   const r = request.value;
   if (!r) return [];
+  const hours = dailyHours(r, locale.value);
   return [
     [t('staff.timeOff.columns.member'), r.member_name],
     [t('staff.timeOff.columns.type'), t(`staff.leaveType.${r.leave_type}`)],
     [t('staff.timeOff.columns.from'), dayOfTimeOff(r, 'start', locale.value)],
     [t('staff.timeOff.columns.to'), dayOfTimeOff(r, 'end', locale.value)],
+    ...(hours ? [[t('staff.timeOff.columns.eachDay'), hours] as [string, string]] : []),
     [t('staff.timeOff.columns.status'), t(`staff.requestStatus.${r.status}`)],
     [t('staff.timeOff.columns.reason'), dash(r.reason)],
     [t('staff.timeOff.detail.notes'), dash(r.notes)],

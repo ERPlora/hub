@@ -272,7 +272,7 @@
 }
 
 /* The phone's foot: the total and the sheet's one button always at hand. */
-.sheet-foot {
+.invoice-sheet-foot {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -280,15 +280,15 @@
   border-top: 1px solid var(--ion-border-color);
   background: var(--ion-card-background);
 }
-.sheet-foot__total {
+.invoice-sheet-foot__total {
   display: grid;
   flex: 1;
 }
-.sheet-foot__total span {
+.invoice-sheet-foot__total span {
   color: var(--ep-text-muted);
   font-size: 12px;
 }
-.sheet-foot__total strong {
+.invoice-sheet-foot__total strong {
   font-size: 18px;
 }
 

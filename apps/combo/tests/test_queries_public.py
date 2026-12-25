@@ -5,7 +5,7 @@ not exist."""
 import json
 
 import pytest
-from live.context import OperationContext
+from live.context import OperationContext, system_context
 from live.errors import NotFound
 from live.operations import get
 
@@ -13,6 +13,7 @@ from apps.combo.models import Combo
 from base import activation
 from base.models.activation import AppActivation
 from base.models.business_logo import BusinessLogo
+from base.operations import call
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import named
 from base.tests.test_public_door import B_HOST
@@ -192,3 +193,12 @@ def test_a_business_that_turned_menus_off_has_no_page(client, hub_a):
     turn_off(hub_a)
     assert client.get(f"/p/{A.key}/menu", HTTP_HOST=HOST).status_code == 404
     assert door(client).status_code == 404
+
+
+def test_without_vat_in_the_prices_each_menu_and_supplement_comes_with_its_vat():
+    call(system_context(A), "sale.settings.update", {"default_tax_included": False})
+    published(menu_of_the_day()[0])
+    menu = read().menus[0]
+    supplements = {option.product_name: option.price_delta for group in menu.groups for option in group.options}
+    # 13,50 € eaten in at 10 %; hake +2,00 € and salad −0,50 € at the menu's rate.
+    assert (menu.price, supplements["Hake"], supplements["Salad"]) == (1485, 220, -55)

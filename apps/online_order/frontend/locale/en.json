@@ -87,6 +87,8 @@
       "title": "Your order",
       "send": "Send order",
       "total": "Total",
+      "totalWorking": "Working out the total",
+      "totalUnknown": "Total not available right now",
       "remove": "Take {name} out",
       "empty": "Your order is empty",
       "emptyMessage": "Add dishes from the menu.",

@@ -11,8 +11,8 @@ import { plain } from '../lib/money';
 import SessionCounts from './SessionCounts.vue';
 
 const OP = 'cash_register.count.list';
-const OPENING = { id: 'c0', session_id: 's1', type: 'opening', total: 15000, denominations: {}, notes: '', counted_at: '2026-10-14T08:02:00Z', counted_by: 'ana' };
-const CLOSING = { id: 'c1', session_id: 's1', type: 'closing', total: 10015, denominations: {}, notes: 'evening', counted_at: '2026-10-14T20:00:00Z', counted_by: 'Luis Gómez' };
+const OPENING = { id: 'c0', session_id: 's1', type: 'opening', total: 15000, denominations: {}, notes: '', counted_at: '2026-10-14T08:02:00Z', counted_by: 'ana', by_platform: false };
+const CLOSING = { id: 'c1', session_id: 's1', type: 'closing', total: 10015, denominations: {}, notes: 'evening', counted_at: '2026-10-14T20:00:00Z', counted_by: 'Luis Gómez', by_platform: false };
 const page = (rows: object[]) => ({ rows, total: rows.length, limit: 100, offset: 0 });
 
 async function setup(locale: 'en' | 'es' = 'en', money = business()) {
@@ -60,6 +60,15 @@ describe('SessionCounts', () => {
       `${formatDateTime(CLOSING.counted_at, 'es', { timeZone: 'Europe/Madrid' })} · Marta Ruiz`,
       `${formatDateTime(CLOSING.counted_at, 'es', { timeZone: 'Europe/Madrid' })} · Paula Gómez`,
     ]);
+  });
+
+  it.each([
+    ['en', 'Done by the platform'],
+    ['es', 'Lo hizo la plataforma'],
+  ] as const)('says the platform made the count no person made, never its mark (%s)', async (locale, said) => {
+    const s = await setup(locale);
+    await s.result(OP, page([{ ...CLOSING, counted_by: 'system', by_platform: true, notes: '' }]));
+    expect(s.row(0).detail).toBe(`${formatDateTime(CLOSING.counted_at, locale, { timeZone: 'Europe/Madrid' })} · ${said}`);
   });
 
   it('writes the total in the business’s money', async () => {

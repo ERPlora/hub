@@ -10,6 +10,7 @@ import { useLocale, useT } from '../composables/useT';
 import { conceptOf, methodOf, typeOf } from '../lib/lines';
 import { formatSignedMoney, useBusinessMoney } from '../lib/money';
 import type { MovementListIn, MovementRow } from '../operations/movements';
+import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
@@ -54,7 +55,7 @@ const columns = computed<DataTableColumn<MovementRow>[]>(() => [
   },
   { key: 'method_type', label: t('cash_register.lines.columns.method'), sortable: true, priority: 4, format: (_, row) => methodOf(row, t) },
   { key: 'description', label: t('cash_register.lines.columns.concept'), priority: 2, format: (_, row) => conceptOf(row, t) },
-  { key: 'created_by', label: t('cash_register.lines.columns.who'), priority: 5, format: (_, row) => row.created_by || '—' },
+  { key: 'created_by', label: t('cash_register.lines.columns.who'), priority: 5, format: (_, row) => whoDidIt(t, row.created_by, row.by_platform) },
 ]);
 </script>
 

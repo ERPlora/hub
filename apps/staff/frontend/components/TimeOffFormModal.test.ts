@@ -13,7 +13,7 @@ import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests
 import { click, EMPLOYEE, ionChecked, ionValue, mountStaff, type MountOptions, page, settle } from '../__tests__/mount-staff';
 import TimeOffFormModal from './TimeOffFormModal.vue';
 
-type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; readonly?: boolean; required?: boolean; errorText?: string; disabled?: boolean };
+type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; readonly?: boolean; required?: boolean; errorText?: string; helperText?: string; disabled?: boolean };
 
 const MEMBERS = page([
   { id: 'm1', full_name: 'Ana López' },
@@ -132,6 +132,16 @@ describe('TimeOffFormModal: register anyone’s (STAFF-F17)', () => {
       end_time: '13:00',
       reason: '',
     });
+  });
+
+  it('says the hours are the same every day only when there is more than one day', async () => {
+    const s = await setup('create');
+    await ionChecked(s.field('is_full_day'), false);
+    expect(s.field('start_time').helperText).toBeUndefined();
+    await s.dates('2026-12-28', '2026-12-28');
+    expect(s.field('start_time').helperText).toBeUndefined();
+    await s.dates('2026-12-28', '2026-12-30');
+    expect(s.field('start_time').helperText).toBe('The same hours each day');
   });
 
   it('an overlap (409) is said on top; a 422 under its field; what was typed stays', async () => {

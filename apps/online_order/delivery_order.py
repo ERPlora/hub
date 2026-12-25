@@ -14,6 +14,7 @@ from live.context import OperationContext
 from live.errors import Conflict
 
 from apps.online_order.models import Order
+from apps.online_order.models_delivery import DELIVERY_TAX
 from apps.online_order.queries.ordering_ahead import delivery_zone
 from apps.online_order.schemas import DeliveryIn
 from base.business import money_text
@@ -26,8 +27,6 @@ BELOW_MINIMUM = _("The minimum delivery order in your area is %(amount)s: add so
 NO_ADDRESS = _("This order no longer has a delivery address: reject it.")
 #: The name of the check's line that charges the delivery.
 DELIVERY_LINE = pgettext_lazy("check line", "Delivery")
-#: Taxes' factory category of delivering food.
-DELIVERY_TAX = "restaurant.delivery"
 #: The longest note of a line in Sales.
 NOTE_LENGTH = 255
 #: The charge is the zone's, set in the settings and never typed: whoever accepts adds it without selling at an open

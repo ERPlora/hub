@@ -5,6 +5,7 @@
 import { DataTable, type DataTableColumn, EmptyState, StatusPill, useLiveList, useServerTable } from '@erplora/ui/components';
 import { computed } from 'vue';
 
+import { byWhom } from '../../../../base/frontend/lib/who-acted';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, sessionsAndDays } from '../lib/format';
 import type { MovementKind, MovementOut } from '../operations/movements';
@@ -39,11 +40,12 @@ function what(movement: MovementOut): string {
 }
 
 function who(movement: MovementOut): string {
-  if (movement.kind === 'released') return t('service.movements.releasedBy', { who: movement.actor });
-  if (movement.kind === 'returned') return `${t('service.movements.returnedBy', { who: movement.actor })} — ${movement.reason}`;
+  const named = { who: byWhom(t, movement.actor, movement.by_platform) };
+  if (movement.kind === 'released') return t('service.movements.releasedBy', named);
+  if (movement.kind === 'returned') return `${t('service.movements.returnedBy', named)} — ${movement.reason}`;
   if (SESSION.includes(movement.kind)) return '';
   const key = movement.kind === 'corrected' ? 'service.movements.correctedBy' : 'service.movements.givenBy';
-  return `${t(key, { who: movement.actor })} — ${movement.reason}`;
+  return `${t(key, named)} — ${movement.reason}`;
 }
 
 const columns = computed<DataTableColumn<MovementOut>[]>(() => [

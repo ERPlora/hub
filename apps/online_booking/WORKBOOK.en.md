@@ -178,7 +178,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:22c93bf06528 -->
+<!-- from WORKBOOK.md sha256:39b86aa8b870 -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
@@ -189,7 +189,8 @@ Steps:
 2. She picks one or several services (up to 5) among those **booked online**, with their price (in the
    business's currency, its country's: "20,00 zł" in Poland; grouped from four digits: "1.234,56 €"), with how
    it is priced as on the till ("From €65.00", "€65.00 / hour", "Variable · €65.00" or "Free"), and their duration
-   if Services shows them ("Show prices", "Show duration"; without prices, no pricing either).
+   if Services shows them ("Show prices", "Show duration"; without prices, no pricing either). The price is the one
+   charged: with its VAT if the business sells with prices without VAT (Sales › Settings, "Prices include VAT" off).
 3. If the business allows it, she picks a professional among those who do all those services, or "No
    preference".
 4. She taps the day in the calendar, which opens whole in the middle of the screen, and it is chosen with nothing

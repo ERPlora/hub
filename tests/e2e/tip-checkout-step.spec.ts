@@ -16,7 +16,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { asksFor } from './live-subscriptions';
-import { addToTill, cleanSales, stamp } from './sale-helpers';
+import { addToTill, cleanSales, drawerOff, openTillCart, stamp } from './sale-helpers';
 
 const RUN = stamp();
 const BEA = `E2E Tip Bea ${RUN}`;
@@ -66,6 +66,8 @@ test.beforeAll(async ({ browser }) => {
   const methods = await api<{ rows: Method[] }>(context, A, 'GET', '/sale/payment_methods?limit=100');
   card = methods.data.rows.find((row) => row.type === 'card')!;
   product = await createProduct(context, { name: `E2E Tip ${RUN}`, sku: `E2E-TIP-${RUN}`, price: 1000 });
+  // Cash without a cash session: the drawer's lock is sale-cash-gate.spec.ts's.
+  await drawerOff(context);
   const member = await api<typeof bea>(context, A, 'POST', '/staff/members', { first_name: BEA, last_name: 'Ruiz' });
   expect(member.status, JSON.stringify(member.data)).toBe(201);
   bea = member.data;
@@ -164,4 +166,31 @@ test('TIP-F02: the «Tip» row comes with the sheet: the keypad waits for the ti
   await expect(keypad).toBeVisible();
   expect(await step.isVisible(), 'the row is there when the keypad comes').toBe(true);
   await expect(step.locator('[data-testid=tip-step-suggestion-1]')).toContainText(/0[.,]50/);
+});
+
+/** The «Tip» row of a cash charge on a low phone, a suggestion chosen to begin with: every key of the keypad whole above
+ *  the foot as the sheet opens (hub#4516: its two rows of options put the last rows of keys under «Charge»). */
+test('TIP-F02: on a low phone the «Tip» row leaves the whole cash keypad above «Charge» as the sheet opens', async ({ page }) => {
+  for (const size of [{ width: 375, height: 667 }, { width: 375, height: 812 }]) {
+    const where = `${size.width}x${size.height}`;
+    await page.setViewportSize(size);
+    await login(page, A, '/sale/pos');
+    await addToTill(page, product);
+    await openTillCart(page);
+    await shown(page).locator('[data-testid=pos-charge]').click();
+    const sheet = page.locator('[data-testid=sale-checkout-modal]');
+    await expect(sheet.locator('[data-testid=tip-step-suggestion-1]')).toBeVisible();
+    await expect(sheet.locator('[data-testid=sale-checkout-keypad]')).toBeVisible();
+    const keys = await sheet.evaluate((root) => ({
+      scrolled: root.querySelector('.sale-checkout')?.scrollTop ?? -1,
+      foot: root.querySelector('.sheet-foot')?.getBoundingClientRect().top ?? 0,
+      bottoms: [...root.querySelectorAll('[data-testid=sale-checkout-keypad] > button')].map((key) => key.getBoundingClientRect().bottom),
+    }));
+    expect(keys.scrolled, `the sheet as it opens at ${where}`).toBe(0);
+    expect(keys.bottoms, `the keypad at ${where}`).toHaveLength(12);
+    expect(Math.max(...keys.bottoms), `the lowest key above the foot at ${where}`).toBeLessThanOrEqual(keys.foot + 0.5);
+    await capture(page, `tip-checkout-step-keypad-${where}`);
+    await sheet.locator('[data-testid=sale-checkout-close]').click();
+    await expect(sheet).toBeHidden();
+  }
 });
