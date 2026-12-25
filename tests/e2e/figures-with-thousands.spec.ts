@@ -1,8 +1,9 @@
 // A figure that is not money, written with its thousands grouped, as in Spain: a customer's own number, a price list's
-// quantity, a counted stock and the value of an automation's condition. «1.250,75» is saved as what it is; «1.250», which
+// quantity, a counted stock and the value of an automation's condition or of a datum of one of its steps. «1.250,75» is
+// saved as what it is; «1.250», which
 // reads two ways, says so under its field and nothing is saved until it is clear. In Spanish, at a computer's, a tablet's
 // and a phone's size.
-// flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26, FLOW-F10
+// flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26, FLOW-F10, FLOW-F11
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openWhenFree } from './busy-page';
@@ -141,6 +142,37 @@ for (const size of FLEET_SIZES) {
       const notStarted = editor.locator('[data-testid=flow-test-notstart]');
       await expect(notStarted).toContainText('Ni siquiera arrancaría: «Solo cuando…» no se cumple.');
       await expect(notStarted).toContainText('Total mayor o igual que 5000');
+    });
+  });
+
+  test(`FLOW-F11: «Hacer algo» with a counted stock of «1.000» asks which one it is before it is saved, and a text keeps it, at ${label}`, async ({ browser }) => {
+    await whileSignedInSpanish(browser, size, '/flow/automations', async (page, context) => {
+      const s = stamp();
+      const params = { product: `E2E-RECUENTO-${s}`, stock: 5, reason: 'Recuento' };
+      const steps = [{ id: 's1', kind: 'command', operation: 'inventory.stock.count', params }];
+      const created = await api<{ id: string }>(context, A, 'POST', '/flow/flows', { name: `${FLOWS} ${label} ${s}`, trigger: { kind: 'manual' }, steps });
+      expect(created.status, JSON.stringify(created.data)).toBe(201);
+      const kept = async () => (await api<{ steps: { params?: unknown }[] }>(context, A, 'GET', `/flow/flows/detail?id=${created.data.id}`)).data.steps[0].params;
+      await openWhenFree(page, `${A}/flow/automations/${created.data.id}`);
+      const editor = shown(page);
+      await editor.locator('[data-testid=flow-step-open-s1]').click();
+      const stock = editor.locator('[data-testid=flow-step-param-s1-stock-text-0]');
+      const save = editor.locator('[data-testid=flow-editor-save]');
+      await stock.fill('1.000');
+      await editor.locator('[data-testid=flow-step-param-s1-reason-text-0]').fill('Recuento 1.000');
+      await save.click();
+      const reason = editor.locator('[data-testid=flow-step-param-s1-stock-error]');
+      await expect(reason).toHaveText('Esta cifra se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.');
+      await expect(editor.locator('[data-testid=flow-editor-error]')).toContainText('Revisa los datos marcados.');
+      await expect(stock).toHaveValue('1.000');
+      expect(await kept()).toEqual(params);
+      await reason.scrollIntoViewIfNeeded();
+      await capture(page, `flow-action-two-ways-${label}`);
+      await stock.fill('1.000,50');
+      await expect(reason).toHaveCount(0);
+      await save.click();
+      await expect(editor.locator('[data-testid=flow-editor-notice]')).toHaveText('Guardada.');
+      expect(await kept()).toEqual({ ...params, stock: 1000.5, reason: 'Recuento 1.000' });
     });
   });
 }

@@ -1091,7 +1091,7 @@ assistant or the API too.
 Involved: SERVICE-F01, SERVICE-F02, SERVICE-F09, SALE-F38, INVENTORY-F30, INVENTORY-F32, BASE-F114
 
 ### SERVICE-F35 Upload the service's own photo
-<!-- from WORKBOOK.md sha256:fb667b6a4c15 -->
+<!-- from WORKBOOK.md sha256:051a0b90b553 -->
 Status: done
 Actor: manager
 Screen: Services
@@ -1112,10 +1112,12 @@ items' photos (INVENTORY-F33). The upload is `service.service.upload_image`, als
 If it fails: next to "Photo", on choosing it, and nothing is uploaded: an image over 2 MB, "The photo
 weighs more than 2 MB. Choose a lighter one."; a file that is not an image, "That file is not a photo.
 Upload a JPG, PNG or WebP image.". If the service was saved and the photo was not, the form says so ("The
-service has been saved, but the photo has not:" and the reason) with "Retry", which only uploads the photo
-again, and the service keeps the photo it had; the reason is, with no space left in the plan, "There is
-no space left for that file: your plan includes…", with your plan's space, and, if the store does not answer, "The photo
-could not be saved. Try again.".
+service has been saved, but the photo has not:" and the reason) with "Retry", and the service keeps the photo it
+had; the reason is, with no space left in the plan, "There is no space left for that file: your plan includes…", with
+your plan's space, and, if the store does not answer, "The photo could not be saved. Try again.". The form stays open
+on the service already saved and **Save changes** can be pressed: "Retry" or **Save changes** save whatever was changed
+afterwards on that same service (a new one is not created twice) and upload the photo again, and the form closes once
+everything is saved. Choosing another photo takes away the notice about the previous one.
 Involved: SERVICE-F01, SERVICE-F02, SERVICE-F04, SERVICE-F05, SERVICE-F09, INVENTORY-F31, INVENTORY-F33, BASE-F35
 
 ### SERVICE-F36 Say later which sale charged a voucher

@@ -230,7 +230,7 @@ def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
             {"name": name, "items": items}
             for _id, name, items in product_groups(reader, shown, partial(_dish, known=units(reader), priced=priced))
         ],
-        "combos": offered_menus(reader, priced),
+        "combos": offered_menus(reader),
     }
 
 
@@ -256,7 +256,7 @@ def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
         refuse_while_both_off()
     shown = every_row(reader, "inventory.product.list_for_sale", show_on_website=True)
     priced = consumer_prices(reader)
-    category = options_category(reader, shown, data.product_id, priced)
+    category = options_category(reader, shown, data.product_id)
     groups = []
     if "modifier" in active_apps(reader.scope):
         groups = call(reader, "modifier.group.for_target", {"product_id": data.product_id}).groups

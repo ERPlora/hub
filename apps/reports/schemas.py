@@ -127,6 +127,11 @@ class ForCallIn(Schema):
 
 class BlockRunIn(BlockAskIn):
     report_id: UUID
+    again: bool = Field(
+        False,
+        description="The block asked again because its own calculation failed: its code is written anew from its "
+        "request and its data, never changed from the code that failed.",
+    )
     for_call: ForCallIn | None = Field(None, description="The chat's call the block is asked from; none from elsewhere.")
 
 

@@ -231,7 +231,8 @@ cobrar», «Imprimir el logo» («En el tique, la cuenta de la mesa y la factura
 en Ajustes › Negocio.»), «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique» («Apagado, solo los imprime un dispositivo dado de
 alta con su propia impresora de tiques. La comanda sale siempre.») y «Copias del tique» (1, 2 o 3); otra «Impresora de cada función» con un desplegable por
 función («Recibo», «Cocina», «Barra», «Etiqueta»): «La primera activa con esa función» o una de sus
-impresoras activas. La nota «El encabezado y el pie del tique forman parte de los ajustes de Ventas,
+impresoras activas; la elegida que después se desactivó sigue nombrada, «Cocina (inactiva)», y dice debajo
+«Está inactiva: mientras tanto, sale por la primera activa con esa función.». La nota «El encabezado y el pie del tique forman parte de los ajustes de Ventas,
 que es de donde sale el tique.» con el enlace «Abrir los ajustes del tique» (si Ventas está encendida). «Guardar ajustes» guarda lo que
 cambió y dice «Ajustes guardados.». Quien no puede cambiarlos no los abre:
 por su dirección, «Sin acceso» (BASE-F118). Cargando: «Cargando ajustes…». Error: «No se pudieron cargar los
@@ -425,7 +426,9 @@ Pasos:
 2. Si hay varias impresoras con la misma función, en **Ajustes → Impresora de cada función** elige la
    que la saca; si no eliges, sale por la primera activa con esa función (por nombre).
 3. «Desactivar» deja una impresora fuera sin borrarla: no recibe trabajos nuevos y sus trabajos en
-   cola esperan (reintentarlos los manda a la impresora que toque entonces).
+   cola esperan (reintentarlos los manda a la impresora que toque entonces). Si era la elegida para su
+   función, en Ajustes sigue elegida y nombrada, «Cocina (inactiva)», con «Está inactiva: mientras tanto,
+   sale por la primera activa con esa función.» debajo, y al activarla vuelve a salir por ella.
 Entra: la función de cada impresora y, si hay varias, la elegida.
 Sale: cada documento sale por la impresora de su función. Una impresora no se borra: la cola la nombra.
 Si falla: si ninguna impresora activa tiene la función, el trabajo **espera** en la cola sin

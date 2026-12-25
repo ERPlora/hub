@@ -67,6 +67,11 @@ describe('ParamBox: a list (hub#4475)', () => {
     return value;
   }
 
+  it('each whole number of a list reads «1.000» as a thousand, as one alone does (hub#4284)', async () => {
+    const s = await list({ name: 'boxes', type: 'array', item: { type: 'integer', choices: [] } }, '');
+    expect(await type(s, 'pb-0-text-0', '1.000')).toEqual([1000]);
+  });
+
   it('is filled with its values one by one, and goes as a list', async () => {
     const s = await list(TAGS, []);
     expect(await type(s, 'pb-0-text-0', 'urgente')).toEqual(['urgente']);
@@ -113,5 +118,31 @@ describe('ParamBox: a list (hub#4475)', () => {
     expect(filled.wrapper.text()).not.toContain('{');
     const typed = await list(lines, 'Corte 20');
     expect((typed.find('pb-text-0').element as HTMLTextAreaElement).value).toBe('Corte 20');
+  });
+});
+
+describe('ParamBox: a figure typed with the point of the thousands, with the Hub in Spanish (hub#4284)', () => {
+  async function typed(type: string, text: string): Promise<unknown> {
+    const s = await setup({ name: 'stock', type }, '');
+    const box = s.find('pb-text-0');
+    (box.element as HTMLTextAreaElement).value = text;
+    await box.trigger('input');
+    expect((box.element as HTMLTextAreaElement).value).toBe(text);
+    return s.emitted().at(-1);
+  }
+
+  it('a whole number is read as every whole-number field of the Hub reads it: «1.000» is a thousand', async () => {
+    expect(await typed('integer', '1.000')).toBe(1000);
+    expect(await typed('integer', '2.500')).toBe(2500);
+    expect(await typed('integer', '12')).toBe(12);
+  });
+
+  it('a figure with decimals reads its thousands, and «1.000», which reads two ways, stays as typed', async () => {
+    expect(await typed('number', '1.000,50')).toBe(1000.5);
+    expect(await typed('number', '1.000')).toBe('1.000');
+  });
+
+  it('a text is left as it is', async () => {
+    expect(await typed('string', '1.000')).toBe('1.000');
   });
 });

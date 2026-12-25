@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The foot of the check: the «Check discount» row when the check has one (its percentage and what it
-// takes off, as the server's preview says), «Total» — the preview's, a dash while it is on its way —,
+// takes off, as the server's preview says), with prices without VAT the tax the total adds to the lines, «Total» — the preview's, a dash while it is on its way —,
 // the ticket-discount button (only where discounts are allowed), the printer («Print bill») and Charge: the cash icon
 // and what it charges, named «Charge · <total>» — with lines marked, what they come to, named «Charge N lines · <it>»
 // (SALE-F22), while «Total» stays the whole check; while the business has not said its money, every amount is a dash,
@@ -30,6 +30,8 @@ const props = defineProps<{
   discountAmount: number;
   /** What the ticket discount takes off (the preview's `ticket_discount_amount`). */
   ticketDiscount: number;
+  /** With prices without VAT, the tax the total adds to the lines, by its name; `null` when the prices include it. */
+  taxAdded?: { label: string; amount: number } | null;
   allowDiscounts: boolean;
   /** Why Charge cannot go on yet; `null` when it can. */
   blockedReason: string | null;
@@ -69,11 +71,19 @@ const discountLabel = computed(() => {
     </InlineFeedback>
     <div
       v-if="hasDiscount"
-      class="pos-foot__discount"
+      class="pos-foot__row pos-foot__discount"
       data-testid="pos-ticket-discount-row"
     >
       <span>{{ discountLabel }}</span>
       <span>{{ signedMoney('−', ticketDiscount, locale, business) }}</span>
+    </div>
+    <div
+      v-if="taxAdded"
+      class="pos-foot__row pos-foot__tax"
+      data-testid="pos-tax-row"
+    >
+      <span>{{ taxAdded.label }}</span>
+      <span>{{ money(taxAdded.amount) }}</span>
     </div>
     <div class="pos-foot__total">
       <span>{{ $t('sale.pos.total') }}</span>
@@ -137,12 +147,21 @@ const discountLabel = computed(() => {
   background: var(--ion-card-background);
   border-top: 1px solid var(--ep-border);
 }
-.pos-foot__discount {
+.pos-foot__row {
   display: flex;
   justify-content: space-between;
   margin: 0.1rem 0;
   font-size: 0.9rem;
+}
+.pos-foot__discount {
   color: var(--ep-warning-text);
+}
+.pos-foot__tax {
+  color: var(--ion-color-medium, #8b897f);
+}
+.pos-foot__tax span:last-child {
+  font-variant-numeric: tabular-nums;
+  color: var(--ion-text-color, #1c1b18);
 }
 .pos-foot__total {
   display: flex;

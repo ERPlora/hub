@@ -53,6 +53,11 @@ UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
         PART_OF_THE_WORK,
         "What the check being charged already charged in parts, for the cash limit of the whole operation.",
     ),
+    ("apps/sale/queries/appointment_sales.py", "sales_of_appointment"): (
+        OTHER_APPS_WRITE,
+        "Appointments opens an appointment's check with the services no sale pays: a part a colleague charged is paid, "
+        "though whoever opens it does not see that sale; only ids go out.",
+    ),
     ("apps/sale/queries/receipt_codes.py", "sale_of_code"): (
         PUBLIC_BY_CODE,
         "The page where the customer asks for the full invoice of their ticket, opened by the code signed on it.",

@@ -96,6 +96,7 @@ def test_voiding_a_sale_keeps_it_and_says_why(mixed):
         "voided_at": None,
         "total": 7000,
         "order_id": str(mixed.order_id),
+        "appointment_id": None,
         "document_type": "ticket",
         "customer_id": None,
     }

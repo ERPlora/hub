@@ -18,7 +18,7 @@ from base.tenancy.context import use_hub
 from base.tenancy.tests.business import named
 from base.tests.test_public_door import B_HOST
 
-from .conftest import HOST, HUB_DB, A, B, make_combo, make_group, make_option, make_product, menu_of_the_day
+from .conftest import HOST, HUB_DB, A, B, make_combo, make_group, make_option, make_product, menu_of_the_day, sandwich_and_beer
 
 pytestmark = HUB_DB
 
@@ -202,3 +202,15 @@ def test_without_vat_in_the_prices_each_menu_and_supplement_comes_with_its_vat()
     supplements = {option.product_name: option.price_delta for group in menu.groups for option in group.options}
     # 13,50 € eaten in at 10 %; hake +2,00 € and salad −0,50 € at the menu's rate.
     assert (menu.price, supplements["Hake"], supplements["Salad"]) == (1485, 220, -55)
+
+
+def test_without_vat_in_the_prices_a_menu_split_among_its_dishes_comes_at_what_its_first_choices_cost():
+    call(system_context(A), "sale.settings.update", {"default_tax_included": False})
+    published(sandwich_and_beer())
+    # 6,00 € shared between the sandwich, 4,15 € at 10 %, and the beer, 1,85 € at 21 %.
+    assert read().menus[0].price == 681
+
+
+def test_with_vat_in_the_prices_a_menu_split_among_its_dishes_comes_at_its_closed_price():
+    published(sandwich_and_beer())
+    assert read().menus[0].price == 600

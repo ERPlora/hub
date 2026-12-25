@@ -69,11 +69,16 @@ const numberLabel = computed(() => {
 const isDishPart = (line: SaleOut['lines'][number]) => !!line.combo_id && line.product_id !== null;
 const menuOf = (line: SaleOut['lines'][number]) => `${line.order_line_id}:${line.combo_id}`;
 
+/** A dish of a split menu says the units the customer took before its name, as a menu's dishes do («2× Green tea»);
+ *  any other line, its name. */
+const lineName = (line: SaleOut['lines'][number]) =>
+  isDishPart(line) ? dishLabel({ product_name: line.name, quantity: Number(line.quantity) }) : line.name;
+
 const lines = computed(() =>
   props.sale.lines.map((line, index) => ({
     id: line.id,
     // An option of another tax category hangs under its dish (SALE-F11): «+ <option>».
-    name: `${line.parent_line_id ? '+ ' : ''}${line.is_gift ? `${line.name} ${t('sale.document.gift')}` : line.name}`,
+    name: `${line.parent_line_id ? '+ ' : ''}${line.is_gift ? `${lineName(line)} ${t('sale.document.gift')}` : lineName(line)}`,
     // The dishes of a split menu hang under its name, printed once over the first of them (SALE-F12).
     child: !!line.parent_line_id || isDishPart(line),
     head:
@@ -81,10 +86,14 @@ const lines = computed(() =>
     // A menu in one line prints each of its dishes on a line of its own under it.
     dishes: line.combo_id && !isDishPart(line) ? line.components.map(dishLabel) : [],
     options: line.modifiers.join(', '),
-    detail: `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${perUnitPrice(money(line.unit_price), line, locale.value)}`,
+    // A dish of a split menu has no price of the carte: its price is its share of the menu's.
+    detail: isDishPart(line)
+      ? ''
+      : `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${perUnitPrice(money(line.unit_price), line, locale.value)}`,
     note: line.notes.trim(),
     voucher: line.paid_by_voucher ? t('sale.document.paidWithVoucher', { name: line.voucher_name }) : '',
-    amount: money(line.line_total),
+    // In the prices' mode, as its price: without VAT, its base, and the VAT goes under the subtotal (SALE-F34).
+    amount: money(props.sale.tax_included ? line.line_total : line.net_amount),
   })),
 );
 
@@ -247,7 +256,10 @@ const footer = computed(() =>
               :class="{ 'sale-receipt__line-name--child': line.child }"
             >
               <div>{{ line.name }}</div>
-              <div class="sale-receipt__detail">
+              <div
+                v-if="line.detail"
+                class="sale-receipt__detail"
+              >
                 {{ line.detail }}
               </div>
               <div

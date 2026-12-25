@@ -47,6 +47,16 @@ def test_a_block_answers_its_outputs_what_it_printed_and_how_long_it_took():
     assert isinstance(response["duration_ms"], int) and response["duration_ms"] > 0
 
 
+def test_a_code_that_only_looks_at_the_data_answers_what_it_printed_and_nothing_to_show():
+    """The model's first code for «Sales by payment method in a bar chart» on the Hub's sales: the Hub tells the model
+    what it printed, never the person (apps/reports/tests/test_runs.py hears this same answer)."""
+    sales = "total,payment_method_name\n1.5,Card\n12,Card\n1,Cash\n"
+    response = invoke('print(data["sales"]["payment_method_name"].value_counts().to_dict())\n',
+                      sources={"sales": {"format": "csv", "content": sales}})
+
+    assert (response["ok"], response["outputs"], response["stdout"]) == (True, [], "{'Card': 2, 'Cash': 1}\n")
+
+
 def error_of(response: dict) -> dict:
     assert set(response) == {"ok", "error", "stdout", "duration_ms"}
     assert response["ok"] is False

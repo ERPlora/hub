@@ -257,6 +257,9 @@ msgstr "descuento"
 msgid "discount rule"
 msgstr "regla de descuento"
 
+msgid "typed discount"
+msgstr "descuento escrito"
+
 #: models.py:91
 msgid "tax category"
 msgstr "categoría fiscal"
@@ -312,6 +315,15 @@ msgstr "Kilos reales"
 #: schemas/orders.py:27
 msgid "Days to pay"
 msgstr "Días para pagar"
+
+msgid "Order version"
+msgstr "Versión del pedido"
+
+msgid "version"
+msgstr "versión"
+
+msgid "This order changed while it was being delivered. Nothing was invoiced: check its total and issue the invoice again."
+msgstr "Este pedido ha cambiado mientras se entregaba. No se ha facturado nada: revisa el total y vuelve a emitir la factura."
 
 #: schemas/orders.py:28
 msgid "Say which order: its number."

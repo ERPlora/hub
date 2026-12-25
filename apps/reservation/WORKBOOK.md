@@ -311,7 +311,8 @@ Pasos:
 Entra: el interruptor.
 Sale: el ajuste (avisa: `reservation.settings.updated`).
 Si falla: sin permiso para cambiar los ajustes, la pestaña no sale; un fallo al guardar se dice encima
-del botón y el interruptor vuelve a como estaba.
+del botón («No se han podido guardar los ajustes» y el motivo) y el interruptor se queda como se puso, como
+los demás campos, con «Guardar» encendido para volver a intentarlo.
 Implicados: RESERVATION-F07, TABLE-F25
 
 ### RESERVATION-F05 Consultar cuánto queda libre en un día

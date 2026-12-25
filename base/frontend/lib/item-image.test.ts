@@ -1,8 +1,10 @@
 // The image of a product, a service or a set menu: the initials over the name's colour that stand in for a missing photo, what a form keeps while the person
 // chooses (a library image, a photo of their own read on the device, or none), the one step it sends once the record is
-// saved, and that step's failure kept for «Retry» (the record saved, the photo not).
+// saved, and that step's failure kept for «Retry» (the record saved, the photo not), with the saved record the window
+// edits from then on, so that saving again does not create it twice.
 import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
+import { nextTick, ref } from 'vue';
 
 import {
   draftOf,
@@ -97,51 +99,91 @@ describe('readPhoto', () => {
 });
 
 describe('useImageSave', () => {
-  const steps = () => ({ set: vi.fn(async () => ({})), upload: vi.fn(async () => ({})) });
+  type Saved = { id: string; image: string };
+  const OWN: ImageDraft = { reference: '', url: 'data:,', data: 'QUJD' };
+
+  /** A window opened on `record` (`null`: a new one) with `draft` in «Photo». */
+  function opened(record: Saved | null, draft: ImageDraft = NONE) {
+    const steps = { set: vi.fn(async () => ({})), upload: vi.fn(async () => ({})) };
+    const shown = ref<ImageDraft>(draft);
+    const photo = useImageSave<Saved>(steps, shown);
+    photo.reset(record);
+    return { steps, shown, photo };
+  }
 
   it('does nothing when the image did not change', async () => {
-    const s = steps();
-    const photo = useImageSave(s);
-    expect(await photo.save('p1', '', NONE)).toBe(true);
-    expect(s.set).not.toHaveBeenCalled();
-    expect(s.upload).not.toHaveBeenCalled();
+    const { steps, photo } = opened({ id: 'p1', image: '' });
+    expect(await photo.save({ id: 'p1', image: '' })).toBe(true);
+    expect(steps.set).not.toHaveBeenCalled();
+    expect(steps.upload).not.toHaveBeenCalled();
   });
 
   it('sets or uploads for the saved record, saying «uploading» only while a photo goes up', async () => {
-    const s = steps();
+    const { steps, photo } = opened(null, OWN);
     let release: () => void = () => undefined;
-    s.upload.mockImplementation(() => new Promise((resolve) => (release = () => resolve({}))));
-    const photo = useImageSave(s);
-    const going = photo.save('p1', '', { reference: '', url: 'data:,', data: 'QUJD' });
+    steps.upload.mockImplementation(() => new Promise((resolve) => (release = () => resolve({}))));
+    const going = photo.save({ id: 'p1', image: '' });
     expect([photo.pending.value, photo.uploading.value]).toEqual([true, true]);
     release();
     expect(await going).toBe(true);
-    expect(s.upload).toHaveBeenCalledWith('p1', 'QUJD');
+    expect(steps.upload).toHaveBeenCalledWith('p1', 'QUJD');
     expect([photo.pending.value, photo.uploading.value]).toEqual([false, false]);
 
-    expect(await photo.save('p2', 'catalog:a/b', NONE)).toBe(true);
-    expect(s.set).toHaveBeenCalledWith('p2', '');
+    const cleared = opened({ id: 'p2', image: 'catalog:a/b' });
+    expect(await cleared.photo.save({ id: 'p2', image: 'catalog:a/b' })).toBe(true);
+    expect(cleared.steps.set).toHaveBeenCalledWith('p2', '');
+  });
+
+  it('judges the step against the image the form opened with: a photo changed meanwhile elsewhere stays', async () => {
+    const { steps, photo } = opened({ id: 'p1', image: 'catalog:a/b' }, { reference: 'catalog:a/b', url: '/x', data: null });
+    expect(await photo.save({ id: 'p1', image: 'catalog:c/d' })).toBe(true);
+    expect(steps.set).not.toHaveBeenCalled();
   });
 
   it('keeps a refusal with its record and its message, and a new try clears it', async () => {
-    const s = steps();
-    s.upload.mockRejectedValueOnce(new ApiError(503, 'base.photo_not_saved', 'The photo could not be saved. Try again.'));
-    const photo = useImageSave(s);
-    const draft = { reference: '', url: 'data:,', data: 'QUJD' };
-    expect(await photo.save('p1', '', draft)).toBe(false);
+    const { steps, photo } = opened({ id: 'p1', image: '' }, OWN);
+    steps.upload.mockRejectedValueOnce(new ApiError(503, 'base.photo_not_saved', 'The photo could not be saved. Try again.'));
+    expect(await photo.save({ id: 'p1', image: '' })).toBe(false);
     expect(photo.failure.value).toEqual({ id: 'p1', reason: 'The photo could not be saved. Try again.' });
     expect(photo.pending.value).toBe(false);
-    expect(await photo.save('p1', '', draft)).toBe(true);
+    expect(await photo.save({ id: 'p1', image: '' })).toBe(true);
     expect(photo.failure.value).toBeNull();
   });
 
   it('a failure with no message keeps an empty reason (the form says its own)', async () => {
-    const s = steps();
-    s.set.mockRejectedValueOnce('offline');
-    const photo = useImageSave(s);
-    expect(await photo.save('p1', '', { reference: 'catalog:a/b', url: '/x', data: null })).toBe(false);
+    const { steps, photo } = opened({ id: 'p1', image: '' }, { reference: 'catalog:a/b', url: '/x', data: null });
+    steps.set.mockRejectedValueOnce('offline');
+    expect(await photo.save({ id: 'p1', image: '' })).toBe(false);
     expect(photo.failure.value).toEqual({ id: 'p1', reason: '' });
-    photo.reset();
+  });
+
+  it('the record a save answered is the one the window edits from then on, also when its photo was refused', async () => {
+    const { steps, photo } = opened(null, OWN);
+    expect(photo.record.value).toBeNull();
+    steps.upload.mockRejectedValueOnce(new ApiError(503, 'base.photo_not_saved', 'The photo could not be saved. Try again.'));
+    expect(await photo.save({ id: 'p9', image: '' })).toBe(false);
+    expect(photo.record.value).toEqual({ id: 'p9', image: '' });
+  });
+
+  it('another photo chosen after a refusal takes the refused one’s reason away; the record stays the saved one', async () => {
+    const { steps, shown, photo } = opened(null, OWN);
+    steps.upload.mockRejectedValueOnce(new ApiError(422, 'base.photo_invalid', 'That file is not a photo.'));
+    await photo.save({ id: 'p9', image: '' });
+    expect(photo.failure.value).not.toBeNull();
+    shown.value = { reference: '', url: 'data:,', data: 'R09PRA==' };
+    await nextTick();
     expect(photo.failure.value).toBeNull();
+    expect(photo.record.value).toEqual({ id: 'p9', image: '' });
+  });
+
+  it('opening again starts from the record it opens on, with no refusal', async () => {
+    const { steps, photo } = opened(null, OWN);
+    steps.upload.mockRejectedValueOnce('offline');
+    await photo.save({ id: 'p9', image: '' });
+    photo.reset({ id: 'p2', image: 'catalog:a/b' });
+    expect(photo.failure.value).toBeNull();
+    expect(photo.record.value).toEqual({ id: 'p2', image: 'catalog:a/b' });
+    photo.reset(null);
+    expect(photo.record.value).toBeNull();
   });
 });

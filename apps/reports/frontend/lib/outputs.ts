@@ -5,7 +5,7 @@ import type { BlockOut, ChartKind, Output } from '../operations';
 export type ChartOutput = Extract<Output, { type: 'chart' }>;
 export type FigureOutput = Extract<Output, { type: 'figure' }>;
 export type TableOutput = Extract<Output, { type: 'table' }>;
-export type Recovery = 'retry' | 'change' | 'none';
+export type Recovery = 'retry' | 'again' | 'change' | 'none';
 
 /** What a block paints as a panel of the Home: its first figure and its chart, drawn as the notebook draws it. */
 export interface BlockPanelView {
@@ -88,10 +88,14 @@ export function tableCells(output: TableOutput, locale: string, money?: Money): 
   );
 }
 
+/** Its own calculation failed, or none was written: running the same again would fail the same way. */
+const ITS_OWN = new Set(['code_error', 'bad_request', 'assistant.unavailable']);
+
 /** What a block that failed offers, by why it failed: nothing a retry mends (its data out of reach, the plan's
- *  messages spent), a change (too slow, too much data), or a retry. */
+ *  messages spent), a change (too slow, too much data), asking for it again (its own calculation failed), or
+ *  calculating it again (the function did not answer). */
 export function errorAction(reason: string | undefined): Recovery {
   if (reason === 'source_forbidden' || reason === 'source_unavailable' || reason === 'assistant.quota_exceeded') return 'none';
   if (reason === 'timeout' || reason === 'source_too_large' || reason === 'output_too_large') return 'change';
-  return 'retry';
+  return reason && ITS_OWN.has(reason) ? 'again' : 'retry';
 }

@@ -2,13 +2,13 @@ import { DateField, EmptyState } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useOrderDraft } from '../composables/useOrderDraft';
-import { flush, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
+import { flush, mountSalesOrder, productRow, TAKER } from '../__tests__/mount-sales-order';
 import OrderPanel from './OrderPanel.vue';
 
-async function setup(props: Record<string, unknown> = {}, filled = true) {
+async function setup(props: Record<string, unknown> = {}, filled = true, options: Record<string, unknown> = {}) {
   const draft = useOrderDraft('2026-12-10');
   if (filled) draft.setBoxes(productRow(), 10);
-  const m = await mountSalesOrder(OrderPanel, { props: { draft, customerName: 'Bar La Plaza', today: '2026-12-10', heading: true, ...props }, locale: 'es' });
+  const m = await mountSalesOrder(OrderPanel, { props: { draft, customerName: 'Bar La Plaza', today: '2026-12-10', heading: true, ...props }, locale: 'es', ...options });
   // Without lines nothing follows the business's money: no stream opens.
   await m.live().catch(() => undefined);
   await flush();
@@ -23,6 +23,11 @@ describe('OrderPanel (SALES_ORDER-F04, F05, F06)', () => {
     expect(s.find('sales-order-panel-customer').text()).toBe('Bar La Plaza');
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Sin líneas todavía');
     expect([s.off('sales-order-save'), s.off('sales-order-deliver')]).toEqual([true, true]);
+  });
+
+  it('only saves the order of whoever may not issue invoices', async () => {
+    const s = await setup({}, true, { session: TAKER });
+    expect([s.find('sales-order-save').exists(), s.find('sales-order-deliver').exists()]).toEqual([true, false]);
   });
 
   it('keeps the delivery day and the note, not before today, and asks to save or to deliver and invoice', async () => {

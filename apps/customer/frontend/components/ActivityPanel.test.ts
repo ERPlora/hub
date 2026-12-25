@@ -96,7 +96,7 @@ describe('ActivityPanel: the activity', () => {
       pageOf([
         entry('a1', 'note_added', { text: 'Prefers mornings' }),
         entry('a2', 'purchase_recorded', { data: { amount: 2550, currency: 'EUR' }, currency_decimals: 2 }),
-        entry('a6', 'purchase_refunded', { text: 'One cup back', data: { amount: 1210, currency: 'EUR' } }),
+        entry('a6', 'purchase_refunded', { text: 'One cup back', data: { amount: 1210, currency: 'EUR' }, currency_decimals: 2 }),
         entry('a3', 'consent_granted', { text: 'I want offers' }),
         entry('a4', 'appointment.visit', { title: 'Visit: haircut', actor: 'Luis' }),
         entry('a5', 'note_added', { title: 'From the flow', text: 'Auto', data: { author_name: 'Bot' } }),
@@ -109,11 +109,29 @@ describe('ActivityPanel: the activity', () => {
     expect(read(1).get('.customer-activity__title').text()).toBe('Purchase recorded');
     expect(read(1).get('.customer-activity__text').text()).toBe('€25.50');
     expect(read(2).get('.customer-activity__title').text()).toBe('Purchase refunded');
-    expect(read(2).get('.customer-activity__text').text()).toBe('One cup back');
+    expect(read(2).get('.customer-activity__text').text()).toBe('€12.10 · One cup back');
     expect(read(3).get('.customer-activity__title').text()).toBe('Consent given');
     expect(read(4).get('.customer-activity__title').text()).toBe('Visit: haircut');
     expect(read(5).get('.customer-activity__title').text()).toBe('From the flow');
     expect(read(5).get('.customer-activity__when').text()).toContain('by Bot');
+  });
+
+  it('a refund says how much came back next to its reason; a void keeps only its reason (hub#4687)', async () => {
+    const s = await setup({}, { locale: 'es' });
+    await s.result(
+      s.call,
+      ACTIVITY,
+      pageOf([
+        entry('a1', 'purchase_refunded', { text: 'Estaba frío', data: { amount: 950, currency: 'EUR' }, currency_decimals: 2 }),
+        entry('a2', 'purchase_refunded', { data: { amount: 300, currency: 'EUR' }, currency_decimals: 2 }),
+        entry('a3', 'purchase_voided', { text: 'Cobrada dos veces', data: { amount: 1750, currency: 'EUR' }, currency_decimals: 2 }),
+      ]),
+    );
+    expect(s.wrapper.findAll('.customer-activity__text').map((t) => t.text().replace(/\s/g, ' '))).toEqual([
+      '9,50 € · Estaba frío',
+      '3,00 €',
+      'Cobrada dos veces',
+    ]);
   });
 
   it('names the health steps in the page language, never by their key (hub#2049)', async () => {

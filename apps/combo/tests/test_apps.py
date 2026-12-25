@@ -27,6 +27,8 @@ QUERIES = {
     "combo.combo.list",
     "combo.combo.get",
     "combo.combo.for_sale",
+    # The menus at the price a customer pays, which the online menu reads (COMBO-F17).
+    "combo.combo.for_customer",
     "combo.combo.resolve",
     # The menu's image (COMBO-F14).
     "combo.combo.suggest_image",
@@ -49,6 +51,7 @@ QUERIES = {
 PUBLIC_READS = {"combo.public.menu"}
 #: The reads that are no assistant tool.
 INTERNAL_READS = {
+    "combo.combo.for_customer",
     "combo.option.get",
     "combo.group.get",
     "combo.qr.get",

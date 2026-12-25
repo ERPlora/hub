@@ -244,6 +244,17 @@ describe('NewOrderPage: the order being changed is in the address (SALES_ORDER-F
     expect([s.address(), s.wrapper.findComponent(CustomerPicker).exists()]).toEqual(['/sales_order/new', true]);
   });
 
+  it.each([
+    ['changed', CHANGE],
+    ['repeated', '/sales_order/new?repeat=o142'],
+  ])('an order of a customer no longer there is not %s: it says so and leaves the orders on screen', async (_what, path) => {
+    const s = await setup(path, { ...CHANGES, '/api/sales_order/customers': [200, { ...page([]), recent: [] }] });
+    await flush();
+    await flush();
+    expect(vi.mocked(toastError).mock.calls.at(-1)).toEqual(['Este cliente ya no está disponible.']);
+    expect(s.router.currentRoute.value.fullPath).toBe('/sales_order/orders');
+  });
+
   it('an order to repeat leaves the address once its lines are on screen: it is a new one', async () => {
     const s = await setup('/sales_order/new?repeat=o142', CHANGES);
     await flush();

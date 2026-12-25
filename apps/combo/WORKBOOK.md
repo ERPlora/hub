@@ -557,9 +557,12 @@ el espacio de su plan; subir otra, elegir una de la
 librería, «Quitar foto» o retirar el menú (COMBO-F04) la borra.
 Si falla: junto a «Foto», al elegirla, y no se sube nada: «La
 foto pesa más de 2 MB. Elige una más ligera.» y «Ese archivo no es una foto. Sube una imagen JPG, PNG o
-WebP.». Si el menú se guardó y la foto no, la ventana lo dice («El menú se ha guardado, pero la foto no:», seguido del motivo) con «Reintentar», que solo vuelve a mandar la foto, y el menú se queda con la foto que tenía;
+WebP.». Si el menú se guardó y la foto no, la ventana lo dice («El menú se ha guardado, pero la foto no:», seguido del motivo) con «Reintentar», y el menú se queda con la foto que tenía;
 el motivo es «Esa imagen ya no está en la librería. Elige otra.», «No queda espacio para ese archivo: tu
-plan incluye 1 GB.» (con el espacio de tu plan) o «No se pudo guardar la foto. Inténtalo de nuevo.». Un menú sin foto, o cuya
+plan incluye 1 GB.» (con el espacio de tu plan) o «No se pudo guardar la foto. Inténtalo de nuevo.». La ventana sigue
+abierta sobre el menú ya guardado y «Guardar» se puede pulsar: «Reintentar» o «Guardar» guardan lo que se haya cambiado
+después en ese mismo menú (uno nuevo no se crea dos veces) y vuelven a mandar la foto, y la ventana se cierra cuando
+todo queda guardado. Elegir otra foto quita el aviso de la anterior. Un menú sin foto, o cuya
 foto no carga, enseña sus iniciales en su baldosa del TPV y el icono de Menús en su fila de la lista.
 Implicados: COMBO-F03, COMBO-F04, COMBO-F07, INVENTORY-F30, INVENTORY-F31, INVENTORY-F32
 
@@ -660,7 +663,9 @@ Pasos:
 4. Del menú que se ve: su foto, su nombre y su precio cerrado en la moneda del negocio («13,90 €»); y cada plato
    («Primeros», «Segundos»…) con lo que hoy se puede elegir, cada elección con su suplemento con su signo si lo tiene
    («+2,00 €») y sus alérgenos («Alérgenos: Gluten, Leche»). Los precios son los que se cobran: con su IVA si el negocio
-   vende con los precios sin IVA (Ventas › Ajustes, «Precios con IVA incluido» apagado).
+   vende con los precios sin IVA (Ventas › Ajustes, «Precios con IVA incluido» apagado). El de un menú «para llevar» con
+   platos a tipos distintos es el que cobra el TPV con la primera elección de cada plato: un «Pack bocadillo»
+   de 6,00 € sale a 6,81 € con el bocadillo y la cerveza; con otra elección, el importe exacto lo dice la cuenta.
 5. La página lee los menús al abrirse: un plato que se agota, un precio que cambia o un menú que se quita de la venta
    se ve al volver a abrirla, sin publicar nada otra vez; igual el aspecto de la web, que es el de su última
    publicación.
@@ -803,6 +808,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Lo que nombran varias elecciones nuevas a la vez: el plato y cada producto, antes de la tarjeta que las añade (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F06 | `combo.option.bulk_check` |
 | Lo mismo con los platos de una foto: cada plato del menú y cada producto, antes de la tarjeta que los cambia (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F20 | `combo.combo.renew_check` |
 | El catálogo de menús del TPV: los que se pueden vender, con sus platos y sus elecciones disponibles (en vivo) | ver | F07 | `combo.combo.for_sale` |
+| Los menús que ofrece el TPV, al precio que paga un cliente: lo que lee la carta de Pedidos online; no es herramienta del asistente ni tiene ruta en la API | ver | F07, F17 | `combo.combo.for_customer` |
 | La línea de un menú con lo elegido: importe, componentes y reparto fiscal | ver | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Hasta cinco imágenes de la librería para la foto de un menú, por su nombre; no pone ninguna | ver | F14 | `combo.combo.suggest_image` |
 | La página de los menús: el nombre y el logo del negocio y los menús publicados que el TPV ofrece, con sus platos y sus elecciones disponibles; sin ningún menú publicado, 404 como una página que no existe. No es herramienta del asistente ni tiene ruta en la API: la pide la página, por la puerta pública | cualquiera, sin sesión | F17 | `combo.public.menu` |
@@ -875,8 +881,11 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   `groups[]` (`id`, `name`,
   `min_choices`, `max_choices` —0 sin límite—, `allow_repeat`, `options[]` con `id`, `product_id`,
   `product_name`, `sku`, `price_delta` y `allergens`, los del plato en Inventario). Solo menús a la venta que se
-  pueden completar y elecciones disponibles. La carta de la mesa de Pedidos online lee de aquí los alérgenos de los
-  platos de un menú.
+  pueden completar y elecciones disponibles.
+- **Carta de Pedidos online**: `combo.combo.for_customer`, los mismos menús con su precio y sus suplementos como los paga
+  el cliente, los alérgenos de cada elección y la categoría a la que se cobran sus suplementos. Con los precios sin IVA,
+  un menú que se reparte se anuncia con la primera elección disponible de cada plato, tantas como pide: su precio se
+  reparte como al cobrarlo y el IVA se cierra una vez por tipo.
 - **Al pedir y al cobrar**: `combo.combo.resolve` con `{id | combo, choices: [{option_id |
   product (+ group), quantity}], amount?, channel?}`; `channel` (`dine_in`, `takeaway`, `delivery`)
   decide «en el local» o «para llevar», y sin él vale el ajuste del menú. Devuelve `combo_id`, `name`, `kitchen_name`,
@@ -1126,7 +1135,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   guardar (si no se puede, lo dice el campo).
 - La foto del menú (COMBO-F14): el campo común `base/frontend/components/ImageField.vue` al
   final de `MenuFormModal.vue` (tras guardar el menú, `combo.combo.set_image` o `combo.combo.upload_image`; un
-  fallo se queda en la ventana con «Reintentar», que solo manda la foto, y «Guardar» apagado), la identidad de la
+  fallo se queda en la ventana con el aviso común `base/frontend/components/ImageNotSaved.vue`, cuyo «Reintentar» hace
+  lo mismo que «Guardar»), la identidad de la
   columna del nombre del `DataTable` (`identity.image`) en `MenusPage.vue` y la baldosa del TPV en `apps/sale/frontend/components/pos/ComboTiles.vue`.
   Tests: `frontend/components/MenuFormModal.test.ts` (`MenuFormModal: photo`), `frontend/pages/MenusPage.test.ts`,
   `apps/sale/frontend/components/pos/ComboTiles.test.ts` y en Chrome `tests/e2e/combo-photo.spec.ts`. Las cuatro

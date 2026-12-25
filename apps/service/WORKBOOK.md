@@ -1057,9 +1057,12 @@ archivo y se copia al negocio que lo importa, como las de los artículos (INVENT
 Si falla: junto a «Foto», al elegirla, y no se sube nada: una imagen de más de 2 MB, «La foto pesa más de
 2 MB. Elige una más ligera.»; un archivo que no es una imagen, «Ese archivo no es una foto. Sube una
 imagen JPG, PNG o WebP.». Si el servicio se guardó y la foto no, el formulario lo dice («El servicio se ha
-guardado, pero la foto no:» y el motivo) con «Reintentar», que solo vuelve a subir la foto, y el servicio se
-queda con la foto que tenía; el motivo es, sin espacio en el plan, «No queda espacio para ese archivo: tu
-plan incluye…», con el espacio de tu plan, y, si el almacén no contesta, «No se pudo guardar la foto. Inténtalo de nuevo.».
+guardado, pero la foto no:» y el motivo) con «Reintentar», y el servicio se queda con la foto que tenía; el motivo
+es, sin espacio en el plan, «No queda espacio para ese archivo: tu plan incluye…», con el espacio de tu plan, y, si
+el almacén no contesta, «No se pudo guardar la foto. Inténtalo de nuevo.». El formulario sigue abierto sobre el
+servicio ya guardado y **Guardar cambios** se puede pulsar: «Reintentar» o **Guardar cambios** guardan lo que se haya
+cambiado después en ese mismo servicio (uno nuevo no se crea dos veces) y vuelven a subir la foto, y el formulario se
+cierra cuando todo queda guardado. Elegir otra foto quita el aviso de la anterior.
 Implicados: SERVICE-F01, SERVICE-F02, SERVICE-F04, SERVICE-F05, SERVICE-F09, INVENTORY-F31, INVENTORY-F33, BASE-F35
 
 ### SERVICE-F36 Decir después qué venta cobró un bono
@@ -1534,9 +1537,9 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   y, al hacerlas, entran en «Lo que ofrece» y «Quién puede qué». El TPV pinta la foto en
   `apps/sale/frontend/components/pos/ServiceTile.vue` con `ItemImage` de base, las iniciales de respaldo. Pantallas:
   el campo común `base/frontend/components/ImageField.vue` en `ServiceFormModal.vue` (pestañas `beauty_hair` y
-  `beauty_body` primero; tras guardar, `set_image` o `upload_image`, y un fallo con «Reintentar» que solo manda la
-  foto) y la identidad de la columna del nombre del `DataTable` (`identity.image`) en `ServicesPage.vue`. Tests: `frontend/components/ServiceFormModal.test.ts`
-  («ServiceFormModal: photo»), `frontend/pages/ServicesPage.test.ts`, `apps/sale/frontend/components/pos/ServiceTile.test.ts`
+  `beauty_body` primero; tras guardar, `set_image` o `upload_image`, y un fallo con el aviso común
+  `base/frontend/components/ImageNotSaved.vue`, cuyo «Reintentar» hace lo mismo que **Guardar cambios**) y la identidad de la columna del nombre del `DataTable` (`identity.image`) en `ServicesPage.vue`. Tests: `frontend/components/ServiceFormModal.test.ts`
+  («ServiceFormModal: photo»), `frontend/components/ServiceFormModal.photo-retry.test.ts`, `frontend/pages/ServicesPage.test.ts`, `apps/sale/frontend/components/pos/ServiceTile.test.ts`
   y en Chrome `tests/e2e/service-photo.spec.ts`. Las semillas `base/seeds/hair_salon.<idioma>.json` (8 filas de `service.service`) llevan
   `image` en cada servicio; las fotos propias viajan en el blueprint como las de Inventario.
 

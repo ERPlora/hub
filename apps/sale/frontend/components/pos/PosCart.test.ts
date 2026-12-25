@@ -23,7 +23,7 @@ function props(over: Record<string, unknown> = {}) {
     order: CHECK,
     label: 'Table 4',
     total: 270,
-    ticketDiscount: 30,
+    figures: preview({ ticket_discount_amount: 30 }),
     marks: ['l2'],
     staffNames: { s1: 'Marta' },
     settings: settings(),
@@ -61,6 +61,17 @@ describe('PosCart', () => {
       blockedReason: null,
     });
     expect(m.find('pos-cart').attributes('id')).toBe('pos-cart-drawer');
+  });
+
+  it('with prices without VAT, the foot says the tax the total adds to the lines, by its name (SALE-F34)', async () => {
+    const vat = preview().breakdown[0];
+    const net = (breakdown = [{ ...vat, label: 'vat' }]) => preview({ tax_included: false, tax_total: 1856, breakdown });
+    const taxAdded = async (figures: unknown) =>
+      (await setup({ figures }, 'es')).wrapper.findComponent(CartFooter).props('taxAdded');
+    expect(await taxAdded(net())).toEqual({ label: 'IVA', amount: 1856 });
+    expect(await taxAdded(net([{ ...vat, label: 'vat' }, { ...vat, label: 'surcharge' }]))).toEqual({ label: 'Impuestos', amount: 1856 });
+    expect(await taxAdded(preview({ tax_total: 1856 }))).toBeNull();
+    expect(await taxAdded(undefined)).toBeNull();
   });
 
   it('the table button sits before the customer’s, and the heading names the check’s table (SALE-F19)', async () => {
@@ -177,7 +188,7 @@ describe('PosCart: Charge with lines marked (SALE-F22)', () => {
   async function marking(first: string[]) {
     const marks = ref(first);
     const m = await mountSale(
-      { setup: () => () => h(PosCart, props({ order: BILL, total: 750, ticketDiscount: 0, marks: marks.value })) },
+      { setup: () => () => h(PosCart, props({ order: BILL, total: 750, figures: preview(), marks: marks.value })) },
       { locale: 'es' },
     );
     await m.live();

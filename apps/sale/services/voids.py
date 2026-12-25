@@ -95,6 +95,7 @@ def void_sale(ctx: OperationContext, data: VoidIn) -> dict:
             "voided_at": sale.voided_at.isoformat(),
             "total": sale.total,
             "order_id": str(sale.order_id) if sale.order_id else None,
+            "appointment_id": str(sale.appointment_id) if sale.appointment_id else None,
             "document_type": sale.document_type,
             "customer_id": str(sale.customer_id) if sale.customer_id else None,
         },

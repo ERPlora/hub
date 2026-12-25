@@ -112,22 +112,28 @@ describe('BasketSheet: ordered ahead for delivery', () => {
 
   it('says the zone’s minimum and waits while the dishes do not reach it', async () => {
     const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 2000 }]);
-    expect(s.inDoc('oo-order-minimum')!.textContent).toContain(
+    expect(s.inDoc('oo-order-sheet-hint')!.textContent).toContain(
       'The minimum delivery order in your area is €20.00: add something else.',
     );
     expect(submit(s)).toBe(true);
   });
 
-  it('says the zone’s minimum right above «Send order», below the fields the customer is filling in', async () => {
+  it('says the zone’s minimum in the foot of the sheet, with «Send order», which stays on view while the fields scroll', async () => {
     const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 2000 }]);
-    const after = s.inDoc('oo-pickup-time')!.compareDocumentPosition(s.inDoc('oo-order-minimum')!);
-    expect(after & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(s.inDoc('oo-order-sheet-hint')!.parentElement!.contains(s.inDoc('oo-order-sheet-submit'))).toBe(true);
   });
 
   it('sends once the dishes reach the minimum, without its charge', async () => {
     const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 1600 }]);
-    expect(s.inDoc('oo-order-minimum')).toBeNull();
+    expect(s.inDoc('oo-order-sheet-hint')).toBeNull();
     expect(submit(s)).toBe(false);
+  });
+
+  it('does not blame the minimum once it is reached, when «Send order» waits for something else', async () => {
+    const zones = [{ ...CENTRE, min_order: 1600 }];
+    const s = await setup([CROQUETTES], { ahead: TO('28001'), ways: ['delivery'], zones, closed: true });
+    expect(submit(s)).toBe(true);
+    expect(s.inDoc('oo-order-sheet-hint')).toBeNull();
   });
 
   it('a postal code corrected stays corrected when the sheet is closed to add a dish and opened again', async () => {
@@ -156,7 +162,7 @@ describe('BasketSheet: ordered ahead for delivery', () => {
   it('speaks Spanish', async () => {
     const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 2000 }], 'es');
     expect(words(s.inDoc('oo-order-delivery')!)).toBe('Envío · 2,50 €');
-    expect(words(s.inDoc('oo-order-minimum')!)).toContain(
+    expect(words(s.inDoc('oo-order-sheet-hint')!)).toContain(
       'El pedido mínimo a domicilio en tu zona es de 20,00 €: añade algo más.',
     );
     const free = await delivery(TO('28002'), [FREE], 'es');
@@ -197,7 +203,7 @@ describe('BasketSheet with the server’s figures', () => {
     // The lines add up to 16,00 €; with their VAT the server says 17,61 €, over the 17,00 € the zone asks.
     const figures = { dishes: 1761, lines: [1760], delivery_fee: 276, total: 2036, failed: false };
     const s = await valued(figures, { ahead, ways: ['delivery'], zones: [CENTRE] });
-    expect(s.inDoc('oo-order-minimum')).toBeNull();
+    expect(s.inDoc('oo-order-sheet-hint')).toBeNull();
     expect(s.inDoc('oo-order-total')!.textContent).toContain('€20.36');
     // The till shares the VAT of the rate among the lines and the charge: each is said at its share.
     expect(s.inDoc('oo-order-line-1')!.innerHTML).toContain('€17.60');

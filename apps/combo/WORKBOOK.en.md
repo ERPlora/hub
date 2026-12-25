@@ -556,7 +556,7 @@ on its own; meanwhile, they stay marked and nobody sells them.
 Involved: INVENTORY-F04, INVENTORY-F34, COMBO-F06, COMBO-F15
 
 ### COMBO-F14 The menu's photo
-<!-- from WORKBOOK.md sha256:4839e49af0e9 -->
+<!-- from WORKBOOK.md sha256:b6aaac9e7d5b -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menus
@@ -577,10 +577,12 @@ another one, choosing one of the library, "Remove photo" or withdrawing the menu
 If it fails: next to "Photo", on choosing it, and nothing is
 uploaded: "The photo weighs more than 2 MB. Choose a lighter one." and "That file is not a photo. Upload
 a JPG, PNG or WebP image.". If the menu was saved and the photo was not, the window says so ("The menu
-has been saved, but the photo has not:", followed by the reason) with "Retry", which only sends the photo again, and
-the menu keeps the photo it had; the reason is "That image is no longer in the library. Choose another
-one.", "There is no space left for that file: your plan includes 1 GB." (with your plan's space) or "The photo could not be
-saved. Try again.". A menu without a photo, or whose photo does not load, shows its initials on its till tile and Menus' icon in its row of the list.
+has been saved, but the photo has not:", followed by the reason) with "Retry", and the menu keeps the photo it had;
+the reason is "That image is no longer in the library. Choose another one.", "There is no space left for that file:
+your plan includes 1 GB." (with your plan's space) or "The photo could not be saved. Try again.". The window stays open
+on the menu already saved and "Save" can be pressed: "Retry" or "Save" save whatever was changed afterwards on that same
+menu (a new one is not created twice) and send the photo again, and the window closes once everything is saved.
+Choosing another photo takes away the notice about the previous one. A menu without a photo, or whose photo does not load, shows its initials on its till tile and Menus' icon in its row of the list.
 Involved: COMBO-F03, COMBO-F04, COMBO-F07, INVENTORY-F30, INVENTORY-F31, INVENTORY-F32
 
 ### COMBO-F15 Recover the menus, their courses and their choices from a separate copy
@@ -660,7 +662,7 @@ the assistant does not offer it. Through the assistant, a name that fits several
 Involved: COMBO-F03, COMBO-F04, COMBO-F17, COMBO-F18
 
 ### COMBO-F17 See the published menus from a phone, without a session
-<!-- from WORKBOOK.md sha256:2b2bab980636 -->
+<!-- from WORKBOOK.md sha256:8371bbae4fcb -->
 Status: done
 Actor: customer (without a session)
 Screen: Menus page (`/p/<business>/menu`, on the business's address)
@@ -684,7 +686,9 @@ Steps:
 4. Of the menu shown: its photo, its name and its closed price in the business's currency ("€13.90"); and each course
    ("Starters", "Mains"…) with what can be picked today, each choice with its supplement with its sign if it has one
    ("+€2.00") and its allergens ("Allergens: Gluten, Milk"). The prices are the ones charged: with their VAT if the
-   business sells with prices without VAT (Sales › Settings, "Prices include VAT" off).
+   business sells with prices without VAT (Sales › Settings, "Prices include VAT" off). That of a menu "to take away"
+   with dishes at different rates is what the till charges with the first choice of each course: a "Sandwich
+   pack" of €6.00 shows at €6.81 with the sandwich and the beer; with another choice, the check says the exact amount.
 5. The page reads the menus when it opens: a dish that sells out, a price that changes or a menu taken off sale shows
    when it is opened again, without publishing anything again; the same goes for the website's look, which is that of
    its last publication.
@@ -825,7 +829,7 @@ menu or another course that comes beside the course's or the choice's, or beside
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:724b8a24672c -->
+<!-- from WORKBOOK.md sha256:6c7adf099710 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -837,6 +841,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | What several new choices at once name: the course and each product, before the card that adds them (BASE-F97); it is not an assistant tool and has no API route | manage | F06 | `combo.option.bulk_check` |
 | The same with the dishes of a photo: each course of the menu and each product, before the card that changes them (BASE-F97); it is not an assistant tool and has no API route | manage | F20 | `combo.combo.renew_check` |
 | The till's menu catalogue: the ones that can be sold, with their courses and their available choices (live) | view | F07 | `combo.combo.for_sale` |
+| The menus the till offers, at the price a customer pays: what the menu of Online orders reads; it is not an assistant tool and has no API route | view | F07, F17 | `combo.combo.for_customer` |
 | The line of a menu with what was chosen: amount, components and tax split | view | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Up to five images of the library for a menu's photo, by its name; it sets none | view | F14 | `combo.combo.suggest_image` |
 | The menus page: the business's name and logo and the published menus the till offers, with their courses and their available choices; with no menu published, 404 as a page that does not exist. It is no tool of the assistant and has no route in the API: the page asks for it, through the public door | anyone, without a session | F17 | `combo.public.menu` |
@@ -904,7 +909,7 @@ To a recovered product it does not react: its choices come back from the copy (F
 | Platform | The recovery from a separate copy (BASE-F114), to which Menus says which menus, courses and choices it gives back | F15 | what its app module declares (recoverable_from_copy) |
 
 ### Contract with Sales
-<!-- from WORKBOOK.md sha256:79d3f3885a6c -->
+<!-- from WORKBOOK.md sha256:2d4773f88e93 -->
 
 Sales does not require Menus: it calls it by the operation's name (`call_app`), with the session of
 whoever sells, and if Menus is not active the till offers no menus.
@@ -914,8 +919,11 @@ whoever sells, and if Menus is not active the till offers no menus.
   `groups[]` (`id`, `name`,
   `min_choices`, `max_choices` —0 no limit—, `allow_repeat`, `options[]` with `id`, `product_id`,
   `product_name`, `sku`, `price_delta` and `allergens`, those of the dish in Inventory). Only menus on sale that can
-  be completed and available choices. The table's menu of Online orders reads the allergens of a menu's dishes from
-  here.
+  be completed and available choices.
+- **Menu of Online orders**: `combo.combo.for_customer`, the same menus with their price and supplements as the customer
+  pays them, the allergens of each choice and the category its modifiers are charged at. With prices without VAT, a menu
+  that is split is announced with the first available choice of each course, as many as it asks: its price is split as
+  when it is charged and the VAT is closed once per rate.
 - **When ordering and when charging**: `combo.combo.resolve` with `{id | combo, choices: [{option_id |
   product (+ group), quantity}], amount?, channel?}`; `channel` (`dine_in`, `takeaway`, `delivery`)
   decides "eaten in" or "to take away", and without it the menu's setting applies. It returns `combo_id`, `name`, `kitchen_name`,

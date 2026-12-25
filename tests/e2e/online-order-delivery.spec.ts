@@ -9,8 +9,9 @@
 // for pickup. The business is open all day today for the run (a special day of Schedules), with pickup and delivery on
 // and a zone of its own, all undone after it; the run's check is voided, and its orders, cards and dish are removed.
 // flow: ONLINE_ORDER-F14, ONLINE_ORDER-F16
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -50,6 +51,21 @@ let openToday = '';
 let later = '';
 let deliveryZone = '';
 
+/** Low and narrow phones, and the low one with its keyboard up. */
+const LOW_PHONES = [
+  { width: 375, height: 667 },
+  { width: 320, height: 568 },
+  { width: 375, height: 400 },
+  { width: 320, height: 400 },
+] as const;
+
+/** Whether all of `part` is on the screen with nothing over it: what is painted at its top and at its bottom is its own. */
+const readWhole = (part: Locator): Promise<boolean> =>
+  part.evaluate((el) => {
+    const { left, top, width, bottom } = el.getBoundingClientRect();
+    return [top + 2, bottom - 2].every((y) => el.contains(document.elementFromPoint(left + width / 2, y)));
+  });
+
 const send = (phone: Page) => phone.locator('[data-testid=oo-order-sheet-submit]').last();
 
 test.beforeAll(async ({ browser }) => {
@@ -85,15 +101,25 @@ test('ONLINE_ORDER-F14, F16: a customer orders for delivery with their zone’s 
   await fillDelivery(phone, sheet, { name: NAME, address: ADDRESS, postalCode: POSTAL_CODE.toLowerCase(), time: later });
   await expect(sheet.locator('[data-testid=oo-order-delivery]')).toHaveText('Delivery · €2.50');
   await expect(sheet.locator('[data-testid=oo-order-total]')).toContainText('€8.00');
-  await expect(sheet.locator('[data-testid=oo-order-minimum]')).toContainText(
-    'The minimum delivery order in your area is €15.00: add something else.',
-  );
+  const minimum = sheet.getByText('The minimum delivery order in your area is €15.00: add something else.');
+  await expect(minimum).toBeVisible();
   await expect(send(phone)).toHaveJSProperty('disabled', true);
   for (const size of THREE_SIZES) {
     const label = `${size.width}x${size.height}`;
     await phone.setViewportSize(size);
-    await expect(sheet.locator('[data-testid=oo-order-minimum]')).toBeVisible();
+    await expect(minimum).toBeVisible();
     await capturedFitting(phone, `ONLINE-ORDER-DELIVERY-ORDER-${label}`, label);
+  }
+  // Why it waits is read with «Send order» wherever the customer is on the sheet: on a low phone, on a narrow one and
+  // with the keyboard up, which takes the page's height (`interactive-widget=resizes-content`).
+  for (const size of LOW_PHONES) {
+    await phone.setViewportSize(size);
+    for (const field of ['oo-order-total', 'oo-delivery-postal-code', 'oo-pickup-time']) {
+      await sheet.locator(`[data-testid=${field}]`).scrollIntoViewIfNeeded();
+      await expect.poll(() => readWhole(minimum), `the minimum at ${size.width}x${size.height} on ${field}`).toBe(true);
+      await expect(send(phone)).toBeInViewport({ ratio: 1 }); // off, it takes no pointer: `readWhole` would look through it
+    }
+    await capture(phone, `ONLINE-ORDER-DELIVERY-MINIMUM-${size.width}x${size.height}`);
   }
   await phone.setViewportSize(THREE_SIZES[0]);
 
@@ -118,7 +144,7 @@ test('ONLINE_ORDER-F14, F16: a customer orders for delivery with their zone’s 
   // Three dishes reach the minimum: the order goes, with the charge in its total.
   await sheet.locator('[data-testid$=-plus][data-testid^=oo-order-qty-]').click();
   await sheet.locator('[data-testid$=-plus][data-testid^=oo-order-qty-]').click();
-  await expect(sheet.locator('[data-testid=oo-order-minimum]')).toHaveCount(0);
+  await expect(minimum).toHaveCount(0);
   await expect(sheet.locator('[data-testid=oo-order-total]')).toContainText('€19.00');
   await send(phone).click();
   await expect(sheet).toBeHidden();

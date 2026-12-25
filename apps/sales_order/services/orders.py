@@ -2,7 +2,6 @@
 cancelled. Every check runs before anything is written; each line takes the customer's price of today."""
 
 import datetime as dt
-from decimal import Decimal
 from uuid import UUID
 
 from django.db.models import F
@@ -67,21 +66,23 @@ def _gone(index: int, name: str | None) -> Conflict:
     return Conflict(message, code="sales_order.product_gone", fields={f"lines.{index}.product_id": message})
 
 
-def _product(ctx: OperationContext, index: int, line: LineIn):
+def on_sale(ctx: OperationContext, index: int, product_id: UUID, kept_name: str | None = None):
+    """The product of the line at ``index``, or its line refused as no longer sold; one deleted from Inventory is named
+    by ``kept_name``, the name the order keeps of it, when there is one."""
     try:
-        product = call(ctx, "inventory.product.get", {"id": str(line.product_id)})
+        product = call(ctx, "inventory.product.get", {"id": str(product_id)})
     except NotFound:
-        raise _gone(index, None) from None
+        raise _gone(index, kept_name) from None
     if not product.is_active:
         raise _gone(index, product.name)
     return product
 
 
-def _discount(line: LineIn, priced: Priced) -> tuple[Decimal, str]:
-    """The line's discount and the rule it comes from: the one typed in it prevails, also a typed 0."""
+def _discount(line: LineIn, priced: Priced) -> dict:
+    """The line's discount, the rule it comes from and whether it was typed: the one typed in it prevails, also a 0."""
     if line.discount is not None:
-        return line.discount, ""
-    return priced.discount, priced.rule or ""
+        return {"discount": line.discount, "rule": "", "discount_typed": True}
+    return {"discount": priced.discount, "rule": priced.rule or "", "discount_typed": False}
 
 
 def _priced(pricer: Pricer, index: int, product, boxes: int) -> Priced:
@@ -95,17 +96,18 @@ def _priced(pricer: Pricer, index: int, product, boxes: int) -> Priced:
     return priced
 
 
-def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -> list[SalesOrderLine]:
+def built_lines(
+    ctx: OperationContext, customer_id: UUID, lines: list[LineIn], kept: dict[UUID, str] | None = None
+) -> list[SalesOrderLine]:
     """The lines as they will be kept, each priced for the customer today for its boxes, with the discount typed in it or,
     without one, its Price lists rule's; a product no longer sold, or that cannot be priced or taxed (without its tax rule,
-    saying which), refuses the whole order by its line."""
+    saying which), refuses the whole order by its line. ``kept`` names the products of an order being changed."""
     pricer = Pricer(ctx, customer_id)
     built = []
     for index, line in enumerate(lines):
-        product = _product(ctx, index, line)
+        product = on_sale(ctx, index, line.product_id, (kept or {}).get(line.product_id))
         priced = _priced(pricer, index, product, line.boxes)
         sold_by_weight = weighed(product)
-        discount, rule = _discount(line, priced)
         built.append(
             SalesOrderLine(
                 position=index + 1,
@@ -118,8 +120,7 @@ def built_lines(ctx: OperationContext, customer_id: UUID, lines: list[LineIn]) -
                 box_weight=product.box_weight if sold_by_weight else None,
                 unit_price=priced.price,
                 price_quantity=priced.per,
-                discount=discount,
-                rule=rule,
+                **_discount(line, priced),
                 tax_category_key=priced.tax_category_key,
                 tax_rate=priced.tax_rate,
                 amount=0,
@@ -186,7 +187,8 @@ def new_order(ctx: OperationContext, data: OrderIn, **attempt: str) -> SalesOrde
 def changed_order(ctx: OperationContext, order: SalesOrder, data: OrderPatchIn) -> bool:
     """Changes a pending ``order`` to what ``data`` sends; whether anything changed. Every check first."""
     must_be_pending(order)
-    lines = built_lines(ctx, order.customer_id, data.lines) if data.lines is not None else None
+    kept = dict(order.lines.values_list("product_id", "name"))
+    lines = built_lines(ctx, order.customer_id, data.lines, kept) if data.lines is not None else None
     changes = {}
     if data.delivery_date is not None and data.delivery_date != order.delivery_date:
         changes["delivery_date"] = delivery_day(data.delivery_date)
@@ -197,6 +199,7 @@ def changed_order(ctx: OperationContext, order: SalesOrder, data: OrderPatchIn) 
     if lines is not None:
         save_lines(order, lines)
     if changes or lines is not None:
+        order.version += 1
         order.save()
         record_event(ctx, events.ORDER_UPDATED, {"id": str(order.id), "number": order.number})
         return True

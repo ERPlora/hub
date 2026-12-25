@@ -45,6 +45,8 @@ export interface DeliverIn extends OrderRefIn {
   lines?: LineIn[];
   delivery_date?: string | null;
   note?: string | null;
+  /** Of a pending order, its version as the screen read it: a newer one delivers nothing (`sales_order.order_changed`). */
+  order_version?: number;
   weights?: WeightIn[];
   payment: Payment;
   days?: Terms;
@@ -77,6 +79,8 @@ export interface LineOut {
   discount: string;
   /** The Price lists rule the discount comes from; empty when it was typed or there is none. */
   rule: string;
+  /** Whether the discount was typed in the line: it stays when the order is changed, also a 0. */
+  discount_typed: boolean;
   tax_rate: string;
   tax_category_key: string;
   amount: number;
@@ -115,6 +119,10 @@ export interface OrderOut extends OrderRow {
   /** None before it is invoiced, or for whoever does not see its invoice. */
   payment_status: PaymentStatus | null;
   updated_at: string;
+  /** Of a pending order, whether the VAT of a line changed since it was taken: its figures are today's, its invoice's. */
+  tax_changed: boolean;
+  /** Goes up with each change of its lines, delivery or note. */
+  version: number;
   lines: LineOut[];
   rates: RateOut[];
 }

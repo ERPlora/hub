@@ -690,7 +690,7 @@ again in a few seconds.", and nothing goes in either.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:8af21e56aa54 -->
+<!-- from WORKBOOK.md sha256:6a2ecfa306d5 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -716,10 +716,13 @@ In: Menus and combos' menus; Menus checks the dishes chosen and sets the price w
 and again when charging, with the amount ordered.
 Out: the menu line with its dishes and its amount frozen (announces: check changed); the kitchen order
 carries it with its kitchen name and each dish with its quantity (announces: order sent); when charged,
-the ticket puts the menu's name and under it each dish on its own line, or, split, the name as a header
-and each dish with its amount and its VAT; the sale notice carries each dish times the number of menus,
-so that Inventory lowers the stock of each dish and never that of the menu (announces: sale charged); a
-refund gives back each dish times the menus refunded (announces: sale refunded).
+the ticket puts the menu's name and under it each dish on its own line, or, split, one line per dish with
+the units the customer took (the times it was picked by the menus: 2 menus of 2 coffees are 4 coffees), its
+amount and its VAT; the ticket on screen puts the menu's name as the header of its dishes and the printed one
+and its PDF, which have no header, put it after each dish ("Green tea (Gift pack)"); the invoice of that sale
+says the same units; the sale notice carries each dish by those units, so that Inventory lowers the stock of
+each dish and never that of the menu (announces: sale charged); a refund gives back each dish times the menus
+refunded or, split, by the units of its line that come back (announces: sale refunded).
 If it fails: Menus' reasons show inside the sheet ("The menu still needs a pick in “Mains”: pick 1.", "“Flan”
 is sold out."…). A half-made menu does not go into the check, not through the assistant either, so it never
 reaches the kitchen without its dishes. A quantity with decimals: "The quantity does not fit the step of the
@@ -1035,7 +1038,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:6de081853799 -->
+<!-- from WORKBOOK.md sha256:b84f7aacba87 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1048,9 +1051,11 @@ Steps:
    notes, discounts, the VAT breakdown, the total and the title, and the notice "Bill — this is not an
    invoice. The fiscal receipt is issued on payment.". With a discount on the check, the "Discount" row
    says what it takes off (the same amount as the check's footer): with prices including VAT, the lines
-   minus the discount give the total. A comped line carries "(On the house)" after its name, as on the receipt.
+   minus the discount give the total. A line with a discount of its own says it under it, as its row of the check
+   does ("Discount −20 %"). A comped line carries "(On the house)" after its name, as on the receipt.
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
-   it, with each line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
+   it, with the same lines at their price, each one's own discount and the check's "Discount" row, and with each
+   line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
    phone), and with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
    dialog with the bill alone: the browser's or, in the installed app, its print screen (the system's
    dialog, with the printer or "Save as PDF"). With "Devices without their own printer can print the bill and the receipt"
@@ -1074,7 +1079,7 @@ another business".
 Involved: PRINTING-F09, PRINTING-F26, TABLE-F34, INVOICE-F21, BASE-F97
 
 ### SALE-F22 Charge only part of the check
-<!-- from WORKBOOK.md sha256:f6b48edff776 -->
+<!-- from WORKBOOK.md sha256:a93f2498ffad -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1092,7 +1097,10 @@ Steps:
    The lines charged are those marked when the sheet opened, even if another one is marked later.
 In: the marked lines.
 Out: a sale with those lines (announces: sale charged); the lines are left tied to their sale. The
-check's % discount applies to each charge; the fixed-amount one, only to the one that closes it.
+check's % discount applies to each charge; the fixed-amount one is shared between the charges in proportion to
+what each one takes, as when splitting the check (SALE-F23): each charge takes off its share, the check keeps
+what is left for the charges to come and what is left can always be charged. The parts add up to the check's
+total to the cent.
 If it fails: if the server cannot work out what is marked, the foot says so in its words and the button
 shows a dash, never the whole check's total. When charging, the same refusals as a normal charge, also
 that of the check that changed while it was being charged: the sheet charges what it showed when it
@@ -1159,7 +1167,7 @@ If it fails: Tables will say.
 Involved: TABLE-F15
 
 ### SALE-F26 Charge an appointment from the calendar
-<!-- from WORKBOOK.md sha256:4601aebfa221 -->
+<!-- from WORKBOOK.md sha256:0a45bbbf2397 -->
 Status: done (the calendar's "Charge" button belongs to Appointments: APPOINTMENT-F17)
 Vertical: hair salon
 Actor: employee, manager
@@ -1172,7 +1180,8 @@ Steps:
    added to or charged on another one.
 2. It is charged as always; if it is parked and retrieved, the check stays tied to the appointment.
 3. Pressing "Charge" again (or on another device at the same time) goes back to the same open check: an
-   appointment has a single open check, never two.
+   appointment has a single open check, never two. If only part of it is charged, it goes back to
+   what is left; the appointment is charged with the last line.
 4. When the whole check is charged, the sale's document offers **Book next appointment**: it closes the
    document and opens the Appointments agenda with **New appointment** already filled in with the customer,
    the services and the professional. It can be closed without booking; charging only part of it offers nothing.
@@ -1500,7 +1509,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:947f688acd80 -->
+<!-- from WORKBOOK.md sha256:c68792668f82 -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1520,7 +1529,10 @@ In: nothing from other apps.
 Out: the business's settings (one row). The server applies when charging "Allow cash / card / bank
 transfer", "Require a customer", "Allow discounts", the maximum discount and prices including VAT; the POS
 reads the rest when it opens, also "Send the receipt by email" and "Share the receipt", which hold for the whole
-business, not per device.
+business, not per device. With "Prices include VAT" off, each line of the receipt (on screen, printed and as a PDF)
+and of the bill's paper says its amount without VAT, what its quantity and its price make, so the lines add up to
+the subtotal and the VAT goes under it; in Sell, over "Total", a row says the VAT the total adds ("VAT €18.56", or
+"Taxes" when there are several).
 If it fails: "Could not save settings." and, if the refusal is of a field, its reason under it. As in the
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field goes with the first
@@ -1594,7 +1606,7 @@ If it fails: a repeated name is refused: "There is already a payment method with
 Involved: REDSYS-F05
 
 ### SALE-F38 Sell a service from Services
-<!-- from WORKBOOK.md sha256:71724d38e649 -->
+<!-- from WORKBOOK.md sha256:e4c79b9e10ae -->
 Status: done
 Vertical: hair salon
 Actor: employee, manager
@@ -1612,7 +1624,7 @@ Steps:
    Services goes in at that price; without their own price, at the service's. The price is set when the
    line is added: changing the professional afterwards does not change it.
 5. **Booked price**: the check of an appointment charged from the calendar charges each service at the
-   price it was booked at, even if the catalog says another one today. The booked price rules over the
+   price it was booked at, even if the catalog says another one today or the service was archived since. The booked price rules over the
    professional's.
 In: the services on offer, their rate, their minimum and maximum and their tax category, from Services;
 the professional's own price (their assignments, `service.assignment.list`); the appointment and what it
@@ -1628,7 +1640,7 @@ without a tax category shows "VAT missing" and does not go in ("Cannot be sold: 
 be set up."); that notice goes away on its own as soon as the service has a category, without touching
 anything else, and also on leaving **Sell**. One whose category has no VAT rule in the business's country
 goes in, but the check is not charged: the foot says why, with the category's name and where its rule is
-made. An archived one, "That service is no longer offered…"; an amount outside the service's minimum and
+made. An archived one no appointment booked, "That service is no longer offered…"; an amount outside the service's minimum and
 maximum, "That amount is outside what the service allows (€30.00 – €80.00).". A booked price that
 does not match the appointment: "That is not the price the appointment booked for this service: it is
 cancelled, it is another customer's, it did not book this service or it booked it cheaper.". Without
@@ -1950,11 +1962,11 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:67991653559d -->
+<!-- from WORKBOOK.md sha256:a2a4d1926036 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
-| The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending | see sales | F28, F29 | `sale.sale.list` |
+| The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending and what it counts as sold, as the figures do (`revenue`: its total minus what was refunded, 0 when voided) | see sales | F28, F29 | `sale.sale.list` |
 | The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
@@ -2042,13 +2054,13 @@ the quick notes and what is refundable can be followed live.
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:1ec0f3aad6e1 -->
+<!-- from WORKBOOK.md sha256:1ee763d93883 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
 | Sale charged | Charge | The sale, its number, check, document, amounts in cents, currency, moment, customer and their fiscal copy, who served, appointment, payments (each with what another app added to it apart, and its name) and lines (product or service, quantity, whether it is a service, whether a voucher paid it, amounts) | `sale.sale.completed` |
 | Sale born from an appointment | Charge a check with an appointment | The sale, the appointment, who served and the total | `sale.sale.created_from_appointment` |
-| Sale voided | Void | The sale, its number, reason, who and when, total, customer, check and document | `sale.sale.voided` |
+| Sale voided | Void | The sale, its number, reason, who and when, total, customer, check, appointment and document | `sale.sale.voided` |
 | Sale refunded | Refund | The sale, the refund, the amount, the reason, whether it is left fully refunded, the payments and the refunded lines | `sale.sale.refunded` |
 | Sales re-pointed | Merge records | The record that stays and the absorbed one | `sale.sale.reassigned` |
 | A line paid for a voucher, or no longer | Services grants or voids a voucher saying its sale | The sale and the line | `sale.sale.voucher_line_changed` |
@@ -2118,7 +2130,7 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:639a7e970603 -->
+<!-- from WORKBOOK.md sha256:08e1a04adaeb -->
 
 | App | What for | Service |
 |---|---|---|
@@ -2127,7 +2139,7 @@ the quick notes and what is refundable can be followed live.
 | Services | Does not react to notices: Sales calls its session operations when building, charging, voiding and refunding; Services tells it which line paid for a voucher and who did a session spent outside the checkout, through its internal operations | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
 | Invoicing | Sales asks it for the document in the same charge, void or refund; its reactions to the notices issue it if it could not then (INVOICE-F06); to issue that of a sale or the corrective invoice of its void it asks Sales for the sale with its lines, and for that of a refund, for the refund with what goes back (Sales requires Invoicing); its public page asks it for the sale of a ticket's code (INVOICE-F04); to give the invoice of a sale it asks it for the sale as whoever asks sees it (INVOICE-F20), and for a refund by its id to name it (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
-| Appointments | Marks a sale's appointment as charged and undoes it when it is voided; opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
+| Appointments | Marks the appointment as charged when the last line of its check is, and undoes it when a sale of it is voided; asks which services of the appointment are paid (`sale.sale.of_appointment`); opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
 | Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price, as a service that does not go to the kitchen (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |

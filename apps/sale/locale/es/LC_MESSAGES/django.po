@@ -930,6 +930,10 @@ msgctxt "receipt"
 msgid "Reverse charge"
 msgstr "ISP"
 
+msgctxt "receipt"
+msgid "Discount"
+msgstr "Descuento"
+
 msgid "Taxes"
 msgstr "Impuestos"
 

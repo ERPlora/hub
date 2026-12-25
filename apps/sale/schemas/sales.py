@@ -359,6 +359,11 @@ class SaleRow(Schema):
     tax_total: int = Field(description="Tax in cents.", json_schema_extra={"money": True})
     refunded_total: int = Field(description="Refunded in cents.", json_schema_extra={"money": True})
     refundable_total: int = Field(description="Still refundable, in cents.", json_schema_extra={"money": True})
+    revenue: int = Field(
+        description="What it counts as sold, in cents, as the sales figures count it: its total minus what was refunded, "
+        "also in part; 0 when voided.",
+        json_schema_extra={"money": True},
+    )
     sessions_to_return: int = Field(
         description="Lines paid with a voucher whose session has not come back yet."
     )

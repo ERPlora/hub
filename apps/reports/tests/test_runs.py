@@ -12,6 +12,7 @@ import datetime as dt
 import io
 import json
 from collections import Counter
+from decimal import Decimal
 
 import pytest
 from django.db import connections
@@ -34,6 +35,8 @@ from .conftest import HUB_DB_COMMITTED, A, B, ctx_for, person_ctx, run
 pytestmark = HUB_DB_COMMITTED
 
 CODE = 'show.figure("Customers", len(data["customers"]))'
+#: A code that fails in itself: the customers have no such column.
+WRONG_CODE = 'show.figure("Customers", data["customers"]["amount"].sum())'
 FIGURE = {"type": "figure", "label": "Customers", "value": 2, "format": "number"}
 
 
@@ -64,9 +67,9 @@ def failed(message: str = "KeyError: 'total'") -> dict:
     return {"ok": False, "error": error, "stdout": "", "duration_ms": 30}
 
 
-def shown(*outputs: dict) -> dict:
+def shown(*outputs: dict, stdout: str = "2\n") -> dict:
     """The function's answer to a code that ran to its end and showed ``outputs``, which may be none."""
-    return {"ok": True, "outputs": list(outputs), "stdout": "2\n", "duration_ms": 420}
+    return {"ok": True, "outputs": list(outputs), "stdout": stdout, "duration_ms": 420}
 
 
 #: What a code that ran to its end shows when it shows nothing a person can read: no piece, or only a blank sentence.
@@ -114,11 +117,11 @@ def door(monkeypatch) -> Door:
 
 
 def ask(report: Report, ctx, *, code: str = CODE, codes=None, block_id=None, request: str = "How many customers",
-        key="customers", params=None, for_call=None, title=None):
+        key="customers", params=None, for_call=None, title=None, again=False):
     """The chat's request for a block, in words, with the code(s) the door will answer for it."""
     once.turn.codes.extend(codes or [code])
     data = {"report_id": str(report.pk), "block_id": str(block_id) if block_id else None, "request": request,
-            "sources": [{"key": key, "params": params or {}}], "for_call": for_call, "title": title}
+            "sources": [{"key": key, "params": params or {}}], "for_call": for_call, "title": title, "again": again}
     op = get("reports.block.run")
     return op(ctx, op.input.model_validate(data))
 
@@ -207,8 +210,8 @@ def test_a_block_asked_without_the_chat_s_call_is_a_turn_of_its_own(function, do
 
 def test_a_code_that_fails_again_is_said_in_plain_words_and_its_error_stays_on_the_hub(function, ana):
     Customer.objects.create(name="Ana García")
-    function(failed(), failed())
-    block = ask(notebook(), person_ctx(ana), codes=["wrong", "still wrong"])
+    function(failed(), failed(), failed())
+    block = ask(notebook(), person_ctx(ana), codes=["wrong", "still wrong", "wrong again"])
     assert (block.result.status, block.result.error.reason) == ("failed", "code_error")
     assert block.result.error.message == "This block could not be calculated."
     assert told(block)["error"] == {"reason": "code_error", "message": "This block could not be calculated."}
@@ -231,6 +234,20 @@ def customers_block(sources=None) -> tuple[Report, Block]:
     report = notebook()
     kept = sources or [{"key": "customers"}]
     return report, Block.objects.create(report=report, position=1, request="Customers", code="OLD", sources=kept)
+
+
+def test_a_block_whose_own_code_failed_is_asked_again_from_its_request_and_its_data(function, door, ana):
+    """«Retry» on a block that could not be calculated ran the code that had failed, which failed again the same way.
+    Asked again, its code is written anew from what was asked and with its own data, never from the code that failed,
+    and the block keeps its place."""
+    report, kept = customers_block()
+    Block.objects.filter(pk=kept.pk).update(code=WRONG_CODE)
+    function(done())
+    again = ask(report, person_ctx(ana), block_id=kept.pk, request="Customers", again=True)
+    asked = door.sent[0]["messages"][0]["content"]
+    assert asked.startswith("Calculate: Customers") and WRONG_CODE not in asked and "Start from this code" not in asked
+    assert (again.id, again.request, again.result.status) == (kept.pk, "Customers", "done")
+    assert [(block.code, block.sources) for block in Block.objects.all()] == [(CODE, [{"key": "customers", "params": {}}])]
 
 
 def test_a_change_gives_the_model_the_block_s_code_on_the_hub_and_keeps_the_rewritten_one(function, door, ana):
@@ -400,9 +417,9 @@ show.text(f"{sold.index[0]} sells the most and {sold.index[-1]} the least.")
 show.chart(sold, kind="list", title="Units sold")"""
 
 
-def charge(key: str, *lines: tuple[str, str], method: str = "card") -> None:
+def charge(key: str, *lines: tuple[str, str], method: str = "card"):
     data = {"idempotency_key": key, "lines": [{"product": sku, "quantity": quantity} for sku, quantity in lines]}
-    run("sale.sale.complete", {**data, "payments": [{"method": method}]})
+    return run("sale.sale.complete", {**data, "payments": [{"method": method}]})
 
 
 def products() -> None:
@@ -457,6 +474,139 @@ def test_a_block_asked_in_spanish_for_the_sales_in_cash_or_by_card_reads_them_in
     assert (in_cash.result.status, by_card.result.status) == ("done", "done")
     assert [row["total"] for row in fn.table(0, "sales")] == ["12.00"]
     assert [row["total"] for row in fn.table(1, "sales")] == ["1.50", "1.50", "1.50"]
+
+
+# How long the kitchen takes
+
+KITCHEN_TIME = """tickets = data["kitchen.ticket.list"].dropna(subset=["ready_at"])
+minutes = (tickets["ready_at"] - tickets["received_at"]).dt.total_seconds().mean() / 60
+show.figure("Average time to get a ticket out (min)", minutes, format="number")"""
+
+
+def through_the_kitchen(monkeypatch, label: str, received: dt.datetime, started: int, ready: int, served: int) -> None:
+    """A ticket made by hand in Kitchen at ``received``, started, made ready and served that many minutes after it."""
+    with monkeypatch.context() as clock:
+        clock.setattr("django.utils.timezone.now", lambda: received)
+        run("kitchen.ticket.create", {"label": label, "items": [{"name": "Burger"}]})
+        for step, minutes in (("start", started), ("ready", ready), ("serve", served)):
+            moment = received + dt.timedelta(minutes=minutes)
+            clock.setattr("django.utils.timezone.now", lambda moment=moment: moment)
+            run(f"kitchen.ticket.{step}", {"ticket": label})
+
+
+def test_the_average_time_the_kitchen_takes_to_get_a_ticket_out_is_calculated_from_its_tickets(
+    function, door, ana, monkeypatch
+):
+    """«What is the average time the kitchen takes to get the orders out?»: each ticket of Kitchen comes with when it
+    was received, started, made ready and served, so the block calculates it instead of finding no data to answer."""
+    lunch = dt.datetime(2026, 12, 5, 13, 0, tzinfo=dt.UTC)
+    through_the_kitchen(monkeypatch, "Table 1", lunch, 2, 10, 12)
+    through_the_kitchen(monkeypatch, "Table 2", lunch + dt.timedelta(minutes=5), 1, 20, 25)
+    fn = function(done({"type": "figure", "label": "Average time to get a ticket out (min)", "value": 15, "format": "number"}))
+    asked = "Average time the kitchen takes to get the orders out"
+    block = ask(notebook(), person_ctx(ana), code=KITCHEN_TIME, request=asked, key="kitchen.ticket.list")
+    assert block.result.status == "done"
+    [(event, _tenant)] = fn.calls
+    assert (event["code"], list(event["sources"])) == (KITCHEN_TIME, ["kitchen.ticket.list"])
+    tickets = fn.table(source="kitchen.ticket.list")
+    out = [dt.datetime.fromisoformat(row["ready_at"]) - dt.datetime.fromisoformat(row["received_at"]) for row in tickets]
+    assert sum(out, dt.timedelta()) / len(out) == dt.timedelta(minutes=15)
+    assert sorted(row["served_at"][11:16] for row in tickets) == ["14:12", "14:30"]
+    said = door.sent[0]["messages"][0]["content"]
+    for column in ("started_at (date and time)", "ready_at (date and time)", "served_at (date and time)"):
+        assert column in said, column
+
+
+# What was sold
+
+SOLD = (
+    "One row per sale. Its `revenue` is what it counts as sold, as the Sales figures count it: its total minus what was "
+    "refunded of it, also in part, and 0 when it was voided. What was sold is the sum of `revenue`, and the sales sold "
+    "are those completed or refunded, never the voided. What was refunded is the sum of `refunded_total`, also of the "
+    "sales refunded only in part, which stay completed."
+)
+
+
+def test_what_was_sold_is_what_sales_counts_with_a_sale_refunded_in_part_and_one_voided(function, door, ana, factory_data):
+    """«How much did I sell this month?» answered 350,30 € in three new reports where Sales says 346,10 €: a sale
+    refunded in part stays completed, and adding up the totals of the completed sales counted what went back. The
+    sales come with what each counts as sold, as Sales counts it, and the code is told so."""
+    products()
+    whole, in_part, voided = (charge(f"sold-000{n}", ("LUN", "1")) for n in range(1, 4))
+    allocation = {"payment_id": str(in_part.payments[0].id), "amount": 420}
+    run("sale.sale.refund", {"sale_id": str(in_part.id), "reason": "Cold", "allocations": [allocation]})
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    fn = function(done({"type": "figure", "label": "Sold", "value": 19.8, "format": "currency"}))
+    asked = "How much did I sell this month?"
+    block = ask(notebook(period="this_month"), person_ctx(ana), key="sales", request=asked)
+    assert block.result.status == "done"
+    sold = {row["status"]: row["revenue"] for row in fn.table(source="sales") if row["number"] != whole.number}
+    assert sold == {"completed": "7.80", "voided": "0.00"}
+    revenue = sum(Decimal(row["revenue"]) for row in fn.table(source="sales"))
+    figures = run("sale.sale.stats", {})
+    assert revenue == Decimal(figures.total_revenue) / 100 == Decimal("19.80")
+    refunded = sum(Decimal(row["refunded_total"]) for row in fn.table(source="sales"))
+    assert refunded == Decimal(figures.refunded_total) / 100 == Decimal("4.20")
+    assert SOLD in door.sent[0]["messages"][0]["content"]
+
+
+# A code that only looks at the data
+
+#: The model's first code for «Sales by payment method in a bar chart» in a new notebook: it only looks at the data.
+LOOK = 'print(data["sales"]["payment_method_name"].value_counts().to_dict())'
+#: What the reports runner answers it prints on these sales (reports_runner/tests/test_handler.py runs the same code).
+LOOKED = "{'Card': 2, 'Cash': 1}\n"
+BY_METHOD = """by_method = data["sales"].groupby("payment_method_name")["total"].sum()
+show.text("Most of the takings are by card.")
+show.chart(by_method, kind="bar", title="Sales by payment method", format="currency")"""
+BY_METHOD_CHART = {"type": "chart", "kind": "bar", "title": "Sales by payment method", "labels": ["Card", "Cash"],
+                   "values": [13.5, 1.0], "format": "currency"}
+
+
+def sold_by_method() -> None:
+    """Two sales by card and one in cash today."""
+    products()
+    run("cash_register.session.open", {"opening_balance": 10000})
+    charge("by-method-0001", ("COF", "1"))
+    charge("by-method-0002", ("LUN", "1"))
+    charge("by-method-0003", ("WAT", "1"), method="cash")
+
+
+def by_method(report: Report, ctx, codes: list[str]):
+    return ask(report, ctx, codes=codes, request="Sales by payment method in a bar chart", key="sales")
+
+
+def test_a_code_that_only_looks_at_the_data_is_no_block_and_the_next_code_hears_what_it_printed(
+    function, door, ana, factory_data
+):
+    """«Sales by payment method in a bar chart» showed the person the model's check of the data («{'Card': 2, …}»)
+    instead of the chart: its code that only looked was refused, but the model never heard what it printed, so its next
+    code put that check in the block. Now the model hears it, the person never does, and the block is the chart."""
+    sold_by_method()
+    fn = function(shown(stdout=LOOKED), done({"type": "text", "text": "Most of the takings are by card."}, BY_METHOD_CHART))
+    block = by_method(notebook(period="today"), person_ctx(ana), [LOOK, BY_METHOD])
+    assert sorted(row["payment_method_name"] for row in fn.table(0, "sales")) == ["Card", "Card", "Cash"]
+    heard = json.loads(door.sent[1]["messages"][-1]["content"])
+    assert (heard["kind"], heard["printed"]) == ("code_error", LOOKED)
+    assert heard["error"] == (
+        "The code ran to its end without showing anything. What it printed is only for you and the person never sees "
+        "it: now write the code of the block, which shows the answer with show.text and show.figure, then show.chart or "
+        "show.table, never a check of the data."
+    )
+    assert (block.result.status, [output.type for output in block.result.outputs]) == ("done", ["text", "chart"])
+    assert Block.objects.get().code == BY_METHOD
+    assert "Card': 2" not in block.model_dump_json() and "Card': 2" not in block.told
+
+
+def test_a_code_that_looked_at_the_data_keeps_its_correction_for_the_code_that_follows(function, door, ana, factory_data):
+    """The same request failed with «This block could not be calculated.»: looking at the data took the only
+    correction, and the code written after it had none when it failed."""
+    sold_by_method()
+    function(shown(stdout=LOOKED), failed("KeyError: 'payment_method'"), done(BY_METHOD_CHART))
+    block = by_method(notebook(period="today"), person_ctx(ana), [LOOK, 'data["sales"]["payment_method"]', BY_METHOD])
+    assert (block.result.status, block.result.corrected) == ("done", True)
+    assert "KeyError: 'payment_method'" in json.loads(door.sent[2]["messages"][-1]["content"])["error"]
+    assert Block.objects.get().code == BY_METHOD
 
 
 # The data a notebook was opened with («Analyze» on a list)

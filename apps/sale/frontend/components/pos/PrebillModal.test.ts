@@ -127,6 +127,14 @@ describe('PrebillModal', () => {
     expect(m.find('pos-prebill-paper').find('.pos-bill__options').text()).toBe('Lentils, Hake');
   });
 
+  it('a line with a discount of its own says it under it, as the till’s row does (SALE-F14)', async () => {
+    const coffee = line({ id: 'l3', name: 'Coffee box', quantity: '2.000', unit_price: 1000, discount_percent: '20.00', line_total: 1600 });
+    const m = await setup({ order: { ...CHECK, lines: [coffee, CHECK.lines[1]] } }, 'es');
+    await m.result('sale.checkout.preview', VALUED);
+    const said = m.wrapper.findAll('[data-testid="pos-bill-line-discount"]').map((el) => plain(el.text()));
+    expect(said).toEqual(['Descuento −20 %']);
+  });
+
   it('names the options of a dish under it, as the ticket will (SALE-F11)', async () => {
     const pick = (name: string) => ({ option_id: name, group_id: 'g1', group_name: 'Extras', name, kitchen_name: name, price_delta: 100, tax_category_key: null, own_line: false });
     const burger = line({ id: 'l3', name: 'Burger', unit_price: 900, line_total: 900, modifiers: [pick('Cheese'), pick('Rare')] });

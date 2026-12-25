@@ -70,6 +70,94 @@ def test_a_price_list_with_vat_has_it_taken_out():
     assert priced.price == 1596  # 19,31 € with 21 % of VAT
 
 
+def test_a_price_list_with_the_tax_included_prices_its_customers_without_its_vat():
+    # 3,00 € with 21 % of VAT is 2,48 € without it, whether the business sells with VAT or without it.
+    folders = product("Carpetas", "CAR-01", 500)
+    group, listed = hospitality(tax_included=True)
+    for price, start in ((300, "1"), (250, "12")):
+        run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "CAR-01", "price": price, "min_quantity": start})
+    office = customer("Gestoría Centro")
+    in_group(office, group)
+
+    for business_carries in (True, False):
+        prices_with_tax(business_carries)
+        pricer = Pricer(ctx_for(), office.id)
+        assert [(each.price, each.price_list) for each in pricer.priced([folders])] == [(248, "Tarifa Hostelería")]
+        assert [pricer.price(folders, boxes).price for boxes in (2, 12)] == [248, 207]
+
+
+def test_between_a_price_list_with_vat_and_one_without_it_the_lower_price_without_vat_wins():
+    prices_with_tax(True)
+    folders = product("Carpetas", "CAR-01", 500)
+    with_vat, listed = hospitality(tax_included=True)
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "CAR-01", "price": 300})
+    without_vat = run("customer.group.create", {"name": "Autónomos"})
+    other = run(
+        "pricing.price_list.create",
+        {"code": "AUTO", "name": "Tarifa Autónomos", "customer_group_id": str(without_vat.id), "tax_included": False},
+    )
+    item = run("pricing.price_item.add", {"price_list_id": str(other.id), "product": "CAR-01", "price": 260})
+    office = customer("Gestoría Centro")
+    run("customer.customer.set_groups", {"id": str(office.id), "group_ids": [str(with_vat.id), str(without_vat.id)]})
+
+    assert (Pricer(ctx_for(), office.id).price(folders).price, Pricer(ctx_for(), office.id).price(folders).price_list) == (
+        248,
+        "Tarifa Hostelería",
+    )
+    run("pricing.price_item.update", {"id": str(item.id), "price": 240})
+    assert (Pricer(ctx_for(), office.id).price(folders).price, Pricer(ctx_for(), office.id).price(folders).price_list) == (
+        240,
+        "Tarifa Autónomos",
+    )
+
+
+def test_the_customer_s_price_list_beats_the_catalog_even_when_the_catalog_is_cheaper_without_vat():
+    # 3,75 € with VAT is 3,10 € without it, under the 3,50 € of the list: a list's price is never compared with the
+    # catalog's, which only prices a product that no list has.
+    prices_with_tax(True)
+    screws = product("Tornillo", "TOR-01", 375)
+    nails = product("Clavo", "CLA-01", 300)
+    group, listed = hospitality(tax_included=False)
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "TOR-01", "price": 350})
+    with_vat = run(
+        "pricing.price_list.create",
+        {"code": "IVA", "name": "Con IVA", "customer_group_id": str(group.id), "tax_included": True},
+    )
+    # 3,63 € with VAT, 3,00 € without it, over the 2,48 € of the catalog's 3,00 € with VAT.
+    run("pricing.price_item.add", {"price_list_id": str(with_vat.id), "product": "CLA-01", "price": 363})
+    plaza = customer("Bar La Plaza")
+    in_group(plaza, group)
+
+    pricer = Pricer(ctx_for(), plaza.id)
+
+    assert [(each.price, each.price_list) for each in pricer.priced([screws, nails])] == [
+        (350, "Tarifa Hostelería"),
+        (300, "Con IVA"),
+    ]
+
+
+def test_without_a_price_list_with_vat_price_lists_is_asked_once_per_price(monkeypatch):
+    # The catalog asks for a price per product: a second question to Price lists, for the lists with VAT, only when the
+    # business has one.
+    prices_with_tax(True)
+    folders = product("Carpetas", "CAR-01", 500)
+    group, listed = hospitality(tax_included=False)
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "CAR-01", "price": 300})
+    office = customer("Gestoría Centro")
+    in_group(office, group)
+    asked = []
+    real = Pricer.ask
+    monkeypatch.setattr(Pricer, "ask", lambda self, *args: asked.append(args[-1]) or real(self, *args))
+
+    pricer = Pricer(ctx_for(), office.id)
+    assert [pricer.price(folders).price for _ in range(2)] == [300, 300]
+    assert asked == [False, False]
+    hospitality_with_vat = run("pricing.price_list.create", {"code": "IVA", "name": "Con IVA", "tax_included": True})
+    assert hospitality_with_vat.tax_included is True
+    assert Pricer(ctx_for(), office.id).price(folders).price == 300
+    assert asked == [False, False, False, True]
+
+
 def test_a_product_sold_by_weight_is_priced_per_kilo_whatever_its_unit_of_weight():
     prices_with_tax(False)
     loin = product("Lomo de cerdo caja", "LOM-01", 810, unit="kg", box_weight="5")
