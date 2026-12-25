@@ -53,8 +53,12 @@ def _still_there(ctx: OperationContext, section: CatalogSection) -> set[str]:
     chosen = {str(category_id) for category_id in section.category_ids}
     if not chosen:
         return chosen
-    rows = _service_categories(ctx) if section.source == "service" else product_categories(ctx)
-    return chosen & {str(row.id) for row in rows}
+    return chosen & {str(row.id) for row in source_categories(ctx, section.source)}
+
+
+def source_categories(ctx: OperationContext, source: str) -> list[Any]:
+    """The categories of the catalog's ``source`` (Services' or Inventory's), in their order."""
+    return _service_categories(ctx) if source == "service" else product_categories(ctx)
 
 
 def _service_categories(ctx: OperationContext) -> list[Any]:
