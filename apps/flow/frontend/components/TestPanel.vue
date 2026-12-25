@@ -15,7 +15,9 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
 import { choiceLabel, yesNoLabel } from '../lib/choices';
 import { cleanTrigger, type FlowDocument } from '../lib/document';
+import { figureText } from '../lib/figures';
 import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, type FlowWords, formatDate, quoted } from '../lib/phrasing';
+import { isRecordId } from '../lib/recordId';
 import type { CatalogOut } from '../operations/catalog';
 import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
 
@@ -66,12 +68,12 @@ function stepOf(id: string) {
   return props.document.steps.find((step) => step.id === id);
 }
 
-/** What a step would send; a call's host is already in its verdict. */
+/** What a step would send, without the references of records; a call's host is already in its verdict. */
 function shownParams(step: TestStepOut): Record<string, unknown> {
   // What it would ask is its verdict; the names of what it may use are not words for a person.
   if (step.outcome === 'would_ask_assistant') return {};
   if (step.outcome === 'would_ask') return Object.fromEntries(Object.entries(step.params).filter(([field]) => field === 'title' || field === 'details'));
-  if (step.kind !== 'http') return step.params;
+  if (step.kind !== 'http') return Object.fromEntries(Object.entries(step.params).filter(([, value]) => !isRecordId(value)));
   // A call in words: its host is in the verdict, each header is «Name: value», nothing empty.
   const out: Record<string, unknown> = {};
   for (const [field, value] of Object.entries(step.params)) {
@@ -94,16 +96,17 @@ function outcome(step: TestStepOut): string {
   return phrasing.value.t(`flow.test.outcomes.${step.outcome}`, { action });
 }
 
-function shown(value: unknown): string {
-  return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
+function shown(value: unknown, asSent: boolean): string {
+  if (typeof value === 'object' && value !== null) return JSON.stringify(value);
+  return asSent ? String(value) : figureText(value, phrasing.value.locale);
 }
 
 /** A value it would send in words: a yes or a no as Yes or No, one of a closed list by its name («High», never «high»),
- *  the rest as it is. */
+ *  a figure in the language's decimal mark; the rest, and what a call sends to another system, as it is. */
 function said(step: TestStepOut, field: string, value: unknown): string {
   if (typeof value === 'boolean') return yesNoLabel(value, phrasing.value);
   const choices = props.catalog?.actions.find((action) => action.name === step.operation)?.fields.find((candidate) => candidate.name === field)?.choices ?? [];
-  return choices.includes(String(value)) ? choiceLabel({ action: step.operation, field }, String(value), phrasing.value) : shown(value);
+  return choices.includes(String(value)) ? choiceLabel({ action: step.operation, field }, String(value), phrasing.value) : shown(value, step.kind === 'http');
 }
 
 /** What a step does («Create a task»), or its kind if the automation no longer has it: never its id. */
