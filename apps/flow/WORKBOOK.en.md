@@ -410,7 +410,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:20af1559d1ba -->
+<!-- from WORKBOOK.md sha256:5076ef9f66a0 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -442,7 +442,12 @@ Steps:
 In: the notices of the active apps.
 Out: the trigger, on **Save**.
 If it fails: a notice that does not exist in the business, a schedule without a time, a past date or a condition of
-"Only when…" without its "Data" are refused by the server on saving, next to the field. The date is only looked at if it changes: a "Once"
+"Only when…" without its "Data" are refused by the server on saving, next to the field. The value of a condition typed
+as a figure is read as the amounts of the Hub are: "1.000,50" in Spanish is 1000.50. "1.000", which
+in Spanish reads two ways, is not saved: pressing **Save** says "Check the highlighted details." and, under the
+condition, "This figure can be read in two ways: “1.000” could be 1000 or 1. Write one of the two so there is no
+doubt.", until it is written one way ("1000" or "1"). The same in an "Only continue if…" step and in a step's "Only
+if…". The date is only looked at if it changes: a "Once"
 automation that already fired can be renamed or paused. If the app of an already saved notice is turned off
 afterwards, the automation is kept as it was; while it is off, no new notices from that app start it. Once
 the app is on again, its notices can start it again. Meanwhile, the editor says so next to the notice ("Its app,
@@ -1004,7 +1009,7 @@ to 30 are not saved: the reason shows under the field, which still says what was
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:d03aa28aa324 -->
+<!-- from WORKBOOK.md sha256:7523f8e3520a -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1030,8 +1035,9 @@ question or its details carry a datum of a step that has not run, it points that
 to this question does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
 erase. To cancel a reservation or an appointment when someone says yes, ask the assistant for it with "Ask me first"
 (FLOW-F37, F38).
-If it fails: an empty question, or a wait of less than an hour or more than 30 days, is not saved, with the
-reason in red under its field, which still says what was typed; a question that names a secret is not either.
+If it fails: an empty question, or a wait of less than an hour or more than 30 days ("1.000" in Spanish is a
+thousand hours, not one), is not saved, with the reason in red under its field, which still says what was typed; a
+question that names a secret is not either.
 Involved: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
 
 ### FLOW-F29 Answer what an automation asks

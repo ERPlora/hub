@@ -6,8 +6,9 @@ import { DateField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { BookedOut, PageOut, PublicBookingOut, PublicServiceOut, PublicSlotsOut } from '../operations';
+import type { PageOut, PublicServiceOut, PublicSlotsOut } from '../operations';
 import { business, click, ionChecked, ionValue, type MountOptions, mountOnlineBooking, page, POLISH, settle } from '../__tests__/mount-online-booking';
+import { BOOKED, SEEN } from '../__tests__/public-booking';
 import PreviewPage from './PreviewPage.vue';
 
 const PAGE: PageOut = {
@@ -29,9 +30,10 @@ const PAGE: PageOut = {
 };
 const ANA = { id: 'm1', name: 'Ana López' };
 const BEA = { id: 'm2', name: 'Bea Ruiz' };
+const SAME = { price: 2000, pricing_type: 'fixed', duration_minutes: 30 } as const;
 const SERVICES: PublicServiceOut[] = [
-  { id: 'v1', name: 'Haircut', description: '', category: 'Hair', price: 2000, pricing_type: 'fixed', duration_minutes: 30, professionals: [ANA, BEA] },
-  { id: 'v2', name: 'Colour', description: '', category: 'Hair', price: null, pricing_type: null, duration_minutes: null, professionals: [BEA] },
+  { id: 'v1', name: 'Haircut', description: '', category: 'Hair', ...SAME, professionals: [{ ...ANA, ...SAME }, { ...BEA, ...SAME }] },
+  { id: 'v2', name: 'Colour', description: '', category: 'Hair', price: null, pricing_type: null, duration_minutes: null, professionals: [{ ...BEA, price: null, pricing_type: null, duration_minutes: null }] },
 ];
 /** One service of each pricing that is not a fixed price, all of 65.00 and two hours. */
 const PRICED: PublicServiceOut[] = (['from', 'hourly', 'variable', 'free'] as const).map((pricing_type) => ({
@@ -49,31 +51,6 @@ const SLOTS: PublicSlotsOut = {
     { start: '2030-03-05T10:00:00+01:00', end: '2030-03-05T10:30:00+01:00', professionals: [ANA, BEA] },
     { start: '2030-03-05T10:30:00+01:00', end: '2030-03-05T11:00:00+01:00', professionals: [BEA] },
   ],
-};
-const BOOKED: BookedOut = {
-  number: 'APT-20300304-0001',
-  status: 'confirmed',
-  start: '2030-03-05T10:00:00+01:00',
-  end: '2030-03-05T10:30:00+01:00',
-  timezone: 'Europe/Madrid',
-  service_names: 'Haircut',
-  staff_name: 'Ana López',
-  message: 'Your booking is confirmed. See you soon!',
-  token: 't'.repeat(43),
-};
-const SEEN: PublicBookingOut = {
-  business_name: PAGE.business_name,
-  logo_url: PAGE.logo_url,
-  number: BOOKED.number,
-  status: 'confirmed',
-  start: BOOKED.start,
-  end: BOOKED.end,
-  timezone: 'Europe/Madrid',
-  service_names: 'Haircut',
-  staff_name: 'Ana López',
-  can_cancel: true,
-  cancel_until: '2030-03-04T10:00:00+01:00',
-  cancellation_policy: 'Cancel 24 h ahead.',
 };
 
 const ROUTES = {

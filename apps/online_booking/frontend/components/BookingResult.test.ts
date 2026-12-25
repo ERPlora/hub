@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { BookedOut, PublicBookingOut } from '../operations';
 import { click, ionValue, mountOnlineBooking, settle } from '../__tests__/mount-online-booking';
+import BookedServices from './BookedServices.vue';
 import BookingResult from './BookingResult.vue';
 import CancelDialog from './CancelDialog.vue';
 
@@ -12,6 +13,7 @@ const BOOKED = {
   start: '2030-03-05T10:00:00+01:00',
   end: '2030-03-05T10:30:00+01:00',
   timezone: 'Europe/Madrid',
+  services: [{ name: 'Haircut', price: 2000, pricing_type: 'fixed' }],
   service_names: 'Haircut',
   staff_name: 'Ana',
   message: 'Your booking is confirmed.',
@@ -36,6 +38,14 @@ describe('BookingResult', () => {
     await click(s.inDoc('ob-preview-again'));
     expect(s.wrapper.emitted('view')).toEqual([[]]);
     expect(s.wrapper.emitted('again')).toEqual([[]]);
+  });
+
+  it('says the services with their price as soon as it is booked, and once when she sees her booking', async () => {
+    const s = await setup();
+    expect(s.wrapper.findAllComponents(BookedServices).map((shown) => shown.props('services'))).toEqual([BOOKED.services]);
+    const seen = { ...CANCELLED, status: 'confirmed', services: [{ name: 'Haircut', price: 8000, pricing_type: 'fixed' }] } as PublicBookingOut;
+    await s.wrapper.setProps({ seen });
+    expect(s.wrapper.findAllComponents(BookedServices).map((shown) => shown.props('services'))).toEqual([seen.services]);
   });
 
   it('a tap on Cancel only asks, naming the booking and when; confirming asks to cancel it with the reason', async () => {
