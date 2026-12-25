@@ -6,7 +6,9 @@ device's printer writes its own words («KITCHEN», «Waiter») in the sheet's `
 
 import pytest
 from django.utils import translation
+from live.errors import Conflict
 
+from apps.kitchen.models.tickets import Ticket
 from apps.printing.models import Printer, PrintJob
 from apps.printing.tests.conftest import reaches
 from apps.table.tests.conftest import make_table, make_zone
@@ -133,6 +135,23 @@ def test_a_reprint_says_the_printer_and_whether_its_sheet_waits_for_a_device(pro
     reaches(kitchen_and_bar()[0])
     printed = run("kitchen.ticket.reprint", {"ticket_id": str(ticket.id)})
     assert (printed.printer, printed.waits_for_device, printed.number) == ("Kitchen", False, ticket.number)
+
+
+def test_reprinting_a_cancelled_ticket_says_it_is_cancelled_and_prints_nothing(product, printers):
+    """KITCHEN-F09: its sheet went to paper and its stations print, so «screen only» would send the cook to check them."""
+    _, ticket = sent_round(product, "Burger")
+    run("kitchen.ticket.cancel", {"ticket_id": str(ticket.id)})
+    queued = PrintJob.objects.count()
+
+    with pytest.raises(Conflict) as refused:
+        run("kitchen.ticket.reprint", {"ticket_id": str(ticket.id)})
+
+    assert (refused.value.code, str(refused.value)) == (
+        "kitchen.ticket_cancelled",
+        "That ticket is cancelled: there is nothing to reprint.",
+    )
+    assert PrintJob.objects.count() == queued
+    assert Ticket.objects.get(pk=ticket.id).reprint_count == 0
 
 
 def test_a_reprint_to_two_printers_names_the_one_that_waits(product, printers):
