@@ -96,6 +96,8 @@ test('BASE-F143: once discarded, the screen left behind no longer asks', async (
   await shown(page).locator('[data-testid=topbar-back]').click();
   await page.locator('ion-modal.ep-confirm-dialog').last().locator('.ep-form-modal__submit').click();
   await expect(page).toHaveURL(`${A}/invoice/quotes`);
+  // Ionic hides the sheet a moment after the list has finished coming in: until then the sheet is still on view.
+  await expect(page.locator('[data-testid=sheet-row-1-description]:not(.ion-page-hidden *)')).toHaveCount(0);
   await untilStill(page);
   expect(await askedByTheBrowser(page, 'leave', () => page.reload())).toBe(false);
 });
