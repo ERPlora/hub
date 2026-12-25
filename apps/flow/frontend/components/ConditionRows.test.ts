@@ -2,10 +2,11 @@
 // Value —, every one must hold. The data are chosen from what the automation has; «present» asks
 // yes or no; «one of» takes values separated by commas; a number typed is sent as one.
 import { describe, expect, it } from 'vitest';
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
-import { click, ionValue, mountFlow, saleCharged, whatsappReceived } from '../__tests__/mount-flow';
+import { click, ionValue, mountFlow, saleCharged, TASK_LISTS, whatsappReceived } from '../__tests__/mount-flow';
+import { EVENT_SAMPLE, type SampleState } from '../composables/useEventSample';
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
 import type { CatalogOut } from '../operations/catalog';
 import ConditionRows from './ConditionRows.vue';
@@ -27,6 +28,41 @@ async function setup(modelValue: Record<string, Record<string, unknown>>, pick?:
 }
 
 describe('ConditionRows', () => {
+  // hub#4455: it was thrown away on saving, without a word.
+  it('a row without its datum goes up with the others, and says there what the server says of it', async () => {
+    const s = await setup({ 'input.total': { gte: 10000 } });
+    await click(s.el('cond-add'));
+    await ionValue(s.el('cond-value-1'), '200', 'ionInput');
+    expect(s.emitted().at(-1)).toEqual({ 'input.total': { gte: 10000 }, '': { eq: 200 } });
+
+    await s.wrapper.setProps({ modelValue: s.emitted().at(-1) as never, error: 'Choose the “Data” of this condition.' });
+    const said = (testid: string) => (s.el(testid) as HTMLIonSelectElement & { errorText?: string }).errorText;
+    expect([said('cond-path-0'), said('cond-path-1')]).toEqual([undefined, 'Choose the “Data” of this condition.']);
+    expect(s.el('cond-path-1').classList.contains('ion-invalid')).toBe(true);
+    expect(s.find('cond-reason').exists()).toBe(false);
+  });
+
+  it('with nothing to choose as its datum, what is missing is said under the rows, not in the greyed field', async () => {
+    const s = await setup({ '': { eq: 200 } });
+    await s.wrapper.setProps({ choices: [], error: 'Choose the “Data” of this condition.' } as never);
+    const field = s.el('cond-path-0') as HTMLIonSelectElement & { errorText?: string };
+    expect([field.disabled, field.errorText]).toEqual([true, undefined]);
+    expect(field.classList.contains('ion-invalid')).toBe(true);
+    expect(s.find('cond-reason').text()).toBe('Choose the “Data” of this condition.');
+  });
+
+  it('an empty row counts from the moment it is added', async () => {
+    const s = await setup({});
+    await click(s.el('cond-add'));
+    expect(s.emitted()).toEqual([{ '': { eq: '' } }]);
+  });
+
+  it('what is wrong with rows that have their datum is said under them', async () => {
+    const s = await setup({});
+    await s.wrapper.setProps({ error: 'Add at least one comparison.' } as never);
+    expect(s.find('cond-reason').text()).toBe('Add at least one comparison.');
+  });
+
   it('paints one row per comparison, the data in words', async () => {
     const s = await setup({ 'input.total': { gte: 10000 } });
     expect((s.el('cond-path-0') as HTMLIonSelectElement & { value: string }).value).toBe('input.total');
@@ -227,6 +263,16 @@ describe('ConditionRows', () => {
     expect(emitted().at(-1)).toEqual({ 'input.direction': { eq: 'outbound' }, 'input.source': { in: ['live', 'history'] } });
   });
 
+  // hub#4471: «High», typed as the screen says it, never matched the `high` the step leaves.
+  it('a datum an earlier step leaves from a list is compared with one chosen by its words', async () => {
+    const steps = [{ id: 's1', kind: 'command', operation: 'task.task.create', params: {} }];
+    const m = await mountFlow(ConditionRows, { props: { modelValue: { 'steps.s1.priority': { eq: '' } }, choices: [], steps, catalog: TASK_LISTS, testid: 'cond' } });
+    const value = m.find('cond-value-0');
+    expect(value.findAll('ion-select-option').map((option) => option.text())).toEqual(['Low', 'High']);
+    await ionValue(value.element, 'high');
+    expect(m.wrapper.emitted('update:modelValue')?.at(-1)).toEqual([{ 'steps.s1.priority': { eq: 'high' } }]);
+  });
+
   describe('a value saved that is not on its list', () => {
     const CHARGED = { off_apps: [], actions: [], events: [saleCharged('es')] } as CatalogOut;
     type Value = string | string[];
@@ -283,5 +329,27 @@ describe('ConditionRows', () => {
     });
     expect(m.find('cond-value-0').element.tagName).toBe('ION-INPUT');
   });
-});
 
+  // hub#4342: with an event that never happened here, «Data» opened an empty list without a word.
+  describe('without data of the event to choose', () => {
+    const NEVER = { [EVENT_SAMPLE as symbol]: { sample: shallowRef(null), state: shallowRef<SampleState>('missing'), error: shallowRef(null), reload: async () => undefined } };
+    const rows = (props: Record<string, unknown>) =>
+      mountFlow(ConditionRows, { locale: 'es', provide: NEVER, props: { modelValue: undefined, choices: [], steps: [], catalog: null, testid: 'cond', ...props } });
+    const dataList = (m: Awaited<ReturnType<typeof rows>>) => m.find('cond-path-0').element as unknown as { disabled: boolean };
+
+    it('says why once a condition is added, and the empty list does not open', async () => {
+      const m = await rows({});
+      expect(m.find('cond-not-yet').exists()).toBe(false);
+      await click(m.find('cond-add').element);
+      expect(m.find('cond-not-yet').text()).toContain('aún no ha pasado en tu negocio');
+      expect(dataList(m).disabled).toBe(true);
+    });
+
+    it('keeps open the list with the datum a row already has, or what an earlier step leaves', async () => {
+      expect(dataList(await rows({ modelValue: { 'input.total': { gte: 1 } } })).disabled).toBe(false);
+      const m = await rows({ choices: [{ path: 'steps.s1.number', group: 's1', example: undefined }] });
+      await click(m.find('cond-add').element);
+      expect(dataList(m).disabled).toBe(false);
+    });
+  });
+});

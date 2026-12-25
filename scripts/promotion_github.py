@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from itertools import count
 
 SNAPSHOT_PREFIX = "release/"
+UNTESTED = "<!-- untested -->"
 PAGE = 100
 HISTORY = 20  # the promotions a step looks back at: more than the halvings and the tries of any batch
 
@@ -74,6 +75,7 @@ class Promotion:
     state: str
     head: str
     halving: int
+    untested: bool = False  # closed before the queue ran the battery on it
 
 
 def run_gh(*args: str, token: str = "") -> subprocess.CompletedProcess[str]:
@@ -142,7 +144,8 @@ def promotions(stage: Stage) -> list[Promotion]:
 
 def promotion_of(row: dict) -> Promotion:
     halving = re.search(r"<!-- halving: (\d+) -->", row["body"])
-    return Promotion(row["number"], row["state"], row["head"], int(halving[1]) if halving else 0)
+    return Promotion(row["number"], row["state"], row["head"], int(halving[1]) if halving else 0,
+                     UNTESTED in row["body"])
 
 
 def owner_and_name() -> list[str]:
@@ -170,16 +173,13 @@ def deploys(branch: str) -> list[dict]:
                     "--jq", "[.workflow_runs[] | {sha: .head_sha, status, conclusion, url: .html_url}]")
 
 
-def red_checks(promotion: Promotion) -> list[str]:
-    """The checks of ci the branch needs. The commit of pre also carries those of its deploys, a red one of which stays
-    there after another one has passed."""
-    done = run_gh("pr", "checks", str(promotion.number), "-R", repository(), "--required", "--json", "name,workflow,bucket")
-    if not done.stdout.strip():
-        if re.search("no (required )?checks reported", done.stderr):
-            return []
-        raise PromotionError(f"gh pr checks {promotion.number}: {done.stderr.strip()}")
-    return sorted({row["name"] for row in json.loads(done.stdout)
-                   if row["workflow"] == "ci" and row["bucket"] in ("fail", "cancel")})
+def red_branch_runs(promotion: Promotion) -> list[str]:
+    """The runs of ci on its branch that did not pass, newest first; none unless the last one is among them."""
+    runs = ask_json("api", f"repos/{repository()}/actions/workflows/ci.yml/runs?event=push"
+                    f"&branch={SNAPSHOT_PREFIX}{promotion.head}&per_page=30",
+                    "--jq", "[.workflow_runs[] | {status, conclusion, url: .html_url}]")
+    red = [run["url"] for run in runs if run["status"] == "completed" and run["conclusion"] != "success"]
+    return red if red and red[0] == runs[0]["url"] else []
 
 
 def queue_run(stage: Stage, promotion: Promotion) -> str:
@@ -216,3 +216,10 @@ def enqueue(promotion: Promotion) -> None:
 
 def close_promotion(promotion: Promotion, comment: str) -> None:
     ask("pr", "close", str(promotion.number), "-R", repository(), "--comment", comment)
+
+
+def retire_untested(promotion: Promotion, reason: str) -> None:
+    """Closes it marked as untested. Its branch goes first: opened again on the old one, no run of ci would start."""
+    ask("api", f"repos/{repository()}/git/refs/heads/{SNAPSHOT_PREFIX}{promotion.head}", "-X", "DELETE")
+    ask("api", f"repos/{repository()}/pulls/{promotion.number}", "-X", "PATCH", "-f", "state=closed",
+        "-f", f"body={reason}\n\n{UNTESTED}\n")

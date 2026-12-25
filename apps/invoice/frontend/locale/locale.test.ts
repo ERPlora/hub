@@ -12,7 +12,7 @@ const CATALOGUES = appCatalogues('invoice', en, es);
 const { EN, ES } = CATALOGUES;
 
 describe('invoice catalogues (en source + es)', () => {
-  itChecksAppCatalogues(CATALOGUES, { placeholders: 'and plural forms' });
+  itChecksAppCatalogues(CATALOGUES, { placeholders: 'and plural forms', ticketFigures: ['invoice.revenue.tickets', 'invoice.revenue.report.average'] });
 
   it('name every type, status, source and kind of document the server knows', () => {
     for (const type of ['F1', 'F2', 'F3', 'R1', 'R2', 'R3', 'R4', 'R5']) {

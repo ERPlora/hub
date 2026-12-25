@@ -29,7 +29,7 @@ msgstr "Sugerencia %(n)s"
 msgid "Record the tips left by card or in cash, who each one belongs to, and see them apart in the drawer."
 msgstr "Anota las propinas que dejan con tarjeta o en efectivo, de quién es cada una, y velas aparte en la caja."
 
-msgid "Tips keeps the tip a customer leaves when paying, by card or in cash, with its sale and the person it belongs to: whoever served the check or did the service. A tip is no sale: it carries no VAT and never changes the ticket. A tip in cash enters the drawer and one by card shows apart in the cash register, a tip can be corrected or voided with its reason, and voiding or refunding a sale voids its tip by itself."
+msgid "Tips keeps the tip a customer leaves when paying, by card or in cash, with its sale and the person it belongs to: whoever served the check or did the service. A tip is no sale: it carries no VAT and never changes the receipt. A tip in cash enters the drawer and one by card shows apart in the cash register, a tip can be corrected or voided with its reason, and voiding or refunding a sale voids its tip by itself."
 msgstr "Propinas guarda la propina que el cliente deja al pagar, con tarjeta o en efectivo, con su venta y la persona a quien pertenece: quien atendió la cuenta o hizo el servicio. Una propina no es una venta: no lleva IVA y nunca cambia el tique. La propina en efectivo entra en el cajón y la de tarjeta sale aparte en la caja, una propina se puede corregir o anular con su motivo, y anular o devolver una venta anula su propina sola."
 
 msgid "View tips (an employee, their own)"

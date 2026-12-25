@@ -30,7 +30,7 @@ export function isSimplified(type: string): boolean {
   return type === 'F2' || type === 'R5';
 }
 
-/** A full invoice (or the rectification of one) without the customer's tax ID: the ticket printer cannot
+/** A full invoice (or the rectification of one) without the customer's tax ID: the receipt printer cannot
  *  print it as a full invoice, and the screen says so before anyone presses Print. */
 export function missingTaxId(invoice: Pick<InvoiceOut, 'invoice_type' | 'customer_tax_id'>): boolean {
   return !isSimplified(invoice.invoice_type) && !invoice.customer_tax_id.trim();

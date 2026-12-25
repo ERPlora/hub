@@ -44,7 +44,7 @@ def test_the_ledger_most_recent_first_with_the_product_it_moved():
 
 
 def test_inventory_f16_a_sale_reads_as_the_number_on_its_paper_and_that_number_finds_it_and_its_void():
-    # The reference of a sale is its id; the screen shows, and the search finds, its ticket or invoice number (or, with
+    # The reference of a sale is its id; the screen shows, and the search finds, its receipt or invoice number (or, with
     # no fiscal document, the sale's own number).
     tea, cake = product("Tea", "TEA"), product("Cake", "CAK")
     ticketed, numbered, unknown = uuid.uuid7(), uuid.uuid7(), uuid.uuid7()

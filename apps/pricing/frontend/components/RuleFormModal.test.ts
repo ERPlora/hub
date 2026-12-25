@@ -65,6 +65,26 @@ describe('RuleFormModal', () => {
     expect(s.save().disabled).toBe(false);
   });
 
+  it('a minimum quantity or a tier that reads two ways («1.250») says so and is not sent until it reads one', async () => {
+    const s = await setupAnswered({}, 'es');
+    s.answer(201, rule());
+    const refuses = async (name: string, typed: string, readings: string) => {
+      await ionValue(s.field(name), typed, 'ionInput');
+      await click(s.save());
+      expect([s.sent().length, s.field(name).errorText]).toEqual([0, expect.stringContaining(readings)]);
+    };
+    await named(s);
+    await ionValue(s.field('percent'), '10', 'ionInput');
+    await refuses('min_quantity', '1.250', '«1.250» tanto puede ser 1250 como 1,25');
+    await ionValue(s.field('min_quantity'), '1.250,5', 'ionInput');
+    await ionValue(s.field('rule_type'), 'tiered');
+    await ionValue(s.field('tier-0-percent'), '5', 'ionInput');
+    await refuses('tier-0-min_quantity', '2.000', '«2.000» tanto puede ser 2000 como 2');
+    await ionValue(s.field('tier-0-min_quantity'), '2000', 'ionInput');
+    await click(s.save());
+    expect(s.sent()[0].body).toMatchObject({ min_quantity: '1250.5', tiers: [{ min_quantity: '2000', percent: '5' }] });
+  });
+
   it('creates a percent rule on a category for a customer group', async () => {
     const s = await setupAnswered();
     s.answer(201, rule());

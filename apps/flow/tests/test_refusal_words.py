@@ -184,6 +184,7 @@ CASES = {
     ("queries.problems", "ASK_FIRST_ONLY"): lambda: granting([CANCEL]),
     ("queries.problems", "BAD_HTTP_GRANT"): lambda: granting(["http:https://api.example.com/orders"]),
     ("queries.problems", "NOT_FOR_THE_ASSISTANT"): lambda: creating(assistant([not_for_the_assistant()])),
+    ("queries.literals", "PINNED_REFUSED"): lambda: creating(assistant(["task.task.create"], {"task.task.create": {"due_date": "15/01/2027"}})),
     ("queries.pinned", "PINNED_NOT_A_TOOL"): lambda: creating(assistant([CANCEL], {UPDATE: {"on_behalf_of": "input.customer"}})),
     ("queries.pinned", "PINNED_NO_INPUT"): lambda: creating(assistant([CANCEL], {CANCEL: {"customer_id": "input.customer"}})),
     ("queries.pinned", "PINNED_EMPTY"): lambda: creating(assistant([CANCEL], {CANCEL: {"on_behalf_of": ""}})),

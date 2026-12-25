@@ -25,6 +25,7 @@
       "saving": "Saving…",
       "loading": "Loading…",
       "noQuantity": "This is not a quantity. Type a figure with up to three decimals, for example 2.5.",
+      "quantityTwoWays": "This quantity can be read in two ways: “{typed}” could be {grouped} or {decimal}. Write one of the two so there is no doubt.",
       "notPositive": "Type a quantity greater than 0.",
       "stepHint": "In {unit}, in steps of {step}"
     },
@@ -188,7 +189,7 @@
     "movements": {
       "search": "Search product or SKU…",
       "empty": "No movements yet. They appear when you use Receive stock or Count stock on a product in Products, and with every sale.",
-      "noMatches": "No movement matches the search or the filters. A sale is found by the number of its ticket, invoice or sale.",
+      "noMatches": "No movement matches the search or the filters. A sale is found by the number of its receipt, invoice or sale.",
       "loadError": "The movements could not be loaded",
       "columns": {
         "date": "Date",

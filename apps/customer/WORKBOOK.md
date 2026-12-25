@@ -323,7 +323,8 @@ Pasos:
    personalizados» del negocio (cada uno con su forma: texto, número, fecha, sí/no, lista o texto
    largo; los obligatorios llevan un asterisco) y la casilla «Activo».
 2. Cambia lo que haga falta. Vaciar un campo también es un cambio. Quien no ve el contacto de los clientes no
-   tiene «Email» ni «Teléfono» en el formulario: no cambia lo que no ve, y guardar los deja como estaban.
+   tiene «Email» ni «Teléfono» en el formulario: no cambia lo que no ve, y guardar los deja como estaban. Un número
+   se escribe con coma o con punto («12,5», «12.5») y también con sus miles («1.250,75»).
 3. Pulsa **Guardar**. Sale «Cliente actualizado».
 Entra: los datos cambiados y el valor de cada campo personalizado. El teléfono se guarda en formato
 internacional, como en el alta.
@@ -333,6 +334,7 @@ corregido. Guardar sin cambiar nada no avisa a nadie. El consentimiento queda an
 dirección para la que se dio: cambiar el teléfono o el email no lo traslada (CUSTOMER-F14).
 Si falla: sin nombre, **Guardar** no guarda: marca «Nombre» («Rellena este campo.») y lo lleva a la vista. Un campo obligatorio vacío («Este campo es obligatorio.»), un valor que no encaja con su
 tipo («Introduce un número.» si se escribe «tres» en un número, «Elige una de las opciones.»), un
+número que se puede leer de dos maneras, como «1.250» («Esta cifra se puede leer de dos maneras…»), un
 campo que ya no existe o un teléfono que no es de su país rechazan TODO el guardado:
 el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. La casilla «Activo»
 desmarcada solo cambia la cifra «Activos»: la ficha sigue saliendo en búsquedas, en el TPV y en

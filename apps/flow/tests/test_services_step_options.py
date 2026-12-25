@@ -17,6 +17,7 @@ import pytest
 from apps.customer.models import Customer
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task
+from base.validation_messages import refused_fields
 
 from .conftest import HUB_DB, TASK_STEP, make_flow, run
 
@@ -123,6 +124,27 @@ def test_saving_checks_the_only_if_and_the_on_error(clock):
     with pytest.raises(pydantic.ValidationError) as later:  # an «Only if…» reads only what earlier steps leave
         run("flow.flow.create", {"steps": [TASK_STEP | {"run_if": {"steps.s2.found": {"eq": True}}}, TASK_STEP | {"id": "s2"}]})
     assert "“2. Create a task › Found something”" in str(later.value)
+
+
+@pytest.mark.parametrize("blank", [{"": {"eq": 200}}, {"input.total": {"gt": 1}, "": {"eq": ""}}])
+def test_a_condition_without_its_datum_is_never_saved(blank):
+    said = "Choose the “Data” of this condition."
+    for step, field in (
+        (TASK_STEP | {"run_if": blank}, "steps.0.command.run_if"),
+        ({"id": "s1", "kind": "condition", "when": blank}, "steps.0.condition.when"),
+    ):
+        with pytest.raises(pydantic.ValidationError) as refused:
+            run("flow.flow.create", {"steps": [step]})
+        assert refused_fields(refused.value) == {field: said}
+    with pytest.raises(pydantic.ValidationError) as refused:
+        run("flow.flow.create", {"trigger": {"kind": "event", "event": "task.task.created", "filter": blank}, "steps": []})
+    assert refused_fields(refused.value) == {"trigger.event.filter": said}
+
+
+def test_an_only_if_without_conditions_is_never_saved():
+    with pytest.raises(pydantic.ValidationError) as refused:
+        run("flow.flow.create", {"steps": [TASK_STEP | {"run_if": {}}]})
+    assert refused_fields(refused.value) == {"steps.0.command.run_if": "Add at least one comparison."}
 
 
 def test_a_step_without_options_is_saved_as_it_was():

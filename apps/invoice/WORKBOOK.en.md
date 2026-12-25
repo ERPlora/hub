@@ -150,7 +150,7 @@ rectifying); for whoever rectifies, "Rectify" (only on those that are not rectif
 "Full invoice", with its text, on a receipt that has not been replaced. On a narrow screen those actions go to the bar's "⋮".
 
 Above the A4, its status tag and what the A4 does not say: if it is a full invoice, or a rectifying invoice of a full
-invoice, without the customer's tax ID, the notice "This invoice has no customer tax ID: the ticket printer cannot
+invoice, without the customer's tax ID, the notice "This invoice has no customer tax ID: the receipt printer cannot
 print it as a full invoice."; if the last email did not leave, "The invoice was not sent by email" and why; the
 refusal of "Mark as paid"; with **VeriFactu** on and permission to see its records, the "VeriFactu receipt" in one
 line: the status of the record at the AEAT ("Pending", "Sent, no answer", "Accepted", "Accepted with errors" or

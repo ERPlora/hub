@@ -433,12 +433,36 @@ def test_a_call_from_a_scheduled_run_goes_out_too(trusted, clock, worker, django
 
 
 def test_a_header_with_a_datum_the_wire_cannot_carry_stops_the_run_visibly(trusted, clock, worker):
-    # A customer's name with an accent in a header: the call cannot be sent. The run stops by an error that
-    # says so (and can be resumed once the step is fixed); it never stays «calling» with its lease, to be
-    # sent again every five minutes and crash the same way each time.
+    # A customer's name with an accent in a header: the call cannot be sent. The run stops by an error that names
+    # the header, and is not resumed (it would stop there again: the step has to change); it never stays «calling»
+    # with its lease, to be sent again every five minutes and crash the same way each time.
     clock(NOON)
     flow = _manual(trusted, [_call(trusted, headers={"X-Customer": "{{input.name}}"})])
     _, failed = _run_now(flow, {"name": "Ana López", "note": ""}, worker)
-    assert (failed.status, failed.error_code) == (FlowRun.Status.FAILED, "flow.http_failed")
-    assert "X-Customer" in failed.log[-1]["error"]["technical"]  # the technical text names the header
+    assert (failed.status, failed.error_code) == (FlowRun.Status.FAILED, "flow.http_header_invalid")
+    assert failed.error_message == (
+        "The header “X-Customer” has something that cannot be sent (an accent, a line break, or a space at its start "
+        "or its end), so the call was not made."
+    )
+    assert run("flow.run.list", {"flow_id": str(flow.id)}).rows[0].resumable is False
     assert Handler.seen == []
+
+
+def test_a_secret_no_header_can_carry_names_the_header_never_the_secret_and_resumes_once_saved_again(trusted, clock, worker):
+    clock(NOON)
+    flow = _manual(trusted, [_call(trusted)])
+    kept = Secret.objects.get(name="STRIPE_KEY")
+    kept.ciphertext = vault.seal("contraseña")
+    kept.save()
+    _, failed = _run_now(flow, {"name": "Ana", "note": ""}, worker)
+    assert failed.error_code == "flow.http_header_invalid"
+    assert "“Authorization”" in failed.error_message
+    assert "contraseña" not in json.dumps([failed.log, failed.error_reason, failed.error_message], ensure_ascii=False)
+    assert Handler.seen == []
+
+    kept.ciphertext = vault.seal(SECRET)
+    kept.save()
+    run("flow.run.retry", {"id": str(failed.id)})
+    worker()
+    failed.refresh_from_db()
+    assert failed.status == FlowRun.Status.SUCCEEDED

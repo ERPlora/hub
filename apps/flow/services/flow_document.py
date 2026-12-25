@@ -12,6 +12,7 @@ from live.outbox import record_event
 
 from apps.flow import document, events, phrasing, recipes
 from apps.flow.models import Flow
+from apps.flow.queries.literals import literal_problems
 from apps.flow.queries.problems import catalog_problems
 from base.business import business_zone
 
@@ -61,7 +62,7 @@ def _taken_off(ctx: OperationContext, flow: Flow, trigger: Any, steps: list[Any]
         wanted = fixed["pinned"].get(step.id) if step.kind == "assistant" else None
         for tool, fields in (wanted or {}).items():
             have = (step.pinned or {}).get(tool) or {}
-            gone = next((field for field in fields if _blank(have.get(field))), None)
+            gone = next((field for field in fields if document.blank(have.get(field))), None)
             if tool in step.tools and gone is not None:
                 problems[f"steps.{index}.pinned"] = str(FIXED_PIN) % {
                     "app": fixed["app_name"], "field": phrasing.field_label(gone, said), "name": phrasing.action_words(tool, said)
@@ -71,16 +72,13 @@ def _taken_off(ctx: OperationContext, flow: Flow, trigger: Any, steps: list[Any]
         raise InvalidPayload(next(iter(problems.values())), code=RECIPE_FIXED_CODE, fields=problems)
 
 
-def _blank(value: Any) -> bool:
-    return value is None or (isinstance(value, str) and not value.strip())
-
-
 def _check(
     ctx: OperationContext, trigger: Any, steps: list[Any] | None, now: dt.datetime, saved_at: dt.datetime | None = None
 ) -> None:
     """Refuses, by field, what this business does not have and a date that has passed — only a date that
     changes (``saved_at`` is the one it keeps): one that already went off must not block a rename."""
     problems, code = catalog_problems(ctx.scope, trigger, steps or [])
+    problems = literal_problems(ctx.scope, steps or []) | problems
     if trigger is not None and trigger.kind == "at" and trigger.at != saved_at and trigger.at <= now:
         problems["trigger.at"] = str(PAST_DATE)
     if problems:

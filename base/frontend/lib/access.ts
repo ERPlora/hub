@@ -103,6 +103,8 @@ export interface ShellAccess {
   credential: 'account' | 'pin' | 'badge' | 'support';
   switch_user: boolean;
   idle_minutes: number | null;
+  /** A digest that names this very session, the same on every page of it (`session-tabs.ts`). */
+  session?: string;
 }
 
 const NO_ACCESS: ShellAccess = Object.freeze({ credential: 'account', switch_user: false, idle_minutes: null });

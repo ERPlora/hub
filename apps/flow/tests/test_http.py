@@ -131,11 +131,11 @@ def test_the_origin_of_an_address():
     assert http.origin("https://u:p@api.example.com/x") is None
 
 
-def test_a_header_the_wire_cannot_carry_is_a_failure_never_a_crash(trusted):
+@pytest.mark.parametrize("value", ["Ana López", "first\nsecond", "Bearer ", " Bearer"])
+def test_a_header_the_wire_cannot_carry_is_a_failure_never_a_crash(trusted, value):
     # A datum inserted in a header («Ana López») is not ASCII, so the request cannot even be built: that is
     # a failure the run records (and the person reads), never an exception, which would leave the run
     # «calling» for ever, sent again every lease and crashing the same way each time.
-    reply = http.call("GET", f"{trusted}/ok", {"X-Customer": "Ana López"}, "", 5)
-    assert reply.kind == "failed"
-    assert "X-Customer" in reply.detail
+    reply = http.call("GET", f"{trusted}/ok", {"X-Customer": value}, "", 5)
+    assert (reply.kind, reply.header) == ("header", "X-Customer")
     assert Handler.seen == []

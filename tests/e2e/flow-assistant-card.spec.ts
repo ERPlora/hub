@@ -15,7 +15,7 @@ import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
-import { cardSpec, literally, seenUnder } from './assistant-card-helpers';
+import { cardSpec, literally, seenUnder, VIEWPORTS as CARD_VIEWPORTS } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 
 const KEY = 'FIX-HUB-FLOW-ASSISTANT-CARD-SAYS-ITS-CODES';
@@ -51,6 +51,33 @@ test('flow-assistant-card — a draft says when it starts and its steps in words
   }
   await cancelAtComputerSize(page);
   expect(psql(`select count(*) from flow_draft where name like '${TAG}%'`).trim()).toBe('0');
+  await context.close();
+});
+
+test('flow-assistant-card — each note of a draft goes on its own line, with no separator after its full stop', async ({ browser }) => {
+  const [context, page] = await ownerIn(browser, 'es');
+  const draft = {
+    name: `${TAG} Pedido de bebidas`,
+    definition: {
+      trigger: { kind: 'event', event: 'cash_register.session.closed' },
+      steps: [{ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Pedir las bebidas', priority: 'medium' } }],
+    },
+    notes: [
+      'La he puesto al cerrar la caja, con prioridad media.',
+      'No he asignado la tarea a nadie; dime si quieres que lo haga.',
+      'La descripción es un texto genérico.',
+    ],
+  };
+  await openPanelAtTheDesk(page);
+  await askForACard(page, `E2E-ASK flow__draft__propose ${JSON.stringify(draft)}`);
+  for (const vp of CARD_VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await untilStill(page);
+    // `innerText` says a line break only where the browser paints one.
+    expect(await card(page).innerText()).toContain(`Notas: ${draft.notes.join('\n')}`);
+    await capture(page, `${KEY}-notes-${vp.label}`);
+  }
+  await cancelAtComputerSize(page);
   await context.close();
 });
 

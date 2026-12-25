@@ -3,13 +3,17 @@
 // record by its id (`by_id`). Neither takes what the other does, so a step, and what an «Ask the assistant» step fixes,
 // offer and paint the record once, by its words, and keep its value under the one that takes it: a datum of the
 // automation inserted alone that is an id, under the id; anything else, under the words (WORKBOOK FLOW-F11, FLOW-F37).
-import { isPath } from './paths';
+import type { ItemOut } from '../operations/catalog';
+import { onlyData } from './lists';
+import { isId } from './paths';
 
 /** What of a datum an action asks for (the catalog's `FieldOut`) tells the two ways apart. */
 interface Datum {
   name: string;
   required: boolean;
   by_id?: string | null;
+  type: string;
+  item?: ItemOut | null;
 }
 
 /** `{words: id}` of the records `fields` takes two ways. */
@@ -17,13 +21,14 @@ function twins(fields: readonly Datum[]): Map<string, string> {
   return new Map(fields.flatMap((field): [string, string][] => (field.by_id ? [[field.name, field.by_id]] : [])));
 }
 
-/** What «Fix a datum» offers: each datum without a value, a record taken two ways once, by its words. */
+/** What «Fix a datum» offers: each datum without a value that can be filled in, a record taken two ways once, by its
+ *  words. */
 export function unsetFields<F extends Datum>(fields: readonly F[], params: Readonly<Record<string, unknown>>): F[] {
   const pairs = twins(fields);
   const ids = new Set(pairs.values());
   return fields.filter((field) => {
     const id = pairs.get(field.name);
-    return !ids.has(field.name) && !(field.name in params) && !(id && id in params);
+    return !onlyData(field) && !ids.has(field.name) && !(field.name in params) && !(id && id in params);
   });
 }
 
@@ -37,9 +42,6 @@ export function entryName(fields: readonly Datum[], name: string): string {
   return [...twins(fields)].find(([, id]) => id === name)?.[0] ?? name;
 }
 
-/** A datum of the automation that is an id: the last part of its path is `id`, `ids` or ends in `_id` or `_ids`. */
-const AN_ID = /(?:^|[._])ids?$/;
-
 /** `params` with `value` for the datum `name`: a record taken two ways, under the one that takes `value`. */
 export function paramsWith(fields: readonly Datum[], params: Readonly<Record<string, unknown>>, { name, value }: { name: string; value: unknown }): Record<string, unknown> {
   const pair = [...twins(fields)].find(([words, id]) => name === words || name === id);
@@ -48,6 +50,7 @@ export function paramsWith(fields: readonly Datum[], params: Readonly<Record<str
   const next = { ...params };
   delete next[words];
   delete next[id];
-  next[isPath(value) && AN_ID.test(value as string) ? id : words] = value;
+  const values = Array.isArray(value) ? value : [value];
+  next[values.length && values.every(isId) ? id : words] = value;
   return next;
 }

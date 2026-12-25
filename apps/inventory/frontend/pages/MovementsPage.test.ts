@@ -178,7 +178,7 @@ describe('MovementsPage', () => {
     await s.filter({ movement_type: 'sale' });
     await s.onNewStream(page([]));
     expect(s.prop('emptyMessage')).toBe(
-      'No movement matches the search or the filters. A sale is found by the number of its ticket, invoice or sale.',
+      'No movement matches the search or the filters. A sale is found by the number of its receipt, invoice or sale.',
     );
   });
 

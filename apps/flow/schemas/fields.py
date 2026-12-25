@@ -26,6 +26,7 @@ NO_WEEKDAY = _("Choose the day of the week.")
 NO_MONTH_DAY = _("Choose the day of the month.")
 BAD_PATH = _("“%(path)s” is no data of this automation.")
 BAD_OPERATOR = _("“%(op)s” is no way of comparing.")
+NO_DATUM = _("Choose the “Data” of this condition.")
 NO_COMPARISON = _("Add at least one comparison.")
 WAIT_RANGE = _("A wait goes from a minute to 30 days.")
 FILTER_INPUT_ONLY = _("“Only when…” reads only what the event brings (input.…).")
@@ -110,6 +111,8 @@ D_CONDITION = (
 
 def _condition(value: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     for path, comparisons in value.items():
+        if not path:
+            raise ValueError(str(NO_DATUM))
         if not document.is_path(path):
             raise ValueError(str(BAD_PATH) % {"path": phrasing.path_label(path, phrasing.current())})
         if not comparisons:
@@ -120,7 +123,15 @@ def _condition(value: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return value
 
 
+def _some(value: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    if not value:
+        raise ValueError(str(NO_COMPARISON))
+    return value
+
+
 Condition = Annotated[dict[str, dict[str, Any]], AfterValidator(_condition)]
+#: The condition of a step, which says at least one comparison; «Only when…» may say none.
+StepCondition = Annotated[Condition, AfterValidator(_some)]
 
 
 def _named(

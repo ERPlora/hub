@@ -1,5 +1,7 @@
 """The promotions (scripts/promote.py): from develop to pre, and from pre, once it has deployed, to main."""
 
+from subprocess import CompletedProcess
+
 import pytest
 from promotion_doubles import FakeGitHub
 
@@ -222,12 +224,83 @@ def test_four_halvings_at_most(hub):
     assert "Quedan sospechosas" in hub.issues[0]["body"]
 
 
-def test_red_checks_of_its_own_branch_are_a_red_batch(hub):
+def fail_before_the_queue(hub, conclusion="failure"):
+    hub.prs[-1]["queued"] = False
+    hub.branch_verdict(conclusion)
+    step()
+
+
+@pytest.mark.parametrize("conclusion", ["failure", "cancelled", "timed_out"])
+def test_a_half_whose_branch_fails_before_the_queue_is_tried_again_whole_and_blames_nobody(hub, conclusion):
     hub.land(6)
     step()
-    hub.prs[0].update(queued=False, red={"ci": True})
+    hub.queue_verdict(green=False)
     step()
-    assert hub.promotions("pre")[0][1] == "CLOSED"
+    fail_before_the_queue(hub, conclusion)
+    assert [(head, state) for head, state, _ in hub.promotions("pre")] == [
+        ("release/0000006", "CLOSED"), ("release/0000003", "CLOSED"), ("release/0000003", "OPEN")]
+    assert "https://branch/2" in hub.prs[1]["body"]
+    assert "comment" not in hub.prs[1]
+    assert hub.issues == []
+
+
+def test_the_second_try_waits_for_its_own_run_and_enters_the_queue(hub):
+    hub.land(6)
+    step()
+    fail_before_the_queue(hub)
+    step()
+    assert hub.promotions("pre")[1:] == [("release/0000006", "OPEN", True)]
+    hub.branch_verdict("success")
+    hub.queue_verdict(green=True)
+    step()
+    assert (hub.landed, len(hub.prs), hub.issues) == (6, 2, [])
+
+
+def test_a_try_that_never_reached_the_queue_is_no_halving(hub):
+    hub.land(6)
+    step()
+    fail_before_the_queue(hub)
+    step()
+    hub.queue_verdict(green=False)
+    step()
+    assert hub.promotions("pre")[-1] == ("release/0000003", "OPEN", True)
+    assert "<!-- halving: 1 -->" in hub.prs[-1]["body"]
+
+
+def test_a_retry_cut_halfway_never_waits_for_a_run_that_nothing_started(hub, monkeypatch):
+    hub.land(6)
+    step()
+    pulls = hub.on_pulls
+    monkeypatch.setattr(hub, "on_pulls", lambda path, query, args: CompletedProcess(args, 1, "", "HTTP 502")
+                        if "PATCH" in args else pulls(path, query, args))
+    fail_before_the_queue(hub)
+    assert hub.branches == {}
+
+
+def test_a_branch_that_fails_twice_before_the_queue_is_told_and_left_open(hub):
+    hub.land(6)
+    step()
+    fail_before_the_queue(hub)
+    fail_before_the_queue(hub)
+    step()
+    assert [state for _, state, _ in hub.promotions("pre")] == ["CLOSED", "OPEN"]
+    assert alarms(hub) == [TO_PRE]
+    assert "https://branch/2" in hub.issues[0]["body"]
+    assert (hub.issues[0]["comments"], "Culpable" in hub.issues[0]["body"]) == ([], False)
+    hub.branch_verdict("success")
+    step()
+    assert hub.promotions("pre")[-1] == ("release/0000006", "OPEN", True)
+
+
+def test_a_branch_that_fails_before_the_queue_of_main_spends_none_of_its_tries(hub):
+    batch_into_pre(hub)
+    step()
+    fail_before_the_queue(hub)
+    step()
+    hub.queue_verdict(green=False, base="main")
+    step()
+    assert [state for _, state, _ in hub.promotions("main")] == ["CLOSED", "CLOSED", "OPEN"]
+    assert hub.issues == []
 
 
 @pytest.mark.parametrize(("change", "word"), [({"removed": "merge_conflict"}, "conflicto"),
@@ -369,15 +442,6 @@ def test_the_go_ahead_never_skips_the_deploy_of_pre(hub, monkeypatch):
     batch_into_pre(hub, deploy=None)
     step(monkeypatch, NOW="main")
     assert hub.promotions("main") == []
-
-
-@pytest.mark.parametrize("red", [{"deploy": False}, {"reports-runner": False}, {"deploy": True}])
-def test_a_red_run_that_is_not_the_battery_of_ci_does_not_close_the_promotion(hub, red):
-    batch_into_pre(hub)
-    step()
-    hub.prs[-1].update(queued=False, red=red)
-    step()
-    assert hub.promotions("main") == [("release/e000001", "OPEN", True)]
 
 
 def test_newer_pull_requests_of_others_never_hide_the_promotions(hub):
