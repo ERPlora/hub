@@ -9,7 +9,6 @@ stand-in module.
 
 import datetime as dt
 import json
-import uuid
 
 import psycopg
 import pytest
@@ -26,6 +25,7 @@ from base.tenancy.context import use_hub
 
 from .conftest import A, B, HUB_DB, HUB_DB_COMMITTED, MONDAY, at, ctx_for, make_appointment, make_salon, make_settings
 from .conftest import employee_linked_to, run, wall, without_hours
+from .write_checks import till_sale
 
 pytestmark = pytest.mark.usefixtures("anytime")
 
@@ -161,7 +161,7 @@ def book_online(salon, appointment=None, scope=A):
 
 def charge_at_the_till(salon, appointment):
     op = get("appointment.appointment.mark_charged")
-    op(system_context(A), op.input.model_validate({"sale_id": str(uuid.uuid7()), "appointment_id": str(appointment.id)}))
+    op(system_context(A), op.input.model_validate({"sale_id": str(till_sale(appointment.id).id), "appointment_id": str(appointment.id)}))
 
 
 def professional_leaves(salon, appointment):

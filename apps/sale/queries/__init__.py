@@ -10,6 +10,7 @@ valuation of a charge (``pricing.value`` over tax's closing), shared by the prev
 """
 
 from . import (
+    appointment_sales as appointment_sales,
     business as business,
     check_names as check_names,
     checkout as checkout,

@@ -14,8 +14,7 @@ from apps.kitchen.models.settings import KitchenSettings
 from apps.kitchen.models.tickets import ItemStatus, Ticket, TicketItem, TicketStatus
 from apps.kitchen.queries.outputs import ticket_out
 from apps.kitchen.queries.reads import COOKING, IN_FLIGHT, STRUCK, business_day
-from apps.kitchen.queries.rounds import pending_rounds, round_view
-from apps.kitchen.queries.routing import routing
+from apps.kitchen.queries.rounds import pending_rounds, round_view, routing_of
 from apps.kitchen.queries.scope import station_map
 from apps.kitchen.queries.state import effective
 from apps.kitchen.queries.tickets import TICKET_NOT_FOUND, find_ticket_view
@@ -200,7 +199,7 @@ def settle(ctx: OperationContext, settings: KitchenSettings) -> tuple[int, int]:
     the line. Returns ``(rounds saved, tickets changed)``."""
     rounds = pending_rounds(settings)
     if rounds:
-        route = routing()
+        route = routing_of(rounds)
         for rnd in rounds:
             save_round(ctx, rnd, route)
     changed = 0

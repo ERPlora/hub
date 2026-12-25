@@ -37,6 +37,7 @@ class SaleFromAppointmentIn(AtTheTill):
 
 class SaleVoidedIn(AtTheTill):
     sale_id: UUID
+    appointment_id: UUID | None = Field(None, description="The appointment that sale charged, whole or in part.")
 
 
 class OrderVoidedIn(Payload):

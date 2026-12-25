@@ -456,7 +456,8 @@
       "convert": {
         "button": "Convert into invoice",
         "title": "Convert {number} into an invoice",
-        "cardFailed": "The customer’s card could not be read: type their details."
+        "cardFailed": "The customer’s card could not be read: type their details.",
+        "taxChanged": "The VAT changed since the quote: the total is today’s, the one the invoice will have, not the one the customer accepted."
       }
     },
     "document": {

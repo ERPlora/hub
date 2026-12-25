@@ -335,7 +335,7 @@ Loading: the shape of the sheet with grey lines. Error on opening: "Quote not fo
 a new one, "The templates could not be read", with "Retry".
 
 #### Convert into invoice
-<!-- from WORKBOOK.md sha256:81e764a0db8f -->
+<!-- from WORKBOOK.md sha256:613a96b5d26a -->
 "Convert into invoice", on the sheet of an accepted or partially invoiced quote, opens the sheet of its invoice
 (`/invoice/quotes/<id>/invoice`): the same as the manual invoice's (**Invoices** › "Invoice sheet"), titled "Convert
 {number} into an invoice", with what the quote says. Nothing has been issued yet: it is a draft that only lives on the
@@ -343,7 +343,10 @@ sheet. The customer is the quote's, with the tax ID and the address of their Cus
 and can be changed or taken away (without a card, the invoice goes to the customer written and is linked to no card). It
 brings "Attention of", the free blocks, the footnote and the quote's rows: the first time, all of them; afterwards, what
 is left to invoice: each item with the quantity it still lacks (those already invoiced in full do not come), and each
-section with its notes only if one of its items brings something; a section with only text always comes. Everything
+section with its notes only if one of its items brings something; a section with only text always comes. Each item of
+the catalog brings the VAT rate its tax category has today, the one the invoice takes, and the total is the invoice's;
+if the rate changed since the quote, a notice above the sheet says "The VAT changed since the quote: the total is
+today's, the one the invoice will have, not the one the customer accepted.". Everything
 changes as on the manual invoice, except
 the template, which is the quote's (INVOICE-F39): the text, the quantity, the price and the rate of an item, the title
 of a section, a note, "Attention of", the footnote and the blocks; rows and blocks are added, moved or removed; and the
@@ -1627,7 +1630,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:96cb6e33ee9b -->
+<!-- from WORKBOOK.md sha256:d2b979d11e8e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1635,7 +1638,9 @@ Steps:
 1. Once the customer has accepted the quote, press "Convert into invoice" on its sheet, or ask the assistant ("turn quote
    PRE-2026-000001 into an invoice") or use the API.
 2. The sheet of the invoice opens, not issued, with what the quote says: the customer, "Attention of", the items with
-   their sections and notes, the free blocks and the footnote.
+   their sections and notes, the free blocks and the footnote. Each item that came from the catalog carries the VAT rate
+   its tax category has today, the one the invoice takes, and the sheet's total is the invoice's; if the rate changed
+   since the quote, the sheet says so, because the customer accepted another amount.
 3. Change what is needed before issuing it, as on a manual invoice: the text, the quantity or the price of an item, the
    title of a section, a note, "Attention of" or the footnote; remove with "⋮ › Remove" the row or the block that should
    not go to the invoice, or add others. Choose the series (to begin with, the default one or "FACT"), the date (today
@@ -1667,7 +1672,9 @@ In: the accepted or partially invoiced quote and what the invoice needs that the
 card, its quote's; with an empty `customer_id` (what the sheet sends when the card is taken away), none. Without a
 customer's name, the quote's; with an empty one, none. Without rows,
 what is left to invoice of the quote; without "Attention of", footnote or blocks, the quote's. The sheet always sends its
-own, and each item that comes from one of the quote's carries that one's position in it (`quote_position`).
+own, and each item that comes from one of the quote's carries that one's position in it (`quote_position`). The sheet
+reads the quote with `invoice.quote.get`, which says of each item the rate the rule of its tax category gives it today
+(`invoice_tax_rate`; without a category or without a rule today, none), and starts with it.
 Out: the invoice, issued as in INVOICE-F03 (it announces `invoice.invoice.issued` and VeriFactu registers it), with the
 rows, "Attention of", footnote and blocks the sheet sends and the quote's template (INVOICE-F39), and its amounts worked
 out as on a manual invoice; and the quote linked with it both ways: the quote says the number of each invoice made from
@@ -2036,7 +2043,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:2eea1e976e7b -->
+<!-- from WORKBOOK.md sha256:c0f46762aa3d -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -2059,7 +2066,8 @@ Steps:
 4. That item is changed, moved and removed like any other: its text, quantity, price and rate. Writing an item by hand
    stays as always.
 5. When the quote is saved or the invoice issued, each item remembers which product or service it came from, and when the
-   quote is converted into an invoice the invoice's item keeps it. While its rate is not changed, the item carries the tax
+   quote is converted into an invoice the invoice's item keeps it and starts with the rate its tax category has today, the
+   one the invoice takes. While its rate is not changed, the item carries the tax
    category of its product or service, which is what says how it is taxed (for example, exempt); with the rate changed,
    it counts as a rate written by hand.
 In: what is searched; the products of Inventory and the services of Services, asked by their name

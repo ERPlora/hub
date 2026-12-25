@@ -1,6 +1,7 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 
+import type { CatalogOut } from '../operations/catalog';
 import type { Condition, Step } from '../operations/document';
 import { emptyDocument, type FlowDocument } from './document';
 import { correctedReasons, refuseTwoWays } from './stepReasons';
@@ -41,9 +42,9 @@ describe('refuseTwoWays: a figure of a condition that reads two ways is never sa
     `Esta cifra se puede leer de dos maneras: «${typed}» tanto puede ser ${grouped} como ${decimal}. Escribe una de las dos para que no haya duda.`;
   const when = (condition: Condition): FlowDocument => ({ ...emptyDocument(), trigger: { kind: 'event', event: 'sale.sale.completed', filter: condition } });
   /** The reasons the save is refused with, or `null` when it goes; above them, the words of a refused save. */
-  function refused(document: FlowDocument, locale = 'es'): Record<string, string> | null {
+  function refused(document: FlowDocument, locale = 'es', catalog: CatalogOut | null = null): Record<string, string> | null {
     try {
-      refuseTwoWays(document, { locale, t: (key) => `<${key}>` });
+      refuseTwoWays(document, { locale, t: (key) => `<${key}>` }, catalog);
       return null;
     } catch (failure) {
       expect(failure).toBeInstanceOf(ApiError);
@@ -64,5 +65,40 @@ describe('refuseTwoWays: a figure of a condition that reads two ways is never sa
   it('lets through a figure that reads one way, a text, a datum and a text to look for', () => {
     expect(refused(when({ 'input.total': { gte: 1000.5 }, 'input.note': { eq: 'Ana', contains: '1.000' }, 'input.lines': { eq: 'input.count' } }))).toBeNull();
     expect(refused(when({ 'input.total': { gte: '1.000' } }), 'en')).toBeNull();
+  });
+
+  describe('the data of a step «Do something» or «Look something up», by what the catalog says each takes (hub#4284)', () => {
+    const field = (name: string, type: string) => ({ name, type, required: false, description: '', choices: [] });
+    const action = (name: string, kind: 'command' | 'query', fields: ReturnType<typeof field>[]) => ({ name, kind, app: 'inventory', app_name: 'Inventory', description: '', fields, outputs: [] });
+    const CATALOG = {
+      events: [],
+      off_apps: [],
+      actions: [
+        action('inventory.stock.count', 'command', [field('stock', 'number'), field('reason', 'string')]),
+        action('inventory.product.list_low_stock', 'query', [field('stock_max', 'number')]),
+        action('table.session.set_guests', 'command', [field('guests_count', 'integer')]),
+      ],
+    } as unknown as CatalogOut;
+    const step = (id: string, kind: 'command' | 'query', operation: string, params: Record<string, unknown>): Step => ({ id, kind, operation, params }) as Step;
+
+    it('says both readings under a figure datum that holds one, in an action and in a read', () => {
+      const steps = [step('s1', 'command', 'inventory.stock.count', { stock: '1.000', reason: 'Fin de mes' }), step('s2', 'query', 'inventory.product.list_low_stock', { stock_max: '2.500' })];
+      expect(refused({ ...emptyDocument(), steps }, 'es', CATALOG)).toEqual({
+        'steps.0.params.stock': TWO_WAYS('1.000', '1000', '1'),
+        'steps.1.params.stock_max': TWO_WAYS('2.500', '2500', '2,5'),
+      });
+    });
+
+    it('lets through a text datum that holds one, a figure read one way, a whole number and a datum the catalog does not know', () => {
+      const steps = [
+        step('s1', 'command', 'inventory.stock.count', { stock: 1000.5, reason: '1.000' }),
+        task({ params: { title: '1.000' } }),
+        step('s3', 'command', 'table.session.set_guests', { guests_count: 1000 }),
+        step('s4', 'command', 'inventory.stock.count', { stock: '{{input.stock}}', note: '1.000' }),
+      ];
+      expect(refused({ ...emptyDocument(), steps }, 'es', CATALOG)).toBeNull();
+      expect(refused({ ...emptyDocument(), steps: [step('s1', 'command', 'inventory.stock.count', { stock: '1.000' })] }, 'es', null)).toBeNull();
+      expect(refused({ ...emptyDocument(), steps: [step('s1', 'command', 'inventory.stock.count', { stock: '1.000' })] }, 'en', CATALOG)).toBeNull();
+    });
   });
 });

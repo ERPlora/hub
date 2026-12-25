@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// «Duration (min)» and the Total are the professional's own for each service, the catalog's where she has none: what
-// the server books. An overlap (409 `appointment.overlap_needs_confirmation`) asks before «Book anyway» sends it again.
+// «Duration (min)» and the Total are what the server saves: as booked until the services change, then the professional's
+// own for each service, the catalog's where she has none. An overlap (409 `appointment.overlap_needs_confirmation`) asks before «Book anyway» sends it again.
 import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
@@ -17,7 +17,7 @@ import { type Chosen, newBooking, noteChanges, refusedFields, seriesChange, slot
 import { dayOf, timeOf, wallInput } from '../lib/clock';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { describeUpdate, type OutcomeText } from '../lib/outcome';
-import { chosenTerms, eligibleStaff, type ServiceFacts, type Terms } from '../lib/pickers';
+import { bookedTerms, chosenTerms, eligibleStaff, type ServiceFacts, type Terms } from '../lib/pickers';
 import type { AppointmentOut } from '../operations/appointments';
 import AppointmentHistory from './AppointmentHistory.vue';
 import BookedCustomer from './BookedCustomer.vue';
@@ -64,7 +64,8 @@ const client = useLiveClient();
 const money = useBusinessMoney();
 
 const facts = new Map<string, ServiceFacts>();
-/** The chosen professional's own terms for the chosen services (empty: the catalog's, or as booked). */
+/** The terms of the chosen services: as booked while they are the booked ones, else the professional's own (none: the
+ *  catalog's). */
 const own = shallowRef(new Map<string, Terms>());
 const termsOf = (id: string): Terms | undefined => own.value.get(id) ?? facts.get(id);
 
@@ -131,9 +132,8 @@ function reset(): void {
   scopeOpen.value = false;
   staffWarning.value = false;
   minutesTouched.value = false;
-  own.value = new Map();
+  own.value = bookedTerms(booked, booked?.services.map((line) => line.service_id) ?? []) ?? new Map();
   if (booked) {
-    for (const line of booked.services) facts.set(line.service_id, { name: line.name, minutes: line.duration_minutes, price: line.price });
     customer.value = null;
     services.value = booked.services.map((line) => ({ id: line.service_id, label: line.name }));
     staff.value = booked.staff_id ? { id: booked.staff_id, label: booked.staff_name } : null;
@@ -161,35 +161,28 @@ function reset(): void {
   internalNotes.value = '';
 }
 
-/** The professional and services the panel opened with: as booked until one of them changes. */
 const termsKey = (): string => `${staff.value?.id ?? ''}|${serviceIds.value.join()}`;
-let baseline = '';
-/** Number of the last question for her terms: an older answer is dropped. */
+/** Number of the last question for the terms: an older answer is dropped. */
 let asked = 0;
-/** A new booking that opened with its services (the appointment just charged): their terms are asked for too. */
-let withServices = false;
 
 watch(
   () => [open.value, props.appointment?.id] as const,
   ([isOpen]) => {
     if (isOpen) reset();
-    withServices = isOpen && !props.appointment && !!props.preset?.services?.length;
     asked += 1;
-    baseline = termsKey();
   },
   { immediate: true },
 );
 
-// The professional or the services changed by hand: her own minutes and prices (as booked until then).
-watch([termsKey, open], async ([key]) => {
+watch([termsKey, open], async () => {
   const mine = ++asked;
-  const memberId = staff.value?.id;
-  if (!open.value || (!withServices && key === baseline) || !memberId || !serviceIds.value.length) {
-    own.value = new Map();
+  const booked = bookedTerms(props.appointment, serviceIds.value);
+  if (!open.value || booked || !serviceIds.value.length) {
+    own.value = booked ?? new Map();
     return;
   }
   try {
-    const terms = await chosenTerms(client, { staffId: memberId, services: services.value }, facts);
+    const terms = await chosenTerms(client, { staffId: staff.value?.id ?? null, services: services.value }, facts);
     if (mine !== asked) return;
     own.value = terms;
     if (!minutesTouched.value) minutes.value = sumMinutes();
@@ -202,8 +195,7 @@ watch([termsKey, open], async ([key]) => {
 // professional who does not do them all goes.
 watch(serviceIds, async (ids, before) => {
   if (ids.join() === (before ?? []).join()) return;
-  const asBooked = ids.join() === (props.appointment?.services.map((line) => line.service_id).join() ?? null);
-  if (!minutesTouched.value) minutes.value = asBooked ? openedMinutes.value : sumMinutes();
+  if (!minutesTouched.value) minutes.value = bookedTerms(props.appointment, ids) ? openedMinutes.value : sumMinutes();
   const picked = staff.value;
   if (!picked || props.ownStaff || !ids.length) return;
   try {

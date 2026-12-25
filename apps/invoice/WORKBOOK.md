@@ -330,7 +330,10 @@ en la hoja. El cliente es el del presupuesto, con el NIF y la dirección de su f
 fichas, y se puede cambiar o quitar (sin ficha, la factura va al cliente escrito y no queda enlazada a ninguna). Trae «A
 la atención de», los bloques libres, la nota al pie y las filas del presupuesto: la primera vez, todas; después, lo que
 queda por facturar: cada partida con la cantidad que le falta (las ya facturadas del todo no vienen) y cada sección
-con sus notas solo si alguna partida suya trae algo; una sección que solo lleva texto viene siempre. Todo se cambia
+con sus notas solo si alguna partida suya trae algo; una sección que solo lleva texto viene siempre. Cada partida del
+catálogo trae el tipo de IVA que tiene hoy su categoría fiscal, el que tomará la factura, y el total es el de la
+factura; si el tipo cambió desde el presupuesto, un aviso encima de la hoja dice «El IVA ha cambiado desde el
+presupuesto: el total es el de hoy, el que tendrá la factura, y no el que aceptó el cliente.». Todo se cambia
 como en la factura a mano, salvo el modelo, que es el
 del presupuesto (INVOICE-F39): el texto, la cantidad, el precio y el tipo de una partida, el título de una sección, una
 nota, «A la atención de», la nota al pie y los bloques; se añaden, se mueven o se quitan filas y bloques; y la serie,
@@ -1572,7 +1575,9 @@ Pasos:
 1. Cuando el cliente ha aceptado el presupuesto, en su hoja pulsa «Convertir en factura», o pídeselo al asistente
    («convierte en factura el presupuesto PRE-2026-000001») o por la API.
 2. Se abre la hoja de la factura, sin emitir, con lo que dice el presupuesto: el cliente, «A la atención de», las
-   partidas con sus secciones y sus notas, los bloques libres y la nota al pie.
+   partidas con sus secciones y sus notas, los bloques libres y la nota al pie. Cada partida que salió del catálogo lleva
+   el tipo de IVA que tiene hoy su categoría fiscal, el que tomará la factura, y el total de la hoja es el de la factura;
+   si el tipo cambió desde el presupuesto, la hoja lo dice, porque el cliente aceptó otro importe.
 3. Cambia lo que haga falta antes de emitir, como en una factura a mano: el texto, la cantidad o el precio de una
    partida, el título de una sección, una nota, «A la atención de» o la nota al pie; quita con «⋮ › Quitar» la fila o el
    bloque que no deba ir a la factura, o añade otros. Elige la serie (de entrada, la predeterminada o «FACT»), la
@@ -1604,7 +1609,9 @@ Entra: el presupuesto aceptado o facturado en parte y lo que la factura necesita
 cliente, la de su presupuesto; con `customer_id` vacío (lo que manda la hoja al quitarla), ninguna. Sin nombre
 de cliente, el del presupuesto; con uno vacío, ninguno. Sin filas, lo que
 queda por facturar del presupuesto; sin «A la atención de», nota al pie o bloques, los del presupuesto. La hoja manda
-siempre lo suyo, y cada partida que sale de una del presupuesto lleva su posición en él (`quote_position`).
+siempre lo suyo, y cada partida que sale de una del presupuesto lleva su posición en él (`quote_position`). La hoja lee
+el presupuesto con `invoice.quote.get`, que dice de cada partida el tipo que le da hoy la regla de su categoría fiscal
+(`invoice_tax_rate`; sin categoría o sin regla hoy, ninguno), y empieza con él.
 Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las filas,
 «A la atención de», la nota al pie y los bloques que manda la hoja y el modelo del presupuesto (INVOICE-F39), y sus
 importes calculados como en una factura a mano; y el presupuesto enlazado con ella en los dos sentidos: el presupuesto
@@ -1983,7 +1990,8 @@ Pasos:
 4. Esa partida se cambia, se mueve y se quita como cualquier otra: el texto, la cantidad, el precio y el tipo. Escribir una
    partida a mano sigue igual que siempre.
 5. Al guardar el presupuesto o al emitir la factura, cada partida recuerda de qué producto o servicio salió, y al convertir
-   el presupuesto en factura la partida de la factura lo conserva. Mientras no se le cambie el tipo, la partida lleva la
+   el presupuesto en factura la partida de la factura lo conserva y empieza con el tipo que tiene hoy su categoría fiscal,
+   el que tomará la factura. Mientras no se le cambie el tipo, la partida lleva la
    categoría fiscal de su producto o su servicio, que es la que dice cómo tributa (por ejemplo, exenta); con el tipo
    cambiado, cuenta como un tipo escrito a mano.
 Entra: lo que se busca; los productos de Inventario y los servicios de Servicios, pedidos por su nombre

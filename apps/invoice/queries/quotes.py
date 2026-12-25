@@ -15,6 +15,7 @@ from apps.invoice.queries.ownership import openable
 from apps.invoice.queries.rows import _page
 from apps.invoice.schemas.quotes import QuoteListIn, QuoteOut, QuotePage, QuoteRefIn
 from apps.tax.queries.jurisdiction import business_today
+from apps.tax.queries.resolution import resolve_tax
 from base.text_search import contains_text
 
 QUOTE_NOT_FOUND = _("Quote not found.")
@@ -71,6 +72,16 @@ def _invoices(ctx: OperationContext, quote: Quote) -> list[dict]:
     return [{**invoice, "can_open": invoice["id"] in opens} for invoice in invoices]
 
 
+def invoiced_today(lines: list[dict]) -> list[dict]:
+    """``lines`` with the rate an invoice issued today gives each item, as issuing it prices one that names its tax
+    category: by the rule the category has today."""
+    rules = {key: resolve_tax(category_key=key) for key in {line["tax_category_key"] for line in lines} if key}
+    for line in lines:
+        rule = rules.get(line["tax_category_key"])
+        line["invoice_tax_rate"] = rule.root.rate_pct if rule else None
+    return lines
+
+
 def quote_detail(ctx: OperationContext, quote: Quote) -> dict:
     lines = quote.lines.order_by("position", "id").values(
         "position",
@@ -91,7 +102,7 @@ def quote_detail(ctx: OperationContext, quote: Quote) -> dict:
         **quote_row(quote),
         "customer_contact": quote.customer_contact,
         "notes": quote.notes,
-        "lines": with_subtotals(list(lines)),
+        "lines": with_subtotals(invoiced_today(list(lines))),
         "blocks": quote.blocks,
         "decided_at": quote.decided_at,
         "decided_by": quote.decided_by,
