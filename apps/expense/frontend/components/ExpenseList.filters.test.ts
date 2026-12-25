@@ -111,4 +111,22 @@ describe('ExpenseList filters panel', () => {
     expect(s.address()).toEqual({});
     expect(s.asked()).toEqual([{ ...DECEMBER, ...NEWEST, limit: 50, offset: 0 }]);
   });
+
+  // The screen stays mounted under the expense opened from it, whose address says nothing of the list.
+  it.each(['search=luz', 'kind=invoice&search=luz', 'kind=invoice'])('back from an expense, the list keeps %s and its address stays still', async (narrowed) => {
+    const path = `/expense/expenses?${narrowed}`;
+    const s = await setup(path);
+    const asked = s.asked();
+    await s.router.push('/expense/expenses/e1');
+    await flush();
+    let moves = 0;
+    // Stopped after a few: an address that never settles would hang the test instead of failing it.
+    s.router.beforeEach(() => ++moves < 10);
+    s.router.back();
+    await flush();
+    await flush();
+    expect(moves).toBe(1);
+    expect(s.address()).toEqual(Object.fromEntries(new URLSearchParams(narrowed)));
+    expect(s.asked()).toEqual(asked);
+  });
 });
