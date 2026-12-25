@@ -99,6 +99,17 @@ def test_the_key_of_a_count_with_other_content_is_refused_and_records_nothing():
     assert Count.objects.count() == 1
 
 
+# ── Both ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(("write", "key"), [(add, "key"), (count, "id")])
+def test_the_retry_gets_what_it_recorded_although_the_session_was_closed_meanwhile(write, key):
+    open_session(10000)
+    first = write(attempt_key=KEY)
+    run("cash_register.session.close", {"closing_balance": 11000})
+    assert getattr(write(attempt_key=KEY), key) == getattr(first, key)
+
+
 # ── The class: no write of the drawer records twice ──────────────────────────────────────────────────────────────────
 
 

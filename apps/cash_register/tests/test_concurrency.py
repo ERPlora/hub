@@ -11,7 +11,7 @@ from functools import partial
 import pytest
 
 from apps.cash_register.models import Count, Movement, Session, SessionCounter
-from apps.cash_register.tests.conftest import HUB_DB_COMMITTED, run
+from apps.cash_register.tests.conftest import HUB_DB_COMMITTED, events, run
 from apps.cash_register.tests.test_attempts import KEY, add, count
 from base.tenancy.tests.concurrency import at_once
 
@@ -79,3 +79,4 @@ def test_the_same_attempt_at_a_movement_or_a_count_three_times_at_once_records_i
     counts = at_once(*[partial(count, attempt_key=KEY)] * 3)
     assert (len({movement.key for movement in movements}), len({one.id for one in counts})) == (1, 1)
     assert (Movement.objects.count(), Count.objects.count()) == (1, 1)
+    assert (len(events("cash_register.movement.added")), len(events("cash_register.count.added"))) == (1, 1)
