@@ -11,15 +11,17 @@ import { useBaseI18n } from '../lib/i18n';
 import { useSavedSwitch } from '../lib/saved-switch';
 import SettingsRow from './settings/SettingsRow.vue';
 import '../settings.css';
+import { useBusinessZone } from '../lib/zone';
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const { data, status, refresh } = useLive('base.support_access.get', {});
 const { run, pending } = useCommand('base.support_access.update');
 
 const failed = computed(() => status.value === 'error' && !data.value);
 const enabled = computed(() => data.value?.enabled === true);
 const canChange = computed(() => data.value?.can_change === true);
-const when = (value: string | null): string => formatDateTime(value, locale.value);
+const when = (value: string | null): string => formatDateTime(value, locale.value, { timeZone: zone.value });
 
 const { change, failed: saveFailed, repaint } = useSavedSwitch(enabled, async (checked) => {
   await run({ enabled: checked });

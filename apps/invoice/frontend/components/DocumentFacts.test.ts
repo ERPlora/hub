@@ -88,4 +88,16 @@ describe('DocumentFacts', () => {
     await click(links[1].element);
     expect(push).toHaveBeenCalledWith('/invoice/invoices/r2');
   });
+
+  it('a document with no page to go to is only its number, beside the ones that open', async () => {
+    const m = await mountInvoice(DocumentFacts, {
+      props: {
+        testid: 'invoice-detail',
+        fields: [{ key: 'rectifications', label: 'Rectifying invoices', links: [{ id: 'r1', number: 'RECT-2026-000001' }, { id: 'r2', number: 'RECT-2026-000002', to: '/invoice/invoices/r2' }] }],
+      },
+    });
+    const fact = m.find('invoice-detail-rectifications');
+    expect(fact.findAll('[data-testid="invoice-detail-rectifications-number"]').map((number) => plain(number.text()))).toEqual(['RECT-2026-000001']);
+    expect(fact.findAll('a').map((link) => plain(link.text()))).toEqual(['RECT-2026-000002']);
+  });
 });

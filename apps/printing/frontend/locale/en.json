@@ -181,7 +181,7 @@
       "paper": "Paper width",
       "usage": "Role",
       "active": "Active",
-      "ipHint": "Type the IP shown on its configuration sheet (it prints when you switch the printer on holding the feed button).",
+      "ipHint": "Type the IP on its configuration sheet: to print it, switch the printer on holding the feed button (FEED) down and let go as soon as it starts printing.",
       "systemHint": "The computer's own printer: it prints A4 pages, such as invoices, and needs no address.",
       "save": "Save",
       "cancel": "Cancel",
@@ -203,8 +203,9 @@
         "question": "Which line shows € correctly?",
         "line": "Line {label}",
         "none": "None of them",
-        "noneHint": "It keeps printing as an image.",
+        "noneHint": "Leaves it printing as an image.",
         "chosen": "The printer prints as text with line {label}.",
+        "graphic": "The printer prints as an image.",
         "failed": "Could not print the lettered test.",
         "saveFirst": "Save the printer to print the lettered test."
       }

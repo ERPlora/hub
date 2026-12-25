@@ -1,4 +1,4 @@
-// flow: BASE-F62 APPOINTMENT-F15 FLOW-F03 SERVICE-F32 WHATSAPP_INBOX-F35
+// flow: BASE-F62 BASE-F64 APPOINTMENT-F15 FLOW-F03 SERVICE-F32 WHATSAPP_INBOX-F35
 // A control that is saved as soon as it is touched goes back to what the business has when the change cannot be saved:
 // Ionic keeps what the person touched, so without connection the screen showed a choice the business did not have.
 // Each refusal is captured at the three sizes.
@@ -74,6 +74,51 @@ test('BASE-F62: «This device» goes back to the saved choice, and takes the cha
   await expect(shown(page).getByTestId('device-mode-error')).toHaveCount(0);
   await option(saved).click();
   await expect(option(saved)).toHaveClass(/radio-checked/);
+});
+
+test('BASE-F64: the theme, the palette and the language of «My profile» go back to the saved ones, and the notice says so', async ({ page }) => {
+  await login(page, A, '/profile', OWNER);
+  const mode = shown(page).getByTestId('profile-mode');
+  const modeButton = (value: string) => mode.locator('ion-segment-button').nth(['system', 'light', 'dark'].indexOf(value));
+  const language = shown(page).getByTestId('profile-language');
+  const palettes = shown(page).locator('[data-testid^=profile-palette-]');
+  const marked = () => palettes.evaluateAll((all) => all.map((one) => one.getAttribute('aria-checked')));
+  const notice = shown(page).getByTestId('profile-prefs-error');
+  const business = shown(page).getByTestId('profile-appearance-business');
+  await expect(mode).toBeVisible();
+  const followedTheBusiness = await business.evaluate((button) => (button as HTMLIonButtonElement).disabled);
+  const saved = { mode: await chosen(mode), language: await chosen(language), palettes: await marked() };
+  const otherMode = saved.mode === 'dark' ? 'light' : 'dark';
+  const otherLanguage = saved.language === 'es' ? 'English' : 'Español';
+  const spoken = await page.locator('html').getAttribute('lang');
+  const refusal = spoken === 'es' ? 'No se pudieron guardar tus preferencias' : 'Could not save your preferences';
+
+  await withoutConnection(page.context(), async () => {
+    await modeButton(otherMode).click();
+    await expect(notice).toContainText(refusal);
+    await expect(mode).toHaveJSProperty('value', saved.mode);
+    await expect(modeButton(String(saved.mode))).toHaveClass(/segment-button-checked/);
+
+    await palettes.nth(saved.palettes[1] === 'true' ? 2 : 1).click();
+    await expect(notice).toContainText(refusal);
+    expect(await marked()).toEqual(saved.palettes);
+
+    await language.click();
+    await page.locator('ion-select-popover ion-radio').filter({ hasText: otherLanguage }).click();
+    await expect(page.locator('ion-select-popover')).toHaveCount(0);
+    await expect(notice).toContainText(refusal);
+    await expect(language).toHaveJSProperty('value', saved.language);
+    await expect(page.locator('html')).toHaveAttribute('lang', String(spoken));
+    await capturedAtEachSize(page, 'BASE-F64-refused', notice);
+  });
+
+  await modeButton(otherMode).click();
+  await expect(notice).toHaveCount(0);
+  await expect(mode).toHaveJSProperty('value', otherMode);
+  const restored = page.waitForResponse((response) => response.url().endsWith('/api/me/preferences') && response.ok());
+  await (followedTheBusiness ? business : modeButton(String(saved.mode))).click();
+  await restored;
+  await expect(mode).toHaveJSProperty('value', saved.mode);
 });
 
 test('the switches of a repeating appointment, an automation and a professional go back, and so does a conversation’s status', async ({ browser }) => {

@@ -9,13 +9,14 @@ import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { api } from './hub-api';
-import { login, saveSessionForTheSweep } from './login';
+import { login, saveSessionForTheSweep, signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { type Credentials, OWNER } from './saas-sign-in';
 import { A } from './stack';
 import { type CatalogShape, catalogNames, internalCodesIn, internalCodesInValues } from '../../apps/flow/frontend/__tests__/internal-codes';
+import { saidTwice } from '../../apps/flow/frontend/__tests__/said-twice';
 import { settledCapture } from './screen';
 import { toastSaying } from './toast-helpers';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
@@ -49,12 +50,12 @@ export async function newAutomationIn(page: Page, language: string): Promise<Loc
 }
 
 /** The owner signed in at `viewport` with the apps of `apps` on, given to `run`; what it turned on is turned off after
- *  it, whatever happens (the words specs of each app). */
+ *  it, whatever happens (the words specs of each app); with the Hub in Spanish when `spanish`. */
 export async function withAppsOn(
-  stage: { browser: Browser; viewport: { width: number; height: number }; apps: readonly string[] },
+  stage: { browser: Browser; viewport: { width: number; height: number }; apps: readonly string[]; spanish?: boolean },
   run: (page: Page, context: BrowserContext) => Promise<void>,
 ): Promise<void> {
-  const { context, page } = await signedIn(stage.browser, '/', stage.viewport);
+  const { context, page } = stage.spanish ? await signedInSpanish(stage.browser, stage.viewport, '/') : await signedIn(stage.browser, '/', stage.viewport);
   const turnedOn: string[] = [];
   try {
     await turnOnMissing(context, A, stage.apps, turnedOn);
@@ -350,7 +351,8 @@ export async function questionSays(stage: { context: BrowserContext; page: Page;
 /** Fails if what the owner sees on Automations — the page shown and a dialog or a list open over it, their text and
  *  what their fields hold — shows an internal code instead of its words: the name of an operation or an event of this
  *  business's catalog, the path of a datum, the id of a step, a name in snake case or the values of a closed list (or a
- *  yes or a no) as they are kept (`internalCodesIn`, `internalCodesInValues`). */
+ *  yes or a no) as they are kept (`internalCodesIn`, `internalCodesInValues`); or if a list open over it offers two
+ *  entries that read the same (`saidTwice`). */
 export async function expectInWords(page: Page, context: BrowserContext): Promise<void> {
   const catalog = await api<CatalogShape>(context, A, 'GET', '/flow/catalog');
   expect(catalog.status, JSON.stringify(catalog.data)).toBe(200);
@@ -361,4 +363,31 @@ export async function expectInWords(page: Page, context: BrowserContext): Promis
     box.locator('input:visible, textarea:visible').evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value));
   const values = [...(await held(shown(page))), ...(await held(overlays))];
   expect([...internalCodesIn(texts.join('\n'), names), ...internalCodesInValues(values, names)]).toEqual([]);
+  const lists = await page
+    .locator('ion-popover:not(.overlay-hidden)')
+    .evaluateAll((popovers) => popovers.map((popover) => [...popover.querySelectorAll<HTMLElement>('[role=option], ion-radio')].map((entry) => entry.innerText)));
+  expect(lists.flatMap(saidTwice), 'an open list offers two entries alike').toEqual([]);
+}
+
+/** The automation `id` open with the last event that starts it read: a business that is busy refuses that read, and the
+ *  editor then offers no data of the event. */
+export async function openedWithItsEvent(page: Page, id: string): Promise<void> {
+  await expect(async () => {
+    const sample = page.waitForResponse((answer) => answer.url().includes('/api/flow/events/sample'), { timeout: 20_000 });
+    await openWhenFree(page, `${A}/flow/automations/${id}`);
+    expect((await sample).status()).toBe(200);
+  }).toPass({ timeout: 60_000 });
+}
+
+/** What «Try it» says of the step `step` of the automation on view, tried again while the business is busy. */
+export async function triedStep(page: Page, step: string): Promise<Locator> {
+  await shown(page).locator('[data-testid=flow-editor-test]').click();
+  const said = shown(page).locator(`[data-testid=flow-test-step-${step}]`);
+  const refused = shown(page).locator('[data-testid=flow-test-error]');
+  await expect(async () => {
+    await expect(said.or(refused)).toBeVisible();
+    if (await refused.isVisible()) await shown(page).locator('[data-testid=flow-test-again]').click();
+    await expect(said).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 60_000 });
+  return said;
 }

@@ -152,6 +152,18 @@ class TestWithTheAccessOn:
             assert OutboxEvent.objects.filter(name=ENTERED).count() == 2
         assert [visit["person"] for visit in api(owner, "/support-access")["visits"]] == ["Sam", "Sam"]
 
+    def test_a_support_account_with_a_first_and_a_last_name_is_noted_by_both(self, client, fake_saas, hub_a):
+        fake_saas(body={**SUPPORT, "name": "Sam Soto", "first_name": "Sam", "last_name": "Soto"})
+        callback(client, {"code": "c1", "next": "/"})
+        with use_hub(hub_a):
+            assert list(SupportVisit.objects.values_list("name", flat=True)) == ["Sam Soto"]
+
+    def test_a_support_account_with_a_long_first_and_last_name_is_noted_by_what_fits(self, client, fake_saas, hub_a):
+        fake_saas(body={**SUPPORT, "name": "S" * 300, "first_name": "S" * 150, "last_name": "T" * 150})
+        callback(client, {"code": "c1", "next": "/"})
+        with use_hub(hub_a):
+            assert list(SupportVisit.objects.values_list("name", flat=True)) == ["S" * 150]
+
     def test_a_support_account_without_a_name_is_noted_by_what_goes_before_its_at(self, client, fake_saas, make_user):
         # erplora.com names an account without a name by its address, and every person of the business reads the visits.
         fake_saas(body={**SUPPORT, "name": SUPPORT["email"]})

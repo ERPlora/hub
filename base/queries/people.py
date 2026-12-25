@@ -1,6 +1,7 @@
 """The business's people (``base.person.*``, ``base.hub_user.get``) and how a person is named in this hub."""
 
 import sys
+import weakref
 from collections.abc import Iterable
 from typing import Any
 
@@ -18,9 +19,11 @@ from base.models.access import Credential
 from base.models import Hub, HubUser, Membership
 from base.models.profile import Profile
 from base.models.roles import BusinessRole
+from base.operations import current_business_scope
 from base.permissions import ADMINISTER_HUB, INVITATION_ALONE, MANAGE_ROLES, VIEW_HOME, RoleHeld, is_a_person, role_label
 from base.schemas.people import PersonDetailOut, PersonIn, PersonListIn, PersonListOut
 from base.schemas.sessions import HubUserGetIn, HubUserOut
+from base.tenancy.context import HUB_SCOPE_KIND
 from base.text_search import named_as
 
 from .seats import members_of, seats_taken
@@ -37,20 +40,23 @@ SEARCHED = ("name", "email")
 def people_of(slug: str) -> list[dict[str, Any]]:
     """The people of the business of ``slug``, owner first: those who entered (their ``Membership``, control's) and
     those the SaaS's last photo names that have not entered yet (``members``: erplora.com's accepted ones), each once,
-    with what the hub keeps of their way in (``Credential``), their name in it (``Profile``) and the role of the business
+    with what the hub keeps of their way in (``Credential``), their name as their face on the till shows it («My
+    profile», else their Staff record, else their account's) and the role of the business
     that rules them (``business_role``; ``None``: their invitation's does, as it always does for the owner and the
     accountancy firm, ``INVITATION_ALONE``). Reads per side, never a join: who is a member is control's and the ways
     in and the roles are the hub's."""
     found = members_of(slug)
     credentials = {row.username: row for row in Credential.objects.filter(username__in=list(found))}
     profiles = {row.username: row for row in Profile.objects.filter(username__in=list(found))}
+    records = staff_names(Scope(HUB_SCOPE_KIND, slug), found)
     held = _roles_held([username for username, person in found.items() if person["role"] not in INVITATION_ALONE])
     people = []
     for username, person in found.items():
         credential = credentials.get(username)
         profile = profiles.get(username)
         own = f"{profile.first_name} {profile.last_name}".strip() if profile is not None else ""
-        name = without_address(preferred_name(person["email"], own, person["name"], person["email"])) or username
+        shown = preferred_name(person["email"], own, records.get(username, ""), person["name"], person["email"])
+        name = without_address(shown) or username
         people.append(
             {
                 **person,
@@ -318,11 +324,12 @@ def team(ctx: OperationContext, roles: dict[str, str] | None = None) -> QuerySet
     return HubUser.objects.filter(username__in=list(team_roles(ctx) if roles is None else roles), is_active=True)
 
 
-def by_shown_name(people: QuerySet[HubUser]) -> QuerySet[HubUser]:
-    """``people`` with their «My profile» name (``own_name``, for :func:`team_name`), sorted by it, else by their
-    account's name, else by their address: the order of the names a colleague reads."""
-    shown = Coalesce(NullIf("own_name", Value("")), NullIf("name", Value("")), NullIf("email", Value("")), "username")
-    return people.annotate(own_name=own_name("username")).order_by(shown, "id")
+def by_shown_name(people: QuerySet[HubUser], staff_name: str = "") -> QuerySet[HubUser]:
+    """``people`` with their «My profile» name (``own_name``, for :func:`team_name`), sorted by it, else by the name of
+    their Staff record when the read brought it (the column ``staff_name``), else by their account's name, else by
+    their address: the order of the names a colleague reads."""
+    names = [NullIf(column, Value("")) for column in ("own_name", staff_name, "name", "email") if column]
+    return people.annotate(own_name=own_name("username")).order_by(Coalesce(*names, "username"), "id")
 
 
 def face_in(scope: Scope, user: Any) -> str:
@@ -331,15 +338,17 @@ def face_in(scope: Scope, user: Any) -> str:
     return face_name(user, staff_names(scope, [username]).get(username, ""))
 
 
-def faces_of(scope: Scope, people: Iterable[tuple[Any, Any]]) -> list[dict[str, str]]:
-    """The faces of ``people`` (each, their way in and their user) on a grid of the till: id, name and initials,
-    sorted by name."""
+def faces_of(scope: Scope, people: Iterable[tuple[Any, Any]]) -> list[dict[str, Any]]:
+    """The faces of ``people`` (each, their way in and their user) on a grid of the till: id, name, initials and how
+    many digits their PIN has, sorted by name."""
     people = list(people)
     names = staff_names(scope, (user.get_username() for _, user in people))
     found = []
     for credential, user in people:
         name = face_name(user, names.get(user.get_username(), ""))
-        found.append({"id": str(credential.pk), "name": name, "initials": access.initials(name)})
+        found.append(
+            {"id": str(credential.pk), "name": name, "initials": access.initials(name), "pin_length": credential.pin_length}
+        )
     return sorted(found, key=lambda face: face["name"].casefold())
 
 
@@ -366,12 +375,35 @@ def staff_names(scope: Scope, usernames: Iterable[str]) -> dict[str, str]:
 
 def actor_name(who) -> str:
     """Whoever acts as a colleague reads them, kept on what they do (a note on a card, a kitchen ticket, a table's
-    check): a person by the name their face shows (``face_name``); anything else (the platform, an API key) as it is."""
+    check): a person by the name their face shows in the business at work (``face_in``); anything else (the platform,
+    an API key) as it is."""
     if who is None:
         return ""
     if hasattr(who, "get_username"):
-        return face_name(who)
+        return face_in(current_business_scope(), who)
     return str(who)
+
+
+#: The name of whoever acts, by the context of the operation that read it (``acting_name``), while that context lives.
+_ACTING: dict[int, str] = {}
+
+
+def acting_name(ctx: OperationContext) -> str:
+    """:func:`actor_name` of whoever acts in ``ctx``, read once for the whole operation: creating ten services or
+    booking a year of weekly appointments signs every row with one read of Staff. Each request brings its own context,
+    so a name changed meanwhile is read again by the next one."""
+    key = id(ctx)
+    if key not in _ACTING:
+        _ACTING[key] = actor_name(ctx.actor)
+        weakref.finalize(ctx, _ACTING.pop, key, None)
+    return _ACTING[key]
+
+
+def actor_names(users: Iterable[Any]) -> dict[str, str]:
+    """:func:`actor_name` of each of ``users``, by username, with one read of Staff for all of them."""
+    users = list(users)
+    names = staff_names(current_business_scope(), (user.get_username() for user in users))
+    return {user.get_username(): face_name(user, names.get(user.get_username(), "")) for user in users}
 
 
 def without_address(name: str) -> str:

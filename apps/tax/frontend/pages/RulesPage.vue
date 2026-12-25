@@ -29,7 +29,7 @@ import RuleEndModal from '../components/RuleEndModal.vue';
 import StatusSelect from '../components/StatusSelect.vue';
 import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
-import { useStatusFilter } from '../composables/useStatusFilter';
+import { useStatusFilter, useStatusScreenFilter } from '../composables/useStatusFilter';
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
 import { formatPercent } from '../lib/format';
@@ -48,6 +48,7 @@ const client = useLiveClient();
 
 // ── The list ───────────────────────────────────────────────────────────────────────────────────
 const ruleStatus = useStatusFilter();
+const screenFilters = useStatusScreenFilter();
 /** The table's filters (its funnel; Status is apart): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 const table = useServerTable({
@@ -213,6 +214,7 @@ function create(): void {
       v-model:filters="filters"
       testid="tax-rules"
       :table="table"
+      :screen-filters="screenFilters"
       fill
       server-side
       searchable

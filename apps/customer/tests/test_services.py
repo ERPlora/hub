@@ -13,7 +13,7 @@ from live.outbox import channel_for
 
 from apps.customer import events
 from apps.customer.schemas.activity import ActivityIn, ActivityRow, NoteIn
-from apps.customer.schemas.cards import CustomerDetailOut, CustomerIn, CustomerPatchIn
+from apps.customer.schemas.cards import CustomerCreateIn, CustomerDetailOut, CustomerPatchIn
 from apps.customer.schemas.consent import ConsentGrantIn, ConsentRow, ConsentWithdrawIn
 from apps.customer.schemas.custom_fields import FieldIn, FieldPatchIn, FieldRow
 from apps.customer.schemas.erasing import EraseIn, ErasedOut
@@ -52,7 +52,7 @@ QUIET = 0.3
 @pytest.mark.parametrize(
     ("name", "permission", "input", "output"),
     [
-        ("customer.customer.create", "customer.manage", CustomerIn, CustomerDetailOut),
+        ("customer.customer.create", "customer.manage", CustomerCreateIn, CustomerDetailOut),
         (
             "customer.customer.update",
             "customer.manage",
@@ -139,7 +139,7 @@ def received(session, timeout=WAIT, stop_after=None):
 def test_a_command_in_scope_b_notifies_the_channel_of_b_only(listen, hub_b):
     on_a, on_b = listen(A), listen(B)
     with use_hub(hub_b):
-        run("customer.customer.create", CustomerIn(name="Ana"), scope=B)
+        run("customer.customer.create", CustomerCreateIn(name="Ana"), scope=B)
     assert received(on_b, stop_after=1) == [
         (channel_for(B), {"events": [events.CUSTOMER_CREATED]})
     ]
@@ -150,5 +150,5 @@ def test_a_command_in_scope_b_notifies_the_channel_of_b_only(listen, hub_b):
 def test_a_rejected_command_notifies_nobody(listen):
     on_a = listen(A)
     with pytest.raises(InvalidPayload):
-        run("customer.customer.create", CustomerIn(name="Ana", phone="600111"))
+        run("customer.customer.create", CustomerCreateIn(name="Ana", phone="600111"))
     assert received(on_a, timeout=QUIET) == []

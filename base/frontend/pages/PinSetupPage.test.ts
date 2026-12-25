@@ -18,6 +18,7 @@ const PROFILE: Profile = {
   palette: '',
   role: 'Employee',
   has_pin: false,
+  current_pin_length: null,
   pin_length: 4,
 };
 

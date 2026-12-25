@@ -105,6 +105,7 @@ def place_hold(ctx: OperationContext, data: HoldPlaceIn) -> dict:
     ai={
         "description": "Release a table set aside (by the hold's reference): its name is forgotten.",
         "risk": "normal",
+        "check": "table.hold.find",
         "asks": {
             "en": (
                 "release the table we kept for Pedro",

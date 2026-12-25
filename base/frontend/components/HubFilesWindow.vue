@@ -3,7 +3,7 @@
 // opens on the folders and the newest files of every folder, opens a folder with its crumbs and searches every folder
 // by name. What the field does not take is shown but cannot be chosen. The file chosen is read where Files serves it
 // and handed to the field as a `File`, as one of the device would be.
-import { acceptsFile, EmptyState, InlineFeedback, syncSearchbarInputName } from '@erplora/ui/components';
+import { acceptsFile, EmptyState, formatDateTime, InlineFeedback, syncSearchbarInputName } from '@erplora/ui/components';
 import { ApiError, fetchFile, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonSearchbar, IonSpinner, IonTitle, IonToolbar } from '@ionic/vue';
@@ -13,6 +13,7 @@ import { fileUrl } from '../lib/file-url';
 import { childrenOf, extensionOf, type FilePreview, type FolderNode, formatSize, iconFor } from '../lib/files';
 import { useBaseI18n } from '../lib/i18n';
 import type { RecentFile } from '../operations/files';
+import { useBusinessZone } from '../lib/zone';
 
 /** The newest files the window opens on, as many as a tablet shows under the folders. */
 const RECENT = 6;
@@ -23,6 +24,7 @@ const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ files: [files: File[]] }>();
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const client = useLiveClient();
 const tid = (part: string) => `${TID}-${part}`;
 
@@ -112,7 +114,7 @@ const meta = (item: RecentFile) =>
   [
     extensionOf(item.name).toUpperCase(),
     formatSize(item.size, locale.value),
-    item.modified ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(new Date(item.modified)) : '',
+    formatDateTime(item.modified, locale.value, { only: 'day', timeZone: zone.value }),
   ]
     .filter(Boolean)
     .join(' · ');

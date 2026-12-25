@@ -169,6 +169,7 @@ async function confirmRemove(): Promise<void> {
         <InlineFeedback
           v-if="reorder.error.value"
           tone="danger"
+          answers
           data-testid="combo-builder-reorder-error"
         >
           {{ reorder.error.value.message }}
