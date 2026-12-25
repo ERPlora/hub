@@ -37,6 +37,7 @@ def columns(database, table: str) -> dict[str, bool]:
         ("task", "0003_custom_data", "0004_attempt_key", "task_comment"),
         ("tip", "0006_tip_shift_day", "0007_attempt_key", "tip_tip"),
         ("tip", "0006_tip_shift_day", "0007_attempt_key", "tip_payout"),
+        ("staff", "0007_custom_data", "0008_attempt_key", "staff_member"),
         ("online_booking", "0004_custom_data", "0005_attempt_key", "online_booking_booking"),
     ],
 )
