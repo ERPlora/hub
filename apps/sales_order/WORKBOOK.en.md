@@ -223,7 +223,7 @@ If it fails: a product that is no longer sold does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
-<!-- from WORKBOOK.md sha256:ad1c1d118acc -->
+<!-- from WORKBOOK.md sha256:0c1024c27bd8 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -232,7 +232,7 @@ Steps:
 1. In the order, change the quantity of a line or remove it with the bin.
 2. A line with a Price lists discount rule for its boxes already has its discount, with the rule's name ("−28.57 % ·
    Buy 2, get 1"), and it follows its boxes: "Buy 2, get 1" is 33.33 % with 6 boxes and 28.57 % with 7. The tag opens
-   "Discount (%)" of that line, which shows the rule's in grey and the rule under it ("Discount rule: Buy 2, get 1").
+   "Discount (%)" of that line, empty and with the rule under it ("Discount rule: Buy 2, get 1").
    What is typed prevails over the rule, a 0 too: the line goes down or up and the tag is filled; emptying the field
    gives it back the rule's.
 3. Choose the "Delivery" day (not before today) and write the "Order note" if needed.

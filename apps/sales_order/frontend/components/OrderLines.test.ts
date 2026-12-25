@@ -109,11 +109,7 @@ describe('OrderLines (SALES_ORDER-F04)', () => {
     await s.find('sales-order-line-p5-discount').trigger('click');
     await flush();
     const field = s.wrapper.findComponent(DecimalInput);
-    expect([field.props('modelValue'), field.vm.$attrs.placeholder, field.props('helperText')]).toEqual([
-      '',
-      '10',
-      'Regla de descuento: 10 % desde 4',
-    ]);
+    expect([field.props('modelValue'), field.props('helperText')]).toEqual(['', 'Regla de descuento: 10 % desde 4']);
     field.vm.$emit('update:modelValue', '5');
     await flush();
     expect(s.said('sales-order-line-p5')).toContain('13,68 € · −5 %');

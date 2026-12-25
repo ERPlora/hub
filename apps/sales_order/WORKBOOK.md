@@ -220,8 +220,8 @@ Pasos:
 1. En el pedido, cambia la cantidad de una línea o quítala con la papelera.
 2. Una línea con una regla de descuento de Tarifas para sus cajas ya lleva su descuento, con el nombre de la regla
    («−28,57 % · Compra 2, llévate 1»), y sigue a sus cajas: «Compra 2, llévate 1» es un 33,33 % con 6 cajas y un
-   28,57 % con 7. La etiqueta abre «Descuento (%)» de esa línea, que enseña en gris el de la regla y la regla debajo
-   («Regla de descuento: Compra 2, llévate 1»). Lo que se escribe manda sobre la regla, también un 0: la línea baja o
+   28,57 % con 7. La etiqueta abre «Descuento (%)» de esa línea, vacío y con la regla debajo («Regla de descuento:
+   Compra 2, llévate 1»). Lo que se escribe manda sobre la regla, también un 0: la línea baja o
    sube y la etiqueta se rellena; vaciar el campo le devuelve el de la regla.
 3. Elige el día de «Entrega» (no antes de hoy) y escribe la «Nota del pedido» si hace falta.
 4. El desglose dice la base de cada tipo de IVA, el total sin IVA, el IVA y el total. Con productos al peso sin pesar,
