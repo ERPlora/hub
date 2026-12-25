@@ -70,8 +70,9 @@ def resolve_member(
 
 
 def actor_user_id(ctx: OperationContext) -> UUID | None:
-    """The id of the caller's person in the business's database (``base.HubUser``); ``None`` for the platform itself,
-    an API key, an anonymous caller or a person it does not know yet (who has no record hanging from them)."""
+    """The id of the caller's person in the business's database (``base.HubUser``), an API key's being its maker's;
+    ``None`` for the platform itself, an anonymous caller or a person it does not know yet (who has no record hanging
+    from them)."""
     person = hub_user_of(ctx)
     return None if person is None else person.pk
 
