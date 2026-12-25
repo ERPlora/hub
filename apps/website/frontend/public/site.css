@@ -222,6 +222,11 @@ body[data-ep-preview] a {
   width: 3.5rem;
 }
 
+/* A text written in several lines, read in those same lines. */
+.ws-lines {
+  white-space: pre-line;
+}
+
 /* The owner's Markdown: no gap under its last paragraph or list. */
 .ws-prose > :last-child {
   margin-bottom: 0;

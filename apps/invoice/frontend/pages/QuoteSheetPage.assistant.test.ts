@@ -34,7 +34,7 @@ async function setup(id?: string, options: MountOptions & { quote?: QuoteOut; te
   const m = await mountInvoice(QuoteSheetPage, { path: id ? `/invoice/quotes/${id}` : '/invoice/quotes/new', props: id ? { id } : {}, session: MAKER, ...options });
   await m.live();
   await m.result('base.business.get', business());
-  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  await m.result('invoice.quote.line_defaults', { tax_rate: '21.00' });
   if (!id && options.templates !== false) await m.result('invoice.template.list', NO_TEMPLATES);
   if (id) await m.result('invoice.quote.get', options.quote ?? { ...QUOTE, status: 'draft', customer_id: null });
   await flush();
@@ -163,7 +163,7 @@ describe('QuoteSheetPage and the assistant', () => {
   it('its payment terms are the business’s, as «+» fills them', async () => {
     const s = await setup();
     expect(() => proposeOnPage({ blocks: [{ kind: 'payment' }] })).toThrowError('the business has no payment details');
-    await s.result('invoice.issuer.get', { configured: true, payment_method: 'Bank transfer', payment_iban: '' });
+    await s.result('invoice.quote.issuer', { configured: true, payment_method: 'Bank transfer', payment_iban: '' });
     proposeOnPage({ blocks: [{ kind: 'payment' }] });
     await flush();
     expect(s.text('sheet-proposal-1-block-text')).toBe('Bank transfer');

@@ -192,6 +192,32 @@ def test_the_page_has_no_inline_script_and_no_nonce_and_links_its_own_bundle(tem
     assert "--bs-primary:#0b5cad;" in styles[0] and "--bs-primary:#7db8f0;" in styles[0]
 
 
+def about_text(written: str) -> str:
+    """What the page paints of ``written``, the text of «About us»."""
+    html = render(content=full_content(about={"text": written}))
+    return re.search(r'<div class="ws-prose[^"]*">(.*?)</div>', html, re.DOTALL).group(1)
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_each_line_of_about_us_is_a_line_of_the_page_and_a_blank_one_a_new_paragraph(newline):
+    written = newline.join(["We are three.", "We work at your office.", "", "We answer in 24 h."])
+
+    html = about_text(written)
+
+    assert re.sub(r"\s*\n\s*", "", html) == "<p>We are three.<br>We work at your office.</p><p>We answer in 24 h.</p>"
+
+
+def test_about_us_keeps_its_bold_its_lists_its_links_and_its_headings():
+    html = about_text("# Us\nWe are **three**.\n[Write](https://example.com)\n\n- One\n- Two\n\n1. First\n2. Second")
+
+    assert "<strong>three</strong>.<br>" in html
+    assert re.search(r'<a href="https://example.com"[^>]*>Write</a>', html)
+    # The spaces before a tag are never seen.
+    lists = re.sub(r"\s+(?=<)", "", html)
+    assert lists.endswith("<ul><li>One</li><li>Two</li></ul><ol><li>First</li><li>Second</li></ol>")
+    assert re.search(r"<h1[^>]*>Us</h1>", html)
+
+
 def test_what_the_owner_types_is_text_never_html():
     content = full_content(
         hero={"title": "<script>alert(1)</script>"},

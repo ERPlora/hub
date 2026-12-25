@@ -25,6 +25,7 @@ const failed = computed(() => status.value === 'error' && !blocked.value && !all
   <InlineFeedback
     v-if="allergies"
     tone="warning"
+    class="written-lines"
     data-testid="appointment-allergy-notice"
   >
     {{ $t('appointment.form.allergies', { text: allergies }) }}
