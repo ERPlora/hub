@@ -21,7 +21,7 @@ from base.activation import CREATING
 from base.models.blueprints import ImportBatch
 from base.operations import business_country
 from base.permissions import ADMINISTER_HUB
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 from base.schemas.apps import AppChangeIn
 from base.schemas.blueprints import (
     BlueprintImportIn,
@@ -34,7 +34,7 @@ from base.schemas.blueprints import (
 
 
 def _who(ctx: OperationContext) -> str:
-    return actor_name(ctx.actor)[:150]
+    return acting_name(ctx)[:150]
 
 
 def _import_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:

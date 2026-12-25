@@ -1,16 +1,19 @@
 name: ci
 
-# Every push to a working branch runs the tests (test.yml), with the same check as deploy.yml:
-# "test / test". Its pytest compares the branch with origin/main and runs only the tests of the apps
-# it changes, when it changes nothing else, and it skips the frontend and the browser smoke when the
-# branch changes only the server's own files. The merge queue runs them once more for each change, on top
-# of what entered main before it, with everything: the event merge_group, which gives no base.
-# main and pre run the whole suite in deploy.yml, before they deploy.
+# Every push to a working branch runs the tests (test.yml), with the same check as deploy.yml: "test / test".
+# A change enters develop, develop enters pre in a promotion and what pre deployed enters main in another: a branch
+# release/<sha>, whose pull request the merge queue of pre, or of main, tests with everything (merge_group, no base).
+# A promotion's branch gets a light run, a few minutes on the small self-hosted runners compared with origin/develop,
+# and so does every working branch while the repository variable LIGHT_BRANCHES is on. A push does not say where its pull
+# request will go, and pull_request would let a fork's code onto the self-hosted runners, so the variable says it.
+# Without it, a branch is compared with origin/main and runs the tests of what it reaches, the browser smoke included.
+# A push to develop runs nothing: its commit was tested on its branch and is tested again in the promotion. main and pre
+# run the whole suite in deploy.yml, before they deploy, unless their queue passed it on that very commit.
 
 on:
   push:
     # gh-readonly-queue/**: the queue's own branches, already tested by their merge_group run.
-    branches-ignore: [main, pre, gh-readonly-queue/**]
+    branches-ignore: [main, pre, develop, gh-readonly-queue/**]
   merge_group:
 
 permissions:
@@ -26,7 +29,8 @@ jobs:
   test:
     uses: ./.github/workflows/test.yml
     with:
-      # An empty string is false in an expression, so the branch's base goes first.
-      affected-base: ${{ github.event_name == 'push' && 'origin/main' || '' }}
+      light: ${{ github.event_name == 'push' && (startsWith(github.ref_name, 'release/') || vars.LIGHT_BRANCHES == 'on') }}
+      # An empty string is false in an expression, so the branches' bases go first.
+      affected-base: ${{ github.event_name == 'push' && ((startsWith(github.ref_name, 'release/') || vars.LIGHT_BRANCHES == 'on') && 'origin/develop' || 'origin/main') || '' }}
     secrets:
       SAAS_READ_KEY: ${{ secrets.SAAS_READ_KEY }}

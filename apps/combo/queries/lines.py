@@ -80,7 +80,9 @@ def _picked(combo: Combo, data: ResolveIn) -> tuple["OrderedDict[UUID, int]", di
     for choice in data.choices:
         if choice.option_id is not None:
             if choice.option_id not in options:
-                raise Conflict(str(UNKNOWN_CHOICE), code="combo.option_not_in_combo")
+                message = str(UNKNOWN_CHOICE)
+                fields = {f"choices.{choice.option_id}": message}
+                raise Conflict(message, code="combo.option_not_in_combo", fields=fields)
             option_id = choice.option_id
         else:
             option_id = _named_pick(combo, choice.product, choice.group)

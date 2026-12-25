@@ -215,7 +215,7 @@ reserva la clienta» y «Ofrecer reservar la próxima cita al cobrar una»; bot�
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está disponible en este negocio» (BASE-F26). |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
-| Otra zona horaria | «Este dispositivo está en otra zona horaria. La agenda muestra siempre el reloj del negocio: {zona}.» |
+| Otra zona horaria | «Este dispositivo está en otra zona horaria. La agenda muestra siempre el reloj del negocio: {zona}.», con la zona por el nombre con que se elige en erplora.com («Canarias (hora de Europa occidental)»). |
 
 Fechas, horas e importes salen con el formato del idioma de quien mira y en el reloj del negocio.
 
@@ -285,7 +285,8 @@ Pasos:
    hora en **Introducir otra hora**.
 4. Pulsa **Añadir cita**. Si el negocio permite solapes y esa hora choca con otra cita del
    profesional, responde a «Cita solapada».
-5. La cita aparece como **Confirmada** con su número (por ejemplo, APT-20261116-0001).
+5. Sale «Cita APT-20261116-0001 reservada: lunes, 16 de noviembre, 10:00.», también si la agenda enseña otro día, y la
+   cita aparece en su día como **Confirmada** con su número.
 6. Por el asistente, la tarjeta de confirmación pone delante la clienta, el día y la hora y el servicio; después,
    la profesional.
 Entra: la ficha de la clienta (Clientes), los servicios con su precio y duración (Servicios), el
@@ -344,8 +345,8 @@ ajustes.
 Sale: la lista de horas y los tramos del día en que trabaja el profesional; no guarda nada.
 Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igualmente.» con
 **Reintentar**; la hora elegida se juzga al guardar. Sin horas: «No quedan horas libres ese día para este
-profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo Serrano no trabaja el jueves, 26 de
-noviembre.» y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
+profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo no trabaja el jueves, 26 de noviembre.»
+y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
 ese día se rechazaría al guardar.
 Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
@@ -826,7 +827,8 @@ Pasos:
 1. En **Personal** se da de baja a alguien (`staff.member.terminated`).
 2. Sus citas futuras pendientes o confirmadas pasan al carril **Sin asignar**, con «Profesional dado de
    baja: hay que reasignarla» en su historial, y la agenda avisa «{n} citas no tienen profesional:
-   asígnalas editándolas o arrastrándolas a un profesional.». Sus series se pausan.
+   asígnalas editándolas o arrastrándolas a un profesional.». El aviso cuenta solo las que aún se pueden
+   asignar (pendientes o confirmadas y sin cobrar): cancelada, completada o cobrada, ya no. Sus series se pausan.
 3. Desactivar a alguien o marcarlo no reservable no toca sus citas: siguen en su columna con el aviso
    «… ya no admite citas nuevas».
 Entra: el aviso de Personal con el profesional dado de baja.
@@ -841,7 +843,8 @@ Pantalla: ninguna
 Pasos:
 1. En **Servicios** se archiva un servicio (`service.service.archived`).
 2. Nada se cancela ni se cambia (el mercado: Fresha, Phorest, TimeTap): las citas ya reservadas lo
-   conservan (nombre, precio y duración congelados) y se pueden cobrar; ya no se ofrece para reservar.
+   conservan (nombre, precio y duración congelados) y se pueden cobrar y mover, con sus horas libres al
+   editarlas; ya no se ofrece para reservar.
 3. Una serie que lo usa salta sus fechas nuevas con el motivo «Un servicio de esta serie ya no se puede
    reservar.» (`service_unavailable`) hasta que se edita con otro servicio.
 4. Antes de archivar, Servicios puede preguntar cuántas citas próximas lo usan

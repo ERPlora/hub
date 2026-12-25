@@ -23,6 +23,7 @@ from live.models import UUIDModel
 
 from apps.invoice.line_kinds import QUOTE_FIGURES, figures_only_on_items, kind_field
 from apps.invoice.models_audited import ACTOR_MAX_LENGTH, Audited
+from base.attempts import Attempted
 from apps.invoice.models_template import Templated
 
 PREFIX_MAX_LENGTH = 20
@@ -57,7 +58,7 @@ class QuoteSeries(UUIDModel):
         return f"{self.prefix} {self.year}"
 
 
-class Quote(Templated, Audited):
+class Quote(Attempted, Templated, Audited):
     class Status(models.TextChoices):
         DRAFT = "draft", pgettext_lazy("quote status", "Draft")
         PENDING = "pending", pgettext_lazy("quote status", "Pending")

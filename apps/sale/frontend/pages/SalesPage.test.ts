@@ -65,7 +65,7 @@ describe('SalesPage: the screen', () => {
       ['status', 'Status', true],
       ['total', 'Total', true],
     ]);
-    const when = plain(formatDateTime('2026-10-14T10:05:00Z', 'en'));
+    const when = plain(formatDateTime('2026-10-14T10:05:00Z', 'en', { timeZone: 'Europe/Madrid' }));
     expect(s.cells(0).slice(0, 6)).toEqual([when, '20261014-0001', 'Lucía Pérez', 'Cash', 'Completed', '€12.50']);
     expect(s.cells(1).slice(2, 5)).toEqual(['—', 'Card', 'Voided']);
     expect(s.cells(2)[4]).toBe('Refunded');
@@ -75,7 +75,7 @@ describe('SalesPage: the screen', () => {
   it('its date and time name each sale, also for its actions', async () => {
     const s = await setup();
     await s.show(PAGE);
-    const when = formatDateTime(ROWS[0].created_at, 'en');
+    const when = formatDateTime(ROWS[0].created_at, 'en', { timeZone: 'Europe/Madrid' });
     expect(columnHeaders(s.wrapper)[0]).toBe('Date');
     expect(s.wrapper.find(`[aria-label="Document: ${when}"]`).exists()).toBe(true);
   });

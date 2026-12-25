@@ -329,14 +329,17 @@ Pasos:
 1. En la lista, con los filtros que quiera puestos, pulsa **Analizar** (el icono del gráfico, en la barra de la tabla,
    junto a **Descargar**; en el teléfono, en el menú «⋮» de la barra, con su icono y su nombre).
 2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida, que la cabecera dice con el nombre de la
-   lista y sus filtros como los enseña la lista («Ventas · Estado: Anulada»), con las fechas de la lista como periodo
+   lista y sus filtros como los enseña la lista («Ventas · Estado: Anulada»), también los que se eligen fuera de su
+   tabla («Agenda · Estado: Confirmada»), con las fechas de la lista como periodo
    (sus días, «1–5 dic 2026», o «Todo» si no tiene fechas puestas; una lista sin fechas deja «Este mes») y las preguntas
    sugeridas para esos datos, sin conversación: lo hablado en otro informe no sale en este.
 3. Pide lo que quiere ver, como en REPORTS-F02.
 Entra: la lista, sus filtros y sus fechas.
 Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que lee esos datos, o las líneas de esas
 ventas, se calcula solo con las filas que enseñaba la lista, también al calcularlo otra vez, al duplicar el informe y al
-abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. No gasta mensajes hasta que se pide algo.
+abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. Las líneas se leen con la búsqueda de la
+lista de Ventas tal como la hace la lista (por número o cliente), y un bloque de las líneas puede buscar además lo
+vendido dentro de ellas. No gasta mensajes hasta que se pide algo.
 Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale. Si no se puede abrir el
 informe: «No se ha podido abrir el informe: <motivo>» y la lista sigue como estaba. Si después se elige un periodo que
 la lista no admite (las citas de la Agenda se leen de 62 días en 62 días como mucho, nunca en «Todo»), el bloque dice
@@ -365,10 +368,11 @@ Pasos:
 Entra: el informe y, de cada bloque, el último resultado que calculó quien exporta.
 Sale: el fichero descargado, con el nombre del informe («Informe sin nombre» si no se ha guardado). No gasta mensajes ni
 calcula nada.
-Si falla: «No se ha podido exportar el informe.» con **Reintentar**. Un bloque sin resultado sale en el fichero con lo
-que se pidió y su motivo («Este bloque no se ha calculado.», «No hay datos en este periodo.», «El cálculo ha tardado
-demasiado.», «No se ha podido calcular este bloque.» o el de sus datos, como «No puedes ver las ventas…»), y el resto
-sale igual. Un fichero que haya preparado el cálculo no va dentro: se descarga desde su bloque.
+Si falla: «No se ha podido completar la acción: …» con el motivo; se vuelve a elegir en el «⋮». Un bloque sin resultado
+sale en el fichero con lo que se pidió y su motivo («Este bloque no se ha calculado.», «No hay datos en este
+periodo.», «El cálculo ha tardado demasiado.», «No se ha podido calcular este bloque.» o el de sus datos, como «No
+puedes ver las ventas…»), y el resto sale igual. Un fichero que haya preparado el cálculo no va dentro: se descarga
+desde su bloque.
 Implicados: REPORTS-F01, REPORTS-F08, REPORTS-F11
 
 ### REPORTS-F11 Descargar la tabla de un bloque en CSV y su gráfico como imagen
@@ -415,7 +419,8 @@ Pasos:
 1. Toca el periodo, arriba del cuaderno, y elige otro: «Hoy», «Ayer», «Últimos 7 días», «Últimos 30 días», «Esta
    semana», «Semana pasada», «Este mes», «Mes pasado», «Este año», «Año pasado», «Personalizado» (desde y hasta) o
    «Todo».
-2. Todos los bloques se calculan otra vez con ese periodo.
+2. Todos los bloques se calculan otra vez con ese periodo, y la frase de cada uno nombra el periodo nuevo con sus
+   fechas, también la de un bloque pedido para un solo día: con «Este año», «1 de enero – 24 de diciembre de 2026».
 Entra: el periodo nuevo; los días se cuentan con el reloj del negocio, la semana empieza el lunes y «Este …» llega hasta
 hoy.
 Sale: el periodo guardado con el informe (`reports.report.updated`) y los resultados nuevos. No gasta mensajes. Los datos

@@ -11,14 +11,10 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { api } from './hub-api';
-import { login } from './login';
 import { shown } from './page-on-view';
-import { psql } from './psql';
-import { OWNER } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
-import { userMenu } from './access-door';
+import { forgetPin, ownersTillWithPin, userMenu } from './access-door';
 
 const KEY = 'FIX-HUB-441-PINPAD-LANDSCAPE';
 /** The key the cut hid: the PIN has a 0. */
@@ -54,11 +50,6 @@ test.describe.configure({ mode: 'serial' });
 let till: { context: BrowserContext; page: Page };
 let username = '';
 
-/** The owner's PIN gone, in this hub's database: the business's way in stays erplora.com's for every other spec. */
-function forgetThePin(): void {
-  if (username) psql(`UPDATE base_credential SET pin_hash = '', pin_set_at = NULL WHERE username = '${username}'`);
-}
-
 /** The screen in hand scrolled back to its top: what a person sees when the door opens. */
 async function toTop(page: Page): Promise<void> {
   await shown(page)
@@ -85,23 +76,15 @@ async function expectWholePad(page: Page, size: { label: string; width: number; 
 }
 
 test.beforeAll(async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: A, locale: 'es-ES' });
-  till = { context, page: await context.newPage() };
-  // Its own session: signing out of it must not end the one other specs reuse (login.ts, `login`).
-  await login(till.page, A, '/', OWNER, { fresh: true });
-  const me = await api<{ user: { id: string } | null }>(context, A, 'GET', '/me');
-  expect(me.status, 'GET /api/me').toBe(200);
-  username = psql(`SELECT username FROM base_hubuser WHERE id = '${me.data.user?.id ?? ''}'`);
-  expect(username, 'the owner, in this hub').not.toBe('');
-  forgetThePin();
-  const pin = await api<{ set: boolean }>(context, A, 'POST', '/me/pin', { pin: OWNER_PIN });
-  expect(pin.status, JSON.stringify(pin.data)).toBe(200);
+  const owner = await ownersTillWithPin(browser, OWNER_PIN, { locale: 'es-ES' });
+  till = { context: owner.context, page: owner.page };
+  username = owner.username;
   // In Spanish (the Hub's language cookie, as the sign-in sets it): the longest texts over the pad.
-  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  await till.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
 });
 
 test.afterAll(async () => {
-  forgetThePin();
+  forgetPin(username);
   // The till's device (its cookie), for a sweep of its Access (as base-approval.spec.ts saves the cashier's).
   if (process.env.E2E_SAVE_STORAGE_STATE) await till?.context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
   await till?.context.close();

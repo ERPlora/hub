@@ -1,8 +1,9 @@
 // A refused save of the editor: each reason sits under its field and goes as soon as that field is corrected, the notice
 // above with it; what was typed stays. A colour written wrong is never saved, so it holds the screen at once.
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { ionValue, mountWebsite, settle } from '../__tests__/mount-website';
 import { SITE } from '../__tests__/site';
 import WebsitePage from './WebsitePage.vue';
@@ -16,7 +17,7 @@ async function setup() {
   const call = await m.live();
   await m.result(call, 'website.site.get', SITE, 1);
   const field = (id: string) => m.wrapper.get(`[data-testid="website-field-${id}"]`).element as HTMLElement & { errorText?: string };
-  return { ...m, field };
+  return { ...m, call, field };
 }
 
 describe('WebsitePage: a refused save', () => {
@@ -31,6 +32,24 @@ describe('WebsitePage: a refused save', () => {
     await ionValue(s.field('location-map_url'), 'https://maps.example/x', 'ionInput');
     expect([s.field('location-map_url').errorText || '', s.field('hero-tagline').errorText]).toEqual(['', TAGLINE]);
     expect(s.wrapper.find('[data-testid="website-save-error"]').exists()).toBe(false);
+  });
+
+  it('brings the first refused field into view when «Save» is pressed, not when the draft saves itself', async () => {
+    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    const s = await setup();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    await ionValue(s.field('hero-tagline'), 'x'.repeat(200), 'ionInput');
+    await vi.advanceTimersByTimeAsync(2100);
+    vi.useRealTimers();
+    await settle();
+    expect(s.field('hero-tagline').errorText).toBe(TAGLINE);
+    expect(seen).not.toHaveBeenCalled();
+    await s.wrapper.get('[data-testid="website-save"]').trigger('click');
+    await settle();
+    expect(seen, 'the folded section of the other field unfolds first').not.toHaveBeenCalled();
+    s.wrapper.get('[data-testid="website-section-location"]').element.classList.add('accordion-expanded');
+    await vi.waitFor(() => expect(seen.mock.contexts).toEqual([s.field('hero-tagline')]), { timeout: 3000 });
+    seen.mockRestore();
   });
 
   it('holds its screen only with a change the server refused: one not sent yet saves itself, also on leaving', async () => {
@@ -61,5 +80,21 @@ describe('WebsitePage: a refused save', () => {
     await settle();
     await ionValue(colour, saved, 'ionInput');
     expect([state(), holds()]).toEqual(['All changes saved', false]);
+  });
+
+  // Anything else typed saves itself: a colour written wrong is what stays unsaved.
+  itKeepsWhatIsTypedWhileSaving(async () => {
+    const s = await setup();
+    const colour = () => s.wrapper.get('[data-testid="website-colour-primary"]').element as HTMLElement & { value?: string };
+    await ionValue(s.field('hero-tagline'), 'Since 1999', 'ionInput');
+    return {
+      ...s,
+      answer: {},
+      save: () => s.wrapper.get('[data-testid="website-save"]').trigger('click'),
+      type: () => ionValue(colour(), '#12zz', 'ionInput'),
+      live: () => s.result(s.call, 'website.site.get', { ...SITE, content: { ...SITE.content, hero: { ...SITE.content.hero, tagline: 'Since 1999' } } }, 2),
+      shown: () => [colour().value, (s.field('hero-tagline') as HTMLElement & { value?: string }).value],
+      typed: ['#12zz', 'Since 1999'],
+    };
   });
 });

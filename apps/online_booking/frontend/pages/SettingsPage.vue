@@ -251,6 +251,7 @@ async function toggleService(event: Event, id: string, online: boolean): Promise
         <InlineFeedback
           v-if="serviceError"
           tone="danger"
+          answers
           dismissible
           data-testid="ob-settings-services-error"
           :heading="$t('online_booking.settings.services.saveError')"

@@ -112,10 +112,11 @@ row, the eye ("View"), the receipt ("Deliver and invoice", on a pending one) and
 "Cancel" (these two, only on a pending one). The list downloads in Excel, PDF or CSV as it is filtered.
 
 #### Order
-<!-- from WORKBOOK.md sha256:c4a98c8e3d34 -->
+<!-- from WORKBOOK.md sha256:fd30bef3585e -->
 The window of an order: its number and its state; Customer, Date, Delivery, Sales rep and, if it is invoiced, Invoice
-and Payment ("Paid" or "Due on …"), and the Note if it has one. The lines (Product, Boxes and Amount; sold by weight,
-their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice". It has its own address:
+and Payment, as its invoice stands in Invoicing today ("Due on …", "Overdue since …", "Paid", or "Cancelled" if it was
+rectified whole; whoever does not see that invoice does not see the Payment), and the Note if it has one. The lines
+(Product, Boxes and Amount; sold by weight, their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice". It has its own address:
 on a reload or when its link is opened, also in another tab, it comes back open, and on a phone it takes the whole
 screen. At the top, beside close, **Copy link** (the icon alone) copies that address and says "Link copied". The
 browser's or the phone's Back closes it and leaves the list as it was.
@@ -218,7 +219,7 @@ If it fails: a product that is no longer sold does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
-<!-- from WORKBOOK.md sha256:62c42cbd497b -->
+<!-- from WORKBOOK.md sha256:3ec4907d3274 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -226,7 +227,7 @@ Operations: none
 Steps:
 1. In the order, change the quantity of a line or remove it with the bin.
 2. The tag opens "Discount (%)" of that line: the line goes down and the tag is filled.
-3. Choose the "Delivery" day (not before today) and write the "Order note" if needed.
+3. Choose the "Delivery" day (at first, the next one from Monday to Friday; not before today) and write the "Order note" if needed.
 4. The breakdown says the base of each VAT rate, the total without VAT, the VAT and the total. With products sold by
    weight still to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to
    weigh".
@@ -256,7 +257,7 @@ that discount.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:8ac8b4231c35 -->
+<!-- from WORKBOOK.md sha256:23d922808937 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -276,7 +277,11 @@ or paid; the order invoiced with its invoice; and the notice of the delivery (`s
 lines and their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
 window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
-longer pending delivery".
+longer pending delivery". If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
+confirm whether the invoice was issued. Tapping Issue invoice again won’t issue it twice."; if it had already gone out, it
+gives the same order with its invoice, without another order or another invoice. If something of the order is changed
+first, it says which invoice it is: "This order was already delivered with invoice FACT-2026-000871, as it was before your
+latest changes. Open it in Orders: invoicing again makes another order.".
 Involved: INVOICE-F03, INVENTORY-F39
 
 ### SALES_ORDER-F07 Weigh the products sold by weight before invoicing
@@ -313,21 +318,22 @@ If it fails: "The orders could not be loaded" with "Retry".
 Involved: SALES_ORDER-F05, SALES_ORDER-F06
 
 ### SALES_ORDER-F09 See an order
-<!-- from WORKBOOK.md sha256:f222bafb55e3 -->
+<!-- from WORKBOOK.md sha256:84f435fec673 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Orders
 Steps:
 1. In **Orders**, press the eye ("View") of an order.
 2. The window says its number, its state, the customer, the dates, the sales rep, the invoice and its payment if it is
-   invoiced, the note, the lines and the breakdown.
+   invoiced, the note, the lines and the breakdown. The payment is its invoice's in Invoicing today: paid, overdue or
+   cancelled when rectified whole, also when it was paid or rectified after the order was delivered.
 3. On a pending one, "Deliver and invoice" invoices it from there.
 4. The window has its own address: on a reload it comes back open, and with **Copy link** it goes to someone else, who
    opens it as it is.
 In: the order.
 Out: nothing changes.
 If it fails: "This order no longer exists" if the order is not of this business.
-Involved: SALES_ORDER-F06
+Involved: SALES_ORDER-F06, INVOICE-F08, INVOICE-F19
 
 ### SALES_ORDER-F10 Change a pending order
 <!-- from WORKBOOK.md sha256:d3757c0ed3f3 -->
@@ -413,12 +419,12 @@ Involved: CUSTOMER-F16
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:0dc97d9323ce -->
+<!-- from WORKBOOK.md sha256:152e4a5115b3 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The orders, with a search by number or customer, a status filter, an order and pages (up to 100) | view | F08 | `sales_order.order.list` |
-| An order with its lines and its breakdown, by its id or its number | view | F06, F09, F10, F12 | `sales_order.order.get` |
+| An order with its lines and its breakdown and, if it is invoiced, how its invoice stands today, by its id or its number | view | F06, F09, F10, F12 | `sales_order.order.get` |
 | The customers to choose from, with their last order and what they owe, and the three recent ones | view | F01 | `sales_order.order.customers` |
 | A customer's usual (what they have ordered, with the quantity of the last time) and their last order, with today's prices | view | F02, F03 | `sales_order.order.usual` |
 | The catalog for a customer: products by category or search, with their price without VAT, their VAT and their stock | view | F02 | `sales_order.order.catalog` |
@@ -453,7 +459,7 @@ Involved: CUSTOMER-F16
 | Data erased (`customer.customer.erased`) | Customers | Erases the name copied on the card's orders | F14 | `sales_order.order.forget_customer` |
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:23bd4b970bba -->
+<!-- from WORKBOOK.md sha256:dfa69fa19242 -->
 
 | From | What for | Flows | Service |
 |---|---|---|---|
@@ -464,6 +470,7 @@ Involved: CUSTOMER-F16
 | Sales | Whether the business's prices carry VAT ("Prices include VAT"); without Sales, yes | F02 | `sale.settings.get` |
 | Invoicing | What each customer owes and what is overdue | F01 | `invoice.invoice.owed` |
 | Invoicing | Issuing the invoice and, if it is paid on the spot, marking it paid | F06 | `invoice.invoice.create`, `invoice.invoice.mark_paid` |
+| Invoicing | How an order's invoice stands today: to collect, overdue, paid or cancelled | F09 | `invoice.invoice.get` |
 
 ### Who can do what
 <!-- from WORKBOOK.md sha256:85e678e394ef -->

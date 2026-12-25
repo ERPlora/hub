@@ -11,15 +11,20 @@ export interface OptionWords {
   locale: string;
   money: Money;
   kinds: Record<CatalogSource, string>;
+  /** Said in the place of the price of one whose tax category has no rule. */
+  noRule: string;
 }
 
-/** `item` as the search offers it: its description, with its price without tax and what it is beneath. */
+/** `item` as the search offers it: its description, with its price without tax (or that its tax rule is missing) and what it is beneath. */
 export function catalogOption(item: CatalogItemOut, words: OptionWords): ComboOption {
-  return { id: item.id, label: item.description, hint: `${formatMoney(item.unit_price, words.locale, words.money)} · ${words.kinds[item.source]}` };
+  const price = item.unit_price === null ? words.noRule : formatMoney(item.unit_price, words.locale, words.money);
+  return { id: item.id, label: item.description, hint: `${price} · ${words.kinds[item.source]}` };
 }
 
-/** `item` as an item of the sheet: one unit at its price without tax and its category's rate, naming where it comes from. */
-export function catalogLine(item: CatalogItemOut, locale: string, money: Money): NewLine {
+/** `item` as an item of the sheet: one unit at its price without tax and its category's rate, naming where it comes from;
+ *  `null` while its category has no rule, as its price without tax is not known. */
+export function catalogLine(item: CatalogItemOut, locale: string, money: Money): NewLine | null {
+  if (item.unit_price === null || item.tax_rate === null) return null;
   return {
     kind: 'item',
     description: item.description,

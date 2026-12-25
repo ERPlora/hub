@@ -1,9 +1,14 @@
 """The orders and one order (SALES_ORDER-F08, F09): newest first, found by number or customer, filtered by status,
-sorted and paged, and one order with its lines and its VAT by rate."""
+sorted and paged, and one order with its lines, its VAT by rate and, once invoiced, how its invoice is paid today, as
+Invoicing says it."""
 
+import dataclasses
+import datetime as dt
 import uuid
 
 import pytest
+from django.contrib.auth import get_user_model
+from django.utils import timezone
 from live.errors import NotFound
 
 from base.tenancy.context import use_hub
@@ -86,3 +91,58 @@ def test_an_order_of_another_business_or_none_is_not_found(shop, hub_b):
 def test_an_employee_sees_the_orders(shop):
     take(shop.plaza, (shop.beer, 10))
     assert run("sales_order.order.list", {}, ctx_for("hub_employee")).total == 1
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """Thursday 10 December 2026 at noon in Madrid, moved on by adding to ``clock[0]``."""
+    now = [dt.datetime(2026, 12, 10, 11, 0, tzinfo=dt.UTC)]
+    monkeypatch.setattr(timezone, "now", lambda: now[0])
+    return now
+
+
+def person(username: str):
+    """An employee signed in as ``username``: Invoicing shows them only the invoices they issued."""
+    return dataclasses.replace(ctx_for("hub_employee"), actor=get_user_model()(username=username))
+
+
+def delivered(shop, ctx=None, **how):
+    """An order of 10 cases of beer for Bar La Plaza, delivered and invoiced ``how``."""
+    order = take(shop.plaza, (shop.beer, 10), ctx=ctx)
+    return run("sales_order.order.deliver", {"number": order.number, **how}, ctx)
+
+
+def payment_status(order, ctx=None):
+    return run("sales_order.order.get", {"id": str(order.id)}, ctx).payment_status
+
+
+@pytest.mark.usefixtures("issuer", "nothing_leaves", "clock")
+def test_an_order_on_credit_says_its_invoice_is_paid_once_invoicing_has_it_paid(shop):
+    pending = take(shop.arcos, (shop.beer, 1))
+    order = delivered(shop, payment="credit", days=30)
+    assert (payment_status(pending), payment_status(order)) == (None, "due")
+
+    run("invoice.invoice.mark_paid", {"invoice_id": str(order.invoice_id)})
+
+    assert payment_status(order) == "paid"
+
+
+@pytest.mark.usefixtures("issuer", "nothing_leaves")
+def test_an_order_says_its_invoice_is_overdue_or_cancelled_as_invoicing_says(shop, clock):
+    late = delivered(shop, payment="credit", days=15)
+    rectified = delivered(shop, payment="credit", days=30)
+    in_cash = delivered(shop, payment="cash")
+    run("invoice.invoice.rectify", {"invoice_id": str(rectified.invoice_id), "reason": "Wrong price"})
+
+    clock[0] += dt.timedelta(days=16)
+
+    assert [payment_status(order) for order in (late, rectified, in_cash)] == ["overdue", "cancelled", "paid"]
+
+
+@pytest.mark.usefixtures("issuer", "nothing_leaves", "clock")
+def test_whoever_cannot_see_its_invoice_is_not_told_how_it_is_paid(shop):
+    ana = person("ana")
+    order = delivered(shop, ana, payment="credit", days=30)
+    no_invoices = dataclasses.replace(ctx_for(), permissions=frozenset({"sales_order.view"}))
+
+    assert [payment_status(order, ctx) for ctx in (ana, person("bea"), no_invoices)] == ["due", None, None]

@@ -2,14 +2,18 @@
 // each where it is written; then `invoice.invoice.create` issues it (or `by`, the conversion of the quote the sheet was
 // written from: INVOICE-F35), «Invoice <number> issued» is said and the invoice's page opens. What it cannot go without
 // and what the server refuses stay on the sheet with what was written until they have done their job (`useSheetStop`).
-// A server that could not take it offers Retry.
+// An answer that never came leaves unknown whether the invoice was issued: it says so and offers Retry, which carries the
+// key of the same attempt, so the server answers with the invoice it had issued. The key changes only once the server
+// says that it already issued an invoice with other content.
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { attemptAt } from '../../../../base/frontend/lib/attempt';
+
 import { refusal } from '../lib/refusal';
-import { placed } from '../lib/sheetProblems';
+import { refusedOnSheet } from '../lib/sheetProblems';
 import type { InvoiceCreateIn } from '../operations/invoices';
 import type { InvoiceDraft } from './useInvoiceDraft';
 import { useSheetStop } from './useSheetStop';
@@ -51,10 +55,12 @@ export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
   const { stop, clear, failure, problems } = useSheetStop(writingOf(draft));
   const busy = shallowRef(false);
   const issued = shallowRef(false);
+  const attempt = attemptAt('invoice');
 
   async function send(): Promise<void> {
-    const body = draft.payload();
-    if (!body) return stop(draft.lines.refused.value ?? t('invoice.create.failed'), {});
+    const written = draft.payload();
+    if (!written) return stop(draft.lines.refused.value ?? t('invoice.create.failed'), {});
+    const body = { ...written, attempt_key: attempt.key() };
     busy.value = true;
     try {
       const invoice = await (by ? by(body) : command.run(body));
@@ -63,10 +69,10 @@ export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
       toastSuccess(t('invoice.create.done', { number: invoice.number }));
       void router.replace(`/invoice/invoices/${invoice.id}`);
     } catch (error) {
-      const fallback = t('invoice.create.failed');
+      const lost = attempt.lost(error);
+      const fallback = t(lost ? 'invoice.create.retryIsSafe' : 'invoice.create.failed');
       const answer = refusal(error, fallback);
-      const retry = !answer?.status || answer.status >= 500;
-      stop(answer?.message ?? fallback, placed(answer?.fields ?? {}, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), retry);
+      stop(...refusedOnSheet(answer, fallback, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), lost);
     } finally {
       busy.value = false;
     }

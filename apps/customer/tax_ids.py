@@ -14,6 +14,8 @@ import pycountry
 from stdnum.es import nif
 from stdnum.eu import vat
 
+from base.printable_text import printable
+
 #: The business's country while the platform has no setting for it; empty means it too.
 HOME_COUNTRY = "ES"
 #: The AEAT's kinds of foreign document (``IDType``), 02 being the EU VAT number.
@@ -60,7 +62,7 @@ def vat_number(tax_id: str, country: str) -> str:
 def normalize_tax_id(value: str, *, country: str = "", id_type: str = "") -> str:
     """The tax ID as a document keeps it; ``country`` is ISO 3166-1 alpha-2 (empty = Spain) and
     ``id_type`` the AEAT's kind of a foreign document (empty = a Spanish NIF). Empty stays empty."""
-    text = (value or "").strip()
+    text = printable(value or "").strip()
     if not text:
         return ""
     home = country in ("", HOME_COUNTRY)

@@ -12,6 +12,7 @@ import {
   DataTable,
   type DataTableAction,
   type DataTableColumn,
+  type DataTableFilterField,
   type DataTableFilters,
   EmptyState,
   tablePaging,
@@ -147,12 +148,14 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       priority: 7,
       exportKey: 'status_label',
       format: (_, row) => t(`table.sessionStatus.${row.status}`),
-      ...(segment.value === 'all'
-        ? { filter: { type: 'select' as const, options: STATUSES.map((value) => ({ value, label: t(`table.sessionStatus.${value}`) })) } }
-        : {}),
+      ...(segment.value === 'all' ? { filter: statusFilter.value } : {}),
     },
   ];
 });
+
+const statusFilter = computed(() => ({ type: 'select' as const, options: STATUSES.map((value) => ({ value, label: t(`table.sessionStatus.${value}`) })) }));
+/** The status of the tab above the table. */
+const screenFilters = computed<DataTableFilterField[]>(() => [{ key: 'status', label: t('table.sessions.columns.status'), ...statusFilter.value }]);
 
 const actions = computed<DataTableAction<SessionOut>[]>(() => [
   { id: 'detail', label: t('table.sessions.actions.detail'), icon: 'information-circle-outline' },
@@ -254,6 +257,7 @@ async function confirmDelete(): Promise<void> {
       fill
       server-side
       :table="table"
+      :screen-filters="screenFilters"
       searchable
       :filters="filters"
       :rows="result?.rows ?? []"

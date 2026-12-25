@@ -18,7 +18,7 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { advice } from '../lib/advice';
 import { wording } from '../lib/refusal';
 import { historyLines } from '../lib/history';
-import { runStatusPill, waitsForAssistant } from '../lib/phrasing';
+import { formatDate, runStatusPill, waitsForAssistant } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import type { RunStatus } from '../operations/fields';
@@ -79,7 +79,7 @@ async function copy(id: string): Promise<void> {
 }
 
 function when(run: RunOut): string {
-  return new Intl.DateTimeFormat(phrasing.value.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(run.started_at));
+  return formatDate(run.started_at, phrasing.value.locale, phrasing.value.timeZone);
 }
 
 function technical(run: RunOut): string {

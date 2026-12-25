@@ -20,7 +20,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
-import { orderSummary } from '../lib/order-summary';
+import { orderLines } from '../lib/order-summary';
 import type { WaitingOrderOut } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -59,15 +59,15 @@ function customerOf(row: WaitingOrderOut): string {
   return [...who, row.address, row.postal_code].filter(Boolean).join(' · ');
 }
 
-/** What it orders, and for delivery its charge last. */
-function summaryOf(row: WaitingOrderOut): string {
-  const lines = orderSummary(row.lines, locale.value);
+/** What it orders, line by line, and for delivery its charge last. */
+function linesOf(row: WaitingOrderOut): string[] {
+  const lines = orderLines(row.lines, locale.value);
   if (row.channel !== 'delivery') return lines;
   const fee = row.delivery_fee ?? 0;
   const charge = fee
     ? t('online_order.orders.deliveryFee', { amount: formatMoney(fee, locale.value, money.value) })
     : t('online_order.orders.freeDelivery');
-  return `${lines} · ${charge}`;
+  return [...lines, charge];
 }
 
 const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
@@ -79,6 +79,8 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
     label: t('online_order.orders.columns.customer'),
     priority: 4,
     minWidth: '10rem',
+    // Where a delivery goes is decided by too: it runs onto more lines rather than end in «…».
+    cell: 'customer',
     format: (_, row) => customerOf(row),
   },
   {
@@ -86,7 +88,9 @@ const columns = computed<DataTableColumn<WaitingOrderOut>[]>(() => [
     label: t('online_order.orders.columns.summary'),
     priority: 1,
     minWidth: '10rem',
-    format: (_, row) => summaryOf(row),
+    // What the order is decided by: each line whole under the one before, never one line cut with «…».
+    cell: 'summary',
+    format: (_, row) => linesOf(row).join(' · '),
   },
   { key: 'total', label: t('online_order.orders.columns.total'), priority: 3, minWidth: '6rem', format: (_, row) => formatMoney(row.total, locale.value, money.value) },
   {
@@ -197,6 +201,20 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
       @action="onAction"
       @retry="list.refresh()"
     >
+      <template #customer="{ row }">
+        <div>{{ customerOf(row) }}</div>
+      </template>
+      <template #summary="{ row }">
+        <div>
+          <div
+            v-for="(line, index) in linesOf(row)"
+            :key="index"
+            data-testid="online-order-orders-line"
+          >
+            {{ line }}
+          </div>
+        </div>
+      </template>
       <template #empty>
         <EmptyState
           data-testid="online-order-orders-empty"

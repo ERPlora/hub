@@ -126,6 +126,22 @@ describe('ExpenseForm', () => {
     expect(s.wrapper.getComponent(InlineFeedback).text()).toContain('254,10');
   });
 
+  // Taking the only line away kept its total, and a line added after it took that total for one typed by hand: it
+  // stayed put and the form said «El total no cuadra».
+  it('follows a VAT line added after the only one was taken away, while nobody typed the total', async () => {
+    const s = await setup({}, {}, 'es');
+    type(s.wrapper.get('[data-testid="expense-vat-base-0"]'), '200');
+    await flush();
+    await s.wrapper.get('[data-testid="expense-vat-remove-0"]').trigger('click');
+    await flush();
+    expect(latestDraft(s).total).toBe('242,00');
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    type(s.wrapper.get('[data-testid="expense-vat-base-0"]'), '300');
+    await flush();
+    expect(latestDraft(s).total).toBe('363,00');
+    expect(s.wrapper.text()).not.toContain('El total no cuadra');
+  });
+
   it('keeps the total of a receipt typed before its VAT lines', async () => {
     const s = await setup({ kind: 'receipt', vat_breakdown: [], total: 0 }, {}, 'es');
     type(s.wrapper.get('[data-testid="expense-form-total"]'), '15,00');

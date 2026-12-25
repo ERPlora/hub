@@ -27,6 +27,11 @@ the currency with their decimals, never in cents. Dates and times are on the bus
 - `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time) and \
 `today`; and the business's `language` and `currency`. Use them to name the period and to keep it in a source that \
 has no dates of the period.
+- The same code runs again, unchanged, each time the person picks another period for the report (a single day, a \
+week, a year or the whole time), so it never assumes the period it is written with. Every text names the period from \
+`params` each time it runs, with `fmt.date_range(params["date_from"], params["date_to"])`, which writes a single day \
+as its date, and names none when they are null; never by one date alone (`date_from`, `date_to` or `today`), by a \
+date typed in the code nor by a word such as today or this month.
 - Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences; then \
 its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a percent as 21 for 21 %, \
 never 0.21; then one chart or one table:

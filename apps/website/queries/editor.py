@@ -18,7 +18,7 @@ from live.operations import INTERNAL, operation
 from apps.website import other_pages, reviews
 from apps.website.models import Image, Site
 from apps.website.qr import qr_file
-from apps.website.queries.catalog import SOURCES, _service_categories, _source_on, read_catalog
+from apps.website.queries.catalog import SOURCES, _source_on, read_catalog, source_categories
 from apps.website.render import local_day, render_site
 from apps.website.schemas import (
     CategoriesIn,
@@ -36,7 +36,6 @@ from apps.website.schemas import (
     SiteOut,
     Theme,
 )
-from base.catalog_groups import product_categories
 from base.images import read_kept
 from base.operations import business_currency, business_name
 from base.qr import QrOut, public_url
@@ -260,8 +259,7 @@ def list_categories(ctx: OperationContext, data: CategoriesIn) -> dict:
     if not _source_on(ctx.scope, data.source):
         return {"categories": []}
     reader = replace(ctx, permissions=ctx.permissions | SOURCES[data.source])
-    rows = _service_categories(reader) if data.source == "service" else product_categories(reader)
-    return {"categories": [{"id": row.id, "name": row.name} for row in rows]}
+    return {"categories": [{"id": row.id, "name": row.name} for row in source_categories(reader, data.source)]}
 
 
 # What the assistant's card reads to name a record a save keeps (hub#679): no tool, no route, nothing live.
@@ -326,8 +324,7 @@ def get_category(ctx: OperationContext, data: CategoryIn) -> dict:
         if not _source_on(ctx.scope, source):
             continue
         reader = replace(ctx, permissions=ctx.permissions | SOURCES[source])
-        rows = _service_categories(reader) if source == "service" else product_categories(reader)
-        found = next((row for row in rows if row.id == data.id), None)
+        found = next((row for row in source_categories(reader, source) if row.id == data.id), None)
         if found is not None:
             return {"id": found.id, "name": found.name}
     raise NotFound(str(CATEGORY_NOT_FOUND), code="website.category_not_found")
