@@ -8,7 +8,7 @@ import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { hubUserMenu } from './user-menu';
 
 /** The page with `home` as its `hub-home` block. */
-function withHome(home: Parameters<typeof embedHubHome>[0]): Document {
+function withHome(home: Parameters<typeof embedHubHome>[0] & { access?: unknown }): Document {
   embedHubHome(home);
   return document;
 }
