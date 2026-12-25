@@ -6,7 +6,8 @@ import { formatTimeOfDay } from '@erplora/ui/components';
 
 import { cellText, type SheetCell } from './files';
 
-export type CellFormat = 'percent' | 'time' | 'duration';
+/** `-seconds`: the format shows the seconds too. */
+export type CellFormat = 'percent' | 'time' | 'time-seconds' | 'duration' | 'duration-seconds';
 
 /** Excel's built-in formats that are a percentage, a time or a duration; any other built-in one shows its value. */
 const BUILT_IN: Readonly<Record<string, string>> = {
@@ -20,9 +21,10 @@ const DAY_MS = 86_400_000;
 /** What the format `code` shows, by its first section (the one for positive numbers). */
 export function formatOf(code: string): CellFormat | undefined {
   const shown = code.replace(LITERALS, '').split(';')[0];
-  if (/\[h+\]/i.test(shown)) return 'duration';
+  const seconds = /s/i.test(shown) ? '-seconds' : '';
+  if (/\[h+\]/i.test(shown)) return `duration${seconds}`;
   if (shown.includes('%')) return 'percent';
-  return /[hs]/i.test(shown) && !/[dy]/i.test(shown) ? 'time' : undefined;
+  return /[hs]/i.test(shown) && !/[dy]/i.test(shown) ? `time${seconds}` : undefined;
 }
 
 const twoDigits = (value: number): string => String(value).padStart(2, '0');
@@ -36,14 +38,29 @@ export function sheetCellText(
   if (format === 'percent' && typeof cell === 'number') {
     return new Intl.NumberFormat(locale, { style: 'percent', maximumSignificantDigits: 15 }).format(cell);
   }
-  if ((format === 'time' || format === 'duration') && (typeof cell === 'number' || cell instanceof Date)) {
-    const days = cell instanceof Date ? (cell.getTime() - EXCEL_EPOCH) / DAY_MS : cell;
-    const minutes = Math.round(days * 24 * 60);
-    const hours = Math.floor(minutes / 60);
-    if (format === 'duration') return `${hours}:${twoDigits(minutes % 60)}`;
-    return formatTimeOfDay(`${twoDigits(hours % 24)}:${twoDigits(minutes % 60)}`, locale);
+  if (format && format !== 'percent' && (typeof cell === 'number' || cell instanceof Date)) {
+    return clockText(cell instanceof Date ? (cell.getTime() - EXCEL_EPOCH) / DAY_MS : cell, format, locale);
   }
   return cellText(cell, locale, words);
+}
+
+const withSeconds = new Map<string, Intl.DateTimeFormat>();
+
+/** A share of a day as its time or duration shows it. As the sheet does, it goes to the nearest second (a stored 9:30
+ *  is a hair under it) and then cuts what the format leaves out: 8:59:45 shown without its seconds is 8:59, never 9:00. */
+function clockText(days: number, format: Exclude<CellFormat, 'percent'>, locale: string): string {
+  const seconds = Math.round(days * DAY_MS / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const clock = [twoDigits(Math.floor(seconds / 60) % 60), twoDigits(seconds % 60)];
+  if (format === 'duration') return `${hours}:${clock[0]}`;
+  if (format === 'duration-seconds') return `${hours}:${clock.join(':')}`;
+  if (format === 'time') return formatTimeOfDay(`${twoDigits(hours % 24)}:${clock[0]}`, locale);
+  let formatter = withSeconds.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { timeStyle: 'medium', timeZone: 'UTC' });
+    withSeconds.set(locale, formatter);
+  }
+  return formatter.format(Date.UTC(1970, 0, 1, 0, 0, seconds));
 }
 
 type Parts = Readonly<Record<string, Uint8Array>>;
