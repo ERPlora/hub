@@ -14,7 +14,7 @@ import { business, POLISH, priceList } from '../__tests__/fixtures';
 import { click, ionChecked, ionValue, mountPricing, settle } from '../__tests__/mount-pricing';
 import PriceListFormModal from './PriceListFormModal.vue';
 
-type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; checked?: boolean; readonly?: boolean; required?: boolean };
+type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; helperText?: string; disabled?: boolean; checked?: boolean; readonly?: boolean; required?: boolean };
 
 /** The dialog open, with the hub's business answered (`null`: it has not answered yet). */
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', owner: Business | null = business()) {
@@ -93,9 +93,11 @@ describe('PriceListFormModal', () => {
     await ionValue(s.field('code'), 'GEN', 'ionInput');
     await ionValue(s.field('name'), 'General', 'ionInput');
     await ionChecked(s.field('is_default'), true);
+    expect(s.field('is_default').helperText).toBe('For every customer. A list with a customer group cannot be general.');
     s.group().vm.$emit('update:modelValue', { id: 'g1', label: 'VIP' });
     await settle();
     expect([s.field('is_default').checked, s.field('is_default').disabled]).toEqual([false, true]);
+    expect(s.field('is_default').helperText).toBe('A list with a customer group cannot be general.');
     s.group().vm.$emit('update:modelValue', null);
     await settle();
     await ionChecked(s.field('is_default'), true);
@@ -150,6 +152,8 @@ describe('PriceListFormModal', () => {
     await ionChecked(s.field('is_default'), true);
     await ionValue(s.field('currency'), 'usd', 'ionInput');
     expect([s.field('is_default').checked, s.field('is_default').disabled]).toEqual([false, true]);
+    // Off, it says why under itself: a currency is not something the person can guess.
+    expect(s.field('is_default').helperText).toBe("The general list goes in the business's currency (EUR).");
     await ionValue(s.field('currency'), 'eur', 'ionInput');
     expect(s.field('is_default').disabled).toBe(false);
   });

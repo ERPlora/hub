@@ -124,6 +124,7 @@
       "titleEdit": "Editar reserva",
       "customer": "Cliente",
       "name": "Nombre",
+      "forWhom": "Di para quién es la reserva: un cliente, o el nombre de quien reserva.",
       "phone": "Teléfono",
       "email": "Correo",
       "date": "Fecha",

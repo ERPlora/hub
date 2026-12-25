@@ -25,6 +25,7 @@ import {
   rulesOf,
   searchFor,
   threeShots,
+  typeSpanishSurcharge,
 } from './tax-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
@@ -208,10 +209,7 @@ test('TAX-F06: a surcharge hangs from its root and charges on top of it', async 
   await listReady(page, 'rules');
   const dialog = page.locator('ion-modal[data-testid=tax-rule-form]');
   await shown(page).locator('[data-testid=tax-rules-add]').click();
-  await pickCombo(page, dialog, 'tax-rule-form-country_code', 'Spain', 'ES');
-  await pickCombo(page, dialog, 'tax-rule-form-tax_category_key', key, key);
-  await dialog.locator('[data-testid=tax-rule-form-rate_pct] input').fill('5.2');
-  await pickSelect(page, dialog.locator('[data-testid=tax-rule-form-tax_type]'), /^Surcharge$/);
+  await typeSpanishSurcharge(page, dialog, key);
   await pickSelect(page, dialog.locator('[data-testid=tax-rule-form-parent_id]'), /21\.00%/);
   await dialog.locator('[data-testid=tax-rule-form-component_label] input').fill('Equivalence surcharge');
   await dialog.locator('[data-testid=tax-rule-form-submit]').click();
