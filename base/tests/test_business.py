@@ -188,6 +188,13 @@ def test_what_a_price_is_for_is_nothing_for_one_unit(price_quantity, pricing_uni
     assert business.price_per(price_quantity, pricing_unit, language=language) == per
 
 
+def test_a_price_for_many_units_says_how_many():
+    # Screws at 3,50 € the hundred, on the label and the public menu, read as 3,50 € each (hub#4437).
+    assert business.price_per("100.000", "ud", language="es") == "100 ud"
+    assert business.price_per("1500", "ud", language="en") == "1,500 ud"
+    assert business.per_unit_price("3,50\xa0€", "100", "ud", language="es") == "3,50\xa0€ / 100 ud"
+
+
 @pytest.mark.parametrize(
     ("percent", "language", "text"),
     [
