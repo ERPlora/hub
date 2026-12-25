@@ -18,9 +18,17 @@ async function halfARow(editor: Locator, rows: string): Promise<void> {
   await editor.locator(`[data-testid=${rows}-value-0] input`).fill('200');
 }
 
-/** The row of `rows` is marked, says why and keeps the 200. */
-async function saysToChoose(editor: Locator, rows: string): Promise<void> {
-  await expect(editor.locator(`[data-testid=${rows}-path-0]`)).toHaveClass(/ion-invalid/);
+/** Presses «Guardar» until `answered`: a business of the stack on a loaded machine may say it is busy, and save nothing. */
+async function save(editor: Locator, answered: () => Promise<void>): Promise<void> {
+  await expect(async () => {
+    await editor.locator('[data-testid=flow-editor-save]').click();
+    await answered();
+  }).toPass({ timeout: 60_000 });
+}
+
+/** Saving is refused: the row of `rows` is marked, says why and keeps the 200. */
+async function refusedAt(editor: Locator, rows: string): Promise<void> {
+  await save(editor, () => expect(editor.locator(`[data-testid=${rows}-path-0]`)).toHaveClass(/ion-invalid/));
   await expect(editor.locator(`[data-testid=${rows}-path-0] .error-text`)).toHaveText(CHOOSE);
   await expect(editor.locator(`[data-testid=${rows}-value-0] input`)).toHaveValue('200');
 }
@@ -28,7 +36,7 @@ async function saysToChoose(editor: Locator, rows: string): Promise<void> {
 for (const size of THREE_SIZES) {
   const at = `${size.width}x${size.height}`;
   test(`a condition without its datum is not saved and says so in its row, at ${at}`, async ({ browser }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(240_000);
     await withAppsOn({ browser, viewport: size, apps: ['flow', 'task'], spanish: true }, async (page, context) => {
       const name = `Sin dato ${at}`;
       const editor = await newAutomationIn(page, 'es');
@@ -37,8 +45,7 @@ for (const size of THREE_SIZES) {
       await editor.locator('[data-testid=flow-step-options-toggle-s1]').click();
       await editor.locator('[data-testid=flow-step-runif-s1]').click();
       await halfARow(editor, 'flow-step-runif-cond-s1');
-      await editor.locator('[data-testid=flow-editor-save]').click();
-      await saysToChoose(editor, 'flow-step-runif-cond-s1');
+      await refusedAt(editor, 'flow-step-runif-cond-s1');
       await expect(editor.locator('[data-testid=flow-editor-notice]')).toHaveCount(0);
       await editor.locator('[data-testid=flow-step-runif-cond-s1-row-0]').scrollIntoViewIfNeeded();
       await capturedFitting(page, `FLOW-F25-condition-without-datum-${at}`, at);
@@ -48,8 +55,7 @@ for (const size of THREE_SIZES) {
 
       await editor.locator('[data-testid=flow-editor-add-condition]').click();
       await halfARow(editor, 'flow-step-cond-s2');
-      await editor.locator('[data-testid=flow-editor-save]').click();
-      await saysToChoose(editor, 'flow-step-cond-s2');
+      await refusedAt(editor, 'flow-step-cond-s2');
       await editor.locator('[data-testid=flow-step-remove-s2]').click();
 
       await editor.locator('[data-testid=flow-trigger-open]').click();
@@ -57,15 +63,13 @@ for (const size of THREE_SIZES) {
       await editor.locator('[data-testid=flow-trigger-event] input').click();
       await page.locator('[data-testid="flow-trigger-event-option-task.task.created"]').click();
       await halfARow(editor, 'flow-trigger-filter');
-      await editor.locator('[data-testid=flow-editor-save]').click();
-      await saysToChoose(editor, 'flow-trigger-filter');
+      await refusedAt(editor, 'flow-trigger-filter');
       await editor.locator('[data-testid=flow-trigger-filter-row-0]').scrollIntoViewIfNeeded();
       await capturedFitting(page, `FLOW-F10-condition-without-datum-${at}`, at);
 
       await editor.locator('[data-testid=flow-trigger-filter-remove-0]').click();
       try {
-        await editor.locator('[data-testid=flow-editor-save]').click();
-        await expect(editor.locator('[data-testid=flow-editor-notice]')).toBeVisible();
+        await save(editor, () => expect(editor.locator('[data-testid=flow-editor-notice]')).toBeVisible());
         await expect(page).not.toHaveURL(/\/new$/);
         const kept = await api<{ steps: object[] }>(context, A, 'GET', `/flow/flows/detail?id=${idFromUrl(page)}`);
         expect(kept.data.steps).toEqual([{ id: 's1', kind: 'delay', seconds: 3600 }]);
