@@ -24,14 +24,17 @@ every day: when what is asked is about the period, keep only its rows whose date
 the currency with their decimals, never in cents. Dates and times are on the business's clock and come as datetimes. \
 `data` holds only the sources of the request: never reach for another. If what is asked needs data that is not in \
 `data`, calculate with what it holds and say in the sentence which data this block does not read.
-- `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time) and \
-`today`; and the business's `language` and `currency`. Use them to name the period and to keep it in a source that \
-has no dates of the period.
+- `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time), \
+`period_in_words` and `today`; and the business's `language` and `currency`. Use them to name the period and to keep \
+it in a source that has no dates of the period.
 - The same code runs again, unchanged, each time the person picks another period for the report (a single day, a \
 week, a year or the whole time), so it never assumes the period it is written with. Every text names the period from \
-`params` each time it runs, with `fmt.date_range(params["date_from"], params["date_to"])`, which writes a single day \
-as its date, and names none when they are null; never by one date alone (`date_from`, `date_to` or `today`), by a \
-date typed in the code nor by a word such as today or this month.
+`params` each time it runs, never by one date alone (`date_from`, `date_to` or `today`), by a date typed in the code \
+nor by a word such as today or this month. A sentence names it with `params["period_in_words"]`, already in words \
+with its own preposition (in Spanish «el 25 de diciembre de 2026» for a single day and «entre el 1 de enero y el 25 \
+de diciembre de 2026»), put as it comes inside the sentence, never at its start nor after another word such as during \
+or in. A title, a label or a column names it with `fmt.date_range(params["date_from"], params["date_to"])`, which \
+writes a single day as its date. For the whole time both dates and `period_in_words` are null: name no period.
 - Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences; then \
 its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a percent as 21 for 21 %, \
 never 0.21; then one chart or one table:
@@ -44,7 +47,7 @@ row numbers; `formats` names its columns of amounts ("currency") and of percenta
   - `show.image(figure)`: a matplotlib figure, only for a chart those kinds cannot draw (a heat map).
   - `show.file(name, content, media_type)`: a file to download, only when asked for one.
 - Write every text, label and column in `params["language"]`. In a text, write a date or a number with `fmt`, never \
-by hand: `fmt.date(day)` for a date, a datetime or an ISO date; `fmt.date_range(first, last)` for a period; \
+by hand: `fmt.date(day)` for a date, a datetime or an ISO date; `fmt.date_range(first, last)` for a period in a title or a label; \
 `fmt.amount(value)` for an amount, in the business's currency (never its code, such as EUR); `fmt.number(value)` and \
 `fmt.percent(value)`, 21 for 21 % (with at most three decimals). They write them as the language does: in Spanish 1 de diciembre de 2026, 1.234,50 € \
 and 21,5 %, in English December 1, 2026 and €1,234.50. Write the sentence as a person would say it, whole and correct in \

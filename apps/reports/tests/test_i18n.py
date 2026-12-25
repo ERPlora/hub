@@ -8,7 +8,7 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
-from apps.reports import excel, exporting, queries, runner, schemas, sources
+from apps.reports import excel, exporting, periods, queries, runner, schemas, sources
 from apps.reports.models import Block, Report
 from apps.reports.services import reports, runs
 from base.tests.po import catalogue_key, compiled_differences, config_texts, missing_from_catalogue, model_texts
@@ -25,7 +25,7 @@ def visible_texts() -> set:
     config = apps.get_app_config("reports")
     lazies = [
         *config_texts(config),
-        *module_texts(queries, schemas, sources, runs, reports, exporting, excel),
+        *module_texts(queries, schemas, sources, runs, reports, exporting, excel, periods),
         *(source.label for source in sources.SOURCES.values()),
         *(source.name for source in sources.SOURCES.values()),
     ]

@@ -7,6 +7,7 @@ import { effectScope, type EffectScope, shallowRef } from 'vue';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 
 import { installBrowserBack } from './browser-back';
+import { gated } from './history-gate';
 
 const TABLE = '/p/a/order/1';
 const routes = [TABLE, '/sale/pos', '/'].map((path) => ({ path, component: { render: () => null } }));
@@ -20,7 +21,7 @@ describe('the first page of a visit', () => {
   const scopes: EffectScope[] = [];
 
   async function visit(state: Record<string, unknown> = {}): Promise<void> {
-    router = createRouter({ history: createMemoryHistory(), routes });
+    router = createRouter({ history: gated(createMemoryHistory()), routes });
     const { history } = router.options;
     const go = history.go.bind(history);
     back = async () => {

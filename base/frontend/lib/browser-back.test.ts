@@ -8,13 +8,14 @@ import { createMemoryHistory, createRouter, type Router, type RouterHistory } fr
 
 import type { FakeOverlay } from '../__tests__/system-back-layers';
 import { installBrowserBack } from './browser-back';
+import { gated } from './history-gate';
 import { type BackOutcome, holdUnsavedChanges } from './system-back';
 
 const screens = ['/home', '/service/categories', '/service/packages'];
 
 /** A router on the categories, Home behind it in the history. */
 async function onCategories(): Promise<Router> {
-  const router = createRouter({ history: createMemoryHistory(), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
+  const router = createRouter({ history: gated(createMemoryHistory()), routes: screens.map((path) => ({ path, component: { render: () => null } })) });
   // Kept before the guard watches the page's own steps.
   const { history } = router.options;
   historyGo.set(router, history.go.bind(history));
@@ -108,6 +109,7 @@ describe('hub#3912 — the browser\'s Back with a window open', () => {
     expect(onScreen()).toBe('/service/categories');
     keepsTheScreen = false;
     outcome = 'closed';
+    closeTop.mockClear();
 
     await router.push('/service/packages');
 
@@ -338,5 +340,47 @@ describe('hub#3990 — the browser\'s Back with a layer of the screen open', () 
 
     expect(drawer.value).toBe(true);
     expect(onScreen()).toBe('/home');
+  });
+});
+
+// The browser takes a step a moment after it is asked for. A window that closes on the person's Back and has a step of
+// its own in the address (the file picker's sheet) takes it back at once, while the turned down step is still on its way.
+describe('a window that closes on Back and takes its own step back', () => {
+  it('its step waits for the browser to be back on the screen, and ends on the page under the window', async () => {
+    const history = gated(createMemoryHistory());
+    const router = createRouter({ history, routes: screens.map((path) => ({ path, component: { render: () => null } })) });
+    const jump = history.go.bind(history);
+    const steps: string[] = [];
+    let travelling = 0;
+    history.go = (delta, triggerListeners) => {
+      steps.push(`${delta}${travelling ? ' while another travels' : ''}`);
+      travelling++;
+      setTimeout(() => {
+        travelling--;
+        jump(delta, triggerListeners);
+        window.dispatchEvent(new Event('popstate'));
+      }, 0);
+    };
+    await router.push('/home');
+    await router.push('/service/categories');
+    await router.push({ path: '/service/categories', query: { attach: '1' } });
+    let open = true;
+    const stop = installBrowserBack(router, {
+      closeTop: () => {
+        if (!open) return 'none';
+        open = false;
+        queueMicrotask(() => router.back());
+        return 'closed';
+      },
+    });
+
+    jump(-1);
+
+    await vi.waitFor(() => expect(steps).toHaveLength(2));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(steps).toEqual(['1', '-1']);
+    expect(router.currentRoute.value.fullPath).toBe('/service/categories');
+    expect(history.location).toBe('/service/categories');
+    stop();
   });
 });

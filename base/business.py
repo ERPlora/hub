@@ -151,12 +151,15 @@ def quantity_with_unit(quantity: Decimal, unit: str, *, language: str | None = N
 
 
 def price_per(price_quantity: Decimal | str | int, pricing_unit: str, *, language: str | None = None) -> str:
-    """What a price is for when that is not one unit, as the browser writes it (``pricePer``): «kg», «100 g»; nothing
-    for a price of one unit."""
-    if not pricing_unit or pricing_unit == COUNT_UNIT:
+    """What a price is for when that is not one unit, as the browser writes it (``pricePer``): «kg», «100 g»,
+    «100 ud»; nothing for a price of one unit."""
+    if not pricing_unit:
         return ""
     quantity = Decimal(price_quantity)
-    return pricing_unit if quantity == 1 else quantity_with_unit(quantity, pricing_unit, language=language)
+    if quantity != 1:
+        # Unlike a quantity of units («2»), a price for many says what it counts: «3,50 € / 100 ud».
+        return f"{quantity_text(quantity, language=language)} {pricing_unit}"
+    return "" if pricing_unit == COUNT_UNIT else pricing_unit
 
 
 def per_unit_price(money: str, price_quantity: Decimal | str | int, pricing_unit: str, *, language: str | None = None) -> str:

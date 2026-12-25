@@ -702,7 +702,8 @@ Pasos:
      propia pantalla tiene abierto encima: el menú lateral, el cajón de la cuenta, el buscador de productos y «Cuentas
      abiertas» en el TPV, o el panel de filtros de una lista. Vale igual en la primera pantalla que se abre (un marcador,
      un enlace o un QR) y en las páginas de los clientes. El panel del asistente lo cierra solo en
-     un móvil. Sin nada abierto, vuelve a la pantalla anterior, como siempre en el navegador.
+     un móvil. Sin nada abierto, una pantalla con cambios sin guardar pregunta cada vez, como con la flecha, y su
+     dirección no cambia hasta «Descartar cambios»; sin cambios, vuelve a la pantalla anterior.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:
