@@ -61,7 +61,7 @@ async function inSight(page: Page, id: string, label: string): Promise<void> {
   await untilStill(page, label);
   await expect(tid(page, id), `${label}: the button`).toHaveCount(1);
   await expect(tid(page, id), `${label}: the button in sight`).toBeInViewport({ ratio: 1 });
-  const atTheFoot = await shown(page).locator(`.sheet-foot [data-testid=${id}]`).count();
+  const atTheFoot = await shown(page).locator(`.invoice-sheet-foot [data-testid=${id}]`).count();
   expect(atTheFoot, `${label}: at the foot when the bar folds`).toBe((await topbarMore(page).isVisible()) ? 1 : 0);
   expect(await horizontalOverflow(page), `${label}: no sideways scroll`).toBeLessThanOrEqual(0);
 }
@@ -143,6 +143,6 @@ test('INVOICE-F36: turned sideways and back, «Guardar» goes to the bar and to 
   await expect(topbar(page).locator('[data-testid=quote-sheet-save]')).toBeVisible();
   await inSight(page, 'quote-sheet-save', 'sideways');
   await page.setViewportSize(UPRIGHT);
-  await expect(shown(page).locator('.sheet-foot [data-testid=quote-sheet-save]')).toBeVisible();
+  await expect(shown(page).locator('.invoice-sheet-foot [data-testid=quote-sheet-save]')).toBeVisible();
   await inSight(page, 'quote-sheet-save', 'upright again');
 });
