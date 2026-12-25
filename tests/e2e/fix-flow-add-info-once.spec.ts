@@ -30,6 +30,7 @@ type Words = Record<string, string>;
  *  for a record the action also takes by its id, the datum that does. */
 interface Datum {
   name: string;
+  type: string;
   required: boolean;
   by_id?: string | null;
 }

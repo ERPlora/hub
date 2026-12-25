@@ -244,9 +244,7 @@ export function conditionRows(condition: Condition | undefined): ConditionRow[] 
 /** A row without its data goes under no path, for the server to refuse it: never dropped without a word. */
 export function rowsToCondition(rows: readonly ConditionRow[]): Condition {
   const condition: Condition = {};
-  for (const row of rows) {
-    condition[row.path] = { ...(condition[row.path] ?? {}), [row.op]: row.value };
-  }
+  for (const row of rows) condition[row.path] = { ...(condition[row.path] ?? {}), [row.op]: row.value };
   return condition;
 }
 
