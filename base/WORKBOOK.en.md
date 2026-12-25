@@ -2026,7 +2026,7 @@ hub"); the business keeps nothing until it comes back with the person identified
 Involved: BASE-F13, BASE-F57
 
 ### BASE-F53 Enter from the erplora.com panel without typing the password again
-<!-- from WORKBOOK.md sha256:0636e75438d7 -->
+<!-- from WORKBOOK.md sha256:f3b1fe068ac6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2035,7 +2035,8 @@ Steps:
   1. At erplora.com, with the session open, they tap enter their business.
   2. The business opens with the person already in, on **Home**, without going through any sign-in screen. Not on a
      till of the business: there they identify themselves first, with the PIN on **Access** or by signing in to
-     erplora.com again (BASE-F52).
+     erplora.com again (BASE-F52), unless somebody is already in the business in that browser: then it opens with
+     that person, without asking for the PIN.
 In: the one-time pass erplora.com gives.
 Out: the same as BASE-F52: the session and this browser as a trusted device of the business, so it then offers
 the PIN pad, shows in "Devices" and its mode can be changed.

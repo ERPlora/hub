@@ -95,7 +95,13 @@ def auth_login(request: HttpRequest) -> HttpResponseRedirect:
         if _is_demo(request):
             return auth.demo_login_redirect(slug, next_path)
         return account_jump(request, slug, next_path, sign_in_again=True)
-    return way_in(request, next_path)
+    return HttpResponseRedirect(next_path) if _already_in(request) else way_in(request, next_path)
+
+
+def _already_in(request: HttpRequest) -> bool:
+    """Whether the PIN pad would ask somebody whose session is open («Open» on erplora.com). Where the PIN is not
+    offered the jump goes on: it enters without asking, as whoever is signed in on erplora.com."""
+    return request.user.is_authenticated and queries.access.pin_door_open(request, HostScopeResolver().resolve(request).key)
 
 
 def _is_demo(request: HttpRequest) -> bool:

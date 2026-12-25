@@ -1,5 +1,6 @@
-// flow: BASE-F60
-// A till open in two tabs of the same browser: when «Switch user» changes who serves in one, the other loads again as
+// flow: BASE-F53, BASE-F60
+// «Open» on erplora.com, in a browser that is already in the business, lands on the Home without the PIN pad. And a
+// till open in two tabs of the same browser: when «Switch user» changes who serves in one, the other loads again as
 // that person and keeps following what is opened in it. A business of its own, with its owner and an employee: a PIN in
 // the hubs `a` or `b` would change every other spec's way in.
 import { expect, type Page, test } from '@playwright/test';
@@ -29,6 +30,14 @@ test.afterAll(async () => {
 
 /** Whoever is in, on the card of the side menu of `page`. */
 const nameOn = (page: Page) => page.locator('ion-menu [data-testid="user-menu-trigger"] .sidebar-user-name');
+
+test('BASE-F53: «Open» on erplora.com, already in the business in this browser, lands on the Home and not on the PIN pad', async () => {
+  // Where erplora.com's «Open» goes.
+  await owner.page.goto(`${origin}/auth/login?next=/`);
+  await expect(owner.page).toHaveURL(`${origin}/`);
+  await owner.page.setViewportSize({ width: 1440, height: 900 });
+  await expect(nameOn(owner.page)).toContainText('e2e-two-tabs-owner');
+});
 
 test('BASE-F60: «Switch user» in a tab loads the other one again as whoever entered, and it keeps up to date', async () => {
   const till = employee.page;

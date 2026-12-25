@@ -1954,7 +1954,8 @@ Pasos:
   1. En erplora.com, con la sesión abierta, pulsa entrar en su negocio.
   2. El negocio se abre con la persona ya dentro, en **Inicio**, sin pasar por ninguna pantalla de entrada. En una
      caja del negocio no: antes se identifica ahí, con el PIN en **Acceso** o entrando de nuevo en erplora.com
-     (BASE-F52).
+     (BASE-F52), salvo que en ese navegador ya haya alguien dentro del negocio: entonces se abre con esa persona,
+     sin pedir el PIN.
 Entra: el pase de un solo uso que da erplora.com.
 Sale: lo mismo que BASE-F52: la sesión y este navegador como dispositivo de confianza del negocio, así que
 después ofrece el pinpad, sale en «Dispositivos» y su modo se puede cambiar.
