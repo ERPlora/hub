@@ -23,7 +23,6 @@ import {
   subId,
   VIEWER,
 } from '../__tests__/mount-customer';
-import { raceRemoval } from '../../../../base/frontend/__tests__/removal-race';
 import ActivityPanel from '../components/ActivityPanel.vue';
 import ConsentPanel from '../components/ConsentPanel.vue';
 import HealthPanel from '../components/HealthPanel.vue';
@@ -231,54 +230,6 @@ describe('CustomerDetailPage: the buttons the profile allows', () => {
     s.wrapper.findComponent(ErasePanel).vm.$emit('erased');
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/customer/customers');
-  });
-
-  // The live notice that the card is gone can arrive before the answer to the removal made here.
-  async function goneBeforeTheAnswer(open: string, submit: string) {
-    const s = await setup();
-    await s.show(DETAIL);
-    await s.click(open);
-    const goneShown = await raceRemoval('notice', {
-      net: s.net,
-      saysGone: () => s.testid('customer-detail-gone').exists(),
-      remove: async () => {
-        (document.querySelector(`[data-testid="${submit}"]`) as HTMLElement).click();
-        await flush();
-      },
-      notice: () => s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable')),
-      answer: {},
-      settle: flush,
-      root: s.wrapper.element,
-    });
-    return { s, goneShown };
-  }
-
-  it('erased here, the card goes back to the list even when the live notice arrives first, and never says it is gone', async () => {
-    const { s, goneShown } = await goneBeforeTheAnswer('customer-detail-erase', 'customer-erase-submit');
-    expect(goneShown).toBe(false);
-    expect(s.router.currentRoute.value.path).toBe('/customer/customers');
-    expect(s.testid('customer-detail-gone').exists()).toBe(false);
-    expect(toastSuccess).toHaveBeenCalledWith('Personal data erased.');
-  });
-
-  it('deleted here, the same: back to the list without saying it is gone', async () => {
-    const { s, goneShown } = await goneBeforeTheAnswer('customer-detail-delete', 'customer-delete-confirm-submit');
-    expect(goneShown).toBe(false);
-    expect(s.router.currentRoute.value.path).toBe('/customer/customers');
-    expect(s.testid('customer-detail-gone').exists()).toBe(false);
-  });
-
-  it('while erasing is open here, a card gone elsewhere is not said until the panel is cancelled; its blocks stop', async () => {
-    const s = await setup();
-    await s.show(DETAIL);
-    await s.click('customer-detail-erase');
-    s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
-    await flush();
-    expect(s.testid('customer-detail-gone').exists()).toBe(false);
-    expect(s.wrapper.findComponent(ErasePanel).exists()).toBe(true);
-    expect(s.testid('customer-detail-blocks').exists()).toBe(false);
-    await s.click('customer-erase-cancel');
-    expect(s.testid('customer-detail-gone').exists()).toBe(true);
   });
 });
 

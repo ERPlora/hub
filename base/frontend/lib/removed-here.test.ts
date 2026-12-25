@@ -1,7 +1,9 @@
+import { useLive } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
-import { createApp, ref } from 'vue';
+import { createApp, h, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
+import { errorFrame, flush, mountInShell } from '../__tests__/mount-in-shell';
 import { useRemovedHere, useRemovedPage } from './removed-here';
 
 /** A sheet that follows `record` live and may be asked to remove it. */
@@ -77,5 +79,88 @@ describe('useRemovedPage', () => {
     const { here } = await page();
     await here.removing(() => Promise.resolve());
     expect(here.removingHere.value).toBe(true);
+  });
+});
+
+// What the screen shows of its record in components of its own follows it live by itself, and hears that it is gone too.
+describe('useRemovedHere: the live parts under the screen', () => {
+  const HISTORY = 'customer.consent.history';
+  const Part = {
+    props: { of: { type: String, required: true as const } },
+    setup(props: { of: string }) {
+      const { data, error } = useLive(HISTORY, () => ({ customer_id: props.of, limit: 50 }));
+      return () => h('p', error.value ? `failed: ${error.value.code}` : data.value ? 'shown' : 'loading');
+    },
+  };
+
+  async function screenWithAPart() {
+    const record = ref('c1');
+    let here!: ReturnType<typeof useRemovedHere>;
+    const Screen = {
+      setup() {
+        here = useRemovedHere(() => record.value);
+        return () => h('div', [h(Part, { of: record.value })]);
+      },
+    };
+    const session = { user: { id: 'u1', label: 'Ana' }, permissions: [], menu: [], apps: [], language: 'en' };
+    const m = await mountInShell(Screen, {}, { path: '/', session, messages: { en: {}, es: {} } });
+    await m.live();
+    await m.result(HISTORY, { rows: [], total: 0 });
+    const fails = async () => {
+      m.net.lastStream().push(errorFrame(m.subId(HISTORY), 'not_found'));
+      await flush();
+    };
+    return { ...m, record, here, fails, says: () => m.wrapper.text() };
+  }
+
+  it('say their failures while nothing is being removed', async () => {
+    const s = await screenWithAPart();
+    await s.fails();
+    expect(s.says()).toBe('failed: not_found');
+  });
+
+  it('keep what they show while the screen removes its record, and once it did', async () => {
+    const s = await screenWithAPart();
+    let answer!: () => void;
+    const running = s.here.removing(() => new Promise<void>((resolve) => (answer = resolve)));
+    await s.fails();
+    expect(s.says()).toBe('shown');
+    answer();
+    await running;
+    await flush();
+    expect(s.says()).toBe('shown');
+  });
+
+  it('say the failure they kept when the removal is refused, unless a result came after it', async () => {
+    const refused = async (s: Awaited<ReturnType<typeof screenWithAPart>>, meanwhile: () => Promise<void>) => {
+      let refuse!: (reason: Error) => void;
+      const running = s.here.removing(() => new Promise<void>((_, reject) => (refuse = reject)));
+      await meanwhile();
+      refuse(new Error('Not now.'));
+      await expect(running).rejects.toThrow('Not now.');
+      await flush();
+      return s.says();
+    };
+    const s = await screenWithAPart();
+    expect(await refused(s, s.fails)).toBe('failed: not_found');
+    const back = await screenWithAPart();
+    const failsAndComesBack = async () => {
+      await back.fails();
+      await back.result(HISTORY, { rows: [], total: 0 }, {}, 2);
+    };
+    expect(await refused(back, failsAndComesBack)).toBe('shown');
+  });
+
+  it('do not carry the failure of the removed record to the one the sheet goes on to', async () => {
+    const s = await screenWithAPart();
+    const removal = s.here.removing(() => Promise.resolve());
+    await s.fails();
+    await removal;
+    s.record.value = 'c0';
+    await flush();
+    expect(s.says()).toBe('shown');
+    await s.reopen();
+    await s.fails();
+    expect(s.says()).toBe('failed: not_found');
   });
 });

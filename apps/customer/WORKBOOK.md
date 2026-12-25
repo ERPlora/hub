@@ -392,7 +392,8 @@ Pasos:
 2. Un diálogo pregunta «Eliminar cliente» — «¿Eliminar Ana García? Deja de salir en la lista, en el
    TPV y en la búsqueda por teléfono. Sus ventas se conservan.» con **Cancelar** y **Eliminar**.
 3. Al confirmar sale «Cliente Ana García eliminado» y la ficha desaparece de la lista, del TPV y de la
-   búsqueda por teléfono.
+   búsqueda por teléfono. La ficha se cierra y vuelve a la lista sin que ella ni ninguna de sus partes (salud,
+   consentimiento, actividad, bloques de otras apps) llegue a decir que el cliente ya no está disponible.
 Entra: la ficha.
 Sale: la ficha marcada como eliminada CONSERVANDO sus datos, su actividad, sus consentimientos, sus
 compras y sus pedidos enlazados, y el aviso de ficha eliminada (`customer.customer.deleted`). Una
