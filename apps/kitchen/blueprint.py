@@ -49,7 +49,7 @@ def _station_build(ctx: OperationContext) -> Callable[[dict], dict]:
 
 
 def _station_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {natural_key(row.name) for row in pages(ctx, "kitchen.station.list")}
+    existing = [natural_key(row.name) for row in pages(ctx, "kitchen.station.list")]
     create_each(ctx, rows, loaded, name="kitchen.station.create", key=lambda row: natural_key(text_of(row, "name")),
                 existing=existing, build=_station_build(ctx), label=lambda row: text_of(row, "name"),
                 after=lambda row, pk: _route(ctx, loaded, row, pk))
