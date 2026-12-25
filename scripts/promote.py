@@ -14,7 +14,7 @@ From pre to main: the newest commit of pre whose deploy ended in green, which as
 once more and then waits for the next one that pre deploys.
 What needs somebody opens a Bug (promotion_alarm.py). A target that already holds the changes gets no promotion.
 
-Env: GH_TOKEN (the promotions' App), ISSUES_TOKEN (the job's), GITHUB_REPOSITORY; optional PROMOTE_MAIN (auto, or manual:
+Env: GH_TOKEN (the promotions' App), APP_SLUG (its name), ISSUES_TOKEN (the job's), GITHUB_REPOSITORY; optional PROMOTE_MAIN (auto, or manual:
 main waits for NOW=main) and NOW (pre or main: replaces what is open towards that branch with the newest, at once).
 """
 
@@ -93,8 +93,11 @@ def after_red(changes: list[Change], red: int, latest: Promotion) -> Plan:
 
 def plan_for_main(changes: list[Change], promotions: list[Promotion], now: bool) -> Plan:
     outside = {change.sha for change in changes}
-    over = [run for run in github.deploys(TO_MAIN.source)
-            if run["sha"] in outside and run["status"] == "completed" and run["conclusion"] != "cancelled"]
+    last: dict[str, dict] = {}  # the last deploy that ended of each commit, newest first
+    for run in github.deploys(TO_MAIN.source):
+        if run["sha"] in outside and run["status"] == "completed" and run["conclusion"] != "cancelled":
+            last.setdefault(run["sha"], run)
+    over = list(last.values())
     green = next((run["sha"] for run in over if run["conclusion"] == "success"), "")
     healthy = not over or over[0]["conclusion"] == "success"
     if not healthy:
@@ -181,7 +184,9 @@ def promote(stage: Stage, plan: Plan, replaced: Promotion | None) -> None:
     if replaced:
         github.close_promotion(replaced, f"La sustituye una promoción de lo último de `{stage.source}`.")
     github.open_promotion(stage, list(plan.batch), plan.halving)
-    follow(stage, next(item for item in github.promotions(stage) if item.state == "OPEN"))
+    opened = next((item for item in github.promotions(stage) if item.state == "OPEN"), None)
+    if opened:
+        follow(stage, opened)
 
 
 def main() -> int:

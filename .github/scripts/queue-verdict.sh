@@ -3,7 +3,8 @@
 # main and pre to the very commit it tested, so testing it again before the deploy would only repeat the same run.
 # Writes to $GITHUB_OUTPUT passed=true, or passed=false, and then deploy.yml runs the battery itself:
 #   - the queue never tested this commit (a push by hand), or not in green;
-#   - one of its jobs asked for a self-hosted runner: what reaches production never depends on a rented server;
+#   - one of its jobs asked for a self-hosted runner, as pytest's shards do with the big ones. The jobs that ask for
+#     ubuntu-latest may have run on a small one: running them again here would send them to the same machines;
 #   - GitHub does not answer.
 # It asks for the check "test / test" and not for the run: the queue merges as soon as that check is green.
 #

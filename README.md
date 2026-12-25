@@ -606,7 +606,8 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
 4. **El despliegue no repite la batería de la cola** (`.github/scripts/queue-verdict.sh`): la cola deja en `pre` y en
    `main` el mismo commit que ha probado. Si ese commit no pasó por la cola, salió en rojo o algún trabajo pidió un
    runner propio (con `BIG_RUNNERS` distinta de `off`, los trozos de pytest), `deploy.yml` corre la batería entera antes
-   de desplegar.
+   de desplegar. El trabajo de desplegar nunca corre en un runner propio, y pytest y el humo que abren un despliegue,
+   tampoco; los que piden `ubuntu-latest` (lints, frontend, Vitest) sí pueden, en la cola y en `deploy.yml`.
 5. **Si un lote sale en rojo**, la rama a la que iba no cambia. Hacia `pre` se prueban mitades hasta dar con el cambio
    culpable, y se abre el Bug «Promoción a pre parada» con el run: se revierte en `develop` con una PR cuyo título empiece por
    «Revert». Hacia `main` se prueba una vez más y, si repite, espera al siguiente lote. El Bug se cierra solo al avanzar.
@@ -615,7 +616,8 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
 
 `promote.yml` actúa como una GitHub App propia, instalada solo en este repo, porque lo que hace el token de un job no lanza
 otros workflows y no puede mover un commit que cambie uno. Su Client ID está en la variable `PROMOTE_APP_CLIENT_ID` del
-environment `promotion`, que solo puede usar `main`; entra por OIDC, sin clave guardada.
+environment `promotion`, que solo puede usar `main`; entra por OIDC, sin clave guardada. Solo toma por promoción una
+PR abierta por esa App desde este repo: la de un fork con el mismo nombre de rama no cuenta.
 
 ```bash
 gh variable set PROMOTE --body on -R ERPlora/hub            # enciende las promociones; borrarla las para

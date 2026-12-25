@@ -94,6 +94,32 @@ def test_an_answer_that_never_came_is_an_error_and_not_a_green(gh):
         github.changes(STAGE)
 
 
+def pull(number, **changed):
+    given = {"number": number, "state": "open", "merged_at": None, "body": "<!-- halving: 2 -->",
+             "user": {"login": "erplora-promotions[bot]"},
+             "head": {"ref": "release/aaaaaaa", "sha": "a" * 40, "repo": {"full_name": "ERPlora/hub"}}}
+    return given | changed
+
+
+def test_a_promotion_is_a_pull_request_of_the_app_from_this_repository(gh, monkeypatch):
+    monkeypatch.setenv("APP_SLUG", "erplora-promotions")
+    head = pull(1)["head"]
+    call = gh([pull(9, user={"login": "somebody"}), pull(8, user=None), pull(7, head=head | {"repo": None}),
+               pull(6, head=head | {"repo": {"full_name": "somebody/hub"}}), pull(5, head=head | {"ref": "release/notes"}),
+               pull(10, head=head | {"sha": "b" * 40}),
+               pull(4), pull(3, state="closed", body=None), pull(2, state="closed", merged_at="2026-12-25T01:00:00Z")])
+    assert github.promotions(STAGE) == [Promotion(4, "OPEN", "a" * 40, 2), Promotion(3, "CLOSED", "a" * 40, 0),
+                                        Promotion(2, "MERGED", "a" * 40, 2)]
+    assert "pulls?state=all&base=pre&per_page=100" in call.read_text()
+
+
+def test_without_the_app_s_name_nothing_is_a_promotion(gh, monkeypatch):
+    monkeypatch.setenv("APP_SLUG", "")
+    gh([pull(1, user={"login": "[bot]"})])
+    with pytest.raises(PromotionError, match="APP_SLUG"):
+        github.promotions(STAGE)
+
+
 def test_a_call_may_go_with_another_token(gh):
     call = gh([])
     github.ask_json("issue", "list", token="the-job-token")

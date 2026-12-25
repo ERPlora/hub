@@ -14,6 +14,7 @@ def hub(monkeypatch):
     monkeypatch.setattr(promotion_github, "run_gh", fake.run)
     monkeypatch.setenv("GITHUB_REPOSITORY", "ERPlora/hub")
     monkeypatch.setenv("ISSUES_TOKEN", "the-job-token")
+    monkeypatch.setenv("APP_SLUG", "erplora-promotions")
     for name in ("NOW", "PROMOTE_MAIN"):
         monkeypatch.delenv(name, raising=False)
     return fake
@@ -104,6 +105,27 @@ def test_other_pull_requests_to_pre_are_no_promotions(hub):
                     "body": "", "queued": False})
     step()
     assert hub.promotions("pre")[-1] == ("release/0000006", "OPEN", True)
+
+
+@pytest.mark.parametrize("base", ["pre", "main"])
+@pytest.mark.parametrize("whose", [{"author": "somebody", "origin": "somebody/hub"}, {"author": "somebody"},
+                                   {"author": "erplora-promotions"}, {"origin": "somebody/hub"}, {"origin": ""}])
+def test_nobody_else_s_pull_request_passes_for_a_promotion(hub, base, whose):
+    hub.prs.append({"number": 999, "state": "OPEN", "headRefName": "release/abc1234", "headRefOid": "c" * 40, "base": base,
+                    "body": "<!-- halving: 0 -->", "queued": False, **whose})
+    batch_into_pre(hub)
+    hub.land(6)
+    step()
+    stranger = hub.prs[0]
+    assert (stranger["state"], stranger["queued"], "comment" in stranger) == ("OPEN", False, False)
+    assert hub.promotions(base)[-1][2]
+
+
+def test_a_branch_somebody_left_at_another_commit_is_never_promoted(hub):
+    hub.land(6)
+    hub.branches["refs/heads/release/0000006"] = "f" * 40
+    assert step() == 1
+    assert hub.prs == []
 
 
 @pytest.mark.parametrize("base", ["pre", "main"])
@@ -291,6 +313,21 @@ def test_the_bug_of_a_red_deploy_stays_open_though_the_batch_before_landed(hub):
     assert alarms(hub) == [TO_MAIN]
 
 
+def test_a_commit_whose_last_deploy_went_red_stays_out_of_main_though_an_earlier_one_passed(hub):
+    batch_into_pre(hub, deploy="success")
+    hub.deploy_of_pre("failure")
+    step()
+    assert (hub.promotions("main"), alarms(hub)) == ([], [TO_MAIN])
+
+
+def test_a_deploy_cut_or_still_running_after_a_green_one_does_not_undo_it(hub):
+    batch_into_pre(hub, deploy="success")
+    hub.deploy_of_pre("cancelled")
+    hub.deploy_of_pre(None, "in_progress")
+    step()
+    assert hub.promotions("main") == [("release/e000001", "OPEN", True)]
+
+
 def test_the_newest_green_deploy_takes_the_batches_before_it_and_leaves_the_ones_after(hub):
     batch_into_pre(hub, deploy="cancelled")
     batch_into_pre(hub, deploy="success")
@@ -356,5 +393,5 @@ def test_only_the_issues_go_with_the_token_of_the_job(hub):
         hub.queue_verdict(green=False)
     step()
     with_job_token = {kind for kind, tokens in hub.tokens.items() if "the-job-token" in tokens}
-    assert with_job_token == {"issue_list", "repos/ERPlora/hub/issues"}
+    assert with_job_token == {"repos/ERPlora/hub/issues"}
     assert all(len(tokens) == 1 for tokens in hub.tokens.values())

@@ -53,6 +53,7 @@ def test_the_app_s_token_comes_from_the_environment_of_main_with_no_more_than_it
     assert asked == {"contents": "write", "pull-requests": "write", "workflows": "write", "actions": "read",
                      "checks": "read", "statuses": "read"}
     assert STEP["env"]["GH_TOKEN"] == "${{ steps.app.outputs.token }}"
+    assert STEP["env"]["APP_SLUG"] == "${{ steps.app.outputs.app-slug }}"
 
 
 def test_nothing_of_an_event_is_written_into_a_command():

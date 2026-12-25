@@ -33,6 +33,25 @@ def test_each_branch_has_its_own_bug_and_closing_one_leaves_the_other(hub):
         ("Promoción a pre parada", "closed"), ("Promoción a main parada", "open")]
 
 
+def test_a_bug_with_another_priority_is_still_the_same_bug(hub):
+    raise_alarm(TO_PRE, "stopped 1", "x")
+    hub.issues[0]["labels"] = ["prio:P2"]
+    raise_alarm(TO_PRE, "stopped 1", "x")
+    assert len(hub.issues) == 1
+
+
+def test_an_issue_or_a_comment_of_somebody_else_never_hides_a_notice(hub):
+    hub.issues.append({"number": 5, "title": "Promoción a pre parada", "body": "<!-- stopped 1 -->", "author": "somebody",
+                       "state": "open", "comments": []})
+    raise_alarm(TO_PRE, "stopped 1", "x")
+    assert len(hub.issues) == 2
+    hub.issues[1]["comments"].append({"author": "somebody", "body": "<!-- stopped 2 -->"})
+    raise_alarm(TO_PRE, "stopped 2", "y")
+    assert len(hub.issues[1]["comments"]) == 2
+    clear_alarm(TO_PRE)
+    assert [issue["state"] for issue in hub.issues] == ["open", "closed"]
+
+
 def test_it_has_every_section_a_bug_needs(hub):
     raise_alarm(TO_PRE, "a", "La batería cae en https://red/1")
     sections = ("## Qué pasa", "## Propuesta", "## Origen", "## Flujo", "## Cómo se reproduce")

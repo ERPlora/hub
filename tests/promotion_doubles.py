@@ -10,6 +10,9 @@ import json
 from subprocess import CompletedProcess
 
 
+BOT, JOB = "erplora-promotions[bot]", "github-actions[bot]"
+
+
 class FakeGitHub:
     def __init__(self):
         self.develop, self.landed = [], 0
@@ -64,21 +67,31 @@ class FakeGitHub:
 
     def on_api(self, args):
         path, query = args[1].partition("?")[0].partition("ERPlora/hub/")[2], args[1].partition("?")[2]
-        if path.startswith("compare/"):
-            page = int(query.rpartition("page=")[2])
-            base, head = path.removeprefix("compare/").split("...")
-            ahead = {"pre": self.outside_pre, "main": self.outside_main}[base](head)
-            return {"total": len(ahead), "commits": ahead[(page - 1) * 100:page * 100]}
+        kind = path.partition("/")[0]
+        return getattr(self, f"on_{kind}")(path, query, args)
+
+    def on_compare(self, path, query, args):
+        page = int(query.rpartition("page=")[2])
+        base, head = path.removeprefix("compare/").split("...")
+        ahead = {"pre": self.outside_pre, "main": self.outside_main}[base](head)
+        return {"total": len(ahead), "commits": ahead[(page - 1) * 100:page * 100]}
+
+    def on_actions(self, path, query, args):
         if path == "actions/workflows/deploy.yml":
             return "disabled_manually" if self.frozen else "active"
         if path == "actions/workflows/deploy.yml/runs":
             return self.deploys
-        if path == "actions/workflows/ci.yml/runs":
-            return [{"branch": f"gh-readonly-queue/{pr['base']}/pr-{pr['number']}-abc", "url": f"https://red/{pr['number']}"}
-                    for pr in reversed(self.prs) if pr.get("removed")]
-        if path == "git/refs":
-            return self.create_ref(args)
-        return self.on_issues(path, args)
+        return [{"branch": f"gh-readonly-queue/{pr['base']}/pr-{pr['number']}-abc", "url": f"https://red/{pr['number']}"}
+                for pr in reversed(self.prs) if pr.get("removed")]
+
+    def on_git(self, path, query, args):
+        return self.create_ref(args) if path == "git/refs" else self.branches[f"refs/{path.removeprefix('git/ref/')}"]
+
+    def on_pulls(self, path, query, args):
+        base = dict(pair.split("=") for pair in query.split("&"))["base"]
+        return [{"number": pr["number"], "state": pr["state"], "head": pr["headRefOid"], "branch": pr["headRefName"],
+                 "body": pr["body"], "author": pr.get("author", BOT), "origin": pr.get("origin", "ERPlora/hub")}
+                for pr in reversed(self.prs) if pr["base"] == base]
 
     def create_ref(self, args):
         given = dict(value.split("=", 1) for value in args if "=" in value)
@@ -87,8 +100,11 @@ class FakeGitHub:
         self.branches[given["ref"]] = given["sha"]
         return "{}"
 
-    def on_issues(self, path, args):
-        given = dict(value.split("=", 1) for value in args if "=" in value)
+    def on_issues(self, path, query, args):
+        given = dict(value.split("=", 1) for value in args[2:] if "=" in value)
+        if path == "issues" and "title" not in given:
+            return [{"number": issue["number"], "title": issue["title"], "body": issue["body"],
+                     "author": issue.get("author", JOB)} for issue in self.issues if issue["state"] == "open"]
         if path == "issues":
             self.issues.append({"number": 900 + len(self.issues), "title": given["title"], "body": given["body"],
                                 "type": given["type"], "labels": [given["labels[]"]], "state": "open", "comments": []})
@@ -96,12 +112,10 @@ class FakeGitHub:
         number, _, rest = path.removeprefix("issues/").partition("/")
         issue = next(issue for issue in self.issues if issue["number"] == int(number))
         assert rest == "comments", path
+        if "body" not in given:
+            return [{"author": JOB, "body": body} if isinstance(body, str) else body for body in issue["comments"]]
         issue["comments"].append(given["body"])
         return "{}"
-
-    def on_issue_list(self, args):
-        return [{**issue, "comments": [{"body": body} for body in issue["comments"]]}
-                for issue in self.issues if issue["state"] == "open"]
 
     def on_issue_close(self, args):
         issue = next(issue for issue in self.issues if issue["number"] == int(args[2]))
@@ -132,9 +146,6 @@ class FakeGitHub:
         pr = self.find(given["number"])
         return {"mergeable": pr.get("mergeable", "MERGEABLE"), "queued": pr["queued"], "waiting": False,
                 "removed": pr.get("removed", "")}
-
-    def on_pr_list(self, args):
-        return [pr for pr in reversed(self.prs) if pr["base"] == args[args.index("--base") + 1]]
 
     def on_pr_checks(self, args):
         red = self.find(args[2]).get("red", [])

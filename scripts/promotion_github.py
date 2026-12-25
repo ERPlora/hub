@@ -12,12 +12,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 SNAPSHOT_PREFIX = "release/"
-SNAPSHOT_BRANCH = re.compile(SNAPSHOT_PREFIX + r"[0-9a-f]{7}")
 PAGE = 100
 
 COMPARE_JQ = (
     '{total: .total_commits, commits: [.commits[] | {sha, headline: (.commit.message | split("\\n")[0]),'
     " date: .commit.committer.date, merge: ((.parents | length) > 1)}]}"
+)
+PULLS_JQ = (
+    '[.[] | {number, state: (if .merged_at then "MERGED" else (.state | ascii_upcase) end), head: .head.sha,'
+    ' branch: .head.ref, origin: (.head.repo.full_name // ""), author: (.user.login // ""), body: (.body // "")}]'
 )
 METHOD_QUERY = (
     "query($owner:String!,$name:String!,$branch:String!){repository(owner:$owner,name:$name)"
@@ -112,15 +115,26 @@ def names(batch: Iterable[Change]) -> str:
     return ", ".join(change.name for change in own(list(batch)))
 
 
+def bot() -> str:
+    """The login the App's pull requests carry. The workflow takes it from the App's own token."""
+    slug = os.environ.get("APP_SLUG")
+    if not slug:
+        raise PromotionError("APP_SLUG is empty: no pull request can be told to be a promotion")
+    return f"{slug}[bot]"
+
+
 def promotions(stage: Stage) -> list[Promotion]:
-    """The latest promotions of the stage, newest first."""
-    rows = ask_json("pr", "list", "-R", repository(), "--base", stage.target, "--state", "all", "--limit", "50",
-                    "--json", "number,state,headRefName,headRefOid,body")
+    """The latest promotions of the stage, newest first. Anybody may open a pull request here from a fork, with the
+    branch, the title and the body of a promotion: only the App's own, from this repository, are promotions,
+    while the branch is at the commit it names."""
+    author = bot()
+    rows = ask_json("api", f"repos/{repository()}/pulls?state=all&base={stage.target}&per_page={PAGE}", "--jq", PULLS_JQ)
     found = []
     for row in rows:
-        if SNAPSHOT_BRANCH.fullmatch(row["headRefName"]):
+        named = row["branch"] == SNAPSHOT_PREFIX + row["head"][:7]
+        if named and (row["author"], row["origin"]) == (author, repository()):
             halving = re.search(r"<!-- halving: (\d+) -->", row["body"])
-            found.append(Promotion(row["number"], row["state"], row["headRefOid"], int(halving[1]) if halving else 0))
+            found.append(Promotion(row["number"], row["state"], row["head"], int(halving[1]) if halving else 0))
     return sorted(found, key=lambda promotion: promotion.number, reverse=True)
 
 
@@ -174,6 +188,8 @@ def open_promotion(stage: Stage, batch: list[Change], halving: int) -> None:
     done = run_gh("api", f"repos/{repository()}/git/refs", "-f", f"ref=refs/heads/{branch}", "-f", f"sha={sha}")
     if done.returncode != 0 and "already exists" not in done.stderr:
         raise PromotionError(f"could not create {branch}: {done.stderr.strip()}")
+    if done.returncode != 0 and ask("api", f"repos/{repository()}/git/ref/heads/{branch}", "--jq", ".object.sha") != sha:
+        raise PromotionError(f"{branch} already exists at another commit: somebody else made it, delete it")
     count = len(own(batch))
     items = "".join(f"- {change.name}\n" for change in own(batch))
     ask("pr", "create", "-R", repository(), "--base", stage.target, "--head", branch,

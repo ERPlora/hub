@@ -63,6 +63,7 @@ jobs:
       - name: One step of each promotion
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
           ISSUES_TOKEN: ${{ github.token }}
           NOW: ${{ inputs.now != 'none' && inputs.now || '' }}
           PROMOTE_MAIN: ${{ vars.PROMOTE_MAIN }}
