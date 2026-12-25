@@ -599,13 +599,19 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
 
 1. **Una PR va a `develop`** y entra con squash y su check `test / test` en verde. Antes de subir, el gancho corre
    `scripts/checks.sh fast` (arriba); las pruebas de lo tocado se pasan en el equipo de quien hace el cambio.
-2. **Ese check es ligero** (`ci.yml`, `test.yml` con `light`): unos minutos y solo en máquinas `ubuntu-latest`, sin la
-   suite entera, sin el humo de navegador y sin el recorrido de textos. Corre los lints, ESLint, los tipos, el build y
-   Vitest si la rama toca algo que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los
-   guardarraíles, las apps tocadas, los módulos de prueba tocados y los que llevan el nombre de cada módulo tocado. Con
-   ellos van las apps que dependen de las tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos.
-   Lo que se deja fuera sale escrito en el registro del job `select`; si no puede leer el código para elegir, corre la suite
-   entera.
+2. **Ese check es ligero** (`ci.yml`, `test.yml` con `light`): unos minutos y en máquinas `ubuntu-latest`, sin la
+   suite entera y sin el recorrido de textos. Corre los lints, ESLint, los tipos, el build y Vitest si la rama toca algo
+   que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los guardarraíles, las apps tocadas, los
+   módulos de prueba tocados, los que llevan el nombre de cada módulo tocado y los que guardan una lista cerrada de lo
+   que la rama cambia: el del mapa de rutas de `base/` (`base/tests/test_api.py`) si cambia el mapa generado
+   `frontend/generated/operations.json`, y el de las migraciones que aguanta el código de antes
+   (`base/tests/test_migration_safety.py`) si trae o cambia una migración. Con ellos van las apps que dependen de las
+   tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos. Si la rama cambia la pantalla de una
+   app (su `frontend/`, sin sus pruebas), corre también, en un solo job de las máquinas de GitHub, el humo de navegador
+   de esa app: las specs `@smoke` que llevan su nombre (`sale-pos.spec.ts` para `sale`), app a app mientras quepan nueve
+   pruebas, lo que corre cada job del humo de la cola. Un cambio de lo que comparten todas las pantallas deja el humo a
+   la cola. Lo que se deja fuera sale escrito en el registro del job `select`; si no puede leer el código para elegir,
+   corre la suite entera.
 3. **`develop` llega a producción en dos promociones**, y las hace solo `promote.yml` (`scripts/promote.py`): `develop` →
    `pre`, que despliega pre, y `pre` → `main`, que despliega producción cuando ese despliegue de pre ha acabado en verde,
    con su `/readyz`. Cada una es una PR desde una rama `release/<sha>`; la batería completa la corre una vez por etapa
