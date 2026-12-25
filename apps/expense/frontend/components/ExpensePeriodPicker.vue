@@ -5,6 +5,7 @@ import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import {
   ALL_DATES,
   changeExpensePeriodKind,
@@ -18,12 +19,13 @@ import {
 const props = defineProps<{ period?: string; error?: string; allowAll?: boolean }>();
 const emit = defineEmits<{ update: [selection: ExpensePeriodSelection | null] }>();
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const selected = computed(() => readExpensePeriod(props.period));
 const everyDate = computed(() => props.allowAll && props.period === ALL_DATES);
 const kinds = computed(() => ['month', 'quarter', 'half', 'year', 'range', ...(props.allowAll ? [ALL_DATES] : [])]);
 
 function changeKind(value: string): void {
-  emit('update', value === ALL_DATES ? null : changeExpensePeriodKind(selected.value, value as ExpensePeriodKind));
+  emit('update', value === ALL_DATES ? null : changeExpensePeriodKind(selected.value, value as ExpensePeriodKind, todayIn(zone.value)));
 }
 const label = computed(() => {
   const { kind, year, index } = selected.value;

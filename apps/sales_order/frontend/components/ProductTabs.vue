@@ -10,10 +10,12 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { OrderDraft } from '../composables/useOrderDraft';
 import type { Products } from '../composables/useProducts';
 import ProductRows from './ProductRows.vue';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ products: Products; draft: OrderDraft }>();
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const tab = ref<'usual' | 'catalog' | 'search'>('usual');
 const category = ref('');
 const search = ref('');
@@ -28,7 +30,7 @@ watch([bar, searchHint], ([searchbar]) => syncSearchbarInputName(searchbar?.$el.
 const usual = computed(() => props.products.usual.value);
 const catalog = computed(() => props.products.catalog.value);
 const last = computed(() => usual.value?.last_order ?? null);
-const day = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short' }).format(new Date(iso));
+const day = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: zone.value }).format(new Date(iso));
 
 function repeat(): void {
   const order = last.value;

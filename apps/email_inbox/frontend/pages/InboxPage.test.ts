@@ -3,6 +3,7 @@
 // figures, or «Drafts»; a conversation, or «Write an email», opens in the page beside the list (or on the whole page),
 // kept in the address; what is sent says «Sent» with «Undo»; a note half written asks first before leaving; the app off
 // or no permission, in place of the list. With no account to show: InboxPage.empty.test.ts.
+import { InboxComposer } from '@erplora/ui/components';
 import { unsavedOn } from '@erplora/ui/shell';
 import type { VueWrapper } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
@@ -361,6 +362,8 @@ describe('InboxPage', () => {
   it('asks before throwing away what is being written, and keeps it on «Keep editing»', async () => {
     const m = await mountInboxPage({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });
+    await m.result('email_inbox.conversation.detail', conversation());
+    await m.result('email_inbox.draft.for_conversation', { draft: null, scheduled: [], reply_to: [] });
     m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', true);
     await flush();
     expect(unsavedOn(m.wrapper.findComponent(InboxLayout).element), 'the bar asks before leaving the screen').toBe(true);
@@ -369,14 +372,18 @@ describe('InboxPage', () => {
       ['another conversation', () => m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation({ id: 'c2' }))],
       ['a new email', () => m.wrapper.findComponent(ConversationTable).vm.$emit('compose')],
     ];
+    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
     for (const [way, take] of ways) {
+      seen.mockClear();
       take();
       await flush();
       expect(document.body.textContent, way).toContain('Discard changes?');
       expect(document.body.textContent, way).toContain('What you wrote has not been sent.');
       await answerUnsavedQuestion('keep');
       expect(m.router.currentRoute.value.query.conversation, way).toBe('c1');
+      await vi.waitFor(() => expect(seen.mock.contexts, `${way}: what was being written, in view`).toEqual([m.wrapper.findComponent(InboxComposer).element]));
     }
+    seen.mockRestore();
     m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation({ id: 'c2' }));
     await flush();
     await answerUnsavedQuestion('discard');

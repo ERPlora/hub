@@ -18,7 +18,7 @@ from django.core.files.storage import storages
 from live.models import OutboxEvent
 from PIL import Image as PILImage
 
-from base.models.access import Credential
+from base.models.access import AccessSettings, Credential
 from base.models import Hub, Membership
 from base.models.profile import Profile
 from base.tenancy.context import use_hub
@@ -59,7 +59,7 @@ def test_without_a_profile_it_is_the_account_s_name_and_the_business_s_preferenc
     answer = get(client)
     assert (answer["first_name"], answer["last_name"], answer["contact_email"]) == ("Ana", "", "")
     assert (answer["language"], answer["theme_mode"], answer["palette"], answer["avatar_url"]) == ("", "", "", "")
-    assert (answer["role"], answer["has_pin"], answer["pin_length"]) == ("Manager", False, 4)
+    assert (answer["role"], answer["has_pin"], answer["current_pin_length"], answer["pin_length"]) == ("Manager", False, None, 4)
 
 
 def test_saving_my_data_names_me_so_in_this_hub(client, ana, hub_a):
@@ -213,6 +213,18 @@ def test_it_says_whether_i_have_a_pin(client, ana, hub_a):
     assert get(client)["has_pin"] is True
 
 
+def test_my_current_pin_keeps_its_digits_and_a_new_one_takes_the_business_s(client, ana, hub_a):
+    with use_hub(hub_a):
+        AccessSettings.objects.create(pin_length=6)
+    assert post(client, "/me/pin", {"pin": "482613"}).status_code == 200
+    with use_hub(hub_a):
+        AccessSettings.objects.update(pin_length=4)
+    answer = get(client)
+    assert (answer["has_pin"], answer["current_pin_length"], answer["pin_length"]) == (True, 6, 4)
+    assert post(client, "/me/pin", {"pin": "9071", "current": "482613"}).status_code == 200
+    assert get(client)["current_pin_length"] == 4
+
+
 def test_without_a_session_there_is_no_profile(client, db):
     assert client.get("/api/me/profile", HTTP_HOST=HOST).status_code == 401
 
@@ -226,6 +238,27 @@ def test_a_person_who_joins_with_an_account_without_a_name_is_not_named_by_their
     post(client, "/me/preferences", {"language": "en", "theme_mode": "", "palette": ""})
     with use_hub(hub_a):
         assert Profile.objects.get(username="saas:77").first_name == "nora.ruiz+bar"
+
+
+def test_a_person_whose_account_has_a_first_and_a_last_name_finds_each_in_its_own_field(client, fake_saas, hub_a):
+    fake_saas(
+        body={
+            "user_id": "78",
+            "email": "olga@example.com",
+            "name": "Olga Propietaria",
+            "first_name": "Olga",
+            "last_name": "Propietaria",
+            "locale": "es",
+            "role": "hub_owner",
+        }
+    )
+    callback(client, {"code": "c1", "next": "/"})
+    answer = get(client)
+    assert (answer["first_name"], answer["last_name"]) == ("Olga", "Propietaria")
+    post(client, "/me/preferences", {"language": "en", "theme_mode": "", "palette": ""})
+    with use_hub(hub_a):
+        profile = Profile.objects.get(username="saas:78")
+        assert (profile.first_name, profile.last_name) == ("Olga", "Propietaria")
 
 
 class TestTheRoleIsTheOneThatRulesHere:

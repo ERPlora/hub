@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The «Series» of a manual invoice (INVOICE-F03): every series that issues invoices (F1) or tickets (F2), once,
-// as «CODE — name (type)» of its latest year, offered while that year's row is active, followed live; the year's
-// default one to begin with, else FACT. A series the new year has not opened yet is still offered, and FACT and
+// as «CODE — name (type)» of its latest year, offered while that year's row is active, followed live; the last
+// one marked default to begin with, while its latest year keeps it, else FACT. A series the new year has not opened yet is still offered, and FACT and
 // TICKET even without any row: the server opens a series' year on its first use, as active as the last one. It
 // says the type of the chosen series (`invoiceType`): an invoice needs the whole recipient, a ticket does not. What the
 // server refused of the series is said under it.
@@ -45,7 +45,7 @@ function latestOfEachCode(rows: SeriesOut[]): SeriesOut[] {
 
 const options = computed<Option[]>(() => {
   const rows = data.value?.rows ?? [];
-  const year = Math.max(0, ...rows.map((row) => row.year));
+  const lastDefault = rows.find((row) => row.is_default);
   const series = latestOfEachCode(rows);
   const issuing = series.filter((row) => row.is_active && (row.invoice_type === 'F1' || row.invoice_type === 'F2'));
   const missing = FALLBACK.filter((item) => !series.some((row) => row.code === item.code));
@@ -54,7 +54,7 @@ const options = computed<Option[]>(() => {
       value: row.code,
       label: `${row.code} — ${row.display_name || t(`invoice.types.${row.invoice_type}`)} (${row.invoice_type})`,
       type: row.invoice_type,
-      isDefault: row.is_default && row.year === year,
+      isDefault: row === lastDefault,
     })),
     ...missing.map((item) => ({
       value: item.code,
