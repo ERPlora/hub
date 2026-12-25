@@ -88,7 +88,14 @@ describe('AgendaToolbar', () => {
     const s = await setup({ view: 'series', zone: 'Pacific/Kiritimati' });
     expect(s.find('appointment-toolbar-date').exists()).toBe(false);
     expect(s.find('appointment-toolbar-span').exists()).toBe(false);
-    expect(s.find('appointment-toolbar-zone').text()).toContain('The agenda always shows the business clock: Pacific/Kiritimati.');
+    // The business's zone as erplora.com names it, never by its identifier.
+    expect(s.find('appointment-toolbar-zone').text()).toBe(
+      'This device is on a different time zone. The agenda always shows the business clock: Kiritimati (Line Islands Time).',
+    );
+    const es = await setup({ zone: 'Pacific/Kiritimati' }, 'es');
+    expect(es.find('appointment-toolbar-zone').text()).toBe(
+      'Este dispositivo está en otra zona horaria. La agenda muestra siempre el reloj del negocio: Kiritimati (hora de las Espóradas Ecuatoriales).',
+    );
   });
 
   it('speaks Spanish', async () => {

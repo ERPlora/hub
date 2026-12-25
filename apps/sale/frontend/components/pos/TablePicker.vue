@@ -40,6 +40,7 @@ import PosSheetRefusal from './PosSheetRefusal.vue';
 import TableOrderSheet from './TableOrderSheet.vue';
 import { shortTime, tableTitle } from './till';
 import WaitingMark from './WaitingMark.vue';
+import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 type TableRow = OutputOf<'table.table.list'>['rows'][number];
 type Reserving = Pick<NonNullable<TableRow['hold']>, 'label' | 'erased' | 'held_from' | 'party_size'>;
@@ -59,6 +60,7 @@ const emit = defineEmits<{ seated: [check: Seated]; accepted: [checkId: string] 
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const session = useSession();
 
 const query = shallowRef('');
@@ -144,7 +146,7 @@ function holderOf(hold: Reserving | null): string {
 }
 
 const holder = (row: TableRow) => holderOf(row.hold);
-const timeOf = (hold: Reserving | null) => (hold?.held_from ? shortTime(hold.held_from, locale.value) : '');
+const timeOf = (hold: Reserving | null) => (hold?.held_from ? shortTime(hold.held_from, locale.value, zone.value) : '');
 const holdTime = (row: TableRow) => timeOf(row.hold);
 
 /** Why a table cannot be tapped, or the reservation in full («Marta (4) · 21:00»). */

@@ -6,19 +6,21 @@
 // opens the item's form as its own page. The item is at its own address, which «Copy link» copies.
 import { CopyLinkButton, DecimalInput, InlineFeedback, serverDecimal, useFormRefusal } from '@erplora/ui/components';
 import { fieldErrors, type InputOf, type OutputOf, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastError, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonAlert, IonBadge, IonButton, IonChip, IonInput, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import ItemLines, { type ShownLine } from '../components/ItemLines.vue';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
+import { useT } from '../../../../base/frontend/lib/translate';
 
 const props = defineProps<{ id: string }>();
 
 type Detail = OutputOf<'demo.item.detail'>;
 type LineIn = InputOf<'demo.item.add_line'>;
 
+const t = useT();
 const router = useRouter();
 const session = useSession();
 const canManage = computed(() => session.can('demo.manage'));
@@ -85,8 +87,10 @@ async function saveNote(): Promise<void> {
   }
 }
 
-const toggleDone = () =>
-  attempt(() => update({ id: props.id, status: item.value?.status === 'done' ? 'open' : 'done' }));
+async function toggleDone(): Promise<void> {
+  const next = item.value?.status === 'done' ? 'open' : 'done';
+  if (await attempt(() => update({ id: props.id, status: next }))) toastSuccess(t(next === 'done' ? 'demo.detail.isDone' : 'demo.detail.isOpen'));
+}
 
 /** The provisional line, keyed by `client_line_id` like the one the server will save. */
 function withLine(current: Detail, input: LineIn): Detail {

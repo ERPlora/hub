@@ -48,7 +48,7 @@ export function report(id = 'r1'): ReportOut {
     id,
     title: 'November review',
     saved: true,
-    sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' }, shown: [], dates: [] }],
+    sources: [{ key: 'sales', label: 'Sales', params: { status: 'completed' }, shown: ['Status: Completed'], dates: [] }],
     period: 'this_month',
     period_from: null,
     period_to: null,

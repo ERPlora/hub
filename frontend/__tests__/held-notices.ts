@@ -48,7 +48,7 @@ function asksSomething(nodes: Nodes): boolean {
   return asks;
 }
 
-const isNotice = (element: Element): boolean =>
+export const isNotice = (element: Element): boolean =>
   (element.tag === 'InlineFeedback' && (plain(element, 'tone') === 'danger' || /danger/.test(bound(element, 'tone') ?? ''))) ||
   plain(element, 'role') === 'alert' ||
   /error|danger/.test(plain(element, 'class'));
@@ -88,14 +88,25 @@ function handedReasons(script: string): string[] {
   return [...declared.matchAll(/(?:^|[;{\n])\s*([\w$]+)\??\s*:/g)].flatMap(([, name]) => (HANDED.test(name) ? [name, `props.${name}`] : []));
 }
 
+/** The names a component at `path` reads the reason of a whole try by: a ref it keeps, a command's error, a prop its page hands it. */
+export function reasonsAt(path: string, script: string, readFile: Reader): Set<string> {
+  const kept = [...keptRefs(path, script, readFile)].filter((name) => REASON.test(name));
+  return new Set([...kept, ...commandErrors(script), ...handedReasons(script)]);
+}
+
+/** Every name `element` is painted from: what it says and what it shows up for. */
+export const namesSaidBy = (element: Element, script: string): Set<string> =>
+  reads(`${directive(element, 'if')} ; ${wordsOf(element)}`, script, new Set());
+
+export const whileItHasSomethingToSay = (names: ReadonlySet<string>): boolean => [...names].some((name) => /(?:^|\.)showsError$/.test(name));
+
 /** Each notice of the form at `path` that nothing takes away once something is changed, as `<file>:<line>: …`. */
 export function heldNotices(path: string, readFile: Reader): string[] {
   const whole = readWhole(path, readFile);
   if (!whole || !asksSomething(whole.template.nodes)) return [];
   const { template, script } = whole;
-  const kept = [...keptRefs(path, script, readFile)].filter((name) => REASON.test(name));
   const handed = handedReasons(script);
-  const held = new Set([...kept, ...commandErrors(script), ...handed]);
+  const held = reasonsAt(path, script, readFile);
   if (held.size === 0) return [];
   const changed = writtenOnAChange(script, template.nodes, held);
   const inWindow = isWindow(template.nodes);
@@ -104,9 +115,9 @@ export function heldNotices(path: string, readFile: Reader): string[] {
     if (!isNotice(element)) return;
     // A part of a form paints under its field the reason it is handed; as a whole notice, it is an InlineFeedback.
     const ofItsField = !inWindow && element.tag !== 'InlineFeedback';
-    const names = reads(`${directive(element, 'if')} ; ${wordsOf(element)}`, script, new Set());
+    const names = namesSaidBy(element, script);
     const from = [...held].filter((name) => names.has(name) && !changed.has(name) && !(ofItsField && handed.includes(name)));
-    if (from.length === 0 || [...names].some((name) => /(?:^|\.)showsError$/.test(name))) return;
+    if (from.length === 0 || whileItHasSomethingToSay(names)) return;
     found.push(`${path}:${element.loc.start.line}: <${element.tag}> says ${from.join(', ')}, ${WHY}`);
   });
   return found;

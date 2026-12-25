@@ -28,7 +28,7 @@ beforeEach(() => {
 const PAGE = '/api/invoice/invoices/page?invoice_id=i1';
 /** What `invoice.invoice.print` answers when no system printer takes the page: the device prints it. */
 const NO_PRINTER = { error: { code: 'invoice.no_printer', message: 'No system printer takes this invoice.' } };
-const LINK = { invoice_type: 'F1', status: 'issued', issue_date: '2026-10-14', total_amount: 1210 };
+const LINK = { invoice_type: 'F1', status: 'issued', issue_date: '2026-10-14', total_amount: 1210, can_open: true };
 
 describe('InvoiceDocumentPage: what it shows', () => {
   it('follows invoice.invoice.get for its id; until it arrives, the shape of a sheet and nothing framed', async () => {
@@ -63,7 +63,7 @@ describe('InvoiceDocumentPage: what it shows', () => {
 
   it('says «Overdue» instead of «Issued» once its due date has passed', async () => {
     const s = await setup();
-    await s.show({ ...INVOICE, due_date: '2026-11-13', overdue: true });
+    await s.show({ ...INVOICE, due_date: '2026-11-13', overdue: true, shown_status: 'overdue' });
     expect(s.field('status')).toBe('Overdue');
     expect(s.find('invoice-document-status').attributes('data-tone')).toBe('warning');
   });
@@ -92,11 +92,18 @@ describe('InvoiceDocumentPage: what it shows', () => {
     expect(s.find('invoice-document-rectify').exists()).toBe(false);
   });
 
+  it('names the quote it comes from without a link for whoever may not open it', async () => {
+    const s = await setup();
+    await s.show({ ...INVOICE, quote: { id: 'q1', number: 'PRE-2026-000001', can_open: false } });
+    expect(s.field('quote')).toBe('PRE-2026-000001');
+    expect(s.find('invoice-document-quote').find('a').exists()).toBe(false);
+  });
+
   it('names the quote it comes from, the ticket it replaces or the invoice that replaced it, and when it was paid', async () => {
     const s = await setup();
     await s.show({
       ...INVOICE,
-      quote: { id: 'q1', number: 'PRE-2026-000001' },
+      quote: { id: 'q1', number: 'PRE-2026-000001', can_open: true },
       substituted_by: { ...LINK, id: 'f3', number: 'FACT-2026-000002', invoice_type: 'F3' },
       status: 'paid',
       paid_at: '2026-10-14T10:00:00Z',

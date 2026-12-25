@@ -69,6 +69,7 @@ async function open(file: MessageFileOut): Promise<void> {
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       dismissible
       data-testid="email-inbox-file-error"
       :heading="t('email_inbox.thread.attachmentError')"

@@ -17,6 +17,8 @@ not the first sign. The contract, ported from the product's guest SDK
 import phonenumbers
 from phonenumbers import NumberParseException, PhoneNumberFormat
 
+from base.printable_text import printable
+
 #: The country a number without prefix belongs to while the business has not set its own.
 DEFAULT_COUNTRY = "ES"
 
@@ -37,7 +39,7 @@ def to_e164(raw: str | None, home_iso: str) -> str:
     not a valid number of its country («600111» in Spain, two numbers in one field, a trunk zero
     left behind the calling code).
     """
-    text = (raw or "").strip()
+    text = printable(raw or "").strip()
     if not text:
         return ""
     # libphonenumber would read letters as a vanity number or an extension: refused here first.

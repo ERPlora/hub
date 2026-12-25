@@ -160,6 +160,9 @@ def test_every_operation_tells_the_assistant_what_it_does():
         if name in DECLARED_CHECKS:  # what a write takes by the words said, it checks before its card
             expected |= {"check"}
             assert op.ai["check"] == DECLARED_CHECKS[name], name
+        if op.permission == "task.change":  # an automation changes anybody's: who lets it must change any task too
+            expected |= {"yes_permission"}
+            assert op.ai["yes_permission"] == "task.change_all", name
         assert set(op.ai) == expected, name
         if op.kind == "command":
             assert op.ai["risk"] in {"normal", "high"}, name

@@ -30,6 +30,7 @@ import { refusal } from '../lib/refusal';
 import type { JobStatus, Usage } from '../operations/fields';
 import type { JobListIn, JobOut } from '../operations/jobs';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('printing');
 
@@ -40,6 +41,7 @@ const session = useSession();
 const canManage = computed(() => session.can('printing.manage_jobs'));
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 /** A sent job past its lease turns «no answer» by the clock, without another result. */
 const now = useNow();
 
@@ -72,7 +74,7 @@ const blocked = computed(() => (error.value?.code === 'app_inactive' || error.va
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? t('printing.jobs.loadError') : undefined));
 
 const columns = computed<DataTableColumn<JobOut>[]>(() => [
-  { key: 'document', label: t('printing.jobs.columns.document'), exportKey: 'label', format: (_, row) => jobTitle(row, t, locale.value) },
+  { key: 'document', label: t('printing.jobs.columns.document'), exportKey: 'label', format: (_, row) => jobTitle(row, t, { locale: locale.value, timeZone: zone.value }) },
   {
     key: 'usage',
     label: t('printing.jobs.columns.usage'),
@@ -100,7 +102,7 @@ const columns = computed<DataTableColumn<JobOut>[]>(() => [
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`printing.status.${value}`) })) },
   },
   { key: 'attempts', label: t('printing.jobs.columns.attempts'), sortable: true, priority: 6, align: 'right' },
-  { key: 'created_at', label: t('printing.jobs.columns.created'), sortable: true, priority: 3, format: (_, row) => formatDateTime(row.created_at, locale.value) },
+  { key: 'created_at', label: t('printing.jobs.columns.created'), sortable: true, priority: 3, format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }) },
   { key: 'detail', label: t('printing.jobs.columns.detail'), priority: 7, format: (_, row) => jobDetail(row, t, now.value) },
 ]);
 

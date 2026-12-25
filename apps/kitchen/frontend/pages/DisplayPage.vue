@@ -224,6 +224,7 @@ const emptyKey = computed(() => (view.value === 'ready' ? 'kitchen.display.empty
       <InlineFeedback
         v-if="actionError"
         tone="danger"
+        answers
         class="ion-margin-bottom"
         data-testid="kitchen-display-action-error"
         :heading="$t('kitchen.display.actionError')"

@@ -304,3 +304,9 @@ def test_a_call_to_another_system_and_a_condition_keep_each_datum_as_it_is(clock
     [step] = tried([call])
     assert step.outcome in ("would_call", "not_allowed")
     assert json.loads(step.params["body"]) == {"paid": "true", "at": "2026-11-02T10:00:00+01:00", "total": "12050"}
+
+
+@pytest.mark.parametrize(("language", "said"), [("es", ["9,75", "2,5", "2", "v 2.5", "02.5"]), ("en", ["9.75", "2.5", "2", "v 2.5", "02.5"])])
+def test_a_figure_with_decimals_is_said_in_the_decimal_mark_of_the_language(language, said):
+    say = words_for([], language, A)
+    assert [say("input.stock_after", value) for value in ("9.750", 2.5, 2, "v 2.5", "02.5")] == said
