@@ -557,9 +557,12 @@ el espacio de su plan; subir otra, elegir una de la
 librería, «Quitar foto» o retirar el menú (COMBO-F04) la borra.
 Si falla: junto a «Foto», al elegirla, y no se sube nada: «La
 foto pesa más de 2 MB. Elige una más ligera.» y «Ese archivo no es una foto. Sube una imagen JPG, PNG o
-WebP.». Si el menú se guardó y la foto no, la ventana lo dice («El menú se ha guardado, pero la foto no:», seguido del motivo) con «Reintentar», que solo vuelve a mandar la foto, y el menú se queda con la foto que tenía;
+WebP.». Si el menú se guardó y la foto no, la ventana lo dice («El menú se ha guardado, pero la foto no:», seguido del motivo) con «Reintentar», y el menú se queda con la foto que tenía;
 el motivo es «Esa imagen ya no está en la librería. Elige otra.», «No queda espacio para ese archivo: tu
-plan incluye 1 GB.» (con el espacio de tu plan) o «No se pudo guardar la foto. Inténtalo de nuevo.». Un menú sin foto, o cuya
+plan incluye 1 GB.» (con el espacio de tu plan) o «No se pudo guardar la foto. Inténtalo de nuevo.». La ventana sigue
+abierta sobre el menú ya guardado y «Guardar» se puede pulsar: «Reintentar» o «Guardar» guardan lo que se haya cambiado
+después en ese mismo menú (uno nuevo no se crea dos veces) y vuelven a mandar la foto, y la ventana se cierra cuando
+todo queda guardado. Elegir otra foto quita el aviso de la anterior. Un menú sin foto, o cuya
 foto no carga, enseña sus iniciales en su baldosa del TPV y el icono de Menús en su fila de la lista.
 Implicados: COMBO-F03, COMBO-F04, COMBO-F07, INVENTORY-F30, INVENTORY-F31, INVENTORY-F32
 
@@ -1132,7 +1135,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   guardar (si no se puede, lo dice el campo).
 - La foto del menú (COMBO-F14): el campo común `base/frontend/components/ImageField.vue` al
   final de `MenuFormModal.vue` (tras guardar el menú, `combo.combo.set_image` o `combo.combo.upload_image`; un
-  fallo se queda en la ventana con «Reintentar», que solo manda la foto, y «Guardar» apagado), la identidad de la
+  fallo se queda en la ventana con el aviso común `base/frontend/components/ImageNotSaved.vue`, cuyo «Reintentar» hace
+  lo mismo que «Guardar»), la identidad de la
   columna del nombre del `DataTable` (`identity.image`) en `MenusPage.vue` y la baldosa del TPV en `apps/sale/frontend/components/pos/ComboTiles.vue`.
   Tests: `frontend/components/MenuFormModal.test.ts` (`MenuFormModal: photo`), `frontend/pages/MenusPage.test.ts`,
   `apps/sale/frontend/components/pos/ComboTiles.test.ts` y en Chrome `tests/e2e/combo-photo.spec.ts`. Las cuatro

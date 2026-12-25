@@ -248,16 +248,16 @@ def test_a_menu_in_one_line_prints_the_options_of_each_dish_with_it(product):
 
 def test_a_dish_of_a_split_menu_prints_its_options_once(product):
     """SALE-F42: to take away, the sandwich names its cheese under it and its glass of wine goes on a line of its own;
-    neither is named again as a dish of the menu."""
+    neither is named again as a dish of the menu. Each dish names its menu after it (SALE-F12)."""
     dishes, options = sandwich_and_beer(product)
     order_id = open_check()
     add_menu(order_id, dish(dishes["SAN"], options["cheese"], options["wine"]), dish(dishes["BEE"]), combo="Sandwich and beer")
     sale = run("sale.sale.get", {"sale_id": str(charge(order_id, "paper-menu-opts-2").id)})
     _kind, document = paper.receipt(sale, letterhead=LETTERHEAD, footer="", duplicate=False)
     assert document["items"] == [
-        {"name": "Sandwich", "quantity": 1.0, "total": 5.19, "modifiers": ["Cheese"]},
+        {"name": "Sandwich (Sandwich and beer)", "quantity": 1.0, "total": 5.19, "modifiers": ["Cheese"]},
         {"name": "+ Glass of wine", "quantity": 1.0, "total": 1.42},
-        {"name": "Beer", "quantity": 1.0, "total": 1.89},
+        {"name": "Beer (Sandwich and beer)", "quantity": 1.0, "total": 1.89},
     ]
 
 

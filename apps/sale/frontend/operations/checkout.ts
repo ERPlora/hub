@@ -86,6 +86,8 @@ export interface PreviewLineOut {
   net_amount: number;
   tax_amount: number;
   line_total: number;
+  /** With its own discount and before the check's, in the prices' mode: what its row of the bill says. */
+  listed_amount: number;
   /** The options charged inside the line. */
   modifiers: string[];
   /** The line's note, as its bill and its ticket print it. */

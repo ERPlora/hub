@@ -681,10 +681,13 @@ Entra: los menús de Menús y combos; Menús comprueba los platos elegidos y pon
 otra vez al cobrar, con el importe pedido.
 Sale: la línea del menú con sus platos y su importe congelados (avisa: cuenta cambiada); la comanda de cocina la
 lleva con su nombre de cocina y cada plato con su cantidad (avisa: comanda enviada); al cobrar, el tique pone el
-nombre del menú y debajo cada plato en su propia línea, o, partido, el nombre como cabecera y cada plato con su
-importe y su IVA; el aviso de venta lleva cada plato por el número de menús, para que Inventario baje el stock
-de cada plato y nunca el del menú (avisa: venta cobrada); una devolución devuelve cada plato por los menús
-devueltos (avisa: venta devuelta).
+nombre del menú y debajo cada plato en su propia línea, o, partido, una línea por plato con las unidades que se
+llevó el cliente (las veces que se eligió por los menús: 2 menús de 2 cafés son 4 cafés), su importe y su IVA; el
+tique de la pantalla pone el nombre del menú como cabecera de sus platos y el impreso y su PDF, que no tienen
+cabecera, lo ponen tras cada plato («Té verde (Lote regalo)»); la factura de esa venta dice las mismas unidades; el
+aviso de venta lleva cada plato por esas unidades, para que Inventario baje el stock de cada plato y nunca el del
+menú (avisa: venta cobrada); una devolución devuelve cada plato por los menús devueltos o, partido, por las
+unidades de su línea que vuelven (avisa: venta devuelta).
 Si falla: los motivos de Menús salen dentro de la hoja («Al menú le falta elegir en «Segundos»: elige 1.»,
 ««Flan» está agotado.»…). Un menú a medias no entra en la cuenta, tampoco pedido por el asistente, así que nunca
 llega a cocina sin sus platos. Una cantidad con decimales: «La cantidad no encaja con el escalón del producto
@@ -997,9 +1000,11 @@ Pasos:
    descuentos, el desglose de IVA, el total y el título, y el aviso «Cuenta — no es una factura. El tique
    fiscal se entrega al cobrar.». Con descuento en la cuenta, la fila «Descuento» dice lo que quita (el
    mismo importe que el pie de la cuenta): con precios con IVA, las líneas menos el descuento dan el total.
-   Una línea invitada lleva «(Invitación)» tras el nombre, como en el tique.
+   Una línea con descuento propio lo dice debajo, como su fila de la cuenta («Descuento −20 %»). Una línea
+   invitada lleva «(Invitación)» tras el nombre, como en el tique.
 3. Pulsa la impresora de arriba: con **Impresión** y una impresora de tiques activa, la cuenta sale por
-   ella, con la nota de cada línea debajo, como en el tique (en un encargo a domicilio, la del envío: la dirección y
+   ella, con las mismas líneas a su precio, el descuento propio de cada una y la fila «Descuento» de la cuenta,
+   y con la nota de cada línea debajo, como en el tique (en un encargo a domicilio, la del envío: la dirección y
    el teléfono), y con el impuesto en una sola línea («IVA», «IGIC» o «IPSI»), y se lee «Enviado a Barra.»; si no, sale por
    el diálogo de impresión del dispositivo con la cuenta sola: el del navegador o, en la app instalada, su pantalla de impresión (el
    diálogo del sistema, con la impresora o «Guardar como PDF»). Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
@@ -1040,7 +1045,10 @@ Pasos:
    Se cobran las líneas que estaban marcadas al abrir la hoja, aunque después se marque otra.
 Entra: las líneas marcadas.
 Sale: una venta con esas líneas (avisa: venta cobrada); las líneas quedan atadas a su venta. El
-descuento en % de la cuenta se aplica a cada cobro; el de importe fijo, solo al que la cierra.
+descuento en % de la cuenta se aplica a cada cobro; el de importe fijo se reparte entre los cobros en proporción
+a lo que lleva cada uno, como al dividir la cuenta (SALE-F23): cada cobro descuenta su parte, la cuenta se queda
+con lo que falta para los cobros que vienen y lo que queda siempre se puede cobrar. Las partes suman al céntimo
+el total de la cuenta.
 Si falla: si el servidor no puede calcular lo marcado, el pie lo dice con sus palabras y el botón enseña
 una raya, nunca el total de la cuenta. Al cobrar, los mismos rechazos que un cobro normal, también el de
 la cuenta que cambió mientras se cobraba: la hoja cobra lo que enseñaba al abrirse, nunca lo de después. Si con la hoja abierta otro
@@ -1461,7 +1469,10 @@ Entra: nada de otras apps.
 Sale: los ajustes del negocio (una fila). El servidor aplica al cobrar «Permitir efectivo / tarjeta /
 transferencia», «Exigir cliente», «Permitir descuentos», el descuento máximo y los precios con IVA
 incluido; el TPV lee el resto al abrirse, también «Enviar el tique por correo» y «Compartir el tique», que valen para
-todo el negocio, no por dispositivo.
+todo el negocio, no por dispositivo. Con «Precios con IVA incluido» apagado, cada línea del tique (en pantalla,
+impreso y en PDF) y del papel de la cuenta dice su importe sin IVA, el que dan su cantidad y su precio, así que las
+líneas suman el subtotal y el IVA va debajo; en Vender, encima de «Total», una fila dice el IVA que suma al total
+(«IVA 18,56 €», o «Impuestos» si son varios).
 Si falla: «No se pudieron guardar los ajustes.» y, si el rechazo es de un campo, su motivo debajo de él. Como
 en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de un campo en cuanto se
 corrige ese campo; los dos vuelven si el siguiente intento también se rechaza. Un rechazo sin campo se quita

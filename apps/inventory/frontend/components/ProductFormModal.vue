@@ -13,21 +13,22 @@
 // the person typed them; a refusal stays in the dialog, each message under its field until that field is corrected.
 // «Photo» (INVENTORY-F30/F31, for who may change products): a library image or a photo of its own, sent once the
 // product is saved (`set_image`, `upload_image`, «Uploading photo…»); if the product saved and the photo did not, the
-// dialog says so with «Retry»
-// (only the photo goes again) and the product keeps the photo it had. With something typed and not saved, every way out
+// dialog says so with «Retry» and the product keeps the photo it had. The dialog then edits the product it saved: «Retry»
+// or «Save changes» sends what was changed since and the photo again, and a new product is not made twice. With something typed and not saved, every way out
 // of the dialog — «Cancel» («Cancel editing»), its «×», Escape, a tap outside and, on the installed app, Android's Back —
 // asks «Discard changes?» («Keep editing» / «Discard changes») instead of closing it (hub#1015, hub#1023:
 // `useUnsavedChanges` of base, its question as the FormModal's `canDismiss`); as it opened, they close it at once.
 // A new product whose answer is lost on its way says that it could not be confirmed, and «Save» again is the same attempt,
 // which the server answers with the product it had created.
-import { AllergenSelect, type AllergenCode, decimalFieldText, FormModal, InlineFeedback, missingOf, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { AllergenSelect, type AllergenCode, decimalFieldText, FormModal, missingOf, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { IonButton, IonCheckbox, IonInput, IonNote, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
+import { IonCheckbox, IonInput, IonNote, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
+import ImageNotSaved from '../../../../base/frontend/components/ImageNotSaved.vue';
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { draftOf, type ImageDraft, imageStep, useImageSave } from '../../../../base/frontend/lib/item-image';
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
@@ -83,14 +84,17 @@ const create = useAttemptedWrite('inventory.product.create', 'product', () => t(
 const update = useCommand('inventory.product.update');
 const setImage = useCommand('inventory.product.set_image');
 const uploadImage = useCommand('inventory.product.upload_image');
-const photo = useImageSave({
-  set: (id, image) => setImage.run({ id, image }),
-  upload: (id, data) => uploadImage.run({ id, data_base64: data }),
-});
+const image = ref<ImageDraft>(draftOf(props.product));
+const photo = useImageSave<Product>(
+  { set: (id, chosen) => setImage.run({ id, image: chosen }), upload: (id, data) => uploadImage.run({ id, data_base64: data }) },
+  image,
+);
+/** The product the dialog edits: the one it opened on, or the one it saved (`null`: a new one, not made yet). */
+const current = photo.record;
 const session = useSession();
 const canChangePhoto = computed(() => session.can('inventory.change_product'));
 
-const editing = computed(() => props.product !== null);
+const editing = computed(() => current.value !== null);
 
 /** What a new product's form opens with. */
 const NEW_PRODUCT: Readonly<Fields> = {
@@ -136,7 +140,6 @@ function fieldsOf(product: Product | null): Fields {
 
 const original = ref<Fields>(fieldsOf(props.product));
 const form = ref<Fields>(fieldsOf(props.product));
-const image = ref<ImageDraft>(draftOf(props.product));
 const tried = ref(false);
 
 watch(
@@ -146,7 +149,7 @@ watch(
     original.value = fieldsOf(props.product);
     form.value = fieldsOf(props.product);
     image.value = draftOf(props.product);
-    photo.reset();
+    photo.reset(props.product);
     tried.value = false;
     create.start();
     update.error.value = null;
@@ -159,7 +162,7 @@ watch(
 // what they typed stays as typed, read in the new currency when they save (the field says so when it cannot be).
 watch(business, () => {
   if (!open.value) return;
-  const now = fieldsOf(props.product);
+  const now = fieldsOf(current.value);
   const untouched = (key: 'price' | 'cost') => form.value[key] === original.value[key];
   const price = untouched('price') ? now.price : form.value.price;
   const cost = untouched('cost') ? now.cost : form.value.cost;
@@ -173,11 +176,11 @@ const pending = computed(() => command.value.pending.value || photo.pending.valu
 const invalid = (reason: string | undefined) => ({ 'ion-invalid': !!reason, 'ion-touched': !!reason });
 
 const title = computed(() =>
-  editing.value ? t('inventory.form.editTitle', { name: props.product?.name ?? '' }) : t('inventory.form.newTitle'),
+  current.value ? t('inventory.form.editTitle', { name: current.value.name }) : t('inventory.form.newTitle'),
 );
 /** No tax category, or still the one Taxes deactivated (a «Not configured» product keeps it until changed). */
-const taxMissing = computed(() => !form.value.tax || (!!props.product?.needs_tax_setup && form.value.tax === original.value.tax));
-const tracksNow = computed(() => form.value.track ?? (props.product ? props.product.tracks_stock : props.hubTracksStock));
+const taxMissing = computed(() => !form.value.tax || (!!current.value?.needs_tax_setup && form.value.tax === original.value.tax));
+const tracksNow = computed(() => form.value.track ?? (current.value ? current.value.tracks_stock : props.hubTracksStock));
 const step = computed(() => props.units.find((unit) => unit.code === form.value.unit)?.increment);
 
 /** Something typed or chosen, the photo included, that is not saved: every way out (Cancel, ×, Escape, a tap outside,
@@ -241,11 +244,6 @@ function patchOf(product: Product, values: Read): InputOf<'inventory.product.upd
   };
 }
 
-/** The photo's step for the saved product; the dialog closes once the photo is as the form says. */
-async function savePhoto(id: string): Promise<void> {
-  if (await photo.save(id, props.product?.image ?? '', image.value)) open.value = false;
-}
-
 async function save(): Promise<void> {
   tried.value = true;
   // No amount is read before the business answers its money: «1500» would be read with two decimals, whatever its
@@ -255,10 +253,11 @@ async function save(): Promise<void> {
   const values = read(money);
   if (!values) return;
   const now = form.value;
-  let saved: { id: string };
+  const record = current.value;
+  let saved: Product;
   try {
-    if (props.product) {
-      saved = await update.run(patchOf(props.product, values));
+    if (record) {
+      saved = await update.run(patchOf(record, values));
     } else {
       saved = await create.run({
         name: now.name.trim(),
@@ -282,12 +281,10 @@ async function save(): Promise<void> {
   } catch {
     return; // the dialog paints the error and stays open.
   }
-  await savePhoto(saved.id);
-}
-
-function retryPhoto(): void {
-  const failed = photo.failure.value;
-  if (failed) void savePhoto(failed.id);
+  // Shown as saved: what is typed while a refused photo waits goes on this product, compared with what it has now.
+  original.value = fieldsOf(saved);
+  form.value = fieldsOf(saved);
+  if (await photo.save(saved)) open.value = false;
 }
 </script>
 
@@ -301,7 +298,7 @@ function retryPhoto(): void {
     :pending="pending"
     :error="error"
     :missing="missingOf({ name: form.name, tax_category_key: !taxMissing })"
-    :submit-disabled="!business || !!photo.failure.value"
+    :submit-disabled="!business"
     :can-dismiss="canDismiss"
     @submit="save"
   >
@@ -311,24 +308,15 @@ function retryPhoto(): void {
         class="product-form"
       >
         <BusinessMoneyError />
-        <InlineFeedback
-          v-if="photo.failure.value"
-          tone="warning"
-          data-testid="inventory-product-photo-failed"
+        <ImageNotSaved
+          v-slot="{ reason }"
+          :failure="photo.failure.value"
+          :disabled="pending"
+          testid="inventory-product"
+          @retry="save"
         >
-          {{ $t('inventory.form.photoNotSaved', { reason: photo.failure.value.reason || $t('base.imageField.notSaved') }) }}
-          <template #actions>
-            <ion-button
-              data-testid="inventory-product-photo-retry"
-              fill="outline"
-              size="small"
-              :disabled="photo.pending.value"
-              @click="retryPhoto"
-            >
-              {{ $t('base.imageField.retry') }}
-            </ion-button>
-          </template>
-        </InlineFeedback>
+          {{ $t('inventory.form.photoNotSaved', { reason }) }}
+        </ImageNotSaved>
         <ion-input
           data-testid="inventory-product-name"
           :model-value="form.name"
