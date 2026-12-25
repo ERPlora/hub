@@ -1,7 +1,10 @@
+import { leaveWithoutAsking } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { memoryStorage } from '../__tests__/mount-base';
 import { followOtherTabs } from './session-tabs';
+
+vi.mock('@erplora/ui/shell', async (original) => ({ ...(await original<object>()), leaveWithoutAsking: vi.fn() }));
 
 function pageOf(session?: string): Document {
   const doc = document.implementation.createHTMLDocument();
@@ -42,6 +45,16 @@ describe('followOtherTabs — the tabs of one browser share the session', () => 
     tellTheOtherTabs();
     expect(left).toHaveBeenCalledOnce();
     expect(switched).not.toHaveBeenCalled();
+  });
+
+  it('a tab with something unsaved loads again without the browser asking: who wrote it has left', () => {
+    vi.mocked(leaveWithoutAsking).mockClear();
+    const left = open('marta');
+    left.mockImplementation(() => expect(leaveWithoutAsking).toHaveBeenCalledOnce());
+    open('paula');
+    expect(leaveWithoutAsking).not.toHaveBeenCalled();
+    tellTheOtherTabs();
+    expect(left).toHaveBeenCalledOnce();
   });
 
   it('another tab of the same session changes nothing', () => {
