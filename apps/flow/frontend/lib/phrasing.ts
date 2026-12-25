@@ -20,8 +20,8 @@ export interface Phrasing {
   t: (key: string, named?: Record<string, unknown>) => string;
   te: (key: string) => boolean;
   locale: string;
-  /** The business's time zone; unknown until it answers. */
-  timeZone?: string;
+  /** The business's time zone; undefined until it answers. */
+  timeZone: string | undefined;
 }
 
 const key = (name: string): string => name.replaceAll('.', '__');

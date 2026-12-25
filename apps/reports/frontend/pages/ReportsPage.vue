@@ -21,6 +21,7 @@ import { useRouter } from 'vue-router';
 import NameModal from '../../../../base/frontend/components/NameModal.vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import type { ReportRowOut, ReportSort } from '../operations';
 
@@ -104,7 +105,8 @@ async function remove(report: ReportRowOut): Promise<void> {
 }
 
 const open = (report: ReportRowOut) => router.push(`/reports/reports/${report.id}`);
-const moment = (value: string) => formatMoment(value, locale.value)?.text ?? '';
+const zone = useBusinessZone();
+const moment = (value: string) => formatMoment(value, locale.value, { timeZone: zone.value })?.text ?? '';
 
 const columns = computed<DataTableColumn<ReportRowOut>[]>(() => [
   { key: 'title', label: t('reports.list.columns.title'), sortable: true },

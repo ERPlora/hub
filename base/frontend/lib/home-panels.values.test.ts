@@ -14,7 +14,7 @@ describe('a value the row does not have (BASE-F06): «—», never a made-up 0',
     options: { valueFormat: 'currency' },
   });
   const barsOf = (rows: Record<string, unknown>[], locale = 'es') => {
-    const view = widgetView(discrepancies, { rows }, locale, { money: EUR });
+    const view = widgetView(discrepancies, { rows }, locale, { money: EUR, timeZone: undefined });
     if (view.kind !== 'bar-list') throw new Error(`expected a bar-list, got ${view.kind}`);
     return view.bars;
   };
@@ -47,7 +47,7 @@ describe('a value the row does not have (BASE-F06): «—», never a made-up 0',
 
   it('a day of a chart without its value says «—», and the other days keep their share', () => {
     const chart = widget('sale.last_7_days', { kind: 'chart', map: { label: 'day', value: 'total' }, options: { format: 'currency' } });
-    const view = widgetView(chart, { rows: [{ day: '2026-10-22', total: null }, { day: '2026-10-23', total: 500 }] }, 'es', { money: EUR });
+    const view = widgetView(chart, { rows: [{ day: '2026-10-22', total: null }, { day: '2026-10-23', total: 500 }] }, 'es', { money: EUR, timeZone: undefined });
     expect(view).toMatchObject({
       kind: 'chart',
       bars: [
@@ -59,9 +59,9 @@ describe('a value the row does not have (BASE-F06): «—», never a made-up 0',
 
   it('a sparkline skips a point without its value and never says «null» as its figure', () => {
     const spark = widget('s.days', { kind: 'sparkline', map: { series: 'n', value: 'today' } });
-    expect(widgetView(spark, [{ n: 1, today: null }, { n: null }, { n: 3 }], 'en')).toEqual({ kind: 'sparkline', series: [1, 3], value: undefined });
+    expect(widgetView(spark, [{ n: 1, today: null }, { n: null }, { n: 3 }], 'en', { timeZone: undefined })).toEqual({ kind: 'sparkline', series: [1, 3], value: undefined });
     const last = widget('s.days', { kind: 'sparkline', map: { series: 'n' } });
-    expect(widgetView(last, [{ n: 1 }, { n: 0 }, { n: null }], 'en')).toEqual({ kind: 'sparkline', series: [1, 0], value: '0' });
+    expect(widgetView(last, [{ n: 1 }, { n: 0 }, { n: null }], 'en', { timeZone: undefined })).toEqual({ kind: 'sparkline', series: [1, 0], value: '0' });
   });
 });
 
@@ -78,7 +78,7 @@ describe('a bar-list with negatives (BASE-F06): the bar measures the size, only 
     options: { valueFormat: 'currency' },
   });
   const barsOf = (rows: Record<string, unknown>[], fields: Partial<WidgetDef> = {}) => {
-    const view = widgetView({ ...discrepancies, ...fields }, { rows }, 'es', { money: EUR });
+    const view = widgetView({ ...discrepancies, ...fields }, { rows }, 'es', { money: EUR, timeZone: undefined });
     if (view.kind !== 'bar-list') throw new Error(`expected a bar-list, got ${view.kind}`);
     return view.bars;
   };
@@ -150,7 +150,7 @@ describe('a bar-list with negatives (BASE-F06): the bar measures the size, only 
 
   it('a chart day below zero (refunds over sales) is measured by its size and marked negative, never a stub', () => {
     const chart = widget('sale.last_7_days', { kind: 'chart', map: { label: 'day', value: 'total' }, options: { format: 'currency' } });
-    const view = widgetView(chart, { rows: [{ day: '2026-10-22', total: -200 }, { day: '2026-10-23', total: 500 }] }, 'es', { money: EUR });
+    const view = widgetView(chart, { rows: [{ day: '2026-10-22', total: -200 }, { day: '2026-10-23', total: 500 }] }, 'es', { money: EUR, timeZone: undefined });
     expect(view).toMatchObject({
       kind: 'chart',
       bars: [
@@ -174,7 +174,7 @@ describe('a bar-list with the colour of its row (BASE-F06): `map.color`, only a 
     options: { valueFormat: 'number' },
   });
   const barsOf = (rows: Record<string, unknown>[], fields: Partial<WidgetDef> = {}) => {
-    const view = widgetView({ ...byRole, ...fields }, { rows }, 'es');
+    const view = widgetView({ ...byRole, ...fields }, { rows }, 'es', { timeZone: undefined });
     if (view.kind !== 'bar-list') throw new Error(`expected a bar-list, got ${view.kind}`);
     return view.bars;
   };

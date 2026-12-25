@@ -401,17 +401,34 @@ def test_no_screen_writes_an_instant_without_the_businesss_zone():
 #: Where a screen's code declares the parameters of a function or of an arrow function.
 PARAMETERS = re.compile(r"\bfunction\s*([\w$]*)\s*(?:<[^>(]*>)?\s*\(|\b(?:const|let)\s+([\w$]+)\s*=\s*(?:async\s+)?\(")
 #: A zone its caller may leave out: the device's clock then, and the check above reads only the helper's own `Intl`.
-OPTIONAL_ZONE = re.compile(r"\btime[Zz]one\?:")
+ZONE_LEFT_OUT = re.compile(r"\btime[Zz]one\?:")
+#: A named type of a screen's code: an interface, or a type alias of an object.
+NAMED_TYPE = re.compile(r"\binterface\s+([A-Z][\w$]*)[^{;]*\{|\btype\s+([A-Z][\w$]*)\s*=\s*\{")
 
 
-def helpers_with_an_optional_zone(source: str) -> list[str]:
-    """Each function of ``source`` whose caller may leave the zone out (hub#4296: Inventory › Movements wrote its dates
-    on the device's clock with a helper that named the zone, only nobody gave it one). The zone is a parameter of its
-    own, ``timeZone: string | undefined``: undefined only while the business has not answered."""
+def types_with_an_optional_zone(source: str) -> set[str]:
+    """The named types of ``source`` with a zone their maker may leave out (``MomentOptions.timeZone?``)."""
+    names = set()
+    for match in NAMED_TYPE.finditer(source):
+        brace = match.end() - 1
+        if ZONE_LEFT_OUT.search(source[brace : _closing(source, brace) + 1]):
+            names.add(match.group(1) or match.group(2))
+    return names
+
+
+def helpers_with_an_optional_zone(source: str, optional_types: frozenset[str] = frozenset()) -> list[str]:
+    """Each function of ``source`` whose caller may leave the zone out, as a parameter or as a field of one of
+    ``optional_types`` or of the types ``source`` declares so (hub#4296: Inventory › Movements and Reports wrote their
+    dates on the device's clock with a helper that named the zone, only nobody gave it one). The zone is a parameter or
+    a field of its own, ``timeZone: string | undefined``: undefined only while the business has not answered. A type
+    read by one of its fields (``DoorBlock['recaptcha']``) is not taken whole."""
+    named = sorted(optional_types | types_with_an_optional_zone(source))
+    by_name = re.compile(rf"\b(?:{'|'.join(map(re.escape, named))})\b(?!\s*\[)") if named else None
     found = []
     for match in PARAMETERS.finditer(source):
         opening = match.end() - 1
-        if OPTIONAL_ZONE.search(source[opening : _closing(source, opening) + 1]):
+        parameters = source[opening : _closing(source, opening) + 1]
+        if ZONE_LEFT_OUT.search(parameters) or (by_name and by_name.search(parameters)):
             found.append(f"{_line(source, match.start())}: {match.group(1) or match.group(2) or 'function'}")
     return found
 
@@ -424,6 +441,14 @@ def test_the_check_catches_a_helper_that_leaves_the_zone_to_its_caller():
     assert helpers_with_an_optional_zone("function at(iso: string, { timeZone }: { timeZone?: string } = {}) {}") == [
         "1: at"
     ]
+    options = "export interface MomentOptions {\n  now?: Date;\n  timeZone?: string;\n}\n"
+    assert helpers_with_an_optional_zone(options + "export function formatMoment(value: string, options: MomentOptions = {}) {}") == [
+        "5: formatMoment"
+    ]
+    assert helpers_with_an_optional_zone("type Say = { locale: string; timezone?: string };\nconst said = (say: Say) => say;") == [
+        "2: said"
+    ]
+    assert helpers_with_an_optional_zone("function view(moment: ViewOptions) {}", frozenset({"ViewOptions"})) == ["1: view"]
 
 
 def test_the_check_leaves_a_helper_that_takes_the_zone():
@@ -431,10 +456,16 @@ def test_the_check_leaves_a_helper_that_takes_the_zone():
     assert helpers_with_an_optional_zone("export interface Phrasing {\n  timeZone?: string;\n}") == []
     assert helpers_with_an_optional_zone("function moment(at: string, options: MomentOptions = {}) {}") == []
     assert helpers_with_an_optional_zone("const zone = computed(() => settings.value?.timezone);") == []
+    options = "export interface MomentOptions {\n  now?: Date;\n  timeZone: string | undefined;\n}\n"
+    assert helpers_with_an_optional_zone(options + "export function formatMoment(value: string, options: MomentOptions) {}") == []
+    door = "interface DoorBlock {\n  slug: string;\n  timezone?: string;\n}\n"
+    assert helpers_with_an_optional_zone(door + "function withTokens(recaptcha: NonNullable<DoorBlock['recaptcha']>) {}") == []
 
 
 def test_no_helper_of_a_screen_leaves_the_zone_to_its_caller():
-    left = {path: places for path, source in _screens() if (places := helpers_with_an_optional_zone(source))}
+    screens = dict(_screens())
+    optional_types = frozenset().union(*(types_with_an_optional_zone(source) for source in screens.values()))
+    left = {path: places for path, source in screens.items() if (places := helpers_with_an_optional_zone(source, optional_types))}
     assert left == {}, "take the zone as timeZone: string | undefined, and give it the business's (useBusinessZone): " + str(
         left
     )

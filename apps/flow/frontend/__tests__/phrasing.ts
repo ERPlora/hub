@@ -9,5 +9,5 @@ import type { Phrasing } from '../lib/phrasing';
 export function phrasingIn(locale: 'en' | 'es' = 'en', timeZone?: string): Phrasing {
   const i18n = createShellI18n({ locale, messages: { en, es } });
   const g = i18n.global as unknown as { t: (key: string, named?: Record<string, unknown>) => string; te: (key: string) => boolean };
-  return { t: (key, named) => (named ? g.t(key, named) : g.t(key)), te: (key) => g.te(key), locale, ...(timeZone ? { timeZone } : {}) };
+  return { t: (key, named) => (named ? g.t(key, named) : g.t(key)), te: (key) => g.te(key), locale, timeZone };
 }

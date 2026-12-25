@@ -175,12 +175,12 @@ export function buildDocument(card: FlowTemplate, p: Phrasing): FlowDocument {
 /** What a card will ask permission to do: the operations of its steps. Read from a build in any
  *  language: the names do not depend on it. */
 export function cardGrants(card: FlowTemplate): string[] {
-  const neutral: Phrasing = { t: (key) => key, te: () => false, locale: 'en' };
+  const neutral: Phrasing = { t: (key) => key, te: () => false, locale: 'en', timeZone: undefined };
   return requiredGrants(card.build(neutral).steps);
 }
 
 function cardTrigger(card: FlowTemplate): Trigger {
-  const neutral: Phrasing = { t: (key) => key, te: () => false, locale: 'en' };
+  const neutral: Phrasing = { t: (key) => key, te: () => false, locale: 'en', timeZone: undefined };
   return card.build(neutral).trigger;
 }
 
