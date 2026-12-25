@@ -3,15 +3,16 @@
 // can be large (a surface, a stock, an ordered quantity) has `thousands`: «1.250» in Spanish, which reads two ways, says
 // so instead of being saved as 1.25. A new decimal field chooses: `whole`, `thousands`, or a line in ALWAYS_SMALL. A
 // `whole` field is sent with `serverWhole`, which reads its thousands: by hand, «1.000» reaches the server and is saved
-// as 1. A box that is no `DecimalInput` (the value of a condition of Automations, which can also be a text) reads its
-// figure with `readFigure`; the reader of a single mark, `serverDecimal`, only reads a figure that is always small.
+// as 1. A box that is no `DecimalInput` (the value of a condition or of a datum of Automations, which can also be a text)
+// reads its figure with `readFigure`, and a whole one with `serverWhole`; the reader of a single mark, `serverDecimal`,
+// only reads a figure that is always small.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { serverWhole } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import { readValue } from '../apps/flow/frontend/lib/figures';
+import { readValue, readWhole } from '../apps/flow/frontend/lib/figures';
 
 import { SOURCES } from './__tests__/form-modal-field-names';
 
@@ -110,6 +111,7 @@ describe('a figure that is not money', () => {
 
   it('typed in a box that can also hold a text, is read with its thousands, and one that reads two ways stays as typed', () => {
     expect(['1.000,50', '2,5', '1.000', '136.791'].map((text) => readValue(text, 'es'))).toEqual([1000.5, 2.5, '1.000', '136.791']);
+    expect(['1.000', '2.500', '12', '1,5'].map((text) => readWhole(text, 'es'))).toEqual([1000, 2500, 12, 1.5]);
     expect(filesWhere([...SOURCES, ...SCRIPTS], (source) => SINGLE_MARK_READ.test(source))).toEqual(Object.keys(SINGLE_MARK).sort());
   });
 

@@ -6,7 +6,7 @@ import pytest
 from live.context import OperationContext, system_context
 
 from base import activation
-from base.consumer_prices import consumer_prices
+from base.consumer_prices import consumer_prices, consumer_total
 from base.operations import call
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HUB_DB, A
@@ -72,3 +72,25 @@ def test_each_category_s_tax_is_read_once_per_amount(monkeypatch, in_a):
     monkeypatch.setattr(module, "call", lambda *args, **kwargs: asked.append(args[1]) or real(*args, **kwargs))
     assert [priced(2450, GENERAL) for _ in range(3)] == [2965] * 3
     assert asked == ["tax.rate.calculate"]
+
+
+def test_the_parts_of_one_price_carry_each_its_own_tax(in_a):
+    # A 6,00 € pack as its split leaves it: 4,15 € at 10 % and 1,85 € at 21 %.
+    _sells_without_vat()
+    assert consumer_total(_visitor())([(415, FOOD), (185, "retail.alcohol")]) == 457 + 224
+
+
+def test_parts_of_two_categories_declared_alike_close_their_tax_once_as_the_till_does(in_a):
+    # 0,15 € of food and 0,15 € of drink, both at 10 %: 0,03 € of tax over the two; each on its own would round to 0,02 €.
+    _sells_without_vat()
+    assert consumer_total(_visitor())([(15, FOOD), (15, "restaurant.drink")]) == 33
+
+
+def test_parts_whose_category_has_no_rule_are_added_as_they_are(in_a):
+    _sells_without_vat()
+    total = consumer_total(_visitor())
+    assert (total([(750, FOOD), (100, None), (50, "nowhere.nothing")]), total([])) == (825 + 150, 0)
+
+
+def test_parts_of_prices_that_carry_the_tax_add_up_to_the_price(in_a):
+    assert consumer_total(_visitor())([(415, FOOD), (185, GENERAL)]) == 600

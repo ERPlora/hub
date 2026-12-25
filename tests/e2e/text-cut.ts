@@ -18,6 +18,7 @@
 //   «⋮» to give it their room).
 // - Split word: a word, a run of letters in a token of at most 16 characters, over two lines with no hyphen (a long
 //   token such as an address may break anywhere; so may a box with `word-break: break-all` or `line-break: anywhere`).
+//   A soft hyphen ends a run: there the browser breaks the word and draws its hyphen.
 //   `hyphens: auto` draws the hyphen only where the browser has the dictionary of the text's language: elsewhere the
 //   word breaks at any letter, and is split. Not in the assistant's answer, whose table shares a phone's bubble out among
 //   its columns and breaks their words on purpose, never scrolling sideways.
@@ -372,14 +373,21 @@ function scan({ whole, within, titled }: { whole: string; within: string; titled
     }
     const hyphenates = (word: string): boolean => cs.hyphens === 'auto' && (answer || drawsHyphen(block, word));
     for (const token of content.matchAll(/\S+/g)) {
-      if (token[0].length > 16) continue;
+      // Its length in letters: a soft hyphen (U+00AD) marks a syllable and takes no room.
+      if (token[0].replaceAll('\u00AD', '').length > 16) continue;
       for (const run of token[0].matchAll(/[\p{L}\p{N}]{2,}/gu)) {
         const at = (token.index ?? 0) + (run.index ?? 0);
-        range.setStart(node, at);
-        range.setEnd(node, at + run[0].length);
-        if (linesOf(range) > 1 && !hyphenates(run[0])) note({ kind: 'split-word', box: pathOf(block), text: run[0] });
+        const split = lineOf(node, at, range) !== lineOf(node, at + run[0].length - 1, range);
+        if (split && !hyphenates(run[0])) note({ kind: 'split-word', box: pathOf(block), text: run[0] });
       }
     }
+  };
+  /** The line the character at `at` sits on, by its own rect: the last of its range, since a syllable that starts a
+   *  line after a soft hyphen carries in its range the hyphen drawn at the end of the line before. */
+  const lineOf = (node: Text, at: number, range: Range): number => {
+    range.setStart(node, at);
+    range.setEnd(node, at + 1);
+    return Math.round(rectsOf(range).at(-1)?.top ?? 0);
   };
   /** A clip that leaves nothing of the box painted: the text is there for screen readers only. */
   const clippedAway = (el: Element): boolean => {

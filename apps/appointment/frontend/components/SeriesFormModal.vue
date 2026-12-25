@@ -82,7 +82,7 @@ function reset(): void {
   minutesTouched.value = false;
   customer.value = null;
   if (series) {
-    for (const line of series.services) facts.set(line.service_id, { name: line.name, minutes: 0, price: 0 });
+    for (const line of series.services) facts.set(line.service_id, { name: line.name, minutes: 0, price: 0, free: false });
     services.value = series.services.map((line) => ({ id: line.service_id, label: line.name }));
     staff.value = series.staff_id ? { id: series.staff_id, label: series.staff_name } : null;
     frequency.value = series.frequency;

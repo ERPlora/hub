@@ -387,7 +387,9 @@ Pasos:
 2. Cambia Día, Hora, «Duración (min)», Servicios o Profesional y pulsa **Guardar cambios**. Si la cita es de una
    serie, elige **Solo esta cita** o **Esta y todas las siguientes**. Desde el
    mostrador se puede llevar a una hora ya pasada (para apuntar lo que ya ocurrió). Una cita reservada con otra
-   duración que la suma de sus servicios abre con **Usar la suma**, que la lleva a esa suma.
+   duración que la suma de sus servicios abre con **Usar la suma**, que la lleva a esa suma. El **Total** y la
+   duración del panel son los que se guardan: los reservados mientras no cambien los servicios, aunque cambie el
+   profesional, y los del profesional (o los del catálogo) en cuanto cambian.
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
    otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
@@ -400,7 +402,9 @@ Sale: la cita movida (servicios nuevos traen su nombre y precio del catálogo y 
 del profesional si la tiene; un profesional nuevo conserva el precio y la duración), su historial y el
 aviso `appointment.appointment.rescheduled`.
 Si falla: el motivo en el panel y en un aviso; un bloque arrastrado vuelve a su sitio y uno estirado, a su
-tamaño. Una cita en curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Un
+tamaño. Una cita en curso, completada, cancelada o no presentada no se mueve (**Editar** sale en gris). Con su
+cuenta abierta en el TPV se cambian el día, la hora, la duración y las notas, pero no los servicios ni el
+profesional: «Esta cita tiene una cuenta abierta en el TPV: cóbrala o anúlala allí primero.» Un
 empleado solo mueve las suyas; una automatización a la que se permite moverlas, las de cualquier profesional,
 con las reglas de la clienta. Si no se pueden leer las alergias, el panel dice «No se pudieron cargar las
 alergias de la clienta.» y se puede seguir editando la cita.
@@ -675,8 +679,8 @@ Pasos:
 2. Citas abre en el TPV una cuenta enlazada a la cita, titulada con la clienta y el número de la cita («Lucía · APT-20261116-0001»), con una
    línea **de servicio** por cada servicio de la cita (como si se tocara en «Servicios» del TPV),
    con el profesional que lo hizo y **al precio con que se reservó** (el propio de la
-   profesional incluido; 0 si el servicio era «Gratis»), aunque el catálogo haya cambiado desde entonces, y lleva a **Venta** con esa
-   cuenta en pantalla. La cuenta ya lleva **asignada a la clienta** de la cita, como si se hubiera
+   profesional incluido; 0 si el servicio era «Gratis»), aunque el catálogo haya cambiado o el servicio se haya archivado desde
+   entonces, y lleva a **Venta** con esa cuenta en pantalla. La cuenta ya lleva **asignada a la clienta** de la cita, como si se hubiera
    elegido en «Asignar cliente».
 3. En el TPV se añaden productos o descuentos, un servicio se
    puede pagar con un **bono** de la clienta y se cobra como cualquier venta: la venta es de la clienta y
@@ -685,9 +689,13 @@ Pasos:
 4. Una cita tiene **una sola cuenta**: mientras sigue abierta, el botón se llama **Ir a la cuenta** y
    vuelve a ella (nunca abre otra, aunque se pulse a la vez en dos dispositivos); si se anula la cuenta
    en el TPV, **Cobrar** abre una nueva. Con la cuenta abierta, la cita no se cancela, ni se marca como
-   no presentada, ni se borra: primero se cobra o se anula la cuenta.
-5. Al cobrarla, la cita queda **cobrada** y, si no lo estaba, **Completada**; **Cobrar** sale en gris.
-   Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a estar activo. En su historial,
+   no presentada, ni se borra, ni cambia de servicios ni de profesional: primero se cobra o se anula la
+   cuenta. El día, la hora, la duración y las notas sí se cambian.
+5. Al cobrar la última línea de su cuenta, la cita queda **cobrada** y, si no lo estaba, **Completada**;
+   **Cobrar** sale en gris. Si en el TPV se cobra solo una parte, la cita sigue sin cobrar y **Ir a la
+   cuenta** lleva a lo que falta. Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a
+   estar activo; si se cobró en partes y se anula una, la cuenta nueva lleva solo los servicios de esa parte,
+   nunca lo que ya está pagado. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
    el TPV, como el resto de cambios.
 6. Al cobrar la cita entera, el documento de la venta en el TPV ofrece **Reservar la próxima cita**: se abre
@@ -704,7 +712,7 @@ al anular la cuenta, `sale.order.voided` y aquí `appointment.appointment.check_
 Si falla: «Una cita cancelada o no presentada no se cobra.»; ya cobrada, también si el TPV la acaba de
 cobrar y el aviso aún no ha llegado, «Esta cita ya está cobrada.»; un servicio sin categoría fiscal, el aviso de que
 hay que ponérsela en Servicios antes de cobrar; con Venta apagada, «El TPV (Venta) no está activo en este
-negocio: la cita no se puede cobrar allí.»; un servicio que ya no se ofrece o un precio que no es el de la cita, la
+negocio: la cita no se puede cobrar allí.»; un precio que no es el de la cita, la
 frase de Venta; sin permiso de vender, el aviso de Venta. Si la ficha de la clienta ya no está disponible
 (eliminada, unida a otra o con los datos borrados) o quien cobra no tiene permiso para asignar clientes, la
 cuenta se abre igual, sin cliente, y el TPV sigue ofreciendo «Asignar cliente». Si la cita ya no se pudo
@@ -1038,7 +1046,7 @@ confirmación antes de hacerlas.
 | `appointment.appointment.rescheduled` | Mover (hora, profesional o servicios) | La cita, la hora y el profesional nuevos |
 | `appointment.appointment.updated` | Cambiar notas o contacto | La cita |
 | `appointment.appointment.charged` / `.uncharged` | Venta cobrada / anulada | La cita y la venta |
-| `appointment.appointment.check_opened` / `.check_closed` | **Cobrar** abre su cuenta / la cuenta se anula en el TPV | La cita y la cuenta |
+| `appointment.appointment.check_opened` / `.check_closed` | **Cobrar** abre su cuenta / la cuenta se anula en el TPV, o se cierra con una parte anulada | La cita y la cuenta |
 | `appointment.appointment.unassigned` | Baja de su profesional | La cita |
 | `appointment.appointment.reassigned` | Fusión de fichas | La ficha que queda y la absorbida |
 | `appointment.blocked_time.created`, `.updated`, `.deleted` | Bloqueos | El bloqueo |
@@ -1055,8 +1063,8 @@ Los avisos llevan identificadores, nunca notas ni motivos (pueden llevar datos d
 | `customer.customer.merged` (Clientes) | Pasa citas y series de la ficha absorbida a la que queda | F23 |
 | `customer.customer.erased` (Clientes) | Vacía los datos de la clienta en citas, series e historial | F24 |
 | `staff.member.terminated` (Personal) | Sus citas futuras pasan a «Sin asignar»; sus series se pausan | F25 |
-| `sale.sale.created_from_appointment` (Venta) | Anota la venta en la cita y la completa (409 si la cita está cancelada, no presentada o borrada, o cobrada con otra venta) | F17 |
-| `sale.sale.voided` (Venta) | Quita la marca de cobrada a la cita de esa venta y su cuenta | F17 |
+| `sale.sale.created_from_appointment` (Venta) | Con la última línea de su cuenta, anota la venta en la cita y la completa; con una parte, o ya cobrada, no cambia nada (409 si la cita está cancelada, no presentada o borrada) | F17 |
+| `sale.sale.voided` (Venta) | Si deja sin pagar algún servicio de su cita, le quita la marca de cobrada y su cuenta | F17 |
 | `sale.order.voided` (Venta) | Suelta la cuenta anulada: **Cobrar** abre una nueva | F17 |
 
 ### Contrato con Ventas
@@ -1067,8 +1075,10 @@ título «{clienta} · {nº}» y una línea de servicio por servicio (`service_l
 `service_id`, `staff_id` = el profesional y `booked_price` = el precio reservado, que Venta comprueba
 contra `appointment.appointment.get`: `services[].service_id` y `services[].price`), para que un bono de
 la clienta pueda pagarla (`sale.order.apply_voucher`, SALE-F27); nunca líneas de precio abierto. Cobrar la cuenta emite
-`sale.sale.created_from_appointment` con `sale_id` y `appointment_id`; anular la venta, `sale.sale.voided`
-con `sale_id`; anular la cuenta abierta, `sale.order.voided` con `order_id`. La cita guarda su cuenta
+`sale.sale.created_from_appointment` con `sale_id` y `appointment_id`, una vez por cada parte cobrada; anular la
+venta, `sale.sale.voided` con `sale_id` y `appointment_id`. Con cada aviso, y al abrir una cuenta, Citas pregunta a
+Venta qué hay cobrado de la cita (`sale.sale.of_appointment`: si le queda una cuenta abierta, si alguna se cobró
+hasta la última línea y los servicios pagados y anulados) y solo debe lo que ninguna venta paga; anular la cuenta abierta, `sale.order.voided` con `order_id`. La cita guarda su cuenta
 (`order_id`) mientras está abierta: volver a cobrar la consulta con `sale.order.get` y, si sigue abierta,
 la devuelve sin abrir otra (Venta, por su parte, devuelve la cuenta abierta de una cita con
 `already = true`).
@@ -1276,8 +1286,8 @@ cada flujo hecho con pantalla, su título, sus pasos y «Si falla», sin nombres
   `appointment.recurring.restored`, si encaja como una reserva de APPOINTMENT-F01 o una serie de APPOINTMENT-F12.
 - Mover una cita de una serie con «Esta y todas las siguientes» es APPOINTMENT-F14; reservar las citas de una serie,
   APPOINTMENT-F13; cobrar en el TPV, APPOINTMENT-F17 con SALE-F38 (la línea de servicio) y SALE-F27 (el bono).
-- Que una cuenta abierta en el TPV frene cancelar, marcar como no presentada y borrar la cita (APPOINTMENT-F17) es como
-  lo hace el mercado. Los avisos de una serie llevan sus datos («{n} citas reservadas», «el {fecha}», «¿Borrar las
+- Que una cuenta abierta en el TPV frene cancelar, marcar como no presentada, borrar la cita y cambiarle los servicios
+  o el profesional (APPOINTMENT-F17) es como lo hace el mercado. Los avisos de una serie llevan sus datos («{n} citas reservadas», «el {fecha}», «¿Borrar las
   citas periódicas de {nombre}?») y la cuenta del TPV se titula «{clienta} · {nº de cita}»: la ayuda los cuenta con
   un ejemplo o con palabras.
 

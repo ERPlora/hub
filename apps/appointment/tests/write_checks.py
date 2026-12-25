@@ -6,8 +6,9 @@ from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.appointment.models.appointments import Appointment, History
+from apps.tax.models import TaxCategory
 
-from .conftest import MONDAY, run, wall
+from .conftest import MONDAY, make_customer, make_member, make_service, run, wall
 
 
 def book(salon, start="10:00", day=MONDAY, **extra):
@@ -19,6 +20,46 @@ def book(salon, start="10:00", day=MONDAY, **extra):
         **extra,
     }
     return run("appointment.appointment.create", data)
+
+
+def book_cut_and_colour(*, colour_price: int):
+    """Lucía's appointment with Ana for a cut of 20,00 and a colour, both charged with the taxes Sales knows."""
+    generic = TaxCategory.objects.get(key="service.generic")
+    make_service("Haircut", price=2000, duration=30, tax=generic)
+    make_service("Colour", price=colour_price, duration=60, tax=generic)
+    make_customer("Lucía Pérez")
+    make_member("Ana", "López")
+    return run(
+        "appointment.appointment.create",
+        {
+            "customer": "Lucía Pérez",
+            "services": [{"service": "Haircut"}, {"service": "Colour"}],
+            "staff": "Ana",
+            "start": wall(MONDAY, "10:00"),
+        },
+    )
+
+
+def till_sale(appointment_id):
+    """A sale of the till that charged the appointment's check to its last line."""
+    from apps.sale.models.orders import Order
+    from apps.sale.models.sales import Sale
+
+    order = Order.objects.create(status=Order.Status.COMPLETED, appointment_id=appointment_id)
+    return Sale.objects.create(
+        number=f"T-{order.id}"[:24],
+        business_day=MONDAY,
+        sequence=1,
+        order=order,
+        appointment_id=appointment_id,
+        currency="EUR",
+        idempotency_key=f"till-{order.id}",
+    )
+
+
+def void_at_the_till(sale) -> None:
+    sale.status = "voided"
+    sale.save(update_fields=["status"])
 
 
 def events(name: str) -> list[dict]:

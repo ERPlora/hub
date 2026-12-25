@@ -1,6 +1,7 @@
 """Moving and editing an appointment (APPOINTMENT-F04, F06, F22)."""
 
 import datetime as dt
+from typing import NotRequired, TypedDict, Unpack
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
@@ -26,6 +27,7 @@ from apps.appointment.services.writes import (
     _history,
     _judge,
     _lock_members,
+    _refuse_with_open_check,
     _save_lines,
     _wall_text,
 )
@@ -54,124 +56,108 @@ def _acting_for_customer(ctx: OperationContext, appointment: Appointment, data) 
     return by_customer
 
 
-def _move(  # noqa: C901, PLR0913
-    ctx: OperationContext,
-    appointment: Appointment,
-    *,
-    start: dt.datetime | None,
-    minutes: int | None,
-    staff_id: UUID | None,
-    staff: str | None,
-    service_refs,
-    by_customer: bool,
-    reason: str,
-    confirm_overlap: bool,
-    strict: bool = False,
-) -> bool:
-    """Moves ``appointment`` (time, length, professional, services) after judging it; whether anything changed.
+class Asked(TypedDict):
+    """What a move asks for: what is ``None`` stays as it is.
 
     ``by_customer``: the customer asked (her history mark, the notice). ``strict``: judged as the customer
     would be without being her (a series edit: the notice applies and nothing overlaps).
     """
-    if appointment.status not in MOVABLE or appointment.sale_id:
-        raise Conflict(str(CANNOT["reschedule"]), code="appointment.cannot_reschedule")
-    current = list(
-        appointment.lines.select_related("service").order_by("position", "id")
-    )
-    old_member = appointment.staff
-    member = resolve_member(staff_id, staff) if (staff_id or staff) else old_member
-    services = (
-        resolve_services(service_refs)
-        if service_refs
-        else [line.service for line in current]
-    )
-    handed = member is not None and member != old_member
+
+    start: dt.datetime | None
+    minutes: int | None
+    staff_id: UUID | None
+    staff: str | None
+    service_refs: list | None
+    by_customer: bool
+    reason: str
+    confirm_overlap: bool
+    strict: NotRequired[bool]
+
+
+def _who_does_what(ctx: OperationContext, appointment: Appointment, asked: Asked, current: list) -> tuple:
+    """The professional and the services the appointment ends with, both checked, and whether she is another one."""
+    named = asked["staff_id"] or asked["staff"]
+    member = resolve_member(asked["staff_id"], asked["staff"]) if named else appointment.staff
+    services = resolve_services(asked["service_refs"]) if asked["service_refs"] else [line.service for line in current]
+    handed = member is not None and member != appointment.staff
     if handed and not may_change(ctx, member.id):
         raise PermissionDenied(str(CHANGE_OWN_ONLY))
-    _lock_members(old_member, member)
-    if member is not None and (handed or service_refs):
+    _lock_members(appointment.staff, member)
+    if member is not None and (handed or asked["service_refs"]):
         check_member(member, services)
-    new_lines = lines_for(member, services) if service_refs else None
-    explicit_minutes = minutes is not None
-    if minutes is None:
-        minutes = (
-            sum(line["duration_minutes"] for line in new_lines)
-            if new_lines
-            else appointment.duration_minutes
-        )
-    new_start = start or appointment.start
-    new_end = engine.ends_at(new_start, minutes)
+    return member, services, handed
+
+
+def _replaces(new_lines: list[dict] | None, current: list) -> bool:
+    """Whether ``new_lines`` charge something else than the lines booked: another service, name or price."""
+    if new_lines is None:
+        return False
+    before = [(line.service_id, line.name, line.price) for line in current]
+    return before != [(line["service"].id, line["name"], line["price"]) for line in new_lines]
+
+
+def _length(appointment: Appointment, minutes: int | None, new_lines: list[dict] | None) -> int:
+    """The length asked for, else that of the services sent, else the one booked."""
+    if minutes is not None:
+        return minutes
+    return sum(line["duration_minutes"] for line in new_lines) if new_lines else appointment.duration_minutes
+
+
+def _time_change(appointment: Appointment, start: dt.datetime, minutes: int) -> tuple:
+    """The history of another time or length."""
+    was = {"start": _wall_text(appointment.start), "duration_minutes": appointment.duration_minutes}
+    return A.RESCHEDULED, was, {"start": _wall_text(start), "duration_minutes": minutes}
+
+
+def _services_change(current: list, new_lines: list[dict], minutes: int) -> tuple:
+    """The history of other services."""
+    names = [line["name"] for line in new_lines]
+    return A.SERVICE_CHANGED, {"services": [line.name for line in current]}, {"services": names, "duration_minutes": minutes}
+
+
+def _move(ctx: OperationContext, appointment: Appointment, **asked: Unpack[Asked]) -> bool:
+    """Moves ``appointment`` (time, length, professional, services) after judging it; whether anything changed."""
+    if appointment.status not in MOVABLE or appointment.sale_id:
+        raise Conflict(str(CANNOT["reschedule"]), code="appointment.cannot_reschedule")
+    current = list(appointment.lines.select_related("service").order_by("position", "id"))
+    member, services, handed = _who_does_what(ctx, appointment, asked, current)
+    new_lines = lines_for(member, services) if asked["service_refs"] else None
+    replaced = _replaces(new_lines, current)
+    if handed or replaced:
+        _refuse_with_open_check(appointment)
+    start = asked["start"] or appointment.start
+    minutes = _length(appointment, asked["minutes"], new_lines)
+    end = engine.ends_at(start, minutes)
     _judge(
         ctx,
         member,
-        new_start,
-        new_end,
-        customer=by_customer or strict,
-        confirm_overlap=confirm_overlap,
+        start,
+        end,
+        customer=asked["by_customer"] or asked.get("strict", False),
+        confirm_overlap=asked["confirm_overlap"],
         margin=margin_of(services),
-        agenda=agenda_for(ctx, member, new_start, new_end, exclude=(appointment.id,)),
+        agenda=agenda_for(ctx, member, start, end, exclude=(appointment.id,)),
     )
     changes = []
     # A new length that only follows new services is the services' change, not a move.
-    lengthened = explicit_minutes and minutes != appointment.duration_minutes
-    if new_start != appointment.start or lengthened:
-        changes.append(
-            (
-                A.RESCHEDULED,
-                {
-                    "start": _wall_text(appointment.start),
-                    "duration_minutes": appointment.duration_minutes,
-                },
-                {"start": _wall_text(new_start), "duration_minutes": minutes},
-            )
-        )
+    lengthened = asked["minutes"] is not None and minutes != appointment.duration_minutes
+    if start != appointment.start or lengthened:
+        changes.append(_time_change(appointment, start, minutes))
     if handed:
-        changes.append(
-            (
-                A.STAFF_CHANGED,
-                {"staff": appointment.staff_name},
-                {"staff": member.full_name},
-            )
-        )
-    if new_lines is not None:
-        before = [(line.service_id, line.name, line.price) for line in current]
-        after = [
-            (line["service"].id, line["name"], line["price"]) for line in new_lines
-        ]
-        if before != after:
-            changes.append(
-                (
-                    A.SERVICE_CHANGED,
-                    {"services": [line.name for line in current]},
-                    {
-                        "services": [line["name"] for line in new_lines],
-                        "duration_minutes": minutes,
-                    },
-                )
-            )
-            appointment.lines.all().delete()
-            _save_lines(appointment, new_lines)
+        changes.append((A.STAFF_CHANGED, {"staff": appointment.staff_name}, {"staff": member.full_name}))
+    if replaced:
+        changes.append(_services_change(current, new_lines, minutes))
+        appointment.lines.all().delete()
+        _save_lines(appointment, new_lines)
     if not changes:
         return False
-    appointment.start, appointment.end, appointment.duration_minutes = (
-        new_start,
-        new_end,
-        minutes,
-    )
+    appointment.start, appointment.end, appointment.duration_minutes = start, end, minutes
     if handed:
         appointment.staff, appointment.staff_name = member, member.full_name
     appointment.updated_by = _actor(ctx)
     appointment.save()
     for action, old, new in changes:
-        _history(
-            ctx,
-            appointment,
-            action,
-            by_customer=by_customer,
-            reason=reason,
-            old=old,
-            new=new,
-        )
+        _history(ctx, appointment, action, by_customer=asked["by_customer"], reason=asked["reason"], old=old, new=new)
     _event(ctx, events.APPOINTMENT_RESCHEDULED, appointment)
     return True
 
