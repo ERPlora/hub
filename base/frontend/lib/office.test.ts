@@ -137,6 +137,13 @@ describe('a spreadsheet', () => {
     expect(sheets[1].rows).toEqual([['Cerrar la caja a las 23:00']]);
   });
 
+  it('reads which cells show a percentage, a time or a duration, sheet by sheet', async () => {
+    const [schedule, summary] = await readSheets(fixture('formats.xlsx'));
+    expect(schedule.formats).toEqual([undefined, [undefined, 'percent', 'percent', 'time', 'duration']]);
+    expect(summary.formats).toEqual([undefined, ['percent']]);
+    expect((await readSheets(fixture('sample.xlsx')))[0].formats).toEqual([]);
+  });
+
   it('reads a big sheet in the page’s own thread: it hands the library the parts stored, never compressed', async () => {
     // fflate's unzip (the library's) hands a compressed part over 512 KB to a Worker started from a blob, which the
     // production CSP refuses; this file's sheet is one (deflated, 1.5 MB unpacked).
