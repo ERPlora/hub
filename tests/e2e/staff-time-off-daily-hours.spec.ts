@@ -7,23 +7,18 @@ import { capture } from './captures';
 import { pickDay, pickTime } from './date-time-fields';
 import { api } from './hub-api';
 import { signedInSpanish } from './login';
-import { horizontalOverflow, shown } from './page-on-view';
+import { FLEET_SIZES, horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
 import { pickMember, staffCleanUp } from './staff-helpers';
 
 const TAG = 'E2Edaily';
-const SIZES = [
-  { label: '1440x900', width: 1440, height: 900 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '375x667', width: 375, height: 667 },
-] as const;
 const HOURS = '11:00–14:00 cada día';
 
 test.beforeAll(() => staffCleanUp(TAG));
 test.afterAll(() => staffCleanUp(TAG));
 
 test('several days with hours say the hours of each day in the form, the list and the window', async ({ browser }) => {
-  const { context, page } = await signedInSpanish(browser, SIZES[0], '/staff/time-off');
+  const { context, page } = await signedInSpanish(browser, FLEET_SIZES[0], '/staff/time-off');
   try {
     const last = Date.now().toString(36);
     const name = `${TAG} ${last}`;
@@ -52,13 +47,13 @@ test('several days with hours say the hours of each day in the form, the list an
     await pickDay(page, field('end_date'), '2027-12-30');
     await pickTime(page, field('start_time'), '11:00');
     await pickTime(page, field('end_time'), '14:00');
-    for (const size of SIZES) {
+    for (const size of FLEET_SIZES) {
       await page.setViewportSize(size);
       await sameHours.scrollIntoViewIfNeeded();
       await expect(sameHours).toBeVisible();
-      await capture(page, `staff-time-off-daily-form-${size.label}`);
+      await capture(page, `staff-time-off-daily-form-${size.width}x${size.height}`);
     }
-    await page.setViewportSize(SIZES[0]);
+    await page.setViewportSize(FLEET_SIZES[0]);
     await page.locator('[data-testid=staff-time-off-form-submit]').click();
     await expect(page.locator('ion-modal[data-testid=staff-time-off-form]')).toBeHidden();
 
@@ -72,7 +67,7 @@ test('several days with hours say the hours of each day in the form, the list an
     const single = rows.filter({ hasText: '20/12/2027 9:00' });
     await expect(single).toContainText('20/12/2027 13:00');
     await expect(single).not.toContainText('cada día');
-    for (const size of SIZES) {
+    for (const size of FLEET_SIZES) {
       await page.setViewportSize(size);
       await expect(rows).toHaveCount(2);
       // On a phone the days open under the row.
@@ -81,7 +76,7 @@ test('several days with hours say the hours of each day in the form, the list an
         await expect(single).toContainText('20/12/2027 13:00');
       }
       expect(await horizontalOverflow(page)).toBe(0);
-      await capture(page, `staff-time-off-daily-list-${size.label}`);
+      await capture(page, `staff-time-off-daily-list-${size.width}x${size.height}`);
     }
 
     await rows.first().getByRole('button', { name: /^Mostrar campos ocultos/ }).click();
@@ -94,10 +89,10 @@ test('several days with hours say the hours of each day in the form, the list an
     const fields = page.locator('[data-testid=staff-time-off-detail-fields]');
     await expect(fields.locator('[data-testid=staff-time-off-detail-field]').filter({ hasText: 'Cada día' })).toContainText('11:00–14:00');
     await expect(fields).toContainText('28/12/2027');
-    for (const size of SIZES) {
+    for (const size of FLEET_SIZES) {
       await page.setViewportSize(size);
       await expect(fields).toBeVisible();
-      await capture(page, `staff-time-off-daily-window-${size.label}`);
+      await capture(page, `staff-time-off-daily-window-${size.width}x${size.height}`);
     }
   } finally {
     await context.close();
