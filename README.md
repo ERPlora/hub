@@ -101,20 +101,23 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   El SaaS va en su `origin/main`.
 - **El tope**: 20 minutos para los tests (el tope global de Playwright), fijado con las pasadas medidas en el Mac
   cargado. Al llegar, Playwright corta y el humo sale en rojo. Subirlo es una decisión, no el arreglo de una pasada lenta.
-  En el job de GitHub, con todos los grupos dentro, los tests tardan de 11,9 a 14,2 minutos.
+  En GitHub los tests ya no cabían en un solo job y van repartidos en cuatro trozos, cada uno con este tope.
 - **Dónde**: `~/.erplora/hub-smoke-e2e/` y el puerto `9780` (el SaaS en el `9781`, como en la noche), aparte de la
   pasada nocturna, así que ninguna espera a la otra. Un worker lo lleva a su carpeta y a sus puertos con `NIGHTLY_DIR` y
   `NIGHTLY_HUB_PORT`. Nunca escribe en GitHub; lo que deja está en `runs/<pasada>/` de esa carpeta (`night.log`, los
   registros de los dos `runserver` y `test-results/`).
 - **`--spec`**: acota el humo a los tests `@smoke` de las specs que nombra, una o varias; nunca lo amplía.
+- **`--shard <i>/<n>`**: corre solo esa parte de los tests, repartidos por spec (el `--shard` de Playwright).
 - **Salida**: 0 en verde; 1 en rojo (un test, el tope o un paso previo, como las dependencias o una BD); 2 con un
-  argumento que no sea `--spec tests/e2e/<nombre>.spec.ts`; 3 si ya corre otro humo en esa carpeta.
+  argumento que no sea `--spec tests/e2e/<nombre>.spec.ts` o `--shard <i>/<n>`; 3 si ya corre otro humo en esa carpeta.
 - **Entrar en el humo**: un test se marca solo después de pasar 3 veces seguidas con este comando. Uno que falla sin
   nada roto frenaría todos los cambios: se queda fuera y, si es un fallo de verdad, va a su issue.
-- **Frena la fusión**: el job `smoke` de `test.yml` corre este mismo comando en la cola de fusión y en cada push que no es ligero («Ramas», abajo; tampoco en la rama que solo
-  cambia ficheros propios del servidor; abajo, «Despliegue»), dentro del check `test / test` que exige `main`, con
+- **Frena la fusión**: el job `smoke` de `test.yml` corre este mismo comando en cuatro trozos a la vez (`--shard`),
+  cada uno en su máquina de GitHub y con su propia pila, en la cola de fusión y en cada push que no es
+  ligero («Ramas», abajo; tampoco en la rama que solo cambia ficheros propios del servidor; abajo, «Despliegue»), dentro del check `test / test` que exige `main`, con
   la pila montada en el runner (el SaaS de su `origin/main` en `../saas`, las imágenes en `../blueprints` y Postgres
-  con `compose.yaml`). Un test `@smoke` en rojo deja el check en rojo y la PR no se fusiona.
+  con `compose.yaml`). Un test `@smoke` en rojo, o un trozo que no llega a correr, deja el check en rojo
+  y la PR no se fusiona.
   Los grupos entran de uno en uno, tras tres pasadas seguidas en verde del job, y el job los nombra con `--spec`: hoy,
   entrar, las sesiones, los permisos de un empleado, la separación entre negocios y la suspensión por impago; cobrar
   en el TPV, la caja y la impresión del ticket; el ticket con su QR, la factura y VeriFactu; la cocina y las mesas
@@ -138,10 +141,10 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   imprime desde el navegador), así que el job no instala WeasyPrint. `.github/scripts/workflows.test.sh` lleva la
   lista de los grupos que ya están dentro y cae si el job pierde o añade una spec por su cuenta. Con este último grupo
   están todos dentro: el job corre los mismos tests `@smoke` que este comando sin `--spec`, y una spec que se marque
-  después entra como un grupo, con sus tres pasadas. El job tiene un tope de 34 minutos, el doble de lo que tarda su
-  pasada medida más lenta con la pila incluida; una spec que entra lo vuelve a medir. Lo que hace la pila sale en el
-  registro del job y, si falla, el artefacto `smoke` guarda además los registros de los dos `runserver` y las trazas
-  de Playwright.
+  después entra como un grupo, con sus tres pasadas. Cada trozo tiene un tope de 34 minutos, por encima de los 20 de
+  sus tests y de lo que tarda en montar la pila; si los trozos se acercan a ese tope de 20, se añade otro. Lo que hace
+  la pila sale en el registro del job y, si falla, el artefacto `smoke-<i>` de su trozo guarda además los registros de
+  los dos `runserver` y las trazas de Playwright.
 
 ## Registro de hubs y `/internal`
 
@@ -637,7 +640,7 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    (`qa/journeys/` y su orden), las que los leen. Cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
    `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos y el build en el job `frontend`,
-   y Vitest repartido en tres trozos en el job `vitest`) y el humo de navegador: no corren en una rama que solo cambia
+   y Vitest repartido en tres trozos en el job `vitest`) y el humo de navegador, repartido en cuatro: no corren en una rama que solo cambia
    ficheros propios del servidor (su Python, los catálogos `.po` de Django y los `WORKBOOK`), salvo los que lee Vitest
    (los `apps.py`, el Python de `base/`, `config/` y los módulos que leen las claves del `.env` de la e2e). El check
    sale verde con ellos saltados solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de
