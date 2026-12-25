@@ -74,9 +74,11 @@ RUN . /etc/os-release \
  && apt-get install -y --no-install-recommends pgbouncer postgresql-client-18 \
  && rm -rf /var/lib/apt/lists/*
 # WeasyPrint (live.pdf, the PDF of ERPlora's invoices and lists): Pango and HarfBuzz's subsetter, as its
-# documentation lists them for Debian; DejaVu, the fonts the A4 prints with (the image has none).
+# documentation lists them for Debian. The fonts (the image has none): DejaVu, what the A4 prints with, whose italics
+# are in -extra; emoji; and WenQuanYi Micro Hei, Chinese, Japanese and Korean in 5 MB (Noto CJK takes 90).
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
+ && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
+      fonts-dejavu-core fonts-dejavu-extra fonts-noto-color-emoji fonts-wqy-microhei \
  && rm -rf /var/lib/apt/lists/*
 # CA bundle of RDS: TLS verify-full of the app (DB_SSLROOTCERT) and of PgBouncer towards Aurora. A copy of
 # AWS's https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem.

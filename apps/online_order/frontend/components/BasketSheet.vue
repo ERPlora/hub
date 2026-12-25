@@ -4,7 +4,8 @@
 // shows them: the server prices the order again when it arrives. One less of a line of one takes it out. While the business takes no orders (outside
 // its opening hours), it says so and «Send order» stays off. Ordered ahead (`ahead`), it also asks who orders, how and
 // when, with the server's reason under each field. For delivery, the zone of the postal code adds its charge to the
-// total, and «Send order» waits while the dishes do not reach the zone's minimum (the server prices both again).
+// total, and «Send order» waits while the dishes do not reach the zone's minimum (the server prices both again). What is
+// refused of a line is said under it.
 import {
   EmptyState,
   FormModal,
@@ -21,6 +22,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { dishLabel } from '../../../sale/frontend/lib/comboChoice';
 import { type AheadDetails, type Way, zoneFor } from '../lib/ahead';
 import { basketTotal, type BasketLine, lineAmount, MAX_MEASURE, MAX_QUANTITY, PORTION_UNIT } from '../lib/basket';
+import { lineField } from '../lib/refused-line';
 import type { MenuZoneOut } from '../operations';
 import AheadFields from './AheadFields.vue';
 
@@ -74,6 +76,7 @@ function picked(line: BasketLine): string {
     <template #default="{ fieldErrors }">
       <InlineFeedback
         v-if="closed"
+        answers
         tone="warning"
         data-testid="oo-order-closed"
         :heading="t('online_order.menu.closed')"
@@ -95,34 +98,46 @@ function picked(line: BasketLine): string {
         tabindex="-1"
         data-testid="oo-order-lines"
       >
-        <ion-item
+        <!-- Each line in a box with its reason, which goes as soon as something of that box changes. -->
+        <div
           v-for="line in lines"
           :key="line.key"
-          :data-testid="`oo-order-line-${line.key}`"
         >
-          <ion-label class="ion-text-wrap">
-            <h3>{{ line.name }}</h3>
-            <p v-if="line.picks.length">
-              {{ picked(line) }}
-            </p>
-            <p
-              v-if="line.notes"
-              class="written-lines"
-            >
-              {{ line.notes }}
-            </p>
-            <p>{{ money(lineAmount(line)) }}</p>
-          </ion-label>
-          <QuantityStepper
-            :quantity="line.quantity"
-            :unit="line.unit"
-            :decimals="line.unit !== PORTION_UNIT"
-            :max="line.unit === PORTION_UNIT ? MAX_QUANTITY : MAX_MEASURE"
-            :decrease-label="line.quantity <= 1 ? t('online_order.order.remove', { name: line.name }) : undefined"
-            :testid="`oo-order-qty-${line.key}`"
-            @change="$emit('quantity', line.key, Number($event))"
-          />
-        </ion-item>
+          <ion-item :data-testid="`oo-order-line-${line.key}`">
+            <ion-label class="ion-text-wrap">
+              <h3>{{ line.name }}</h3>
+              <p v-if="line.picks.length">
+                {{ picked(line) }}
+              </p>
+              <p
+                v-if="line.notes"
+                class="written-lines"
+              >
+                {{ line.notes }}
+              </p>
+              <p>{{ money(lineAmount(line)) }}</p>
+            </ion-label>
+            <QuantityStepper
+              :quantity="line.quantity"
+              :unit="line.unit"
+              :decimals="line.unit !== PORTION_UNIT"
+              :max="line.unit === PORTION_UNIT ? MAX_QUANTITY : MAX_MEASURE"
+              :decrease-label="line.quantity <= 1 ? t('online_order.order.remove', { name: line.name }) : undefined"
+              :testid="`oo-order-qty-${line.key}`"
+              @change="$emit('quantity', line.key, Number($event))"
+            />
+          </ion-item>
+          <InlineFeedback
+            v-if="fieldErrors[lineField(line.key)]"
+            answers
+            tone="danger"
+            role="alert"
+            class="refused"
+            :data-testid="`oo-order-refused-${line.key}`"
+          >
+            {{ fieldErrors[lineField(line.key)] }}
+          </InlineFeedback>
+        </div>
         <ion-item
           v-if="zone"
           data-testid="oo-order-delivery"
@@ -160,3 +175,9 @@ function picked(line: BasketLine): string {
     </template>
   </FormModal>
 </template>
+
+<style scoped>
+.refused {
+  scroll-margin-top: 8rem; /* it comes into view with the dish it speaks of, which is above it */
+}
+</style>

@@ -37,7 +37,7 @@ import { useGridZoom } from '../composables/useGridZoom';
 import { useLocale, useT } from '../composables/useT';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import type { BlockPreset } from '../lib/blocks';
-import { formatTime, wallInput, weekDays } from '../lib/clock';
+import { dayOf, formatDayMonth, formatTime, timeOf, wallInput, weekDays } from '../lib/clock';
 import type { OutcomeText } from '../lib/outcome';
 import { sayOutcome } from '../lib/say-outcome';
 import { allows, STATUS_CHOICES } from '../lib/states';
@@ -241,6 +241,14 @@ function onSeriesEdited(outcome: OutcomeText): void {
   sayOutcome(outcome);
 }
 
+/** Said out loud: the day booked, or the one it was moved to, may not be on screen. */
+function onSaved(saved: AppointmentOut): void {
+  const on = dayOf(saved.start);
+  if (!editing.value) {
+    actions.done(t('appointment.grid.booked', { number: saved.number, day: formatDayMonth(on, locale.value), time: formatTime(timeOf(saved.start), locale.value) }));
+  } else if (!days.value.includes(on)) actions.done(t('appointment.grid.moved'));
+}
+
 const zoom = useGridZoom();
 const tabs = useAppTabs('appointment');
 const listError = computed(() => (list.status.value === 'error' ? t('appointment.list.loadError') : undefined));
@@ -433,6 +441,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       :preset="preset"
       :own-staff="ownStaff"
       :business-now="businessNow"
+      @saved="onSaved"
       @outcome="onSeriesEdited"
     />
     <BlockedTimeModal

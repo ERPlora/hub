@@ -6,7 +6,9 @@
 // «Reconnect» to Settings for whoever configures while the number still needs it, and only what happened once it is
 // back), the owner's replies from the phone marked «From the
 // phone», a message without text nor attachment named by its type in the reader's language, reactions on
-// the message they answer, and the team's internal notes in their own colour. An attachment is kept by
+// the message they answer, the option the customer tapped marked as her button or menu reply over the business's
+// message it answers, quoted as WhatsApp quotes a reply (F38), and the team's internal notes in their own
+// colour. An attachment is kept by
 // erplora.com, over https only (WORKBOOK F06): a photo or a sticker is painted in its bubble (opening full size
 // in a new tab) and a voice note gets a player — the Hub's CSP lets `img-src` and `media-src` reach erplora.com's
 // origin —; one that does not load says so and, like a video or a document, offers «Open the attachment» there. Both
@@ -22,7 +24,7 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useThreadInView } from '../composables/useThreadInView';
 import { formatMessageTime, headerFileKind, mediaKind, safeMediaUrl } from '../lib/format';
-import { kindLabel, reactionsByMessage, timeline } from '../lib/thread';
+import { kindLabel, quotedMessages, quoteText, reactionsByMessage, timeline } from '../lib/thread';
 import type { MessageOut } from '../operations/messages';
 import type { NoteOut } from '../operations/notes';
 
@@ -52,6 +54,7 @@ const router = useRouter();
 const session = useSession();
 const items = computed(() => timeline(props.messages, props.notes));
 const reactions = computed(() => reactionsByMessage(props.messages));
+const quoted = computed(() => quotedMessages(props.messages));
 const log = useTemplateRef<HTMLElement>('log');
 const content = useTemplateRef<HTMLElement>('content');
 const { stick } = useThreadScroll(log, content, () => items.value.map((item) => item.id));
@@ -63,9 +66,19 @@ function when(value: string): string {
   return formatMessageTime(value, { locale: locale.value, yesterday: t('whatsapp_inbox.yesterday'), withTime: true, now: props.now ?? new Date(), timeZone: zone.value });
 }
 
-/** Meta's type when there is nothing else to show (a location, a button reply). */
-function bodiless(message: MessageOut): boolean {
+/** What the customer taps (a button or a menu option): marked as her answer, also with the option's text. */
+const OPTION_REPLIES = new Set(['button', 'interactive']);
+
+/** Meta's type when there is nothing else to show (a location), and always on an option she tapped. */
+function kindShown(message: MessageOut): boolean {
+  if (OPTION_REPLIES.has(message.kind)) return true;
   return !message.body && !mediaKind(message) && message.kind !== 'text' && message.kind !== 'template';
+}
+
+/** The business's message this one answers, as its quote says it; empty when it answers nothing of ours in the thread. */
+function quoteOf(message: MessageOut): string {
+  const of = quoted.value.get(message.id);
+  return of ? quoteText(of, t) : '';
 }
 
 /** The attachments the browser could not load (by message and address): they fall back to the link. */
@@ -244,10 +257,18 @@ function statusLabel(message: MessageOut): string {
             </p>
           </div>
           <span
-            v-if="bodiless(item.message)"
+            v-if="kindShown(item.message)"
             class="wa-bubble__kind"
             data-testid="whatsapp-inbox-message-kind"
           >{{ kindLabel(item.message.kind, t) }}</span>
+          <blockquote
+            v-if="quoteOf(item.message)"
+            class="wa-bubble__quote"
+            :title="quoteOf(item.message)"
+            data-testid="whatsapp-inbox-message-quote"
+          >
+            {{ quoteOf(item.message) }}
+          </blockquote>
           <p
             v-if="item.message.body"
             class="wa-bubble__body"
@@ -370,6 +391,21 @@ function statusLabel(message: MessageOut): string {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--ion-color-medium-shade, #5f5f5f);
+}
+/* The message it answers, as WhatsApp quotes a reply: three lines at most, so two reminders of the same template still
+   show their day on a phone (the whole text in its title). */
+.wa-bubble__quote {
+  margin: 0;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 3px solid var(--ep-border);
+  color: var(--ep-text-muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 .wa-bubble__media {
   display: flex;

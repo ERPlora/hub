@@ -1,15 +1,18 @@
-"""The hold a reservation of Reservations keeps on its table (``table.hold.by_reservation``), while it holds it, and the
-holds still on, which the platform's expiry marks once their window ends."""
+"""The hold a reservation of Reservations keeps on its table (``table.hold.by_reservation``), while it holds it, the hold
+a release takes by its reference (``table.hold.find``), and the holds still on, which the platform's expiry marks once
+their window ends."""
 
 from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.table.models import Hold
-from apps.table.schemas.holds import HoldByReservationIn, HoldOut
+from apps.table.queries.floor import table_label
+from apps.table.schemas.holds import HoldByReservationIn, HoldFoundOut, HoldOut, HoldRefIn
+from base.assistant.card_period import period
 
 HOLD_NOT_FOUND = _(
     "That hold is not there any more: it was released, it expired, or that booking never held a table."
@@ -75,3 +78,32 @@ def hold_by_reservation(ctx: OperationContext, params: HoldByReservationIn) -> d
     if hold is None:
         raise NotFound(str(HOLD_NOT_FOUND), code="table.hold_not_found")
     return hold_row(hold)
+
+
+def hold_label(hold: Hold, language: str) -> str:
+    """How a card names a hold: its table with its zone, whom it is for (nothing without a name) and when, as the
+    person's language writes a period."""
+    parts = (table_label(hold.table), hold.label, period(hold.held_from, hold.held_until, language))
+    return " · ".join(part for part in parts if part)
+
+
+@operation(
+    "table.hold.find",
+    kind="query",
+    permission="table.view_table",
+    input=HoldRefIn,
+    output=HoldFoundOut,
+    ai=INTERNAL,
+)
+def find_hold(ctx: OperationContext, params: HoldRefIn) -> dict:
+    """The hold still on that a release takes by its reference, named as its card names it: the release checks it before
+    its card, so one no longer there draws none."""
+    hold = (
+        held()
+        .select_related("table__zone")
+        .filter(source=params.source, source_ref=params.source_ref)
+        .first()
+    )
+    if hold is None:
+        raise NotFound(str(HOLD_NOT_FOUND), code="table.hold_not_found")
+    return {"id": hold.pk, "label": hold_label(hold, ctx.language)}

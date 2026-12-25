@@ -2,24 +2,22 @@
 // The version running and when it was published, or that it is not known: never a made-up date. A deploy reconnects
 // the live stream, so the new version shows by itself. Every app ships in one deployment, so there is no per-app list
 // of changes.
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { formatDateTime, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
+import { useBusinessZone } from '../lib/zone';
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 
 const { data, status, refresh } = useLive('base.system.status', {});
 
 const failed = computed(() => status.value === 'error' && data.value === undefined);
 const released = computed(() =>
-  data.value?.released_at
-    ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(
-        new Date(data.value.released_at),
-      )
-    : null,
+  data.value?.released_at ? formatDateTime(data.value.released_at, locale.value, { timeZone: zone.value }) : null,
 );
 </script>
 

@@ -75,7 +75,14 @@ check("rollback.yml shares the deploy lock", (rollback.get("concurrency") or {})
 # --- deploy.yml: tests and image build side by side ----------------------------------------------
 check("deploy.yml has the jobs test, build and deploy", {"test", "build", "deploy"} <= set(jobs))
 check("test runs test.yml", jobs.get("test", {}).get("uses") == "./.github/workflows/test.yml")
-check("build does not wait for test", "test" not in needs(build))
+queue_job = jobs.get("queue", {})
+queue_step = next((step for step in steps(queue_job) if "queue-verdict.sh" in str(step.get("run", ""))), {})
+check("queue asks for the merge queue's verdict on the commit, only reading, and hands it on",
+      (queue_job.get("outputs") or {}).get("passed") == f"${{{{ steps.{queue_step.get('id')}.outputs.passed }}}}"
+      and queue_job.get("permissions") == {"contents": "read", "actions": "read"}
+      and (queue_step.get("env") or {}) == {"GH_TOKEN": "${{ github.token }}"})
+check("test and deploy read that verdict", "queue" in needs(jobs.get("test", {})) and "queue" in needs(deploy_job))
+check("build does not wait for test nor for the queue's verdict", not needs(build))
 check("deploy needs test and build", {"test", "build"} <= set(needs(deploy_job)))
 check("deploy requires test to succeed", "needs.test.result == 'success'" in deploy_if)
 check("deploy requires build to succeed", "needs.build.result == 'success'" in deploy_if)
@@ -134,10 +141,10 @@ check("python waits only for select, which chooses its tests", needs(tjobs.get("
 check("test (the required check) needs select, python, frontend, vitest, scripts, smoke, screens and reports_runner",
       set(needs(tjobs.get("test", {}))) == {"select", *TEST_JOBS})
 check("test reports a red or skipped job, not a cancelled run", str(tjobs.get("test", {}).get("if", "")) == "${{ !cancelled() }}")
-# A red shard of python's or vitest's matrix (or a red job) only turns "test / test" red if test reads every job's result and
+# A red shard of python's, vitest's or smoke's matrix (or a red job) only turns "test / test" red if test reads every job's result and
 # nothing turns a failure into a pass on the way: no continue-on-error, on a job or on a step (hub#1185).
 test_results = "\n".join(str((step.get("env") or {}).get("RESULTS", "")) for step in steps(tjobs.get("test", {})))
-check("test reads the result of select, python and vitest (every shard), frontend, scripts, smoke, screens and reports_runner",
+check("test reads the result of select, python, vitest and smoke (every shard), frontend, scripts, screens and reports_runner",
       all(f"{name}=${{{{ needs.{name}.result }}}}" in test_results for name in ("select", *TEST_JOBS)))
 check("no job or step of test.yml continues on error, so no red shard is hidden",
       not any("continue-on-error" in job or any("continue-on-error" in step for step in steps(job))
@@ -377,8 +384,8 @@ check("smoke runs the browser smoke with smoke-e2e.sh", smoke_words[:2] == ["bas
 check("smoke runs Playwright only through smoke-e2e.sh",
       not any(needle in smoke_runs for needle in ("pnpm e2e", "playwright", "nightly_e2e.py")))
 smoke_specs = [smoke_words[index + 1] for index, word in enumerate(smoke_words[:-1]) if word == "--spec"]
-check("smoke's step is that command and its --spec, with nothing after them that could hide a red (as `|| true`)",
-      smoke_words[2:] == [word for spec in smoke_specs for word in ("--spec", spec)])
+check("smoke's step is that command, its --shard and its --spec, with nothing after them that could hide a red (as `|| true`)",
+      smoke_words[2:] == ["--shard", '"$SHARD"'] + [word for spec in smoke_specs for word in ("--spec", spec)])
 # The groups that already stop the merge, with their specs: a spec dropped from the job, or one named outside them,
 # turns this red. A group that enters adds its specs here and to the job in the same change.
 SMOKE_GROUPS = {

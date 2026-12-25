@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// The template of the sheet in the bar (INVOICE-F39): on a desktop, a button with its name that opens the list; on a
-// phone, a row of the bar's «⋮», whose rows take one line: the list says which one is in use. On a tablet the sheet's own
-// «⋮» has the list (SheetMore).
-import { HubIcon, TopbarButton, useNarrowPage, vNativeAria } from '@erplora/ui/shell';
+// The template of the sheet in the bar (INVOICE-F39): on a desktop, a button with its name that opens the list; where
+// the bar folds its actions, a row of its «⋮», whose rows take one line: the list says which one is in use. In the bar of
+// a tablet the sheet's own «⋮» has the list (SheetMore).
+import { HubIcon, TopbarButton, useTopbarMenu, vNativeAria } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -15,7 +15,7 @@ import './sheet-pieces.css';
 const props = defineProps<{ templates: SheetTemplates; menu: TemplateMenu }>();
 
 const t = useT();
-const phone = useNarrowPage();
+const listed = useTopbarMenu();
 const desktop = useDesktop();
 const label = computed(() => t('invoice.templates.shown', { name: props.templates.name.value }));
 const expanded = computed(() => props.menu.open.value && props.menu.kind.value === 'choose');
@@ -23,7 +23,7 @@ const expanded = computed(() => props.menu.open.value && props.menu.kind.value =
 
 <template>
   <TopbarButton
-    v-if="phone && templates.canChoose.value"
+    v-if="listed && templates.canChoose.value"
     icon="ion:document-outline"
     :label="$t('invoice.templates.title')"
     data-testid="sheet-template"

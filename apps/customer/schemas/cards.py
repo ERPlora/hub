@@ -33,6 +33,7 @@ from apps.customer.schemas.fields import (
 from apps.customer.schemas.health import NOT_FOR_HEALTH_DATA
 from base.schemas.assistant import IN_OWN_WORDS
 from base.sensitive import BUSINESS_TOTALS, CUSTOMER_CONTACT
+from base.attempt_key import AttemptIn
 
 CustomerSort = Literal[
     "name",
@@ -152,6 +153,10 @@ class CustomerIn(Schema):
     lifecycle_stage: Stage = Field("lead", description=STAGE)
     preferred_channel: PreferredChannel = Field("none", description=CHANNEL)
     notes: _text(10000) = Field("", description=f"Internal notes about the customer. {NOT_FOR_HEALTH_DATA}")
+
+
+class CustomerCreateIn(AttemptIn, CustomerIn):
+    pass
 
 
 class FieldValueIn(Schema):

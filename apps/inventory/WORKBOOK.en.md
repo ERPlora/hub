@@ -30,7 +30,7 @@ Sales are not made here: the stock goes down only when Sales takes the payment. 
 required to sell**: without it, the till charges services and open-price lines.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:41a3e7d18dfb -->
+<!-- from WORKBOOK.md sha256:d515fe2b2469 -->
 
 ERPlora does not invent flows: it adopts the ones the market has already proven. From the restaurant
 reference it adopts the menu by categories, stock control per item and the count with a reason
@@ -55,7 +55,7 @@ but not the quantity left on the till, which does not exist here. Also:
   [Shopify](https://community.shopify.com/t/some-products-only-visible-when-customising-collection-page-not-front-end/373545)).
 
 - **Stock control per item, with a business default**: Square "Track stock", Odoo "Track
-  Inventory", Business Central, Shopify "Track quantity", WooCommerce "Manage stock?".
+  Inventory", Business Central, Shopify "Track quantity", WooCommerce "Manage stock".
 - **Import with column mapping, a rehearsal and a report before creating anything**: Odoo's "Test
   import", the mapping with required columns of WooCommerce and Lightspeed, and Shopify's summary.
 - **Deleting a category unlinks its items; it neither deletes them nor prevents it**: Shopify,
@@ -600,7 +600,7 @@ A product without a category is sold all the same: it shows under "All".
 Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Import products from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:e68c3b862cbb -->
+<!-- from WORKBOOK.md sha256:c548beff2465 -->
 Status: done
 Actor: administrator, manager
 Screen: Import products
@@ -626,7 +626,8 @@ Steps:
 7. When it ends, "Import result": "Rows", "Created", "Skipped (already existed)", "Failed", a line per
    failure and "Copy report".
 In: the file; the tax categories, their names (the translated ones too) and the learnt texts, from
-Taxes; the units.
+Taxes; the units, by their code (`kg`) or by the name the app shows in Spanish or English, with or without accents
+("Kilogram (kg)").
 Out: an active "Physical" product per ready row, which follows the business's stock control and carries
 no till categories; Inventory tells of each new product. Through the assistant or the API, a row can also say that it
 is a "Service" and which quantity and unit its price refers to (INVENTORY-F26). The stock each row brings stays in
@@ -1416,7 +1417,7 @@ Inventory announces it once (`inventory.category.reordered`), and the open scree
 category still goes in last (INVENTORY-F06), and those that come with an import (INVENTORY-F10) or with the sector's
 template (INVENTORY-F12) go in as now and are ordered here afterwards; the products and their order do not change.
 If it fails: if someone creates or deletes a category while the window was open, nothing is saved and the window says
-"The categories changed while you were ordering them: check the order and save again." with the current list. Any
+"The categories changed while you were ordering them: review the order and save again." with the current list. Any
 other refusal shows inside the window with its reason, and the moved order stays to save it again. Whoever cannot
 change categories does not see the button, and the action refuses them through the assistant and the API too.
 Involved: INVENTORY-F06, INVENTORY-F08, INVENTORY-F10, INVENTORY-F12, SALE-F01

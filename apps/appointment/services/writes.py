@@ -27,7 +27,7 @@ from apps.service.models.catalog import Service
 from apps.staff.models import Member
 from apps.staff.queries.reads import resolve_member
 from base.business import business_zone
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 #: Run only by the platform (events.py): outside ``appointment.*``, so no role and no API key holds it.
 SYSTEM = "system.appointment"
@@ -60,7 +60,7 @@ CHANGE_OWN_ONLY = _("You may only change your own appointments.")
 
 def _actor(ctx: OperationContext) -> str:
     """Who acted, as a colleague reads it in the appointment's history: never their e-mail address."""
-    return actor_name(ctx.actor)[:128]
+    return acting_name(ctx)[:128]
 
 
 def _wall_text(moment: dt.datetime) -> str:

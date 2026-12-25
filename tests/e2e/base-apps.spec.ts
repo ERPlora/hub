@@ -24,7 +24,7 @@ const VIEWPORTS = {
 let photo: PhotoOfA | undefined;
 
 /** The SaaS's photo of hub `a`, with `plan` (its limits; 0 = none) or without one. */
-async function pushPhoto(plan?: { slug: string; max_users: number; max_devices: number }): Promise<void> {
+async function pushPhoto(plan?: { slug: string; max_users: number; max_devices: number; max_apps?: number }): Promise<void> {
   if (!photo) throw new Error('No photo of a was kept before the run.');
   await photo.send(plan ? { plan } : {});
 }
@@ -74,6 +74,14 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(demo).toBeVisible();
     await expectInOpenedRow(page, demo, (opened) => expect(opened.locator('[data-testid="apps-state"]').first()).toContainText('Active', ONE_LOOK));
     await snap(page, 'BASE-G67', width);
+
+    // Gratis's 20 limits, and Starter's 40, with fewer apps in the store, never stops anyone: «… · Unlimited», as
+    // erplora.com says it, never «2 of 40 in your plan»; each photo moves the counter without a reload.
+    await pushPhoto({ slug: 'free', max_users: 0, max_devices: 0, max_apps: 20 });
+    await expect(testid(page, 'apps-counter')).toContainText('of 20 in your plan');
+    await pushPhoto({ slug: 'starter', max_users: 0, max_devices: 0, max_apps: 40 });
+    await expect(testid(page, 'apps-counter')).toHaveText(/^\d+ apps? turned on · Unlimited$/);
+    await snap(page, 'BASE-G67-starter', width);
 
     // «Open», in the row's «⋮», leads to the app's first screen.
     await rowAction(page, 'apps', 'demo', 'open');

@@ -42,6 +42,8 @@ const props = defineProps<{
   query: ConversationListIn;
   filters: DataTableFilters;
   filterFields: DataTableFilterField[];
+  /** The account and the view, picked outside the table. */
+  screenFilters?: DataTableFilterField[];
   /** The business's time zone. */
   zone: string | undefined;
   /** The conversation open beside the list: its row is marked. */
@@ -123,6 +125,7 @@ function chooseOrder(value: unknown): void {
     fill
     server-side
     :table="tableLink"
+    :screen-filters="screenFilters"
     searchable
     :column-picker="false"
     :page-size-chooser="false"

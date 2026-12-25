@@ -26,7 +26,7 @@ from apps.invoice.schemas.fields import (
 
 FORMAT_INVALID = _(
     "The format needs the year ({year}) and a sequence placeholder ({seq} or {seq:01d}…{seq:09d}), and fits in "
-    "one line of 60 characters without accents or symbols such as º or ª."
+    "one line of 60 characters without accents, symbols such as º or ª, or the signs \" ' < > =."
 )
 SERIES_CODE_INVALID = _(
     "Use only letters without accents, digits, hyphens (-) and underscores (_), starting with a letter or a digit."
@@ -66,8 +66,8 @@ def _format(value: str) -> str:
 
 
 def _prefix(value: str | None) -> str | None:
-    # NumSerieFactura admits printable ASCII only (and no tab: one line).
-    if value is not None and not fiscal.is_printable_ascii(value):
+    # NumSerieFactura admits printable ASCII only, without " ' < = > (and no tab: one line).
+    if value is not None and not fiscal.is_number_text(value):
         raise ValueError(str(PREFIX_INVALID))
     return value
 

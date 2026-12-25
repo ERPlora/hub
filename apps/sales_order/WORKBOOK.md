@@ -109,8 +109,9 @@ solo en uno pendiente). La lista se descarga en Excel, PDF o CSV tal como está 
 
 #### Pedido
 La ventana de un pedido: su número y su estado; Cliente, Fecha, Entrega, Comercial y, si está facturado, Factura y
-Cobro («Cobrada» o «Vence el …»), y la Nota si la tiene. Las líneas (Producto, Cajas e Importe; en uno al peso, sus
-kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y facturar». Tiene su propia dirección: al
+Cobro, como está hoy su factura en Facturación («Vence el …», «Vencida el …», «Cobrada», o «Cancelada» si se rectificó
+entera; quien no ve esa factura no ve el Cobro), y la Nota si la tiene. Las líneas (Producto, Cajas e Importe; en uno
+al peso, sus kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y facturar». Tiene su propia dirección: al
 recargar o al abrir su enlace, también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba,
 junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o
 del teléfono la cierra y deja la lista como estaba.
@@ -212,7 +213,7 @@ Operaciones: ninguna
 Pasos:
 1. En el pedido, cambia la cantidad de una línea o quítala con la papelera.
 2. La etiqueta abre «Descuento (%)» de esa línea: la línea baja y la etiqueta se rellena.
-3. Elige el día de «Entrega» (no antes de hoy) y escribe la «Nota del pedido» si hace falta.
+3. Elige el día de «Entrega» (de entrada, el siguiente a hoy de lunes a viernes; no antes de hoy) y escribe la «Nota del pedido» si hace falta.
 4. El desglose dice la base de cada tipo de IVA, el total sin IVA, el IVA y el total. Con productos al peso sin pesar,
    las cifras que dependen de ellos salen con «≈» y abajo «Estimado: N líneas sin pesar».
 Entra: las líneas en pantalla.
@@ -259,7 +260,11 @@ el pedido facturado con su factura; y el aviso de la entrega (`sales_order.order
 cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
 Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana
 y no se guarda nada de la entrega: el pedido sigue como estaba. Un pedido que ya no está pendiente: «Este pedido ya no
-está pendiente de entrega».
+está pendiente de entrega». Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
+podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no se duplicará.»; si ya había salido, da el
+mismo pedido con su factura, sin otro pedido ni otra factura. Si antes se cambia algo del pedido, dice qué factura es:
+«Este pedido ya se entregó con la factura FACT-2026-000871, tal como estaba antes de tus últimos cambios. Ábrelo en
+Pedidos: si vuelves a facturar, saldrá otro pedido.».
 Implicados: INVOICE-F03, INVENTORY-F39
 
 ### SALES_ORDER-F07 Pesar los productos al peso antes de facturar
@@ -300,14 +305,15 @@ Pantalla: Pedidos
 Pasos:
 1. En **Pedidos**, pulsa el ojo («Ver») de un pedido.
 2. La ventana dice su número, su estado, el cliente, las fechas, el comercial, la factura y su cobro si está
-   facturado, la nota, las líneas y el desglose.
+   facturado, la nota, las líneas y el desglose. El cobro es el de hoy de su factura en Facturación: cobrada, vencida o
+   cancelada al rectificarla entera, también cuando se cobró o se rectificó después de entregar el pedido.
 3. En uno pendiente, «Entregar y facturar» lo factura desde ahí.
 4. La ventana tiene su propia dirección: al recargar vuelve abierta, y con **Copiar enlace** se manda a otra persona, que
    la abre tal cual.
 Entra: el pedido.
 Sale: nada cambia.
 Si falla: «Este pedido ya no existe» si se borró la app o el pedido no es de este negocio.
-Implicados: SALES_ORDER-F06
+Implicados: SALES_ORDER-F06, INVOICE-F08, INVOICE-F19
 
 ### SALES_ORDER-F10 Cambiar un pedido pendiente
 Estado: hecho
@@ -390,7 +396,7 @@ Implicados: CUSTOMER-F16
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Los pedidos, con búsqueda por número o cliente, filtro de estado, orden y páginas (hasta 100) | ver | F08 | `sales_order.order.list` |
-| Un pedido con sus líneas y su desglose, por su id o su número | ver | F06, F09, F10, F12 | `sales_order.order.get` |
+| Un pedido con sus líneas y su desglose y, si está facturado, cómo está hoy su factura, por su id o su número | ver | F06, F09, F10, F12 | `sales_order.order.get` |
 | Los clientes para elegir, con su último pedido y lo que deben, y los tres recientes | ver | F01 | `sales_order.order.customers` |
 | Lo habitual de un cliente (lo que ha pedido, con la cantidad de la última vez) y su último pedido, con los precios de hoy | ver | F02, F03 | `sales_order.order.usual` |
 | El catálogo para un cliente: productos por categoría o búsqueda, con su precio sin IVA, su IVA y su stock | ver | F02 | `sales_order.order.catalog` |
@@ -432,6 +438,7 @@ Implicados: CUSTOMER-F16
 | Ventas | Si los precios del negocio llevan IVA («Los precios incluyen el IVA»); sin Ventas, sí | F02 | `sale.settings.get` |
 | Facturación | Lo que debe cada cliente y lo que tiene vencido | F01 | `invoice.invoice.owed` |
 | Facturación | Emitir la factura y, si se cobra en el momento, marcarla cobrada | F06 | `invoice.invoice.create`, `invoice.invoice.mark_paid` |
+| Facturación | Cómo está hoy la factura de un pedido: por cobrar, vencida, cobrada o cancelada | F09 | `invoice.invoice.get` |
 
 ### Quién puede qué
 

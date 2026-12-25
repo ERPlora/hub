@@ -20,10 +20,12 @@ import { recordMoney, useBusinessMoney } from '../lib/money';
 import { withDescending } from '../lib/listSort';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { PurchaseListIn, PurchaseRow } from '../operations/purchases';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ customerId: string }>();
 
 const { t, locale } = useCustomerI18n();
+const zone = useBusinessZone();
 const money = useBusinessMoney();
 
 type Status = PurchaseRow['status'];
@@ -49,7 +51,7 @@ function onFilters(now: DataTableFilters): void {
 }
 
 const columns = computed<DataTableColumn<PurchaseRow>[]>(() => [
-  { key: 'recorded_at', label: t('customer.purchases.date'), sortable: true, format: (_, row) => formatDateTime(row.recorded_at, locale.value) },
+  { key: 'recorded_at', label: t('customer.purchases.date'), sortable: true, format: (_, row) => formatDateTime(row.recorded_at, locale.value, { timeZone: zone.value }) },
   {
     key: 'amount',
     label: t('customer.purchases.amount'),

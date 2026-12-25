@@ -56,6 +56,7 @@ def code(response) -> str:
 def with_pin(username: str, pin: str = "2580") -> Credential:
     credential, _ = Credential.objects.get_or_create(username=username)
     credential.pin_hash, credential.pin_set_at = make_password(pin, hasher="argon2"), timezone.now()
+    credential.pin_length = len(pin)
     credential.save()
     return credential
 

@@ -13,7 +13,7 @@ from live.context import OperationContext, Scope
 from live.meta import module_configs
 from live.operations import AI, get
 
-from base import meter
+from base import home, meter
 from base.models.activation import AppActivation
 from base.models import Membership
 from base.permissions import access_for
@@ -494,6 +494,15 @@ def test_a_plan_with_no_limit_of_apps_says_none(hub_a):
     on_plan(hub_a, STARTER, max_apps=0)
 
     assert usage_of(hub_a)["apps"]["limit"] is None
+
+
+def test_a_cap_of_apps_the_store_never_reaches_says_none(hub_a):
+    """Starter's 40 with fewer apps in the store: «2 · No limit», as Apps and erplora.com say it, never «2 of 40»."""
+    store = len(home.shown_modules.shown_modules())
+    on_plan(hub_a, STARTER, max_apps=store)
+    chose_only(hub_a, "customer", "sale")
+
+    assert usage_of(hub_a)["apps"] == {"used": 2, "limit": None}
 
 
 # ── The bell, with no call to erplora.com ─────────────────────────────────────────────────────────────────────────────

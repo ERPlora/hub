@@ -144,8 +144,8 @@ que crecen un poco al pasar el ratón y se abren enteras aparte; las reseñas de
 estrellas (redondeadas a la media estrella) y «128 reseñas en Google», los botones **Ver en Google** y **Escribir una
 reseña** (se abren en Google) y hasta cinco tarjetas con la inicial y el nombre del autor (enlazado a su perfil),
 cuándo la escribió (enlazado a la reseña), sus estrellas y su texto tal cual lo escribió (cortado a 280 caracteres,
-entero al pasar el ratón), y debajo «Valoración y reseñas de Google Maps. Las más relevantes primero, como las ordena
-Google.»; el contacto en fichas con icono (teléfono, correo), WhatsApp como botón y las redes como píldoras, y el
+entero al pasar el ratón), y debajo «Valoración y reseñas de», Google Maps y «Las más relevantes primero, como las
+ordena Google.»; el contacto en fichas con icono (teléfono, correo), WhatsApp como botón y las redes como píldoras, y el
 horario en una lista con **hoy** resaltado (el día del negocio, en la zona horaria del hub; sin zona, la del
 despliegue), los dos uno al lado del otro en un ordenador y, si solo hay uno de los dos, bajo el título: centrado si
 el título va centrado y al inicio si va a la izquierda (una ficha sola ocupa todo su ancho); la dirección en una tarjeta con **Abrir el mapa**. Pie en columnas: nombre y la línea del pie, enlaces a las secciones y
@@ -210,7 +210,9 @@ Entra: la plantilla, los colores y el contenido completo de las nueve secciones.
 subida (WEBSITE-F04); la dirección donde se sirven la pone el servidor.
 Sale: el borrador guardado; los clientes no ven nada hasta publicar (WEBSITE-F07). Aviso `website.site.updated`
 (solo si algo cambió).
-Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo, hasta que se corrige ese campo, sin perder lo escrito: textos demasiado
+Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo (el de un horario, bajo su día), hasta que se corrige ese campo, sin perder lo escrito. Al
+pulsar **Guardar** o **Publicar**, la página va al primer campo rechazado y despliega su sección si estaba plegada; cuando el
+borrador se guarda solo, la página no se mueve. Los motivos: textos demasiado
 largos, un enlace que no empieza por https, «Escribe un teléfono: números, espacios y, si quieres, un + delante.»,
 «Escribe un correo electrónico válido.», «La hora de apertura y la de cierre no pueden ser la misma.», «Cada día solo
 puede aparecer una vez.», «Pega el enlace de tu negocio en Google Maps, o su Place ID.» o «Esta imagen no se subió a
@@ -270,9 +272,9 @@ Sale: la imagen guardada en el almacén de ficheros del negocio bajo un nombre s
 dos veces es un solo fichero), servida desde la propia dirección del negocio y guardada un año en el navegador; se
 guarda también el nombre del archivo con el que se subió la primera vez, que es como la nombra el asistente. Aviso
 `website.image.uploaded`.
-Si falla: bajo el campo: «El archivo no llegó entero: vuelve a elegirlo.», «El archivo está vacío.», «La imagen puede
-pesar 5 MB como mucho.», «Este archivo no es una imagen PNG.» (o JPEG, WEBP), «La imagen puede medir 8000 píxeles
-por lado como mucho.» o, si la imagen no cabe en el espacio de tu plan (el mismo que gastan los archivos de
+Si falla: bajo el campo: «El archivo no llegó entero: vuelve a elegirlo.», «El archivo está vacío.», «La imagen ocupa
+más de 5 MB. Elige una más pequeña.», «Este archivo no es una imagen PNG.» (o JPEG, WEBP), «La imagen puede medir 8000
+píxeles por lado como mucho.» o, si la imagen no cabe en el espacio de tu plan (el mismo que gastan los archivos de
 Archivos), «No queda espacio para ese archivo…» con el espacio que incluye tu plan, como en Archivos. Una imagen que ya se subió
 antes no ocupa más y se acepta igual.
 Implicados: WEBSITE-F01, WEBSITE-F11
@@ -286,8 +288,9 @@ Pasos:
 2. En **Qué mostrar**, elige **Productos** (los de Inventario a la venta: activos, no agotados y sin ocultar de la página
    web) o **Servicios** (los
    ofrecidos); solo salen los de las apps activas en el negocio.
-3. Si quieres, elige las **Categorías** (ninguna = **Todas las categorías**) y si se ven los precios con **Mostrar
-   precios**. Se guarda solo, como el resto del borrador.
+3. Si quieres, elige las **Categorías** (ninguna = **Todas las categorías**; una que se elimina deja de contar, y si no
+   queda ninguna salen todas) y si se ven los precios con **Mostrar precios**. Se guarda solo, como el resto del
+   borrador.
 Entra: la fuente, las categorías elegidas y si se ven los precios.
 Sale: en la vista previa y, al publicar, en la página: el catálogo agrupado por categoría en su orden (lo que no tiene
 categoría, al final), hasta 200 elementos, con píldoras para saltar de categoría si hay dos o más. Cada producto lleva

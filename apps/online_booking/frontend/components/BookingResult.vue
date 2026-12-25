@@ -140,6 +140,7 @@ function ask(): void {
   <InlineFeedback
     v-if="error"
     tone="danger"
+    answers
     data-testid="ob-preview-link-error"
   >
     {{ error }}

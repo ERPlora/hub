@@ -11,7 +11,7 @@ import {
 
 describe('expensePeriod', () => {
   it('defaults to the current month and moves across year boundaries', () => {
-    const current = currentExpensePeriod(new Date(2026, 11, 6));
+    const current = currentExpensePeriod('2026-12-06');
     expect(current).toMatchObject({ kind: 'month', period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31' });
     expect(moveExpensePeriod(current, -1)).toMatchObject({ period: '2026-11' });
     expect(moveExpensePeriod(current, 1)).toMatchObject({ period: '2027-01', date_from: '2027-01-01' });
@@ -36,6 +36,21 @@ describe('expensePeriod', () => {
     expect(half.period).toBe('2026-H2');
     expect(moveExpensePeriod(half, -2).period).toBe('2025-H2');
     expect(changeExpensePeriodKind(december, 'year').period).toBe('2026');
+  });
+
+  it('opens the new kind on the period in course when the one on view holds today', () => {
+    const today = '2026-12-24';
+    expect(changeExpensePeriodKind(expensePeriod('quarter', 2026, 4), 'month', today).period).toBe('2026-12');
+    expect(changeExpensePeriodKind(expensePeriod('half', 2026, 2), 'quarter', today).period).toBe('2026-Q4');
+    expect(changeExpensePeriodKind(expensePeriod('year', 2026), 'month', today).period).toBe('2026-12');
+    expect(changeExpensePeriodKind(expenseRange('2026-07-01', '2027-06-30'), 'month', '2027-02-10').period).toBe('2027-02');
+  });
+
+  it('opens the new kind where a period that does not hold today starts', () => {
+    const today = '2026-12-24';
+    expect(changeExpensePeriodKind(expensePeriod('quarter', 2026, 2), 'month', today).period).toBe('2026-04');
+    expect(changeExpensePeriodKind(expensePeriod('year', 2025), 'month', today).period).toBe('2025-01');
+    expect(changeExpensePeriodKind(expensePeriod('month', 2027, 1), 'quarter', today).period).toBe('2027-Q1');
   });
 
   it('restores a selection from the URL period or its existing dates', () => {

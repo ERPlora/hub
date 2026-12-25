@@ -3,6 +3,7 @@
 // the app's catalogues (`t`); dates through the shared formatter.
 import { formatDateTime, type StatusPillTone } from '@erplora/ui/components';
 
+import type { DayOptions } from '../../../../base/frontend/lib/list-time';
 import type { JobStatus, PrinterState } from '../operations/fields';
 import type { JobOut } from '../operations/jobs';
 import type { PrinterOut } from '../operations/printers';
@@ -20,12 +21,12 @@ export function waited(from: string, now: Date, t: Translate): string {
   return t('printing.units.h', { n: Math.floor(seconds / 3600) });
 }
 
-/** «Receipt T-000123»; without a number, «Receipt · <when it was asked for>». */
-export function jobTitle(job: JobOut, t: Translate, locale: string): string {
+/** «Receipt T-000123»; without a number, «Receipt · <when it was asked for>», on the business's clock. */
+export function jobTitle(job: JobOut, t: Translate, clock: DayOptions): string {
   const what = job.kind === 'document' ? job.document_type : job.kind;
   const document = t(`printing.documents.${what}`);
   if (job.reference) return t('printing.jobs.named', { document, reference: job.reference });
-  return t('printing.jobs.namedAt', { document, when: formatDateTime(job.created_at, locale) });
+  return t('printing.jobs.namedAt', { document, when: formatDateTime(job.created_at, clock.locale, { timeZone: clock.timeZone }) });
 }
 
 /** What a job allows now, read from the clock: a sent job past its lease is «stale» (no answer). */
