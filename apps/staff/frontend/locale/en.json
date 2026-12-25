@@ -118,7 +118,7 @@
       },
       "terminate": {
         "title": "Terminate member",
-        "message": "Terminate {name}? Their record is closed and their future schedules and absences stop counting.",
+        "message": "Terminate {name}? They leave the team at once: their record is closed and their future schedules and absences stop counting.",
         "date": "Last day (today if empty)",
         "reason": "Reason (optional)",
         "confirm": "Terminate"

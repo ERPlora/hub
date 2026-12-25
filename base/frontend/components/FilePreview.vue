@@ -13,7 +13,6 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 
 import { fileUrl } from '../lib/file-url';
 import {
-  cellText,
   delimiterOf,
   extensionOf,
   formatSize,
@@ -30,6 +29,7 @@ import {
 import { useBaseI18n } from '../lib/i18n';
 import { type DocumentNode, readDocument, readSheets } from '../lib/office';
 import { renderPdf } from '../lib/pdf';
+import { sheetCellText } from '../lib/sheet-formats';
 import { decodeText } from '../lib/table-file';
 import type { FileItem } from '../operations/files';
 import FileDocument from './FileDocument.vue';
@@ -133,7 +133,10 @@ async function draw(viewer: string, file: PreviewedFile, blob: Blob, mine: numbe
       if (mine !== loading) return;
       sheets.value = read.map((sheet) => {
         const shown = sheetRows(sheet.rows);
-        return { name: sheet.name, cut: shown.cut, rows: shown.rows.map((row) => row.map((cell) => cellText(cell, locale.value, words))) };
+        const rows = shown.rows.map((row, at) =>
+          row.map((value, column) => sheetCellText({ value, format: sheet.formats[at]?.[column] }, locale.value, words)),
+        );
+        return { name: sheet.name, cut: shown.cut, rows };
       });
     } else {
       const nodes = await readDocument(bytes);

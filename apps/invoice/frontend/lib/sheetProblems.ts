@@ -1,7 +1,10 @@
 // What a sheet cannot send yet and where it says it, the same for a quote and a manual invoice: each row and free block
 // still to complete under itself, and the table without any item under the table. A field the server refuses goes
 // under the row or the block it names by its place in the body (`lines.<n>.<field>`, `blocks.<n>.<field>`); any other
-// keeps its own name.
+// keeps its own name, also `lines` or `blocks` as a whole (more rows than fit), which the notice above the sheet says too:
+// a long table hides what is under it.
+import type { FormModalError } from '@erplora/ui/components';
+
 import { blankItem, type DraftLine, itemReady } from '../components/lines';
 import { readQuantity } from './quantity';
 import { typed } from './quote';
@@ -46,17 +49,26 @@ export function rowsProblems(sheet: { lines: readonly DraftLine[]; blocks: reado
   return found;
 }
 
+interface Rows {
+  lines: readonly { uid: number }[];
+  blocks: readonly { uid: number }[];
+}
+
 /** Each refused field of the command where the sheet says it. */
-export function placed(
-  fields: Readonly<Record<string, string>>,
-  sheet: { lines: readonly { uid: number }[]; blocks: readonly { uid: number }[] },
-): Record<string, string> {
+function placed(fields: Readonly<Record<string, string>>, sheet: Rows): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, message] of Object.entries(fields)) {
     const [list, index] = key.split('.');
-    if (list === 'lines') out[`row-${sheet.lines[Number(index)]?.uid}`] = message;
+    if (index === undefined) out[list] = message;
+    else if (list === 'lines') out[`row-${sheet.lines[Number(index)]?.uid}`] = message;
     else if (list === 'blocks') out[`block-${sheet.blocks[Number(index)]?.uid}`] = message;
     else out[list] = message;
   }
   return out;
+}
+
+/** What the server's refusal says above the sheet (`fallback` when it said nothing) and each refused field in its place. */
+export function refusedOnSheet(answer: FormModalError | null, fallback: string, sheet: Rows): [message: string, fields: Record<string, string>] {
+  const fields = answer?.fields ?? {};
+  return [fields.lines ?? fields.blocks ?? answer?.message ?? fallback, placed(fields, sheet)];
 }

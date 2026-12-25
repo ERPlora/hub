@@ -48,6 +48,12 @@ export function draftOf(expense: ExpenseDetail, locale: string, money?: Money): 
   return { ...draft, total_typed: !totalFollows(draft, money) };
 }
 
+/** What the Hub `saved` of the draft it was sent, with what was changed on screen since: `now` is the draft on screen. */
+export function withChangesSince(sent: ExpenseDraft, now: ExpenseDraft, saved: ExpenseDraft): ExpenseDraft {
+  const changed = Object.entries(now).filter(([field, value]) => JSON.stringify(value) !== JSON.stringify(sent[field as keyof ExpenseDraft]));
+  return { ...saved, ...Object.fromEntries(changed) };
+}
+
 function cents(text: string, money?: Money): number | null {
   const read = parseMoney(text, { money });
   return read.ok ? read.cents : null;

@@ -18,12 +18,15 @@ export interface SheetWriting {
   everything: () => unknown;
 }
 
-/** What is written where `key` is said: its row, its block, the items the table counts (a blank one is not sent) or its
- *  field. */
+/** What is written where `key` is said: its row, its block, the rows of the table once it has an item (a blank one is not
+ *  sent) or its field. */
 function writtenAt(sheet: SheetWriting, key: string): unknown {
   if (key.startsWith('row-')) return sheet.lines().find((line) => `row-${line.uid}` === key);
   if (key.startsWith('block-')) return sheet.blocks().find((block) => `block-${block.uid}` === key);
-  if (key === 'lines') return sheet.lines().filter((line) => line.kind === 'item' && !blankItem(line));
+  if (key === 'lines') {
+    const rows = sheet.lines().filter((line) => !blankItem(line));
+    return rows.some((line) => line.kind === 'item') ? rows : [];
+  }
   return sheet.fields[key]?.();
 }
 

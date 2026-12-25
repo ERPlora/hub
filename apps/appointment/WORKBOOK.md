@@ -827,7 +827,8 @@ Pasos:
 1. En **Personal** se da de baja a alguien (`staff.member.terminated`).
 2. Sus citas futuras pendientes o confirmadas pasan al carril **Sin asignar**, con «Profesional dado de
    baja: hay que reasignarla» en su historial, y la agenda avisa «{n} citas no tienen profesional:
-   asígnalas editándolas o arrastrándolas a un profesional.». Sus series se pausan.
+   asígnalas editándolas o arrastrándolas a un profesional.». El aviso cuenta solo las que aún se pueden
+   asignar (pendientes o confirmadas y sin cobrar): cancelada, completada o cobrada, ya no. Sus series se pausan.
 3. Desactivar a alguien o marcarlo no reservable no toca sus citas: siguen en su columna con el aviso
    «… ya no admite citas nuevas».
 Entra: el aviso de Personal con el profesional dado de baja.
@@ -842,7 +843,8 @@ Pantalla: ninguna
 Pasos:
 1. En **Servicios** se archiva un servicio (`service.service.archived`).
 2. Nada se cancela ni se cambia (el mercado: Fresha, Phorest, TimeTap): las citas ya reservadas lo
-   conservan (nombre, precio y duración congelados) y se pueden cobrar; ya no se ofrece para reservar.
+   conservan (nombre, precio y duración congelados) y se pueden cobrar y mover, con sus horas libres al
+   editarlas; ya no se ofrece para reservar.
 3. Una serie que lo usa salta sus fechas nuevas con el motivo «Un servicio de esta serie ya no se puede
    reservar.» (`service_unavailable`) hasta que se edita con otro servicio.
 4. Antes de archivar, Servicios puede preguntar cuántas citas próximas lo usan

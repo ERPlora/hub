@@ -337,7 +337,9 @@ Pasos:
 Entra: la lista, sus filtros y sus fechas.
 Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que lee esos datos, o las líneas de esas
 ventas, se calcula solo con las filas que enseñaba la lista, también al calcularlo otra vez, al duplicar el informe y al
-abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. No gasta mensajes hasta que se pide algo.
+abrirlo; un filtro de los datos de partida pisa el mismo filtro de un bloque. Las líneas se leen con la búsqueda de la
+lista de Ventas tal como la hace la lista (por número o cliente), y un bloque de las líneas puede buscar además lo
+vendido dentro de ellas. No gasta mensajes hasta que se pide algo.
 Si falla: sin **Informes** encendida o sin permiso para pedir informes, el botón no sale. Si no se puede abrir el
 informe: «No se ha podido abrir el informe: <motivo>» y la lista sigue como estaba. Si después se elige un periodo que
 la lista no admite (las citas de la Agenda se leen de 62 días en 62 días como mucho, nunca en «Todo»), el bloque dice
@@ -417,7 +419,8 @@ Pasos:
 1. Toca el periodo, arriba del cuaderno, y elige otro: «Hoy», «Ayer», «Últimos 7 días», «Últimos 30 días», «Esta
    semana», «Semana pasada», «Este mes», «Mes pasado», «Este año», «Año pasado», «Personalizado» (desde y hasta) o
    «Todo».
-2. Todos los bloques se calculan otra vez con ese periodo.
+2. Todos los bloques se calculan otra vez con ese periodo, y la frase de cada uno nombra el periodo nuevo con sus
+   fechas, también la de un bloque pedido para un solo día: con «Este año», «1 de enero – 24 de diciembre de 2026».
 Entra: el periodo nuevo; los días se cuentan con el reloj del negocio, la semana empieza el lunes y «Este …» llega hasta
 hoy.
 Sale: el periodo guardado con el informe (`reports.report.updated`) y los resultados nuevos. No gasta mensajes. Los datos

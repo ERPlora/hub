@@ -638,7 +638,7 @@ real notices, "You do not have permission".
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F14 Save and turn on from the editor
-<!-- from WORKBOOK.md sha256:ded1034ddf3d -->
+<!-- from WORKBOOK.md sha256:0f377065b9c0 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -647,7 +647,8 @@ Steps:
    do nothing until you grant them on the Permissions tab; if **Try it** has not been opened, "You have not
    tried it yet…". It does not prevent turning it on.
 2. Press **Save** ("Saving…" and then "Saved."): the document is saved and, if the switch changed, it is
-   then turned on or paused.
+   then turned on or paused. What is changed while it saves stays in the editor, unsaved until the next **Save**,
+   also in an automation just created.
 In: what is in the editor and its unsaved changes.
 Out: the saved automation (`flow.flow.updated`; `flow.flow.enabled` or `flow.flow.paused` if the switch
 changed). Changing the trigger or the steps raises its version: what was already under way carries on with

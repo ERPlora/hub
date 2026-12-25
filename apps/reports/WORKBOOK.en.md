@@ -339,7 +339,7 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:cd7947e9392d -->
+<!-- from WORKBOOK.md sha256:8e45aba5fc15 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
@@ -356,8 +356,9 @@ Steps:
 In: the list, its filters and its dates.
 Out: the new notebook, unsaved (`reports.report.created`). Every block that reads that data, or the lines of those
 sales, is calculated only with the rows the list showed, also when it is calculated again, when the report is
-duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. It spends no
-messages until something is asked.
+duplicated and when it is opened; a filter of the starting data overrides the same filter of a block. The lines are read
+with the Sales list's search as the list makes it (by number or customer), and a block of the lines can also search
+for what was sold within them. It spends no messages until something is asked.
 If it fails: without **Reports** turned on or without permission to ask for reports, the button does not come out. If
 the report cannot be opened: "The report could not be opened: <reason>" and the list stays as it was. If a period the
 list does not take is chosen afterwards (the appointments of the Agenda are read at most 62 days at a time, never in
@@ -434,7 +435,7 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:8153856cebe3 -->
+<!-- from WORKBOOK.md sha256:1b5f526d28e1 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -442,7 +443,8 @@ Screen: Notebook
 Steps:
 1. Tap the period, at the top of the notebook, and choose another: "Today", "Yesterday", "Last 7 days", "Last 30 days",
    "This week", "Last week", "This month", "Last month", "This year", "Last year", "Custom" (from and to) or "All".
-2. Every block is calculated again with that period.
+2. Every block is calculated again with that period, and each one's sentence names the new period by its dates,
+   also that of a block asked for a single day: with "This year", "Jan 1 – Dec 24, 2026".
 In: the new period; the days are counted on the business's clock, the week starts on Monday and "This …" goes up to
 today.
 Out: the period kept with the report (`reports.report.updated`) and the new results. It spends no messages. Data

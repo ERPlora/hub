@@ -14,7 +14,7 @@ import csv
 import datetime as dt
 import io
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 from django.apps import apps as installed
@@ -64,8 +64,9 @@ class Source:
     date_filters: tuple[str, str] | None = None
     #: What the assistant is told it answers, when its label alone does not say it.
     about: str = ""
-    #: The other sources whose filters find its rows too: the lines of the sales are those of the sales found.
-    rows_of: tuple[str, ...] = ()
+    #: The other sources whose filters find its rows too, each with those of its filters it takes by another name: the
+    #: lines of the sales are those of the sales found, and the sales list's search is their ``sale_search``.
+    rows_of: dict[str, dict[str, str]] = field(default_factory=dict)
 
     @property
     def app(self) -> str:
@@ -87,7 +88,7 @@ SOURCES: dict[str, Source] = {
             ("date_from", "date_to"),
             about="One row per product or service charged in a sale: what sells the most or the least, by product or "
             "by category.",
-            rows_of=("sales",),
+            rows_of={"sales": {"search": "sale_search"}},
         ),
         Source("products", "inventory.product.list", _("the products"), _("Products"), {"sort": "created_at"}),
         Source(
@@ -227,11 +228,12 @@ def needs_days(source: Source) -> bool:
 def narrowed(asked, starting: list[dict]):
     """``asked`` (a ``SourceIn``) with the filters of the data its notebook was opened with (``Report.sources``) over
     its own wherever they find its rows: the notebook is about the rows its list showed."""
-    found = {asked.key, *source_of(asked.key).rows_of}
+    renamed = {asked.key: {}, **source_of(asked.key).rows_of}
     params = dict(asked.params)
     for item in starting:
-        if item["key"] in found:
-            params.update(item.get("params") or {})
+        if item["key"] in renamed:
+            names = renamed[item["key"]]
+            params.update({names.get(name, name): value for name, value in (item.get("params") or {}).items()})
     return asked.model_copy(update={"params": params})
 
 

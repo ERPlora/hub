@@ -72,6 +72,9 @@ export function toPayload(doc: FlowDocument): { name: string; trigger: Trigger; 
   return { name: doc.name.trim(), trigger: cleanTrigger(doc.trigger), steps: doc.steps };
 }
 
+/** What is compared to know whether something is unsaved: the document and its switch. */
+export const snapshot = (value: FlowDocument): string => JSON.stringify({ ...toPayload(value), enabled: value.enabled });
+
 /** The first `sN` no step uses. */
 export function newStepId(steps: readonly Step[]): string {
   const taken = new Set(steps.map((step) => step.id));

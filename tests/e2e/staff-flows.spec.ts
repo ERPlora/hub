@@ -15,7 +15,7 @@ import { horizontalOverflow, shown, THREE_SIZES as VIEWPORTS } from './page-on-v
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { pickDay, pickTime } from './date-time-fields';
+import { localDay, pickDay, pickLastDay, pickTime } from './date-time-fields';
 import { pickAccount, pickMember, signedIn } from './staff-helpers';
 import { rowAction } from './service-helpers';
 import { day, employeeUser, type Member, member, release, rowOf, search, stamp, staffFlowsSpec, TAG, timeOff } from './staff-flows-helpers';
@@ -158,20 +158,23 @@ test('STAFF-F05: «Deactivate» asks first; confirmed, the row is Inactive', asy
   }
 });
 
-// flow: STAFF-F06 — the termination dialog is styled, in sight and takes the first tap
+// flow: STAFF-F06 — the termination dialog is styled, in sight and takes the first tap; its calendar ends today
 test('STAFF-F06: «Terminate» asks the last day and the reason; confirmed, the person leaves the list', async ({ browser }) => {
   const { context, page } = await signedIn(browser, '/staff/members');
   try {
     const ana = await member(context, {});
     await search(page, 'staff-members', ana.full_name.split(' ').at(-1)!);
     await rowAction(page, 'staff-members', ana.id, 'terminate');
+    // A termination is at once (hub#4406): the calendar offers no day after today, and today is the last day.
+    await pickLastDay(page, page.locator('[data-testid=staff-member-terminate-termination_date]'), localDay());
     await page.locator('[data-testid=staff-member-terminate-reason] textarea').fill('Moves abroad');
     const confirm = page.locator('[data-testid=staff-member-terminate-submit]');
     await threeShots(page, 'STAFF-F06', () => confirm);
     await confirm.click();
     await expect(page.locator('ion-modal[data-testid=staff-member-terminate]')).toBeHidden();
     await expect(rowOf(page, 'staff-members', ana.id)).toHaveCount(0);
-    expect(psql(`select status || '|' || termination_reason from staff_member where id = '${ana.id}'`)).toBe('terminated|Moves abroad');
+    const left = `select status || '|' || termination_reason || '|' || termination_date from staff_member where id = '${ana.id}'`;
+    expect(psql(left)).toBe(`terminated|Moves abroad|${localDay()}`);
   } finally {
     await context.close();
   }
