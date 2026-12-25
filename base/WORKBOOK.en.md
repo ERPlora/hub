@@ -189,9 +189,11 @@ shows when the row is opened. The "⋮" offers "Open" and, when they apply, "Ret
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
 #### The count of apps and the notices
-<!-- from WORKBOOK.md sha256:2fcb483fa214 -->
+<!-- from WORKBOOK.md sha256:166e1924d40d -->
 It counts those in "My apps", also the ones born on, like Taxes, and the ones that came along with another. With no
-limit: "27 apps turned on · Unlimited". A business just signed up: "1 app turned on · 0 of 20 in your plan" (hub#1286).
+limit: "27 apps turned on · Unlimited". A limit that the apps of ERPlora do not reach is no limit too, because it never
+stops anyone: Starter's, with fewer apps than its limit, as erplora.com says it. A business just signed up: "1 app
+turned on · 0 of 20 in your plan" (hub#1286).
 The notice of the plan's limit and the one saying why an app was not changed float over the screen, without moving the
 table; while the chosen apps fill the plan, the counter offers "Upgrade plan" to the owner in the browser.
 
@@ -1673,7 +1675,7 @@ of the tab goes on; a card that does not load is left out and the others show.
 Involved: BASE-F40, BASE-F118, PRINTING-F21, BASE-F41, BASE-F42, BASE-F43, BASE-F133
 
 ### BASE-F40 See what the business uses and whether to upgrade the plan
-<!-- from WORKBOOK.md sha256:70e2c9896ddf -->
+<!-- from WORKBOOK.md sha256:9ab534c591ea -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -1697,8 +1699,9 @@ Steps:
      of them says "Full".
   4. People, devices and apps at their limit do not change the colour at the top: a Free business with 1 of 1 device is
      fine. Under the green line it reads "People at the limit: to add more, upgrade the plan.".
-  5. With a limit of 0, "3 · No limit", with no bar. The assistant's messages cannot be that: with 0, "Your plan does
-     not include the assistant", with no bar, and they are no motive for anything.
+  5. With a limit of 0, "3 · No limit", with no bar; the apps, also with a limit that the apps of ERPlora do not
+     reach, as in Apps. The assistant's messages cannot be that: with 0, "Your plan does not include the assistant",
+     with no bar, and they are no motive for anything.
   6. At the end of the list, "Capacity": "2 of 5 connections", the highest measured today against what it
      really has (what its plan includes or, if that is less, what the service gives), with its bar. It never goes by
      percentage, because with a limit of 1 the first operation of the day is already 100 %, but by the times someone got
@@ -2171,14 +2174,16 @@ If it fails: without a network, the screen does not take the session as ended.
 Involved: BASE-F13, BASE-F70
 
 ### BASE-F59 Close the session of a till nobody touches
-<!-- from WORKBOOK.md sha256:5172da3679bb -->
+<!-- from WORKBOOK.md sha256:5e28ad297800 -->
 Status: done
 Actor: system
 Screen: Access
 Steps:
   1. The business chose in **Settings › General**, under "Ask again after inactivity", some minutes (1, 5, 10,
      15 or 30) and this device is shared.
-  2. Nobody touches the screen (no finger, key or wheel) for those minutes.
+  2. Nobody touches the screen (no finger, key or wheel) for those minutes in any of the business's tabs open in that
+     browser; opening one counts too. With the business in two tabs, the one nobody touches does not close the
+     session of the one in use.
   3. The session closes and the till goes back to **Access**, to the PIN pad.
 In: the business's minutes, which come with the page itself. If the business changes them while the till is already
 open, or this device stops being shared, the till counts with the new ones from that moment, without reloading: with
@@ -2186,7 +2191,8 @@ open, or this device stops being shared, the till counts with the new ones from 
 Out: the session closed in the business. The open check is kept by its app.
 If it fails: with "Until signing out", on a personal device or where no PIN is asked nothing closes; even if the
 screen hangs, a session opened while the business always asks for the PIN lasts no more than 1 hour. If the till
-cannot read the new minutes, it keeps the ones it had.
+cannot read the new minutes, it keeps the ones it had. If the browser does not let the page keep data, each tab
+counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale

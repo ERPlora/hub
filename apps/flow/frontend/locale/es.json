@@ -3110,6 +3110,7 @@
       "low_stock": "Stock bajo",
       "out_of_stock": "Sin stock",
       "payment": "Cómo se cobra",
+      "payment_status": "Estado del cobro",
       "taken_by_name": "Comercial",
       "to_weigh": "Líneas sin pesar",
       "weighed": "Se vende al peso",

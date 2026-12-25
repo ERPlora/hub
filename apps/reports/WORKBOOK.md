@@ -417,7 +417,8 @@ Pasos:
 1. Toca el periodo, arriba del cuaderno, y elige otro: «Hoy», «Ayer», «Últimos 7 días», «Últimos 30 días», «Esta
    semana», «Semana pasada», «Este mes», «Mes pasado», «Este año», «Año pasado», «Personalizado» (desde y hasta) o
    «Todo».
-2. Todos los bloques se calculan otra vez con ese periodo.
+2. Todos los bloques se calculan otra vez con ese periodo, y la frase de cada uno nombra el periodo nuevo con sus
+   fechas, también la de un bloque pedido para un solo día: con «Este año», «1 de enero – 24 de diciembre de 2026».
 Entra: el periodo nuevo; los días se cuentan con el reloj del negocio, la semana empieza el lunes y «Este …» llega hasta
 hoy.
 Sale: el periodo guardado con el informe (`reports.report.updated`) y los resultados nuevos. No gasta mensajes. Los datos
