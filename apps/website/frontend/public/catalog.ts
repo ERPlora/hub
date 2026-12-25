@@ -52,7 +52,7 @@ function card(item: Item): HTMLElement {
   const text = element('div');
   text.append(element('h4', 'h6 card-title mb-1', item.name));
   if (item.minutes) text.append(element('p', 'small text-body-secondary mb-0', `${item.minutes} min`));
-  if (item.description) text.append(element('p', 'small text-body-secondary mb-0', item.description));
+  if (item.description) text.append(element('p', 'small text-body-secondary mb-0 ws-lines', item.description));
   if (item.allergens_label) text.append(element('p', 'small text-body-secondary mb-0 mt-1', item.allergens_label));
   body.append(text);
   if (item.price_label) body.append(element('span', 'badge rounded-pill text-bg-secondary fs-6 text-nowrap', item.price_label));

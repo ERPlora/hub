@@ -71,11 +71,11 @@ const visits = computed(() => data.value?.rows ?? []);
         <span>{{ visit.service_names }} · {{ visit.staff_name || $t('appointment.list.unassigned') }}</span>
         <span
           v-if="visit.internal_notes"
-          class="visit-history__note"
+          class="visit-history__note written-lines"
         ><em>{{ $t('appointment.visits.internal') }}:</em> {{ visit.internal_notes }}</span>
         <span
           v-if="visit.notes"
-          class="visit-history__note"
+          class="visit-history__note written-lines"
         >{{ visit.notes }}</span>
       </li>
     </ul>
