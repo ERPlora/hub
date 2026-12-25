@@ -2123,6 +2123,8 @@ Pasos:
   4. Sale «Ahora atiende {name}» y la pantalla sigue donde estaba, cargada de nuevo para quien entró: lo que se ve
      es lo que su rol permite, y volver atrás ya no lleva a las pantallas de quien se fue. La cuenta abierta de la caja
      sigue en pantalla, con sus líneas, y lo siguiente queda a nombre de quien entró.
+  5. Si el negocio está abierto en más pestañas del mismo navegador, cada una se carga de nuevo, en la pantalla en
+     que estaba, con quien entró.
 Entra: el nombre y el PIN (o la placa) de quien entra; la sesión de quien sale.
 Sale: la sesión de quien entra; la de quien sale se cierra solo cuando la nueva está abierta. La apariencia de
 quien se fue se olvida, y erplora.com no queda a nombre de nadie en una sesión de PIN.

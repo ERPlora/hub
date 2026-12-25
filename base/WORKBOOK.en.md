@@ -2197,7 +2197,7 @@ cannot read the new minutes, it keeps the ones it had.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale
-<!-- from WORKBOOK.md sha256:f422c0e62b90 -->
+<!-- from WORKBOOK.md sha256:97a1fb38c3e1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Switch user
@@ -2211,6 +2211,8 @@ Steps:
   4. "Now serving {name}" shows and the screen stays where it was, loaded again for whoever entered: what shows
      is what their role allows, and going back no longer leads to the screens of whoever left. The till's open check
      stays on screen, with its lines, and what comes next is in the name of whoever entered.
+  5. If the business is open in more tabs of the same browser, each one loads again, on the screen it was on, with
+     whoever entered.
 In: the name and the PIN (or the badge) of whoever enters; the session of whoever leaves.
 Out: the session of whoever enters; that of whoever leaves ends only once the new one is open. The appearance of
 whoever left is forgotten, and erplora.com is in nobody's name in a PIN session.

@@ -36,6 +36,7 @@ import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
 import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
 import { doorScriptOrigins } from '../base/frontend/lib/public-door';
 import { openReportProblem } from '../base/frontend/lib/report-problem';
+import { followOtherTabs } from '../base/frontend/lib/session-tabs';
 import { screenTitle } from '../base/frontend/lib/screen-title';
 import { shellSidebar, SIDEBAR } from '../base/frontend/lib/sidebar';
 import { beforeSignOut } from '../base/frontend/lib/sign-out';
@@ -275,6 +276,7 @@ export async function boot(
     stream: client.stream,
   });
   onSessionChanged(() => void reload());
+  followOtherTabs(doc);
   // The server writes the texts of every live read in the stream's language (BASE-F64, hub#1038): a session back in
   // another language reopens the tab's one stream, so the checklist, the panels and the bell answer in it at once,
   // whichever screens are mounted.

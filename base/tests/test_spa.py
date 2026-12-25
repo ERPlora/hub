@@ -140,6 +140,7 @@ def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_s
     saas = settings.SAAS_URL.rstrip("/")
     client.force_login(make_user("ana", host=slug, role="hub_employee"))
     _, home = json_block(client.get("/demo/items", HTTP_HOST=f"{slug}.localhost:8000"), "hub-home")
+    assert home["access"].pop("session")
     assert home == {
         "name": f"Bar {slug.upper()}",
         "plan_url": f"{saas}/dashboard/store/plans?business={hub.id}",
