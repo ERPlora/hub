@@ -11,7 +11,7 @@ from live.operations import get as operation
 
 from apps.flow.tests.test_api import get
 from apps.service.models.catalog import Service
-from apps.service.schemas.catalog import ServiceIn, ServicePatchIn
+from apps.service.schemas.catalog import ServiceCreateIn, ServicePatchIn
 from base.sensitive import VIEW_COSTS
 
 from .conftest import A, HUB_DB, ctx_for, make_service, make_tax
@@ -54,9 +54,9 @@ def test_an_employee_adds_a_service_without_a_cost_and_is_refused_one_with_it(ha
     employee = ctx_for("hub_employee")
     tax = haircut.tax_category.key
     with pytest.raises(PermissionDenied):
-        operation("service.service.create")(employee, ServiceIn(name="Colour", tax_category_key=tax, price=3500, cost=900))
+        operation("service.service.create")(employee, ServiceCreateIn(name="Colour", tax_category_key=tax, price=3500, cost=900))
     assert not Service.objects.filter(name="Colour").exists()
-    operation("service.service.create")(employee, ServiceIn(name="Colour", tax_category_key=tax, price=3500))
+    operation("service.service.create")(employee, ServiceCreateIn(name="Colour", tax_category_key=tax, price=3500))
     assert Service.objects.get(name="Colour").cost == 0
 
 

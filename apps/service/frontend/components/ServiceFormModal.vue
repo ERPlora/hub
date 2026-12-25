@@ -13,7 +13,7 @@
 // its way says it could not be confirmed, and «Create service» again is the same attempt, which the server answers with
 // the service it had created.
 import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
-import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -79,7 +79,7 @@ const photo = useImageSave({
 });
 const pending = computed(() => creation.pending.value || update.pending.value || photo.pending.value);
 const createError = computed(() =>
-  creation.lost.value ? { message: t('service.services.form.unknown'), code: 'answer_lost' } : creation.error.value,
+  creation.lost.value ? new ApiError(0, 'answer_lost', t('service.services.form.unknown')) : creation.error.value,
 );
 const error = computed(() => (props.service ? update.error.value : createError.value));
 const title = computed(() =>

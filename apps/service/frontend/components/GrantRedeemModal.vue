@@ -10,7 +10,7 @@
 // answers with the session it had spent.
 // Something chosen or typed asks «Discard changes?» before any way out throws it away (hub#1023, BASE-F05).
 import { Combo, type ComboOption, FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
-import { useLiveClient } from '@erplora/ui/sdk';
+import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -30,7 +30,7 @@ const t = useT();
 const client = useLiveClient();
 const searchStaff = searchMembers(client);
 const redeeming = useAttemptedWrite('service.grant.redeem', 'voucher-session');
-const error = computed(() => (redeeming.lost.value ? { message: t('service.redeem.unknown'), code: 'answer_lost' } : redeeming.error.value));
+const error = computed(() => (redeeming.lost.value ? new ApiError(0, 'answer_lost', t('service.redeem.unknown')) : redeeming.error.value));
 
 const services = computed(() => props.pkg.items);
 const service = ref('');

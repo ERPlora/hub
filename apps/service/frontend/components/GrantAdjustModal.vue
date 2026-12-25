@@ -6,6 +6,7 @@
 // the sessions signed (removing is negative) and closes; a refusal stays in the dialog. An answer lost on its way says
 // the adjustment could not be confirmed, and Adjust again is the same attempt, which the server does not make twice.
 import { DecimalInput, FormModal, InlineFeedback, missingOf, serverWhole } from '@erplora/ui/components';
+import { ApiError } from '@erplora/ui/sdk';
 import { IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -24,7 +25,7 @@ const canDismiss = useUnsavedFormOnOpen('service-grant-adjust', () => ({ directi
 const t = useT();
 const locale = useLocale();
 const adjusting = useAttemptedWrite('service.grant.adjust', 'voucher-adjustment');
-const error = computed(() => (adjusting.lost.value ? { message: t('service.adjust.unknown'), code: 'answer_lost' } : adjusting.error.value));
+const error = computed(() => (adjusting.lost.value ? new ApiError(0, 'answer_lost', t('service.adjust.unknown')) : adjusting.error.value));
 const direction = ref<'add' | 'remove'>('add');
 const uses = ref('');
 const days = ref('');
