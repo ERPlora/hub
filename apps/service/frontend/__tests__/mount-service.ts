@@ -95,4 +95,11 @@ export async function mountOpen(component: Component, options: MountOptions = {}
   return m;
 }
 
+/** The dialog closed and opened again by its page. */
+export async function reopen(wrapper: { setProps: (props: { open: boolean }) => Promise<void> }): Promise<void> {
+  await wrapper.setProps({ open: false });
+  await wrapper.setProps({ open: true });
+  await settle();
+}
+
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

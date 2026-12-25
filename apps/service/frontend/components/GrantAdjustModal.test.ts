@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import { click, ionValue, mountOpen, settle } from '../__tests__/mount-service';
+import { click, ionValue, mountOpen, reopen, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
 import GrantAdjustModal from './GrantAdjustModal.vue';
 
@@ -206,9 +206,7 @@ describe('GrantAdjustModal: an answer lost on its way', () => {
       await settle();
     };
     await adjust();
-    await s.wrapper.setProps({ open: false });
-    await s.wrapper.setProps({ open: true });
-    await settle();
+    await reopen(s.wrapper);
     expect(s.el('service-grant-adjust-error')).toBeNull();
     await adjust();
     const [lost, reopened] = s.sent().map((call) => (call.body as { attempt_key: string }).attempt_key);
