@@ -1003,8 +1003,9 @@ la pregunta o los detalles llevan un dato de un paso que no ha corrido, lo seña
 pregunta no abre la puerta a lo que necesita a una persona delante: los pasos de después siguen sin poder anular,
 devolver ni borrar. Para anular una reserva o una cita cuando alguien dice que sí, pídeselo al asistente con «Que me
 lo pregunte» (FLOW-F37, F38).
-Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días, no se guarda, con el
-motivo en rojo debajo de su campo, que sigue diciendo lo escrito; una pregunta que nombra un secreto tampoco.
+Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días («1.000» son mil horas, no
+una), no se guarda, con el motivo en rojo debajo de su campo, que sigue diciendo lo escrito; una pregunta que nombra
+un secreto tampoco.
 Implicados: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
 
 ### FLOW-F29 Contestar lo que pregunta una automatización

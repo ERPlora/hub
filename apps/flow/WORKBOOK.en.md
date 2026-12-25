@@ -1002,7 +1002,7 @@ to 30 are not saved: the reason shows under the field, which still says what was
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:d03aa28aa324 -->
+<!-- from WORKBOOK.md sha256:7523f8e3520a -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1028,8 +1028,9 @@ question or its details carry a datum of a step that has not run, it points that
 to this question does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
 erase. To cancel a reservation or an appointment when someone says yes, ask the assistant for it with "Ask me first"
 (FLOW-F37, F38).
-If it fails: an empty question, or a wait of less than an hour or more than 30 days, is not saved, with the
-reason in red under its field, which still says what was typed; a question that names a secret is not either.
+If it fails: an empty question, or a wait of less than an hour or more than 30 days ("1.000" in Spanish is a
+thousand hours, not one), is not saved, with the reason in red under its field, which still says what was typed; a
+question that names a secret is not either.
 Involved: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
 
 ### FLOW-F29 Answer what an automation asks

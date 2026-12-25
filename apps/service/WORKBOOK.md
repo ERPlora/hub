@@ -519,7 +519,8 @@ Pasos:
 2. Escribe el Nombre («Bono 5 cortes»). Elige el Tipo de descuento y su valor, y si quieres un Precio
    cerrado.
 3. Pon la Vigencia (días), que cuenta desde la compra (vacía = no caduca), y los **Usos**: las
-   sesiones que da el bono en total (vacío = ilimitadas).
+   sesiones que da el bono en total (vacío = ilimitadas). Una cifra se puede escribir con el punto de
+   los miles: «1.000» días son mil, también en los Usos y en las Sesiones.
 4. En «Servicios incluidos» elige cada Servicio (los que están en oferta) y sus Sesiones; **Añadir
    servicio** añade otra fila y «Quitar línea» la quita.
 5. Pulsa **Crear paquete**: sale en la tabla como **Activo** con su número de líneas.
