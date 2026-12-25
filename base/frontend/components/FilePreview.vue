@@ -434,10 +434,12 @@ ion-modal.modal-default.show-modal ~ .file-preview.modal-default {
   container-type: size;
 }
 
+/* Centred only while it fits: zoomed past the body, a centred photo or PDF runs off on the left too, where no scroll
+   reaches. */
 .file-preview-stage {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: safe center;
   gap: 12px;
   min-height: 100%;
   padding: 16px;
