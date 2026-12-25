@@ -1,6 +1,6 @@
 // EXPENSE-F04: the photo of a receipt or an invoice keeps its proportions in its expense, beside the form and above
 // it, also zoomed in. Beside the form, the box of the document stretched the photo down to the bottom of its column,
-// and the letters came out tall and narrow.
+// and the letters came out tall and narrow; zoomed in, its left side was cut off and could not be scrolled to.
 import { type BrowserContext, expect, type Locator, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -19,11 +19,12 @@ const SIZES = [{ width: 820, height: 1180 }, TABLET, { width: 375, height: 667 }
 appsOnForTheFile(['invoice', 'expense']);
 test.afterAll(() => psql(`delete from expense_expense where file_name = '${NAME}'`));
 
-/** A photo of a till receipt, taller than wide: 600 × 800 px. */
+/** A photo of a till receipt, taller than wide: 600 × 800 px. It shows `NAME`, so no run uploads the same file as an
+ *  earlier one, which the Hub would take as that one's expense. */
 async function receiptPhoto(context: BrowserContext): Promise<Buffer> {
   const page = await context.newPage();
   await page.setViewportSize({ width: 600, height: 800 });
-  await page.setContent('<h1>BAR PEPE</h1><p>2 x Café 3,00 €</p><p>TOTAL 3,00 €</p>');
+  await page.setContent(`<h1>BAR PEPE</h1><p>2 x Café 3,00 €</p><p>TOTAL 3,00 €</p><small>${NAME}</small>`);
   const photo = await page.screenshot({ type: 'png' });
   await page.close();
   return photo;
@@ -35,6 +36,17 @@ function proportions(image: Locator): Promise<{ shown: number; own: number; widt
     const box = element.getBoundingClientRect();
     return { shown: box.width / box.height, own: element.naturalWidth / element.naturalHeight, width: box.width };
   });
+}
+
+/** How much of the photo lies past the left edge of its box with the box scrolled all the way left: what no one can
+ *  scroll to. */
+async function cutOnTheLeft(stage: Locator, image: Locator): Promise<number> {
+  await stage.evaluate((element) => {
+    element.scrollLeft = 0;
+  });
+  const [box, photo] = await Promise.all([stage.boundingBox(), image.boundingBox()]);
+  if (!box || !photo) throw new Error('the document is not on view');
+  return box.x - photo.x;
 }
 
 test('EXPENSE-F04: the photo of a receipt keeps its proportions on a tablet and a phone, also zoomed in', async ({ browser }) => {
@@ -52,7 +64,8 @@ test('EXPENSE-F04: the photo of a receipt keeps its proportions on a tablet and 
     ).trim().split('\n')[0];
     await page.goto(`/expense/expenses/${id}`);
     await saveSessionForTheSweep(context);
-    const image = shown(page).getByTestId('expense-document-image');
+    const stage = shown(page).getByTestId('expense-document-stage');
+    const image = stage.getByTestId('expense-document-image');
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(600);
 
     for (const size of SIZES) {
@@ -68,6 +81,7 @@ test('EXPENSE-F04: the photo of a receipt keeps its proportions on a tablet and 
       const zoomed = await proportions(image);
       expect(zoomed.width, `${label}: zoomed in, the photo grows`).toBeGreaterThan(fit.width);
       expect(zoomed.shown, `${label}: zoomed in, the photo as wide for its height as it is`).toBeCloseTo(fit.own, 2);
+      expect(await cutOnTheLeft(stage, image), `${label}: zoomed in, the photo scrolls to its left edge`).toBeLessThanOrEqual(0);
       await capture(page, `expense-document-photo-zoomed-${label}`);
       await shown(page).getByTestId('expense-document-zoom-out').click();
     }
