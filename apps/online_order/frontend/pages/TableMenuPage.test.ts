@@ -8,11 +8,15 @@ import { h, type SetupContext } from 'vue';
 const route = vi.hoisted(() => ({ params: {} as Record<string, string> }));
 const useTablePay = vi.hoisted(() => vi.fn(() => ({ marker: 'pay' })));
 const api = vi.hoisted(() => ({ call: vi.fn() }));
+const doors = vi.hoisted(() => [] as { operations: string[] }[]);
 
 vi.mock('vue-router', () => ({ useRoute: () => route }));
 vi.mock('@erplora/ui/sdk', () => ({ useLiveClient: () => ({ config: {} }) }));
 vi.mock('../../../../base/frontend/lib/public-door', () => ({
-  openPublicDoor: () => ({ api, money: { value: undefined }, timeZone: 'Atlantic/Canary' }),
+  openPublicDoor: (_config: unknown, door: { operations: string[] }) => {
+    doors.push(door);
+    return { api, money: { value: undefined }, timeZone: 'Atlantic/Canary' };
+  },
 }));
 vi.mock('../composables/useTablePay', () => ({ useTablePay }));
 vi.mock('../components/TableMenu.vue', () => ({
@@ -28,6 +32,14 @@ const CODE = 'c'.repeat(22);
 beforeEach(() => useTablePay.mockClear());
 
 describe('TableMenuPage', () => {
+  it('opens through its door every operation the menu calls, the total of an order among them', () => {
+    route.params = { slug: 'casa-pepe' };
+    mount(TableMenuPage);
+    expect(doors.at(-1)!.operations).toEqual(
+      expect.arrayContaining(['online_order.public.menu', 'online_order.public.send', 'online_order.public.quote']),
+    );
+  });
+
   it('reads the check of the table its code opens and puts it in the menu', () => {
     route.params = { slug: 'casa-pepe', code: CODE };
     const page = mount(TableMenuPage);

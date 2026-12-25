@@ -7,6 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.customer.schemas.fields import ConsentSource, CustomerOfIn, _text
+from base.who_acted import says_platform
 
 HealthTestResult = Literal["", "negative", "positive"]
 
@@ -71,9 +72,11 @@ class HealthOut(Schema):
     )
     consent_at: datetime | None = Field(description="When that decision was said.")
     consent_by: str = Field(description="Who wrote it down.")
+    consent_by_platform: bool = says_platform("consent_by", unsigned=False)
     notice_text: str = Field(description="The exact words the customer said yes to.")
     allergies: str = Field(description="Allergies and sensitivities.")
     sensitivity_test_on: date | None = Field(description="The day of the last sensitivity test.")
     sensitivity_test_result: HealthTestResult = Field(description="Its result.")
     updated_at: datetime | None = Field(description="When the health data last changed.")
     updated_by: str = Field(description="Who changed it.")
+    updated_by_platform: bool = says_platform("updated_by", unsigned=False)

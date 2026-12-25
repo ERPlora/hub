@@ -15,6 +15,7 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { ConsentStateRow } from '../operations/consent';
 import type { ConsentChannel } from '../operations/fields';
+import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
@@ -202,7 +203,7 @@ const when = (occurredAt: string, extra: string | null): string =>
           {{ fact.reason }}
         </div>
         <div class="customer-consent__muted customer-consent__small">
-          {{ when(fact.occurred_at, fact.recorded_by) }}
+          {{ when(fact.occurred_at, whoDidIt(t, fact.recorded_by, fact.by_platform)) }}
         </div>
       </li>
     </ul>

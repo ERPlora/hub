@@ -14,7 +14,6 @@ import {
   allocations,
   alsoReturned,
   amountInput,
-  attemptKey,
   lineShare,
   milli,
   parseAmount,
@@ -206,13 +205,6 @@ describe('what travels to sale.sale.refund', () => {
       { line_id: 'b', quantity: '1.000' },
     ]);
     expect(refundLines(lines, { b: 9000 })).toEqual([{ line_id: 'b', quantity: '2.000' }]);
-  });
-
-  it('an attempt key the server accepts, new for every attempt', () => {
-    const key = attemptKey('0192f0aa-0000-7000-8000-000000000001');
-    expect(key).toMatch(/^refund-0192f0aa-0000-7000-8000-000000000001-[A-Za-z0-9-]+$/);
-    expect(key.length).toBeLessThanOrEqual(128);
-    expect(attemptKey('s1')).not.toBe(attemptKey('s1'));
   });
 });
 

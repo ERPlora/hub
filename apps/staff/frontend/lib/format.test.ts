@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
   centsFromText,
   currencySymbol,
+  dailyHours,
   dayOfTimeOff,
   formatDate,
   formatMoney,
@@ -161,6 +162,26 @@ describe('dayOfTimeOff', () => {
   it('a whole day, or a part day without its hour, is the day alone', () => {
     expect(dayOfTimeOff({ ...part, end_date: '2026-11-12', is_full_day: true }, 'end', 'en')).toBe('11/12/2026');
     expect(dayOfTimeOff({ ...part, start_time: null }, 'start', 'es')).toBe('10/11/2026');
+  });
+});
+
+describe('a time off of several days for part of each', () => {
+  const several = { start_date: '2026-12-28', end_date: '2026-12-30', start_time: '11:00:00', end_time: '14:00:00', is_full_day: false };
+
+  it('says its days alone, never the hours stuck to the first and the last', () => {
+    expect([dayOfTimeOff(several, 'start', 'es'), dayOfTimeOff(several, 'end', 'es')]).toEqual(['28/12/2026', '30/12/2026']);
+    expect([dayOfTimeOff(several, 'start', 'en'), dayOfTimeOff(several, 'end', 'en')]).toEqual(['12/28/2026', '12/30/2026']);
+  });
+
+  it('has the hours of each day apart, on the clock of the language', () => {
+    expect(dailyHours(several, 'es')).toBe('11:00–14:00');
+    expect(plain(dailyHours(several, 'en') ?? '')).toBe('11:00 AM–2:00 PM');
+  });
+
+  it('one day, whole days or no hours have none apart', () => {
+    expect(dailyHours({ ...several, end_date: '2026-12-28' }, 'es')).toBeNull();
+    expect(dailyHours({ ...several, is_full_day: true }, 'es')).toBeNull();
+    expect(dailyHours({ ...several, start_time: null }, 'es')).toBeNull();
   });
 });
 

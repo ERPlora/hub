@@ -41,6 +41,8 @@ export interface PoolOut {
   settled: boolean;
   settled_at: string | null;
   settled_by: string;
+  /** The platform did it, not a person. */
+  settled_by_platform: boolean;
   /** Tips of that day are paid out already: it can be neither reopened nor approved. */
   paid: boolean;
   rows: PoolShareOut[];
@@ -68,6 +70,8 @@ export interface PayoutOut {
   pending: number;
   created_at: string;
   created_by: string;
+  /** The platform did it, not a person. */
+  by_platform: boolean;
 }
 
 declare module '@erplora/ui/sdk' {

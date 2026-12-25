@@ -10,6 +10,7 @@ from pydantic import ConfigDict, SecretStr, StringConstraints
 
 from apps.flow.models import SECRET_NAME_RE
 from apps.flow.schemas.fields import In
+from base.who_acted import says_platform
 
 SecretName = Annotated[str, StringConstraints(pattern=SECRET_NAME_RE)]
 D_SECRET_NAME = "The secret's name: upper case letters, digits and _, up to 64 (`STRIPE_KEY`)."
@@ -40,6 +41,7 @@ class SecretOut(Schema):
     created_at: dt.datetime
     updated_at: dt.datetime
     updated_by: str
+    by_platform: bool = says_platform("updated_by")
 
 
 class SecretPageOut(Schema):

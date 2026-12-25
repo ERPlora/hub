@@ -87,6 +87,8 @@
       "title": "Tu pedido",
       "send": "Enviar pedido",
       "total": "Total",
+      "totalWorking": "Calculando el total",
+      "totalUnknown": "Total no disponible ahora",
       "remove": "Quitar {name}",
       "empty": "Tu pedido está vacío",
       "emptyMessage": "Añade platos de la carta.",

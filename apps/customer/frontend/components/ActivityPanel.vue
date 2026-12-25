@@ -13,6 +13,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { ActivityRow } from '../operations/activity';
+import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ customerId: string; canAddNote: boolean }>();
@@ -50,7 +51,7 @@ function detail(row: ActivityRow): string {
 function who(row: ActivityRow): string {
   const author = row.data.author_name;
   if (typeof author === 'string' && author) return t('customer.activity.by', { name: author });
-  return row.by_platform ? t('customer.activity.byPlatform') : t('customer.activity.by', { name: row.actor });
+  return whoDidIt(t, t('customer.activity.by', { name: row.actor }), row.by_platform);
 }
 
 function when(row: ActivityRow): string {

@@ -9,6 +9,7 @@ from ninja import Field, Schema
 
 from apps.customer.schemas.fields import ConsentChannel, ConsentSource, CustomerOfIn, Page, PageIn, Purpose, _text
 from base.sensitive import CUSTOMER_CONTACT
+from base.who_acted import says_platform
 
 
 class ConsentGrantIn(CustomerOfIn):
@@ -73,6 +74,7 @@ class ConsentStateRow(Schema):
     notice_version: str = Field(description="The version of the words shown.")
     occurred_at: datetime = Field(description="When the customer said it.")
     recorded_by: str = Field(description="Who wrote it down.")
+    by_platform: bool = says_platform("recorded_by", unsigned=False)
     evidence: str = Field(description="The outside reference that backs it.")
 
 
@@ -91,6 +93,7 @@ class ConsentRow(Schema):
     evidence: str = Field(description="The outside reference that backs it.")
     reason: str = Field(description="Why it was withdrawn, if said.")
     recorded_by: str = Field(description="Who wrote it down.")
+    by_platform: bool = says_platform("recorded_by")
     occurred_at: datetime = Field(description="When the customer said it.")
     created_at: datetime = Field(description="When it was written down.")
 

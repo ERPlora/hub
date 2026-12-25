@@ -39,6 +39,7 @@ from apps.table.schemas.fields import (
     _named,
     _text,
 )
+from base.who_acted import PersonName
 
 #: The lines of a check that move to the new one when it is split (Sales' own cap).
 MAX_LINES = 500
@@ -145,7 +146,7 @@ class SessionOut(Schema):
     )
     status_label: str = Field(description="Its status as the screens name it, in the reader's language.")
     waiter_id: str = Field(description="Who opened it (serves it).")
-    waiter_name: str = Field(description="Their name.")
+    waiter_name: PersonName = Field(description="Their name.")
     opened_at: dt.datetime = Field(description="When it opened.")
     closed_at: dt.datetime | None = Field(description="When it ended.")
     duration: str = Field(description="How long it has been at its table, until it ended or now («70 min»).")

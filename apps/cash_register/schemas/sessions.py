@@ -30,6 +30,7 @@ from apps.cash_register.schemas.fields import (
     SortDir,
 )
 from base.sensitive import COSTS
+from base.who_acted import says_platform
 
 class SessionRefIn(Closed):
     """Names a session; none = the open one."""
@@ -120,9 +121,11 @@ class SessionRow(Schema):
     register_name: str = Field(description="Its drawer's name.")
     opened_at: datetime = Field(description="When it opened.")
     opened_by: str = Field(description="Who opened it.")
+    opened_by_platform: bool = says_platform("opened_by")
     opening_balance: int = Field(description="Opening float, in cents.", json_schema_extra={"money": True})
     closed_at: datetime | None = Field(description="When it closed.")
     closed_by: str = Field(description="Who closed it; empty = closed by itself.")
+    closed_by_platform: bool = says_platform("closed_by", unsigned=False)
     closing_balance: int | None = Field(description="Counted cash, in cents.", json_schema_extra={"money": True})
     expected_balance: int | None = Field(
         description="Expected cash in cents: live while open (empty when a blind count hides it), frozen once closed.",

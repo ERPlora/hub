@@ -5,6 +5,7 @@
 import type { SessionOut } from '../operations/sessions';
 import type { AppLine } from '../operations/app-lines';
 import { formatMoney, formatSignedMoney, type Money } from './money';
+import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;
 
@@ -30,11 +31,11 @@ export function summaryItems(
     ? '—'
     : session.auto_closed
       ? t('cash_register.summary.closedAuto', { when: date(session.closed_at) })
-      : t('cash_register.summary.by', { when: date(session.closed_at), who: session.closed_by });
+      : t('cash_register.summary.by', { when: date(session.closed_at), who: whoDidIt(t, session.closed_by, session.closed_by_platform) });
   const items = [
     item('status', t(`cash_register.status.${session.status}`)),
     item('register', session.register_name || '—'),
-    item('opened', t('cash_register.summary.by', { when: date(session.opened_at), who: session.opened_by })),
+    item('opened', t('cash_register.summary.by', { when: date(session.opened_at), who: whoDidIt(t, session.opened_by, session.opened_by_platform) })),
     item('closed', closedBy),
     item('movements', String(s.movement_count)),
     item('opening', amount(s.opening_balance)),

@@ -244,7 +244,6 @@ function park(): void {
       <KitchenSendBar
         v-if="kitchen && pending.length"
         :pending="pending.length"
-        :busy="busy"
         @send="emit('send', $event)"
       />
     </div>
