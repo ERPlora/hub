@@ -2,7 +2,7 @@
 
 import uuid
 
-from apps.sales_order.schemas.catalog import CatalogIn, UsualIn
+from apps.sales_order.schemas.catalog import CatalogIn, PricesIn, UsualIn
 
 from .test_schemas_orders import invalid_fields
 
@@ -19,3 +19,11 @@ def test_the_catalog_is_read_for_a_customer_a_page_at_a_time():
 def test_the_usual_products_are_read_for_a_customer():
     assert UsualIn(customer_id=CUSTOMER).customer_id == CUSTOMER
     assert invalid_fields(UsualIn) == {"customer_id"}
+
+
+def test_the_products_of_an_order_are_priced_for_the_boxes_of_each():
+    products = [uuid.uuid7(), uuid.uuid7()]
+    assert PricesIn(customer_id=CUSTOMER, product_ids=products, boxes=[12, 1]).boxes == [12, 1]
+    assert invalid_fields(PricesIn, customer_id=CUSTOMER, product_ids=products, boxes=[12]) == {"boxes"}
+    assert invalid_fields(PricesIn, customer_id=CUSTOMER, product_ids=products, boxes=[12, 0]) == {"boxes.1"}
+    assert invalid_fields(PricesIn, customer_id=CUSTOMER, product_ids=products) == {"boxes"}

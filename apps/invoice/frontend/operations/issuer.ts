@@ -33,6 +33,7 @@ export interface IssuerOut extends IntraEuOperatorOut, PaymentDetailsOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'invoice.issuer.get': { input: IssuerGetIn; output: IssuerOut };
+    'invoice.quote.issuer': { input: IssuerGetIn; output: IssuerOut };
     'invoice.issuer.update': { input: IssuerIn; output: IssuerOut };
   }
 }

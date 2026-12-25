@@ -9,6 +9,7 @@ import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/ico
 import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { click, flush, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { INVOICE_SHEET, QUOTE_SHEET, type SheetReads } from '../lib/sheetReads';
 import type { CatalogItemOut, CatalogItemsOut } from '../operations/catalog';
 import CatalogPicker from './CatalogPicker.vue';
 
@@ -32,16 +33,26 @@ const SELLER = seller(
   ['inventory.view_product', 'service.view_service'],
 );
 
-async function setup(options: { session?: SessionMe; answers?: Answers; locale?: 'en' | 'es'; attachTo?: HTMLElement } = {}) {
+interface Options {
+  session?: SessionMe;
+  answers?: Answers;
+  locale?: 'en' | 'es';
+  attachTo?: HTMLElement;
+  read?: SheetReads['catalog'];
+  path?: string;
+}
+
+async function setup(options: Options = {}) {
+  const path = options.path ?? PATH;
   const m = await mountInvoice(CatalogPicker, {
-    props: { money: EUR },
+    props: { money: EUR, read: options.read ?? INVOICE_SHEET.catalog },
     session: options.session ?? SELLER,
     locale: options.locale,
     attachTo: options.attachTo,
-    answers: options.answers ?? { [PATH]: [200, BOTH] },
+    answers: options.answers ?? { [path]: [200, BOTH] },
   });
   await flush();
-  const asked = () => m.sent().filter((sent) => sent.path === PATH);
+  const asked = () => m.sent().filter((sent) => sent.path === path);
   const combo = () => m.wrapper.findComponent(Combo);
   const search = (query: string) => (combo().props('search') as (text: string) => Promise<ComboOption[]>)(query);
   return { ...m, asked, combo, search };
@@ -54,6 +65,15 @@ describe('CatalogPicker', () => {
     expect(iconOnly(s.find('sheet-add-catalog'))).toEqual(iconOnlyNamed('Add from the catalog'));
     expect(s.find('sheet-add-catalog').attributes('aria-expanded')).toBe('false');
     expect(s.combo().exists()).toBe(false);
+  });
+
+  it('searches with the read of its sheet: a quote’s, with the permissions of quotes', async () => {
+    const s = await setup({ read: QUOTE_SHEET.catalog, path: '/api/invoice/quotes/catalog' });
+    expect(s.asked().map((sent) => sent.query)).toEqual([{ limit: '1' }]);
+    await click(s.find('sheet-add-catalog').element);
+    await flush();
+    expect((await s.search('sha')).map((option) => option.label)).toEqual(['Haircut', 'Shampoo']);
+    expect(s.sent().filter((sent) => sent.path === PATH)).toEqual([]);
   });
 
   it('says its button in Spanish', async () => {

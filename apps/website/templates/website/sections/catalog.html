@@ -15,7 +15,7 @@ frontend/public/catalog.fixture.json holds it for both sides' tests. Change the 
               <div>
                 <h4 class="h6 card-title mb-1">{{ item.name }}</h4>
                 {% if item.minutes %}<p class="small text-body-secondary mb-0">{{ item.minutes }} min</p>{% endif %}
-                {% if item.description %}<p class="small text-body-secondary mb-0">{{ item.description }}</p>{% endif %}
+                {% if item.description %}<p class="small text-body-secondary mb-0 ws-lines">{{ item.description }}</p>{% endif %}
                 {% if item.allergens_label %}<p class="small text-body-secondary mb-0 mt-1">{{ item.allergens_label }}</p>{% endif %}
               </div>
               {% if item.price_label %}<span class="badge rounded-pill text-bg-secondary fs-6 text-nowrap">{{ item.price_label }}</span>{% endif %}
