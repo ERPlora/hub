@@ -27,12 +27,21 @@ export function madrid(minutes = 0): WallTime {
   return wallTime(new Date(Date.now() + minutes * 60_000));
 }
 
-export const TODAY = madrid();
+// A worker keeps this module loaded from one spec file to the next, so the clock is read again before each file
+// (`openTheBookAroundTheFile`): read once, «soon» was already past for a file that ran an hour after the first.
+export let TODAY = madrid();
 /** Half an hour from now on the book's grid, on the day of that time (tomorrow's late in the evening). */
-export const SOON = startAfter(new Date(), 30);
-export const SOON_TIME = SOON.time;
+export let SOON = startAfter(new Date(), 30);
+export let SOON_TIME = SOON.time;
 /** The days the run books on: today and tomorrow, where a time late in the evening falls. */
-export const DAYS = bookingDays(new Date());
+export let DAYS = bookingDays(new Date());
+
+function readTheClock(now = new Date()): void {
+  TODAY = wallTime(now);
+  SOON = startAfter(now, 30);
+  SOON_TIME = SOON.time;
+  DAYS = bookingDays(now);
+}
 /** The maximum every slot the run makes carries: how `cleanUp` knows them (slots have no name). */
 export const SENTINEL = 77;
 /** The run's table and zone, made once per spec file and worker by `beforeAll`. */
@@ -155,6 +164,7 @@ export async function showDay(page: Page, date: string): Promise<void> {
  *  after the file, what it made goes. */
 export function openTheBookAroundTheFile(): void {
   test.beforeAll(async ({ browser }) => {
+    readTheClock();
     cleanUp();
     const { context } = await ownerPage(browser, '/reservation/reservations');
     try {

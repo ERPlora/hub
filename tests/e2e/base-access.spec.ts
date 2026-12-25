@@ -27,6 +27,7 @@ import { businessOnSaas, joinsAsEmployee, type SaasBusiness, type SaasOwner, sig
 import { cleanSales } from './sale-helpers';
 import { signInOnView } from './saas-sign-in';
 import { SAAS, STACK } from './stack';
+import { cutTexts } from './text-cut';
 
 const SAAS_STEP = 30_000;
 const OWNER_PIN = '4826';
@@ -309,9 +310,8 @@ test('the employee enters on a till, creates their PIN there, and the first devi
   await expect(notice.getByTestId('access-upgrade')).toHaveAttribute('href', `${SAAS}/dashboard/store/plans`);
   // An account without a name shows by the start of its address, whole over the lines it asks for; and the link closes
   // the notice's text without a line taller than the rest.
-  const faces = shown(owner.page).getByTestId('pin-face');
-  const address = faces.filter({ hasText: 'e2e-access-employee' }).locator('.pin-door__face-name');
-  expect(await address.evaluate((name) => name.scrollHeight <= name.clientHeight && name.scrollWidth <= name.clientWidth), 'the address read whole').toBe(true);
+  await expect(shown(owner.page).getByTestId('pin-face').filter({ hasText: 'e2e-access-employee' })).toBeVisible();
+  expect(await cutTexts(owner.page, '[data-testid="pin-face"]', '.pin-door__faces'), 'the address read whole').toEqual([]);
   const gaps = await notice.getByTestId('access-upgrade').evaluate((link) => {
     const range = document.createRange();
     range.selectNodeContents(link.parentElement ?? link);
