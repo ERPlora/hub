@@ -908,7 +908,7 @@ In ERPlora's own business, which has no plan and buys nothing, its owner has nei
 Involved: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Open the Hub on a phone with the side menu's code
-<!-- from WORKBOOK.md sha256:f0ed6be5e1ae -->
+<!-- from WORKBOOK.md sha256:2f3331e9d65a -->
 Status: done
 Actor: anyone who has entered the business
 Screen: The side menu, "Open on your phone"
@@ -927,7 +927,9 @@ Steps:
   5. To keep it there, they install it from the browser's menu: in Chrome on Android, "Install app"; in Safari on the
      iPhone or the iPad, Share → "Add to Home Screen". It stays on the home screen with its icon and the name
      "ERPlora", and tapping it opens the Hub full screen, without the browser's bar, like an app. That phone does not
-     need the ERPlora app.
+     need the ERPlora app. On the iPhone and the iPad, installed or in Safari, tapping a field fits the screen to what
+     the keyboard leaves free and the field stays in view above it, the last ones of a form too, in a window or in a
+     page.
 In: the business's address.
 Out: nothing saved in the business.
 If it fails: if the code cannot be drawn, the address to type on the phone shows in its place, also over the page when

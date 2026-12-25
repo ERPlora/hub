@@ -887,7 +887,9 @@ Pasos:
   5. Para dejarlo fijo, lo instala desde el menú del navegador: en Chrome de Android, «Instalar app»; en Safari del
      iPhone o del iPad, Compartir → «Añadir a pantalla de inicio». Queda en la pantalla de inicio con su icono y el
      nombre «ERPlora», y al tocarlo el Hub se abre a pantalla completa, sin la barra del navegador, como una app. No
-     hace falta la app de ERPlora en ese móvil.
+     hace falta la app de ERPlora en ese móvil. En el iPhone y el iPad, instalado o en Safari, al tocar un campo la
+     pantalla se ajusta a lo que deja libre el teclado y el campo queda a la vista encima, también los últimos de un
+     formulario, en una ventana o en una página.
 Entra: la dirección del negocio.
 Sale: nada guardado en el negocio.
 Si falla: si el código no se puede dibujar, en su lugar sale la dirección para escribirla en el móvil, también encima de
