@@ -876,7 +876,7 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: CUSTOMER-F16, ONLINE_BOOKING-F12
 
 ### APPOINTMENT-F25 A professional leaves with upcoming appointments
-<!-- from WORKBOOK.md sha256:b3b4cabce18a -->
+<!-- from WORKBOOK.md sha256:88419810a07d -->
 Status: done
 Actor: system
 Screen: none
@@ -884,7 +884,9 @@ Steps:
 1. In **Staff** someone is marked as having left (`staff.member.terminated`).
 2. Their upcoming pending or confirmed appointments go to the **Unassigned** lane, with "Professional left:
    to be reassigned" in their history, and the agenda warns "{n} appointments have no professional: assign
-   them by editing or dragging them to a professional.". Their series are paused.
+   them by editing or dragging them to a professional.". The notice counts only those that can still be
+   assigned (pending or confirmed and not charged): once cancelled, completed or charged, no longer. Their
+   series are paused.
 3. Deactivating someone or marking them not bookable does not touch their appointments: they stay in their
    column with the notice "… no longer takes new appointments".
 In: the Staff event with the professional who left.
