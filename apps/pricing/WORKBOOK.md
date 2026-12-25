@@ -144,7 +144,9 @@ de clientes y la vigencia.
 
 - **+** abre **Nueva tarifa**: **Código** y **Nombre** (obligatorios), **Divisa** (la del negocio),
   **Impuesto** (Según el negocio por defecto), **Grupo de clientes** (buscador; vacío = ninguno), **Desde** y
-  **Hasta**, y **Tarifa general** (un interruptor; no se puede con grupo).
+  **Hasta**, y **Tarifa general** (un interruptor; no se puede con grupo ni en otra divisa que la del negocio, y debajo
+  dice cuál de las dos lo impide: «Una tarifa con grupo de clientes no puede ser la general.» o «La tarifa general va
+  en la moneda del negocio (EUR).»).
 - Acciones de fila: **Abrir** (también pulsando la fila), **Editar**, **Hacer general** (en el menú «⋮»;
   solo en una activa, sin grupo, en la divisa del negocio y que no lo sea; pide confirmación),
   **Desactivar** (en el menú «⋮»; pide confirmación; no en la general), **Activar** (en las inactivas) y **Borrar** (en

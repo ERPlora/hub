@@ -288,7 +288,7 @@ test('VERIFACTU-F26–F29: Recovery validates the chain, asks the AEAT and asks 
   await expect(manual).toBeVisible();
   await manual.locator('ion-button', { hasText: 'Confirm recovery' }).click();
   await expect(manual).toBeHidden();
-  await expect(view.locator('[data-testid=verifactu-recovery-result]')).not.toHaveText('Operation completed.');
+  await expect(view.locator('[data-testid=verifactu-recovery-manual-result]')).toHaveText('The pending records of this chain have to go out first.');
   await flowShots(page, 'F29', async (p) => {
     await seen(shown(p).locator('[data-testid=verifactu-recovery-manual]'));
   });

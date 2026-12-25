@@ -26,24 +26,14 @@ const NOBODY_PRESSED: Record<string, string> = {
   'base/frontend/components/PageFrame.vue#refusal': 'the page could not be read',
 };
 
-/** The tax records' screens, which are changed only on their own. */
-const TAX_RECORDS: Record<string, string> = {
-  'apps/verifactu/frontend/components/RepresentationGrant.vue#problem': 'the signature of the representation',
-  'apps/verifactu/frontend/pages/ConfigPage.vue#problem': 'the certificate',
-  'apps/verifactu/frontend/pages/RecordDetailPage.vue#refused': 'sending a record again',
-  'apps/verifactu/frontend/pages/SettingsPage.vue#refused': 'the settings of the tax records',
-};
-
-const STAYS = { ...NOBODY_PRESSED, ...TAX_RECORDS };
-
 describe('the answer to a press is seen wherever the button is', () => {
   const found = unseenAnswersInTheHub();
 
   it('every refusal of the hub comes into view', () => {
-    expect(found.filter((finding) => !(finding in STAYS))).toEqual([]);
+    expect(found.filter((finding) => !(finding in NOBODY_PRESSED))).toEqual([]);
   });
 
   it('what stays where it is painted is still there', () => {
-    expect(Object.keys(STAYS).filter((finding) => !found.includes(finding))).toEqual([]);
+    expect(Object.keys(NOBODY_PRESSED).filter((finding) => !found.includes(finding))).toEqual([]);
   });
 });

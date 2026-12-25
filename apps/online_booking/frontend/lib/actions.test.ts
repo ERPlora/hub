@@ -7,8 +7,6 @@ import { allowed, INBOX_ACTIONS, inboxActions } from './actions';
 
 const row = (over: Partial<BookingRow> = {}) =>
   ({ status: 'pending', start: '2030-03-05T10:00:00+01:00', sale_id: null, order_id: null, ...over }) as BookingRow;
-const BEFORE = new Date('2030-03-05T08:00:00Z');
-const AFTER = new Date('2030-03-05T10:00:00Z');
 
 describe('the inbox actions', () => {
   it('are the old module’s, in its order', () => {
@@ -16,11 +14,17 @@ describe('the inbox actions', () => {
   });
 
   it('follow the diary’s rules for each state', () => {
-    expect(INBOX_ACTIONS.filter((id) => allowed(id, row(), AFTER))).toEqual(['confirm', 'no_show', 'cancel', 'delete']);
-    expect(INBOX_ACTIONS.filter((id) => allowed(id, row({ status: 'confirmed' }), BEFORE))).toEqual(['complete', 'cancel', 'delete']);
-    expect(INBOX_ACTIONS.filter((id) => allowed(id, row({ status: 'completed' }), AFTER))).toEqual([]);
-    expect(INBOX_ACTIONS.filter((id) => allowed(id, row({ status: 'cancelled' }), AFTER))).toEqual(['delete']);
-    expect(INBOX_ACTIONS.filter((id) => allowed(id, row({ status: 'confirmed', sale_id: 's1' }), AFTER))).toEqual(['complete']);
+    expect(INBOX_ACTIONS.filter((id) => allowed(id, row()))).toEqual(['confirm', 'no_show', 'cancel', 'delete']);
+    // Before its time a no-show is offered too, and the server says why not (ONLINE_BOOKING-F04).
+    expect(INBOX_ACTIONS.filter((id) => allowed(id, row({ status: 'confirmed', start: '2999-03-05T10:00:00+01:00' })))).toEqual([
+      'complete',
+      'no_show',
+      'cancel',
+      'delete',
+    ]);
+    expect(INBOX_ACTIONS.filter((id) => allowed(id, row({ status: 'completed' })))).toEqual([]);
+    expect(INBOX_ACTIONS.filter((id) => allowed(id, row({ status: 'cancelled' })))).toEqual(['delete']);
+    expect(INBOX_ACTIONS.filter((id) => allowed(id, row({ status: 'confirmed', sale_id: 's1' })))).toEqual(['complete']);
   });
 
   it('offer each person what their rights allow', () => {

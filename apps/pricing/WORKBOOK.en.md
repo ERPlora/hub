@@ -128,7 +128,7 @@ leaves the screen without going through the tabs. On changing tab, the table lef
 filters and its page.
 
 #### Price lists
-<!-- from WORKBOOK.md sha256:9bccb0bc2b98 -->
+<!-- from WORKBOOK.md sha256:6a4824095ca5 -->
 
 **Price lists**: search box "Search code or name…", columns **Name** (with the tag
 **General** if it is the general price list), **Code**, **Currency**, **Customer group** ("Everybody" if it is
@@ -143,7 +143,9 @@ customer group and the validity last.
 
 - **+** opens **New price list**: **Code** and **Name** (required), **Currency** (the business's),
   **Tax** (Business default by default), **Customer group** (search box; empty = none), **From** and
-  **Until**, and **General list** (a toggle; not possible with a group).
+  **Until**, and **General list** (a toggle; not possible with a group nor in a currency other than the business's,
+  and below it says which of the two stops it: "A list with a customer group cannot be general." or "The general list
+  goes in the business's currency (EUR).").
 - Row actions: **Open** (also by tapping the row), **Edit**, **Make general** (in the "⋮" menu;
   only on an active one, without a group, in the business's currency and that is not general yet; asks for
   confirmation), **Deactivate** (in the "⋮" menu; asks for confirmation; not on the general one), **Activate** (on the

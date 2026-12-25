@@ -23,6 +23,14 @@ const marksFields = (script: string): boolean => /\buseRefusal\(/.test(script) &
 const showsWhatIsMissing = (script: string): boolean =>
   /\bbringMarkIntoView\(/.test(script) || (/\bsayItAllAgain\(\)/.test(script) && knowsItsForm(script));
 
+/** The ref one notice says each press with (`:tone="result.tone"`): one notice for the success and the refusal. The
+ *  page sets a ref when something is pressed, whichever function writes it; a tone it works out from what it read (a
+ *  `computed`) answers no press. */
+function pressOutcome(element: Element, script: string): string | undefined {
+  const name = /^([\w$]+)\??\.tone$/.exec(bound(element, 'tone') ?? '')?.[1];
+  return name && new RegExp(String.raw`\bconst ${name} = (?:shallowRef|ref)\b`).test(script) ? name : undefined;
+}
+
 /** Each answer of the component at `path` that may stay out of view, as `<file>#<what says it>`. */
 export function unseenAnswers(path: string, readFile: Reader): string[] {
   const whole = readWhole(path, readFile);
@@ -35,7 +43,10 @@ export function unseenAnswers(path: string, readFile: Reader): string[] {
   const reasons = reasonsAt(path, script, readFile);
   const found = new Set<string>();
   walk(template.nodes, (element) => {
-    if (element.tag !== 'InlineFeedback' || !isNotice(element) || inWindows.has(element) || has(element, 'answers')) return;
+    if (element.tag !== 'InlineFeedback' || inWindows.has(element) || has(element, 'answers')) return;
+    const outcome = pressOutcome(element, script);
+    if (outcome) found.add(outcome);
+    if (!isNotice(element)) return;
     const names = namesSaidBy(element, script);
     const said = [...reasons].filter((name) => names.has(name));
     if (said.length > 0 && !(whileItHasSomethingToSay(names) && knowsItsForm(script))) found.add(said.join(', '));
