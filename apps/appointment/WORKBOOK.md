@@ -350,7 +350,8 @@ Si falla: «No se han podido cargar las horas libres. Puedes elegir una hora igu
 **Reintentar**; la hora elegida se juzga al guardar. Sin horas: «No quedan horas libres ese día para este
 profesional. Puedes elegir una hora igualmente.». Si ese día no trabaja: «Pablo no trabaja el jueves, 26 de noviembre.»
 y «Elige otro día u otro profesional.», sin horas ni **Introducir otra hora**, porque cualquier hora de
-ese día se rechazaría al guardar.
+ese día se rechazaría al guardar; si aún no hay hora, **Añadir cita** no guarda y marca **Día** con «Ese profesional
+no trabaja ese día. Elige otro día u otro profesional.».
 Implicados: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirmar una cita pendiente

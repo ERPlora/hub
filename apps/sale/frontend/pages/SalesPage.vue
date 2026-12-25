@@ -29,7 +29,7 @@ import {
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { computed, reactive, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 
 import DocumentModal from '../components/document/DocumentModal.vue';
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
@@ -44,10 +44,11 @@ import { useLocale, useT } from '../composables/useT';
 import { mayBegin } from '../lib/approval';
 import { amountFilterErrors, formatMoney, type Money, moneyOf, useBusinessMoney } from '../lib/format';
 import { refusal } from '../lib/refusal';
-import { filterQuery, filtersInUse, hasDateRange, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
+import { filterQuery, filtersInUse, hasDateRange, paymentMethodName, paymentMethodSearch, reversedDates, SALE_STATUSES, TOTAL_ENDS } from '../lib/salesFilters';
 import type { SaleListIn, SaleRow } from '../operations/sales';
 import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 import { useBusinessClock, useWallNow } from '../../../../base/frontend/lib/zone';
 
@@ -122,13 +123,11 @@ const dash = (value: unknown): string => (value === null || value === undefined 
 const money = (cents: number, of: Money | undefined): string => formatMoney(cents, locale.value, of);
 
 /** «Payment» searches the business's methods on the server: there may be more than a list holds. */
-const methodNames = reactive<Record<string, string>>({});
-const findPaymentMethods = paymentMethodSearch(client, methodNames);
-/** The method the list is filtered by, with its name: what the heading of a download and of a report says. */
-function selectedMethod(): { selected?: { value: string; label: string } } {
-  const value = filters.value.payment_method_name;
-  return value && methodNames[value] ? { selected: { value, label: methodNames[value] } } : {};
-}
+const byMethod = useSearchedFilter({
+  value: () => filters.value.payment_method_name,
+  search: paymentMethodSearch(client),
+  nameOf: (stored) => paymentMethodName(client, stored),
+});
 
 const columns = computed<DataTableColumn<SaleRow>[]>(() => [
   {
@@ -149,7 +148,7 @@ const columns = computed<DataTableColumn<SaleRow>[]>(() => [
     format: dash,
     // A sale paid with several methods says them all: «Efectivo + Tarjeta» whole.
     minWidth: '9.5rem',
-    filter: { type: 'lookup', load: findPaymentMethods, ...selectedMethod() },
+    filter: byMethod.value,
   },
   {
     key: 'status',

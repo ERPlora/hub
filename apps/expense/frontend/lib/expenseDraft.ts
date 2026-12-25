@@ -122,6 +122,19 @@ export function withTotal(draft: ExpenseDraft, change: Partial<ExpenseDraft>, { 
   return { ...changed, total: total < 0 ? '' : moneyFieldText(total, locale, money) };
 }
 
+/** The amounts the form worked out by itself after a change of `typed`, by the name of their field: the total, and the
+ *  VAT of a line whose base or rate changed. Never the one typed, whose own event says it changed. */
+export function workedOutAfter(typed: keyof ExpenseDraft, before: ExpenseDraft, after: ExpenseDraft): string[] {
+  const filled = (was: string, is: string) => is !== '' && is !== was;
+  const sameLines = before.vat_breakdown.length === after.vat_breakdown.length;
+  const lines = after.vat_breakdown.flatMap((line, index) => {
+    const was = before.vat_breakdown[index];
+    const follows = sameLines && (line.base !== was.base || line.rate !== was.rate);
+    return follows && filled(was.tax, line.tax) ? [`vat_breakdown.${index}.tax`] : [];
+  });
+  return typed !== 'total' && filled(before.total, after.total) ? [...lines, 'total'] : lines;
+}
+
 /** Whether an amount of `draft` is typed in a way its field refuses, below zero or no amount: the field says why, and the
  *  server would only hear it left empty. Without the money nothing is judged, as in the field. */
 export function refusesAmount(draft: ExpenseDraft, money?: Money): boolean {

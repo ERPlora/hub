@@ -54,4 +54,11 @@ describe('SalesPage: the query of the list', () => {
     await s.filter({ payment_method_name: 'Cash' });
     expect((payment()?.filter as DataTableLookupFilter).selected).toEqual({ value: 'Cash', label: 'Efectivo' });
   });
+
+  it('names the payment a link or a reload brings, which nobody searched for', async () => {
+    const s = await setup({ session: MANAGER, provide: provideListTools({ exportList: vi.fn(async () => undefined) }) });
+    s.net.onApi(() => Response.json({ rows: [{ name: 'Cash', display_name: 'Efectivo' }], total: 1, limit: 20, offset: 0 }));
+    await s.filter({ payment_method_name: 'Cash' });
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toContain('Payment: Efectivo');
+  });
 });

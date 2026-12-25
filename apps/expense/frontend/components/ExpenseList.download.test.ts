@@ -57,4 +57,10 @@ describe('ExpenseList: «Download»', () => {
     await flush();
     expect(field()).toMatchObject({ selected: { value: 's1', label: 'Iberdrola' } });
   });
+
+  it('names the supplier a link or a reload brings, whom nobody searched for', async () => {
+    const supplier = { id: 's1', name: 'Iberdrola', tax_id: 'A95758389', expense_count: 3 };
+    const s = await setup('/expense/expenses?period=all&supplier_id=s1', { '/api/expense/suppliers/detail': [200, supplier] });
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Supplier: Iberdrola']);
+  });
 });

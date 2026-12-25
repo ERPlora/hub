@@ -189,6 +189,7 @@
       "allergies": "Allergies: {text}",
       "allergiesError": "The customer's allergies could not be loaded.",
       "staffNotForService": "The professional you had chosen does not perform these services: pick one of those who do.",
+      "staffOffThatDay": "That professional does not work that day. Pick another day or another professional.",
       "servicesLoading": "Loading services…",
       "servicesError": "The services could not be loaded.",
       "servicesNone": "There are no bookable services yet. Add them in Services.",

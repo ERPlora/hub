@@ -53,6 +53,16 @@ describe('unseenAnswers: a refusal painted where the person who pressed may not 
     expect(scanOf(handed, said(''))).toEqual([`${FILE}#result`]);
   });
 
+  it('sees a warning kept from what a command answered (a paper that did not print)', () => {
+    const kept = `${COMMAND}\nconst unprinted = ref(false);\nasync function press() {\n  unprinted.value = !!(await save.run({})).print_error;\n}`;
+    const warning = (more: string): string => `<InlineFeedback v-if="unprinted" tone="warning"${more}>It did not print.</InlineFeedback>`;
+    expect(scanOf(kept, warning(''))).toEqual([`${FILE}#unprinted`]);
+    expect(scanOf(kept, warning(' answers'))).toEqual([]);
+    expect(scanOf(kept, `<FormModal>${warning('')}</FormModal>`)).toEqual([]);
+    expect(scanOf(kept.replace(COMMAND, ''), warning(''))).toEqual([]);
+    expect(scanOf(`${COMMAND}\nconst unprinted = computed(() => rows.value.length > 9);`, warning(''))).toEqual([]);
+  });
+
   it('leaves alone the windows, whose form does it, and what says something else', () => {
     expect(scanOf(COMMAND, `<FormModal>${notice('')}</FormModal>`)).toEqual([]);
     expect(scanOf("const { error } = useLive('x.note.list', {});", '<InlineFeedback v-if="error" tone="danger">{{ error.message }}</InlineFeedback>')).toEqual([]);

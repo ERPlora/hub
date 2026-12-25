@@ -180,6 +180,7 @@ onMounted(() => {
   <InlineFeedback
     v-if="said"
     tone="warning"
+    answers
     icon="warning-outline"
     :heading="said === 'client' ? undefined : t(HEADINGS[said])"
     :data-testid="`printing-setup-photo-${said}-notice`"

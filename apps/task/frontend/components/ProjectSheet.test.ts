@@ -228,7 +228,9 @@ describe('ProjectSheet', () => {
         s.wrapper.findComponent(ConfirmDialog).vm.$emit('confirm');
         await settle();
       },
-      notice: () => s.net.lastStream().push(errorFrame(s.subId(DETAIL), 'not_found')),
+      record: 'p1',
+      code: 'not_found',
+      filtered: [TASKS],
       answer: { id: 'p1' },
       settle: async () => {
         await settle();

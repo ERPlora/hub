@@ -1,8 +1,10 @@
 // A record removed from the screen that follows it: the live notice that it no longer exists may reach the screen before
 // the answer to the removal, or while the screen leaves it. Either way it is the removal this screen asked for, not news,
 // so the screen reads `removingHere` before saying that its record is gone. The mark belongs to the removed record: a
-// sheet that goes on to another one hears that one's absence as news again.
-import { computed, type ComputedRef, ref } from 'vue';
+// sheet that goes on to another one hears that one's absence as news again. The components under the screen that follow
+// the record live (its panels, another app's block) need not know: their failures wait here with the removal.
+import { type LiveClient, provideLiveClient, type SubEvent, useLiveClient } from '@erplora/ui/sdk';
+import { computed, type ComputedRef, getCurrentInstance, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 export interface RemovedHere {
@@ -17,9 +19,34 @@ export interface RemovedPage extends RemovedHere {
   backToList: () => Promise<void>;
 }
 
+/** `client` for the components under the screen: a failure that reaches one of their live reads during the removal is kept,
+ *  and told only if the removal is given up or refused. */
+function keepingFailures(client: LiveClient, removingHere: ComputedRef<boolean>): LiveClient {
+  const kept = new Map<symbol, () => void>();
+  watch(removingHere, (removing) => {
+    if (removing) return;
+    const failures = [...kept.values()];
+    kept.clear();
+    for (const tell of failures) tell();
+  });
+  const subscribe: LiveClient['stream']['subscribe'] = (op, params, listener) => {
+    const read = Symbol(op);
+    return client.stream.subscribe(op, params, (event: SubEvent) => {
+      if (event.type === 'error' && removingHere.value) {
+        kept.set(read, () => listener(event));
+        return;
+      }
+      if (event.type !== 'status') kept.delete(read);
+      listener(event);
+    });
+  };
+  return { ...client, stream: { ...client.stream, subscribe } };
+}
+
 function removalMark(record: () => string, asking: () => boolean) {
   const removed = ref<string | null>(null);
   const removingHere = computed(() => asking() || (removed.value !== null && removed.value === record()));
+  if (getCurrentInstance()) provideLiveClient(keepingFailures(useLiveClient(), removingHere));
 
   async function removing<T>(run: () => Promise<T>): Promise<T> {
     removed.value = record();
