@@ -230,13 +230,14 @@ test('each new email opened from «Drafts» shows its own words, one after anoth
   for (const row of left.data.rows) await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: row.id });
 });
 
+// On a phone the subject is under To, so a row whose name has a long word is what sends a column under the row.
 test('each «Abrir» of «Drafts», and its arrow on a phone, says whom its draft is for', async ({ browser }) => {
   const { context, page } = await ownerAt(browser);
   const [account] = await emailAccounts(context);
   const saved = await api<{ id: string }>(context, A, 'POST', '/email_inbox/drafts/save', {
     send_key: crypto.randomUUID(),
     account_id: account.id,
-    to: [{ address: `compras.${RUN}@frutas.example`, name: 'Frutas Dávila' }],
+    to: [{ address: `compras.${RUN}@frutas.example`, name: 'Hortofruticultores Dávila' }],
     subject: `Pedido de cerezas ${RUN}`,
     text: 'Una caja de cerezas.',
     version: 0,
@@ -245,12 +246,12 @@ test('each «Abrir» of «Drafts», and its arrow on a phone, says whom its draf
   await shown(page).locator('[data-testid=email-inbox-drafts-folder]').click();
   const open = shown(page).locator(`[data-testid="email-inbox-drafts-row-${saved.data.id}-open"]`);
   await capturedAtSizes(page, 'email-inbox-drafts-open-named', SIZES, async () => {
-    await expect(open).toHaveAttribute('title', 'Abrir: Frutas Dávila');
-    await expect(shown(page).getByRole('button', { name: 'Abrir: Frutas Dávila', exact: true })).toBeVisible();
+    await expect(open).toHaveAttribute('title', 'Abrir: Hortofruticultores Dávila');
+    await expect(shown(page).getByRole('button', { name: 'Abrir: Hortofruticultores Dávila', exact: true })).toBeVisible();
   });
   await page.setViewportSize({ width: 375, height: 667 });
   const arrow = shown(page).locator(`[data-testid="email-inbox-drafts-row-${saved.data.id}-expand"]`);
-  await expect(arrow).toHaveAttribute('title', 'Mostrar campos ocultos: Frutas Dávila');
+  await expect(arrow).toHaveAttribute('title', 'Mostrar campos ocultos: Hortofruticultores Dávila');
   await api(context, A, 'POST', '/email_inbox/drafts/discard', { id: saved.data.id });
 });
 

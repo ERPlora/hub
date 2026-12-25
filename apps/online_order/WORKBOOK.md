@@ -335,7 +335,9 @@ Pasos:
    mesa con la zona («Mesa 4 · Terraza»).
 2. Ve la carta completa: los menús y los productos a la venta que se muestran en la carta, por categoría, con su foto,
    su descripción, sus alérgenos y su precio. El de un producto que se vende al peso o por medida dice a qué se refiere
-   («32,00 € / kg»). Lo agotado no sale, ni lo que el negocio no muestra en la carta.
+   («32,00 € / kg»). El de un menú «para llevar» con platos a distinto IVA, en un negocio que vende con los precios sin
+   IVA, es el que se paga con la primera elección de cada curso; el pedido dice el importe exacto de lo elegido. Lo
+   agotado no sale, ni lo que el negocio no muestra en la carta.
 3. Toca un plato y ve sus suplementos, cuántos se eligen de cada grupo y lo que suma cada uno; toca un menú y ve sus
    platos, curso a curso, con sus alérgenos, y al elegir un plato que lleva suplementos los ve debajo de su curso.
 4. Si la mesa tiene la cuenta abierta con algo por cobrar, arriba ve **Ver la cuenta** con su total y, con **Redsys**
@@ -624,7 +626,8 @@ Pasos:
    a la hora del negocio.
 3. Con el código postal de una zona de reparto, el pedido suma la línea **Envío** con lo que cuesta en su zona
    («Envío · 2,50 €»; «Envío · Gratis» si es 0) y el total con ella. Si los platos, como los ve el cliente, no llegan al
-   mínimo de su zona, dice «El pedido mínimo a domicilio en tu zona es de 15,00 €: añade algo más.» y **Enviar pedido** espera.
+   mínimo de su zona, dice «El pedido mínimo a domicilio en tu zona es de 15,00 €: añade algo más.» justo encima de
+   **Enviar pedido**, que espera: se lee sin desplazar la hoja, también en un teléfono bajo o con el teclado abierto.
 4. Pulsa **Enviar pedido**: el encargo queda guardado y espera en **Pedidos** del local a que lo acepten o lo rechacen;
    en la página sale en **Tus pedidos** como **Pendiente**.
 Entra: la carta (como en la mesa), las zonas de reparto (ONLINE_ORDER-F13), el horario de hoy (Horarios) y Clientes, como
@@ -856,8 +859,8 @@ más.
   (`sale.order.open`, `sale.order.add_line`, `sale.order.add_combo_line` y `sale.order.fire`) y a las del horario de
   Horarios (`schedule.business.is_open` y `schedule.week.get`), y a las de Clientes (`customer.customer.by_phone`,
   `customer.customer.create`, `customer.customer.detail` y `customer.order.link`) por su nombre. Suplementos
-  (`modifier.group.for_target`) y Menús (`combo.combo.for_sale`) se leen solo si están encendidas en el negocio
-  (`base.apps_on.active_apps`): sin ellas, la carta va sin suplementos ni menús.
+  (`modifier.group.for_target`) y Menús (`combo.combo.for_customer`; `combo.combo.for_sale` al poner precio al pedido)
+  se leen solo si están encendidas en el negocio (`base.apps_on.active_apps`): sin ellas, la carta va sin suplementos ni menús.
 - Modelo (UUIDv7, sin `hub_id`): `TableCode`, una fila por mesa con código: el id de la mesa de Mesas (`table_id`,
   único, sin clave ajena, como `order_id` de Mesas hacia Ventas), el código (`secrets.token_urlsafe(16)`, guardado tal
   cual porque la hoja se vuelve a imprimir, único) y cuándo se generó. Regenerar escribe con un solo `INSERT … ON
@@ -875,9 +878,9 @@ más.
 - La carta se agrupa por categoría con la misma pieza que la carta de Página web, `base/catalog_groups.py` (cada fila de
   una lista de otra app, página a página, y los productos bajo sus categorías en su orden). Los platos se leen ya
   filtrados por «Mostrar en la carta» (`show_on_website=True`), como en Página web, con el mismo tope de 200: los que
-  el negocio no muestra no ocupan sitio. Los alérgenos de los platos de un menú los da `combo.combo.for_sale` con cada
+  el negocio no muestra no ocupan sitio. Los alérgenos de los platos de un menú los da `combo.combo.for_customer` con cada
   elección, también los de un plato que no se muestra suelto en la carta. Los suplementos de un plato se leen al
-  abrirlo, y los de un plato de un menú al elegirlo (cada elección de `combo.combo.for_sale` dice su `product_id`), como
+  abrirlo, y los de un plato de un menú al elegirlo (cada elección de `combo.combo.for_customer` dice su `product_id`), como
   hace el TPV; solo de un plato de la carta o de un menú a la venta (`online_order.not_on_menu` si no lo es). El envío
   valora un menú con la misma pieza de Ventas que su ficha en el TPV (`menu_with_dish_options`: Suplementos comprueba
   y valora los de cada plato, también uno sin ninguno, y Menús le vuelve a poner precio).

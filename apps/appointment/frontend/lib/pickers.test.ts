@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Money } from './format';
-import { chosenTerms, eligibleStaff, ownTerms, type ServiceFacts, searchBookableServices } from './pickers';
+import { bookedTerms, chosenTerms, eligibleStaff, ownTerms, type ServiceFacts, searchBookableServices } from './pickers';
 
 const EURO: Money = { currency: 'EUR', decimals: 2 };
 const ZLOTY: Money = { currency: 'PLN', decimals: 2 };
@@ -103,15 +103,6 @@ describe('chosenTerms', () => {
     expect(await chosenTerms(api, chosen, facts)).toEqual(new Map([['visit', { minutes: 45, price: 0 }]]));
     expect(facts.get('visit')?.price).toBe(0);
   });
-
-  it('a service known only from its booking is asked how it is priced, and keeps the terms it was booked at', async () => {
-    const booked = { name: 'First visit', minutes: 30, price: 0 };
-    const free = new Map<string, ServiceFacts>([['visit', booked]]);
-    expect((await chosenTerms(client(answers('free')).client, chosen, free)).get('visit')?.price).toBe(0);
-    const fixed = new Map<string, ServiceFacts>([['visit', booked]]);
-    expect((await chosenTerms(client(answers('fixed')).client, chosen, fixed)).get('visit')?.price).toBe(2500);
-    expect(fixed.get('visit')).toMatchObject(booked);
-  });
 });
 
 describe('ownTerms', () => {
@@ -130,5 +121,16 @@ describe('ownTerms', () => {
     expect(await ownTerms(api, 's1', ['cut', 'colour'])).toEqual(new Map([['cut', { minutes: 45, price: 2500 }]]));
     expect(call).toHaveBeenCalledWith('service.assignment.eligible', { service_id: 'colour', limit: 100 });
     expect(await ownTerms(api, 's9', ['cut'])).toEqual(new Map());
+  });
+});
+
+describe('bookedTerms', () => {
+  const line = { id: 'l1', service_id: 'cut', name: 'Haircut', price: 2000, duration_minutes: 30 };
+
+  it('the price and length booked while the services are the ones booked, none for others or for a new appointment', () => {
+    expect(bookedTerms({ services: [line] }, ['cut'])).toEqual(new Map([['cut', { minutes: 30, price: 2000 }]]));
+    expect(bookedTerms({ services: [line] }, ['cut', 'colour'])).toBeNull();
+    expect(bookedTerms({ services: [line] }, [])).toBeNull();
+    expect(bookedTerms(null, [])).toBeNull();
   });
 });

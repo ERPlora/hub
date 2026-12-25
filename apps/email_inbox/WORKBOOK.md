@@ -222,16 +222,17 @@ desde «Programados» como en el hilo: su texto, cuándo sale y sus botones.
 
 #### Borradores
 Se abre con **Borradores** en la columna de cuentas (en el móvil, en el selector). Una tabla con tus borradores, el
-más reciente arriba: **Para**, **Asunto** con el principio del texto, **Cuenta** y **Guardado** (la hora si es de hoy,
-«Ayer», o la fecha, en el reloj del negocio); el buscador mira las direcciones, el asunto y el texto. Tocar la fila (o
+más reciente arriba: **Para**, con el asunto entero y el principio del texto debajo, como la bandeja de entrada pone el
+asunto bajo el contacto, **Cuenta** y **Guardado** (la hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio); el
+buscador mira las direcciones, el asunto y el texto, y la descarga lleva el asunto en su propia columna. Tocar la fila (o
 **Abrir**) abre una respuesta en su conversación y un correo nuevo en su página, con lo escrito. Sin borradores: «No
 tienes borradores.». Solo ves los tuyos; la respuesta a medias de otra persona se ve en su conversación.
 
 #### Programados
 Se abre con **Programados** en la columna de cuentas (en el móvil, en el selector). Una tabla con tus correos
-programados, primero el que sale antes: **Para**, **Asunto** con el principio del texto, **Cuenta** y **Se envía** (el
-día y la hora en el reloj del negocio, o «No enviado» si no pudo salir); el buscador mira las direcciones, el asunto y
-el texto, y se descarga en Excel, PDF o CSV. Acciones de fila: **Enviar ahora** (en uno no enviado, **Reintentar**),
+programados, primero el que sale antes: **Para**, con el asunto entero y el principio del texto debajo, **Cuenta** y
+**Se envía** (el día y la hora en el reloj del negocio, o «No enviado» si no pudo salir); el buscador mira las
+direcciones, el asunto y el texto, y se descarga en Excel, PDF o CSV. Acciones de fila: **Enviar ahora** (en uno no enviado, **Reintentar**),
 **Cambiar la hora** y, en los tres puntos, **Cancelar el envío**. Tocar la fila abre una respuesta en su conversación y
 un correo nuevo en su página. Sin nada programado: «No hay nada programado.». Ves los tuyos y, de las cuentas que ves, los
 «No enviado» de quien ya no tiene acceso a su cuenta o ya no está en el equipo, con **Tomar el borrador** en lugar de
@@ -978,7 +979,7 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. En la columna de cuentas, toca **Borradores** (en el móvil, en el selector de cuentas): la tabla enseña tus
-   borradores, el más reciente arriba, con Para, Asunto y el principio del texto, Cuenta y Guardado.
+   borradores, el más reciente arriba, con Para y, debajo, el asunto entero y el principio del texto, Cuenta y Guardado.
 2. Busca por una dirección, el asunto o el texto (por una dirección, solo quien ve los datos de contacto).
 3. Toca uno: una respuesta abre su conversación con el redactor como lo dejaste; un correo nuevo, su página.
 Entra: quien mira, con las cuentas a las que tiene acceso.
@@ -1047,7 +1048,8 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. En la columna de cuentas, toca **Programados** (en el móvil, en el selector de cuentas): la tabla enseña tus
-   correos programados, primero el que sale antes, con Para, Asunto y el principio del texto, Cuenta y Se envía. Busca
+   correos programados, primero el que sale antes, con Para y, debajo, el asunto entero y el principio del texto, Cuenta
+   y Se envía. Busca
    por una dirección (solo quien ve los datos de contacto), el asunto o el texto, y descárgala si hace falta.
 2. **Enviar ahora** lo envía en el momento, sin esperar a su hora; sale el aviso «Enviado».
 3. **Cambiar la hora** abre «Enviar más tarde» con **Día** y **Hora**: con **Programar** sale a la hora nueva y nunca

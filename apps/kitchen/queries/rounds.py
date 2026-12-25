@@ -19,7 +19,7 @@ from apps.kitchen.models.settings import KitchenSettings
 from apps.kitchen.models.stations import Station
 from apps.kitchen.models.tickets import ItemStatus, TicketItem, TicketStatus
 from apps.kitchen.queries.reads import business_day, number_of
-from apps.kitchen.queries.routing import Routing, routing
+from apps.kitchen.queries.routing import routing
 from apps.kitchen.queries.views import ItemView, LineFacts, TicketView, check_today, facts_on
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.queries.people import person_names
@@ -167,17 +167,17 @@ def dish_of(
 
 
 def dishes_of_menu(
-    line: OrderLine, first_position: int, route: Routing, facts: LineFacts
+    line: OrderLine, first_position: int, route: dict[UUID, Station], facts: LineFacts
 ) -> list[ItemView]:
-    """The dishes of a menu's line (KITCHEN-F06): each one at the station of its own product (else of its
-    category), the quantity times the menus ordered, under the menu's header (its kitchen name, else its
+    """The dishes of a menu's line (KITCHEN-F06): each one at the station of its own product
+    (``routing``), the quantity times the menus ordered, under the menu's header (its kitchen name, else its
     name) and with the menu's note; the menu's amount on its first dish, so the ticket counts it once."""
     header = line.combo.get("kitchen_name") or line.name
     items = []
     for number, dish in enumerate(menu_dishes(line), start=1):
         product_id = UUID(dish["product_id"]) if dish.get("product_id") else None
         category_id = UUID(dish["category_id"]) if dish.get("category_id") else None
-        item = dish_of(line, first_position + number - 1, route.station_for(product_id, category_id), facts)
+        item = dish_of(line, first_position + number - 1, route.get(product_id), facts)
         items.append(
             replace(
                 item,
@@ -197,7 +197,14 @@ def dishes_of_menu(
     return items
 
 
-def round_view(rnd: Round, day: dt.date, sequence: int, route: Routing) -> TicketView:
+def routing_of(rounds: list[Round]) -> dict[UUID, Station]:
+    """Today's station of each product of ``rounds``, sold on its own or as a dish of a menu."""
+    lines = [line for rnd in rounds for line in rnd.lines]
+    dishes = [dish["product_id"] for line in lines for dish in menu_dishes(line) if dish.get("product_id")]
+    return routing([*(line.product_id for line in lines), *map(UUID, dishes)])
+
+
+def round_view(rnd: Round, day: dt.date, sequence: int, route: dict[UUID, Station]) -> TicketView:
     """A round not saved yet, as the kitchen will save it (normal, dine in: what only the send knows): a
     dish per line, and a menu's line, one per dish of the menu (KITCHEN-F06)."""
     items: list[ItemView] = []
@@ -211,7 +218,7 @@ def round_view(rnd: Round, day: dt.date, sequence: int, route: Routing) -> Ticke
                 dish_of(
                     line,
                     len(items) + 1,
-                    route.station_for(line.product_id, line.category_id),
+                    route.get(line.product_id),
                     facts,
                 )
             )
@@ -248,7 +255,7 @@ def unsaved_views(
     if not rounds:
         return []
     wanted = None if order_ids is None else set(order_ids)
-    route = routing()
+    route = routing_of(rounds)
     return [
         round_view(rnd, day, sequence, route)
         for rnd, (day, sequence) in zip(

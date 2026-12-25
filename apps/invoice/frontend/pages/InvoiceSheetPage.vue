@@ -105,6 +105,12 @@ useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
           :heading="source.loadError.value"
           data-testid="invoice-sheet-load-error"
         />
+        <InlineFeedback
+          v-if="source?.taxChanged.value"
+          tone="warning"
+          :heading="$t('invoice.quotes.convert.taxChanged')"
+          data-testid="invoice-sheet-tax-changed"
+        />
         <SheetStartFailure
           v-if="templates.failure.value"
           :reason="templates.failure.value"

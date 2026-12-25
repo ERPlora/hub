@@ -30,6 +30,18 @@ async function setup(weighed = true, props: Record<string, unknown> = {}, { loca
 }
 
 describe('DeliverModal (SALES_ORDER-F06, F07)', () => {
+  it('names a customer whose data was erased as deleted, beside the order’s number', async () => {
+    const s = await setup(false, { customerName: '' });
+    expect(s.find('sales-order-deliver-who').find('span').text().replace(/\s+/g, ' ')).toBe('Cliente borrado · P-2026-0142');
+  });
+
+  it('says over the total to charge that the VAT changed since the order was taken', async () => {
+    const changed = await setup(false, { taxChanged: true });
+    expect(changed.find('sales-order-deliver-tax-changed').text()).toBe('El IVA ha cambiado desde que se tomó el pedido: el total es el de hoy, el que tendrá su factura.');
+    const same = await setup(false);
+    expect(same.find('sales-order-deliver-tax-changed').exists()).toBe(false);
+  });
+
   it('weighs first the lines sold by weight, and waits until every one has its kilos', async () => {
     const s = await setup();
     expect([s.modal().props('title'), s.modal().props('submitLabel')]).toEqual(['Pesar', 'Continuar']);

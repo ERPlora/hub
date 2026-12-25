@@ -368,8 +368,8 @@ Entra: la estación y los productos y categorías de Inventario.
 Sale: lo que recibe la estación, exactamente como quedó en la ventana (avisa: enrutado cambiado, por cada producto
 o categoría que cambia, a la estación que lo recibe y a la que lo pierde). Una categoría o un producto va a una sola estación: marcarlo en otra lo quita de
 la que tenía. «Guardar» guarda primero la estación y después lo que recibe. Solo afecta a lo que se envíe después. Al enviar, cada
-plato va a la estación de su producto; si no tiene, a la de su categoría (la que la línea trae de
-Ventas); si no, «Sin estación», que se ve en la pantalla y sale por la impresora de cocina. Una bebida
+plato va a la estación de su producto; si no tiene, a la que recibe cualquiera de sus categorías de Inventario
+(si varias tienen estación, gana la primera por nombre); si no, «Sin estación», que se ve en la pantalla y sale por la impresora de cocina. Una bebida
 enrutada a una estación de barra sale por la impresora de la barra; si su cuenta no tiene título ni
 canal, la comanda es «En sala», nunca «Para llevar».
 Si falla: marcar algo nuevo en una estación inactiva (también si se desactiva en la misma ventana) se rechaza
@@ -428,7 +428,7 @@ Pasos:
 2. En la tarjeta sale la cabecera del menú (su nombre de cocina o, si no tiene, su nombre) con cuántos
    platos lleva («2 platos»; «1 plato» si es uno) y, debajo, junto a una raya, cada plato elegido con la
    cantidad multiplicada por los menús pedidos.
-3. Cada plato va a la estación de su propio producto o, si no tiene, a la de su categoría,
+3. Cada plato va a la estación de su propio producto o, si no tiene, a la que recibe cualquiera de sus categorías,
    nunca a la del menú: cada estación ve solo sus platos, con la misma cabecera encima.
 4. Toca un plato para marcarlo listo, o toca la cabecera del menú para marcar listos de una vez sus
    platos que quedan en pantalla; el resto de la comanda no cambia.
@@ -947,7 +947,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 |---|---|---|---|
 | El tablero: las comandas en marcha y las listas, por estación, con sus platos, las estaciones que salen en ellas y la que se pide, y los contadores | ver comandas | F06, F07, F10, F13, F31, F32 | `kitchen.ticket.board` |
 | Lo que queda por cocinar, sumado por plato y estación | ver comandas | F15 | `kitchen.ticket.all_day` |
-| Las comandas, con búsqueda, filtros y páginas | ver comandas | F21, F32 | `kitchen.ticket.list` |
+| Las comandas, con búsqueda, filtros y páginas, y cuándo se recibió, se empezó, quedó lista y se sirvió cada una: con eso Informes calcula lo que tarda la cocina en sacarlas (REPORTS-F02) | ver comandas | F21, F32 | `kitchen.ticket.list` |
 | Una comanda por id, número o etiqueta («la mesa 4») | ver comandas | F21, F32 | `kitchen.ticket.get` |
 | Las comandas de una cuenta de Ventas | ver comandas | F19 | `kitchen.ticket.by_order` |
 | Las comandas nuevas de las últimas 24 horas para el aviso del dispositivo, también las aún no guardadas | ver comandas | F05, F16 | `kitchen.ticket.notices` |

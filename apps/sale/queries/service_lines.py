@@ -98,6 +98,13 @@ class Booking:
                 self._read = self.UNAVAILABLE
         return self._read or None
 
+    def includes(self, ctx: OperationContext, service_id: UUID) -> bool:
+        """Whether the appointment, as Appointments answers it to the seller, booked that service."""
+        appointment = self.read(ctx) if self.appointment_id else None
+        if appointment is None or appointment is self.UNAVAILABLE:
+            return False
+        return any(line.service_id == service_id for line in appointment.services)
+
 
 #: An appointment that no longer charges: its booked price is gone with it.
 _UNCHARGEABLE = {"cancelled", "no_show"}
@@ -151,14 +158,14 @@ def own_price(ctx: OperationContext, service_id: UUID, staff_id: UUID | None) ->
     )
 
 
-def offered_service(ctx: OperationContext, service_id: UUID | None, said: str | None):
+def offered_service(ctx: OperationContext, service_id: UUID | None, said: str | None, booking: Booking | None = None):
     """The service a line names, by its id or its name, as Services finds it for ``ctx``: one archived or not there
-    is no longer offered."""
+    is no longer offered. An archived one is still charged to the appointment of ``booking``, which booked it before."""
     try:
         service = call_services(ctx, "service.service.get", {"id": service_id, "service": said})
     except NotFound:
         raise Conflict(str(SERVICE_NOT_AVAILABLE), code="sale.service_not_available") from None
-    if not service.is_active:
+    if not service.is_active and not (booking and booking.includes(ctx, service.id)):
         raise Conflict(str(SERVICE_NOT_AVAILABLE), code="sale.service_not_available")
     return service
 
@@ -170,7 +177,8 @@ def freeze_service_line(
     price: the one the appointment booked (``booked_price``, checked); else, of a fixed-price service,
     the professional's own or the service's; else the amount typed, within the service's range."""
     # The line keeps the cost even when whoever sells does not see it (base.view_costs): it values the comps.
-    service = offered_service(recording_costs(ctx), data.service_id, data.service)
+    booked = booking if data.booked_price is not None else None
+    service = offered_service(recording_costs(ctx), data.service_id, data.service, booked)
     if service.needs_tax_setup or not service.tax_category_key:
         raise Conflict(
             missing_tax(service.name),

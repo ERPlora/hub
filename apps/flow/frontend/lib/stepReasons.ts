@@ -4,7 +4,8 @@
 import { twoWaysText } from '@erplora/ui/components';
 import { ApiError } from '@erplora/ui/sdk';
 
-import type { Condition } from '../operations/document';
+import type { CatalogOut } from '../operations/catalog';
+import type { Condition, Step } from '../operations/document';
 import { conditionRows, fieldErrors, type FlowDocument } from './document';
 
 /** What `doc` holds at `path` (`steps`, `0`, `params`, `title`), as text to compare. */
@@ -29,9 +30,21 @@ function twoWaysIn(condition: Condition | undefined, locale: string): string {
   return values.map((value) => (typeof value === 'string' ? twoWaysText(value, locale) : '')).find(Boolean) ?? '';
 }
 
-/** A figure of a condition that reads two ways («1.000»: a thousand or one) is never saved as either: the save is
- *  refused as the server refuses one, with both readings under that condition (FLOW-F10). */
-export function refuseTwoWays(doc: FlowDocument, p: { locale: string; t: (key: string) => string }): void {
+/** What is said under each datum of a step «Do something» or «Look something up» that the catalog says is a figure with
+ *  decimals and holds one that reads two ways, by its key; a text («1.000» in a task's title) is no figure. */
+function twoWaysParams(step: Step, index: number, p: { locale: string; catalog: CatalogOut | null }): Record<string, string> {
+  if (step.kind !== 'command' && step.kind !== 'query') return {};
+  const fields = p.catalog?.actions.find((action) => action.name === step.operation)?.fields ?? [];
+  const said = fields.map((field) => {
+    const held = step.params[field.name];
+    return [`steps.${index}.params.${field.name}`, field.type === 'number' && typeof held === 'string' ? twoWaysText(held, p.locale) : ''];
+  });
+  return Object.fromEntries(said.filter(([, text]) => text));
+}
+
+/** A figure of a condition or of a step's datum that reads two ways («1.000»: a thousand or one) is never saved as
+ *  either: the save is refused as the server refuses one, with both readings under it (FLOW-F10, FLOW-F11). */
+export function refuseTwoWays(doc: FlowDocument, p: { locale: string; t: (key: string) => string }, catalog: CatalogOut | null): void {
   const said: Record<string, string> = {};
   const look = (key: string, condition: Condition | undefined): void => {
     const text = twoWaysIn(condition, p.locale);
@@ -41,6 +54,7 @@ export function refuseTwoWays(doc: FlowDocument, p: { locale: string; t: (key: s
   doc.steps.forEach((step, index) => {
     if (step.kind === 'condition') look(`steps.${index}.when`, step.when);
     look(`steps.${index}.run_if`, (step as { run_if?: Condition }).run_if);
+    Object.assign(said, twoWaysParams(step, index, { locale: p.locale, catalog }));
   });
   if (Object.keys(said).length) throw new ApiError(422, 'validation_error', p.t('flow.editor.checkMarked'), said);
 }

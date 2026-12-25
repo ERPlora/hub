@@ -6,7 +6,6 @@ import uuid
 from decimal import Decimal
 
 import pytest
-from django.utils import timezone
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from live.models import OutboxEvent
 
@@ -21,12 +20,6 @@ def outbox() -> list[tuple[str, dict]]:
     """The events of Sales orders in the outbox, in their order."""
     recorded = OutboxEvent.objects.filter(name__startswith="sales_order.").order_by("created_at", "id")
     return [(event.name, event.payload) for event in recorded]
-
-
-@pytest.fixture
-def thursday(monkeypatch):
-    """Thursday 10 December 2026 at noon in Madrid."""
-    monkeypatch.setattr(timezone, "now", lambda: dt.datetime(2026, 12, 10, 11, 0, tzinfo=dt.UTC))
 
 
 def test_an_order_is_saved_pending_with_its_lines_at_the_customer_s_price(shop, thursday):
@@ -150,6 +143,21 @@ def test_a_line_without_a_typed_discount_takes_the_one_of_its_price_lists_rule(s
     assert [(line.discount, line.rule, line.amount) for line in changed.lines] == [
         (Decimal("28.57"), "Compra 2, llévate 1", 7203)
     ]
+
+
+def test_the_order_says_which_discounts_were_typed_also_a_typed_0(shop):
+    # SALES_ORDER-F10: a line saved with a typed 0 and none of its rule reads apart from one that had no rule.
+    run("pricing.rule.create", {"code": "VOL", "name": "10 % desde 5", "rule_type": "percent", "percent": "10", "min_quantity": "5"})
+
+    order = take(shop.arcos, (shop.cola, 6), (shop.water, 6, "0"), (shop.beer, 2, "5"))
+
+    assert [(line.discount, line.rule, line.discount_typed) for line in order.lines] == [
+        (Decimal("10.00"), "10 % desde 5", False),
+        (Decimal("0.00"), "", True),
+        (Decimal("5.00"), "", True),
+    ]
+    again = run("sales_order.order.get", {"id": str(order.id)})
+    assert [line.discount_typed for line in again.lines] == [False, True, True]
 
 
 def test_a_change_of_the_note_alone_keeps_the_prices(shop):

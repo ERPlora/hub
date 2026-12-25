@@ -84,7 +84,7 @@ export const CONVERT = '/api/invoice/quotes/convert';
 const QUOTE_MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 
 /** The sheet of the invoice of `q1`; with `quote: false` the quote has not answered yet, else it has and FACT is picked. */
-export async function setupQuoteSheet(options: { locale?: 'en' | 'es'; quote?: boolean } = {}) {
+export async function setupQuoteSheet(options: { locale?: 'en' | 'es'; quote?: boolean; doc?: QuoteOut } = {}) {
   const m = await mountInvoice(InvoiceSheetPage, {
     path: '/invoice/quotes/q1/invoice',
     props: { quoteId: 'q1' },
@@ -97,7 +97,7 @@ export async function setupQuoteSheet(options: { locale?: 'en' | 'es'; quote?: b
   await m.result('base.business.get', business());
   await m.result(DEFAULTS, { tax_rate: '21.00' });
   if (options.quote !== false) {
-    await m.result('invoice.quote.get', ACCEPTED);
+    await m.result('invoice.quote.get', options.doc ?? ACCEPTED);
     await flush();
     await seriesPicker(m)('FACT', 'F1');
   }
