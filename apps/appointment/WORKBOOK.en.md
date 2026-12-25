@@ -331,7 +331,7 @@ booking; a deleted one comes back the same, APPOINTMENT-F11), APPOINTMENT-F17 (w
 charged, the till asks for the next one)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:0fb2e187d551 -->
+<!-- from WORKBOOK.md sha256:0cd5f1073e82 -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
@@ -373,7 +373,8 @@ If it fails: "The free times could not be loaded. You can still pick a time." wi
 **Retry**; the picked time is judged when saving. With no times: "No free times that day for this
 professional. You can still pick a time.". If they do not work that day: "Pablo does not work on Thursday, November 26."
 and "Pick another day or another professional.", with no times and no **Enter another time**, because any time of that
-day would be refused when saving.
+day would be refused when saving; with no time yet, **Add appointment** saves nothing and marks **Day** with "That
+professional does not work that day. Pick another day or another professional.".
 Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirm a pending appointment

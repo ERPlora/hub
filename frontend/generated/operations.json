@@ -3447,6 +3447,10 @@
     "method": "get",
     "path": "/api/people/detail"
   },
+  "base.hub_user.get": {
+    "method": "get",
+    "path": "/api/people/name"
+  },
   "base.person.pin_remove": {
     "method": "post",
     "path": "/api/people/pin/remove"

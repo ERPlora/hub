@@ -1803,7 +1803,8 @@
       "menu": "Menu"
     },
     "filter": {
-      "notWhole": "Enter a whole number."
+      "notWhole": "Enter a whole number.",
+      "unnamed": "Not available"
     },
     "money": {
       "unreadable": "The business's currency could not be read",

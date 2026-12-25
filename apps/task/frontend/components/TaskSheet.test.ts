@@ -267,7 +267,8 @@ describe('TaskSheet: deleted from the sheet itself', () => {
         s.wrapper.findAllComponents(ConfirmDialog).at(-1)!.vm.$emit('confirm');
         await settle();
       },
-      notice: () => s.net.lastStream().push(errorFrame(s.subId(DETAIL, { id }), 'not_found')),
+      record: id,
+      code: 'not_found',
       answer: { id },
       settle: async () => {
         await settle();

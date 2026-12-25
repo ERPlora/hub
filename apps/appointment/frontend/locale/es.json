@@ -189,6 +189,7 @@
       "allergies": "Alergias: {text}",
       "allergiesError": "No se pudieron cargar las alergias de la clienta.",
       "staffNotForService": "El profesional que habías elegido no hace estos servicios: elige uno de los que los hacen.",
+      "staffOffThatDay": "Ese profesional no trabaja ese día. Elige otro día u otro profesional.",
       "servicesLoading": "Cargando servicios…",
       "servicesError": "No se han podido cargar los servicios.",
       "servicesNone": "Todavía no hay servicios reservables. Dalos de alta en Servicios.",

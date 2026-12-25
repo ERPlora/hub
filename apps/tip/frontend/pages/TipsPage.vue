@@ -20,13 +20,14 @@ import {
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed, reactive, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 
 import ListNotices, { blockingError } from '../../../sale/frontend/components/backoffice/ListNotices.vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import PeriodSelect from '../components/PeriodSelect.vue';
 import TipAdjustModal from '../components/TipAdjustModal.vue';
@@ -77,13 +78,11 @@ const { data: result, status, error, refresh } = useLiveList('tip.tip.list', () 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 
-/** The names of the people «For» offered: the one the list is filtered by is named in a download's heading. */
-const teamNames = reactive<Record<string, string>>({});
-const findTeam = teamFilter(client, teamNames);
-function selectedMember(): { selected?: { value: string; label: string } } {
-  const value = filters.value.member_id;
-  return value && teamNames[value] ? { selected: { value, label: teamNames[value] } } : {};
-}
+const byMember = useSearchedFilter({
+  value: () => filters.value.member_id,
+  search: teamFilter(client),
+  nameOf: async (id) => (await client.api.call('staff.member.detail', { id })).full_name,
+});
 const saleOf = (row: TipOut): string => (row.pool ? t('tip.list.pool') : row.sale_number);
 
 const columns = computed<DataTableColumn<TipOut>[]>(() => [
@@ -109,7 +108,7 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
     sortable: true,
     format: (_, row) => row.member_name || t('tip.list.unassigned'),
     exportOptions: [{ value: '', label: t('tip.list.unassigned') }],
-    filter: { type: 'lookup', key: 'member_id', load: findTeam, ...selectedMember() },
+    filter: { ...byMember.value, key: 'member_id' },
   },
   {
     key: 'method_name',

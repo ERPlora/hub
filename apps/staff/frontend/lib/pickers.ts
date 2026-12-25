@@ -39,20 +39,11 @@ export function accountSearch(client: Pick<LiveClient, 'api'>): Search {
   };
 }
 
-/** A search that keeps the label of every option it offered: a filter by id (a member, an account) then says whose it is
- *  where the table is described in words (a downloaded PDF's heading). */
-export function remembering(search: Search): { load: Search; selected: (value: string | undefined) => DataTableFilterOption | undefined } {
-  const labels = new Map<string, string>();
-  const load: Search = async (text) => {
-    const found = await search(text);
-    for (const option of found) labels.set(option.value, option.label);
-    return found;
-  };
-  const selected = (value: string | undefined) => {
-    const label = value === undefined ? undefined : labels.get(value);
-    return value === undefined || label === undefined ? undefined : { value, label };
-  };
-  return { load, selected };
+/** The name of an account of this business; rejected when it is not one of its active accounts any more. */
+export async function accountName(client: Pick<LiveClient, 'api'>, userId: string): Promise<string> {
+  const [account] = (await client.api.call('staff.account.list', { user_id: userId, limit: 1 })).rows;
+  if (!account) throw new Error(`No account ${userId} in this business`);
+  return account.name;
 }
 
 /** A search as a Combo's (`{ id, label }`, the typing trimmed), with an optional «none» choice — id

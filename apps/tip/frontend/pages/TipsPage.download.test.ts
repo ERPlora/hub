@@ -65,4 +65,11 @@ describe('TipsPage: the query of the list', () => {
     await s.emit('update:filters', { member_id: 'm-bea' });
     expect(s.member().selected).toEqual({ value: 'm-bea', label: 'Bea Gil' });
   });
+
+  it('names the person a link or a reload brings, whom nobody searched for', async () => {
+    const s = await setup();
+    s.net.onApi(({ url }) => Response.json(url.includes('/api/staff/members/detail') ? { id: 'm-bea', full_name: 'Bea Gil' } : {}));
+    await s.emit('update:filters', { member_id: 'm-bea' });
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toContain('For: Bea Gil');
+  });
 });

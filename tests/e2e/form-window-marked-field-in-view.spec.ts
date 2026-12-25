@@ -1,15 +1,21 @@
-// flow: INVENTORY-F01, SERVICE-F01 — a window of a form that stops «Save» before sending, with a field it marks itself
+// flow: INVENTORY-F01, SERVICE-F01, STAFF-F02, PRICING-F10 — a window of a form that stops «Save» before sending, with a field it marks itself
 // (a negative price), and the person down at its end: the press brings the marked field into view with its reason, as
 // it does with what the server refuses; before, the window stayed still and the reason sat above, out of view.
-// «New product» and «New service», at 1440×900, 820×1180 and 375×667. Nothing is saved.
+// «New product» and «New service», at 1440×900, 820×1180 and 375×667. Nothing is saved. And the other way round: a field
+// further down refused by the server with the person up at the start of the window (a commission of 150 %, and the last
+// field of «New rule», an end before its start), whose reason is read whole above the window's buttons.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { localDay, pickDay } from './date-time-fields';
 import { fill, pickCombo, presentedDialog, productsReady } from './inventory-helpers';
 import { login } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
-import { pick } from './service-helpers';
+import { openDiscounts } from './pricing-helpers';
+import { ownerPage, pick, post, rowAction } from './service-helpers';
 import { A } from './stack';
+import { staffCleanUp } from './staff-helpers';
+import { expectUncovered } from './uncovered';
 
 const NEGATIVE = /(This amount cannot be negative\.|Este importe no puede ser negativo\.)/;
 
@@ -38,6 +44,7 @@ async function savedFarFromThePrice(page: Page, { form, price, key, tallerAt }: 
     await save.click();
     await expect(price).toContainText(NEGATIVE);
     await expect(price, `at ${size.width}: «Save» brings the marked price into view`).toBeInViewport({ ratio: 1 });
+    await expectUncovered(price.locator('.error-text'), `at ${size.width}: its reason is read whole`);
     await expect(form).toBeVisible();
     await capture(page, `${key}-marked-in-view-${size.width}x${size.height}`);
   }
@@ -68,3 +75,46 @@ test('SERVICE-F01: «Save» with a negative price, down at the end of «New serv
   const price = form.locator('[data-testid=service-form-price]');
   await savedFarFromThePrice(page, { form, price, key: 'APP-SERVICE-F01', tallerAt: [375] });
 });
+
+const NAMED = 'E2E Reason';
+test.afterAll(() => staffCleanUp(NAMED));
+
+/** «Save» pressed with the person at the start of the window: the reason of the refused `field` is read whole. */
+async function savedFromTheStart(form: Locator, field: Locator, words: RegExp, message: string): Promise<void> {
+  await form.locator('.ep-form-modal__body').evaluate((body) => body.scrollTo({ top: 0 }));
+  await form.locator('.ep-form-modal__submit').click();
+  const reason = field.locator('.error-text');
+  await expect(reason).toHaveText(words);
+  await expectUncovered(reason, message);
+}
+
+for (const size of [...FLEET_SIZES, { width: 375, height: 812 }]) {
+  const at = `${size.width}x${size.height}`;
+  test(`STAFF-F02: a refused commission says why above the buttons, from the start of the window, at ${at}`, async ({ browser }) => {
+    const { context, page } = await ownerPage(browser, '/staff/members', size);
+    const last = `Ruiz ${Date.now().toString(36)}`;
+    const person = await post<{ id: string }>(context, '/staff/members', { first_name: NAMED, last_name: last });
+    await shown(page).locator('[data-testid=staff-members-search] input').fill(last);
+    const form = await presentedDialog(page, 'staff-member-form', () => rowAction(page, 'staff-members', person.id, 'edit'));
+    await fill(form, 'staff-member-form-commission_rate', '150');
+    const commission = form.locator('[data-testid=staff-member-form-commission_rate]');
+    await savedFromTheStart(form, commission, /100/, `at ${at}: why the commission was refused`);
+    await capture(page, `APP-STAFF-F02-refused-reason-${at}`);
+    await context.close();
+  });
+
+  test(`PRICING-F10: the last field of a window, refused, says why above the buttons at ${at}`, async ({ browser }) => {
+    const { context, page } = await ownerPage(browser, '/pricing/lists', size);
+    await openDiscounts(page);
+    const form = await presentedDialog(page, 'pricing-rule-form', () => shown(page).locator('[data-testid=pricing-rules-add]').click());
+    await fill(form, 'pricing-rule-form-code', 'E2E-REASON');
+    await fill(form, 'pricing-rule-form-name', NAMED);
+    await fill(form, 'pricing-rule-form-percent', '10');
+    await pickDay(page, form.locator('[data-testid=pricing-rule-form-valid_from]'), localDay(2));
+    const until = form.locator('[data-testid=pricing-rule-form-valid_until]');
+    await pickDay(page, until, localDay(1));
+    await savedFromTheStart(form, until, /\w/, `at ${at}: why the last day was refused`);
+    await capture(page, `APP-PRICING-F10-refused-reason-${at}`);
+    await context.close();
+  });
+}

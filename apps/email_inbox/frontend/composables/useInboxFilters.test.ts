@@ -1,6 +1,7 @@
 // The inbox's filters (EMAIL_INBOX-F11): «Status», «Assigned to» (Me, Unassigned or a person who sees the account),
 // «Unread», «Customer», «Waiting for a reply» and «Received since» (a day), as the list's DataTable paints them (its
 // panel, and its sheet on a phone); what they ask the server; and each one applied, named for its chip.
+import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
@@ -117,6 +118,14 @@ describe('useInboxFilters', () => {
     expect((s.field('assigned') as { selected?: unknown }).selected).toEqual({ value: 'me', label: 'Me' });
     s.filters.filters.value = { assigned: 'none' };
     expect(s.filters.chips.value).toEqual([{ key: 'assigned', label: 'Assigned to: Unassigned' }]);
+  });
+
+  it('names the person and the customer a link brings, whom nobody searched for, in their chips too', async () => {
+    const s = await setup({}, (path) => (path === '/api/people/name' ? { id: 'p2', name: 'Marta' } : path === '/api/customer/customers/detail' ? { id: 'k1', name: 'Carmen Ruiz' } : {}));
+    s.filters.filters.value = { assigned: 'p2', customer_id: 'k1' };
+    await flushPromises();
+    expect(s.filters.chips.value.map((chip) => chip.label)).toEqual(['Assigned to: Marta', 'Customer: Carmen Ruiz']);
+    expect((s.field('customer_id') as { selected?: unknown }).selected).toEqual({ value: 'k1', label: 'Carmen Ruiz' });
   });
 
   it('takes one filter off, or all of them', async () => {
