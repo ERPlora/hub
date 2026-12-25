@@ -65,3 +65,8 @@ def test_the_door_never_gives_a_key_what_changes_another_app_even_if_its_maker_m
     assert ("sale.take_payment" in charging, "inventory.add_product" in charging) == (True, False)
     with pytest.raises(PermissionDenied):
         call(OperationContext(scope=tea, actor=key, permissions=charging), "inventory.product.create", TEA | {"sku": "TEA2"})
+
+
+@pytest.mark.parametrize("opened", ["printing.job.create", "base.qr_card.print"])
+def test_a_key_holds_the_permission_of_what_it_opened_even_if_another_app_changes_with_it(opened):
+    assert "printing.print" in key_permissions(get_operation(opened), frozenset({"printing.print"}))
