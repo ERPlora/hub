@@ -59,3 +59,9 @@ def test_a_dish_the_menu_no_longer_offers_is_refused_under_its_line(pickup_on, p
 def test_a_code_that_is_no_table_s_is_refused_as_the_menu_refuses_it(paper):
     with pytest.raises(NotFound):
         quote(dish(paper["pen"]), code="not-a-code")
+
+
+def test_without_a_table_and_with_ordering_ahead_off_nothing_is_priced(paper):
+    with pytest.raises(Conflict) as refused:
+        quote(dish(paper["pen"]))
+    assert refused.value.code == "online_order.pickup_off"

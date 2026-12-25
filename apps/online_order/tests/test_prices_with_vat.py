@@ -96,3 +96,21 @@ def test_the_minimum_of_a_delivery_is_reached_by_the_dishes_as_the_customer_sees
     # 9,00 € + 21 % = 10,89 €: over the 10,00 € the zone asks, as the page says.
     notebook = make_product("Notebook", price=900, sku="NOTE", tax=GENERIC)
     assert deliver(dish(notebook)).total == 1089 + 275
+
+
+def test_a_set_menu_ordered_before_a_dish_keeps_its_own_share_of_what_the_till_charges(without_vat, open_for_pickup, paper, menu_of_the_day):
+    combo, lentils, hake = menu_of_the_day
+    menu = {"combo_id": str(combo.id), "choices": [{"option_id": str(lentils.id)}, {"option_id": str(hake.id)}]}
+    lines = [menu, dish(paper["pen"], 2)]
+    asked = run("online_order.public.quote", {"lines": lines}, visitor())
+    # The menu with hake, 15,50 € at 10 %, then two pens, 25,00 € at 21 %: each line says its own share, in the order sent.
+    assert (asked.lines, asked.total) == ([1705, 3025], 1705 + 3025)
+    sent = order_ahead(*lines)
+    accept(sent.id)
+    assert (sent.total, till_total(Check.objects.get())) == (asked.total, asked.total)
+
+
+def test_the_page_is_told_to_ask_for_the_total_only_while_the_prices_do_not_carry_vat(pickup_on, paper):
+    assert run("online_order.public.menu", {}, visitor()).quoted_total is False
+    run("sale.settings.update", {"default_tax_included": False}, ctx_for("hub_owner"))
+    assert run("online_order.public.menu", {}, visitor()).quoted_total is True
