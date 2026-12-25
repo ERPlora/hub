@@ -18,6 +18,10 @@ import { SAAS, STACK } from './stack';
 /** allauth's headless session of erplora.com: 200 with someone signed in in this browser, 401 with nobody. */
 const SAAS_SESSION = `${SAAS}/_allauth/browser/v1/auth/session`;
 
+/** The lost browser is a phone: «Devices» tells its row from the owner's («Chrome · Android»). */
+const PHONE = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
+const PHONE_ROW = 'Chrome · Android';
+
 test.describe.configure({ mode: 'serial' });
 
 let owner: SaasOwner;
@@ -30,7 +34,7 @@ test.beforeAll(async ({ browser }) => {
   origin = STACK.hub(business.slug);
   await login(owner.page, origin, '/', owner.credentials);
   // The browser that gets lost signs in with the form, so its erplora.com session is its own.
-  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1440, height: 900 } });
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1440, height: 900 }, userAgent: PHONE });
   lost = await context.newPage();
   await lost.goto(`${origin}/`);
   await signInOnView(lost, origin, owner.credentials);
@@ -58,15 +62,14 @@ async function expectSignInForm(page: Page): Promise<void> {
   expect(new URL(page.url()).origin).toBe(SAAS);
 }
 
-/** Settings › General on `page`: the row of the device in hand, or of the other one, removed. */
-async function removeDevice(page: Page, which: 'in hand' | 'other'): Promise<void> {
+const phoneRow = (page: Page) => shown(page).getByTestId('device-row').filter({ hasText: PHONE_ROW });
+
+/** Settings › General on `page`: the phone removed from «Devices». */
+async function removeThePhone(page: Page): Promise<void> {
   await page.goto(`${origin}/settings`);
-  const mine = { hasText: 'The one you are using' };
-  const rows = shown(page).getByTestId('device-row');
-  await expect(rows).toHaveCount(2);
-  const row = rows.filter(which === 'in hand' ? mine : { hasNotText: mine.hasText });
-  await row.getByTestId('device-remove').click();
-  await row.getByTestId('device-remove-confirm').click();
+  await expect(phoneRow(page)).toHaveCount(1);
+  await phoneRow(page).getByTestId('device-remove').click();
+  await phoneRow(page).getByTestId('device-remove-confirm').click();
 }
 
 test('BASE-F70: a removed device is asked for the account, never let in with the erplora.com session it still had', async () => {
@@ -74,8 +77,8 @@ test('BASE-F70: a removed device is asked for the account, never let in with the
   // The lost browser's entry ended this one's session: its Access page says so and offers the account.
   await shown(owner.page).getByTestId('access-account').click({ timeout: loginTimeout() });
   await enterAnyway(owner.page);
-  await removeDevice(owner.page, 'other');
-  await expect(shown(owner.page).getByTestId('device-row')).toHaveCount(1);
+  await removeThePhone(owner.page);
+  await expect(phoneRow(owner.page)).toHaveCount(0);
   expect(await saasSession(lost.context()), 'the lost browser is still signed in to erplora.com').toBe(200);
 
   await lost.goto(`${origin}/settings`);
@@ -88,12 +91,12 @@ test('BASE-F52: signing in there lets it in, on a device the business knows agai
   await signInOnView(lost, origin, owner.credentials);
   await lost.locator(HELD_QUESTION).click({ timeout: loginTimeout() });
   await expect(lost).toHaveURL(`${origin}/settings`, { timeout: loginTimeout() });
-  await expect(shown(lost).getByTestId('device-row')).toHaveCount(2);
+  await expect(phoneRow(lost)).toContainText('The one you are using');
   expect(await saasSession(lost.context())).toBe(200);
 });
 
 test('BASE-F58: removing the device in hand ends at the sign-in form too', async () => {
-  await removeDevice(lost, 'in hand');
+  await removeThePhone(lost);
   await expectSignInForm(lost);
   expect(await saasSession(lost.context())).toBe(401);
 });

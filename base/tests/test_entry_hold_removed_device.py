@@ -45,3 +45,13 @@ def test_whoever_signs_in_on_a_removed_device_and_waits_enters(tablet, hub_a):  
     enter(lost)
     assert enter_anyway(lost).status_code == 200
     assert me(lost) is not None
+
+
+def test_a_browser_whose_device_cookie_did_not_come_with_the_way_back_still_enters(tablet, hub_a):  # noqa: F811
+    # A form posted from another site brings no ``Lax`` cookie: locally erplora.com is one.
+    lost = Client()
+    remove(known(lost, hub_a), hub_a)
+    token = lost.cookies.pop(access.DEVICE_COOKIE).value
+    enter(lost)
+    lost.cookies[access.DEVICE_COOKIE] = token
+    assert enter_anyway(lost).status_code == 200
