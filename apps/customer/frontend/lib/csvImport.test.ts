@@ -50,15 +50,14 @@ describe('rowsFromTable', () => {
     expect(rowsOf(file)[0].row).toEqual({ name: 'Ana', email: 'a@x.es', phone: '600', lifecycle_stage: 'Activo' });
   });
 
-  it('also reads source, preferred channel, birthday, anniversary and avatar', () => {
-    const csv = 'name,source,preferred_channel,birthday,anniversary,avatar\nAna,referral,email,1990-01-02,2010-05-06,https://x/a.png\n';
+  it('also reads source, preferred channel, birthday and anniversary; a photo column is left out, as no screen shows it', () => {
+    const csv = 'name,source,preferred_channel,birthday,anniversary,avatar,foto\nAna,referral,email,1990-01-02,2010-05-06,https://x/a.png,https://x/b.png\n';
     expect(rowsOf(csv)[0].row).toEqual({
       name: 'Ana',
       source: 'referral',
       preferred_channel: 'email',
       birthday: '1990-01-02',
       anniversary: '2010-05-06',
-      avatar: 'https://x/a.png',
     });
   });
 

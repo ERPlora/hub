@@ -5,6 +5,7 @@
 // unticked and has not saved stays so through a live result of the card (its other list saved, someone
 // else's change); the rest follows the card, and what is no longer seen is not sent. A group no
 // longer active is still shown on the cards that have it, marked so. Who cannot manage cards only sees.
+// The groups go in the «Order» the business gave them in Groups, lowest first; each tag has the dot of its colour.
 // Past 100 groups (tags) a search box shows, read by its hint in the person's language (not «search text»).
 import { InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
@@ -14,6 +15,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useSearchbarName } from '../lib/useSearchbarName';
+import ColorDot from './ColorDot.vue';
 
 const props = defineProps<{
   kind: 'groups' | 'tags';
@@ -27,16 +29,19 @@ const { t } = useCustomerI18n();
 const isGroups = computed(() => props.kind === 'groups');
 const hook = computed(() => `customer-${props.kind}`);
 
-// The groups (tags) of the business by name, 100 at most (the most a query takes); a business with
+// The groups by their order and the tags by name, 100 at most (the most a query takes); a business with
 // more gets a search on the server. The kind of an editor never changes: it follows only its list.
 const search = ref('');
-const query = () => ({ limit: 100, sort: 'name' as const, ...(search.value.trim() ? { search: search.value.trim() } : {}) });
-const source = props.kind === 'groups' ? useLive('customer.group.list', query) : useLive('customer.tag.list', query);
+const searched = () => (search.value.trim() ? { search: search.value.trim() } : {});
+const source =
+  props.kind === 'groups'
+    ? useLive('customer.group.list', () => ({ limit: 100, sort: 'sort_order' as const, ...searched() }))
+    : useLive('customer.tag.list', () => ({ limit: 100, sort: 'name' as const, ...searched() }));
 /** More than one query holds: the search is needed (and stays once it was). */
 const searchable = computed(() => search.value !== '' || (source.data.value?.total ?? 0) > rows.value.length);
 const searchHint = computed(() => (isGroups.value ? t('customer.groups.search') : t('customer.tags.search')));
 useSearchbarName(useTemplateRef('bar'), () => searchHint.value);
-const rows = computed<{ id: string; name: string; is_active: boolean }[]>(() => source.data.value?.rows ?? []);
+const rows = computed<{ id: string; name: string; is_active: boolean; color: string }[]>(() => source.data.value?.rows ?? []);
 
 const setGroups = useCommand('customer.customer.set_groups');
 const setTags = useCommand('customer.customer.set_tags');
@@ -190,7 +195,15 @@ async function save(): Promise<void> {
         :disabled="!editable"
         @ion-change="toggle(row.id, $event.detail.checked)"
       >
-        {{ label(row) }}
+        <template v-if="isGroups">
+          {{ label(row) }}
+        </template>
+        <ColorDot
+          v-else
+          :color="row.color"
+        >
+          {{ label(row) }}
+        </ColorDot>
       </ion-checkbox>
     </div>
     <ion-button
