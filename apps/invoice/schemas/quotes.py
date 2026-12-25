@@ -17,6 +17,7 @@ from apps.invoice.schemas.blocks import (
     CONTACT,
     KIND,
     MAX_BLOCKS,
+    MAX_ROWS,
     BlockOut,
     Blocks,
     DocumentLineOut,
@@ -52,6 +53,7 @@ from apps.invoice.schemas.document_templates import (
     StartingTemplate,
 )
 from apps.invoice.schemas.invoices import ManualTermsIn
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import IN_OWN_WORDS, names
 
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
@@ -122,7 +124,7 @@ class QuoteCustomerIn(Schema):
     )
 
 
-class QuoteCreateIn(QuoteCustomerIn):
+class QuoteCreateIn(AttemptIn, QuoteCustomerIn):
     """A quote: the customer's name (or their card) and free lines; the tax on top of each price, closed once per
     rate."""
 
@@ -146,7 +148,7 @@ class QuoteCreateIn(QuoteCustomerIn):
     )
     lines: with_an_item(QuoteLineIn) = Field(
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The rows, 1 to 100, at least one an item.",
     )
@@ -171,8 +173,10 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
         None, description="Customer's name or company name.", json_schema_extra=IN_OWN_WORDS
     )
     date: dt.date | None = Field(None, ge=FIRST_DAY, le=LAST_DAY, description="The quote's date (YYYY-MM-DD).")
-    valid_until: dt.date | None = Field(
-        None, ge=FIRST_DAY, le=LAST_DAY, description="Last day it is valid (YYYY-MM-DD), never before its date."
+    valid_until: Annotated[dt.date, Field(ge=FIRST_DAY, le=LAST_DAY)] | Literal[""] | None = Field(
+        None,
+        description="Last day it is valid (YYYY-MM-DD), never before its date. An empty text makes it 30 days after "
+        "its date; leave it out to keep it.",
     )
     customer_contact: _text(NAME_MAX_LENGTH) | None = Field(
         None, description=CONTACT + " Empty removes it.", json_schema_extra=IN_OWN_WORDS
@@ -181,7 +185,7 @@ class QuoteUpdateIn(QuoteRefIn, QuoteCustomerIn):
     lines: with_an_item(QuoteLineIn) | None = Field(
         None,
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="All its rows, 1 to 100, at least one an item: the rows given replace the ones it had.",
     )
@@ -210,7 +214,7 @@ class ConvertLineIn(QuoteLineIn):
     )
 
 
-class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
+class QuoteConvertIn(AttemptIn, QuoteRefIn, ManualTermsIn):
     """An accepted or partially invoiced quote and what its invoice says: what is left out is the quote's (the rows,
     what is left to invoice of it)."""
 
@@ -235,7 +239,7 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
     lines: with_an_item(ConvertLineIn) | None = Field(
         None,
         min_length=1,
-        max_length=100,
+        max_length=MAX_ROWS,
         title=gettext_noop("Lines"),
         description="The invoice's rows, 1 to 100, at least one an item, each item that invoices one of the quote's "
         "with its quote_position: send them to invoice only part of the quote. Leave it out to invoice what is left: "

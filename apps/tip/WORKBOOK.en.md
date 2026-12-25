@@ -116,8 +116,8 @@ day is not distributed.
 Title "Tips", period ("Today", "7 days", "30 days"), table (Date, Sale, For, Payment method, Amount,
 Status) with the search "Search sale or person…", filters (person, payment method, status), 50 per page; on a
 phone the date and the amount show, and the rest shows when the row opens. **+** "Record tip" and, per row, "Adjust" and "Void" (only while its day is not
-distributed). Empty: "No tips yet."; loading: "Loading tips…". The period goes in the address, like the search and
-the filters: on reloading, going back or opening the link it stays the same.
+distributed). Empty: "There are no tips yet."; loading: "Loading tips…". The period goes in the address, like the search
+and the filters: on reloading, going back or opening the link it stays the same.
 
 ### Tip pooling
 <!-- from WORKBOOK.md sha256:8ee226ff23e3 -->
@@ -313,7 +313,7 @@ Steps:
 In: the sale and what the card terminal charged on top (ERPlora does not talk to the card terminal).
 Out: the card tip. In the open cash session it shows as "Tips by card", without touching the expected cash
 (CASH_REGISTER-F18).
-If it fails: recording it on a voided or fully refunded sale, "That sale is voided: it does not accept a tip."; an
+If it fails: recording it on a voided or fully refunded sale, "That sale is voided: it takes no tip."; an
 amount that cannot be read or is not above zero is said under its field and goes as soon as it is corrected.
 Involved: CASH_REGISTER-F18
 
@@ -335,9 +335,9 @@ Steps:
 In: the sale, what is tendered and the tip.
 Out: the cash tip, which goes into the drawer: in the open cash session it shows as "Tips in cash" and raises
 the expected cash (CASH_REGISTER-F18).
-If it fails: with "Turn on the cash register" on and the cash register closed, "The cash register is closed: open a
-cash session to record a cash tip."; what is tendered that does not cover the total plus the tip does not charge, and
-over the keypad it says "The amount tendered does not cover the total + €0.50 tip".
+If it fails: with "Turn on the cash register" on and the cash register closed, "The drawer is closed: open a cash
+register session to record a tip in cash."; what is tendered that does not cover the total plus the tip does not charge,
+and over the keypad it says "The amount tendered does not cover the total + €0.50 tip".
 Involved: SALE-F01, SALE-F39, CASH_REGISTER-F18
 
 ### TIP-F05 Put a tip with no ticket into the pool
@@ -353,8 +353,8 @@ Steps:
 In: the amount in cash.
 Out: a tip with no sale and no person, of the open shift, which goes into the drawer (CASH_REGISTER-F18) and is
 shared out with the day's rules (TIP-F08); without rules, it stays "Unassigned" until it is assigned (TIP-F06).
-If it fails: with "Turn on the cash register" on and the cash register closed, "The cash register is closed: open a
-cash register session to record a tip in cash."; an employee who asks the assistant or the API for it, "Only whoever
+If it fails: with "Turn on the cash register" on and the cash register closed, "The drawer is closed: open a cash
+register session to record a tip in cash."; an employee who asks the assistant or the API for it, "Only whoever
 manages the tips records one to the pool.".
 Involved: TIP-F08, CASH_REGISTER-F18
 
@@ -396,7 +396,8 @@ Out: what is declared in that working day (announces: `tip.declaration.added`); 
 If it fails: without a clocked working day today, "You have no clocked working day today."; with Time clock off,
 "Time clock is not on: the distribution comes from the clocked working days."; with the working day's day already
 distributed, "That day is already distributed: reopen it to add tips."; without a linked Staff record, "Your user is
-not linked to any Staff record: ask a manager to link it in Staff.", and "My tips" does not offer to declare; a negative amount or one that cannot be read is said below its field and goes as soon as it is corrected. Each warning
+not linked to any staff record: ask a manager to link it in Staff.", and "My tips" does not offer to declare; a negative
+amount or one that cannot be read is said below its field and goes as soon as it is corrected. Each warning
 shows inside the window, which stays open.
 Involved: ATTENDANCE-F01, TIP-F10, TIP-F14
 
@@ -572,7 +573,7 @@ Steps:
 In: the tips of their Staff record and what is pending to pay them (TIP-F12).
 Out: nothing; it shows. A tip of theirs recorded, adjusted or voided, a day approved or reopened, a distribution rule
 or a payout changes it by itself.
-If it fails: without a linked Staff record, "Your user is not linked to any Staff record: ask a manager to link it
+If it fails: without a linked Staff record, "Your user is not linked to any staff record: ask a manager to link it
 in Staff.". Without tips this week, "You have no tips this week yet.". The loading error, with "Retry".
 Involved: STAFF-F03, TIP-F12
 

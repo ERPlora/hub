@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import pytest
 from django.apps import apps
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.context import OperationContext
 from live.operations import get
 
@@ -56,7 +56,7 @@ def test_the_receipts_left_to_print_lead_to_the_online_payments():
         "icon": "ion:receipt-outline",
         "severity": "warning",
         "title": "2 receipts of online payments to print",
-        "body": "The check is charged but its receipt did not come out: print it when the customer comes to the till.",
+        "body": "The checks are charged but their receipts did not come out: print them when the customers come to the till.",
         "action_label": "See the online payments",
         "due": None,
     }
@@ -86,6 +86,18 @@ def test_in_spanish_they_say_what_the_manual_says():
         "El cliente sigue esperando su dinero: mira la devolución en el portal de Redsys y reinténtala o dala por devuelta."
     )
     assert {row["action_label"] for row in rows.values()} == {"Ver los pagos online"}
+
+
+def test_with_several_the_explanation_speaks_of_several_too():
+    receipts, refunds = apps.get_app_config("redsys").bell
+    with translation.override("es"):
+        assert receipts.body % {"count": 2} == (
+            "Las cuentas están cobradas, pero sus tiques no salieron: imprímelos cuando los clientes pasen por caja."
+        )
+        assert refunds.body % {"count": 2} == (
+            "Los clientes siguen esperando su dinero: mira las devoluciones en el portal de Redsys y reinténtalas o "
+            "dalas por devueltas."
+        )
 
 
 def test_each_is_shown_only_to_whoever_may_act_on_it_and_is_not_even_counted_for_anyone_else(caplog):

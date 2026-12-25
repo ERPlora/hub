@@ -10,12 +10,13 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { usePhrasing } from '../composables/usePhrasing';
 import type { ValueOption } from '../lib/choices';
 import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
+import { figureText, isDecimalText, readValue } from '../lib/figures';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
@@ -35,6 +36,8 @@ const props = defineProps<{
   required?: boolean;
   /** The values of a closed list, or Yes and No, with their words: chosen, never typed. */
   options?: readonly ValueOption[];
+  /** What it takes is a number: typed alone with a comma or a point, and shown in the language's decimal mark. */
+  figure?: boolean;
 }>();
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
@@ -57,10 +60,19 @@ const searchOptions = computed<ComboOption[]>(() =>
 );
 const searched = computed(() => searchOptions.value.find((option) => option.id === String(props.modelValue)) ?? null);
 
+/** The figure being typed and the value it was sent as: while the box holds it, it shows what is typed. */
+const typed = ref<{ text: string; value: unknown } | null>(null);
+/** The parts of the value, a figure alone in the language's decimal mark. */
+const shownParts = computed<ValuePart[]>(() => {
+  const value = props.modelValue;
+  if (!props.figure || !(typeof value === 'number' || isDecimalText(value))) return valueToParts(value);
+  return [{ kind: 'text', text: typed.value?.value === value ? typed.value.text : figureText(value, phrasing.value.locale) }];
+});
+
 /** Text, pill, text, pill, …, text: a box before, between and after every pill. */
 const segments = computed<ValuePart[]>(() => {
   const out: ValuePart[] = [];
-  for (const part of valueToParts(props.modelValue)) {
+  for (const part of shownParts.value) {
     if (part.kind === 'field' && out.at(-1)?.kind !== 'text') out.push({ kind: 'text', text: '' });
     out.push(part);
   }
@@ -77,14 +89,19 @@ const textIndex = computed(() => {
 /** The text of a value is one line: a line break, pasted or that came with the value, is a space. */
 const oneLine = (text: string): string => text.replace(/\s*[\r\n]+\s*/g, ' ');
 
-function send(parts: ValuePart[]): void {
+function send(next: ValuePart[]): void {
   const kept: ValuePart[] = [];
-  for (const part of parts) {
+  for (const part of next) {
     if (part.kind === 'text' && kept.at(-1)?.kind === 'text') {
       kept[kept.length - 1] = { kind: 'text', text: (kept.at(-1) as { text: string }).text + part.text };
     } else kept.push(part);
   }
-  emit('update:modelValue', partsToValue(kept.filter((part) => part.kind === 'field' || part.text !== '')));
+  const parts = kept.filter((part) => part.kind === 'field' || part.text !== '');
+  const [only] = parts;
+  const alone = props.figure && parts.length === 1 && only.kind === 'text' ? only.text : null;
+  const value = alone === null ? partsToValue(parts) : readValue(alone);
+  typed.value = alone === null ? null : { text: alone, value };
+  emit('update:modelValue', value);
 }
 
 function type(index: number, text: string): void {

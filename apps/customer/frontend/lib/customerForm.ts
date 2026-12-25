@@ -15,7 +15,6 @@ export interface CustomerFields {
   city: string;
   postal_code: string;
   country: string;
-  avatar: string;
   birthday: string;
   anniversary: string;
   source: CustomerSource;
@@ -36,7 +35,6 @@ export const MORE_FIELDS: readonly CustomerField[] = [
   'city',
   'postal_code',
   'country',
-  'avatar',
   'birthday',
   'anniversary',
   'source',
@@ -74,7 +72,6 @@ export function blankCustomer(): CustomerFields {
     city: '',
     postal_code: '',
     country: '',
-    avatar: '',
     birthday: '',
     anniversary: '',
     source: 'walk_in',
@@ -110,7 +107,6 @@ export function fieldsFromDetail(detail: CustomerDetailOut): CustomerFields {
     city: detail.city,
     postal_code: detail.postal_code,
     country: detail.country,
-    avatar: detail.avatar,
     birthday: detail.birthday ?? '',
     anniversary: detail.anniversary ?? '',
     source: detail.source,

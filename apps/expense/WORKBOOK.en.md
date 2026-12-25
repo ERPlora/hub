@@ -89,7 +89,7 @@ or a due date, its expense. The expenses by month, the latest to review and the 
 that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:040a03b3f190 -->
+<!-- from WORKBOOK.md sha256:514fa5a9dba4 -->
 The list of what was received, newest first: Supplier, Register, Number, Date ("Nov 30, 2026",
 or "11/30/26" when its column is narrow), Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
@@ -104,12 +104,12 @@ the list (EXPENSE-F10). Search by supplier, tax ID or number, and filters by sta
 data". Icon buttons to **upload** (pick one or several PDFs or
 images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the screen: while they are
 dragged, the whole screen darkens as behind a window and a card in the middle shows an icon, "Drop your invoices and
-receipts here" and the formats; on a phone or a tablet there is no dragging. With no expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
-duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review;
+receipts here" and the formats; on a phone or a tablet there is no dragging. With no expenses, the list invites to drop them or to use the upload button. An expense to review that may be a duplicate carries the mark
+"Possible duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review;
 after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:89ee38fb8a4a -->
+<!-- from WORKBOOK.md sha256:e3e7303eb3b3 -->
 The document on one side and the form on the other (on a phone, or on the tablet with the assistant beside it, the
 document folded on top). Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
@@ -117,8 +117,9 @@ Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" o
 date). With VAT rows, the total is worked out by the program: the sum of bases and VAT less the
 withholding. While the
 document is being read, it is already in view and the data show in grey with "This expense is still being
-read"; when the reading ends, the form fills in by itself, without reloading. If the reading could not be done, the reason shows on top and the form stays empty to
-fill in by hand. If it may be a duplicate, the warning shows on top with the expenses it matches.
+read"; when the reading ends, the form fills in by itself, without reloading. While the expense is to review, if the reading could not be done, the reason shows on top and
+the form stays empty to fill in by hand, and if it may be a duplicate, the warning shows on top with the expenses it
+matches; a confirmed expense shows neither.
 Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (if the assistant did not
 answer or the messages ran out) and opening the document. If the expense goes with a charge of the bank statement,
 "Payment seen in the statement" shows under the form with the charge's date and description.
@@ -304,7 +305,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:bbd94fdbe3cc -->
+<!-- from WORKBOOK.md sha256:9ca23153a354 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -336,27 +337,29 @@ invoice has no VAT, use 0%.". The supplier's tax ID is not needed: the invoice o
 carry none. A field's reason goes as soon as that field is corrected; going from "Invoice" to "Receipt"
 takes away those of the number and of the VAT rows, and going to "Invoice", the total's; adding a VAT row
 takes away "Add at least one VAT line", and removing a row, the reasons of that row and of the ones after
-it. Tapping "Confirm" again says again what is still missing. If it may be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
+it. Tapping "Confirm" again says again what is still missing. If "Confirm" is refused, what was changed
+meanwhile is still in the form. If it may be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
-<!-- from WORKBOOK.md sha256:b1c094aee679 -->
+<!-- from WORKBOOK.md sha256:01c2a75ff060 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. An invoice from the same supplier (by its tax ID; without tax ID, by its name), with the same number
-   and of the same year as another expense, or a receipt without number with the same supplier, date
+1. An invoice to review from the same supplier (by its tax ID; without tax ID, by its name), with the same
+   number and of the same year as another expense, or a receipt without number with the same supplier, date
    and total, shows with the warning "Possible duplicate" and the expenses it matches.
 2. The person picks "Discard" (EXPENSE-F07) or "It's another invoice", which confirms the expense all
    the same.
-In: the expense and those that match it, confirmed or to review.
-Out: that of EXPENSE-F07 or that of EXPENSE-F04.
+In: the expense to review and those that match it, confirmed or to review.
+Out: that of EXPENSE-F07 or that of EXPENSE-F04. Once confirmed, neither it nor the confirmed expenses it matched
+carry the mark or the warning, also after reloading; one to review that matches keeps it until it is decided on.
 If it fails: the same as EXPENSE-F04 and EXPENSE-F07.
 Involved: EXPENSE-F03, EXPENSE-F04, EXPENSE-F07
 
 ### EXPENSE-F06 Fill in by hand an expense that could not be read
-<!-- from WORKBOOK.md sha256:7280fb8c3e70 -->
+<!-- from WORKBOOK.md sha256:474e4956f26a -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -364,7 +367,8 @@ Steps:
 1. In **Expenses**, tap an expense "To review" with no proposal: on top it says why it was not read or,
    if the reading ended without reading any datum, "We could not find invoice data in this document." and
    "You can fill it in by hand.".
-2. Fill in the form looking at the document and tap "Save" to go on later, or "Confirm".
+2. Fill in the form looking at the document and tap "Save" to go on later, or "Confirm". What is changed
+   while it saves stays as typed, unsaved until the next "Save".
 In: the expense "To review" with its reason, or with no datum read.
 Out: the expense with the data written; Expenses announces it (`expense.expense.updated`), and on
 confirming, that of EXPENSE-F04.
@@ -389,12 +393,13 @@ exists, "This expense no longer exists".
 Involved: EXPENSE-F05
 
 ### EXPENSE-F08 Correct a confirmed expense
-<!-- from WORKBOOK.md sha256:8d9ba69c5068 -->
+<!-- from WORKBOOK.md sha256:3ecc2e9eaf7c -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. Open a confirmed expense and change what is needed.
+1. Open a confirmed expense and change what is needed. It no longer shows why it could not be read, "Read
+   again" or the possible duplicate warning.
 2. Tap "Save". The expense keeps its register number; the balance, Files and the supplier update.
 In: the confirmed expense.
 Out: the corrected expense; Expenses announces it (`expense.expense.updated`). If the corrected supplier
@@ -469,7 +474,7 @@ whoever only sees the suppliers (the accountant) sees the list, without the wind
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
-<!-- from WORKBOOK.md sha256:0dd0802681b2 -->
+<!-- from WORKBOOK.md sha256:84b72793e72a -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Dashboard
@@ -477,8 +482,10 @@ Steps:
 1. Open **Expenses** and tap the **Dashboard** tab: it shows the current month. Pick the period type (Month,
    Quarter, Half-year or Year) and move to the previous or the next one with the arrows, also to past years; or
    pick "Dates" and set the start date and the end date, for example from 1 July to 30 June for a fiscal year
-   that is not the calendar one (on choosing it, those of the period you had come up). The period stays in the
-   address: reloading or sharing the link shows the same one.
+   that is not the calendar one (on choosing it, those of the period you had come up). On changing to another
+   type, the current period of that type comes up if the one on view holds the business's today (from "Q4" to
+   "Month", the current month), and otherwise the one where the period on view starts (from "Q2" to "Month",
+   April). The period stays in the address: reloading or sharing the link shows the same one.
 2. Look at the figures, the expenses by month, the expenses by category, the suppliers you spent most on and
    the next due dates. Tap a category or a supplier to see its expenses of the period in the list, on the
    same dates.
@@ -507,7 +514,7 @@ due dates say so with their own "Retry", without touching the rest.
 Involved: INVOICE-F45, INVOICE-F46, EXPENSE-F04, EXPENSE-F13
 
 ### EXPENSE-F13 See the period's balance on the Home
-<!-- from WORKBOOK.md sha256:c8601ff42f1b -->
+<!-- from WORKBOOK.md sha256:d7dc1bc4c59d -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Home
@@ -515,8 +522,9 @@ Steps:
 1. Open the **Home**: the balance panel gives the income, the expenses and the result of the period, with the
    same selector as the app's Dashboard (EXPENSE-F12): Month, Quarter, Half-year or Year, with arrows to the
    previous and the next one, or "Dates", with a start date and an end date.
-2. Choose another kind of period: the panel remembers it on this device and, back on the Home, opens on the
-   current period of that kind. The dates chosen with "Dates" last for that visit.
+2. Choose another kind of period: it comes up as on the Dashboard (EXPENSE-F12), the panel remembers it on this
+   device and, each time you come back to the Home, also from another screen, it opens on the current period of
+   that kind. The dates chosen with "Dates" and the period reached with the arrows last for that visit.
 3. Tap it to open the app's Dashboard (EXPENSE-F12) on the same period.
 In: the same as EXPENSE-F12, for the chosen period; if none was ever chosen, the current month.
 Out: nothing saved in the business; the device remembers the kind of period, not the period reached with the

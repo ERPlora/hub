@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { business, flush, mountComposable, OWNER } from '../__tests__/mount-invoice';
@@ -38,6 +38,22 @@ describe('useQuoteSheet', () => {
     expect(s.sheet().ready.value).toBe(true);
     expect(s.sheet().editable.value).toBe(true);
     expect(s.sheet().draft.lines.lines.value).toHaveLength(1);
+  });
+
+  it('left open past midnight, a new sheet moves on to the new day and a saved quote keeps its own', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-31T22:58:30Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      const fresh = await setup(undefined);
+      const saved = await setup('q1');
+      await saved.result('invoice.quote.get', { ...QUOTE, status: 'draft' });
+      expect([fresh.sheet().today.value, saved.sheet().draft.date.value]).toEqual(['2026-12-31', QUOTE.date]);
+      vi.advanceTimersByTime(120_000);
+      expect(fresh.sheet().today.value).toBe('2027-01-01');
+      expect(fresh.sheet().draft.date.value).toBe('');
+      expect(saved.sheet().draft.date.value).toBe(QUOTE.date);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('opens a saved quote as it is, with its card’s tax details, and changes it while a draft or pending', async () => {

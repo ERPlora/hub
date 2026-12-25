@@ -141,6 +141,9 @@ function selectedSupplier(): { selected?: { value: string; label: string } } {
   return value && supplierNames[value] ? { selected: { value, label: supplierNames[value] } } : {};
 }
 
+/** The days of the period picked above the table. */
+const screenFilters = computed<DataTableFilterField[]>(() => [{ key: 'date', type: 'daterange', label: t('expense.list.date') }]);
+
 const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? [{
   id: 'paid',
   label: t('expense.list.markPaid'),
@@ -240,6 +243,7 @@ async function send(files: File[]): Promise<void> {
         testid="expense-table"
         server-side
         :table="tableLink"
+        :screen-filters="screenFilters"
         searchable
         row-clickable
         :search="query('search')"

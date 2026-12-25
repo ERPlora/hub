@@ -2,7 +2,7 @@
 pending quote whose validity has passed."""
 
 from babel.numbers import get_currency_precision
-from django.db.models import F, Q
+from django.db.models import Case, F, Q, Value, When
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
@@ -11,6 +11,7 @@ from live.operations import operation
 from apps.invoice.line_kinds import with_subtotals
 from apps.invoice.models_quote import Quote
 from apps.invoice.queries.document_templates import template_link
+from apps.invoice.queries.ownership import openable
 from apps.invoice.queries.rows import _page
 from apps.invoice.schemas.quotes import QuoteListIn, QuoteOut, QuotePage, QuoteRefIn
 from apps.tax.queries.jurisdiction import business_today
@@ -28,8 +29,23 @@ def expired() -> Q:
     return Q(status=Quote.Status.PENDING, valid_until__lt=business_today())
 
 
+def live_card(quote: Quote):
+    """The card ``quote`` goes on with: its own or, merged into another, the one that stays; ``None`` without one or once
+    it is deleted or erased, when the quote only keeps the name."""
+    card = quote.customer
+    if card is not None and card.merged_into is not None:
+        card = card.merged_into
+    return card if card is not None and card.deleted_at is None else None
+
+
+def shown_status_order() -> Case:
+    """``shown_status`` in the database, to sort by."""
+    return Case(When(expired(), then=Value(EXPIRED)), default=F("status"))
+
+
 def quote_row(quote: Quote) -> dict:
     expired = is_expired(quote)
+    card = live_card(quote)
     return {
         "id": quote.id,
         "number": quote.number,
@@ -38,7 +54,7 @@ def quote_row(quote: Quote) -> dict:
         "shown_status": EXPIRED if expired else quote.status,
         "date": quote.date,
         "valid_until": quote.valid_until,
-        "customer_id": quote.customer_id,
+        "customer_id": card.id if card is not None else None,
         "customer_name": quote.customer_name,
         "base_amount": quote.base_amount,
         "tax_amount": quote.tax_amount,
@@ -48,7 +64,14 @@ def quote_row(quote: Quote) -> dict:
     }
 
 
-def quote_detail(quote: Quote) -> dict:
+def _invoices(ctx: OperationContext, quote: Quote) -> list[dict]:
+    """The invoices issued from a quote, the oldest first, each saying whether the caller may open it."""
+    invoices = list(quote.invoices.order_by("id").values("id", "number"))
+    opens = openable(ctx, [invoice["id"] for invoice in invoices])
+    return [{**invoice, "can_open": invoice["id"] in opens} for invoice in invoices]
+
+
+def quote_detail(ctx: OperationContext, quote: Quote) -> dict:
     lines = quote.lines.order_by("position", "id").values(
         "position",
         "kind",
@@ -74,7 +97,7 @@ def quote_detail(quote: Quote) -> dict:
         "decided_by": quote.decided_by,
         "created_at": quote.created_at,
         "created_by": quote.created_by,
-        "invoices": list(quote.invoices.order_by("id").values("id", "number")),
+        "invoices": _invoices(ctx, quote),
         "template": template_link(quote.template),
     }
 
@@ -116,7 +139,7 @@ def find_quote(quote_id, number: str | None, *, lock: bool = False) -> Quote:
     },
 )
 def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
-    quotes = Quote.objects.all()
+    quotes = Quote.objects.select_related("customer__merged_into")
     if params.search:
         quotes = quotes.filter(contains_text(params.search.strip(), "number", "customer_name"))
     if params.status == EXPIRED:
@@ -125,7 +148,8 @@ def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
         quotes = quotes.filter(status=params.status)
     exact = {"customer_id": params.customer_id, "date__gte": params.date_from, "date__lte": params.date_to}
     quotes = quotes.filter(**{field: value for field, value in exact.items() if value is not None})
-    column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
+    column = shown_status_order() if params.sort == "status" else F(params.sort)
+    column = column.desc() if params.dir == "desc" else column.asc()
     return _page(quotes.order_by(column, "-date", "-sequence", "-id"), params, quote_row)
 
 
@@ -151,4 +175,4 @@ def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
     },
 )
 def get_quote(ctx: OperationContext, params: QuoteRefIn) -> dict:
-    return quote_detail(find_quote(params.quote_id, params.number))
+    return quote_detail(ctx, find_quote(params.quote_id, params.number))

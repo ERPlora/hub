@@ -22,7 +22,7 @@ const t = useT();
 // The route's `:id` (the last segment of the address, as the tests' catch-all route gives it too).
 const id = String(route.params.id ?? route.path.split('/').filter(Boolean).at(-1) ?? '');
 const tab = typeof route.query.tab === 'string' ? route.query.tab : 'steps';
-const savedNow = takeSaved(id);
+const justSaved = takeSaved(id);
 
 const detail = useLive('flow.flow.detail', { id });
 const flow = computed(() => detail.data.value ?? null);
@@ -37,7 +37,7 @@ watch(
 
 const missing = computed(() => detail.error.value?.code === 'not_found');
 const blocked = computed(() => blockingError(detail.error.value));
-const title = computed(() => flow.value?.name || t('flow.unnamed'));
+const title = computed(() => (flow.value ? flow.value.name || t('flow.unnamed') : t('flow.title')));
 </script>
 
 <template>
@@ -72,7 +72,8 @@ const title = computed(() => flow.value?.name || t('flow.unnamed'));
       :initial="initial"
       :draft="null"
       :tab="tab"
-      :saved-now="savedNow"
+      :saved-now="justSaved !== null"
+      :written="justSaved?.written"
     />
   </AppPage>
 </template>

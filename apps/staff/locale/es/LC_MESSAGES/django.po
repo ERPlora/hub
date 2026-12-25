@@ -299,6 +299,9 @@ msgstr "Ese miembro del personal no existe en este negocio."
 msgid "There are several staff members called “%(name)s”: %(matches)s. Say which one."
 msgstr "Hay varios miembros del personal que se llaman «%(name)s»: %(matches)s. Di cuál."
 
+msgid "The last day cannot be later than today: terminating takes the person out of the team at once, so do it on their last day."
+msgstr "El último día no puede ser posterior a hoy: dar de baja saca a la persona del equipo en el acto, así que hazlo en su último día."
+
 msgid "That role does not exist in this business."
 msgstr "Ese rol no existe en este negocio."
 

@@ -4,6 +4,7 @@ it, and then the check's round to the kitchen."""
 from live.context import OperationContext
 
 from apps.online_order.models import OrderLine
+from apps.online_order.refused_line import on_line
 from base.operations import call
 
 
@@ -15,9 +16,10 @@ def into_sale_check(ctx: OperationContext, check_id, lines: list[OrderLine], cha
 
 
 def add_lines(ctx: OperationContext, check_id, lines: list[OrderLine]) -> None:
-    """Puts ``lines`` into the check ``check_id`` at Sales' prices."""
-    for line in lines:
-        call(ctx, *_sale_line(check_id, line))
+    """Puts ``lines`` into the check ``check_id`` at Sales' prices; what is refused of one names its dish."""
+    for index, line in enumerate(lines):
+        with on_line(index, line):
+            call(ctx, *_sale_line(check_id, line))
 
 
 def send_round(ctx: OperationContext, check_id, channel: str) -> None:

@@ -13,7 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from live.context import Scope
 
-from base import auth, device_duties, entry_hold, queries, saas_store
+from base import device_duties, entry_hold, queries, saas_store
 from base.auth_views import account_landing, enter_on_device, refused, with_device, with_language
 from base.operations import HostScopeResolver
 from base.services import sessions
@@ -56,11 +56,14 @@ def _signs_out(request: HttpRequest, slug: str) -> dict:
 
 
 def _with_the_account(request: HttpRequest, slug: str, entry: dict) -> HttpResponse:
-    user = auth.RedeemedUser(**entry["user"])
+    """The account's session with the role the person has in the business now (``entry_hold.account_person``)."""
+    user = entry_hold.account_person(slug, entry)
+    if user is None:
+        return _cannot_enter()
     try:
         sessions.open_session_from_saas(request, user, slug)
     except sessions.InactiveUser:
-        return refused(403, "base.user_inactive", gettext("This account can no longer enter this business."))
+        return _cannot_enter()
     landing, language = account_landing(request, user, slug, entry["next"])
     return with_device(request, with_language(JsonResponse({"next": landing}), language))
 
@@ -72,6 +75,10 @@ def _on_the_device(request: HttpRequest, slug: str, entry: dict) -> HttpResponse
     if device is None or str(device.pk) != entry["device"] or person is None:
         return _not_held()
     return enter_on_device(request, person, device, entry["credential"], entry["next"])
+
+
+def _cannot_enter() -> JsonResponse:
+    return refused(403, "base.user_inactive", gettext("This account can no longer enter this business."))
 
 
 def _not_held() -> JsonResponse:

@@ -100,6 +100,12 @@ def _names_in_every_language(label) -> set[str]:
     return names
 
 
+def factory_names(said: str) -> list[str]:
+    """The stored names of the factory methods that ``said`` names in any language of the Hub («Efectivo», «cash»)."""
+    wanted = _said(said)
+    return [stored for stored, label in FACTORY_METHOD_NAMES.items() if wanted in _names_in_every_language(label)]
+
+
 def find_method(method_id: UUID | None, said: str | None, *, online: bool = False) -> PaymentMethod:
     """A payment method the till offers by its id, its name (a factory one in any language) or its type; ``online``,
     also an active one it does not offer, by its id alone."""
@@ -112,16 +118,8 @@ def find_method(method_id: UUID | None, said: str | None, *, online: bool = Fals
         return method
     wanted = _said(said or "")
     methods = list(offered_methods())
-    by_name = [
-        m
-        for m in methods
-        if _said(m.name) == wanted
-        or (
-            m.is_system
-            and wanted
-            in _names_in_every_language(FACTORY_METHOD_NAMES.get(m.name, m.name))
-        )
-    ]
+    factory = factory_names(said or "")
+    by_name = [m for m in methods if _said(m.name) == wanted or (m.is_system and m.name in factory)]
     if not by_name:
         types = {
             kind

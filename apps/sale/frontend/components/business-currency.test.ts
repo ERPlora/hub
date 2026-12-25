@@ -218,10 +218,11 @@ const PIECES: {
     piece: 'an open check’s amount beside its time',
     component: OpenChecksPopover,
     props: { currentId: 'o1', parkingEnabled: true, hasLines: true },
-    seed: (m) => m.result('sale.order.list', page([orderRow({ id: 'o2', label: 'Terrace', provisional_total: 1500, created_at: '2026-10-14T08:30:00' })])),
-    read: (m) => text(m.find('pos-parked-o2').find('.pos-checks__meta').element),
-    before: '8:30 AM · —',
-    after: '8:30 AM · ¥1,500',
+    seed: (m) => m.result('sale.order.list', page([orderRow({ id: 'o2', label: 'Terrace', provisional_total: 1500, created_at: '2026-10-14T08:30:00+02:00' })])),
+    // Its time is on the device's clock until the business answers its zone with its money: only the amount is read.
+    read: (m) => text(m.find('pos-parked-o2').find('.pos-checks__meta').element).split(' · ').at(-1) ?? '',
+    before: '—',
+    after: '¥1,500',
   },
 ];
 

@@ -2,7 +2,7 @@
 // The card's data, read-only (CUSTOMER-F03), with the birthday, anniversary, internal notes and custom
 // fields shown without opening Edit; money in the business's currency. The email and the phone come empty (null) to
 // whoever does not see the customers' contact details: then they have no line.
-import { formatDateTime, formatMoney } from '@erplora/ui/components';
+import { decimalMark, formatDateTime, formatMoney } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 import { countryName } from '../lib/countries';
@@ -11,10 +11,12 @@ import { useBusinessMoney } from '../lib/money';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { CustomerDetailOut, CustomFieldValueOut } from '../operations/cards';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ customer: CustomerDetailOut }>();
 
 const { t, locale } = useCustomerI18n();
+const zone = useBusinessZone();
 const money = useBusinessMoney();
 
 const dash = (value: string | null | undefined): string => (value && value.trim() ? value : '—');
@@ -33,7 +35,7 @@ const facts = computed(() => {
     { key: 'channel', label: 'customer.detail.facts.preferredChannel', value: t(`customer.channel.${c.preferred_channel}`) },
     { key: 'purchases', label: 'customer.detail.facts.purchases', value: String(c.total_purchases) },
     { key: 'spent', label: 'customer.detail.facts.spent', value: formatMoney(c.total_spent, locale.value, money.value) },
-    { key: 'lastPurchase', label: 'customer.detail.facts.lastPurchase', value: dash(formatDateTime(c.last_purchase_at, locale.value)) },
+    { key: 'lastPurchase', label: 'customer.detail.facts.lastPurchase', value: dash(formatDateTime(c.last_purchase_at, locale.value, { timeZone: zone.value })) },
     { key: 'active', label: 'customer.detail.facts.active', value: c.is_active ? t('customer.common.yes') : t('customer.common.no') },
     { key: 'birthday', label: 'customer.detail.facts.birthday', value: formatDay(c.birthday, locale.value) },
     { key: 'anniversary', label: 'customer.detail.facts.anniversary', value: formatDay(c.anniversary, locale.value) },
@@ -45,6 +47,8 @@ function fieldValue(field: CustomFieldValueOut): string {
   if (!field.value) return '—';
   if (field.field_type === 'boolean') return field.value === 'true' ? t('customer.common.yes') : t('customer.common.no');
   if (field.field_type === 'date') return formatDay(field.value, locale.value);
+  // Only the mark changes: `formatQuantity` would round to three decimals.
+  if (field.field_type === 'number') return field.value.replace('.', decimalMark(locale.value));
   return field.value;
 }
 </script>

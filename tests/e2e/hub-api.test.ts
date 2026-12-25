@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import type { BrowserContext } from '@playwright/test';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
-import { api } from './hub-api';
+import { api, fetchWhenFree } from './hub-api';
 
 const E2E_DIR = dirname(fileURLToPath(import.meta.url));
 const HUB_DIR = join(E2E_DIR, '..', '..');
@@ -153,6 +153,57 @@ describe('api and a hub busy for a moment (503 base.hub_busy)', () => {
     await expect(answer).resolves.toEqual({ status: given.status, data: given.body });
     expect(sent).toHaveLength(1);
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('fetchWhenFree: a request of the page itself that a spec lets through', () => {
+  /** A routed request whose `fetch` gets `answers` in turn, the last one again and again. */
+  function fakeRoute(answers: Answer[]) {
+    const queue = [...answers];
+    const fetch = vi.fn(async () => {
+      const answer = queue.length > 1 ? queue.shift()! : queue[0];
+      return { status: () => answer.status, text: async () => (answer.body === null ? '' : JSON.stringify(answer.body)) };
+    });
+    const route = { fetch, request: () => ({ method: () => 'POST', url: () => `${A}/api/flow/flows` }) };
+    return { route: route as unknown as Parameters<typeof fetchWhenFree>[0], fetch };
+  }
+
+  it('sends it again after the server’s Retry-After while the hub is busy, and gives the answer that came then', async () => {
+    const { route, fetch } = fakeRoute([busy(), busy(), { status: 201, body: { id: 'f1' } }]);
+
+    const answer = fetchWhenFree(route);
+    await vi.advanceTimersByTimeAsync(PAUSE_MS - 1);
+    expect(fetch).toHaveBeenCalledOnce();
+    await vi.runAllTimersAsync();
+
+    expect((await answer).status()).toBe(201);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(String(warn.mock.calls[0][0])).toContain('POST /api/flow/flows');
+  });
+
+  it('fails when the hub stays busy, naming the request and the tries', async () => {
+    const { route, fetch } = fakeRoute([busy()]);
+
+    const failed = failure(fetchWhenFree(route));
+    await vi.runAllTimersAsync();
+
+    expect(((await failed) as Error).message).toMatch(new RegExp(`POST /api/flow/flows: the hub was still busy after ${TRIES} tries.*base\\.hub_busy`));
+    expect(fetch).toHaveBeenCalledTimes(TRIES);
+  });
+
+  it.each<[string, Answer]>([
+    ['a refusal', { status: 422, body: { error: { code: 'invalid_payload', message: 'm' } } }],
+    ['a business being moved', { status: 503, body: { error: { code: 'base.hub_maintenance', message: 'm' } } }],
+    ['a 503 that is not the hub’s envelope', { status: 503, body: null }],
+    ['a success', { status: 200, body: {} }],
+  ])('never sends again after %s: the page gets that answer', async (_name, given) => {
+    const { route, fetch } = fakeRoute([given, { status: 200, body: { again: true } }]);
+
+    const answer = fetchWhenFree(route);
+    await vi.runAllTimersAsync();
+
+    expect((await answer).status()).toBe(given.status);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 });
 

@@ -3,18 +3,20 @@
 // and each goes once what is written there changes (`useSheetStop`); what is written while the server answers stays, not
 // saved yet, also on the page a new quote moves to. «Mark as sent» passes a draft to pending; «Mark as
 // accepted» and «Mark as rejected» ask first; «Download PDF» prints it. Each of these saves what was written first, so the
-// quote they act on is the one on the sheet.
+// quote they act on is the one on the sheet. A new quote whose answer never came may be saved: the sheet says so, and Retry
+// is the same attempt, which the server answers with the quote it had saved.
 import { useConfirm } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { computed, type Ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { attemptAt } from '../../../../base/frontend/lib/attempt';
 import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { refusal } from '../lib/refusal';
 import { leaveSavedQuote } from '../lib/savedQuote';
-import { placed } from '../lib/sheetProblems';
-import type { QuoteOut } from '../operations/quotes';
+import { refusedOnSheet } from '../lib/sheetProblems';
+import type { QuoteCreateIn, QuoteOut } from '../operations/quotes';
 import type { QuoteDraft } from './useQuoteDraft';
 import { useSheetStop } from './useSheetStop';
 import { useT } from './useT';
@@ -53,22 +55,43 @@ function keepWritten(draft: QuoteDraft, saved: QuoteOut, sent: Written): () => W
   return () => draft.writtenSince(kept).map((part, index) => part ?? typed[index]);
 }
 
+/** Sends the sheet: a change of its quote, or a new one with the key of its attempt. */
+function useQuoteSend() {
+  const create = useCommand('invoice.quote.create');
+  const update = useCommand('invoice.quote.update');
+  const attempt = attemptAt('quote');
+  /** Whether the new quote was saved is unknown: its answer never came. */
+  const unknown = shallowRef(false);
+
+  async function send(doc: QuoteOut | null | undefined, body: QuoteCreateIn): Promise<QuoteOut> {
+    if (doc) return update.run({ quote_id: doc.id, ...body });
+    const made = await create.run({ ...body, attempt_key: attempt.key() });
+    attempt.done();
+    return made;
+  }
+
+  function failed(doc: QuoteOut | null | undefined, error: unknown): void {
+    unknown.value = !doc && attempt.lost(error);
+  }
+
+  return { send, failed, unknown };
+}
+
 /** «Save» and what a refusal leaves on the sheet. */
 function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | undefined>>) {
   const t = useT();
   const router = useRouter();
-  const create = useCommand('invoice.quote.create');
-  const update = useCommand('invoice.quote.update');
+  const { send, failed, unknown } = useQuoteSend();
   const { stop, clear, failure, problems } = useSheetStop(writingOf(draft));
   const busy = shallowRef(false);
   /** A new quote was made and moves to its own page, with what is written. */
   const moving = shallowRef(false);
   const unsaved = computed(() => draft.dirty.value && !moving.value);
+  const heading = computed(() => t(unknown.value ? 'invoice.sheet.unknown' : 'invoice.sheet.saveFailed'));
 
   /** What the server said, on the sheet; `retry` offers to save again, which only helps a refused save. */
   function refused(error: unknown, fallback: string, retry = true): void {
-    const said = refusal(error, fallback);
-    stop(said?.message ?? fallback, placed(said?.fields ?? {}, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), retry);
+    stop(...refusedOnSheet(refusal(error, fallback), fallback, { lines: draft.lines.lines.value, blocks: draft.blocks.value }), retry);
   }
 
   /** The body to send, or `null` after saying on the sheet what cannot be sent yet. */
@@ -92,7 +115,7 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
     busy.value = true;
     const sent = draft.written();
     try {
-      const saved = doc ? await update.run({ quote_id: doc.id, ...body }) : await create.run(body);
+      const saved = await send(doc, body);
       const written = keepWritten(draft, saved, sent);
       toastSuccess(t(doc ? 'invoice.quotes.form.saved' : 'invoice.quotes.form.created', { number: saved.number }));
       if (!doc) {
@@ -102,7 +125,8 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
       }
       return saved;
     } catch (error) {
-      refused(error, t('invoice.sheet.saveFailed'));
+      failed(doc, error);
+      refused(error, t(unknown.value ? 'invoice.sheet.retryIsSafe' : 'invoice.sheet.saveFailed'));
       return null;
     } finally {
       busy.value = false;
@@ -112,7 +136,7 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
   /** What was written, saved; `false` when it could not be. */
   const saved = async (): Promise<boolean> => !draft.dirty.value || (await save()) !== null;
 
-  return { problems, failure, busy, unsaved, save, saved, refused };
+  return { problems, failure, heading, busy, unsaved, save, saved, refused };
 }
 
 /** «Download PDF»: what was written is saved first, so the PDF prints the sheet. */
@@ -177,5 +201,5 @@ export function useQuoteSheetActions(draft: QuoteDraft, quote: Readonly<Ref<Quot
     }
   }
 
-  return { problems: sheet.problems, failure: sheet.failure, busy, unsaved: sheet.unsaved, preparing, save: sheet.save, saved, markSent, answer, pdf };
+  return { problems: sheet.problems, failure: sheet.failure, heading: sheet.heading, busy, unsaved: sheet.unsaved, preparing, save: sheet.save, saved, markSent, answer, pdf };
 }

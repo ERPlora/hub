@@ -1,4 +1,4 @@
-// The colour of a group or a tag (CUSTOMER-F27, F28): a name of the theme, as the server keeps it
+// The colour of a tag (CUSTOMER-F28): a name of the theme, as the server keeps it
 // (`primary` by default). The product typed it in a free text box; here the form offers the theme's
 // colours by name, and a colour stored before that is not one of them stays as an option.
 
