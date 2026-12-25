@@ -261,6 +261,7 @@ def preview(ctx: OperationContext, params: PreviewIn) -> dict:
                 "net_amount": out.net_amount,
                 "tax_amount": out.tax_amount,
                 "line_total": out.line_total,
+                "listed_amount": out.listed,
                 "modifiers": [] if is_child(line) else folded_names(line),
                 "notes": line.notes,
                 "is_child": is_child(line),

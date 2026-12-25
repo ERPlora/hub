@@ -63,18 +63,23 @@ def _business(name: str, lines: list[str]) -> dict:
     return business
 
 
-def _item(line, decimals: int, *, tax_included: bool) -> dict:
-    """A line of a sale (``SaleLineOut``) or of a valued check (``PreviewLineOut``): an option of another tax
-    category hangs under its dish («+ …»), a gift says so, a menu in one line lists its dishes and a line a
-    voucher paid says it was already paid. Its amount is in the prices' mode, as its price is: with prices without
-    VAT, its base, so the lines add up to the subtotal and the VAT goes under it (SALE-F34)."""
+def _charged(line, *, tax_included: bool) -> int:
+    """What a line of a sale or of a valued check comes to on its receipt, in the prices' mode, as its price is: with
+    prices without VAT, its base, so the lines add up to the subtotal and the VAT goes under it (SALE-F34)."""
+    return line.line_total if tax_included else line.net_amount
+
+
+def _item(line, decimals: int, amount: int) -> dict:
+    """A line of a sale (``SaleLineOut``) or of a valued check (``PreviewLineOut``) with its ``amount``: an option of
+    another tax category hangs under its dish («+ …»), a gift says so, a menu in one line lists its dishes and a line a
+    voucher paid says it was already paid."""
     child = bool(getattr(line, "parent_line_id", None)) or getattr(line, "is_child", False)
     name = f"{line.name} {gettext('(On the house)')}" if line.is_gift else line.name
     item = {
         "name": f"+ {name}" if child else name,
         "quantity": float(line.quantity),
         **_measure(line, decimals),
-        "total": units(line.line_total if tax_included else line.net_amount, decimals),
+        "total": units(amount, decimals),
     }
     if line.modifiers:
         item["modifiers"] = list(line.modifiers)
@@ -162,7 +167,7 @@ def receipt(
         "receipt_id": sale.invoice_number or sale.number,
         "date": paper_date(sale.created_at),
         "duplicate": duplicate,
-        "items": [_item(line, decimals, tax_included=sale.tax_included) for line in sale.lines],
+        "items": [_item(line, decimals, _charged(line, tax_included=sale.tax_included)) for line in sale.lines],
         "subtotal": units(sale.subtotal, decimals),
         "tax_amount": units(sale.tax_total, decimals),
         "tax_label": _tax_line(sale.breakdown),
@@ -218,19 +223,34 @@ def claim(code: str, url: str) -> dict:
     return {"claim_qr_data": url, "claim_note": gettext("Scan to ask for your full invoice"), "claim_locator": code}
 
 
+def _bill_item(line, decimals: int) -> dict:
+    """A line of the bill as its window says it (SALE-F21): at its price with its own discount, and that discount under
+    it («Discount −20 %»), as the till's row says it; the app prints no discount of a line, so it goes with its options.
+    The check's discount is the bill's own row."""
+    item = _item(line, decimals, line.listed_amount)
+    if line.discount_percent > 0 and not line.is_child:
+        # A plain space: the app pads its columns counting the bytes of a no-break one.
+        off = " ".join(percent_text(line.discount_percent).split())
+        item["modifiers"] = [*item.get("modifiers", []), f"{pgettext('receipt', 'Discount')} −{off}"]
+    return item
+
+
 def bill(valued: PreviewOut, *, label: str, letterhead: dict, decimals: int) -> dict:
-    """The bill of a check (``prebill``): what is owed now, without a number, a QR or a payment. The app's bill prints
-    no ``vat_number`` (``render_prebill``), so the tax ID travels as the last line of the address."""
+    """The bill of a check (``prebill``): what is owed now, without a number, a QR or a payment, its lines at their price
+    and the check's discount in its own row, so with prices with VAT the lines less the discount make the total. The
+    app's bill prints no ``vat_number`` (``render_prebill``), so the tax ID travels as the last line of the address."""
     tax_id = [gettext("Tax ID: %(tax_id)s") % {"tax_id": letterhead["tax_id"]}] if letterhead["tax_id"] else []
     document = {
         **_business(letterhead["name"], [*letterhead["lines"], *tax_id]),
         "date": paper_date(timezone.now()),
-        "items": [_item(line, decimals, tax_included=valued.tax_included) for line in valued.lines],
+        "items": [_bill_item(line, decimals) for line in valued.lines],
         "subtotal": units(valued.subtotal, decimals),
         "tax_amount": units(valued.tax_total, decimals),
         "tax_label": _tax_line(valued.breakdown),
         "total": units(valued.total, decimals),
     }
+    if valued.ticket_discount_amount > 0:
+        document["discount"] = units(valued.ticket_discount_amount, decimals)
     if label:
         document["customer_name"] = label
     return document

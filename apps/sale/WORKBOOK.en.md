@@ -1035,7 +1035,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:6de081853799 -->
+<!-- from WORKBOOK.md sha256:b84f7aacba87 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1048,9 +1048,11 @@ Steps:
    notes, discounts, the VAT breakdown, the total and the title, and the notice "Bill — this is not an
    invoice. The fiscal receipt is issued on payment.". With a discount on the check, the "Discount" row
    says what it takes off (the same amount as the check's footer): with prices including VAT, the lines
-   minus the discount give the total. A comped line carries "(On the house)" after its name, as on the receipt.
+   minus the discount give the total. A line with a discount of its own says it under it, as its row of the check
+   does ("Discount −20 %"). A comped line carries "(On the house)" after its name, as on the receipt.
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
-   it, with each line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
+   it, with the same lines at their price, each one's own discount and the check's "Discount" row, and with each
+   line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
    phone), and with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
    dialog with the bill alone: the browser's or, in the installed app, its print screen (the system's
    dialog, with the printer or "Save as PDF"). With "Devices without their own printer can print the bill and the receipt"

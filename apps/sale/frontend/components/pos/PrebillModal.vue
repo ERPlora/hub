@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Bill», the pre-bill (SALE-F21): the check as the paper taken to the table. The business as the server
 // names it (`sale.letterhead.get`, hub#458: name, lines and tax ID), «Bill», the check's title, now, the customer;
-// each line with its quantity × price, its amount, its note and «(On the house)»; the ticket discount, the VAT
+// each line with its quantity × price, its amount, its own discount, its note and «(On the house)»; the ticket discount, the VAT
 // breakdown and the total — all of it as `sale.checkout.preview` works it out —, and «Bill — this is
 // not an invoice…». No number, no QR, no payment: it consumes nothing. «Print» asks the printing queue
 // first (`sale.order.print_bill`, PRINTING-F09): queued, a toast names the printer; not queued (Printing
@@ -23,7 +23,7 @@ import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceipt
 import { queuedForPrinting } from '../../lib/print-queue';
 import { taxRow } from '../../lib/breakdown';
 import { dishLabel } from '../../lib/comboChoice';
-import { formatMoney, perUnitPrice, quantityWithUnit, useBusinessMoney } from '../../lib/format';
+import { formatMoney, formatPercent, perUnitPrice, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import type { OrderLineOut, OrderOut } from '../../operations/orders';
@@ -224,6 +224,11 @@ async function noted(): Promise<void> {
               v-if="line.combo?.components.length"
               class="pos-bill__options"
             >{{ line.combo.components.map(dishLabel).join(', ') }}</span>
+            <span
+              v-if="Number(line.discount_percent) > 0"
+              class="pos-bill__options"
+              data-testid="pos-bill-line-discount"
+            >{{ $t('sale.pos.docDiscount') }} −{{ formatPercent(line.discount_percent, locale) }}</span>
             <span
               v-if="line.notes"
               class="pos-bill__note written-lines"
