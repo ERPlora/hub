@@ -9,7 +9,9 @@ from apps.task.models import Comment
 from apps.task.queries.comments import comment_row
 from apps.task.queries.reads import CHANGE_ALL, Caller
 from apps.task.schemas import CommentIn, CommentOut
+from apps.task.services.attempts import comment_before
 from apps.task.services.writes import _changeable
+from base.attempts import attempt_of
 from base.services.sessions import acting_hub_user
 
 @operation(
@@ -41,6 +43,8 @@ def add_comment(ctx: OperationContext, data: CommentIn) -> dict:
     author = acting_hub_user(ctx)
     caller = Caller(ctx)
     task = _changeable(caller, data.task_id, data.task)
-    comment = Comment.objects.create(task=task, author=author, text=data.text)
-    record_event(ctx, events.COMMENT_ADDED, {"id": str(comment.pk), "task_id": str(task.pk)})
+    comment = comment_before(data)
+    if comment is None:
+        comment = Comment.objects.create(task=task, author=author, text=data.text, **attempt_of(data))
+        record_event(ctx, events.COMMENT_ADDED, {"id": str(comment.pk), "task_id": str(task.pk)})
     return comment_row(comment)

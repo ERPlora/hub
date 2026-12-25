@@ -15,7 +15,7 @@ from live.assistant.running import invalid_arguments
 
 from apps.inventory.models import Product
 from apps.inventory.schemas.fields import ProductRefIn
-from apps.inventory.schemas.products import ForSaleListIn, ProductFiltersIn, ProductIn, ProductListIn, ProductPatchIn
+from apps.inventory.schemas.products import ForSaleListIn, ProductFiltersIn, ProductCreateIn, ProductListIn, ProductPatchIn
 from apps.inventory.tests.test_assistant_card_records import fields_of
 from apps.inventory.tests.test_services import (
     TAX,
@@ -249,7 +249,7 @@ def test_allergens_declared_in_business_b_tell_b_only_and_stay_in_b(listen, hub_
     with use_hub(hub_b):
         TaxCategory.objects.get_or_create(key=TAX, defaults={"name": "General"})
         burger = get("inventory.product.create")(
-            ctx_for("hub_admin", B), ProductIn(name="Burger", sku="BUR", price=1, tax_category_key=TAX)
+            ctx_for("hub_admin", B), ProductCreateIn(name="Burger", sku="BUR", price=1, tax_category_key=TAX)
         )
         on_a, on_b = listen(A), listen(B)
         get("inventory.product.update")(ctx_for("hub_admin", B), ProductPatchIn(id=burger.id, allergens=["gluten"]))

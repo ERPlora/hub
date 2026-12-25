@@ -19,9 +19,11 @@ export interface ReceiveLineIn {
   unit_cost?: number | null;
 }
 
+/** `attempt_key`: the same on a retry, which moves no more stock (also in `WriteOffIn`). */
 export interface ReceiveIn {
   items: ReceiveLineIn[];
   reference?: string;
+  attempt_key?: string;
 }
 
 export interface CountIn {
@@ -36,6 +38,7 @@ export interface WriteOffIn {
   product?: string;
   qty: DecimalIn;
   reason: string;
+  attempt_key?: string;
 }
 
 export interface LowStockOut

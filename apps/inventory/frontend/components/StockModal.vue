@@ -9,12 +9,15 @@
 // product's unit (its step stated); a refusal stays in the dialog under its field until that field is corrected. A
 // receipt reads its unit cost in the business's money: «Record receipt» waits in grey until the business answers it,
 // and says so with «Retry» if that read fails (hub#946); a count or a write-off reads no amount and never waits.
+// A receipt or a write-off whose answer is lost on its way says that it could not be confirmed, and pressing again is
+// the same attempt, which the server does not do twice.
 import { FormModal, missingOf, MoneyInput, parseMoney } from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
 import type { Unit } from '../composables/useUnits';
@@ -28,11 +31,11 @@ export type StockAction = 'receive' | 'count' | 'write_off';
 const props = defineProps<{ kind: StockAction; product: Product | null; units: readonly Unit[] }>();
 const open = defineModel<boolean>('open', { default: false });
 
-const { locale } = useT();
+const { t, locale } = useT();
 const business = useBusinessMoney();
-const receive = useCommand('inventory.stock.receive');
+const receive = useAttemptedWrite('inventory.stock.receive', 'stock-reception', () => t('inventory.stock.receiveUnknown'));
 const count = useCommand('inventory.stock.count');
-const writeOff = useCommand('inventory.stock.write_off');
+const writeOff = useAttemptedWrite('inventory.stock.write_off', 'stock-write-off', () => t('inventory.stock.writeOffUnknown'));
 const command = computed(() => ({ receive, count, write_off: writeOff })[props.kind]);
 
 const qty = ref('');
@@ -48,7 +51,9 @@ watch(
     cost.value = '';
     reason.value = '';
     tried.value = false;
-    for (const each of [receive, count, writeOff]) each.error.value = null;
+    receive.start();
+    writeOff.start();
+    count.error.value = null;
   },
   { immediate: true },
 );

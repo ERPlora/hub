@@ -88,6 +88,11 @@
       "loadError": "No se ha podido cargar la tarea.",
       "gone": "Esta tarea ya no existe."
     },
+    "unknown": {
+      "task": "No hemos podido confirmar si la tarea se creó. Si vuelves a crearla no se duplicará.",
+      "subtask": "No hemos podido confirmar si la subtarea se añadió. Si vuelves a añadirla no se duplicará.",
+      "comment": "No hemos podido confirmar si el comentario se añadió. Si vuelves a comentar no se duplicará."
+    },
     "form": {
       "titleNew": "Nueva tarea",
       "titleEdit": "Editando tarea — {number}",

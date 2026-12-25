@@ -9,7 +9,7 @@ from live.operations import get
 from apps.inventory import events
 from apps.inventory.models import Category, Product, ProductCategory
 from apps.inventory.schemas.categories import (
-    CategoryIn,
+    CategoryCreateIn,
     CategoryOut,
     CategoryPatchIn,
     CategoryRecoverIn,
@@ -44,7 +44,7 @@ pytestmark = HUB_DB
 def test_create_a_category_with_its_slug_made_from_the_name():
     created = run(
         "inventory.category.create",
-        CategoryIn(name="Bebidas frías", tax_category_key=TAX),
+        CategoryCreateIn(name="Bebidas frías", tax_category_key=TAX),
     )
     assert (
         created.name,
@@ -57,30 +57,30 @@ def test_create_a_category_with_its_slug_made_from_the_name():
         (events.CATEGORY_CREATED, {"id": str(created.id), "name": "Bebidas frías"})
     ]
     assert (
-        run("inventory.category.create", CategoryIn(name="Food", slug="comida")).slug
+        run("inventory.category.create", CategoryCreateIn(name="Food", slug="comida")).slug
         == "comida"
     )
 
 
 def test_a_category_created_without_a_position_goes_after_the_last_one():
-    assert run("inventory.category.create", CategoryIn(name="Starters", order=1)).order == 1
-    run("inventory.category.create", CategoryIn(name="Desserts", order=3))
-    gone = run("inventory.category.create", CategoryIn(name="Old", order=9))
+    assert run("inventory.category.create", CategoryCreateIn(name="Starters", order=1)).order == 1
+    run("inventory.category.create", CategoryCreateIn(name="Desserts", order=3))
+    gone = run("inventory.category.create", CategoryCreateIn(name="Old", order=9))
     run("inventory.category.delete", CategoryRefIn(id=gone.id))
 
-    meats = run("inventory.category.create", CategoryIn(name="Meats"))
-    fish = run("inventory.category.create", CategoryIn(name="Fish"))
+    meats = run("inventory.category.create", CategoryCreateIn(name="Meats"))
+    fish = run("inventory.category.create", CategoryCreateIn(name="Fish"))
 
     assert (meats.order, fish.order) == (4, 5)
-    assert run("inventory.category.create", CategoryIn(name="Bread", order=0)).order == 0
+    assert run("inventory.category.create", CategoryCreateIn(name="Bread", order=0)).order == 0
 
 
 def test_the_first_category_without_a_position_is_the_first_one():
-    assert run("inventory.category.create", CategoryIn(name="Meats")).order == 0
+    assert run("inventory.category.create", CategoryCreateIn(name="Meats")).order == 0
 
 
 def test_editing_a_category_with_an_empty_slug_makes_it_again_from_the_name():
-    created = run("inventory.category.create", CategoryIn(name="Drinks", slug="bar"))
+    created = run("inventory.category.create", CategoryCreateIn(name="Drinks", slug="bar"))
     updated = run("inventory.category.update", CategoryPatchIn(id=created.id, name="Cold drinks", slug=""))
     assert (updated.name, updated.slug) == ("Cold drinks", "cold-drinks")
     kept = run("inventory.category.update", CategoryPatchIn(id=created.id, slug=""))
@@ -92,7 +92,7 @@ def test_a_category_with_an_unknown_tax_category_is_refused():
         InvalidPayload,
         lambda: run(
             "inventory.category.create",
-            CategoryIn(name="Drinks", tax_category_key="nope"),
+            CategoryCreateIn(name="Drinks", tax_category_key="nope"),
         ),
     )
     assert list(error.fields) == ["tax_category_key"]
@@ -101,7 +101,7 @@ def test_a_category_with_an_unknown_tax_category_is_refused():
 def test_editing_a_category_keeps_what_the_screen_does_not_show():
     created = run(
         "inventory.category.create",
-        CategoryIn(
+        CategoryCreateIn(
             name="Drinks", icon="ion:wine", color="#ff0000", order=3, description="cold"
         ),
     )
@@ -140,15 +140,15 @@ def test_editing_a_category_keeps_what_the_screen_does_not_show():
 
 
 def test_a_category_update_without_changes_records_nothing():
-    created = run("inventory.category.create", CategoryIn(name="Drinks"))
+    created = run("inventory.category.create", CategoryCreateIn(name="Drinks"))
     clear_outbox()
     run("inventory.category.update", CategoryPatchIn(id=created.id, name="Drinks"))
     assert outbox() == []
 
 
 def test_deleting_a_category_unlinks_its_products_and_never_deletes_them():
-    drinks = run("inventory.category.create", CategoryIn(name="Drinks"))
-    food = run("inventory.category.create", CategoryIn(name="Food"))
+    drinks = run("inventory.category.create", CategoryCreateIn(name="Drinks"))
+    food = run("inventory.category.create", CategoryCreateIn(name="Food"))
     wine, beer = (
         create("Wine", category_ids=[drinks.id, food.id]),
         create("Beer", category_ids=[drinks.id]),
@@ -186,7 +186,7 @@ def test_an_employee_cannot_touch_categories():
     refused(
         PermissionDenied,
         lambda: run(
-            "inventory.category.create", CategoryIn(name="Drinks"), "hub_employee"
+            "inventory.category.create", CategoryCreateIn(name="Drinks"), "hub_employee"
         ),
     )
 
@@ -259,7 +259,7 @@ def test_recover_is_the_platforms_without_a_route():
 
 
 def category(name: str, **fields) -> CategoryOut:
-    return run("inventory.category.create", CategoryIn(name=name, **fields))
+    return run("inventory.category.create", CategoryCreateIn(name=name, **fields))
 
 
 def reorder(*refs: CategoryRefIn, role: str = "hub_admin"):

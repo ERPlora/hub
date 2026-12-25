@@ -375,7 +375,7 @@ same, in the browser too (hub#1023).
 All the flows are common to both verticals (restaurant and hair salon).
 
 ### INVENTORY-F01 Create a product
-<!-- from WORKBOOK.md sha256:d81ff4eef02d -->
+<!-- from WORKBOOK.md sha256:e92fd59e9000 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -427,6 +427,11 @@ tax category that is no longer in Taxes is refused, also if it arrives through t
 API. Every refusal shows inside the panel and nothing is saved. If, on pressing "Save", the first marked field is out of view (the panel scrolled down to its end), the panel scrolls up to it, also when the panel marks it itself without sending anything (a negative price). A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. Only whoever sees the costs writes the cost: a
 creation with a cost by someone who does not see them, through the assistant or the API, is refused as an
 operation they may not run and nothing is saved; without a cost, the product is created with cost 0.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the product was created.
+Saving again won’t create it twice."; pressing "Save" again, if it had already been created, keeps that one, with its SKU
+and its initial stock, and goes on with the photo if there is one. If something is changed first and it had already been
+created, no other one is created: "The product Notebook was already created, as it was before your latest changes. Find it
+in Products: saving again creates another one.".
 Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F31, BASE-F35, BASE-F119, BASE-F114 (the ERPlora staff bring back from a separate copy
 the products the business no longer has at all, each by this same creation; a deleted one comes back the same,
 INVENTORY-F34)
@@ -522,7 +527,7 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:0247f2273e39 -->
+<!-- from WORKBOOK.md sha256:cb833d0399b7 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -545,6 +550,10 @@ category is not turned off: it is created, edited or deleted.
 If it fails: without a Name, "Save" marks the field and saves nothing. A refusal shows inside the panel, with its reason. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 The link of a category that no longer exists says "This category no longer exists." and leaves the list; whoever
 cannot change categories sees the list, without the window, and the notice "You do not have permission to open this.".
+If the server's answer to a new category does not arrive (the connection is cut): "We couldn’t confirm whether the
+category was created. Saving again won’t create it twice."; pressing "Save" again, if it had already been created, keeps
+that one. If something is changed first and it had already been created, no other one is created: "The category Wines was
+already created, as it was before your latest changes. Find it in Categories: saving again creates another one.".
 Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category
@@ -732,7 +741,7 @@ the report says why. What was loaded can be undone whole (BASE-F34).
 Involved: BASE-F29, BASE-F31, BASE-F32, BASE-F34, BASE-F38, INVENTORY-F05, INVENTORY-F09, INVENTORY-F33
 
 ### INVENTORY-F13 Receive goods
-<!-- from WORKBOOK.md sha256:794aea82c3df -->
+<!-- from WORKBOOK.md sha256:e6bd31d1ee25 -->
 Status: done
 Actor: administrator, manager
 Screen: Goods receipt
@@ -760,6 +769,11 @@ is refused with "A service has no stock.". A goods receipt with a line without a
 that does not exist or with a zero quantity is refused whole, saying which line fails: none goes in. Only
 whoever sees the costs writes the unit cost: a goods receipt with a cost by someone who does not see them is refused
 as an operation they may not run, and without a cost it is recorded and the product keeps the cost it had.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the goods were received.
+Recording them again won’t bring them in twice."; pressing "Record receipt" again, if they had already been received, does
+not raise the stock again nor leave another movement. If something is changed first and they had already been received,
+nothing more comes in: "These goods were already received, as they were before your latest changes: they are in Movements.
+Recording again brings in more.".
 Involved: BASE-F119
 
 ### INVENTORY-F14 Count a product's stock
@@ -789,7 +803,7 @@ also the reason of any other refusal. A field's reason goes as soon as that fiel
 Involved: none
 
 ### INVENTORY-F15 Write off stock without a sale (waste, breakage, own consumption)
-<!-- from WORKBOOK.md sha256:62d8fae1b4f3 -->
+<!-- from WORKBOOK.md sha256:71664a2b816d -->
 Status: done
 Actor: administrator, manager (screen); assistant
 Screen: Products ("Write-off" window, from the row or the card); assistant
@@ -814,6 +828,11 @@ A quantity off the step: "The quantity does not respect the step allowed for thi
 of …" (it is not rounded). A service is refused with "A service has no stock.", and an item without
 stock control with "This article does not track its stock: there is nothing to write off.": neither a
 silent success nor a movement. Everything shows inside the window. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the stock was written off.
+Writing it off again won’t take it out twice."; pressing "Write off" again, if the write-off had already been made (also
+that of the last units), does not lower the stock again. If something is changed first and it had already been made,
+nothing more is taken out: "This stock was already written off, as it was before your latest changes: it is in Movements.
+Writing off again takes more out.".
 Involved: none
 
 ### INVENTORY-F16 Look up the history of movements

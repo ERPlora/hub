@@ -5,12 +5,14 @@
 // {number}» with the task loaded and sends only what this person changed against the copy taken when it
 // opened, never against the live task (another person's save meanwhile is never overwritten; the
 // assignee has its own buttons in the task's sheet). Refusals stay in the dialog, under their field;
-// what was typed stays.
+// what was typed stays. A new task whose answer is lost on its way says that it could not be confirmed, and «Create task»
+// again is the same attempt, which the server answers with the task it had created.
 import { Combo, type ComboOption, DateField, FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -39,7 +41,7 @@ interface Form {
 
 const t = useT();
 const client = useLiveClient();
-const creation = useCommand('task.task.create');
+const creation = useAttemptedWrite('task.task.create', 'task', () => t('task.unknown.task'));
 const update = useCommand('task.task.update');
 const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => (props.task ? update.error.value : creation.error.value));
@@ -70,7 +72,7 @@ watch(
     if (!isOpen) return;
     form.value = fromTask(props.task);
     original.value = fromTask(props.task);
-    creation.error.value = null;
+    creation.start();
     update.error.value = null;
   },
   { immediate: true },

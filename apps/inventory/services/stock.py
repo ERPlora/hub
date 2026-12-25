@@ -1,5 +1,7 @@
 """The stock a person changes (INVENTORY-F13, F14, F15): a reception, a count and a write-off."""
 
+from uuid import UUID
+
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
@@ -12,6 +14,7 @@ from apps.inventory.queries.settings import current_settings
 from apps.inventory.queries.write_checks import line_product_unknown, line_products
 from apps.inventory.schemas.products import ProductOut, ProductsOut
 from apps.inventory.schemas.stock import CountIn, ReceiveIn, WriteOffIn
+from apps.inventory.services.attempts import keep_attempt, moved_before
 from apps.inventory.services.movements import _crossing, _locked, _move
 from apps.inventory.services.writes import _check_grid, _service_has_no_stock
 
@@ -50,6 +53,12 @@ def receive_stock(ctx: OperationContext, data: ReceiveIn) -> dict:
     """All lines or none: a line without a product, with a service or off its unit's step refuses the whole."""
     named = line_products(data.items)
     products = _locked({product_id for _, _, product_id, _ in named})
+    if not moved_before(data):
+        _receive(ctx, data, named, products)
+    return {"rows": [load_product(product_id, ctx.scope) for product_id in dict.fromkeys(product_id for _, _, product_id, _ in named)]}
+
+
+def _receive(ctx: OperationContext, data: ReceiveIn, named: list, products: dict[UUID, Product]) -> None:
     lines = []
     for index, field, product_id, line in named:
         product = products.get(product_id)
@@ -61,14 +70,17 @@ def receive_stock(ctx: OperationContext, data: ReceiveIn) -> dict:
         lines.append((product_id, line))
     settings = current_settings()
     before = {product_id: product.stock for product_id, product in products.items()}
+    moved = []
     for product_id, line in lines:
         product = products[product_id]
         if line.unit_cost is not None:
             product.cost = line.unit_cost
-        _move(ctx, product, StockMovement.Type.RECEPTION, line.qty, reference=data.reference, unit_cost=line.unit_cost)
+        moved.append(
+            _move(ctx, product, StockMovement.Type.RECEPTION, line.qty, reference=data.reference, unit_cost=line.unit_cost)
+        )
+    keep_attempt(moved[0], data)
     for product_id, product in products.items():
         _crossing(ctx, product, settings, before[product_id], StockMovement.Type.RECEPTION, data.reference)
-    return {"rows": [load_product(product_id, ctx.scope) for product_id in dict.fromkeys(product_id for product_id, _ in lines)]}
 
 
 @operation(
@@ -141,6 +153,13 @@ def count_stock(ctx: OperationContext, data: CountIn) -> dict:
 )
 def write_off_stock(ctx: OperationContext, data: WriteOffIn) -> dict:
     product = find_product(data.product_id, data.product, lock=True)
+    # Before looking at the balance: the units this attempt already took out may have been the last ones.
+    if not moved_before(data):
+        _write_off(ctx, data, product)
+    return load_product(product.id, ctx.scope)
+
+
+def _write_off(ctx: OperationContext, data: WriteOffIn, product: Product) -> None:
     if product.product_type == Product.Type.SERVICE:
         raise _service_has_no_stock("product_id" if data.product_id is not None else "product")
     _check_grid(data.qty, product.unit, "qty")
@@ -151,6 +170,5 @@ def write_off_stock(ctx: OperationContext, data: WriteOffIn) -> dict:
     if not settings.allow_sell_without_stock and product.stock < data.qty:
         raise Conflict(str(INSUFFICIENT_STOCK), code="inventory.insufficient_stock", fields={"qty": str(INSUFFICIENT_STOCK)})
     previous = product.stock
-    _move(ctx, product, StockMovement.Type.WRITE_OFF, -data.qty, reason=data.reason)
+    keep_attempt(_move(ctx, product, StockMovement.Type.WRITE_OFF, -data.qty, reason=data.reason), data)
     _crossing(ctx, product, settings, previous, StockMovement.Type.WRITE_OFF, "")
-    return load_product(product.id, ctx.scope)
