@@ -35,7 +35,7 @@ import {
   toPayload,
 } from '../lib/document';
 import { statePill } from '../lib/phrasing';
-import type { Step, StepKind, Trigger } from '../operations/document';
+import type { StepKind } from '../operations/document';
 import type { DraftOut } from '../operations/drafts';
 import type { FlowOut } from '../operations/flows';
 import type { RunOut } from '../operations/runs';
@@ -191,8 +191,12 @@ function onPickerOpen(open: boolean): void {
 }
 
 // ── Editing ──
-function setTrigger(trigger: Trigger): void {
-  doc.value = { ...doc.value, trigger };
+/** Takes `next`, and with it the reasons of the last save it corrects. */
+function edit(next: FlowDocument): void {
+  const corrected = correctedReasons(reasons(), doc.value, next);
+  doc.value = next;
+  // Once the field has said its own change: before it, the words another step still says would pass for this one's.
+  void nextTick(() => corrected.forEach(refusal.changed));
 }
 
 function add(kind: Adder): void {
@@ -201,13 +205,6 @@ function add(kind: Adder): void {
 }
 
 const reasons = (): string[] => Object.keys(refusal.fieldErrors.value);
-
-function updateStep(index: number, step: Step): void {
-  const corrected = correctedReasons(reasons(), index, { before: doc.value.steps[index], after: step });
-  doc.value = replaceStep(doc.value, index, step);
-  // Once the field has said its own change: before it, the words another step still says would pass for this one's.
-  void nextTick(() => corrected.forEach(refusal.changed));
-}
 
 /** A step's reasons name it by its place: once another step takes that place they speak of none on screen. */
 const forgetReasons = (about: RegExp): void => reasons().filter((key) => about.test(key)).forEach(refusal.changed);
@@ -444,7 +441,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
           :errors="errors"
           :pick="pickFor(0)"
           :fixed-by-app="flow?.fixed_by_app ?? null"
-          @update:model-value="setTrigger"
+          @update:model-value="edit({ ...doc, trigger: $event })"
           @toggle="toggleStep('trigger')"
         />
         <IonReorderGroup
@@ -465,7 +462,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
             :pick="pickFor(index)"
             :pick-call="step.kind === 'http' ? pickFor(index, true) : undefined"
             :fixed-by-app="flow?.fixed_by_app ?? null"
-            @update:step="updateStep(index, $event)"
+            @update:step="edit(replaceStep(doc, index, $event))"
             @remove="remove(index)"
             @toggle="toggleStep(step.id)"
           />

@@ -434,9 +434,9 @@ Pasos:
 2. La tarjeta resume lo elegido («Cuando se cobra una venta», «Todos los viernes a las 18:00»…).
 Entra: los avisos de las apps activas.
 Sale: el disparador, al **Guardar**.
-Si falla: un aviso que no existe en el negocio, un horario sin hora o una fecha pasada los rechaza el
-servidor al guardar, junto al campo. La fecha solo se mira si cambia: una automatización «Una vez» que ya
-se disparó se puede renombrar o pausar. Si la app de un aviso ya guardado se apaga después, la
+Si falla: un aviso que no existe en el negocio, un horario sin hora, una fecha pasada o una condición de
+«Solo cuando…» sin su «Dato» los rechaza el servidor al guardar, junto al campo. La fecha solo se mira si
+cambia: una automatización «Una vez» que ya se disparó se puede renombrar o pausar. Si la app de un aviso ya guardado se apaga después, la
 automatización se conserva como estaba; mientras esté apagada no empieza con avisos nuevos de esa app. Al
 volver a encenderla, sus avisos vuelven a poder arrancarla. Mientras tanto, el editor lo dice junto al aviso
 («Su app, Tareas, está apagada en este negocio: enciéndela en Apps o elige otro aviso.») y guardar desde él lo
@@ -533,7 +533,9 @@ también lo que deja un paso: a quién se envió un correo es «Para», como en 
 «Orden», y no un «Pedido» de Ventas.
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
-de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso; la espera, debajo de
+de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso. Una fila de
+condición sin su «Dato» queda marcada, con lo escrito («Elige el «Dato» de esta condición.»), y un paso sin ninguna
+fila dice «Añade al menos una condición.». Lo de la espera sale debajo de
 «Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. Si «¿Qué dato?» se
 abre antes de que lleguen las acciones de las apps (nada más entrar en el editor), dice «Cargando…» y, en cuanto
 llegan, enseña los datos de los pasos anteriores sin cerrarla; nunca «Todavía no hay datos que insertar aquí» con un
@@ -884,9 +886,9 @@ Siguió con los pasos siguientes.») y la ejecución termina bien si el resto va
 si la ejecución se paró o siguió: eso lo dicen su estado y esa frase.
 **Probar** dice «Se saltaría: no se cumple su «Solo si…»». Sin opciones, un paso que falla para la
 ejecución, como siempre.
-Si falla: un «Solo si…» que lee un dato que no deja ningún paso anterior, con una comparación que no
-existe, o un «Si falla» en una espera o en un «Solo sigue si…», no se guarda. Un «Solo si…» que ya no se
-puede leer (escrito en crudo en la administración) para la ejecución con «Ya no se puede leer el «Solo
+Si falla: un «Solo si…» marcado sin ninguna condición o con una fila sin su «Dato» (FLOW-F11), que lee un dato que
+no deja ningún paso anterior, con una comparación que no existe, o un «Si falla» en una espera o en un «Solo
+sigue si…», no se guarda. Un «Solo si…» que ya no se puede leer (escrito en crudo en la administración) para la ejecución con «Ya no se puede leer el «Solo
 si…» de este paso…», y esa ejecución no se reanuda: hay que corregir el paso.
 Implicados: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 

@@ -7,11 +7,11 @@
 import { formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
 
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
-import type { Step, Trigger } from '../operations/document';
+import type { Condition, Step, Trigger } from '../operations/document';
 import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
 import type { LogEntry } from '../operations/runs';
-import { callOrigin, delayParts, type DelayUnit, valueToParts } from './document';
+import { callOrigin, conditionRows, delayParts, type DelayUnit, valueToParts } from './document';
 import { figureText, joined } from './figures';
 import { isPath } from './paths';
 
@@ -215,6 +215,14 @@ export function describeClause(clause: Pick<ClauseOut, 'path' | 'op' | 'value'>,
   return `${what} ${op} ${literal ? String(value) : valueText(value, p)}`;
 }
 
+/** Every comparison of a condition, «Total greater than 10000; Customer present: yes»; one still without its datum is not said. */
+export function describeCondition(condition: Condition | undefined, w: FlowWords): string {
+  return conditionRows(condition)
+    .filter((row) => row.path)
+    .map((row) => describeClause(row, w))
+    .join('; ');
+}
+
 /** A step's own text (a question, what it asks the assistant) with each datum inserted in it named by its words, in
  *  quotes («Customer › Name»), never by its path. */
 export function inWords(value: string | undefined, named: (path: string) => string, p: Phrasing): string {
@@ -229,10 +237,7 @@ export function describeStep(step: Step, w: FlowWords): string {
   const { catalog, p } = w;
   if (step.kind === 'delay') return describeDelay(step.seconds, p);
   if (step.kind === 'condition') {
-    const clauses = Object.entries(step.when ?? {}).flatMap(([path, comparisons]) =>
-      Object.entries(comparisons ?? {}).map(([op, value]) => describeClause({ path, op: op as ClauseOut['op'], value }, w)),
-    );
-    return clauses.length ? clauses.join('; ') : p.t('flow.steps.describe.noCondition');
+    return describeCondition(step.when, w) || p.t('flow.steps.describe.noCondition');
   }
   if (step.kind === 'http') {
     const host = callHost(step.url);

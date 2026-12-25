@@ -154,14 +154,14 @@ describe('conditions as rows', () => {
     expect(rowsToCondition(rows)).toEqual(condition);
   });
 
-  it('a row without its data is left out; two on the same data are merged', () => {
+  it('a row without its data stays, for the server to refuse it; two on the same data are merged', () => {
     expect(
       rowsToCondition([
         { path: '', op: 'eq', value: 1 },
         { path: 'input.total', op: 'gt', value: 1 },
         { path: 'input.total', op: 'lt', value: 9 },
       ]),
-    ).toEqual({ 'input.total': { gt: 1, lt: 9 } });
+    ).toEqual({ '': { eq: 1 }, 'input.total': { gt: 1, lt: 9 } });
   });
 });
 

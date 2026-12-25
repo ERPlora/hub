@@ -119,4 +119,29 @@ describe('FlowEditor: a refused save', () => {
     expect(event.errorText ?? '').toBe('');
     expect(m.said()).toEqual({ 'steps.0.url': REASON });
   });
+
+  it('a condition without its datum says so in its row, wherever it is, until it is corrected (hub#4455)', async () => {
+    const CHOOSE = 'Choose the “Data” of this condition.';
+    const half = { '': { eq: 200 } };
+    const flow: FlowOut = {
+      ...CALL_FLOW,
+      trigger: { kind: 'event', event: 'spa.sauna.heated', filter: half },
+      steps: [{ ...call('s1', 'https://one.example.com'), run_if: half } as FlowOut['steps'][number], { id: 's2', kind: 'condition', when: half }],
+    };
+    const m = await refused(flow, { 'trigger.event.filter': CHOOSE, 'steps.0.http.run_if': CHOOSE, 'steps.1.condition.when': CHOOSE });
+    const said = (testid: string) => (m.find(`${testid}-path-0`).element as HTMLElement & { errorText?: string }).errorText ?? '';
+    expect(said('flow-trigger-filter')).toBe(CHOOSE);
+    expect(m.find('flow-trigger-error').exists()).toBe(false);
+    await click(m.find('flow-trigger-filter-remove-0').element);
+    await settle();
+    expect(m.said()).toEqual({ 'steps.0.run_if': CHOOSE, 'steps.1.when': CHOOSE });
+
+    await click(m.find('flow-step-open-s1').element);
+    expect(said('flow-step-runif-cond-s1')).toBe(CHOOSE);
+    await click(m.find('flow-step-open-s2').element);
+    expect(said('flow-step-cond-s2')).toBe(CHOOSE);
+    await click(m.find('flow-step-cond-s2-remove-0').element);
+    await settle();
+    expect(m.said()).toEqual({ 'steps.0.run_if': CHOOSE });
+  });
 });

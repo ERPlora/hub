@@ -18,7 +18,7 @@ import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
-import { actionLabel, describeClause, describeDelay, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
+import { actionLabel, describeCondition, describeDelay, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
 import { entryName, offeredFields, paramsWith } from '../lib/twins';
 import type { CatalogOut, FieldOut } from '../operations/catalog';
 import type { Condition, Step } from '../operations/document';
@@ -177,18 +177,17 @@ const prompt = computed(() => (props.step.kind === 'assistant' && !props.open ? 
 /** «Send a message» (FLOW-F31): the narrow send has its own form, not the list of actions. */
 const message = computed(() => props.step.kind === 'command' && props.step.operation === NOTIFY_OPERATION);
 
+/** What «More options» needs of the editor, whatever the kind of step. */
+const options = computed(() => ({ steps: props.steps, catalog: props.catalog, choices: props.choices, pick: props.pick, error: error('run_if') }));
+
 /** «Only if: … · If it fails, it carries on», for a closed step that has options. */
 const summary = computed(() => {
   const step = props.step;
   if (step.kind === 'condition') return '';
   const parts: string[] = [];
   const t = phrasing.value.t;
-  if (step.run_if && Object.keys(step.run_if).length) {
-    const clauses = Object.entries(step.run_if).flatMap(([path, comparisons]) =>
-      Object.entries(comparisons ?? {}).map(([op, value]) => describeClause({ path, op: op as never, value }, words.value)),
-    );
-    parts.push(t('flow.steps.options.summaryRunIf', { clauses: clauses.join('; ') }));
-  }
+  const clauses = describeCondition(step.run_if, words.value);
+  if (clauses) parts.push(t('flow.steps.options.summaryRunIf', { clauses }));
   if ((step.kind === 'command' || step.kind === 'query' || step.kind === 'http' || step.kind === 'assistant') && step.on_error === 'continue') parts.push(t('flow.steps.options.summaryOnError'));
   return parts.join(' · ');
 });
@@ -263,11 +262,8 @@ const summary = computed(() => {
           </IonSelect>
         </div>
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -310,12 +306,9 @@ const summary = computed(() => {
           :pick="pick"
           :steps="steps"
           :catalog="catalog"
+          :error="error('when')"
           @update:model-value="setCondition"
         />
-        <span
-          v-if="error('when')"
-          class="flow-card__error"
-        >{{ error('when') }}</span>
       </div>
     </template>
 
@@ -366,11 +359,8 @@ const summary = computed(() => {
           @update:step="emit('update:step', $event)"
         />
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -423,11 +413,8 @@ const summary = computed(() => {
           @update:step="emit('update:step', $event)"
         />
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -481,11 +468,8 @@ const summary = computed(() => {
           @update:step="emit('update:step', $event)"
         />
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>
@@ -621,11 +605,8 @@ const summary = computed(() => {
           </IonSelect>
         </div>
         <StepOptions
+          v-bind="options"
           :step="step"
-          :steps="steps"
-          :catalog="catalog"
-          :choices="choices"
-          :pick="pick"
           @update:step="emit('update:step', $event)"
         />
       </div>

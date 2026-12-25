@@ -279,6 +279,9 @@ msgstr "«%(path)s» no es un dato de esta automatización."
 msgid "“%(op)s” is no way of comparing."
 msgstr "«%(op)s» no es una forma de comparar."
 
+msgid "Choose the “Data” of this condition."
+msgstr "Elige el «Dato» de esta condición."
+
 msgid "Add at least one comparison."
 msgstr "Añade al menos una condición."
 

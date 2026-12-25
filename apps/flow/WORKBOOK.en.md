@@ -409,7 +409,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:57c6ccd0f24e -->
+<!-- from WORKBOOK.md sha256:20af1559d1ba -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -440,8 +440,8 @@ Steps:
 2. The card sums up what was chosen ("When a sale is charged", "Every Friday at 6:00 PM"…).
 In: the notices of the active apps.
 Out: the trigger, on **Save**.
-If it fails: a notice that does not exist in the business, a schedule without a time or a past date are
-refused by the server on saving, next to the field. The date is only looked at if it changes: a "Once"
+If it fails: a notice that does not exist in the business, a schedule without a time, a past date or a condition of
+"Only when…" without its "Data" are refused by the server on saving, next to the field. The date is only looked at if it changes: a "Once"
 automation that already fired can be renamed or paused. If the app of an already saved notice is turned off
 afterwards, the automation is kept as it was; while it is off, no new notices from that app start it. Once
 the app is on again, its notices can start it again. Meanwhile, the editor says so next to the notice ("Its app,
@@ -450,7 +450,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:07c95f24a68f -->
+<!-- from WORKBOOK.md sha256:6bcaf593cb3e -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -542,7 +542,9 @@ the email conversations and of a category or a role is "Order" (in Spanish «Ord
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of
-a step that does not come before, an empty condition or a wait out of range, next to the step; the wait, under
+a step that does not come before, an empty condition or a wait out of range, next to the step. A condition row
+without its "Data" is marked, with what was typed ("Choose the "Data" of this condition."), and a step without any
+row says "Add at least one comparison.". What is wrong with the wait shows under
 "How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. If "Which data?"
 opens before the actions of the apps arrive (right after entering the editor), it says "Loading…" and, as soon as
 they arrive, shows the data of the previous steps without closing it; never "There is no data to insert here yet"
@@ -880,7 +882,7 @@ the free texts of their history.
 Involved: FLOW-F12, FLOW-F15, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F25 "Only if…" and "If it fails, it carries on" on each step
-<!-- from WORKBOOK.md sha256:7162138120d7 -->
+<!-- from WORKBOOK.md sha256:cd4927853561 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -902,7 +904,8 @@ carries on" leaves "…: the reason. It carried on with the next steps." ("Call 
 answered 403. It carried on with the next steps.") and the run finishes well if the rest goes well. The reason says
 only what failed, never whether the run stopped or went on: its state and that sentence say so. **Try it** says "Would be skipped: its "Only if…" does not hold". Without options, a step that
 fails stops the run, as always.
-If it fails: an "Only if…" that reads data no previous step leaves, with a comparison that does not exist,
+If it fails: an "Only if…" ticked without any condition or with a row without its "Data" (FLOW-F11), that reads data
+no previous step leaves, with a comparison that does not exist,
 or an "If it fails" on a wait or on an "Only continue if…", is not saved. An "Only if…" that can no longer be
 read (written raw in the administration) stops the run with "The "Only if…" of this step can no longer be
 read…", and that run is not resumed: the step has to be corrected.

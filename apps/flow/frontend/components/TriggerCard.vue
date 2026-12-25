@@ -109,7 +109,7 @@ const lockedBy = computed(() => {
   return { app: fixed.app_name, paths: fixed.filter };
 });
 
-const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['trigger.time'] ?? props.errors['trigger.filter'] ?? props.errors.trigger ?? '');
+const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['trigger.time'] ?? props.errors.trigger ?? '');
 </script>
 
 <template>
@@ -175,6 +175,7 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
               :steps="steps"
               :catalog="catalog"
               :locked-by="lockedBy"
+              :error="errors['trigger.filter']"
               @update:model-value="setFilter"
             />
           </div>

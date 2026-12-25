@@ -28,6 +28,32 @@ async function setup(modelValue: Record<string, Record<string, unknown>>, pick?:
 }
 
 describe('ConditionRows', () => {
+  // hub#4455: it was thrown away on saving, without a word.
+  it('a row without its datum goes up with the others, and says there what the server says of it', async () => {
+    const s = await setup({ 'input.total': { gte: 10000 } });
+    await click(s.el('cond-add'));
+    await ionValue(s.el('cond-value-1'), '200', 'ionInput');
+    expect(s.emitted().at(-1)).toEqual({ 'input.total': { gte: 10000 }, '': { eq: 200 } });
+
+    await s.wrapper.setProps({ modelValue: s.emitted().at(-1) as never, error: 'Choose the “Data” of this condition.' });
+    const said = (testid: string) => (s.el(testid) as HTMLIonSelectElement & { errorText?: string }).errorText;
+    expect([said('cond-path-0'), said('cond-path-1')]).toEqual([undefined, 'Choose the “Data” of this condition.']);
+    expect(s.el('cond-path-1').classList.contains('ion-invalid')).toBe(true);
+    expect(s.find('cond-error').exists()).toBe(false);
+  });
+
+  it('an empty row counts from the moment it is added', async () => {
+    const s = await setup({});
+    await click(s.el('cond-add'));
+    expect(s.emitted()).toEqual([{ '': { eq: '' } }]);
+  });
+
+  it('what is wrong with rows that have their datum is said under them', async () => {
+    const s = await setup({});
+    await s.wrapper.setProps({ error: 'Add at least one comparison.' } as never);
+    expect(s.find('cond-error').text()).toBe('Add at least one comparison.');
+  });
+
   it('paints one row per comparison, the data in words', async () => {
     const s = await setup({ 'input.total': { gte: 10000 } });
     expect((s.el('cond-path-0') as HTMLIonSelectElement & { value: string }).value).toBe('input.total');

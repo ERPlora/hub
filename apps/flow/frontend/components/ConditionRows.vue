@@ -2,8 +2,8 @@
 // The comparisons of «Only continue if…» and of the trigger's «Only when…» (WORKBOOK FLOW-F10, F11): one
 // row per comparison — Data, Is, Value — and every one must hold. The data are chosen from what the
 // automation has (`choices`), never typed; «present» asks yes or no; «one of» takes values separated
-// by commas (or semicolons, «2,5; 3»); a number, with a comma or a point, or a yes/no typed is sent as one. A row without its data does not count yet. The
-// value may also be another datum («the total is what the event brought»), picked with the
+// by commas (or semicolons, «2,5; 3»); a number, with a comma or a point, or a yes/no typed is sent as one. A row without its data is refused on
+// saving, and says so there. The value may also be another datum («the total is what the event brought»), picked with the
 // editor's picker and shown as a pill in words. What a step leaves as yes or no («Failed», «Skipped»,
 // «Approved», «Expired», «Found»; FLOW-F25, F28) and a datum of the event that is a yes or a no (its value, or a real
 // event's example, says so) are compared with Yes / No chosen: a «yes» typed is text. A datum of the event whose app lists
@@ -31,8 +31,10 @@ const props = defineProps<{
   choices: readonly DataChoice[];
   steps: readonly Step[];
   catalog: CatalogOut | null;
+  /** Why the last save refused the condition: said at the rows without their datum, or under them all. */
+  error?: string;
   /** Prefix of the hooks: `<testid>-row-<n>`, `-path-<n>`, `-op-<n>`, `-value-<n>`, `-pill-<n>`, `-unpill-<n>`,
-   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`, and those of `NoDataNote`. */
+   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`, `-error`, and those of `NoDataNote`. */
   testid: string;
   /** The data an app puts a condition on (FLOW-F36): their rows keep their datum and never come off; the value changes. */
   lockedBy?: { app: string; paths: readonly string[] } | null;
@@ -140,7 +142,7 @@ async function insert(index: number): Promise<void> {
 }
 
 function add(): void {
-  rows.value = withRow(rows.value, { path: '', op: 'eq', value: '' });
+  send(withRow(rows.value, { path: '', op: 'eq', value: '' }));
 }
 
 function remove(index: number): void {
@@ -174,6 +176,8 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         interface="popover"
         :interface-options="WRAPPED_LIST"
         :disabled="locked(row) || !paths.length"
+        :error-text="row.path ? undefined : error"
+        :class="{ 'ion-invalid ion-touched': !row.path && !!error }"
         @ion-change="setPath(index, String($event.detail.value))"
       >
         <IonSelectOption
@@ -301,6 +305,11 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         />
       </IonButton>
     </div>
+    <span
+      v-if="error && rows.every((row) => row.path)"
+      class="flow-conditions__error"
+      :data-testid="`${testid}-error`"
+    >{{ error }}</span>
     <IonButton
       size="small"
       fill="outline"
@@ -381,6 +390,10 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 .flow-conditions__hint {
   font-size: 0.78rem;
   color: var(--ep-text-muted);
+}
+.flow-conditions__error {
+  font-size: 0.82rem;
+  color: var(--ion-color-danger);
 }
 </style>
 
