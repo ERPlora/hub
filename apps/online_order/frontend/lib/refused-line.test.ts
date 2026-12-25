@@ -48,7 +48,7 @@ describe('refusedLine', () => {
   });
 
   it('is about no line when the refusal names none, or one that was not sent', () => {
-    const fields = [undefined, { 'pickup.time': 'Too late' }, { 'lines.4': GONE }];
+    const fields: (Record<string, string> | undefined)[] = [undefined, { 'pickup.time': 'Too late' }, { 'lines.4': GONE }];
     for (const one of fields) expect(refusedLine(new ApiError(409, 'x', GONE, one), [line(1)], gone)).toBeNull();
   });
 });

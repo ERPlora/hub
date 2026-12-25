@@ -105,7 +105,7 @@ describe('TableMenu: a dish taken off the menu while it is read', () => {
       await settle();
       expect(words(s.inDoc('oo-menu-dish-gone')!)).toContain(text);
       expect(s.inDoc('oo-menu-options-retry')).toBeNull();
-      expect((s.inDoc('oo-menu-sheet-submit') as Element & { disabled: boolean }).disabled).toBe(true);
+      expect((s.inDoc('oo-menu-sheet-submit') as unknown as { disabled: boolean }).disabled).toBe(true);
       expect(s.inDoc('oo-menu-dish-p2')).toBeNull();
       s.wrapper.unmount();
     }
