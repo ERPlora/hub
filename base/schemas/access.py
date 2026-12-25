@@ -70,6 +70,10 @@ class SessionIdleIn(Schema):
 
 
 class SessionIdleOut(Schema):
+    switch_user: bool = Field(
+        description="Whether this device offers «Switch user»: a shared device of a business that asks for the PIN, "
+        "with somebody of it who has one."
+    )
     idle_minutes: int | None = Field(
         description="After how many minutes without use this device's session closes; null: it does not (a personal "
         "device, or a business that does not always ask)."

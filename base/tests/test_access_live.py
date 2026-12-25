@@ -43,9 +43,11 @@ def test_the_way_in_s_live_queries_and_what_re_runs_them():
     assert on["base.device.current"] == sorted({events.DEVICE_MODE_CHANGED, events.DEVICE_REMOVED, events.DEVICES_PRUNED})
     assert on["base.access.settings"] == [events.ACCESS_SETTINGS_CHANGED]
     assert on["base.profile.get"] == sorted({events.PROFILE_UPDATED, events.PIN_SET, events.ACCESS_SETTINGS_CHANGED})
-    # An open till's idle lock: the business's dial, and this device made personal, removed or pruned.
+    # An open till's idle lock and its «Switch user»: the business's dial, this device made personal, removed or
+    # pruned, and the people with a PIN (one chosen or taken away, people who come and go in the photo).
     assert on["base.session.idle"] == sorted(
         {events.ACCESS_SETTINGS_CHANGED, events.DEVICE_MODE_CHANGED, events.DEVICE_REMOVED, events.DEVICES_PRUNED}
+        | {events.PIN_SET, events.PERSON_PIN_REMOVED, events.HUB_STATE_APPLIED}
     )
 
 
@@ -101,3 +103,26 @@ def test_an_open_till_reads_its_idle_minutes_again_once_the_business_changes_the
         one_minute = (minutes(shared), minutes(personal), minutes())
     assert (until_sign_out, one_minute) == (None, (1, None, None))
     assert idle.permission == "base.view_home"
+
+
+def test_an_open_till_offers_switch_user_once_somebody_of_the_business_has_a_pin(make_user, hub_a):
+    ana = make_user("saas:1", host=SLUG_A, role=Membership.Role.EMPLOYEE, first_name="Ana")
+    shared, personal = access.new_device_token(), access.new_device_token()
+    idle = get("base.session.idle")
+
+    def offered(token=""):
+        ctx = OperationContext(scope=A, actor=ana, permissions=frozenset({"base.view_home"}), request=FakeRequest(token))
+        return idle(ctx, idle.input()).switch_user
+
+    with use_hub(hub_a):
+        TrustedDevice.objects.create(token_digest=access.token_digest(shared), last_entry_at=timezone.now())
+        TrustedDevice.objects.create(
+            token_digest=access.token_digest(personal), mode=access.PERSONAL, last_entry_at=timezone.now()
+        )
+        nobody_with_a_pin = offered(shared)
+        Credential.objects.create(username=ana.username, pin_hash=make_password("4826", hasher="argon2"))
+        with_a_pin = (offered(shared), offered(personal), offered())
+        update = get("base.access.settings_update")
+        update(system_context(A), AccessSettingsUpdateIn(pin_policy=access.NEVER))
+        pin_pad_off = offered(shared)
+    assert (nobody_with_a_pin, with_a_pin, pin_pad_off) == (False, (True, False, False), False)

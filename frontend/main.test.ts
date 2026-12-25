@@ -267,6 +267,14 @@ describe('main.ts', () => {
     });
   });
 
+  it('once mounted, the user menu offers «Switch user» as soon as the open till does, without reloading', async () => {
+    await bootWithHome({ name: 'Bar A', access: { credential: 'account', switch_user: false, idle_minutes: null } });
+    for (const [op, , listener] of sdk.client.stream.subscribe.mock.calls) {
+      if (op === 'base.session.idle') listener({ type: 'result', data: { idle_minutes: null, switch_user: true }, rev: 1 });
+    }
+    expect(shellOptions().userMenu?.items?.map((item) => item.id)).toEqual(['profile', 'switch-user']);
+  });
+
   // Once mounted, a till of a business that always asks signs out after its idle minutes.
   it('arms the idle lock of the session once mounted', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
