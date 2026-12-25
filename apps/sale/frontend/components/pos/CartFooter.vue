@@ -71,7 +71,7 @@ const discountLabel = computed(() => {
     </InlineFeedback>
     <div
       v-if="hasDiscount"
-      class="pos-foot__discount"
+      class="pos-foot__row pos-foot__discount"
       data-testid="pos-ticket-discount-row"
     >
       <span>{{ discountLabel }}</span>
@@ -79,7 +79,7 @@ const discountLabel = computed(() => {
     </div>
     <div
       v-if="taxAdded"
-      class="pos-foot__discount"
+      class="pos-foot__row pos-foot__tax"
       data-testid="pos-tax-row"
     >
       <span>{{ taxAdded.label }}</span>
@@ -147,12 +147,21 @@ const discountLabel = computed(() => {
   background: var(--ion-card-background);
   border-top: 1px solid var(--ep-border);
 }
-.pos-foot__discount {
+.pos-foot__row {
   display: flex;
   justify-content: space-between;
   margin: 0.1rem 0;
   font-size: 0.9rem;
+}
+.pos-foot__discount {
   color: var(--ep-warning-text);
+}
+.pos-foot__tax {
+  color: var(--ion-color-medium, #8b897f);
+}
+.pos-foot__tax span:last-child {
+  font-variant-numeric: tabular-nums;
+  color: var(--ion-text-color, #1c1b18);
 }
 .pos-foot__total {
   display: flex;
