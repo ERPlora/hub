@@ -1,18 +1,23 @@
 // What the agenda has to show and did not. «By professional · Day» stretches past the calendar's hours to an appointment
-// booked outside them, at both ends, and offers no slot there.
-// flow: APPOINTMENT-F01
+// booked outside them, at both ends, and offers no slot there. Start, Complete, No-show and Cancel say the state the
+// appointment is left in, at every size: on a phone the list folds «Status» away.
+// flow: APPOINTMENT-F01, APPOINTMENT-F05, APPOINTMENT-F07, APPOINTMENT-F08, APPOINTMENT-F09
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { aMonday, bookFor, cleanSalonAndCards, openForACut, REVIEW_SIZES } from './appointment-helpers';
 import { capture } from './captures';
 import { pickDay } from './date-time-fields';
-import { hostPage } from './login';
+import { hostPage, login } from './login';
 import { shown } from './page-on-view';
-import { noHorizontalScroll, post } from './service-helpers';
+import { psql } from './psql';
+import { noHorizontalScroll, post, rowAction, settled } from './service-helpers';
 import { A } from './stack';
+import { paintedOnTop, toastWithId } from './toast-helpers';
 
 const TAG = 'E2E Sight';
 const DAY = aMonday(5);
+/** A Monday gone by: a no-show is only marked once the time has passed. */
+const PAST = aMonday(-7);
 
 test.beforeEach(() => cleanSalonAndCards(TAG));
 test.afterAll(() => cleanSalonAndCards(TAG));
@@ -54,6 +59,44 @@ test('APPOINTMENT-F01 — the day by professional shows an appointment before an
     }
     const times = await lane.locator('[data-testid=appointment-grid-slot]').evaluateAll((slots) => slots.map((slot) => (slot as HTMLElement).dataset.time ?? ''));
     expect([times[0], times.at(-1)! < '20:00']).toEqual(['08:00', true]);
+  } finally {
+    await context.close();
+  }
+});
+
+test('APPOINTMENT-F05, F07, F08, F09 — the list says the state each action leaves the appointment in', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: A, viewport: { width: 375, height: 667 }, hasTouch: true, locale: 'en-US' });
+  const page = await context.newPage();
+  try {
+    await login(page, A, '/appointment/agenda');
+    const { book } = await salon(context, PAST);
+    const served = await book('Lucía', '10:00');
+    const missed = await book('Marta', '11:00');
+    const called = await book('Nuria', '12:00');
+    await goTo(page, PAST, 'list');
+    const at = async (width: number, height: number): Promise<void> => {
+      await page.setViewportSize({ width, height });
+      await settled(page);
+    };
+    const says = async (id: string, name: string, status: string, label: string): Promise<void> => {
+      const said = toastWithId(page, 'appointment-agenda-outcome').filter({ hasText: `${TAG} ${name}'s appointment: ${label}.` });
+      await expect(said).toBeInViewport({ ratio: 1 });
+      expect(await paintedOnTop(said)).toBe(true);
+      expect(psql(`select status from appointment_appointment where id = '${id}'`)).toBe(status);
+      await noHorizontalScroll(page, label);
+      await capture(page, `appointment-list-${status}-${page.viewportSize()!.width}x${page.viewportSize()!.height}`);
+    };
+    await rowAction(page, 'appointment-list', served, 'start');
+    await says(served, 'Lucía', 'in_progress', 'In progress');
+    await rowAction(page, 'appointment-list', served, 'complete');
+    await says(served, 'Lucía', 'completed', 'Completed');
+    await at(820, 1180);
+    await rowAction(page, 'appointment-list', missed, 'no_show');
+    await says(missed, 'Marta', 'no_show', 'No-show');
+    await at(1440, 900);
+    await rowAction(page, 'appointment-list', called, 'cancel');
+    await page.locator('ion-modal[data-testid=appointment-cancel] [data-testid=appointment-cancel-submit]').click();
+    await says(called, 'Nuria', 'cancelled', 'Cancelled');
   } finally {
     await context.close();
   }

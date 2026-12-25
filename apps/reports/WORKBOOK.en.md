@@ -223,13 +223,14 @@ plans**. Offline or with the assistant down, its usual notice with **Retry**.
 Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:64f15826c723 -->
+<!-- from WORKBOOK.md sha256:7f2c73818ff4 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. In the block's "⋮", press **Ask for a change** (the pencil icon).
+1. In the block's "⋮", press **Ask for a change** (the pencil icon): the field comes out at the foot of the block, in view and
+   with the cursor in it.
 2. Write the change: "sort it from lowest to highest", "only the card payments", "by weeks instead of by days".
 3. While the assistant decides how to change the block, the block stays as it was, with its last result, and the
    assistant's wait (three blinking dots) shows at the end of the notebook, under the last block. As soon as the
