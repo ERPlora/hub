@@ -2927,6 +2927,10 @@
     "method": "post",
     "path": "/api/table/settings"
   },
+  "table.hold.list": {
+    "method": "get",
+    "path": "/api/table/holds"
+  },
   "table.hold.by_reservation": {
     "method": "get",
     "path": "/api/table/holds/by_reservation"

@@ -1669,6 +1669,7 @@
       "staff__time_off__request": "Ask for time off",
       "staff__time_off__today": "Who is off today",
       "table__floor__status": "Read the floor plan",
+      "table__hold__list": "Look for the tables set aside by hand",
       "table__hold__place": "Hold a table",
       "table__hold__release": "Release a held table",
       "table__hold__by_reservation": "Find the table held for a reservation",

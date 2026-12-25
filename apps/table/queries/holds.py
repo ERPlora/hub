@@ -1,6 +1,8 @@
-"""The hold a reservation of Reservations keeps on its table (``table.hold.by_reservation``), while it holds it, the hold
-a release takes by its reference (``table.hold.find``), and the holds still on, which the platform's expiry marks once
-their window ends."""
+"""The tables set aside by hand (``table.hold.list``), the hold a reservation of Reservations keeps on its table
+(``table.hold.by_reservation``), the hold a release takes by its reference (``table.hold.find``), and the holds still
+on, which the platform's expiry marks once their window ends."""
+
+import datetime as dt
 
 from django.db.models import QuerySet
 from django.utils import timezone
@@ -11,8 +13,19 @@ from live.operations import INTERNAL, operation
 
 from apps.table.models import Hold
 from apps.table.queries.floor import table_label
-from apps.table.schemas.holds import HoldByReservationIn, HoldFoundOut, HoldOut, HoldRefIn
+from apps.table.queries.lookups import find_table, find_zone
+from apps.table.queries.paging import _page
+from apps.table.schemas.holds import (
+    HoldByReservationIn,
+    HoldFoundOut,
+    HoldListIn,
+    HoldOut,
+    HoldPage,
+    HoldRefIn,
+)
 from base.assistant.card_period import period
+from base.business import business_zone
+from base.text_search import contains_text
 
 HOLD_NOT_FOUND = _(
     "That hold is not there any more: it was released, it expired, or that booking never held a table."
@@ -40,6 +53,59 @@ def hold_row(hold: Hold) -> dict:
         "label": hold.label,
         "status": hold.status,
     }
+
+
+def _on_day(day: dt.date) -> dict:
+    """The filter of the holds on at some time of ``day`` on the business's clock, one past midnight included."""
+    starts = dt.datetime.combine(day, dt.time.min, tzinfo=business_zone())
+    ends = dt.datetime.combine(day + dt.timedelta(days=1), dt.time.min, tzinfo=business_zone())
+    return {"held_from__lt": ends, "held_until__gt": starts}
+
+
+@operation(
+    "table.hold.list",
+    kind="query",
+    permission="table.view_table",
+    input=HoldListIn,
+    output=HoldPage,
+    expose_api=True,
+    ai={
+        "description": "List the tables set aside by hand and not released yet, today's and later ones, by their "
+        "table, whom they are for or their day: which table, when, for whom and the reference table.hold.release "
+        "takes. A reservation of Reservations is not one of them.",
+        "asks": {
+            "en": (
+                "which tables have we set aside by hand?",
+                "are we keeping a table for Pedro?",
+                "is table 6 set aside for anyone tomorrow?",
+            ),
+            "es": (
+                "¿qué tenemos apartado a mano para hoy?",
+                "¿le estamos guardando sitio a Pedro?",
+                "¿la 6 está apartada para alguien mañana?",
+            ),
+        },
+    },
+)
+def list_holds(ctx: OperationContext, params: HoldListIn) -> dict:
+    holds = (
+        held()
+        .select_related("table__zone")
+        .filter(source=Hold.Source.MANUAL, held_until__gt=timezone.now())
+    )
+    if params.table:
+        holds = holds.filter(table=find_table(None, params.table, params.zone))
+    elif params.zone:
+        holds = holds.filter(table__zone=find_zone(None, params.zone))
+    if params.label:
+        holds = holds.filter(contains_text(params.label, "label"))
+    if params.day:
+        holds = holds.filter(**_on_day(params.day))
+    return _page(
+        holds.order_by("held_from", "id"),
+        params,
+        lambda rows: [hold_row(hold) | {"table_label": table_label(hold.table)} for hold in rows],
+    )
 
 
 @operation(

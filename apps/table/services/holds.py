@@ -103,7 +103,8 @@ def place_hold(ctx: OperationContext, data: HoldPlaceIn) -> dict:
     output=HoldOut,
     expose_api=True,
     ai={
-        "description": "Release a table set aside (by the hold's reference): its name is forgotten.",
+        "description": "Release a table set aside by hand: its name is forgotten. It goes by its reference: find it "
+        "with table.hold.list (by its table, its name or its day), never ask the person for it.",
         "risk": "normal",
         "check": "table.hold.find",
         "asks": {
