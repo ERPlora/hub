@@ -3,6 +3,7 @@
 // going. Redsys's own operations are not at the door: only Online orders' calls hold what they ask. On the table's page,
 // the customer sees the check, pays it on Redsys's test page (answered here: nothing leaves for the Internet, and the real
 // Redsys is never reached), Redsys's signed notice charges it and, back at the table, «Your payment» says it is confirmed.
+// A payment the bank has not confirmed two minutes after it started says so at once, also on a page reloaded later.
 import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -125,6 +126,40 @@ test("REDSYS-F03 REDSYS-F04: the customer sees the check, pays it on Redsys's te
     forgetRedsys(checkId);
     cleanInvoices();
     await redsys.dispose();
+    await customer.close();
+    await endPhoneRun(phoneRun);
+  }
+});
+
+test('REDSYS-F04: reloaded minutes after a payment the bank has not confirmed, the page says at once to check with the staff', async ({
+  browser,
+}) => {
+  const stamp = Date.now();
+  const phoneRun = await startPhoneRun(browser, `Late ${stamp}`, { name: `Late dish ${stamp}`, sku: `LATE${stamp}`, price: 750 });
+  const customer = await browser.newContext({ locale: 'es-ES', viewport: THREE_SIZES[0] });
+  const phone = await customer.newPage();
+  let checkId = '';
+  try {
+    const made = await checkToPay(phoneRun, `L${stamp % 1000}`, '1');
+    checkId = made.checkId;
+    await phone.goto(`${A}/p/a/order/${made.code}`);
+    const check = await publicCall<Check>(phone, 'online_order.public.check', { code: made.code });
+    const pay = { code: made.code, order_id: checkId, version: check.body.version };
+    const started = await publicCall<Started>(phone, 'online_order.public.pay', pay);
+    expect(started.status, JSON.stringify(started.body)).toBe(200);
+    // Started three minutes ago and never confirmed; the tab keeps it as paying from the page does.
+    psql(`update redsys_payment set created_at = now() - interval '3 minutes' where id = '${started.body.id}'`);
+    await phone.evaluate(([key, id]) => sessionStorage.setItem(key, id), [`online_order.payment.${made.code}`, started.body.id]);
+
+    await phone.reload();
+    const status = shown(phone).locator('[data-testid=oo-payment-status]');
+    await expect(status).toHaveAttribute('data-status', 'unconfirmed');
+    await expect(status).toContainText('Aún no tenemos la confirmación de tu banco. Compruébalo con el personal antes de volver a pagar.', {
+      timeout: 10_000,
+    });
+    await capturedAtEachSize(phone, 'REDSYS-F04-late-after-reload', 'oo-payment');
+  } finally {
+    forgetRedsys(checkId);
     await customer.close();
     await endPhoneRun(phoneRun);
   }
