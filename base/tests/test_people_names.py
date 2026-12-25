@@ -71,6 +71,12 @@ def staff_record(user, first_name="Ana", last_name="Estilista QA") -> Member:
     return Member.objects.create(first_name=first_name, last_name=last_name, user=sessions.ensure_hub_user(user))
 
 
+def names_in_order(*users) -> list[str]:
+    """How a page of ``users`` names them, in the order it lists them."""
+    people = by_shown_name(HubUser.objects.filter(pk__in=[sessions.ensure_hub_user(user).pk for user in users]))
+    return [team_name(person) for person in people]
+
+
 def faces(client) -> list[tuple[str, str]]:
     return [(person["name"], person["initials"]) for person in door(client)["people"]]
 
@@ -358,9 +364,14 @@ class TestTheirPersonInThisBusiness:
 
     def test_they_are_sorted_by_the_name_they_show(self, ana, olga):
         staff_record(ana, "Zoe", "Estilista")
-        people = by_shown_name(HubUser.objects.filter(pk__in=[sessions.ensure_hub_user(user).pk for user in (ana, olga)]))
 
-        assert [team_name(person) for person in people] == ["Olga Ruiz", "Zoe Estilista"]
+        assert names_in_order(ana, olga) == ["Olga Ruiz", "Zoe Estilista"]
+
+    def test_a_profile_made_by_choosing_a_language_does_not_sort_them_by_their_address(self, ana, olga):
+        get_operation("base.profile.preferences_set")(as_person(ana), PreferencesIn(language="es"))
+        staff_record(ana, "Zoe", "Estilista")
+
+        assert names_in_order(ana, olga) == ["Olga Ruiz", "Zoe Estilista"]
 
     def test_with_staff_off_a_page_of_them_shows_as_before(self, ana):
         staff_record(ana)

@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from typing import Any
 from uuid import UUID
 
-from django.db.models import Case, CharField, OuterRef, QuerySet, Subquery, Value, When
+from django.db.models import Case, CharField, F, Func, OuterRef, Q, QuerySet, Subquery, Value, When
 from django.db.models.functions import Coalesce, Concat, NullIf, Trim
 from django.utils.translation import gettext, gettext_lazy, pgettext
 from live.context import OperationContext, Scope, system_context
@@ -350,13 +350,21 @@ SHOWN_NAMES = ("own_name", "staff_name")
 
 def by_shown_name(people: QuerySet[HubUser]) -> QuerySet[HubUser]:
     """``people`` with what names each for :func:`team_name`, in the columns ``SHOWN_NAMES`` (their «My profile» name
-    and their Staff record's, with one read of Staff), sorted by the first they have, else by their account's name,
+    and their Staff record's, with one read of Staff), sorted by the first that names them, else by their account's name,
     else by their address: the order of the names a colleague reads."""
-    names = [NullIf(column, Value("")) for column in (*SHOWN_NAMES, "name", "email")]
     shown = people.annotate(
         own_name=_own_name("username"), staff_name=_staff_name("pk", _records(current_business_scope()))
     )
-    return shown.order_by(Coalesce(*names, "username"), "id")
+    names = [_if_a_name(column) for column in (*SHOWN_NAMES, "name")]
+    return shown.order_by(Coalesce(*names, NullIf("email", Value("")), "username"), "id")
+
+
+def _if_a_name(column: str) -> Case:
+    """The column ``column`` of a person where it names them as :func:`preferred_name` reads it: not empty, not an
+    address and not what goes before the «@» of theirs, which a profile made by choosing a language starts from."""
+    stand_in = Func(F("email"), Value("@"), Value(1), function="split_part")
+    no_name = Q(**{column: ""}) | Q(**{f"{column}__contains": "@"}) | Q(**{column: stand_in})
+    return Case(When(no_name, then=Value(None)), default=F(column), output_field=CharField())
 
 
 def face_in(scope: Scope, user: Any) -> str:
