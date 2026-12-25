@@ -961,7 +961,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 | El enrutado de productos y categorías | ver comandas | F04 | `kitchen.routing.list` |
 | Las categorías y los productos vivos de Inventario, cada uno con la estación a la que va hoy, en una sola lectura: lo que ofrece la ventana de una estación; no es herramienta del asistente | gestionar estaciones | F04 | `kitchen.routing.catalog` |
 | Los ajustes (los de fábrica si nunca se guardaron) | ver comandas | F26 | `kitchen.settings.get` |
-| El historial, cada paso con su hora y su comanda, y el de un plato con su nombre y su estación: lo que tarda cada plato o cada estación | ver el historial | F25 | `kitchen.log.list` |
+| El historial | ver el historial | F25 | `kitchen.log.list` |
 
 ### Lo que ofrece: acciones (cambian datos)
 

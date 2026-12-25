@@ -149,25 +149,14 @@ def test_the_lines_of_the_sales_are_told_as_the_source_of_what_sells_most_and_le
     assert "sells the most" not in told["sales"] and "sells the most" not in told["products"]
 
 
-def test_the_kitchen_tickets_and_history_are_told_as_the_source_of_how_long_the_kitchen_takes():
+def test_the_kitchen_tickets_are_told_as_the_source_of_how_long_the_kitchen_takes_to_get_a_ticket_out():
     """«What is the average time the kitchen takes to get the orders out?» was answered that no data could tell it: the
-    chat hears of these lists only what their operations say they hold, so they say they hold their moments."""
+    chat hears of a list only what its operation says it holds, so the tickets say they hold their moments."""
     told = keys(tools()["run_block"])
     assert (
         "Each one says when it was received, started, ready and served: how long the kitchen takes to get a ticket "
         "out, by day, hour or type."
     ) in told["kitchen.ticket.list"]
-    assert (
-        "Each step has its ticket, and a dish's its name and station: from a ticket's received to its dishes' dish "
-        "ready is how long each dish or station takes."
-    ) in told["kitchen.log.list"]
-
-
-def test_cannot_answer_is_called_only_after_looking_for_the_source_closest_to_what_is_asked():
-    assert (
-        "Before calling it, read what each source holds: when one comes close to what is asked (the moments of the "
-        "kitchen's tickets, for how long the kitchen takes), call run_block with it instead."
-    ) in tools()["cannot_answer"]["description"]
 
 
 def test_the_notebooks_data_and_period_are_told_when_it_has_them():

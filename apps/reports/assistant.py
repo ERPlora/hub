@@ -45,9 +45,7 @@ ROOM_FOR_THE_PAGE = 300
 CANNOT_ANSWER = (
     "Says, in the report notebook open on the screen, that the business's data cannot answer what the person asked "
     "(the weather, another business, something no source holds): the screen says so and offers the suggested "
-    "questions. Call it instead of run_block when no source can answer, never for a question a source can answer. "
-    "Before calling it, read what each source holds: when one comes close to what is asked (the moments of the "
-    "kitchen's tickets, for how long the kitchen takes), call run_block with it instead."
+    "questions. Call it instead of run_block when no source can answer, never for a question a source can answer."
 )
 CANNOT_ANSWER_PARAMETERS = {
     "type": "object",
