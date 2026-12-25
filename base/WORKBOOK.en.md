@@ -691,7 +691,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:76ae98b5a0a3 -->
+<!-- from WORKBOOK.md sha256:b3f4dd8386f5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -747,7 +747,9 @@ After an ERPlora update, a screen that tab had not opened yet still opens (from 
 any button), in a fresh load of the page, which already brings the new version; a tap never does nothing. If
 the server does not answer (offline or on a flaky network), the person stays where they were and a notice says
 "Could not open Reservations. Check the connection and try again." ("that page" when the screen is not an app's), with
-"Retry", which tries again and opens it as soon as the server answers.
+"Retry", which tries again and opens it as soon as the server answers. If what did not open was a tab of the bar at
+the bottom, the bar still marks the tab of the screen on view, and touching the other one again opens it as soon as
+there is a connection.
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46, BASE-F92
 
 ### BASE-F06 See the apps' panels on the Home
