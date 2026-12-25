@@ -6,7 +6,7 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { login, signedInSpanish } from './login';
+import { login, whileSignedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { fleetShots } from './printing-helpers';
@@ -37,16 +37,32 @@ function painted(page: Page): { text: Locator; helper: Locator } {
   return { text: field.locator('[part~="text"]'), helper: field.locator('.helper-text') };
 }
 
+/** The kitchen's field painted and in sight, below the receipt settings on a phone. */
 async function settingsReady(page: Page): Promise<void> {
   await expect(painted(page).text).toHaveText(/\S/);
+  await shown(page).locator(FIELD).scrollIntoViewIfNeeded();
+}
+
+/** The kitchen's list opened at the size the page has now: a list left open would stay where the last size put it. */
+async function listOpen(page: Page): Promise<Locator> {
+  await page.keyboard.press('Escape');
+  await expect(page.locator('ion-select-popover')).toHaveCount(0);
+  await settingsReady(page);
+  await shown(page).locator(FIELD).click();
+  const offered = page.locator('ion-select-popover ion-radio', { hasText: KITCHEN });
+  await expect(offered).toBeVisible();
+  return offered;
 }
 
 test('the kitchen printer chosen and then switched off stays named, inactive, and says where the paper goes', async ({ page, context }) => {
   await login(page, A, '/printing/settings');
-  before = (await api<{ kitchen_printer_id: string | null }>(context, A, 'GET', '/printing/settings')).data.kitchen_printer_id;
-  const created = await api<{ id: string }>(context, A, 'POST', '/printing/printers', { name: KITCHEN, kind: 'network', address: '10.0.0.78', usage: 'kitchen' });
-  expect(created.status, JSON.stringify(created.data)).toBe(201);
-  printerId = created.data.id;
+  // Once per run, so a repeat finds the same printer and still puts the business's own choice back after it.
+  if (!printerId) {
+    before = (await api<{ kitchen_printer_id: string | null }>(context, A, 'GET', '/printing/settings')).data.kitchen_printer_id;
+    const created = await api<{ id: string }>(context, A, 'POST', '/printing/printers', { name: KITCHEN, kind: 'network', address: '10.0.0.78', usage: 'kitchen' });
+    expect(created.status, JSON.stringify(created.data)).toBe(201);
+    printerId = created.data.id;
+  }
   const chosen = await api(context, A, 'POST', '/printing/settings', { kitchen_printer: printerId });
   expect(chosen.status, JSON.stringify(chosen.data)).toBe(200);
   await switched(context, false);
@@ -57,12 +73,11 @@ test('the kitchen printer chosen and then switched off stays named, inactive, an
   await expect(helper).toHaveText('It is inactive: meanwhile, it comes out of the first active one of this role.');
   await fleetShots(page, 'printing-settings-inactive', settingsReady);
 
-  await shown(page).locator(FIELD).click();
-  const offered = page.locator('ion-select-popover ion-radio', { hasText: KITCHEN });
+  const offered = await listOpen(page);
   await expect(offered).toHaveText(`${KITCHEN} (inactive)`);
   await expect(offered).toHaveJSProperty('disabled', true);
   await fleetShots(page, 'printing-settings-inactive-open', async (p) => {
-    await expect(p.locator('ion-select-popover ion-radio', { hasText: KITCHEN })).toBeVisible();
+    await listOpen(p);
   });
   await page.keyboard.press('Escape');
   await expect(page.locator('ion-select-popover')).toHaveCount(0);
@@ -74,15 +89,12 @@ test('the kitchen printer chosen and then switched off stays named, inactive, an
 });
 
 test('in Spanish it says «(inactiva)» and where the paper goes meanwhile', async ({ browser }) => {
-  const { context, page } = await signedInSpanish(browser, { width: 1440, height: 900 }, '/printing/settings');
-  try {
+  await whileSignedInSpanish(browser, { width: 1440, height: 900 }, '/printing/settings', async (page, context) => {
     await switched(context, false);
     await page.reload();
     const { text, helper } = painted(page);
     await expect(text).toHaveText(`${KITCHEN} (inactiva)`);
     await expect(helper).toHaveText('Está inactiva: mientras tanto, sale por la primera activa con esa función.');
     await fleetShots(page, 'printing-settings-inactive-es', settingsReady);
-  } finally {
-    await context.close();
-  }
+  });
 });
