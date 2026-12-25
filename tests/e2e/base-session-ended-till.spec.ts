@@ -11,6 +11,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { choosePin, pressPin, userMenu } from './access-door';
 import { turnOn } from './app-commands';
+import { asTheInstalledApp } from './installed-app';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { businessByPin, joinsAsEmployee, type SaasBusiness, type SaasOwner } from './saas-owner';
@@ -105,7 +106,7 @@ test('BASE-F58: removed again, the same till inside the installed app also says 
   memberId = await joinsAsEmployee(owner, employee, business);
   await till.close();
   till = await employee.context.newPage();
-  await till.addInitScript(() => Object.assign(window, { __TAURI__: { core: { invoke: async () => null } } }));
+  await asTheInstalledApp(till);
   const face = shown(till).getByTestId('pin-face').filter({ hasText: 'e2e-till-employee' });
   await expect(async () => {
     await till.goto(`${origin}/login`);
