@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
-import { click, EMPLOYEE, ionChecked, ionValue, type MountOptions, mountReservation } from '../__tests__/mount-reservation';
+import { click, EMPLOYEE, ionChecked, ionValue, type MountOptions, mountReservation, settle } from '../__tests__/mount-reservation';
 import { settingsOut } from '../__tests__/rows';
 import SettingsPage from './SettingsPage.vue';
 
@@ -71,6 +71,22 @@ describe('SettingsPage', () => {
     await ionValue(s.field('min_party_size'), '2', 'ionInput');
     const says = (name: string) => [s.field(name).errorText ?? '', s.field(name).classList.contains('ion-invalid')];
     expect([says('min_party_size'), says('max_advance_days'), s.field('save-error') !== null]).toEqual([['', false], [refused.max_advance_days, true], false]);
+  });
+
+  it.each([
+    ['en', 'Could not save the settings'],
+    ['es', 'No se han podido guardar los ajustes'],
+  ] as const)('a save that fails says so above «Save», and the switch stays as it was set to try again (%s, RESERVATION-F04)', async (locale, said) => {
+    const s = await setup({ locale });
+    await s.show(settingsOut());
+    s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+    await ionChecked(s.field('auto_confirm'), true);
+    await click(s.field('save'));
+    await settle();
+    expect([s.field('save-error')?.textContent?.includes(said), s.field('auto_confirm').checked, s.field('save').disabled]).toEqual([true, true, false]);
+    s.answer(200, settingsOut({ auto_confirm: true }));
+    await click(s.field('save'));
+    expect([s.sent().at(-1)?.body, s.field('save-error')]).toEqual([{ auto_confirm: true }, null]);
   });
 
   it('a refusal goes under its field', async () => {
