@@ -6,7 +6,7 @@ from typing import Annotated
 from uuid import UUID
 
 from ninja import Field, Schema
-from pydantic import StringConstraints
+from pydantic import StringConstraints, ValidationInfo, field_validator
 
 from apps.sales_order.schemas.orders import CUSTOMER_ID, PageIn
 
@@ -66,10 +66,22 @@ class UsualOut(Schema):
 class PricesIn(Schema):
     customer_id: UUID = Field(description=CUSTOMER_ID)
     product_ids: list[UUID] = Field(min_length=1, max_length=100, description="The products of the order on screen.")
+    boxes: list[Annotated[int, Field(ge=1, le=9999)]] = Field(
+        description="The boxes of each of those products, in the same order: a volume price applies from its quantity."
+    )
+
+    @field_validator("boxes")
+    @classmethod
+    def one_per_product(cls, boxes: list[int], info: ValidationInfo) -> list[int]:
+        if len(boxes) != len(info.data.get("product_ids", boxes)):
+            raise ValueError("one number of boxes for each product")
+        return boxes
 
 
 class PricesOut(Schema):
-    rows: list[ProductRow] = Field(description="Each of those products still on sale, priced for this customer, in order.")
+    rows: list[ProductRow] = Field(
+        description="Each of those products still on sale, priced for this customer for its boxes, in order."
+    )
 
 
 class CategoryRow(Schema):

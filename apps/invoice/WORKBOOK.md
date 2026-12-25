@@ -557,7 +557,8 @@ Pasos:
    factura se paga más adelante. La «Forma de pago» y el «IBAN» vienen con los datos de cobro del negocio: cámbialos o
    vacíalos si esta factura se cobra de otra manera.
 4. Si quieres, busca al cliente en Clientes: rellena nombre, NIF, dirección y país. Escribe o corrige el nombre, el NIF y
-   la dirección y, si la factura va dirigida a una persona, «A la atención de».
+   la dirección y, si la factura va dirigida a una persona, «A la atención de». La factura sale con lo que dice la hoja:
+   lo que borras no vuelve de la ficha, y el «País» que eliges, también España, gana al de la ficha.
 5. Rellena cada partida de la tabla: la descripción, «Cant.» (1 de entrada; hasta tres decimales), «Precio» sin impuesto
    y en la moneda del negocio, y el tipo, cuya columna lleva el nombre del impuesto del territorio fiscal del negocio:
    «IVA %» (21 de entrada), «IGIC %» en Canarias o «IPSI %» en Ceuta y Melilla. Empieza en el tipo general de su regla de
@@ -582,7 +583,8 @@ Pasos:
    y, si lleva retención, la «Retención de IRPF» y el «Total a pagar». Escribe «CONFIRMAR» y pulsa «Ejecutar»: se emite
    esa misma factura. Si otra factura toma ese número antes, no se emite nada y la tarjeta vuelve a salir con el
    siguiente.
-Entra: lo que escribe la persona; el emisor configurado. La fecha, el vencimiento y la retención se pueden decir
+Entra: lo que escribe la persona; el emisor configurado. Por la API o el asistente, el nombre, el NIF, la dirección y el
+país que no se dicen son los de la ficha del cliente; uno que llega vacío se queda vacío, y un país vacío es España. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una
 factura a Carpintería Lema con retención del 15») y por la API; sin fecha, la factura es de hoy, y sin retención, se
 cobra su total. Sin serie, sale en la misma en que empieza la hoja: la predeterminada, también en enero, cuando el año
@@ -679,7 +681,8 @@ Pasos:
    pulsa «Emitir factura completa».
 4. Se abre la F3 nueva: «Factura», «Origen» «Sustituye a una factura simplificada» y «Sustituye a» con
    el número del tique; el tique dice «Sustituida por» con el de la F3.
-Entra: el tique (F2) que se sustituye y los datos fiscales del cliente.
+Entra: el tique (F2) que se sustituye y los datos fiscales del cliente, tal como quedan en la ventana: la ficha solo
+rellena lo que no se dice, como en INVOICE-F03.
 Sale: la F3 en la serie «FACT» del año, con las líneas y los importes del tique copiados al céntimo
 (misma operación) y la misma fecha de operación y, si los tenía, el mismo vencimiento y los mismos datos de cobro, la forma
 de pago y el IBAN del tique, aunque el negocio los haya cambiado después (INVOICE-F27); el tique no se toca. Si el tique
@@ -1596,7 +1599,8 @@ Pasos:
    vuelve a traerlo, o a «Aceptado» si ya no le queda ninguna factura sin cancelar. Sigue diciendo el número de cada una
    de sus facturas, también de la cancelada.
 Entra: el presupuesto aceptado o facturado en parte y lo que la factura necesita y el presupuesto no lleva. Sin ficha de
-cliente, la de su presupuesto; con `customer_id` vacío (lo que manda la hoja al quitarla), ninguna. Sin filas, lo que
+cliente, la de su presupuesto; con `customer_id` vacío (lo que manda la hoja al quitarla), ninguna. Sin nombre
+de cliente, el del presupuesto; con uno vacío, ninguno. Sin filas, lo que
 queda por facturar del presupuesto; sin «A la atención de», nota al pie o bloques, los del presupuesto. La hoja manda
 siempre lo suyo, y cada partida que sale de una del presupuesto lleva su posición en él (`quote_position`).
 Sale: la factura, emitida como en INVOICE-F03 (avisa `invoice.invoice.issued` y VeriFactu la registra), con las filas,
@@ -1709,7 +1713,7 @@ Pasos:
    vencimiento, la forma de pago y el IBAN (de entrada, los datos de cobro del negocio) y, bajo los totales, la retención
    de IRPF.
 2. El cliente se busca en Clientes, y su ficha pone el nombre, el NIF y la dirección que una factura completa necesita;
-   «A la atención de» es opcional.
+   lo que se corrige o se borra en la hoja es lo que sale en la factura. «A la atención de» es opcional.
 3. Las partidas, las secciones con su subtotal, las notas y los bloques libres (texto con título, nota al pie y anexo) se
    añaden, se mueven y se quitan como en el presupuesto. La forma de pago no es un bloque del «+»: es la de la factura.
 4. Pulsa «Emitir factura»: se emite y se abre su ficha. Hasta entonces no se guarda nada, y salir con cambios pregunta
@@ -2040,6 +2044,8 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | La rectificativa que emitiría rectificar una factura, sin emitirla ni gastar número (lo que el asistente enseña antes de su confirmación y dentro de ella) | rectificar | F08 | `invoice.invoice.rectification_preview` |
 | El tipo con que empieza una línea tecleada: el general del territorio, de su propia regla en Impuestos (vacío sin ella) | emitir | F03 | `invoice.invoice.line_defaults` |
 | Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; y de qué catálogos puede tomarlos quien escribe | emitir | F47 | `invoice.catalog_item.search` |
+| El tipo con que empieza una línea tecleada en la hoja de un presupuesto, el mismo que en una factura a mano; no es herramienta del asistente | hacer presupuestos | F36 | `invoice.quote.line_defaults` |
+| Los productos y los servicios que puede llevar una partida de un presupuesto, los mismos que en una factura; no es herramienta del asistente | hacer presupuestos | F47 | `invoice.quote.catalog` |
 | Las series, con búsqueda, filtros y páginas | ver | F12, F13 | `invoice.series.list` |
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |
@@ -2054,6 +2060,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |
 | El emisor y los datos de cobro | ver | F21, F27 | `invoice.issuer.get` |
+| El emisor y los datos de cobro que imprime la hoja de un presupuesto, los mismos; no es herramienta del asistente | ver los presupuestos | F36 | `invoice.quote.issuer` |
 | Los presupuestos, con búsqueda, filtros (también los caducados), orden y páginas (hasta 100) | ver los presupuestos | F31 | `invoice.quote.list` |
 | Un presupuesto con sus filas, sus bloques y sus importes, por su id o su número | ver los presupuestos | F31, F36 | `invoice.quote.get` |
 | La numeración de los presupuestos del año: prefijo, formato y el número que llevará el próximo, sin gastarlo | ver los presupuestos | F32 | `invoice.quote_numbering.get` |

@@ -12,6 +12,7 @@ import { QUOTE } from '../__tests__/quote';
 import { overlayStub } from '../__tests__/sheet';
 import { RENOVATIONS, TEMPLATE_READ, templateList } from '../__tests__/template';
 import { plain } from '../lib/format';
+import { INVOICE_SHEET, QUOTE_SHEET } from '../lib/sheetReads';
 import type { QuoteOut } from '../operations/quotes';
 import InvoiceSheetPage from './InvoiceSheetPage.vue';
 import QuoteSheetPage from './QuoteSheetPage.vue';
@@ -48,7 +49,7 @@ async function setup(page: Component, path: string, quote?: QuoteOut) {
   });
   await m.live();
   await m.result('base.business.get', business());
-  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  await m.result((page === QuoteSheetPage ? QUOTE_SHEET : INVOICE_SHEET).lineDefaults, { tax_rate: '21.00' });
   await m.result('invoice.template.list', templateList());
   await flush();
   if (quote) await m.result('invoice.quote.get', quote);

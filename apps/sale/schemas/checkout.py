@@ -186,9 +186,9 @@ class CompleteIn(ChargeLinesIn):
     customer_address: _text(500) = Field(
         "", description="Invoice: address (the card's by default)."
     )
-    customer_country: str = Field(
-        "",
-        description="Invoice: ISO country code of the customer; empty = the business's.",
+    customer_country: str | None = Field(
+        None,
+        description="Invoice: ISO country code of the customer (the card's by default); empty = the business's.",
     )
     customer_id_type: IdType = Field(
         "",
@@ -204,7 +204,9 @@ class CompleteIn(ChargeLinesIn):
 
     @field_validator("customer_country")
     @classmethod
-    def _country(cls, value: str) -> str:
+    def _country(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         # The same ISO 3166-1 list Invoicing's recipient reads: what Sales accepts, Invoicing accepts.
         try:
             return normalize_country(value)
