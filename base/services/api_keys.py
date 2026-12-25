@@ -19,8 +19,6 @@ from live.outbox import record_event
 from base import api_actions, api_keys, events, queries
 from base.models.api_keys import ApiKey, ApiSettings
 from base.permissions import ADMINISTER_HUB, access_for
-from base.queries.ownership import see_all_permissions
-from base.sensitive import DATA_PERMISSIONS
 from base.schemas.api_keys import (
     ApiDocSettingsIn,
     ApiDocSettingsOut,
@@ -199,12 +197,11 @@ def authenticate_api_key(request: HttpRequest, token: str, op) -> "api_keys.KeyC
     now = timezone.now()
     if key.last_used_at is None or now - key.last_used_at >= API_KEY_LAST_USE_EVERY:
         ApiKey.objects.filter(pk=key.pk).update(last_used_at=now)
-    wanted = (frozenset({op.permission}) if op.permission else frozenset()) | DATA_PERMISSIONS
     return api_keys.KeyCaller(
         key_id=str(key.pk),
         name=key.name,
         prefix=key.prefix,
-        permissions=wanted if held is None else (wanted | see_all_permissions()) & held,
+        permissions=api_keys.key_permissions(op, held),
         owner=key.owner.username if key.owner else "",
         maker_holds=declared_permissions() if held is None else held,
     )

@@ -442,7 +442,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:054d8804fc30 -->
+<!-- from WORKBOOK.md sha256:f7f1a80bf2be -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -583,6 +583,7 @@ On the Employees screens and the API documentation:
 | BASE-F140 | Collapse and expand the side menu | done |
 | BASE-F141 | See, download and print a QR card | done |
 | BASE-F142 | Choose where a file comes from on Android | done |
+| BASE-F143 | Leave the browser's page with unsaved changes | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
@@ -2179,7 +2180,7 @@ If it fails: without a network, the screen does not take the session as ended.
 Involved: BASE-F13, BASE-F70
 
 ### BASE-F59 Close the session of a till nobody touches
-<!-- from WORKBOOK.md sha256:5e28ad297800 -->
+<!-- from WORKBOOK.md sha256:0a9ed2e8f475 -->
 Status: done
 Actor: system
 Screen: Access
@@ -2189,7 +2190,8 @@ Steps:
   2. Nobody touches the screen (no finger, key or wheel) for those minutes in any of the business's tabs open in that
      browser; opening one counts too. With the business in two tabs, the one nobody touches does not close the
      session of the one in use.
-  3. The session closes and the till goes back to **Access**, to the PIN pad.
+  3. The session closes and the till goes back to **Access**, to the PIN pad, also with something written and not saved
+     on the screen: nobody is there to answer, so it does not ask.
 In: the business's minutes, which come with the page itself. If the business changes them while the till is already
 open, or this device stops being shared, the till counts with the new ones from that moment, without reloading: with
 "1 min" it closes a minute later without being touched, and with "Until signing out" it stops closing.
@@ -4130,6 +4132,24 @@ with none, "No files"; if the search finds nothing, "No file matches â€œinvoiceâ
 "The file could not be opened. Try again.".
 Involved: BASE-F72, BASE-F73, BASE-F94
 
+### BASE-F143 Leave the browser's page with unsaved changes
+<!-- from WORKBOOK.md sha256:9a83517b8224 -->
+Status: done
+Actor: anyone who has entered the business
+Screen: every screen with its "Save" (some settings, a card, a sheet, an editor), in a browser
+Operations: none
+Steps:
+  1. They change something on the screen and, without saving, leave the page altogether: with the browser's Back when that
+     screen is the first one they opened (a bookmark, a link), on a reload, closing the tab or going to another address.
+  2. The browser itself asks, with its own notice and words. If they stay, the screen is as it was, with what was
+     written, and the next way out asks again; if they leave, what was written is lost.
+  3. With no changes, or once they are saved or discarded, it leaves at once. The other ways out, within the Hub, are
+     asked by the screen itself (BASE-F05).
+In: nothing.
+Out: nothing saved.
+If it fails: if it is the Hub that closes the session (BASE-F58, BASE-F59), it leaves without asking.
+Involved: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
+
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->
 Status: done
@@ -4646,7 +4666,7 @@ not see is refused as if they had no permission, doing nothing.
 Involved: BASE-F06, BASE-F07, BASE-F81, BASE-F82, BASE-F86, BASE-F125, SALE-F28, CUSTOMER-F31
 
 ### BASE-F125 A key stops working when whoever made it no longer may
-<!-- from WORKBOOK.md sha256:5d420b8936d2 -->
+<!-- from WORKBOOK.md sha256:5442c375dcf2 -->
 Status: done
 Actor: API (another program), owner, administrator
 Screen: none (it shows in what the API answers the other program)
@@ -4656,9 +4676,13 @@ Steps:
      owner, as before.
   2. A key never does more than whoever made it, with what that person may do today in the business: it opens an
      operation only if its maker has its permission; it receives a piece of sensitive data (costs, contact details,
-     the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); and in what has an
-     owner (sales, tills, invoices, appointments, commissions) it reads everything only if its maker sees
-     everything, and otherwise only its maker's. What the operation it opens reads inside another app (selling an
+     the business totals) only if its maker sees it, and otherwise gets it empty (BASE-F119); in what has an owner
+     (sales, tills, invoices, appointments, commissions, tasks, Time clock's working days, tips) it reads everything
+     only if its maker sees everything, and otherwise only its maker's, which is also what the key calls "mine"; and
+     inside the app it opens it changes what its maker may change (someone else's task, only if its maker may). What
+     it creates or signs is its maker's: the task it creates is whoever made it's, who opens it again, and a working
+     day it corrects is corrected by that person, never by the system. What the operation it opens reads inside
+     another app (selling an
      article by its line reads its card in Inventory) it reads if its maker may read it, as on the screen, and only
      there: it opens none of that app's calls and changes nothing in it. When booking an appointment or serving a
      customer, the key stays on the customer's side, as until today.

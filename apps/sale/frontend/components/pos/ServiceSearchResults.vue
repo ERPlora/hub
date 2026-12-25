@@ -133,6 +133,6 @@ watch(
 }
 .pos-search__warn {
   white-space: normal;
-  color: var(--ion-color-warning-shade, #b26a00);
+  color: var(--ep-warning-text);
 }
 </style>

@@ -1,8 +1,8 @@
 """An API key never does more than whoever made it (BASE-F125).
 
 A key remembers its maker (``ApiKey.owner``, a ``HubUser`` of the business) and, at the door, holds only what its maker
-holds on the business today: the operation's permission, the data permissions and the «see everyone's» ones, each only
-if the maker has it; for what has an owner, it reads as its maker. A maker no longer in the business leaves the key
+holds on the business today, but what changes another app (``base.api_keys.key_permissions``); for what has an owner,
+it reads as its maker. A maker no longer in the business leaves the key
 opening nothing (403 ``base.api_key_owner_gone``). A key made before its maker was recorded goes to the business's owner
 with the next photo from erplora.com; until then it does what it did, as the owner's.
 """
@@ -13,12 +13,14 @@ import uuid
 import pytest
 from django.contrib.auth import get_user_model
 from django.db.models import ProtectedError
+from live.operations import get as get_operation
 
 from apps.sale.models.sales import Sale
 from apps.tax.models import TaxCategory
 from base.models import HubUser, Membership
 from base.models.api_keys import ApiKey
 from base.services import hub_registry
+from base.services.api_keys import authenticate_api_key
 from base.tenancy.context import use_hub
 from base.tests.test_api_keys import HUB_DB, bearer, code, create, get, host, member, post
 from base.tests.test_hub_users import SYSTEM, photo
@@ -40,6 +42,16 @@ def made(client, hub_a):
     token = create(client, hub_a)["token"]
     client.logout()
     return bearer(token)
+
+
+def test_at_the_door_a_key_never_holds_what_changes_another_app_even_if_its_maker_may(made, hub_a, rf):
+    request = rf.get("/")
+    request.hub = hub_a
+    with use_hub(hub_a):
+        key = authenticate_api_key(request, made["HTTP_AUTHORIZATION"].removeprefix("Bearer "), get_operation("sale.checkout.steps"))
+
+    held = ("sale.take_payment" in key.permissions, "inventory.add_product" in key.permissions)
+    assert (held, "inventory.add_product" in key.maker_holds) == ((True, False), True)
 
 
 def maker_becomes(hub, role: str) -> None:

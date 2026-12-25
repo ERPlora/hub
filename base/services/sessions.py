@@ -295,10 +295,11 @@ def ensure_hub_user(user) -> HubUser:
 
 
 def acting_hub_user(ctx: OperationContext) -> HubUser | None:
-    """The ``HubUser`` of the person behind ``ctx``, made if missing, for what a write signs; ``None`` for the
-    platform, an API key or nobody (no person)."""
+    """The ``HubUser`` of the person behind ``ctx``, made if missing, for what a write signs: an API key's is its maker's,
+    as what it reads is theirs (BASE-F125), while its words of «who did it» still name the key. ``None`` for the
+    platform, a key made before its maker was recorded, or nobody."""
     if not is_a_person(ctx.actor):
-        return None
+        return queries.people.hub_user_of(ctx)
     return ensure_hub_user(ctx.actor)
 
 

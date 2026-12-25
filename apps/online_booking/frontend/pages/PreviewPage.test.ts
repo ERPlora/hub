@@ -85,7 +85,7 @@ const ROUTES = {
   '/api/online_booking/public/cancel': [200, { ...SEEN, status: 'cancelled', can_cancel: false, cancel_until: null }],
 } as Record<string, [number, unknown]>;
 
-async function setup(options: MountOptions = {}, routes = ROUTES) {
+async function setup(options: MountOptions = {}, routes: NonNullable<MountOptions['answers']> = ROUTES) {
   const m = await mountOnlineBooking(PreviewPage, { path: '/online_booking/preview', answers: routes, ...options });
   await settle();
   const el = (testid: string) => m.inDoc(`ob-preview-${testid}`) as HTMLElement & { value?: unknown; errorText?: unknown };
@@ -351,6 +351,66 @@ describe('PreviewPage', () => {
       expect(s.el('form-error')?.textContent).toContain('That time has just been taken.');
       await ionValue(s.el('name'), 'Marta Gil Ruiz', 'ionInput');
       expect(s.el('form-error')).toBeNull();
+    });
+  });
+
+  describe('the free times are read again when the chosen one may be gone', () => {
+    const TAKEN = 'That time is no longer free. Pick another one.';
+    const fillOf = (time: HTMLElement) => (time as HTMLElement & { fill?: string }).fill;
+    const asked = (s: Awaited<ReturnType<typeof setup>>) => s.sent().filter((call) => call.path.endsWith('/public/slots')).length;
+
+    /** Books at 10:00, refused with `code`; from then on the day offers `left`. */
+    async function refusedBooking(left: PublicSlotsOut['slots'], [status, code] = [409, 'online_booking.time_taken']) {
+      const day = { ...SLOTS };
+      const s = await setup({}, {
+        ...ROUTES,
+        '/api/online_booking/public/slots': async () => Response.json(day),
+        '/api/online_booking/public/book': async () => {
+          day.slots = left;
+          return Response.json({ error: { code, message: TAKEN } }, { status });
+        },
+      });
+      await bookWith(s, { name: 'Marta Gil', phone: '612 345 678', notes: 'Short, please' });
+      return s;
+    }
+
+    it('a time somebody else has just taken is offered no more, with the notice in sight and what she wrote kept', async () => {
+      const s = await refusedBooking(SLOTS.slots.slice(1));
+      expect(asked(s)).toBe(2);
+      expect([s.el('time-10:00'), fillOf(s.el('time-10:30'))]).toEqual([null, 'outline']);
+      expect(s.el('form-error')?.textContent).toContain(TAKEN);
+      expect([s.el('name').value, s.el('phone').value, s.el('notes').value]).toEqual(['Marta Gil', '612 345 678', 'Short, please']);
+      await click(s.el('book'));
+      expect(s.el('form-error')?.textContent?.trim()).toBe('Choose a day and a free time.');
+      expect(s.sent().filter((call) => call.path.endsWith('/public/book'))).toHaveLength(1);
+      await click(s.el('time-10:30'));
+      expect(s.notice()).toBe(false);
+    });
+
+    it('with no time left that day, it says so', async () => {
+      const s = await refusedBooking([]);
+      expect(s.el('no-times')).not.toBeNull();
+      expect(s.el('form-error')?.textContent).toContain(TAKEN);
+    });
+
+    it('refused for something else, the time still free stays chosen', async () => {
+      const s = await refusedBooking(SLOTS.slots, [409, 'online_booking.too_many_upcoming']);
+      expect(fillOf(s.el('time-10:00'))).toBe('solid');
+    });
+
+    it('a field refused does not read them again', async () => {
+      expect(asked(await refusedBooking(SLOTS.slots, [422, 'online_booking.phone_invalid']))).toBe(1);
+    });
+
+    it('the same day picked again reads them again too', async () => {
+      const day = { ...SLOTS };
+      const s = await setup({}, { ...ROUTES, '/api/online_booking/public/slots': async () => Response.json(day) });
+      await chooseUpToATime(s);
+      day.slots = SLOTS.slots.slice(1);
+      await pick(s.el('day'), '2030-03-05');
+      await settle();
+      expect([asked(s), s.el('time-10:00')]).toEqual([2, null]);
+      expect(s.el('time-10:30')).not.toBeNull();
     });
   });
 

@@ -109,9 +109,10 @@ receipts here" and the formats; on a phone or a tablet there is no dragging. Wit
 after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:e3e7303eb3b3 -->
+<!-- from WORKBOOK.md sha256:2bed32c05517 -->
 The document on one side and the form on the other (on a phone, or on the tablet with the assistant beside it, the
-document folded on top). Fields:
+document folded on top). The document zooms in and out from its bar: a photo always keeps its proportions
+and, zoomed in, can be scrolled through whole. Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
 Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" or "Pending" and Due
 date). With VAT rows, the total is worked out by the program: the sum of bases and VAT less the

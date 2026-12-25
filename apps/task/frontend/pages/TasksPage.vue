@@ -376,7 +376,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
   font-weight: 600;
 }
 .task-due--today {
-  color: var(--ion-color-warning-shade, #b37400);
+  color: var(--ep-warning-text);
   font-weight: 600;
 }
 </style>

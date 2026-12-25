@@ -57,6 +57,11 @@ async function profile(data: Profile | null = PROFILE, answer: Answer = ok, loca
   return { ...mounted, call, calls, type };
 }
 
+async function chooseSpanish(wrapper: Awaited<ReturnType<typeof profile>>['wrapper']): Promise<void> {
+  wrapper.get('[data-testid="profile-language"]').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'es' } }));
+  await flush();
+}
+
 let device: Storage;
 
 beforeEach(() => {
@@ -358,9 +363,9 @@ describe('ProfilePage — my PIN', () => {
   });
 
   it.each([
-    ['907', '907', 'The PIN must have 4 digits.'],
-    ['9071', '9072', 'The two PINs do not match.'],
-  ])('%s and %s: «%s», and nothing is sent', async (fresh, repeat, message) => {
+    ['907', '907', 'The PIN must have 4 digits.', 'El PIN debe tener 4 dígitos.'],
+    ['9071', '9072', 'The two PINs do not match.', 'Los dos PIN no coinciden.'],
+  ])('%s and %s: «%s», nothing is sent, and it is said again in the language chosen after it (hub#4440)', async (fresh, repeat, message, spanish) => {
     const { wrapper, calls, type } = await profile({ ...PROFILE, has_pin: false });
     await type('profile-pin-new', fresh);
     await type('profile-pin-repeat', repeat);
@@ -368,6 +373,10 @@ describe('ProfilePage — my PIN', () => {
     await flush();
     expect(calls('/api/me/pin')).toEqual([]);
     expect(wrapper.get('[data-testid="profile-pin-error"]').text()).toBe(message);
+
+    await chooseSpanish(wrapper);
+
+    expect(wrapper.get('[data-testid="profile-pin-error"]').text()).toBe(spanish);
   });
 
   it('the Hub’s refusal (wrong current PIN, taken, too easy) is its sentence', async () => {
@@ -389,6 +398,24 @@ describe('ProfilePage — my PIN', () => {
     );
     await type('profile-pin-current', '1111');
     expect(wrapper.find('[data-testid="profile-pin-error"]').exists()).toBe(false);
+  });
+});
+
+describe('ProfilePage — what it says follows the language chosen here (hub#4440)', () => {
+  it.each([
+    ['a new photo', { content_type: 'image/png', name: 'me.png' }, 'Photo updated', 'Foto actualizada'],
+    ['the photo removed', null, 'Photo removed', 'Foto quitada'],
+  ])('the note of %s says it again in the new language', async (_what, chosen, english, spanish) => {
+    const { wrapper } = await profile({ ...PROFILE, avatar_url: '/media/avatars/old.png' });
+    const upload = wrapper.findComponent({ name: 'ImageUpload' });
+    if (chosen) await upload.props('upload')(new File(['png'], chosen.name, { type: chosen.content_type }));
+    else upload.vm.$emit('update:modelValue', null);
+    await flush();
+    expect(wrapper.get('[data-testid="profile-photo-note"]').text()).toBe(english);
+
+    await chooseSpanish(wrapper);
+
+    expect(wrapper.get('[data-testid="profile-photo-note"]').text()).toBe(spanish);
   });
 });
 

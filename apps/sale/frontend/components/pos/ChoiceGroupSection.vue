@@ -156,7 +156,7 @@ function supplement(cents: number): string {
 .pos-options__note {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--ion-color-warning-shade, #b45309);
+  color: var(--ep-warning-text);
 }
 .pos-options__list {
   display: grid;
