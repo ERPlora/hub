@@ -812,7 +812,7 @@ app offering panels: "No active app offers widgets yet.".
 Involved: REPORTS-F13, SALE-F28, BASE-F119
 
 ### BASE-F08 Keep the panels up to date without reloading
-<!-- from WORKBOOK.md sha256:190755a33ee0 -->
+<!-- from WORKBOOK.md sha256:bbc224466384 -->
 Status: done
 Actor: system
 Screen: Home · Summary
@@ -822,6 +822,9 @@ Steps:
      itself, without emptying meanwhile.
   3. A panel whose data is not followed live is painted once on coming in and does not move until the
      Home is loaded again.
+  4. At midnight, on the business's clock, the Hub asks again for the data of everything open, on the Home
+     and on any other screen: what says "today" (the day's sales, what is due or overdue, who is away today,
+     today's hours) moves to the new day by itself, even when the app has been open for days.
 In: the business notices each panel declares.
 Out: nothing saved.
 If it fails: if the new data does not come, the panel says "Unavailable" (a figure, "Couldn't load" with

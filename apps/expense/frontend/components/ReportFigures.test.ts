@@ -8,7 +8,7 @@ import type { Balance } from '../operations/expense';
 import { readExpensePeriod } from '../lib/expensePeriod';
 import ReportFigures from './ReportFigures.vue';
 
-const DECEMBER = readExpensePeriod('2026-12');
+const DECEMBER = readExpensePeriod('2026-12-24', { period: '2026-12' });
 
 type Props = { balance?: Balance; loading?: boolean; failed?: boolean; restricted?: boolean };
 

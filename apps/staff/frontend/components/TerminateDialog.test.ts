@@ -81,6 +81,18 @@ describe('TerminateDialog (STAFF-F06)', () => {
     );
   });
 
+  it('left open past midnight on the business\'s clock, the last day it offers moves to the new day by itself', async () => {
+    vi.useFakeTimers({ now: new Date('2026-08-18T21:59:30Z'), toFake: ['Date', 'setInterval', 'clearInterval'] }); // 23:59:30 in Madrid
+    const s = await setup();
+    const max = () => s.wrapper.findComponent(DateField).props('max');
+    await s.live();
+    await s.result(BUSINESS, business());
+    expect(max()).toBe('2026-08-18');
+    vi.advanceTimersByTime(60_000);
+    await settle();
+    expect(max()).toBe('2026-08-19');
+  });
+
   it('a later last day refused by the server is told under the field', async () => {
     const message = 'The last day cannot be later than today: terminating takes the person out of the team at once, so do it on their last day.';
     const s = await setup();
