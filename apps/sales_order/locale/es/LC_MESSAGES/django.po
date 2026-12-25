@@ -257,6 +257,9 @@ msgstr "descuento"
 msgid "discount rule"
 msgstr "regla de descuento"
 
+msgid "typed discount"
+msgstr "descuento escrito"
+
 #: models.py:91
 msgid "tax category"
 msgstr "categoría fiscal"
