@@ -83,7 +83,8 @@ vuelve a elegirlo y conserva lo apuntado, con los precios del cliente nuevo; al 
 Debajo, «Habitual» («Repetir el último pedido», con la fecha y las líneas de
 ese pedido, y lo que el cliente ha pedido, lo más pedido primero, con «Última vez: N»), «Catálogo» (las categorías de
 Inventario) y la lupa («Buscar en todo»). Cada fila dice el producto, su precio sin IVA para ese cliente (en uno al
-peso, «≈ 5 kg/caja · 8,10 €/kg»; con cajas puestas, el de esas cajas, que cambia al llegar a un precio por volumen de
+peso, «≈ 5 kg/caja · 8,10 €/kg»; en uno con el precio puesto para varias unidades, lo que cubre,
+«3,50 € / 100 ud»; con cajas puestas, el de esas cajas, que cambia al llegar a un precio por volumen de
 su tarifa), «Quedan N» si está en su mínimo o por debajo, «Sin stock» si no queda, y la cantidad
 con − y + (se puede teclear) con el importe de la línea. Un producto sin stock se puede pedir.
 
@@ -113,7 +114,8 @@ solo en uno pendiente). La lista se descarga en Excel, PDF o CSV tal como está 
 La ventana de un pedido: su número y su estado; Cliente, Fecha, Entrega, Comercial y, si está facturado, Factura y
 Cobro, como está hoy su factura en Facturación («Vence el …», «Vencida el …», «Cobrada», o «Cancelada» si se rectificó
 entera; quien no ve esa factura no ve el Cobro), y la Nota si la tiene. Las líneas (Producto, Cajas e Importe; en uno
-al peso, sus kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y facturar». Tiene su propia dirección: al
+al peso, sus kilos y el precio por kilo; en uno con el precio puesto para varias unidades, ese precio, «3,50 € / 100 ud»)
+y el desglose. En uno pendiente, «Entregar y facturar». Tiene su propia dirección: al
 recargar o al abrir su enlace, también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba,
 junto a cerrar, **Copiar enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o
 del teléfono la cierra y deja la lista como estaba.
@@ -184,8 +186,8 @@ Pasos:
    precio es el de la tarifa para esas cajas: con un precio por volumen («desde 10»), la línea pasa a él al llegar a esa
    cantidad y vuelve al de antes si se baja de ella. Un producto al peso cuenta sus cajas por su peso aproximado; si no
    llegan a un kilo, su precio es el de un kilo. Un producto con su precio puesto para varias unidades (tornillos a
-   3,50 € las 100) se pide por unidades, y su línea sale de ese precio por la parte que se pide, redondeada al céntimo
-   una sola vez: 250 tornillos, 8,75 €.
+   3,50 € las 100) se pide por unidades; su fila y su línea dicen el precio con lo que cubre, «3,50 € / 100 ud», y la
+   línea sale de ese precio por la parte que se pide, redondeada al céntimo una sola vez: 250 tornillos, 8,75 €.
 4. Un producto al peso enseña el peso aproximado de la caja y el precio por kilo, y su importe sale con «≈».
 5. En la tableta y el teléfono, la barra de abajo va sumando; «Revisar pedido» abre el pedido.
 6. Con líneas apuntadas, «Cambiar de cliente» y elige otro: cada línea pasa al precio del cliente nuevo, el que dice su

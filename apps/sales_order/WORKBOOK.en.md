@@ -76,14 +76,15 @@ one tap away. Then, "Customers": a table with Customer (their name and their tow
 they owe; if they have overdue invoices, "Overdue" with its amount, in red). Tapping a customer starts their order.
 
 #### Take the order
-<!-- from WORKBOOK.md sha256:ad3a3d728105 -->
+<!-- from WORKBOOK.md sha256:a0a0c8500424 -->
 The header says the customer, their tax ID, their price list ("Tarifa Hostelería") if they have one, which stays in view
 even when a search finds nothing, and "Pending" with what they owe; if they have overdue invoices, a red notice says how many and how much they add up to. The two-arrows
 button ("Change customer") chooses again and keeps what was put down, at the new customer's prices; on changing a
 pending order it does not show. Below, "Usual" ("Repeat the last order", with the
 date and the lines of that order, and what the customer has ordered, the most ordered first, with "Last time: N"),
 "Catalog" (the categories of Inventory) and the magnifier ("Search everything"). Each row says the product, its price
-without VAT for that customer (sold by weight, "≈ 5 kg/box · €8.10/kg"; with boxes put down, the one for those
+without VAT for that customer (sold by weight, "≈ 5 kg/box · €8.10/kg"; with its price set for several units, what
+it covers, "€3.50 / 100 ud"; with boxes put down, the one for those
 boxes, which changes on reaching a volume price of its price list), "N left" if it is at its minimum or below,
 "Out of stock" if none is left, and the quantity with − and + (it can be typed) with the line's amount. A product out
 of stock can be ordered.
@@ -114,11 +115,12 @@ row, the eye ("View"), the receipt ("Deliver and invoice", on a pending one) and
 "Cancel" (these two, only on a pending one). The list downloads in Excel, PDF or CSV as it is filtered.
 
 #### Order
-<!-- from WORKBOOK.md sha256:fd30bef3585e -->
+<!-- from WORKBOOK.md sha256:348cfc07399c -->
 The window of an order: its number and its state; Customer, Date, Delivery, Sales rep and, if it is invoiced, Invoice
 and Payment, as its invoice stands in Invoicing today ("Due on …", "Overdue since …", "Paid", or "Cancelled" if it was
 rectified whole; whoever does not see that invoice does not see the Payment), and the Note if it has one. The lines
-(Product, Boxes and Amount; sold by weight, their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice". It has its own address:
+(Product, Boxes and Amount; sold by weight, their kilos and the price per kilo; with its price set for several units,
+that price, "€3.50 / 100 ud") and the breakdown. On a pending one, "Deliver and invoice". It has its own address:
 on a reload or when its link is opened, also in another tab, it comes back open, and on a phone it takes the whole
 screen. At the top, beside close, **Copy link** (the icon alone) copies that address and says "Link copied". The
 browser's or the phone's Back closes it and leaves the list as it was.
@@ -182,7 +184,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:00c0039a4146 -->
+<!-- from WORKBOOK.md sha256:cfba7d1c9443 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -194,8 +196,9 @@ Steps:
    amount. Its price is the price list's for those boxes: with a volume price ("from 10"), the line moves to it on
    reaching that quantity and back to the one before if it goes below it. A product sold by weight counts its boxes by
    their approximate weight; if they do not reach a kilo, its price is a kilo's. A product with its price set for
-   several units (screws at €3.50 the 100) is ordered by the unit, and its line comes from that price for the share
-   ordered, rounded to the cent only once: 250 screws, €8.75.
+   several units (screws at €3.50 the 100) is ordered by the unit; its row and its line say the price with what it
+   covers, "€3.50 / 100 ud", and the line comes from that price for the share ordered, rounded to the cent only once:
+   250 screws, €8.75.
 4. A product sold by weight shows the approximate weight of the box and the price per kilo, and its amount comes with
    "≈".
 5. On a tablet and a phone, the bar at the bottom keeps adding up; "Review order" opens the order.

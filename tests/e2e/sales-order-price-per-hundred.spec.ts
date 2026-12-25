@@ -1,11 +1,12 @@
 // A product priced for a hundred units in an order being taken, in the three viewports (390, 834 and 1440 wide), as the
-// owner of `a`, in Spanish: the bar's price list has the screws at 3,50 € the hundred without VAT. Typing 250 makes the
-// line 8,75 €, the price of the hundred taken once for the share ordered, never a screw's rounded to the cent (4 cents,
-// 10,00 €), and what the line and the total say is what is saved. Every row carries the run's tag; the orders go away
+// owner of `a`, in Spanish: the bar's price list has the screws at 3,50 € the hundred without VAT, which the row and the
+// line say as «3,50 € / 100 ud». Typing 250 makes the line 8,75 €, the price of the hundred taken once for the share
+// ordered, never a screw's rounded to the cent (4 cents, 10,00 €), and what the line and the total say is what is saved. Every row carries the run's tag; the orders go away
 // after the file.
 // flow: SALES_ORDER-F02 SALES_ORDER-F05
 import { type BrowserContext, expect, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { THREE_SIZES } from './page-on-view';
@@ -48,27 +49,39 @@ for (const { label: width, ...viewport } of THREE_SIZES) {
 
     await test.step('250 screws are two and a half hundreds', async () => {
       const { price, amount } = await typeBoxesOf(page, screws.id, 250);
-      await expect(price).toHaveText('3,50 €');
+      await expect(price).toHaveText('3,50 € / 100 ud');
       await expect(amount).toHaveText('8,75 €');
       await snapOrder(page, `F02-price-per-hundred-${width}`);
     });
 
+    let savedId = '';
     await test.step('what the order says is what is saved', async () => {
       const panel = await orderPanel(page);
-      await expect(hook(panel, `sales-order-line-${screws.id}`).locator('.order-lines__amount')).toHaveText('8,75 €');
+      const line = hook(panel, `sales-order-line-${screws.id}`);
+      await expect(line.locator('.order-lines__meta')).toHaveText('3,50 € / 100 ud');
+      await expect(line.locator('.order-lines__amount')).toHaveText('8,75 €');
       const subtotal = hook(panel, 'sales-order-breakdown-row').filter({ hasText: 'Total sin IVA' }).locator('dd');
       await expect(subtotal).toHaveText('8,75 €');
       await snapOrder(page, `F05-price-per-hundred-order-${width}`);
       await hook(panel, 'sales-order-save').click();
       await expect(toastSaying(page, /Pedido P-\d{4}-\d{4} guardado/)).toBeVisible();
-      const saved = await savedOrderOf<{ base_amount: number; lines: { boxes: number; unit_price: number; price_quantity: string; amount: number }[] }>(
+      const saved = await savedOrderOf<{ id: string; base_amount: number; lines: { boxes: number; unit_price: number; price_quantity: string; amount: number }[] }>(
         context,
         shop.bar.name,
       );
+      savedId = saved.id;
       expect([saved.lines.map((each) => [each.boxes, each.unit_price, each.price_quantity, each.amount]), saved.base_amount]).toEqual([
         [[250, 350, '100.000', 875]],
         875,
       ]);
+    });
+
+    await test.step('the saved order says its price with what it covers', async () => {
+      await openWhenFree(page, `${A}/sales_order/orders?open=${savedId}&modal=record`);
+      const line = page.locator('ion-modal[data-testid=sales-order-view]:not(.overlay-hidden) [data-testid=sales-order-view-line]');
+      await expect(line).toContainText('3,50 € / 100 ud');
+      await expect(line).toContainText('8,75 €');
+      await snapOrder(page, `F09-price-per-hundred-view-${width}`);
     });
     await context.close();
   });

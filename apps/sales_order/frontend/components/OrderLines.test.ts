@@ -27,6 +27,15 @@ describe('OrderLines (SALES_ORDER-F04)', () => {
     expect(s.said('sales-order-line-p17')).toContain('≈ 81,00 €');
   });
 
+  it('says what the price of a line priced for a hundred units is for', async () => {
+    const s = await setup();
+    s.draft.setBoxes(productRow({ product_id: 'p9', name: 'Tornillo', price: 350, price_quantity: '100.000' }), 250);
+    await flush();
+    expect(s.said('sales-order-line-p9')).toContain('3,50 € / 100 ud');
+    expect(s.said('sales-order-line-p9')).toContain('8,75 €');
+    expect(s.said('sales-order-line-p1')).not.toContain('/');
+  });
+
   it('changes the boxes of a line and removes it with its bin', async () => {
     const s = await setup();
     s.wrapper.findAllComponents(QuantityStepper)[1].vm.$emit('change', '6');

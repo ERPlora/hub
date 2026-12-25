@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// The products a customer can order (SALES_ORDER-F02): each with its price for them without VAT (per box; a product
-// sold by weight, the approximate kilos of its box and its price per kilo; once in the order, the price for its boxes),
+// The products a customer can order (SALES_ORDER-F02): each with its price for them without VAT (per box, or what it is
+// for when that is more, «3,50 € / 100 ud»; a product sold by weight, the approximate kilos of its box and its price per
+// kilo; once in the order, the price for its boxes),
 // the boxes of last time, its stock when it is at its minimum or out, and the boxes with − and + (or typed) with the
 // amount of the line, «≈» while it is estimated, and its discount with the Price lists rule it comes from. One whose tax
 // category has no rule here yet says so, with the rule it misses, and has no price nor boxes.
@@ -8,7 +9,7 @@ import { formatMoney, formatQuantity, InlineFeedback, QuantityStepper, StatusPil
 import { IonItem, IonList } from '@ionic/vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { perUnitPrice, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { OrderDraft } from '../composables/useOrderDraft';
 import { discountNote } from '../lib/discount';
 import { lineAmount } from '../lib/totals';
@@ -27,7 +28,8 @@ const lineOf = (row: ProductRow) => props.draft.items.value.find((each) => each.
 function meta(row: PricedRow): string {
   const item = lineOf(row);
   const each = price(item?.price ?? row.price);
-  const priced = row.weighed ? t('sales_order.products.perKilo', { kilos: kilos(row.box_weight ?? '1'), price: each }) : each;
+  const per = { price_quantity: item?.priceQuantity ?? row.price_quantity, pricing_unit: row.unit };
+  const priced = row.weighed ? t('sales_order.products.perKilo', { kilos: kilos(row.box_weight ?? '1'), price: each }) : perUnitPrice(each, per, locale.value);
   const discount = item ? discountNote(item, locale.value) : '';
   return discount ? `${priced} · ${discount}` : priced;
 }

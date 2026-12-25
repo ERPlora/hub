@@ -68,6 +68,18 @@ describe('ProductRows (SALES_ORDER-F02)', () => {
     expect(s.row('p1').text()).not.toContain('%');
   });
 
+  it('says what a price for a hundred units is for, also once in the order, and the amount of the share ordered', async () => {
+    const screws = productRow({ product_id: 'p9', name: 'Tornillo', price: 350, price_quantity: '100.000' });
+    const s = await setup([BEER, screws]);
+    expect(s.row('p9').text()).toContain('3,50 € / 100 ud');
+    expect(s.row('p1').text()).toContain('15,96 €');
+    expect(s.row('p1').text()).not.toContain('/');
+    s.stepper(1).vm.$emit('change', '250');
+    await flush();
+    expect(s.row('p9').text()).toContain('3,50 € / 100 ud');
+    expect(s.said('sales-order-product-p9-amount')).toBe('8,75 €');
+  });
+
   it('lists a product without its tax rule without price nor boxes, saying which rule it misses', async () => {
     const reason = '«Rosas» no se puede pedir todavía: ninguna regla fiscal se aplica aquí a su categoría fiscal «Flores». Crea su regla en Impuestos › Reglas.';
     const roses = unpricedRow({ product_id: 'p30', name: 'Rosas', no_tax_rule: reason });
