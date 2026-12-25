@@ -31,6 +31,8 @@ COLUMNS = [
 
 DEC_24 = ("Europe/Madrid", dt.datetime(2026, 12, 24, 11, 0, tzinfo=dt.UTC))
 TYPES = {"F1": "Factura completa", "F2": "Tique", "F3": "Sustituye a un tique", "R1": "Factura rectificativa"}
+#: The names the Invoices screen gives each type in Spanish.
+SCREEN_TYPES = {"F1": "Factura", "F2": "Tique", "F3": "Factura", "R1": "Rectificativa"}
 
 
 def replaced_ticket(ctx=None):
@@ -51,6 +53,20 @@ def download(file_format: str, ctx=None, columns=COLUMNS, **filters) -> bytes:
 def by_number(table) -> dict[str, dict]:
     headers, *rows = table
     return {row[0]: dict(zip(headers, row, strict=True)) for row in rows}
+
+
+def spanish_pdf(types: dict[str, str]) -> str:
+    """The text of the list's PDF downloaded in Spanish with the table's columns, its types named as ``types``."""
+    columns = [
+        {"key": "number", "label": "Número"},
+        {"key": "customer_name", "label": "Cliente"},
+        {"key": "total_amount", "label": "Total"},
+        {"key": "status", "label": "Estado", "options": {"issued": "Emitida", "cancelled": "Cancelada"}},
+        {"key": "issue_date", "label": "Fecha"},
+        {"key": "invoice_type", "label": "Tipo", "options": types},
+    ]
+    document = pypdfium2.PdfDocument(download("pdf", ctx_for("hub_owner", language="es"), columns))
+    return "".join(page.get_textpage().get_text_range() for page in document)
 
 
 def csv_of(ctx=None, **filters) -> dict[str, dict]:
@@ -114,20 +130,24 @@ def test_the_pdf_reads_each_number_state_and_day_in_one_piece(at):
     ticket, full = replaced_ticket()
     returned = manual(customer_name="Talleres Mecánicos Hermanos Pérez y Asociados SL")
     correction = run("invoice.invoice.rectify", {"number": returned.number, "reason": "Returned"}).invoice
-    columns = [
-        {"key": "number", "label": "Número"},
-        {"key": "customer_name", "label": "Cliente"},
-        {"key": "total_amount", "label": "Total"},
-        {"key": "status", "label": "Estado", "options": {"issued": "Emitida", "cancelled": "Cancelada"}},
-        {"key": "issue_date", "label": "Fecha"},
-        {"key": "invoice_type", "label": "Tipo", "options": TYPES},
-    ]
 
-    document = pypdfium2.PdfDocument(download("pdf", ctx_for("hub_owner", language="es"), columns))
-    text = "".join(page.get_textpage().get_text_range() for page in document)
+    text = spanish_pdf(TYPES)
 
     for whole in (ticket.number, full.number, returned.number, correction.number, "Cancelada", "24 dic 2026"):
         assert whole in text
+    assert text.count(ticket.number) == 2
+
+
+def test_the_pdf_reads_the_replaced_ticket_in_one_piece_beside_a_large_amount(at):
+    at(DEC_24)
+    ticket, _full = replaced_ticket()
+    manual(customer_name="Consultoría Martínez y Asociados SL", lines=[line(12345678)])
+    returned = manual(customer_name="Consultoría Martínez y Asociados SL")
+    run("invoice.invoice.rectify", {"number": returned.number, "reason": "Returned"})
+
+    text = spanish_pdf(SCREEN_TYPES)
+
+    assert "149.382,70" in text
     assert text.count(ticket.number) == 2
 
 
