@@ -906,7 +906,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:2dbbbe34d183 -->
+<!-- from WORKBOOK.md sha256:b592b433b8f0 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -953,7 +953,7 @@ Steps:
 4. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
    customer sent from their phone opened also carries "Online order".
 5. "Remove from table", in the same window, releases the table without charging: the table is left free
-   and the check stays open in **Open checks**, without the title the table gave it (TABLE-F13).
+   and the check stays open in **Open checks**, without the title the table gave it.
 In: the tables, their state, the zones and the check's table, from Tables (`table.table.list`,
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), and the tables' orders that wait,
 from Online orders (`online_order.order.list`, by its name: Sales does not require Online orders),

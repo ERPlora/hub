@@ -641,7 +641,7 @@ is done with the party in front: an automation cannot do it.
 Involved: TABLE-F10, TABLE-F13, TABLE-F24, SALE-F19, FLOW-F12
 
 ### TABLE-F13 Take the table away from a check (park it)
-<!-- from WORKBOOK.md sha256:db0cee336a89 -->
+<!-- from WORKBOOK.md sha256:7c24e29ceba1 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service); also in Sales → Sell, "Choose table" → "Remove from table" (SALE-F19)
@@ -649,7 +649,7 @@ Steps:
 1. On the plan, press and hold the occupied table and, in its window, tap "Remove table".
 2. The table stays Available for others; the table check turns "Parked", without a table, keeping
    guests, server and time; the check stays open in Sales (**Open checks**) and loses the title the table
-   gave it ("Table 5"), and so do its tickets under way (KITCHEN-F05). A title a person wrote
+   gave it ("Table 5"), and so do its tickets under way. A title a person wrote
    ("Ana — terrace") stays.
 3. To carry on with it at a table, **Sessions → Seat again**.
 In: the table check.

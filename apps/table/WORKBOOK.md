@@ -617,7 +617,7 @@ Pasos:
 1. En el plano, mantén pulsada la mesa ocupada y, en su ventana, pulsa «Quitar mesa».
 2. La mesa queda Disponible para otros; la cuenta de mesa pasa a «Aparcada», sin mesa, conservando
    comensales, camarero y hora; la cuenta sigue abierta en Ventas (**Cuentas abiertas**) y pierde el
-   título que le puso la mesa («Mesa 5»), y con él sus comandas en marcha (KITCHEN-F05). Un título escrito
+   título que le puso la mesa («Mesa 5»), y con él sus comandas en marcha. Un título escrito
    por una persona («Ana — terraza») se conserva.
 3. Para seguir con ella en una mesa, **Sesiones → Volver a sentar**.
 Entra: la cuenta de mesa.

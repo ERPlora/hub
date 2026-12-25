@@ -908,7 +908,7 @@ Pasos:
 4. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
    pedido que un cliente mandó desde su móvil lleva además «Pedido online».
 5. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
-   sigue abierta en **Cuentas abiertas**, sin el título que le puso la mesa (TABLE-F13).
+   sigue abierta en **Cuentas abiertas**, sin el título que le puso la mesa.
 Entra: las mesas, su estado, las zonas y la mesa de la cuenta, de Mesas (`table.table.list`,
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), y los pedidos de las mesas que
 esperan, de Pedidos online (`online_order.order.list`, por su nombre: Ventas no requiere Pedidos online),
