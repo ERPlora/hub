@@ -401,7 +401,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:76090ba050ef -->
+<!-- from WORKBOOK.md sha256:22e9ca1551bf -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -415,7 +415,8 @@ Steps:
    to a series, choose **This appointment only** or **This and all following appointments**.
    From the front desk it can be taken to a time already past (to note down what
    already happened). An appointment booked with another length than its services' sum opens with **Use the
-   sum**, which takes it to that sum.
+   sum**, which takes it to that sum. The panel's **Total** and length are the ones saved: those booked while the
+   services stay, even with another professional, and the professional's (or the catalogue's) once they change.
 3. Shortcut: in "By professional" drag it to another time or another professional (on the day, to another column;
    on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
    panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":
@@ -429,7 +430,8 @@ duration, the professional's own if they have one; a new professional keeps the 
 its history and the `appointment.appointment.rescheduled` event.
 If it fails: the reason in the panel and in a notice; a dragged block goes back to its place and a stretched
 one to its size. An appointment in progress, completed, cancelled or no-show does not move (**Edit** is greyed
-out). An employee only moves their own; an automation allowed to move them, those of any professional, by the
+out). With its check open at the till its day, time, length and notes change, but not its services nor its
+professional: "This appointment has a check open in the till: charge it or void it there first." An employee only moves their own; an automation allowed to move them, those of any professional, by the
 customer's rules. If her allergies cannot be read, the panel says "The customer's allergies could not be loaded."
 and the appointment can still be edited.
 Involved: SERVICE-F33, STAFF-F16, SCHEDULE-F11, CUSTOMER-F32
@@ -710,7 +712,7 @@ blocked period does not exist in this business.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
-<!-- from WORKBOOK.md sha256:93504c7b0c7a -->
+<!-- from WORKBOOK.md sha256:14eb8db1c7d7 -->
 Status: done
 Actor: manager, employee (their own appointments), with the right to sell in Sales
 Screen: Agenda
@@ -719,7 +721,8 @@ Steps:
 2. Appointments opens at the till a check linked to the appointment, titled with the customer and the
    appointment's number ("Lucía · APT-20261116-0001"), with a **service** line for each service of the appointment (as if it were tapped in "Services"
    of the till), with the professional who performed it and **at the price it was booked at**
-   (the professional's own included; 0 if the service was "Free"), even if the catalogue has changed since then, and takes you to
+   (the professional's own included; 0 if the service was "Free"), even if the catalogue has changed or the service has been archived since then, and
+   takes you to
    **Sales** with that check on screen. The check already has **the appointment's customer assigned**,
    as if she had been chosen in "Assign customer".
 3. At the till products or discounts are added, a service
@@ -729,10 +732,13 @@ Steps:
 4. An appointment has **a single check**: while it is still open, the button is called **Go to the check**
    and goes back to it (it never opens another one, even if it is tapped at the same time on two devices);
    if the check is voided at the till, **Charge** opens a new one. With the check open, the appointment is
-   not cancelled, nor marked as no-show, nor deleted: first the check is charged or voided.
-5. When it is charged, the appointment is **charged** and, if it was not already, **Completed**; **Charge**
-   is greyed out. If the sale is voided, the appointment stops being charged and **Charge** is active
-   again. In its history, «Charged», the «Completed» the charge brings and «Sale voided» say who charged
+   not cancelled, nor marked as no-show, nor deleted, nor given other services or another professional: first
+   the check is charged or voided. Its day, time, length and notes do change.
+5. When the last line of its check is charged, the appointment is **charged** and, if it was not already,
+   **Completed**; **Charge** is greyed out. If only part of it is charged at the till, the appointment stays
+   uncharged and **Go to the check** takes you to what is left. If the sale is voided, the appointment stops
+   being charged and **Charge** is active again; if it was charged in parts and one is voided, the new check
+   carries only the services of that part, never what is already paid. In its history, «Charged», the «Completed» the charge brings and «Sale voided» say who charged
    or voided the sale at the till, like every other change.
 6. When the appointment is charged whole, the sale's document in the till offers **Book next appointment**:
    the agenda opens with **New appointment** already filled in with the charged
@@ -749,7 +755,7 @@ on voiding the check, `sale.order.voided` and here `appointment.appointment.chec
 If it fails: "A cancelled or no-show appointment is not charged."; already charged, also if the till has just
 charged it and the event has not arrived yet, "This appointment is already charged."; a service without a tax
 category, the notice that it needs one in Services before charging; with Sales turned off, "The till (Sales) is not
-active in this business: the appointment cannot be charged there."; a service that is no longer offered or a price
+active in this business: the appointment cannot be charged there."; a price
 that is not the appointment's, the Sales sentence; without the right to sell, the Sales notice. If the
 customer's card is no longer available (deleted, merged into another or with its data erased) or whoever
 charges has no right to assign customers, the check opens all the same, without a customer, and the till still
@@ -1096,7 +1102,7 @@ Cancelling, marking as no-show, charging and deleting are **high risk** for the 
 confirmation before doing them.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:0467421fbe18 -->
+<!-- from WORKBOOK.md sha256:ca05e66783fe -->
 
 | Event | When | What it carries |
 |---|---|---|
@@ -1106,7 +1112,7 @@ confirmation before doing them.
 | `appointment.appointment.rescheduled` | Moving (time, professional or services) | The appointment, the new time and the new professional |
 | `appointment.appointment.updated` | Changing notes or contact details | The appointment |
 | `appointment.appointment.charged` / `.uncharged` | Sale charged / voided | The appointment and the sale |
-| `appointment.appointment.check_opened` / `.check_closed` | **Charge** opens its check / the check is voided at the till | The appointment and the check |
+| `appointment.appointment.check_opened` / `.check_closed` | **Charge** opens its check / the check is voided at the till, or closes with a part voided | The appointment and the check |
 | `appointment.appointment.unassigned` | Its professional leaves | The appointment |
 | `appointment.appointment.reassigned` | Merging of cards | The card that stays and the absorbed one |
 | `appointment.blocked_time.created`, `.updated`, `.deleted` | Blocks | The block |
@@ -1117,19 +1123,19 @@ confirmation before doing them.
 The events carry identifiers, never notes or reasons (they may carry health data).
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:c0cc9aaf36c5 -->
+<!-- from WORKBOOK.md sha256:24567ea0a29d -->
 
 | Event of another app | What Appointments does | Flows |
 |---|---|---|
 | `customer.customer.merged` (Customers) | Moves appointments and series from the absorbed card to the one that stays | F23 |
 | `customer.customer.erased` (Customers) | Empties the customer's data in appointments, series and history | F24 |
 | `staff.member.terminated` (Staff) | Their upcoming appointments go to "Unassigned"; their series are paused | F25 |
-| `sale.sale.created_from_appointment` (Sales) | Notes the sale on the appointment and completes it (409 if the appointment is cancelled, no-show or deleted, or charged with another sale) | F17 |
-| `sale.sale.voided` (Sales) | Removes the charged mark from the appointment of that sale and its check | F17 |
+| `sale.sale.created_from_appointment` (Sales) | With the last line of its check, notes the sale on the appointment and completes it; with one part, or already charged, nothing changes (409 if the appointment is cancelled, no-show or deleted) | F17 |
+| `sale.sale.voided` (Sales) | If it leaves a service of its appointment unpaid, removes its charged mark and its check | F17 |
 | `sale.order.voided` (Sales) | Releases the voided check: **Charge** opens a new one | F17 |
 
 ### Contract with Sales
-<!-- from WORKBOOK.md sha256:1bccb48b38c5 -->
+<!-- from WORKBOOK.md sha256:a414ac4f7320 -->
 
 Sales is not a requirement of Appointments: Appointments uses its operation `sale.order.open` by name, with
 the session of whoever charges (their right to sell), and reacts to its events. The check carries
@@ -1137,8 +1143,11 @@ the session of whoever charges (their right to sell), and reacts to its events. 
 SALE-F38: `service_id`, `staff_id` = the professional and `booked_price` = the booked price, which Sales
 checks against `appointment.appointment.get`: `services[].service_id` and `services[].price`), so that a
 voucher of the customer can pay for it (`sale.order.apply_voucher`, SALE-F27); never open-price lines.
-Charging the check emits `sale.sale.created_from_appointment` with `sale_id` and `appointment_id`; voiding
-the sale, `sale.sale.voided` with `sale_id`; voiding the open check, `sale.order.voided` with `order_id`.
+Charging the check emits `sale.sale.created_from_appointment` with `sale_id` and `appointment_id`, once for each
+part charged; voiding the sale, `sale.sale.voided` with `sale_id` and `appointment_id`. With each event, and when
+opening a check, Appointments asks Sales what is charged of the appointment (`sale.sale.of_appointment`: whether a
+check of it is still open, whether one was charged to its last line, and the services paid and voided) and only what
+no sale pays is owed; voiding the open check, `sale.order.voided` with `order_id`.
 The appointment keeps its check (`order_id`) while it is open: charging again looks it up with
 `sale.order.get` and, if it is still open, returns it without opening another one (Sales, for its part,
 returns the open check of an appointment with `already = true`).

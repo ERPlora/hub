@@ -243,3 +243,39 @@ def test_a_managers_open_price_through_a_booked_price_is_on_the_record_and_the_b
         ("sale.order.add_open_line", "role", "mario", {"unit_price": 1500}),
         ("sale.order.add_open_line", "role", "mario", {"unit_price": 5000}),
     ]
+
+
+# ── A service archived after booking (APPOINTMENT-F26, SALE-F26) ────────────────────────────────
+
+
+def not_offered(call):
+    with pytest.raises(Conflict) as refusal:
+        call()
+    assert refusal.value.code == "sale.service_not_available"
+    assert not Order.objects.exists()
+
+
+def test_an_archived_service_is_charged_to_the_appointment_that_booked_it(salon):
+    haircut, _ana, _lucia = salon
+    appointment = book(salon)
+    as_platform("service.service.archive", {"id": str(haircut.id)})
+    [line] = open_check(appointment, haircut, booked_price=9000).lines
+    assert (line.name, line.unit_price) == ("Haircut", 9000)
+
+
+def test_an_archived_service_no_appointment_booked_is_still_not_sold(salon):
+    haircut, _ana, _lucia = salon
+    appointment = book(salon)
+    shave = as_platform(
+        "service.service.create",
+        {"name": "Shave", "price": 9000, "tax_category_key": "service.generic"},
+    )
+    for service in (haircut, shave):
+        as_platform("service.service.archive", {"id": str(service.id)})
+    manager = ctx_for("hub_manager")
+    # At the till, with the catalog's price; with a booked price and no appointment; one the appointment did not book;
+    # and the booked one asked for at the catalog's price, which is a new sale of it.
+    not_offered(lambda: open_check(None, haircut, manager))
+    not_offered(lambda: open_check(None, haircut, manager, booked_price=9000))
+    not_offered(lambda: open_check(appointment, shave, manager, booked_price=9000))
+    not_offered(lambda: open_check(appointment, haircut, manager))
