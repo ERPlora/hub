@@ -435,7 +435,7 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:1b5f526d28e1 -->
+<!-- from WORKBOOK.md sha256:3d5c4a0a38f2 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -443,8 +443,10 @@ Screen: Notebook
 Steps:
 1. Tap the period, at the top of the notebook, and choose another: "Today", "Yesterday", "Last 7 days", "Last 30 days",
    "This week", "Last week", "This month", "Last month", "This year", "Last year", "Custom" (from and to) or "All".
-2. Every block is calculated again with that period, and each one's sentence names the new period by its dates,
-   also that of a block asked for a single day: with "This year", "Jan 1 – Dec 24, 2026".
+2. Every block is calculated again with that period, and each one's sentence names the new period by its dates, as
+   they are said inside a sentence, also that of a block asked for a single day: with "Today", "on December 24, 2026",
+   and with "This year", "between January 1 and December 24, 2026". A title or a label writes it as bare dates:
+   "Jan 1 – Dec 24, 2026".
 In: the new period; the days are counted on the business's clock, the week starts on Monday and "This …" goes up to
 today.
 Out: the period kept with the report (`reports.report.updated`) and the new results. It spends no messages. Data

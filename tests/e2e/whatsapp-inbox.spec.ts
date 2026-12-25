@@ -280,6 +280,22 @@ test('an attachment, the echo of the owner’s phone and an option tapped show i
   await flowShots(page, 'WHATSAPP_INBOX-F38', async () => {
     await expect(confirmed.locator('[data-testid=whatsapp-inbox-message-quote]')).toBeInViewport();
   });
+
+  // A button of a message with buttons and a row of a list both come from Meta as «interactive», told apart by what
+  // she tapped: the button is her button reply too, and only the row is a menu reply.
+  const onInteractive = (tapped: 'button_reply' | 'list_reply', id: string, title: string) => ({
+    type: 'interactive',
+    reply_to: thursday,
+    reply: { id, title },
+    payload: { type: 'interactive', context: { id: thursday }, interactive: { type: tapped, [tapped]: { id, title } } },
+  });
+  receive(phone, '', name, onInteractive('button_reply', 'later', 'Mejor otro día'));
+  receive(phone, '', name, onInteractive('list_reply', 'monday', 'El lunes por la tarde'));
+  for (const [title, mark] of [['Mejor otro día', 'Button reply'], ['El lunes por la tarde', 'Reply to a menu']]) {
+    const answer = bubbles(page, 'inbound').filter({ hasText: title });
+    await expect(answer.locator('[data-testid=whatsapp-inbox-message-kind]')).toHaveText(mark);
+    await expect(answer.locator('[data-testid=whatsapp-inbox-message-quote]')).toHaveText('Claro, el jueves a las 10.');
+  }
 });
 
 test('who waits and a number to reconnect are said, and go by themselves', async ({ page }) => {

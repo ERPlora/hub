@@ -188,16 +188,18 @@ def _no_longer_read() -> sources.SourceRefused:
 
 def _read(ctx: OperationContext, report: Report, asked: list[SourceIn]) -> _Ready:
     """The data of ``asked`` for ``ctx``'s person, narrowed by the data ``report`` was opened with and in its period
-    on the business's clock; and the code's ``params``: that period, and the business's language and currency for its
-    texts and amounts."""
+    on the business's clock; and the code's ``params``: that period, also in the words of a sentence, and the business's
+    language and currency for its texts and amounts."""
     today = periods.today(business_zone())
     start, end = periods.resolve(report.period, report.period_from, report.period_to, today=today)
+    language = business_language(ctx)
     params = {
         "period": report.period or None,
         "date_from": _iso(start),
         "date_to": _iso(end),
+        "period_in_words": periods.in_words(start, end, language),
         "today": today.isoformat(),
-        "language": business_language(ctx),
+        "language": language,
         "currency": platform.business_currency(ctx.scope),
     }
     try:

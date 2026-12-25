@@ -1,10 +1,18 @@
 """A report's period as the days it covers. «This …» goes up to today; «last …» is the whole period before; the week
-starts on Monday (ISO 8601)."""
+starts on Monday (ISO 8601). And the period in the words of a sentence, in the business's language."""
 
 import datetime as dt
 from collections.abc import Callable
 
-from django.utils import timezone
+from babel.dates import format_date, format_skeleton
+from django.utils import timezone, translation
+from django.utils.translation import gettext_lazy as _
+
+from base.business import babel_locale
+
+#: How a sentence names a period of a day and of several, with its preposition.
+ON_DAY = _("on %(day)s")
+BETWEEN_DAYS = _("between %(start)s and %(end)s")
 
 now: Callable[[], dt.datetime] = timezone.now
 
@@ -50,3 +58,18 @@ def resolve(
     if period == "custom":
         return start, end
     return None, None
+
+
+def in_words(start: dt.date | None, end: dt.date | None, language: str) -> str | None:
+    """The period as a sentence names it, with its preposition: «el 25 de diciembre de 2026», «entre el 1 de enero y
+    el 25 de diciembre de 2026»; the year once when both days share it. ``None`` for the whole time."""
+    if start is None or end is None:
+        return None
+    locale = babel_locale(language)
+    last = format_date(end, "long", locale=locale)
+    with translation.override(language):
+        if start == end:
+            return str(ON_DAY) % {"day": last}
+        same_year = start.year == end.year
+        first = format_skeleton("MMMMd", start, locale=locale) if same_year else format_date(start, "long", locale=locale)
+        return str(BETWEEN_DAYS) % {"start": first, "end": last}

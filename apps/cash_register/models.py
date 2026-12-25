@@ -29,6 +29,7 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.sale.models.payment_methods import PaymentMethod
+from base.attempts import Attempted
 
 ACTOR_MAX_LENGTH = 128
 NUMBER_WIDTH = 4
@@ -232,7 +233,7 @@ class Session(UUIDModel):
         return self.status == self.Status.OPEN
 
 
-class Movement(UUIDModel):
+class Movement(Attempted, UUIDModel):
     """A line of a session. ``in``/``out`` are written by hand; ``sale``, ``void`` and ``refund`` are the
     copy of sale's own lines, made when the session closes (or never, while it is open: they are read)."""
 
@@ -360,7 +361,7 @@ class Movement(UUIDModel):
         return -self.amount if self.type in self.OUTFLOWS else self.amount
 
 
-class Count(UUIDModel):
+class Count(Attempted, UUIDModel):
     """A count of the drawer, by notes and coins or as a total."""
 
     class Type(models.TextChoices):

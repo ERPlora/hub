@@ -638,14 +638,15 @@ real notices, "You do not have permission".
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F14 Save and turn on from the editor
-<!-- from WORKBOOK.md sha256:0f377065b9c0 -->
+<!-- from WORKBOOK.md sha256:b519cd89f1cd -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
 Steps:
 1. Move the header's switch: the label changes to "Active". If it lacks permissions it warns that it will
-   do nothing until you grant them on the Permissions tab; if **Try it** has not been opened, "You have not
-   tried it yet…". It does not prevent turning it on.
+   do nothing until you grant them on the Permissions tab; if it has never run and **Try it** has not been
+   opened on this visit, "You have not tried it yet…". As soon as its History has a run, from its trigger or
+   with **Run now**, that warning no longer shows, also when it is opened again. It does not prevent turning it on.
 2. Press **Save** ("Saving…" and then "Saved."): the document is saved and, if the switch changed, it is
    then turned on or paused. What is changed while it saves stays in the editor, unsaved until the next **Save**,
    also in an automation just created.

@@ -629,8 +629,9 @@ Actor: propietario, administrador
 Pantalla: Editor de automatización
 Pasos:
 1. Mueve el interruptor de la cabecera: la etiqueta pasa a «Activa». Si le faltan permisos avisa de que no
-   hará nada hasta que se los concedas en la pestaña Permisos; si no se ha abierto **Probar**, «Todavía no
-   la has probado…». No impide encenderla.
+   hará nada hasta que se los concedas en la pestaña Permisos; si no se ha ejecutado nunca y no se ha abierto
+   **Probar** en esta visita, «Todavía no la has probado…». En cuanto su Historial tiene una ejecución, por su
+   disparador o con **Ejecutar ahora**, ese aviso ya no sale, tampoco al volver a abrirla. No impide encenderla.
 2. Pulsa **Guardar** («Guardando…» y después «Guardada.»): se guarda el documento y, si el interruptor
    cambió, después se enciende o se pausa. Lo que se cambia mientras se guarda se queda en el editor, sin guardar
    hasta el siguiente **Guardar**, también en una automatización recién creada.
