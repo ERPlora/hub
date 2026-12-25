@@ -2,7 +2,7 @@
 // and, at its right, «⋮», which opens an Ionic popover with the other steps the card offers today: «Mark rush» /
 // «Remove rush» and «Recall», each with its icon and its words, on the same states and permissions as before. With no
 // other step there is no «⋮», and with no step at all there is no foot.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { item, ticket } from '../__tests__/kitchen';
@@ -58,11 +58,25 @@ describe('KdsTicketActions', () => {
     expect(s.emitted().recall).toEqual([[]]);
   });
 
+  it('does the step once the menu is gone, as it was when chosen', async () => {
+    const closing = vi.spyOn(PopoverStub.watch as { isOpen: () => void }, 'isOpen').mockImplementation(() => undefined);
+    const s = await setup(cooking());
+    await s.open();
+    await click(s.find('kitchen-card-t1-rush').element);
+    expect(s.emitted().rush).toBeUndefined();
+    await s.wrapper.setProps({ ticket: cooking({ priority: 'rush' }) });
+    s.wrapper.findComponent(PopoverStub).vm.$emit('didDismiss');
+    expect(s.emitted().rush).toEqual([[true]]);
+    s.wrapper.findComponent(PopoverStub).vm.$emit('didDismiss');
+    expect(s.emitted().rush).toHaveLength(1);
+    closing.mockRestore();
+  });
+
   it('closes when Ionic dismisses the popover', async () => {
     const s = await setup(cooking());
     await s.open();
     expect(s.has('menu')).toBe(true);
-    s.wrapper.findComponent(PopoverStub).vm.$emit('didDismiss');
+    s.wrapper.findComponent(PopoverStub).vm.$emit('willDismiss');
     await flush();
     expect(s.has('menu')).toBe(false);
   });

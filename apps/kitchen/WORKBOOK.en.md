@@ -120,7 +120,7 @@ which the tablet remembers. Tap a dish to mark it ready, "Ready" for the whole c
 "⋮" you have "Mark rush" and "Recall". It updates by itself, without reloading.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1f025d740883 -->
+<!-- from WORKBOOK.md sha256:5391ae9d3154 -->
 Menu **Kitchen → Display**. The kitchen board. A single bar at the top, fixed while scrolling: the three
 views as tabs with their counter ("Tickets" and "Ready"; "All-Day" without a counter), the "Full screen"
 button and, if the tickets on the line have dishes from more than one station, the station buttons
@@ -146,8 +146,9 @@ to be picked up." (Ready), "Nothing left to cook." (All-Day). Loading: "Loading 
 cards. Error: "Could not load the kitchen
 display" with "Retry". A failure when asking for paper leaves "The pass could not be printed. Check the
 printer of the station." or "The urgent notice could not be printed. Tell the kitchen by voice and check
-its printer." until a later print comes out fine. It updates by itself with every change, without
-reloading.
+its printer." until a later print comes out fine. These notices, and the one for a refused action, come out
+above the bar with the views, and the board scrolls up to them even when it is scrolled down. It updates by
+itself with every change, without reloading.
 
 ### Tickets
 <!-- from WORKBOOK.md sha256:7d110a2b0a2d -->
