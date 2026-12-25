@@ -26,6 +26,7 @@ from pydantic import (
 )
 
 from apps.task.models import TEXT_MAX_LENGTH, TITLE_MAX_LENGTH, Task
+from base.attempt_key import AttemptIn
 from base.business import business_zone
 from apps.task.schemas.marks import (
     A_ASSIGNEE, A_COMMENTED_TASK, A_MEMBER, A_MEMBER_ASSIGNED, A_NEW_OWNER, A_NEW_TASKS_PROJECT, A_OWNER, A_PARENT_TASK,
@@ -270,7 +271,7 @@ class SubtaskListIn(PageIn, TaskRefIn):
     """The subtasks of the task named by ``id`` or ``task``."""
 
 
-class TaskIn(In):
+class TaskIn(AttemptIn, In):
     title: Title = Field(description=D_TITLE)
     description: Description = Field("", description=D_DESCRIPTION)
     priority: TaskPriority = Field("medium", description=D_PRIORITY)
@@ -361,7 +362,7 @@ class CommentListIn(PageIn):
     _task_named = _said_by("task", "task_id", NO_TASK)
 
 
-class CommentIn(In):
+class CommentIn(AttemptIn, In):
     task_id: UUID | None = Field(None, description=D_TASK_ID, json_schema_extra=A_TASK)
     task: Reference | None = Field(
         None, validate_default=True, description=D_TASK, json_schema_extra=A_COMMENTED_TASK

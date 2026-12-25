@@ -24,6 +24,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture, shot } from './captures';
+import { openSessionHeard } from './cash-session-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
@@ -279,7 +280,7 @@ test('CASH_REGISTER-F09 — «close the drawer with 250 € counted»: the summa
   for (const text of ['Closed', /112\.10/, /250\.00/, /137\.90/]) {
     await expectInOpenedRow(page, row, (opened) => expect(opened.filter({ hasText: text }).first()).toBeVisible(ONE_LOOK));
   }
-  await expect(shown(page).locator('[data-testid=cash-register-new-session]')).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(openSessionHeard(page)).not.toHaveAttribute('aria-disabled', 'true');
   // The owner's session, with the assistant docked, for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`).
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 });

@@ -161,7 +161,7 @@ dirección.
   a 20:00.»); debajo, **Introducir otra hora**. El pie resume lo elegido junto a los botones: «12:00 – 12:30 · 30
   min» y, debajo, el día y el profesional. «Duración (min)» y el **Total** salen con la duración y el precio propios del profesional
   elegido para cada servicio (Servicios, «Profesionales que lo hacen»), o los del catálogo si no tiene; es lo que
-  la cita reserva. Los importes van en la moneda del negocio, la de su país, con sus decimales (BASE-F50: «65,00 zł» en un negocio de
+  la cita reserva. Un servicio con la tarifa «Gratis» se reserva a 0, aunque su ficha o la profesional guarden un precio. Los importes van en la moneda del negocio, la de su país, con sus decimales (BASE-F50: «65,00 zł» en un negocio de
   Polonia; «—» mientras el negocio no contesta, nunca en euros ni con decimales supuestos) y salen agrupados desde cuatro
   cifras («1.234,56 €»; en inglés, «€1,234.56»).
   Avisos: «Esta cita empieza en el pasado. Se guardará a esa hora.» y el profesional que no hace un servicio.
@@ -432,7 +432,8 @@ Pasos:
 2. La cita tiene que ser suya; si no lo es, se contesta igual que si no existiera (no se deja
    averiguar qué citas hay).
 3. Para cancelar se aplica la política: «Permitir que la clienta cancele su cita» y «Antelación mínima
-   para cancelar (horas)».
+   para cancelar (horas)». Una cita cuya hora ya ha llegado ya no la cancela la clienta, tenga la antelación que
+   tenga, y el motivo dice que ya ha empezado.
 4. Para mover se aplican la antelación mínima y las mismas reglas que una reserva de la clienta.
 5. En el historial queda «Lo pidió la clienta» con el motivo, y también quién del equipo lo anotó.
 6. Hacerlo en nombre de la clienta no da más permisos: quien lo anota solo cambia las citas que ya
@@ -674,7 +675,7 @@ Pasos:
 2. Citas abre en el TPV una cuenta enlazada a la cita, titulada con la clienta y el número de la cita («Lucía · APT-20261116-0001»), con una
    línea **de servicio** por cada servicio de la cita (como si se tocara en «Servicios» del TPV),
    con el profesional que lo hizo y **al precio con que se reservó** (el propio de la
-   profesional incluido), aunque el catálogo haya cambiado desde entonces, y lleva a **Venta** con esa
+   profesional incluido; 0 si el servicio era «Gratis»), aunque el catálogo haya cambiado desde entonces, y lleva a **Venta** con esa
    cuenta en pantalla. La cuenta ya lleva **asignada a la clienta** de la cita, como si se hubiera
    elegido en «Asignar cliente».
 3. En el TPV se añaden productos o descuentos, un servicio se

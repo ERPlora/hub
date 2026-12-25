@@ -188,7 +188,7 @@ describe('ProjectSheet', () => {
     s.answer(201, task());
     await ionValue(s.el('task-project-sheet-new-task'), ' Hang the sign ', 'ionInput');
     await click(s.el('task-project-sheet-add-task'));
-    expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/task/tasks', { title: 'Hang the sign', project_id: 'p1' }]]);
+    expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/task/tasks', { title: 'Hang the sign', project_id: 'p1', attempt_key: expect.stringMatching(/^task-[0-9a-f-]{36}$/) }]]);
     expect(s.el('task-project-sheet-new-task').value).toBe('');
   });
 

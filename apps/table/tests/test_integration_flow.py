@@ -1,11 +1,11 @@
 """Tables in an automation (Automations, ``apps.flow``), end to end with the real apps (no mocks).
 
-Seating a party, seating a parked check again, splitting a check and bringing an open check to a table are
-done by the waiter with the party in front, and each opens or retitles the check in Sales with the waiter's
-own session (``sale.add_sale``): an automation, which acts with nobody in front and only with the permission
+Seating a party, taking the table away from a check, seating it again, splitting it and bringing an open check to
+a table are done by the waiter with the party in front, and each opens or retitles the check in Sales with the
+waiter's own session (``sale.add_sale``): an automation, which acts with nobody in front and only with the permission
 of its step's operation, could never do them (each step fell with ``permission_denied``). They declare
 ``ai.in_person``: Automations neither offers nor grants them, and a step that slipped in is refused when it
-runs (``flow.high_risk``), seating nobody and touching no check (TABLE-F10, TABLE-F12, TABLE-F17, TABLE-F24).
+runs (``flow.high_risk``), seating nobody and touching no check (TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F17, TABLE-F24).
 """
 
 import pytest
@@ -21,6 +21,7 @@ pytestmark = HUB_DB
 #: What is done at the table, with a step that names what it acts on by the run's input.
 AT_THE_TABLE = {
     "table.session.open": {"table_id": "input.table_id"},
+    "table.session.park": {"id": "input.id"},
     "table.session.restore": {"id": "input.id", "table_id": "input.table_id"},
     "table.session.split": {"id": "input.id"},
     "table.session.link_order": {"id": "input.id", "order_id": "input.order_id"},
@@ -107,3 +108,31 @@ def test_a_link_step_that_slipped_in_leaves_the_bar_check_apart():
     assert seated.order_id is None
     assert Order.objects.get(pk=bar.id).label == "Bar"
 
+
+def test_a_park_step_that_slipped_in_leaves_the_check_at_its_table():
+    seated = run("table.session.open", {"table_id": str(make_table("4").id)})
+    flow = slipped_in("table.session.park", AT_THE_TABLE["table.session.park"])
+    assert run_once(flow, id=seated.id) == ("failed", "flow.high_risk")
+    kept = TableSession.objects.get(pk=seated.id)
+    assert (kept.status, kept.table.number) == (TableSession.Status.OPEN, "4")
+    assert Order.objects.get(pk=kept.order_id).label == "Table 4"
+
+
+def test_the_owner_of_an_automation_that_parked_checks_sees_that_it_stopped_and_why():
+    # Saved and allowed while Automations still offered it.
+    seated = run("table.session.open", {"table_id": str(make_table("4").id)})
+    flow = slipped_in("table.session.park", AT_THE_TABLE["table.session.park"])
+    run_once(flow, id=seated.id)
+    [row] = run("flow.flow.list", {}).rows
+    assert (row.enabled, row.last_run.status) == (True, "failed")
+    [stopped] = run("flow.run.list", {"flow_id": str(flow.id)}).rows
+    assert "needs a person in front: an automation cannot do it" in stopped.error_message
+    # The editor says it beside the step, and without it the automation is saved again.
+    with pytest.raises(InvalidPayload) as refused:
+        run("flow.flow.update", {"id": str(flow.id), "steps": flow.steps})
+    assert refused.value.code == "flow.high_risk"
+    assert "steps.0.operation" in refused.value.fields
+    run("flow.flow.update", {"id": str(flow.id), "steps": []})
+    run("flow.flow.set_enabled", {"id": str(flow.id), "enabled": False})
+    flow.refresh_from_db()
+    assert (flow.steps, flow.enabled) == ([], False)

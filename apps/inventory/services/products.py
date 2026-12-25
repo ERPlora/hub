@@ -19,6 +19,7 @@ from apps.inventory.queries.reads import find_product, held
 from apps.inventory.queries.settings import current_settings
 from apps.inventory.schemas.fields import DeletedOut, ProductRefIn
 from apps.inventory.schemas.products import (
+    ProductCreateIn,
     ProductIn,
     ProductOut,
     ProductPatchIn,
@@ -26,6 +27,7 @@ from apps.inventory.schemas.products import (
     ProductRestoreIn,
     ProductSoldOutIn,
 )
+from apps.inventory.services.attempts import product_before
 from apps.inventory.services.movements import _move
 from apps.inventory.services.product_images import _change_image
 from apps.inventory.services.skus import save_with_sku
@@ -40,6 +42,7 @@ from apps.inventory.services.writes import (
 )
 from base import images
 from base.assistant import card_order
+from base.attempts import attempt_of, saved_once
 
 SKU_TAKEN = _("That SKU already exists in the catalog.")
 EAN13_TAKEN = _("Another product of the catalog already has that EAN-13.")
@@ -64,7 +67,7 @@ _PRODUCT_CONSTRAINTS = {
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="inventory.add_product",
-    input=ProductIn,
+    input=ProductCreateIn,
     output=ProductOut,
     expose_api=True,
     ai={
@@ -86,11 +89,28 @@ _PRODUCT_CONSTRAINTS = {
         },
     },
 )
-def create_product(ctx: OperationContext, data: ProductIn) -> dict:
+def create_product(ctx: OperationContext, data: ProductCreateIn) -> dict:
     """Saved whole or not at all: the product, its categories and its initial stock (an «initial» movement)."""
+    already = product_before(data)
+    if already is not None:
+        return load_product(already.id, ctx.scope)
+    new = _new_product(ctx, data, **attempt_of(data))
+    categories = _live_categories(data.category_ids)
+    product, now = saved_once(new, lambda: product_before(data), lambda product: save_with_sku(product, _save))
+    if now:
+        _link(product, categories)
+        record_event(ctx, events.PRODUCT_CREATED, _created_payload(product, categories))
+        for category in sorted(categories, key=lambda category: category.id):
+            _record_link(ctx, events.PRODUCT_CATEGORIZED, product.id, category.id)
+        if data.initial_stock:
+            _move(ctx, product, StockMovement.Type.INITIAL, data.initial_stock)
+    return load_product(product.id, ctx.scope)
+
+
+def _new_product(ctx: OperationContext, data: ProductCreateIn, **attempt: str) -> Product:
+    """A product as ``data`` says it, still to be saved, with the ``attempt`` that makes it; every check first."""
     settings = current_settings()
     tax_category = _tax_category(data.tax_category_key)
-    categories = _live_categories(data.category_ids)
     pricing_unit = data.pricing_unit or data.unit
     _check_pricing_unit(data.unit, pricing_unit)
     if data.product_type == Product.Type.SERVICE and data.initial_stock:
@@ -99,7 +119,7 @@ def create_product(ctx: OperationContext, data: ProductIn) -> dict:
     _check_grid(data.initial_stock, data.unit, "initial_stock")
     _check_grid(threshold, data.unit, "low_stock_threshold")
     _check_grid(data.price_quantity, pricing_unit, "price_quantity")
-    product = Product(
+    return Product(
         name=data.name,
         sku=data.sku,
         ean13=data.ean13 or None,
@@ -119,15 +139,8 @@ def create_product(ctx: OperationContext, data: ProductIn) -> dict:
         show_on_website=data.show_on_website,
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
+        **attempt,
     )
-    save_with_sku(product, _save)
-    _link(product, categories)
-    record_event(ctx, events.PRODUCT_CREATED, _created_payload(product, categories))
-    for category in sorted(categories, key=lambda category: category.id):
-        _record_link(ctx, events.PRODUCT_CATEGORIZED, product.id, category.id)
-    if data.initial_stock:
-        _move(ctx, product, StockMovement.Type.INITIAL, data.initial_stock)
-    return load_product(product.id, ctx.scope)
 
 
 @operation(
@@ -327,7 +340,7 @@ def recover_product(ctx: OperationContext, data: ProductRecoverIn) -> dict:
     """BASE-F114: a product of a separate copy made again as its screen makes it, all or nothing: the product by
     ``inventory.product.create``, then the image of the library it showed there (INVENTORY-F30), unless the library no
     longer has it; never a photo of its own, deleted with the product (``base.images.from_copy``)."""
-    made = create_product(ctx, ProductIn.model_validate(data.model_dump(include=set(ProductIn.model_fields))))
+    made = create_product(ctx, ProductCreateIn.model_validate(data.model_dump(include=set(ProductIn.model_fields))))
     if image := images.from_copy(ctx, data.image):
         _change_image(ctx, find_product(made.id, None), image)
     return load_product(made.id, ctx.scope)

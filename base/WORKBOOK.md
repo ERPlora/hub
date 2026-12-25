@@ -887,7 +887,9 @@ Pasos:
   5. Para dejarlo fijo, lo instala desde el menú del navegador: en Chrome de Android, «Instalar app»; en Safari del
      iPhone o del iPad, Compartir → «Añadir a pantalla de inicio». Queda en la pantalla de inicio con su icono y el
      nombre «ERPlora», y al tocarlo el Hub se abre a pantalla completa, sin la barra del navegador, como una app. No
-     hace falta la app de ERPlora en ese móvil.
+     hace falta la app de ERPlora en ese móvil. En el iPhone y el iPad, instalado o en Safari, al tocar un campo la
+     pantalla se ajusta a lo que deja libre el teclado y el campo queda a la vista encima, también los últimos de un
+     formulario, en una ventana o en una página.
 Entra: la dirección del negocio.
 Sale: nada guardado en el negocio.
 Si falla: si el código no se puede dibujar, en su lugar sale la dirección para escribirla en el móvil, también encima de
@@ -1346,7 +1348,10 @@ Pasos:
   3. Desmarca las apps que no quiera y pulsa «Importar», o «Elegir otro» para volver. Mientras importa, el botón dice
      «Importando…» con una rueda y otro toque no lo vuelve a cargar.
   4. Al terminar sale el informe. Lo que ya había en el negocio se queda como estaba: no se
-     duplica ni se sobrescribe. Si una app de la plantilla aún se está preparando, lo suyo entra solo en
+     duplica ni se sobrescribe. Cada cosa se reconoce como la distingue su pantalla: un servicio por su nombre y su
+     categoría, una tarea por su proyecto, la tarea de la que cuelga y su título, un menú por su nombre y su precio y
+     una automatización por su nombre y cuándo empieza; dos que se llaman igual y faltan vuelven las dos, y cargar otra
+     vez el mismo fichero no duplica nada. Si una app de la plantilla aún se está preparando, lo suyo entra solo en
      cuanto queda lista, sin volver ni pulsar nada.
 Entra: la plantilla o el fichero y las apps marcadas.
 Sale: las apps marcadas que estaban desactivadas, activadas antes de cargar y dentro del tope de apps del plan,
@@ -2259,8 +2264,10 @@ El tamaño de la interfaz se queda en el navegador de este dispositivo, para qui
 la sesión; «Cambiar de negocio» en la app lo borra con lo demás que el negocio guardaba en él.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
 conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: el motivo bajo su campo o,
-sin campo, «No se pudo guardar el perfil» encima del botón; foto rechazada:
-«No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
+sin campo, «No se pudo guardar el perfil» encima del botón; una foto de más de 2 MB o de otro tipo no se sube y se
+rechaza debajo de la imagen («La imagen ocupa más de 2 MB. Elige una más pequeña.», «Ese tipo de archivo no se admite.
+Elige un archivo JPEG, PNG o WebP.»), como el logo del negocio; una que el servidor no guarda: «No se pudo guardar la
+foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus
 preferencias», con el motivo debajo, y el idioma, la paleta o el tema vuelven a lo que había guardado; un navegador
 que no deja guardar el tamaño: «Este dispositivo no ha podido guardar el tamaño de la interfaz: se aplica hasta que
 recargues la página.», y el tamaño elegido se ve igual.

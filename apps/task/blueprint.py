@@ -31,13 +31,16 @@ def _task_rows(ctx: OperationContext) -> list[dict]:
     ]
 
 
-def _task_key(project: str, title: str) -> str:
-    return f"{natural_key(project)}\x00{natural_key(title)}" if title.strip() else ""
+def _task_key(project: str, parent: str, title: str) -> str:
+    """A task as its screen tells it apart: its project, the task it hangs from and its title (each tax return has its
+    own «Ask for the papers»)."""
+    return "\x00".join(natural_key(part) for part in (project, parent, title)) if title.strip() else ""
 
 
 def _task_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     codes = {row.id: row.code for row in pages(ctx, "task.project.list")}
-    existing = {_task_key(codes.get(row.project_id) or "", row.title) for row in pages(ctx, "task.task.list", **OPEN)}
+    existing = [_task_key(codes.get(row.project_id) or "", row.parent_title or "", row.title)
+                for row in pages(ctx, "task.task.list", **OPEN)]
 
     def set_status(row: dict, pk: str) -> None:
         if text_of(row, "status") not in ("", "todo"):
@@ -45,7 +48,8 @@ def _task_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
 
     # A task before its subtasks: the ones without a parent first.
     create_each(ctx, sorted(rows, key=lambda row: bool(text_of(row, "parent"))), loaded, name="task.task.create",
-                key=lambda row: _task_key(text_of(row, "project"), text_of(row, "title")), existing=existing,
+                key=lambda row: _task_key(text_of(row, "project"), text_of(row, "parent"), text_of(row, "title")),
+                existing=existing,
                 build=lambda row: given(row, TASK_FIELDS), label=lambda row: text_of(row, "title"), after=set_status)
 
 

@@ -35,10 +35,10 @@ describe('formatValue: the business currency', () => {
     expect(formatValue(123456, 'currency', 'es')).toBe('—');
     expect(formatValue(123400, 'currency', 'es', { currency: 'JPY', decimals: 0 })).toBe('123.400\u00a0¥');
     const list = widget('s.top', { kind: 'bar-list', map: { label: 'name', value: 'total' }, options: { valueFormat: 'currency' } });
-    const view = widgetView(list, { rows: [{ name: 'Café', total: 123456 }] }, 'es', { money: EUR });
+    const view = widgetView(list, { rows: [{ name: 'Café', total: 123456 }] }, 'es', { money: EUR, timeZone: undefined });
     expect(view).toMatchObject({ kind: 'bar-list', bars: [{ label: 'Café', text: '1.234,56\u00a0€' }] });
     const kpi = widget('s.total', { kind: 'kpi', map: { value: 'total' }, options: { format: 'currency' } });
-    expect(widgetView(kpi, { total: 987654 }, 'es', { money: EUR })).toMatchObject({ kind: 'kpi', value: '9.876,54\u00a0€' });
+    expect(widgetView(kpi, { total: 987654 }, 'es', { money: EUR, timeZone: undefined })).toMatchObject({ kind: 'kpi', value: '9.876,54\u00a0€' });
   });
 
   it('a value that is no amount stays as it came', () => {
@@ -47,9 +47,9 @@ describe('formatValue: the business currency', () => {
 
   it("a panel's every amount — a sparkline's last value, each bar of a list — is in the business's currency", () => {
     const spark = widget('s.days', { kind: 'sparkline', map: { series: 'n' }, options: { format: 'currency' } });
-    expect(widgetView(spark, [{ n: 100 }, { n: 250 }], 'es', { money: PLN })).toMatchObject({ value: '2,50\u00a0zł' });
+    expect(widgetView(spark, [{ n: 100 }, { n: 250 }], 'es', { money: PLN, timeZone: undefined })).toMatchObject({ value: '2,50\u00a0zł' });
     const list = widget('s.top', { kind: 'bar-list', map: { label: 'name', value: 'total' }, options: { valueFormat: 'currency' } });
-    const view = widgetView(list, { rows: [{ name: 'Café', total: 1250 }] }, 'es', { money: PLN });
+    const view = widgetView(list, { rows: [{ name: 'Café', total: 1250 }] }, 'es', { money: PLN, timeZone: undefined });
     expect(view).toMatchObject({ kind: 'bar-list', bars: [{ label: 'Café', text: '12,50\u00a0zł' }] });
   });
 
@@ -69,20 +69,20 @@ describe('rowsOf / widgetView', () => {
   });
 
   it('a kpi reads `map.value` of the first row, formatted by `options.format`', () => {
-    expect(widgetView(widget('demo.k'), { open: 1234 }, 'es')).toEqual({ kind: 'kpi', value: '1234', label: undefined });
+    expect(widgetView(widget('demo.k'), { open: 1234 }, 'es', { timeZone: undefined })).toEqual({ kind: 'kpi', value: '1234', label: undefined });
     const money = widget('s.k', { map: { value: 'total' }, options: { format: 'currency' } });
-    expect(widgetView(money, { total: 1250 }, 'es', { money: EUR })).toMatchObject({ kind: 'kpi', value: '12,50 €' });
-    expect(widgetView(money, { total: 1250 }, 'es', { money: PLN })).toMatchObject({ kind: 'kpi', value: '12,50 zł' });
+    expect(widgetView(money, { total: 1250 }, 'es', { money: EUR, timeZone: undefined })).toMatchObject({ kind: 'kpi', value: '12,50 €' });
+    expect(widgetView(money, { total: 1250 }, 'es', { money: PLN, timeZone: undefined })).toMatchObject({ kind: 'kpi', value: '12,50 zł' });
   });
 
   it('says «No data» without a row or without the mapped value, never a 0 it did not get', () => {
-    expect(widgetView(widget('demo.k'), { rows: [] }, 'en')).toEqual({ kind: 'empty' });
-    expect(widgetView(widget('demo.k'), { other: 1 }, 'en')).toEqual({ kind: 'empty' });
+    expect(widgetView(widget('demo.k'), { rows: [] }, 'en', { timeZone: undefined })).toEqual({ kind: 'empty' });
+    expect(widgetView(widget('demo.k'), { other: 1 }, 'en', { timeZone: undefined })).toEqual({ kind: 'empty' });
   });
 
   it('a bar-list, a timeline and a chart read every row', () => {
     const bars = widget('i.low', { kind: 'bar-list', map: { label: 'name', value: 'stock' } });
-    expect(widgetView(bars, { rows: [{ name: 'Café', stock: 3 }, { name: 'Té', stock: 1 }] }, 'es')).toEqual({
+    expect(widgetView(bars, { rows: [{ name: 'Café', stock: 3 }, { name: 'Té', stock: 1 }] }, 'es', { timeZone: undefined })).toEqual({
       kind: 'bar-list',
       bars: [
         { label: 'Café', value: 3, text: '3', share: 1 },
@@ -90,12 +90,12 @@ describe('rowsOf / widgetView', () => {
       ],
     });
     const timeline = widget('b.recent', { kind: 'timeline', map: { title: 'name', time: 'at' } });
-    expect(widgetView(timeline, [{ name: 'Ana', at: '10:00' }], 'es')).toEqual({
+    expect(widgetView(timeline, [{ name: 'Ana', at: '10:00' }], 'es', { timeZone: undefined })).toEqual({
       kind: 'timeline',
       entries: [{ title: 'Ana', time: '10:00', description: '' }],
     });
     const chart = widget('s.week', { kind: 'chart', map: { label: 'day', value: 'n' } });
-    expect(widgetView(chart, [{ day: 'L', n: 2 }, { day: 'M', n: 4 }], 'es')).toMatchObject({
+    expect(widgetView(chart, [{ day: 'L', n: 2 }, { day: 'M', n: 4 }], 'es', { timeZone: undefined })).toMatchObject({
       kind: 'chart',
       bars: [
         { label: 'L', value: 2, share: 0.5 },
@@ -106,11 +106,11 @@ describe('rowsOf / widgetView', () => {
 
   it('a sparkline collects `map.series` over the rows and shows the last value', () => {
     const spark = widget('s.days', { kind: 'sparkline', map: { series: 'n' } });
-    expect(widgetView(spark, [{ n: 1 }, { n: 3 }, { n: 2 }], 'en')).toEqual({ kind: 'sparkline', series: [1, 3, 2], value: '2' });
+    expect(widgetView(spark, [{ n: 1 }, { n: 3 }, { n: 2 }], 'en', { timeZone: undefined })).toEqual({ kind: 'sparkline', series: [1, 3, 2], value: '2' });
   });
 
   it('a stat carries its own label and severity', () => {
     const stat = widget('s.s', { kind: 'stat', map: { value: 'n', severity: 'tone' }, options: { label: 'Late' } });
-    expect(widgetView(stat, { n: 2, tone: 'danger' }, 'en')).toEqual({ kind: 'stat', value: '2', label: 'Late', severity: 'danger' });
+    expect(widgetView(stat, { n: 2, tone: 'danger' }, 'en', { timeZone: undefined })).toEqual({ kind: 'stat', value: '2', label: 'Late', severity: 'danger' });
   });
 });

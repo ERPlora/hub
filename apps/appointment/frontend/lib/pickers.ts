@@ -4,7 +4,8 @@
 //   - A service: the bookable ones of the catalog (`service.service.list_for_sale`), 20 at a time, with its
 //     minutes and price as a hint, the price in the business's money («30 min · 20,00 €» in Spain, «30 min ·
 //     20,00 zł» in Poland; a dash until it answers); its length and price are kept in `facts` for
-//     the panel's minutes.
+//     the panel's minutes. A free service is offered and kept at nothing, whatever price it still has: so
+//     the server books it.
 //   - A professional: the active, bookable team (`staff.member.list`), narrowed, for every service
 //     chosen, to whoever is assigned to it (`service.assignment.eligible`); a service nobody is assigned
 //     to leaves the whole team (the diary's rule, as the server applies it).
@@ -12,6 +13,7 @@
 //     or the catalog's), which the server books; a service without her row keeps the catalog's.
 import type { ComboOption, ComboSearch } from '@erplora/ui/components';
 import { ApiError, type LiveClient } from '@erplora/ui/sdk';
+import type { ServiceSaleOut } from '../../../service/frontend/operations/catalog';
 import { formatMoney, type Money } from './format';
 
 const PAGE = 20;
@@ -22,7 +24,14 @@ export interface ServiceFacts {
   name: string;
   minutes: number;
   price: number;
+  /** It is a free service; unknown while only its booking has been read. */
+  free?: boolean;
 }
+
+const factsOf = (row: Pick<ServiceSaleOut, 'name' | 'duration_minutes' | 'price' | 'pricing_type'>): ServiceFacts => {
+  const free = row.pricing_type === 'free';
+  return { name: row.name, minutes: row.duration_minutes, price: free ? 0 : row.price, free };
+};
 
 const search = (query: string) => (query.trim() ? { search: query.trim() } : {});
 
@@ -37,8 +46,9 @@ export function searchBookableServices(
     return page.rows
       .filter((row) => row.is_bookable)
       .map((row) => {
-        facts.set(row.id, { name: row.name, minutes: row.duration_minutes, price: row.price });
-        return { id: row.id, label: row.name, hint: `${row.duration_minutes} min · ${formatMoney(row.price, locale, money)}` };
+        const offered = factsOf(row);
+        facts.set(row.id, offered);
+        return { id: row.id, label: row.name, hint: `${offered.minutes} min · ${formatMoney(offered.price, locale, money)}` };
       });
   };
 }
@@ -64,6 +74,7 @@ export interface Terms {
 
 /** The professional's own terms for the services chosen, with the catalog's length and price of each one the
  *  panel has not learned yet (a booking that opened with its services): choosing them here would have read them.
+ *  One known only from its booking keeps what it was booked at and is asked only whether it is free.
  *  A service that is gone from the catalog keeps nothing (the server refuses it when booking). */
 export async function chosenTerms(
   client: LiveClient,
@@ -71,15 +82,19 @@ export async function chosenTerms(
   facts: Map<string, ServiceFacts>,
 ): Promise<Map<string, Terms>> {
   for (const service of chosen.services) {
-    if (facts.has(service.id)) continue;
+    const known = facts.get(service.id);
+    if (known?.free !== undefined) continue;
     try {
       const row = await client.api.call('service.service.get', { id: service.id });
-      facts.set(row.id, { name: row.name, minutes: row.duration_minutes, price: row.price });
+      facts.set(row.id, { ...factsOf(row), ...known });
     } catch (failure) {
       if (!(failure instanceof ApiError && failure.status === 404)) throw failure;
     }
   }
-  return chosen.staffId ? ownTerms(client, chosen.staffId, chosen.services.map((service) => service.id)) : new Map();
+  if (!chosen.staffId) return new Map();
+  const own = await ownTerms(client, chosen.staffId, chosen.services.map((service) => service.id));
+  for (const [id, terms] of own) if (facts.get(id)?.free) own.set(id, { ...terms, price: 0 });
+  return own;
 }
 
 /** What `memberId` does each of `serviceIds` at, for the services Services lists her for. */

@@ -150,7 +150,7 @@ export interface ViewOptions extends MomentOptions {
 
 /** What a declarative panel paints from its operation's result; `empty` = «No data», never a made-up 0. A timeline's
  *  moments are read at `moment.now` in `moment.timeZone`; an amount, in `moment.money`. */
-export function widgetView(widget: WidgetDef, result: unknown, locale: string, moment: ViewOptions = {}): WidgetView {
+export function widgetView(widget: WidgetDef, result: unknown, locale: string, moment: ViewOptions): WidgetView {
   const { money } = moment;
   const rows = rowsOf(result);
   const first = rows[0];

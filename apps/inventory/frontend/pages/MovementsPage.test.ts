@@ -9,7 +9,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { EMPLOYEE, errorFrame, flush, type MountOptions, mountInventory, page, subId, tableOf } from '../__tests__/mount-inventory';
+import { business, EMPLOYEE, errorFrame, flush, type MountOptions, mountInventory, page, subId, tableOf } from '../__tests__/mount-inventory';
 import { formatShortDateTime } from '../lib/format';
 import MovementsPage from './MovementsPage.vue';
 import source from './MovementsPage.vue?raw';
@@ -84,9 +84,18 @@ describe('MovementsPage', () => {
     ]);
     const cells = (row: number) => s.rows()[row].text();
     // The short date with its time: a tablet column keeps the time of day.
-    expect(cells(0)).toContain(formatShortDateTime('2026-10-13T10:00:00Z', 'en'));
+    expect(cells(0)).toContain(formatShortDateTime('2026-10-13T10:00:00Z', 'en', 'Europe/Madrid'));
     expect(cells(0)).toMatch(/Coffee.*CAF-1.*Count.*-1\.5.*8\.5.*Broken bottle/);
     expect(cells(1)).toMatch(/Reception.*\+10.*10.*ALB-2026-0001/);
+  });
+
+  it.each([
+    ['Europe/Madrid', '25/12/26, 6:25'],
+    ['America/Los_Angeles', '24/12/26, 21:25'],
+  ])('dates a movement on the clock of a business in %s, whatever the device’s', async (timezone, said) => {
+    const s = await setup({ locale: 'es', business: business({ timezone }) });
+    await s.show(page([movement('m1', 'sale', '-1.000', '9.000', { created_at: '2026-12-25T05:25:00Z' })]));
+    expect(s.rows()[0].text()).toContain(said);
   });
 
   describe('on a phone', () => {

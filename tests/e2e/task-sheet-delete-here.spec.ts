@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
 import { FLEET_SIZES } from './page-on-view';
 import { holdAnswer, saidMeanwhile } from './removal-race';
 import { untilStill } from './still';
-import { cleanUp, named, post, rowOf, signedIn } from './task-helpers';
+import { cleanUp, named, openedProject, openedTask, rowOf, signedIn } from './task-helpers';
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -16,11 +16,7 @@ for (const size of FLEET_SIZES) {
     // flow: TASK-F11
     const { context, page } = await signedIn(browser, '/task/tasks', undefined, size);
     const title = named(`Delete ${size.width}`);
-    await post(context, '/task/tasks', { title });
-    await page.goto('/task/tasks');
-    await rowOf(page, 'task-tasks', title).locator('th').click();
-    const sheet = page.locator('ion-modal[data-testid=task-sheet]');
-    await expect(sheet.locator('[data-testid=task-sheet-title]')).toContainText(title);
+    const sheet = await openedTask(context, page, title);
     await holdAnswer(page, '**/api/task/tasks/delete');
     const said = await saidMeanwhile(page, { selector: 'ion-modal[data-testid=task-sheet] .inline-feedback' });
     await sheet.locator('[data-testid=task-sheet-delete]').click();
@@ -36,11 +32,7 @@ for (const size of FLEET_SIZES) {
     // flow: TASK-F14
     const { context, page } = await signedIn(browser, '/task/projects', undefined, size);
     const name = named(`Delete ${size.width}`);
-    await post(context, '/task/projects', { code: `e2e-${Date.now().toString(36)}`, name });
-    await page.goto('/task/projects');
-    await rowOf(page, 'task-projects', name).locator('th').click();
-    const sheet = page.locator('ion-modal[data-testid=task-project-sheet]');
-    await expect(sheet.locator('[data-testid=task-project-sheet-title]')).toContainText(name);
+    const sheet = await openedProject(context, page, name);
     await holdAnswer(page, '**/api/task/projects/delete');
     const said = await saidMeanwhile(page, { selector: 'ion-modal[data-testid=task-project-sheet] .inline-feedback' });
     await sheet.locator('[data-testid=task-project-sheet-delete]').click();

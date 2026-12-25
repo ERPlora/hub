@@ -46,6 +46,7 @@ BOOKING_FIELDS = {
     "start",
     "end",
     "timezone",
+    "services",
     "service_names",
     "staff_name",
     "can_cancel",

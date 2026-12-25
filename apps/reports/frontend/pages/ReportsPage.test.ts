@@ -7,6 +7,7 @@ import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } f
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { business } from '../../../../base/frontend/__tests__/business';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { errorFrame, flush, mountReports, MANAGER, VIEWER } from '../__tests__/mount-reports';
@@ -54,13 +55,29 @@ describe('ReportsPage', () => {
     const row = PAGE.rows[0];
     expect(rowCells(m.wrapper, 'r1')).toEqual([
       'November review',
-      formatMoment(row.updated_at, 'en')!.text,
+      formatMoment(row.updated_at, 'en', { timeZone: undefined })!.text,
       'Ana',
       '2',
-      formatMoment(row.calculated_at!, 'en')!.text,
+      formatMoment(row.calculated_at!, 'en', { timeZone: undefined })!.text,
     ]);
     await m.result(m.stream, 'reports.report.list', { ...PAGE, rows: [{ ...reportRow(), calculated_at: null }] }, 2);
     expect(rowCells(m.wrapper, 'r1')[4]).toBe('Not calculated yet');
+  });
+
+  it.each([
+    ['Europe/Madrid', /^6:25\sAM$/],
+    ['America/Los_Angeles', /^Yesterday 9:25\sPM$/],
+  ])('says when a report changed and was calculated on the clock of a business in %s, whatever the device’s', async (timezone, said) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-25T10:00:00Z') });
+    try {
+      const m = await setup({ business: business({ timezone }) });
+      const at = '2026-12-25T05:25:00Z';
+      await m.result(m.stream, 'reports.report.list', { ...PAGE, rows: [{ ...PAGE.rows[0], updated_at: at, calculated_at: at }] });
+      const cells = rowCells(m.wrapper, 'r1');
+      expect([cells[1], cells[4]]).toEqual([expect.stringMatching(said), expect.stringMatching(said)]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('says only the time of a calculation made today, and the date of an earlier one', async () => {

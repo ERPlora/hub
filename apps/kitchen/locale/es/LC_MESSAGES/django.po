@@ -418,6 +418,10 @@ msgid "cancelled at"
 msgstr "cancelada el"
 
 #: models.py:348
+msgid "name said when sending"
+msgstr "nombre dicho al enviar"
+
+#: models.py:348
 msgid "sent to paper at"
 msgstr "enviada a papel el"
 

@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:dfbac280bbb9 -->
+<!-- from WORKBOOK.md sha256:a949ef14f6d7 -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
@@ -165,7 +165,7 @@ the view and **Day · Week** go in the address too.
   time**. The foot sums up what is chosen beside the buttons: "12:00 PM – 12:30 PM · 30 min" and, under it, the day
   and the professional. "Duration (min)" and the **Total** come with the professional's own duration and price for
   each service (Services, "Professionals who perform it"), or the catalogue's if they have none; it is what the
-  appointment books. Amounts are in the business's currency, its country's, with its decimals (BASE-F50:
+  appointment books. A service priced "Free" is booked at 0, even if its card or the professional still has a price. Amounts are in the business's currency, its country's, with its decimals (BASE-F50:
   "65,00 zł" in a business in Poland; "—" while the business has not answered, never in euros or with guessed
   decimals) and are grouped from four digits ("1.234,56 €"; in English, "€1,234.56").
   Notices: "This appointment starts in the past. It will be saved at that time." and the professional who
@@ -453,7 +453,7 @@ charge it or void it there first.".
 Involved: ONLINE_BOOKING-F05
 
 ### APPOINTMENT-F06 The customer cancels or moves their own appointment
-<!-- from WORKBOOK.md sha256:c7b9c2f8da29 -->
+<!-- from WORKBOOK.md sha256:e5957acaaaa0 -->
 Status: done
 Actor: customer (through WhatsApp or online booking)
 Screen: none
@@ -462,7 +462,8 @@ Steps:
 2. The appointment has to be theirs; if it is not, the answer is the same as if it did not exist (it does
    not let anyone find out which appointments there are).
 3. To cancel, the policy applies: "Let customers cancel their appointment" and "Minimum cancellation
-   notice (hours)".
+   notice (hours)". Once an appointment's time has come, the customer can no longer cancel it, whatever the
+   notice, and the reason says it has already started.
 4. To move, the minimum notice and the same rules as a booking made by the customer apply.
 5. The history keeps "Requested by the customer" with the reason, and also who on the team noted it down.
 6. Doing it on behalf of the customer does not give more permissions: whoever notes it down only changes
@@ -709,7 +710,7 @@ blocked period does not exist in this business.".
 Involved: none
 
 ### APPOINTMENT-F17 Charge the appointment at the till
-<!-- from WORKBOOK.md sha256:be06e7dde1b1 -->
+<!-- from WORKBOOK.md sha256:93504c7b0c7a -->
 Status: done
 Actor: manager, employee (their own appointments), with the right to sell in Sales
 Screen: Agenda
@@ -718,7 +719,7 @@ Steps:
 2. Appointments opens at the till a check linked to the appointment, titled with the customer and the
    appointment's number ("Lucía · APT-20261116-0001"), with a **service** line for each service of the appointment (as if it were tapped in "Services"
    of the till), with the professional who performed it and **at the price it was booked at**
-   (the professional's own included), even if the catalogue has changed since then, and takes you to
+   (the professional's own included; 0 if the service was "Free"), even if the catalogue has changed since then, and takes you to
    **Sales** with that check on screen. The check already has **the appointment's customer assigned**,
    as if she had been chosen in "Assign customer".
 3. At the till products or discounts are added, a service

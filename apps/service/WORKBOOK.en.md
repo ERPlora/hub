@@ -159,7 +159,7 @@ its movements, and from there you spend a session outside the checkout, give ses
 mistake. At the top, **Vouchers with no customer** gathers the vouchers whose customer was deleted.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:4ce952e567d6 -->
+<!-- from WORKBOOK.md sha256:b261ed45ea68 -->
 At the top, **Vouchers with no customer** (manager, owner and administrator only). Table with the search
 box "Search package…", columns **Name, Discount, Closed price, Lines** and **Status** (Active, Archived or
 Deleted). In **Filters**, the Status filter on **Deleted** switches to the view of the vouchers deleted
@@ -181,7 +181,9 @@ this package and create a new one.". Per row: **Edit, Movements, Sold vouchers**
 sold; vouchers already sold can still be spent, and you find them filtering Status by Deleted.").
 
 Sheets that open on top, all with **Close** and a table in pages, like the screens' ones: what does not fit waits
-under the row, which opens with its arrow. "Loading…" while they arrive, their empty state and their error:
+under the row, which opens with its arrow. "Loading…" while they arrive, their empty state and their error. Their
+dates, and the expiry **Adjust** shows, are on the business's calendar (the time zone in "Settings"), even when the
+device is in another zone:
 
 - **Voucher movements**: each session and each adjustment of that voucher, of every customer, the most
   recent first, with Date, Movement (**Held**, **Delivered**, **Released**, **Expired**, **Given back**,

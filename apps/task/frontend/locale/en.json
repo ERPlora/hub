@@ -88,6 +88,11 @@
       "loadError": "The task could not be loaded.",
       "gone": "This task no longer exists."
     },
+    "unknown": {
+      "task": "We couldn’t confirm whether the task was created. Creating it again won’t duplicate it.",
+      "subtask": "We couldn’t confirm whether the subtask was added. Adding it again won’t duplicate it.",
+      "comment": "We couldn’t confirm whether the comment was added. Commenting again won’t duplicate it."
+    },
     "form": {
       "titleNew": "New task",
       "titleEdit": "Editing task — {number}",
