@@ -1,7 +1,7 @@
 // EXPENSE-F04: the photo of a receipt or an invoice keeps its proportions in its expense, beside the form and above
 // it, also zoomed in. Beside the form, the box of the document stretched the photo down to the bottom of its column,
 // and the letters came out tall and narrow; zoomed in, its left side was cut off and could not be scrolled to.
-import { type BrowserContext, expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -19,15 +19,27 @@ const SIZES = [{ width: 820, height: 1180 }, TABLET, { width: 375, height: 667 }
 appsOnForTheFile(['invoice', 'expense']);
 test.afterAll(() => psql(`delete from expense_expense where file_name = '${NAME}'`));
 
-/** A photo of a till receipt, taller than wide: 600 × 800 px. It shows `NAME`, so no run uploads the same file as an
- *  earlier one, which the Hub would take as that one's expense. */
-async function receiptPhoto(context: BrowserContext): Promise<Buffer> {
-  const page = await context.newPage();
-  await page.setViewportSize({ width: 600, height: 800 });
-  await page.setContent(`<h1>BAR PEPE</h1><p>2 x Café 3,00 €</p><p>TOTAL 3,00 €</p><small>${NAME}</small>`);
-  const photo = await page.screenshot({ type: 'png' });
-  await page.close();
-  return photo;
+/** A photo of a till receipt, taller than wide: a 600 × 800 PNG, in base64. It shows `NAME`, so no run uploads the
+ *  same file as an earlier one, which the Hub would take as that one's expense. */
+function receiptPhoto(page: Page): Promise<string> {
+  return page.evaluate((name) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 800;
+    const pen = canvas.getContext('2d');
+    if (!pen) throw new Error('this browser draws no canvas');
+    pen.fillStyle = 'white';
+    pen.fillRect(0, 0, 600, 800);
+    pen.fillStyle = 'black';
+    pen.font = '48px serif';
+    pen.fillText('BAR PEPE', 24, 72);
+    pen.font = '28px serif';
+    pen.fillText('2 x Café 3,00 €', 24, 140);
+    pen.fillText('TOTAL 3,00 €', 24, 190);
+    pen.font = '14px monospace';
+    pen.fillText(name, 24, 770);
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, NAME);
 }
 
 /** How wide the photo shows for its height, how wide it is for its height, and how wide it shows. */
@@ -53,7 +65,7 @@ test('EXPENSE-F04: the photo of a receipt keeps its proportions on a tablet and 
   test.setTimeout(180_000);
   const { context, page } = await signedInSpanish(browser, SIZES[0], '/expense/expenses');
   try {
-    const content = (await receiptPhoto(context)).toString('base64');
+    const content = await receiptPhoto(page);
     const kept = await api(context, A, 'POST', '/expense/expenses/upload', { name: NAME, content_base64: content });
     expect(kept.status).toBe(200);
     // Confirmed straight in the database: how it is read and reviewed is another flow.
