@@ -3,6 +3,7 @@
 // «Sound volume (0-100)», «Sound tone» (with «Test sound»), «Print the pass when marked ready», «The kitchen
 // works from the screen» and «Default order type», live; «Save» sends only what was touched and changed and
 // says «Settings saved.»; a refusal goes under its field.
+import { Chime } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SETTINGS } from '../__tests__/kitchen';
@@ -10,13 +11,7 @@ import { pressEnter, refusalMarks } from '../../../../base/frontend/__tests__/se
 import { click, EMPLOYEE, errorFrame, flush, ionChecked, ionValue, type MountOptions, mountKitchen } from '../__tests__/mount-kitchen';
 import SettingsPage from './SettingsPage.vue';
 
-const play = vi.fn();
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
-  Chime: class {
-    play = play;
-  },
-}));
+const play = vi.spyOn(Chime.prototype, 'play').mockImplementation(() => undefined);
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; errorText?: string; disabled?: boolean };
 
