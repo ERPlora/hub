@@ -143,15 +143,27 @@ export interface ProfessionalOut {
   name: string;
 }
 
-export interface PublicServiceOut {
+/** What a service costs and how it is priced; both empty when the business hides its prices. */
+export interface ServicePrice {
+  price: number | null;
+  pricing_type: PricingType | null;
+}
+
+export interface ServiceTerms extends ServicePrice {
+  duration_minutes: number | null;
+}
+
+/** Its own terms are those with no preference of professional. */
+export interface PublicServiceOut extends ServiceTerms {
   id: string;
   name: string;
   description: string;
   category: string;
-  price: number | null;
-  pricing_type: PricingType | null;
-  duration_minutes: number | null;
-  professionals: ProfessionalOut[];
+  professionals: (ProfessionalOut & ServiceTerms)[];
+}
+
+export interface BookedServiceOut extends ServicePrice {
+  name: string;
 }
 
 export interface PublicSlotsIn {
@@ -192,6 +204,7 @@ export interface BookedOut {
   start: string;
   end: string;
   timezone: string;
+  services: BookedServiceOut[];
   service_names: string;
   staff_name: string;
   message: string;
@@ -214,6 +227,7 @@ export interface PublicBookingOut {
   start: string;
   end: string;
   timezone: string;
+  services: BookedServiceOut[];
   service_names: string;
   staff_name: string;
   can_cancel: boolean;

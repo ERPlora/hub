@@ -166,6 +166,65 @@ def test_a_service_without_a_fixed_price_is_charged_at_the_price_booked(db):
     assert (line.name, line.unit_price, line.is_service) == ("Highlights", 6000, True)
 
 
+@pytest.fixture
+def free_visit(db):
+    make_service(
+        "First visit", price=4000, tax=TaxCategory.objects.get(key="service.generic"), pricing_type="free"
+    )
+    make_service("Haircut", price=2000)
+    make_customer("Marta Ruiz")
+    make_member("Ana", "López")
+
+
+WHO = {"customer": "Marta Ruiz", "staff": "Ana"}
+VISIT = {"services": [{"service": "First visit"}]}
+
+
+def _one(**when) -> None:
+    run("appointment.appointment.create", {**WHO, **VISIT, "start": wall(MONDAY, "10:00"), **when})
+
+
+def _several() -> None:
+    run("appointment.appointment.bulk_create", {**WHO, **VISIT, "starts": [wall(MONDAY, "10:00")]})
+
+
+def _series() -> None:
+    run(
+        "appointment.recurring.create",
+        {
+            **WHO, **VISIT, "frequency": "weekly", "day_of_week": 0, "start_date": MONDAY.isoformat(), "time": "10:00",
+        },
+    )
+
+
+def _changed_to_it() -> None:
+    _one(services=[{"service": "Haircut"}])
+    run("appointment.appointment.update", {"number": Appointment.objects.get().number, **VISIT})
+
+
+@pytest.mark.parametrize("book", [_one, _several, _series, _changed_to_it])
+def test_every_way_of_booking_a_free_service_opens_its_check_at_nothing(free_visit, book):
+    book()
+    appointment = Appointment.objects.order_by("start").first()
+    assert run("appointment.appointment.get", {"id": str(appointment.id)}).total == 0
+    opened = run("appointment.appointment.charge", {"id": str(appointment.id)})
+    [line] = Order.objects.get(pk=opened.order_id).lines.all()
+    assert (line.name, line.unit_price) == ("First visit", 0)
+
+
+def test_the_check_of_a_free_service_alone_is_closed_at_nothing(free_visit):
+    _one()
+    booked = Appointment.objects.get()
+    opened = run("appointment.appointment.charge", {"id": str(booked.id)})
+    sale = run(
+        "sale.sale.complete",
+        {"idempotency_key": "appointment-test-0006", "order_id": str(opened.order_id), "payments": [{"method": "card"}]},
+    )
+    assert sale.total == 0
+    assert relay("sale.sale.created_from_appointment").changed == 1
+    assert Appointment.objects.get(pk=booked.id).status == "completed"
+
+
 def test_the_check_charges_what_was_booked_the_professionals_own_price_and_an_old_price_included(db):
     from apps.service.models.catalog import Service
 

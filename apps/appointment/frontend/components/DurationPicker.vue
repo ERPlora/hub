@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChoiceButton, DecimalInput } from '@erplora/ui/components';
+import { ChoiceButton, DecimalInput, serverWhole } from '@erplora/ui/components';
 import { nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 
 const PRESETS = [15, 30, 45, 60, 90, 120];
@@ -26,7 +26,7 @@ const field = useTemplateRef<InstanceType<typeof DecimalInput>>('field');
 /** «Other» is open: the length is typed. It stays open while the person types, even through a button's number. */
 const other = ref(false);
 
-const isCustom = (value: string): boolean => value !== '' && !PRESETS.includes(Number(value));
+const isCustom = (value: string): boolean => value !== '' && !PRESETS.some((preset) => preset === serverWhole(value));
 
 watch(
   () => props.minutes,
@@ -96,7 +96,7 @@ function useSum(): void {
       <ChoiceButton
         v-for="preset in PRESETS"
         :key="preset"
-        :pressed="!other && Number(minutes) === preset"
+        :pressed="!other && serverWhole(minutes) === preset"
         :disabled="disabled"
         :aria-label="$t('appointment.form.durationValue', { n: preset })"
         :data-testid="`appointment-form-duration-${preset}`"

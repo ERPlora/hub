@@ -538,7 +538,7 @@ refusal that names no field goes with the first change.
 Involved: SERVICE-F01, SERVICE-F06, ONLINE_BOOKING-F01
 
 ### SERVICE-F12 Create a voucher
-<!-- from WORKBOOK.md sha256:d99ebbd7df37 -->
+<!-- from WORKBOOK.md sha256:9eb9665862d2 -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -547,7 +547,8 @@ Steps:
 2. Type the Name ("5 haircuts voucher"). Choose the Discount type and its value, and a Closed price if
    you want one.
 3. Set the Validity (days), which counts from the purchase (empty = never expires), and the **Uses**: the
-   sessions the voucher gives in total (empty = unlimited).
+   sessions the voucher gives in total (empty = unlimited). A figure can be typed with its thousands mark:
+   "1.000" days in Spanish are a thousand, and so in the Uses and the Sessions.
 4. In "Services included" choose each Service (the ones on offer) and its Sessions; **Add service** adds
    another row and "Remove line" removes it.
 5. Tap **Create package**: it shows in the table as **Active** with its number of lines.

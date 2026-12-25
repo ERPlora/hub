@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import appointmentEn from '../../../appointment/frontend/locale/en.json';
 import appointmentEs from '../../../appointment/frontend/locale/es.json';
 import { click, ionValue, mountInShell, overBase, settle } from '../__tests__/mount-online-booking';
+import { SEEN as ANSWERED } from '../__tests__/public-booking';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import { PUBLIC_DOOR } from '../lib/door';
@@ -14,20 +15,7 @@ import PersonalBooking from './PersonalBooking.vue';
 
 const TOKEN = 't'.repeat(43);
 const VISITOR: SessionMe = { user: null, permissions: [], menu: [], apps: [], language: 'en' };
-const SEEN: PublicBookingOut = {
-  business_name: 'Salón Lucía',
-  logo_url: '',
-  number: 'APT-20300304-0001',
-  status: 'confirmed',
-  start: '2030-03-05T10:00:00+01:00',
-  end: '2030-03-05T10:30:00+01:00',
-  timezone: 'Europe/Madrid',
-  service_names: 'Haircut',
-  staff_name: 'Ana López',
-  can_cancel: true,
-  cancel_until: '2030-03-04T10:00:00+01:00',
-  cancellation_policy: 'Please give us 24 hours notice.',
-};
+const SEEN: PublicBookingOut = { ...ANSWERED, cancellation_policy: 'Please give us 24 hours notice.' };
 
 async function setup(answer: PublicBookingOut | ApiError | 'hang' = SEEN, locale: 'en' | 'es' = 'en') {
   const call = vi.fn(async (op: string) => {

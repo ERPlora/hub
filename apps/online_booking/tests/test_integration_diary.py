@@ -11,7 +11,7 @@ from live.errors import Conflict
 
 from apps.appointment.models.appointments import Appointment
 
-from .conftest import HUB_DB, TUESDAY, at, booking_data, make_day, make_rules, public, run
+from .conftest import HUB_DB, TUESDAY, at, booking_data, make_day, make_rules, make_service, public, run
 
 pytestmark = HUB_DB
 
@@ -68,6 +68,28 @@ def test_the_booking_is_on_the_agenda_and_waits_to_be_confirmed_there(salon):
         run("appointment.appointment.get", {"number": booked.number}).status
         == "confirmed"
     )
+
+
+def test_a_service_shown_as_free_is_charged_nothing_when_she_comes(salon):
+    from apps.sale.models.orders import Order
+    from apps.tax.models import TaxCategory
+
+    generic = TaxCategory.objects.get(key="service.generic")
+    first_visit = make_service("First visit", price=4000, pricing_type="free", tax_category=generic)
+    nails = make_service("Nails", price=1500, tax_category=generic)
+    [shown] = [row for row in public("services").rows if row.id == first_visit.id]
+    assert shown.pricing_type == "free"
+    booked = public("book", booking_data(salon, service_ids=[str(first_visit.id)]))
+    opened = run("appointment.appointment.charge", {"number": booked.number})
+    [line] = Order.objects.get(pk=opened.order_id).lines.all()
+    assert (line.name, line.unit_price) == ("First visit", 0)
+    # What the business does charge her is added to the check, and only that is on the receipt.
+    run("sale.order.add_service_line", {"order_id": str(opened.order_id), "service_id": str(nails.id)})
+    sale = run(
+        "sale.sale.complete",
+        {"idempotency_key": "free-visit-0001", "order_id": str(opened.order_id), "payments": [{"method": "card"}]},
+    )
+    assert sale.total == 1500
 
 
 def test_a_time_once_booked_is_no_longer_offered_for_that_professional(salon):
@@ -207,6 +229,35 @@ def test_the_professionals_own_length_and_price_are_what_is_booked(salon):
     assert appointment.duration_minutes == 45
     assert appointment.end == at(TUESDAY, "10:45")
     assert run("online_booking.booking.get", {"number": booked.number}).total == 2500
+
+
+@pytest.mark.parametrize("person", ["ana", "bea"])
+def test_the_price_told_with_the_chosen_professional_is_the_one_booked_told_and_charged(salon, person):
+    from apps.service.models.catalog import Assignment
+
+    Assignment.objects.filter(service=salon.cut, member=salon.bea).update(custom_duration=45, custom_price=2500)
+    member = getattr(salon, person)
+    row = next(row for row in public("services").rows if row.id == salon.cut.id)
+    told = next(who for who in row.professionals if who.id == member.id)
+    assert (told.price, told.duration_minutes) == {"ana": (2000, 30), "bea": (2500, 45)}[person]
+    assert (row.price, row.pricing_type) == (2000, "from")
+
+    booked = public("book", booking_data(salon, "10:00", staff_id=str(member.id)))
+    seen = public("booking", {"token": booked.token})
+    for answer in (booked, seen):
+        assert [(line.name, line.price, line.pricing_type) for line in answer.services] == [
+            ("Haircut", told.price, "fixed")
+        ]
+    appointment = Appointment.objects.get(number=booked.number)
+    assert appointment.duration_minutes == told.duration_minutes
+    assert run("online_booking.booking.get", {"number": booked.number}).total == told.price
+
+
+def test_the_booking_tells_no_price_when_the_business_hides_them(salon):
+    run("service.settings.update", {"show_prices": False})
+    booked = public("book", booking_data(salon, "10:00"))
+    seen = public("booking", {"token": booked.token})
+    assert [line.price for line in (*booked.services, *seen.services)] == [None, None]
 
 
 def test_services_settings_decide_what_the_page_shows(salon):
