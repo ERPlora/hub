@@ -70,6 +70,11 @@ export interface FieldValueIn {
 }
 
 /** Only the fields sent change. */
+/** `attempt_key`: the same on a retry, which answers with the card the first try made. */
+export interface CustomerCreateIn extends CustomerIn {
+  attempt_key?: string;
+}
+
 export interface CustomerPatchIn extends CustomerRefIn, Partial<Omit<CustomerIn, 'name'>> {
   name?: string;
   is_active?: boolean;
@@ -143,7 +148,7 @@ declare module '@erplora/ui/sdk' {
     'customer.customer.detail': { input: CustomerRefIn; output: CustomerDetailOut };
     'customer.customer.stats': { input: Record<string, never>; output: CustomerStatsOut };
     'customer.customer.by_phone': { input: { phone?: string }; output: { rows: PhoneMatch[] } };
-    'customer.customer.create': { input: CustomerIn; output: CustomerDetailOut };
+    'customer.customer.create': { input: CustomerCreateIn; output: CustomerDetailOut };
     'customer.customer.update': { input: CustomerPatchIn; output: CustomerDetailOut };
     'customer.customer.delete': { input: CustomerRefIn; output: { id: string } };
   }

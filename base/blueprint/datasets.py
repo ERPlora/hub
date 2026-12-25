@@ -23,6 +23,7 @@ from base.blueprint.calls import (
     _created,
     _money,
     _quantity,
+    attempt,
     call,
     count_of,
     create_each,
@@ -286,8 +287,10 @@ def _table_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None
 
 CUSTOMER_FIELDS = (
     "name", "email", "phone", "tax_id", "company_name", "address", "city", "postal_code", "country", "lifecycle_stage",
-    "notes", "source",
+    "notes", "source", "preferred_channel", "birthday", "anniversary", "avatar",
 )  # fmt: skip
+#: What the import does not take of a card: a card switched off is switched off again once it is made.
+CUSTOMER_MARKS = ("is_active",)
 #: Rows per call of ``customer.customer.import`` (its ceiling).
 CUSTOMER_BATCH = 50
 
@@ -300,7 +303,7 @@ def _uncell(text: str) -> str:
 def _customer_rows(ctx: OperationContext) -> list[dict]:
     exported = call(ctx, "customer.customer.export")
     return [
-        {name: _uncell(line.get(name) or "") for name in CUSTOMER_FIELDS}
+        {name: _uncell(line.get(name) or "") for name in (*CUSTOMER_FIELDS, *CUSTOMER_MARKS)}
         for line in csv.DictReader(io.StringIO(exported.csv))
     ]
 
@@ -309,30 +312,41 @@ def customer_identity(name: str, phone: str, email: str) -> str:
     return f"{natural_key(name)}\x00{phone.strip()}\x00{natural_key(email)}"
 
 
+def _card_cells(row: dict) -> dict:
+    return {name: text_of(row, name) for name in CUSTOMER_FIELDS}
+
+
+def _import_cards(ctx: OperationContext, chunk: list[dict], loaded: Loaded) -> None:
+    """One call of the import for ``chunk``; a row it refuses fails alone."""
+    try:
+        result = call(ctx, "customer.customer.import", rows=[_card_cells(row) for row in chunk])
+    except (OperationError, pydantic.ValidationError) as exc:
+        for row in chunk:
+            loaded.refuse(text_of(row, "name"), reason(exc))
+        return
+    for outcome in result.rows:
+        row = chunk[outcome.index]
+        if outcome.id is None:
+            loaded.refuse(text_of(row, "name"), next(iter(outcome.errors.values()), ""))
+            continue
+        loaded.created.append(str(outcome.id))
+        if text_of(row, "is_active") == "false":
+            attempt(ctx, loaded, text_of(row, "name"), "customer.customer.update", id=outcome.id, is_active=False)
+
+
 def _customer_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     existing = {customer_identity(row.name, row.phone, row.email) for row in pages(ctx, "customer.customer.list")}
     fresh = []
     for row in rows:
-        values = {name: text_of(row, name) for name in CUSTOMER_FIELDS}
+        values = _card_cells(row)
         if not values["name"]:
             loaded.refuse("", str(NO_NAME))
         elif customer_identity(values["name"], values["phone"], values["email"]) in existing:
             loaded.already += 1
         else:
-            fresh.append(values)
+            fresh.append(row)
     for start in range(0, len(fresh), CUSTOMER_BATCH):
-        chunk = fresh[start : start + CUSTOMER_BATCH]
-        try:
-            result = call(ctx, "customer.customer.import", rows=chunk)
-        except (OperationError, pydantic.ValidationError) as exc:
-            for values in chunk:
-                loaded.refuse(values["name"], reason(exc))
-            continue
-        for outcome in result.rows:
-            if outcome.id is not None:
-                loaded.created.append(str(outcome.id))
-            else:
-                loaded.refuse(chunk[outcome.index]["name"], next(iter(outcome.errors.values()), ""))
+        _import_cards(ctx, fresh[start : start + CUSTOMER_BATCH], loaded)
 
 
 #: The datasets the platform holds for Inventory, Services, Tables and Customers, in load order: what a row names is loaded

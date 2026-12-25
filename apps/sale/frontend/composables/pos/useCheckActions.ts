@@ -7,6 +7,7 @@ import { throughManager } from '../../lib/approval';
 import { useLocale } from '../useT';
 import { type CheckWrites, toast } from './useCheckWrites';
 import type { WriteResult } from './useTill';
+import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 /** What `sale.order.void` answers for a check with something on it, to whoever may not void it. */
 const NOT_ALLOWED = 'permission_denied';
@@ -14,6 +15,7 @@ const NOT_ALLOWED = 'permission_denied';
 export function useCheckActions({ order, check, pendingLabel, attempt, release }: CheckWrites) {
   const session = useSession();
   const locale = useLocale();
+  const zone = useBusinessZone();
   const label = useCommand('sale.order.set_label');
   const voidOrder = useCommand('sale.order.void');
   const voidOrdered = useCommand('sale.order.void_ordered');
@@ -32,7 +34,7 @@ export function useCheckActions({ order, check, pendingLabel, attempt, release }
     if (saving.value === next) saving.value = null;
   }
 
-  async function park(next = parkedTitle(title.value, locale.value)): Promise<WriteResult> {
+  async function park(next = parkedTitle(title.value, locale.value, zone.value)): Promise<WriteResult> {
     const done = await attempt((id) => label.run({ order_id: id, label: next }), 'sale.pos.parkCheckFailed');
     if (done.ok) release();
     return done;

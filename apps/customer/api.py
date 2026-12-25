@@ -10,7 +10,7 @@ from ninja import Query, Router
 
 from apps.customer import queries, services
 from apps.customer.schemas.activity import ActivityIn, ActivityListIn, NoteIn
-from apps.customer.schemas.cards import ByPhoneIn, CustomerIn, CustomerListIn, CustomerPatchIn
+from apps.customer.schemas.cards import ByPhoneIn, CustomerCreateIn, CustomerListIn, CustomerPatchIn
 from apps.customer.schemas.consent import ConsentGrantIn, ConsentHistoryIn, ConsentStateIn, ConsentWithdrawIn
 from apps.customer.schemas.custom_fields import FieldIn, FieldListIn, FieldPatchIn
 from apps.customer.schemas.erasing import EraseIn
@@ -57,7 +57,7 @@ async def customer_export(request, params: Query[CustomerExportIn]):
 
 
 @bind(router, "customer.customer.create", "/customer/customers", status=201)
-async def customer_create(request, data: CustomerIn):
+async def customer_create(request, data: CustomerCreateIn):
     return await run_operation(request, services.cards.create_customer, data)
 
 

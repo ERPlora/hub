@@ -3,7 +3,7 @@
 // into invoice» opens the sheet of its invoice with what the quote says and the tax details of the card, all of it
 // written there; a block or the footnote taken away there stays out; issuing it opens the invoice, which names the quote,
 // and the quote then says «Invoiced» with its invoice; with the card taken away, the invoice goes to the customer written
-// and to no card. Invoicing a quote in parts is `invoice-quote-in-parts.spec.ts`. What the run makes is
+// and to no card; a customer renamed on the quote keeps that name on the invoice. Invoicing a quote in parts is `invoice-quote-in-parts.spec.ts`. What the run makes is
 // deleted: the quotes first, as they point at their invoices, then the invoices and the card.
 import { expect, type Page, test } from '@playwright/test';
 
@@ -21,6 +21,7 @@ const RUN = stamp();
 const CUSTOMER = `e2e Presupuesto acciones ${RUN}`;
 const ADDRESS = 'reformas.lema@example.com';
 const OTHER = `e2e Otra Empresa ${RUN}`;
+const RENAMED = `${CUSTOMER} Interiorismo`;
 const WORK = { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21' };
 const WRITTEN = {
   customer_contact: 'Luis Lema',
@@ -31,6 +32,7 @@ let draft: { id: string; number: string };
 let quote: { id: string; number: string };
 let second: { id: string; number: string };
 let written: { id: string; number: string };
+let renamed: { id: string; number: string };
 
 test.beforeAll(async ({ browser }) => {
   const context = await readyToInvoice(browser);
@@ -49,11 +51,12 @@ test.beforeAll(async ({ browser }) => {
   quote = await accepted();
   second = await accepted();
   written = await accepted(WRITTEN);
+  renamed = await accepted({ customer_name: RENAMED });
   await context.close();
 });
 
 test.afterAll(() => {
-  deleteQuotes(`select id from invoice_quote where customer_name = '${CUSTOMER}'`);
+  deleteQuotes(`select id from invoice_quote where customer_name like '${CUSTOMER}%'`);
   cleanInvoices();
   cleanCards();
 });
@@ -118,6 +121,17 @@ test('INVOICE-F35: with the card taken away, the invoice goes to the customer wr
   });
   const invoice = await api<{ customer_id: string | null; customer_name: string; customer_tax_id: string }>(page.context(), A, 'GET', `/invoice/invoices/detail?invoice_id=${id}`);
   expect(invoice.data).toMatchObject({ customer_id: null, customer_name: OTHER, customer_tax_id: 'B76543214' });
+});
+
+test('INVOICE-F35: a customer renamed on the quote keeps that name on the sheet of its invoice and on the invoice', async ({ page }) => {
+  await login(page, A, '/invoice/quotes');
+  await openQuote(page, renamed);
+  const id = await convertQuote(page, 'B12345674', async (sheet) => {
+    await expect(sheet.locator('[data-testid=invoice-recipient-name] input')).toHaveValue(RENAMED);
+    await expect(sheet.locator('[data-testid=invoice-recipient-address] input')).toHaveValue(/Calle Luna 3/);
+  });
+  const invoice = await api<{ customer_name: string; customer_tax_id: string }>(page.context(), A, 'GET', `/invoice/invoices/detail?invoice_id=${id}`);
+  expect(invoice.data).toMatchObject({ customer_name: RENAMED, customer_tax_id: 'B12345674' });
 });
 
 test('INVOICE-F35: the sheet of the invoice opens with what the quote says, and a block or the footnote taken away there stays out', async ({ page }) => {

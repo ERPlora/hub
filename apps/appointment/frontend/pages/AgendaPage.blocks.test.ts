@@ -5,6 +5,7 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { toast, toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { BOOKED } from '../__tests__/appointment-form';
 import AgendaToolbar from '../components/AgendaToolbar.vue';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
 import BlockedTimeModal from '../components/BlockedTimeModal.vue';
@@ -136,6 +137,13 @@ describe('AgendaPage: blocking time', () => {
     s.wrapper.getComponent(AppointmentFormModal).vm.$emit('outcome', { summary: '3 appointments moved', skipped: [], more: '' });
     await settle();
     expect(notice()).toBeUndefined();
+  });
+
+  it('says the appointment just booked, with its day: the agenda may show another one', async () => {
+    const s = await onTheGrid();
+    s.wrapper.getComponent(AppointmentFormModal).vm.$emit('saved', { ...BOOKED, number: 'APT-20261019-0001', start: '2026-10-19T10:00:00+02:00' });
+    await settle();
+    expect(toastSuccess).toHaveBeenLastCalledWith('Appointment APT-20261019-0001 booked: Monday, October 19, 10:00 AM.', { id: 'appointment-agenda-outcome' });
   });
 
   it('a series edited from the agenda with a date left out says it in a toast that stays', async () => {

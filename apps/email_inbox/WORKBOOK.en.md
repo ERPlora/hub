@@ -144,12 +144,12 @@ letter and the domain ("a•••@gmail.com"), as Google accounts mask it; the 
 and the text.
 
 Notices above the list: "Reconnecting…" while the live connection comes back; for each account that has stopped
-accepting its password, "The account citas@… has stopped accepting its password: until it is corrected its email does
-not arrive and nothing goes out from it.", with **Go to Settings** for whoever can configure (for a Microsoft account
+accepting its password, "The account citas@… no longer takes its password: until it is corrected, its email does not
+arrive and nothing is sent from it.", with **Go to Settings** for whoever can configure (for a Microsoft account
 whose permission has stopped being valid, "The account citas@… lost its permission at Microsoft: until someone signs in
 with Microsoft again, its email does not arrive and nothing is sent from it."); and, for each account
-whose server has not answered for more than an hour, "The account citas@… could not be read: its server is not
-answering. It is tried again on its own.".
+whose server has not answered for more than an hour, "The account citas@… could not be read: its server does not answer.
+It is tried again by itself.".
 
 With no account connected, instead of the list: "There is no email account yet.", with **Connect an account** for
 whoever can configure; for everyone else, "Ask whoever manages the business to connect an account and give you
@@ -291,7 +291,7 @@ cannot be unticked. Buttons **Save** and **Cancel**.
 |---|---|---|---|---|
 | Inbox | indicator in the list; the accounts, "Loading…" | "There is no email account yet." / "You have no access to any email account." / "No conversations." / "No results" | the reason + **Retry** | "You don't have permission" / "This app is not available in this business" (BASE-F26) instead of the list |
 | Conversation | "Loading…" | — | "The conversation could not be loaded" | "You have no access to this email account." |
-| Write an email | "Saving…" while it saves the draft; **Send** busy while it sends | — | "The draft could not be saved"; on sending, "Could not send. What you wrote is still here." with the reason and **Retry** | it only opens with some account that can be written in and for whoever can answer |
+| Write an email | "Saving…" while it saves the draft; **Send** busy while it sends | — | "The draft could not be saved"; on sending, "Couldn't send. What you wrote is still here." with the reason and **Retry** | it only opens with some account that can be written in and for whoever can answer |
 | Drafts | indicator in the table | "You have no drafts." / "No results" | the reason + **Retry** | only for whoever can answer |
 | Scheduled | indicator in the table | "Nothing is scheduled." / "No results" | the reason + **Retry** | only for whoever can answer |
 | Settings | indicator | "There is no email account yet." | the reason + **Retry** | same as the inbox |
@@ -302,7 +302,7 @@ cannot be unticked. Buttons **Save** and **Cancel**.
 
 A reply and a new email are kept by themselves as a draft, as in any email program: closing them with their button,
 opening another conversation or a new email, the arrow of the top bar and the phone's back button ask nothing, and
-what was written stays in its conversation or in "Drafts". Only if the draft could not be kept do they ask "Discard the
+what was written stays in its conversation or in "Drafts". Only if the draft could not be kept do they ask "Discard
 changes?"; reloading or closing the tab with the latest still unsaved is asked by the browser. A half-written internal
 note, which is not kept by itself, also asks: "Keep editing" keeps what was typed
 and "Discard changes" lets it go. While an email is going out, neither the new email nor the conversation closes, and
@@ -383,7 +383,7 @@ Out: the account, with its password stored encrypted; whoever connected it, on i
 the last 30 days; notice `email_inbox.account.connected`. Nothing returns the password: not the screen, the API, a log
 or the assistant.
 If it fails: if the server refuses the sign-in or the sending, the window shows what the server says and nothing is
-connected; if it does not answer, "The server is not answering. Check the server and the port.". A server that is no
+connected; if it does not answer, "The server does not answer. Check the server and the port.". A server that is no
 public internet address (the internal network, this machine or the cloud) is refused without connecting: "That server
 cannot be used: it is not a public internet address.". While looking, a usual name that is no public internet
 address, that does not answer or that does not answer over an encrypted connection with a valid certificate is not
@@ -604,7 +604,7 @@ Steps:
 In: the chosen email and attachment.
 Out: nothing changes, neither in the Hub nor in the mailbox.
 If it fails: if the email is no longer in the mailbox, "This email is no longer in the mailbox."; if the server does
-not answer, "The attachment could not be fetched from the mailbox. Try again in a few minutes.".
+not answer, "The attachment could not be brought from the mailbox. Try again in a few minutes.".
 Involved: no other app
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
@@ -632,7 +632,7 @@ text, never by the address.
 Involved: BASE-F119
 
 ### EMAIL_INBOX-F12 Answer an email
-<!-- from WORKBOOK.md sha256:30d0e7c0cd75 -->
+<!-- from WORKBOOK.md sha256:683d56b13c5e -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -640,7 +640,8 @@ Screen: Inbox
 Steps:
 1. Open the conversation; at the foot of the thread, tap "Write a reply…". **To** already carries the reply address of
    the email you are answering (the one the email asks for, if it has one; if not, the sender's); in **To** and in
-   **Cc** someone else can be added.
+   **Cc** someone else can be added. An address pasted from another email program with its name, "Ana López
+   <ana@…>", stays in a single chip with that name, and the email reaches them with it.
 2. Type the text, add files with **Attach** if needed (up to 25 MB in all, what Gmail, Outlook and Yahoo accept) and
    press **Send** (or Ctrl+Enter), or the clock so it leaves later (EMAIL_INBOX-F28). While you write, what is
    written is kept by itself as a draft (EMAIL_INBOX-F24).
@@ -658,7 +659,7 @@ and, when done, `email_inbox.message.delivered` or `email_inbox.message.failed`.
 If it fails: if it cannot even be stored (the account asks to check the password, there is no longer access to it, an
 address is mistyped, and then it says which one and marks it, **To** was left empty, "Enter who it goes to.", or the
 attachments weigh over 25 MB in all, "The attachments may weigh 25 MB at most.", whatever they weigh: the composer
-weighs them before sending them), the composer keeps the text with "Could not send. What you wrote is still here.", the
+weighs them before sending them), the composer keeps the text with "Couldn't send. What you wrote is still here.", the
 reason and **Retry**. Whoever does not
 see contact details does not see the addresses: their reply goes to the ones it already had, and a mistyped one is named
 to them masked ("a•••@gmail.com"). If the server does not answer, it is tried again on its own and,
@@ -685,10 +686,10 @@ Steps:
 In: the account, the addresses, the subject, the text, the attachments and a sending key.
 Out: a new conversation with its email, sent as when answering (EMAIL_INBOX-F12); if **To** is the address of a
 Customers record, the conversation is linked to it.
-If it fails: nothing is sent and the composer says "Could not send. What you wrote is still here." with the reason (a
-mistyped address; without a recipient, "Type who it goes to."; without a subject, "Type the subject."; the account asks
-to check the password, or there is no longer access to it) and **Retry**, which sends it with the same key. The rest,
-as when answering.
+If it fails: nothing is sent and the composer says "Couldn't send. What you wrote is still here." with the reason (a
+mistyped address; without a recipient, "Enter who it goes to."; without a subject, "Write the subject."; the account
+asks to check the password, or there is no longer access to it) and **Retry**, which sends it with the same key. The
+rest, as when answering.
 Involved: EMAIL_INBOX-F12, Customers
 
 ### EMAIL_INBOX-F14 Answer from the usual email program
@@ -753,7 +754,7 @@ If it fails: the reason inside the conversation; the status does not change.
 Involved: no other app
 
 ### EMAIL_INBOX-F17 Leave an internal note
-<!-- from WORKBOOK.md sha256:633b5e321f21 -->
+<!-- from WORKBOOK.md sha256:5ed903df4e35 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -766,6 +767,8 @@ Steps:
 3. Whoever wrote it, the manager, the administrator and the owner can **Delete it**.
 In: the note's text.
 Out: notice `email_inbox.note.added` / `email_inbox.note.deleted`.
+Leaving with the note half written first asks "Discard changes?"; "Keep editing" brings the note being written into
+view.
 If it fails: the reason in the conversation; the employee does not delete someone else's note.
 Involved: no other app
 
@@ -929,14 +932,14 @@ Out: the account, with the Microsoft permission stored encrypted like the passwo
 screen, the API, a log or the assistant; whoever connected it, on its access list; the first reading of the last 30
 days; notice `email_inbox.account.connected`.
 If it fails: if the person cancels or does not give permission on Microsoft's page, the window goes back to the address
-without connecting anything: "ERPlora was not given permission at Microsoft.". If their organisation asks for an
+without connecting anything: "Permission was not given to ERPlora at Microsoft.". If their organisation asks for an
 administrator's approval, the explanation and the approval link of step 3, and nothing is connected until it is
 approved. If whoever signs in cannot open the mailbox written, because they have no access to that shared mailbox or
 because their account belongs to another organisation, "You signed in to Microsoft as ana@…, which cannot open
 citas@…. Sign in with that mailbox's account, or with one that has full access to it and permission to send as it."
 and nothing is connected. A mailbox without Microsoft 365 email (no Exchange Online licence, or on an Exchange server of its own)
 cannot be connected this way: the window shows what Microsoft says. If the sign-in comes back after 10 minutes, or this
-business did not start it, "The sign-in has expired. Try again." and nothing is connected. With a personal account,
+business did not start it, "The sign-in expired. Try again." and nothing is connected. With a personal account,
 signing in with a Microsoft account other than the one typed: "You signed in with another Microsoft account. Sign in
 with citas@… on Microsoft's page." and nothing is connected. An address already connected in this business: "This
 account is already connected."; if this Hub cannot store the permission safely, "Email accounts cannot be connected
@@ -948,7 +951,7 @@ now.", and nothing is connected. If this Hub has no sign-in with Microsoft set u
 Involved: EMAIL_INBOX-F01, EMAIL_INBOX-F03, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F24 Save and pick up a draft, and discard it
-<!-- from WORKBOOK.md sha256:fb6d879d8dc6 -->
+<!-- from WORKBOOK.md sha256:f0bfedd63c20 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -963,15 +966,17 @@ Steps:
 4. To throw it away, **Discard the draft** (the bin), with "Discard the draft?": **Discard** deletes it and **Cancel**
    keeps it.
 5. If the conversation leaves the inbox because the mailbox no longer has any of its emails (archived or deleted from
-   the email program), what was written is not lost: it stays as a new email of its account, with its recipients, "Re:"
-   and the conversation's subject, its text and its attachments, in "Drafts" (or in "Scheduled", leaving at its time).
+   the email program), what was written is not lost: it stays as a new email of its account, with its recipients, the
+   conversation's subject with "Re" before it, its text and its attachments, in "Drafts" (or in "Scheduled", leaving at
+   its
+   time).
 In: what is written (To, Cc, Subject in a new email, the text and the attachments) and a key of the draft's own, which
 is its sending's.
 Out: the draft, of whoever writes it, kept in the Hub and never in the mailbox's Drafts folder; notices
 `email_inbox.draft.created` when it is started, `email_inbox.draft.saved` only when something changed (**From** in a new
 email too) and `email_inbox.draft.discarded`.
 If it fails: "The draft could not be saved" in the composer, with what is written in sight; it is tried again with the
-next change, and leaving asks "Discard the changes?". If the same draft was changed in another tab or on another device,
+next change, and leaving asks "Discard changes?". If the same draft was changed in another tab or on another device,
 it is not written over: "This draft was changed in another tab or on another device." shows with **Load the latest**,
 which brings what was saved there (or, if it was discarded or sent there, an empty composer).
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13
@@ -1070,7 +1075,7 @@ scheduled and it says so. If at its time it cannot leave, EMAIL_INBOX-F30.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F13, EMAIL_INBOX-F24, EMAIL_INBOX-F29, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F29 See my scheduled emails, send them now, change their time or cancel them
-<!-- from WORKBOOK.md sha256:7f841636f307 -->
+<!-- from WORKBOOK.md sha256:bebfa8cc0428 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1098,21 +1103,24 @@ while whoever scheduled it has access to the account nobody else takes it. If it
 has already left, "This email has already left.". If the conversation already has another reply half written or on
 its way, cancelling steps on neither: "There is another reply being written in this conversation: send it or throw it
 away first." (or the one of a reply on its way), and the scheduled one stays as it was. If it cannot leave when sent
-now, it says so with the reason and stays scheduled. If it has changed in another tab or on another device, it is not
-written over and it says so. With nothing scheduled, "Nothing is scheduled.".
+now, it says so with the reason and stays scheduled; if the server does not take it when it is sent, it goes back to
+"Scheduled" as "Not sent" (EMAIL_INBOX-F30). If it has changed in another tab or on another device, it is not written
+over and it says so. With nothing scheduled, "Nothing is scheduled.".
 Involved: EMAIL_INBOX-F24, EMAIL_INBOX-F28, EMAIL_INBOX-F30
 
 ### EMAIL_INBOX-F30 A scheduled email that does not leave
-<!-- from WORKBOOK.md sha256:9f6a66350200 -->
+<!-- from WORKBOOK.md sha256:95e50d3c2f7e -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. At its time, the Hub cannot send it: the account has stopped accepting its password or Microsoft's permission,
-   whoever scheduled it no longer has access to the account, or something else fails.
+1. At its time, the Hub cannot send it: the account has stopped accepting its password or Microsoft's permission
+   (also if the inbox did not know yet and the server refuses it when it is sent), whoever scheduled it no longer has
+   access to the account, the server does not take it (for example, because it is too heavy) or something else fails.
 2. It is not tried again by itself: it stays in "Scheduled" with "Not sent", and in its thread it says "Not sent" with
-   the reason, in the language of whoever scheduled it. The conversation says "Not sent" on its row.
+   the reason, in the language of whoever scheduled it (if the server refused it, what the server said). The
+   conversation says "Not sent" on its row and, if it was waiting for an answer before the email left, it waits again.
 3. Whoever scheduled it gets the notice "1 scheduled email was not sent" on the bell, which opens "Scheduled", and on
    the device "A scheduled email was not sent", with whom it was for and the reason, which opens that email. If they no
    longer have access to the account, or are no longer on the team, they get nothing about an account they do not see:
@@ -1149,14 +1157,14 @@ reply goes to those the Hub put.
 Involved: EMAIL_INBOX-F12, EMAIL_INBOX-F24
 
 ### EMAIL_INBOX-F32 Forward an email
-<!-- from WORKBOOK.md sha256:39790fab95e9 -->
+<!-- from WORKBOOK.md sha256:8c0d5e9edf36 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. In the header of an email of the thread, press **Forward**.
-2. The composer of a new email opens with the notice "It will be sent in a new conversation with whoever receives it.":
+2. The composer of a new email opens, in view however long the thread is, with the notice "It will be sent in a new conversation with whoever receives it.":
    **From** the conversation's account (you can choose another of yours), **To** empty, **Subject** "Fwd: …", the
    forwarded email below (it shows with **…**) and its attachments in chips, which come off with their cross. It is
    kept by itself as a draft (EMAIL_INBOX-F24).

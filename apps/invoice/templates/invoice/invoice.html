@@ -10,8 +10,10 @@
 <html lang="{{ language }}">
 <head>
 <meta charset="utf-8">
+{% include "base/framed_page_head.html" %}
 <title>{{ title }} {{ number }}</title>
 <style>
+  {% include "base/framed_page.css" %}
   @page { size: A4; margin: 14mm; }
   body { margin: 0; background: #fff; }
   .sheet { box-sizing: border-box; width: 210mm; max-width: 100%; margin: 0 auto; padding: 14mm; background: #fff;
@@ -47,7 +49,8 @@
   .muted { color: #6b6b6b; }
   .empty-lines { text-align: center; padding: 6mm; }
   table.lines tr.section td { font-weight: 700; padding-top: 4mm; border-bottom: 1px solid #1c1b18; }
-  table.lines tr.note td { color: #6b6b6b; font-style: italic; white-space: pre-line; }
+  table.lines tr.note td { color: #6b6b6b; font-style: italic; }
+  table.lines td.desc, table.lines tr.section td, table.lines tr.note td { white-space: pre-line; }
   table.lines tr.subtotal td { font-weight: 600; }
   .block { margin-top: 6mm; }
   .block h2 { margin: 0 0 1.5mm; font-size: 13px; }

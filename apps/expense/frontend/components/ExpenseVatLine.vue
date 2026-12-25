@@ -8,7 +8,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { withVat, type TaxLineDraft } from '../lib/expenseDraft';
 
-const props = defineProps<{ line: TaxLineDraft; index: number; errors: Record<string, string>; readonly: boolean }>();
+const props = defineProps<{ line: TaxLineDraft; index: number; errors: Record<string, string>; readonly: boolean; tried?: boolean }>();
 const emit = defineEmits<{ 'update:line': [line: TaxLineDraft]; remove: [] }>();
 const { locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -31,6 +31,7 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
     :money="money"
     :disabled="readonly"
     :error-text="refusal('base')"
+    :show-error="tried"
     @update:model-value="set('base', $event)"
   />
   <DecimalInput
@@ -51,6 +52,7 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
     :money="money"
     :disabled="readonly"
     :error-text="refusal('tax')"
+    :show-error="tried"
     @update:model-value="set('tax', $event)"
   />
   <ion-button

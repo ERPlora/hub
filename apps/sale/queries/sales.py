@@ -15,7 +15,7 @@ from apps.sale.models.payments import SalePayment
 from apps.sale.models.refunds import Refund, RefundLine
 from apps.sale.models.sales import FiscalStatus, Sale, SaleLine
 from apps.sale.queries.ownership import SALES
-from apps.sale.queries.payment_methods import method_display_name
+from apps.sale.queries.payment_methods import factory_names, method_display_name
 from apps.sale.queries.receipt_codes import paper_code
 from apps.sale.schemas.sales import SaleByKeyIn, SaleByKeyOut, SaleFiltersIn, SaleListIn, SaleOut, SalePage, SaleRefIn
 from base.business import currency_decimals
@@ -270,9 +270,11 @@ def _tender_order() -> Coalesce:
     return Coalesce(Subquery(names), Value(""), output_field=TextField())
 
 
-def _paid_with(method_name: str) -> Exists:
-    """A sale that took at least one tender of this method, the largest or not."""
-    return Exists(SalePayment.objects.filter(sale=OuterRef("pk"), method_name=method_name))
+def _paid_with(said: str) -> Exists:
+    """A sale that took at least one tender of the method ``said`` names, the largest or not, in any case: by the name
+    the sale keeps or, a factory method, by its name in any language, as its list shows it («Efectivo» is «Cash»)."""
+    named = Q(method_name__iexact=said) | Q(method_name__in=factory_names(said))
+    return Exists(SalePayment.objects.filter(named, sale=OuterRef("pk")))
 
 
 def sale_row(sale: Sale) -> dict:

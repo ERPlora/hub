@@ -15,6 +15,7 @@ import {
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
+import ColorDot from '../components/ColorDot.vue';
 import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import TagFormModal from '../components/TagFormModal.vue';
 import { useConfigRows } from '../lib/useConfigRows';
@@ -146,17 +147,12 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
       @retry="refresh()"
     >
       <template #color="{ row }">
-        <span
-          class="customer-color"
+        <ColorDot
+          :color="row.color"
           data-testid="customer-tags-color"
         >
-          <span
-            class="customer-color__dot"
-            :class="isThemeColor(row.color) ? `customer-color__dot--${row.color}` : undefined"
-            aria-hidden="true"
-          />
           {{ isThemeColor(row.color) ? $t(`customer.colors.${row.color}`) : row.color }}
-        </span>
+        </ColorDot>
       </template>
       <template #active="{ row }">
         <span data-testid="customer-tags-active">{{ row.is_active ? $t('customer.common.yes') : $t('customer.common.no') }}</span>
@@ -182,28 +178,3 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
     />
   </AppPage>
 </template>
-
-<style scoped>
-.customer-color {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.customer-color__dot {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: var(--ion-color-medium);
-  flex: none;
-}
-
-.customer-color__dot--primary { background: var(--ion-color-primary); }
-.customer-color__dot--secondary { background: var(--ion-color-secondary); }
-.customer-color__dot--tertiary { background: var(--ion-color-tertiary); }
-.customer-color__dot--success { background: var(--ion-color-success); }
-.customer-color__dot--warning { background: var(--ion-color-warning); }
-.customer-color__dot--danger { background: var(--ion-color-danger); }
-.customer-color__dot--medium { background: var(--ion-color-medium); }
-.customer-color__dot--dark { background: var(--ion-color-dark); }
-</style>

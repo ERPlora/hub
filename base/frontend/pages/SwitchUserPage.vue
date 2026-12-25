@@ -100,7 +100,6 @@ function cancel(): void {
           <PinDoor
             v-else
             :people="faces.people"
-            :pin-length="faces.pin_length"
             :choose-label="t('base.switchUser.who')"
             :back-label="t('base.switchUser.other')"
             :error="refusal"

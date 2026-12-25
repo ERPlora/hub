@@ -8,10 +8,12 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { CustomerRow } from '../operations';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 defineEmits<{ choose: [customer: CustomerRow] }>();
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const money = useBusinessMoney();
 // The server orders the customers by name: the table has no sort of its own.
 const table = useServerTable({ sort: 'name' });
@@ -24,7 +26,7 @@ const { data, status, error, refresh } = useLiveList(
 );
 
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
-const day = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short' }).format(new Date(iso));
+const day = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: zone.value }).format(new Date(iso));
 const recent = computed(() => (words.value ? [] : (data.value?.recent ?? [])));
 const columns = computed(() => [
   { key: 'name', label: t('sales_order.customers.columns.customer'), cell: 'customer' },
