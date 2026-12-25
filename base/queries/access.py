@@ -93,12 +93,13 @@ def pin_door_open(request: HttpRequest, slug: str) -> bool:
     output=AccessDoorOut,
     ai={
         "description": "Not an assistant tool (what the browser of a till shows by itself, before anyone is in): the "
-        "people who can enter with a PIN on this shared device, by name and initials, and the PIN's length."
+        "people who can enter with a PIN on this shared device, by name and initials, and how many digits each PIN has."
     },
 )
 def access_door(ctx: OperationContext, data: AccessDoorIn) -> dict[str, Any]:
     """The way in of the browser that asks: on a shared device of the hub of a business that asks, the
-    people of this hub with a PIN, by name and initials (never their email nor account) and the PIN's length.
+    people of this hub with a PIN, by name and initials (never their email nor account) and how many digits each PIN
+    has: the length the business had when it was chosen, which this screen already told before that one changed.
 
     The grid reaches only whom the PIN would let in: anyone else, and an address that tried
     too many wrong PINs (with how long it still waits), hears the same answer with nobody in it."""
@@ -130,7 +131,6 @@ def _door(ctx: OperationContext) -> dict[str, Any]:
     faces = [] if not offered or wait else faces_of(ctx.scope, pin_people(ctx.scope.key))
     return {
         "pin": offered and (bool(faces) or wait > 0),
-        "pin_length": settings.pin_length,
         "people": faces,
         "wait": wait,
         # «Upgrade plan» to a browser nobody is signed in on: erplora.com's plans, never this hub's id.
@@ -138,8 +138,14 @@ def _door(ctx: OperationContext) -> dict[str, Any]:
     }
 
 
+def pin_length_of(user) -> int | None:
+    """How many digits the PIN of ``user`` has; ``None`` without one."""
+    credentials = Credential.objects.filter(username=user.get_username()).exclude(pin_hash="")
+    return credentials.values_list("pin_length", flat=True).first()
+
+
 def has_pin(user) -> bool:
-    return Credential.objects.filter(username=user.get_username()).exclude(pin_hash="").exists()
+    return pin_length_of(user) is not None
 
 
 @operation(

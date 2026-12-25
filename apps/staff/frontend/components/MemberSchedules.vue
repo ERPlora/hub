@@ -127,6 +127,7 @@ async function remove(): Promise<void> {
   <InlineFeedback
     v-if="pageError"
     tone="danger"
+    answers
     data-testid="staff-schedules-error"
   >
     {{ pageError }}

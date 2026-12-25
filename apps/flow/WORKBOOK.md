@@ -451,7 +451,7 @@ Pasos:
 2. Rellena su formulario. Un dato que solo admite unos valores (la prioridad de una tarea, el estado que busca una
    consulta) se elige en una lista por sus nombres («Baja», «Media», «Alta», «Urgente»), y uno de sí o no entre
    «Sí» y «No», nunca escribiendo el valor como lo guarda la acción («true»); **Insertar un dato** pone en su lugar
-   un dato de la automatización.
+   un dato de la automatización. Un dato que es un número admite los decimales con coma o con punto («2,5» o «2.5»).
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
@@ -470,13 +470,15 @@ Pasos:
      presente», «contiene», «mayor que», «mayor o igual que», «menor que», «menor o igual que») y
      «Valor», con **Añadir una condición**. El «Valor» se escribe o, con **Insertar un dato**, es otro
      dato de la automatización (el total del aviso frente al mínimo que leyó una consulta), y entonces
-     sale como pastilla con «Quitar este dato». Un dato que es un sí o un no (lo que deja un paso, como
+     sale como pastilla con «Quitar este dato». Un número con decimales se escribe con coma o con punto («2,5» y
+     «2.5» son dos y medio) y se vuelve a ver con la marca del idioma; en «uno de», los valores se separan con comas o,
+     si alguno lleva decimales, con punto y coma («2,5; 3»); «contiene» busca el texto tal como se escribe. Un dato que es un sí o un no (lo que deja un paso, como
      «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido; las
      condiciones del «Solo cuando…» del disparador son las mismas filas. Si no se cumplen todas, la
      automatización termina ahí sin error. Cerrado, el paso dice sus condiciones en una línea («Solo sigue si
      Total mayor que 10000»), como el «Solo si:» de un paso y la tarjeta del asistente, con cada valor en
-     palabras: un sí o un no como «sí» o «no», y un texto vacío como «vacío» («Texto distinto de vacío»),
-     nunca un hueco.
+     palabras: un sí o un no como «sí» o «no», un número con decimales con la marca del idioma («Stock menor que
+     2,5») y un texto vacío como «vacío» («Texto distinto de vacío»), nunca un hueco.
    - **Esperar**: «Cuánto» y la unidad (minutos, horas o días), contado desde el paso anterior; de un
      minuto a 30 días.
 3. En cada valor, el **+** de **Insertar un dato** (solo su icono, con su nombre al pasar el ratón) abre
@@ -484,8 +486,8 @@ Pasos:
    negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
    negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
    WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), un valor de una lista por el nombre que le da su app («Tipo de
-   documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío sin
-   ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
+   documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío
+   o que es la referencia de un registro («Producto») sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
    y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Buscar
    una venta por su clave › Venta › Total», el número y el total de la factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Cada dato sale una sola vez y
    con un nombre suyo, distinto del de los demás que deja ese paso o trae ese aviso: en un mensaje de WhatsApp, «Quién lo
@@ -516,7 +518,8 @@ Pasos:
    cifras de una venta cobrada, el total de una venta anulada o devuelta, el total de una factura emitida, las
    cifras de una sesión, un movimiento o un arqueo de caja, el precio y el coste de un producto, lo
    que suma o resta una opción de un modificador y un precio puesto en una tarifa (en la de su tarifa). Otro número que trae el aviso (el número de un tique,
-   cuántos artículos lleva) sale tal cual. Lo que va a otra acción, a otro sistema o a un «Solo sigue si…» lleva
+   cuántos artículos lleva) sale tal cual, y si lleva decimales, con la marca del idioma («9,75»), también en el
+   ejemplo de «¿Qué dato?». Lo que va a otra acción, a otro sistema o a un «Solo sigue si…» lleva
    cada dato tal cual.
 Entra: las acciones y consultas de las apps activas, el último aviso real de ese tipo y lo que dejan los
 pasos anteriores. Los datos se nombran en el idioma de la pantalla («Número de venta», «Teléfono del
@@ -578,7 +581,9 @@ Pasos:
    lo que HARÍA tu automatización.» y con qué datos prueba («Con lo que pasó de verdad la última vez
    que …») o «Esto no ha pasado en tu negocio últimamente…».
 3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»; un sí
-   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»), y señala: si ni siquiera
+   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»; un número con decimales, con la
+   marca del idioma, salvo en lo que va a otro sistema; la referencia de un registro, que solo es su
+   identificador, no se enseña), y señala: si ni siquiera
    arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
    …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
    puede saber porque sale de un paso que no ha corrido (por el campo del paso, como lo nombra el editor: «Qué

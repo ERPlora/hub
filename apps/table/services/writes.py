@@ -22,7 +22,7 @@ from apps.table.queries.sessions import check_label, order_is_open, session_out
 from apps.table.queries.tables import seat_refusal
 from apps.table.queries.floor import ended_orders, reserving_holds
 from base.queries.catalog_images import business_language
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 S = TableSession.Status
 #: The checks still alive: seated (open) or parked; Sales ending their check ends them.
@@ -43,7 +43,7 @@ SALE_UNAVAILABLE = _(
 
 def actor_label(ctx: OperationContext) -> str:
     """Who acts, as a colleague reads them (never by their address); the system's own label."""
-    return actor_name(ctx.actor)[:ACTOR_MAX_LENGTH]
+    return acting_name(ctx)[:ACTOR_MAX_LENGTH]
 
 
 def actor_id(ctx: OperationContext) -> str:

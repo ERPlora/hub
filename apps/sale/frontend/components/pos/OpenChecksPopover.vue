@@ -20,6 +20,7 @@ import { formatMoney, useBusinessMoney } from '../../lib/format';
 import type { OrderRow } from '../../operations/orders';
 import { refusal } from '../../lib/refusal';
 import { shortTime } from './till';
+import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
   /** The check on screen: it is not listed. */
@@ -33,6 +34,7 @@ const ARM_MS = 3000;
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const business = useBusinessMoney();
 const session = useSession();
 const client = useLiveClient();
@@ -75,7 +77,7 @@ async function remove(row: OrderRow): Promise<void> {
 }
 
 const meta = (row: OrderRow) => {
-  const time = shortTime(row.created_at, locale.value);
+  const time = shortTime(row.created_at, locale.value, zone.value);
   return row.label ? `${time} · ${formatMoney(row.provisional_total, locale.value, business.value)}` : time;
 };
 </script>

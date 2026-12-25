@@ -23,16 +23,18 @@ from apps.service.events import (
     SETTINGS_UPDATED,
     STAFF_MEMBER_EVENTS,
 )
+from apps.tax.events import CATEGORY_SWITCHED
 
 #: A service row shows its category's name; deleting the category leaves it without one.
 CATEGORY_SHOWN = [CATEGORY_UPDATED, CATEGORY_DELETED]
 #: A voucher sold shows its customer's name, or the date the card went (until it comes back from the separate copy).
 CUSTOMER_NAMED = [*CUSTOMER_GONE, CUSTOMER_RESTORED, "customer.customer.updated"]
 
-live("service.service.list", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN])
-live("service.service.get", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN])
-live("service.service.list_for_sale", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN])
-live("service.catalog.status", on=SERVICE_EVENTS)
+# A tax category switched off or on in Taxes decides whether a service can be charged (TAX-F21).
+live("service.service.list", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN, *CATEGORY_SWITCHED])
+live("service.service.get", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN, *CATEGORY_SWITCHED])
+live("service.service.list_for_sale", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN, *CATEGORY_SWITCHED])
+live("service.catalog.status", on=[*SERVICE_EVENTS, *CATEGORY_SWITCHED])
 # Each category counts its offered services.
 live("service.category.list", on=[*CATEGORY_EVENTS, *SERVICE_EVENTS])
 live("service.category.get", on=[*CATEGORY_EVENTS, *SERVICE_EVENTS])

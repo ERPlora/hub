@@ -3,7 +3,7 @@
 // Resetting the business and its copies are its owner's alone (BASE-F37): it asks for the business's name; the worker
 // copies the business's data first and only then empties the chosen sections, and `base.hub.dumps` tells each step
 // live. While one reset runs, no second one is offered.
-import { ConfirmDialog, EmptyState, type FormModalError, InlineFeedback } from '@erplora/ui/components';
+import { ConfirmDialog, EmptyState, formatDateTime, type FormModalError, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonSkeletonText } from '@ionic/vue';
@@ -16,8 +16,10 @@ import type { HubReset } from '../../operations/reset';
 import type { ResetProgress } from '../../operations/dumps';
 import DumpsCard from './DumpsCard.vue';
 import '../../data.css';
+import { useBusinessZone } from '../../lib/zone';
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const session = useSession();
 const route = useRoute();
 const router = useRouter();
@@ -36,8 +38,7 @@ const asError = (error: unknown): FormModalError => {
 };
 
 function when(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return formatDateTime(iso, locale.value, { timeZone: zone.value });
 }
 
 function removalLines(apps: Removal[]): { text: string; problems: string[]; failed: boolean }[] {

@@ -1,7 +1,7 @@
 // A public page's way in through base's public door (`base/public_door.py`), for a visitor without a session: each
 // operation the page names posted to `/p/<slug>/api/<operation>` with its input as the JSON body (never the query
-// string, which servers log: a personal link's token travels in it), and the business's slug and money from the page's
-// own HTML (`public-door`), since a visitor has no session to read `base.business.get` with. With reCAPTCHA on, the block also
+// string, which servers log: a personal link's token travels in it), and the business's slug, money and time zone from
+// the page's own HTML (`public-door`), since a visitor has no session to read `base.business.get` with. With reCAPTCHA on, the block also
 // names the page's sends (`base/public_recaptcha.py`): each carries Google's token of its action, a read never asks.
 // While the business publishes its website, the block carries the website's look too (`base/public_home.py`).
 import type { Money } from '@erplora/ui/components';
@@ -25,6 +25,8 @@ import type { PublicLook } from './public-look';
 export interface PublicDoorClient {
   api: ApiClient;
   money: ComputedRef<Money | undefined>;
+  /** The business's time zone, the clock its hours are written on; unknown without the block, and then the device's. */
+  timeZone: string | undefined;
   /** reCAPTCHA's site key, for the page's form; empty while it is off or the page only reads. */
   recaptchaSiteKey: string;
   /** The look of the business's published website, which the page may wear; `null` without one. */
@@ -44,6 +46,7 @@ interface DoorBlock {
   slug: string;
   currency: string;
   currency_decimals: number;
+  timezone?: string;
   recaptcha?: { site_key: string; actions: Record<string, string> };
   look?: PublicLook;
 }
@@ -103,6 +106,7 @@ export function openPublicDoor(config: SpaConfig, page: PublicPage, deps: DoorDe
   return {
     api: recaptcha ? withTokens(api, recaptcha, deps.recaptchaToken ?? recaptchaToken) : api,
     money: computed(() => (block ? { currency: block.currency, decimals: block.currency_decimals } : undefined)),
+    timeZone: block?.timezone,
     recaptchaSiteKey: recaptcha?.site_key ?? '',
     look: block?.look ?? null,
   };

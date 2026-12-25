@@ -270,6 +270,8 @@
       "submit": "Emitir factura",
       "done": "Factura {number} emitida",
       "failed": "No se pudo crear la factura",
+      "unknown": "No hemos podido confirmar si la factura se emitió",
+      "retryIsSafe": "Si pulsas Reintentar no se duplicará.",
       "unreadablePrice": "Línea {line}, precio: {problem}",
       "defaultsFailed": "No se pudo leer el territorio fiscal del negocio: escribe el tipo de cada línea."
     },
@@ -486,7 +488,8 @@
         "field": "Producto o servicio",
         "placeholder": "Nombre o SKU",
         "product": "Producto",
-        "service": "Servicio"
+        "service": "Servicio",
+        "noRule": "Falta su regla de impuestos"
       },
       "totals": {
         "base": "Base imponible",
@@ -545,6 +548,7 @@
         "note": "Escribe el texto de la nota.",
         "block": "Escribe el texto del bloque.",
         "item": "Escribe su descripción, su cantidad, su precio y su tipo.",
+        "quantityTwoWays": "Esta cantidad se puede leer de dos maneras: «{typed}» tanto puede ser {grouped} como {decimal}. Escribe una de las dos para que no haya duda.",
         "noItem": "Añade al menos una partida.",
         "fix": "Hay partes del presupuesto sin completar.",
         "fixInvoice": "Hay partes de la factura sin completar.",
@@ -559,6 +563,8 @@
       },
       "sent": "Presupuesto {number} marcado como enviado",
       "saveFailed": "No se pudo guardar el presupuesto",
+      "unknown": "No hemos podido confirmar si el presupuesto se guardó",
+      "retryIsSafe": "Si pulsas Reintentar no se duplicará.",
       "keptOnSheet": "Tus cambios siguen en la hoja.",
       "answered": {
         "accepted": "Aceptado el {date}",

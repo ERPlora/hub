@@ -10,7 +10,7 @@ import { computed, ref } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useBusinessZone, useWallNow } from '../../../../base/frontend/lib/zone';
 import CustomerHeader from '../components/CustomerHeader.vue';
 import CustomerPicker from '../components/CustomerPicker.vue';
 import DeliverModal from '../components/DeliverModal.vue';
@@ -27,9 +27,9 @@ import type { CustomerRow, Payment, Terms } from '../operations';
 const tabs = useAppTabs('sales_order');
 const { t } = useBaseI18n();
 const zone = useBusinessZone();
-const today = computed(() => todayIn(zone.value));
+const { today } = useWallNow(() => zone.value);
 
-const draft = useOrderDraft(today.value);
+const draft = useOrderDraft(today);
 const take = useTakeOrder(draft);
 useOrderInAddress(draft, take, (number) => toastSuccess(t('sales_order.products.repeatedOrder', { number })));
 // Also while the customer is chosen again: the lines are kept, but the order's panel is off screen.

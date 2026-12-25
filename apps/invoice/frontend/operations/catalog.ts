@@ -15,11 +15,13 @@ export interface CatalogItemOut {
   /** Its name, and the quantity its price is for when that is not one unit: «Saffron (100 g)». */
   description: string;
   sku: string;
-  /** Without tax, in cents. */
-  unit_price: number;
-  /** Decimal string: «21.00». */
-  tax_rate: string;
+  /** Without tax, in cents; null while its tax category has no rule. */
+  unit_price: number | null;
+  /** Decimal string: «21.00»; null while its tax category has no rule. */
+  tax_rate: string | null;
   tax_category_key: string;
+  /** Why it cannot be taken yet, in the reader's language: its tax category has no rule. Empty when it can. */
+  no_tax_rule: string;
 }
 
 export interface CatalogItemsOut {

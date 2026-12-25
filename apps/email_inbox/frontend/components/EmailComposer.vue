@@ -15,14 +15,14 @@ import {
 } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { assistantAllowed, useComposerAssistant } from '../composables/useComposerAssistant';
 import { useReplyModes } from '../composables/useReplyModes';
 import { useUndoSend } from '../composables/useUndoSend';
 import type { DraftTarget } from '../composables/draftState';
-import { useDraft } from '../composables/useDraft';
+import { once, useDraft } from '../composables/useDraft';
 import type { Answering } from '../lib/answering';
 import { threadTime } from '../lib/time';
 import type { AccountOut } from '../operations/accounts';
@@ -197,7 +197,14 @@ async function takeBack(id: string): Promise<void> {
   undoing.value = false;
 }
 
-defineExpose({ flush: draft.flush, written: draft.written, answer: ways.answer });
+/** Into view: the button that opened it, or what the person was asked about, may be a whole thread away. */
+async function show(): Promise<void> {
+  await once(draft.ready);
+  await nextTick();
+  shown.value?.$el.scrollIntoView({ block: 'nearest' });
+}
+
+defineExpose({ flush: draft.flush, written: draft.written, answer: ways.answer, show });
 </script>
 
 <template>

@@ -113,3 +113,5 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
+# Every operation's schemas, built on a thread of their own once config.asgi serves (base/schema_warmup.py).
+SCHEMA_WARMUP_ENABLED = True
