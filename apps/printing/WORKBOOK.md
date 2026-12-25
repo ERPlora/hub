@@ -428,8 +428,7 @@ Pasos:
 3. «Desactivar» deja una impresora fuera sin borrarla: no recibe trabajos nuevos y sus trabajos en
    cola esperan (reintentarlos los manda a la impresora que toque entonces). Si era la elegida para su
    función, en Ajustes sigue elegida y nombrada, «Cocina (inactiva)», con «Está inactiva: mientras tanto,
-   sale por la primera activa con esa función.» debajo; no se puede volver a elegir mientras esté
-   inactiva, y al activarla vuelve a salir por ella.
+   sale por la primera activa con esa función.» debajo, y al activarla vuelve a salir por ella.
 Entra: la función de cada impresora y, si hay varias, la elegida.
 Sale: cada documento sale por la impresora de su función. Una impresora no se borra: la cola la nombra.
 Si falla: si ninguna impresora activa tiene la función, el trabajo **espera** en la cola sin

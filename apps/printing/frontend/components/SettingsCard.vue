@@ -2,8 +2,8 @@
 // The receipt settings (PRINTING-F06): «Print receipt on checkout», «Open drawer on checkout»,
 // «Print the logo» (PRINTING-F24), «Devices without their own printer can print the bill and the
 // receipt» (PRINTING-F26) and «Receipt copies» (1 to 3); then «Printer of each role»: per role, «The first
-// active one of this role» or one of its active printers; the one chosen and switched off since stays named,
-// «(inactive)», and says that meanwhile the paper comes out of the first active one. The note that the receipt's header and footer
+// active one of this role» or one of its active printers; the one saved and switched off since stays offered and
+// named, «(inactive)», and says that meanwhile the paper comes out of the first active one. The note that the receipt's header and footer
 // are the till's, with «Open the receipt settings» while Sales is on. The values are the business's, live
 // (the factory ones until saved). The form is every settings page's (`useSettingsForm` and
 // `SettingsFormFooter`, hub#867 and hub#897): a change saved elsewhere repaints every field the person has
@@ -73,14 +73,15 @@ function toForm(now: SettingsOut): Fields {
   };
 }
 
-/** A role's active printers, and the one chosen while it is switched off: shown, never offered again. */
+/** A role's active printers, and the saved one while it is switched off: picking it again is no change to save. */
 function optionsFor(usage: Usage) {
-  const chosen = form.value?.[printerKey(usage)];
-  return (printers.data.value?.rows ?? []).filter((p) => p.usage === usage && (p.is_active || p.id === chosen));
+  const saved = live.data.value?.[`${usage}_printer_id`];
+  return (printers.data.value?.rows ?? []).filter((p) => p.usage === usage && (p.is_active || p.id === saved));
 }
 
 function helperFor(usage: Usage): string | undefined {
-  const chosenOff = optionsFor(usage).some((p) => !p.is_active);
+  const picked = form.value?.[printerKey(usage)];
+  const chosenOff = optionsFor(usage).some((p) => !p.is_active && p.id === picked);
   const lines = [chosenOff && t('printing.settings.chosenInactive'), usage === 'receipt' && t('printing.settings.receiptPerDevice')];
   return lines.filter(Boolean).join(' ') || undefined;
 }
@@ -232,7 +233,6 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
                 v-for="option in optionsFor(usage)"
                 :key="option.id"
                 :value="option.id"
-                :disabled="!option.is_active"
               >
                 {{ printerName(option, t) }}
               </ion-select-option>

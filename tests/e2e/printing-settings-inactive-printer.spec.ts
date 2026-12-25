@@ -1,6 +1,6 @@
 // Printing › Settings in Chrome: the printer chosen for a role and switched off afterwards stays named in its field,
-// «(inactive)», with the line that says where the paper goes meanwhile, and its list does not let it be chosen again;
-// switched back on, the field names it as before. In English and in Spanish, in the three sizes. What this spec
+// «(inactive)», with the line that says where the paper goes meanwhile, and its list still offers it so named, as the
+// saved choice; switched back on, the field names it as before. In English and in Spanish, in the three sizes. What this spec
 // creates and chooses is undone after it.
 // flow: PRINTING-F04, PRINTING-F06
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -75,7 +75,6 @@ test('the kitchen printer chosen and then switched off stays named, inactive, an
 
   const offered = await listOpen(page);
   await expect(offered).toHaveText(`${KITCHEN} (inactive)`);
-  await expect(offered).toHaveJSProperty('disabled', true);
   await fleetShots(page, 'printing-settings-inactive-open', async (p) => {
     await listOpen(p);
   });

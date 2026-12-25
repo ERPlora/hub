@@ -419,7 +419,7 @@ without tapping "Save" again; another field's stays until its own changes.
 Involved: PRINTING-F02, PRINTING-F04, PRINTING-F05
 
 ### PRINTING-F04 Assign what comes out of each printer
-<!-- from WORKBOOK.md sha256:9bd7aefd904e -->
+<!-- from WORKBOOK.md sha256:e25d4d3f719f -->
 Status: done
 Actor: administrator, manager
 Screen: Printers, Settings
@@ -432,8 +432,8 @@ Steps:
 3. "Deactivate" leaves a printer out without deleting it: it gets no new jobs and its jobs that are
    waiting keep waiting (retrying them sends them to whichever printer fits then). If it was the one
    chosen for its role, Settings keeps it chosen and named, "Kitchen (inactive)", with "It is inactive:
-   meanwhile, it comes out of the first active one of this role." below; it cannot be chosen again while it
-   is inactive, and once switched on its role comes out of it again.
+   meanwhile, it comes out of the first active one of this role." below, and once switched on its role comes
+   out of it again.
 In: each printer's role and, if there are several, the chosen one.
 Out: each document comes out of the printer of its role. A printer is not deleted: the queue names it.
 If it fails: if no active printer has the role, the job **waits** in the queue without a

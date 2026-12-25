@@ -53,23 +53,31 @@ describe('SettingsCard', () => {
     expect(kitchen).toEqual(['The first active one of this role', 'Kitchen', 'Kitchen 2']);
   });
 
-  it('a role whose printer was switched off still names it, «(inactive)», not to be chosen again, and says where its paper goes meanwhile', async () => {
+  it('a role whose printer was switched off still names it, «(inactive)», and says where its paper goes meanwhile', async () => {
     const s = await setup();
     const off = (id: string, name: string, usage: PrinterOut['usage']) => ({ ...printer(id, name, usage), is_active: false });
     await s.result(OP, { ...FACTORY, kitchen_printer_id: 'k3' });
     await s.result(PRINTERS, { ...ACTIVE, rows: [...ACTIVE.rows, off('k3', 'Old kitchen', 'kitchen'), off('b1', 'Old bar', 'bar')], total: 5 });
-    const options = (key: string) =>
-      [...(s.field(key)?.querySelectorAll('ion-select-option') ?? [])].map((o) => [o.textContent?.trim(), prop(o, 'disabled') ?? false]);
+    const options = (key: string) => [...(s.field(key)?.querySelectorAll('ion-select-option') ?? [])].map((o) => o.textContent?.trim());
     expect(prop(s.field('kitchen_printer'), 'value')).toBe('k3');
-    expect(options('kitchen_printer')).toEqual([
-      ['The first active one of this role', false],
-      ['Kitchen', false],
-      ['Kitchen 2', false],
-      ['Old kitchen (inactive)', true],
-    ]);
-    expect(options('bar_printer')).toEqual([['The first active one of this role', false]]);
+    expect(options('kitchen_printer')).toEqual(['The first active one of this role', 'Kitchen', 'Kitchen 2', 'Old kitchen (inactive)']);
+    expect(options('bar_printer')).toEqual(['The first active one of this role']);
     expect(prop(s.field('kitchen_printer'), 'helperText')).toBe('It is inactive: meanwhile, it comes out of the first active one of this role.');
     expect(prop(s.field('bar_printer'), 'helperText')).toBeUndefined();
+  });
+
+  it('another printer for that role lifts the line; going back to the switched-off one is the saved choice, nothing to save', async () => {
+    const s = await setup();
+    await s.result(OP, { ...FACTORY, kitchen_printer_id: 'k3' });
+    await s.result(PRINTERS, { ...ACTIVE, rows: [...ACTIVE.rows, { ...printer('k3', 'Old kitchen', 'kitchen'), is_active: false }], total: 4 });
+    const save = () => prop(s.inDoc('printing-settings-save'), 'disabled');
+    // Vue leaves a web component's text prop empty, not undefined, once it had one: Ionic paints no line for either.
+    const line = () => prop(s.field('kitchen_printer'), 'helperText') || undefined;
+    await ionValue(s.field('kitchen_printer'), 'k1');
+    expect([line(), save()]).toEqual([undefined, false]);
+    expect(s.field('kitchen_printer')?.querySelectorAll('ion-select-option')[3]?.textContent?.trim()).toBe('Old kitchen (inactive)');
+    await ionValue(s.field('kitchen_printer'), 'k3');
+    expect([line(), save()]).toEqual(['It is inactive: meanwhile, it comes out of the first active one of this role.', true]);
   });
 
   it('an inactive receipt printer says so before the receipt’s own line, in both languages', async () => {
