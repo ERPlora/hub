@@ -2,9 +2,10 @@
 // time) to say what it will do, what you decide and what it will ask permission to do; «Use this one»
 // creates it paused and ungranted; a card the business already has says how it is and offers «See it»;
 // a card whose apps are missing is hidden and named below; a link can open one.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { business } from '../../../../base/frontend/__tests__/business';
+import { stubResizeObserver } from '../../../../base/frontend/__tests__/resize-observer';
 import type { CatalogOut } from '../operations/catalog';
 import type { FlowOut } from '../operations/flows';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
@@ -32,6 +33,11 @@ const plain = (text: string): string => text.replace(/\s/g, ' ');
 async function setup(props: Record<string, unknown> = {}, answer: [number, unknown] = [201, CREATED]) {
   return mountFlow(FlowGallery, { props: { catalog: catalog(), flows: [], openCard: null, ...props }, answers: { '/api/flow/flows': answer } });
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe('Gallery', () => {
   it('shows the cards by sector, each with its name and its line', async () => {
@@ -158,6 +164,19 @@ describe('Gallery', () => {
     expect(m.find('flow-card-panel-bigParty').exists()).toBe(true);
     await click(m.find('flow-gallery-guide').element);
     expect(m.wrapper.emitted('guide')).toHaveLength(1);
+  });
+
+  it('the card a link opened stays in view when what is above goes away, until the person touches the page (hub#4418)', async () => {
+    const page = stubResizeObserver();
+    const shown = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    await setup({ openCard: 'bigParty' });
+    const first = shown.mock.calls.length;
+    expect(first).toBeGreaterThan(0);
+    page.resize(500);
+    expect(shown.mock.calls.length).toBe(first + 1);
+    window.dispatchEvent(new Event('pointerdown'));
+    page.resize(600);
+    expect(shown.mock.calls.length).toBe(first + 1);
   });
 
   it('a refusal is said inside the card and nothing is created', async () => {

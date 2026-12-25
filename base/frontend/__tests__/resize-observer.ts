@@ -21,7 +21,9 @@ export function stubResizeObserver(width = 1000) {
     disconnect() {
       this.targets = [];
     }
+    // A real observer that follows nothing says nothing.
     fire() {
+      if (!this.targets.length) return;
       const entries = this.targets.map((target) => ({ target, contentRect: { width: current } }));
       this.callback(entries as unknown as ResizeObserverEntry[], this as unknown as ResizeObserver);
     }

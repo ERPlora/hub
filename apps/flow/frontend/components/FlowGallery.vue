@@ -5,15 +5,16 @@
 // creates it paused and with no permission (`flow.flow.create`) and hands it to the editor. A card says how the
 // automation created with it is («Active», «Paused», «Unfinished») and offers «See it»; one whose
 // event another automation already starts on warns. A card whose apps are not in this business is
-// hidden and the apps are named below. A link (`?template=<id>`) opens a card and brings it into view.
+// hidden and the apps are named below. A link (`?template=<id>`) opens a card and keeps it in view while the page loads.
 // Under its own cards, «Comes with …»: the ready-made automations the apps bring (FLOW-F33 to F35).
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
+import { keptInView } from '../../../../base/frontend/lib/kept-in-view';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
@@ -71,13 +72,21 @@ const hidden = computed(() => {
   return phrasing.value.t('flow.gallery.hidden', { apps: new Intl.ListFormat(phrasing.value.locale, { type: 'conjunction' }).format(names) });
 });
 
+const gallery = ref<HTMLElement | null>(null);
+/** Leaves the page as it is: the card a link opened no longer follows what loads above it. */
+let letGo: (() => void) | undefined;
+onBeforeUnmount(() => letGo?.());
+
 watch(
   () => [props.openCard, props.catalog] as const,
   async ([id]) => {
     if (!id || !sectors.value.some((group) => group.cards.some((card) => card.id === id))) return;
     open.value = id;
     await nextTick();
-    document.querySelector(`[data-testid="flow-card-${id}"]`)?.scrollIntoView?.({ block: 'center' });
+    const page = gallery.value?.parentElement;
+    if (!page) return;
+    letGo?.();
+    letGo = keptInView(page, () => gallery.value?.querySelector(`[data-testid="flow-card-${id}"]`)?.scrollIntoView({ block: 'center' }));
   },
   { immediate: true },
 );
@@ -110,6 +119,7 @@ const T = (card: FlowTemplate, key: string): string =>
 
 <template>
   <section
+    ref="gallery"
     class="flow-gallery"
     data-testid="flow-gallery"
   >

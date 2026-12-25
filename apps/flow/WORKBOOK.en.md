@@ -322,13 +322,14 @@ The ten cards of the gallery, with their sector, when they start and what they d
 | Hear about big sales | any | A sale is charged | Only if it is over €100.00: leaves a task |
 
 ### FLOW-F05 Reach a card from somewhere else
-<!-- from WORKBOOK.md sha256:65072f0c7e87 -->
+<!-- from WORKBOOK.md sha256:0810f7bf3c1b -->
 Status: done (screen)
 Actor: owner, administrator
 Screen: Automations
 Steps:
 1. Open a shortcut to an automation of the gallery (a saved link or one another app offers; today no app of
-   the Hub offers one yet): **Automations** opens with that card unfolded and in view.
+   the Hub offers one yet): **Automations** opens with that card unfolded and in view, and it stays there while what is
+   above it finishes loading, until you touch the screen.
 2. If a shortcut is tapped again with the screen already open, the new card unfolds.
 3. A shortcut to a card that does not exist or is hidden shows the gallery without opening anything.
 In: the card the shortcut names.
