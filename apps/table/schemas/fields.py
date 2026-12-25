@@ -35,6 +35,8 @@ A_ZONE = names("table.zone.get")
 A_TABLE = names("table.table.get", name=("label",))
 A_CHECK = names("table.session.get", name=("label",))
 A_SALES_CHECK = names("sale.order.get", by="order_id", name=("label",))
+#: A check at no table may have no title: as «Open checks» lists it, by its title or its amount and its hour.
+A_BROUGHT_CHECK = names("sale.record.get", by="order_id")
 A_CUSTOMER = names("customer.customer.detail")
 A_RESERVATION = names("table.hold.by_reservation", by="reservation_id", name=("label",))
 A_HOLD = names("table.hold.find", by="source_ref", within=("source",), name=("label",))

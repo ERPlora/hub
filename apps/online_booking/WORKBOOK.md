@@ -380,7 +380,8 @@ Pasos:
 Entra: el enlace de una reserva pendiente o confirmada, sin cobrar.
 Sale: `appointment.appointment.cancelled`.
 Si falla: «La cancelación online no está disponible. Ponte en contacto con el negocio.»; «Esta cita solo se
-puede cancelar online con 24 horas de antelación…»; una ya cancelada o completada, el motivo de Citas.
+puede cancelar online con 24 horas de antelación…»; si su hora ya ha llegado, tenga la antelación que tenga, «Esta
+cita ya ha empezado y no se puede cancelar online…»; una ya cancelada o completada, el motivo de Citas.
 Implicados: APPOINTMENT-F06, APPOINTMENT-F19, ONLINE_BOOKING-F14
 
 ### ONLINE_BOOKING-F12 Borrar los datos de una clienta (RGPD)

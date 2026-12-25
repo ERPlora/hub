@@ -36,7 +36,7 @@ describe('a chart of business days (BASE-F06)', () => {
   const chart = widget('sale.last_7_days', { kind: 'chart', map: { label: 'day', value: 'total' }, options: { format: 'currency' } });
   const days = (labels: string[], total = 0) => ({ rows: labels.map((day) => ({ day, total })) });
   const barsOf = (result: unknown, locale: string) => {
-    const view = widgetView(chart, result, locale, { money: EUR });
+    const view = widgetView(chart, result, locale, { money: EUR, timeZone: undefined });
     if (view.kind !== 'chart') throw new Error(`expected a chart, got ${view.kind}`);
     return view.bars;
   };
@@ -67,7 +67,7 @@ describe('a chart of business days (BASE-F06)', () => {
       ZONES.forEach((tz, index) => {
         // A page opened in that zone: its own copy of the module (`copiesOfHome`), first used here.
         process.env.TZ = tz;
-        expect(zoned[index].widgetView(chart, days(['2026-10-17']), 'es'), tz).toMatchObject({
+        expect(zoned[index].widgetView(chart, days(['2026-10-17']), 'es', { timeZone: undefined }), tz).toMatchObject({
           kind: 'chart',
           bars: [{ label: 'sáb', detail: 'sáb, 17 oct' }],
         });

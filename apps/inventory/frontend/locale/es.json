@@ -83,7 +83,7 @@
       },
       "delete": {
         "title": "Eliminar producto",
-        "message": "{name} ({sku}) — se eliminará del catálogo (borrado lógico; sus movimientos de stock se conservan)",
+        "message": "{name} ({sku}) — sale del catálogo y del TPV. Sus movimientos de stock y sus ventas se conservan.",
         "confirm": "Eliminar"
       },
       "label": {
@@ -128,7 +128,8 @@
       "removeCategory": "Quitar {name}",
       "categoriesLoadError": "No se pudieron cargar las categorías",
       "cancelEdit": "Cancelar edición",
-      "photoNotSaved": "El producto se ha guardado, pero la foto no: {reason}"
+      "photoNotSaved": "El producto se ha guardado, pero la foto no: {reason}",
+      "unknown": "No hemos podido confirmar si el producto se creó. Si vuelves a guardar no se duplicará."
     },
     "stock": {
       "current": "Stock actual",
@@ -145,7 +146,9 @@
       "writeOffTitle": "Baja — {name}",
       "writeOffQty": "Cantidad que se da de baja",
       "writeOffReason": "Motivo: merma, rotura, consumo propio… (obligatorio)",
-      "writeOffSubmit": "Dar de baja"
+      "writeOffSubmit": "Dar de baja",
+      "receiveUnknown": "No hemos podido confirmar si la mercancía se recibió. Si vuelves a registrarla no entrará dos veces.",
+      "writeOffUnknown": "No hemos podido confirmar si el stock se dio de baja. Si vuelves a darlo de baja no se restará dos veces."
     },
     "import": {
       "previewTitle": "Revisa la importación",
@@ -228,7 +231,8 @@
         "name": "Nombre",
         "slug": "Slug (opcional)",
         "tax": "Tipo de IVA / Impuesto",
-        "cancelEdit": "Cancelar edición"
+        "cancelEdit": "Cancelar edición",
+        "unknown": "No hemos podido confirmar si la categoría se creó. Si vuelves a guardar no se duplicará."
       },
       "delete": {
         "title": "Eliminar categoría",

@@ -6,6 +6,7 @@ import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, Stat
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, sessionsAndDays, useBusinessMoney } from '../lib/format';
 import { byWhom } from '../../../../base/frontend/lib/who-acted';
@@ -22,6 +23,7 @@ const open = defineModel<boolean>('open', { default: false });
 const t = useT();
 const locale = useLocale();
 const money = useBusinessMoney();
+const zone = useBusinessZone();
 const session = useSession();
 
 const table = useServerTable({ sort: '-granted_at' });
@@ -31,7 +33,7 @@ const { data: result, status, error, refresh } = useLiveList(
   () => table.windows.value,
 );
 
-const day = (value: string | null) => formatDate(value, locale.value);
+const day = (value: string | null) => formatDate(value, locale.value, zone.value);
 
 function sessions(grant: ListedGrantOut): string {
   const left = grant.remaining === null ? t('service.grants.noLimit') : t('service.grants.left', { count: grant.remaining });

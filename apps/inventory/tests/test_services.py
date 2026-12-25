@@ -29,7 +29,7 @@ from apps.inventory.models import (
     StockMovement,
 )
 from apps.inventory.schemas.categories import (
-    CategoryIn,
+    CategoryCreateIn,
     CategoryOut,
     CategoryPatchIn,
     CategoryReorderIn,
@@ -38,7 +38,7 @@ from apps.inventory.schemas.categories import (
 from apps.inventory.schemas.fields import CategoryRefIn, DeletedOut, ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ImportReportOut, ProductImportIn
 from apps.inventory.schemas.product_categories import ProductCategoryIn, ProductCategoryLinkOut
-from apps.inventory.schemas.products import ProductIn, ProductOut, ProductPatchIn, ProductSoldOutIn, ProductsOut
+from apps.inventory.schemas.products import ProductCreateIn, ProductOut, ProductPatchIn, ProductSoldOutIn, ProductsOut
 from apps.inventory.schemas.sale_reactions import SaleCompletedIn, SaleStockOut, SaleVoidedIn
 from apps.inventory.schemas.settings import ConfigOut, ConfigPatchIn
 from apps.inventory.schemas.stock import CountIn, ReceiveIn, WriteOffIn
@@ -68,7 +68,7 @@ def system(name, data, scope=A):
 
 
 def create(name="Coffee", sku=None, role="hub_admin", **fields):
-    data = ProductIn(
+    data = ProductCreateIn(
         **{
             "name": name,
             "sku": sku or name.upper(),
@@ -163,14 +163,14 @@ def refused(exc_type, action):
 @pytest.mark.parametrize(
     ("name", "permission", "input", "output", "risk"),
     [
-        ("inventory.product.create", "inventory.add_product", ProductIn, ProductOut, "normal"),
+        ("inventory.product.create", "inventory.add_product", ProductCreateIn, ProductOut, "normal"),
         ("inventory.product.bulk_create", "inventory.import_product", ProductImportIn, ImportReportOut, "normal"),
         ("inventory.product.update", "inventory.change_product", ProductPatchIn, ProductOut, "normal"),
         ("inventory.product.delete", "inventory.delete_product", ProductRefIn, DeletedOut, "high"),
         ("inventory.product.set_sold_out", "inventory.change_product", ProductSoldOutIn, ProductOut, "normal"),
         ("inventory.product_category.add", "inventory.change_product", ProductCategoryIn, ProductCategoryLinkOut, "normal"),
         ("inventory.product_category.remove", "inventory.change_product", ProductCategoryIn, ProductCategoryLinkOut, "normal"),
-        ("inventory.category.create", "inventory.add_category", CategoryIn, CategoryOut, "normal"),
+        ("inventory.category.create", "inventory.add_category", CategoryCreateIn, CategoryOut, "normal"),
         ("inventory.category.bulk_create", "inventory.add_category", CategoryImportIn, ImportReportOut, "normal"),
         ("inventory.category.update", "inventory.change_category", CategoryPatchIn, CategoryOut, "normal"),
         ("inventory.category.delete", "inventory.delete_category", CategoryRefIn, DeletedOut, "high"),
@@ -187,7 +187,7 @@ def test_declarations(name, permission, input, output, risk):
     assert (op.kind, op.permission, op.input, op.output, op.expose_api) == ("command", permission, input, output, True)
     # An import's card says its rows by their names and the tax categories they take (import_card); a new product's
     # puts first its name, its price and the VAT it charges (card_order).
-    summary = {"summary"} if input in (ProductImportIn, CategoryImportIn, ProductIn) else set()
+    summary = {"summary"} if input in (ProductImportIn, CategoryImportIn, ProductCreateIn) else set()
     # A write that names a product or a category checks it before its card (hub#2295).
     check = {"check"} if name in CHECKS else set()
     # The reorder's card says each category of the new order by its name, as the till's strip reads it.
@@ -398,7 +398,7 @@ def test_a_write_in_scope_b_notifies_b_only(listen, hub_b):
     with use_hub(hub_b):
         TaxCategory.objects.get_or_create(key=TAX, defaults={"name": "General"})
         get("inventory.product.create")(
-            ctx_for("hub_admin", B), ProductIn(name="Coffee", sku="CAF", price=1, tax_category_key=TAX, initial_stock="1")
+            ctx_for("hub_admin", B), ProductCreateIn(name="Coffee", sku="CAF", price=1, tax_category_key=TAX, initial_stock="1")
         )
 
     assert received(on_b, stop_after=1) == [
@@ -412,7 +412,7 @@ def test_marking_a_product_sold_out_in_scope_b_notifies_b_only(listen, hub_b):
     with use_hub(hub_b):
         TaxCategory.objects.get_or_create(key=TAX, defaults={"name": "General"})
         croquettes = get("inventory.product.create")(
-            ctx_for("hub_admin", B), ProductIn(name="Croquettes", sku="CRO", price=1, tax_category_key=TAX)
+            ctx_for("hub_admin", B), ProductCreateIn(name="Croquettes", sku="CRO", price=1, tax_category_key=TAX)
         )
         on_a, on_b = listen(A), listen(B)
         get("inventory.product.set_sold_out")(ctx_for("hub_admin", B), ProductSoldOutIn(id=croquettes.id, sold_out=True))
@@ -427,7 +427,7 @@ def test_marking_a_product_sold_out_in_scope_b_notifies_b_only(listen, hub_b):
 
 def test_every_action_on_a_product_takes_its_sku_or_its_name():
     wine = create("Red wine", "WIN-R", initial_stock="10")
-    drinks = run("inventory.category.create", CategoryIn(name="Drinks"))
+    drinks = run("inventory.category.create", CategoryCreateIn(name="Drinks"))
 
     assert run("inventory.product.update", ProductPatchIn(product="win-r", price=900)).price == 900
     assert write_off(None, "2", "broken bottles", said="red wine").stock == Decimal("8")
@@ -441,7 +441,7 @@ def test_every_action_on_a_product_takes_its_sku_or_its_name():
 
 
 def test_a_category_is_changed_and_deleted_by_its_name():
-    drinks = run("inventory.category.create", CategoryIn(name="Drinks"))
+    drinks = run("inventory.category.create", CategoryCreateIn(name="Drinks"))
     assert run("inventory.category.update", CategoryPatchIn(category="drinks", name="Beverages")).name == "Beverages"
     assert run("inventory.category.delete", CategoryRefIn(category="Beverages")) == DeletedOut(id=drinks.id)
 

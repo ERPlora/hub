@@ -414,6 +414,11 @@ otro producto del catálogo». Una categoría fiscal que ya no está en Impuesto
 llega por el asistente o la API. Todo rechazo sale dentro del panel y no se guarda nada. Si al pulsar «Guardar» el primer campo marcado ha quedado fuera de la vista (el panel bajado hasta el final), el panel sube hasta él, también cuando lo marca el propio panel sin enviar nada (un precio negativo). El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza. El coste solo lo escribe
 quien ve los costes: un alta con coste de quien no los ve, por el asistente o la API, se rechaza como una operación
 sin permiso y no se guarda nada; sin coste, el producto se da de alta con coste 0.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el producto se creó. Si
+vuelves a guardar no se duplicará.»; al volver a pulsar «Guardar», si ya se había creado, se queda ese, con su SKU y su
+stock inicial, y sigue con la foto si la hay. Si antes se cambia algo y ya se había creado, no se crea otro: «El producto
+Cuaderno ya está creado, tal como estaba antes de tus últimos cambios. Búscalo en Productos: si vuelves a guardar, saldrá
+otro.».
 Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F31, BASE-F35, BASE-F119, BASE-F114 (el personal de ERPlora recupera desde una copia aparte
 los productos que el negocio ya no tiene en absoluto, cada uno por esta misma alta; uno eliminado vuelve el mismo,
 INVENTORY-F34)
@@ -472,8 +477,8 @@ Actor: administrador, responsable
 Pantalla: Productos
 Pasos:
 1. En **Productos**, pulsa «Eliminar» en la fila.
-2. La ventana «Eliminar producto» dice, por ejemplo, «Café con leche (CAF-01) — se eliminará del
-   catálogo (borrado lógico; sus movimientos de stock se conservan)».
+2. La ventana «Eliminar producto» dice, por ejemplo, «Café con leche (CAF-01) — sale del catálogo y
+   del TPV. Sus movimientos de stock y sus ventas se conservan».
 3. Pulsa «Eliminar» (o «Cancelar»). La fila desaparece.
 Entra: el producto elegido.
 Sale: el producto queda eliminado e inactivo, fuera de todas las listas y del TPV. Su SKU y su
@@ -528,6 +533,10 @@ Si falla: sin Nombre, «Guardar» marca el campo y no guarda nada. Un rechazo sa
 motivo. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 El enlace de una categoría que ya no existe dice «Esta categoría ya no existe.» y deja la lista; quien no puede cambiar
 categorías ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.».
+Si al crear una categoría la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la
+categoría se creó. Si vuelves a guardar no se duplicará.»; al volver a pulsar «Guardar», si ya se había creado, se queda
+esa. Si antes se cambia algo y ya se había creado, no se crea otra: «La categoría Vinos ya está creada, tal como estaba
+antes de tus últimos cambios. Búscala en Categorías: si vuelves a guardar, saldrá otra.».
 Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Eliminar una categoría
@@ -734,6 +743,11 @@ asistente o la API se rechaza con «Un servicio no lleva stock.». Una recepció
 producto, con un producto que no existe o con cantidad cero se rechaza entera, diciendo qué línea
 falla: no entra ninguna. El coste unitario solo lo escribe quien ve los costes: una recepción con coste de quien no
 los ve se rechaza como una operación sin permiso, y sin coste se registra y el producto conserva el que tenía.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la mercancía se recibió. Si
+vuelves a registrarla no entrará dos veces.»; al volver a pulsar «Registrar recepción», si ya se había recibido, el stock
+no sube otra vez ni sale otro movimiento. Si antes se cambia algo y ya se había recibido, no entra nada más: «Esta
+mercancía ya se recibió tal como estaba antes de tus últimos cambios: está en Movimientos. Si vuelves a registrarla, entra
+más.».
 Implicados: BASE-F119
 
 ### INVENTORY-F14 Contar el stock de un producto
@@ -784,6 +798,11 @@ Una cantidad fuera del escalón: «La cantidad no respeta el incremento permitid
 unidad: usa múltiplos de …» (no se redondea). Un servicio se rechaza con «Un servicio no lleva stock.», y un artículo sin control de
 stock con «Este artículo no controla su stock: no hay nada que dar de baja.»: ni éxito en silencio ni
 movimiento. Todo sale dentro de la ventana. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el stock se dio de baja. Si
+vuelves a darlo de baja no se restará dos veces.»; al volver a pulsar «Dar de baja», si la baja ya se había hecho (también
+la de las últimas unidades), el stock no baja otra vez. Si antes se cambia algo y ya se había hecho, no se quita nada más:
+«Este stock ya se dio de baja tal como estaba antes de tus últimos cambios: está en Movimientos. Si vuelves a darlo de
+baja, se quita más.».
 Implicados: ninguno
 
 ### INVENTORY-F16 Consultar el historial de movimientos
@@ -791,7 +810,8 @@ Estado: hecho
 Actor: administrador, responsable, empleado, cajero
 Pantalla: Movimientos
 Pasos:
-1. Abre la pestaña **Movimientos** de Inventario: los más recientes primero.
+1. Abre la pestaña **Movimientos** de Inventario: los más recientes primero, cada uno con su Fecha en la hora
+   del negocio (la zona horaria de «Ajustes»), aunque el aparato esté en otra zona.
 2. Busca por producto, SKU o referencia, o escribe el número de un tique, una factura o una venta:
    salen esa venta y, si se anuló, su anulación. El número de un pedido de venta saca sus salidas.
 3. Filtra por Tipo o por Referencia; ordena por Fecha, Cantidad o Saldo.

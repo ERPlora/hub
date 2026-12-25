@@ -4,6 +4,7 @@ waits for a person's yes."""
 
 import datetime as dt
 import json
+import re
 import uuid
 
 from django.utils import timezone, translation
@@ -55,6 +56,19 @@ CHANGES = {
     "ask": "A change you ask for is not made yet: it waits for a person's yes, so say what you proposed.",
     "auto": "A change you ask for is made at once, for real.",
 }
+#: The Markdown the step's model writes, as the chat's instructions ask, that nothing paints where what it says goes (the
+#: next steps, a question's details; the history paints it): a heading's hashes and bold, italic and strikethrough. A
+#: list or a table reads as written.
+_HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t#]*$", re.MULTILINE)
+_EMPHASIS = re.compile(r"(?<![\w*~])(\*\*|__|~~|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*~])")
+
+
+def _plain(text: str) -> str:
+    """``text`` without the marks of its Markdown (``_HEADING``, ``_EMPHASIS``), one inside another too."""
+    text = _HEADING.sub(r"\1", text)
+    while (unmarked := _EMPHASIS.sub(r"\2", text)) != text:
+        text = unmarked
+    return text
 
 
 def _offered(ctx: OperationContext, flow: Flow, step: dict) -> dict[str, Operation]:
@@ -230,7 +244,7 @@ def _propose(run: FlowRun, step: dict, op: Operation, said: str, now: dt.datetim
         flow=run.flow,
         step_id=f"{step['id']}:{Question.objects.filter(run=run).count() + 1}",
         title=(str(ASSISTANT_WANTS) % {"app": hub_assistant.cards.app_name(op)})[:300],
-        details=said[:2000],
+        details=_plain(said)[:2000],
         role="",
         on_no="stop",
         on_timeout="no",
@@ -334,7 +348,7 @@ def record_assistant(ctx: OperationContext, data: RecordAssistantIn) -> dict:
             code = _ASSISTANT_FAILURES.get(data.failure, "flow.assistant_refused")
             _call_failed(ctx, run, flow, step, _own(code, technical=data.failure), now)
             return {"count": 1}
-        run.outputs = {**run.outputs, step["id"]: {"text": data.text, **answered}}
+        run.outputs = {**run.outputs, step["id"]: {"text": _plain(data.text), **answered}}
         _log(run, step, "assistant_answered", now, text=data.text[:2000])
         run.step_index += 1
         _go_on(ctx, run, flow, now)

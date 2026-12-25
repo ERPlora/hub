@@ -653,3 +653,45 @@ def test_a_yes_to_the_assistant_books_by_the_guests_phone_alone(gateway, clock, 
     question = Question.objects.get(run_id=ran.id)
     worker.request("flow.question.answer", {"id": str(question.id), "approve": True, "note": ""})
     assert booked_cards() == [("Ana García", "+34600111222")]
+
+
+@pytest.mark.parametrize(
+    ("answer", "text"),
+    [
+        (
+            "**¡Feliz Navidad a todos! Gracias por compartir con nosotros estos días…**",
+            "¡Feliz Navidad a todos! Gracias por compartir con nosotros estos días…",
+        ),
+        ("__Hoy__ cerramos a las *seis* y abrimos a las _diez_.", "Hoy cerramos a las seis y abrimos a las diez."),
+        ("## Menú de Navidad\n- ~~Pavo~~ Cordero\n- Turrón", "Menú de Navidad\n- Pavo Cordero\n- Turrón"),
+        ("**Reserva *ya* tu mesa**", "Reserva ya tu mesa"),
+        ("2 * 3 = 6 en mi_tienda_online, * Sin marcas *", "2 * 3 = 6 en mi_tienda_online, * Sin marcas *"),
+        ("Menú de Navidad*: 35 €. Bebida*: 3 €. *IVA incluido.", "Menú de Navidad*: 35 €. Bebida*: 3 €. *IVA incluido."),
+        ("Menú 35 €* y bebida 3 €*", "Menú 35 €* y bebida 3 €*"),
+    ],
+)
+def test_what_it_answers_is_left_for_the_next_steps_without_markdown(gateway, clock, worker, answer, text):
+    # FLOW-F37 (hub#4645): the step's instructions are the chat's, which writes Markdown; what it leaves is inserted
+    # where nothing paints it (a question's details, a task, a note), so it is left as plain text. The history paints
+    # Markdown, and shows it as it came.
+    clock(NOON)
+    flow = manual([step(), {"id": "s2", "kind": "command", "operation": "task.task.create", "params": {"title": "{{steps.s1.text}}"}}])
+    gateway.reply(CHAT, json=said(answer))
+    ran = start(worker, flow)
+    worker()
+    done = FlowRun.objects.get(pk=ran.id)
+    assert done.status == FlowRun.Status.SUCCEEDED
+    assert done.log[1]["text"] == answer
+    assert Task.objects.get().title == text
+
+
+def test_ask_me_first_what_it_says_beside_the_change_waits_without_markdown(gateway, clock, worker):
+    clock(NOON)
+    flow = manual([step()])
+    gateway.reply(CHAT, json={**wants("task__task__create", {"title": "Call Ana"}), "output": [
+        {"type": "message", "content": [{"type": "output_text", "text": "Dejo la tarea **Llamar a Ana** para *mañana*."}]},
+        *wants("task__task__create", {"title": "Call Ana"})["output"],
+    ]})
+    start(worker, flow)
+    worker()
+    assert Question.objects.get().details == "Dejo la tarea Llamar a Ana para mañana."

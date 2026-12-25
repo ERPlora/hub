@@ -59,6 +59,11 @@ export interface ProductIn {
   is_active?: boolean;
 }
 
+/** `attempt_key`: the same on a retry, which answers with the product the first try made. */
+export interface ProductCreateIn extends ProductIn {
+  attempt_key?: string;
+}
+
 /** Only the fields sent change; the SKU, the type and the stock are not editable. */
 export interface ProductPatchIn extends ProductRefIn {
   name?: string;
@@ -135,7 +140,7 @@ declare module '@erplora/ui/sdk' {
     'inventory.product.list': { input: ProductListIn; output: Page<ProductOut> };
     'inventory.product.get': { input: ProductRefIn; output: ProductOut };
     'inventory.product.list_for_sale': { input: ForSaleListIn; output: Page<SaleProductOut> };
-    'inventory.product.create': { input: ProductIn; output: ProductOut };
+    'inventory.product.create': { input: ProductCreateIn; output: ProductOut };
     'inventory.product.update': { input: ProductPatchIn; output: ProductOut };
     'inventory.product.delete': { input: ProductRefIn; output: DeletedOut };
     'inventory.product.set_sold_out': { input: ProductSoldOutIn; output: ProductOut };

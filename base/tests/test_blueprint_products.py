@@ -82,10 +82,11 @@ def on_the_website(ctx):
     return sorted(row.sku for row in rows)
 
 
-#: Of a product, what is not the business's own data of it: its identity, its bin, who touched it and when, and the
-#: day's «sold out», which another day's product is not born with (INVENTORY-F34).
+#: Of a product, what is not the business's own data of it: its identity, its bin, who touched it and when, the
+#: attempt that made it, and the day's «sold out», which another day's product is not born with (INVENTORY-F34).
 NOT_ITS_OWN_DATA = {
     "id", "is_sold_out", "is_deleted", "deleted_at", "created_at", "updated_at", "created_by", "updated_by",
+    "attempt_key", "attempt_digest",
 }  # fmt: skip
 #: The business's own fields on a record: no operation writes them yet, so no export carries them yet.
 NOT_EXPORTED_YET = {"custom_data"}

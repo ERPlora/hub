@@ -20,13 +20,13 @@ def _block_key(row: dict) -> str:
 
 
 def _slot_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {_slot_key(row) for row in rows_of("reservation.time_slot.list", SLOT_FIELDS)(ctx)}
+    existing = [_slot_key(row) for row in rows_of("reservation.time_slot.list", SLOT_FIELDS)(ctx)]
     create_each(ctx, rows, loaded, name="reservation.time_slot.create", key=_slot_key, existing=existing,
                 build=lambda row: given(row, SLOT_FIELDS), label=lambda row: _slot_key(row).replace("\x00", " · "))
 
 
 def _block_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {_block_key(row) for row in rows_of("reservation.blocked_date.list", BLOCK_FIELDS)(ctx)}
+    existing = [_block_key(row) for row in rows_of("reservation.blocked_date.list", BLOCK_FIELDS)(ctx)]
     create_each(ctx, rows, loaded, name="reservation.blocked_date.create", key=_block_key, existing=existing,
                 build=lambda row: given(row, BLOCK_FIELDS), label=lambda row: text_of(row, "date"))
 

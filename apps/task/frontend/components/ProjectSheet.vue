@@ -5,13 +5,15 @@
 // overwritten; an untouched field follows the live project), Deactivate / Activate (which never sends
 // what was typed and not saved) and Delete, asked first; the project's tasks in a server-side table, the most recent
 // first, and «Add task», which creates it inside the project. The project and its tasks are followed live; a refusal is
-// painted inside the sheet, which stays open. The sheet is at its project's address, which «Copy link» copies.
+// painted inside the sheet, which stays open. The sheet is at its project's address, which «Copy link» copies. A task
+// whose answer is lost on its way says that it could not be confirmed, and «Add task» again is the same attempt.
 import { bringMarkIntoView, ConfirmDialog, CopyLinkButton, DataTable, type DataTableColumn, EmptyState, InlineFeedback, missingOf, StatusPill, useLiveList, useMissingFields, useServerTable } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
 import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -36,7 +38,7 @@ const project = computed(() => (detail.data.value?.id === props.projectId ? deta
 const gone = computed(() => detail.error.value?.code === 'not_found' && !removingHere.value);
 
 const update = useCommand('task.project.update');
-const createTask = useCommand('task.task.create');
+const createTask = useAttemptedWrite('task.task.create', 'task', () => t('task.unknown.task'));
 const remove = useCommand('task.project.delete');
 const busy = computed(() => update.pending.value || createTask.pending.value);
 
@@ -68,6 +70,7 @@ watch(
     editColor.value = project.value?.color ?? '';
     base.value = { name: editName.value, color: editColor.value };
     newTask.value = '';
+    createTask.start();
     toSave.forget();
   },
   { immediate: true },
@@ -87,6 +90,7 @@ watch(open, (isOpen) => {
   editName.value = base.value.name;
   editColor.value = base.value.color;
   newTask.value = '';
+  createTask.start();
   toSave.forget();
 });
 

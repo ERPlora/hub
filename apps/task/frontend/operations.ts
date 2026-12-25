@@ -57,6 +57,8 @@ export interface TaskMineIn extends PageIn {
 export interface SubtaskListIn extends PageIn, TaskRefIn {}
 
 export interface TaskIn {
+  /** The same on a retry, which answers with what the first try made. */
+  attempt_key?: string;
   title: string;
   description?: string;
   priority?: TaskPriority;
@@ -125,6 +127,8 @@ export interface CommentListIn extends PageIn {
 }
 
 export interface CommentIn {
+  /** The same on a retry, which answers with what the first try made. */
+  attempt_key?: string;
   task_id?: string | null;
   task?: string | null;
   text: string;

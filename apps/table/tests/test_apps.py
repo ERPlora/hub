@@ -152,11 +152,12 @@ def test_each_task_of_the_help_window_shows_its_short_videos_in_the_person_s_lan
     assert help_videos.shown("table", language) == help_videos.by_task(TASK_VIDEOS, language)
 
 
-#: Done at the table by the waiter with the party in front (``ai.in_person``): seating a party, seating a parked
-#: check again, splitting a check and bringing an open check to a table. Never granted to an automation, and still
-#: of normal risk, so the assistant does them by voice without a confirmation card.
+#: Done at the table by the waiter with the party in front (``ai.in_person``): seating a party, taking the table
+#: away from a check, seating it again, splitting it and bringing an open check to a table. Never granted to an
+#: automation, and still of normal risk, so the assistant does them by voice without a confirmation card.
 IN_PERSON = {
     "table.session.open",
+    "table.session.park",
     "table.session.restore",
     "table.session.split",
     "table.session.link_order",

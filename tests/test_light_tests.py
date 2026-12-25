@@ -1,5 +1,6 @@
 """What a light run of the CI chooses (scripts/light_tests.py): a few shards that fit the small runners, never the whole
-suite; the merge queue runs it all before anything reaches main."""
+suite, and the browser smoke of the apps whose screens the branch changes; the merge queue runs it all before anything
+reaches main."""
 
 import json
 import subprocess
@@ -11,6 +12,12 @@ from scratch_git import commit_files, run_git
 
 ROOT = Path(__file__).resolve().parents[1]
 GUARDRAIL = "tests/test_guardrails_size.py"
+ROUTE_MAP = "base/tests/test_api.py"
+MIGRATIONS = "base/tests/test_migration_safety.py"
+
+
+def a_smoke_spec(count: int) -> str:
+    return "".join(f"test('SALE-F{number:02}: a walk @smoke', async () => {{}})\n" for number in range(count))
 
 
 def a_module_of(count: int) -> str:
@@ -33,6 +40,13 @@ def repo(tmp_path):
         "base/tests/test_every_app.py": "from django.apps import apps\n\nALL = apps.get_app_configs()\n" + a_module_of(1),
         "base/tests/test_pages.py": "PAGE = 'frontend/App.vue'\n" + a_module_of(1), "frontend/App.vue": "",
         GUARDRAIL: a_module_of(1), "tests/test_affected_tests.py": a_module_of(1), "uv.lock": "",
+        ROUTE_MAP: a_module_of(1), "frontend/generated/operations.json": "{}", MIGRATIONS: a_module_of(1),
+        "apps/sale/migrations/0001_initial.py": "", "base/migrations/0001_initial.py": "",
+        "apps/sale/frontend/pages/SalePage.vue": "", "apps/table/frontend/pages/FloorPage.vue": "",
+        "apps/sales_order/apps.py": "class Config:\n    requires = []\n",
+        "apps/sales_order/frontend/pages/OrdersPage.vue": "",
+        "tests/e2e/sale-pos.spec.ts": a_smoke_spec(2), "tests/e2e/sale-notes.spec.ts": "test('SALE-F09: notes', () => {})\n",
+        "tests/e2e/sales-order-list.spec.ts": a_smoke_spec(1), "tests/e2e/table-floor.spec.ts": a_smoke_spec(8),
     })
     run_git(tmp_path, "update-ref", "refs/remotes/origin/develop", "HEAD")
     return tmp_path
@@ -50,16 +64,16 @@ def select(repo: Path, *changed: str) -> tuple[dict, str]:
     assert done.returncode == 0, done.stderr
     outputs = dict(line.split("=", 1) for line in done.stdout.splitlines())
     return {"paths": outputs["paths"].split(), "shards": json.loads(outputs["shards"]),
-            "frontend": json.loads(outputs["frontend"])}, done.stderr
+            "frontend": json.loads(outputs["frontend"]), "smoke": outputs["smoke"].split()}, done.stderr
 
 
 def test_a_branch_that_changes_nothing_as_a_promotion_runs_no_test_and_no_frontend(repo):
-    assert select(repo)[0] == {"paths": [], "shards": [], "frontend": False}
+    assert select(repo)[0] == {"paths": [], "shards": [], "frontend": False, "smoke": []}
 
 
 def test_a_change_to_an_app_runs_it_with_the_apps_that_depend_on_it_and_the_guardrails(repo):
     chosen, _ = select(repo, "apps/sale/services.py")
-    assert chosen == {"paths": ["apps/sale", "apps/table", GUARDRAIL], "shards": [1, 2], "frontend": False}
+    assert chosen == {"paths": ["apps/sale", "apps/table", GUARDRAIL], "shards": [1, 2], "frontend": False, "smoke": []}
 
 
 def test_an_app_most_others_depend_on_runs_alone_and_the_log_says_who_runs_the_rest(repo):
@@ -118,7 +132,7 @@ def test_a_file_the_selection_cannot_read_runs_the_whole_suite_instead_of_failin
     commit_files(repo, {"base/tests/fake_imap.py": "def newer than this Python:\n"})
     run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
     chosen, log = select(repo, "frontend/App.vue")
-    assert chosen == {"paths": [], "shards": [1, 2, 3, 4, 5, 6], "frontend": True}
+    assert chosen == {"paths": [], "shards": [1, 2, 3, 4, 5, 6], "frontend": True, "smoke": []}
     assert "::warning" in log and "base/tests/fake_imap.py" in log and "whole suite" in log
 
 
@@ -126,3 +140,42 @@ def test_a_base_that_is_not_there_turns_the_run_red_instead_of_choosing_nothing(
     done = run(repo, "origin/gone")
     assert done.returncode != 0
     assert "origin/gone" in done.stderr
+
+
+def test_a_branch_that_changes_the_map_of_every_route_runs_the_test_of_base_s_routes(repo):
+    chosen, log = select(repo, "frontend/generated/operations.json")
+    assert chosen["paths"] == [ROUTE_MAP, GUARDRAIL]
+    assert "no test is named after" not in log
+
+
+@pytest.mark.parametrize("migration", ["apps/sale/migrations/0002_price.py", "base/migrations/0001_initial.py"])
+def test_a_branch_with_a_migration_runs_the_test_that_the_code_of_before_survives_it(repo, migration):
+    assert MIGRATIONS in select(repo, migration)[0]["paths"]
+
+
+def test_a_change_to_an_app_s_screen_runs_the_smoke_tests_named_after_that_app_in_one_job(repo):
+    chosen, log = select(repo, "apps/sale/frontend/pages/SalePage.vue")
+    assert chosen["smoke"] == ["tests/e2e/sale-pos.spec.ts"]
+    assert "tests/e2e/sale-pos.spec.ts" in log
+
+
+@pytest.mark.parametrize("changed", ["apps/sale/services.py", "apps/sale/frontend/pages/SalePage.test.ts",
+                                     "apps/sale/frontend/__tests__/mount.ts"])
+def test_a_change_no_screen_draws_runs_no_smoke(repo, changed):
+    assert select(repo, changed)[0]["smoke"] == []
+
+
+def test_a_change_to_what_every_screen_shares_leaves_the_smoke_to_the_merge_queue(repo):
+    chosen, log = select(repo, "frontend/App.vue")
+    assert chosen["smoke"] == []
+    assert "frontend/App.vue" in log and "merge queue" in log
+
+
+def test_a_test_of_the_shared_frontend_changes_no_screen(repo):
+    assert "may change every screen" not in select(repo, "frontend/App.test.ts")[1]
+
+
+def test_the_smoke_of_a_light_run_takes_the_apps_that_fit_one_job_and_says_which_it_leaves(repo):
+    chosen, log = select(repo, "apps/sale/frontend/pages/SalePage.vue", "apps/table/frontend/pages/FloorPage.vue")
+    assert chosen["smoke"] == ["tests/e2e/sale-pos.spec.ts"]
+    assert "tests/e2e/table-floor.spec.ts" in log and "merge queue" in log

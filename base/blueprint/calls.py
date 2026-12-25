@@ -5,6 +5,8 @@ An app says what of it travels in a blueprint by the hook ``blueprint_datasets``
 """
 
 import datetime as dt
+import json
+from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
@@ -201,16 +203,21 @@ def _created(loaded: Loaded, result: Any) -> str:
 
 
 def create_each(ctx: OperationContext, rows: list[dict], loaded: Loaded, *, name: str, key: Callable[[dict], str],  # noqa: PLR0913
-                existing: set[str], build: Callable[[dict], dict], label: Callable[[dict], str],
+                existing: list[str], build: Callable[[dict], dict], label: Callable[[dict], str],
                 after: Callable[[dict, str], None] | None = None) -> None:
     """Create each row by ``name`` unless its natural ``key`` is already there; a refused row fails alone. ``after``
-    runs for each row created, with its id (its image)."""
+    runs for each row created, with its id (its image).
+
+    ``existing`` has the key of every row the business has, once per row. Each one stands for one row of the file with
+    that key: two rows alike that the business lacks both come back, and loading the same file twice makes nothing."""
+    held = Counter(existing)
     for row in rows:
         natural = key(row)
         if not natural:
             loaded.refuse("", str(NO_NAME))
             continue
-        if natural in existing:
+        if held[natural] > 0:
+            held[natural] -= 1
             loaded.already += 1
             continue
         try:
@@ -218,7 +225,6 @@ def create_each(ctx: OperationContext, rows: list[dict], loaded: Loaded, *, name
         except (OperationError, pydantic.ValidationError) as exc:
             loaded.refuse(label(row), reason(exc))
             continue
-        existing.add(natural)
         if after is not None:
             after(row, pk)
 
@@ -255,13 +261,19 @@ def rows_of(name: str, fields: tuple[str, ...], **params: Any) -> Callable[[Oper
     return lambda ctx: [{field: as_text(getattr(row, field)) for field in fields} for row in pages(ctx, name, **params)]
 
 
-def by_name(name: str, create: str, fields: tuple[str, ...], *, named: str = "name"):
-    """A dataset's ``load``: each row the business does not have, by its ``named`` field in the list ``name``, made
-    with ``create`` from its ``fields``."""
+def by_name(name: str, create: str, fields: tuple[str, ...], *, named: str = "name", besides: tuple[str, ...] = ()):
+    """A dataset's ``load``: each row the business does not have, by its ``named`` field in the list ``name`` and, for
+    rows that may share a name, by what else tells them apart (``besides``: an automation by when it starts), made with
+    ``create`` from its ``fields``."""
+
+    def key(text: str, others: list[Any]) -> str:
+        if not text.strip():
+            return ""
+        return "\x00".join([natural_key(text), *(json.dumps(value, sort_keys=True, default=str) for value in others)])
 
     def load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-        existing = {natural_key(str(getattr(row, named))) for row in pages(ctx, name)}
-        create_each(ctx, rows, loaded, name=create, key=lambda row: natural_key(text_of(row, named)),
+        existing = [key(str(getattr(row, named)), [getattr(row, other) for other in besides]) for row in pages(ctx, name)]
+        create_each(ctx, rows, loaded, name=create, key=lambda row: key(text_of(row, named), [row.get(o) for o in besides]),
                     existing=existing, build=lambda row: given(row, fields), label=lambda row: text_of(row, named))
 
     return load

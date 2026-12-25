@@ -15,6 +15,7 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 from apps.staff.models import Member
+from base.attempts import Attempted
 
 #: Longest title, description and comment.
 TITLE_MAX_LENGTH = 255
@@ -52,7 +53,7 @@ class Project(UUIDModel):
         return self.name
 
 
-class Task(UUIDModel):
+class Task(Attempted, UUIDModel):
     """A piece of the team's work; ``parent`` makes it a subtask of another one."""
 
     # Short labels carry a context: Django merges the apps' catalogues, and another app may translate
@@ -152,7 +153,7 @@ class Task(UUIDModel):
         return self.status in self.CLOSED
 
 
-class Comment(UUIDModel):
+class Comment(Attempted, UUIDModel):
     """A comment of a task's thread; the thread is a record: never edited nor deleted by the app."""
 
     task = models.ForeignKey(

@@ -9,7 +9,7 @@ import pytest
 from live.context import OperationContext
 from live.operations import get
 
-from apps.inventory.schemas.products import ProductIn
+from apps.inventory.schemas.products import ProductCreateIn
 from apps.inventory.schemas.stock import SummaryIn
 from apps.tax.models import TaxCategory
 from base import assistant
@@ -35,7 +35,7 @@ def owner(language: str) -> OperationContext:
 def seventeen_products(db):
     tax = TaxCategory.objects.get_or_create(key="test.general", defaults={"name": "General"})[0]
     for n in range(PRODUCTS):
-        data = ProductIn(name=f"Dish {n}", sku=f"DISH-{n}", price=100, tax_category_key=tax.key)
+        data = ProductCreateIn(name=f"Dish {n}", sku=f"DISH-{n}", price=100, tax_category_key=tax.key)
         get("inventory.product.create")(owner("en"), data)
 
 

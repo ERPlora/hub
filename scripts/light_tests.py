@@ -3,14 +3,15 @@
     uv run --no-project python -m scripts.light_tests --base <ref> --shards <the whole suite's>
 
 A light run fits a few jobs of the small runners and ends in minutes. It runs the guardrails, the changed apps, the
-changed test modules, the tests named after the other changed modules and, while the whole stays within BUDGET, the
-apps that depend on the changed ones and the tests that name a changed frontend. What it leaves out goes to the run's
-log, and the merge queue runs everything before a promotion reaches main. A promotion's own branch changes nothing, so
-it runs no test here. Only when it cannot read the code, as a syntax newer than the Python it runs on, does it run the
-whole suite.
+changed test modules, the tests named after the other changed modules, the tests that hold a closed list of what the
+branch changes (CONTRACTS) and, while the whole stays within BUDGET, the apps that depend on the changed ones and the
+tests that name a changed frontend. Its browser smoke runs, in one job, the @smoke specs named after the apps whose
+screens the branch changes. What it leaves out goes to the run's log, and the merge queue runs everything before a
+promotion reaches main. A promotion's own branch changes nothing, so it runs no test here. Only when it cannot read the
+code, as a syntax newer than the Python it runs on, does it run the whole suite.
 
-It writes to stdout the outputs affected_tests.py writes for a full run: ``paths``, ``shards`` and ``frontend``. A base
-that cannot be compared with fails the run.
+It writes to stdout the outputs affected_tests.py writes for a full run, ``paths``, ``shards`` and ``frontend``, and
+``smoke``, the smoke's specs, space apart. A base that cannot be compared with fails the run.
 """
 
 import argparse
@@ -41,6 +42,19 @@ BUDGET = 5000
 #: The test functions of a shard, about eight minutes of a small runner, and the most shards a light run asks for.
 PER_SHARD = 1700
 MOST_SHARDS = 3
+#: The changes no test is named after that a test holding a closed list of them catches: the map of every route, which
+#: the test of base's routes compares with its list, and a migration, which the code of before has to survive.
+CONTRACTS = (
+    (re.compile(r"frontend/generated/operations\.json"), "base/tests/test_api.py"),
+    (re.compile(r"(?:\w+/)+migrations/\d{4}_\w+\.py"), "base/tests/test_migration_safety.py"),
+)
+#: A test of the frontend, which no screen draws.
+FRONTEND_TEST = re.compile(r"(?:.+/)?__tests__/.+|.+\.test\.ts")
+#: An app's screen: its frontend, by the app's name.
+SCREEN = re.compile(r"apps/(\w+)/frontend/.+")
+SPECS = "tests/e2e"
+#: The @smoke tests the smoke's one job of a light run takes: as many as each job of the merge queue's four.
+SMOKE_BUDGET = 9
 
 
 def tests_in(root: Path, paths: Iterable[str]) -> int:
@@ -68,12 +82,13 @@ def chosen(root: Path, changed: list[str]) -> set[str]:
     paths |= {str(path.relative_to(root)) for path in (root / "tests").glob("test_guardrails*.py")}
     unnamed = []
     for path in outside:
-        tests = tests_of(root, roots, path)
+        tests = tests_of(root, roots, path) | contracts(root, [path])
         paths |= tests
         if not tests and not FRONTEND.fullmatch(path):
             unnamed.append(path)
     if unnamed:
         say("notice", f"no test is named after {', '.join(unnamed)}: the merge queue runs the whole suite on it")
+    paths |= contracts(root, changed)
     extras = [{f"{APPS}/{app}" for app in affected(apps, graph)}]
     if any(FRONTEND.fullmatch(path) for path in outside):
         extras.append(frontend_tests(root, roots))
@@ -82,11 +97,42 @@ def chosen(root: Path, changed: list[str]) -> set[str]:
     return paths
 
 
+def contracts(root: Path, changed: list[str]) -> set[str]:
+    """The tests that hold a closed list of what the branch changes (CONTRACTS)."""
+    return {test for pattern, test in CONTRACTS
+            if any(pattern.fullmatch(path) for path in changed) and (root / test).is_file()}
+
+
 def with_room(root: Path, paths: set[str], extra: set[str]) -> set[str]:
     if tests_in(root, paths | extra) <= BUDGET:
         return paths | extra
     say("notice", f"left to the merge queue, as they do not fit a light run: {', '.join(sorted(extra))}")
     return paths
+
+
+def smoke_of(root: Path, app: str) -> dict[str, int]:
+    """The specs named after the app (sale-pos.spec.ts for sale) that hold @smoke tests, with how many."""
+    named = app.replace("_", "-")
+    specs = sorted(spec for spec in (root / SPECS).glob("*.spec.ts") if spec.name.startswith((f"{named}-", f"{named}.")))
+    counts = {str(spec.relative_to(root)): spec.read_text(encoding="utf-8").count("@smoke") for spec in specs}
+    return {spec: count for spec, count in counts.items() if count}
+
+
+def smoke_specs(root: Path, changed: list[str]) -> list[str]:
+    """The @smoke specs named after the apps whose screens the branch changes, app by app while they fit one job."""
+    drawn = [path for path in changed if not FRONTEND_TEST.fullmatch(path)]
+    if shared := [path for path in drawn if FRONTEND.fullmatch(path)]:
+        say("notice", f"{', '.join(shared)} may change every screen: the merge queue runs the whole browser smoke")
+    specs, room = [], SMOKE_BUDGET
+    for app in sorted({found[1] for path in drawn if (found := SCREEN.fullmatch(path))}):
+        own = smoke_of(root, app)
+        if sum(own.values()) > room:
+            say("notice", f"left to the merge queue, as they do not fit the smoke of a light run: {', '.join(own)}")
+            continue
+        specs, room = [*specs, *own], room - sum(own.values())
+    if specs:
+        say("notice", f"the browser smoke of a light run: {', '.join(specs)}")
+    return specs
 
 
 def shards(root: Path, paths: set[str]) -> list[int]:
@@ -113,6 +159,7 @@ def main(argv: list[str] | None = None) -> None:
     print(f"paths={' '.join(sorted(paths))}")
     print(f"shards={json.dumps(jobs)}")
     print(f"frontend={json.dumps(any(not server_only(path, roots) for path in changed))}")
+    print(f"smoke={' '.join(smoke_specs(root, changed))}")
 
 
 if __name__ == "__main__":

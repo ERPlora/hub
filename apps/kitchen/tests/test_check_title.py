@@ -1,16 +1,19 @@
 """A round already sent says where its check is now (KITCHEN-F05, F10, F21): moving a check to another table
 (TABLE-F15), merging it into another (TABLE-F16) or seating a parked one again (TABLE-F24) gives its tickets still on
-the line the check's new title, read as Sales has it and saved by the next write of the kitchen. A ticket already
-served or cancelled keeps the title it went out with.
+the line the check's new title, read as Sales has it and saved by the next write of the kitchen; taking its table away
+(TABLE-F13) takes the title the table gave from them too. A ticket already served or cancelled keeps the title it went
+out with, and a name said when sending the round of a check with no title stays.
 """
 
+import pytest
 from live.context import system_context
 
 from apps.kitchen.models.tickets import Ticket
 from apps.table.tests.conftest import make_table, make_zone
 from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, A, B, add_line, ctx_for, open_check, run
+from .conftest import HUB_DB, A, B, add_line, ctx_for, fire, open_check, run
+from .test_services import jobs, payloads
 
 pytestmark = HUB_DB
 
@@ -84,13 +87,81 @@ def test_a_parked_check_seated_again_gives_its_rounds_the_new_table(clock, produ
     session = seat(ten)
     sent(session, product)
     parked = run("table.session.park", {"id": str(session.id)}, ctx_for(EMPLOYEE))
-    assert labels(session.order_id) == ["Table 10"]
+    assert labels(session.order_id) == [""]
 
     run("table.session.restore", {"id": str(parked.id), "table_id": str(three.id)}, ctx_for(EMPLOYEE))
 
     assert labels(session.order_id) == ["Table 3"]
     answer = run("kitchen.ticket.get", {"ticket": "table 3"}, ctx_for(EMPLOYEE))
     assert answer.label == "Table 3"
+
+
+def test_a_check_off_its_table_takes_the_table_off_its_rounds_sent_before_and_after(clock, product):
+    five = make_table("5")
+    session = seat(five)
+    before = sent(session, product)
+
+    run("table.session.park", {"id": str(session.id)}, ctx_for(EMPLOYEE))
+    after = sent(session, product, "Fries")
+
+    assert after.label == ""
+    assert (labels(session.order_id), board_labels()) == (["", ""], ["", ""])
+    assert run("table.table.get", {"id": str(five.id)}).status == "available"
+    assert [Ticket.objects.get(pk=ticket.id).label for ticket in (before, after)] == ["", ""]
+
+
+def test_a_check_off_its_table_keeps_on_its_rounds_the_title_a_person_wrote(clock, product):
+    session = seat(make_table("5"))
+    run("sale.order.set_label", {"order_id": str(session.order_id), "label": "Ana — terrace"}, ctx_for(EMPLOYEE))
+    sent(session, product)
+
+    run("table.session.park", {"id": str(session.id)}, ctx_for(EMPLOYEE))
+
+    assert labels(session.order_id) == ["Ana — terrace"]
+
+
+def test_a_round_already_served_keeps_the_table_it_was_taken_to(clock, product):
+    session = seat(make_table("5"))
+    ticket = sent(session, product)
+    run("kitchen.ticket.ready", {"ticket_id": str(ticket.id)})
+    run("kitchen.ticket.serve", {"ticket_id": str(ticket.id)})
+
+    run("table.session.park", {"id": str(session.id)}, ctx_for(EMPLOYEE))
+    save_everything()
+
+    assert run("kitchen.ticket.get", {"ticket_id": str(ticket.id)}).label == "Table 5"
+
+
+def test_a_round_sales_fired_is_received_without_the_table_its_check_left_meanwhile(clock, product, printers):
+    # The kitchen receives it a moment later: what the event says is the title of then, no name said by the send.
+    session = seat(make_table("5"))
+    add_line(session.order_id, product("Burger"))
+    fire(session.order_id)
+    [payload] = payloads("sale.order.fired")
+    run("table.session.park", {"id": str(session.id)}, ctx_for(EMPLOYEE))
+
+    ticket = run("kitchen.ticket.receive", payload, system_context(A)).ticket
+
+    assert (ticket.label, board_labels()) == ("", [""])
+    assert [job.document["label"] for job in jobs()] == ["Dine in"]
+
+
+@pytest.mark.parametrize("send", ["kitchen.ticket.send", "sale.order.fire"])
+def test_the_name_said_when_sending_stays_while_the_check_has_no_title(clock, product, send):
+    order = open_check("")
+    add_line(order.id, product("Burger"))
+    run(send, {"order_id": str(order.id), "label": "Pickup Ana"})
+    [payload] = payloads("sale.order.fired")
+    run("kitchen.ticket.receive", payload, system_context(A))
+    assert labels(order.id) == ["Pickup Ana"]
+
+    retitle(order, "Table 5")
+    save_everything()
+    assert labels(order.id) == ["Table 5"]
+
+    retitle(order, "")
+    save_everything()
+    assert labels(order.id) == ["Pickup Ana"]
 
 
 def test_the_next_write_saves_the_new_title_and_a_served_round_keeps_it(clock, product):
