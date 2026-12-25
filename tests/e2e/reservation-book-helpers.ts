@@ -27,8 +27,8 @@ export function madrid(minutes = 0): WallTime {
   return wallTime(new Date(Date.now() + minutes * 60_000));
 }
 
-// A worker keeps this module loaded from one spec file to the next, so the clock is read again before each file
-// (`openTheBookAroundTheFile`): read once, «soon» was already past for a file that ran an hour after the first.
+// A worker keeps this module loaded from one spec file to the next: the clock is read again before each file
+// (`openTheBookAroundTheFile`), or «soon» is already past for a file that runs an hour after the first.
 export let TODAY = madrid();
 /** Half an hour from now on the book's grid, on the day of that time (tomorrow's late in the evening). */
 export let SOON = startAfter(new Date(), 30);
