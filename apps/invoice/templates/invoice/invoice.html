@@ -10,8 +10,10 @@
 <html lang="{{ language }}">
 <head>
 <meta charset="utf-8">
+{% include "base/framed_page_head.html" %}
 <title>{{ title }} {{ number }}</title>
 <style>
+  {% include "base/framed_page.css" %}
   @page { size: A4; margin: 14mm; }
   body { margin: 0; background: #fff; }
   .sheet { box-sizing: border-box; width: 210mm; max-width: 100%; margin: 0 auto; padding: 14mm; background: #fff;
