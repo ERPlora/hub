@@ -1147,8 +1147,9 @@ Pasos:
 3. Escribe «Razón social», «NIF», «Domicilio», «Código postal», «Ciudad», «Provincia» y elige el «País»
    (España de entrada). Si el negocio está inscrito en el Registro de Operadores Intracomunitarios, enciende
    «Inscrito en el ROI (operaciones intracomunitarias)»; el NIF se sigue escribiendo sin prefijo.
-4. Pulsa «Guardar»: sale «Emisor guardado.», el aviso desaparece de la campana y el paso del Inicio queda «Hecho»,
-   sin recargar y también en los demás dispositivos.
+4. Pulsa «Guardar», que se enciende al cambiar algo: encima sale «Emisor guardado.», el aviso desaparece de la
+   campana y el paso del Inicio queda «Hecho», sin recargar y también en los demás dispositivos. Lo que se cambia
+   mientras se guarda se queda como se escribió, sin guardar hasta el siguiente «Guardar».
 5. También se le puede pedir al asistente («pon los datos fiscales de la empresa en las facturas: Bar Lema SL,
    B12345674, Calle Mayor 10, 28013 Madrid»). Antes de guardar, su tarjeta enseña cada dato con el nombre de su
    campo y el país por su nombre en el idioma de quien lo pide, como el selector de Emisor («País: España»,
@@ -1162,7 +1163,7 @@ tal cual. Un documento ya emitido se reimprime como salió. El registro de VeriF
 el QR siguen siempre con el NIF sin prefijo.
 Si falla: sin razón social, NIF o domicilio, «Este campo es obligatorio.» bajo su campo; un NIF español que no
 es válido, «Ese NIF no es válido.». La página va al primer campo marcado, aunque quede lejos de «Guardar». El motivo de un campo se quita en cuanto se corrige ese campo y vuelve si el
-siguiente intento también se rechaza; un rechazo sin campo sale encima del formulario y se quita con el primer
+siguiente intento también se rechaza; un rechazo sin campo sale encima de «Guardar» y se quita con el primer
 cambio.
 Implicados: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 

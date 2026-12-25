@@ -1180,7 +1180,7 @@ answers about a sale they see: someone else's, for an employee, "That sale does 
 Involved: SALE-F29
 
 ### INVOICE-F21 Set up the issuer
-<!-- from WORKBOOK.md sha256:f875c3216ee7 -->
+<!-- from WORKBOOK.md sha256:e6c908cb703b -->
 Status: done
 Actor: owner, administrator
 Screen: Home, Invoices, Series, Issuer
@@ -1195,8 +1195,9 @@ Steps:
 3. Type "Legal name", "Tax ID", "Address", "Postal code", "City", "Province" and choose the "Country"
    (Spain at first). If the business is registered in the Register of Intra-Community Operators, turn on
    "Registered in the ROI (intra-EU operations)"; the tax ID is still typed without the prefix.
-4. Tap "Save": "Issuer saved." comes, the notice disappears from the bell and the Home step becomes "Done",
-   without reloading and on the other devices too.
+4. Tap "Save", which turns on when something changes: "Issuer saved." comes above it, the notice disappears from
+   the bell and the Home step becomes "Done", without reloading and on the other devices too. What is changed while
+   it saves stays as typed, unsaved until the next "Save".
 5. It can also be asked of the assistant ("put our company details on the invoices: Bar Lema SL, B12345674,
    Calle Mayor 10, 28013 Madrid"). Before saving, its card shows each detail by the name of its field and the
    country by its name in the language of whoever asks, as the Issuer picker does ("Country: Spain", "País:
@@ -1211,7 +1212,7 @@ prefix.
 If it fails: without legal name, tax ID or address, "This field is required." under its field; a Spanish tax ID
 that is not valid, "That tax ID is not valid.". The page goes to the first marked field, however far it is from
 "Save". A field's reason goes as soon as that field is corrected and comes
-back if the next try is refused too; a refusal that names no field shows above the form and goes with the first
+back if the next try is refused too; a refusal that names no field shows above "Save" and goes with the first
 change.
 Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 

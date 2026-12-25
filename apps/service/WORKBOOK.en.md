@@ -1000,13 +1000,14 @@ same operation, to whoever performed it and the business still has on its staff;
 with why)
 
 ### SERVICE-F32 Change or remove a professional from a service
-<!-- from WORKBOOK.md sha256:450d63311b36 -->
+<!-- from WORKBOOK.md sha256:c0fcef101fab -->
 Status: done
 Actor: manager, assistant
 Screen: Services (Editing service)
 Steps:
 1. In "Professionals who perform it", change the "Minutes (optional)" or the own price ("Price (EUR,
-   optional)" in Spain) of a person and tap **Save**.
+   optional)" in Spain) of a person and tap **Save**. What is changed while it saves stays as typed,
+   unsaved.
 2. Tap "Make it their main service": "Main service" shows (one per person, the previous one stops being
    it).
 3. Turn off "Performs it" so that they stop doing it without removing them, or tap "Remove".
