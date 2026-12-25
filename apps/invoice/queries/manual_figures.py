@@ -16,7 +16,7 @@ from apps.invoice import fiscal
 from apps.invoice.line_kinds import LineKind
 from apps.invoice.models import InvoiceSeries
 from apps.invoice.platform_series import refuse_platform_series
-from apps.invoice.queries.series import FULL, SERIES_NOT_FOUND, born_series_values, business_series, next_number_of
+from apps.invoice.queries.series import FULL, SERIES_NOT_FOUND, born_series, business_series, default_in, next_number_of
 from apps.invoice.schemas.fields import HOME_COUNTRY
 from apps.invoice.schemas.invoices import ManualIssueIn, ManualLineIn
 from apps.invoice.schemas.manual_figures import InvoiceCreatePreviewIn, InvoiceCreatePreviewOut
@@ -27,6 +27,9 @@ from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, TICKET_LIMIT, busines
 from apps.tax.queries.naming import resolve_category_text
 from apps.tax.queries.resolution import resolve_tax
 from base.business import money_text, quantity_text
+
+#: The types of the series a manual invoice may be numbered in: invoice and ticket.
+MANUAL_TYPES = ("F1", "F2")
 
 SERIES_INACTIVE = _("This series is not active: activate it or choose another one.")
 SERIES_NOT_ISSUABLE = _("A manual invoice is numbered in an invoice (F1) or receipt (F2) series.")
@@ -58,9 +61,18 @@ def _refused_date(field: str, code: str, message: str) -> Conflict:
     return Conflict(message, code=code, fields={field: message})
 
 
+def _unnamed_code(ctx: OperationContext, year: int) -> str:
+    """The code of the series of an invoice that names none, the one its sheet starts on: the default one, else FACT,
+    also when the default one is not active or issues no manual invoice."""
+    default = default_in(business_series(ctx), year)
+    if default is None or not default.is_active or default.invoice_type not in MANUAL_TYPES:
+        return FULL
+    return default.code
+
+
 def named_series(data: ManualIssueIn, year: int, ctx: OperationContext) -> tuple[str, InvoiceSeries | None]:
     """The code of the series a manual invoice of ``year`` is numbered in — the one named by its id or its code, else
-    the year's default one, else FACT — and its row of that year, ``None`` while the year has not opened it."""
+    the default one, else FACT — and its row of that year, ``None`` while the year has not opened it."""
     if data.series_id is not None:
         series = InvoiceSeries.objects.filter(pk=data.series_id).first()
         if series is None:
@@ -75,10 +87,7 @@ def named_series(data: ManualIssueIn, year: int, ctx: OperationContext) -> tuple
         code = data.series_code.strip().upper()
         refuse_platform_series(ctx.scope, code)
     else:
-        default = business_series(ctx).filter(year=year, is_default=True).first()
-        if default is not None:
-            return default.code, default
-        code = FULL
+        code = _unnamed_code(ctx, year)
     return code, InvoiceSeries.objects.filter(code=code, year=year).first()
 
 
@@ -86,7 +95,7 @@ def issuable(series: InvoiceSeries) -> None:
     """A manual invoice is numbered in an active invoice (F1) or ticket (F2) series."""
     if not series.is_active:
         raise Conflict(str(SERIES_INACTIVE), code="invoice.series_inactive")
-    if series.invoice_type not in ("F1", "F2"):
+    if series.invoice_type not in MANUAL_TYPES:
         raise Conflict(str(SERIES_NOT_ISSUABLE), code="invoice.series_not_issuable")
 
 
@@ -183,7 +192,7 @@ def create_preview(ctx: OperationContext, data: InvoiceCreatePreviewIn) -> dict:
     # A series the year has not opened yet is born with the first invoice, as the last year's or the factory one.
     unborn = series is None
     if unborn:
-        series = InvoiceSeries(code=code, year=issue_date.year, **born_series_values(code, issue_date.year))
+        series = born_series(code, issue_date.year)
     issuable(series)
     if not unborn:
         refuse_before_last(series, issue_date)

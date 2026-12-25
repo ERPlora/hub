@@ -30,7 +30,7 @@ def actor(ctx: OperationContext) -> str:
 
 def _detail(ctx: OperationContext, invoice: Invoice) -> dict:
     with translation.override(ctx.language):
-        detail = invoice_detail(invoice)
+        detail = invoice_detail(ctx, invoice)
     # Only the answer of the operation that issued it says what VeriFactu did with it.
     return {**detail, "verifactu_status": getattr(invoice, "verifactu_status", None)}
 

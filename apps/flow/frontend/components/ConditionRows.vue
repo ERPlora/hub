@@ -2,7 +2,7 @@
 // The comparisons of «Only continue if…» and of the trigger's «Only when…» (WORKBOOK FLOW-F10, F11): one
 // row per comparison — Data, Is, Value — and every one must hold. The data are chosen from what the
 // automation has (`choices`), never typed; «present» asks yes or no; «one of» takes values separated
-// by commas; a number or a yes/no typed is sent as one. A row without its data does not count yet. The
+// by commas (or semicolons, «2,5; 3»); a number, with a comma or a point, or a yes/no typed is sent as one. A row without its data does not count yet. The
 // value may also be another datum («the total is what the event brought»), picked with the
 // editor's picker and shown as a pill in words. What a step leaves as yes or no («Failed», «Skipped»,
 // «Approved», «Expired», «Found»; FLOW-F25, F28) and a datum of the event that is a yes or a no (its value, or a real
@@ -17,7 +17,8 @@ import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoOptions } from '../lib/choices';
-import { type ConditionRow, conditionRows, type DataChoice, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
+import { type ConditionRow, conditionRows, type DataChoice, OPERATORS, rowsToCondition } from '../lib/document';
+import { figureText, isDecimalText, joined, readValue, separated } from '../lib/figures';
 import { isPath } from '../lib/paths';
 import { listedValues, pathLabel } from '../lib/phrasing';
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
@@ -44,7 +45,10 @@ const event = useTriggerEvent();
  *  card (not in the list)») wraps instead of being cut. */
 const WRAPPED_LIST = { cssClass: 'flow-conditions__wrapped-list' };
 
-const rows = ref<ConditionRow[]>(conditionRows(props.modelValue));
+/** A row and, while its value is being typed, the text as typed: «2,0» on the way to «2,05» is not rewritten «2». */
+type Row = ConditionRow & { typed?: string };
+
+const rows = ref<Row[]>(conditionRows(props.modelValue));
 watch(
   () => props.modelValue,
   (now) => {
@@ -84,17 +88,13 @@ function setPath(index: number, path: string): void {
   patch(index, { path, value });
 }
 
-function scalar(text: string): unknown {
-  return partsToValue([{ kind: 'text', text }]);
-}
-
-function send(next: ConditionRow[]): void {
+function send(next: Row[]): void {
   rows.value = next;
   emit('update:modelValue', rowsToCondition(next));
 }
 
-function patch(index: number, change: Partial<ConditionRow>): void {
-  send(rows.value.map((row, i) => (i === index ? { ...row, ...change } : row)));
+function patch(index: number, change: Partial<Row>): void {
+  send(rows.value.map((row, i) => (i === index ? { ...row, typed: undefined, ...change } : row)));
 }
 
 function setOp(index: number, op: Operator): void {
@@ -104,18 +104,28 @@ function setOp(index: number, op: Operator): void {
   else if (row.op === 'exists') value = '';
   else if (op === 'in' && !Array.isArray(value)) value = value === '' ? [] : [value];
   else if (op !== 'in' && Array.isArray(value)) value = value[0] ?? '';
-  patch(index, { op, value });
+  patch(index, { op, value: Array.isArray(value) ? value.map((one) => heldFor(op, one)) : heldFor(op, value) });
+}
+
+/** `value` as comparison `op` keeps it: «contains» looks for a text, so a figure with decimals is the text its field
+ *  shows; any other compares its number. */
+function heldFor(op: Operator, value: unknown): unknown {
+  if (op === 'contains') return typeof value === 'number' ? figureText(value, phrasing.value.locale) : value;
+  return isDecimalText(value) ? readValue(value) : value;
 }
 
 function setText(index: number, text: string): void {
-  const row = rows.value[index];
-  const value = row.op === 'in' ? text.split(',').map((part) => part.trim()).filter(Boolean).map(scalar) : scalar(text);
-  patch(index, { value });
+  const { op } = rows.value[index];
+  if (op === 'in') return patch(index, { value: separated(text).map(readValue), typed: text });
+  patch(index, { value: op === 'contains' ? text : readValue(text), typed: text });
 }
 
-function shown(row: ConditionRow): string {
-  if (Array.isArray(row.value)) return row.value.join(', ');
-  return row.value === undefined || row.value === null ? '' : String(row.value);
+function shown(row: Row): string {
+  if (row.typed !== undefined) return row.typed;
+  const { locale } = phrasing.value;
+  if (Array.isArray(row.value)) return joined(row.value.map((one) => figureText(one, locale)));
+  if (row.value === undefined || row.value === null) return '';
+  return row.op === 'contains' ? String(row.value) : figureText(row.value, locale);
 }
 
 /** Whether the value is another datum (a single path), painted as a pill instead of a box to type in. */

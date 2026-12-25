@@ -2,7 +2,8 @@
 
 from uuid import UUID
 
-from django.db.models import QuerySet
+from django.db.models import CharField, OuterRef, QuerySet, Subquery, Value
+from django.db.models.functions import Coalesce, Concat, Trim
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload
@@ -15,7 +16,7 @@ from base.queries.people import by_shown_name, team_name
 from base.queries.seats import members_of
 from base.text_search import contains_text
 
-from .reads import _page
+from .reads import _page, live_members
 
 #: Who may read the accounts: whoever adds or edits a record (the «Hub user» selector of the form). The list asks for
 #: the team's view to reach it, since an operation names one permission and an assistant tool needs one.
@@ -27,8 +28,16 @@ USER_NOT_IN_BUSINESS = _("That Hub user has no access to this business.")
 def accounts(ctx: OperationContext) -> QuerySet[HubUser]:
     """The people of the business's database (``base.HubUser``) who are still in it and have access to it: the ones
     Employees lists, whoever has not entered yet included, since their record is made ready before their first day.
-    Who they are is control's, read first: a query never joins two databases."""
-    return HubUser.objects.filter(username__in=list(members_of(ctx.scope.key)), is_active=True)
+    Who they are is control's, read first: a query never joins two databases. Each with the name of the live record
+    hung from it (``record_name``), the name the business knows that person by."""
+    people = HubUser.objects.filter(username__in=list(members_of(ctx.scope.key)), is_active=True)
+    return people.annotate(record_name=_record_name())
+
+
+def _record_name() -> Coalesce:
+    record = live_members().filter(user=OuterRef("pk"))
+    full = record.annotate(full=Trim(Concat("first_name", Value(" "), "last_name"))).values("full")[:1]
+    return Coalesce(Subquery(full, output_field=CharField()), Value(""))
 
 
 def account(ctx: OperationContext, user_id: UUID) -> HubUser:
@@ -66,13 +75,15 @@ def account(ctx: OperationContext, user_id: UUID) -> HubUser:
 def list_accounts(ctx: OperationContext, params: AccountListIn) -> dict:
     """STAFF-F03: the accounts a record can hang from, by the name the rest of the Hub calls each person."""
     require_any(ctx, ACCOUNT_PERMISSIONS)
-    people = by_shown_name(accounts(ctx))
+    people = by_shown_name(accounts(ctx), staff_name="record_name")
     if params.user_id:
         people = people.filter(pk=params.user_id)
     if params.search:
-        people = people.filter(contains_text(params.search, "own_name", "name", "email"))
+        people = people.filter(contains_text(params.search, "own_name", "record_name", "name", "email"))
     page = _page(people, params)
-    page["rows"] = [{"user_id": person.pk, "name": team_name(person, person.own_name)} for person in page["rows"]]
+    page["rows"] = [
+        {"user_id": person.pk, "name": team_name(person, person.own_name, person.record_name)} for person in page["rows"]
+    ]
     return page
 
 
@@ -91,4 +102,4 @@ def check_account(ctx: OperationContext, params: AccountCheckIn) -> dict:
     if params.user_id is None:
         return {"id": None, "name": ""}
     person = account(ctx, params.user_id)
-    return {"id": person.pk, "name": team_name(person)}
+    return {"id": person.pk, "name": team_name(person, staff_name=person.record_name)}

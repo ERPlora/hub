@@ -26,7 +26,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, moneyOf } from '../lib/format';
-import { QUOTE_STATUS_FILTERS, quoteFilterQuery, quoteStatus, quoteTone } from '../lib/quote';
+import { QUOTE_STATUS_FILTERS, quoteFilterQuery, quoteTone } from '../lib/quote';
 import type { QuoteListIn, QuoteRowOut } from '../operations/quotes';
 
 const tabs = useAppTabs('invoice');
@@ -72,7 +72,7 @@ const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
     cell: 'status',
     exportKey: 'shown_status',
     minWidth: '7rem',
-    format: (_, row) => t(`invoice.quotes.status.${quoteStatus(row)}`),
+    format: (_, row) => t(`invoice.quotes.status.${row.shown_status}`),
     filter: { type: 'select', options: QUOTE_STATUS_FILTERS.map((code) => ({ value: code, label: t(`invoice.quotes.status.${code}`) })) },
   },
   {
@@ -151,8 +151,8 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       <template #status="{ row }">
         <StatusPill
           size="sm"
-          :tone="quoteTone(quoteStatus(row))"
-          :label="$t(`invoice.quotes.status.${quoteStatus(row)}`)"
+          :tone="quoteTone(row.shown_status)"
+          :label="$t(`invoice.quotes.status.${row.shown_status}`)"
           data-testid="quote-list-status"
         />
       </template>

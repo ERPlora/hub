@@ -155,6 +155,7 @@
       "slotNoStaff": "Book at {time}",
       "dayBookNoStaff": "Book on {day}",
       "moved": "Appointment moved.",
+      "booked": "Appointment {number} booked: {day}, {time}.",
       "resized": "Duration changed.",
       "resize": "Drag to change the duration",
       "moveError": "The appointment could not be moved.",

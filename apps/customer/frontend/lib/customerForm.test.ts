@@ -55,7 +55,6 @@ describe('the fields of the form', () => {
       'city',
       'postal_code',
       'country',
-      'avatar',
       'birthday',
       'anniversary',
       'source',
@@ -92,6 +91,13 @@ describe('fieldsFromDetail and patchInput (F04)', () => {
     const original = fieldsFromDetail(DETAIL);
     expect(patchInput(original, original)).toEqual({});
     expect(patchInput(original, { ...original, city: 'Sevilla', is_active: false })).toEqual({ city: 'Sevilla', is_active: false });
+  });
+
+  it('a photo address is neither asked nor sent: no screen shows it, and the one a card has stays as it is', () => {
+    expect(createInput(blankCustomer())).not.toHaveProperty('avatar');
+    const original = fieldsFromDetail({ ...DETAIL, avatar: 'https://example.com/ana.png' });
+    expect(original).not.toHaveProperty('avatar');
+    expect(patchInput(original, { ...original, city: 'Sevilla' })).toEqual({ city: 'Sevilla' });
   });
 
   it('clearing a field is a change: an emptied text is sent empty, an emptied date as null', () => {

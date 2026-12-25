@@ -85,6 +85,7 @@ describe('InvoiceSheetPage: «Issue invoice»', () => {
         notes: '',
         blocks: [],
         lines: [{ description: 'Course', quantity: '1', unit_price: 10000, tax_rate: '21' }],
+        attempt_key: expect.stringMatching(/^invoice-[\w-]{36}$/),
       },
     ]);
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i9');
@@ -241,7 +242,8 @@ describe('InvoiceSheetPage: what the server refuses', () => {
     const s = await readySheet();
     s.answerBy({ [ISSUE]: [503, { error: { code: 'internal_error', message: '' } }] });
     await s.issue();
-    expect(s.text('invoice-sheet-failure')).toContain('Could not create the invoice');
+    expect(s.text('invoice-sheet-failure')).toContain('We couldn’t confirm whether the invoice was issued');
+    expect(s.text('invoice-sheet-failure')).toContain('Retry won’t issue it twice.');
     expect(s.text('invoice-sheet-failure')).toContain('Your changes are still on the sheet.');
     s.answerBy({ [ISSUE]: [201, CREATED] });
     await s.find('invoice-sheet-retry').trigger('click');
@@ -281,7 +283,7 @@ describe('InvoiceSheetPage: in Spanish', () => {
   });
 });
 
-const INVOICED: QuoteOut = { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009' }] };
+const INVOICED: QuoteOut = { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009', can_open: true }] };
 
 describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
   it('loads with the shape of the sheet, and «Issue invoice» waits', async () => {
@@ -355,6 +357,7 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
       notes: 'Materials not included',
       blocks: [{ kind: 'lines' }, { kind: 'text', title: 'Scope', body: 'Two days' }],
       lines: [{ description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21', quote_position: 1 }],
+      attempt_key: expect.stringMatching(/^invoice-[\w-]{36}$/),
     });
     expect(s.sent().some((sent) => sent.path === '/api/invoice/invoices')).toBe(false);
     expect(toastSuccess).toHaveBeenCalledWith('Invoice FACT-2026-000009 issued');

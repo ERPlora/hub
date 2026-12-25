@@ -15,6 +15,7 @@ from pydantic_core import PydanticCustomError
 
 from apps.customer.annual_dates import annual_date
 from base.business import currency_decimals
+from base.printable_text import PRINTABLE
 from base.schemas.assistant import names, unless_given
 
 T = TypeVar("T")
@@ -93,6 +94,7 @@ def _text(max_length: int, min_length: int = 0) -> Any:
         StringConstraints(
             strip_whitespace=True, min_length=min_length, max_length=max_length
         ),
+        PRINTABLE,
     ]
 
 
@@ -120,11 +122,13 @@ Name = _text(200, 1)
 Email = Annotated[
     str,
     StringConstraints(strip_whitespace=True, max_length=254),
+    PRINTABLE,
     AfterValidator(_email),
 ]
 Country = Annotated[
     str,
     StringConstraints(strip_whitespace=True, max_length=60),
+    PRINTABLE,
     AfterValidator(country_code),
 ]
 Reference = _text(200)

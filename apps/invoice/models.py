@@ -33,6 +33,7 @@ from apps.invoice.models_quote import QuoteLineInvoicing as QuoteLineInvoicing
 from apps.invoice.models_quote import QuoteSeries as QuoteSeries
 from apps.invoice.models_template import DocumentTemplate as DocumentTemplate, Templated
 from apps.invoice.payment_details import IBAN_MAX, METHOD_MAX
+from base.attempts import Attempted
 
 QUANTITY = {"max_digits": 15, "decimal_places": 3}
 RATE = {"max_digits": 6, "decimal_places": 2}
@@ -228,7 +229,7 @@ class Issuer(UUIDModel):
         return f"{line} ({province})" if province else line
 
 
-class Invoice(Templated, UUIDModel):
+class Invoice(Attempted, Templated, UUIDModel):
     class Status(models.TextChoices):
         # With their own context: Sales and Customers translate the same words for other things («Emitido»,
         # «Cobrada»), and the app listed first in INSTALLED_APPS would win.
