@@ -181,6 +181,47 @@ def test_the_exception_lists_are_compared_with_main_but_in_a_light_run():
     assert dict(jobs("test.yml"))["python"]["env"]["COMPARE_WITH"] == "${{ !inputs.light && 'origin/main' || '' }}"
 
 
+def deploy_job_runs(job, given):
+    """Whether a job of deploy.yml runs, once the jobs it needs are over and nobody cancelled the run."""
+    condition = dict(jobs("deploy.yml"))[job]["if"].replace("!cancelled()", "github.event_name != ''")
+    return bool(evaluated(condition, {"github.event_name": "push"} | given))
+
+
+@pytest.mark.parametrize(
+    ("release", "passed", "tests_run"),
+    [("", "true", False), ("", "false", True), ("", "", True), ("hub-v2026.12.25.1", "", False)],
+)
+def test_a_deploy_skips_the_battery_only_when_the_queue_passed_it_on_that_commit(release, passed, tests_run):
+    given = {"inputs.release": release, "needs.queue.outputs.passed": passed}
+    assert deploy_job_runs("test", given) is tests_run
+
+
+@pytest.mark.parametrize(
+    ("release", "passed", "tests", "build", "deploys"),
+    [
+        ("", "true", "skipped", "success", True),
+        ("", "false", "success", "success", True),
+        ("", "", "success", "success", True),
+        ("", "false", "skipped", "success", False),
+        ("", "", "skipped", "success", False),
+        ("", "false", "failure", "success", False),
+        ("", "true", "skipped", "failure", False),
+        ("", "true", "skipped", "skipped", False),
+        ("hub-v2026.12.25.1", "", "skipped", "skipped", True),
+    ],
+)
+def test_nothing_is_deployed_without_a_green_battery_on_that_commit(release, passed, tests, build, deploys):
+    given = {"inputs.release": release, "needs.queue.outputs.passed": passed,
+             "needs.test.result": tests, "needs.build.result": build}
+    assert deploy_job_runs("deploy", given) is deploys
+
+
+def test_the_queue_of_pre_runs_the_whole_battery_like_the_one_of_main():
+    pre = ("merge_group", "gh-readonly-queue/pre/pr-1-abc")
+    assert machines(pre, LIGHT, EVERYTHING) == machines(QUEUE, LIGHT, EVERYTHING)
+    assert heavy_runner(*pre, {"BIG_RUNNERS": "off"}) == GITHUB
+
+
 def test_only_select_names_the_big_self_hosted_runners_and_only_pytest_reads_it():
     naming = {path.name for path in WORKFLOWS.glob("*.yml") if BIG_LABEL in path.read_text()}
     assert naming == {"test.yml"}
