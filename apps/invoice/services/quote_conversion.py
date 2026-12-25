@@ -178,7 +178,7 @@ def give_back(ctx: OperationContext, rectified: Invoice, quotes: list[Quote]) ->
 def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
     quote = find_quote(data.quote_id, data.number, lock=True)
     if issued_before(data) is not None:
-        return quote_detail(quote)
+        return quote_detail(ctx, quote)
     if quote.status not in CONVERTIBLE:
         raise Conflict(str(NOT_ACCEPTED), code="invoice.quote_not_accepted")
     lines = list(quote.lines.order_by("position", "id"))

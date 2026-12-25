@@ -156,7 +156,7 @@ def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
     # Looked for with the series held: the same attempt may be saving it at the same time.
     already = quoted_before(data)
     if already is not None:
-        return quote_detail(already)
+        return quote_detail(ctx, already)
     sequence, number = take_quote_number(series)
     quote = Quote(
         series=series,
