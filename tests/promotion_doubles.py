@@ -18,6 +18,7 @@ class FakeGitHub:
         self.develop, self.landed = [], 0
         self.pre, self.released = [], 0
         self.prs, self.branches, self.deploys, self.issues = [], {}, [], []
+        self.branch_runs = []
         self.methods = {"pre": "MERGE", "main": "MERGE"}
         self.frozen = False
         self.tokens = {}
@@ -49,6 +50,10 @@ class FakeGitHub:
     def deploy_of_pre(self, conclusion, status="completed"):
         self.deploys.insert(0, {"sha": self.pre[-1]["sha"], "status": status, "conclusion": conclusion,
                                 "url": f"https://runs/{len(self.deploys) + 1}"})
+
+    def branch_verdict(self, conclusion):
+        """The run of ci that the last push of a branch started ends."""
+        self.branch_runs[0].update(status="completed", conclusion=conclusion)
 
     def promotions(self, base):
         """Each with its branch cut to seven digits of its commit."""
@@ -82,13 +87,23 @@ class FakeGitHub:
             return "disabled_manually" if self.frozen else "active"
         if path == "actions/workflows/deploy.yml/runs":
             return self.deploys
+        if "event=push" in query:
+            branch = dict(pair.split("=") for pair in query.split("&"))["branch"]
+            return [run for run in self.branch_runs if run["branch"] == branch]
         return [{"branch": f"gh-readonly-queue/{pr['base']}/pr-{pr['number']}-abc", "url": f"https://red/{pr['number']}"}
                 for pr in reversed(self.prs) if pr.get("removed")]
 
     def on_git(self, path, query, args):
+        if "DELETE" in args:
+            del self.branches[path.removeprefix("git/")]
+            return ""
         return self.create_ref(args) if path == "git/refs" else self.branches[f"refs/{path.removeprefix('git/ref/')}"]
 
     def on_pulls(self, path, query, args):
+        if "PATCH" in args:
+            given = dict(value.split("=", 1) for value in args[2:] if "=" in value)
+            self.find(path.removeprefix("pulls/")).update(state=given["state"].upper(), body=given["body"], queued=False)
+            return ""
         base = dict(pair.split("=") for pair in query.split("&"))["base"]
         page = int(dict(pair.split("=") for pair in query.split("&"))["page"])
         rows = [{"number": pr["number"], "state": pr["state"], "head": pr["headRefOid"], "branch": pr["headRefName"],
@@ -101,6 +116,8 @@ class FakeGitHub:
         if given["ref"] in self.branches:
             return CompletedProcess(args, 1, "", "gh: Reference already exists (HTTP 422)")
         self.branches[given["ref"]] = given["sha"]
+        self.branch_runs.insert(0, {"branch": given["ref"].removeprefix("refs/heads/"), "status": "in_progress",
+                                    "conclusion": None, "url": f"https://branch/{len(self.branch_runs) + 1}"})
         return "{}"
 
     def on_issues(self, path, query, args):
@@ -149,14 +166,6 @@ class FakeGitHub:
         pr = self.find(given["number"])
         return {"mergeable": pr.get("mergeable", "MERGEABLE"), "queued": pr["queued"], "waiting": False,
                 "removed": pr.get("removed", "")}
-
-    def on_pr_checks(self, args):
-        red = self.find(args[2]).get("red", {})
-        rows = [{"name": "test / test", "workflow": workflow, "bucket": "fail"} for workflow, required in red.items()
-                if required or "--required" not in args]
-        if not rows:
-            return CompletedProcess(args, 1, "", "no required checks reported on the 'x' branch")
-        return CompletedProcess(args, 1, json.dumps(rows), "")
 
     def on_pr_create(self, args):
         value = {flag: args[args.index(flag) + 1] for flag in ("--head", "--base", "--title", "--body")}
