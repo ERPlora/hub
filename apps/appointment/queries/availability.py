@@ -14,16 +14,16 @@ from apps.staff.queries.reads import resolve_member
 from base.business import business_zone, zone_name
 
 from .agenda import agenda_for, conflicts_of, load_agenda, verdict_message
-from .booking import MAX_PROFESSIONALS, bookable_members, lines_for, margin_of, resolve_services
+from .booking import MAX_PROFESSIONALS, bookable_members, kept_services, lines_for, margin_of, resolve_services
 from .business import current_settings, now, read_moment
 from .ownership import sees_whose
 
 
 def _who_and_how_long(
-    services_refs, staff_id, staff, minutes
+    services_refs, staff_id, staff, minutes, kept
 ) -> tuple[list[Service], list[Member], dict]:
     """The services, the professionals to look at and each one's length (``minutes`` wins)."""
-    services = resolve_services(services_refs) if services_refs else []
+    services = resolve_services(services_refs, kept) if services_refs else []
     if staff_id or staff:
         members = [resolve_member(staff_id, staff)]
     elif services:
@@ -76,7 +76,11 @@ def _windows(agenda: engine.Agenda, day: dt.date, *, professional: bool) -> list
 )
 def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
     services, members, lengths = _who_and_how_long(
-        data.service_refs(), data.staff_id, data.staff, data.duration_minutes
+        data.service_refs(),
+        data.staff_id,
+        data.staff,
+        data.duration_minutes,
+        kept_services(ctx, data.exclude_id),
     )
     settings = current_settings()
     moment = now()
@@ -178,7 +182,7 @@ def availability_check(ctx: OperationContext, data: CheckIn) -> dict:
         else None
     )
     refs = data.service_refs()
-    services = resolve_services(refs) if refs else []
+    services = resolve_services(refs, kept_services(ctx, data.exclude_id)) if refs else []
     minutes = data.duration_minutes or sum(
         line["duration_minutes"] for line in lines_for(member, services)
     )

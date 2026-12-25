@@ -32,6 +32,7 @@ const OP = 'kitchen.ticket.list';
 const PENDING = row('t1');
 const READY = row('t2', { number: '20261014-0013', short_number: '0013', status: 'ready', label: 'Table 9' });
 const SERVED = row('t3', { number: '20261014-0010', short_number: '0010', status: 'served' });
+const CANCELLED = row('t4', { number: '20261014-0009', short_number: '0009', status: 'cancelled' });
 
 async function setup(options: MountOptions = {}) {
   const m = await mountKitchen(TicketsPage, { path: '/kitchen/tickets', ...options });
@@ -136,10 +137,11 @@ describe('TicketsPage', () => {
 
   it('offers only the steps the status allows', async () => {
     const s = await setup();
-    await s.show([PENDING, READY, SERVED]);
+    await s.show([PENDING, READY, SERVED, CANCELLED]);
     expect(s.actionsFor(PENDING)).toEqual(['detail', 'start', 'ready', 'reprint', 'cancel']);
     expect(s.actionsFor(READY)).toEqual(['detail', 'serve', 'recall', 'reprint', 'cancel']);
     expect(s.actionsFor(SERVED)).toEqual(['detail', 'reprint']);
+    expect(s.actionsFor(CANCELLED)).toEqual(['detail']);
   });
 
   it('a cook moves tickets but neither cancels nor creates without the permission', async () => {

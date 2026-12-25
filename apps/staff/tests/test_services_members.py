@@ -463,6 +463,26 @@ def test_terminate_without_a_date_stamps_the_business_day(frozen_now):
     ).termination_date == dt.date(2026, 8, 19)
 
 
+def test_a_last_day_after_the_business_day_is_refused_and_the_person_stays(frozen_now):
+    """hub#4406: a termination takes the person out of the team at once, so a later last day would end them days early;
+    the business's day itself (already the 19th in Madrid, still the 18th in UTC) is a last day."""
+    frozen_now(LATE_EVENING_UTC)
+    member = make_member()
+    with pytest.raises(Conflict) as refused:
+        run("staff.member.terminate", TerminateIn(id=member.id, termination_date=dt.date(2026, 8, 20)))
+    assert (refused.value.code, set(refused.value.fields)) == ("staff.termination_date_in_future", {"termination_date"})
+    assert str(refused.value) == (
+        "The last day cannot be later than today: terminating takes the person out of the team at once, "
+        "so do it on their last day."
+    )
+    member.refresh_from_db()
+    assert (member.status, member.is_bookable, member.termination_date) == ("active", True, None)
+    assert outbox() == []
+    assert run(
+        "staff.member.terminate", TerminateIn(id=member.id, termination_date=dt.date(2026, 8, 19))
+    ).termination_date == dt.date(2026, 8, 19)
+
+
 def test_terminate_again_is_not_found_and_the_record_is_gone():
     member = make_member()
     run("staff.member.terminate", TerminateIn(id=member.id))

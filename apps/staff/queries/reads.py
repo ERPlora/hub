@@ -22,6 +22,11 @@ AMBIGUOUS_MEMBER = _(
     "There are several staff members called “%(name)s”: %(matches)s. Say which one."
 )
 
+LAST_DAY_IN_FUTURE = _(
+    "The last day cannot be later than today: terminating takes the person out of the team at once, so do it on "
+    "their last day."
+)
+
 TERMINATED = Member.Status.TERMINATED
 #: How many names an ambiguous reference lists.
 MAX_CANDIDATES = 5
@@ -85,6 +90,18 @@ def own_member(ctx: OperationContext) -> Member | None:
 def business_today() -> dt.date:
     """Today in the business's time zone (hub#771)."""
     return timezone.localdate(timezone=business_zone())
+
+
+def last_day(chosen: dt.date | None) -> dt.date:
+    """The last day a termination stamps: the business's today, or the day chosen. A later one is refused, because the
+    termination takes the person out of the team at once (hub#4406)."""
+    today = business_today()
+    if chosen is None:
+        return today
+    if chosen > today:
+        message = str(LAST_DAY_IN_FUTURE)
+        raise Conflict(message, code="staff.termination_date_in_future", fields={"termination_date": message})
+    return chosen
 
 
 def _page(rows: QuerySet[Any], params: PageIn) -> dict:
