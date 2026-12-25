@@ -350,7 +350,7 @@ function onRow(): void {
   --background: var(--ep-surface-muted);
 }
 .pos-line__icon--warning {
-  --color: var(--ion-color-warning-shade);
+  --color: var(--ep-warning-text);
 }
 .pos-line__icon--primary {
   --color: var(--ion-color-primary);

@@ -68,6 +68,26 @@ describe('BookingResult', () => {
     expect(s.inDoc('ob-personal-cancelled')?.textContent).toContain('This booking is cancelled.');
   });
 
+  it.each([
+    ['en', 'This booking is cancelled.'],
+    ['es', 'Esta reserva está cancelada.'],
+  ] as const)('once cancelled it only says so (%s): neither the confirmation nor the way to cancel stays', async (locale, words) => {
+    const s = await setup(locale);
+    await s.wrapper.setProps({ seen: CANCELLED });
+    expect(s.inDoc('ob-personal-cancelled')?.textContent).toContain(words);
+    expect(s.inDoc('ob-preview-status')?.textContent).toContain('APT-1');
+    expect([s.inDoc('ob-preview-booked'), s.inDoc('ob-preview-cancel')]).toEqual([null, null]);
+    expect(s.wrapper.text()).not.toContain(BOOKED.message);
+    expect(s.inDoc('ob-preview-again')).not.toBeNull();
+  });
+
+  it('a booking past its time to cancel keeps its confirmation, with Cancel off', async () => {
+    const s = await setup();
+    await s.wrapper.setProps({ seen: { ...CANCELLED, status: 'confirmed' } as PublicBookingOut });
+    expect(s.inDoc('ob-preview-booked')).not.toBeNull();
+    expect((s.inDoc('ob-preview-cancel') as (HTMLElement & { disabled?: boolean }) | null)?.disabled).toBe(true);
+  });
+
   it('keeps a refusal and the wait inside the confirmation, in Spanish', async () => {
     const s = await setup('es');
     await click(s.inDoc('ob-preview-cancel'));
