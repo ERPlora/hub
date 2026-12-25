@@ -16,7 +16,6 @@ import { computed, ref } from 'vue';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { catalogOptions } from '../lib/catalogOptions';
-import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
 import { actionLabel, describeCondition, describeDelay, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
 import { entryName, offeredFields, paramsWith } from '../lib/twins';
@@ -29,9 +28,9 @@ import AssistantStepTitle from './AssistantStepTitle.vue';
 import ConditionRows from './ConditionRows.vue';
 import HttpStepPanel from './HttpStepPanel.vue';
 import MessageStepPanel from './MessageStepPanel.vue';
+import ParamBox from './ParamBox.vue';
 import RemoveButton from './RemoveButton.vue';
 import StepOptions from './StepOptions.vue';
-import ValueBox from './ValueBox.vue';
 
 const props = defineProps<{
   step: Step;
@@ -155,16 +154,16 @@ function setResult(result: 'first' | 'count'): void {
   if (props.step.kind === 'query') emit('update:step', { ...props.step, result });
 }
 
-/** How a field is painted: its words, whether it is required, its closed list by the words of its values (hub#2729) or
- *  Yes and No and, in English (the language they are written in), its description. */
+/** How a field is painted: its words, whether it is required and, in English (the language they are written in), its
+ *  description. */
 function fieldProps(field: FieldOut) {
   const operation = props.step.kind === 'command' || props.step.kind === 'query' ? props.step.operation : '';
   return {
+    field,
+    operation,
     label: fieldLabel(entryName(action.value?.fields ?? [], field.name), phrasing.value, operation),
     required: field.required,
     helper: phrasing.value.locale === 'en' && field.description ? field.description : undefined,
-    options: fieldOptions(operation, field, phrasing.value),
-    figure: field.type === 'number',
   };
 }
 
@@ -567,7 +566,7 @@ const summary = computed(() => {
             :key="field.name"
             class="flow-step__param"
           >
-            <ValueBox
+            <ParamBox
               :testid="`flow-step-param-${id}-${field.name}`"
               :model-value="params[field.name]"
               v-bind="fieldProps(field)"

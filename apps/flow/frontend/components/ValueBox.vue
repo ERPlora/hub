@@ -6,8 +6,9 @@
 // without entering it; there is no expression mode. «Insert data» asks the
 // editor's one picker (`pick`) and adds what it answers at the end. A datum that takes a closed list (a task's
 // priority, `options`) is chosen by the words of its values instead, or is one datum inserted in its place; a long
-// one (the countries) is searched by name; a yes or a no is chosen as Yes or No and kept as one.
-import { Combo, type ComboOption } from '@erplora/ui/components';
+// one (the countries) is searched by name; a yes or a no is chosen as Yes or No and kept as one. A day, a time or both
+// (`moment`) are chosen with the field every other form has for them.
+import { Combo, type ComboOption, DateField, DateTimeField, TimeField } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -17,6 +18,7 @@ import { usePhrasing } from '../composables/usePhrasing';
 import type { ValueOption } from '../lib/choices';
 import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
 import { figureText, isDecimalText, readValue } from '../lib/figures';
+import { fieldMoment, instantOf, type Moment } from '../lib/moments';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
@@ -38,6 +40,8 @@ const props = defineProps<{
   options?: readonly ValueOption[];
   /** What it takes is a number: typed alone with a comma or a point, and shown in the language's decimal mark. */
   figure?: boolean;
+  /** What it takes is a day, a time or both. */
+  moment?: Moment;
 }>();
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
@@ -59,6 +63,18 @@ const searchOptions = computed<ComboOption[]>(() =>
   (props.options ?? []).map((option) => ({ id: String(option.value), label: option.label })).sort((a, b) => a.label.localeCompare(b.label, phrasing.value.locale)),
 );
 const searched = computed(() => searchOptions.value.find((option) => option.id === String(props.modelValue)) ?? null);
+
+const MOMENT_FIELDS = { date: DateField, time: TimeField, 'date-time': DateTimeField } as const;
+/** The day or the time as its field holds it; `undefined` when the value is not chosen there: another kind of datum, one
+ *  inserted, or one written another way, to be corrected as text. */
+const picked = computed(() => props.moment && fieldMoment(props.moment, props.modelValue));
+
+function setMoment(value: string | null): void {
+  emit('update:modelValue', props.moment === 'date-time' ? instantOf(value ?? '') : (value ?? ''));
+}
+
+/** Chosen in a field that paints its own label and its error. */
+const ownField = computed(() => searching.value || picked.value !== undefined);
 
 /** The figure being typed and the value it was sent as: while the box holds it, it shows what is typed. */
 const typed = ref<{ text: string; value: unknown } | null>(null);
@@ -114,7 +130,7 @@ function unpill(index: number): void {
 
 async function insert(): Promise<void> {
   const path = await props.pick();
-  if (path) send(choosing.value ? [{ kind: 'field', path }] : withRow(segments.value, { kind: 'field', path }));
+  if (path) send(choosing.value || picked.value !== undefined ? [{ kind: 'field', path }] : withRow(segments.value, { kind: 'field', path }));
 }
 </script>
 
@@ -124,7 +140,7 @@ async function insert(): Promise<void> {
     :data-testid="testid"
   >
     <span
-      v-if="!searching"
+      v-if="!ownField"
       class="flow-value__label"
       :data-testid="`${testid}-label`"
     >{{ label }}<span
@@ -140,6 +156,16 @@ async function insert(): Promise<void> {
       :error-text="errorText"
       :testid="`${testid}-search`"
       @update:model-value="emit('update:modelValue', $event ? chosenValue(String($event.id)) : '')"
+    />
+    <component
+      :is="MOMENT_FIELDS[moment]"
+      v-else-if="moment && picked !== undefined"
+      :model-value="picked"
+      :label="label"
+      :required="required"
+      :error-text="errorText"
+      :testid="`${testid}-${moment}`"
+      @update:model-value="setMoment"
     />
     <div
       v-else
@@ -207,7 +233,7 @@ async function insert(): Promise<void> {
       >{{ helper }}</span>
     </div>
     <span
-      v-if="errorText && !searching"
+      v-if="errorText && !ownField"
       class="flow-value__error"
       :data-testid="`${testid}-error`"
     >{{ errorText }}</span>

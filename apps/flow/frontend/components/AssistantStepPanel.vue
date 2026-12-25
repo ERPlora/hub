@@ -12,7 +12,6 @@ import { computed, nextTick, ref } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
-import { fieldOptions } from '../lib/choices';
 import { asCallText } from '../lib/document';
 import { actionLabel, fieldLabel, quoted } from '../lib/phrasing';
 import { entryName, paramsWith, unsetFields } from '../lib/twins';
@@ -20,6 +19,7 @@ import type { CatalogOut } from '../operations/catalog';
 import type { AssistantStep, Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
 import LoadingNote from './LoadingNote.vue';
+import ParamBox from './ParamBox.vue';
 import ValueBox from './ValueBox.vue';
 
 const MODES: readonly AssistantStep['mode'][] = ['ask', 'auto'];
@@ -91,18 +91,14 @@ const fieldsOf = (tool: string) => props.catalog?.actions.find((action) => actio
  *  the catalog is in they wait: a value would show as the action keeps it. */
 const pins = computed(() =>
   Object.entries(props.step.pinned ?? {}).flatMap(([tool, data]) =>
-    Object.entries(data).map(([field, value]) => {
-      const known = fieldsOf(tool).find((candidate) => candidate.name === field);
-      return {
-        tool,
-        field,
-        value,
-        label: `${label(tool)} › ${fieldLabel(entryName(fieldsOf(tool), field), phrasing.value, tool)}`,
-        options: known ? fieldOptions(tool, known, phrasing.value) : undefined,
-        figure: known?.type === 'number',
-        locked: byApp(tool, field),
-      };
-    }),
+    Object.entries(data).map(([field, value]) => ({
+      tool,
+      field,
+      value,
+      known: fieldsOf(tool).find((candidate) => candidate.name === field),
+      label: `${label(tool)} › ${fieldLabel(entryName(fieldsOf(tool), field), phrasing.value, tool)}`,
+      locked: byApp(tool, field),
+    })),
   ),
 );
 
@@ -242,13 +238,13 @@ async function addTool(option: ComboOption | null): Promise<void> {
         :key="`${pin.tool}|${pin.field}`"
         class="flow-assistant__pin"
       >
-        <ValueBox
+        <ParamBox
           :testid="`flow-assistant-pin-${id}-${pin.tool}-${pin.field}`"
           :model-value="pin.value"
           :label="pin.label"
           :required="true"
-          :options="pin.options"
-          :figure="pin.figure"
+          :field="pin.known"
+          :operation="pin.tool"
           :steps="steps"
           :catalog="catalog"
           :pick="pick"

@@ -453,7 +453,8 @@ Pasos:
 2. Rellena su formulario. Un dato que solo admite unos valores (la prioridad de una tarea, el estado que busca una
    consulta) se elige en una lista por sus nombres («Baja», «Media», «Alta», «Urgente»), y uno de sí o no entre
    «Sí» y «No», nunca escribiendo el valor como lo guarda la acción («true»); **Insertar un dato** pone en su lugar
-   un dato de la automatización. Un dato que es un número admite los decimales con coma o con punto («2,5» o «2.5»).
+   un dato de la automatización. Un día, una hora o las dos cosas («Vence» de «Crear una tarea») se eligen con el
+   calendario y la rueda de horas de los demás formularios. Un dato que es un número admite los decimales con coma o con punto («2,5» o «2.5»).
    - **Hacer algo**: «Qué hacer» (una acción de las apps activas, elegida de una lista con buscador:
      «Crear una tarea», «Apuntar una nota en un cliente»…, con el nombre de su app debajo de cada una y
      nunca su código) y «Con esta información»: un campo por cada dato que la acción pide (los
@@ -535,7 +536,8 @@ también lo que deja un paso: a quién se envió un correo es «Para», como en 
 «Orden», y no un «Pedido» de Ventas.
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
-de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso. Una fila de
+de un paso que no va antes, un día o una hora escritos de otra forma («15/01/2027», guardado antes de que se
+eligieran: «Introduce una fecha válida.»), una condición vacía o una espera fuera de rango, junto al paso. Una fila de
 condición sin su «Dato» queda marcada, con lo escrito («Elige el «Dato» de esta condición.»), y un paso sin ninguna
 fila dice «Añade al menos una condición.». Lo de la espera sale debajo de
 «Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. Si «¿Qué dato?» se

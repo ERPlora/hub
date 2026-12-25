@@ -12,6 +12,7 @@ from live.outbox import record_event
 
 from apps.flow import document, events, phrasing, recipes
 from apps.flow.models import Flow
+from apps.flow.queries.literals import literal_problems
 from apps.flow.queries.problems import catalog_problems
 from base.business import business_zone
 
@@ -81,6 +82,7 @@ def _check(
     """Refuses, by field, what this business does not have and a date that has passed — only a date that
     changes (``saved_at`` is the one it keeps): one that already went off must not block a rename."""
     problems, code = catalog_problems(ctx.scope, trigger, steps or [])
+    problems = literal_problems(ctx.scope, steps or []) | problems
     if trigger is not None and trigger.kind == "at" and trigger.at != saved_at and trigger.at <= now:
         problems["trigger.at"] = str(PAST_DATE)
     if problems:

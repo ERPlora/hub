@@ -450,7 +450,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:9695b8e822a3 -->
+<!-- from WORKBOOK.md sha256:f56b1c279d01 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -460,7 +460,8 @@ Steps:
 2. Fill in its form. A piece of data that only takes some values (a task's priority, the status a query looks
    for) is chosen from a list by their names ("Low", "Medium", "High", "Urgent"), and one of yes or no between
    "Yes" and "No", never by typing the value as the action keeps it ("true"); **Insert data** puts a piece of data
-   of the automation in its place. A piece of data that is a number takes its decimals after a comma or a point
+   of the automation in its place. A day, a time or both ("Due" in "Create a task") are chosen with the calendar and
+   the time wheel of every other form. A piece of data that is a number takes its decimals after a comma or a point
    ("2,5" or "2.5").
    - **Do something**: "What to do" (an action of the active apps, chosen from a list with a search box:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
@@ -543,7 +544,8 @@ the email conversations and of a category or a role is "Order" (in Spanish «Ord
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of
-a step that does not come before, an empty condition or a wait out of range, next to the step. A condition row
+a step that does not come before, a day or a time written another way ("15/01/2027", saved before they were chosen:
+"Enter a valid date."), an empty condition or a wait out of range, next to the step. A condition row
 without its "Data" is marked, with what was typed ("Choose the "Data" of this condition."), and a step without any
 row says "Add at least one comparison.". What is wrong with the wait shows under
 "How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. If "Which data?"

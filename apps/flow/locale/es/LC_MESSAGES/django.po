@@ -639,6 +639,9 @@ msgstr "«%(name)s» tiene datos fijos, pero el asistente no puede usarla: añá
 msgid "“%(field)s” is no datum of “%(name)s”."
 msgstr "«%(field)s» no es un dato de «%(name)s»."
 
+msgid "“%(field)s” of “%(name)s”: %(reason)s"
+msgstr "«%(field)s» de «%(name)s»: %(reason)s"
+
 msgid "Give “%(field)s” of “%(name)s” a value, or remove it."
 msgstr "Dale un valor a «%(field)s» de «%(name)s», o quítalo."
 

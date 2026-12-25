@@ -1,0 +1,72 @@
+"""What a step writes itself for the datum of an action or a read that this could never take («15/01/2027» for a day):
+said when the automation is saved, beside the field, instead of stopping every run (FLOW-F11, FLOW-F37)."""
+
+import datetime as dt
+from collections.abc import Iterator
+from typing import Any
+
+import pydantic
+from django.utils.translation import gettext_lazy as _
+from live.context import Scope
+
+from apps.flow import document, phrasing
+from base.validation_messages import refused_fields
+
+from .catalog import action_fields, grantable_operations
+
+PINNED_REFUSED = _("“%(field)s” of “%(name)s”: %(reason)s")
+
+#: What a datum of each type has to be to be taken, whatever else its action asks of it.
+SHAPES = {
+    kind: pydantic.create_model(f"{shape.__name__}Datum", value=(shape, ...))
+    for kind, shape in (("date", dt.date), ("time", dt.time), ("date-time", dt.datetime))
+}
+
+
+def _blank(value: Any) -> bool:
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def literal_problem(field: dict, value: Any) -> str | None:
+    """Why the datum ``field`` of an action (``action_fields``) can never take ``value``, or ``None``: nothing is said of
+    one still empty nor of what is only known when it runs."""
+    shape = SHAPES.get(field["type"])
+    if shape is None or _blank(value) or document.references(value):
+        return None
+    try:
+        shape.model_validate({"value": value})
+    except pydantic.ValidationError as invalid:
+        return next(iter(refused_fields(invalid).values()))
+    return None
+
+
+def _refused(scope: Scope, name: str, values: dict[str, Any]) -> Iterator[tuple[str, str]]:
+    """Each datum of ``values`` the operation ``name`` can never take, with why; none of one not available here."""
+    op = grantable_operations(scope).get(name)
+    for field in action_fields(op) if op else ():
+        problem = literal_problem(field, values.get(field["name"]))
+        if problem is not None:
+            yield field["name"], problem
+
+
+def _pinned_refused(scope: Scope, pinned: dict[str, dict[str, Any]]) -> str | None:
+    """The first datum an «Ask the assistant» step fixes that its tool can never take, named, with why."""
+    said = phrasing.current()
+    for name, fixed in pinned.items():
+        for field, reason in _refused(scope, name, fixed):
+            named = {"field": phrasing.field_label(field, said), "name": phrasing.action_words(name, said)}
+            return str(PINNED_REFUSED) % (named | {"reason": reason})
+    return None
+
+
+def literal_problems(scope: Scope, steps: list[Any]) -> dict[str, str]:
+    """What the steps of a document write that the action can never take, by field (``steps.<n>.params.<datum>``,
+    ``steps.<n>.pinned``)."""
+    problems: dict[str, str] = {}
+    for index, step in enumerate(steps):
+        if step.kind in ("command", "query"):
+            for field, reason in _refused(scope, step.operation, step.params):
+                problems[f"steps.{index}.params.{field}"] = reason
+        elif step.kind == "assistant" and (reason := _pinned_refused(scope, step.pinned or {})):
+            problems[f"steps.{index}.pinned"] = reason
+    return problems
