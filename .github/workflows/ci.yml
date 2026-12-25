@@ -1,14 +1,14 @@
 name: ci
 
 # Every push to a working branch runs the tests (test.yml), with the same check as deploy.yml: "test / test".
-# A change enters develop, and develop enters main in a promotion: a branch release/<sha> at develop's tip, whose pull
-# request the merge queue tests on top of main with everything (merge_group, which gives no base).
+# A change enters develop, develop enters pre in a promotion and what pre deployed enters main in another: a branch
+# release/<sha>, whose pull request the merge queue of pre, or of main, tests with everything (merge_group, no base).
 # A promotion's branch gets a light run, a few minutes on the small self-hosted runners compared with origin/develop,
 # and so does every working branch while the repository variable LIGHT_BRANCHES is on. A push does not say where its pull
 # request will go, and pull_request would let a fork's code onto the self-hosted runners, so the variable says it.
 # Without it, a branch is compared with origin/main and runs the tests of what it reaches, the browser smoke included.
 # A push to develop runs nothing: its commit was tested on its branch and is tested again in the promotion. main and pre
-# run the whole suite in deploy.yml, before they deploy.
+# run the whole suite in deploy.yml, before they deploy, unless their queue passed it on that very commit.
 
 on:
   push:

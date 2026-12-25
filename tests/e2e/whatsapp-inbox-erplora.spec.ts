@@ -163,7 +163,8 @@ test('WHATSAPP_INBOX-F03, F08, F34, F38, F32 and F02: what Meta says reaches the
     await expect(state).toContainText('Read');
   });
 
-  // F38: the option she taps on the business's message shows as her answer, with its text.
+  // F38: the option she taps on the business's message shows as her button reply, with its text, quoting the message
+  // Meta says it answers (its `context`).
   const tapped = notice('messages', {
     messages: [
       {
@@ -179,6 +180,8 @@ test('WHATSAPP_INBOX-F03, F08, F34, F38, F32 and F02: what Meta says reaches the
   await metaHandsOver(page.request, tapped);
   const option = bubbles(page, 'inbound').filter({ hasText: 'Confirmar' });
   await expect(option).toBeVisible({ timeout: 30_000 });
+  await expect(option.locator('[data-testid=whatsapp-inbox-message-kind]')).toHaveText('Button reply');
+  await expect(option.locator('[data-testid=whatsapp-inbox-message-quote]')).toHaveText('Sí, el viernes a las 17:00.');
   await shots(page, 'F38', async () => {
     await expect(option).toBeVisible();
   });

@@ -194,7 +194,9 @@ incluido, se ve al abrir la fila. El «⋮» ofrece «Abrir» y, cuando toca, «
 
 #### La cuenta de apps y los avisos
 Cuentan las de «Mis apps», también las que nacen activadas, como Impuestos, y las que llegaron con otra. Sin límite:
-«27 apps activadas · Sin límite». Un negocio recién dado de alta: «1 app activada · 0 de 20 de tu plan» (hub#1286).
+«27 apps activadas · Sin límite». También es sin límite un tope que las apps de ERPlora no alcanzan, porque nunca frena a
+nadie: el de Starter, con menos apps que su tope, como lo dice erplora.com. Un negocio recién dado de alta: «1 app
+activada · 0 de 20 de tu plan» (hub#1286).
 El aviso del límite del plan y el de por qué no se ha cambiado una app flotan sobre la pantalla, sin mover la tabla;
 mientras las apps elegidas llenan el plan, el contador ofrece «Mejorar plan» al propietario en el navegador.
 
@@ -1535,7 +1537,8 @@ Pasos:
      de esta pantalla: sigue sola.», y luego «Vaciando: Inventario, Clientes…». Mientras tanto no se ofrece otro: «Se
      está restableciendo el negocio: espera a que termine.».
   6. Sale «Negocio restablecido:» con una línea por sección («Inventario — 85 filas borradas») y «Se guarda una copia
-     completa de los datos de antes en «Copias».», y la lista se recalcula.
+     completa de los datos de antes en «Copias».», y la lista se recalcula. Sale solo si acaba con la pestaña abierta: al
+     volver a abrirla ya no sale, y queda su copia, con su fecha, en «Copias de los datos».
   7. Abajo, «Copias de los datos»: una fila por copia, con por qué se hizo («Antes de restablecer» o «Al eliminar el
      negocio»), su fecha, lo que ocupa y «Descargar». Sin ninguna: «Todavía no hay copias: se hace una antes de cada
      restablecimiento.». Una copia guarda 90 días todos los datos del negocio tal como estaban: se descarga para
@@ -1546,9 +1549,9 @@ Sale: una copia de todos los datos del negocio, guardada 90 días, y después el
 (`base.hub.data_reset`).
 Si falla: el motivo sale en la ventana, que no se cierra: un nombre que no es el del negocio, «El nombre no
 coincide.». Si la copia no se puede hacer, no se vacía nada: «No se ha vaciado nada», con «No se ha podido hacer la
-copia de los datos, así que no se ha vaciado nada.» y «Volver a intentarlo», con las mismas secciones. Si lo que falla
-es vaciar, la copia se guarda: «No se han podido vaciar las secciones, así que no se ha quitado nada. La copia de los
-datos de antes se guarda.». Quien no administra el negocio lee «Solo un administrador puede deshacer importaciones o
+copia de los datos, así que no se ha vaciado nada.» y «Volver a intentarlo», con las mismas secciones; sale con la fecha
+y la hora del intento y se queda hasta que se pide otro. Si lo que falla es vaciar, la copia se guarda: «No se han podido
+vaciar las secciones, así que no se ha quitado nada. La copia de los datos de antes se guarda.». Quien no administra el negocio lee «Solo un administrador puede deshacer importaciones o
 restablecer el negocio.». Un administrador deshace importaciones, pero en lugar de «Restablecer el negocio»
 y «Copias de los datos» lee «Solo el propietario del negocio puede restablecerlo o descargar las copias de sus datos.»:
 restablecer, ver las copias y descargarlas es solo del propietario, también por la API y desde el asistente, que le
@@ -1634,8 +1637,9 @@ Pasos:
      tope, cualquiera dice «Completo».
   4. Personas, dispositivos y apps al tope no cambian el color de arriba: un negocio Gratis con 1 de 1 dispositivo está
      bien. Debajo de la línea verde se lee «Personas al completo: para añadir más, amplía el plan.».
-  5. Con tope 0, «3 · Sin límite», sin barra. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no
-     incluye asistente», sin barra, y no son motivo de nada.
+  5. Con tope 0, «3 · Sin límite», sin barra; las apps, también con un tope que las apps de ERPlora no alcanzan, como
+     en Apps. Los mensajes del asistente no tienen esa posibilidad: con 0, «Tu plan no incluye asistente», sin barra, y
+     no son motivo de nada.
   6. Al final de la lista, «Capacidad»: «2 de 5 conexiones», el máximo medido hoy frente a lo que de verdad
      tiene (lo que incluye su plan o, si es menos, lo que da el servicio), con su barra. Nunca va por porcentaje, porque
      con tope 1 la primera operación del día ya es el 100 %, sino por las veces que a alguien le salió «Demasiadas
@@ -2041,7 +2045,8 @@ Pasos:
   3. «Cancelar» no cierra nada: el otro dispositivo sigue con su sesión y esta pantalla se queda en **Acceso**, desde
      donde se puede volver a entrar. La pregunta espera 5 minutos; pasados, **Acceso** dice «Aquí ya no hay ninguna
      entrada pendiente: vuelve a entrar.».
-  4. «Entrar aquí» entra donde iba, y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
+  4. «Entrar aquí» entra donde iba, con el rol que la persona tiene en el negocio en ese momento (si se lo cambiaron
+     mientras esperaba, con el nuevo), y en ese momento se cierra la sesión del otro dispositivo: lo que tiene abierto
      deja de ponerse al día.
   5. La siguiente pantalla del otro dispositivo es **Acceso**, que arriba dice «Sesión abierta en otro dispositivo»
      — «Tu plan cubre un dispositivo a la vez, así que al entrar en otro se cerró la sesión de este. Vuelve a entrar
@@ -2051,16 +2056,17 @@ Pasos:
      la pantalla: también en una tablet en horizontal (en la app o en su navegador), un portátil o un móvil bajo.
   6. Desde ahí puede volver a entrar (con la misma pregunta, y cierra la del otro) o ir a ampliar el plan a
      erplora.com.
-Entra: los dispositivos que cubre el plan, que erplora.com le pasa al negocio; lo que cada app dice de un
-dispositivo (Impresión: las impresoras activas en las que imprime).
+Entra: los dispositivos que cubre el plan y las personas del negocio con su rol, que erplora.com le pasa al negocio;
+lo que cada app dice de un dispositivo (Impresión: las impresoras activas en las que imprime).
 Sale: mientras pregunta, nada. Al entrar, las sesiones de los dispositivos que sobran, cerradas, y el motivo guardado
 en cada uno para decírselo. Si el que pierde la sesión es el que imprime, Impresión lo dice en su lista de
 dispositivos y en la cola en vez de «Dispositivo apagado» (PRINTING-F18, PRINTING-F01).
 Si falla: sin tope en el plan, o si entrar no deja fuera a nadie (se vuelve a entrar en el mismo dispositivo, o los
 demás no tienen sesión), se entra sin preguntar. Si no se puede leer qué dispositivo se queda fuera, la pregunta dice
 «No se pudo conectar con el negocio. Comprueba la conexión e inténtalo de nuevo.» y deja igualmente entrar o
-cancelar. Una persona que mientras tanto ya no puede entrar: «Esta cuenta ya no puede entrar en este negocio.». La
-entrada del soporte de ERPlora no es un dispositivo del negocio: ni pregunta ni cierra nada.
+cancelar. Una persona que mientras tanto ya no puede entrar, porque la quitaron del negocio o desactivaron su cuenta:
+«Esta cuenta ya no puede entrar en este negocio.». La entrada del soporte de ERPlora no es un dispositivo del negocio:
+ni pregunta ni cierra nada.
 Implicados: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 La sesión termina mientras se trabaja
@@ -2088,7 +2094,9 @@ Pantalla: Acceso
 Pasos:
   1. El negocio eligió en **Ajustes › General**, bajo «Volver a preguntar tras inactividad», unos minutos (1, 5,
      10, 15 o 30) y este dispositivo es compartido.
-  2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos.
+  2. Nadie toca la pantalla (ni dedo, ni tecla, ni rueda) durante esos minutos en ninguna de las pestañas del negocio
+     abiertas en ese navegador; abrir una también cuenta. Con el negocio en dos pestañas, la que nadie toca no cierra
+     la sesión de la que se está usando.
   3. La sesión se cierra y la caja vuelve a **Acceso**, al pinpad.
 Entra: los minutos del negocio, que llegan con la propia página. Si el negocio los cambia con la caja ya abierta, o
 este dispositivo deja de ser compartido, la caja cuenta con los nuevos desde ese momento, sin recargar: con «1 min»
@@ -2096,7 +2104,8 @@ se cierra al minuto sin tocarla y con «Hasta cerrar sesión» deja de cerrarse.
 Sale: la sesión cerrada en el negocio. La cuenta abierta la conserva su app.
 Si falla: con «Hasta cerrar sesión», en un dispositivo personal o donde no se pide PIN no se cierra nada; aunque
 la pantalla se quede colgada, una sesión abierta mientras el negocio pide siempre el PIN no dura más de 1 hora. Si
-la caja no consigue leer los minutos nuevos, sigue con los que tenía.
+la caja no consigue leer los minutos nuevos, sigue con los que tenía. Si el navegador no deja guardar datos de la
+página, cada pestaña cuenta sus propios minutos.
 Implicados: BASE-F67
 
 ### BASE-F60 Cambiar de usuario sin perder la venta
@@ -5326,8 +5335,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   cambio): la página abierta se entera del cierre por una llamada (la reconexión de su flujo vivo, cualquier llamada que
   recibe el 401) y recarga, y si la respuesta de esa llamada borrase la cookie, como hace Django, la recarga llegaría sin
   ella y Acceso no diría «Tu sesión ha terminado» (gh:hub#4032). Cerrar la sesión la sigue borrando en su propia
-  respuesta. Lo recorre `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria
-  quita del negocio en erplora.com.
+  respuesta. Dentro de la app instalada, antes de recargar la página pregunta si el negocio ya no existe (HUB_APP-F05 de
+  ERPlora/app) con `GET /api/me`, que no cierra nada (`base/frontend/lib/change-business.ts`): preguntarlo cerrando la
+  sesión borraría la cookie, y la app saldría a Acceso sin el aviso. Lo recorre
+  `tests/e2e/base-session-ended-till.spec.ts`: la caja con PIN de la persona que la propietaria quita del negocio en
+  erplora.com, en un navegador y dentro de la app.
 - Operaciones (`base/queries/`, `base/services/`; rutas en `base/api/access.py` y `frontend/generated/operations.json`):
   `base.access.door` (sin sesión: la cookie decide; nunca da caras a quien el PIN no dejaría entrar, ni correos:
   `queries.people.face_name`, gh:hub#2536), `base.access.faces` (viva, `base.view_home`), `base.pin.set` (freno
@@ -5387,7 +5399,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `ShellChrome.test.ts`, `lib/management.test.ts`; e2e
   `tests/e2e/base-chrome.spec.ts` y `base-access.spec.ts` (BASE-G56). En `frontend/main.ts`, el menú de usuario lleva «Perfil» y «Cambiar de usuario», y `startWayIn`
   (`base/frontend/lib/access.ts`) arma el bloqueo por inactividad con esos minutos (gh:hub#2537, #2677: no hay
-  lectura aparte que pueda fallar), pinta la apariencia propia y, tras un cambio de usuario (anunciado en
+  lectura aparte que pueda fallar), contados desde la última actividad de cualquier pestaña del navegador, que cada
+  una deja en `localStorage` (`erplora.base.lastActivity`; gh:hub#4400), pinta la apariencia propia y, tras un cambio de usuario (anunciado en
   `sessionStorage`), dice «Ahora atiende {name}» y olvida la apariencia anterior. Cambiar de usuario abre la sesión
   nueva sobre la vieja y recarga la pantalla en curso (`location.replace`): nada de quien se fue queda en memoria
   (gh:hub#2538, #2539); la cuenta abierta de Ventas la recuerda su app (`useCurrentCheck`). Guardar el nombre en Mi

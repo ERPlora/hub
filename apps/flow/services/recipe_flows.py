@@ -12,7 +12,7 @@ from live.outbox import record_event
 
 from apps.flow import events, recipes
 from apps.flow.models import Flow
-from apps.flow.queries.catalog import grantable_operations
+from apps.flow.queries.catalog import grantable_operations, yes_permission
 from apps.flow.queries.flows import flow_row
 from apps.flow.queries.reads import MANAGE
 from apps.flow.queries.recipe_flows import built_flow, recipe_flow
@@ -29,7 +29,7 @@ def _recipe_grants(ctx: OperationContext, recipe: recipes.Recipe) -> list[str]:
     wanted = recipes.grants(recipe)
     offered = grantable_operations(ctx.scope)  # an offered recipe asks only for what its steps may use (recipes.shelf)
     for name in wanted:
-        if not ctx.has(offered[name].permission):
+        if not ctx.has(yes_permission(offered[name])):
             raise PermissionDenied(beyond_caller(name))
     return wanted
 

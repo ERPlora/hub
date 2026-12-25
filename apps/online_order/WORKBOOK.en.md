@@ -164,7 +164,7 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:65615110cb86 -->
+<!-- from WORKBOOK.md sha256:146b7f379f20 -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which counts the
 pickup and delivery orders (not the tables' orders) and leads here while any is left. List: Where ("Table 4 ·
 Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
@@ -173,10 +173,12 @@ sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
 "Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
 (ONLINE_ORDER-F17); nothing for a table's), Order (each line with
-its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)", and that of
-a product by weight with its unit, "0.5 kg Prawns"; for delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
-Sent (the time); on a narrow screen, what does not fit shows when the row is opened (who ordered goes first, then the
-total and then "Sent", rather than cutting the time of an order ahead in "Where"). Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
+its quantity, what goes with it and its note, one under the other: "2× Croquettes (Aioli)" and, under it, "1× Menu of
+the day (Lentils, Hake)", and that of a product by weight with its unit, "0.5 kg Prawns"; for delivery it ends in the
+delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and Sent (the time). The order
+and the customer read whole before deciding, without hovering or touching anything: what does not fit on one line goes
+on in the one below, never cut with "…". On a narrow screen, what does not fit shows when the row is opened (who
+ordered goes first, then the total and then "Sent", rather than cutting the time of an order ahead in "Where"). Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
 for confirmation ("Reject the order of table 4?"; that of a deleted table, "Reject the order of a deleted table?";
 that of a pickup order, "Reject Ana García's pickup order?", or "Reject the pickup order of a deleted customer?", and
 that of a delivery order, "Reject Ana García's delivery order?", or "Reject the delivery order of a deleted
