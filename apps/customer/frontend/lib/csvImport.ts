@@ -16,7 +16,7 @@ export interface CsvRow {
 
 type Field = keyof ImportRowIn;
 
-/** Header (lower case, without accents) → field: the export's columns and a spreadsheet's names. */
+/** Header (lower case, without accents) → field: the columns of the list's downloads and a spreadsheet's names. */
 const HEADERS: Record<string, Field> = {
   name: 'name',
   nombre: 'name',
@@ -43,6 +43,7 @@ const HEADERS: Record<string, Field> = {
   country: 'country',
   pais: 'country',
   lifecycle_stage: 'lifecycle_stage',
+  stage: 'lifecycle_stage',
   etapa: 'lifecycle_stage',
   notes: 'notes',
   notas: 'notes',

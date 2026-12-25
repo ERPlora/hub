@@ -411,7 +411,7 @@ notifies again.
 Involved: SERVICE-F29, CUSTOMER-F33 (the deleted card can come back as it was)
 
 ### CUSTOMER-F08 Import cards from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:c7f491f27f04 -->
+<!-- from WORKBOOK.md sha256:89cf5b06426f -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customers
@@ -420,7 +420,7 @@ Steps:
    an Excel (its first sheet is read).
 2. The first row of the file names the columns, with the export's names (name, email, phone, tax_id,
    company_name, address, city, postal_code, country, lifecycle_stage and notes) or with their Spanish names,
-   such as "Nombre" or "Teléfono". A file exported from Customers can be imported again as it is.
+   such as "Nombre" or "Teléfono". A file downloaded from Customers, in CSV or Excel, can be imported again as it is.
 3. While it works, "Importing…" shows. When it ends, a summary such as "Import: 120 rows — 118
    created, 2 skipped." with each skipped row and its reason, which begins with the column it
    speaks of ("Name: This field is required."; the same with an email or a phone that are not valid), and,
@@ -430,7 +430,10 @@ In: the file, which the screen sends in blocks of 50 rows. Headers it understand
 `email`/"Email"/"correo", `phone`/"Teléfono"/"tel", `tax_id`/"NIF"/"CIF", `company_name`/"Empresa",
 `address`/"Dirección", `city`/"Ciudad", `postal_code`/"CP"/"Código postal", `country`/"País",
 `lifecycle_stage`/"Etapa" and `notes`/"Notas" (the same columns the export gives, CUSTOMER-F09), and also
-`source`, `preferred_channel`, `birthday`, `anniversary` and `avatar`. A birthday or an anniversary goes as
+`source`, `preferred_channel`, `birthday`, `anniversary` and `avatar`. The stage, the source and the preferred channel
+are written with the name the app shows, in Spanish or English and with or without accents ("Active", "At risk",
+"Phone"), or with the code the downloaded CSV carries (`active`); any other text skips the row with "Stage: Select a
+valid choice.". A birthday or an anniversary goes as
 `YYYY-MM-DD`, or as `--MM-DD` when the year is not known (`--03-12`, the 12th of March); anything else skips the row
 with "Enter a valid date.".
 Out: the cards created, with source "Import", the phone in the international format and without consent

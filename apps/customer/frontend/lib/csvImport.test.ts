@@ -3,6 +3,8 @@
 // spreadsheet gives them) and sent in blocks of 50 rows; the server checks every row and says why it skips one.
 import { describe, expect, it } from 'vitest';
 
+import en from '../locale/en.json';
+import es from '../locale/es.json';
 import { IMPORT_BLOCK, importBlocks, rowsFromTable } from './csvImport';
 import { parseDelimited } from '../../../../base/frontend/lib/table-file';
 
@@ -37,6 +39,15 @@ describe('rowsFromTable', () => {
       notes: 'VIP',
     });
     expect(rowsOf('Teléfono,Código postal,CIF\n1,2,3\n')[0].row).toEqual({ phone: '1', postal_code: '2', tax_id: '3' });
+  });
+
+  it.each([
+    ['English', en],
+    ['Spanish', es],
+  ])('understands the headers of the Excel the list downloads in %s', (_language, { customer }) => {
+    const { name, email, phone, stage, spent } = customer.list.columns;
+    const file = [[name, email, phone, stage, spent].join(';'), 'Ana;a@x.es;600;Activo;12'].join('\n');
+    expect(rowsOf(file)[0].row).toEqual({ name: 'Ana', email: 'a@x.es', phone: '600', lifecycle_stage: 'Activo' });
   });
 
   it('also reads source, preferred channel, birthday, anniversary and avatar', () => {

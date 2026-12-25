@@ -348,6 +348,10 @@ class InvoiceRowOut(DocumentAmountsOut):
     rectifies_number: str
     substituted: bool = Field(description="A ticket replaced by a full invoice (F3).")
     overdue: bool = Field(description="Issued and not paid, and its due date has passed.")
+    shown_status: Literal[*Invoice.Status.values, "overdue"] = Field(
+        description="Its status as the list shows it: overdue when it is, else status.",
+        json_schema_extra={"choices_of": "invoice_shown_status"},
+    )
     can_mark_paid: bool
     can_rectify: bool
     can_substitute: bool

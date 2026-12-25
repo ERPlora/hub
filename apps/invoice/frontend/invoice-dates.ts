@@ -8,10 +8,11 @@ export interface InvoiceDatesIn {
   due_date?: string;
 }
 
-/** When an invoice has to be paid, and whether that day has passed without it. */
+/** When an invoice has to be paid, whether that day has passed without it, and so its status as a person reads it. */
 export interface InvoiceDueOut {
   due_date: string | null;
   overdue: boolean;
+  shown_status: InvoiceStatus | 'overdue';
 }
 
 /** What the list's status filter takes: the statuses an invoice keeps, and the overdue ones. */

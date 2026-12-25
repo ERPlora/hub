@@ -404,7 +404,8 @@ Pasos:
    un CSV o un Excel (se lee su primera hoja).
 2. La primera fila del fichero nombra las columnas, en español o con los nombres de la exportación: «Nombre»,
    «Email» o «correo», «Teléfono» o «tel», «NIF» o «CIF», «Empresa», «Dirección», «Ciudad», «CP» o «Código
-   postal», «País», «Etapa» y «Notas». Un fichero exportado de Clientes se puede volver a importar tal cual.
+   postal», «País», «Etapa» y «Notas». Un fichero descargado de Clientes, en CSV o en Excel, se puede volver a
+   importar tal cual.
 3. Mientras trabaja sale «Importando…». Al acabar, un resumen como «Importación: 120 filas —
    118 creadas, 2 omitidas.» con cada fila omitida y su motivo, que empieza por la
    columna de la que habla («Nombre: Este campo es obligatorio.»; igual con un email o un teléfono
@@ -414,7 +415,10 @@ Entra: el fichero, que la pantalla envía en bloques de 50 filas. Cabeceras que 
 `email`/«Email»/«correo», `phone`/«Teléfono»/«tel», `tax_id`/«NIF»/«CIF», `company_name`/«Empresa»,
 `address`/«Dirección», `city`/«Ciudad», `postal_code`/«CP»/«Código postal», `country`/«País»,
 `lifecycle_stage`/«Etapa» y `notes`/«Notas» (las mismas columnas que da la exportación, CUSTOMER-F09), y además
-`source`, `preferred_channel`, `birthday`, `anniversary` y `avatar`. Un cumpleaños o un aniversario va como
+`source`, `preferred_channel`, `birthday`, `anniversary` y `avatar`. La etapa, el origen y el canal preferido se
+escriben con el nombre que enseña la app, en español o en inglés y con o sin tildes («Activo», «En riesgo»,
+«Teléfono»), o con el código que lleva el CSV descargado (`active`); otro texto omite la fila con «Etapa: Selecciona
+una opción válida.». Un cumpleaños o un aniversario va como
 `AAAA-MM-DD`, o como `--MM-DD` si no se sabe el año (`--03-12`, el 12 de marzo); otro, omite la fila con «Introduce
 una fecha válida.».
 Sale: las fichas creadas, con origen «Importación», el teléfono en formato internacional y sin
