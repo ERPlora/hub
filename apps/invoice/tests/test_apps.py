@@ -160,6 +160,9 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.customer.reassign",
         "invoice.invoice.line_defaults",
         "invoice.catalog_item.search",
+        "invoice.quote.line_defaults",
+        "invoice.quote.catalog",
+        "invoice.quote.issuer",
         "invoice.invoice.create_preview",
         "invoice.invoice.create",
         "invoice.invoice.create_from_sale",
@@ -242,7 +245,8 @@ def test_every_operation_is_described_for_the_assistant():
     # a person said (queries/said.py) are the assistant's card's own; what each customer owes is a read of Sales orders'
     # screen; what the documents of the Invoices list add up to is that list's strip of figures (the assistant asks the
     # revenue); the next number a series or the quotes would give with what is typed is their window's line; moving the
-    # documents of a merged card is a reaction of the platform.
+    # documents of a merged card is a reaction of the platform; what a quote's sheet reads to be written are the invoice
+    # sheet's tools, read with the permissions of quotes.
     for internal in (
         "invoice.record.get",
         "invoice.invoice.create_preview",
@@ -262,6 +266,9 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.downloaded",
         "invoice.series.preview",
         "invoice.quote_numbering.preview",
+        "invoice.quote.line_defaults",
+        "invoice.quote.catalog",
+        "invoice.quote.issuer",
     ):
         assert ops.pop(internal).ai is INTERNAL, internal
     for name, op in ops.items():

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { business, errorFrame, flush, mountComposable } from '../__tests__/mount-invoice';
 import { blankLine } from '../components/lines';
 import { plain } from '../lib/format';
+import { INVOICE_SHEET } from '../lib/sheetReads';
 import { type DocumentLines, useDocumentLines } from './useDocumentLines';
 
 const DEFAULTS = 'invoice.invoice.line_defaults';
@@ -14,7 +15,7 @@ const DEFAULTS = 'invoice.invoice.line_defaults';
 async function setup() {
   let captured!: DocumentLines;
   const m = await mountComposable(() => {
-    captured = useDocumentLines();
+    captured = useDocumentLines(INVOICE_SHEET);
   });
   const call = await m.live();
   return { ...m, call, draft: () => captured };

@@ -95,8 +95,14 @@ const title = computed(() => t('kitchen.detail.title', { number: ticket.value?.n
           >{{ dish.modifiers.join(', ') }}</span>
           <span>{{ dish.station_name || t('kitchen.display.stationNone') }}</span>
           <span>{{ t(`kitchen.itemStatus.${dish.status}`) }}</span>
-          <em v-if="dish.void_reason">{{ dish.void_reason }}</em>
-          <em v-else-if="dish.notes">{{ dish.notes }}</em>
+          <em
+            v-if="dish.void_reason"
+            class="written-lines"
+          >{{ dish.void_reason }}</em>
+          <em
+            v-else-if="dish.notes"
+            class="written-lines"
+          >{{ dish.notes }}</em>
         </li>
       </ul>
     </div>

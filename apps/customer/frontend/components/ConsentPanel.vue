@@ -191,13 +191,13 @@ const when = (occurredAt: string, extra: string | null): string =>
         </div>
         <div
           v-if="fact.notice_text"
-          class="customer-consent__text"
+          class="customer-consent__text written-lines"
         >
           {{ fact.notice_text }}
         </div>
         <div
           v-if="fact.reason"
-          class="customer-consent__text"
+          class="customer-consent__text written-lines"
         >
           {{ fact.reason }}
         </div>

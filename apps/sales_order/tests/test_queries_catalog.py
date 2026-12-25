@@ -17,8 +17,9 @@ def usual(customer_card):
     return run("sales_order.order.usual", {"customer_id": str(customer_card.id)})
 
 
-def prices(customer_card, *product_ids):
-    return run("sales_order.order.prices", {"customer_id": str(customer_card.id), "product_ids": [str(each) for each in product_ids]})
+def prices(customer_card, *product_ids, boxes: int = 1):
+    asked = {"product_ids": [str(each) for each in product_ids], "boxes": [boxes] * len(product_ids)}
+    return run("sales_order.order.prices", {"customer_id": str(customer_card.id), **asked})
 
 
 def test_the_catalog_has_every_product_on_sale_priced_for_the_customer_by_name(shop):
@@ -126,6 +127,12 @@ def test_the_products_of_an_order_take_the_price_of_another_customer_as_their_ca
     assert [row.price for row in prices(shop.plaza, shop.beer.id).rows] == [1596]
     assert [row.price for row in prices(shop.arcos, shop.beer.id).rows] == [1680]
 
+
+def test_the_products_of_an_order_are_priced_for_their_boxes_at_the_volume_price_they_reach(shop):
+    run("pricing.price_item.add", {"price_list_id": str(shop.price_list.id), "product": "CER-01", "price": 1490, "min_quantity": "10"})
+
+    assert [prices(shop.plaza, shop.beer.id, boxes=boxes).rows[0].price for boxes in (9, 10, 12)] == [1596, 1490, 1490]
+    assert catalog(shop.plaza, search="CER-01").rows[0].price == 1596
 
 def test_a_product_of_an_order_no_longer_on_sale_has_no_price(shop):
     run("inventory.product.update", {"id": str(shop.cola.id), "is_active": False})
