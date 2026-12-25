@@ -1,7 +1,7 @@
 // The order-ahead page of a business that sells with prices without VAT (Sales › Settings, «Prices include VAT» off),
 // end to end in a browser: a customer without a session sees the dish at its price with its VAT and orders two, and
 // the order's total is the one the till charges, with the VAT added once on the line (25,00 € + 5,25 €, a cent less
-// than twice the 15,13 € shown). Sent, its order says the same total. Seen at each size; the setting goes back as it
+// than twice the 15,13 € shown), and its line says the same. Sent, its order says that total. Seen at each size; the setting goes back as it
 // was after the run, and the run's order, card, dish and zones are removed.
 // flow: ONLINE_ORDER-F09, ONLINE_ORDER-F11
 import { expect, test } from '@playwright/test';
@@ -45,6 +45,8 @@ test('ONLINE_ORDER-F09, F11: the dish shows its VAT and the order comes to what 
   const sheet = await addDishAndOpenTheOrder(phone, run.productId);
   await sheet.locator('[data-testid=oo-order-qty-1-plus]').click();
   await expect(sheet.locator('[data-testid=oo-order-total]')).toContainText(TOTAL);
+  // The line says its share of the total, never twice the price shown.
+  await expect(sheet.locator('[data-testid=oo-order-line-1]')).toContainText(TOTAL);
   for (const size of THREE_SIZES) {
     await phone.setViewportSize(size);
     await expect(sheet.locator('[data-testid=oo-order-total]')).toContainText(TOTAL);
