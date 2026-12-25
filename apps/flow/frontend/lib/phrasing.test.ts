@@ -99,6 +99,8 @@ describe('events and actions in words', () => {
     expect(fieldLabel('appointment_id', phrasing())).toBe('Appointment');
     // The day and the hour an appointment or a reservation leaves ready to say: its words, never «Start date label».
     expect(fieldLabel('start_date_label', p)).toBe('Fecha de inicio, en texto');
+    // The free texts of a quote; a «bloqueo» is a closed slot of the agenda.
+    expect(fieldLabel('blocks', p)).toBe('Bloques');
     expect(fieldLabel('date_label', p)).toBe('Fecha, en texto');
     expect(fieldLabel('start_date_label', phrasing())).toBe('Start date, as text');
     // Every word of the dictionary has its Spanish, and the Spanish is never the English left as is.
