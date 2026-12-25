@@ -228,18 +228,28 @@ function mediaFailed(): void {
           size="small"
           fill="clear"
           data-testid="file-preview-zoom-out"
+          :aria-label="t('base.files.preview.zoomOut')"
+          :title="t('base.files.preview.zoomOut')"
           @click="zoomBy(-25)"
         >
-          {{ t('base.files.preview.zoomOut') }}
+          <HubIcon
+            slot="icon-only"
+            name="ion:remove-outline"
+          />
         </ion-button>
         <ion-button
           v-show="zoomable && state === 'ready'"
           size="small"
           fill="clear"
           data-testid="file-preview-zoom-in"
+          :aria-label="t('base.files.preview.zoomIn')"
+          :title="t('base.files.preview.zoomIn')"
           @click="zoomBy(25)"
         >
-          {{ t('base.files.preview.zoomIn') }}
+          <HubIcon
+            slot="icon-only"
+            name="ion:add-outline"
+          />
         </ion-button>
         <ion-button
           size="small"
@@ -434,10 +444,12 @@ ion-modal.modal-default.show-modal ~ .file-preview.modal-default {
   container-type: size;
 }
 
+/* Centred only while it fits: zoomed past the body, a centred photo or PDF runs off on the left too, where no scroll
+   reaches. */
 .file-preview-stage {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: safe center;
   gap: 12px;
   min-height: 100%;
   padding: 16px;

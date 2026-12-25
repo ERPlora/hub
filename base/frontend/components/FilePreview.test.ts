@@ -3,8 +3,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { fetchFile } from '@erplora/ui/sdk';
+import { DOMWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { iconOnly, iconOnlyNamed } from '../__tests__/icon-only';
 import { accessibleName, flush, mountBase } from '../__tests__/mount-base';
 import { OFFICE_PREVIEW_MAX_BYTES } from '../lib/files';
 import type { FileItem } from '../operations/files';
@@ -131,6 +133,15 @@ describe('FilePreview', () => {
     await flush();
     expect(image.style.width).toBe(`calc(${fit} * 0.75)`);
     expect(fetchFile).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['en', 'Zoom out', 'Zoom in'],
+    ['es', 'Reducir', 'Ampliar'],
+  ] as const)('zooms with its − and + icons alone, named and titled in the person’s language (%s)', async (locale, out, into) => {
+    await show(item('foto.png', 'image', 'image/png'), locale);
+    const button = (testid: string) => iconOnly(new DOMWrapper(inDoc(testid)!));
+    expect([button('file-preview-zoom-out'), button('file-preview-zoom-in')]).toEqual([iconOnlyNamed(out), iconOnlyNamed(into)]);
   });
 
   it('plays audio and video from the hub’s own address, without zoom', async () => {

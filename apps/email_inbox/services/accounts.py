@@ -33,8 +33,6 @@ from apps.email_inbox.schemas.accounts import (
     EmailAccountRefOut,
     EmailAccountUpdateIn,
 )
-from base.api_keys import KeyCaller
-from base.models import HubUser
 from base.operations import is_demo_hub
 from base.services.sessions import acting_hub_user
 
@@ -171,13 +169,6 @@ def discover(ctx: OperationContext, data: EmailAccountDiscoverIn) -> dict:
 # Connecting and correcting
 
 
-def _connector(ctx: OperationContext) -> HubUser | None:
-    """Who connects: the person, or the maker of the API key that does."""
-    if isinstance(ctx.actor, KeyCaller):
-        return HubUser.objects.filter(username=ctx.actor.owner).first() if ctx.actor.owner else None
-    return acting_hub_user(ctx)
-
-
 def exists() -> Conflict:
     """The refusal of an address already connected in this business."""
     return Conflict(str(EXISTS), code="email_inbox.account_exists", fields={"address": str(EXISTS)})
@@ -187,7 +178,7 @@ def keep_account(ctx: OperationContext, address: str, **fields) -> Account:
     """The account ``address`` kept with ``fields``, to read its last 30 days now; whoever connects it sees it."""
     if Account.objects.filter(address__iexact=address).exists():
         raise exists()
-    connector = _connector(ctx)
+    connector = acting_hub_user(ctx)
     try:
         with atomic():
             account = Account.objects.create(
