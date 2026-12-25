@@ -784,6 +784,9 @@ Pasos:
      solo, sin vaciarse mientras tanto.
   3. Un panel cuyos datos no se siguen en vivo se pinta una vez al entrar y no se mueve hasta volver a
      cargar el Inicio.
+  4. A medianoche, en la hora del negocio, el Hub vuelve a pedir los datos de todo lo que está abierto, en el
+     Inicio y en cualquier otra pantalla: lo que dice «hoy» (las ventas del día, lo que vence o ya venció,
+     quién falta hoy, las horas de hoy) pasa solo al día nuevo, aunque la aplicación lleve días abierta.
 Entra: los avisos del negocio que declara cada panel.
 Sale: nada guardado.
 Si falla: si los datos nuevos no llegan, el panel dice «No disponible» (una cifra, «No se pudo cargar» con

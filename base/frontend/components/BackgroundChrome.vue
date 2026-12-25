@@ -4,7 +4,7 @@
 // the Hub's in main.ts, with base's empty conversation and its setup shortcuts), the business's apps, the person's
 // access and their own language and appearance followed live, so the menu follows an app turned on or off on any device
 // and a role changed on erplora.com, and the app speaks the language and paints the appearance the person chose wherever
-// they chose it (the assistant's card), the user menu's «Report a problem», the installed app's «Change business?» and its
+// they chose it (the assistant's card), the business's day (what a screen says about «today» turns at midnight), the user menu's «Report a problem», the installed app's «Change business?» and its
 // Back button, and the help entry that paints into the visible page's topbar.
 import { AssistantPanel } from '@erplora/ui/components';
 
@@ -12,6 +12,7 @@ import AccessFollower from './AccessFollower.vue';
 import AppsFollower from './AppsFollower.vue';
 import AssistantSetupEmpty from './AssistantSetupEmpty.vue';
 import ChangeBusinessDialog from './ChangeBusinessDialog.vue';
+import DayFollower from './DayFollower.vue';
 import DeviceNotices from './DeviceNotices.vue';
 import HelpEntry from './HelpEntry.vue';
 import PreferencesFollower from './PreferencesFollower.vue';
@@ -32,6 +33,7 @@ import SystemBackButton from './SystemBackButton.vue';
   <AppsFollower />
   <AccessFollower />
   <PreferencesFollower />
+  <DayFollower />
   <ReportProblemDialog />
   <ChangeBusinessDialog />
   <SystemBackButton />

@@ -424,13 +424,14 @@ If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
 ### EXPENSE-F10 See the expenses and the ones left to review
-<!-- from WORKBOOK.md sha256:beba3b20c47b -->
+<!-- from WORKBOOK.md sha256:b66280daa792 -->
 Status: done
 Actor: owner, administrator, manager, accountant
 Screen: Expenses, Dashboard
 Steps:
 1. Open **Expenses**: the list of the current month shows, newest first, 50 per page (up to 100), with the
-   base, the VAT and the total of each expense.
+   base, the VAT and the total of each expense. The current month is the business's, and it moves to the next
+   one by itself at midnight while the screen stays open; on the Dashboard and the Home's panel too.
 2. Change the period: Month, Quarter, Half-year or Year, with arrows to the previous and the next one,
    also of past years; "Dates", with whatever start date and end date you want (on choosing it, those of
    the period you had come up), or "All dates". The dates are the document's issue dates, never when it was

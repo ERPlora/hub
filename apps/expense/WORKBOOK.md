@@ -417,7 +417,8 @@ Actor: propietario, administrador, responsable, gestoría
 Pantalla: Gastos, Panel
 Pasos:
 1. Abre **Gastos**: sale la lista del mes en curso, del más reciente al más antiguo, 50 por página (hasta
-   100), con la base, el IVA y el total de cada gasto.
+   100), con la base, el IVA y el total de cada gasto. El mes en curso es el del negocio, y pasa solo al
+   siguiente a medianoche aunque la pantalla siga abierta; también en el Panel y en el panel del Inicio.
 2. Cambia el periodo: Mes, Trimestre, Semestre o Año, con flechas al anterior y al siguiente, también de
    años pasados; «Fechas», con la fecha de inicio y la de fin que quiera (al elegirlo, salen las del periodo
    que tenía), o «Todas las fechas». Las fechas son las de emisión del documento, nunca la de subida ni

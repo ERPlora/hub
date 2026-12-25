@@ -1,4 +1,3 @@
-import { todayIn } from '../../../../base/frontend/lib/zone';
 import type { BalancePeriod } from '../operations/expense';
 
 type CalendarKind = 'month' | 'quarter' | 'half' | 'year';
@@ -49,8 +48,8 @@ export function expenseRange(from: string, to: string): ExpensePeriodSelection {
   return { kind: 'range', year: Number(from.slice(0, 4)), index: 1, period: `${from}/${to}` as BalancePeriod, date_from: from, date_to: to };
 }
 
-/** The month in course on `today` (`YYYY-MM-DD`): the device's day unless the screen passes the business's. */
-export function currentExpensePeriod(today = todayIn(undefined)): ExpensePeriodSelection {
+/** The month in course on `today` (`YYYY-MM-DD`, the business's: `useBusinessToday`). */
+export function currentExpensePeriod(today: string): ExpensePeriodSelection {
   return expensePeriod('month', Number(today.slice(0, 4)), Number(today.slice(5, 7)));
 }
 
@@ -69,7 +68,7 @@ export function moveExpensePeriod(selection: ExpensePeriodSelection, amount: num
 export function changeExpensePeriodKind(
   selection: ExpensePeriodSelection,
   kind: ExpensePeriodKind,
-  today = todayIn(undefined),
+  today: string,
 ): ExpensePeriodSelection {
   if (kind === 'range') return expenseRange(selection.date_from, selection.date_to);
   const day = selection.date_from <= today && today <= selection.date_to ? today : selection.date_from;
@@ -78,12 +77,12 @@ export function changeExpensePeriodKind(
   return expensePeriod(kind, Number(day.slice(0, 4)), index);
 }
 
-function namedPeriod(period: string): ExpensePeriodSelection | undefined {
-  const current = currentExpensePeriod();
+function namedPeriod(period: string, today: string): ExpensePeriodSelection | undefined {
+  const current = currentExpensePeriod(today);
   if (period === 'this_month') return current;
   if (period === 'last_month') return moveExpensePeriod(current, -1);
-  if (period === 'this_quarter') return changeExpensePeriodKind(current, 'quarter');
-  if (period === 'this_year') return changeExpensePeriodKind(current, 'year');
+  if (period === 'this_quarter') return changeExpensePeriodKind(current, 'quarter', today);
+  if (period === 'this_year') return changeExpensePeriodKind(current, 'year', today);
   const range = /^([^/]+)\/([^/]+)$/.exec(period);
   if (range) return rangeOf(range[1], range[2]);
   const match = /^(\d{4})(?:-(0[1-9]|1[0-2]|Q[1-4]|H[12]))?$/.exec(period);
@@ -111,7 +110,15 @@ function datedPeriod(from: string, to: string): ExpensePeriodSelection | undefin
   return undefined;
 }
 
-export function readExpensePeriod(period?: string, dateFrom?: string, dateTo?: string): ExpensePeriodSelection {
+/** What an address says of the period: its name and its dates, each when it has them. */
+export interface ExpensePeriodAddress {
+  period?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+/** The period an address names, from `today` (`YYYY-MM-DD`, the business's): the month in course when it names none. */
+export function readExpensePeriod(today: string, { period, dateFrom, dateTo }: ExpensePeriodAddress = {}): ExpensePeriodSelection {
   const dated = dateFrom && dateTo && (datedPeriod(dateFrom, dateTo) || rangeOf(dateFrom, dateTo));
-  return (period && namedPeriod(period)) || dated || currentExpensePeriod();
+  return (period && namedPeriod(period, today)) || dated || currentExpensePeriod(today);
 }

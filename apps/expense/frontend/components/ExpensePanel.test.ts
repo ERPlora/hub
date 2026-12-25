@@ -7,11 +7,14 @@ import { balance, expensePage, payable } from '../__tests__/fixtures';
 import { business, errorFrame, flush, mountExpense } from '../__tests__/mount-expense';
 import { HOME_PERIOD_KEY } from '../composables/useHomePeriod';
 import { changeExpensePeriodKind, currentExpensePeriod, moveExpensePeriod } from '../lib/expensePeriod';
+import { todayIn } from '../../../../base/frontend/lib/zone';
 import ExpensePanel from './ExpensePanel.vue';
 
-const month = currentExpensePeriod();
-const quarter = changeExpensePeriodKind(month, 'quarter');
-const year = changeExpensePeriodKind(month, 'year');
+/** Today in Madrid, the business's zone in these tests. */
+const today = todayIn('Europe/Madrid');
+const month = currentExpensePeriod(today);
+const quarter = changeExpensePeriodKind(month, 'quarter', today);
+const year = changeExpensePeriodKind(month, 'year', today);
 const lastYear = moveExpensePeriod(year, -1);
 
 async function setup(locale: 'en' | 'es' = 'es', timezone = 'Europe/Madrid') {
@@ -152,6 +155,18 @@ describe('ExpensePanel', () => {
       const mounted = await setup('es', 'Pacific/Kiritimati');
       await awayAndBack(mounted);
       expect(shownPeriod(mounted)).toBe('enero de 2027');
+    });
+
+    it('left open past midnight on the business\'s clock, the month in course moves to the new one by itself', async () => {
+      vi.useRealTimers(); // the clock of every test fakes the date alone: this one ticks each minute too
+      vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+      vi.setSystemTime(new Date('2026-12-31T22:59:30Z')); // 23:59:30 in Madrid
+      const mounted = await setup();
+      expect(shownPeriod(mounted)).toBe('diciembre de 2026');
+      vi.advanceTimersByTime(60_000);
+      await flush();
+      expect(shownPeriod(mounted)).toBe('enero de 2027');
+      expect(mounted.params('expense.balance.summary')).toContainEqual({ period: '2027-01' });
     });
 
     it('opens on the business\'s day as soon as its zone is known, before anything is chosen', async () => {
