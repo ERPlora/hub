@@ -1,6 +1,6 @@
 // Types of apps/flow/schemas/catalog.py for the SDK; what they follow, in ./fields.ts.
 
-/** A value a datum of an event takes, as it is compared (`inbound`), with its words in the reader's language. */
+/** A value a datum of an event, or one a step leaves, takes, as it is compared (`inbound`), with its words in the reader's language. */
 export interface EventChoiceOut {
   value: string | number;
   label: string;
@@ -34,6 +34,8 @@ export interface CatalogActionOut {
   /** What a step of it leaves, by its path below the step: its fields, each object followed by what it holds
    *  (`item`, `item.unit_price`), never inside a list; a read's `found` and `count`. */
   outputs: string[];
+  /** The `outputs` that only take the values of a list, by name (`priority`), each with its words; absent: none. */
+  output_choices?: Record<string, EventChoiceOut[]>;
   /** Whether «Ask the assistant» may use it (absent: it may not). */
   assistant?: boolean;
   /** Whether it needs a person's yes first: only «Ask the assistant» with «Ask me first» may use it (absent: no). */

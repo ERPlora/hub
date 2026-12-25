@@ -15,7 +15,7 @@ import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoLabel } from '../lib/choices';
 import type { DataChoice } from '../lib/document';
 import { figureText } from '../lib/figures';
-import { eventChoices, formatDate, pathLabel } from '../lib/phrasing';
+import { datumChoices, formatDate, pathLabel } from '../lib/phrasing';
 import { isRecordId } from '../lib/recordId';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
@@ -57,12 +57,12 @@ function heading(group: string): string {
 /** A moment as a datum keeps it (`2026-11-27T23:38:51+00:00`): said at the business's clock. */
 const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
-/** The example of a datum as the screen says it: a yes or a no in words, a value its event lists by its words, a moment
+/** The example of a datum as the screen says it: a yes or a no in words, a value of a list by its words, a moment
  *  at the business's clock; an empty one, or the reference of a record, has none. */
 function example({ path, example: value }: DataChoice): string {
   if (value === undefined || value === null || value === '' || isRecordId(value)) return '';
   const p = phrasing.value;
-  const listed = eventChoices(path, { catalog: props.catalog, event: event.value })?.find((choice) => choice.value === value);
+  const listed = datumChoices(path, { steps: props.steps, catalog: props.catalog, event: event.value })?.find((choice) => choice.value === value);
   let said: string;
   if (listed) said = listed.label;
   else if (typeof value === 'boolean') said = yesNoLabel(value, p);

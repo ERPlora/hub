@@ -16,6 +16,7 @@ from live.operations import Operation, operation, registry
 
 from base import apps_on
 from base import assistant as hub_assistant
+from apps.flow import phrasing
 from apps.flow.schemas.catalog import CatalogIn, CatalogOut
 
 from .reads import VIEW
@@ -345,6 +346,19 @@ def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
     }
 
 
+def output_lists(op: Operation, said: phrasing.Phrasing) -> dict[str, list[dict[str, Any]]]:
+    """By datum a step of ``op`` leaves, each value of its list with its words in ``said``. A list with a value without
+    words is left out: offered in part it would hide a value, and whole it would show it as the app keeps it."""
+    schema = output_schema(op)
+    found = {}
+    for datum, prop in _step_fields(op, schema).items():
+        values = [value for value in _field_type(prop, schema.get("$defs", {}))[1] if value]
+        labels = [phrasing.choice_words(op.name, datum, value, said) for value in values]
+        if values and all(labels):
+            found[datum] = [{"value": value, "label": label} for value, label in zip(values, labels, strict=True)]
+    return found
+
+
 def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> dict:
     return {
         "name": name,
@@ -354,6 +368,7 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "description": description(op),
         "fields": action_fields(op),
         "outputs": action_outputs(op),
+        "output_choices": output_lists(op, phrasing.current()),
         "assistant": hub_assistant.tools.is_tool(op),
         "ask_first": asks_first(op),
     }

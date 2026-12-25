@@ -15,6 +15,7 @@ from apps.flow.models import Flow
 from base.text_search import contains_text, plain_text
 
 from .catalog import event_choices
+from .step_lists import step_lists
 
 
 def said_like(term: str, flows: QuerySet[Flow], language: str) -> Q:
@@ -33,7 +34,7 @@ def said_like(term: str, flows: QuerySet[Flow], language: str) -> Q:
 def _words(kind: str, event: str, steps: list[dict]) -> Iterator[str]:
     """What the row says of the event that starts it, and the title of each step in the editor; an «Ask the assistant»
     step, also the actions it may use."""
-    said = phrasing.current(steps, event_choices(event) if kind == Flow.Trigger.EVENT else None)
+    said = phrasing.current(steps, (event_choices(event) if kind == Flow.Trigger.EVENT else {}) | step_lists(steps))
     if kind == Flow.Trigger.EVENT:
         yield phrasing.describe_trigger({"kind": "event", "event": event}, said)
     for step in steps:

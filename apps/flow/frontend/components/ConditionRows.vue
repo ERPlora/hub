@@ -79,9 +79,9 @@ function asksYesNo(row: ConditionRow): boolean {
   return row.op === 'exists' || ((row.op === 'eq' || row.op === 'neq') && (isYesNo(row.path) || typeof row.value === 'boolean'));
 }
 
-/** The values row `row` is chosen from when its event lists them, with the one it already has if it is not among them. */
+/** The values row `row` is chosen from when its datum takes those of a list, with the one it already has if it is not among them. */
 const listed = (row: ConditionRow): readonly EventChoiceOut[] | undefined =>
-  listedValues(row, { catalog: props.catalog, event: event.value, p: phrasing.value });
+  listedValues(row, { steps: props.steps, catalog: props.catalog, event: event.value, p: phrasing.value });
 
 /** A new datum for row `index`: one of yes or no starts at Yes; another datum drops a Yes / No. */
 function setPath(index: number, path: string): void {

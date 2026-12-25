@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { computed, shallowRef } from 'vue';
 
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
-import { click, ionValue, mountFlow, saleCharged, whatsappReceived } from '../__tests__/mount-flow';
+import { click, ionValue, mountFlow, saleCharged, TASK_LISTS, whatsappReceived } from '../__tests__/mount-flow';
 import { EVENT_SAMPLE, type SampleState } from '../composables/useEventSample';
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
 import type { CatalogOut } from '../operations/catalog';
@@ -261,6 +261,16 @@ describe('ConditionRows', () => {
     expect(m.wrapper.find('[data-testid="cond-hint-1"]').exists()).toBe(false);
     await ionValue(source.element, ['live', 'history']);
     expect(emitted().at(-1)).toEqual({ 'input.direction': { eq: 'outbound' }, 'input.source': { in: ['live', 'history'] } });
+  });
+
+  // hub#4471: «High», typed as the screen says it, never matched the `high` the step leaves.
+  it('a datum an earlier step leaves from a list is compared with one chosen by its words', async () => {
+    const steps = [{ id: 's1', kind: 'command', operation: 'task.task.create', params: {} }];
+    const m = await mountFlow(ConditionRows, { props: { modelValue: { 'steps.s1.priority': { eq: '' } }, choices: [], steps, catalog: TASK_LISTS, testid: 'cond' } });
+    const value = m.find('cond-value-0');
+    expect(value.findAll('ion-select-option').map((option) => option.text())).toEqual(['Low', 'High']);
+    await ionValue(value.element, 'high');
+    expect(m.wrapper.emitted('update:modelValue')?.at(-1)).toEqual([{ 'steps.s1.priority': { eq: 'high' } }]);
   });
 
   describe('a value saved that is not on its list', () => {

@@ -36,9 +36,9 @@ def screen_words(language: str) -> dict:
 
 @dataclasses.dataclass(frozen=True)
 class Phrasing:
-    """The words of the screens in ``language``, the steps of the automation a text speaks of and the values its event's
-    app lists for what it brings, by datum (``queries.catalog.event_choices``): ``FlowWords`` of
-    ``frontend/lib/phrasing.ts``."""
+    """The words of the screens in ``language``, the steps of the automation a text speaks of and the values, with
+    their words, of the data that take one of a list: what its event brings, by datum (``queries.catalog.event_choices``),
+    and what its steps leave, by path (``queries.step_lists``): ``FlowWords`` of ``frontend/lib/phrasing.ts``."""
 
     language: str
     steps: tuple[dict, ...] = ()
@@ -223,19 +223,28 @@ def _value_text(value: Any, p: Phrasing) -> str:
     return figure_text(value, p.language)
 
 
+def choice_words(action: str, field: str, value: str, p: Phrasing) -> str | None:
+    """``value`` of the closed list ``field`` of ``action``, as the screen names it (``worded`` of
+    ``frontend/lib/choices.ts``); ``None`` when nobody gave it words."""
+    app, entity = action.split(".")[:2]
+    key = value.replace("/", "_")
+    status = p.words["statuses"].get(f"{app}__{entity}", {}).get(key) if field == "status" else None
+    return status or p.words["choices"].get(field, {}).get(key) or (value if value.isdigit() else None)
+
+
 #: The comparisons whose value is one of the list of its datum: equal, not equal or one of them.
 _FROM_A_LIST = frozenset({"eq", "neq", "in"})
 
 
 def describe_clause(path: str, op: str, value: Any, p: Phrasing) -> str:
-    """«Total greater than or equal to 10000», «Customer present: yes»; another datum, and a value its event lists, by
+    """«Total greater than or equal to 10000», «Customer present: yes»; another datum, and a value its list has, by
     their words; one that list does not have, said so («Tarjeta (no está en la lista)»)."""
     what = path_label(path, p)
     operator = p.words["steps"]["operators"].get(op, op)
     if op == "exists":
         return f"{what} {operator}: {_value_text(value, p)}"
 
-    listed = {one["value"]: one["label"] for one in p.lists.get(path.removeprefix("input."), ())} if path.startswith("input.") else {}
+    listed = {one["value"]: one["label"] for one in p.lists.get(path.removeprefix("input."), ())}
 
     def named(item: Any) -> Any:
         if is_path(item):

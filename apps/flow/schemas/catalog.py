@@ -76,6 +76,11 @@ class CatalogActionOut(Schema):
         "its fields, each object among them followed by what it holds (`item`, `item.unit_price`), never what is inside "
         "a list; and a read's `found` and `count`."
     )
+    output_choices: dict[str, list[EventChoiceOut]] = Field(
+        default_factory=dict,
+        description="The `outputs` that only take the values of a list, by name (`priority`), each value as it is "
+        "compared (`high`) with its words.",
+    )
     #: Whether «Ask the assistant» may use it (its ``ai=`` offers it to the assistant).
     assistant: bool = False
     #: Whether it needs a person's yes first: only an «Ask the assistant» step with «Ask me first» may use it.

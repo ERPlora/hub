@@ -3,7 +3,7 @@
 // exists (a run's history is `history.test.ts`). Hand-written phrases for the known ones, composed for the rest.
 import { describe, expect, it } from 'vitest';
 
-import { whatsappReceived } from '../__tests__/mount-flow';
+import { TASK_LISTS, whatsappReceived } from '../__tests__/mount-flow';
 import { phrasingIn } from '../__tests__/phrasing';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -197,6 +197,13 @@ describe('steps', () => {
     expect(describeClause({ path: 'input.source', op: 'in', value: ['live', 'history'] }, w)).toBe('Source one of Live, History');
     expect(describeStep({ id: 's2', kind: 'condition', when: { 'input.direction': { neq: 'outbound' } } }, w)).toBe('Direction not equal to From the business');
     expect(describeClause({ path: 'input.direction', op: 'eq', value: 'inbound' }, { ...w, event: 'sale.sale.completed' })).toBe('Direction equal to inbound');
+  });
+
+  it('a value of a datum an earlier step leaves from a list is said by its words (hub#4471)', () => {
+    const steps: Step[] = [{ id: 's1', kind: 'command', operation: 'task.task.create', params: {} }];
+    const w = { steps, catalog: TASK_LISTS, p };
+    expect(describeClause({ path: 'steps.s1.priority', op: 'eq', value: 'high' }, w)).toBe('1. Create a task › Priority equal to High');
+    expect(describeClause({ path: 'steps.s1.number', op: 'eq', value: 'high' }, w)).toBe('1. Create a task › Number equal to high');
   });
 
   it('a comparison with another datum names that datum, never its path', () => {

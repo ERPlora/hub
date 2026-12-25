@@ -475,7 +475,9 @@ Pasos:
      sale como pastilla con «Quitar este dato». Un número con decimales se escribe con coma o con punto («2,5» y
      «2.5» son dos y medio) y se vuelve a ver con la marca del idioma; en «uno de», los valores se separan con comas o,
      si alguno lleva decimales, con punto y coma («2,5; 3»); «contiene» busca el texto tal como se escribe. Un dato que es un sí o un no (lo que deja un paso, como
-     «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido; las
+     «Falló», o uno del aviso que llega así, como «Por cliente») se compara con «Sí» o «No», elegido, y uno que deja
+     un paso y solo toma los valores de una lista (la prioridad y el estado de una tarea), eligiendo en ella por sus
+     nombres («Prioridad igual a Alta»), como los del aviso (FLOW-F10); las
      condiciones del «Solo cuando…» del disparador son las mismas filas. Si no se cumplen todas, la
      automatización termina ahí sin error. Cerrado, el paso dice sus condiciones en una línea («Solo sigue si
      Total mayor que 10000»), como el «Solo si:» de un paso y la tarjeta del asistente, con cada valor en
