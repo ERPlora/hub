@@ -279,7 +279,7 @@ is missing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:02a5bde32d84 -->
+<!-- from WORKBOOK.md sha256:2049a2cc76c6 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -302,7 +302,9 @@ lines and their quantities delivered), with which Inventory lowers the stock (IN
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
 window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
 longer pending delivery". A product whose tax category was left without a rule is not invoiced: the window says which
-rule is missing. If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
+rule is missing. If someone else changes the order while its window is open, nothing is invoiced: the window shows the
+total of now and says "This order changed while it was being delivered. Nothing was invoiced: check its total and issue
+the invoice again.". If the server's answer does not arrive (the connection drops) in **New order**: "We couldn’t
 confirm whether the invoice was issued. Tapping Issue invoice again won’t issue it twice."; if it had already gone out, it
 gives the same order with its invoice, without another order or another invoice. If something of the order is changed
 first, it says which invoice it is: "This order was already delivered with invoice FACT-2026-000871, as it was before your

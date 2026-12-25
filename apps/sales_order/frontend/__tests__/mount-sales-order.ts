@@ -140,6 +140,7 @@ export function orderOut(overrides: Partial<OrderOut> = {}): OrderOut {
     payment_status: null,
     updated_at: '2026-12-10T09:30:00Z',
     tax_changed: false,
+    version: 1,
     lines: [lineOut()],
     rates: [{ rate: '21.00', base: 15960, tax: 3352, estimated: false }],
     ...overrides,

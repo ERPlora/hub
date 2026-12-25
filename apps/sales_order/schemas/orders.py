@@ -28,6 +28,7 @@ Kilos = Annotated[Decimal, Field(gt=0, max_digits=15, decimal_places=3)]
 T_ORDER = gettext_noop("Order")
 T_KILOS = gettext_noop("Real kilos")
 T_DAYS = gettext_noop("Days to pay")
+T_VERSION = gettext_noop("Order version")
 NO_ORDER = _("Say which order: its number.")
 SAME_PRODUCT = _("Each product goes on one line: add its boxes to the line it already has.")
 NO_LINES = _("Say the lines of the order.")
@@ -146,6 +147,12 @@ class DeliverIn(AttemptIn):
     lines: Lines | None = Field(None, validate_default=True)
     delivery_date: dt.date | None = Field(None, description=DELIVERY)
     note: Note | None = Field(None, description="A note for the delivery.")
+    order_version: int | None = Field(
+        None,
+        ge=1,
+        title=T_VERSION,
+        description="Of a pending order, its version as the screen read it: a newer one delivers nothing.",
+    )
     weights: list[WeightIn] = Field(
         default_factory=list, max_length=100, title=T_KILOS, description="The real kilos of every line sold by weight."
     )
@@ -245,6 +252,7 @@ class OrderOut(OrderRow):
         "cancelled (rectified whole). None before it is invoiced, or for whoever does not see its invoice."
     )
     updated_at: dt.datetime
+    version: int = Field(description="Goes up with each change of its lines, delivery or note: send it to deliver it.")
     lines: list[LineOut]
     rates: list[RateOut]
 

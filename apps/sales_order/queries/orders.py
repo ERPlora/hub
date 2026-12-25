@@ -86,6 +86,7 @@ def load_order(ctx: OperationContext, order: SalesOrder) -> dict:
         **{field: getattr(order, field) for field in (*ROW_FIELDS, "note", "invoice_id", "payment", "due_date")},
         "payment_status": payment_status(ctx, order),
         "updated_at": order.updated_at,
+        "version": order.version,
         "base_amount": base,
         "tax_amount": tax,
         "total_amount": total,

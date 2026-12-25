@@ -26,6 +26,9 @@ from base.business import name_per_quantity
 from base.operations import call
 
 UNWEIGHED = ngettext_lazy("%(count)d line still to weigh.", "%(count)d lines still to weigh.", "count")
+CHANGED = _(
+    "This order changed while it was being delivered. Nothing was invoiced: check its total and issue the invoice again."
+)
 KEY_REUSED = _(
     "This order was already delivered with invoice %(number)s, as it was before your latest changes. Open it in Orders: "
     "invoicing again makes another order."
@@ -46,6 +49,8 @@ def _order(ctx: OperationContext, data: DeliverIn) -> SalesOrder:
         fields = {"customer_id": data.customer_id, "lines": data.lines, "delivery_date": data.delivery_date}
         return new_order(ctx, OrderIn(**fields, note=data.note or ""), **attempt_of(data))
     order = find_order(data.id, data.number, lock=True)
+    if data.order_version not in (None, order.version):
+        raise Conflict(str(CHANGED), code="sales_order.order_changed")
     change = OrderPatchIn(id=order.id, lines=data.lines, delivery_date=data.delivery_date, note=data.note)
     changed_order(ctx, order, change)
     for field, value in attempt_of(data).items():

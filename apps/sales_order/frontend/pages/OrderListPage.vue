@@ -34,7 +34,7 @@ import { useOrderColumns } from '../composables/useOrderColumns';
 import { useMayDeliver } from '../composables/useMayDeliver';
 import { useOrderDraft } from '../composables/useOrderDraft';
 import { statusIcon, statusTone } from '../lib/status';
-import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms } from '../operations';
+import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms, WeightIn } from '../operations';
 
 type Sort = NonNullable<OrderListIn['sort']>;
 
@@ -94,23 +94,32 @@ const actions = computed<DataTableAction<OrderRow>[]>(() => [
 
 const amount = (row: OrderRow) => `${row.estimated ? '≈ ' : ''}${formatMoney(row.total_amount, locale.value, money.value)}`;
 
-async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
-  viewOpen.value = false;
-  draft.reset();
-  const order = await client.api.call('sales_order.order.get', { id: row.id });
+/** The order to deliver as it is now, with the kilos already weighed of its lines that are still there. */
+async function readForDelivery(id: string, kilos: WeightIn[] = []): Promise<void> {
+  const order = await client.api.call('sales_order.order.get', { id });
   draft.load(order, { id: order.customer_id, name: order.customer_name, tax_id: '', city: '', last_order_at: null, owed: null, overdue: null, overdue_count: null });
+  for (const weight of kilos) draft.setKilos(weight.product_id, weight.kilos);
   delivering.value = order;
 }
 
+async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
+  viewOpen.value = false;
+  draft.reset();
+  await readForDelivery(row.id);
+}
+
 async function deliver(choice: { payment: Payment; days: Terms }): Promise<void> {
-  const row = delivering.value;
-  if (!row) return;
+  const order = delivering.value;
+  if (!order) return;
   try {
-    const done = await deliverCommand.run({ id: row.id, weights: draft.weightsIn(), ...choice });
+    const done = await deliverCommand.run({ id: order.id, order_version: order.version, weights: draft.weightsIn(), ...choice });
     delivering.value = null;
     toastSuccess(t('sales_order.deliver.issued', { number: done.invoice_number }));
   } catch {
-    // The window says why (its `error`) and stays open.
+    // The window says why (its `error`) and stays open; an order someone changed meanwhile shows as it is now.
+    if (deliverCommand.error.value?.code === 'sales_order.order_changed') {
+      await readForDelivery(order.id, draft.weightsIn()).catch((failure: unknown) => toastError(failure instanceof Error ? failure.message : String(failure)));
+    }
   }
 }
 

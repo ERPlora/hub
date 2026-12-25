@@ -7,7 +7,7 @@ import type { Component } from 'vue';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
 import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
-import { flush, mountSalesOrder, orderOut, orderRow, page, TAKER, VIEWER } from '../__tests__/mount-sales-order';
+import { flush, lineOut, mountSalesOrder, orderOut, orderRow, page, TAKER, VIEWER } from '../__tests__/mount-sales-order';
 import OrderListPage from './OrderListPage.vue';
 
 const confirm = vi.hoisted(() => vi.fn());
@@ -127,6 +127,32 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     await s.act('deliver');
     await flush();
     expect(s.wrapper.findComponent(DeliverModal).props('taxChanged')).toBe(true);
+  });
+
+  it('invoices nothing of an order changed by someone else while its delivery was open, and shows it as it is now', async () => {
+    const loin = lineOut({ id: 'l2', product_id: 'p17', name: 'Lomo', unit: 'kg', weighed: true, box_weight: '5.000', unit_price: 810, tax_rate: '10.00', boxes: 2, amount: 8100 });
+    const reads = [orderOut({ lines: [lineOut(), loin] }), orderOut({ version: 2, lines: [lineOut({ boxes: 2, amount: 3192 }), loin] })];
+    const s = await setup({
+      answers: {
+        '/api/sales_order/orders/detail': () => Response.json(reads.length > 1 ? reads.shift() : reads[0]),
+        '/api/sales_order/orders/deliver': [409, { error: { code: 'sales_order.order_changed', message: 'Este pedido ha cambiado mientras se entregaba.' } }],
+      },
+    });
+    await s.act('deliver');
+    await flush();
+    const modal = () => s.wrapper.findComponent(DeliverModal);
+    const draft = () => modal().props('draft') as { figures: { value: { total: number } }; weightsIn: () => unknown[]; setKilos: (id: string, kilos: string) => void };
+    draft().setKilos('p17', '10,35');
+    modal().vm.$emit('confirm', { payment: 'cash', days: 30 });
+    await flush();
+    await flush();
+    expect(s.sent().find((call) => call.path === '/api/sales_order/orders/deliver')?.body).toMatchObject({ id: 'o142', order_version: 1 });
+    expect([modal().props('open'), modal().props('error')?.code]).toEqual([true, 'sales_order.order_changed']);
+    expect(draft().figures.value.total).toBe(3192 + 670 + 8384 + 838);
+    expect(draft().weightsIn()).toEqual([{ product_id: 'p17', kilos: '10.35' }]);
+    modal().vm.$emit('confirm', { payment: 'cash', days: 30 });
+    await flush();
+    expect(s.sent().filter((call) => call.path === '/api/sales_order/orders/deliver').map((call) => call.body.order_version)).toEqual([1, 2]);
   });
 
   it('filters by state on the server, from the first page', async () => {

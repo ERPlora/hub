@@ -286,7 +286,9 @@ cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
 Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana
 y no se guarda nada de la entrega: el pedido sigue como estaba. Un pedido que ya no está pendiente: «Este pedido ya no
 está pendiente de entrega». Un producto cuya categoría fiscal se quedó sin regla no se factura: la ventana dice qué
-regla falta. Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
+regla falta. Si otra persona cambia el pedido mientras su ventana está abierta, no se factura nada: la ventana pone el
+total de ahora y dice «Este pedido ha cambiado mientras se entregaba. No se ha facturado nada: revisa el total y vuelve a
+emitir la factura.». Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
 podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no se duplicará.»; si ya había salido, da el
 mismo pedido con su factura, sin otro pedido ni otra factura. Si antes se cambia algo del pedido, dice qué factura es:
 «Este pedido ya se entregó con la factura FACT-2026-000871, tal como estaba antes de tus últimos cambios. Ábrelo en
@@ -506,6 +508,9 @@ ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
 - **Al peso**: un producto con unidad de peso (kg, g o t) cuyo precio va por una unidad de peso. La línea guarda las
   cajas, el peso aproximado por caja (el de Inventario, o un kilo si no dice ninguno) y, al entregar, los kilos reales.
   Mientras falte el peso, su importe y el total son estimados (`estimated`).
+- **Versión**: el pedido sube su `version` con cada cambio de sus líneas, su entrega o su nota; la ventana de entrega
+  manda la que leyó (`order_version`) y, si ya hay otra, `sales_order.order_changed` y nada se factura, como el cobro
+  del TPV con su `order_version`.
 - **IVA de hoy**: un pedido pendiente se lee (`sales_order.order.get`) con el tipo de IVA de hoy en cada línea y su
   desglose y total con él, y `tax_changed` dice si alguno cambió desde que se tomó; no se guarda hasta entregarlo.
 - **Numeración**: `P-<año>-<NNNN>`, con un contador por año (`OrderCounter`) que sube con `UPDATE … RETURNING` en la

@@ -45,6 +45,8 @@ export interface DeliverIn extends OrderRefIn {
   lines?: LineIn[];
   delivery_date?: string | null;
   note?: string | null;
+  /** Of a pending order, its version as the screen read it: a newer one delivers nothing (`sales_order.order_changed`). */
+  order_version?: number;
   weights?: WeightIn[];
   payment: Payment;
   days?: Terms;
@@ -119,6 +121,8 @@ export interface OrderOut extends OrderRow {
   updated_at: string;
   /** Of a pending order, whether the VAT of a line changed since it was taken: its figures are today's, its invoice's. */
   tax_changed: boolean;
+  /** Goes up with each change of its lines, delivery or note. */
+  version: number;
   lines: LineOut[];
   rates: RateOut[];
 }

@@ -194,6 +194,7 @@ def changed_order(ctx: OperationContext, order: SalesOrder, data: OrderPatchIn) 
     if lines is not None:
         save_lines(order, lines)
     if changes or lines is not None:
+        order.version += 1
         order.save()
         record_event(ctx, events.ORDER_UPDATED, {"id": str(order.id), "number": order.number})
         return True

@@ -1,5 +1,6 @@
 """Delivering an order that changed since it was taken (SALES_ORDER-F06, F09): a VAT rate that changed in Taxes is the
-one its window shows and its invoice takes, and a product no longer sold is named."""
+one its window shows and its invoice takes, an order changed by someone else while its window was open is not invoiced,
+and a product no longer sold is named."""
 
 import datetime as dt
 from decimal import Decimal
@@ -8,7 +9,7 @@ import pytest
 from django.utils import timezone
 from live.errors import Conflict
 
-from .conftest import HUB_DB, run, take
+from .conftest import HUB_DB, lines, run, take
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
 
@@ -81,3 +82,29 @@ def test_an_order_whose_vat_rule_went_is_not_delivered_and_says_which_rule_is_mi
         {"lines.1.product_id": reason},
     )
     assert run("sales_order.order.get", {"id": str(order.id)}).status == "pending"
+
+
+CHANGED = "This order changed while it was being delivered. Nothing was invoiced: check its total and issue the invoice again."
+
+
+def test_an_order_changed_by_someone_else_while_its_window_was_open_is_not_invoiced(shop):
+    order = take(shop.plaza, (shop.beer, 2))
+    seen = run("sales_order.order.get", {"id": str(order.id)})
+    run("sales_order.order.update", {"id": str(order.id), "lines": lines((shop.beer, 9))})
+
+    with pytest.raises(Conflict) as refused:
+        run("sales_order.order.deliver", {"id": str(order.id), "payment": "cash", "order_version": seen.version})
+
+    assert (refused.value.code, refused.value.message) == ("sales_order.order_changed", CHANGED)
+    now = run("sales_order.order.get", {"id": str(order.id)})
+    assert (now.status, now.version, run("invoice.invoice.list", {}).total) == ("pending", seen.version + 1, 0)
+    done = run("sales_order.order.deliver", {"id": str(order.id), "payment": "cash", "order_version": now.version})
+    assert (done.status, done.total_amount) == ("invoiced", now.total_amount)
+
+
+def test_only_a_change_moves_the_order_s_version(shop):
+    order = take(shop.plaza, (shop.beer, 2))
+    run("sales_order.order.update", {"id": str(order.id), "note": ""})
+    assert run("sales_order.order.get", {"id": str(order.id)}).version == order.version
+    run("sales_order.order.update", {"id": str(order.id), "note": "Por la tarde"})
+    assert run("sales_order.order.get", {"id": str(order.id)}).version == order.version + 1

@@ -55,6 +55,8 @@ class SalesOrder(Attempted, UUIDModel):
     delivered_at = models.DateTimeField(_("delivered at"), null=True, blank=True)
     created_at = models.DateTimeField(_("date"), default=timezone.now)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    # Goes up with each change of its lines, its delivery or its note: a delivery from a screen that read another refuses.
+    version = models.PositiveIntegerField(_("version"), default=1, db_default=1)
 
     class Meta:
         verbose_name = _("sales order")
