@@ -9,7 +9,8 @@
 // back through the stream; a refusal is said above the list. Until the list arrives it says it is
 // loading; a list that cannot be read says so, with the reason and «Retry». «Assign» and a row's «Save» wait in grey
 // until the business answers its money, the one an own price is read in (hub#946); «Editing service» says it, with
-// «Retry», if that read fails.
+// «Retry», if that read fails. What is typed in the rows and not saved is the window's too: its «Save changes» sends
+// it (`saveTyped`) and its ways out ask before dropping it (`unsaved`).
 import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
@@ -55,7 +56,8 @@ const { showsError } = useFormRefusal(useTemplateRef('section'), failure);
 
 const newcomer = ref<{ member: ComboOption | null; minutes: string; price: string }>({ member: null, minutes: '', price: '' });
 const drafts = ref<Record<string, Draft>>({});
-useUnsavedScreen(() => rows.value.some(changed));
+const unsaved = computed(() => rows.value.some(changed));
+useUnsavedScreen(unsaved);
 
 /** A row's own minutes and price as its fields show them, the price in the decimals of `currency`. */
 const ownOf = (row: AssignmentOut, currency: Money | undefined): Draft => ({
@@ -129,20 +131,41 @@ async function addPerson(): Promise<void> {
   if (await act(() => assign.run(body), () => assign.error.value)) newcomer.value = { member: null, minutes: '', price: '' };
 }
 
-async function saveOwn(row: AssignmentOut): Promise<void> {
-  const currency = money.value;
-  if (!currency) return;
+/** What a row's «Save» sends, only what changed; `null` while its price is not an amount (the field says why). */
+function changesOf(row: AssignmentOut, currency: Money) {
   const draft = drafts.value[row.id];
   const custom = parseMoney(draft.price, { money: currency });
-  if (!custom.ok) return;
+  if (!custom.ok) return null;
   const own = ownOf(row, currency);
-  const body = {
+  return {
     id: row.id,
     ...(draft.minutes.trim() !== own.minutes ? { custom_duration: minutes(draft.minutes) } : {}),
     ...(draft.price.trim() !== own.price ? { custom_price: custom.cents } : {}),
   };
-  await act(() => update.run(body), () => update.error.value);
 }
+
+async function saveOwn(row: AssignmentOut): Promise<void> {
+  const currency = money.value;
+  const body = currency && changesOf(row, currency);
+  if (body) await act(() => update.run(body), () => update.error.value);
+}
+
+/** Every row typed and not saved, as its «Save» would send it. `false` with nothing sent while the money is unknown or
+ *  a typed price is not an amount; `false` too when the server refuses one, said above the list. */
+async function saveTyped(): Promise<boolean> {
+  const typed = rows.value.filter(changed);
+  if (typed.length === 0) return true;
+  const currency = money.value;
+  if (!currency) return false;
+  const bodies = typed.map((row) => changesOf(row, currency));
+  if (bodies.includes(null)) return false;
+  for (const body of bodies) {
+    if (body && !(await act(() => update.run(body), () => update.error.value))) return false;
+  }
+  return true;
+}
+
+defineExpose({ unsaved, saving: update.pending, saveTyped });
 
 const setDraft = (id: string, part: Partial<Draft>) => {
   drafts.value = { ...drafts.value, [id]: { ...drafts.value[id], ...part } };
