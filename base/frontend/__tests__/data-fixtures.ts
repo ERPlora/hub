@@ -55,6 +55,7 @@ export function load(fields: Partial<ImportRow> = {}): ImportRow {
     status: 'complete',
     created_at: '2026-10-24T08:00:00Z',
     created_by: 'Ana',
+    by_platform: false,
     rows: 14,
     undone: false,
     undoable: true,

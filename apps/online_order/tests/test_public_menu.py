@@ -220,7 +220,7 @@ def test_the_phone_reads_the_menu_through_the_door_and_nothing_internal(client, 
     assert (body["table_number"], body["zone_name"]) == ("4", "Terrace")
     assert keys_of(body) == {
         "business_name", "table_number", "zone_name", "ordering_open", "pickup_off", "delivery_off", "delivery_zones",
-        "groups", "combos", "courses",
+        "groups", "combos", "quoted_total", "courses",
         "choices", "product_id", "min_choices", "max_choices", "allow_repeat", "items", "price_delta", *ITEM_FIELDS,
     }  # fmt: skip
     for internal in ("cost", "sku", "tax", "stock", "kitchen", "staff", "Staff meal", "Gone"):
@@ -293,6 +293,7 @@ def test_the_page_reads_its_table_and_the_menu_and_nothing_else(spy_operations, 
         "online_order.public.orders",
         "online_order.public.pay",
         "online_order.public.payment",
+        "online_order.public.quote",
         "online_order.public.send",
     ]
     assert queries.MENU_READS == {
@@ -318,6 +319,8 @@ def test_the_page_reads_its_table_and_the_menu_and_nothing_else(spy_operations, 
         "inventory.product_category.list",
         "combo.combo.for_sale",
         "modifier.group.for_target",
+        # Whether the business's prices carry the VAT: when not, the page's prices come with it and its total is asked.
+        "sale.settings.get",
     }
     assert {kind for _name, kind in called} == {"query"}
 

@@ -107,6 +107,22 @@ describe('ConditionRows', () => {
       expect(s.value()).toBe(text);
     });
 
+    // hub#4284: «1.000» was saved as 1, and the automation started with every invoice.
+    it('«1.000,50» is sent as a thousand and a half, as every amount of the Hub reads it', async () => {
+      const s = await inSpanish({ 'input.total': { gte: 1 } });
+      await s.type('1.000,50');
+      expect(s.last()).toEqual({ 'input.total': { gte: 1000.5 } });
+    });
+
+    it('«1.000», which reads two ways, stays as typed, also after changing the comparison, never as one of them', async () => {
+      const s = await inSpanish({ 'input.total': { gte: 1 } });
+      await s.type('1.000');
+      expect(s.last()).toEqual({ 'input.total': { gte: '1.000' } });
+      await s.compare('lt');
+      expect(s.last()).toEqual({ 'input.total': { lt: '1.000' } });
+      expect(s.value()).toBe('1.000');
+    });
+
     it('the zero of a figure half typed is not taken off («2,0» on the way to «2,05»)', async () => {
       const s = await inSpanish({ 'input.total': { lt: 1 } });
       await s.type('2,0');

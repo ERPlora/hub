@@ -2,7 +2,7 @@
 
 An automation makes a card; the WhatsApp inbox, on its own, links the conversation of her number to it; an automation
 of «a conversation is linked» leaves a task, and the task would make the card again. The inbox's event carries the
-mark of the run that made the card (the relay passes it on, ``base.relay.carried``), so the automation that starts
+mark of the run that made the card (the relay passes it on, ``base.actors.carried``), so the automation that starts
 from it knows where it comes from, and the one that would start itself again through the inbox is stopped before
 doing anything, as it is in a direct chain.
 

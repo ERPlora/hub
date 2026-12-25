@@ -10,6 +10,7 @@ import { computed, shallowRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { byWhom, whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import CheckLineItems from '../../../sale/frontend/components/CheckLineItems.vue';
 import DocumentModal from '../../../sale/frontend/components/document/DocumentModal.vue';
@@ -34,7 +35,8 @@ const when = (value: string): string => formatDateTime(value, locale.value, { ti
 const decided = computed(() => {
   const shown = payment.value;
   if (!shown?.decided_by) return '';
-  return shown.decided_at ? `${shown.decided_by} · ${when(shown.decided_at)}` : shown.decided_by;
+  const who = whoDidIt(t, shown.decided_by, shown.decided_by_platform);
+  return shown.decided_at ? `${who} · ${when(shown.decided_at)}` : who;
 });
 
 function answer(refund: PaymentRefundOut): string {
@@ -43,7 +45,7 @@ function answer(refund: PaymentRefundOut): string {
 }
 
 function resolved(refund: PaymentRefundOut): string {
-  const by = t('redsys.payments.refund.resolvedBy', { name: refund.resolved_by });
+  const by = t('redsys.payments.refund.resolvedBy', { name: byWhom(t, refund.resolved_by, refund.resolved_by_platform) });
   return refund.resolved_at ? `${by} · ${when(refund.resolved_at)}` : by;
 }
 </script>

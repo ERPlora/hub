@@ -16,6 +16,7 @@ from base.ordering import list_order
 from base.permissions import ADMINISTER_HUB, VIEW_HOME, access_for
 from base.schemas.approvals import ApprovalExportIn, ApprovalExportOut, ApprovalListIn, ApprovalListOut, ApproversIn, ApproversOut
 from base.text_search import contains_text
+from base.who_acted import name_on_paper
 
 from .access import pin_people
 from .people import faces_of
@@ -192,7 +193,7 @@ def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
                 timezone.localtime(row.created_at, business.business_zone()).strftime("%Y-%m-%d %H:%M"),
                 _approval_cell(approval_action(row.operation, row.figures, currency)),
                 _approval_cell(row.approved_by_name),
-                _approval_cell(row.requested_by_name),
+                _approval_cell(name_on_paper(row.requested_by_name)),
                 str(Approval.Way(row.way).label),
                 pgettext("approvals export", "Done") if row.used_at else pgettext("approvals export", "Not done"),
             ]

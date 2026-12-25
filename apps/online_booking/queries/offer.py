@@ -7,15 +7,16 @@ from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import get, operation
 
-from apps.appointment.queries.booking import bookable_members, check_member
+from apps.appointment.queries.booking import bookable_members, check_member, who_does
 from apps.appointment.schemas.availability import SlotsIn
 from apps.online_booking.models import Settings
 from apps.online_booking.schemas.public import PublicServicePage, PublicServicesIn, PublicSlotsIn, PublicSlotsOut
-from apps.online_booking.service_price import shown_price
+from apps.online_booking.service_price import shown_terms
 from apps.service.models.catalog import Service
 from apps.service.queries.settings import current_settings as service_settings
 from apps.staff.models import Member
 from apps.staff.queries.reads import resolve_member
+from base.consumer_prices import consumer_prices
 from base.text_search import contains_text
 
 from .settings import page_settings
@@ -32,7 +33,7 @@ def online_services() -> QuerySet[Service]:
     """The services a customer may book online: offered, bookable in the diary and marked for online booking."""
     return Service.objects.filter(
         is_active=True, is_bookable=True, allow_online_booking=True
-    ).select_related("category")
+    ).select_related("category", "tax_category")
 
 
 def services_to_book(ids) -> list[Service]:
@@ -69,10 +70,6 @@ def chosen_member(own: Settings, staff_id, services: list[Service]) -> Member | 
     return member
 
 
-def _professionals(members: list[Member]) -> list[dict]:
-    return [{"id": member.id, "name": member.full_name} for member in members]
-
-
 @operation(
     "online_booking.public.services",
     kind="query",
@@ -96,6 +93,7 @@ def _professionals(members: list[Member]) -> list[dict]:
 def public_services(ctx: OperationContext, params: PublicServicesIn) -> dict:
     own = page_settings()
     shown = service_settings()
+    priced = consumer_prices(ctx)
     rows = online_services()
     if params.search:
         rows = rows.filter(contains_text(params.search, "name", "category__name"))
@@ -107,26 +105,23 @@ def public_services(ctx: OperationContext, params: PublicServicesIn) -> dict:
         "id",
     )
 
+    offered = list(rows[params.offset : params.offset + params.limit])
+    doing = who_does(offered)
+
     def out(service: Service) -> dict:
+        terms = shown_terms(service, doing[service.id], shown, priced)
+        if not own.allow_staff_selection:
+            terms["professionals"] = []
         return {
             "id": service.id,
             "name": service.name,
             "description": service.short_description or service.description,
             "category": service.category.name if service.category else "",
-            **shown_price(service, shown.show_prices),
-            "duration_minutes": service.duration_minutes
-            if shown.show_duration
-            else None,
-            "professionals": _professionals(bookable_members([service]))
-            if own.allow_staff_selection
-            else [],
+            **terms,
         }
 
     return {
-        "rows": [
-            out(service)
-            for service in rows[params.offset : params.offset + params.limit]
-        ],
+        "rows": [out(service) for service in offered],
         "total": rows.count(),
         "limit": params.limit,
         "offset": params.offset,

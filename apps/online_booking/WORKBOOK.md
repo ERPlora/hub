@@ -181,9 +181,13 @@ Pasos:
 2. Elige uno o varios servicios (hasta 5) de los **reservables online**, con su precio (en la moneda del negocio,
    la de su país: «20,00 zł» en Polonia; agrupado desde cuatro cifras: «1.234,56 €»), con su tarifa como en el
    TPV («Desde 65,00 €», «65,00 € / hora», «Variable · 65,00 €» o «Gratis»), y su duración si Servicios los
-   enseña («Mostrar precios», «Mostrar duración»; sin precios, tampoco la tarifa).
+   enseña («Mostrar precios», «Mostrar duración»; sin precios, tampoco la tarifa). El precio es el que se cobra: con su
+   IVA si el negocio vende con los precios sin IVA (Ventas › Ajustes, «Precios con IVA incluido» apagado). Un servicio
+   «Gratis» se reserva a 0, y a 0 llega a su cuenta en el TPV. Si no todos los profesionales cobran lo mismo, sale
+   «Desde» con el precio más bajo.
 3. Si el negocio lo permite, elige profesional entre los que hacen todos esos servicios, o «Sin
-   preferencia».
+   preferencia». Con uno elegido, cada servicio que hace enseña el precio y la duración que tiene con esa persona, que son
+   los que se reservan y se cobran.
 4. Toca el día en el calendario, que se abre entero en el centro de la pantalla, y queda elegido sin pulsar más:
    salen las **horas libres** que la agenda daría a la clienta (horario del negocio, turno y ausencias del
    profesional, bloqueos, otras citas y el margen de sus servicios después de cada una; nunca dentro de la
@@ -192,7 +196,7 @@ Pasos:
 6. Pulsa **Reservar**: la cita entra en la agenda con el origen «Reserva online», **Confirmada** o
    **Pendiente** según «Confirmar automáticamente las reservas de la clienta» (y siempre Pendiente si un
    servicio tiene «Requiere confirmación» en Servicios), y la clienta ve su número de cita (como APT-20261016-0003), el
-   mensaje de confirmación y su **enlace personal**.
+   mensaje de confirmación, sus servicios con el precio al que quedan reservados, con su IVA como en la página, y su **enlace personal**.
 Entra: los servicios reservables online (Servicios), los profesionales que los hacen (Servicios y Personal),
 las horas libres y las reglas de reserva (Citas), las fichas de Clientes.
 Sale: la cita (`appointment.appointment.created` y, si nace confirmada, `appointment.appointment.confirmed`),
@@ -353,7 +357,7 @@ reservar, la propia página; en desarrollo, la vista previa)
 Pasos:
 1. Abre el enlace de su confirmación.
 2. Ve de qué negocio es, con su nombre y su logo si lo tiene, como en la página de reservas; y el número, el estado,
-   el día y la hora, los servicios, el profesional, la política de cancelación y si todavía puede cancelar y hasta
+   el día y la hora, los servicios con el precio al que se reservaron, con su IVA (si el negocio enseña los precios), el profesional, la política de cancelación y si todavía puede cancelar y hasta
    cuándo. Nunca el nombre de la ficha: quien tenga el enlace no averigua a quién pertenece un móvil.
 Entra: el enlace que recibió al reservar; las reglas de cancelación de Citas.
 Sale: nada se escribe. El enlace sigue valiendo, y diciendo de qué negocio es, aunque el negocio apague la página.
@@ -604,10 +608,10 @@ sus llamadas van a `POST /p/<slug>/api/<operación>`. Esta app le da las operaci
 | Qué | Operación | Entrada → salida |
 |---|---|---|
 | Textos y reglas de la página | `online_booking.public.page` | nada → nombre del negocio, enlace de privacidad, título, bienvenida, color, logo, email obligatorio, elegir profesional, notas, política de cancelación, antelaciones, si la clienta puede cancelar, zona horaria |
-| Servicios reservables online | `online_booking.public.services` | búsqueda, página (≤ 100) → servicios con categoría, precio y su tarifa (`pricing_type`) y duración (o `null` si Servicios no los enseña) y sus profesionales (vacío si no se elige) |
+| Servicios reservables online | `online_booking.public.services` | búsqueda, página (≤ 100) → servicios con categoría, precio y su tarifa (`pricing_type`) y duración (o `null` si Servicios no los enseña), los de «Sin preferencia» (`from` con el más bajo si no todos cobran igual), y sus profesionales, cada uno con su precio y su duración (vacío si no se elige) |
 | Horas libres | `online_booking.public.slots` | servicios, día, profesional opcional → horas (con los profesionales libres si se elige) |
-| Reservar | `online_booking.public.book` | servicios, profesional opcional, hora de pared, nombre, móvil, email, nota y campo trampa vacío → número, estado, hora, servicios, profesional, mensaje y **`token`** (se enseña una vez) |
-| Ver la reserva | `online_booking.public.booking` | `token` → nombre y logo del negocio, número, estado, hora, servicios, profesional, si puede cancelar y hasta cuándo (nunca el nombre de la ficha) |
+| Reservar | `online_booking.public.book` | servicios, profesional opcional, hora de pared, nombre, móvil, email, nota y campo trampa vacío → número, estado, hora, servicios con el precio reservado, profesional, mensaje y **`token`** (se enseña una vez) |
+| Ver la reserva | `online_booking.public.booking` | `token` → nombre y logo del negocio, número, estado, hora, servicios con el precio reservado, profesional, si puede cancelar y hasta cuándo (nunca el nombre de la ficha) |
 | Cancelar | `online_booking.public.cancel` | `token`, motivo → la reserva cancelada, con lo mismo que da `public.booking` |
 
 Cómo las expone la plataforma (la puerta pública `/p/` de `base`):

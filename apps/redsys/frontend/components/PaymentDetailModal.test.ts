@@ -69,6 +69,14 @@ describe('PaymentDetailModal: what it shows', () => {
     expect(s.text('redsys-refund-r3')).toContain('Resolved by Ana');
   });
 
+  it('says the platform decided or resolved what no person did, never its mark', async () => {
+    const s = await setup();
+    const refund = { ...REFUND, status: 'done' as const, resolved_by: 'system', resolved_by_platform: true, resolved_at: '2026-12-05T12:50:00Z' };
+    await s.show({ ...DETAIL, decided_by: 'system', decided_by_platform: true, refunds: [refund] });
+    expect(s.text('redsys-payment-decided')).toContain('Done by the platform');
+    expect(s.text('redsys-refund-r1')).toContain('Resolved by the platform');
+  });
+
   it('a load failure says so and «Retry» reads it again', async () => {
     const s = await setup();
     s.call.push(errorFrame(s.subId(OP), 'boom'));

@@ -12,6 +12,7 @@ from pydantic import StringConstraints, ValidationInfo, field_validator
 
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
+from base.who_acted import PersonName
 
 T = TypeVar("T")
 
@@ -192,8 +193,10 @@ class LineOut(Schema):
     box_weight: Decimal | None = Field(description="Of a line sold by weight, the kilos of a box, more or less.")
     kilos: Decimal | None = Field(description="Of a line sold by weight, its real kilos once weighed.")
     unit_price: int = Field(
-        description="Without VAT, per box or per kilo, before the discount, in cents.", json_schema_extra={"money": True}
+        description="Without VAT, per price_quantity boxes or per kilo, before the discount, in cents.",
+        json_schema_extra={"money": True},
     )
+    price_quantity: Decimal = Field(description="The boxes that price is for: those the product is priced for (a hundred screws); one box, or a kilo, for most.")
     discount: Decimal
     rule: str = Field(description="The Price lists rule the discount comes from; empty when it was typed or there is none.")
     tax_rate: Decimal
@@ -217,7 +220,7 @@ class OrderRow(Schema):
     status: Status
     customer_id: UUID
     customer_name: str
-    taken_by_name: str = Field(description="The sales rep who took it.")
+    taken_by_name: PersonName = Field(description="The sales rep who took it.")
     created_at: dt.datetime
     delivery_date: dt.date
     total_amount: int = Field(description="With VAT, in cents.", json_schema_extra={"money": True})

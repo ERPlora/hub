@@ -183,12 +183,12 @@ espera bajo la fila, que se abre con su flecha. «Cargando…» mientras llegan,
 - **Movimientos del bono**: cada sesión y cada ajuste de ese bono, de todas las clientas, el más
   reciente primero, con Fecha, Movimiento (**Reservada**, **Entregada**, **Liberada**, **Caducada**,
   **Devuelta**, **Cortesía**, **Corrección**), Detalle (el servicio de la sesión, o lo que movió el ajuste), Cliente,
-  Quién y por qué, Profesional (en una sesión gastada diciendo quién la hizo) y Venta. Vacía: «Este bono aún no se ha
+  Quién (o «la plataforma» si no fue una persona) y por qué, Profesional (en una sesión gastada diciendo quién la hizo) y Venta. Vacía: «Este bono aún no se ha
   usado.».
 - **Bonos vendidos**: una fila por compra, con Cliente, Estado (**Activo** o **Anulado**, y **Caducado** si lo
   está), Sesiones («2 usadas · quedan 3»; «1 usada · queda 1»; o «· sin límite»), Vendido (la fecha), Importe,
   Caducidad (la fecha o «No caduca»), Venta y Cambios (lo regalado o corregido después; en una anulada, «Anulado por
-  {who} el {when}» y el motivo). Se ordena por la fecha de venta o por el importe. Acciones de la fila
+  {who} el {when}», o «por la plataforma» si no fue una persona, y el motivo). Se ordena por la fecha de venta o por el importe. Acciones de la fila
   **Gastar una sesión** (en un bono sin anular ni caducar y al que le queda alguna sesión, o sin límite),
   **Ajustar** y **Anular** cuando proceden y para quien puede.
   Vacía: «Nadie ha comprado este bono todavía.».
@@ -519,7 +519,8 @@ Pasos:
 2. Escribe el Nombre («Bono 5 cortes»). Elige el Tipo de descuento y su valor, y si quieres un Precio
    cerrado.
 3. Pon la Vigencia (días), que cuenta desde la compra (vacía = no caduca), y los **Usos**: las
-   sesiones que da el bono en total (vacío = ilimitadas).
+   sesiones que da el bono en total (vacío = ilimitadas). Una cifra se puede escribir con el punto de
+   los miles: «1.000» días son mil, también en los Usos y en las Sesiones.
 4. En «Servicios incluidos» elige cada Servicio (los que están en oferta) y sus Sesiones; **Añadir
    servicio** añade otra fila y «Quitar línea» la quita.
 5. Pulsa **Crear paquete**: sale en la tabla como **Activo** con su número de líneas.

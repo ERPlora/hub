@@ -1482,14 +1482,14 @@ If it fails: "The retry failed:" with the reason and the report stays in sight.
 Involved: BASE-F32
 
 ### BASE-F34 Undo an import
-<!-- from WORKBOOK.md sha256:bf257eb89a8e -->
+<!-- from WORKBOOK.md sha256:3c88d10ac123 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Reset)
 Steps:
   1. In "Reset", "Undo an import" ("Removes only what that import brought. What you created afterwards
-     stays."): one row per import that brought something and was not undone, with its name, when, who and
-     how many rows it brought, and "Undo".
+     stays."): one row per import that brought something and was not undone, with its name, when, who ("Done by the
+     platform" if it was not a person) and how many rows it brought, and "Undo".
   2. Tap "Undo": "Undo «Restaurant»", with "The 120 rows this import brought will be removed. What you created
      afterwards stays.". It asks to type nothing: it can be imported again.
   3. Confirm with "Undo" (or "Cancel").

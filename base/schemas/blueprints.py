@@ -9,6 +9,7 @@ from ninja import Schema
 from pydantic import Field
 
 from base.schemas.assistant import AN_ATTACHED_FILE, names
+from base.who_acted import says_platform
 
 
 # ── Data: blueprints, imports and reset ───────────────
@@ -167,6 +168,7 @@ class ImportOut(Schema):
     status: ImportStatus
     created_at: dt.datetime
     created_by: str
+    by_platform: bool = says_platform("created_by")
     rows: int = Field(description="Rows it created.")
     undone: bool
     undoable: bool = Field(description="It created rows and was not undone.")

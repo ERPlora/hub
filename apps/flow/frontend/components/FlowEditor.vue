@@ -13,7 +13,7 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
 import type { Written } from '../lib/justSaved';
 import { wording } from '../lib/refusal';
-import { correctedReasons } from '../lib/stepReasons';
+import { correctedReasons, refuseTwoWays } from '../lib/stepReasons';
 import {
   addMessageStep,
   addStep,
@@ -250,8 +250,9 @@ async function save(): Promise<void> {
   refused.value = null;
   notice.value = '';
   const sent = doc.value;
-  const payload = toPayload(sent);
   try {
+    refuseTwoWays(sent, phrasing.value);
+    const payload = toPayload(sent);
     let flow = props.flow
       ? await update.run({ id: props.flow.id, ...payload })
       : await create.run({ ...payload, ...(props.draft ? { draft_id: props.draft.id } : {}) });

@@ -12,6 +12,7 @@ from pydantic import ConfigDict, StringConstraints, field_validator, model_valid
 from apps.sale.schemas.fields import A_METHOD, A_SALE, Cents, Closed, MethodType, Page, PageIn, PositiveCents
 from base.attempt_key import AttemptKey
 from base.schemas.assistant import names
+from base.who_acted import says_platform
 
 #: How many suggestions each payment method offers at the charge.
 SUGGESTIONS = 3
@@ -233,13 +234,19 @@ class TipOut(Schema):
     method_type: MethodType = Field(description="cash, card, transfer or other.")
     amount: int = Field(description="In cents.", json_schema_extra={"money": True})
     status: Status = Field(description="active or voided.")
+    shared_out: bool = Field(
+        description="It went into the approved split of its day, so it is neither adjusted nor voided until that day is reopened."
+    )
     created_at: datetime = Field(description="When it was recorded.")
     created_by: str = Field(description="Who recorded it.")
+    created_by_platform: bool = says_platform("created_by")
     adjusted_at: datetime | None = Field(description="When it was last adjusted.")
     adjusted_by: str = Field(description="Who adjusted it.")
+    adjusted_by_platform: bool = says_platform("adjusted_by", unsigned=False)
     adjust_reason: str = Field(description="Why.")
     voided_at: datetime | None = Field(description="When it was voided.")
     voided_by: str = Field(description="Who voided it (or its sale).")
+    voided_by_platform: bool = says_platform("voided_by", unsigned=False)
     void_reason: str = Field(description="Why.")
 
 

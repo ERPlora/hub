@@ -4,7 +4,8 @@
 // view; a tap marks or recalls a dish, the card's foot marks ready or serves and its «⋮» rushes and recalls, scoped
 // to the station chosen. It rings for a new ticket or a rush (never for what was there when it opened). Loading
 // (grey cards), empty and error states with the old words; reconnecting keeps the board in sight.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Chime } from '@erplora/ui/shell';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { board, item, NOW, SETTINGS, ticket } from '../__tests__/kitchen';
 import { BYE, click, EMPLOYEE, errorFrame, flush, type MountOptions, mountKitchen, PopoverStub, VIEWER } from '../__tests__/mount-kitchen';
@@ -27,12 +28,7 @@ function memoryStorage(): Storage {
   };
 }
 
-const play = vi.fn();
-vi.mock('../lib/chime', () => ({
-  Chime: class {
-    play = play;
-  },
-}));
+let play: MockInstance<Chime['play']>;
 
 async function setup(options: MountOptions = {}) {
   const m = await mountKitchen(DisplayPage, { path: '/kitchen/display', stubs: { IonPopover: PopoverStub }, ...options });
@@ -61,7 +57,7 @@ describe('DisplayPage', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     vi.stubGlobal('localStorage', memoryStorage());
-    play.mockReset();
+    play = vi.spyOn(Chime.prototype, 'play').mockImplementation(() => undefined);
   });
   afterEach(() => {
     vi.useRealTimers();

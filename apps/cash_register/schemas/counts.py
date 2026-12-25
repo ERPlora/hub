@@ -24,6 +24,7 @@ from apps.cash_register.schemas.fields import (
 )
 from apps.cash_register.schemas.sessions import SessionRefIn
 from base.attempt_key import AttemptIn
+from base.who_acted import says_platform
 
 COUNT_SOMETHING = _("Count the drawer: give its notes and coins or its total.")
 
@@ -72,6 +73,7 @@ class CountOut(Schema):
     notes: str = Field(description="Notes.")
     counted_at: datetime = Field(description="When.")
     counted_by: str = Field(description="Who.")
+    by_platform: bool = says_platform("counted_by")
 
 
 CountPage = Page[CountOut]

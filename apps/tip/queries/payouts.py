@@ -1,5 +1,6 @@
 """What is pending to pay each person of the team (TIP-F12): what was left to them on each approved day, less the cash
-they declared that day (they already hold it), and their own tips of the days not approved on which those were theirs:
+they declared that day (they already hold it); their late tips, recorded once their day was approved (``late``); and
+their own tips of the days not approved on which those were theirs:
 while the business has no split rules, and always on the days up to the last payout made without rules, which are not
 split afterwards; less what was paid to them."""
 
@@ -15,6 +16,7 @@ from live.operations import operation
 from apps.staff.models import Member
 from apps.tip.models import Payout, Pool, PoolShare, Rule, Tip
 from apps.tip.queries.days import day_of, split_day_expression
+from apps.tip.queries.late import late, late_paid
 from apps.tip.schemas.pools import PendingIn, PendingOut
 
 
@@ -33,18 +35,23 @@ def paid_as_their_own_through() -> dt.date | None:
 
 
 def day_paid(day: dt.date, pool: Pool | None) -> bool:
-    """Tips of ``day`` are paid out: approved, to someone of it since then; not approved, up to the last payout made
-    without split rules."""
+    """Tips of ``day`` are paid out: approved, to someone of it since then or of a late tip since it was recorded; not
+    approved, up to the last payout made without split rules."""
     if pool is not None:
         people = pool.shares.values("member_id")
-        return Payout.objects.filter(member_id__in=people, created_at__gt=pool.created_at).exists()
+        since = Payout.objects.filter(member_id__in=people, created_at__gt=pool.created_at)
+        return since.exists() or late_paid(day)
     through = paid_as_their_own_through()
     return through is not None and day <= through
 
 
+def _own_tips(member_id: UUID | None) -> QuerySet[Tip]:
+    return _of(Tip.objects.filter(status=Tip.Status.ACTIVE, member__isnull=False), member_id)
+
+
 def _own_tips_not_approved(member_id: UUID | None) -> dict[UUID, int]:
     """Each one's active tips of the days not approved on which they were theirs."""
-    tips = _of(Tip.objects.filter(status=Tip.Status.ACTIVE, member__isnull=False), member_id)
+    tips = _own_tips(member_id)
     on_days = tips.annotate(day=split_day_expression())
     if Rule.objects.exists():
         through = paid_as_their_own_through()
@@ -56,8 +63,9 @@ def _own_tips_not_approved(member_id: UUID | None) -> dict[UUID, int]:
 
 def pending_rows(member_id: UUID | None = None) -> list[dict]:
     owed = defaultdict(int, _summed(_of(PoolShare.objects.all(), member_id), F("total") - F("declared")))
-    for person, amount in _own_tips_not_approved(member_id).items():
-        owed[person] += amount
+    for own in (_own_tips_not_approved(member_id), _summed(late(_own_tips(member_id)), "amount")):
+        for person, amount in own.items():
+            owed[person] += amount
     paid = _summed(_of(Payout.objects.all(), member_id), "amount")
     members = Member.objects.filter(pk__in={*owed, *paid})
     rows = [
@@ -91,7 +99,8 @@ def pending_of(member_id: UUID) -> int:
             "es": ("¿cuánto debemos de propinas a cada uno?", "¿qué propinas tiene pendientes Ana?"),
         },
         "description": "What the business owes each person of the team in tips (or one person), in cents: what was "
-        "left to them on the approved days less the cash they declared, plus their own tips of the days not approved "
+        "left to them on the approved days less the cash they declared, plus their tips recorded once their day was "
+        "approved, plus their own tips of the days not approved "
         "while there are no split rules, or up to the last payout while there were none; what was already paid to "
         "them; and what is left to pay them.",
     },
