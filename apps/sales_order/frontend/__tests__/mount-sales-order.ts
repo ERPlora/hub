@@ -10,14 +10,18 @@ import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { CustomerRow, LineOut, OrderOut, OrderRow, PricedRow, ProductRow } from '../operations';
 
-/** Whoever takes the orders: both permissions of the app (apps.py `role_permissions`). */
+/** Whoever takes the orders and invoices them: both permissions of the app (apps.py `role_permissions`) and Invoicing's
+ *  to issue invoices, which the employee has. */
 export const REP: SessionMe = withMenu('sales_order', {
   user: { id: '1', label: 'Marta' },
-  permissions: ['sales_order.view', 'sales_order.manage'],
+  permissions: ['sales_order.view', 'sales_order.manage', 'invoice.add_invoice'],
   menu: [],
   apps: [],
   language: 'en',
 });
+
+/** A role of its own that takes orders and issues no invoices. */
+export const TAKER: SessionMe = withMenu('sales_order', { ...REP, permissions: ['sales_order.view', 'sales_order.manage'] });
 
 /** Someone who sees the orders and may not take one. */
 export const VIEWER: SessionMe = withMenu('sales_order', { ...REP, permissions: ['sales_order.view'] });

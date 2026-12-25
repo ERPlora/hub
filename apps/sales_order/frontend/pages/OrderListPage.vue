@@ -31,6 +31,7 @@ import { useBusinessZone, useWallNow } from '../../../../base/frontend/lib/zone'
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
 import { useOrderColumns } from '../composables/useOrderColumns';
+import { useMayDeliver } from '../composables/useMayDeliver';
 import { useOrderDraft } from '../composables/useOrderDraft';
 import { statusIcon, statusTone } from '../lib/status';
 import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms } from '../operations';
@@ -46,6 +47,7 @@ const zone = useBusinessZone();
 const { confirm } = useConfirm();
 const client = useLiveClient();
 const canManage = computed(() => session.can('sales_order.manage'));
+const mayDeliver = useMayDeliver();
 
 const filters = ref<DataTableFilters>({});
 const statusFilter = computed(() => {
@@ -80,9 +82,9 @@ const cancelCommand = useCommand('sales_order.order.cancel');
 const pending = (row: OrderRow) => row.status !== 'pending';
 const actions = computed<DataTableAction<OrderRow>[]>(() => [
   { id: 'view', label: t('sales_order.orders.actions.view'), icon: 'ion:eye', ariaLabel: (row) => `${t('sales_order.orders.actions.view')}: ${row.number}` },
+  ...(mayDeliver.value ? [{ id: 'deliver', label: t('sales_order.orders.actions.deliver'), icon: 'ion:receipt-outline', pinned: true, hidden: pending }] : []),
   ...(canManage.value
     ? [
-        { id: 'deliver', label: t('sales_order.orders.actions.deliver'), icon: 'ion:receipt-outline', pinned: true, hidden: pending },
         { id: 'repeat', label: t('sales_order.orders.actions.repeat'), icon: 'ion:refresh-outline', menuOnly: true },
         { id: 'change', label: t('sales_order.orders.actions.change'), icon: 'ion:create-outline', menuOnly: true, hidden: pending },
         { id: 'cancel', label: t('sales_order.orders.actions.cancel'), icon: 'ion:close-circle-outline', color: 'danger', menuOnly: true, hidden: pending },

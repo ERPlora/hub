@@ -1,15 +1,15 @@
 import { FormModal, StatusPill } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import { flush, lineOut, mountSalesOrder, orderOut } from '../__tests__/mount-sales-order';
+import { flush, lineOut, mountSalesOrder, orderOut, TAKER, VIEWER } from '../__tests__/mount-sales-order';
 import type { OrderOut } from '../operations';
 import OrderViewModal from './OrderViewModal.vue';
 
 const onCredit = (overrides: Partial<OrderOut> = {}) =>
   orderOut({ status: 'invoiced', invoice_id: 'i1', invoice_number: 'FACT-2026-000871', payment: 'credit', due_date: '2027-01-09', ...overrides });
 
-async function setup(order = orderOut()) {
-  const m = await mountSalesOrder(OrderViewModal, { props: { open: true, order }, locale: 'es' });
+async function setup(order = orderOut(), options: Record<string, unknown> = {}) {
+  const m = await mountSalesOrder(OrderViewModal, { props: { open: true, order }, locale: 'es', ...options });
   await m.live();
   await flush();
   const meta = () =>
@@ -27,6 +27,14 @@ describe('OrderViewModal (SALES_ORDER-F09)', () => {
     expect(s.line()).toBe('Cerveza rubia caja 24 × 33 cl | 10 | 159,60 €');
     await s.find('sales-order-view-deliver').trigger('click');
     expect(s.wrapper.emitted('deliver')).toEqual([[orderOut()]]);
+  });
+
+  it.each([
+    ['may not issue invoices', TAKER],
+    ['only sees the orders', VIEWER],
+  ])('does not offer to deliver and invoice a pending order to whoever %s', async (_who, session) => {
+    const s = await setup(orderOut(), { session });
+    expect(s.find('sales-order-view-deliver').exists()).toBe(false);
   });
 
   it('says an invoiced order’s invoice and when it falls due, and offers nothing more', async () => {

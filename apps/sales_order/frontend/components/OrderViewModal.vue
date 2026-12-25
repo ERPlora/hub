@@ -13,6 +13,7 @@ import { statusTone } from '../lib/status';
 import type { LineOut, OrderOut } from '../operations';
 import OrderBreakdown from './OrderBreakdown.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useMayDeliver } from '../composables/useMayDeliver';
 
 const props = withDefaults(defineProps<{ order?: OrderOut | null; orderId?: string }>(), { order: null, orderId: '' });
 const open = defineModel<boolean>('open', { default: false });
@@ -23,6 +24,7 @@ const live = props.orderId ? useLive('sales_order.order.get', () => ({ id: props
 const shown = computed(() => props.order ?? live?.data.value ?? null);
 
 const { t, locale } = useBaseI18n();
+const mayDeliver = useMayDeliver();
 const zone = useBusinessZone();
 const money = useBusinessMoney();
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
@@ -155,7 +157,7 @@ const figures = computed(() => {
       <OrderBreakdown :figures="figures" />
     </div>
     <template
-      v-if="shown?.status === 'pending'"
+      v-if="shown?.status === 'pending' && mayDeliver"
       #footer
     >
       <ion-button

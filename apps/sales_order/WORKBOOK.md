@@ -37,7 +37,8 @@ emite Facturación, la de siempre, con su numeración y su envío a VeriFactu, y
 - Todos, también el **empleado** (el comercial), ven los pedidos, toman uno nuevo, lo cambian o lo cancelan mientras
   está pendiente, y lo entregan y facturan.
 - Lo que debe un cliente lo ve quien ve facturas en Facturación; quien no, toma el pedido igual, sin esa cifra.
-- Facturar pide además el permiso de crear facturas de Facturación, que el empleado ya tiene.
+- Facturar pide además el permiso de crear facturas de Facturación, que el empleado ya tiene; a quien no lo tiene (un
+  rol propio que toma pedidos y no factura) no le sale «Entregar y facturar».
 - El **asistente** (por voz o por texto, con la sesión de quien habla) toma un pedido, dice lo que lleva, lo entrega y
   factura o lo cancela: «apúntale a Bar La Plaza 10 cajas de cerveza rubia para el jueves», «¿qué lleva el pedido
   142?», «entrega y factura el pedido P-2026-0142 a 30 días», «cancela el pedido P-2026-0141». Antes de guardar,

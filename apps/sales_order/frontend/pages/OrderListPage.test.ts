@@ -7,7 +7,7 @@ import type { Component } from 'vue';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
 import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
-import { flush, mountSalesOrder, orderOut, orderRow, page, VIEWER } from '../__tests__/mount-sales-order';
+import { flush, mountSalesOrder, orderOut, orderRow, page, TAKER, VIEWER } from '../__tests__/mount-sales-order';
 import OrderListPage from './OrderListPage.vue';
 
 const confirm = vi.hoisted(() => vi.fn());
@@ -48,6 +48,12 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     const shown = (row: unknown) => actions.filter((action) => !action.hidden?.(row)).map((action) => action.id);
     expect(shown(PENDING)).toEqual(['view', 'deliver', 'repeat', 'change', 'cancel']);
     expect(shown(INVOICED)).toEqual(['view', 'repeat']);
+  });
+
+  it('does not offer to deliver and invoice to whoever may not issue invoices', async () => {
+    const s = await setup({ session: TAKER });
+    const actions = s.prop('actions') as { id: string; hidden?: (row: unknown) => boolean }[];
+    expect(actions.filter((action) => !action.hidden?.(PENDING)).map((action) => action.id)).toEqual(['view', 'repeat', 'change', 'cancel']);
   });
 
   it('opens an order to see it', async () => {
