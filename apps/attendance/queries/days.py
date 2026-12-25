@@ -9,7 +9,7 @@ from django.db.models import (
     Count,
     DateTimeField,
     DurationField,
-    F,
+    ExpressionWrapper,
     IntegerField,
     OuterRef,
     Q,
@@ -18,7 +18,7 @@ from django.db.models import (
     Sum,
     Value,
 )
-from django.db.models.functions import Coalesce, Concat
+from django.db.models.functions import Coalesce, Concat, Greatest, Least
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -43,20 +43,29 @@ OUTSIDE_OUT = pgettext_lazy("working day", "Clocked out outside the radius")
 
 
 def annotated(records: QuerySet) -> QuerySet:
-    """Working days with what their row shows: the person's name, the breaks and the corrections."""
-    closed = (
-        Break.objects.filter(record=OuterRef("pk"), ended_at__isnull=False)
-        .values("record")
-        .annotate(
-            total=Sum(F("ended_at") - F("started_at"), output_field=DurationField())
+    """Working days with what their row shows: the person's name, the breaks and the corrections.
+
+    A correction can move a day's hours past its breaks: only the part of a finished break inside the day counts,
+    and one wholly outside it is not one of its breaks. The breaks themselves keep the times they were clocked.
+    """
+    # On PostgreSQL LEAST skips a NULL: an open day's break is cut only at the clock-in.
+    within = Break.objects.filter(record=OuterRef("pk")).annotate(
+        inside=ExpressionWrapper(
+            Least("ended_at", OuterRef("clock_out_at")) - Greatest("started_at", OuterRef("clock_in_at")),
+            output_field=DurationField(),
         )
+    )
+    closed = (
+        within.filter(ended_at__isnull=False, inside__gt=dt.timedelta(0))
+        .values("record")
+        .annotate(total=Sum("inside"))
         .values("total")
     )
     running = Break.objects.filter(record=OuterRef("pk"), ended_at__isnull=True).values(
         "started_at"
     )[:1]
     breaks = (
-        Break.objects.filter(record=OuterRef("pk"))
+        within.filter(Q(ended_at__isnull=True) | Q(inside__gt=dt.timedelta(0)))
         .values("record")
         .annotate(n=Count("id"))
         .values("n")

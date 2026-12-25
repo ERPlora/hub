@@ -328,7 +328,9 @@ Pasos:
    dejar «Salida (vacía = sigue abierta)» vacía reabre la jornada.
 3. Escribe el «Motivo» (obligatorio, al menos 3 caracteres) y pulsa «Guardar corrección».
 4. Ve «Jornada corregida.» en un aviso que flota y se va solo, sin mover la tabla; la fila enseña las horas
-   nuevas y el tiempo trabajado recalculado.
+   nuevas y el tiempo trabajado recalculado. De cada pausa solo se descuenta la parte que cae dentro de las horas
+   nuevas, y la que queda entera fuera no cuenta como pausa de la jornada (las pausas guardan la hora a la que se
+   ficharon).
 5. Una jornada «Por revisar» se cierra así: se le pone la salida y queda «Cerrada». Una pausa que
    seguía en curso se termina en la nueva salida.
 Entra: la jornada (ATTENDANCE-F07).

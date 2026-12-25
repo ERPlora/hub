@@ -331,7 +331,7 @@ If it fails: "The working days could not be loaded." and "Retry".
 Involved: STAFF-F06, ATTENDANCE-F08, ATTENDANCE-F09, ATTENDANCE-F10, ATTENDANCE-F11
 
 ### ATTENDANCE-F08 Correct a wrongly clocked working day, with its reason
-<!-- from WORKBOOK.md sha256:50a07d936202 -->
+<!-- from WORKBOOK.md sha256:d5dfc5188c95 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Records
@@ -341,7 +341,9 @@ Steps:
    wrong one; leaving "Clock-out (empty = still open)" empty reopens the working day.
 3. Write the "Reason" (required, at least 3 characters) and tap "Save correction".
 4. You see "Working day corrected." in a notice that floats and leaves on its own, without moving the
-   table; the row shows the new times and the recalculated time worked.
+   table; the row shows the new times and the recalculated time worked. Only the part of each break inside the
+   new times is taken off, and a break left wholly outside them is not a break of the working day (the breaks keep
+   the time they were clocked at).
 5. A "Needs review" working day is closed this way: it gets the clock-out and becomes "Closed". A break
    that was still running ends at the new clock-out.
 In: the working day (ATTENDANCE-F07).
