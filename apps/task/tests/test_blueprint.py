@@ -91,3 +91,41 @@ def test_resetting_tasks_takes_the_open_tasks_and_active_projects_and_keeps_the_
     assert plan["rows"] == 4
     assert [(row.title, row.status) for row in call(ctx, "task.task.list", limit=100).rows] == [("Order chairs", "done")]
     assert call(ctx, "task.project.list", limit=100).total == 0
+
+
+def two_returns(ctx):
+    """Two tax returns, each with a subtask named alike, due on its own day."""
+    for client, day in (("Abad", 10), ("Blanco", 20)):
+        call(ctx, "task.task.create", title=f"Return of {client}")
+        call(ctx, "task.task.create", title="Ask for the papers", parent=f"Return of {client}", due_date=dt.date(2030, 4, day))
+
+
+def subtasks_deleted(ctx) -> None:
+    for row in call(ctx, "task.task.list", limit=100).rows:
+        if row.parent_id is not None:
+            call(ctx, "task.task.delete", id=row.id)
+
+
+def task_parts(report: dict) -> dict:
+    return {part["key"]: (part["created"], part["already"], part["failed"]) for part in app_report(report, "task")["datasets"]}
+
+
+def test_two_subtasks_named_alike_under_two_tasks_both_come_back_with_their_dates(ctx):
+    two_returns(ctx)
+    before = the_tasks(ctx)
+    file = exported(ctx, ["task"])
+    subtasks_deleted(ctx)
+
+    report = loaded_back(ctx, file)
+
+    assert the_tasks(ctx) == before
+    assert task_parts(report)["task.task"] == (2, 2, 0)
+    assert report["status"] == "complete"
+
+
+def test_loading_two_subtasks_named_alike_again_duplicates_neither(ctx):
+    two_returns(ctx)
+
+    report = loaded_back(ctx, exported(ctx, ["task"]))
+
+    assert task_parts(report)["task.task"] == (0, 4, 0)

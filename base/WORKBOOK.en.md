@@ -1388,7 +1388,7 @@ damaged, a newer version of ERPlora made it or it is larger than 20 MB) and it s
 Involved: BASE-F31
 
 ### BASE-F31 Review and load what the file brings
-<!-- from WORKBOOK.md sha256:2994cd160776 -->
+<!-- from WORKBOOK.md sha256:7d93c65746d6 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1408,7 +1408,10 @@ Steps:
   3. Untick the apps not wanted and tap "Import", or "Choose another" to go back. While it imports, the button says
      "Importing…" with a spinner and another tap does not load it again.
   4. When it ends, the report shows. What the business already had stays as it was: nothing is
-     duplicated nor overwritten. If an app of the template is still being set up, its part comes in by
+     duplicated nor overwritten. Each thing is told apart as its screen tells it apart: a service by its name and its
+     category, a task by its project, the task it hangs from and its title, a menu by its name and its price and an
+     automation by its name and when it starts; two named alike that are missing both come back, and loading the same
+     file again duplicates nothing. If an app of the template is still being set up, its part comes in by
      itself as soon as it is ready, with no coming back and nothing to tap.
 In: the template or the file and the apps ticked.
 Out: the apps ticked that were off, turned on before loading and within the plan's limit of apps, each one
