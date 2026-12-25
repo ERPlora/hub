@@ -83,7 +83,12 @@ describe('SettingsPage', () => {
     await ionChecked(s.field('auto_confirm'), true);
     await click(s.field('save'));
     await settle();
-    expect([s.field('save-error')?.textContent?.includes(said), s.field('auto_confirm').checked, s.field('save').disabled]).toEqual([true, true, false]);
+    expect([s.field('save-error')?.textContent?.includes(said), s.field('saved'), s.field('auto_confirm').checked, s.field('save').disabled]).toEqual([
+      true,
+      null,
+      true,
+      false,
+    ]);
     s.answer(200, settingsOut({ auto_confirm: true }));
     await click(s.field('save'));
     expect([s.sent().at(-1)?.body, s.field('save-error')]).toEqual([{ auto_confirm: true }, null]);
