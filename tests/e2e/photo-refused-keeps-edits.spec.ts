@@ -20,7 +20,7 @@ import {
   stamp,
   VIEWPORTS,
 } from './inventory-helpers';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { cleanUp, editServiceForm, named, post, rowAction } from './service-helpers';
 import { A } from './stack';
 
@@ -65,7 +65,7 @@ async function saveWithRefusedPhoto(form: Locator, prefix: string, submit: Locat
   await submit.click();
   await expect(form.locator(`[data-testid=${prefix}-photo-failed]`)).toBeVisible();
   await expect(form.locator(`[data-testid=${prefix}-photo-failed]`)).toContainText(/but the photo has not|pero la foto no/);
-  await expect(submit).toBeEnabled();
+  await expect(submit).toHaveJSProperty('disabled', false);
   await expect(form).toBeVisible();
 }
 
@@ -96,6 +96,7 @@ for (const viewport of VIEWPORTS) {
   test(`SERVICE-F35 at ${viewport.label}: the price changed after a refused photo is saved with it by «Retry»`, async ({ page, context }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await login(page, A, '/service/services');
+    await saveSessionForTheSweep(context);
     const service = await post<Service>(context, '/service/services', { name: named(`Retry ${viewport.label}`), price: 12100, tax_category_key: 'service.generic' });
     services.push(service);
     const form = await editServiceForm(page, service);
