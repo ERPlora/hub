@@ -36,6 +36,7 @@ def as_line(line: SalesOrderLine) -> Line:
     return Line(
         boxes=line.boxes,
         unit_price=line.unit_price,
+        price_quantity=line.price_quantity,
         tax_rate=line.tax_rate,
         discount=line.discount,
         weighed=line.weighed,

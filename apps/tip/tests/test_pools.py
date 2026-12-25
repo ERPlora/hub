@@ -143,7 +143,7 @@ def test_while_a_day_is_approved_its_tips_and_declarations_do_not_change(team, m
     run("attendance.record.clock_out", {"member_id": str(team["bea"].id)})
     settle()
     with pytest.raises(Conflict) as adding:
-        add_tip(100, "card", sale_id=str(charge(payments=CARD, staff_id=str(team["ana"].id)).id))
+        run("tip.tip.add", {"amount": 100, "pool": True})
     assert (adding.value.code, str(adding.value)) == (
         "tip.day_settled",
         "That day is already distributed: reopen it to add tips.",

@@ -85,8 +85,10 @@ class SalesOrderLine(UUIDModel):
     weighed = models.BooleanField(_("sold by weight"), default=False)
     box_weight = models.DecimalField(_("approximate weight per box"), null=True, blank=True, **QUANTITY)
     kilos = models.DecimalField(_("real kilos"), null=True, blank=True, **QUANTITY)
-    # Without VAT, per box, or per kilo of a line sold by weight, before its discount.
+    # Without VAT, per ``price_quantity`` boxes, or per kilo of a line sold by weight, before its discount.
     unit_price = models.BigIntegerField(_("price"))
+    # The boxes the price is for, as the product is priced (a hundred screws): one box, or a kilo, for most.
+    price_quantity = models.DecimalField(_("price quantity"), default=1, db_default=1, **QUANTITY)
     discount = models.DecimalField(_("discount"), default=0, **PERCENT)
     # The name of the Price lists rule the discount comes from; empty when it was typed or there is none.
     rule = models.CharField(_("discount rule"), max_length=200, blank=True, default="", db_default="")
@@ -102,6 +104,7 @@ class SalesOrderLine(UUIDModel):
         constraints = [
             models.UniqueConstraint(fields=["order", "product_id"], name="sales_order_line_product_unique"),
             models.CheckConstraint(condition=Q(boxes__gt=0), name="sales_order_line_boxes_positive"),
+            models.CheckConstraint(condition=Q(price_quantity__gt=0), name="sales_order_line_price_quantity_positive"),
             models.CheckConstraint(condition=Q(kilos__gt=0), name="sales_order_line_kilos_positive"),
             models.CheckConstraint(
                 condition=Q(discount__gte=0, discount__lte=100), name="sales_order_line_discount_range"
