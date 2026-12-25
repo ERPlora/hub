@@ -101,7 +101,8 @@ Cada **bloque** lleva lo que se pidió (en pequeño), la frase, sus cifras en un
 su tabla o su imagen. En su fila, con un gráfico, el selector **Líneas**, **Barras** o **Lista** cambia cómo se ve
 (solo los que admiten sus datos); al lado, **Ver los datos** (el icono de la tabla) y **Repetir el cálculo**. En su «⋮»: **Pedir un cambio** (el icono del lápiz), que abre la caja para cambiar ese bloque, **Duplicar**,
 **Subir**, **Bajar**, **Descargar CSV**, **Descargar imagen**, **Poner en Inicio** (o **Quitar de Inicio**) y
-**Eliminar**. En una pantalla estrecha, el selector y **Ver los datos** pasan al «⋮».
+**Eliminar**. En una pantalla estrecha, el selector y **Ver los datos** pasan al «⋮». Una tabla más ancha que el bloque
+se desliza a los lados; con el dedo encima, arriba y abajo se mueve el informe, como en el resto del cuaderno.
 
 #### El bloque como panel de Inicio
 Un bloque puesto en Inicio es un panel más del tablero: su primera cifra y su gráfico o su lista con barras, como se ven

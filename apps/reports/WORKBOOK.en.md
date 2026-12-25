@@ -81,7 +81,7 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0cec8474125a -->
+<!-- from WORKBOOK.md sha256:fde0c500e5c4 -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
@@ -106,7 +106,8 @@ table or its image. In its row, with a chart, the selector **Lines**, **Bars** o
 those its data allows); beside it, **See the data** (the table icon) and **Repeat the calculation**.
 In its "⋮": **Ask for a change** (the pencil icon), which opens the box to change that block, **Duplicate**, **Move
 up**, **Move down**, **Download CSV**, **Download image**, **Put on Home** (or **Remove from Home**) and **Delete**. On a
-narrow screen, the selector and **See the data** move into the "⋮".
+narrow screen, the selector and **See the data** move into the "⋮". A table wider than the block slides sideways; with
+the finger on it, up and down moves the report, as in the rest of the notebook.
 
 #### The block as a Home panel
 <!-- from WORKBOOK.md sha256:71f2a3d79614 -->
