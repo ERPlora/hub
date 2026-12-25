@@ -2203,13 +2203,15 @@ counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale
-<!-- from WORKBOOK.md sha256:f422c0e62b90 -->
+<!-- from WORKBOOK.md sha256:cb989a029a85 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Switch user
 Steps:
   1. On a shared till of a business that asks for a PIN, they open the user card of the menu and tap "Switch
-     user" (it does not show in any other case).
+     user" (it does not show in any other case). It shows as soon as somebody of the business chooses their PIN, from
+     another device too, and goes away when nobody has a PIN any more or the business turns the PIN pad off, without
+     reloading the till.
   2. **Switch user** opens over the screen in use: "The sale stays open. From now on it is in the name of
      whoever enters here." and "Who is taking over?" with a face per person.
   3. They tap theirs and type the PIN, or pass their badge. The arrow ("Someone else") goes back to the faces;

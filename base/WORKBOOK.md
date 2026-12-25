@@ -2121,7 +2121,8 @@ Actor: propietario, administrador, responsable, empleado
 Pantalla: Cambiar de usuario
 Pasos:
   1. En una caja compartida de un negocio que pide PIN, abre la tarjeta de usuario del menú y pulsa «Cambiar de
-     usuario» (no sale en ningún otro caso).
+     usuario» (no sale en ningún otro caso). Sale en cuanto alguien del negocio se pone su PIN, también desde otro
+     dispositivo, y se va si deja de haber PIN o el negocio quita el pinpad, sin recargar la caja.
   2. Sobre la pantalla en curso se abre **Cambiar de usuario**: «La venta sigue abierta. A partir de ahora queda a
      nombre de quien entre aquí.» y «¿Quién se pone?» con una cara por persona.
   3. Toca la tuya y teclea el PIN, o pasa tu placa. La flecha («Otra persona») vuelve a las caras; «Cancelar»
