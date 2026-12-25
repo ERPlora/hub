@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createApp, h, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
-import { errorFrame, flush, mountInShell } from '../__tests__/mount-in-shell';
+import { BYE, errorFrame, flush, mountInShell } from '../__tests__/mount-in-shell';
 import { useRemovedHere, useRemovedPage } from './removed-here';
 
 /** A sheet that follows `record` live and may be asked to remove it. */
@@ -88,8 +88,9 @@ describe('useRemovedHere: the live parts under the screen', () => {
   const Part = {
     props: { of: { type: String, required: true as const } },
     setup(props: { of: string }) {
-      const { data, error } = useLive(HISTORY, () => ({ customer_id: props.of, limit: 50 }));
-      return () => h('p', error.value ? `failed: ${error.value.code}` : data.value ? 'shown' : 'loading');
+      const { data, error, status } = useLive(HISTORY, () => ({ customer_id: props.of, limit: 50 }));
+      const said = () => (error.value ? `failed: ${error.value.code}` : data.value ? 'shown' : 'loading');
+      return () => h('p', status.value === 'reconnecting' ? `${said()}, reconnecting` : said());
     },
   };
 
@@ -129,6 +130,15 @@ describe('useRemovedHere: the live parts under the screen', () => {
     await running;
     await flush();
     expect(s.says()).toBe('shown');
+  });
+
+  it('still say that the connection dropped while the screen removes its record', async () => {
+    const s = await screenWithAPart();
+    const running = s.here.removing(() => new Promise<void>(() => undefined));
+    s.net.lastStream().push(BYE);
+    await flush();
+    expect(s.says()).toBe('shown, reconnecting');
+    void running;
   });
 
   it('say the failure they kept when the removal is refused, unless a result came after it', async () => {
