@@ -380,13 +380,20 @@ describe('PublicBookingPage', () => {
       expect(s.el('form-error')?.textContent?.trim()).toBe(said);
       answers['online_booking.public.book'] = [200, BOOKED];
       await click(s.el('book'));
+      await settle();
+      expect(s.el('booked')?.textContent).toContain('We have received your booking.');
+      // Another booking, once this one is made, is another attempt.
+      await click(s.el('again'));
+      await settle();
+      await fillBooking(s);
+      await click(s.el('book'));
+      await settle();
     } finally {
       clock.mockRestore();
     }
-    await settle();
-    const [lost, again] = posted.filter(({ op }) => op === 'online_booking.public.book').map(({ body }) => (body as { attempt_key: string }).attempt_key);
+    const [lost, again, another] = posted.filter(({ op }) => op === 'online_booking.public.book').map(({ body }) => (body as { attempt_key: string }).attempt_key);
     expect(lost).toMatch(/^booking-[0-9a-f-]{36}$/);
     expect(again).toBe(lost);
-    expect(s.el('booked')?.textContent).toContain('We have received your booking.');
+    expect(another).not.toBe(lost);
   });
 });

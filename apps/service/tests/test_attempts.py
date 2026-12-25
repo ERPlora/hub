@@ -106,6 +106,12 @@ def test_a_service_created_again_by_the_same_attempt_is_created_once(tax):
     assert events().count("service.service.created") == 1
 
 
+def test_a_service_created_again_is_the_one_made_even_if_its_tax_category_was_turned_off_since(tax):
+    first = create(tax, attempt_key=KEY)
+    type(tax).objects.filter(pk=tax.pk).update(is_active=False)
+    assert create(tax, attempt_key=KEY).id == first.id
+
+
 def test_a_service_without_a_key_or_with_another_is_another_service(tax):
     create(tax, attempt_key=KEY)
     create(tax, attempt_key=f"{KEY}-other")
