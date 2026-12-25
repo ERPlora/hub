@@ -2110,7 +2110,7 @@ or ask an administrator."; it counts as a failed attempt. The PIN pad stays avai
 Involved: BASE-F55
 
 ### BASE-F57 Lose the session because it was opened on another device
-<!-- from WORKBOOK.md sha256:75decfbac378 -->
+<!-- from WORKBOOK.md sha256:44055b349a84 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2126,8 +2126,9 @@ Steps:
   3. "Cancel" closes nothing: the other device keeps its session and this screen stays on **Access**, from where
      one can enter again. The question waits 5 minutes; after that, **Access** says "There is no entry waiting here
      any more: enter again.".
-  4. "Enter here" enters where it was going, and at that moment the other device's session ends: what it has open
-     stops updating.
+  4. "Enter here" enters where it was going, with the role the person has in the business at that moment (if it was
+     changed while they waited, with the new one), and at that moment the other device's session ends: what it has
+     open stops updating.
   5. The other device's next screen is **Access**, which says at the top "Session opened on another device" — "Your
      plan covers one device at a time, so entering on another one closed the session on this one. Enter again to
      use it here, or add devices to your plan." with "Upgrade plan" in the browser (in the installed app it is not
@@ -2136,16 +2137,17 @@ Steps:
      also on a tablet in landscape (in the app or in its browser), a laptop or a low phone.
   6. From there it can enter again (with the same question, and it closes the other one's) or go to erplora.com to
      extend the plan.
-In: the devices the plan covers, which erplora.com passes to the business; what each app says of a device
-(Printing: the active printers it prints on).
+In: the devices the plan covers and the business's people with their role, which erplora.com passes to the business;
+what each app says of a device (Printing: the active printers it prints on).
 Out: while it asks, nothing. On entering, the sessions of the devices left over, ended, and the reason kept on each
 one to tell it. If the one that loses its session is the one that prints, Printing says so in its list of devices and
 in the queue instead of "Device off" (PRINTING-F18, PRINTING-F01).
 If it fails: with no limit in the plan, or if entering leaves nobody out (entering again on the same device, or the
 others have no session), it enters without asking. If which device is left out cannot be read, the question says
 "Could not reach the business. Check the connection and try again." and still lets one enter or cancel. A person who
-meanwhile can no longer enter: "This account can no longer enter this business.". ERPlora's support's entry is no
-device of the business: it neither asks nor closes anything.
+meanwhile can no longer enter, because they were taken out of the business or their account was deactivated:
+"This account can no longer enter this business.". ERPlora's support's entry is no device of the business: it neither
+asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
