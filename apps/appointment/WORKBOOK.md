@@ -688,8 +688,11 @@ Pasos:
    en el TPV, **Cobrar** abre una nueva. Con la cuenta abierta, la cita no se cancela, ni se marca como
    no presentada, ni se borra, ni cambia de servicios ni de profesional: primero se cobra o se anula la
    cuenta. El día, la hora, la duración y las notas sí se cambian.
-5. Al cobrarla, la cita queda **cobrada** y, si no lo estaba, **Completada**; **Cobrar** sale en gris.
-   Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a estar activo. En su historial,
+5. Al cobrar la última línea de su cuenta, la cita queda **cobrada** y, si no lo estaba, **Completada**;
+   **Cobrar** sale en gris. Si en el TPV se cobra solo una parte, la cita sigue sin cobrar y **Ir a la
+   cuenta** lleva a lo que falta. Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a
+   estar activo; si se cobró en partes y se anula una, la cuenta nueva lleva solo los servicios de esa parte,
+   nunca lo que ya está pagado. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
    el TPV, como el resto de cambios.
 6. Al cobrar la cita entera, el documento de la venta en el TPV ofrece **Reservar la próxima cita**: se abre
@@ -1040,7 +1043,7 @@ confirmación antes de hacerlas.
 | `appointment.appointment.rescheduled` | Mover (hora, profesional o servicios) | La cita, la hora y el profesional nuevos |
 | `appointment.appointment.updated` | Cambiar notas o contacto | La cita |
 | `appointment.appointment.charged` / `.uncharged` | Venta cobrada / anulada | La cita y la venta |
-| `appointment.appointment.check_opened` / `.check_closed` | **Cobrar** abre su cuenta / la cuenta se anula en el TPV | La cita y la cuenta |
+| `appointment.appointment.check_opened` / `.check_closed` | **Cobrar** abre su cuenta / la cuenta se anula en el TPV, o se cierra con una parte anulada | La cita y la cuenta |
 | `appointment.appointment.unassigned` | Baja de su profesional | La cita |
 | `appointment.appointment.reassigned` | Fusión de fichas | La ficha que queda y la absorbida |
 | `appointment.blocked_time.created`, `.updated`, `.deleted` | Bloqueos | El bloqueo |
@@ -1057,8 +1060,8 @@ Los avisos llevan identificadores, nunca notas ni motivos (pueden llevar datos d
 | `customer.customer.merged` (Clientes) | Pasa citas y series de la ficha absorbida a la que queda | F23 |
 | `customer.customer.erased` (Clientes) | Vacía los datos de la clienta en citas, series e historial | F24 |
 | `staff.member.terminated` (Personal) | Sus citas futuras pasan a «Sin asignar»; sus series se pausan | F25 |
-| `sale.sale.created_from_appointment` (Venta) | Anota la venta en la cita y la completa (409 si la cita está cancelada, no presentada o borrada, o cobrada con otra venta) | F17 |
-| `sale.sale.voided` (Venta) | Quita la marca de cobrada a la cita de esa venta y su cuenta | F17 |
+| `sale.sale.created_from_appointment` (Venta) | Con la última línea de su cuenta, anota la venta en la cita y la completa; con una parte, o ya cobrada, no cambia nada (409 si la cita está cancelada, no presentada o borrada) | F17 |
+| `sale.sale.voided` (Venta) | Si deja sin pagar algún servicio de su cita, le quita la marca de cobrada y su cuenta | F17 |
 | `sale.order.voided` (Venta) | Suelta la cuenta anulada: **Cobrar** abre una nueva | F17 |
 
 ### Contrato con Ventas
@@ -1069,8 +1072,10 @@ título «{clienta} · {nº}» y una línea de servicio por servicio (`service_l
 `service_id`, `staff_id` = el profesional y `booked_price` = el precio reservado, que Venta comprueba
 contra `appointment.appointment.get`: `services[].service_id` y `services[].price`), para que un bono de
 la clienta pueda pagarla (`sale.order.apply_voucher`, SALE-F27); nunca líneas de precio abierto. Cobrar la cuenta emite
-`sale.sale.created_from_appointment` con `sale_id` y `appointment_id`; anular la venta, `sale.sale.voided`
-con `sale_id`; anular la cuenta abierta, `sale.order.voided` con `order_id`. La cita guarda su cuenta
+`sale.sale.created_from_appointment` con `sale_id` y `appointment_id`, una vez por cada parte cobrada; anular la
+venta, `sale.sale.voided` con `sale_id` y `appointment_id`. Con cada aviso, y al abrir una cuenta, Citas pregunta a
+Venta qué hay cobrado de la cita (`sale.sale.of_appointment`: si le queda una cuenta abierta, si alguna se cobró
+hasta la última línea y los servicios pagados y anulados) y solo debe lo que ninguna venta paga; anular la cuenta abierta, `sale.order.voided` con `order_id`. La cita guarda su cuenta
 (`order_id`) mientras está abierta: volver a cobrar la consulta con `sale.order.get` y, si sigue abierta,
 la devuelve sin abrir otra (Venta, por su parte, devuelve la cuenta abierta de una cita con
 `already = true`).

@@ -20,26 +20,14 @@ from apps.sale.models.orders import Order
 from apps.tax.models import TaxCategory
 
 from .conftest import A, HUB_DB, MONDAY, ctx_for, make_customer, make_member, make_service, run, wall
+from .write_checks import book_cut_and_colour
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
 
 
 @pytest.fixture
 def booked(db):
-    generic = TaxCategory.objects.get(key="service.generic")
-    make_service("Haircut", price=2000, duration=30, tax=generic)
-    make_service("Colour", price=4500, duration=60, tax=generic)
-    make_customer("Lucía Pérez")
-    make_member("Ana", "López")
-    return run(
-        "appointment.appointment.create",
-        {
-            "customer": "Lucía Pérez",
-            "services": [{"service": "Haircut"}, {"service": "Colour"}],
-            "staff": "Ana",
-            "start": wall(MONDAY, "10:00"),
-        },
-    )
+    return book_cut_and_colour(colour_price=4500)
 
 
 def relay(name: str):
@@ -416,29 +404,41 @@ def test_a_voided_sale_frees_the_appointment_for_a_new_check(booked):
     assert (after.sale_id, after.order_id) == (None, None)
 
 
-def test_a_sale_never_marks_a_cancelled_or_deleted_appointment_nor_replaces_its_sale(booked):
-    mark = get("appointment.appointment.mark_charged")
+def charged_with(appointment_id, sale_id):
+    """The platform tells Appointments of a sale of an appointment."""
     from live.context import system_context
 
-    def charged(appointment_id, sale_id):
-        return mark(system_context(A), mark.input.model_validate({"appointment_id": str(appointment_id), "sale_id": str(sale_id)}))
+    mark = get("appointment.appointment.mark_charged")
+    return mark(system_context(A), mark.input.model_validate({"appointment_id": str(appointment_id), "sale_id": str(sale_id)}))
 
-    first = uuid.uuid7()
-    assert charged(booked.id, first).changed == 1
-    assert charged(booked.id, first).changed == 0
-    with pytest.raises(Conflict) as replaced:
-        charged(booked.id, uuid.uuid7())
-    assert replaced.value.code == "appointment.already_charged"
-    assert Appointment.objects.get(pk=booked.id).sale_id == first
 
-    cancelled = run(
-        "appointment.appointment.create",
-        {"customer": "Lucía Pérez", "services": [{"service": "Haircut"}], "staff": "Ana", "start": wall(MONDAY, "15:00")},
+def test_one_more_sale_of_a_charged_appointment_keeps_the_one_that_charged_it(booked):
+    opened = run("appointment.appointment.charge", {"id": str(booked.id)})
+    sale = run(
+        "sale.sale.complete",
+        {"idempotency_key": "appointment-test-0007", "order_id": str(opened.order_id), "payments": [{"method": "card"}]},
     )
-    run("appointment.appointment.cancel", {"id": str(cancelled.id)})
+    assert charged_with(booked.id, sale.id).changed == 1
+    assert charged_with(booked.id, sale.id).changed == 0
+    assert charged_with(booked.id, uuid.uuid7()).changed == 0
+    assert Appointment.objects.get(pk=booked.id).sale_id == sale.id
+
+
+def test_a_sale_never_marks_a_cancelled_appointment(booked):
+    run("appointment.appointment.cancel", {"id": str(booked.id)})
     with pytest.raises(Conflict) as gone:
-        charged(cancelled.id, uuid.uuid7())
+        charged_with(booked.id, uuid.uuid7())
     assert gone.value.code == "appointment.cannot_charge"
+
+
+def test_with_sales_off_the_sale_told_late_still_charges_the_appointment(booked, monkeypatch):
+    from live.operations import registry
+
+    for name in [name for name in registry if name.startswith("sale.")]:
+        monkeypatch.delitem(registry, name)
+    sale = uuid.uuid7()
+    assert charged_with(booked.id, sale).changed == 1
+    assert Appointment.objects.get(pk=booked.id).sale_id == sale
 
 
 # ── A service archived after booking (F26): its appointment is charged as it was booked ──────────────────────

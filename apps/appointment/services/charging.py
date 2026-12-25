@@ -11,6 +11,7 @@ from live.operations import UnknownOperation, get, operation
 from apps.appointment import events
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.queries.access import CHANGE_OWN, may_change
+from apps.appointment.queries.owed import owed_lines, till_charges
 from apps.appointment.queries.reads import find_appointment
 from apps.appointment.schemas.appointments import AppointmentRefIn
 from apps.appointment.schemas.changes import ChargeOut
@@ -54,7 +55,8 @@ SALE_UNAVAILABLE = _(
         "description": "Charge an appointment at the till: opens a check in Sales linked to it, in the customer's name, "
         "titled with her and the appointment's number, with a line per service at the price booked and the professional who did it, "
         "so a voucher of the customer can pay one. While that check is open, charging again goes back to it. "
-        "Charging the check then marks the appointment charged and completed.",
+        "Charging the check's last line marks the appointment charged and completed; if one part of it is voided, "
+        "charging again opens a check with that part only.",
         "risk": "high",
         "check": "appointment.appointment.find",
     },
@@ -103,12 +105,14 @@ def _check_of(ctx: OperationContext, order_id: UUID):
 def _open_check(ctx: OperationContext, appointment: Appointment):
     """Opens the appointment's check in the till: titled «customer · number», a service line per service
     (SALE-F38: a voucher of the customer can pay it, SALE-F27) at its booked price, by the professional
-    who did it. Sales answers the check already open for it, if any (``already``)."""
+    who did it. Only what no sale pays yet: a part of it may have been charged, and another one voided. Sales
+    answers the check already open for it, if any (``already``)."""
+    owed = owed_lines(appointment, till_charges(ctx, appointment))
+    if not owed:
+        raise Conflict(str(ALREADY_CHARGED), code="appointment.already_charged")
     staff_id = str(appointment.staff_id) if appointment.staff_id else None
     lines = []
-    for line in appointment.lines.select_related("service__tax_category").order_by(
-        "position", "id"
-    ):
+    for line in owed:
         if needs_tax_setup(line.service):
             raise Conflict(
                 str(NEEDS_TAX_SETUP) % {"name": line.name},
