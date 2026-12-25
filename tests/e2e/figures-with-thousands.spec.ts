@@ -1,11 +1,14 @@
 // A figure that is not money, written with its thousands grouped, as in Spain: a customer's own number, a price list's
-// quantity and a counted stock. «1.250,75» is saved as what it is; «1.250», which reads two ways, says so under its field
-// and nothing is saved until it is clear. In Spanish, at a computer's, a tablet's and a phone's size.
-// flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26
+// quantity, a counted stock and the value of an automation's condition. «1.250,75» is saved as what it is; «1.250», which
+// reads two ways, says so under its field and nothing is saved until it is clear. In Spanish, at a computer's, a tablet's
+// and a phone's size.
+// flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26, FLOW-F10
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { cardOf, cleanUp, createCard, e2eName } from './customer-helpers';
+import { deleteFlowsNamed } from './flow-helpers';
 import { api } from './hub-api';
 import { cleanInventory, createProduct, fill, presentedDialog, productBySku, productsReady, searchProducts, stamp } from './inventory-helpers';
 import { whileSignedInSpanish } from './login';
@@ -17,9 +20,12 @@ import { A } from './stack';
 
 const TWO_WAYS = 'Esta cifra se puede leer de dos maneras: «1.250» tanto puede ser 1250 como 1,25. Escribe una de las dos para que no haya duda.';
 
+const FLOWS = 'E2E FlowTwoWays';
+
 test.afterAll(() => {
   cleanUp();
   cleanPricing();
+  deleteFlowsNamed(FLOWS);
   cleanInventory();
 });
 
@@ -99,6 +105,42 @@ for (const size of FLEET_SIZES) {
       await save.click();
       await expect(form).toBeHidden();
       expect((await productBySku(context, sku)).stock).toBe('1250.500');
+    });
+  });
+
+  test(`FLOW-F10: «Solo cuando…» total ≥ «1.000» asks which one it is before it is saved, and «Probar» reads it as typed, at ${label}`, async ({ browser }) => {
+    await whileSignedInSpanish(browser, size, '/flow/automations', async (page, context) => {
+      const s = stamp();
+      // The last sale charged, of 48,40 €: its total comes in cents, 4840.
+      await createProduct(context, { name: `E2E Cuenta ${s}`, sku: `E2E-CUENTA-${s}`, price: 4840 });
+      const sold = await api(context, A, 'POST', '/sale/sales', { idempotency_key: `e2e-4284-${s}`, lines: [{ product: `E2E-CUENTA-${s}`, quantity: '1' }], payments: [{ method: 'card' }] });
+      expect(sold.status, JSON.stringify(sold.data)).toBe(201);
+      const trigger = { kind: 'event', event: 'sale.sale.completed', filter: { 'input.total': { gte: 10 } } };
+      const created = await api<{ id: string }>(context, A, 'POST', '/flow/flows', { name: `${FLOWS} ${label} ${s}`, trigger, steps: [{ id: 's1', kind: 'delay', seconds: 3600 }] });
+      expect(created.status, JSON.stringify(created.data)).toBe(201);
+      const kept = async () => (await api<{ trigger: { filter?: unknown } }>(context, A, 'GET', `/flow/flows/detail?id=${created.data.id}`)).data.trigger.filter;
+      await openWhenFree(page, `${A}/flow/automations/${created.data.id}`);
+      const editor = shown(page);
+      await editor.locator('[data-testid=flow-trigger-open]').click();
+      const value = editor.locator('[data-testid=flow-trigger-filter-value-0] input');
+      const save = editor.locator('[data-testid=flow-editor-save]');
+      await value.fill('1.000');
+      await save.click();
+      const reason = editor.locator('[data-testid=flow-trigger-filter-reason]');
+      await expect(reason).toHaveText('Esta cifra se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.');
+      await expect(editor.locator('[data-testid=flow-editor-error]')).toContainText('Revisa los datos marcados.');
+      await expect(value).toHaveValue('1.000');
+      expect(await kept()).toEqual({ 'input.total': { gte: 10 } });
+      await reason.scrollIntoViewIfNeeded();
+      await capture(page, `flow-condition-two-ways-${label}`);
+      await value.fill('5.000,00');
+      await save.click();
+      await expect(editor.locator('[data-testid=flow-editor-notice]')).toHaveText('Guardada.');
+      expect(await kept()).toEqual({ 'input.total': { gte: 5000 } });
+      await editor.locator('[data-testid=flow-editor-tab-test]').click();
+      const notStarted = editor.locator('[data-testid=flow-test-notstart]');
+      await expect(notStarted).toContainText('Ni siquiera arrancaría: «Solo cuando…» no se cumple.');
+      await expect(notStarted).toContainText('Total mayor o igual que 5000');
     });
   });
 }

@@ -410,7 +410,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:20af1559d1ba -->
+<!-- from WORKBOOK.md sha256:5076ef9f66a0 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -442,7 +442,12 @@ Steps:
 In: the notices of the active apps.
 Out: the trigger, on **Save**.
 If it fails: a notice that does not exist in the business, a schedule without a time, a past date or a condition of
-"Only when…" without its "Data" are refused by the server on saving, next to the field. The date is only looked at if it changes: a "Once"
+"Only when…" without its "Data" are refused by the server on saving, next to the field. The value of a condition typed
+as a figure is read as the amounts of the Hub are: "1.000,50" in Spanish is 1000.50. "1.000", which
+in Spanish reads two ways, is not saved: pressing **Save** says "Check the highlighted details." and, under the
+condition, "This figure can be read in two ways: “1.000” could be 1000 or 1. Write one of the two so there is no
+doubt.", until it is written one way ("1000" or "1"). The same in an "Only continue if…" step and in a step's "Only
+if…". The date is only looked at if it changes: a "Once"
 automation that already fired can be renamed or paused. If the app of an already saved notice is turned off
 afterwards, the automation is kept as it was; while it is off, no new notices from that app start it. Once
 the app is on again, its notices can start it again. Meanwhile, the editor says so next to the notice ("Its app,

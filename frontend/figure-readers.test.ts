@@ -3,12 +3,15 @@
 // can be large (a surface, a stock, an ordered quantity) has `thousands`: «1.250» in Spanish, which reads two ways, says
 // so instead of being saved as 1.25. A new decimal field chooses: `whole`, `thousands`, or a line in ALWAYS_SMALL. A
 // `whole` field is sent with `serverWhole`, which reads its thousands: by hand, «1.000» reaches the server and is saved
-// as 1.
+// as 1. A box that is no `DecimalInput` (the value of a condition of Automations, which can also be a text) reads its
+// figure with `readFigure`; the reader of a single mark, `serverDecimal`, only reads a figure that is always small.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { serverWhole } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
+
+import { readValue } from '../apps/flow/frontend/lib/figures';
 
 import { SOURCES } from './__tests__/form-modal-field-names';
 
@@ -38,6 +41,17 @@ const OWN_READERS: Record<string, string> = {
   'apps/tip/frontend/lib/split.ts': 'points and percents of a share-out',
 };
 
+/** What each file that reads a figure with `serverDecimal`, whose single mark is always the decimal one, reads. */
+const SINGLE_MARK: Record<string, string> = {
+  'apps/attendance/frontend/pages/SettingsPage.vue': 'a coordinate',
+  'apps/demo/frontend/pages/ItemDetailPage.vue': 'the sample app’s own quantity',
+  'apps/expense/frontend/lib/expenseDraft.ts': 'a tax and a withholding percent',
+  'apps/flow/frontend/lib/figures.ts': 'a decimal the server or an app keeps as text («9.750»), to show it; never what a person typed',
+  'apps/kitchen/frontend/components/TicketFormModal.vue': 'the portions of a dish',
+  'apps/staff/frontend/lib/memberForm.ts': 'a commission percent',
+  'apps/tax/frontend/components/RuleCreateModal.vue': 'a tax percent',
+};
+
 /** The parts whose whole field hands its text on, and the windows that send it. */
 const HANDED_ON: Record<string, string[]> = {
   'apps/reservation/frontend/components/PartyField.vue': [
@@ -57,6 +71,7 @@ const WHOLE = /(?:^|\s):?whole(?=[\s=]|$)/;
 /** A text read into a number by hand; a choice's value (`$event.detail.value`) is no figure typed. */
 const BY_HAND = /\b(?:Number|parseInt|parseFloat)\((?!\$event\.detail\.value\))|\/\^-?\\d\+\$\/\.test\(/;
 const SENT_WHOLE = /\bserverWhole\(/;
+const SINGLE_MARK_READ = /\bserverDecimal\(/;
 const COMMA_TO_POINT = /\.replace(?:All)?\((?:','|\/,\/g?), ?'\.'\)/;
 
 /** Whether `source` has a decimal field that does not say if its figure can be large. */
@@ -93,6 +108,11 @@ describe('a figure that is not money', () => {
     expect(Object.values(HANDED_ON).flat().filter((window) => !SENT_WHOLE.test(SOURCES.get(window) ?? ''))).toEqual([]);
   });
 
+  it('typed in a box that can also hold a text, is read with its thousands, and one that reads two ways stays as typed', () => {
+    expect(['1.000,50', '2,5', '1.000', '136.791'].map((text) => readValue(text, 'es'))).toEqual([1000.5, 2.5, '1.000', '136.791']);
+    expect(filesWhere([...SOURCES, ...SCRIPTS], (source) => SINGLE_MARK_READ.test(source))).toEqual(Object.keys(SINGLE_MARK).sort());
+  });
+
   it('is read by the readers of `@erplora/ui`, never by turning a comma into a point', () => {
     expect(filesWhere([...SOURCES, ...SCRIPTS], (source) => COMMA_TO_POINT.test(source))).toEqual(Object.keys(OWN_READERS).sort());
   });
@@ -104,5 +124,6 @@ describe('a figure that is not money', () => {
     const sent = ['serverWhole($event)', 'Number(rate.value)', 'parseInt(text, 10)', 'parseFloat(text)', '/^\\d+$/.test(rate.value)', 'Number($event.detail.value)'];
     expect(sent.map((source) => wholeByHand(`${source}; serverWhole(x)`))).toEqual([false, true, true, true, true, false]);
     expect(['hours: $event', "import { serverWhole } from '@erplora/ui/components'"].map(wholeByHand)).toEqual([true, true]);
+    expect(['serverDecimal(text)', "import { serverDecimal } from '@erplora/ui/components'", 'readFigure(text, locale)'].map((source) => SINGLE_MARK_READ.test(source))).toEqual([true, false, false]);
   });
 });

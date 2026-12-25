@@ -435,7 +435,12 @@ Pasos:
 Entra: los avisos de las apps activas.
 Sale: el disparador, al **Guardar**.
 Si falla: un aviso que no existe en el negocio, un horario sin hora, una fecha pasada o una condición de
-«Solo cuando…» sin su «Dato» los rechaza el servidor al guardar, junto al campo. La fecha solo se mira si
+«Solo cuando…» sin su «Dato» los rechaza el servidor al guardar, junto al campo. El valor de una condición escrito
+como cifra se lee como los importes del Hub: «1.000,50» es mil con cincuenta. «1.000», que en español se puede leer de
+dos maneras, no se guarda: al pulsar **Guardar** se lee «Revisa los datos marcados.» y, bajo la condición, «Esta cifra
+se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.»,
+hasta que se escribe de una sola manera («1000» o «1»). Lo mismo en un paso «Solo sigue si…» y en «Solo si…» de un
+paso. La fecha solo se mira si
 cambia: una automatización «Una vez» que ya se disparó se puede renombrar o pausar. Si la app de un aviso ya guardado se apaga después, la
 automatización se conserva como estaba; mientras esté apagada no empieza con avisos nuevos de esa app. Al
 volver a encenderla, sus avisos vuelven a poder arrancarla. Mientras tanto, el editor lo dice junto al aviso

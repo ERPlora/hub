@@ -3,21 +3,33 @@ import { describe, expect, it } from 'vitest';
 import { figureText, joined, readValue, separated } from './figures';
 
 describe('readValue: what a person types as a value', () => {
+  const inSpanish = (text: string): unknown => readValue(text, 'es');
+
   it('a comma or a point is the decimal mark, and what is typed is sent as a number', () => {
-    expect(['2,5', '2.5', '2,50', ' -0,75 ', '0,5', '10000'].map(readValue)).toEqual([2.5, 2.5, 2.5, -0.75, 0.5, 10000]);
+    expect(['2,5', '2.5', '2,50', ' -0,75 ', '0,5', '10000'].map(inSpanish)).toEqual([2.5, 2.5, 2.5, -0.75, 0.5, 10000]);
+  });
+
+  it('reads the thousands as every amount of the Hub does', () => {
+    expect(['1.000,50', '136.791,5', '1.000.000', '1 000,5', '-1.250,75'].map(inSpanish)).toEqual([1000.5, 136791.5, 1000000, 1000.5, -1250.75]);
+    expect(['1,000.50', '1,000,000'].map((text) => readValue(text, 'en'))).toEqual([1000.5, 1000000]);
+  });
+
+  it('a figure that reads two ways stays as typed, never saved as one of them', () => {
+    expect(['1.000', '136.791', ' 2.500 '].map(inSpanish)).toEqual(['1.000', '136.791', ' 2.500 ']);
+    expect(readValue('1,000', 'en')).toBe('1,000');
   });
 
   it('what is no figure stays as typed, a code with a leading zero among them', () => {
     const typed = ['v 2,5', '2,', ',5', '1,2,3', '1.5.2', '02,5', '007', '', 'input.total'];
-    expect(typed.map(readValue)).toEqual(typed);
+    expect(typed.map(inSpanish)).toEqual(typed);
   });
 
   it('a yes or a no is one', () => {
-    expect(['true', 'false'].map(readValue)).toEqual([true, false]);
+    expect(['true', 'false'].map(inSpanish)).toEqual([true, false]);
   });
 
   it('a figure with more digits than a number holds keeps them all', () => {
-    expect(readValue('1234567890123456,75')).toBe('1234567890123456.75');
+    expect(inSpanish('1234567890123456,75')).toBe('1234567890123456.75');
   });
 });
 
