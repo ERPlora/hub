@@ -32,6 +32,7 @@ from apps.service.schemas.fields import (
     Said,
     _named,
 )
+from base.attempt_key import AttemptIn
 
 SAY_WHICH_CUSTOMER = _(
     "Pick the customer this voucher belongs to: a voucher with no owner cannot be redeemed."
@@ -207,7 +208,7 @@ class VoidIn(GrantRefIn):
         return reason
 
 
-class AdjustIn(GrantRefIn):
+class AdjustIn(AttemptIn, GrantRefIn):
     uses_delta: int = Field(
         0,
         ge=-100,
@@ -233,7 +234,7 @@ class AdjustIn(GrantRefIn):
         return self
 
 
-class RedeemIn(GrantRefIn):
+class RedeemIn(AttemptIn, GrantRefIn):
     service_id: UUID | None = Field(
         None, description="The service performed, by id; the voucher must cover it.", json_schema_extra=A_SERVICE
     )

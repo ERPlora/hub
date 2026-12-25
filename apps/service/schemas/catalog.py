@@ -26,6 +26,7 @@ from apps.service.schemas.fields import (
     ServiceRefIn,
 )
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
+from base.attempt_key import AttemptIn
 from base.sensitive import COSTS
 
 #: Services of one bulk create, as the old module (500).
@@ -157,6 +158,10 @@ class ServiceIn(In):
         ):
             raise ValueError(str(PRICE_RANGE_UPSIDE_DOWN))
         return self
+
+
+class ServiceCreateIn(AttemptIn, ServiceIn):
+    pass
 
 
 class ServicePatchIn(ServiceRefIn):

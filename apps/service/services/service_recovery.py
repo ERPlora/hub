@@ -10,7 +10,7 @@ from apps.service.models.catalog import Assignment, Service
 from apps.service.queries.catalog import find_service, load_service
 from apps.service.queries.reads import SYSTEM
 from apps.service.schemas.assignments import AssignIn, AssignmentPatchIn
-from apps.service.schemas.catalog import ServiceIn
+from apps.service.schemas.catalog import ServiceCreateIn, ServiceIn
 from apps.service.schemas.recovery import ServiceRecoveredOut, ServiceRecoverIn
 from apps.service.services.assignments import assign, update_assignment
 from apps.service.services.catalog import create_service
@@ -46,7 +46,7 @@ def recover_service(ctx: OperationContext, data: ServiceRecoverIn) -> dict:
     image of the library comes back as ``service.service.set_image`` sets it (SERVICE-F34); a photo of its own does not
     (``base.images.from_copy``). It keeps which of the copy's it is made again for (``stands_for``), for the apps whose
     records hang from that one (``queries.recovery.services_standing_for``)."""
-    made = create_service(ctx, ServiceIn.model_validate(data.model_dump(include=set(ServiceIn.model_fields))))
+    made = create_service(ctx, ServiceCreateIn.model_validate(data.model_dump(include=set(ServiceIn.model_fields))))
     Service.objects.filter(pk=made.id).update(stands_for=data.stands_for)
     if image := images.from_copy(ctx, data.image):
         _change_image(ctx, find_service(made.id, None), image)

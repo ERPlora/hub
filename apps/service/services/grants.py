@@ -19,10 +19,12 @@ from apps.service.queries.grant_checks import redeem_refusal, void_refusal
 from apps.service.queries.grants import balance, find_grant, load_grant, lock_grant, session_value
 from apps.service.queries.packages import find_package_on_sale
 from apps.service.schemas.grants import AdjustIn, GrantIn, GrantOut, RedeemIn, RedemptionOut, VoidIn
+from apps.service.services.attempts import adjusted_before, spent_before
 from apps.service.services.grant_sales import charged_on, tell_sales
 from apps.service.services.writes import _actor
 from apps.staff.models import Member
 from apps.staff.queries.reads import resolve_member
+from base.attempts import attempt_of
 
 GRANT_ALREADY_VOIDED = _("That voucher was already voided.")
 GRANT_IN_USE = _("That voucher was already used: it cannot be voided.")
@@ -174,6 +176,8 @@ def void_grant(ctx: OperationContext, data: VoidIn) -> dict:
 )
 def adjust_grant(ctx: OperationContext, data: AdjustIn) -> dict:
     lock_grant(data.id)
+    if adjusted_before(data) is not None:
+        return load_grant(ctx, data.id)
     grant = find_grant(data.id)
     if grant.voided_at is not None:
         raise Conflict(str(GRANT_ALREADY_VOIDED), code="service.grant_already_voided")
@@ -190,6 +194,7 @@ def adjust_grant(ctx: OperationContext, data: AdjustIn) -> dict:
         days_delta=data.days_delta,
         reason=data.reason,
         actor=_actor(ctx),
+        **attempt_of(data),
     )
     record_event(
         ctx,
@@ -235,6 +240,8 @@ def redeem(ctx: OperationContext, data: RedeemIn) -> dict:
     )
     member = resolve_member(data.member_id, data.member) if (data.member_id or data.member) else None
     lock_grant(data.id)
+    if (already := spent_before(data)) is not None:
+        return _session_out(already, balance(find_grant(data.id)).remaining)
     grant = find_grant(data.id)
     state = balance(grant)
     refusal = redeem_refusal(grant, state, service)
@@ -250,6 +257,7 @@ def redeem(ctx: OperationContext, data: RedeemIn) -> dict:
         note=data.note,
         actor=_actor(ctx),
         value=session_value(grant.id),
+        **attempt_of(data),
     )
     if member is not None:
         tell_sales(
@@ -266,15 +274,20 @@ def redeem(ctx: OperationContext, data: RedeemIn) -> dict:
             "service_id": str(service.id) if service else None,
         },
     )
+    return _session_out(session, None if state.remaining is None else state.remaining - 1)
+
+
+def _session_out(session: Redemption, remaining: int | None) -> dict:
+    service, member = session.service, session.member
     return {
         "id": session.id,
-        "grant_id": grant.id,
+        "grant_id": session.grant_id,
         "service_id": service.id if service else None,
         "service_name": service.name if service else None,
         "member_id": member.id if member else None,
         "member_name": member.full_name if member else None,
         "redeemed_at": session.redeemed_at,
-        "remaining": None if state.remaining is None else state.remaining - 1,
+        "remaining": remaining,
     }
 
 
