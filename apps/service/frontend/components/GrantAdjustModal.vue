@@ -12,6 +12,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
@@ -24,6 +25,7 @@ const canDismiss = useUnsavedFormOnOpen('service-grant-adjust', () => ({ directi
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const adjusting = useAttemptedWrite('service.grant.adjust', 'voucher-adjustment');
 const error = computed(() => (adjusting.lost.value ? new ApiError(0, 'answer_lost', t('service.adjust.unknown')) : adjusting.error.value));
 const direction = ref<'add' | 'remove'>('add');
@@ -65,7 +67,7 @@ const expiryAfter = computed(() => {
 });
 const preview = computed(() => {
   const expiry = expiryAfter.value
-    ? t('service.adjust.expiresOn', { when: formatDate(expiryAfter.value, locale.value) })
+    ? t('service.adjust.expiresOn', { when: formatDate(expiryAfter.value, locale.value, zone.value) })
     : t('service.adjust.neverExpires');
   return limited.value
     ? t('service.adjust.preview', { count: remaining.value + asNumber(usesDelta.value), expiry })
@@ -142,7 +144,7 @@ async function confirm(): Promise<void> {
           name="days_delta"
           :model-value="days"
           :label="t('service.adjust.days')"
-          :helper-text="t('service.adjust.daysHelp', { when: formatDate(grant?.expires_at, locale) })"
+          :helper-text="t('service.adjust.daysHelp', { when: formatDate(grant?.expires_at, locale, zone) })"
           :error-text="fieldErrors.days_delta"
           @update:model-value="days = $event"
         />

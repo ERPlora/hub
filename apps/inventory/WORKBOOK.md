@@ -791,7 +791,8 @@ Estado: hecho
 Actor: administrador, responsable, empleado, cajero
 Pantalla: Movimientos
 Pasos:
-1. Abre la pestaña **Movimientos** de Inventario: los más recientes primero.
+1. Abre la pestaña **Movimientos** de Inventario: los más recientes primero, cada uno con su Fecha en la hora
+   del negocio (la zona horaria de «Ajustes»), aunque el aparato esté en otra zona.
 2. Busca por producto, SKU o referencia, o escribe el número de un tique, una factura o una venta:
    salen esa venta y, si se anuló, su anulación. El número de un pedido de venta saca sus salidas.
 3. Filtra por Tipo o por Referencia; ordena por Fecha, Cantidad o Saldo.

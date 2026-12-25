@@ -46,9 +46,9 @@ export function formatPercent(rate: string | number, locale: string): string {
 }
 
 /** The ledger's date as the page language writes it short: numeric day, month and year, and the time
- *  («7/3/25, 9:05»), so a tablet column keeps the time of day. `timeZone`: the
- *  page's when not given. Not a date: the text as it came. */
-export function formatShortDateTime(value: string, locale: string, timeZone?: string): string {
+ *  («7/3/25, 9:05»), so a tablet column keeps the time of day. `timeZone`: the business's (`useBusinessZone`),
+ *  undefined only until it answers. Not a date: the text as it came. */
+export function formatShortDateTime(value: string, locale: string, timeZone: string | undefined): string {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;

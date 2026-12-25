@@ -817,12 +817,13 @@ silent success nor a movement. Everything shows inside the window. A field's rea
 Involved: none
 
 ### INVENTORY-F16 Look up the history of movements
-<!-- from WORKBOOK.md sha256:f599684a0070 -->
+<!-- from WORKBOOK.md sha256:eb22387fb6b5 -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Movements
 Steps:
-1. Open Inventory's **Movements** tab: the most recent first.
+1. Open Inventory's **Movements** tab: the most recent first, each with its Date on the business's clock
+   (the time zone in "Settings"), even when the device is in another zone.
 2. Search by product, SKU or reference, or type the number of a ticket, an invoice or a sale: that sale
    shows and, if it was voided, its void. The number of a sales order brings up its outgoing movements.
 3. Filter by Type or by Reference; sort by Date, Quantity or Balance.

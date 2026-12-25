@@ -178,7 +178,9 @@ y ya no se pueden vender; los bonos ya vendidos se siguen pudiendo gastar y los 
 Estado por Eliminado.»).
 
 Hojas que se abren encima, todas con **Cerrar** y una tabla por páginas, como las de las pantallas: lo que no cabe
-espera bajo la fila, que se abre con su flecha. «Cargando…» mientras llegan, su vacío y su error:
+espera bajo la fila, que se abre con su flecha. «Cargando…» mientras llegan, su vacío y su error. Sus fechas, y la
+caducidad que enseña **Ajustar**, son las del calendario del negocio (la zona horaria de «Ajustes»), aunque el
+aparato esté en otra zona:
 
 - **Movimientos del bono**: cada sesión y cada ajuste de ese bono, de todas las clientas, el más
   reciente primero, con Fecha, Movimiento (**Reservada**, **Entregada**, **Liberada**, **Caducada**,

@@ -396,3 +396,45 @@ def test_no_screen_writes_an_instant_without_the_businesss_zone():
     ) + "\n".join(
         f"{path}:{place}" for path, places in unzoned.items() for place in places
     )
+
+
+#: Where a screen's code declares the parameters of a function or of an arrow function.
+PARAMETERS = re.compile(r"\bfunction\s*([\w$]*)\s*(?:<[^>(]*>)?\s*\(|\b(?:const|let)\s+([\w$]+)\s*=\s*(?:async\s+)?\(")
+#: A zone its caller may leave out: the device's clock then, and the check above reads only the helper's own `Intl`.
+OPTIONAL_ZONE = re.compile(r"\btime[Zz]one\?:")
+
+
+def helpers_with_an_optional_zone(source: str) -> list[str]:
+    """Each function of ``source`` whose caller may leave the zone out (hub#4296: Inventory › Movements wrote its dates
+    on the device's clock with a helper that named the zone, only nobody gave it one). The zone is a parameter of its
+    own, ``timeZone: string | undefined``: undefined only while the business has not answered."""
+    found = []
+    for match in PARAMETERS.finditer(source):
+        opening = match.end() - 1
+        if OPTIONAL_ZONE.search(source[opening : _closing(source, opening) + 1]):
+            found.append(f"{_line(source, match.start())}: {match.group(1) or match.group(2) or 'function'}")
+    return found
+
+
+def test_the_check_catches_a_helper_that_leaves_the_zone_to_its_caller():
+    assert helpers_with_an_optional_zone(
+        "export function formatShortDateTime(value: string, locale: string, timeZone?: string): string {"
+    ) == ["1: formatShortDateTime"]
+    assert helpers_with_an_optional_zone("\nconst day = (value: string, timezone?: string) => value;") == ["2: day"]
+    assert helpers_with_an_optional_zone("function at(iso: string, { timeZone }: { timeZone?: string } = {}) {}") == [
+        "1: at"
+    ]
+
+
+def test_the_check_leaves_a_helper_that_takes_the_zone():
+    assert helpers_with_an_optional_zone("function at(iso: string, locale: string, timeZone: string | undefined) {}") == []
+    assert helpers_with_an_optional_zone("export interface Phrasing {\n  timeZone?: string;\n}") == []
+    assert helpers_with_an_optional_zone("function moment(at: string, options: MomentOptions = {}) {}") == []
+    assert helpers_with_an_optional_zone("const zone = computed(() => settings.value?.timezone);") == []
+
+
+def test_no_helper_of_a_screen_leaves_the_zone_to_its_caller():
+    left = {path: places for path, source in _screens() if (places := helpers_with_an_optional_zone(source))}
+    assert left == {}, "take the zone as timeZone: string | undefined, and give it the business's (useBusinessZone): " + str(
+        left
+    )
