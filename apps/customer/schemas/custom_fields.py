@@ -108,6 +108,7 @@ class FieldValueRow(Schema):
     customer: str = Field(description="The card's name.")
     phone: str | None = PHONE
     email: str | None = EMAIL
+    tax_id: str = Field(description="The card's tax id.")
     field: str = Field(description="The custom field's name.")
     value: str = Field(description="What the card keeps in it.")
 

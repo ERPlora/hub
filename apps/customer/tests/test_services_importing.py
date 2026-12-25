@@ -187,6 +187,30 @@ def test_importing_the_same_file_again_creates_nothing_new():
     assert (third.created, third.skipped) == (1, 0)
 
 
+def test_two_customers_alike_but_for_their_tax_id_are_two_cards():
+    """The tax ID tells apart two people of the same name, phone and email; loading the file again repeats nobody."""
+    file = [{"name": "María García", "tax_id": "00000001R"}, {"name": "María García", "tax_id": "00000002W"}]
+    first = run("customer.customer.import", ImportIn(rows=file))
+    assert (first.created, first.skipped) == (2, 0)
+
+    # The same tax IDs, one written another way.
+    again = run("customer.customer.import", ImportIn(rows=[file[0], {**file[1], "tax_id": "00000002-w"}]))
+
+    assert (again.created, again.skipped) == (0, 2)
+    assert [row.errors for row in again.rows] == [{"name": str(ALREADY_IMPORTED)}] * 2
+    assert [row.already for row in again.rows] == [row.id for row in first.rows]
+    assert sorted(Customer.objects.values_list("tax_id", flat=True)) == ["00000001R", "00000002W"]
+
+
+@pytest.mark.parametrize(("held", "imported"), [("", "00000001R"), ("00000001R", "")])
+def test_a_card_or_a_row_without_a_tax_id_is_still_the_same_card(held, imported):
+    card = Customer.objects.create(name="María García", tax_id=held)
+
+    result = run("customer.customer.import", ImportIn(rows=[{"name": "María García", "tax_id": imported}]))
+
+    assert (result.created, result.rows[0].already) == (0, card.pk)
+
+
 def test_a_skipped_row_has_nothing_to_review_even_with_a_country_it_cannot_read():
     """Only a created card has something to review: a skipped row only says why it was skipped."""
     row = {"name": "Andrés Gil", "phone": "655 66 77 88", "email": "andres@example.com"}

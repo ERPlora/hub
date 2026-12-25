@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The summary of «Import CSV» (CUSTOMER-F08), as the product painted it above the table: the
+// The summary of «Import» (CUSTOMER-F08), as the product painted it above the table: the
 // counts, each skipped row with the server's reasons (first 20), the rows to review and any block
 // the server refused. Success, warning or danger by what happened; «Close» drops it.
 import { InlineFeedback } from '@erplora/ui/components';

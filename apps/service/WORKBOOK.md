@@ -312,6 +312,10 @@ existe en Impuestos o está desactivada.»); sin ninguna categoría fiscal, el a
 tecleado se conserva. Si al pulsar **Crear servicio** el primer campo marcado ha quedado fuera de la vista (el formulario bajado hasta el final, en el teléfono), el formulario sube hasta él, también cuando lo marca el propio formulario sin enviar nada (un precio negativo). El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
 El coste interno, que solo se da por el asistente o la API, lo escribe solo quien ve los costes: un alta con coste de
 quien no los ve se rechaza como una operación sin permiso y no se guarda nada; sin coste, el servicio cuesta 0.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el servicio se creó. Si
+vuelves a crearlo no se duplicará.»; al volver a pulsar **Crear servicio**, si ya se había creado, se queda ese. Si antes
+se cambia algo y ya se había creado, no se crea otro: «El servicio Corte de mujer ya está creado, tal como estaba antes de
+tus últimos cambios. Búscalo en Servicios: si vuelves a crearlo, saldrá otro.».
 Implicados: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (el personal de ERPlora recupera desde una copia aparte los servicios que se
 perdieron, cada uno por esta misma alta)
 
@@ -658,6 +662,11 @@ qué se ajusta este bono…», «Añade o quita al menos una sesión, o añade a
 tiene límite de sesiones…» y «Ese bono no caduca…»: la ventana no ofrece sesiones a un bono sin límite
 ni días a uno que no caduca. El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
 Lo que se dice arriba de la ventana se quita con el primer cambio.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el bono se ajustó. Si
+vuelves a ajustarlo no se ajustará dos veces.»; al volver a pulsar **Ajustar**, si el ajuste ya se había hecho, se queda
+ese y no se regalan ni se quitan más sesiones. Si antes se cambia algo y ya se había hecho, no se hace otro: «Este ajuste
+ya se hizo tal como estaba antes de tus últimos cambios: está en los movimientos del bono. Si vuelves a ajustar, se hace
+otro.».
 Implicados: SERVICE-F16, SERVICE-F20
 
 ### SERVICE-F19 Ver los movimientos de un bono
@@ -737,6 +746,11 @@ se queda en la ventana sin perder lo elegido. Una profesional que no está en el
 equipo (o ya se dio de baja), «Ese miembro del personal no existe en este negocio.»; un nombre que vale para
 varias, «Hay varios miembros del personal que se llaman «…»: …. Di cuál.». Nada se gasta. Dos cajas que
 gastan la última sesión a la vez van en fila y la segunda recibe el motivo real.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la sesión se gastó. Si
+vuelves a gastarla no se gastará dos veces.»; al volver a pulsar **Gastar sesión**, si ya se había gastado, se queda esa
+(también cuando era la última) y el bono no pierde otra. Si antes se cambia algo y ya se había gastado, no se gasta otra:
+«Esta sesión ya se gastó tal como estaba antes de tus últimos cambios: está en los movimientos del bono. Si vuelves a
+gastarla, se gasta otra.».
 Implicados: SERVICE-F16, SERVICE-F19, SERVICE-F20, SERVICE-F24, SALE-F28, STAFF-F21
 
 ### SERVICE-F22 Pagar una línea con un bono

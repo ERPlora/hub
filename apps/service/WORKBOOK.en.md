@@ -281,7 +281,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SERVICE-F36 | Say later which sale charged a voucher | done (assistant and API); in **Sold vouchers**, not (see "What is left out") |
 
 ### SERVICE-F01 Add a service
-<!-- from WORKBOOK.md sha256:fd85637fd22f -->
+<!-- from WORKBOOK.md sha256:91bd79f6bad7 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Home, Services
@@ -322,6 +322,10 @@ Taxes or is deactivated."); with no tax category at all, the notice of Taxes. Wh
 The internal cost, given only through the assistant or the API, is written only by whoever sees the costs: a
 creation with a cost by someone who does not see them is refused as an operation they may not run and nothing is
 saved; without a cost, the service costs 0.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the service was created.
+Creating it again won’t create it twice."; pressing **Create service** again, if it had already been created, keeps that
+one. If something is changed first and it had already been created, no other one is created: "The service Women's cut
+was already created, as it was before your latest changes. Find it in Services: creating again creates another one.".
 Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back from a separate copy the services that were lost,
 each by this same creation)
 
@@ -665,7 +669,7 @@ the API, without a reason, get "Say why this voucher is being voided: the reason
 Involved: SERVICE-F16, SALE-F28, SALE-F32, BASE-F119
 
 ### SERVICE-F18 Give sessions, extend the expiry or correct the balance
-<!-- from WORKBOOK.md sha256:30efc660f984 -->
+<!-- from WORKBOOK.md sha256:42281d0de743 -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -691,6 +695,11 @@ voucher was already voided.". The assistant and the API also get "Say why this v
 "That voucher never expires…": the window offers no sessions to a voucher with no limit nor days to one
 that never expires. The reason of a field goes as soon as that field is corrected, even if another one says the same.
 What is said on top of the window goes with the first change.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the voucher was adjusted.
+Adjusting again won’t adjust it twice."; pressing **Adjust** again, if the adjustment had already been made, keeps that
+one and no more sessions are given or taken. If something is changed first and it had already been made, no other one
+is made: "This adjustment was already made, as it was before your latest changes: it is in the voucher's movements.
+Adjusting again makes another one.".
 Involved: SERVICE-F16, SERVICE-F20
 
 ### SERVICE-F19 See a voucher's movements
@@ -732,7 +741,7 @@ expired.".
 Involved: SERVICE-F18, SERVICE-F21
 
 ### SERVICE-F21 Spend a session outside the checkout
-<!-- from WORKBOOK.md sha256:02340cd66afa -->
+<!-- from WORKBOOK.md sha256:f917320fc6ed -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Packages, assistant
@@ -774,6 +783,11 @@ its refusal stays in the dialog without losing what was chosen. A professional w
 not on the team (or has already left), "That staff member does not exist in this business."; a name that fits
 several, "There are several staff members called "…": …. Say which one.". Nothing is spent. Two tills that
 spend the last session at the same time go in line and the second one gets the real reason.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the session was spent.
+Spending it again won’t spend it twice."; pressing **Spend session** again, if it had already been spent, keeps that one
+(also when it was the last) and the voucher loses no other. If something is changed first and it had already been
+spent, no other one is spent: "This session was already spent, as it was before your latest changes: it is in the
+voucher's movements. Spending again spends another one.".
 Involved: SERVICE-F16, SERVICE-F19, SERVICE-F20, SERVICE-F24, SALE-F28, STAFF-F21
 
 ### SERVICE-F22 Pay a line with a voucher

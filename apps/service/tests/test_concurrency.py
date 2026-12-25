@@ -31,7 +31,7 @@ from live.operations import atomic, get
 
 from apps.customer.models import Customer
 from apps.service.models.catalog import Assignment, Category, Service
-from apps.service.models.grants import Grant, Redemption
+from apps.service.models.grants import Grant, GrantAdjustment, Redemption
 from apps.service.models.packages import Package, PackageItem
 from apps.service.models.settings import ServiceSettings
 from apps.staff.models import Member
@@ -915,3 +915,41 @@ def test_a_category_brought_back_while_another_is_deleted_never_waits_in_a_circl
     assert deleted(deletions) == ["ok"]
     assert Category.objects.get(pk=made.id).parent_id == hair.pk
     assert Category.objects.get(pk=older.pk).is_deleted
+
+
+ATTEMPT = "attempt-0190c5a0-0009"
+
+
+def test_the_same_session_sent_three_times_at_once_is_spent_once(cut):
+    grant = make_grant(make_package("Bono", [cut], max_uses=5), make_customer())
+
+    def spend():
+        return run("service.grant.redeem", {"id": str(grant.id), "attempt_key": ATTEMPT})
+
+    results = at_once(spend, spend, spend)
+    assert codes(results) == ["ok", "ok", "ok"]
+    assert len({result.id for result in results}) == 1
+    assert Redemption.objects.count() == 1
+
+
+def test_the_same_adjustment_sent_three_times_at_once_is_made_once(cut):
+    grant = make_grant(make_package("Bono", [cut], max_uses=5), make_customer())
+
+    def adjust():
+        return run("service.grant.adjust", {"id": str(grant.id), "uses_delta": 1, "reason": "courtesy", "attempt_key": ATTEMPT})
+
+    results = at_once(adjust, adjust, adjust)
+    assert [getattr(result, "remaining", result) for result in results] == [6, 6, 6]
+    assert GrantAdjustment.objects.count() == 1
+
+
+def test_the_same_new_service_sent_three_times_at_once_is_created_once():
+    tax = make_tax()
+
+    def create():
+        return run("service.service.create", {"name": "Beard", "price": 1200, "tax_category_key": tax.key, "attempt_key": ATTEMPT})
+
+    results = at_once(create, create, create)
+    assert codes(results) == ["ok", "ok", "ok"]
+    assert len({result.id for result in results}) == 1
+    assert Service.objects.filter(name="Beard").count() == 1

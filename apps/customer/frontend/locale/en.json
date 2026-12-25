@@ -73,7 +73,7 @@
       "searchWithoutContact": "Search name or tax ID…",
       "loadError": "The customers could not be loaded",
       "empty": "No customers.",
-      "emptyMessage": "Add the first one with “Add” or bring yours with “Import CSV”.",
+      "emptyMessage": "Add the first one with “Add” or bring yours with “Import”.",
       "noResults": "No results",
       "noResultsMessage": "No customer matches your search or filters.",
       "columns": {

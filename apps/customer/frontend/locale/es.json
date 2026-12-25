@@ -73,7 +73,7 @@
       "searchWithoutContact": "Buscar nombre o NIF…",
       "loadError": "No se pudieron cargar los clientes",
       "empty": "Sin clientes.",
-      "emptyMessage": "Da de alta el primero con «Añadir» o trae los tuyos con «Importar CSV».",
+      "emptyMessage": "Da de alta el primero con «Añadir» o trae los tuyos con «Importar».",
       "noResults": "Sin resultados",
       "noResultsMessage": "Ningún cliente coincide con la búsqueda o los filtros.",
       "columns": {
