@@ -212,12 +212,14 @@ def access_settings_get(ctx: OperationContext, data: AccessSettingsIn) -> dict[s
 def shell_access(request: HttpRequest, slug: str) -> dict[str, Any]:
     """What the shell needs of this session's way in (``hub-home``'s ``access``, ``base.spa``): how it was opened,
     whether «Switch user» is offered (a shared device of the hub of a business that asks, with somebody on
-    its grid) and, when the business always asks on such a device, after how many idle minutes it locks."""
+    its grid), after how many idle minutes it locks when the business always asks on such a device, and a digest of the
+    session's key, by which a tab knows that another one of the browser opened somebody else's."""
     credential = (
         SessionOwner.objects.filter(session_id=request.session.session_key).values_list("credential", flat=True).first()
         or SessionOwner.Credential.ACCOUNT
     )
-    return {"credential": credential, **_way_in(request, slug)}
+    session = access.token_digest(request.session.session_key)
+    return {"credential": credential, "session": session, **_way_in(request, slug)}
 
 
 # Not an assistant tool: what an open till follows to offer «Switch user» and to arm its idle lock again.

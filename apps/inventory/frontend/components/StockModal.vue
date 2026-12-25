@@ -66,7 +66,7 @@ const pending = computed(() => command.value.pending.value);
 const QTY_KEY = { receive: 'items.0.qty', count: 'stock', write_off: 'qty' } as const;
 const qtyKey = computed(() => QTY_KEY[props.kind]);
 const step = computed(() => props.units.find((unit) => unit.code === props.product?.unit)?.increment);
-const read = computed(() => readQuantity(qty.value));
+const read = computed(() => readQuantity(qty.value, locale.value));
 const needsReason = computed(() => props.kind !== 'receive');
 
 /** The count's difference, once the counted stock reads as a figure. */

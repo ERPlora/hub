@@ -52,6 +52,7 @@ from django.views.decorators.http import require_POST, require_safe
 from live.errors import OperationError
 
 from base import access, auth, entry_hold, platform_hub, queries, services
+from base.account_jump import account_jump
 from base.services import demos, sessions, support_entry
 from base.chosen_language import supported_language, with_language_cookie
 from base.models import Membership
@@ -94,18 +95,13 @@ def auth_login(request: HttpRequest) -> HttpResponseRedirect:
         if _is_demo(request):
             return auth.demo_login_redirect(slug, next_path)
         return account_jump(request, slug, next_path, sign_in_again=True)
-    return way_in(request, next_path)
+    return HttpResponseRedirect(next_path) if _already_in(request) else way_in(request, next_path)
 
 
-def account_jump(
-    request: HttpRequest, slug: str, next_path: str, error: str | None = None, *, sign_in_again: bool = False
-) -> HttpResponseRedirect:
-    """The jump to erplora.com's sign-in for this hub, as a till's when this browser is one: erplora.com keeps no
-    session after it and, from «Enter with your account» (``sign_in_again``), asks for the credentials again."""
-    if not queries.access.is_till(request, slug):
-        return auth.login_redirect(slug, next_path, error=error)
-    till = auth.TILL_ACCOUNT_JUMP if sign_in_again else auth.TILL_JUMP
-    return auth.login_redirect(slug, next_path, error=error, till=till)
+def _already_in(request: HttpRequest) -> bool:
+    """Whether the PIN pad would ask somebody whose session is open («Open» on erplora.com). Where the PIN is not
+    offered the jump goes on: it enters without asking, as whoever is signed in on erplora.com."""
+    return request.user.is_authenticated and queries.access.pin_door_open(request, HostScopeResolver().resolve(request).key)
 
 
 def _is_demo(request: HttpRequest) -> bool:
@@ -284,7 +280,7 @@ def auth_logout(request: HttpRequest) -> HttpResponseRedirect:
     """Close the Hub's session, then on to the SaaS's page that asks whether to close its own (``SAAS_LOGOUT_PATH``); a
     demo's goes back to the demo door. On a device with the PIN pad it goes back to the hub's Access, for the next
     person: erplora.com keeps no session after a till's jump, and «Enter with your account» there asks for the
-    credentials again (:func:`account_jump`)."""
+    credentials again (``base.account_jump``)."""
     demo = _is_demo(request)
     pin_pad = not demo and _hub_slug_of(request) is not None and queries.access.pin_door_open(request, _hub_slug_of(request))
     logout(request)

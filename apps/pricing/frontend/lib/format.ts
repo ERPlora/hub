@@ -6,7 +6,7 @@
 // amount is a dash, never the euro by default nor guessed decimals. A day is a calendar day (`YYYY-MM-DD`), painted
 // as it is whatever the device's time zone. A quantity is written with the platform's `formatQuantity` («10.000» →
 // «10», «1500.000» → «1.500»), as every screen writes it; its field shows it ungrouped, as typed.
-import { decimalMark } from '@erplora/ui/components';
+import { decimalMark, readFigure } from '@erplora/ui/components';
 
 import type { Money } from '../../../../base/frontend/lib/money';
 import { formatMoney as writeMoney } from '../../../../base/frontend/lib/money';
@@ -70,6 +70,14 @@ export function readDecimal(text: string, places: number): string | null {
   const raw = text.trim().replace(',', '.');
   if (!new RegExp(`^\\d+(\\.\\d{1,${places}})?$`).test(raw)) return null;
   return raw;
+}
+
+/** A quantity as the server reads it («1.250,5» → «1250.5»); as typed when it is none (the server says why under its
+ *  field), and `null` when it reads two ways (its field says so). */
+export function sentQuantity(text: string, locale: string): string | null {
+  const read = readFigure(text, locale);
+  if (read.ok) return read.value ?? '';
+  return read.reason === 'two_ways' ? null : text.trim();
 }
 
 /** A quantity as its field shows it: the page's decimal mark, no grouping, no trailing zeros. */

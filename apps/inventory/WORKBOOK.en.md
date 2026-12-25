@@ -154,7 +154,7 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:291f34055394 -->
+<!-- from WORKBOOK.md sha256:d928dbc9f5ab -->
 Table with Name, SKU, Price (with the quantity it is for when that is not one unit: "€32.00 / kg",
 "€6.50 / 100 g"), Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
@@ -163,8 +163,8 @@ whole text on mouse hover; next to it, the red
 "Sold out" badge if the item is sold out. Search box "Search product…" by name or SKU, ignoring case and accents ("cafe" finds "Café con leche"); sorting by
 column; filters by name, SKU, price from/to, stock from/to and status ("Yes", "No", "Not configured",
 "Sold out"): an end that cannot be read says so below its field, in the same words as the product's price ("This
-is not an amount…", "This amount cannot be negative.", the two readings of "1.250" or "This is not a
-quantity…"), and does not filter; 50 per page. It is the same table on a phone: the name always shows and
+is not an amount…", "This amount cannot be negative.", "This is not a quantity…" or the two readings of
+"1,250", also in the stock), and does not filter; 50 per page. It is the same table on a phone: the name always shows and
 the columns that do not fit leave the table (the SKU first; the stock, last) and show when the row opens with its
 arrow, each value with its name before it ("SKU QA-AGUA-01", "Price €1.50").
 
@@ -1063,7 +1063,7 @@ barcode: use letters without accents, digits and signs.". Any other refusal show
 Involved: PRINTING-F04, PRINTING-F12
 
 ### INVENTORY-F26 Sell by weight or by measure: units and step
-<!-- from WORKBOOK.md sha256:d23096024ecc -->
+<!-- from WORKBOOK.md sha256:6a5f05b19d16 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -1073,7 +1073,7 @@ Steps:
 2. Each one has its step: the gram within the kilo, the millilitre within the litre, the kilo within the
    tonne, the quarter of an hour in the hour and the whole unit in the others.
 3. The initial stock, the threshold, the goods receipt, the count and the write-off only take quantities
-   of that step.
+   of that step. They are typed with a comma or a point ("2.5") and also with their thousands ("1,250.5").
 4. On the till the item is sold by typing the quantity (0.532 kg) and the sale lowers that exact
    quantity, without rounding.
 5. With a unit of weight ("Kilogram (kg)", "Gram (g)" or "Tonne (t)"), the item is sold by weight and the form
@@ -1088,7 +1088,8 @@ grams). A backup or a template of "Data and backups" (BASE-F35) keeps which quan
 product that comes in when it is loaded (BASE-F31) is charged at the same price.
 If it fails: "The quantity does not respect the step allowed for this unit: use multiples of …", the same on
 screen, through the assistant and through the API.
-The unit of a product with stock is not changed. A weight per box of zero or with more than three decimals shows
+The unit of a product with stock is not changed. A quantity that can be read in two ways, such as "1,250", says both
+under its field ("This figure can be read in two ways…") and is not saved until it is clear. A weight per box of zero or with more than three decimals shows
 under its field and is not saved.
 Involved: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35, SALES_ORDER-F02, SALES_ORDER-F07
 

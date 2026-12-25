@@ -344,6 +344,22 @@ describe('CustomerForm: «Edit» (F04)', () => {
     expect(errorText('field-f4')).toBeUndefined();
   });
 
+  it('a number written with its thousands («1.250,75») lets the save go; one that reads two ways («1.250») says so and stops it', async () => {
+    const s = await setup({ mode: 'edit', customFields: FIELDS, locale: 'es' });
+    s.values.value = { ...s.values.value, f4: '1.250,75' };
+    await flush();
+    expect(s.wrapper.findComponent(CustomerForm).vm.readable()).toBe(true);
+    s.values.value = { ...s.values.value, f4: '1.250' };
+    await flush();
+    expect(s.wrapper.findComponent(CustomerForm).vm.readable()).toBe(false);
+    await flush();
+    expect(errorText('field-f4')).toBe('Esta cifra se puede leer de dos maneras: «1.250» tanto puede ser 1250 como 1,25. Escribe una de las dos para que no haya duda.');
+    s.values.value = { ...s.values.value, f4: '1250' };
+    await flush();
+    expect(errorText('field-f4')).toBeUndefined();
+    expect(s.wrapper.findComponent(CustomerForm).vm.readable()).toBe(true);
+  });
+
   it('«Active» unticked goes up as false', async () => {
     const s = await setup({ mode: 'edit' });
     s.wrapper.findComponent(IonCheckbox).vm.$emit('ionChange', { detail: { checked: false } });

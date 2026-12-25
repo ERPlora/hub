@@ -4,7 +4,9 @@
 // say (409 with its field). The count's «Difference» is exact too: counted − current, no floats.
 import { describe, expect, it } from 'vitest';
 
-import { quantityDifference, readQuantity } from './quantity';
+import { quantityDifference, readQuantity as read } from './quantity';
+
+const readQuantity = (text: string, options = {}) => read(text, 'es', options);
 
 describe('readQuantity', () => {
   it('reads the decimal comma or point into the API decimal', () => {
@@ -12,6 +14,12 @@ describe('readQuantity', () => {
     expect(readQuantity('0.532')).toEqual({ ok: true, value: '0.532' });
     expect(readQuantity(' 3 ')).toEqual({ ok: true, value: '3' });
     expect(readQuantity('1.234,5')).toEqual({ ok: true, value: '1234.5' });
+  });
+
+  it('does not guess a figure that reads two ways: the thousands mark of the page with three digits after it', () => {
+    expect(read('1.250', 'es')).toEqual({ ok: false, twoWays: { grouped: '1250', decimal: '1.250' } });
+    expect(read('1,250', 'en')).toEqual({ ok: false, twoWays: { grouped: '1250', decimal: '1.250' } });
+    expect([read('1,250', 'es'), read('1.250', 'en'), read('1.234.567', 'es')]).toEqual(['1.250', '1.250', '1234567'].map((value) => ({ ok: true, value })));
   });
 
   it('an empty field is no quantity', () => {

@@ -2009,7 +2009,7 @@ on erplora.com: its data does not change.".
 Involved: HUBS-F15, HUBS-F08, BASE-F64
 
 ### BASE-F52 Enter with the erplora.com account
-<!-- from WORKBOOK.md sha256:56418ab8c03c -->
+<!-- from WORKBOOK.md sha256:06432203e853 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2018,7 +2018,8 @@ Steps:
      erplora.com's sign-in for this business; on a till that does offer it, **Access** shows and they tap the
      "Account" tab and then "Enter with your account".
   2. At erplora.com they sign in as always: email and password, Google or their verification code. On a till it
-     always asks, even if that browser already has someone's erplora.com session open.
+     always asks, even if that browser already has someone's erplora.com session open; on a device that was
+     removed from the business, too (BASE-F70).
   3. They come back to the business already in, on the screen they had asked for (a link to a tab, such as
      `/settings#data` or `/system#plan`, comes back to that tab) or on **Home**. If this device asks for a PIN,
      the business already enters its tills with a PIN and the person has none yet, it first asks them to choose
@@ -2035,7 +2036,7 @@ hub"); the business keeps nothing until it comes back with the person identified
 Involved: BASE-F13, BASE-F57
 
 ### BASE-F53 Enter from the erplora.com panel without typing the password again
-<!-- from WORKBOOK.md sha256:0636e75438d7 -->
+<!-- from WORKBOOK.md sha256:f3b1fe068ac6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2044,7 +2045,8 @@ Steps:
   1. At erplora.com, with the session open, they tap enter their business.
   2. The business opens with the person already in, on **Home**, without going through any sign-in screen. Not on a
      till of the business: there they identify themselves first, with the PIN on **Access** or by signing in to
-     erplora.com again (BASE-F52).
+     erplora.com again (BASE-F52), unless somebody is already in the business in that browser: then it opens with
+     that person, without asking for the PIN.
 In: the one-time pass erplora.com gives.
 Out: the same as BASE-F52: the session and this browser as a trusted device of the business, so it then offers
 the PIN pad, shows in "Devices" and its mode can be changed.
@@ -2166,7 +2168,7 @@ asks nor closes anything.
 Involved: BASE-F11, BASE-F40, BASE-F52, BASE-F53, BASE-F55, BASE-F56, PRINTING-F01, PRINTING-F18
 
 ### BASE-F58 The session ends while working
-<!-- from WORKBOOK.md sha256:6ceac70f5a65 -->
+<!-- from WORKBOOK.md sha256:8fadbaaab84d -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2179,7 +2181,8 @@ Steps:
      closed. Enter again." and, below it, the whole keypad, without scrolling the screen (also on a tablet in
      landscape or a low phone): the notice takes the place of the logo and of "…or pass your badge…", and the next
      person enters with their PIN. On a device without the PIN pad it goes to erplora.com's sign-in, which brings
-     them back in if their session there is still open.
+     them back in if their session there is still open. If the session ended because the device was removed,
+     erplora.com always asks for the account (BASE-F70).
 In: the session that no longer exists.
 Out: nothing saved; the half-made sale is kept by its app.
 If it fails: without a network, the screen does not take the session as ended.
@@ -2209,7 +2212,7 @@ counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale
-<!-- from WORKBOOK.md sha256:cb989a029a85 -->
+<!-- from WORKBOOK.md sha256:a51b032b0bf6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Switch user
@@ -2225,6 +2228,8 @@ Steps:
   4. "Now serving {name}" shows and the screen stays where it was, loaded again for whoever entered: what shows
      is what their role allows, and going back no longer leads to the screens of whoever left. The till's open check
      stays on screen, with its lines, and what comes next is in the name of whoever entered.
+  5. If the business is open in more tabs of the same browser, each one loads again, on the screen it was on, with
+     whoever entered.
 In: the name and the PIN (or the badge) of whoever enters; the session of whoever leaves.
 Out: the session of whoever enters; that of whoever leaves ends only once the new one is open. The appearance of
 whoever left is forgotten, and erplora.com is in nobody's name in a PIN session.
@@ -2466,7 +2471,7 @@ a shorter one and save again.".
 Involved: BASE-F68
 
 ### BASE-F70 Remove a device that was lost
-<!-- from WORKBOOK.md sha256:8c7769592960 -->
+<!-- from WORKBOOK.md sha256:796b61238f25 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2484,7 +2489,9 @@ Steps:
      session and you will have to enter again.".
 In: the device.
 Out: the device forgotten and its sessions ended: the device is cut off, not the person, who can enter on it
-again with their account.
+again with their account. When the business is opened on it, erplora.com closes the session that browser had open and
+asks to sign in again; an entry waiting for an answer on it does not let it in either (BASE-F57). The person's
+sessions on other devices do not change.
 If it fails: "Could not remove this device. Check the connection and try again." or "That device is no longer
 registered here. Refresh the list."; what was refused never stays as done.
 Involved: BASE-F58, BASE-F68, BASE-F98
