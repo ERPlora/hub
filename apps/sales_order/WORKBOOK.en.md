@@ -76,14 +76,15 @@ one tap away. Then, "Customers": a table with Customer (their name and their tow
 they owe; if they have overdue invoices, "Overdue" with its amount, in red). Tapping a customer starts their order.
 
 #### Take the order
-<!-- from WORKBOOK.md sha256:ad3a3d728105 -->
+<!-- from WORKBOOK.md sha256:a0a0c8500424 -->
 The header says the customer, their tax ID, their price list ("Tarifa Hostelería") if they have one, which stays in view
 even when a search finds nothing, and "Pending" with what they owe; if they have overdue invoices, a red notice says how many and how much they add up to. The two-arrows
 button ("Change customer") chooses again and keeps what was put down, at the new customer's prices; on changing a
 pending order it does not show. Below, "Usual" ("Repeat the last order", with the
 date and the lines of that order, and what the customer has ordered, the most ordered first, with "Last time: N"),
 "Catalog" (the categories of Inventory) and the magnifier ("Search everything"). Each row says the product, its price
-without VAT for that customer (sold by weight, "≈ 5 kg/box · €8.10/kg"; with boxes put down, the one for those
+without VAT for that customer (sold by weight, "≈ 5 kg/box · €8.10/kg"; with its price set for several units, what
+it covers, "€3.50 / 100 ud"; with boxes put down, the one for those
 boxes, which changes on reaching a volume price of its price list), "N left" if it is at its minimum or below,
 "Out of stock" if none is left, and the quantity with − and + (it can be typed) with the line's amount. A product out
 of stock can be ordered.
@@ -114,17 +115,18 @@ row, the eye ("View"), the receipt ("Deliver and invoice", on a pending one) and
 "Cancel" (these two, only on a pending one). The list downloads in Excel, PDF or CSV as it is filtered.
 
 #### Order
-<!-- from WORKBOOK.md sha256:fd30bef3585e -->
+<!-- from WORKBOOK.md sha256:348cfc07399c -->
 The window of an order: its number and its state; Customer, Date, Delivery, Sales rep and, if it is invoiced, Invoice
 and Payment, as its invoice stands in Invoicing today ("Due on …", "Overdue since …", "Paid", or "Cancelled" if it was
 rectified whole; whoever does not see that invoice does not see the Payment), and the Note if it has one. The lines
-(Product, Boxes and Amount; sold by weight, their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice". It has its own address:
+(Product, Boxes and Amount; sold by weight, their kilos and the price per kilo; with its price set for several units,
+that price, "€3.50 / 100 ud") and the breakdown. On a pending one, "Deliver and invoice". It has its own address:
 on a reload or when its link is opened, also in another tab, it comes back open, and on a phone it takes the whole
 screen. At the top, beside close, **Copy link** (the icon alone) copies that address and says "Link copied". The
 browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:2cf08a4d91fb -->
+<!-- from WORKBOOK.md sha256:95fbb71dbb37 -->
 
 | State | What the person sees |
 |---|---|
@@ -134,6 +136,7 @@ browser's or the phone's Back closes it and leaves the list as it was.
 | No results | "No customer matches "…""; "Nothing matches "…"" with "Clear the search"; "No order matches". |
 | Empty | "There are no orders yet" in the list; "No lines yet" in the order. |
 | Out of stock | "Out of stock" on the row; it can be ordered all the same. |
+| No tax rule | The product's row, without price nor quantity, says it cannot be ordered yet and that its rule is created in Taxes › Rules. |
 | Overdue invoices | A red notice in the order's header: "2 overdue invoices · €290.63". |
 | Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
@@ -181,7 +184,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:06329e6c2c01 -->
+<!-- from WORKBOOK.md sha256:cfba7d1c9443 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -192,7 +195,10 @@ Steps:
 3. Put the number of boxes of each product with − and + or by typing it: the line comes out in the order with its
    amount. Its price is the price list's for those boxes: with a volume price ("from 10"), the line moves to it on
    reaching that quantity and back to the one before if it goes below it. A product sold by weight counts its boxes by
-   their approximate weight; if they do not reach a kilo, its price is a kilo's.
+   their approximate weight; if they do not reach a kilo, its price is a kilo's. A product with its price set for
+   several units (screws at €3.50 the 100) is ordered by the unit; its row and its line say the price with what it
+   covers, "€3.50 / 100 ud", and the line comes from that price for the share ordered, rounded to the cent only once:
+   250 screws, €8.75.
 4. A product sold by weight shows the approximate weight of the box and the price per kilo, and its amount comes with
    "≈".
 5. On a tablet and a phone, the bar at the bottom keeps adding up; "Review order" opens the order.
@@ -204,12 +210,15 @@ and the discount of the Price lists rule that applies to those boxes ("Buy 2, ge
 takes as its discount; each product's VAT rate, from Taxes.
 Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
 If it fails: "The products could not be loaded" with "Retry". A product without a tax category, or with one that was
-deactivated in Taxes, does not come out: it could not be invoiced. If the prices of the new customer or of the boxes changed do not load, the order says "The prices for this customer could not
+deactivated in Taxes, does not come out: it could not be invoiced. One whose tax category has no rule here yet (a
+business of the Canary Islands, Ceuta or Melilla that has not created its own) comes out in the catalog and in "Usual"
+without price nor quantity, with the notice "… cannot be ordered yet: no tax rule applies to its tax category "…" here.
+Create its rule in Taxes › Rules.". If the prices of the new customer or of the boxes changed do not load, the order says "The prices for this customer could not
 be loaded" with "Retry", and until they are it is neither saved nor delivered.
 Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
 ### SALES_ORDER-F03 Repeat the last order with today's prices
-<!-- from WORKBOOK.md sha256:ed5941d9af92 -->
+<!-- from WORKBOOK.md sha256:381686b7daa6 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -220,7 +229,7 @@ Steps:
 3. Change what is needed and go on.
 In: the customer's last order that is not cancelled.
 Out: the lines on screen.
-If it fails: a product that is no longer sold does not go into the order.
+If it fails: a product that is no longer sold, or does not have its tax rule yet, does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
@@ -248,7 +257,7 @@ removed. While it says so, "Save order" and "Deliver and invoice" do not go on: 
 Involved: SALES_ORDER-F02, PRICING-F10, PRICING-F13
 
 ### SALES_ORDER-F05 Save the order to deliver it later
-<!-- from WORKBOOK.md sha256:50f4f6cc3a6e -->
+<!-- from WORKBOOK.md sha256:12fde7e3b286 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -263,11 +272,12 @@ In: the customer, the lines, the delivery and the note.
 Out: the pending order. Sales orders tells of a new order (`sales_order.order.created`).
 If it fails: "The order could not be saved" with the reason and "Retry"; the order stays on screen. Two orders saved
 at once never share a number. With a discount written wrong nothing is saved: the button takes you to
-that discount.
+that discount. With a product whose tax category was left without a rule, it is not saved and its line says which rule
+is missing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:23d922808937 -->
+<!-- from WORKBOOK.md sha256:1e9a974699ad -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -282,7 +292,8 @@ In: the order (the one on screen, which is saved at the same time, or a pending 
 card, which Invoicing reads for the invoice.
 Out: in a single step, the invoice of Invoicing with one line per line of the order (by the boxes, or by the real kilos
 on a line sold by weight, at the order's price with its discount; the line of a product sold by weight says on its A4
-and in its PDF the kilos and the price per kilo: "10.35 kg" at "€8.10 / kg"), unpaid and with its due date on credit,
+and in its PDF the kilos and the price per kilo: "10.35 kg" at "€8.10 / kg"; that of a product with its price set for
+several units goes as Invoicing's catalog gives it, by those units: "Tornillo (100 ud)", 2.5 at €3.50), unpaid and with its due date on credit,
 or paid; the order invoiced with its invoice; and the notice of the delivery (`sales_order.order.delivered`, with the
 lines and their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
 If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the

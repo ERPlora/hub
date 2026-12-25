@@ -27,8 +27,9 @@ def test_the_registry_is_valid():
 
 def test_each_query_and_its_events():
     assert tip_queries() == {
-        "tip.tip.list": TIPS,
-        "tip.tip.get": TIPS,
+        # A day approved or reopened changes which tips can still be adjusted.
+        "tip.tip.list": [*TIPS, *POOLS],
+        "tip.tip.get": [*TIPS, *POOLS],
         # Its payment methods are Sales': a new one or one switched off changes what can be set.
         "tip.settings.get": ["tip.settings.updated", "sale.payment_method.created", "sale.settings.updated"],
         # What the charge proposes is the settings' suggestions of a payment method.
@@ -57,8 +58,9 @@ def test_each_query_and_its_events():
             "sale.sale.voided",
             "sale.sale.refunded",
         ],
-        # Whether someone of the day was paid, which stops approving or reopening it, moves with the payouts.
-        "tip.pool.get": [*POOLS, "tip.payout.paid"],
+        # Whether someone of the day was paid, which stops approving or reopening it, moves with the payouts and with whose
+        # its late tips are.
+        "tip.pool.get": [*TIPS, *POOLS, "tip.payout.paid"],
         # Without split rules each one's own tips are pending; with them, the approved days.
         "tip.payout.due": [*TIPS, *RULES, *POOLS, "tip.payout.paid"],
     }

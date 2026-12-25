@@ -477,6 +477,7 @@ def test_the_close_summary_has_the_session_the_count_said_the_expected_and_the_d
         "number": session.number,
         "register_name": "",
         "opened_by": "tester",
+        "opened_by_platform": False,
         "opening_balance": 10000,
         "closing_balance": 25000,
         "expected_balance": 12150,

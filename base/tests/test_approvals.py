@@ -27,6 +27,7 @@ from base.models.approvals import Approval
 from base.models import Hub, Membership
 from base.tenancy.tests.business import HOST, HUB_DB, A, B, in_business_a
 from base.tenancy.tests.hubs import HUB_DATABASES
+from base.tests.actors import RUN
 from base.tests.test_access_pin import spellings
 from base.tests.test_people import with_badge, with_pin
 
@@ -394,6 +395,12 @@ class TestTheExport:
         recorded(at=dt.datetime(2026, 11, 2, 9, 0, tzinfo=dt.UTC))
         client.force_login(adam)
         assert lines(exported(client))[1][0] == "2026-11-02 09:00"
+
+    def test_what_an_automation_did_says_the_platform_did_it_in_the_file_and_in_the_list(self, client, adam, eva):
+        done_by_role(f"flow_run:{RUN}")
+        client.force_login(adam)
+        [row] = get(client, "/approvals").json()["approvals"]
+        assert (row["requested_by_platform"], lines(exported(client, "es"))[1][3]) == (True, "Lo hizo la plataforma")
 
     def test_in_english_too(self, client, adam, eva):
         recorded(way="badge", used=False)

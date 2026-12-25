@@ -337,7 +337,8 @@ Actor: empleado, responsable, asistente
 Pantalla: Reservas («Nueva reserva»)
 Pasos:
 1. Busca al cliente por nombre o teléfono; si no está, escribe su nombre y su teléfono (se crea su
-   ficha en Clientes, o se usa la que ya tiene ese teléfono).
+   ficha en Clientes, o se usa la que ya tiene ese teléfono). Al elegir su ficha, la reserva va a nombre
+   de la persona, aunque la ficha tenga empresa.
 2. Pon la fecha, la hora, los comensales y, si quieres, la mesa (te ofrece las libres a esa hora), la
    duración, el origen y las notas. «Reservar».
 3. La reserva nace Pendiente (o Confirmada, si se confirman solas: entonces retiene su mesa).
@@ -517,7 +518,8 @@ Actor: empleado, responsable, asistente
 Pantalla: Lista de espera («Añadir cliente»)
 Pasos:
 1. Busca al cliente o escribe su nombre y, si quieres, su teléfono (con teléfono se liga a su ficha como
-   una reserva), la fecha, la hora que prefiere, los comensales y las notas.
+   una reserva), la fecha, la hora que prefiere, los comensales y las notas. Al elegir su ficha, se apunta
+   con el nombre de la persona, aunque la ficha tenga empresa.
 2. «Añadir a la lista de espera»: sale en la lista, en el orden en que se apuntó, En espera.
 3. Por voz: «apunta en la lista de espera a Antonio Pérez para mañana a las nueve, son dos». La tarjeta del
    asistente dice que apunta en la lista de espera, con las palabras del botón, y no «Crear», como una reserva;

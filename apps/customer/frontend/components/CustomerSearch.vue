@@ -39,6 +39,11 @@ export function snapshotOf(card: SnapshotCard, locale: string): CustomerSnapshot
   };
 }
 
+/** The customer as the screens name her: the person, not the company the tax documents go to. */
+export function personName(snapshot: CustomerSnapshot): string {
+  return snapshot.display_name || snapshot.customer_name;
+}
+
 /** The countries a sale's recipient picks from (the sale app's invoice details), and the name of one: Customers' own list. */
 export { countryName, countryOptions, type CountryOption };
 </script>
@@ -82,7 +87,7 @@ const session = useSession();
 const canCreate = computed(() => session.can('customer.manage'));
 const { t, locale } = useCustomerI18n();
 /** What the button says: the chosen customer (the person, F17), or what the screen does with one. */
-const triggerLabel = computed(() => value.value?.display_name || value.value?.customer_name || props.assignLabel || t('customer.pos.assign'));
+const triggerLabel = computed(() => (value.value && personName(value.value)) || props.assignLabel || t('customer.pos.assign'));
 
 const term = ref('');
 const failure = ref('');

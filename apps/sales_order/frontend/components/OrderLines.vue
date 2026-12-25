@@ -9,7 +9,7 @@ import { IonButton, IonIcon, IonItem, IonList } from '@ionic/vue';
 import { type ComponentPublicInstance, ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { perUnitPrice, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { DraftItem, OrderDraft } from '../composables/useOrderDraft';
 import { discountNote } from '../lib/discount';
 import { lineAmount, lineKilos } from '../lib/totals';
@@ -32,7 +32,7 @@ const ruleName = (item: DraftItem) => (!item.typed && item.offer ? t('sales_orde
 const estimated = (item: DraftItem) => item.weighed && item.kilos === null;
 
 function meta(item: DraftItem): string {
-  if (!item.weighed) return price(item.price);
+  if (!item.weighed) return perUnitPrice(price(item.price), { price_quantity: item.priceQuantity, pricing_unit: item.unit }, locale.value);
   const kilos = `${estimated(item) ? '≈ ' : ''}${formatQuantity(lineKilos(item), locale.value)} kg`;
   return `${kilos} · ${price(item.price)}/kg`;
 }

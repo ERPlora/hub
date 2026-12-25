@@ -3,7 +3,7 @@
 // (`disabled` in an action of a table's rows), each as `<file>#<what turns it off>` with what its names work out. A
 // choice whose helper text is worked out from the same condition says why while it is off, and is left.
 import { bound, readWhole, type Reader, walk } from './form-modal-field-names';
-import { inFull, onlyRuns, uncommented } from './held-by';
+import { inFull, onlyRuns, saysWhy, uncommented } from './held-by';
 
 const CHOICES = new Set(['ion-select', 'ion-select-option', 'ion-segment-button', 'ion-radio', 'ion-checkbox', 'ion-toggle']);
 
@@ -11,16 +11,6 @@ const squeeze = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 const entries = (file: string, script: string, held: readonly string[]): string[] =>
   [...new Set(held.filter((why) => why && !onlyRuns(why, script)).map((why) => `${file}#${inFull(why, script)}`))];
-
-const LANGUAGE = new Set(['undefined', 'null', 'true', 'false']);
-
-/** The names and the paths an expression reads, outside its texts and the language's own words: `!data.live_allowed` →
- *  `data.live_allowed`. */
-const paths = (text: string): string[] =>
-  [...text.replace(/'[^']*'/g, "''").matchAll(/(?<![\w$.])[A-Za-z_$][\w$.]*/g)].map((m) => m[0]).filter((path) => !LANGUAGE.has(path));
-
-/** Whether the helper text `said` is worked out from what the condition `held` reads: `fixed ? $t('…') : undefined`. */
-const saysWhy = (held: string, said: string | undefined): boolean => said !== undefined && paths(held).some((path) => paths(said).includes(path));
 
 /** Every choice of a form at `file` that is off for more than something running, without saying why. */
 export function offChoices(file: string, readFile: Reader): string[] {

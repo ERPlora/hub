@@ -124,7 +124,7 @@ function send(next: ValuePart[]): void {
   const parts = kept.filter((part) => part.kind === 'field' || part.text !== '');
   const [only] = parts;
   const alone = props.figure && parts.length === 1 && only.kind === 'text' ? only.text : null;
-  const value = alone === null ? partsToValue(parts) : readValue(alone);
+  const value = alone === null ? partsToValue(parts) : readValue(alone, phrasing.value.locale);
   typed.value = alone === null ? null : { text: alone, value };
   emit('update:modelValue', value);
 }

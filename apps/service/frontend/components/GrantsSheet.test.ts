@@ -69,6 +69,12 @@ describe('GrantsSheet', () => {
     expect(s.cells('g3')[7]).toBe('Corrected afterwards: −1 session Voided by boss on Oct 5, 2026 — wrong customer');
   });
 
+  it('says the platform voided the voucher no person voided, never its mark', async () => {
+    const s = await setup();
+    await s.show(page([grant({ id: 'g4', status: 'voided', voided_at: '2026-10-05T10:00:00Z', voided_by: 'system', voided_by_platform: true, void_reason: 'unpaid' })]));
+    expect(s.cells('g4')[7]).toContain('Voided by the platform on Oct 5, 2026 — unpaid');
+  });
+
   it('says an expired voucher is expired beside its status', async () => {
     const s = await setup();
     await s.show(page([grant({ is_expired: true, expires_at: '2026-10-30T10:00:00Z' })]));

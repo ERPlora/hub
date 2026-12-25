@@ -24,7 +24,7 @@ Para qué: que la agenda sepa quién trabaja, cuándo y qué cobra cada profesio
 9. STAFF-F07 — tres profesionales más, Bea entre ellas, pedidos al asistente.
 10. STAFF-F03 — la ficha de Bea, vinculada a su cuenta.
 11. STAFF-F22 — los ajustes de Personal.
-12. STAFF-F17 — las vacaciones de Ana, también pedidas al asistente: su tarjeta dice de quién son, el tipo y sus días.
+12. STAFF-F17 — las vacaciones de Ana, también pedidas al asistente: su tarjeta dice de quién son, el tipo y sus días; y una de tres días con horas, que en la lista, en su ventana y en el fichero descargado dice las horas de cada día.
 13. STAFF-F24 — Bea pide un día libre desde su sesión.
 14. STAFF-F18 — se aprueba, abierta desde el enlace copiado de su ventana; otra petición se rechaza.
 15. STAFF-F19 — una ausencia, cancelada.

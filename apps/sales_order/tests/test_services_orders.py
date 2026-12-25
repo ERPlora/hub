@@ -12,7 +12,7 @@ from live.models import OutboxEvent
 
 from apps.sales_order.models import SalesOrder
 
-from .conftest import HUB_DB, ctx_for, lines, run, take
+from .conftest import HUB_DB, ctx_for, lines, product, run, take
 
 pytestmark = HUB_DB
 
@@ -189,3 +189,33 @@ def test_an_employee_takes_orders_and_whoever_only_views_cannot(shop):
 def _price_item(shop):
     [item] = run("pricing.price_item.list", {"price_list_id": str(shop.price_list.id)}).rows
     return item.id
+
+
+def test_a_product_priced_for_a_hundred_units_is_saved_at_that_price_and_rounded_once(shop):
+    screws = product("Tornillo", "TOR-01", 350, unit="ud", price_quantity="100", pricing_unit="ud")
+    clips = product("Clip", "CLI-01", 3, unit="ud", price_quantity="100", pricing_unit="ud")
+
+    order = take(shop.arcos, (screws, 100), (clips, 500))
+    more = take(shop.arcos, (screws, 250))
+
+    assert [(line.unit_price, line.price_quantity, line.amount) for line in order.lines] == [
+        (350, Decimal("100.000"), 350),
+        (3, Decimal("100.000"), 15),
+    ]
+    assert [line.amount for line in more.lines] == [875]
+    assert order.base_amount == 365
+
+
+def test_a_product_without_its_tax_rule_refuses_the_order_saying_which_rule_is_missing(shop):
+    run("tax.category.create", {"key": "shop.flowers", "name": "Flores"})
+    roses = product("Rosas", "ROS-01", 900, tax="shop.flowers")
+
+    with pytest.raises(Conflict) as refused:
+        take(shop.arcos, (shop.beer, 2), (roses, 3))
+
+    said = (
+        "“Rosas” cannot be ordered yet: no tax rule applies to its tax category “Flores” here. Create its rule in "
+        "Taxes › Rules."
+    )
+    assert (refused.value.code, refused.value.fields) == ("sales_order.no_tax_rule", {"lines.1.product_id": said})
+    assert SalesOrder.objects.count() == 0

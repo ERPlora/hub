@@ -20,6 +20,7 @@ from apps.staff.models import Member
 from apps.staff.queries.reads import live_members
 from apps.tip.models import Settings, Tip
 from apps.tip.queries.days import active_tips, business_today, day_start, split_day
+from apps.tip.queries.late import shared_out
 from apps.tip.queries.pools import TO_CHANGE, refuse_on_settled
 from apps.tip.queries.shift_day import working_days
 from apps.tip.schemas import (
@@ -39,7 +40,7 @@ from base.ordering import list_order
 from base.only_theirs import only_theirs
 from base.text_search import contains_text
 
-from . import days as days, payouts as payouts, policy as policy, pools as pools, returned as returned
+from . import days as days, late as late, payouts as payouts, policy as policy, pools as pools, returned as returned
 from . import said as said, shift_day as shift_day, split as split
 
 
@@ -155,6 +156,15 @@ def tips() -> QuerySet[Tip]:
 
 
 def tip_row(tip: Tip) -> dict:
+    return tip_rows([tip])[0]
+
+
+def tip_rows(found: list[Tip]) -> list[dict]:
+    shared = shared_out(found)
+    return [{**_row(tip), "shared_out": tip.id in shared} for tip in found]
+
+
+def _row(tip: Tip) -> dict:
     return {
         "id": tip.id,
         "sale_id": tip.sale_id,
@@ -195,12 +205,13 @@ def find_tip(ref: TipRefIn, *, lock: bool = False) -> Tip:
 
 
 def changeable_tip(ref: TipRefIn, *, lock: bool = False) -> Tip:
-    """The tip an adjustment or a void takes, refused when it no longer changes: voided (409 ``tip.tip_voided``) or of
-    a day already distributed (409 ``tip.day_settled``)."""
+    """The tip an adjustment or a void takes, refused when it no longer changes: voided (409 ``tip.tip_voided``) or in
+    the approved split of its day (409 ``tip.day_settled`` or, with that day paid, ``tip.day_paid``)."""
     tip = find_tip(ref, lock=lock)
     if tip.status == Tip.Status.VOIDED:
         raise Conflict(str(TIP_VOIDED), code="tip.tip_voided")
-    refuse_on_settled(split_day(tip), TO_CHANGE)
+    if shared_out([tip]):
+        refuse_on_settled(split_day(tip), TO_CHANGE)
     return tip
 
 
@@ -290,7 +301,7 @@ def list_tips(ctx: OperationContext, params: TipListIn) -> dict:
     order = list_order(*TIP_ORDER[params.sort], descending=params.dir == "desc", nulls_last=True)
     rows = rows.order_by(*order)
     return {
-        "rows": [tip_row(tip) for tip in rows[params.offset : params.offset + params.limit]],
+        "rows": tip_rows(list(rows[params.offset : params.offset + params.limit])),
         "total": rows.count(),
         "limit": params.limit,
         "offset": params.offset,

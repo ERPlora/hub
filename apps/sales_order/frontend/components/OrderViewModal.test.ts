@@ -49,6 +49,12 @@ describe('OrderViewModal (SALES_ORDER-F09)', () => {
     expect(s.meta().slice(4)).toEqual(['Factura: FACT-2026-000871']);
   });
 
+  it('says what the price of a saved line priced for a hundred units is for', async () => {
+    const screws = lineOut({ id: 'l3', product_id: 'p9', name: 'Tornillo', boxes: 250, unit_price: 350, price_quantity: '100.000', amount: 875 });
+    const s = await setup(orderOut({ lines: [screws] }));
+    expect(s.line()).toBe('Tornillo 3,50 € / 100 ud | 250 | 8,75 €');
+  });
+
   it('says one paid on the spot is paid, and the kilos of a line sold by weight', async () => {
     const loin = lineOut({ id: 'l2', product_id: 'p17', name: 'Lomo de cerdo caja', unit: 'kg', boxes: 2, weighed: true, box_weight: '5.000', kilos: '10.350', unit_price: 810, amount: 8384 });
     const s = await setup(orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000872', payment: 'cash', payment_status: 'paid', lines: [loin] }));

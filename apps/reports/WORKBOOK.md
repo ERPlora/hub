@@ -220,7 +220,8 @@ Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz).
+1. En el «⋮» del bloque, pulsa **Pedir un cambio** (el icono del lápiz): el campo sale al pie del bloque, a la vista y
+   con el cursor puesto.
 2. Escribe el cambio: «ordénalo de menor a mayor», «solo los pagos con tarjeta», «por semanas en vez de por días».
 3. Mientras el asistente decide cómo cambiar el bloque, el bloque se queda como estaba, con su último resultado, y
    la espera del asistente (tres puntos que parpadean) sale al final del cuaderno, debajo del último bloque. En

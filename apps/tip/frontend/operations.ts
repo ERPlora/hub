@@ -56,6 +56,8 @@ export interface TipOut {
   method_type: MethodType;
   amount: number;
   status: TipStatus;
+  /** It went into the approved split of its day: neither adjusted nor voided until the day is reopened. */
+  shared_out: boolean;
   created_at: string;
   created_by: string;
   adjusted_at: string | null;

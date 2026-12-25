@@ -32,6 +32,8 @@ export interface MovementOut {
   appointment_id: string | null;
   note: string;
   actor: string;
+  /** The platform did it, not a person. */
+  by_platform: boolean;
   uses_delta: number;
   days_delta: number;
   reason: string;

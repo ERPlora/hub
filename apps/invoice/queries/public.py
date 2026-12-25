@@ -8,6 +8,7 @@ connection waits for the hour's end whatever it sends. What the page shows of th
 
 from dataclasses import replace
 
+from django.apps import apps
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict, NotFound, OperationError
@@ -19,8 +20,6 @@ from apps.invoice.schemas.public import PublicCodeIn, PublicTicketOut
 from base.throttle import AttemptLimit, RateLimited, client_key
 
 PUBLIC = "invoice.public"
-#: Who the documents asked for from the page say issued them.
-PUBLIC_ACTOR = "ticket code"
 #: What the page needs of Invoicing and VeriFactu to issue and show the full invoice, and nothing else.
 DELEGATED = frozenset({"invoice.add_invoice", "invoice.view_invoice", "verifactu.add_record", "verifactu.view_record"})
 CODE_ATTEMPTS = AttemptLimit("invoice-code", attempts=10, window=3600)
@@ -33,7 +32,7 @@ TICKET_PENDING = _("Your receipt is still being registered. Try again in a few m
 
 
 def delegated(ctx: OperationContext) -> OperationContext:
-    return replace(ctx, actor=ctx.actor or PUBLIC_ACTOR, permissions=ctx.permissions | DELEGATED)
+    return replace(ctx, actor=ctx.actor or apps.get_app_config("invoice").public_actor, permissions=ctx.permissions | DELEGATED)
 
 
 def _caller(ctx: OperationContext) -> tuple[str, str]:

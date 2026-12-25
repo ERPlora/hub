@@ -5,6 +5,7 @@ from pathlib import Path
 from django.apps import apps
 from django.utils import translation
 
+from apps.sales_order import prices
 from apps.sales_order.models import OrderCounter, SalesOrder, SalesOrderLine
 from apps.sales_order.queries import orders as order_reads
 from apps.sales_order.schemas import orders as order_schemas
@@ -34,6 +35,7 @@ def visible_texts() -> set[str]:
         orders.CUSTOMER_GONE,
         orders.DELIVERY_PAST,
         order_reads.GONE,
+        prices.NO_TAX_RULE,
         order_schemas.NO_ORDER,
         order_schemas.SAME_PRODUCT,
         order_schemas.NO_LINES,
@@ -65,3 +67,7 @@ def test_spanish_texts():
         assert str(orders.NOT_PENDING) == "Este pedido ya no está pendiente de entrega."
         assert str(delivery.UNWEIGHED % {"count": 2}) == "Faltan por pesar 2 líneas."
         assert translation.gettext("Cash") == "Efectivo"
+        assert str(prices.NO_TAX_RULE) % {"name": "Rosas", "category": "Flores"} == (
+            "«Rosas» no se puede pedir todavía: ninguna regla fiscal se aplica aquí a su categoría fiscal «Flores». "
+            "Crea su regla en Impuestos › Reglas."
+        )

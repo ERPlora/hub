@@ -7,7 +7,7 @@
 // was there when it opened.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, Chime, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, effectScope, type EffectScope, onBeforeUnmount, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue';
 
@@ -19,7 +19,6 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import { arrivals, type KnownBoard, rememberedStation, rememberStation } from '../lib/board';
-import { Chime } from '../lib/chime';
 import type { AllDayOut } from '../operations/board';
 import type { SettingsOut } from '../operations/settings';
 import type { TicketOut } from '../operations/tickets';

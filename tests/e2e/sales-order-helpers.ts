@@ -91,13 +91,24 @@ export async function pickBar(page: Page, shop: Shop): Promise<void> {
   await hook(page, 'sales-order-products-tabs').locator('ion-segment-button', { hasText: 'Catálogo' }).click();
 }
 
-/** Types `boxes` of the lager in its row of the catalog: what the row then says of its price and its amount. */
-export async function typeBoxes(page: Page, shop: Shop, boxes: number): Promise<{ price: Locator; amount: Locator }> {
-  const field = hook(page, `sales-order-product-${shop.beer.id}-quantity-field`);
+/** Types `boxes` of the product `id` in its row of the catalog: what the row then says of its price and its amount. */
+export async function typeBoxesOf(page: Page, id: string, boxes: number): Promise<{ price: Locator; amount: Locator }> {
+  const field = hook(page, `sales-order-product-${id}-quantity-field`);
   await field.fill(String(boxes));
   await field.press('Enter');
-  const row = hook(page, `sales-order-product-${shop.beer.id}`);
-  return { price: row.locator('.product-rows__price'), amount: hook(page, `sales-order-product-${shop.beer.id}-amount`) };
+  const row = hook(page, `sales-order-product-${id}`);
+  return { price: row.locator('.product-rows__price'), amount: hook(page, `sales-order-product-${id}-amount`) };
+}
+
+/** Types `boxes` of the lager in its row of the catalog: what the row then says of its price and its amount. */
+export async function typeBoxes(page: Page, shop: Shop, boxes: number): Promise<{ price: Locator; amount: Locator }> {
+  return typeBoxesOf(page, shop.beer.id, boxes);
+}
+
+/** The run's own products, found by its tag, whatever earlier runs left in the catalog. */
+export async function searchTheRun(page: Page, shop: Shop): Promise<void> {
+  await hook(page, 'sales-order-products-tabs').locator('[title="Buscar en todo"]').click();
+  await hook(page, 'sales-order-product-search').locator('input').fill(shop.tag);
 }
 
 /** A customer of `a` in no group, priced at the catalog's prices, tagged with `tag`. */

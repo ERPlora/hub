@@ -139,7 +139,8 @@
       "cancel": "Cancelar",
       "history": "Historial",
       "delete": "Borrar",
-      "error": "No se ha podido hacer la acción"
+      "error": "No se ha podido hacer la acción",
+      "changed": "Cita de {customer}: {status}."
     },
     "grid": {
       "unassigned": "Sin asignar",
@@ -256,7 +257,6 @@
       "empty": "Esta cita aún no tiene cambios registrados.",
       "error": "No se pudo cargar el historial de la cita.",
       "byCustomer": "Lo pidió la clienta",
-      "byPlatform": "Lo hizo la plataforma",
       "newTime": "Nueva hora",
       "reason": "Motivo",
       "professional": "Profesional",

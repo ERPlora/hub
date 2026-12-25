@@ -4,6 +4,8 @@ from live.models import UUIDModel
 
 #: The longest postal code kept, without its spaces: ten characters hold every country's (``12345-6789`` in the US).
 POSTAL_CODE_LENGTH = 10
+#: Taxes' factory category of delivering food: the delivery charge's.
+DELIVERY_TAX = "restaurant.delivery"
 
 
 class DeliveryZone(UUIDModel):

@@ -180,6 +180,15 @@ ACCEPTED = {
     # The documents a print job may be are widened, dropped and added again in one migration with ``qr_card``; every
     # document the code of before queues still passes it.
     ("printing", "0013_document_type_qr_card", "AddConstraint", "printjob.printing_job_document_type"),
+    # The column comes in the same migration: the code of before never names it, neither in an order's INSERT nor in the
+    # UPDATE of a delivery, and a copy between databases takes only the columns both have, so its database default (1)
+    # fills every row and the check takes it.
+    (
+        "sales_order",
+        "0004_line_price_quantity",
+        "AddConstraint",
+        "salesorderline.sales_order_line_price_quantity_positive",
+    ),
     # The contract of the move to base.HubUser, a later deploy's, once no code from before the move runs (written here,
     # not applied): the old columns to control's users, which the move took out of the state and nobody writes any
     # more, leave the database through

@@ -6,6 +6,7 @@ from uuid import UUID
 
 from ninja import Schema
 from pydantic import Field
+from base.who_acted import PersonName, says_platform
 
 
 # ── People and permissions: a manager's approval ───────────────────────────────────────────────────────────────────
@@ -70,7 +71,8 @@ class ApprovalOut(Schema):
     operation_label: str = Field(description="What the action is called, without figures: the «Action» filter.")
     operation: str
     requested_by: str = Field(description="Who did it, or asked to.")
-    approved_by: str = Field(description="Who approved it; empty when whoever did it needed no approval (way role).")
+    requested_by_platform: bool = says_platform("requested_by")
+    approved_by: PersonName = Field(description="Who approved it; empty when whoever did it needed no approval (way role).")
     way: Way
     used: bool = Field(description="Whether the action was done: an approval given and never used did nothing.")
     used_at: dt.datetime | None

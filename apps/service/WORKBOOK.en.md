@@ -159,7 +159,7 @@ its movements, and from there you spend a session outside the checkout, give ses
 mistake. At the top, **Vouchers with no customer** gathers the vouchers whose customer was deleted.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:510edac89602 -->
+<!-- from WORKBOOK.md sha256:4ce952e567d6 -->
 At the top, **Vouchers with no customer** (manager, owner and administrator only). Table with the search
 box "Search package…", columns **Name, Discount, Closed price, Lines** and **Status** (Active, Archived or
 Deleted). In **Filters**, the Status filter on **Deleted** switches to the view of the vouchers deleted
@@ -185,12 +185,12 @@ under the row, which opens with its arrow. "Loading…" while they arrive, their
 
 - **Voucher movements**: each session and each adjustment of that voucher, of every customer, the most
   recent first, with Date, Movement (**Held**, **Delivered**, **Released**, **Expired**, **Given back**,
-  **Courtesy**, **Correction**), Detail (the session's service, or what the adjustment moved), Customer, Who and
-  why, Professional (on a session spent saying who did it) and Sale. Empty: "This voucher has not been used yet.".
+  **Courtesy**, **Correction**), Detail (the session's service, or what the adjustment moved), Customer, Who (or
+  "the platform" if it was not a person) and why, Professional (on a session spent saying who did it) and Sale. Empty: "This voucher has not been used yet.".
 - **Sold vouchers**: one row per purchase, with Customer, Status (**Active** or **Voided**, and **Expired** if it
   is), Sessions ("2 used · 3 left"; "1 used · 1 left"; or "· no limit"), Sold (the date), Amount, Expiry (the date
   or "Never expires"), Sale and Changes (what was given or corrected afterwards; on a voided one, "Voided by {who}
-  on {when}" and the reason). It sorts by the day sold or by the amount. Row actions
+  on {when}", or "by the platform" if it was not a person, and the reason). It sorts by the day sold or by the amount. Row actions
   **Spend a session** (on a voucher neither voided nor expired and with a session left, or with no limit),
   **Adjust** and **Void** where they apply and for whoever may.
   Empty: "Nobody has bought this voucher yet.".
@@ -536,7 +536,7 @@ refusal that names no field goes with the first change.
 Involved: SERVICE-F01, SERVICE-F06, ONLINE_BOOKING-F01
 
 ### SERVICE-F12 Create a voucher
-<!-- from WORKBOOK.md sha256:d99ebbd7df37 -->
+<!-- from WORKBOOK.md sha256:9eb9665862d2 -->
 Status: done
 Actor: manager, assistant
 Screen: Packages
@@ -545,7 +545,8 @@ Steps:
 2. Type the Name ("5 haircuts voucher"). Choose the Discount type and its value, and a Closed price if
    you want one.
 3. Set the Validity (days), which counts from the purchase (empty = never expires), and the **Uses**: the
-   sessions the voucher gives in total (empty = unlimited).
+   sessions the voucher gives in total (empty = unlimited). A figure can be typed with its thousands mark:
+   "1.000" days in Spanish are a thousand, and so in the Uses and the Sessions.
 4. In "Services included" choose each Service (the ones on offer) and its Sessions; **Add service** adds
    another row and "Remove line" removes it.
 5. Tap **Create package**: it shows in the table as **Active** with its number of lines.

@@ -35,9 +35,13 @@ export interface SessionRow {
   register_name: string;
   opened_at: string;
   opened_by: string;
+  /** The platform did it, not a person. */
+  opened_by_platform: boolean;
   opening_balance: number;
   closed_at: string | null;
   closed_by: string;
+  /** The platform did it, not a person. */
+  closed_by_platform: boolean;
   closing_balance: number | null;
   /** Live while open (null when a blind count hides it), frozen once closed. */
   expected_balance: number | null;

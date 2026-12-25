@@ -33,7 +33,7 @@ describe('ServicesField', () => {
     s.combo().vm.$emit('update:modelValue', { id: 'colour', label: 'Colour' });
     await settle();
     expect(s.wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[{ id: 'cut', label: 'Haircut' }, { id: 'colour', label: 'Colour' }]]);
-    expect(s.facts.get('colour')).toEqual({ name: 'Colour', minutes: 60, price: 4500 });
+    expect(s.facts.get('colour')).toEqual({ name: 'Colour', minutes: 60, price: 4500, free: false });
   });
 
   it('empties the search after a pick, in the same field (a new one would orphan its open list)', async () => {

@@ -207,6 +207,7 @@ async function save(): Promise<void> {
           />
           <div class="kitchen-ticket-form__row">
             <DecimalInput
+              class="kitchen-ticket-form__quantity"
               :testid="`kitchen-ticket-form-dish-${index}-quantity`"
               :model-value="entry.quantity"
               :label="t('kitchen.form.quantity')"
@@ -214,6 +215,7 @@ async function save(): Promise<void> {
               @update:model-value="update(index, { quantity: $event })"
             />
             <ion-input
+              class="kitchen-ticket-form__note"
               :data-testid="`kitchen-ticket-form-dish-${index}-notes`"
               :value="entry.notes"
               :label="t('kitchen.form.note')"
@@ -277,12 +279,26 @@ async function save(): Promise<void> {
 .kitchen-ticket-form__row {
   display: grid;
   grid-template-columns: 7rem 1fr auto;
+  grid-template-areas: 'quantity note remove';
   gap: 8px;
   /* A field's message grows it downwards: the row stays level at the top (hub#833). */
   align-items: start;
 }
+.kitchen-ticket-form__quantity {
+  grid-area: quantity;
+}
+.kitchen-ticket-form__note {
+  grid-area: note;
+}
 .kitchen-ticket-form__remove {
+  grid-area: remove;
   margin-top: 8px;
+}
+/* On a phone the note takes a line of its own under the quantity: beside it, its label was cut. */
+@media (max-width: 575px) {
+  .kitchen-ticket-form__row {
+    grid-template-areas: 'quantity . remove' 'note note note';
+  }
 }
 /* Its «+» alone, at the start of the form's grid rather than stretched across it. */
 .kitchen-ticket-form__add {

@@ -2,6 +2,7 @@
 import { expect, type Locator } from '@playwright/test';
 
 import { untilStill } from './still';
+import { inRoboto } from './text-cut';
 
 /** The fields of `form` whose label does not fit and is cut with «…» (none should be). */
 export async function cutLabels(form: Locator): Promise<string[]> {
@@ -26,6 +27,9 @@ async function roomOverLabel(above: Locator, field: Locator): Promise<number> {
 /** The raised label of `field` is as far from the text over it as most forms put a label from the field over it: 14px
  *  between the boxes, less the 6px a label rises over its own. */
 export async function expectTextClearOfLabel(text: Locator, field: Locator, where: string): Promise<void> {
+  // In the tablets' font: the room under a text follows the line height of its font, which differs from one machine's to
+  // another's.
+  expect(await inRoboto(text.page()), `${where}: Roboto loaded`).toBe(true);
   await expect.poll(() => roomOverLabel(text, field), { message: `${where}: the text and the label under it` }).toBeCloseTo(8.2, 0);
 }
 

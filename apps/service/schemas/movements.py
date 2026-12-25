@@ -8,6 +8,7 @@ from ninja import Field, Schema
 from pydantic import model_validator
 
 from apps.service.schemas.fields import SAY_WHICH_PACKAGE, Page, PageIn, Said, _named
+from base.who_acted import says_platform
 
 MovementKind = Literal[
     "held", "consumed", "released", "expired", "returned", "adjusted", "corrected"
@@ -51,6 +52,7 @@ class MovementOut(Schema):
     appointment_id: UUID | None
     note: str
     actor: str
+    by_platform: bool = says_platform("actor")
     uses_delta: int
     days_delta: int
     reason: str

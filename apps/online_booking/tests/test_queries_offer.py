@@ -1,10 +1,13 @@
 """What a customer may pick on the public page: the services booked online, who does them and the free times."""
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.errors import Conflict, OperationError
 
 from apps.online_booking.queries.offer import public_services
 from apps.online_booking.schemas.public import PublicServicesIn
+from base.tenancy.context import current_alias
 
 from .conftest import (
     HUB_DB,
@@ -58,6 +61,21 @@ def test_the_page_hides_prices_durations_and_professionals_when_the_business_doe
     make_page(allow_staff_selection=False)
     cut = public_services(public_ctx(), PublicServicesIn(search="hair")).rows[0]
     assert (cut.price, cut.pricing_type, cut.duration_minutes, cut.professionals) == (None, None, None, [])
+
+
+@pytest.mark.parametrize("choosing", [True, False])
+def test_the_services_are_read_with_the_same_queries_however_many_there_are(salon, choosing):
+    make_page(allow_staff_selection=choosing)
+
+    def read(more: int) -> int:
+        for n in range(more):
+            assign(make_service(f"Extra {more} {n}"), salon.bea, custom_price=2500)
+        with CaptureQueriesContext(connections[current_alias()]) as queries:
+            assert len(public("services", {"limit": 100}).rows) == 2 + more
+        return len(queries)
+
+    read(0)
+    assert read(0) == read(10)
 
 
 def test_the_free_times_are_the_diarys_for_the_customer(salon):

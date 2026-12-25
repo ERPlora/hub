@@ -144,3 +144,34 @@ def test_an_employee_reads_the_catalog(shop):
     page = run("sales_order.order.catalog", {"customer_id": str(shop.plaza.id)}, ctx_for("hub_employee"))
     assert page.total == 4
     assert run("sales_order.order.usual", {"customer_id": str(uuid.uuid7())}, ctx_for("hub_employee")).rows == []
+
+
+NO_RULE = (
+    "“{name}” cannot be ordered yet: no tax rule applies to its tax category “{category}” here. Create its rule in "
+    "Taxes › Rules."
+)
+
+
+def test_a_product_without_its_tax_rule_is_still_listed(shop):
+    before = catalog(shop.plaza)
+    run("tax.settings.update", {"region_code": "ES-CN"})
+    after = catalog(shop.plaza)
+    assert (before.total, len(before.rows)) == (after.total, len(after.rows))
+
+
+def test_a_product_without_its_tax_rule_has_no_price_and_says_which_rule_is_missing(shop):
+    take(shop.plaza, (shop.beer, 10))
+    run("tax.category.create", {"key": "shop.flowers", "name": "Flores"})
+    roses = product("Rosas", "ROS-01", 900, tax="shop.flowers")
+
+    rows = {row.name: row for row in catalog(shop.plaza).rows}
+
+    assert [(row.price, row.tax_rate, row.no_tax_rule) for row in (rows["Rosas"], rows["Cerveza rubia caja 24 × 33 cl"])] == [
+        (None, None, NO_RULE.format(name="Rosas", category="Flores")),
+        (1596, Decimal("21.00"), ""),
+    ]
+    run("tax.settings.update", {"region_code": "ES-CN"})
+    [beer] = usual(shop.plaza).rows
+    assert (beer.price, beer.no_tax_rule) == (None, NO_RULE.format(name="Cerveza rubia caja 24 × 33 cl", category="Product — generic"))
+    # The order on screen keeps the price it has: what cannot be priced is no new price for it.
+    assert prices(shop.plaza, shop.beer.id, roses.id).rows == []

@@ -8,7 +8,7 @@ import { business } from '../../../../base/frontend/__tests__/business';
 import { type BusinessMountOptions, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { CustomerRow, LineOut, OrderOut, OrderRow, ProductRow } from '../operations';
+import type { CustomerRow, LineOut, OrderOut, OrderRow, PricedRow, ProductRow } from '../operations';
 
 /** Whoever takes the orders: both permissions of the app (apps.py `role_permissions`). */
 export const REP: SessionMe = withMenu('sales_order', {
@@ -36,7 +36,7 @@ export function customerRow(overrides: Partial<CustomerRow> = {}): CustomerRow {
   };
 }
 
-export function productRow(overrides: Partial<ProductRow> = {}): ProductRow {
+export function productRow(overrides: Partial<PricedRow> = {}): PricedRow {
   return {
     product_id: 'p1',
     name: 'Cerveza rubia caja 24 × 33 cl',
@@ -46,9 +46,11 @@ export function productRow(overrides: Partial<ProductRow> = {}): ProductRow {
     weighed: false,
     box_weight: null,
     price: 1596,
+    price_quantity: '1.000',
     discount: '0.00',
     rule: null,
     tax_rate: '21.00',
+    no_tax_rule: '',
     tax_category_key: 'product.generic',
     tracks_stock: true,
     stock: '140.000',
@@ -58,6 +60,11 @@ export function productRow(overrides: Partial<ProductRow> = {}): ProductRow {
     image_url: '',
     ...overrides,
   };
+}
+
+/** A product whose tax category has no rule here yet: without price, saying which rule it misses. */
+export function unpricedRow(overrides: Partial<ProductRow> = {}): ProductRow {
+  return { ...productRow(), price: null, tax_rate: null, no_tax_rule: 'Falta su regla', ...overrides };
 }
 
 /** Pork loin sold by weight: 8,10 € the kilo, boxes of about 5 kg. */
@@ -105,6 +112,7 @@ export function lineOut(overrides: Partial<LineOut> = {}): LineOut {
     box_weight: null,
     kilos: null,
     unit_price: 1596,
+    price_quantity: '1.000',
     discount: '0.00',
     rule: '',
     tax_rate: '21.00',

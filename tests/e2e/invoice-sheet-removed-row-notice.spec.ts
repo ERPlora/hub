@@ -47,7 +47,7 @@ async function removeSecondRow(page: Page, sheet: Locator): Promise<Locator> {
 
 /** The pill of the notice ends above the sheet's foot, so nothing of the foot is under it. */
 async function expectAboveFoot(sheet: Locator, notice: Locator): Promise<void> {
-  const foot = sheet.locator('.sheet-foot');
+  const foot = sheet.locator('.invoice-sheet-foot');
   await expect(foot).toBeVisible();
   await expect(async () => {
     const pill = (await notice.locator('.ep-toast__body').boundingBox())!;

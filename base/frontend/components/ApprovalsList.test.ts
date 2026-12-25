@@ -15,6 +15,7 @@ function approval(fields: Partial<ApprovalRow> = {}): ApprovalRow {
     operation_label: 'Void a sale',
     operation: 'sale.sale.void',
     requested_by: 'Eva',
+    requested_by_platform: false,
     approved_by: 'Adam',
     way: 'pin',
     used: true,
@@ -98,6 +99,14 @@ describe('ApprovalsList', () => {
     expect(row.text()).not.toContain('Adam');
     expect(row.text()).toContain(way);
     expect(row.get('[data-testid="approvals-used"]').text()).toBe(state);
+  });
+
+  it('says the platform asked for what no person asked for, never its mark', async () => {
+    const m = await open({ locale: 'es' });
+    await m.result(m.call, 'base.approval.list', page([approval({ requested_by: 'system', requested_by_platform: true })]));
+    const row = m.wrapper.get('[data-testid="approvals-row"]').text();
+    expect(row).toContain('Lo hizo la plataforma');
+    expect(row).not.toContain('system');
   });
 
   it('is read by its columns: what, when, who approved it, who, how and whether it was done', async () => {

@@ -10,6 +10,7 @@ import es from '../locale/es.json';
 import { PORTION } from '../lib/basket';
 import type { PublicMenuOut, PublicOptionsOut, PublicOrdersOut, PublicSentOut } from '../operations';
 import type { PublicCancelledOut } from '../operations/public-cancel';
+import type { PublicQuoteOut } from '../operations/quote';
 import { click, ionValue, mountInShell, settle } from './mount-online-order';
 import { CROQUETTES_SENT, MONEY, SAUCES, VISITOR } from './table-page';
 
@@ -22,6 +23,7 @@ export const MENU: PublicMenuOut = {
   pickup_off: false,
   delivery_off: false,
   delivery_zones: [],
+  quoted_total: false,
   groups: [
     {
       name: 'Starters',
@@ -66,12 +68,15 @@ export type Answer =
   | PublicSentOut
   | PublicOrdersOut
   | PublicCancelledOut
+  | PublicQuoteOut
   | ApiError
   | Error
   | 'hang'
   | Promise<PublicOptionsOut>;
 export const SENT: PublicSentOut = { id: 'order-1', status: 'pending', total: 1600 };
 export const SENT_ORDERS: PublicOrdersOut = { orders: [CROQUETTES_SENT] };
+/** What the server says an order comes to while the business's prices do not carry the VAT. */
+export const QUOTE: PublicQuoteOut = { dishes: 1650, lines: [1650], delivery_fee: 0, total: 1650 };
 
 interface MenuSetup {
   menu: Answer;
@@ -101,6 +106,7 @@ async function mountMenu({ menu, options, locale, code, slots }: MenuSetup) {
     'online_order.public.options': [options],
     'online_order.public.send': [SENT],
     'online_order.public.orders': [SENT_ORDERS],
+    'online_order.public.quote': [QUOTE],
   };
   const call = vi.fn(async (op: string) => {
     const queue = answers[op];

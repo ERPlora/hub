@@ -97,6 +97,12 @@ describe('TimeOffPage: the query of the list', () => {
     const params = { status: 'pending', member_id: 'm1', sort: '-start_date' };
     expect(listQueryOf(s.wrapper)).toEqual({ operation: 'staff.time_off.list', params });
     const request = await downloadList(s.wrapper, 'pdf');
+    expect(request.columns.filter((column) => column.key.endsWith('_time') || column.key.endsWith('_date')).map((column) => [column.key, column.label])).toEqual([
+      ['start_date', 'From'],
+      ['end_date', 'To'],
+      ['start_time', 'Each day from'],
+      ['end_time', 'Each day until'],
+    ]);
     expect(request.columns.find((column) => column.key === 'leave_type')?.options).toMatchObject({ vacation: 'Vacation' });
     expect((request.filterColumns.find((column) => column.key === 'member_name')?.filter as DataTableLookupFilter).selected).toEqual({
       value: 'm1',
