@@ -114,6 +114,7 @@ describe('OrderLines (SALES_ORDER-F04)', () => {
     await flush();
     expect(s.said('sales-order-line-p5')).toContain('13,68 € · −5 %');
     expect(s.said('sales-order-line-p5')).not.toContain('10 % desde 4');
+    expect(field.props('helperText')).toBeUndefined();
     expect(s.said('sales-order-line-p5')).toContain('52,00 €');
   });
 });
