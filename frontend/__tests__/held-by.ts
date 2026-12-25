@@ -67,3 +67,13 @@ export function onlyRuns(held: string, script: string): boolean {
   };
   return parts(held).every((part) => runs(part, []));
 }
+
+const LANGUAGE = new Set(['undefined', 'null', 'true', 'false']);
+
+/** The names and the paths an expression reads, outside its texts and the language's own words: `!data.live_allowed` →
+ *  `data.live_allowed`. */
+const paths = (text: string): string[] =>
+  [...text.replace(/'[^']*'/g, "''").matchAll(/(?<![\w$.])[A-Za-z_$][\w$.]*/g)].map((m) => m[0]).filter((path) => !LANGUAGE.has(path));
+
+/** Whether the text `said` is worked out from what the condition `held` reads: `fixed ? $t('…') : undefined`. */
+export const saysWhy = (held: string, said: string | undefined): boolean => said !== undefined && paths(held).some((path) => paths(said).includes(path));

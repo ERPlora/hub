@@ -9,6 +9,7 @@ import { BOOKED } from '../__tests__/appointment-form';
 import AgendaToolbar from '../components/AgendaToolbar.vue';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
 import BlockedTimeModal from '../components/BlockedTimeModal.vue';
+import CancelDialog from '../components/CancelDialog.vue';
 import DayGrid from '../components/DayGrid.vue';
 import SlotMenu from '../components/SlotMenu.vue';
 import { EMPLOYEE, mountAppointment, OWNER, settle } from '../__tests__/mount-appointment';
@@ -144,6 +145,13 @@ describe('AgendaPage: blocking time', () => {
     s.wrapper.getComponent(AppointmentFormModal).vm.$emit('saved', { ...BOOKED, number: 'APT-20261019-0001', start: '2026-10-19T10:00:00+02:00' });
     await settle();
     expect(toastSuccess).toHaveBeenLastCalledWith('Appointment APT-20261019-0001 booked: Monday, October 19, 10:00 AM.', { id: 'appointment-agenda-outcome' });
+  });
+
+  it('says an appointment just cancelled is cancelled: on a phone its row does not show it', async () => {
+    const s = await onTheGrid();
+    s.wrapper.getComponent(CancelDialog).vm.$emit('cancelled', { ...BOOKED, customer_name: 'Lucía Pérez', status: 'cancelled' });
+    await settle();
+    expect(toastSuccess).toHaveBeenLastCalledWith("Lucía Pérez's appointment: Cancelled.", { id: 'appointment-agenda-outcome' });
   });
 
   it('a series edited from the agenda with a date left out says it in a toast that stays', async () => {

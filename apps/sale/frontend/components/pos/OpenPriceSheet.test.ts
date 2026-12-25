@@ -1,11 +1,12 @@
-// The open-price sheet (SALE-F09): the amount typed on the keypad, «Section (VAT)» and «Add
-// <amount>», which cannot be pressed without an amount and a department. It hands the line up in cents
-// with its department (or, without departments, its tax category): the server names the line after it.
-// A refusal is read in the sheet.
+// The open-price sheet (SALE-F09): the amount typed on the keypad, «Section (VAT)» and «Add <amount>», which cannot be
+// pressed without an amount; without a section it says «Choose the section» and, pressed, rings the sections. It hands
+// the line up in cents with its department (or, without departments, its tax category): the server names the line
+// after it. A refusal is read in the sheet.
 import { describe, expect, it } from 'vitest';
 import { h, ref } from 'vue';
 
-import { click, expectWaitsForTheYen, mountSale, settle, taxSettings } from '../../__tests__/mount-sale';
+import { click, expectWaitsForTheYen, mountSale, scrolledWhile, settle, taxSettings } from '../../__tests__/mount-sale';
+import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { expectWindowSaysMoneyUnreadable } from '../../../../../base/frontend/__tests__/save-waits-for-money';
 import { plain } from '../../lib/format';
 import { page } from './__tests__/fixtures';
@@ -14,7 +15,7 @@ import { itAsksBeforeClosingWithSomethingIn, itTakesItsRefusalAwayOnAChange, pre
 
 const department = { id: 'd1', name: 'Fruta', tax_category_key: 'food', tax_category_name: 'Food', tax_rate_pct: '4.00', sort_order: 0 };
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', options: { business?: null } = {}) {
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', options: { business?: null; attachTo?: HTMLElement } = {}) {
   const open = ref(true);
   const extra = ref(props);
   const m = await mountSale(
@@ -51,17 +52,37 @@ describe('OpenPriceSheet', () => {
     expect(m.find('pos-open-price-department-label').text()).toBe('Sección (IGIC)');
   });
 
-  it('«Add» waits for an amount and a department, then hands the line up in cents', async () => {
+  it('«Add» waits for an amount, then hands the line up in cents with its department', async () => {
     const m = await setup({}, 'es');
-    expect(m.disabled()).toBe(true);
-    await m.press('3');
-    expect(m.disabled()).toBe(true);
     await m.result('sale.department.list', page([department]));
     await click(m.find('pos-department-d1').element);
-    expect(m.disabled()).toBe(false);
-    expect(plain(m.add().text())).toBe('Añadir 3,00 €');
+    expect([m.disabled(), plain(m.add().text())]).toEqual([true, 'Añadir 0,00 €']);
+    await m.press('3');
+    expect([m.disabled(), plain(m.add().text())]).toEqual([false, 'Añadir 3,00 €']);
     await click(m.add().element);
     expect(m.sheet().emitted('add')).toEqual([[{ unit_price: 300, department_id: 'd1' }]]);
+  });
+
+  it('without a section it says so on the button, and pressed it rings the sections and brings them into view', async () => {
+    const m = await setup({}, 'es', { attachTo: document.body });
+    await m.result('sale.department.list', page([department]));
+    await m.press('5');
+    expect([m.disabled(), m.add().text()]).toEqual([false, 'Elige la sección']);
+    await expectHeard(() => m.add().element, 'aria-disabled', 'true');
+    const scrolled = await scrolledWhile(() => click(m.add().element));
+    expect(m.sheet().emitted('add')).toBeUndefined();
+    const sections = m.find('pos-departments').element;
+    expect([sections.hasAttribute('data-pointed'), scrolled]).toEqual([true, [sections]]);
+    await click(m.find('pos-department-d1').element);
+    expect([sections.hasAttribute('data-pointed'), plain(m.add().text())]).toEqual([false, 'Añadir 5,00 €']);
+    await expectHeard(() => m.add().element, 'aria-disabled', null);
+    m.wrapper.unmount();
+  });
+
+  it('says «Choose the section» in English', async () => {
+    const m = await setup();
+    await m.press('5');
+    expect(m.add().text()).toBe('Choose the section');
   });
 
   it('without departments the line goes with the tax category chosen in the app’s picker', async () => {

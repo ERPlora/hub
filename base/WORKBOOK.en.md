@@ -2214,7 +2214,7 @@ counts its own minutes.
 Involved: BASE-F67
 
 ### BASE-F60 Switch user without losing the sale
-<!-- from WORKBOOK.md sha256:a51b032b0bf6 -->
+<!-- from WORKBOOK.md sha256:1b9e7db4efa1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Switch user
@@ -2231,7 +2231,8 @@ Steps:
      is what their role allows, and going back no longer leads to the screens of whoever left. The till's open check
      stays on screen, with its lines, and what comes next is in the name of whoever entered.
   5. If the business is open in more tabs of the same browser, each one loads again, on the screen it was on, with
-     whoever entered.
+     whoever entered. Whatever was unsaved in them was of whoever left and is lost: the browser does not ask
+     (BASE-F143).
 In: the name and the PIN (or the badge) of whoever enters; the session of whoever leaves.
 Out: the session of whoever enters; that of whoever leaves ends only once the new one is open. The appearance of
 whoever left is forgotten, and erplora.com is in nobody's name in a PIN session.
@@ -4154,7 +4155,7 @@ with none, "No files"; if the search finds nothing, "No file matches â€œinvoiceâ
 Involved: BASE-F72, BASE-F73, BASE-F94
 
 ### BASE-F143 Leave the browser's page with unsaved changes
-<!-- from WORKBOOK.md sha256:9a83517b8224 -->
+<!-- from WORKBOOK.md sha256:a1fa6d832502 -->
 Status: done
 Actor: anyone who has entered the business
 Screen: every screen with its "Save" (some settings, a card, a sheet, an editor), in a browser
@@ -4168,8 +4169,9 @@ Steps:
      asked by the screen itself (BASE-F05).
 In: nothing.
 Out: nothing saved.
-If it fails: if it is the Hub that closes the session (BASE-F58, BASE-F59), it leaves without asking.
-Involved: BASE-F05, BASE-F58, BASE-F59, INVOICE-F03, INVOICE-F36
+If it fails: if it is the Hub that closes the session (BASE-F58, BASE-F59) or that loads the tab again because
+somebody else entered in another one (BASE-F60), it leaves without asking.
+Involved: BASE-F05, BASE-F58, BASE-F59, BASE-F60, INVOICE-F03, INVOICE-F36
 
 ### BASE-F113 Keep warning with the screen off (Android app)
 <!-- from WORKBOOK.md sha256:a0d41ca37d4c -->

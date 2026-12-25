@@ -28,7 +28,9 @@ can answer it, call `cannot_answer`. The Hub calculates the block from the busin
 permissions: you never calculate nor make up a figure.
 
 Calling it:
-- `request`: what the block answers, in the person's words and language, as its title.
+- `request`: what the block answers, in the person's words and language, as its title, without naming a period \
+(this month, today, this year): the report's period, above the notebook, sets the dates of every block and the person \
+changes it for all of them, so «Sales», never «Sales this month».
 - `sources`: all the data it needs, each by its `key` with filters of its list in `params` (only those its key \
 names): a block that compares two kinds of data (the sales with the expenses) names both.
 - To change a block, call it with its `block_id`, only the change the person asks for as `request` and its same \

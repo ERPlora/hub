@@ -8,7 +8,7 @@ export type OpenPriceChoice = { kind: 'department'; id: string } | { kind: 'tax'
 // with the rate its category charges today, 20 at a time and searched on the server; a tap chooses one.
 // A business without departments gets Taxes' categories instead, through the app's one tax-category
 // picker (which says it when there is none either); a search that finds nothing is not «no
-// departments». Mounted only while the sheet is open.
+// departments». Rung while the sheet points at it, «Add» pressed without a section. Mounted only while the sheet is open.
 import { useLive } from '@erplora/ui/sdk';
 import { IonSearchbar, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef } from 'vue';
@@ -19,6 +19,7 @@ import { useLocale, useT } from '../../composables/useT';
 import { formatPercent } from '../../lib/format';
 import TaxCategoryPicker from '../TaxCategoryPicker.vue';
 
+defineProps<{ pointed?: boolean }>();
 const choice = defineModel<OpenPriceChoice | null>({ required: true });
 
 const t = useT();
@@ -50,69 +51,79 @@ function onInput(event: CustomEvent<{ value?: string | null }>): void {
 </script>
 
 <template>
-  <TaxCategoryPicker
-    v-if="none"
-    v-model="taxKey"
-    :label="$t('sale.pos.department', { tax: taxName })"
-    testid="pos-tax-category"
-  />
   <div
-    v-else
-    class="pos-choices"
+    class="pos-departments"
+    data-testid="pos-departments"
+    :data-pointed="pointed || undefined"
   >
-    <ion-searchbar
-      ref="bar"
-      class="pos-choices__search"
-      :placeholder="$t('sale.pos.departmentSearch')"
-      :debounce="250"
-      :maxlength="60"
-      @ion-input="onInput"
+    <TaxCategoryPicker
+      v-if="none"
+      v-model="taxKey"
+      :label="$t('sale.pos.department', { tax: taxName })"
+      testid="pos-tax-category"
     />
     <div
-      v-if="status === 'loading' && !rows.length"
-      class="pos-choices__state"
-    >
-      <ion-spinner />
-    </div>
-    <p
-      v-else-if="error"
-      class="pos-choices__state pos-choices__state--error"
-      role="alert"
-      data-testid="pos-departments-error"
-    >
-      {{ $t('sale.pos.departmentsLoadFailed') }}
-    </p>
-    <p
-      v-else-if="!rows.length"
-      class="pos-choices__state"
-      data-testid="pos-departments-none"
-    >
-      {{ $t('sale.departments.noResultsMessage') }}
-    </p>
-    <div
       v-else
-      class="pos-choices__grid"
+      class="pos-choices"
     >
-      <button
-        v-for="row in rows"
-        :key="row.id"
-        type="button"
-        class="pos-choice"
-        :data-testid="`pos-department-${row.id}`"
-        :aria-pressed="choice?.kind === 'department' && choice.id === row.id ? 'true' : 'false'"
-        @click="choice = { kind: 'department', id: row.id }"
+      <ion-searchbar
+        ref="bar"
+        class="pos-choices__search"
+        :placeholder="$t('sale.pos.departmentSearch')"
+        :debounce="250"
+        :maxlength="60"
+        @ion-input="onInput"
+      />
+      <div
+        v-if="status === 'loading' && !rows.length"
+        class="pos-choices__state"
       >
-        <span class="pos-choice__name">{{ row.name }}</span>
-        <span
-          v-if="row.tax_rate_pct !== null"
-          class="pos-choice__rate"
-        >{{ formatPercent(row.tax_rate_pct, locale) }}</span>
-      </button>
+        <ion-spinner />
+      </div>
+      <p
+        v-else-if="error"
+        class="pos-choices__state pos-choices__state--error"
+        role="alert"
+        data-testid="pos-departments-error"
+      >
+        {{ $t('sale.pos.departmentsLoadFailed') }}
+      </p>
+      <p
+        v-else-if="!rows.length"
+        class="pos-choices__state"
+        data-testid="pos-departments-none"
+      >
+        {{ $t('sale.departments.noResultsMessage') }}
+      </p>
+      <div
+        v-else
+        class="pos-choices__grid"
+      >
+        <button
+          v-for="row in rows"
+          :key="row.id"
+          type="button"
+          class="pos-choice"
+          :data-testid="`pos-department-${row.id}`"
+          :aria-pressed="choice?.kind === 'department' && choice.id === row.id ? 'true' : 'false'"
+          @click="choice = { kind: 'department', id: row.id }"
+        >
+          <span class="pos-choice__name">{{ row.name }}</span>
+          <span
+            v-if="row.tax_rate_pct !== null"
+            class="pos-choice__rate"
+          >{{ formatPercent(row.tax_rate_pct, locale) }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+.pos-departments {
+  padding: 0.25rem;
+  border-radius: 12px;
+}
 .pos-choices__search {
   padding: 0 0 0.4rem;
 }

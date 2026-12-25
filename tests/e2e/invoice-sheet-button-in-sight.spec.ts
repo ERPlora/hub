@@ -1,10 +1,10 @@
 // The sheets of Invoicing at every width, in Spanish and in Chrome: their button («Guardar», «Convertir en factura»,
-// «Emitir factura») is always in sight, once, in the bar or at the foot beside the total, never inside «⋮». On a tablet
-// held upright a saved draft leaves its title no room beside its actions and the bar folds them into «⋮», where every
-// row says its name; the template chosen and «Guardar como modelo» are rows of it, and what they open comes up whole.
-// What the run makes is deleted.
+// «Emitir factura») is always in sight, once, in the bar or at the foot beside the total, never inside «⋮». On a phone,
+// and on a tablet whose title has no room beside the actions, the bar folds them into «⋮», where every row says its
+// name; the template chosen and «Guardar como modelo» are rows of it, and what they open comes up whole. What the run
+// makes is deleted.
 // flow: INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F35
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -15,6 +15,7 @@ import { psql } from './psql';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
+import { measureInOneFont } from './text-cut';
 import { compactBar, pressBarAction, topbar, topbarMore, topbarMoreMenu } from './topbar';
 
 const RUN = stamp();
@@ -56,6 +57,15 @@ test.afterEach(async () => {
 
 const tid = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=${id}]`);
 
+/** The sheet at `path` in Spanish, drawn in the tablets' font: whether the title leaves the bar room for its actions
+ *  depends on the font, and another machine's folded them where the tablet does not, or the other way round. */
+async function sheetAt(browser: Browser, size: { width: number; height: number }, path: string): Promise<{ context: BrowserContext; page: Page }> {
+  const signed = await signedInSpanish(browser, size, path);
+  await measureInOneFont(signed.context);
+  await signed.page.reload();
+  return signed;
+}
+
 /** The button `id` of the sheet is whole on the screen, once; at the foot exactly when the bar holds «⋮». */
 async function inSight(page: Page, id: string, label: string): Promise<void> {
   await untilStill(page, label);
@@ -81,14 +91,11 @@ async function namedRows(page: Page, button: string, shot: string): Promise<void
 for (const size of SIZES) {
   test(`INVOICE-F36 at ${size.width}: a saved draft keeps «Guardar» in sight, and it saves what is changed (hub#4207)`, async ({ browser }) => {
     let page: Page;
-    ({ context, page } = await signedInSpanish(browser, size, `/invoice/quotes/${draft}`));
+    ({ context, page } = await sheetAt(browser, size, `/invoice/quotes/${draft}`));
     await saveSessionForTheSweep(context);
     await expect(tid(page, 'quote-sheet-paper')).toBeVisible();
     await inSight(page, 'quote-sheet-save', `a draft at ${size.width}`);
-    if (size === UPRIGHT) {
-      expect(await compactBar(page), 'the bar of a tablet, compact').toBe(false);
-      await expect(topbarMore(page), 'the bar folds the actions of a draft').toBeVisible();
-    }
+    if (size === UPRIGHT) expect(await compactBar(page), 'the bar of a tablet, compact').toBe(false);
     await capture(page, `invoice-quote-draft-${size.width}`);
     if (await topbarMore(page).isVisible()) await namedRows(page, 'quote-sheet-save', `invoice-quote-draft-more-${size.width}`);
 
@@ -103,7 +110,7 @@ for (const size of SIZES) {
 
   test(`INVOICE-F35 and F38 at ${size.width}: «Convertir en factura» and «Emitir factura» are in sight too`, async ({ browser }) => {
     let page: Page;
-    ({ context, page } = await signedInSpanish(browser, size, `/invoice/quotes/${accepted}`));
+    ({ context, page } = await sheetAt(browser, size, `/invoice/quotes/${accepted}`));
     await expect(tid(page, 'quote-sheet-document')).toBeVisible();
     await inSight(page, 'quote-sheet-convert', `an accepted quote at ${size.width}`);
     await capture(page, `invoice-quote-accepted-${size.width}`);
@@ -116,9 +123,9 @@ for (const size of SIZES) {
   });
 }
 
-test('INVOICE-F39 at 820: from the bar’s «⋮», the templates come up from the bottom and «Guardar como modelo» opens its window', async ({ browser }) => {
+test('INVOICE-F39 on a phone: from the bar’s «⋮», the templates come up from the bottom and «Guardar como modelo» opens its window', async ({ browser }) => {
   let page: Page;
-  ({ context, page } = await signedInSpanish(browser, UPRIGHT, `/invoice/quotes/${draft}`));
+  ({ context, page } = await sheetAt(browser, PHONE, `/invoice/quotes/${draft}`));
   await expect(tid(page, 'quote-sheet-paper')).toBeVisible();
   await expect(topbarMore(page)).toBeVisible();
   await pressBarAction(page, 'sheet-template');
@@ -126,7 +133,7 @@ test('INVOICE-F39 at 820: from the bar’s «⋮», the templates come up from t
   const option = list.locator('ion-item', { hasText: TEMPLATE });
   await expect(option).toBeInViewport({ ratio: 1 });
   await untilStill(page, 'the list of templates');
-  await capture(page, 'invoice-quote-templates-820');
+  await capture(page, 'invoice-quote-templates-390');
   await option.click();
   await expect(list).toHaveCount(0);
   await expect(tid(page, 'sheet-heading')).toHaveCSS('color', 'rgb(34, 85, 136)');
@@ -134,15 +141,15 @@ test('INVOICE-F39 at 820: from the bar’s «⋮», the templates come up from t
   await expect(openDialog(page, 'invoice-template-form').locator('[data-testid=invoice-template-name]')).toBeVisible();
 });
 
-test('INVOICE-F36: turned sideways and back, «Guardar» goes to the bar and to the foot with the actions', async ({ browser }) => {
+test('INVOICE-F36: a phone turned sideways and back, «Guardar» goes to the bar and to the foot with the actions', async ({ browser }) => {
   let page: Page;
-  ({ context, page } = await signedInSpanish(browser, UPRIGHT, `/invoice/quotes/${draft}`));
+  ({ context, page } = await sheetAt(browser, PHONE, `/invoice/quotes/${draft}`));
   await expect(tid(page, 'quote-sheet-paper')).toBeVisible();
   await inSight(page, 'quote-sheet-save', 'upright');
-  await page.setViewportSize({ width: UPRIGHT.height, height: UPRIGHT.width });
+  await page.setViewportSize({ width: PHONE.height, height: PHONE.width });
   await expect(topbar(page).locator('[data-testid=quote-sheet-save]')).toBeVisible();
   await inSight(page, 'quote-sheet-save', 'sideways');
-  await page.setViewportSize(UPRIGHT);
+  await page.setViewportSize(PHONE);
   await expect(shown(page).locator('.sheet-foot [data-testid=quote-sheet-save]')).toBeVisible();
   await inSight(page, 'quote-sheet-save', 'upright again');
 });

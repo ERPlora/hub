@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Cash register → the sessions (WORKBOOK «Pantallas · Caja»; the old `erp-cashregister-dashboard`): the title
-// «Cash register» and «Open session» (off while a session is open, saying why; on again when the open one
-// is past its daily cut-off, which opening the next one closes), and the live `cash_register.session.list`
+// «Cash register» and «Open session» (while a session is open, pressing it says why; past the open one's daily
+// cut-off it opens the next, which closes that one), and the live `cash_register.session.list`
 // newest first in a server-side DataTable — Session, Opened on, Status, Opening, Expected (live while open,
 // empty when a blind count hides it from this person), Counted, Difference with its sign — with search by
 // number, the filters behind the table's funnel (Session, Status and the four amounts on their columns,
@@ -22,7 +22,7 @@ import {
   useServerTable,
 } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastWarning, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -167,6 +167,11 @@ const counting = shallowRef(false);
 const closing = shallowRef(false);
 const target = shallowRef<SessionRow | null>(null);
 
+function openTheNext(): void {
+  if (openBlocked.value) toastWarning(t('cash_register.sessions.alreadyOpen'));
+  else opening.value = true;
+}
+
 function openDetail(row: SessionRow): void {
   void router.push(`/cash_register/sessions/${row.id}`);
 }
@@ -200,9 +205,7 @@ function onCounted(count: { type: CountType; total: number }): void {
       <ion-button
         v-if="canOpen"
         data-testid="cash-register-new-session"
-        :disabled="openBlocked"
-        :title="openBlocked ? $t('cash_register.sessions.alreadyOpen') : undefined"
-        @click="opening = true"
+        @click="openTheNext"
       >
         {{ $t('cash_register.sessions.open') }}
       </ion-button>

@@ -45,11 +45,25 @@ describe('useAgendaActions', () => {
     ]);
   });
 
-  it('tells a refusal on the page', async () => {
+  // hub#4087: on a phone the list folds «Status» away, so the row alone does not show what a tap did.
+  it.each([
+    ['confirm', 'confirmed', "Lucía Pérez's appointment: Confirmed."],
+    ['start', 'in_progress', "Lucía Pérez's appointment: In progress."],
+    ['complete', 'completed', "Lucía Pérez's appointment: Completed."],
+    ['no_show', 'no_show', "Lucía Pérez's appointment: No-show."],
+  ])('%s says whose appointment it was and the state the server left it in', async (action, status, said) => {
+    const s = await setup();
+    s.answer(200, { ...ROW, customer_name: 'Lucía Pérez', status });
+    await s.actions().run(action, ROW);
+    expect(toastSuccess).toHaveBeenLastCalledWith(said, { id: 'appointment-agenda-outcome' });
+  });
+
+  it('tells a refusal on the page, and says nothing was done', async () => {
     const s = await setup();
     s.answer(409, { error: { code: 'appointment.cannot_confirm', message: 'It is not pending any more.' } });
     await s.actions().run('confirm', ROW);
     expect(s.actions().notice.value).toBe('It is not pending any more.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('Cancel, Delete and History open their dialogs; Edit opens the panel', async () => {

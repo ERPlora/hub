@@ -25,6 +25,38 @@ describe('silentButtons', () => {
   });
 });
 
+describe('silentButtons: a sheet of the till or a paper window', () => {
+  const sheet = (tag: string, slot: string, held: string): string =>
+    `<template>\n<${tag}><ion-button :disabled="inside" /><template #${slot}><ion-button :disabled="${held}" /></template></${tag}>\n</template>`;
+
+  it('reads the button at its foot as a window’s, and not one of its body', () => {
+    expect(silent(sheet('PosSheet', 'foot', '!ready || pending'))).toEqual(['W.vue#!ready || pending']);
+    expect(silent(sheet('PaperModal', 'footer', '!paper'))).toEqual(['W.vue#!paper']);
+    expect(silent(sheet('PosSheet', 'foot', 'pending'))).toEqual([]);
+  });
+
+  it('reads the till sheet’s own button, which takes the tap while it waits', () => {
+    const foot = (props: string): string => `<template>\n<PosSheet><template #foot><PosSheetConfirm testid="add" ${props} /></template></PosSheet>\n</template>`;
+    expect(silent(foot(':disabled="!ready" :waiting="!choice"'))).toEqual(['W.vue#!ready']);
+    expect(silent(foot(':disabled="pending" :waiting="!choice"'))).toEqual([]);
+  });
+});
+
+describe('silentButtons: a reason only in the title', () => {
+  const titled = (title: string): string => `<template><div><ion-button :disabled="blocked" :title="${title}" /></div></template>`;
+
+  it('is no reason, since a finger never sees it: the button is read wherever it is', () => {
+    expect(silent(titled("blocked ? $t('why') : undefined"))).toEqual(['W.vue#blocked']);
+    expect(silent(titled("$t('open')"))).toEqual([]);
+    expect(silent(titled("other ? $t('why') : undefined"))).toEqual([]);
+  });
+
+  it('is read once, also on a button another rule reads', () => {
+    const footer = `<template #footer="{ submit }"><ion-button :disabled="blocked" :title="blocked ? why : undefined" /></template>`;
+    expect(silent(modal('', footer))).toEqual(['W.vue#blocked']);
+  });
+});
+
 describe('silentButtons: what a name works out', () => {
   const script = (code: string, template: string): string => `<script setup lang="ts">\n${code}\n</script>\n${template}`;
 
@@ -55,6 +87,13 @@ describe('silentButtons: a form that is a page', () => {
     const form = (held: string): string => page(`<form @submit.prevent="save"><ion-button type="submit" :disabled="${held}" /></form>`);
     expect(silent(form('update.pending.value || !form.name.trim()'))).toEqual(['W.vue#update.pending.value || !form.name.trim()']);
     expect(silent(form('update.pending.value'))).toEqual([]);
+  });
+
+  it('finds every button of a page off for more than something running, whatever turns it off', () => {
+    const own = page('<header><ion-button :disabled="openBlocked" @click="open" /></header>');
+    expect(silentButtons('apps/x/frontend/pages/P.vue', () => own)).toEqual(['apps/x/frontend/pages/P.vue#openBlocked']);
+    expect(silentButtons('apps/x/frontend/components/C.vue', () => own)).toEqual([]);
+    expect(silentButtons('apps/x/frontend/pages/P.vue', () => page('<ion-button :disabled="saving" />'))).toEqual([]);
   });
 
   it('finds any button off in a page that marks what is missing', () => {
