@@ -51,15 +51,18 @@ from apps.online_order.schemas import (
 )
 from base.apps_on import active_apps
 from base.catalog_groups import every_row, product_groups
-from base.operations import business_name, call
+from base.consumer_prices import Pricer, consumer_prices
+from base.operations import business_name, call, prices_carry_tax
 from . import delivery_zones as delivery_zones
 from . import pickup_qr as pickup_qr
 from . import qr_cards as qr_cards
+from . import quote as quote
 from . import said as said
 from . import table_check as table_check
 from . import table_payment as table_payment
 from . import waiting_tables as waiting_tables
 from .addresses import page_url, pickup_url
+from .set_menus import offered_menus, options_category
 from .ordering_ahead import ahead_offer, ahead_time, current_settings, delivered_to, refuse_while_both_off
 
 PUBLIC = "online_order.public"
@@ -69,12 +72,9 @@ MENU_READS = frozenset(
 )
 QR_NOT_ACTIVE = _("This QR is no longer active; ask the staff for help.")
 QR_NOT_ACTIVE_CODE = "online_order.qr_not_active"
-NOT_ON_MENU = _("This dish is not on the menu.")
 ORDER_NOT_FOUND = _("This order does not exist.")
 DELETED_TABLE = _("Deleted table")
 DELETED_CUSTOMER = _("Deleted customer")
-#: The most menus a page of ``combo.combo.for_sale`` gives.
-COMBO_PAGE = 50
 #: What reading the business's hours adds: Schedules' read.
 HOURS_READS = frozenset({"schedule.view"})
 #: What naming who ordered for pickup adds: reading their card in Customers.
@@ -194,46 +194,12 @@ def get_settings(ctx: OperationContext, data: NoIn) -> dict:
     return settings_row(ctx, current_settings())
 
 
-def _dish(row: Any, known: dict) -> dict:
-    """A row of ``inventory.product.list_for_sale``, as the customer sees it: with what its price is for and how its
-    quantity is typed, by Inventory's units ``known``."""
-    fields = ("id", "name", "description", "price", "image_url", "allergens", "price_quantity", "pricing_unit")
-    return {**{field: getattr(row, field) for field in fields}, **measure_of(row, known).row()}
-
-
-def _combos(reader: OperationContext) -> list[dict]:
-    """The menus on sale with their courses, each dish with its allergens; none while Menus and combos is off."""
-    if "combo" not in active_apps(reader.scope):
-        return []
-    return [
-        {
-            "id": combo.id,
-            "name": combo.name,
-            "price": combo.price,
-            "image_url": combo.image_url,
-            "courses": [
-                {
-                    "id": course.id,
-                    "name": course.name,
-                    "min_choices": course.min_choices,
-                    "max_choices": course.max_choices,
-                    "allow_repeat": course.allow_repeat,
-                    "choices": [
-                        {
-                            "id": choice.id,
-                            "product_id": choice.product_id,
-                            "name": choice.product_name,
-                            "price_delta": choice.price_delta,
-                            "allergens": choice.allergens,
-                        }
-                        for choice in course.options
-                    ],
-                }
-                for course in combo.groups
-            ],
-        }
-        for combo in every_row(reader, "combo.combo.for_sale", page_size=COMBO_PAGE)
-    ]
+def _dish(row: Any, known: dict, priced: Pricer) -> dict:
+    """A row of ``inventory.product.list_for_sale``, as the customer sees it: at the price they pay (``priced``), with
+    what it is for and how its quantity is typed, by Inventory's units ``known``."""
+    fields = ("id", "name", "description", "image_url", "allergens", "price_quantity", "pricing_unit")
+    price = priced(row.price, row.tax_category_key)
+    return {**{field: getattr(row, field) for field in fields}, "price": price, **measure_of(row, known).row()}
 
 
 @operation(
@@ -245,10 +211,12 @@ def _combos(reader: OperationContext) -> list[dict]:
     ai=INTERNAL,
 )
 def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
-    offer = ahead_offer() if not data.code else {"pickup_off": False, "delivery_off": False, "delivery_zones": []}
+    reader = menu_reader(ctx)
+    priced = consumer_prices(reader)
+    offer = ahead_offer(priced) if not data.code else {"pickup_off": False, "delivery_off": False, "delivery_zones": []}
+    offer["quoted_total"] = not prices_carry_tax(reader)
     if offer["pickup_off"] and offer["delivery_off"]:
         return _closed_ahead(ctx, offer)
-    reader = menu_reader(ctx)
     table = table_of(reader, data.code) if data.code else None
     shown = every_row(reader, "inventory.product.list_for_sale", show_on_website=True)
     return {
@@ -260,9 +228,9 @@ def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
         **offer,
         "groups": [
             {"name": name, "items": items}
-            for _id, name, items in product_groups(reader, shown, partial(_dish, known=units(reader)))
+            for _id, name, items in product_groups(reader, shown, partial(_dish, known=units(reader), priced=priced))
         ],
-        "combos": _combos(reader),
+        "combos": offered_menus(reader, priced),
     }
 
 
@@ -287,8 +255,8 @@ def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
     else:
         refuse_while_both_off()
     shown = every_row(reader, "inventory.product.list_for_sale", show_on_website=True)
-    if not any(row.id == data.product_id for row in shown) and not _in_a_set_menu(reader, data.product_id):
-        raise NotFound(str(NOT_ON_MENU), code="online_order.not_on_menu")
+    priced = consumer_prices(reader)
+    category = options_category(reader, shown, data.product_id, priced)
     groups = []
     if "modifier" in active_apps(reader.scope):
         groups = call(reader, "modifier.group.for_target", {"product_id": data.product_id}).groups
@@ -302,19 +270,18 @@ def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
                 "max_choices": group.max_choices,
                 "allow_repeat": group.allow_repeat,
                 "options": [
-                    {"id": option.id, "name": option.name, "price_delta": option.price_delta, "allergens": option.allergens}
+                    {
+                        "id": option.id,
+                        "name": option.name,
+                        "price_delta": priced(option.price_delta, category),
+                        "allergens": option.allergens,
+                    }
                     for option in group.options
                 ],
             }
             for group in groups
         ],
     }
-
-
-def _in_a_set_menu(reader: OperationContext, product_id) -> bool:
-    """Whether ``product_id`` is a dish of a set menu on sale: its options are read even if not shown on its own."""
-    menus = _combos(reader)
-    return any(dish["product_id"] == product_id for menu in menus for course in menu["courses"] for dish in course["choices"])
 
 
 def _menu_dish(pick: dict) -> str:
