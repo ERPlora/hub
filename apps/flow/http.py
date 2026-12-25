@@ -14,6 +14,7 @@ for the tests' local server only, and are never read from the environment: ``FLO
 """
 
 import json
+import re
 import ssl
 import time
 from dataclasses import dataclass
@@ -35,8 +36,11 @@ OK = "ok"
 STATUS = "status"
 BLOCKED = "blocked"
 INVALID = "invalid"
+HEADER = "header"
 FAILED = "failed"
 TIMEOUT = "timeout"
+#: What no header can carry: anything but ASCII, a line break, and a blank at its start or its end.
+_UNSENDABLE = re.compile(r"[^\x00-\x7f]|[\x00\n\v\f\r]|^\s|\s\Z")
 
 
 @dataclass(frozen=True)
@@ -46,6 +50,8 @@ class Reply:
     body: Any = None
     truncated: bool = False
     detail: str = ""
+    #: The name of the header that cannot be sent (``HEADER``).
+    header: str = ""
 
 
 def _trusted() -> set[str]:
@@ -85,12 +91,8 @@ def call(method: str, url: str, headers: dict[str, str], body: str, timeout: flo
     sent = {name: value for name, value in headers.items() if name.lower() != "host"}
     sent["Host"] = parts.netloc.rsplit("@", 1)[-1]
     for name, value in sent.items():
-        # A header carries ASCII only: a datum with an accent inserted in one cannot be sent (httpx would
-        # raise, and a crash here would leave the run «calling» for ever).
-        try:
-            f"{name}: {value}".encode("ascii")
-        except UnicodeEncodeError:
-            return Reply(FAILED, detail=f"The header «{name}» has a character that cannot be sent: only ASCII goes in a header.")
+        if _UNSENDABLE.search(value):
+            return Reply(HEADER, header=name, detail=f"The header «{name}» has something that cannot be sent.")
     deadline = time.monotonic() + timeout
     try:
         with httpx.Client(verify=_verify(), trust_env=False, follow_redirects=False, timeout=httpx.Timeout(timeout)) as client:

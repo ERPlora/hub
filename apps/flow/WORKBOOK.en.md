@@ -946,7 +946,7 @@ do. A secret can only be inserted in **Call another system**: in any other step 
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F27
 
 ### FLOW-F27 Call another system
-<!-- from WORKBOOK.md sha256:d1b87826d45b -->
+<!-- from WORKBOOK.md sha256:f550498c16e4 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -969,8 +969,10 @@ the secrets hidden, without calling.
 If it fails: an address that does not start with "https" and its server, with a user or a password, or with
 data before the name, is not saved ("Write the address by hand…", under the address until it is typed again);
 nor are the headers the system sets
-(Host, Content-Length…). When calling: a header with data that cannot be sent (an accent, an "ñ") stops the
-run with the reason and the header's name, without calling; an address of a private network, of the server
+(Host, Content-Length…). When calling: a header with something that cannot be sent (an accent, an "ñ", a
+line break, a space at its start or its end) stops the run with the reason and the header's name, without calling
+("The header "X-Business" has something that cannot be sent…"), and is not resumed, unless what it carries is a
+secret, which can be saved again; an address of a private network, of the server
 itself or of the cloud's internal data is not called ("…is inside a private network, so it was not
 called."); without permission, "…you have not let it do…"; if it answers an error, does not answer in time
 or cannot be reached, the run stops with the reason and what to do, and can be resumed or carry

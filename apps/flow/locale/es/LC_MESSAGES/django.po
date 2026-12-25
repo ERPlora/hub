@@ -428,6 +428,16 @@ msgstr[0] "«%(host)s» no respondió en %(seconds)s segundo."
 msgstr[1] "«%(host)s» no respondió en %(seconds)s segundos."
 msgstr[2] "«%(host)s» no respondió en %(seconds)s segundos."
 
+msgid ""
+"The header “%(header)s” has something that cannot be sent (an accent, a line break, or a space at its start or its "
+"end), so the call was not made."
+msgstr ""
+"La cabecera «%(header)s» lleva algo que no se puede enviar (una tilde, una «ñ», un salto de línea o un espacio al "
+"principio o al final), así que no se hizo la llamada."
+
+msgid "Header it could not send"
+msgstr "Cabecera que no se pudo enviar"
+
 msgid "The address of this step is not a plain https address, so it was not called."
 msgstr "La dirección de este paso no es una dirección https normal, así que no se ha llamado."
 

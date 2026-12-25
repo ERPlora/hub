@@ -518,6 +518,7 @@
         "flow__high_risk": "Do it by hand, from its app.",
         "flow__http_blocked": "Use the public address of the other system: private networks are never called.",
         "flow__http_url_invalid": "Open the step and write its address by hand, starting with https://.",
+        "flow__http_header_invalid": "Open the step and change that header, or save its secret again: only letters without accents, figures and signs travel in one.",
         "flow__http_status": "Check in the other system why it refused, then resume it.",
         "flow__http_failed": "Check that the other system is up, then resume it.",
         "flow__http_timeout": "Try again later, or give the step more seconds to wait.",

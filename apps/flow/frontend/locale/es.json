@@ -518,6 +518,7 @@
         "flow__high_risk": "Hazlo a mano, desde su app.",
         "flow__http_blocked": "Usa la dirección pública del otro sistema: a una red privada nunca se llama.",
         "flow__http_url_invalid": "Abre el paso y escribe su dirección a mano, empezando por https://.",
+        "flow__http_header_invalid": "Abre el paso y cambia esa cabecera, o vuelve a guardar su secreto: ahí solo viajan letras sin tildes ni «ñ», cifras y signos.",
         "flow__http_status": "Mira en el otro sistema por qué lo rechazó y luego reanúdala.",
         "flow__http_failed": "Comprueba que el otro sistema funciona y luego reanúdala.",
         "flow__http_timeout": "Prueba más tarde, o dale al paso más segundos de espera.",

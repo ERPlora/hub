@@ -947,8 +947,10 @@ pueden leer su «Estado» y su «Texto» (hasta 1 MiB). Si el proceso se cae a m
 Si falla: una dirección que no empieza por «https» y su servidor, con usuario o contraseña, o con datos
 antes del nombre, no se guarda («Escribe la dirección a mano…», debajo de la dirección hasta que se vuelve a
 escribir); tampoco las cabeceras que pone el sistema
-(Host, Content-Length…). Al llamar: una cabecera con un dato que no se puede enviar (una tilde, una «ñ») para la
-ejecución con el motivo y el nombre de la cabecera, sin llamar; una dirección de una red privada, del propio servidor o de los datos
+(Host, Content-Length…). Al llamar: una cabecera con algo que no se puede enviar (una tilde, una «ñ», un salto
+de línea, un espacio al principio o al final) para la ejecución con el motivo y el nombre de la cabecera, sin llamar
+(«La cabecera «X-Negocio» lleva algo que no se puede enviar…»), y no se reanuda, salvo si lo que lleva es un secreto,
+que se puede volver a guardar; una dirección de una red privada, del propio servidor o de los datos
 internos de la nube no se llama («…está dentro de una red privada, así que no se llamó.»); sin permiso, «…no
 le has dejado hacer…»; si responde un error, no contesta a tiempo o no se puede llegar, la ejecución se para
 con el motivo y qué hacer, y se puede reanudar o seguir con «Si falla, sigue»; una dirección
