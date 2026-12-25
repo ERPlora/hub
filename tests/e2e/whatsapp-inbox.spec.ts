@@ -266,8 +266,8 @@ test('an attachment, the echo of the owner’s phone and an option tapped show i
     await expect(echo).toBeVisible();
   });
 
-  // F38: the option she taps shows as her button reply, with its text, over the business's message it answers in one
-  // line; one answering a message this Hub does not have is only marked (hub#4424).
+  // F38: the option she taps shows as her button reply, with its text, over the business's message it answers in three
+  // lines at most; one answering a message this Hub does not have is only marked (hub#4424).
   receive(phone, '', name, { type: 'button', reply_to: thursday, reply: { id: 'confirm', title: 'Confirmar' } });
   receive(phone, '', name, { type: 'button', reply_to: waId(), reply: { id: 'cancel', title: 'No puedo ir' } });
   const confirmed = bubbles(page, 'inbound').filter({ hasText: 'Confirmar' });

@@ -1,6 +1,6 @@
 // What a customer's message answers (WHATSAPP_INBOX-F38, F05): the option she taps is marked as a button or menu reply
-// and quotes, in one line, the business's message it answers, as WhatsApp Business shows a reply; one that answers
-// nothing the business has in this thread is only marked.
+// and quotes, in three lines at most, the business's message it answers, as WhatsApp Business shows a reply; one that
+// answers nothing the business has in this thread is only marked.
 import type { DOMWrapper } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
