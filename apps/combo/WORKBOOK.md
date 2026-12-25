@@ -486,8 +486,8 @@ Pantalla: ninguna (la comanda la pinta Cocina)
 Pasos:
 1. En el TPV, añade un menú a la cuenta de la mesa eligiendo sus platos (COMBO-F07) y pulsa «Enviar
    comanda».
-2. Cocina recibe la comanda: cada plato elegido en la estación de su producto (o de
-   su categoría), bajo la cabecera del menú con su nombre de cocina (o su nombre, si no tiene), con la
+2. Cocina recibe la comanda: cada plato elegido en la estación de su producto (o en la
+   que recibe cualquiera de sus categorías), bajo la cabecera del menú con su nombre de cocina (o su nombre, si no tiene), con la
    cantidad por los menús pedidos y la nota del menú en cada plato (KITCHEN-F06).
 3. En el papel de cada estación sale la misma cabecera del menú con sus platos debajo.
 Entra: la línea del menú de la cuenta abierta, con lo que dio Menús al pedirla (COMBO-F08): su nombre

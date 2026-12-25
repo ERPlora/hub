@@ -138,7 +138,7 @@ class ComponentOut(Schema):
     product_id: UUID
     product_name: str
     sku: str
-    category_id: UUID | None = Field(description="The product's first category, for the kitchen's routing.")
+    category_id: UUID | None = Field(description="The product's first category.")
     is_service: bool = Field(description="A service product never moves stock.")
     quantity: int = Field(description="Picks of it in one menu.")
     price_delta: int = Field(description="Supplement of one pick, in cents.", json_schema_extra={"money": True})

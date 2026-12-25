@@ -62,14 +62,12 @@ def create_ticket(ctx: OperationContext, data: TicketCreateIn) -> dict:
         received_at=now,
         created_by=actor(ctx),
     )
-    route = routing()
+    products = [
+        find_product(dish.product_id, dish.product) if dish.product_id or dish.product else None for dish in data.items
+    ]
+    route = routing(product.id for product in products if product)
     items = []
-    for position, dish in enumerate(data.items, start=1):
-        product = (
-            find_product(dish.product_id, dish.product)
-            if dish.product_id or dish.product
-            else None
-        )
+    for position, (dish, product) in enumerate(zip(data.items, products, strict=True), start=1):
         category_id = (
             product.categories.order_by("name", "id")
             .values_list("id", flat=True)
@@ -77,7 +75,7 @@ def create_ticket(ctx: OperationContext, data: TicketCreateIn) -> dict:
             if product
             else None
         )
-        station = route.station_for(product.id, category_id) if product else None
+        station = route.get(product.id) if product else None
         total = (
             (Decimal(product.price) * dish.quantity).quantize(
                 Decimal("1"), ROUND_HALF_UP

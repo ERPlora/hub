@@ -494,15 +494,15 @@ on its own (INVENTORY-F21).
 Involved: INVENTORY-F22, INVENTORY-F23, INVENTORY-F24, SALE-F12
 
 ### COMBO-F11 Send the menu to the kitchen
-<!-- from WORKBOOK.md sha256:3f4781b64992 -->
+<!-- from WORKBOOK.md sha256:1504d0e6be26 -->
 Status: done
 Actor: employee, manager
 Screen: none (the kitchen ticket is painted by Kitchen)
 Steps:
 1. At the till, add a menu to the table's check choosing its dishes (COMBO-F07) and tap "Send
    order".
-2. Kitchen receives the kitchen ticket: each chosen dish at the station of its product (or of
-   its category), under the menu's header with its kitchen name (or its name, if it has none), with the
+2. Kitchen receives the kitchen ticket: each chosen dish at the station of its product (or at the
+   one that receives any of its categories), under the menu's header with its kitchen name (or its name, if it has none), with the
    quantity times the menus ordered and the menu's note on each dish (KITCHEN-F06).
 3. On the paper of each station comes the same menu header with its dishes under it.
 In: the menu's line of the open check, with what Menus gave when it was ordered (COMBO-F08): its kitchen

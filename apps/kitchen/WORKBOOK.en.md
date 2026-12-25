@@ -366,7 +366,7 @@ them to another station first.", inside the dialog.
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10
 
 ### KITCHEN-F04 Send products and categories to a station (and remove them)
-<!-- from WORKBOOK.md sha256:8628e60aae6e -->
+<!-- from WORKBOOK.md sha256:e6fef5be50b1 -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -384,8 +384,8 @@ Out: what the station receives, exactly as it was left in the window (announces:
 or category that changes, to the station that gets it and to the one that loses it). A category or a product goes to a single station: ticking it in another one
 takes it from the one it had. "Save" saves the station first and then what it receives. It only affects what is
 sent afterwards. On sending, each
-dish goes to the station of its product; if it has none, to the one of its category (the one the line
-brings from Sales); if not, "No station", which shows on the display and prints on the kitchen printer. A
+dish goes to the station of its product; if it has none, to the one that receives any of its Inventory
+categories (if several have a station, the first by name wins); if not, "No station", which shows on the display and prints on the kitchen printer. A
 drink routed to a bar station prints on the bar's printer; if its check has no title or channel, the
 ticket is "Dine in", never "Takeaway".
 If it fails: ticking something new on an inactive station (also if it is switched off in the same window) is
@@ -434,7 +434,7 @@ Involved: SALE-F20, KITCHEN-F04, KITCHEN-F06, KITCHEN-F07, KITCHEN-F08, KITCHEN-
 TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F24
 
 ### KITCHEN-F06 A menu of the day on the ticket
-<!-- from WORKBOOK.md sha256:76e8353a64f0 -->
+<!-- from WORKBOOK.md sha256:0f5b537c8911 -->
 Status: done
 Actor: employee
 Screen: Display
@@ -443,7 +443,7 @@ Steps:
 2. On the card the menu header shows (its kitchen name or, if it has none, its name) with how many dishes
    it has ("2 dishes"; "1 dish" if it is one) and, below, next to a line, each dish chosen with the
    quantity multiplied by the menus ordered.
-3. Each dish goes to the station of its own product or, if it has none, to the one of its category,
+3. Each dish goes to the station of its own product or, if it has none, to the one that receives any of its categories,
    never to the menu's: each station sees only its dishes, with the same header above.
 4. Tap a dish to mark it ready, or tap the menu header to mark ready at once its dishes still on screen;
    the rest of the ticket does not change.

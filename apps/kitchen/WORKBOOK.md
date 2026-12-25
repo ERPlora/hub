@@ -368,8 +368,8 @@ Entra: la estación y los productos y categorías de Inventario.
 Sale: lo que recibe la estación, exactamente como quedó en la ventana (avisa: enrutado cambiado, por cada producto
 o categoría que cambia, a la estación que lo recibe y a la que lo pierde). Una categoría o un producto va a una sola estación: marcarlo en otra lo quita de
 la que tenía. «Guardar» guarda primero la estación y después lo que recibe. Solo afecta a lo que se envíe después. Al enviar, cada
-plato va a la estación de su producto; si no tiene, a la de su categoría (la que la línea trae de
-Ventas); si no, «Sin estación», que se ve en la pantalla y sale por la impresora de cocina. Una bebida
+plato va a la estación de su producto; si no tiene, a la que recibe cualquiera de sus categorías de Inventario
+(si varias tienen estación, gana la primera por nombre); si no, «Sin estación», que se ve en la pantalla y sale por la impresora de cocina. Una bebida
 enrutada a una estación de barra sale por la impresora de la barra; si su cuenta no tiene título ni
 canal, la comanda es «En sala», nunca «Para llevar».
 Si falla: marcar algo nuevo en una estación inactiva (también si se desactiva en la misma ventana) se rechaza
@@ -427,7 +427,7 @@ Pasos:
 2. En la tarjeta sale la cabecera del menú (su nombre de cocina o, si no tiene, su nombre) con cuántos
    platos lleva («2 platos»; «1 plato» si es uno) y, debajo, junto a una raya, cada plato elegido con la
    cantidad multiplicada por los menús pedidos.
-3. Cada plato va a la estación de su propio producto o, si no tiene, a la de su categoría,
+3. Cada plato va a la estación de su propio producto o, si no tiene, a la que recibe cualquiera de sus categorías,
    nunca a la del menú: cada estación ve solo sus platos, con la misma cabecera encima.
 4. Toca un plato para marcarlo listo, o toca la cabecera del menú para marcar listos de una vez sus
    platos que quedan en pantalla; el resto de la comanda no cambia.
