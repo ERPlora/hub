@@ -166,6 +166,7 @@ defineExpose({ afterCharge });
     <InlineFeedback
       v-if="failures.length"
       tone="danger"
+      answers
       role="alert"
       data-testid="sale-checkout-steps-failed"
     >

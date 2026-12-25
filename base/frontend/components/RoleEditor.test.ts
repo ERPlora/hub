@@ -158,6 +158,34 @@ describe('RoleEditor', () => {
     expect(saveIsOff(m)).toBe(true);
   });
 
+  it('with new permissions and only a new name, saving it leaves them reviewed too', async () => {
+    const m = await open(withNews());
+    m.answerBy({ [SAVE]: [200, answerOf({ label: 'Caja de tarde' })] });
+    await ionValue(el(m, 'role-name'), 'Caja de tarde', 'ionInput');
+    await save(m);
+    expect(bodies(m)).toEqual([{ role: KEY, name: 'Caja de tarde', states: { ...ALL, 'table.view': 'on' } }]);
+  });
+
+  it('saved as it is and refused, says why next to Save and may be saved again', async () => {
+    const m = await open(withNews());
+    const message = 'Un rol no puede permitir más de lo que puedes hacer tú.';
+    m.answerBy({ [SAVE]: [403, { error: { code: 'base.role_beyond_editor', message, fields: { states: message } } }] });
+    await save(m);
+
+    expect(bodies(m)).toEqual([{ role: KEY, states: { ...ALL, 'table.view': 'on' } }]);
+    expect(m.wrapper.get('[data-testid="role-save-error"]').text()).toContain(message);
+    expect(m.wrapper.find('[data-testid="role-saved"]').exists()).toBe(false);
+    expect(saveIsOff(m)).toBe(false);
+  });
+
+  it('sent from a field, as with Enter, is saved as it is too', async () => {
+    const m = await open(withNews());
+    m.answerBy({ [SAVE]: [200, answerOf()] });
+    await m.wrapper.get('form').trigger('submit');
+    await flush();
+    expect(bodies(m)).toEqual([{ role: KEY, states: { ...ALL, 'table.view': 'on' } }]);
+  });
+
   it('an app turned on meanwhile comes to review, with what was being changed still there', async () => {
     const m = await open();
     await ionChecked(el(m, 'role-switch-base.view_costs'), true);

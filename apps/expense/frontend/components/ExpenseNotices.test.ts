@@ -62,6 +62,18 @@ describe('ExpenseNotices', () => {
     expect(mounted.wrapper.find('[data-testid="expense-read-again"]').exists()).toBe(false);
   });
 
+  it.each(['quota', 'unavailable', 'unreadable'] as const)(
+    'says nothing of a %s reading once the expense is confirmed: it was already filled in',
+    async (failure) => {
+      const mounted = await mountExpense(ExpenseNotices, {
+        props: { expense: expenseDetail({ status: 'confirmed', reading_failure: failure }) },
+      });
+      expect(mounted.wrapper.findAllComponents(InlineFeedback)).toHaveLength(0);
+      expect(mounted.wrapper.find('[data-testid="expense-read-again"]').exists()).toBe(false);
+      expect(mounted.wrapper.find('[data-testid="expense-view-plans"]').exists()).toBe(false);
+    },
+  );
+
   it('links each possible duplicate without using its file name', async () => {
     const duplicate = { id: 'other', status: 'confirmed' as const, supplier_name: 'Iberdrola', number: 'F-1', issue_date: '2026-12-01', total: 12100 };
     const mounted = await mountExpense(ExpenseNotices, {

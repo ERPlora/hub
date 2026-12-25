@@ -25,6 +25,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { ApiAction, ApiKeyRow, ApiKeyScopes } from '../operations/api_keys';
 import FieldGroup from './FieldGroup.vue';
+import { useBusinessZone } from '../lib/zone';
 
 interface KeyForm {
   name: string;
@@ -35,6 +36,7 @@ interface KeyForm {
 const COPIED_MS = 2000;
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const { data, status, refresh } = useLive('base.api_key.list', {});
 const create = useCommand('base.api_key.create');
 const rotate = useCommand('base.api_key.rotate');
@@ -44,7 +46,7 @@ const rows = computed<ApiKeyRow[]>(() => data.value?.keys ?? []);
 const apps = computed(() => data.value?.apps ?? []);
 const grantable = computed<ApiKeyScopes>(() => data.value?.grantable ?? {});
 const failed = computed(() => status.value === 'error' && data.value === undefined);
-const when = (value: string | null) => (value ? formatDateTime(value, locale.value) : t('base.apiKeys.never'));
+const when = (value: string | null) => (value ? formatDateTime(value, locale.value, { timeZone: zone.value }) : t('base.apiKeys.never'));
 const appName = (id: string) => apps.value.find((app) => app.id === id)?.name ?? id;
 
 /** «Full access», or «All apps R/C · Taxes U»: what a key may do on every app and app by app. */

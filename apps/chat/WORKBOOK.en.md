@@ -264,7 +264,7 @@ emails". With the unsubscribe on, it does not go out.
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
-| Conversations | indicator | "There is no conversation yet."; with a search or filters, "No conversation matches." | the reason + **Retry**; in the window, the reason inside it; a message that does not go out, the reason above the box with what was written and its files kept | "You do not have permission" / "This app is not available in this business" (BASE-F26) |
+| Conversations | indicator | "No conversations yet."; with a search or filters, "No conversation matches." | the reason + **Retry**; in the window, the reason inside it; a message that does not go out, the reason above the box with what was written and its files kept | "You do not have permission" / "This app is not available in this business" (BASE-F26) |
 | Settings | indicator | — | the reason + **Retry**; on saving, the reason above **Save** | "You do not have permission" / "This app is not available in this business" (BASE-F26) |
 | Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry**; a blocked conversation: "You cannot write in this chat." above the box, without being able to send | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
 
@@ -455,7 +455,7 @@ Steps:
 In: the text and the files; their conversation's key.
 Out: the message in the conversation, with its files in the business's file space; notice `chat.message.received`.
 If it fails: more than 5 files or 20 MB says so when choosing them. If the business's plan has no space for more files,
-above the box "Files cannot be received in this chat right now. Send the message without them.", with what was written
+above the box "This chat cannot take files right now. Send the message without them.", with what was written
 kept. If the message does not go out, as when starting to chat.
 Involved: CHAT-F06, CHAT-F09, CHAT-F14, CHAT-F19
 

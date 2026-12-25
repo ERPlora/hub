@@ -1,4 +1,4 @@
-// The colour of a group or a tag (CUSTOMER-F27, F28): the theme's colours by their names, and a colour stored before
+// The colour of a tag (CUSTOMER-F28): the theme's colours by their names, and a colour stored before
 // that is not one of them as one more option; the server's reason under it, and the `name` a window hears it by.
 import { afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';

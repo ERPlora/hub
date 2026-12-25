@@ -6,6 +6,7 @@ import { DataTable } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { mountAppointment, settle } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';
 
@@ -35,6 +36,13 @@ describe('AppointmentList: the query of the list', () => {
     expect(s.exportList).toHaveBeenCalledWith(request);
     expect(request).toMatchObject({ operation: OP, params, format: 'pdf' });
     expect(request.columns.find((column) => column.label === 'Status')?.key).toBe('status_label');
+  });
+
+  it('says the status and the days the agenda’s own bar filters by, as the bar shows them', async () => {
+    const s = await setup({ operation: OP, params: { ...DAY, date_to: '2026-10-25' } });
+    expect(filtersSaid(await downloadList(s.wrapper, 'pdf'))).toEqual(['Status: Confirmed', 'Date: Oct 19 – 25, 2026']);
+    const everyStatus = await setup({ operation: OP, params: { ...DAY, status: undefined } });
+    expect(filtersSaid(await downloadList(everyStatus.wrapper, 'pdf'))).toEqual(['Date: Oct 19, 2026']);
   });
 
   it('without a query of its own, offers no download', async () => {

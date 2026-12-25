@@ -290,3 +290,109 @@ def test_the_known_zones_by_hand_name_only_what_still_has_one():
     found = {path: len(ZONE_BY_HAND.findall(source)) for path, source in _screens()}
     stale = {path: (known, found.get(path, 0)) for path, known in KNOWN_ZONES_BY_HAND.items() if known > found.get(path, 0)}
     assert stale == {}, "take these out of KNOWN_ZONES_BY_HAND (known, found): " + str(stale)
+
+
+#: A call that writes an instant for a person: its day and its hour depend on the clock they are read on.
+MOMENT_WRITER = re.compile(r"\bformatDateTime\(|new Intl\.DateTimeFormat\(|\.toLocale(?:Date|Time)String\(")
+#: A table column that writes an instant: `@erplora/ui` paints it with `formatDateTime` on the device's clock unless its
+#: own `format` paints it (and that `format` is checked as any other code).
+MOMENT_COLUMN = re.compile(r"cellType:\s*'dateTime'")
+OWN_FORMAT = re.compile(r"\bformat:")
+#: A clock named in the code: the business's (`zone.value`, `props.timezone`, `{ timeZone }`) or UTC for a calendar day.
+NAMES_A_ZONE = re.compile(r"\b(?:time[Zz]one|zone)\b")
+#: The one fallback to the device's clock while the business has not answered.
+ZONE_OWNER = "base/frontend/lib/zone.ts"
+PAIRS = {"(": ")", "{": "}"}
+
+
+def _closing(source: str, start: int) -> int:
+    """Where the bracket opened at ``start`` closes (the end of the source if it never does)."""
+    opening, depth = source[start], 0
+    for index in range(start, len(source)):
+        if source[index] == opening:
+            depth += 1
+        elif source[index] == PAIRS[opening]:
+            depth -= 1
+            if depth == 0:
+                return index
+    return len(source) - 1
+
+
+def _enclosing_object(source: str, position: int) -> str:
+    """The object literal ``position`` is written in: the column a ``cellType`` belongs to."""
+    depth = 0
+    for index in range(position, -1, -1):
+        if source[index] == "}":
+            depth += 1
+        elif source[index] == "{":
+            if depth == 0:
+                return source[index : _closing(source, index) + 1]
+            depth -= 1
+    return source
+
+
+def _named_options(source: str, arguments: str) -> list[str]:
+    """The object literals the ``arguments`` name by a variable (``const options = { …, timeZone: 'UTC' }``)."""
+    literals = []
+    for name in set(re.findall(r"\b[A-Za-z_$][\w$]*\b", arguments)):
+        for found in re.finditer(rf"\b(?:const|let)\s+{re.escape(name)}\b[^=;\n]*=\s*\{{", source):
+            brace = found.end() - 1
+            literals.append(source[brace : _closing(source, brace) + 1])
+    return literals
+
+
+def moments_without_zone(source: str) -> list[str]:
+    """Each place where ``source`` writes an instant without naming the clock it is read on: the device's, then."""
+    found = []
+    for match in MOMENT_WRITER.finditer(source):
+        opening = match.end() - 1
+        closing = _closing(source, opening)
+        arguments = source[opening : closing + 1]
+        if source.startswith(".resolvedOptions()", closing + 1):
+            continue
+        if NAMES_A_ZONE.search(arguments) or any(NAMES_A_ZONE.search(each) for each in _named_options(source, arguments)):
+            continue
+        found.append(f"{source.count(chr(10), 0, match.start()) + 1}: {match.group()}")
+    for match in MOMENT_COLUMN.finditer(source):
+        if not OWN_FORMAT.search(_enclosing_object(source, match.start())):
+            found.append(f"{source.count(chr(10), 0, match.start()) + 1}: {match.group()}")
+    return found
+
+
+def test_the_check_catches_an_instant_written_on_the_devices_clock():
+    assert moments_without_zone("const when = formatDateTime(doc.paid_at, locale);\n") == ["1: formatDateTime("]
+    assert moments_without_zone("x = formatDateTime(at, locale.value, { only: 'day' })") == ["1: formatDateTime("]
+    assert moments_without_zone("\nnew Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(now)") == [
+        "2: new Intl.DateTimeFormat("
+    ]
+    assert moments_without_zone("new Date(iso).toLocaleDateString(locale)") == ["1: .toLocaleDateString("]
+    assert moments_without_zone("const columns = [{ key: 'at', cellType: 'dateTime', sortable: true }];") == [
+        "1: cellType: 'dateTime'"
+    ]
+    assert moments_without_zone("{ key: 'at', cellType: 'dateTime', format: (v) => formatDateTime(v, l) }") == ["1: formatDateTime("]
+    assert moments_without_zone("const options = { timeStyle: 'short' };\nnew Intl.DateTimeFormat(locale, options)") == [
+        "2: new Intl.DateTimeFormat("
+    ]
+
+
+def test_the_check_leaves_an_instant_written_on_a_clock_it_names():
+    assert moments_without_zone("formatDateTime(doc.paid_at, locale, { timeZone: zone.value })") == []
+    assert moments_without_zone("formatDateTime(r.received_at, locale.value, timezone.value)") == []
+    assert moments_without_zone("new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone })") == []
+    assert moments_without_zone("new Intl.DateTimeFormat(locale, { ...day, timeZone: 'UTC' })") == []
+    assert moments_without_zone("const options = { timeZone: 'UTC' };\nnew Intl.DateTimeFormat(locale, options)") == []
+    assert moments_without_zone("const device = new Intl.DateTimeFormat().resolvedOptions().timeZone;") == []
+    assert moments_without_zone("{ key: 'at', cellType: 'dateTime', format: (v) => formatDateTime(v, l, { timeZone: zone.value }) }") == []
+    assert moments_without_zone("{ key: 'start', cellType: 'dateTime', format: (_, row) => day(row.start) }") == []
+    assert moments_without_zone("formatDateTime(row.at, locale, { timeZone: row.zone_name })") == []
+
+
+def test_no_screen_writes_an_instant_without_the_businesss_zone():
+    found = {path: moments_without_zone(source) for path, source in _screens() if path != ZONE_OWNER}
+    unzoned = {path: places for path, places in found.items() if places}
+    assert unzoned == {}, (
+        "write an instant on the business's clock (useBusinessZone, the timeZone of formatDateTime; on a public page,"
+        " which has no session, the public door's timeZone):\n"
+    ) + "\n".join(
+        f"{path}:{place}" for path, places in unzoned.items() for place in places
+    )

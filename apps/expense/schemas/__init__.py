@@ -8,9 +8,10 @@ from decimal import Decimal
 from typing import Annotated, Generic, Literal, TypeVar
 from uuid import UUID
 
+from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import StringConstraints
+from pydantic import StringConstraints, field_validator
 
 from apps.invoice.schemas.revenue import Period
 from base.schemas.assistant import names
@@ -34,6 +35,7 @@ T_EXPENSE = gettext_noop("Expense")
 T_SUPPLIER = gettext_noop("Supplier")
 AN_EXPENSE = names("expense.expense.get", name=("supplier_name", "file_name"))
 A_SUPPLIER = names("expense.supplier.get")
+TO_FILL = _("Fill this in to confirm the expense.")
 
 
 def money(description: str, default: object = ...) -> object:
@@ -92,6 +94,14 @@ class TaxLineIn(Schema):
     base: int = money("The taxable base, in cents.")
     rate: Decimal = Field(ge=0, le=100, max_digits=5, decimal_places=2, description="The VAT rate, in percent.")
     tax: int = money("The VAT of the base, in cents, as the document says it.")
+
+    @field_validator("base", "tax", mode="before")
+    @classmethod
+    def _given(cls, value):
+        # An amount left empty comes as null: what is missing is the amount, not a whole number.
+        if value is None:
+            raise ValueError(str(TO_FILL))
+        return value
 
 
 class TaxLineOut(TaxLineIn):

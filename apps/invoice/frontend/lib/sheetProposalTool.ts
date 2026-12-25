@@ -159,7 +159,7 @@ export interface ProposalReport {
 }
 
 function rowsSaid(proposed: ProposedRows, said: Said): RowSaid[] {
-  const { bases } = sheetFigures(proposed.lines, said.money);
+  const { bases } = sheetFigures(proposed.lines, said.money, said.locale);
   const money = (cents: number | undefined) => formatMoney(cents, said.locale, said.money);
   return proposed.lines.map((line) => {
     if (line.kind !== 'item') return { kind: line.kind, description: line.description };
@@ -211,14 +211,14 @@ interface ReportInput extends Said {
 export function proposalReport(input: ReportInput): ProposalReport {
   const { lines } = input;
   const money = (cents: number) => formatMoney(cents, input.locale, input.money);
-  const now = sheetFigures(lines, input.money);
+  const now = sheetFigures(lines, input.money, input.locale);
   const accepted = input.pending.reduce<DraftLine[]>((rows, proposal) => (proposal.kind === 'rows' ? withRows(rows, proposal) : rows), [...lines]);
   const sections = lines.filter((line) => line.kind === 'section').map((line) => ({ title: line.description.trim(), subtotal: money(now.subtotals.get(line.uid) ?? 0) }));
   const changed = input.changed?.length ? { changed: input.changed.map((change) => changedSaid(change, input)) } : {};
   return {
     proposed: input.added.map((proposal) => proposedSaid(proposal, lines, input)),
     ...changed,
-    sheet: { sections, base: money(now.base), tax: money(now.tax), total: money(now.total), total_once_accepted: money(sheetFigures(accepted, input.money).total) },
+    sheet: { sections, base: money(now.base), tax: money(now.tax), total: money(now.total), total_once_accepted: money(sheetFigures(accepted, input.money, input.locale).total) },
     waiting: WAITING,
     proposals_waiting: input.pending.length,
   };

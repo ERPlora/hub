@@ -35,7 +35,7 @@ function setup(options: { payment?: string; customer?: ReturnType<typeof quoteCu
     { t, locale: () => 'en', ...(payment === undefined ? {} : { payment: () => payment }) },
   );
   const run = (args: Record<string, unknown>, stop = signal) => proposals.tool.run(args, stop, PAGE_CALL);
-  const total = () => sheetFigures(lines.value, money.value).total;
+  const total = () => sheetFigures(lines.value, money.value, 'en').total;
   return { lines, blocks, proposals, run, total };
 }
 

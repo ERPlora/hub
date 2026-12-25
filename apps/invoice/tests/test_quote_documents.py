@@ -140,6 +140,15 @@ def test_a_customer_typed_without_a_card_goes_by_its_name(issuer, customer):
     assert billed_to(make_quote()) == ["Customer", "Reformas Lema"]
 
 
+def test_a_card_merged_into_another_gives_the_details_of_the_one_that_stays(issuer, customer):
+    stays, absorbed = customer(**LEMA), customer("Reformas Lema")
+    quote = make_quote(customer_name="", customer_id=str(absorbed.id))
+
+    run("customer.customer.merge", {"id": str(stays.id), "absorbed_id": str(absorbed.id)})
+
+    assert billed_to(quote)[-2:] == ["Calle Mar 2, 15001 A Coruña, Spain", "Tax ID: B76543214"]
+
+
 def test_a_deleted_card_leaves_the_quote_only_its_name(issuer, customer):
     card = customer(**LEMA)
     quote = make_quote(customer_name="", customer_id=str(card.id))

@@ -94,12 +94,14 @@ def test_the_list_filters_by_status_kind_category_payment_supplier_and_dates():
     assert [row.id for row in found.rows] == [wanted.id]
 
 
-def test_the_same_invoice_twice_is_marked_as_a_possible_duplicate_on_both():
+def test_the_same_invoice_twice_marks_the_one_to_review_never_the_confirmed_one():
     one = ready_to_confirm(number="f-2026-12", status="confirmed")
     other = ready_to_confirm(number="F-2026-12")
     elsewhere = ready_to_confirm(number="F-2026-12", issue_date=dt.date(2025, 3, 14))
     flags = {row.id: row.possible_duplicate for row in listed().rows}
-    assert flags == {one.id: True, other.id: True, elsewhere.id: False}
+    assert flags == {one.id: False, other.id: True, elsewhere.id: False}
+    confirmed = run("expense.expense.get", {"id": str(one.id)})
+    assert (confirmed.possible_duplicate, confirmed.duplicates) == (False, [])
 
 
 def test_a_receipt_without_number_is_a_duplicate_by_supplier_day_and_total():

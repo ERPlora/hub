@@ -49,7 +49,9 @@ from .route import config_row
     },
 )
 def compliance_summary(ctx: OperationContext, data: NoInput) -> ComplianceSummaryOut:
-    counts = dict(Record.objects.values_list("status").annotate(total=Count("id")))
+    # A record a newer one corrects (VERIFACTU-F24) no longer counts: its correction does, in its own status.
+    latest = Record.objects.filter(corrections__isnull=True)
+    counts = dict(latest.values_list("status").annotate(total=Count("id")))
     queued = sum(counts.get(status, 0) for status in Record.UNSENT)
     rejected = counts.get(Record.Status.REJECTED, 0)
     return ComplianceSummaryOut(

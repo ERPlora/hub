@@ -177,6 +177,7 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
       <InlineFeedback
         v-if="blockError"
         tone="danger"
+        answers
         role="alert"
         data-testid="chat-team-block-error"
       >
