@@ -279,7 +279,7 @@ is missing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order
-<!-- from WORKBOOK.md sha256:052fe304cf23 -->
+<!-- from WORKBOOK.md sha256:ec27d3601db7 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -367,7 +367,7 @@ If it fails: "This order no longer exists" if the order is not of this business.
 Involved: SALES_ORDER-F06, INVOICE-F08, INVOICE-F19
 
 ### SALES_ORDER-F10 Change a pending order
-<!-- from WORKBOOK.md sha256:2e19200c61d9 -->
+<!-- from WORKBOOK.md sha256:83fead15ec2e -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order

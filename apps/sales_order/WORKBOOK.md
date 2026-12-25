@@ -287,7 +287,7 @@ Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el e
 y no se guarda nada de la entrega: el pedido sigue como estaba. Un pedido que ya no está pendiente: «Este pedido ya no
 está pendiente de entrega». Un producto cuya categoría fiscal se quedó sin regla no se factura: la ventana dice qué
 regla falta. Con un producto que ya no se vende, desactivado o borrado en Inventario, no se factura, tampoco desde la
-lista: «“Caja de miel” ya no se vende: quítalo del pedido.», y se quita al cambiar el pedido. Si otra persona cambia el pedido mientras su ventana está abierta, no se factura nada: la ventana pone el
+lista: ««Caja de miel» ya no se vende: quítalo del pedido.», y se quita al cambiar el pedido. Si otra persona cambia el pedido mientras su ventana está abierta, no se factura nada: la ventana pone el
 total de ahora y dice «Este pedido ha cambiado mientras se entregaba. No se ha facturado nada: revisa el total y vuelve a
 emitir la factura.». Si la respuesta del servidor no llega (la conexión se corta) en **Nuevo pedido**: «No hemos
 podido confirmar si la factura se emitió. Si vuelves a pulsar Emitir factura no se duplicará.»; si ya había salido, da el
@@ -364,7 +364,7 @@ Sale: el pedido con sus líneas nuevas, cada una con el precio de hoy; Pedidos d
 Si falla: un pedido que ya no está pendiente no se cambia: «Este pedido ya no está pendiente de entrega». Si no se
 cargan los precios de hoy, el pedido dice «No se pudieron cargar los precios de este cliente» con «Reintentar», y hasta
 tenerlos no se guarda ni se entrega. Con un producto que ya no se vende, desactivado o borrado en Inventario, no se guarda
-y dice cuál, con el nombre que guarda su línea: «“Caja de miel” ya no se vende: quítalo del pedido.». El enlace de un
+y dice cuál, con el nombre que guarda su línea: ««Caja de miel» ya no se vende: quítalo del pedido.». El enlace de un
 pedido que ya no existe lo dice, «Este pedido ya no existe», y deja la pantalla en un pedido nuevo.
 Implicados: SALES_ORDER-F05
 
