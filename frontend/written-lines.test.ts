@@ -47,12 +47,8 @@ describe('a text written in several lines is read in those lines', () => {
     expect(screens().length).toBeGreaterThan(500);
   });
 
-  it('no screen joins the lines of one but those listed on purpose', () => {
-    expect(found.filter((finding) => !(finding in ON_PURPOSE))).toEqual([]);
-  });
-
-  it('every one listed on purpose is still in the tree: a fixed one leaves the list', () => {
-    expect(Object.keys(ON_PURPOSE).filter((finding) => !found.includes(finding))).toEqual([]);
+  it('no screen joins the lines of one but those listed on purpose, and a fixed one leaves the list', () => {
+    expect([...new Set(found)].sort()).toEqual(Object.keys(ON_PURPOSE).sort());
   });
 
   it('the shared class keeps them, and the hub loads it', () => {
