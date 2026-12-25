@@ -14,6 +14,7 @@ import { capture } from './captures';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
+import { inRoboto } from './text-cut';
 import { forgetPin, ownersTillWithPin, userMenu } from './access-door';
 
 const KEY = 'FIX-HUB-441-PINPAD-LANDSCAPE';
@@ -61,6 +62,8 @@ async function toTop(page: Page): Promise<void> {
 /** At `size`, unscrolled: the pad's first row and its last (the 0 and erase) inside the screen, and keys a finger hits. */
 async function expectWholePad(page: Page, size: { label: string; width: number; height: number }): Promise<void> {
   await page.setViewportSize({ width: size.width, height: size.height });
+  // In the tablets' font, not the machine's: another font wraps the notice over the pad in one line more or less.
+  expect(await inRoboto(page), 'Roboto loaded').toBe(true);
   const pad = shown(page).getByTestId('pinpad');
   await expect(pad).toBeVisible();
   await untilStill(page);

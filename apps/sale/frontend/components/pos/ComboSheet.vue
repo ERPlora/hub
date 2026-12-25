@@ -9,7 +9,6 @@
 // names a group still short as it names a course, the total adds the options, and each dish goes up with their ids.
 import { type AllergenCode, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
@@ -39,6 +38,7 @@ import type { ComboChoiceIn } from '../../operations/lines';
 import ChoiceGroupSection, { type SectionGroup } from './ChoiceGroupSection.vue';
 import ComboDishOptions from './ComboDishOptions.vue';
 import PosSheet from './PosSheet.vue';
+import PosSheetConfirm from './PosSheetConfirm.vue';
 import PosSheetRefusal from './PosSheetRefusal.vue';
 
 const props = defineProps<{ combo: SaleComboOut | null; pending: boolean; error: string | null }>();
@@ -236,24 +236,15 @@ function add(): void {
           testid="pos-menu-error"
           :holds="{ choice, dishChoices }"
         />
-        <ion-button
-          v-native-aria="{ 'aria-disabled': waiting ? 'true' : undefined }"
-          expand="block"
-          class="pos-sheet-confirm"
-          :class="{ 'pos-menu__add--waiting': waiting }"
+        <PosSheetConfirm
+          testid="pos-menu-add"
+          :waiting="waiting"
           :disabled="pending"
-          data-testid="pos-menu-add"
-          @click="add"
+          @press="add"
         >
           {{ label }}
-        </ion-button>
+        </PosSheetConfirm>
       </div>
     </template>
   </PosSheet>
 </template>
-
-<style scoped>
-.pos-menu__add--waiting {
-  opacity: 0.75;
-}
-</style>

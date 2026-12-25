@@ -330,7 +330,7 @@ Involved: TAX-F01, BASE-F01, BASE-F119, BASE-F114 (the ERPlora staff get back fr
 each by this same creation)
 
 ### SERVICE-F02 Edit a service
-<!-- from WORKBOOK.md sha256:0e8d896ec047 -->
+<!-- from WORKBOOK.md sha256:d55b1f89be51 -->
 Status: done
 Actor: manager, assistant
 Screen: Services
@@ -338,12 +338,15 @@ Steps:
 1. Tap the service's row or its **Edit**: "Editing service — Women's haircut" opens with its data. That window has its own address: with **Copy link** it goes to someone else, who opens it as it is, and Back
    closes it.
 2. Change Name, Pricing, Price, Duration, Buffer after, Category or Tax category (this one cannot be emptied).
-3. Tap **Save changes**: the form closes and the table updates on its own.
+3. Tap **Save changes**: what is typed in the rows of "Professionals who perform it" (their own minutes and price) is
+   saved too, the form closes and the table updates on its own. Closing the window with something typed and not saved,
+   those rows included, asks "Discard changes?".
 In: the whole service.
 Out: the changed service (`service.service.updated`); only what was touched changes. The appointments
 already booked keep the name, the price and the duration they had; the vouchers already sold do not
 change.
-If it fails: the same reasons as when adding it, each under its field; a service that no longer exists,
+If it fails: the same reasons as when adding it, each under its field; a row of "Professionals who perform it" that
+cannot be saved keeps the window open, with the reason in that section and what was typed as it was; a service that no longer exists,
 "That service does not exist in this business.", also from its link, which leaves the list; whoever cannot edit the
 services sees the list, without the window, and the notice "You do not have permission to open this.". A service whose
 category was deleted shows "No category" and saves without trouble.
@@ -1014,14 +1017,14 @@ same operation, to whoever performed it and the business still has on its staff;
 with why)
 
 ### SERVICE-F32 Change or remove a professional from a service
-<!-- from WORKBOOK.md sha256:c0fcef101fab -->
+<!-- from WORKBOOK.md sha256:f506a2433681 -->
 Status: done
 Actor: manager, assistant
 Screen: Services (Editing service)
 Steps:
 1. In "Professionals who perform it", change the "Minutes (optional)" or the own price ("Price (EUR,
-   optional)" in Spain) of a person and tap **Save**. What is changed while it saves stays as typed,
-   unsaved.
+   optional)" in Spain) of a person and tap **Save**, or the window's **Save changes**, which saves it with the
+   rest. What is changed while it saves stays as typed, unsaved.
 2. Tap "Make it their main service": "Main service" shows (one per person, the previous one stops being
    it).
 3. Turn off "Performs it" so that they stop doing it without removing them, or tap "Remove".

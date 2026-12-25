@@ -13,9 +13,10 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatDay, formatTime, timeOf } from '../lib/clock';
 import { customerLabel } from '../lib/states';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
 
 const props = defineProps<{ appointment: AppointmentRow | null }>();
+const emit = defineEmits<{ cancelled: [appointment: AppointmentOut] }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const canDismiss = useUnsavedFormOnOpen('appointment-cancel', () => reason.value, open);
@@ -40,12 +41,14 @@ const message = computed(() => {
 
 async function confirm(): Promise<void> {
   if (!props.appointment) return;
+  let cancelled: AppointmentOut;
   try {
-    await cancel.run({ id: props.appointment.id, reason: reason.value.trim() });
+    cancelled = await cancel.run({ id: props.appointment.id, reason: reason.value.trim() });
   } catch {
     return; // The dialog says why.
   }
   open.value = false;
+  emit('cancelled', cancelled);
 }
 </script>
 

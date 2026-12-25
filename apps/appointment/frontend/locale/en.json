@@ -139,7 +139,8 @@
       "cancel": "Cancel",
       "history": "History",
       "delete": "Delete",
-      "error": "Could not perform the action"
+      "error": "Could not perform the action",
+      "changed": "{customer}'s appointment: {status}."
     },
     "grid": {
       "unassigned": "Unassigned",
