@@ -624,7 +624,8 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
    tampoco; los que piden `ubuntu-latest` (lints, frontend, Vitest) sí pueden, en la cola y en `deploy.yml`.
 5. **Si un lote sale en rojo**, la rama a la que iba no cambia. Hacia `pre` se prueban mitades hasta dar con el cambio
    culpable, y se abre el Bug «Promoción a pre parada» con el run: se revierte en `develop` con una PR cuyo título empiece por
-   «Revert». Hacia `main` se prueba una vez más y, si repite, espera al siguiente lote. El Bug se cierra solo al avanzar.
+   «Revert». Como una mitad puede llevar un fallo que otro cambio de `develop` ya arregló, tras la primera mitad en rojo se
+   prueba lo último de `develop`, y otra vez antes de culpar a nadie si `develop` ha avanzado: si pasa, entra todo. Hacia `main` se prueba una vez más y, si repite, espera al siguiente lote. El Bug se cierra solo al avanzar.
 6. **Un arreglo urgente hace el mismo camino**, sin esperar a más cambios: `gh workflow run promote.yml -f now=pre`. Lo que
    haya entrado en `pre` o en `main` por otro lado se trae con una PR a `develop` fusionada con «Create a merge commit».
 
