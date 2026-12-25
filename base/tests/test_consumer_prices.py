@@ -38,6 +38,12 @@ def test_without_vat_in_the_prices_each_comes_with_its_category_s_tax_as_the_til
     assert (priced(2450, GENERAL), priced(750, FOOD), priced(0, GENERAL)) == (2965, 825, 0)
 
 
+def test_a_price_that_takes_off_takes_its_tax_off_too(in_a):
+    # A set menu's course that costs 0,50 € less: 0,55 € less with the 10 % of food.
+    _sells_without_vat()
+    assert consumer_prices(_visitor())(-50, FOOD) == -55
+
+
 def test_prices_that_carry_the_tax_are_what_the_customer_pays(in_a):
     priced = consumer_prices(_visitor())
     assert (priced(2450, GENERAL), priced(750, FOOD)) == (2450, 750)
