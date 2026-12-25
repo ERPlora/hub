@@ -170,7 +170,8 @@
         "vat": "VAT",
         "surcharge": "Surcharge",
         "igic": "IGIC",
-        "ipsi": "IPSI"
+        "ipsi": "IPSI",
+        "all": "Taxes"
       },
       "customerLinkFailed": "The customer could not be linked to the check. Choose them again.",
       "customerLoadFailed": "The check's customer could not be read. Choose them again if the sale needs one.",

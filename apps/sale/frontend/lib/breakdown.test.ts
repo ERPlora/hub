@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { BreakdownOut } from '../operations/checkout';
-import { taxRow } from './breakdown';
+import { taxRow, tillTaxName } from './breakdown';
 import { plain } from './format';
 
 const row = (over: Partial<BreakdownOut> = {}): BreakdownOut => ({
@@ -56,5 +56,19 @@ describe('taxRow', () => {
   it('a row kept before the key existed reads as subject VAT', () => {
     const old = { rate_pct: '21.00', label: 'vat', base: 100, tax: 21 } as BreakdownOut;
     expect(plain(taxRow(old, words).label)).toBe('IVA 21 %');
+  });
+});
+
+describe('tillTaxName', () => {
+  const t = (key: string) => `«${key}»`;
+
+  it('names a kind of tax in the reader’s language, and a component with its own name keeps it', () => {
+    expect(['vat', 'surcharge', 'igic', 'ipsi'].map((label) => tillTaxName(label, t))).toEqual([
+      '«sale.pos.taxes.vat»',
+      '«sale.pos.taxes.surcharge»',
+      '«sale.pos.taxes.igic»',
+      '«sale.pos.taxes.ipsi»',
+    ]);
+    expect(tillTaxName('Tasa turística', t)).toBe('Tasa turística');
   });
 });

@@ -6,6 +6,13 @@
 import type { BreakdownOut } from '../operations/checkout';
 import { formatPercent } from './format';
 
+/** The kinds of tax the till names in the reader's language. */
+const TAX_KINDS = new Set(['vat', 'surcharge', 'igic', 'ipsi']);
+
+/** The short name of a tax on the till and on the bill («VAT»); a component with its own name keeps it. */
+export const tillTaxName = (label: string, t: (key: string) => string): string =>
+  TAX_KINDS.has(label) ? t(`sale.pos.taxes.${label}`) : label;
+
 export interface TaxRowWords {
   locale: string;
   /** The short name of a tax («VAT»), or the label its rule gave it. */

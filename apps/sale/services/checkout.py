@@ -18,7 +18,14 @@ from apps.sale.models.payments import SalePayment
 from apps.sale.models.sales import Sale, SaleLine
 from apps.sale.models.settings import Settings
 from apps.sale.queries.business import actor, business_currency, money_text
-from apps.sale.queries.checkout import breakdown_rows, lines_to_charge, loose_lines, operation_total, valuate
+from apps.sale.queries.checkout import (
+    breakdown_rows,
+    fixed_amount_share,
+    lines_to_charge,
+    loose_lines,
+    operation_total,
+    valuate,
+)
 from apps.sale.queries.line_parts import charge_parts
 from apps.sale.queries.order_lines import refresh_combos
 from apps.sale.queries.orders import ORDER_CHANGED, find_order
@@ -112,6 +119,19 @@ def _claim_counter(ctx: OperationContext, data: CompleteIn) -> Order | dict:
         return answer
 
 
+def _settle(order: Order, *, closes: bool, taken: int, now: dt.datetime) -> None:
+    """The check after a charge: closed when the charge took its last line; otherwise it keeps what is left of its
+    fixed amount off (``taken`` went with this charge) for the charges still to come (SALE-F22)."""
+    if closes:
+        order.status = Order.Status.COMPLETED
+        order.closed_at = now
+    else:
+        order.discount_amount -= taken
+    _recount(order)
+    order.version = F("version") + 1
+    order.save(update_fields=["status", "closed_at", "discount_amount", "provisional_total", "version", "updated_at"])
+
+
 def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> dict:  # noqa: C901, PLR0912, PLR0915
     answer = _replay(ctx, data)
     if answer is not None:
@@ -134,7 +154,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
         lines, closes = lines_to_charge(order, data.line_ids)
         refresh_combos(ctx, lines)
         percent = order.discount_percent
-        amount = order.discount_amount if closes else 0
+        amount = fixed_amount_share(order, lines, closes)
         approved = bool(order.discount_approved_by)
         appointment_id = order.appointment_id
     else:
@@ -282,20 +302,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
     )
     payments = SalePayment.objects.bulk_create(_sale_payments(sale, legs))
     OrderLine.objects.filter(pk__in=[line.id for line in lines]).update(sale=sale)
-    if closes:
-        order.status = Order.Status.COMPLETED
-        order.closed_at = now
-    _recount(order)
-    order.version = F("version") + 1
-    order.save(
-        update_fields=[
-            "status",
-            "closed_at",
-            "provisional_total",
-            "version",
-            "updated_at",
-        ]
-    )
+    _settle(order, closes=closes, taken=amount, now=now)
 
     completed = _completed_payload(
         sale,
