@@ -565,6 +565,9 @@ msgstr "Solo puedes cambiar tus propias citas."
 msgid "Online cancellation is not available. Please contact the business."
 msgstr "La cancelación online no está disponible. Ponte en contacto con el negocio."
 
+msgid "This appointment has already started and cannot be cancelled online. Please contact the business."
+msgstr "Esta cita ya ha empezado y no se puede cancelar online. Ponte en contacto con el negocio."
+
 #, python-format
 msgid "This appointment can only be cancelled online %(hours)s hour ahead. Please contact the business."
 msgid_plural "This appointment can only be cancelled online %(hours)s hours ahead. Please contact the business."
