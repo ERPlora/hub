@@ -2310,7 +2310,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:fbd292154fc6 -->
+<!-- from WORKBOOK.md sha256:c07974ad296e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2359,8 +2359,10 @@ The interface size stays in the browser of this device, for whoever enters next,
 business" in the app erases it with the rest of what the business kept on it.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
 the connection and try again." with "Retry". On saving: the reason under its field
-or, with no field, "Could not save the profile" above the button; a refused photo: "Could not
-save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences", with the
+or, with no field, "Could not save the profile" above the button; a photo of more than 2 MB or of another type
+is not uploaded and is refused under the picture ("The image is larger than 2 MB. Choose a smaller one.", "That file
+type is not allowed. Choose a JPEG, PNG, or WebP file."), like the business's logo; one the server does not keep:
+"Could not save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences", with the
 reason under it, and the language, the palette or the theme go back to what was saved; a browser that does not let
 the size be kept: "This device could not keep the interface size: it applies until the page is reloaded.", and the
 chosen size shows all the same.
