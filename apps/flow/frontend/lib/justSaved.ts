@@ -1,6 +1,7 @@
 // An automation saved for the first time is opened again on its own address (`/flow/automations/<id>`),
 // a new page: the mark left here says it was just saved, so that page opens saying «Saved.» (FLOW-F09), with
-// what was typed while it was being saved and, when it could not be turned on, why. Read once: neither the address nor a reload carry it.
+// what was typed while it was being saved and, when it could not be turned on, why. Read once: neither the
+// address nor a reload carry it.
 import type { FlowDocument } from './document';
 
 /** The automation as it is on screen, when it changed since it was sent; `null` when it did not. */

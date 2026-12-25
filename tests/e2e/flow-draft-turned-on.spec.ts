@@ -7,6 +7,7 @@ import { type BrowserContext, expect, type Page, type Route, test } from '@playw
 import { capture } from './captures';
 import { onAutomations } from './flow-helpers';
 import { api } from './hub-api';
+import { type LiveStream, liveStreamsSettled, watchLiveStreams } from './live-streams';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -18,25 +19,30 @@ const forget = () => psql(`delete from flow_draft where name like '${TAG}%'; del
 test.beforeAll(forget);
 test.afterAll(forget);
 
-/** A draft named `name` reviewed, switched on and saved. The request that turns it on goes to `turnOn` once the list of
- *  drafts, open in another page of the owner, has come without it. */
+/** How many times the page has been given the drafts waiting that the review follows. */
+const draftsHeard = (streams: LiveStream[]): number =>
+  streams.reduce((heard, { subs, answers }) => {
+    const followed = subs.filter((sub) => sub.op === 'flow.draft.list' && sub.params.limit === 100).map((sub) => sub.id);
+    return heard + answers.filter((id) => followed.includes(id)).length;
+  }, 0);
+
+/** A draft named `name` reviewed, switched on and saved. The request that turns it on goes to `turnOn` once the page has
+ *  been given the drafts waiting again, now without it. */
 async function savedSwitchedOn(context: BrowserContext, page: Page, name: string, turnOn: (route: Route) => Promise<void>): Promise<void> {
   const definition = { trigger: { kind: 'manual' }, steps: [{ id: 's1', kind: 'delay', seconds: 60 }] };
   const draft = await api<{ id: string }>(context, A, 'POST', '/flow/drafts', { name, definition, notes: [] });
   expect(draft.status, JSON.stringify(draft.data)).toBe(201);
-  const elsewhere = await context.newPage();
-  await elsewhere.goto(`${A}/flow/automations`);
-  const waiting = shown(elsewhere).locator(`[data-testid=flow-draft-${draft.data.id}]`);
-  await expect(waiting).toBeVisible();
-  await page.route(TURN_ON, async (route) => {
-    await expect(waiting).toHaveCount(0);
-    // The page that saves hears of it on a stream of its own, and nothing on it shows that it has.
-    await page.waitForTimeout(1_000);
-    await turnOn(route);
-  });
-  await shown(page).locator(`[data-testid=flow-draft-review-${draft.data.id}]`).click();
+  const streams = await watchLiveStreams(page);
+  await page.goto(`${A}/flow/automations/new?draft=${draft.data.id}`);
   await shown(page).locator('[data-testid=flow-editor-enabled]').click();
   await expect(shown(page).locator('[data-testid=flow-editor-state]')).toContainText('Active');
+  await liveStreamsSettled(streams);
+  const heard = draftsHeard(streams);
+  expect(heard).toBeGreaterThan(0);
+  await page.route(TURN_ON, async (route) => {
+    await expect.poll(() => draftsHeard(streams)).toBeGreaterThan(heard);
+    await turnOn(route);
+  });
   await shown(page).locator('[data-testid=flow-editor-save]').click();
   await page.waitForURL(/\/flow\/automations\/[0-9a-f-]+$/, { timeout: 30_000 });
 }
