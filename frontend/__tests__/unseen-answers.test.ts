@@ -41,6 +41,16 @@ describe('unseenAnswers: a refusal painted where the person who pressed may not 
     expect(scanOf(`${missing.replace('return;', 'return sayItAllAgain();')}\nconst { sayItAllAgain } = useFormRefusal(form, toSave.refusal);`, '<ion-input />')).toEqual([]);
   });
 
+  it('sees one notice that says how each press went, red when it was refused', () => {
+    const outcome = "const result = shallowRef<{ tone: 'success' | 'danger'; text: string } | null>(null);\nasync function press() {\n  result.value = { tone: 'danger', text: 'No' };\n}";
+    const said = (more: string): string => `<InlineFeedback v-if="result" :tone="result.tone"${more}>{{ result.text }}</InlineFeedback>`;
+    expect(scanOf(outcome, said(''))).toEqual([`${FILE}#result`]);
+    expect(scanOf(outcome, said(' answers'))).toEqual([]);
+    expect(scanOf(outcome, `<FormModal>${said('')}</FormModal>`)).toEqual([]);
+    const read = "const result = computed(() => (broken.value ? { tone: 'danger' as const, text: 'No' } : null));";
+    expect(scanOf(read, said(''))).toEqual([]);
+  });
+
   it('leaves alone the windows, whose form does it, and what says something else', () => {
     expect(scanOf(COMMAND, `<FormModal>${notice('')}</FormModal>`)).toEqual([]);
     expect(scanOf("const { error } = useLive('x.note.list', {});", '<InlineFeedback v-if="error" tone="danger">{{ error.message }}</InlineFeedback>')).toEqual([]);

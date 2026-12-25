@@ -364,6 +364,7 @@ async function correctIt(): Promise<void> {
       <InlineFeedback
         v-if="refused"
         tone="danger"
+        answers
         data-testid="verifactu-record-error"
       >
         {{ refused }}
