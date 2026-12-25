@@ -32,6 +32,7 @@ from apps.service.schemas.fields import (
     Said,
     _named,
 )
+from base.who_acted import says_platform
 
 SAY_WHICH_CUSTOMER = _(
     "Pick the customer this voucher belongs to: a voucher with no owner cannot be redeemed."
@@ -160,6 +161,7 @@ class GrantOut(Schema):
     status: GrantStatus
     voided_at: datetime | None
     voided_by: str
+    voided_by_platform: bool = says_platform("voided_by", unsigned=False)
     void_reason: str
     can_void: bool = Field(description="Live and never used: it can be voided.")
     can_adjust: bool = Field(

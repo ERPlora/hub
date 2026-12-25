@@ -364,7 +364,7 @@ If it fails: "The online payments could not be loaded." with **Retry**. The link
 Involved: REDSYS-F05, REDSYS-F07, SALE-F28
 
 ### REDSYS-F09 Decide an unconfirmed payment
-<!-- from WORKBOOK.md sha256:454daa8e2bd0 -->
+<!-- from WORKBOOK.md sha256:99587ad69bf1 -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
@@ -378,7 +378,7 @@ Steps:
 4. If Redsys's confirmation arrives later, it wins: a payment already charged is not charged again, and one marked as not
    paid is charged or, if the check was already charged some other way, returned.
 In: the unconfirmed payment.
-Out: the sale and its receipt, or the payment as not paid, with who decided it and when; notices `redsys.payment.paid`,
+Out: the sale and its receipt, or the payment as not paid, with who decided it ("Done by the platform" if it was not a person) and when; notices `redsys.payment.paid`,
 `redsys.payment.declined` or, for a **Test payment**, `redsys.payment.tested`.
 If it fails: nothing changes and the notice says the reason. It was already confirmed or another person decided it ("This
 payment is already decided."). If Sales does not let the check be charged, the payment becomes **Refund pending** and is
@@ -405,7 +405,7 @@ the notification centre asks a person. The same notice from Sales again does not
 Involved: REDSYS-F05, REDSYS-F11, SALE-F30, SALE-F31, CASH_REGISTER-F14, CASH_REGISTER-F15
 
 ### REDSYS-F11 Settle a refund Redsys has not made
-<!-- from WORKBOOK.md sha256:1f989b5e8ff9 -->
+<!-- from WORKBOOK.md sha256:d46417fee98e -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, owner; the assistant, with the session of whoever speaks
@@ -418,7 +418,7 @@ Steps:
 3. If it is already made there, or you make it from the portal, press **Mark as returned** on it and confirm: once it has
    none left to settle, the payment becomes **Returned** (or **Partly returned**) and the notice goes away.
 In: the pending refund.
-Out: the refund made, with who settled it and when; notice `redsys.refund.done`.
+Out: the refund made, with who settled it ("Resolved by the platform" if it was not a person) and when; notice `redsys.refund.done`.
 If it fails: if Redsys refuses it again or does not answer, it stays pending with the new reason. Redsys does not let more
 than what was charged be returned. If another person settled it at the same time, "This refund is already settled.".
 Involved: REDSYS-F06, REDSYS-F10

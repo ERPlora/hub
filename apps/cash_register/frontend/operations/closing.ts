@@ -24,6 +24,8 @@ export interface ClosingSummaryOut {
   register_name: string;
   opened_at: string;
   opened_by: string;
+  /** The platform did it, not a person. */
+  opened_by_platform: boolean;
   opening_balance: number;
   closing_balance: number | null;
   expected_balance: number | null;

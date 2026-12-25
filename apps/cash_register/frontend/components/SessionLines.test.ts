@@ -34,6 +34,7 @@ const line = (key: string, over: Partial<MovementRow> = {}): MovementRow => ({
   gift_total: 0,
   created_at: '2026-10-14T10:05:00Z',
   created_by: 'ana',
+  by_platform: false,
   ...over,
 });
 
@@ -72,10 +73,15 @@ describe('SessionLines', () => {
     expect(columnHeaders(s.wrapper)).toEqual(['When', 'Type', 'Amount', 'Method', 'Concept', 'Who']);
   });
 
-  it('a line with nobody recorded on it says «—» under Who', async () => {
-    const s = await setup();
-    await s.result(OP, { rows: [line('sale-p1', { created_by: '' })], total: 1, limit: 50, offset: 0 });
-    expect(s.cells('sale-p1').at(-1)).toBe('—');
+  it.each([
+    ['en', 'Done by the platform'],
+    ['es', 'Lo hizo la plataforma'],
+  ] as const)('says the platform recorded what no person did, never the mark it signs with (%s)', async (locale, said) => {
+    const s = await setup({ session_id: 's1' }, locale);
+    const marks = { online: 'system', flow: 'flow_run:0199e7a0-0000-7000-8000-000000000001', copy: 'copy_recovery:0199e7a0-0000-7000-8000-000000000002', unsigned: '' };
+    const rows = Object.entries(marks).map(([key, created_by]) => line(key, { created_by, by_platform: true }));
+    await s.result(OP, { rows, total: rows.length, limit: 50, offset: 0 });
+    expect(rows.map((row) => s.cells(row.key).at(-1))).toEqual(rows.map(() => said));
   });
 
   it('a line another app recorded says that app as its type, in English and in Spanish', async () => {

@@ -1835,6 +1835,10 @@
       "from": "Enviar desde",
       "fromErplora": "ERPlora, en nombre del negocio",
       "to": "Enviar a"
+    },
+    "whoActed": {
+      "platformDid": "Lo hizo la plataforma",
+      "platform": "la plataforma"
     }
   }
 }

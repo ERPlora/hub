@@ -23,6 +23,7 @@ const NEVER: HealthOut = {
   consent: 'none',
   consent_at: null,
   consent_by: '',
+  consent_by_platform: false,
   notice_text: '',
   allergies: '',
   sensitivity_test_on: null,
@@ -88,6 +89,13 @@ describe('HealthPanel: reading the block', () => {
       `Permission withdrawn on ${formatDateTime('2026-10-05T10:00:00Z', 'en')}.`,
     );
     expect(s.has('customer-health-ask')).toBe(true);
+  });
+
+  it('a permission no person recorded says the platform did, never its mark', async () => {
+    const s = await setup({ ...KEPT, consent_by: 'system', consent_by_platform: true });
+    expect(s.wrapper.get('[data-testid="customer-health-consent"]').text()).toBe(
+      `Permission given on ${formatDateTime('2026-10-01T10:00:00Z', 'en')} · Done by the platform`,
+    );
   });
 
   it('with permission: when and who, the allergies as a warning and the test with its result', async () => {

@@ -56,6 +56,8 @@ export interface GrantOut {
   status: GrantStatus;
   voided_at: string | null;
   voided_by: string;
+  /** The platform did it, not a person. */
+  voided_by_platform: boolean;
   void_reason: string;
   can_void: boolean;
   can_adjust: boolean;

@@ -10,6 +10,8 @@ export interface ConsentStateRow {
   notice_version: string;
   occurred_at: string;
   recorded_by: string;
+  /** The platform did it, not a person. */
+  by_platform: boolean;
   evidence: string;
 }
 
@@ -27,6 +29,8 @@ export interface ConsentRow {
   evidence: string;
   reason: string;
   recorded_by: string;
+  /** The platform did it, not a person. */
+  by_platform: boolean;
   occurred_at: string;
   created_at: string;
 }

@@ -12,6 +12,7 @@ from pydantic import StringConstraints, ValidationInfo, field_validator
 
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
+from base.who_acted import PersonName
 
 T = TypeVar("T")
 
@@ -217,7 +218,7 @@ class OrderRow(Schema):
     status: Status
     customer_id: UUID
     customer_name: str
-    taken_by_name: str = Field(description="The sales rep who took it.")
+    taken_by_name: PersonName = Field(description="The sales rep who took it.")
     created_at: dt.datetime
     delivery_date: dt.date
     total_amount: int = Field(description="With VAT, in cents.", json_schema_extra={"money": True})

@@ -469,7 +469,7 @@ clock is not on: the distribution comes from the clocked working days.".
 Involved: TIP-F08, TIP-F09, ATTENDANCE-F01
 
 ### TIP-F11 Approve the distribution of a day
-<!-- from WORKBOOK.md sha256:a03d803f4e23 -->
+<!-- from WORKBOOK.md sha256:7030ca1ed9db -->
 Status: done
 Vertical: restaurant
 Actor: manager, administrator, assistant
@@ -477,7 +477,7 @@ Screen: Tip pooling
 Steps:
 1. In **Tips → Tip pooling**, press "Preview", choose the day and review each person's share.
 2. Press "Approve" and confirm: "Distribution approved." shows, the table turns to what is fixed and the strip says
-   when and by whom it was approved.
+   when and by whom it was approved ("the platform" if it was not a person).
 3. To correct something of an approved day, press "Reopen": "Distribution reopened." shows; correct it and approve it
    again.
 In: the day's tips, declarations, sales and clocked working days of the whole team, even when whoever approves cannot

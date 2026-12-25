@@ -24,6 +24,7 @@ from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
 from apps.online_order import events
+from apps.online_order.apps import ONLINE_ACTOR
 from apps.online_order.delivery_order import delivery_terms
 from apps.online_order.measures import PORTION, Measure, amount, measure_of, units
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
@@ -99,8 +100,6 @@ def regenerate_qr_code(ctx: OperationContext, data: QrTableRefIn) -> dict:
 
 #: What the send adds to the visitor's in the other apps: its table and the menu with its prices, each a read.
 ORDER_READS = frozenset({"table.view_table", "inventory.view_product", "modifier.view", "combo.view"})
-#: Who sends when nobody is signed in, as the outbox names them.
-ONLINE_ACTOR = "online order"
 #: Orders one table, and the whole business, may send (and as many cancel) within ``LIMIT_WINDOW`` seconds. By table,
 #: not by phone: the phones on the restaurant's Wi-Fi share one address.
 TABLE_LIMIT = 10

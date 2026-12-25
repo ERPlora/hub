@@ -13,14 +13,13 @@ from live.context import OperationContext
 from live.errors import AppInactive, Conflict, NotFound, OperationError
 from live.operations import INTERNAL, UnknownOperation, get, operation
 
+from apps.invoice.apps import PUBLIC_ACTOR
 from apps.invoice.models import Invoice
 from apps.invoice.queries.document_look import document_look
 from apps.invoice.schemas.public import PublicCodeIn, PublicTicketOut
 from base.throttle import AttemptLimit, RateLimited, client_key
 
 PUBLIC = "invoice.public"
-#: Who the documents asked for from the page say issued them.
-PUBLIC_ACTOR = "ticket code"
 #: What the page needs of Invoicing and VeriFactu to issue and show the full invoice, and nothing else.
 DELEGATED = frozenset({"invoice.add_invoice", "invoice.view_invoice", "verifactu.add_record", "verifactu.view_record"})
 CODE_ATTEMPTS = AttemptLimit("invoice-code", attempts=10, window=3600)

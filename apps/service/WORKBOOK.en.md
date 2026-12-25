@@ -159,7 +159,7 @@ its movements, and from there you spend a session outside the checkout, give ses
 mistake. At the top, **Vouchers with no customer** gathers the vouchers whose customer was deleted.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:510edac89602 -->
+<!-- from WORKBOOK.md sha256:4ce952e567d6 -->
 At the top, **Vouchers with no customer** (manager, owner and administrator only). Table with the search
 box "Search package…", columns **Name, Discount, Closed price, Lines** and **Status** (Active, Archived or
 Deleted). In **Filters**, the Status filter on **Deleted** switches to the view of the vouchers deleted
@@ -185,12 +185,12 @@ under the row, which opens with its arrow. "Loading…" while they arrive, their
 
 - **Voucher movements**: each session and each adjustment of that voucher, of every customer, the most
   recent first, with Date, Movement (**Held**, **Delivered**, **Released**, **Expired**, **Given back**,
-  **Courtesy**, **Correction**), Detail (the session's service, or what the adjustment moved), Customer, Who and
-  why, Professional (on a session spent saying who did it) and Sale. Empty: "This voucher has not been used yet.".
+  **Courtesy**, **Correction**), Detail (the session's service, or what the adjustment moved), Customer, Who (or
+  "the platform" if it was not a person) and why, Professional (on a session spent saying who did it) and Sale. Empty: "This voucher has not been used yet.".
 - **Sold vouchers**: one row per purchase, with Customer, Status (**Active** or **Voided**, and **Expired** if it
   is), Sessions ("2 used · 3 left"; "1 used · 1 left"; or "· no limit"), Sold (the date), Amount, Expiry (the date
   or "Never expires"), Sale and Changes (what was given or corrected afterwards; on a voided one, "Voided by {who}
-  on {when}" and the reason). It sorts by the day sold or by the amount. Row actions
+  on {when}", or "by the platform" if it was not a person, and the reason). It sorts by the day sold or by the amount. Row actions
   **Spend a session** (on a voucher neither voided nor expired and with a session left, or with no limit),
   **Adjust** and **Void** where they apply and for whoever may.
   Empty: "Nobody has bought this voucher yet.".

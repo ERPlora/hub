@@ -16,7 +16,7 @@ from django.utils import timezone
 from live.context import Scope, system_context
 from live.models import OutboxEvent
 
-from base import recovery, relay
+from base import actors, recovery, relay
 from base.services import relay_runs
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
 
@@ -48,7 +48,7 @@ OWN = f"{DECLARED}01a1cff9-afb1-777e-af7c-92ec1c30390e"
 @pytest.fixture(autouse=True)
 def declared(monkeypatch):
     """The platform declares its ``base_run:`` actors carried, as an app does on its config."""
-    monkeypatch.setattr(apps.get_app_config("base"), relay.CARRIED_ACTORS, [DECLARED], raising=False)
+    monkeypatch.setattr(apps.get_app_config("base"), actors.CARRIED_ACTORS, [DECLARED], raising=False)
 
 
 def listeners(event: OutboxEvent) -> list[str]:
@@ -206,6 +206,7 @@ def test_carried_says_which_actors_are_passed_on(actor, carried):
         pytest.param("system", True, id="the system"),
         pytest.param(recovery.actor_of(uuid.uuid7()), True, id="a recovery"),
         pytest.param(f"{DECLARED}{uuid.uuid7()}", True, id="declared"),
+        pytest.param("online booking", True, id="a customer on a public page"),
         pytest.param("Ana López", False, id="a person by name"),
         pytest.param(PERSON, False, id="a person by id"),
         pytest.param("API · Zapier", False, id="an API key"),
@@ -214,19 +215,19 @@ def test_carried_says_which_actors_are_passed_on(actor, carried):
     ],
 )
 def test_by_platform_says_which_actors_are_no_one_but_the_platform(actor, by_platform):
-    assert relay.by_platform(actor) is by_platform
+    assert actors.by_platform(actor) is by_platform
 
 
 def test_a_declaration_the_check_refuses_passes_nothing_on(monkeypatch):
     """An empty prefix would pass on every actor, the system's and the business's people's: never used."""
-    monkeypatch.setattr(apps.get_app_config("base"), relay.CARRIED_ACTORS, ["", DECLARED], raising=False)
+    monkeypatch.setattr(apps.get_app_config("base"), actors.CARRIED_ACTORS, ["", DECLARED], raising=False)
 
     assert (relay.carried("system"), relay.carried(PERSON), relay.carried(f"{DECLARED}x")) == (False, False, False)
 
 
 class TestTheDeclarationIsChecked:
     def errors(self) -> list[tuple[str, str]]:
-        return [(error.id, str(error.obj.label)) for error in relay.check_carried_actors()]
+        return [(error.id, str(error.obj.label)) for error in actors.check_carried_actors()]
 
     def test_what_every_app_declares_today_passes(self):
         assert self.errors() == []
@@ -244,12 +245,12 @@ class TestTheDeclarationIsChecked:
         ],
     )
     def test_an_app_declares_only_actors_of_its_own(self, monkeypatch, declared):
-        monkeypatch.setattr(apps.get_app_config("base"), relay.CARRIED_ACTORS, declared, raising=False)
+        monkeypatch.setattr(apps.get_app_config("base"), actors.CARRIED_ACTORS, declared, raising=False)
 
         assert self.errors() == [("base.E017", "base")]
 
     @pytest.mark.parametrize("declared", [["base:"], ["base_run:", "base_shift:"], []])
     def test_its_own_label_with_a_colon_or_an_underscore_passes(self, monkeypatch, declared):
-        monkeypatch.setattr(apps.get_app_config("base"), relay.CARRIED_ACTORS, declared, raising=False)
+        monkeypatch.setattr(apps.get_app_config("base"), actors.CARRIED_ACTORS, declared, raising=False)
 
         assert self.errors() == []
