@@ -56,6 +56,23 @@ describe('useNotebook', () => {
     expect(notebook.report.value?.blocks.map((item) => item.result?.status)).toEqual(['done', 'done']);
   });
 
+  it('asks a block again from its request and its data, showing it calculating until its new answer arrives', async () => {
+    const m = await setup();
+    let release: (response: Response) => void = () => undefined;
+    m.answerBy({ '/api/reports/blocks/run': () => new Promise<Response>((resolve) => (release = resolve)) });
+    const failed = block('b1');
+    const asked = m.notebook.again(failed);
+    await flush();
+    expect(m.notebook.calculating('b1')).toBe(true);
+    expect(m.sent().filter((call) => call.path === '/api/reports/blocks/run').map((call) => call.body)).toEqual([
+      { report_id: 'r1', block_id: 'b1', request: failed.request, sources: [{ key: 'sales', params: { status: 'completed' } }], again: true },
+    ]);
+    release(Response.json({ ...of('b1', 'Asked again'), told: '{}' }));
+    await asked;
+    expect(m.notebook.calculating('b1')).toBe(false);
+    expect(m.notebook.report.value?.blocks[0].result?.outputs).toEqual([{ type: 'text', text: 'Asked again' }]);
+  });
+
   it('keeps a block-level recalculation error and can retry it', async () => {
     const m = await setup();
     m.answerBy({ '/api/reports/blocks/recalculate': [503, { error: { code: 'busy', message: 'Busy' } }] });

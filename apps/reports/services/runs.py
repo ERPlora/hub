@@ -118,7 +118,7 @@ def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
         block = report.blocks.filter(pk=data.block_id).first()
         if block is None:
             raise NotFound(BLOCK_NOT_FOUND)
-        own, before = _sources_of(block), (block.request, block.code)
+        own, before = _sources_of(block), None if data.again else (block.request, block.code)
         if own is None:
             return _Ready(_tenant(ctx), {}, [], _no_longer_read(), before=before)
         asked = _with_added(own, data.sources)

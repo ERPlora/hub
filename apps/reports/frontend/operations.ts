@@ -177,6 +177,8 @@ export interface BlockRunIn {
   title?: string | null;
   /** The chat's call it is asked from; none from elsewhere. */
   for_call?: ForCallIn | null;
+  /** Asked again because its own calculation failed: its code is written anew, never changed from the one that failed. */
+  again?: boolean;
 }
 
 export interface BlockRefIn {

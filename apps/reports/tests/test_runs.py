@@ -35,6 +35,8 @@ from .conftest import HUB_DB_COMMITTED, A, B, ctx_for, person_ctx, run
 pytestmark = HUB_DB_COMMITTED
 
 CODE = 'show.figure("Customers", len(data["customers"]))'
+#: A code that fails in itself: the customers have no such column.
+WRONG_CODE = 'show.figure("Customers", data["customers"]["amount"].sum())'
 FIGURE = {"type": "figure", "label": "Customers", "value": 2, "format": "number"}
 
 
@@ -115,11 +117,11 @@ def door(monkeypatch) -> Door:
 
 
 def ask(report: Report, ctx, *, code: str = CODE, codes=None, block_id=None, request: str = "How many customers",
-        key="customers", params=None, for_call=None, title=None):
+        key="customers", params=None, for_call=None, title=None, again=False):
     """The chat's request for a block, in words, with the code(s) the door will answer for it."""
     once.turn.codes.extend(codes or [code])
     data = {"report_id": str(report.pk), "block_id": str(block_id) if block_id else None, "request": request,
-            "sources": [{"key": key, "params": params or {}}], "for_call": for_call, "title": title}
+            "sources": [{"key": key, "params": params or {}}], "for_call": for_call, "title": title, "again": again}
     op = get("reports.block.run")
     return op(ctx, op.input.model_validate(data))
 
@@ -232,6 +234,20 @@ def customers_block(sources=None) -> tuple[Report, Block]:
     report = notebook()
     kept = sources or [{"key": "customers"}]
     return report, Block.objects.create(report=report, position=1, request="Customers", code="OLD", sources=kept)
+
+
+def test_a_block_whose_own_code_failed_is_asked_again_from_its_request_and_its_data(function, door, ana):
+    """«Retry» on a block that could not be calculated ran the code that had failed, which failed again the same way.
+    Asked again, its code is written anew from what was asked and with its own data, never from the code that failed,
+    and the block keeps its place."""
+    report, kept = customers_block()
+    Block.objects.filter(pk=kept.pk).update(code=WRONG_CODE)
+    function(done())
+    again = ask(report, person_ctx(ana), block_id=kept.pk, request="Customers", again=True)
+    asked = door.sent[0]["messages"][0]["content"]
+    assert asked.startswith("Calculate: Customers") and WRONG_CODE not in asked and "Start from this code" not in asked
+    assert (again.id, again.request, again.result.status) == (kept.pk, "Customers", "done")
+    assert [(block.code, block.sources) for block in Block.objects.all()] == [(CODE, [{"key": "customers", "params": {}}])]
 
 
 def test_a_change_gives_the_model_the_block_s_code_on_the_hub_and_keeps_the_rewritten_one(function, door, ana):

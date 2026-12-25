@@ -164,8 +164,9 @@ con sus permisos.
 Sale: el último resultado del bloque, o por qué no se pudo calcular, dicho en llano; aviso `reports.block.calculated`.
 Cómo se calcula por dentro no sale nunca a la pantalla. Mientras se calcula no queda abierta ninguna transacción del
 negocio.
-Si falla: un cálculo que no sale ni ajustado, o que no enseña nada, «No se ha podido calcular este bloque.»;
-pasado el tiempo, «El cálculo ha
+Si falla: un cálculo que no sale ni ajustado, o que no enseña nada, «No se ha podido calcular este bloque.» con
+**Reintentar**, que vuelve a pedir el bloque desde lo pedido y con los mismos datos, y gasta un mensaje del asistente
+(quien solo ve los informes no lo tiene); pasado el tiempo, «El cálculo ha
 tardado demasiado.»; una fuente por encima del tope, «Hay demasiados datos en las ventas para
 calcularlos de una vez: acorta el periodo o filtra más.», sin calcular nada sobre datos a medias; si el cálculo no
 está disponible, «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar**. Una fuente que la
@@ -208,7 +209,8 @@ se puede contestar con los datos del negocio (el tiempo de mañana, los datos de
 ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno lo dice
 bajo lo pedido, «Esa pregunta no ha dado ningún bloque. Pregúntala de otra forma o prueba con una de estas:», con las
 preguntas sugeridas y **Reintentar**, que lo pide otra vez y gasta otro mensaje. Si el cálculo no
-sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**. Si lo pedido necesita unos datos que el
+sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**, que vuelve a pedir el bloque y gasta otro
+mensaje. Si lo pedido necesita unos datos que el
 bloque no lee, el bloque calcula con los que lee y su frase dice cuáles no lee. Con los mensajes del mes gastados,
 «Has usado los mensajes del asistente de tu plan este mes.» con **Ver planes**. Sin conexión o con el asistente caído,
 su aviso de siempre con **Reintentar**.
