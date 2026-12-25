@@ -5,7 +5,7 @@ import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import type { FlowOut } from '../operations/flows';
-import { errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
+import { click, errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
 import { fromFlow } from '../lib/document';
 import { markSaved } from '../lib/justSaved';
@@ -42,7 +42,7 @@ describe('FlowEditorPage', () => {
   });
 
   it('just created, it opens saying «Saved.», once (FLOW-F09)', async () => {
-    markSaved('f1', () => null);
+    markSaved('f1', () => null, '');
     const s = await setup();
     await s.result('flow.flow.detail', FLOW);
     expect(s.wrapper.findComponent(FlowEditor).props('savedNow')).toBe(true);
@@ -52,11 +52,28 @@ describe('FlowEditorPage', () => {
   });
 
   it('just created, it opens with what was typed while it was being created, not saved yet', async () => {
-    markSaved('f1', () => ({ ...fromFlow(FLOW), name: 'Big sale of the day' }));
+    markSaved('f1', () => ({ ...fromFlow(FLOW), name: 'Big sale of the day' }), '');
     const s = await setup();
     await s.result('flow.flow.detail', FLOW);
     expect((s.find('flow-editor-name').element as HTMLElement & { value?: string }).value).toBe('Big sale of the day');
     expect(unsavedOn(s.wrapper.findComponent(AppPage).element)).toBe(true);
+  });
+
+  it('created but not turned on, it opens saying why, and «Save» turns that same one on', async () => {
+    markSaved('f1', () => ({ ...fromFlow(FLOW), enabled: true }), 'You cannot turn it on.');
+    const s = await setup('/flow/automations/f1');
+    await s.result('flow.flow.detail', FLOW);
+    expect(s.find('flow-editor-error').text()).toBe('You cannot turn it on.');
+    s.answerBy({ '/api/flow/flows/update': [200, FLOW], '/api/flow/flows/set_enabled': [200, { ...FLOW, enabled: true }] });
+    const before = s.sent().length;
+    await click(s.find('flow-editor-save').element);
+    await settle();
+    expect(s.sent().slice(before).map((call) => [call.path, (call.body as { id: string }).id])).toEqual([
+      ['/api/flow/flows/update', 'f1'],
+      ['/api/flow/flows/set_enabled', 'f1'],
+    ]);
+    expect(s.wrapper.find('[data-testid=flow-editor-error]').exists()).toBe(false);
+    expect(s.find('flow-editor-notice').text()).toBe('Saved.');
   });
 
   it('one saved without a name is called untitled in the bar', async () => {

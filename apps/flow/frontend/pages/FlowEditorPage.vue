@@ -74,6 +74,7 @@ const title = computed(() => (flow.value ? flow.value.name || t('flow.unnamed') 
       :tab="tab"
       :saved-now="justSaved !== null"
       :written="justSaved?.written"
+      :failed="justSaved?.failed"
     />
   </AppPage>
 </template>
