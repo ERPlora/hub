@@ -11,6 +11,7 @@ from django.db.models import (
     DateTimeField,
     DurationField,
     ExpressionWrapper,
+    F,
     IntegerField,
     OuterRef,
     Q,
