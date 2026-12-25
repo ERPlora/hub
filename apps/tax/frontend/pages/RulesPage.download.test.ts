@@ -6,7 +6,7 @@ import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { flush, mountTax, page } from '../__tests__/mount-tax';
+import { flush, mountTax, page, saidWithStatus } from '../__tests__/mount-tax';
 import RulesPage from './RulesPage.vue';
 
 async function setup() {
@@ -34,6 +34,10 @@ describe('RulesPage: the query of the list', () => {
       operation: 'tax.rule.list',
       params: { tax_type: 'vat', rate_min: '10', status: 'inactive', search: 'food', sort: 'tax_category_key', dir: 'asc' },
     });
+  });
+
+  it('says the status picked beside the table by its name', async () => {
+    expect(await saidWithStatus(await setup(), 'tax-rules-status', 'inactive')).toEqual(['Status: Deactivated']);
   });
 
   it('downloads the name of each category and the type and qualification in the person’s words', async () => {

@@ -58,6 +58,12 @@ def reads_as(ctx: OperationContext) -> str | None:
     return None
 
 
+def acts_for_the_business(ctx: OperationContext) -> bool:
+    """Whether no one is behind the caller (an automation, the platform): it has nothing of its own, so a permission
+    over «their own», granted to it by the business, reaches everyone's."""
+    return reads_as(ctx) is None
+
+
 @dataclass(frozen=True)
 class Owned:
     """The rows of ``model`` a caller reaches: all of them with ``all_permission``, else those ``mine`` says are the
@@ -69,7 +75,7 @@ class Owned:
     mine: Callable[[Me], Q]
 
     def sees_all(self, ctx: OperationContext) -> bool:
-        return ctx.has(self.all_permission) or reads_as(ctx) is None
+        return ctx.has(self.all_permission) or acts_for_the_business(ctx)
 
     def visible(self, ctx: OperationContext) -> QuerySet:
         if self.sees_all(ctx):

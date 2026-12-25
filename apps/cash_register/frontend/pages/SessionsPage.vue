@@ -39,6 +39,7 @@ import { AMOUNT_FILTERS, AMOUNT_RANGES, filterParams, filtersInUse, SESSION_STAT
 import type { CountType } from '../operations/fields';
 import type { SessionListIn, SessionRow } from '../operations/sessions';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('cash_register');
 
@@ -50,6 +51,7 @@ const canCount = can('cash_register.add_count');
 const canClose = can('cash_register.close_session');
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const business = useBusinessMoney();
 const router = useRouter();
 
@@ -85,7 +87,7 @@ const openSession = computed(() => current.data.value?.session ?? null);
 const openBlocked = computed(() => !!openSession.value && !openSession.value.auto_close_due);
 const dueAt = computed(() => {
   const at = current.data.value?.auto_close_at;
-  return at ? new Intl.DateTimeFormat(locale.value, { timeStyle: 'short' }).format(new Date(at)) : '';
+  return at ? formatDateTime(at, locale.value, { only: 'time', timeZone: zone.value }) : '';
 });
 const unassignedCount = computed(() => current.data.value?.unassigned_count ?? 0);
 const unassignedCash = computed(() => current.data.value?.unassigned_cash ?? 0);
@@ -97,7 +99,7 @@ const amountFilter = (range: keyof typeof AMOUNT_RANGES) => ({ type: 'range' as 
 
 const columns = computed<DataTableColumn<SessionRow>[]>(() => [
   { key: 'number', label: t('cash_register.sessions.columns.number'), sortable: true, filter: { type: 'text', maxlength: 24 } },
-  { key: 'opened_at', label: t('cash_register.sessions.columns.openedAt'), sortable: true, priority: 3, minWidth: '11rem', format: (_, row) => formatDateTime(row.opened_at, locale.value) },
+  { key: 'opened_at', label: t('cash_register.sessions.columns.openedAt'), sortable: true, priority: 3, minWidth: '11rem', format: (_, row) => formatDateTime(row.opened_at, locale.value, { timeZone: zone.value }) },
   {
     key: 'status',
     label: t('cash_register.sessions.columns.status'),

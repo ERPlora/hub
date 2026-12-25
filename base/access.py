@@ -6,8 +6,9 @@ Toast and Clover:
 
 - The business decides whether the till asks who is selling (``pin_policy``): ``always`` (and again after
   ``pin_inactivity_minutes`` without touching it), ``per_shift`` (the factory value) or ``never``; and how many digits a
-  PIN has (``pin_length``, 4 or 6: everyone types the same number, so the pad enters on the last one). A stored value
-  that is not understood goes back to the factory one, never to «not asking».
+  new PIN has (``pin_length``, 4 or 6). Each PIN keeps its own length, so the pad of each person enters on its last
+  digit, also after the business changes it. A stored value that is not understood goes back to the factory one, never
+  to «not asking».
 - Each device decides whether it is ``shared`` (a till: the PIN is offered and a session lasts a shift, 12 h) or
   ``personal`` (one person's: no PIN, 30 days). Asking always caps any session at 1 h; the stricter of the two wins, and
   the length is fixed when the session opens.

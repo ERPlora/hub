@@ -184,6 +184,7 @@ async function confirmDisconnect(): Promise<void> {
     <InlineFeedback
       v-if="failed"
       tone="danger"
+      answers
       data-testid="whatsapp-inbox-number-failed"
     >
       {{ failed }}

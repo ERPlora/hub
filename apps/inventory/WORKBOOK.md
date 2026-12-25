@@ -62,7 +62,7 @@ pero no la cantidad restante en el TPV, que aquí no existe. Además:
   [Shopify](https://community.shopify.com/t/some-products-only-visible-when-customising-collection-page-not-front-end/373545)).
 
 - **Control de stock por artículo, con un valor por defecto del negocio**: Square «Track stock»,
-  Odoo «Track Inventory», Business Central, Shopify «Track quantity», WooCommerce «Manage stock?».
+  Odoo «Track Inventory», Business Central, Shopify «Track quantity», WooCommerce «Manage stock».
 - **Importar con mapeo de columnas, ensayo e informe antes de crear nada**: el «Test import» de
   Odoo, el mapeo con columnas obligatorias de WooCommerce y Lightspeed, y el resumen de Shopify.
 - **Borrar una categoría desvincula sus artículos; no los borra ni lo impide**: Shopify,
@@ -606,7 +606,8 @@ Pasos:
 7. Al acabar, «Resultado de la importación»: «Filas», «Creadas», «Omitidas (ya existían)»,
    «Fallidas», una línea por fallo y «Copiar informe».
 Entra: el fichero; las categorías fiscales, sus nombres (también los traducidos) y los textos
-aprendidos, de Impuestos; las unidades.
+aprendidos, de Impuestos; las unidades, por su código (`kg`) o por el nombre que enseña la app en español o en
+inglés, con o sin tildes («Kilogramo (kg)»).
 Sale: un producto activo y «Físico» por fila lista, que sigue el control de stock del negocio y no
 lleva categorías de TPV; Inventario avisa de cada producto nuevo. Por el asistente o la API, una fila puede decir
 además que es un «Servicio» y a qué cantidad y unidad se refiere su precio (INVENTORY-F26). El stock que trae cada

@@ -193,6 +193,7 @@ const failed = computed(() => !server.value && status.value === 'error');
       <InlineFeedback
         v-if="saveError && showsError"
         tone="danger"
+        answers
         icon="alert-circle-outline"
         data-testid="cash-register-settings-save-error"
         :heading="$t('cash_register.settings.saveError')"

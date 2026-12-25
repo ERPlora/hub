@@ -1,12 +1,13 @@
 """Which tests a light run of the CI runs (.github/workflows/test.yml), on a branch that enters develop.
 
-    python3 -m scripts.light_tests --base <ref>
+    uv run --no-project python -m scripts.light_tests --base <ref> --shards <the whole suite's>
 
 A light run fits a few jobs of the small runners and ends in minutes. It runs the guardrails, the changed apps, the
 changed test modules, the tests named after the other changed modules and, while the whole stays within BUDGET, the
-apps that depend on the changed ones and the tests that name a changed frontend. It never runs the whole suite: what
-it leaves out goes to the run's log, and the merge queue runs everything before a promotion reaches main. A promotion's
-own branch changes nothing, so it runs no test here.
+apps that depend on the changed ones and the tests that name a changed frontend. What it leaves out goes to the run's
+log, and the merge queue runs everything before a promotion reaches main. A promotion's own branch changes nothing, so
+it runs no test here. Only when it cannot read the code, as a syntax newer than the Python it runs on, does it run the
+whole suite.
 
 It writes to stdout the outputs affected_tests.py writes for a full run: ``paths``, ``shards`` and ``frontend``. A base
 that cannot be compared with fails the run.
@@ -49,11 +50,11 @@ def tests_in(root: Path, paths: Iterable[str]) -> int:
 
 
 def tests_of(root: Path, roots: tuple[str, ...], path: str) -> set[str]:
-    """The tests of a file outside the apps: itself when it is a test module, those that read it and those named after
-    it."""
-    own = {path} if TEST_MODULE.fullmatch(Path(path).name) and path.split("/")[0] in roots else set()
+    """The tests of the Hub's suite for a file outside the apps: itself when it is a test module, those that read it and
+    those named after it."""
+    own = {path} if TEST_MODULE.fullmatch(Path(path).name) else set()
     named = {str(test) for test in named_tests(Path(path))} if path.endswith(".py") else set()
-    return {test for test in own | named | read_by(path) if (root / test).is_file()}
+    return {test for test in own | named | read_by(path) if test.split("/")[0] in roots and (root / test).is_file()}
 
 
 def chosen(root: Path, changed: list[str]) -> set[str]:
@@ -97,13 +98,20 @@ def shards(root: Path, paths: set[str]) -> list[int]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", required=True, help="the ref the branch is compared with")
+    parser.add_argument("--shards", type=int, required=True, help="how many shards the whole suite runs in")
+    args = parser.parse_args(argv)
     root = Path.cwd()
-    changed = changed_files(root, parser.parse_args(argv).base)
-    paths = chosen(root, changed)
-    say("notice", f"a light run: {', '.join(sorted(paths)) or 'the branch changes nothing, so no test runs'}")
+    changed = changed_files(root, args.base)
+    try:
+        paths = chosen(root, changed)
+        jobs = shards(root, paths)
+        say("notice", f"a light run: {', '.join(sorted(paths)) or 'the branch changes nothing, so no test runs'}")
+    except (OSError, ValueError) as error:
+        say("warning", f"the tests close to the change could not be worked out ({error}): pytest runs the whole suite")
+        paths, jobs = set(), list(range(1, args.shards + 1))
     roots = testpaths(root)
     print(f"paths={' '.join(sorted(paths))}")
-    print(f"shards={json.dumps(shards(root, paths))}")
+    print(f"shards={json.dumps(jobs)}")
     print(f"frontend={json.dumps(any(not server_only(path, roots) for path in changed))}")
 
 

@@ -14,8 +14,8 @@ business that has the app on and only when ``<slug>`` is that business's own (``
 business is never read from the address, so another's slug is not found.
 
 - ``GET /p/<slug>/<page>``: the SPA's HTML (``base.spa.shell``), whose route of the same path paints the page, with the
-  business's slug, where its calls go, and its money (``public-door``) for its prices: a visitor has no session to ask
-  for it; and, while the business publishes its website, the website's look (``base.public_home.look``), which the page
+  business's slug, where its calls go, its money for its prices and its time zone for its hours (``public-door``): a
+  visitor has no session to ask for them; and, while the business publishes its website, the website's look (``base.public_home.look``), which the page
   may wear. ``GET /p/<slug>/<page>/<key>`` is the same HTML, for a route of the page that reads the key (a customer's
   personal link): the door never reads it, so the HTML is the same whether the key opens anything or not. A page whose
   app names a bundle of its own in ``public_entries`` gets that bundle's light HTML instead (``base.public_page``),
@@ -66,7 +66,7 @@ PUBLIC_PAGES = "public_pages"
 PUBLIC_BODY_BYTES = "public_body_bytes"
 #: The pages an app lets its own host frame.
 PUBLIC_FRAMED = "public_framed"
-#: The block of the page's HTML with the business's slug and its money.
+#: The block of the page's HTML with the business's slug, its money and its time zone.
 DOOR_BLOCK_ID = "public-door"
 #: What tells search engines not to index a page at the root, in its headers and in its head.
 NOT_INDEXED = "noindex"
@@ -209,7 +209,12 @@ def open_root_page(request: HttpRequest, name: str, key: str = "") -> HttpRespon
 def _served(request: HttpRequest, entry: Entry) -> HttpResponse:
     """The page of ``entry``, for this host's business."""
     currency = business.currency_of(request.hub.country)
-    door = {"slug": request.hub.slug, "currency": currency, "currency_decimals": business.currency_decimals(currency)}
+    door = {
+        "slug": request.hub.slug,
+        "currency": currency,
+        "currency_decimals": business.currency_decimals(currency),
+        "timezone": business.zone_name(business.zone_of(request.hub.timezone)),
+    }
     look = public_home.look(request)
     if look is not None:
         door["look"] = look

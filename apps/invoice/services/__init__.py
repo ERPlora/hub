@@ -30,6 +30,7 @@ from . import (
     quote_numbering as quote_numbering,
     document_templates as document_templates,
     document_template_logo as document_template_logo,
+    attempts as attempts,
     writes as writes,
     numbering as numbering,
     issuing as issuing,

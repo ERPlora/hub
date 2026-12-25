@@ -21,7 +21,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import type { BlockOut, Output, ReportPeriodIn, SourceOut } from '../operations';
+import type { BlockOut, Output, ReportPeriodIn } from '../operations';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import NotebookMenu from '../components/NotebookMenu.vue';
 import NotebookNotices from '../components/NotebookNotices.vue';
@@ -33,7 +33,7 @@ import { useNotebookSuggestions } from '../composables/useNotebookSuggestions';
 import { useNotebookTools } from '../composables/useNotebookTools';
 import { REPORT_EXPORT_OPERATIONS, type ReportExportKind, saveReportExport } from '../lib/exports';
 import { periodText } from '../lib/periods';
-import { sourceValues as valuesOf } from '../lib/sources';
+import { sourceFilters } from '../lib/sources';
 import '../components/notebook.css';
 
 const props = defineProps<{ id: string }>();
@@ -195,7 +195,6 @@ async function download(file: Extract<Output, { type: 'file' }>): Promise<void> 
   }
 }
 
-const sourceValues = (source: SourceOut): string => valuesOf(source, locale.value);
 const period = computed(() => (notebook.report.value ? periodText(notebook.report.value, t, locale.value) : ''));
 </script>
 
@@ -289,13 +288,13 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
         <div class="notebook__chips">
           <ion-chip
             v-for="source in notebook.report.value.sources"
-            :key="`${source.key}-${sourceValues(source)}`"
+            :key="`${source.key}-${sourceFilters(source)}`"
             outline
           >
             <HubIcon name="ion:receipt-outline" />
             <ion-label>
-              {{ source.label }}<template v-if="sourceValues(source)">
-                · {{ sourceValues(source) }}
+              {{ source.label }}<template v-if="sourceFilters(source)">
+                · {{ sourceFilters(source) }}
               </template>
             </ion-label>
           </ion-chip>
