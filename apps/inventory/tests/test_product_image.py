@@ -35,7 +35,7 @@ from apps.inventory.schemas.product_images import (
     ProductImageSuggestOut,
     ProductImageUploadIn,
 )
-from apps.inventory.schemas.products import ForSaleListIn, ProductIn, ProductListIn, ProductOut
+from apps.inventory.schemas.products import ForSaleListIn, ProductCreateIn, ProductListIn, ProductOut
 from apps.tax.models import TaxCategory
 from base.models import Hub
 from base.storage import hub_prefix
@@ -68,7 +68,7 @@ def run(name, data, role="hub_admin", language="en"):
 
 
 def product(name="Café con leche", sku="CAF-02") -> ProductOut:
-    return run("inventory.product.create", ProductIn(name=name, sku=sku, price=180, tax_category_key=TAX))
+    return run("inventory.product.create", ProductCreateIn(name=name, sku=sku, price=180, tax_category_key=TAX))
 
 
 def set_image(image, product_id=None, said=None, role="hub_admin"):

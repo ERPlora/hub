@@ -8,6 +8,7 @@ every check runs first, so a refusal leaves no trace.
 """
 
 from . import (
+    attempts as attempts,
     categories as categories,
     imports as imports,
     labels as labels,

@@ -21,14 +21,16 @@ import pytest
 from django.db import connections
 from django.test.utils import CaptureQueriesContext
 from live.errors import NotFound, OperationError
+from live.models import OutboxEvent
 from live.operations import atomic, get
 
-from apps.inventory.models import Category, Product, ProductCategory
-from apps.inventory.schemas.categories import CategoryIn, CategoryPatchIn
+from apps.inventory.models import Category, Product, ProductCategory, StockMovement
+from apps.inventory.schemas.categories import CategoryCreateIn, CategoryPatchIn
 from apps.inventory.schemas.fields import CategoryRefIn, ProductRefIn
 from apps.inventory.schemas.imports import CategoryImportIn, ProductImportIn
 from apps.inventory.schemas.product_categories import ProductCategoryIn
-from apps.inventory.schemas.products import ProductIn, ProductPatchIn
+from apps.inventory.schemas.products import ProductCreateIn, ProductPatchIn
+from apps.inventory.schemas.stock import ReceiveIn
 from apps.tax.models import TaxCategory
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import at_once, in_a_thread
@@ -247,7 +249,7 @@ CATEGORY_WRITES = {
     "create": (
         lambda w: run(
             "inventory.product.create",
-            ProductIn(name="Latte", sku="LAT-1", price=200, tax_category_key=GENERAL, category_ids=[w.coffee.id]),
+            ProductCreateIn(name="Latte", sku="LAT-1", price=200, tax_category_key=GENERAL, category_ids=[w.coffee.id]),
         ),
         (422, "invalid_field", ["category_ids"]),
     ),
@@ -295,7 +297,7 @@ def _import_categories(w):
 #: Each write that names the tax category ``probe``, and the statement that writes it down.
 TAX_WRITES = {
     "product.create": (
-        lambda w: run("inventory.product.create", ProductIn(name="Latte", sku="LAT-1", price=200, tax_category_key=PROBE)),
+        lambda w: run("inventory.product.create", ProductCreateIn(name="Latte", sku="LAT-1", price=200, tax_category_key=PROBE)),
         'INSERT INTO "inventory_product" (',
     ),
     "product.update": (
@@ -304,7 +306,7 @@ TAX_WRITES = {
     ),
     "product.import": (_import_products, 'INSERT INTO "inventory_product" ('),
     "category.create": (
-        lambda w: run("inventory.category.create", CategoryIn(name="Tea", tax_category_key=PROBE)),
+        lambda w: run("inventory.category.create", CategoryCreateIn(name="Tea", tax_category_key=PROBE)),
         'INSERT INTO "inventory_category" (',
     ),
     "category.update": (
@@ -344,3 +346,37 @@ def test_a_tax_category_being_deleted_when_a_write_names_it_is_refused(world, wr
     assert not Product.objects.filter(sku="LAT-1").exists() and not Category.objects.filter(name="Tea").exists()
     assert Product.objects.get(pk=world.espresso.pk).tax_category_id == world.general.id
     assert Category.objects.get(pk=world.coffee.pk).tax_category_id is None
+
+
+ATTEMPT = "attempt-0190c5a0-0009"
+SAME_ATTEMPT = {
+    "inventory.stock.receive": (
+        lambda w: ReceiveIn(items=[{"product_id": w.espresso.id, "qty": 10}], attempt_key=ATTEMPT),
+        lambda w: StockMovement.objects.filter(product=w.espresso).count(),
+        "inventory.stock.changed",
+    ),
+    "inventory.product.create": (
+        lambda w: ProductCreateIn(name="Latte", price=250, tax_category_key=GENERAL, attempt_key=ATTEMPT),
+        lambda w: Product.objects.filter(name="Latte").count(),
+        "inventory.product.created",
+    ),
+    "inventory.category.create": (
+        lambda w: CategoryCreateIn(name="Tea", attempt_key=ATTEMPT),
+        lambda w: Category.objects.filter(name="Tea").count(),
+        "inventory.category.created",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", sorted(SAME_ATTEMPT))
+def test_the_same_write_sent_three_times_at_once_is_made_and_told_once(world, name):
+    data, made, event = SAME_ATTEMPT[name]
+    told = OutboxEvent.objects.filter(name=event).count()
+
+    def send():
+        return run(name, data(world))
+
+    results = at_once(send, send, send)
+    assert not [result for result in results if isinstance(result, Exception)], results
+    assert made(world) == 1
+    assert OutboxEvent.objects.filter(name=event).count() == told + 1

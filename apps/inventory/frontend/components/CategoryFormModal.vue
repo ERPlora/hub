@@ -4,12 +4,14 @@
 // <name>», with Name, «Slug (optional)» (empty: the server makes it from the name) and «Tax rate»
 // («— (default)» or a tax category of Taxes). An edit sends only what changed, so what the screen
 // does not show (description, icon, colour, order) stays as it is. A refusal stays in the dialog, each field's reason
-// until that field is corrected.
+// until that field is corrected. A new category whose answer is lost on its way says that it could not be confirmed, and
+// «Save» again is the same attempt, which the server answers with the category it had created.
 import { FormModal, missingOf } from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -27,7 +29,7 @@ const props = defineProps<{ category: Category | null }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const { t } = useT();
-const create = useCommand('inventory.category.create');
+const create = useAttemptedWrite('inventory.category.create', 'category', () => t('inventory.categories.form.unknown'));
 const update = useCommand('inventory.category.update');
 
 const editing = computed(() => props.category !== null);
@@ -43,7 +45,7 @@ watch(
   (isOpen) => {
     if (!isOpen) return;
     form.value = { ...original.value };
-    create.error.value = null;
+    create.start();
     update.error.value = null;
   },
   { immediate: true },
