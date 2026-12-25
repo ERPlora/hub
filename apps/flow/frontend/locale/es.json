@@ -1135,6 +1135,7 @@
       "cash_register__settings__update": "Cambiar los ajustes de la caja",
       "combo__combo__create": "Crear un menú",
       "combo__combo__find": "Buscar un menú",
+      "combo__combo__for_customer": "Buscar los menús al precio que paga un cliente",
       "combo__combo__for_sale": "Buscar los menús a la venta",
       "combo__combo__get": "Leer un menú",
       "combo__combo__list": "Buscar menús",

@@ -348,7 +348,7 @@ the tab ("You do not have permission" through the API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09, BASE-F141
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:dda681aeb7de -->
+<!-- from WORKBOOK.md sha256:46fc4dafbeb5 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -357,7 +357,9 @@ Steps:
    with its zone ("Table 4 · Terrace").
 2. Sees the whole menu: the set menus and the products on sale that are shown on the menu, by category, with their
    photo, description, allergens and price. That of a product sold by weight or by measure says what it is for
-   ("€32.00 / kg"). What is sold out does not show, nor what the business does not show on its menu.
+   ("€32.00 / kg"). That of a set menu "to take away" with dishes at different VAT rates, in a business that sells with
+   prices without VAT, is what is paid with the first choice of each course; the order says the exact amount of what was
+   picked. What is sold out does not show, nor what the business does not show on its menu.
 3. Taps a dish and sees its modifiers, how many are chosen from each group and what each one adds; taps a set menu and
    sees its dishes, course by course, with their allergens, and on picking a dish that has modifiers sees them under
    its course.
@@ -649,7 +651,7 @@ will only be able to get deliveries in the factory week (Monday to Friday, 9:00 
 Involved: ONLINE_ORDER-F12, ONLINE_ORDER-F14, SCHEDULE-F03
 
 ### ONLINE_ORDER-F14 The customer orders for delivery
-<!-- from WORKBOOK.md sha256:0d316508ef86 -->
+<!-- from WORKBOOK.md sha256:d334b2dc02ff -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -661,7 +663,9 @@ Steps:
    and on the business's clock.
 3. With the postal code of a delivery zone, the order adds the **Delivery** line with what it costs in their zone
    ("Delivery · €2.50"; "Delivery · Free" if it is 0) and the total with it. If the dishes, as the customer sees them, do
-   not reach their zone's minimum, it says "The minimum delivery order in your area is €15.00: add something else." and **Send order** waits.
+   not reach their zone's minimum, it says "The minimum delivery order in your area is €15.00: add something else." right
+   above **Send order**, which waits: it is read without scrolling the sheet, also on a low phone or with the keyboard
+   open.
 4. Taps **Send order**: the order is saved and waits in the restaurant's **Orders** to be accepted or rejected; on the
    page it shows under **Your orders** as **Pending**.
 In: the menu (as at a table), the delivery zones (ONLINE_ORDER-F13), today's hours (Schedules) and Customers, as when

@@ -1135,6 +1135,7 @@
       "cash_register__settings__update": "Change the till settings",
       "combo__combo__create": "Create a set menu",
       "combo__combo__find": "Find a set menu",
+      "combo__combo__for_customer": "Look for the set menus at the price a customer pays",
       "combo__combo__for_sale": "Look for the set menus on sale",
       "combo__combo__get": "Read a set menu",
       "combo__combo__list": "Look for set menus",

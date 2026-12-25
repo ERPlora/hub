@@ -4,7 +4,7 @@ order's total is the till's, to the cent. With prices that carry it, as every bu
 
 import pytest
 
-from apps.combo.tests.conftest import GENERIC, make_product
+from apps.combo.tests.conftest import GENERIC, make_product, pick, sandwich_and_beer
 from apps.online_order.models import Order
 from apps.sale.models.orders import Order as Check
 
@@ -114,3 +114,19 @@ def test_the_page_is_told_to_ask_for_the_total_only_while_the_prices_do_not_carr
     assert run("online_order.public.menu", {}, visitor()).quoted_total is False
     run("sale.settings.update", {"default_tax_included": False}, ctx_for("hub_owner"))
     assert run("online_order.public.menu", {}, visitor()).quoted_total is True
+
+
+@pytest.mark.parametrize(("supply_kind", "expected"), [("goods", 681), ("service", 660)])
+def test_a_set_menu_is_announced_at_what_the_till_charges(without_vat, open_for_pickup, supply_kind, expected):
+    combo = sandwich_and_beer(supply_kind)
+    announced = run("online_order.public.menu", {}, visitor()).combos[0].price
+    options = [group.options.get() for group in combo.groups.order_by("sort_order")]
+    sent = order_ahead({"combo_id": str(combo.id), "choices": pick(*options)})
+    accept(sent.id)
+    # 6,00 € split, 4,15 € of sandwich at 10 % and 1,85 € of beer at 21 %; eaten in, all of it at 10 %.
+    assert (announced, sent.total, till_total(Check.objects.get())) == (expected, expected, expected)
+
+
+def test_a_set_menu_at_a_table_is_announced_as_the_page_to_order_ahead_does(without_vat, table_code):
+    sandwich_and_beer()
+    assert run("online_order.public.menu", {"code": table_code}, visitor()).combos[0].price == 681
