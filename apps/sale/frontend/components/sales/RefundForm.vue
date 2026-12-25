@@ -286,6 +286,7 @@ defineExpose({ confirm, unsaved });
       <InlineFeedback
         v-if="failureText"
         tone="danger"
+        answers
         data-testid="refund-error"
       >
         {{ failureText }}

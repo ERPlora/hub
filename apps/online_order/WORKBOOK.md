@@ -139,7 +139,7 @@ una al peso, la cantidad con su unidad, que se puede teclear) y el total; **Envi
 cerrado, arriba dice «Ahora no se aceptan pedidos» con «Pregunta al personal.», y en el pedido **Enviar pedido** se
 queda apagado con el mismo aviso. Los importes son los de la carta; el local vuelve a ponerles precio al
 recibir el pedido. Enviado, el pedido sale arriba, en **Tus pedidos**: cada pedido que ha enviado ese móvil, el más
-nuevo primero, con lo que pide («2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), su total, la hora y su
+nuevo primero, con lo que pide («2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), su total, la hora del local y su
 estado: **Pendiente** («El local lo confirmará enseguida.»), **Aceptado** («Ya está en la cuenta de la mesa y va a
 cocina.»), **Rechazado** («El local no lo ha aceptado. Pide ayuda al personal.») o **Cancelado** («Lo has cancelado.»).
 Uno **Pendiente** lleva **Cancelar pedido** (el icono de la equis), que pregunta antes («¿Cancelar este pedido?», con
@@ -164,11 +164,12 @@ envió, el de «Llegó»), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código
 postal: «Ana García · +34 600 111 222 · Calle Mayor 3, 2.º B · 28001», solo «Cliente borrado» si se borraron sus datos
 (ONLINE_ORDER-F17); nada en el de una mesa), Pedido (cada línea con su
-cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)», y la de un producto al
-peso con su unidad, «0,5 kg Gambas»; en uno a domicilio
+cantidad, lo que lleva y su nota, una debajo de otra: «2× Croquetas (Alioli)» y, debajo, «1× Menú del día (Lentejas,
+Merluza)», y la de un producto al peso con su unidad, «0,5 kg Gambas»; en uno a domicilio
 acaba en el envío, «Envío 2,50 €», o «Envío gratis» si su zona no lo cobra), Total y Llegó (la
-hora); en una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se va quien encarga, después el total
-y después «Llegó», antes que cortar la hora de un encargo en «Dónde»).
+hora). El pedido y el cliente se leen enteros antes de decidir, sin pasar el ratón ni tocar nada: lo que no cabe en una
+línea sigue en la de debajo, nunca se corta con «…». En una pantalla estrecha, lo que no cabe se ve al abrir la fila
+(primero se va quien encarga, después el total y después «Llegó», antes que cortar la hora de un encargo en «Dónde»).
 Por fila, **Aceptar** (el icono de la marca) y **Rechazar** (el de la equis), que pide
 confirmación («¿Rechazar el pedido de la mesa 4?»; el de una mesa borrada, «¿Rechazar el pedido de una mesa borrada?»;
 el de un encargo, «¿Rechazar el encargo de Ana García?», o «¿Rechazar el encargo de un cliente borrado?») y dice lo que

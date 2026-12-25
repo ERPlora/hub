@@ -181,7 +181,7 @@
       "paper": "Ancho de papel",
       "usage": "Función",
       "active": "Activa",
-      "ipHint": "Escribe la IP que aparece en su hoja de configuración (se imprime manteniendo pulsado el botón de avance de papel al encenderla).",
+      "ipHint": "Escribe la IP de su hoja de configuración: para imprimirla, enciende la impresora con el botón de avance (FEED) pulsado y suéltalo en cuanto empiece a imprimir.",
       "systemHint": "La impresora del propio ordenador: imprime páginas A4, como las facturas, y no necesita dirección.",
       "save": "Guardar",
       "cancel": "Cancelar",
@@ -203,8 +203,9 @@
         "question": "¿Qué línea muestra bien el €?",
         "line": "Línea {label}",
         "none": "Ninguna",
-        "noneHint": "Sigue imprimiendo como imagen.",
+        "noneHint": "La deja imprimiendo como imagen.",
         "chosen": "La impresora imprime en texto con la línea {label}.",
+        "graphic": "La impresora imprime como imagen.",
         "failed": "No se pudo imprimir la prueba por letras.",
         "saveFirst": "Guarda la impresora para imprimir la prueba por letras."
       }

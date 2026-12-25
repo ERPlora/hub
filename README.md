@@ -42,8 +42,8 @@ de la carpeta `tests/` que recorren todas las apps (la fila «Operaciones» de c
 traducciones de los WORKBOOK…). Las de `base/` que recorren todas las apps, las del asistente y la tenencia, quedan para
 la CI: tardan más que el resto del comando. Ninguna prueba que necesite una base de datos corre aquí
 (`scripts/no_database.py` las salta antes de montar sus fixtures, por su marca o porque una fixture la abre, y el resumen dice cuántas): sin ella se paran en un error en
-vez de en lo que comprueban, y las corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
-anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
+vez de en lo que comprueban, y las corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/develop` o de `origin/main`, el punto más cercano
+(`scripts/branch_base.py`; en esas ramas, del commit anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
 
 - ESLint sobre sus ficheros TypeScript, JavaScript y Vue y, si toca alguno, la comprobación de tipos (`pnpm typecheck`)
   y las pruebas de Vitest relacionadas (`vitest related`). Un `.json` que no esté en la raíz (los textos, el mapa de
@@ -111,7 +111,7 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   argumento que no sea `--spec tests/e2e/<nombre>.spec.ts`; 3 si ya corre otro humo en esa carpeta.
 - **Entrar en el humo**: un test se marca solo después de pasar 3 veces seguidas con este comando. Uno que falla sin
   nada roto frenaría todos los cambios: se queda fuera y, si es un fallo de verdad, va a su issue.
-- **Frena la fusión**: el job `smoke` de `test.yml` corre este mismo comando en cada push (salvo en la rama que solo
+- **Frena la fusión**: el job `smoke` de `test.yml` corre este mismo comando en la cola de fusión y en cada push que no es ligero («Ramas», abajo; tampoco en la rama que solo
   cambia ficheros propios del servidor; abajo, «Despliegue»), dentro del check `test / test` que exige `main`, con
   la pila montada en el runner (el SaaS de su `origin/main` en `../saas`, las imágenes en `../blueprints` y Postgres
   con `compose.yaml`). Un test `@smoke` en rojo deja el check en rojo y la PR no se fusiona.
@@ -588,6 +588,35 @@ un PIN o una placa rechazados, 5 por persona o tarjeta en 5 min y 20 por direcci
 por hora, también los aceptados (`base/access.py`); dar una placa, 30 por hora por quien la da (`base/people.py`); un
 token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
 
+## Ramas: de una PR a producción
+
+1. **Una PR va a `develop`** y entra con squash y su check `test / test` en verde. Antes de subir, el gancho corre
+   `scripts/checks.sh fast` (arriba); las pruebas de lo tocado se pasan en el equipo de quien hace el cambio.
+2. **Ese check es ligero** (`ci.yml`, `test.yml` con `light`): unos minutos y solo en máquinas `ubuntu-latest`, sin la
+   suite entera, sin el humo de navegador y sin el recorrido de textos. Corre los lints, ESLint, los tipos, el build y
+   Vitest si la rama toca algo que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los
+   guardarraíles, las apps tocadas, los módulos de prueba tocados y los que llevan el nombre de cada módulo tocado. Con
+   ellos van las apps que dependen de las tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos.
+   Lo que se deja fuera sale escrito en el registro del job `select`; si no puede leer el código para elegir, corre la suite
+   entera.
+3. **`develop` entra en `main` en una promoción**: una rama `release/<sha corto>` en la punta de `develop` y su PR a
+   `main`. En esa rama no hay diferencia con `develop`, así que su check solo pasa los lints y los tests sueltos; la batería
+   completa la corre una vez para todo el lote la cola de fusión, encima de `main`. La cola fusiona con merge commit, para
+   que `develop` y `main` no se separen. Un push a `develop` no lanza pruebas.
+4. **Si el lote sale en rojo**, `main` no cambia: el cambio culpable se revierte en `develop` y la siguiente promoción
+   lo vuelve a probar todo.
+5. Un cambio que haya entrado en `main` sin pasar por `develop` se trae con una PR `main` → `develop` fusionada con
+   «Create a merge commit».
+
+El push de una rama no dice a dónde irá su PR, así que lo dice la variable del repo `LIGHT_BRANCHES`: con `on`, toda rama
+de trabajo pasa el check ligero, comparada con `origin/develop`; sin ella, las PRs van a `main` y su rama se prueba como
+cuenta el punto 1 del apartado siguiente. Las `release/**` son ligeras siempre.
+
+```bash
+gh variable set LIGHT_BRANCHES --body on -R ERPlora/hub   # las ramas de trabajo entran en develop
+gh variable delete LIGHT_BRANCHES -R ERPlora/hub          # vuelta atrás: vale para los push siguientes
+```
+
 ## Despliegue: `main` → prod, `pre` → pre
 
 `pre` es la preproducción del equipo (`hubs.pre.erplora.com`, `<slug>.pre.erplora.com`): misma Aurora
@@ -595,7 +624,7 @@ que prod, con su propio clúster de ECS (`erplora-pre`; prod corre en `erplora-p
 servicios (`hub-pre`, `worker-pre`), BD `pre_*` y repositorio de ECR (`erplora/hub-pre`). Se apaga
 sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/knowledge).
 
-1. Cada push a una rama de trabajo corre `test / test` (`ci.yml`). Si la rama solo cambia ficheros de
+1. Cada push a una rama de trabajo corre `test / test` (`ci.yml`), ligero con `LIGHT_BRANCHES` (arriba). Sin ella, si la rama solo cambia ficheros de
    `apps/<id>/`, su pytest corre solo los tests de esas apps y de las que dependen de ellas (las que las
    piden en `requires` o importan algo suyo) y las pruebas de fuera de las apps que las recorren todas a la vez
    (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`,

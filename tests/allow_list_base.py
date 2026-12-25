@@ -1,24 +1,20 @@
 """The commit whose exception lists today's are compared with, so that those lists only shrink.
 
-It is where HEAD left origin/main: a branch behind main does not fail for an exception main has dropped since. On
-origin/main itself, or behind it, that point is HEAD, so the parent commit stands in for it and the commit that
-reaches main is checked too. Without origin/main, or in a shallow clone that lacks the commits to compare with, there
+It is where HEAD left origin/develop or origin/main, the nearer (scripts/branch_base.py): a branch behind does not fail
+for an exception dropped there since. On that branch itself, or behind it, that point is HEAD, so the parent commit
+stands in for it and the commit that reaches it is checked too. Without origin/main, or in a shallow clone that lacks the commits to compare with, there
 is nothing to compare with, and the check fails saying which rather than passing unseen; only a true first commit is
 compared with itself.
 """
 
-import subprocess
 from pathlib import Path
 
 import pytest
 
+from scripts.branch_base import MAIN, git, merge_base
+
 REPO = Path(__file__).resolve().parent.parent
-BASE_REF = "origin/main"
 FULL_HISTORY = "Fetch the full history (`git fetch --unshallow origin`; in CI, fetch-depth: 0)."
-
-
-def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=False)
 
 
 def is_shallow(repo: Path) -> bool:
@@ -26,15 +22,15 @@ def is_shallow(repo: Path) -> bool:
 
 
 def comparison_point(repo: Path = REPO) -> str:
-    point = git(repo, "merge-base", "HEAD", BASE_REF)
+    point = merge_base(repo)
     if point.returncode != 0 and is_shallow(repo):
         pytest.fail(
-            f"This clone is shallow: HEAD and {BASE_REF} share no commit in it, so the exception lists cannot be "
+            f"This clone is shallow: HEAD and {MAIN} share no commit in it, so the exception lists cannot be "
             f"compared. {FULL_HISTORY}"
         )
     if point.returncode != 0:
         pytest.fail(
-            f"{BASE_REF} is not available here, so the exception lists cannot be compared with it "
+            f"{MAIN} is not available here, so the exception lists cannot be compared with it "
             f"({point.stderr.strip()}). Fetch it with `git fetch origin main`; a CI checkout needs the full history "
             "(fetch-depth: 0)."
         )

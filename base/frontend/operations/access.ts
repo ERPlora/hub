@@ -8,13 +8,14 @@ export interface PinPerson {
   id: string;
   name: string;
   initials: string;
+  /** How many digits their PIN has: their pad enters at the last one. */
+  pin_length: number;
 }
 
 /** `base.AccessDoorOut`: what this browser offers to enter (`base.access.door`) or to switch user (`base.access.faces`). */
 export interface AccessDoor {
   /** A shared device of the hub of a business that asks: the PIN pad. */
   pin: boolean;
-  pin_length: number;
   people: PinPerson[];
   /** Seconds this address still waits after too many wrong PINs. */
   wait: number;

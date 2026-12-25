@@ -89,6 +89,7 @@ async function copyConsent(): Promise<void> {
     <InlineFeedback
       v-if="failure"
       tone="danger"
+      answers
       role="alert"
       data-testid="email-inbox-microsoft-error"
     >
