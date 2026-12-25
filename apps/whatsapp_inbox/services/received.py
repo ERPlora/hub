@@ -35,6 +35,16 @@ def _media_fields(data: ReceiveIn) -> dict:
     }
 
 
+def _kind(data: ReceiveIn) -> str:
+    """Meta's type of a message, except a button tapped on a message with buttons: Meta sends it as ``interactive``,
+    like a row chosen from a list, and here it is a ``button``, like a template's quick reply (WHATSAPP_INBOX-F38)."""
+    payload = data.payload if isinstance(data.payload, dict) else {}
+    interactive = payload.get("interactive") if isinstance(payload.get("interactive"), dict) else {}
+    if data.type == "interactive" and interactive.get("type") == "button_reply":
+        return "button"
+    return data.type or "text"
+
+
 def _tapped(data: ReceiveIn) -> tuple[str, str, str]:
     """``(reply_to, reply_id, text)`` of a message: the option she tapped and the message it answers, as
     erplora.com lifted them or, when it did not, read from Meta's object (WHATSAPP_INBOX-F38)."""
@@ -89,7 +99,7 @@ def _redelivered(ctx: OperationContext, message: Message, data: ReceiveIn) -> di
     )
     if completes:
         message.reply_to, message.reply_id, message.body = _tapped(data)
-        message.kind = data.type
+        message.kind = _kind(data)
         message.payload = data.payload
         for field, value in _media_fields(data).items():
             setattr(message, field, value)
@@ -142,7 +152,7 @@ def receive_message(ctx: OperationContext, data: ReceiveIn) -> dict:  # noqa: C9
     if existing is not None:
         return _redelivered(ctx, existing, data)
     said = data.sent_at or clock.now()
-    kind = data.type or "text"
+    kind = _kind(data)
     reply_to, reply_id, text = _tapped(data)
     try:
         with atomic():

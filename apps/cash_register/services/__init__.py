@@ -14,6 +14,7 @@ from . import (
     settings as settings,
     registers as registers,
     sessions as sessions,
+    attempts as attempts,
     movements as movements,
     counts as counts,
     reports as reports,

@@ -1268,7 +1268,10 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   marca «Necesita atención» (`needs_attention`, migración `0009`): la pone `conversation.flag` y la quitan una
   respuesta de una persona (`message.send` o el eco del móvil) y `conversation.set_status`, nunca `message.notify`.
 - `Message`: dirección (`inbound`, `outbound`), origen (`customer`, `phone_app`, `hub`), procedencia
-  (`live`, `history`), tipo de Meta, texto, adjunto por URL de erplora.com (`media_url`, solo https y de
+  (`live`, `history`), tipo de Meta (salvo un botón tocado en un mensaje con botones: Meta lo manda como
+  `interactive`, igual que una opción elegida de una lista, y se guarda como `button`, igual que la respuesta rápida de
+  una plantilla, para que el hilo y la lista lo marquen «Respuesta de botón», F38), texto, adjunto por URL de
+  erplora.com (`media_url`, solo https y de
   su origen; tipo MIME, nombre, pie), estado (`received`; los del Hub: `queued` → `sending` → `sent` →
   `delivered` → `read`, o `failed`) con el código del último intento o de Meta (`error_code`) y, solo en un
   rechazo que el Hub no nombra, el motivo tal como llegó (`error_message`; ver «Un motivo se dice…»),

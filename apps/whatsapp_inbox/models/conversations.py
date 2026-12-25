@@ -168,7 +168,8 @@ class Message(UUIDModel):
         pgettext_lazy("whatsapp message", "source"), max_length=10, choices=Source.choices, default=Source.LIVE
     )
     # Meta's message type as it came (text, image, audio, video, document, sticker, location,
-    # contacts, interactive, button, reaction, template, media_placeholder, unsupported…).
+    # contacts, interactive, button, reaction, template, media_placeholder, unsupported…), except a button tapped on a
+    # message with buttons, which Meta sends as «interactive» and is kept as «button», like a template's quick reply.
     kind = models.CharField(_("type"), max_length=32, default="text")
     body = models.TextField(_("text"), blank=True)
     # An attachment is kept by erplora.com: its URL there, as the browser opens it.

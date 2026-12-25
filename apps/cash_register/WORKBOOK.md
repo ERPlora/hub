@@ -338,6 +338,11 @@ cerrada en otro dispositivo: «Esa caja está cerrada: una caja cerrada no acept
 «Registrar» está en gris mientras el negocio no haya dicho todavía su moneda, porque el importe se lee
 en ella (sin ella, «1500» yenes se guardaría como 150 000). Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Registrar» se enciende.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el movimiento se registró.
+Si vuelves a registrarlo no se duplicará.», y la ventana se queda abierta con lo escrito; al volver a pulsar
+«Registrar», si el movimiento ya se había apuntado, se queda ese y no se apunta otro. Si antes se cambia algo y ya se
+había apuntado, no se apunta otro: «Este movimiento ya quedó registrado tal como estaba antes de tus últimos cambios:
+está en el detalle de la sesión. Si vuelves a registrar, se apunta otro.».
 Un movimiento equivocado no se edita ni se borra: se apunta el contrario con un concepto que diga por
 qué.
 Implicados: CASH_REGISTER-F01, TIP-F12
@@ -365,6 +370,10 @@ nuevos.»; un billete o moneda que no es de la moneda del negocio, bajo el desgl
 total, «Cuenta el cajón: indica los billetes y monedas o el total.»; unas piezas que no son un número entero («1,5»),
 «Escribe un número entero de piezas.» bajo su caja, y el arqueo no se registra; un total escrito a mano que no es un importe lo
 dice debajo del campo al salir de él (se lee como el fondo al abrir la sesión) y «Registrar arqueo» no registra nada.
+Si la respuesta del servidor no llega: «No hemos podido confirmar si el arqueo se registró. Si vuelves a registrarlo no
+se duplicará.»; al volver a pulsar «Registrar arqueo», si ya se había registrado, se queda ese y no se registra otro. Si
+antes se cambia algo y ya se había registrado: «Este arqueo ya quedó registrado tal como estaba antes de tus últimos
+cambios: está en el detalle de la sesión. Si vuelves a registrar, se apunta otro.».
 Implicados: CASH_REGISTER-F09
 
 ### CASH_REGISTER-F07 Contar a ciegas: quién ve el efectivo esperado
@@ -880,6 +889,13 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `cash_register.session_already_open`. Cerrar, apuntar y contar bloquean la fila de la sesión
   (`select_for_update`): dos cierres a la vez cierran uno y el otro recibe 409
   `cash_register.session_not_open`; un movimiento no entra en una sesión que se está cerrando.
+- **Un reintento no apunta dos veces** (F05, F06): la ventana manda con el movimiento o el arqueo la clave de su
+  intento (`attempt_key`, `base/attempts.py`) y el reintento lleva la misma. El movimiento y el arqueo guardan la clave,
+  única, y la huella de lo que se mandó; con la misma clave y lo mismo se contesta el que ya se apuntó, antes de mirar
+  la sesión o el saldo, y con otra cosa, 409 `cash_register.attempt_key_reused`. Tres a la vez apuntan uno.
+  `tests/test_attempts.py` recorre todas las escrituras de Caja: mandada dos veces, ninguna guarda nada nuevo, y una
+  escritura nueva sin su sitio en esa prueba la hace fallar. El informe impreso es la excepción a propósito: pedirlo
+  otra vez saca otra copia.
 - **Cierre automático**: `cash_register.session.auto_close` cierra, si el ajuste está encendido, cada
   sesión abierta antes del último corte (hora del ajuste en la zona del negocio), con `closed_at` = el
   corte, sin recuento, `auto_closed` y sin persona; copia solo las líneas de antes del corte. Lo
