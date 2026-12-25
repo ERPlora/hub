@@ -666,8 +666,9 @@ Pasos:
    el número del tique; el tique dice «Sustituida por» con el de la F3.
 Entra: el tique (F2) que se sustituye y los datos fiscales del cliente.
 Sale: la F3 en la serie «FACT» del año, con las líneas y los importes del tique copiados al céntimo
-(misma operación) y la misma fecha de operación y, si lo tenía, el mismo vencimiento; el tique no se toca. Si el tique estaba pagado, la F3
-nace pagada. Avisa `invoice.invoice.issued`. Desde entonces, rectificar o devolver esa venta rectifica
+(misma operación) y la misma fecha de operación y, si los tenía, el mismo vencimiento y los mismos datos de cobro, la forma
+de pago y el IBAN del tique, aunque el negocio los haya cambiado después (INVOICE-F27); el tique no se toca. Si el tique
+estaba pagado, la F3 nace pagada. Avisa `invoice.invoice.issued`. Desde entonces, rectificar o devolver esa venta rectifica
 la F3, no el tique.
 Si falla: sin nombre, NIF o domicilio, rechazo; un NIF español que no es válido, «Ese NIF no es válido.»
 bajo el campo y arriba «Revisa los datos marcados.», que se va en cuanto se cambia algo (y el mensaje del
@@ -677,7 +678,7 @@ documento que no es un tique, «Solo un tique (factura simplificada) se puede su
 completa.». Si el tique ya tiene su F3, responde con ella sin emitir otra ni gastar número. Un empleado solo
 encuentra sus tiques (los de sus ventas): el de otro no le sale en **Facturas** y la API o el asistente dicen
 «Factura no encontrada.»; lo pasa el responsable o el propio cliente con el código de su tique.
-Implicados: INVOICE-F04, INVOICE-F23, VERIFACTU-F13
+Implicados: INVOICE-F04, INVOICE-F23, INVOICE-F27, VERIFACTU-F13
 
 ### INVOICE-F06 Una venta cobrada que no se ha podido facturar
 Estado: hecho
@@ -1328,13 +1329,14 @@ Pasos:
    dato; lo que no se dice se queda como estaba.
 Entra: lo que escribe la persona.
 Sale: los datos de cobro del negocio, que copia cada factura hecha a mano desde ahora; avisa `invoice.issuer.updated`, y
-la pantalla se pone al día sola, también en los demás dispositivos. Las facturas de una venta del TPV, que ya están
-pagadas, los tiques del cobro y las facturas que emite erplora.com no los llevan. No se declaran en VeriFactu.
+la pantalla se pone al día sola, también en los demás dispositivos. La factura completa que sustituye a un tique lleva los
+del tique (INVOICE-F05). Las facturas de una venta del TPV, que ya están pagadas, los tiques del cobro y las facturas que
+emite erplora.com no los llevan. No se declaran en VeriFactu.
 Si falla: un IBAN que no es válido (un país que no existe, una longitud que no es la de su país o los dígitos de control
 que no cuadran) sale bajo su campo, «Ese IBAN no es válido.», y no se guarda nada; el motivo se quita en cuanto se cambia
 ese campo. Quien no puede configurar el emisor no ve la pestaña, y por la API o el asistente se le dice que no tiene
 permiso.
-Implicados: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
+Implicados: INVOICE-F03, INVOICE-F05, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Hacer un presupuesto
 Estado: hecho
