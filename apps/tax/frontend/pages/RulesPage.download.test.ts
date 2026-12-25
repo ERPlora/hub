@@ -20,6 +20,13 @@ async function setup() {
   return { ...m, exportList, table, category };
 }
 
+/** Filtered by the food category, the list names it. */
+async function namesTheFood(s: Awaited<ReturnType<typeof setup>>): Promise<void> {
+  s.table().vm.$emit('update:filters', { tax_category_key: 'restaurant.food' });
+  await flush();
+  expect(s.category().selected).toEqual({ value: 'restaurant.food', label: 'Comida (restaurant.food)' });
+}
+
 describe('RulesPage: the query of the list', () => {
   it('is the rules with their status, the search, the filters and the order the list has set, never its page', async () => {
     const s = await setup();
@@ -54,8 +61,12 @@ describe('RulesPage: the query of the list', () => {
     const s = await setup();
     s.net.onApi(() => Response.json({ rows: [{ key: 'restaurant.food', name: 'Food', display_name: 'Comida' }], total: 1, limit: 50, offset: 0 }));
     await s.category().load('com');
-    s.table().vm.$emit('update:filters', { tax_category_key: 'restaurant.food' });
-    await flush();
-    expect(s.category().selected).toEqual({ value: 'restaurant.food', label: 'Comida (restaurant.food)' });
+    await namesTheFood(s);
+  });
+
+  it('names the category a link or a reload brings, which nobody searched for', async () => {
+    const s = await setup();
+    s.net.onApi(({ url }) => Response.json(url.includes('/api/tax/categories/detail') ? { key: 'restaurant.food', name: 'Food', display_name: 'Comida' } : {}));
+    await namesTheFood(s);
   });
 });

@@ -3921,7 +3921,9 @@ Pasos:
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
      lo elegido como lo dice la lista (la persona o el cliente, por su nombre), también lo que se elige fuera de la
-     tabla (el estado de la Agenda, el periodo de Ventas); la cabecera de la tabla se repite en cada
+     tabla (el estado de la Agenda, el periodo de Ventas), y también al recargar o al abrir la lista desde su enlace,
+     igual que el panel de filtros y **Analizar** (REPORTS-F09). Si no puede ver el nombre de lo elegido, o ya no
+     existe, dice «No disponible»; la cabecera de la tabla se repite en cada
      página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las fechas van como se escriben en
      su idioma.
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
@@ -6421,7 +6423,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `sale.sale.list` | F09 |
 | `sale.sale.stats` | F119 |
 | `inventory.product.export`, `inventory.category.export`, `customer.customer.export`, `invoice.invoice.export` | F112 |
-| `base.hub_user.get` | F97, en las tarjetas de Personal y de la Bandeja de WhatsApp |
+| `base.hub_user.get` | F97, en las tarjetas de Personal y de la Bandeja de WhatsApp; F138, el filtro por persona de la Bandeja de correo |
 | `base.location.list` | F93 |
 | `base.hub.cut_finish` | ninguno: `manage.py cut_shared_hubs` y el migrador, al dar a un negocio su propia base de datos |
 | `base.hub.by_slugs`, `base.hub.seed_local` | ninguno: `manage.py seed_local_hubs`, solo en desarrollo |

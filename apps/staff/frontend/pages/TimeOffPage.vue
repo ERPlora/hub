@@ -30,9 +30,10 @@ import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
 import { dayOfTimeOff, formatDate } from '../lib/format';
-import { memberSearch, remembering } from '../lib/pickers';
+import { memberSearch } from '../lib/pickers';
 import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/time_off';
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
+import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('staff');
@@ -96,7 +97,11 @@ const sortable = computed(() => view.value === 'all');
 
 /** Only «All» filters (`staff.time_off.mine` takes none): a column's filter, or none at all. */
 const filtering = computed(() => view.value === 'all');
-const members = remembering(memberSearch(client));
+const byMember = useSearchedFilter({
+  value: () => filters.value.member_id,
+  search: memberSearch(client),
+  nameOf: async (id) => (await client.api.call('staff.member.detail', { id })).full_name,
+});
 const byColumn = (filter: DataTableColumnFilter): { filter?: DataTableColumnFilter } => (filtering.value ? { filter } : {});
 
 /** The filters with no column of their own, after the columns' (Member, Type, Status). */
@@ -114,7 +119,7 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     key: 'member_name',
     label: t('staff.timeOff.columns.member'),
     sortable: sortable.value,
-    ...byColumn({ type: 'lookup', key: 'member_id', load: members.load, selected: members.selected(filters.value.member_id) }),
+    ...byColumn({ ...byMember.value, key: 'member_id' }),
   },
   {
     key: 'leave_type',

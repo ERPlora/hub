@@ -15,12 +15,13 @@ import {
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
@@ -44,7 +45,6 @@ const router = useRouter();
 const session = useSession();
 const client = useLiveClient();
 const canManage = computed(() => session.can('expense.manage'));
-const supplierNames = reactive<Record<string, string>>({});
 const pages = useTablePages();
 const sort = ref<ExpenseSort>('created_at');
 const dir = ref<'asc' | 'desc'>('desc');
@@ -121,27 +121,21 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   { key: 'paid', label: t('expense.list.payment'), cell: 'paid', filter: { type: 'select', options: paymentOptions(t) }, priority: 4, minWidth: '6rem', sortable: true },
 ]);
 
+const bySupplier = useSearchedFilter({
+  value: () => query('supplier_id'),
+  search: async (search) => {
+    const answer = await client.api.call('expense.supplier.list', { search: search || undefined, limit: 10 });
+    return answer.rows.map((supplier) => ({ value: supplier.id, label: supplier.name }));
+  },
+  nameOf: async (id) => (await client.api.call('expense.supplier.get', { id })).name,
+});
+
 const filterFields = computed<DataTableFilterField[]>(() => [
   { key: 'no_data', label: t('expense.list.noData'), type: 'boolean' },
   { key: 'kind', label: t('expense.list.kind'), type: 'select', options: ['invoice', 'receipt'].map((value) => ({ value, label: t(`expense.list.${value}`) })) },
   { key: 'category', label: t('expense.list.category'), type: 'select', options: CATEGORIES.map((value) => ({ value, label: t(`expense.categories.${value}`) })) },
-  {
-    key: 'supplier_id', label: t('expense.list.supplierFilter'), type: 'lookup',
-    load: async (search) => {
-      const answer = await client.api.call('expense.supplier.list', { search: search || undefined, limit: 10 });
-      for (const supplier of answer.rows) supplierNames[supplier.id] = supplier.name;
-      return answer.rows.map((supplier) => ({ value: supplier.id, label: supplier.name }));
-    },
-    ...selectedSupplier(),
-  },
+  { ...bySupplier.value, type: 'lookup', key: 'supplier_id', label: t('expense.list.supplierFilter') },
 ]);
-
-/** The supplier the list is filtered by, with its name once its filter found it: what the heading of a download and
- *  of a report says. */
-function selectedSupplier(): { selected?: { value: string; label: string } } {
-  const value = query('supplier_id');
-  return value && supplierNames[value] ? { selected: { value, label: supplierNames[value] } } : {};
-}
 
 /** The days of the period picked above the table. */
 const screenFilters = computed<DataTableFilterField[]>(() => [{ key: 'date', type: 'daterange', label: t('expense.list.date') }]);

@@ -12,12 +12,8 @@ export function teamSearch(client: Pick<LiveClient, 'api'>): (query: string) => 
   };
 }
 
-/** The «For» filter's options; `seen` keeps the name of each person offered, for a download's heading to say it. */
-export function teamFilter(client: Pick<LiveClient, 'api'>, seen: Record<string, string> = {}): (query: string) => Promise<DataTableFilterOption[]> {
+/** The same search as the «For» filter's options. */
+export function teamFilter(client: Pick<LiveClient, 'api'>): (query: string) => Promise<DataTableFilterOption[]> {
   const search = teamSearch(client);
-  return async (query) =>
-    (await search(query)).map((option) => {
-      seen[option.id] = option.label;
-      return { value: option.id, label: option.label };
-    });
+  return async (query) => (await search(query)).map(({ id, label }) => ({ value: id, label }));
 }

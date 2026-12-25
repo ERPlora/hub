@@ -33,7 +33,7 @@ import { useStatusFilter, useStatusScreenFilter } from '../composables/useStatus
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
 import { formatPercent } from '../lib/format';
-import { categoryFilter } from '../lib/pickers';
+import { useCategoryFilter } from '../lib/pickers';
 import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
 import type { RuleListIn, RuleOut } from '../operations/rules';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -65,7 +65,7 @@ const { data: result, status, error, refresh } = useLiveList('tax.rule.list', ()
 /** The countries the business has rules for (a filter only narrows what is there): the server's. */
 const { data: countriesInUse } = useLive('tax.rule.countries', {});
 /** The Category filter searches the server: all the business's categories, not a first page. */
-const filterByCategory = categoryFilter(client);
+const byCategory = useCategoryFilter(client, () => filters.value.tax_category_key);
 
 const { blocked, filterErrors, tableError } = useListErrors(error, status);
 
@@ -96,7 +96,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     sortable: true,
     format: (_, row) => ruleName(row),
     exportKey: 'tax_category_name',
-    filter: filterByCategory(filters.value.tax_category_key),
+    filter: byCategory.value,
   },
   {
     key: 'country_code',
