@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { SettingsOut } from '../operations/settings';
-import { click, ionValue, mountService, settle } from '../__tests__/mount-service';
+import { click, ionValue, mountOpen, settle } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
 import ServiceFormModal from './ServiceFormModal.vue';
 
@@ -17,10 +17,7 @@ const SETTINGS: Partial<SettingsOut> = {
 };
 
 async function setup() {
-  const m = await mountService(ServiceFormModal, { props: { open: false, service: null, canChange: true } });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
+  const m = await mountOpen(ServiceFormModal, { props: { open: false, service: null, canChange: true } });
   await m.live();
   await m.result('service.settings.get', SETTINGS);
   await ionValue(m.inDoc('service-form-name') as HTMLElement, 'Beard', 'ionInput');

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import { click, ionValue, mountService, settle } from '../__tests__/mount-service';
+import { click, ionValue, mountOpen, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
 import GrantAdjustModal from './GrantAdjustModal.vue';
 
@@ -14,10 +14,7 @@ const KEY = expect.stringMatching(/^voucher-adjustment-[0-9a-f-]{36}$/);
 type Control = HTMLElement & { label?: string; disabled?: boolean; helperText?: string; value?: unknown };
 
 async function setup(over = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountService(GrantAdjustModal, { props: { open: false, grant: grant(over) }, locale });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
+  const m = await mountOpen(GrantAdjustModal, { props: { open: false, grant: grant(over) }, locale });
   return { ...m, el: (id: string) => m.inDoc(id) as Control };
 }
 

@@ -8,7 +8,7 @@ import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
-import { click, flush, ionValue, mountService, settle } from '../__tests__/mount-service';
+import { click, flush, ionValue, mountOpen, mountService, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
 import { pkg } from '../__tests__/package';
 import type { RedeemCheckOut } from '../operations/grant_checks';
@@ -40,14 +40,11 @@ interface Setup {
 }
 
 async function setup(options: Setup = {}) {
-  const m = await mountService(GrantRedeemModal, {
+  const m = await mountOpen(GrantRedeemModal, {
     props: { open: false, grant: grant(options.grant), pkg: options.pkg ?? pkg() },
     locale: options.locale ?? 'en',
     answers: { [CHECK]: options.check ?? [200, ok()] },
   });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
   await settle();
   const el = (id: string) => m.inDoc(id) as Control;
   const member = () => m.wrapper.findComponent(Combo);

@@ -10,7 +10,7 @@ import { loseTheAnswer } from './lost-answer';
 import { expectRowShows } from './opened-row';
 import { shown, FLEET_SIZES } from './page-on-view';
 import { psql } from './psql';
-import { cleanUp, named, ownerPage, post, rowAction, settled, VIEWPORTS } from './service-helpers';
+import { cleanUp, named, ownerPage, pick, post, rowAction, settled, VIEWPORTS } from './service-helpers';
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -65,6 +65,7 @@ test('SERVICE-F01: «Create service» after a lost answer leaves one service', a
     const form = page.locator('ion-modal[data-testid=service-form]');
     await form.locator('[data-testid=service-form-name] input').fill(name);
     await form.locator('[data-testid=service-form-price] input').fill('12');
+    await pick(page, 'service-form-tax', 'generic', 'Service — generic');
     const create = form.locator('[data-testid=service-form-submit]');
     const said = await loseTheAnswer(page, '/service/services');
     await create.click();
