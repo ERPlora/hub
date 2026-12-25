@@ -221,7 +221,7 @@ def test_the_bell_asks_to_sign_in_with_microsoft_again_in_its_own_words():
     assert str(counter.title % {"count": 2}) == "2 Microsoft email accounts ask to sign in with Microsoft again"
     with translation.override("es"):
         assert str(counter.title % {"count": 1}) == "1 cuenta de correo de Microsoft pide volver a iniciar sesión con Microsoft"
-        assert str(counter.body) == "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ella."
+        assert counter.body % {"count": 1} == "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ella."
 
 
 # One account, by its id
