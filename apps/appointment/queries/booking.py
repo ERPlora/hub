@@ -98,8 +98,19 @@ def margin_of(services: Iterable[Service]) -> int:
     return max((service.buffer_after for service in services), default=0)
 
 
+def booked_price(service: Service, assignment: Assignment | None) -> int:
+    """What a booking of ``service`` is charged: nothing for a free one, as the customer is told, whatever price it
+    or the professional still keeps; else the professional's own price if set, or the service's."""
+    if service.pricing_type == Service.PricingType.FREE:
+        return 0
+    if assignment and assignment.custom_price is not None:
+        return assignment.custom_price
+    return service.price
+
+
 def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
-    """Each service as the booking freezes it: its name, and the professional's own price and length if set."""
+    """Each service as the booking freezes it: its name, its price (``booked_price``) and the professional's own
+    length if set."""
     own = (
         {
             a.service_id: a
@@ -117,9 +128,7 @@ def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
             {
                 "service": service,
                 "name": service.name,
-                "price": assignment.custom_price
-                if assignment and assignment.custom_price is not None
-                else service.price,
+                "price": booked_price(service, assignment),
                 "duration_minutes": (
                     assignment.custom_duration
                     if assignment and assignment.custom_duration is not None

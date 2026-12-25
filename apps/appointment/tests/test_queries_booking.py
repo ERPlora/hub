@@ -18,6 +18,18 @@ def test_a_line_keeps_the_professionals_own_price_and_length_and_without_one_the
     assert frozen(None) == [("Haircut", 2000, 30, 0), ("Colour", 4500, 60, 1)]
 
 
+def test_a_free_service_is_booked_at_nothing_though_it_or_the_professional_still_has_a_price(salon):
+    salon.cut.pricing_type = "free"
+    salon.cut.save(update_fields=["pricing_type"])
+    assign(salon.cut, salon.ana, price=2500, duration=45)
+
+    def frozen(member):
+        return [(line["price"], line["duration_minutes"]) for line in lines_for(member, [salon.cut, salon.colour])]
+
+    assert frozen(salon.ana) == [(0, 45), (4500, 60)]
+    assert frozen(None) == [(0, 30), (4500, 60)]
+
+
 def test_a_booking_keeps_the_largest_margin_of_its_services_once_and_none_without_services(salon):
     with_margin(salon.cut, 10)
     with_margin(salon.colour, 15)

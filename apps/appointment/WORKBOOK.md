@@ -158,7 +158,7 @@ dirección.
   a 20:00.»); debajo, **Introducir otra hora**. El pie resume lo elegido junto a los botones: «12:00 – 12:30 · 30
   min» y, debajo, el día y el profesional. «Duración (min)» y el **Total** salen con la duración y el precio propios del profesional
   elegido para cada servicio (Servicios, «Profesionales que lo hacen»), o los del catálogo si no tiene; es lo que
-  la cita reserva. Los importes van en la moneda del negocio, la de su país, con sus decimales (BASE-F50: «65,00 zł» en un negocio de
+  la cita reserva. Un servicio con la tarifa «Gratis» se reserva a 0, aunque su ficha o la profesional guarden un precio. Los importes van en la moneda del negocio, la de su país, con sus decimales (BASE-F50: «65,00 zł» en un negocio de
   Polonia; «—» mientras el negocio no contesta, nunca en euros ni con decimales supuestos) y salen agrupados desde cuatro
   cifras («1.234,56 €»; en inglés, «€1,234.56»).
   Avisos: «Esta cita empieza en el pasado. Se guardará a esa hora.» y el profesional que no hace un servicio.
@@ -671,7 +671,7 @@ Pasos:
 2. Citas abre en el TPV una cuenta enlazada a la cita, titulada con la clienta y el número de la cita («Lucía · APT-20261116-0001»), con una
    línea **de servicio** por cada servicio de la cita (como si se tocara en «Servicios» del TPV),
    con el profesional que lo hizo y **al precio con que se reservó** (el propio de la
-   profesional incluido), aunque el catálogo haya cambiado desde entonces, y lleva a **Venta** con esa
+   profesional incluido; 0 si el servicio era «Gratis»), aunque el catálogo haya cambiado desde entonces, y lleva a **Venta** con esa
    cuenta en pantalla. La cuenta ya lleva **asignada a la clienta** de la cita, como si se hubiera
    elegido en «Asignar cliente».
 3. En el TPV se añaden productos o descuentos, un servicio se

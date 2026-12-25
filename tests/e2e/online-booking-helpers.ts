@@ -8,6 +8,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { openForACut, salonCleanUp } from './appointment-helpers';
 import { hasBusinessLogo, removeBusinessLogo } from './business-logo';
+import { cardDeletes } from './customer-helpers';
 import { ownerPage, post } from './service-helpers';
 
 /** Removes every row a spec named `tag…`: its bookings, the salon (`salonCleanUp`) and its customers. */
@@ -17,9 +18,7 @@ function cleanUp(tag: string): void {
     [
       `delete from online_booking_booking where appointment_id in (select id from appointment_appointment where customer_id in (${customers}))`,
       ...salonCleanUp(tag),
-      `delete from customer_activity where customer_id in (${customers})`,
-      `delete from customer_consent where customer_id in (${customers})`,
-      `delete from customer_customer where name like '${tag}%'`,
+      ...cardDeletes(customers),
     ].join('; '),
   );
 }
