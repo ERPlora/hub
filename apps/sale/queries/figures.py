@@ -28,6 +28,11 @@ from apps.tax.schemas.jurisdiction import TAX_KIND_NAMES
 COUNTED = [Sale.Status.COMPLETED, Sale.Status.REFUNDED]
 
 
+def revenue_of(sale: Sale) -> int:
+    """What ``sale`` counts as sold in these figures, in cents: its total minus what went back, nothing when voided."""
+    return sale.total - sale.refunded_total if sale.status in COUNTED else 0
+
+
 def _period(sales, period: PeriodIn):
     if period.date_from:
         sales = sales.filter(business_day__gte=period.date_from)

@@ -80,6 +80,9 @@ def row_out(view: TicketView) -> dict:
         "items_count": len(view.live_items),
         "total": view.total,
         "received_at": view.received_at,
+        "started_at": view.started_at,
+        "ready_at": view.ready_at,
+        "served_at": view.served_at,
         "order_id": view.order_id,
         "saved": view.saved,
     }

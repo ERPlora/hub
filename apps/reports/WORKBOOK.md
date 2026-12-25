@@ -164,8 +164,9 @@ con sus permisos.
 Sale: el último resultado del bloque, o por qué no se pudo calcular, dicho en llano; aviso `reports.block.calculated`.
 Cómo se calcula por dentro no sale nunca a la pantalla. Mientras se calcula no queda abierta ninguna transacción del
 negocio.
-Si falla: un cálculo que no sale ni ajustado, o que no enseña nada, «No se ha podido calcular este bloque.»;
-pasado el tiempo, «El cálculo ha
+Si falla: un cálculo que no sale ni ajustado, o que no enseña nada, «No se ha podido calcular este bloque.» con
+**Reintentar**, que vuelve a pedir el bloque desde lo pedido y con los mismos datos, y gasta un mensaje del asistente
+(quien solo ve los informes no lo tiene); pasado el tiempo, «El cálculo ha
 tardado demasiado.»; una fuente por encima del tope, «Hay demasiados datos en las ventas para
 calcularlos de una vez: acorta el periodo o filtra más.», sin calcular nada sobre datos a medias; si el cálculo no
 está disponible, «No se ha podido calcular ahora: inténtalo de nuevo en un momento.» con **Reintentar**. Una fuente que la
@@ -208,7 +209,8 @@ se puede contestar con los datos del negocio (el tiempo de mañana, los datos de
 ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno lo dice
 bajo lo pedido, «Esa pregunta no ha dado ningún bloque. Pregúntala de otra forma o prueba con una de estas:», con las
 preguntas sugeridas y **Reintentar**, que lo pide otra vez y gasta otro mensaje. Si el cálculo no
-sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**. Si lo pedido necesita unos datos que el
+sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**, que vuelve a pedir el bloque y gasta otro
+mensaje. Si lo pedido necesita unos datos que el
 bloque no lee, el bloque calcula con los que lee y su frase dice cuáles no lee. Con los mensajes del mes gastados,
 «Has usado los mensajes del asistente de tu plan este mes.» con **Ver planes**. Sin conexión o con el asistente caído,
 su aviso de siempre con **Reintentar**.
@@ -555,8 +557,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   parta de ese código, conserve las fuentes, lo que calcula y el tipo de resultado, y aplique solo lo pedido. Un
   cambio lee siempre las fuentes del bloque, no las que mande el chat, y el bloque conserva su título salvo que la
   persona pida otro (`title` de `run_block`). El modelo contesta con la herramienta `run_code`; si el código falla en
-  sí mismo, oye su error y su traza y lo corrige una vez en el mismo turno, con su `continuation`, que no gasta otro
-  mensaje. El primer turno de ese cálculo tampoco gasta: la página pasa a `reports.block.run` el `continuation` del
+  sí mismo o termina sin enseñar nada, oye su error, su traza y lo que imprimió, que la persona nunca ve, y escribe
+  otro en el mismo turno, hasta tres códigos, con su `continuation`, que no gasta otro mensaje: un código que solo mira
+  los datos no le quita la corrección al siguiente. Lo que enseña el bloque es la respuesta, nunca una comprobación de
+  los datos. El primer turno de ese cálculo tampoco gasta: la página pasa a `reports.block.run` el `continuation` del
   turno del chat y el `call_id` de su llamada a `run_block` (`for_call`), y ese turno los manda a erplora.com, que lo
   cuenta en el mensaje que ya gastó el chat; así una petición gasta un mensaje. Sin esa marca (lo pide algo que no es el
   chat, o erplora.com no la acepta: usada, caducada o de otro negocio), el cálculo gasta uno propio, como el paso
@@ -581,7 +585,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   se escribe igual con todas sus columnas. Cualquier otra lista se lee en el orden de la propia lista. La lectura de una lista entera es la de
   `base/list_reading.py`, la misma que la descarga de una lista (BASE-F138). Las líneas de las ventas son las que
   contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo dice de esa
-  fuente.
+  fuente. Lo vendido es lo mismo que en Ventas y en Inicio: cada venta trae `revenue`, lo que cuenta como vendido según
+  las cifras de Ventas (su total menos lo devuelto, también en parte, y 0 si se anuló), y la fuente de las ventas le
+  dice al modelo que lo vendido es su suma y que lo devuelto es la suma de `refunded_total`, también de las ventas
+  devueltas solo en parte, que siguen completadas.
 - **Los nombres de los registros**: una columna de una lista que guarda el id o la clave de otro registro lleva la
   marca con la que la tarjeta del asistente lo nombra (`refers`, `base.schemas.assistant.names`), y la fuente lleva a
   su lado `<dato>_name` (`<dato>_names` para una lista de ellos; el dato sin `_id`, `_ids` ni `_key`) con su nombre,

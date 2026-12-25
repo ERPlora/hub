@@ -174,4 +174,44 @@ describe('FlowEditor: a refused save', () => {
       expect.objectContaining({ trigger: { kind: 'event', event: 'spa.sauna.heated', filter: { 'input.total': { gte: 1000.5 } } } }),
     ]);
   });
+
+  it('a figure datum of «Do something» that reads two ways is not sent, and a text one is (hub#4284)', async () => {
+    const stock = { name: 'stock', type: 'number', required: true, description: '', choices: [] };
+    const note = { name: 'reason', type: 'string', required: true, description: '', choices: [] };
+    const count = { name: 'inventory.stock.count', kind: 'command', app: 'inventory', app_name: 'Inventario', description: '', fields: [stock, note], outputs: [] };
+    const flow: FlowOut = { ...CALL_FLOW, steps: [{ id: 's1', kind: 'command', operation: 'inventory.stock.count', params: {} }] };
+    const m = await mountFlow(FlowEditor, {
+      locale: 'es',
+      props: { tab: 'steps', draft: null, flow, initial: fromFlow(flow) },
+      answers: { '/api/flow/catalog': [200, { off_apps: [], events: [], actions: [count] }], '/api/flow/flows/update': [200, flow] },
+    });
+    await settle();
+    await click(m.find('flow-step-open-s1').element);
+    const type = async (datum: string, text: string) => {
+      const box = m.find(`flow-step-param-s1-${datum}-text-0`);
+      (box.element as HTMLTextAreaElement).value = text;
+      await box.trigger('input');
+      await settle();
+    };
+    await type('stock', '1.000');
+    await type('reason', '1.000');
+    await click(m.find('flow-editor-save').element);
+    await settle();
+    const saves = () => m.sent().filter((call) => call.path === '/api/flow/flows/update');
+    expect(saves()).toEqual([]);
+    expect(m.find('flow-step-param-s1-stock-error').text()).toBe(
+      'Esta cifra se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.',
+    );
+    expect(m.wrapper.find('[data-testid="flow-step-param-s1-reason-error"]').exists()).toBe(false);
+    expect(m.find('flow-editor-error').text()).toContain('Revisa los datos marcados.');
+
+    await type('stock', '1000');
+    expect(m.wrapper.find('[data-testid="flow-step-param-s1-stock-error"]').exists()).toBe(false);
+    await click(m.find('flow-editor-save').element);
+    await settle();
+    expect(saves().map((call) => call.body)).toEqual([
+      expect.objectContaining({ steps: [expect.objectContaining({ operation: 'inventory.stock.count', params: { stock: 1000, reason: '1.000' } })] }),
+    ]);
+  });
 });
+

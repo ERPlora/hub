@@ -3,8 +3,10 @@ erased and a professional who leaves.
 """
 
 from dataclasses import replace
+from uuid import UUID
 
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.utils import timezone
 from live.context import OperationContext
 from live.errors import Conflict
@@ -15,6 +17,7 @@ from apps.appointment import events
 from apps.appointment.models.appointments import Appointment, History
 from apps.appointment.models.series import Recurring
 from apps.appointment.queries.business import now
+from apps.appointment.queries.owed import SALES_OF_APPOINTMENT, owed_lines
 from apps.appointment.queries.reads import BUSY, MOVABLE
 from apps.appointment.schemas.reactions import (
     CustomerEventIn,
@@ -26,7 +29,6 @@ from apps.appointment.schemas.reactions import (
     SaleVoidedIn,
 )
 from apps.appointment.services.writes import (
-    ALREADY_CHARGED,
     CANNOT,
     SYSTEM,
     A,
@@ -37,6 +39,7 @@ from apps.appointment.services.writes import (
     lock_series,
 )
 from apps.customer.services.writes import lock_customers
+from base.operations import answer_if_on
 
 
 def _done_by(ctx: OperationContext, actor: str) -> OperationContext:
@@ -49,6 +52,11 @@ def _done_by(ctx: OperationContext, actor: str) -> OperationContext:
     return replace(ctx, actor=person or actor)
 
 
+def _till_charges(ctx: OperationContext, appointment: Appointment):
+    """What Sales has charged of ``appointment``; ``None`` once Sales is off, when only its event says it."""
+    return answer_if_on(ctx, SALES_OF_APPOINTMENT, {"appointment_id": str(appointment.id)})
+
+
 @operation(
     "appointment.appointment.mark_charged",
     kind="command",
@@ -56,8 +64,8 @@ def _done_by(ctx: OperationContext, actor: str) -> OperationContext:
     input=SaleFromAppointmentIn,
     output=ReactionOut,
     ai={
-        "description": "Platform reaction to sale.sale.created_from_appointment: the appointment is charged with that "
-        "sale and completed.",
+        "description": "Platform reaction to sale.sale.created_from_appointment: once the last line of its check is "
+        "charged, the appointment is charged with that sale and completed.",
         "risk": "normal",
     },
 )
@@ -71,23 +79,50 @@ def mark_charged(ctx: OperationContext, data: SaleFromAppointmentIn) -> dict:
         or appointment.status in (S.CANCELLED, S.NO_SHOW)
     ):
         raise Conflict(str(CANNOT["charge"]), code="appointment.cannot_charge")
-    if appointment.sale_id == data.sale_id:
-        return {"changed": 0}
     if appointment.sale_id:
-        raise Conflict(str(ALREADY_CHARGED), code="appointment.already_charged")
-    appointment.sale_id = data.sale_id
+        return {"changed": 0}  # told again, or one more sale of an appointment already charged
+    charges = _till_charges(ctx, appointment)
+    if charges is None:
+        return _charged_whole(ctx, _done_by(ctx, data.actor), appointment, data.sale_id)
+    if charges.is_open:
+        return {"changed": 0}  # something is left on its check
+    if not owed_lines(appointment, charges):
+        return _charged_whole(ctx, _done_by(ctx, data.actor), appointment, charges.sale_id)
+    if not charges.is_settled:
+        return {"changed": 0}  # what was left on its check was voided: «Charge» opens another one with it
+    return _settled_with_a_part_voided(ctx, _done_by(ctx, data.actor), appointment)
+
+
+def _charged_whole(ctx: OperationContext, by: OperationContext, appointment: Appointment, sale_id: UUID) -> dict:
+    appointment.sale_id = sale_id
     appointment.charged_at = timezone.now()
-    completes = appointment.status in BUSY
-    if completes:
-        appointment.status = S.COMPLETED
+    _history(by, appointment, A.CHARGED, new={"sale_id": str(sale_id)})
+    _event(ctx, events.APPOINTMENT_CHARGED, appointment, sale_id=str(sale_id))
+    _complete(ctx, by, appointment)
     appointment.save()
-    by = _done_by(ctx, data.actor)
-    _history(by, appointment, A.CHARGED, new={"sale_id": str(data.sale_id)})
-    _event(ctx, events.APPOINTMENT_CHARGED, appointment, sale_id=str(data.sale_id))
-    if completes:
-        _history(by, appointment, A.COMPLETED)
-        _event(ctx, events.APPOINTMENT_COMPLETED, appointment)
     return {"changed": 1}
+
+
+def _settled_with_a_part_voided(ctx: OperationContext, by: OperationContext, appointment: Appointment) -> dict:
+    """Its check was charged to its last line, but another part of it had been voided: the visit is over and that part is
+    left to charge, on a new check."""
+    order_id = appointment.order_id
+    if order_id is None and appointment.status not in BUSY:
+        return {"changed": 0}
+    appointment.order_id = None
+    _event(ctx, events.APPOINTMENT_CHECK_CLOSED, appointment, order_id=str(order_id) if order_id else None)
+    _complete(ctx, by, appointment)
+    appointment.save()
+    return {"changed": 1}
+
+
+def _complete(ctx: OperationContext, by: OperationContext, appointment: Appointment) -> None:
+    """What the till charges is done: an appointment not completed yet is (the caller saves it)."""
+    if appointment.status not in BUSY:
+        return
+    appointment.status = S.COMPLETED
+    _history(by, appointment, A.COMPLETED)
+    _event(ctx, events.APPOINTMENT_COMPLETED, appointment)
 
 
 @operation(
@@ -97,30 +132,37 @@ def mark_charged(ctx: OperationContext, data: SaleFromAppointmentIn) -> dict:
     input=SaleVoidedIn,
     output=ReactionOut,
     ai={
-        "description": "Platform reaction to sale.sale.voided: its appointment is no longer charged.",
+        "description": "Platform reaction to sale.sale.voided: its appointment is no longer charged when a service of it "
+        "is left without a sale.",
         "risk": "normal",
     },
 )
 def unmark_charged(ctx: OperationContext, data: SaleVoidedIn) -> dict:
     by = _done_by(ctx, data.actor)
-    changed = 0
-    for appointment in (
-        Appointment.objects.select_for_update()
-        .filter(sale_id=data.sale_id)
-        .order_by("id")
-    ):
-        appointment.sale_id = None
-        appointment.charged_at = None
-        appointment.order_id = None
-        appointment.save(
-            update_fields=["sale_id", "charged_at", "order_id", "updated_at"]
-        )
-        _history(by, appointment, A.UNCHARGED, old={"sale_id": str(data.sale_id)})
-        _event(
-            ctx, events.APPOINTMENT_UNCHARGED, appointment, sale_id=str(data.sale_id)
-        )
-        changed += 1
-    return {"changed": changed}
+    # Any sale of its check may be the voided one; an event recorded before it named the appointment brings only the sale.
+    charged = Appointment.objects.select_for_update().filter(
+        Q(sale_id=data.sale_id) | Q(pk=data.appointment_id), sale_id__isnull=False
+    )
+    return {"changed": sum(_voided_in(ctx, by, appointment, data.sale_id) for appointment in charged.order_by("id"))}
+
+
+def _voided_in(ctx: OperationContext, by: OperationContext, appointment: Appointment, sale_id: UUID) -> int:
+    """Whether the voided ``sale_id`` changes ``appointment``, charged until now."""
+    charges = _till_charges(ctx, appointment)
+    if charges is not None and not owed_lines(appointment, charges):
+        # Every service is still paid (the voided sale had only products, or the part was charged again).
+        if appointment.sale_id == charges.sale_id:
+            return 0
+        appointment.sale_id = charges.sale_id
+        appointment.save(update_fields=["sale_id", "updated_at"])
+        return 1
+    appointment.sale_id = None
+    appointment.charged_at = None
+    appointment.order_id = None
+    appointment.save(update_fields=["sale_id", "charged_at", "order_id", "updated_at"])
+    _history(by, appointment, A.UNCHARGED, old={"sale_id": str(sale_id)})
+    _event(ctx, events.APPOINTMENT_UNCHARGED, appointment, sale_id=str(sale_id))
+    return 1
 
 
 @operation(

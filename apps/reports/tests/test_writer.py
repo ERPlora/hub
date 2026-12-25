@@ -1,6 +1,7 @@
 """The code of a block, written on the Hub's side: the chat only asks for a block in words, and the model that writes
 its code is asked through erplora.com's door for a turn answered at once, so the code never travels to the screen. A
-code that fails is told to the model, which corrects it once; what the person reads is said in plain words elsewhere."""
+code that fails is told to the model with what it printed, which writes another, up to three; what the person reads is
+said in plain words elsewhere."""
 
 import json
 
@@ -72,10 +73,21 @@ def test_a_code_that_fails_is_told_to_the_model_which_corrects_it_once(door):
     assert told["tool_call_id"] == "c1" and "KeyError" in told["content"]
 
 
-def test_a_code_that_fails_again_leaves_its_failure(door):
-    door(code("wrong"), code("still wrong", call_id="c2"))
+def test_a_code_that_fails_every_time_leaves_its_last_failure(door):
+    fake = door(code("wrong"), code("still wrong", call_id="c2"), code("wrong again", call_id="c3"))
     written = writer.write("a", ASKED, lambda text: WRONG)
-    assert (written.code, written.outcome, written.corrected) == ("still wrong", WRONG, False)
+    assert (written.code, written.outcome, written.corrected) == ("wrong again", WRONG, False)
+    assert len(fake.sent) == writer.RUNS == 3
+
+
+def test_what_a_code_prints_is_only_for_the_model_and_what_it_shows_is_the_answer_never_a_check_of_the_data():
+    """«Sales by payment method in a bar chart» showed the person «{'completed': 17, …}»: the model's check of the
+    data, put in the block's sentence."""
+    assert (
+        "- What the code prints never reaches the person: when the code shows nothing or fails, `run_code` tells you "
+        "what it printed. What `show` shows is the block the person reads: the answer, never a check of the data (its "
+        "columns, its values or its rows as they come)."
+    ) in writer.WRITE
 
 
 def test_a_change_asks_the_model_to_start_from_the_block_s_code_and_apply_only_the_change(door):

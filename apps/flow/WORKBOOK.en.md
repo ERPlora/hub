@@ -456,7 +456,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:8fbee3496623 -->
+<!-- from WORKBOOK.md sha256:746f4bfd62ac -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -468,7 +468,9 @@ Steps:
    "Yes" and "No", never by typing the value as the action keeps it ("true"); **Insert data** puts a piece of data
    of the automation in its place. A day, a time or both ("Due" in "Create a task") are chosen with the calendar and
    the time wheel of every other form. A piece of data that is a number takes its decimals after a comma or a point
-   ("2,5" or "2.5").
+   ("2,5" or "2.5") and is read as the amounts of the Hub are: "1.000,50" in Spanish is 1000.50. In one that is a
+   whole number (the guests at a table, some minutes), "1.000" is a thousand, as in the Hub's other whole-number fields. A
+   piece of data that is a text ("1.000" in a task's title) is saved as it is typed.
    - **Do something**: "What to do" (an action of the active apps, chosen from a list with a search box:
      "Create a task", "Write a note on a customer"…, with the name of its app under each one and never its
      code) and "With this information": a field for each piece of data the action asks for (the required
@@ -562,7 +564,12 @@ a step that does not come before, a day or a time written another way ("15/01/20
 condition or a wait out of range, next to the step. A condition row
 without its "Data" is marked, with what was typed ("Choose the "Data" of this condition."), and a step without any
 row says "Add at least one comparison.". What is wrong with the wait shows under
-"How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. If "Which data?"
+"How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. In a piece of data
+that is a number with decimals (the stock of "Count a product's stock", a quantity), "1.000", which in Spanish reads
+two ways, is not saved, neither in **Do something** nor in **Look something up**: pressing **Save** says "Check the
+highlighted details." and, under the piece of data, "This figure can be read in two ways: “1.000” could be 1000 or 1.
+Write one of the two so there is no doubt.", until it is written one way ("1000" or "1"), as in "Only when…".
+If "Which data?"
 opens before the actions of the apps arrive (right after entering the editor), it says "Loading…" and, as soon as
 they arrive, shows the data of the previous steps without closing it; never "There is no data to insert here yet"
 with a step before it. If they cannot be read, it says so inside, in red, with **Retry**. The same while the last

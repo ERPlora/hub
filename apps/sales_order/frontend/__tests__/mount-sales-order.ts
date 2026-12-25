@@ -10,14 +10,18 @@ import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { CustomerRow, LineOut, OrderOut, OrderRow, PricedRow, ProductRow } from '../operations';
 
-/** Whoever takes the orders: both permissions of the app (apps.py `role_permissions`). */
+/** Whoever takes the orders and invoices them: both permissions of the app (apps.py `role_permissions`) and Invoicing's
+ *  to issue invoices, which the employee has. */
 export const REP: SessionMe = withMenu('sales_order', {
   user: { id: '1', label: 'Marta' },
-  permissions: ['sales_order.view', 'sales_order.manage'],
+  permissions: ['sales_order.view', 'sales_order.manage', 'invoice.add_invoice'],
   menu: [],
   apps: [],
   language: 'en',
 });
+
+/** A role of its own that takes orders and issues no invoices. */
+export const TAKER: SessionMe = withMenu('sales_order', { ...REP, permissions: ['sales_order.view', 'sales_order.manage'] });
 
 /** Someone who sees the orders and may not take one. */
 export const VIEWER: SessionMe = withMenu('sales_order', { ...REP, permissions: ['sales_order.view'] });
@@ -115,6 +119,7 @@ export function lineOut(overrides: Partial<LineOut> = {}): LineOut {
     price_quantity: '1.000',
     discount: '0.00',
     rule: '',
+    discount_typed: false,
     tax_rate: '21.00',
     tax_category_key: 'product.generic',
     amount: 15960,
@@ -134,6 +139,8 @@ export function orderOut(overrides: Partial<OrderOut> = {}): OrderOut {
     due_date: null,
     payment_status: null,
     updated_at: '2026-12-10T09:30:00Z',
+    tax_changed: false,
+    version: 1,
     lines: [lineOut()],
     rates: [{ rate: '21.00', base: 15960, tax: 3352, estimated: false }],
     ...overrides,

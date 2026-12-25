@@ -37,7 +37,7 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 23. SALE-F35 — la sección «Varios», de precio libre, que se vuelve a abrir desde el enlace copiado de su ventana.
 24. SALE-F34 — los ajustes del TPV; el descuento máximo sin un responsable, al 5 %, para el descuento de `restaurant-service-incidents.md`.
 25. INVENTORY-F32 — la foto de la tarta, en la ficha del TPV.
-26. COMBO-F16, COMBO-F17 — el «Menú del día», publicado; su dirección, abierta en un móvil sin sesión: con un solo menú, sin pestañas.
+26. COMBO-F16, COMBO-F17 — el «Menú del día», publicado; su dirección, abierta en un móvil sin sesión: con un solo menú, sin pestañas. Con «Precios con IVA incluido» apagado un momento en Ventas › Ajustes, un menú «para llevar» con un plato al 10 % y una cerveza al 21 % sale a lo que cobra el TPV con la primera elección de cada plato, aquí y en la carta de Pedidos online (ONLINE_ORDER-F03).
 27. COMBO-F18 — en la ventana de su QR, la tarjeta en PDF, en A4 y por la impresora de tiques para la puerta, su enlace, copiado, y su imagen, en PNG y en SVG; el QR, escaneado con el móvil, abre la misma página.
 28. COMBO-F19 — el entrecot del «Menú del día», «Siempre en el menú»; la marca sigue al recargar.
 29. COMBO-F20 — la foto de la pizarra de hoy, adjunta en el asistente, con un plato que la carta no tiene (el pisto): la tarjeta deja el entrecot, cambia los demás platos por los de la pizarra y dice que el pisto es nuevo en Inventario; al confirmarla escribiendo CONFIRMAR, el constructor los enseña y el pisto sale en Inventario.

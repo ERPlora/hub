@@ -252,7 +252,7 @@ async function save(): Promise<void> {
   notice.value = '';
   const sent = doc.value;
   try {
-    refuseTwoWays(sent, phrasing.value);
+    refuseTwoWays(sent, phrasing.value, catalog.value);
     emit('saving', true);
     const { flow, failure } = await send(sent, props.flow, props.draft);
     saved.value = snapshot({ ...sent, enabled: flow.enabled });

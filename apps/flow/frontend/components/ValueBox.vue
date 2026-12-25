@@ -8,7 +8,7 @@
 // priority, `options`) is chosen by the words of its values instead, or is one datum inserted in its place; a long
 // one (the countries) is searched by name; a yes or a no is chosen as Yes or No and kept as one. A day, a time or both
 // (`moment`) are chosen with the field every other form has for them.
-import { Combo, type ComboOption, DateField, DateTimeField, TimeField } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DateTimeField, TimeField, twoWaysText } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -17,7 +17,7 @@ import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { usePhrasing } from '../composables/usePhrasing';
 import type { ValueOption } from '../lib/choices';
 import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
-import { figureText, isDecimalText, readValue } from '../lib/figures';
+import { figureText, isDecimalText, readValue, readWhole } from '../lib/figures';
 import { fieldMoment, instantOf, type Moment } from '../lib/moments';
 import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
@@ -40,6 +40,8 @@ const props = defineProps<{
   options?: readonly ValueOption[];
   /** What it takes is a number: typed alone with a comma or a point, and shown in the language's decimal mark. */
   figure?: boolean;
+  /** The number it takes is a whole one: «1.000» is a thousand. */
+  whole?: boolean;
   /** What it takes is a day, a time or both. */
   moment?: Moment;
   /** What it takes are rows of data: only a datum of the automation is inserted, nothing is typed. */
@@ -87,10 +89,11 @@ const untyped = computed(() => !!props.onlyData && (filled.value || valueToParts
 
 /** The figure being typed and the value it was sent as: while the box holds it, it shows what is typed. */
 const typed = ref<{ text: string; value: unknown } | null>(null);
-/** The parts of the value, a figure alone in the language's decimal mark. */
+/** The parts of the value, a figure alone in the language's decimal mark; one that reads two ways, as it was written. */
 const shownParts = computed<ValuePart[]>(() => {
   const value = props.modelValue;
-  if (!props.figure || !(typeof value === 'number' || isDecimalText(value))) return valueToParts(value);
+  const asWritten = typeof value !== 'number' && (!isDecimalText(value) || !!twoWaysText(value, phrasing.value.locale));
+  if (!props.figure || asWritten) return valueToParts(value);
   return [{ kind: 'text', text: typed.value?.value === value ? typed.value.text : figureText(value, phrasing.value.locale) }];
 });
 
@@ -124,7 +127,7 @@ function send(next: ValuePart[]): void {
   const parts = kept.filter((part) => part.kind === 'field' || part.text !== '');
   const [only] = parts;
   const alone = props.figure && parts.length === 1 && only.kind === 'text' ? only.text : null;
-  const value = alone === null ? partsToValue(parts) : readValue(alone, phrasing.value.locale);
+  const value = alone === null ? partsToValue(parts) : (props.whole ? readWhole : readValue)(alone, phrasing.value.locale);
   typed.value = alone === null ? null : { text: alone, value };
   emit('update:modelValue', value);
 }

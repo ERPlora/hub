@@ -356,6 +356,7 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
               :last="index === blocks.length - 1"
               :saved="notebook.report.value?.saved"
               @recalculate="notebook.recalculate(block.id)"
+              @again="notebook.again"
               @chart="setChart"
               @change="change"
               @duplicate="duplicate"
