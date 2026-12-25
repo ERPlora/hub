@@ -7,12 +7,15 @@
 // change», there from the start so the keypad never moves and tappable once what was handed over leaves change; under
 // them, who the tip is for, as the server will record it. Each payment of a split charge starts the row again. It is `ready` once they are read (or cannot be), so the sheet paints it whole with
 // its tenders. Once the sale is charged it records the tip of each payment that carries one, with that payment's method,
-// under the charge's attempt key and that payment's position: a retry records each once.
+// under the charge's attempt key and that payment's position: a retry records each once. In the sheet's one column
+// (a phone, a tablet upright: up to 820 px wide) the options take one line that slides, so the keypad below stays whole
+// above «Charge» on a low phone (hub#4516).
 import { ChoiceButton, ChoiceGroup, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import { useMediaQuery } from '../../../../base/frontend/lib/media-query';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import type { Added, StepPart, StepProps } from '../../../sale/frontend/lib/checkout/steps';
 import { useMoneyText } from '../../../sale/frontend/composables/useMoneyText';
@@ -28,6 +31,7 @@ const t = useT();
 const locale = useLocale();
 const business = useBusinessMoney();
 const client = useLiveClient();
+const oneColumn = useMediaQuery('(max-width: 820px)');
 
 const read = useLive('tip.suggestion.get', () => ({
   method_id: props.method.id,
@@ -167,6 +171,7 @@ defineExpose({ afterCharge });
     <ChoiceGroup
       v-else-if="offered"
       :label="$t('tip.step.title')"
+      :slide="oneColumn"
     >
       <ChoiceButton
         data-testid="tip-step-none"

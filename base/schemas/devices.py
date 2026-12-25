@@ -9,6 +9,7 @@ from ninja import Schema
 from pydantic import Field
 
 from base.schemas.assistant import names
+from base.who_acted import PersonName
 
 
 #: A device as Settings › Devices tells it from another (``DeviceOut.label``).
@@ -32,7 +33,7 @@ class DeviceCurrentIn(Schema):
 class DeviceCurrentOut(Schema):
     known: bool = Field(description="Whether someone entered this hub with an account from this browser.")
     mode: Literal["shared", "personal"]
-    mode_set_by: str = Field(description="Who chose the mode; empty while it is the factory one.")
+    mode_set_by: PersonName = Field(description="Who chose the mode; empty while it is the factory one.")
     mode_set_at: dt.datetime | None
 
 

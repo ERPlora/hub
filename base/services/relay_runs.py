@@ -185,7 +185,7 @@ def relay_deliver_next(  # noqa: PLR0913
 
     The claim is ``SKIP LOCKED``, as the scheduler's. ``deliver(app_label, event)`` runs in a savepoint, and the
     events it records (and keeps) are handed over in it, one level deeper. Those it records as the system take the
-    event's actor when ``carried(actor)`` says it is passed on (``base.relay.carried``: a recovery's, whose events are
+    event's actor when ``carried(actor)`` says it is passed on (``base.actors.carried``: a recovery's, whose events are
     nothing new to the business, or one an app declares to follow its own chain through the others' reactions), however
     deep the chain goes; those it records as someone of its own keep theirs. A reaction that raises has its writes
     undone and waits ``backoff(attempts)``; after ``max_attempts`` it is given up (``dead``). Either way it is

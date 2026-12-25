@@ -7,6 +7,9 @@ from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav
 
 from apps.online_order.events import ORDER_EVENTS
 
+#: Who sends an order when nobody is signed in, as the outbox names them.
+ONLINE_ACTOR = "online order"
+
 
 class OnlineOrderConfig(LiveAppConfig):
     name = "apps.online_order"
@@ -54,6 +57,7 @@ class OnlineOrderConfig(LiveAppConfig):
     }
     # The page base's public door serves without a session at /p/<slug>/order/<code>: whoever opens it holds
     # ``online_order.public`` and nothing else.
+    public_actor = ONLINE_ACTOR
     public_pages = {"order": "online_order.public"}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included).
     role_permissions = {

@@ -24,6 +24,7 @@ from apps.cash_register.schemas.fields import (
 from apps.cash_register.schemas.sessions import SessionRefIn
 from base.attempt_key import AttemptIn
 from base.sensitive import COSTS
+from base.who_acted import says_platform
 
 class MovementListIn(PageIn):
     session_id: UUID | None = Field(None, description="The session's id.")
@@ -79,6 +80,7 @@ class MovementRow(AppMark):
     gift_total: int | None = Field(description="Comps of that sale at cost, in cents (empty without the costs).", json_schema_extra={"money": True, **COSTS})
     created_at: datetime = Field(description="When.")
     created_by: str = Field(description="Who.")
+    by_platform: bool = says_platform("created_by")
 
 
 MovementPage = Page[MovementRow]

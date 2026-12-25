@@ -9,6 +9,7 @@
 // event's example, says so) are compared with Yes / No chosen: a «yes» typed is text. A datum of the event whose app lists
 // its values (a WhatsApp message's direction) is compared with one of them, or several for «one of», chosen by its words;
 // a value saved that is not among them («Tarjeta» typed, where a sale keeps «Card») stays as one option more, marked.
+import { twoWaysText } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -115,13 +116,14 @@ function setOp(index: number, op: Operator): void {
  *  shows; any other compares its number. */
 function heldFor(op: Operator, value: unknown): unknown {
   if (op === 'contains') return typeof value === 'number' ? figureText(value, phrasing.value.locale) : value;
-  return isDecimalText(value) ? readValue(value) : value;
+  return isDecimalText(value) ? readValue(value, phrasing.value.locale) : value;
 }
 
 function setText(index: number, text: string): void {
   const { op } = rows.value[index];
-  if (op === 'in') return patch(index, { value: separated(text).map(readValue), typed: text });
-  patch(index, { value: op === 'contains' ? text : readValue(text), typed: text });
+  const read = (one: string): unknown => readValue(one, phrasing.value.locale);
+  if (op === 'in') return patch(index, { value: separated(text).map(read), typed: text });
+  patch(index, { value: op === 'contains' ? text : read(text), typed: text });
 }
 
 function shown(row: Row): string {
@@ -129,7 +131,8 @@ function shown(row: Row): string {
   const { locale } = phrasing.value;
   if (Array.isArray(row.value)) return joined(row.value.map((one) => figureText(one, locale)));
   if (row.value === undefined || row.value === null) return '';
-  return row.op === 'contains' ? String(row.value) : figureText(row.value, locale);
+  // A figure that reads two ways shows as typed: written in the language's mark, «1.000» would read 1.
+  return row.op === 'contains' || twoWaysText(String(row.value), locale) ? String(row.value) : figureText(row.value, locale);
 }
 
 /** Whether the value is another datum (a single path), painted as a pill instead of a box to type in. */

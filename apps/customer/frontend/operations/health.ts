@@ -9,6 +9,8 @@ export interface HealthOut {
   consent: 'none' | 'granted' | 'withdrawn';
   consent_at: string | null;
   consent_by: string;
+  /** The platform did it, not a person. */
+  consent_by_platform: boolean;
   notice_text: string;
   allergies: string;
   /** `YYYY-MM-DD`. */

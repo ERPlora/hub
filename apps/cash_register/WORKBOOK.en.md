@@ -138,7 +138,7 @@ Two notices may show above the table:
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:3ef8d48b6e0d -->
+<!-- from WORKBOOK.md sha256:22028817c18a -->
 From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow and its own
 address, which comes back on a reload and opens from its link, also in another tab; at the top, **Copy link**
 (the icon alone) copies it and says "Link copied". Title "Session detail · S-…". A summary
@@ -155,8 +155,8 @@ the row.
 Empty: "No counts in this session.". Below, a single table, **Movements**, from the most recent to the oldest, 50 per
 page, which scrolls with the page; when they do not fit, the time and the amount stay and the rest waits under the
 opened row: When, Type, Amount with its sign, Method, Concept (the Type of a line another app records is the name of
-that app, "Tips") and Who recorded it, or "—" if nobody is on record. Empty: "No movements in this session.". The
-"Print" button prints the report on paper: "Partial report (X)" if the session is open, "Cash closing (Z)" if it is
+that app, "Tips") and Who recorded it, or "Done by the platform" if it was not a person. Empty: "No movements in this
+session.". The "Print" button prints the report on paper: "Partial report (X)" if the session is open, "Cash closing (Z)" if it is
 closed (CASH_REGISTER-F16).
 
 ### Settings
@@ -521,7 +521,7 @@ close: "Session S-… was due to close by itself at 04:00: open a new session (t
 Involved: CASH_REGISTER-F17
 
 ### CASH_REGISTER-F11 Look up a session and review a discrepancy
-<!-- from WORKBOOK.md sha256:2e6abe36eafb -->
+<!-- from WORKBOOK.md sha256:0165adb90ab9 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, employee
@@ -535,7 +535,8 @@ Steps:
    expected, counted, difference and the notes. The figures are the whole drawer's: also what a colleague
    charged while the session was open. Whoever opened, closed, counted or recorded a movement shows by their
    name or, if they have none, by what goes before the @ of their email, never the whole email, also in
-   earlier sessions.
+   earlier sessions. What no person did (a sale paid online, an automation, a recovery from a separate copy) says
+   "Done by the platform", in the movements, in the counts and in who opened and closed.
 3. Go over Movements: each sale is named by its document, with the number Invoicing gave it, the one on its
    paper ("Receipt TICKET-2026-000031", "Invoice FACT-2026-000012") or, while it has none, with the sale's; a
    refund, "Refund of …", and a void, "Void of …", carry that of their sale's document; a movement recorded by

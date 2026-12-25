@@ -19,6 +19,7 @@ from apps.flow.schemas.fields import (
 from apps.flow.schemas.steps import DraftStep, _steps
 from apps.flow.schemas.triggers import Trigger
 from base.schemas.assistant import IN_OWN_WORDS
+from base.who_acted import says_platform
 
 
 class DraftListIn(PageIn):
@@ -64,3 +65,4 @@ class DraftOut(Schema):
     flow_id: UUID | None
     created_at: dt.datetime
     created_by: str
+    by_platform: bool = says_platform("created_by")

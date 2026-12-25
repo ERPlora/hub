@@ -24,12 +24,13 @@ import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch, type WritableComputedRef } from 'vue';
 
 import AwayToday from '../components/AwayToday.vue';
+import FirstDay from '../components/FirstDay.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TimeOffDetailModal from '../components/TimeOffDetailModal.vue';
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
-import { dayOfTimeOff, formatDate } from '../lib/format';
+import { dailyHours, dayOfTimeOff, formatDate } from '../lib/format';
 import { memberSearch } from '../lib/pickers';
 import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/time_off';
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
@@ -114,6 +115,12 @@ const filterFields = computed<DataTableFilterField[]>(() =>
     : [],
 );
 
+/** «11:00–14:00 each day» for a time off of several days with hours; `null` for any other. */
+function hoursOfEachDay(row: TimeOffOut): string | null {
+  const hours = dailyHours(row, locale.value);
+  return hours && t('staff.timeOff.eachDay', { hours });
+}
+
 const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
   {
     key: 'member_name',
@@ -131,7 +138,7 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
     ...byColumn({ type: 'select', options: LEAVE_TYPES.map((value) => ({ value, label: t(`staff.leaveType.${value}`) })) }),
   },
   // Room for a part day's hour («12/10/2026 9:00 AM»).
-  { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', format: (_, row) => dayOfTimeOff(row, 'start', locale.value) },
+  { key: 'start_date', label: t('staff.timeOff.columns.from'), sortable: sortable.value, priority: 2, minWidth: '10.25rem', cell: 'first_day', format: (_, row) => dayOfTimeOff(row, 'start', locale.value) },
   { key: 'end_date', label: t('staff.timeOff.columns.to'), sortable: sortable.value, priority: 3, minWidth: '10.25rem', format: (_, row) => dayOfTimeOff(row, 'end', locale.value) },
   {
     key: 'status',
@@ -153,7 +160,11 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
           format: (_: unknown, row: TimeOffOut) => (row as TimeOffDetailOut).reason?.trim() || '—',
         },
       ]
-    : []),
+    : [
+        // The days of the download carry no hour, so its hours go in columns of their own.
+        { key: 'start_time', label: t('staff.timeOff.columns.eachDayFrom'), exportOnly: true },
+        { key: 'end_time', label: t('staff.timeOff.columns.eachDayUntil'), exportOnly: true },
+      ]),
 ]);
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
@@ -230,15 +241,17 @@ async function cancel(): Promise<void> {
   }
 }
 
-const cancelMessage = computed(() =>
-  cancelling.value
-    ? t('staff.timeOff.cancel.message', {
-        name: cancelling.value.member_name,
-        from: formatDate(cancelling.value.start_date, locale.value),
-        to: formatDate(cancelling.value.end_date, locale.value),
-      })
-    : '',
-);
+const cancelMessage = computed(() => {
+  const row = cancelling.value;
+  if (!row) return '';
+  const hours = hoursOfEachDay(row);
+  const last = formatDate(row.end_date, locale.value);
+  return t('staff.timeOff.cancel.message', {
+    name: row.member_name,
+    from: formatDate(row.start_date, locale.value),
+    to: hours ? `${last}, ${hours}` : last,
+  });
+});
 
 // ── A request opened, with its reason and notes ───────────────────────────────────────────────────
 /** «My time off» holds only one's own; «All» opens only for whoever reads everyone's reasons. */
@@ -326,6 +339,12 @@ function add(): void {
             {{ $t('staff.timeOff.view.mine') }}
           </ion-select-option>
         </ion-select>
+      </template>
+      <template #first_day="{ row }">
+        <FirstDay
+          :day="dayOfTimeOff(row, 'start', locale)"
+          :hours="hoursOfEachDay(row)"
+        />
       </template>
       <template #status="{ row }">
         <StatusPill

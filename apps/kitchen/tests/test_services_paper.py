@@ -13,6 +13,7 @@ from apps.printing.models import Printer, PrintJob
 from apps.printing.tests.conftest import reaches
 from apps.table.tests.conftest import make_table, make_zone
 from base.models import Hub
+from base.tests.actors import RUN
 
 from .conftest import HUB_DB, HUB_DB_COMMITTED, A, add_line, ctx_for, make_station, open_check, route_product, run, sent_round
 
@@ -31,6 +32,17 @@ def test_a_dish_sold_by_measure_goes_to_paper_with_its_unit_and_one_by_units_wit
         {"name": "Prawns", "quantity": 0.35, "unit": "kg"},
         {"name": "Burger", "quantity": 2.0},
     ]
+
+
+def test_the_sheet_of_a_round_no_person_sent_names_no_waiter(product, printers):
+    """An automation sends the round: the mark it signs with (``flow_run:…``) is nobody's name on the paper."""
+    order = open_check("Table 4")
+    add_line(order.id, product("Burger"), "2")
+
+    run("kitchen.ticket.send", {"order_id": str(order.id)}, ctx_for(actor=f"flow_run:{RUN}"))
+
+    (sheet,) = PrintJob.objects.filter(document_type="kitchen_order")
+    assert sheet.document["waiter"] == ""
 
 
 def by_a_person_in(language: str, name: str, data: dict):

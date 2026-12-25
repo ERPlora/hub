@@ -30,6 +30,7 @@ from apps.printing.schemas.fields import (
     Usage,
     _text,
 )
+from base.who_acted import says_platform
 
 #: An A4 page is a document with its styles and its QR inline, not a file upload.
 MAX_HTML_BYTES = 2 * 1024 * 1024
@@ -152,13 +153,16 @@ class JobOut(Schema):
     source_app: str = Field(description="The app that asked for it.")
     created_at: datetime = Field(description="When it was asked for.")
     created_by: str = Field(description="Who asked for it.")
+    created_by_platform: bool = says_platform("created_by")
     sent_at: datetime | None = Field(description="When a device took it last.")
     printed_at: datetime | None = Field(description="When it printed.")
     failed_at: datetime | None = Field(description="When it last failed.")
     retried_at: datetime | None = Field(description="When it was last sent back to the queue.")
     retried_by: str = Field(description="Who sent it back.")
+    retried_by_platform: bool = says_platform("retried_by", unsigned=False)
     cancelled_at: datetime | None = Field(description="When it was cancelled.")
     cancelled_by: str = Field(description="Who cancelled it.")
+    cancelled_by_platform: bool = says_platform("cancelled_by", unsigned=False)
     cancel_reason: str = Field(description="Why.")
     detail: str = Field(
         description="Why it is where it is, in the reader's words: who cancelled it and why, who sent it again, that "

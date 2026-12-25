@@ -2,15 +2,17 @@
 // The send bar of the check, on «Check» and «Current order» while something waits (SALE-F20, hub#1017; Kitchen's
 // KITCHEN-F18): the send icon with how many items go, named «Send order (N)», and, beside it, the rush flame. Armed,
 // the button turns red, named «Send RUSH (N)», and the round goes urgent; a send disarms it. The page sends
-// (`send`, with whether it is a rush) through Kitchen. It stays pinned at the bottom of what scrolls in the check
-// (PosCart's `pos-cart-middle`) while that leaves room for the tabs and a line; lower, it scrolls with them (hub#787).
+// (`send`, with whether it is a rush) through Kitchen, after whatever the check is still saving: the tap is never
+// refused, as a weight typed into a line is saved by the very tap that leaves its box (hub#4522). It stays pinned at
+// the bottom of what scrolls in the check (PosCart's `pos-cart-middle`) while that leaves room for the tabs and a line;
+// lower, it scrolls with them (hub#787).
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
 import { useT } from '../../composables/useT';
 
-const props = defineProps<{ pending: number; busy: boolean }>();
+const props = defineProps<{ pending: number }>();
 const emit = defineEmits<{ send: [rush: boolean] }>();
 
 const t = useT();
@@ -42,7 +44,6 @@ function send(): void {
     <ion-button
       class="pos-kitchen-bar__send"
       :color="rush ? 'danger' : 'primary'"
-      :disabled="busy"
       data-testid="pos-kitchen-send"
       :aria-label="name"
       :title="name"

@@ -11,6 +11,7 @@ from apps.redsys.models import Refund
 from apps.redsys.schemas.payments import CheckLineOut, In, PaymentStatus
 from apps.redsys.schemas.settings import EnvironmentCode
 from base.schemas.assistant import names
+from base.who_acted import says_platform
 
 A_PAYMENT = names("redsys.payment.get", name=("title", "order_number"))
 RefundReason = Literal[*Refund.Reason.values]
@@ -73,6 +74,7 @@ class PaymentRefundOut(Schema):
     response_code: str = Field(description="What Redsys answered; empty when it did not answer.")
     created_at: datetime = Field(description="When it was asked for.")
     resolved_by: str = Field(description="Who settled it by hand; empty: nobody.")
+    resolved_by_platform: bool = says_platform("resolved_by", unsigned=False)
     resolved_at: datetime | None = Field(description="When it was settled.")
 
 
@@ -83,6 +85,7 @@ class PaymentOut(PaymentFields):
     sale: PaymentSaleOut | None = Field(description="The sale that charged it.")
     refunds: list[PaymentRefundOut] = Field(description="The money of it to give back, newest first.")
     decided_by: str = Field(description="Who decided it by hand; empty: nobody.")
+    decided_by_platform: bool = says_platform("decided_by", unsigned=False)
     decided_at: datetime | None = Field(description="When it was decided by hand.")
 
 
