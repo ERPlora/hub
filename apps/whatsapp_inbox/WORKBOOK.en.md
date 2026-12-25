@@ -320,7 +320,7 @@ If it fails: if two cards have the same number, it is linked to neither and the 
 Involved: Customers, CUSTOMER-F33
 
 ### WHATSAPP_INBOX-F05 Read a conversation
-<!-- from WORKBOOK.md sha256:2a07b3f346a3 -->
+<!-- from WORKBOOK.md sha256:4ef6c487cdca -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -333,7 +333,7 @@ Steps:
    its type in the reader's language ("Location", "Button reply"…), one of a type the screen does not know says "A
    message WhatsApp does not show here", in the list too, a reaction (👍) shows on the message it answers,
    without counting in **Unread**, and what answers a message of the business quotes it on top, in three lines at
-   most, as WhatsApp does (F38). Opened from the list or by its link, the last message is in sight, also while the
+   most, as WhatsApp does. Opened from the list or by its link, the last message is in sight, also while the
    photos finish loading; whoever goes up to read is not moved when another arrives, and what is sent or noted shows
    at the end.
 4. On opening it, **Unread** goes back to "—"; a message that arrives with the thread open is left read too, even when

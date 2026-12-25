@@ -328,7 +328,7 @@ Pasos:
    adjunto enseña su tipo en el idioma de quien lo lee («Ubicación», «Respuesta de botón»…), uno de un
    tipo que la pantalla no conoce dice «Un mensaje que WhatsApp no deja ver aquí», también en la lista, una
    reacción (👍) aparece sobre el mensaje al que responde, sin sumar en **Sin leer**, y lo que contesta a un mensaje del
-   negocio lo cita encima, en tres líneas como mucho, como WhatsApp (F38). Se abra desde la lista o por su
+   negocio lo cita encima, en tres líneas como mucho, como WhatsApp. Se abra desde la lista o por su
    enlace, se ve el último mensaje, también mientras terminan de cargar las fotos; quien sube a leer no se mueve de
    donde está al llegar otro, y lo que se envía o se anota se ve al final.
 4. Al abrirla, **Sin leer** vuelve a «—»; un mensaje que llega con el hilo abierto también queda leído, aunque lleguen
