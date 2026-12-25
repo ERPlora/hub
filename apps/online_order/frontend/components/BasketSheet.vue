@@ -65,6 +65,8 @@ const charge = computed(() =>
 /** A line's amount: its share of the server's total, or what the menu's prices make it. */
 const amountOf = (line: BasketLine, index: number) => props.figures?.lines?.[index] ?? lineAmount(line);
 const belowMinimum = computed(() => !!zone.value && dishes.value !== null && dishes.value < zone.value.min_order);
+/** Why «Send order» waits, in the foot of the sheet: it is read wherever the customer has scrolled to. */
+const minimum = computed(() => (zone.value && belowMinimum.value ? t('online_order.delivery.minimum', { amount: money(zone.value.min_order) }) : ''));
 
 function picked(line: BasketLine): string {
   return line.picks.map((pick) => dishLabel({ product_name: pick.name, quantity: 1, modifiers: pick.options?.map((option) => option.name) })).join(', ');
@@ -77,6 +79,7 @@ function picked(line: BasketLine): string {
     :title="t('online_order.order.title')"
     :submit-label="t('online_order.order.send')"
     :submit-disabled="!lines.length || closed || belowMinimum || working"
+    :submit-hint="minimum"
     :pending="pending"
     :error="error"
     size="md"
@@ -182,15 +185,6 @@ function picked(line: BasketLine): string {
         :field-errors="fieldErrors"
         @update:model-value="$emit('update:ahead', $event)"
       />
-      <!-- Right above «Send order», which it holds back: on a phone the customer is down here typing the postal code. -->
-      <InlineFeedback
-        v-if="zone && belowMinimum"
-        class="ion-margin-top"
-        tone="warning"
-        data-testid="oo-order-minimum"
-      >
-        {{ t('online_order.delivery.minimum', { amount: money(zone.min_order) }) }}
-      </InlineFeedback>
     </template>
   </FormModal>
 </template>

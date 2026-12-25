@@ -624,7 +624,8 @@ Pasos:
    a la hora del negocio.
 3. Con el código postal de una zona de reparto, el pedido suma la línea **Envío** con lo que cuesta en su zona
    («Envío · 2,50 €»; «Envío · Gratis» si es 0) y el total con ella. Si los platos, como los ve el cliente, no llegan al
-   mínimo de su zona, dice «El pedido mínimo a domicilio en tu zona es de 15,00 €: añade algo más.» y **Enviar pedido** espera.
+   mínimo de su zona, dice «El pedido mínimo a domicilio en tu zona es de 15,00 €: añade algo más.» justo encima de
+   **Enviar pedido**, que espera: se lee sin desplazar la hoja, también en un teléfono bajo o con el teclado abierto.
 4. Pulsa **Enviar pedido**: el encargo queda guardado y espera en **Pedidos** del local a que lo acepten o lo rechacen;
    en la página sale en **Tus pedidos** como **Pendiente**.
 Entra: la carta (como en la mesa), las zonas de reparto (ONLINE_ORDER-F13), el horario de hoy (Horarios) y Clientes, como
