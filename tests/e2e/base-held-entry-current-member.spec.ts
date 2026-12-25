@@ -13,13 +13,12 @@ import { shown } from './page-on-view';
 import { fleetShots } from './printing-helpers';
 import { psql } from './psql';
 import {
-  businessOnSaas,
   changeBusinessLanguage,
-  joinsAsEmployee,
+  closeAccounts,
+  freeBusinessWithEmployee,
   type SaasBusiness,
   type SaasOwner,
   saasPost,
-  signUpOnSaas,
 } from './saas-owner';
 import { STACK } from './stack';
 import { MY_APPS_DOOR } from './topbar';
@@ -87,23 +86,14 @@ async function ownerIn(): Promise<void> {
 
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(240_000);
-  owner = await signUpOnSaas(browser, 'held-member-owner');
-  employee = await signUpOnSaas(browser, 'held-member-employee');
-  business = await businessOnSaas(owner, { name: `Held member ${Date.now().toString(36)}`, country: 'ES' });
-  await expect
-    .poll(() => psql(`SELECT state->'plan'->>'max_devices' FROM base_hub WHERE id = '${business.id}'`), TRIP)
-    .toBe('1');
+  ({ owner, employee, business, place } = await freeBusinessWithEmployee(browser, 'held-member'));
+  origin = STACK.hub(business.slug);
   await changeBusinessLanguage(owner, business, 'es');
   await expect.poll(() => psql(`SELECT language FROM base_hub WHERE id = '${business.id}'`), TRIP).toBe('es');
-  place = await joinsAsEmployee(owner, employee, business);
   await expect.poll(employeeInThePhoto, TRIP).toBe('hub_employee');
-  origin = STACK.hub(business.slug);
 });
 
-test.afterAll(async () => {
-  await owner?.context.close();
-  await employee?.context.close();
-});
+test.afterAll(() => closeAccounts(owner, employee));
 
 test('BASE-F57: given another role while the question waits, «Entrar aquí» enters with that one', async () => {
   test.setTimeout(300_000);
