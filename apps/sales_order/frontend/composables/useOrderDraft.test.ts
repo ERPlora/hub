@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 
-import { COLA, customerRow, LOIN, orderOut, productRow, lineOut } from '../__tests__/mount-sales-order';
+import { COLA, customerRow, LOIN, orderOut, productRow, lineOut, unpricedRow } from '../__tests__/mount-sales-order';
 import { nextWeekday, useOrderDraft } from './useOrderDraft';
 
 const BEER = productRow();
@@ -81,6 +81,16 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
       { product_id: 'p1', boxes: 10, discount: null },
       { product_id: 'p5', boxes: 4, discount: null },
     ]);
+  });
+
+  it('leaves out of a repeated order, and keeps the price of, a product that cannot be priced yet', () => {
+    const unpriced = unpricedRow({ product_id: 'p5' });
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(BEER, 10);
+    draft.repeat([{ product_id: 'p1', boxes: 10 }, { product_id: 'p5', boxes: 4 }], [BEER, unpriced]);
+    expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 10, discount: null }]);
+    draft.reprice([unpricedRow()]);
+    expect([draft.items.value[0].price, draft.figures.value.base]).toEqual([1596, 15960]);
   });
 
   it('prices its lines again from the rows of another customer, keeping their boxes and discounts', () => {

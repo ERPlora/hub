@@ -124,7 +124,7 @@ screen. At the top, beside close, **Copy link** (the icon alone) copies that add
 browser's or the phone's Back closes it and leaves the list as it was.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:2cf08a4d91fb -->
+<!-- from WORKBOOK.md sha256:95fbb71dbb37 -->
 
 | State | What the person sees |
 |---|---|
@@ -134,6 +134,7 @@ browser's or the phone's Back closes it and leaves the list as it was.
 | No results | "No customer matches "…""; "Nothing matches "…"" with "Clear the search"; "No order matches". |
 | Empty | "There are no orders yet" in the list; "No lines yet" in the order. |
 | Out of stock | "Out of stock" on the row; it can be ordered all the same. |
+| No tax rule | The product's row, without price nor quantity, says it cannot be ordered yet and that its rule is created in Taxes › Rules. |
 | Overdue invoices | A red notice in the order's header: "2 overdue invoices · €290.63". |
 | Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
 | Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
@@ -181,7 +182,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:ceaecebb11d8 -->
+<!-- from WORKBOOK.md sha256:00c0039a4146 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -206,12 +207,15 @@ and the discount of the Price lists rule that applies to those boxes ("Buy 2, ge
 takes as its discount; each product's VAT rate, from Taxes.
 Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
 If it fails: "The products could not be loaded" with "Retry". A product without a tax category, or with one that was
-deactivated in Taxes, does not come out: it could not be invoiced. If the prices of the new customer or of the boxes changed do not load, the order says "The prices for this customer could not
+deactivated in Taxes, does not come out: it could not be invoiced. One whose tax category has no rule here yet (a
+business of the Canary Islands, Ceuta or Melilla that has not created its own) comes out in the catalog and in "Usual"
+without price nor quantity, with the notice "… cannot be ordered yet: no tax rule applies to its tax category "…" here.
+Create its rule in Taxes › Rules.". If the prices of the new customer or of the boxes changed do not load, the order says "The prices for this customer could not
 be loaded" with "Retry", and until they are it is neither saved nor delivered.
 Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
 
 ### SALES_ORDER-F03 Repeat the last order with today's prices
-<!-- from WORKBOOK.md sha256:ed5941d9af92 -->
+<!-- from WORKBOOK.md sha256:381686b7daa6 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -222,7 +226,7 @@ Steps:
 3. Change what is needed and go on.
 In: the customer's last order that is not cancelled.
 Out: the lines on screen.
-If it fails: a product that is no longer sold does not go into the order.
+If it fails: a product that is no longer sold, or does not have its tax rule yet, does not go into the order.
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
@@ -250,7 +254,7 @@ removed. While it says so, "Save order" and "Deliver and invoice" do not go on: 
 Involved: SALES_ORDER-F02, PRICING-F10, PRICING-F13
 
 ### SALES_ORDER-F05 Save the order to deliver it later
-<!-- from WORKBOOK.md sha256:50f4f6cc3a6e -->
+<!-- from WORKBOOK.md sha256:12fde7e3b286 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -265,7 +269,8 @@ In: the customer, the lines, the delivery and the note.
 Out: the pending order. Sales orders tells of a new order (`sales_order.order.created`).
 If it fails: "The order could not be saved" with the reason and "Retry"; the order stays on screen. Two orders saved
 at once never share a number. With a discount written wrong nothing is saved: the button takes you to
-that discount.
+that discount. With a product whose tax category was left without a rule, it is not saved and its line says which rule
+is missing.
 Involved: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Deliver and invoice an order

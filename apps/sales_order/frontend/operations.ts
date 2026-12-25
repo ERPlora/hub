@@ -162,15 +162,17 @@ export interface ProductRow {
   weighed: boolean;
   /** Kilos of a box, of one sold by weight. */
   box_weight: string | null;
-  /** Without VAT: per `price_quantity` boxes, or per kilo of one sold by weight. */
-  price: number;
+  /** Without VAT: per `price_quantity` boxes, or per kilo of one sold by weight; `null` while it has no tax rule. */
+  price: number | null;
   /** The boxes `price` is for: those the product is priced for (a hundred screws); one box, or a kilo, for most. */
   price_quantity: string;
   /** Percent the Price lists rule for its boxes takes off the line; «0.00» without one. */
   discount: string;
   /** That rule's name. */
   rule: string | null;
-  tax_rate: string;
+  tax_rate: string | null;
+  /** Of one that cannot be ordered yet, the tax rule it misses, in a sentence; empty for any other. */
+  no_tax_rule: string;
   tax_category_key: string;
   tracks_stock: boolean;
   /** Boxes, or kilos of one sold by weight. */
@@ -180,6 +182,11 @@ export interface ProductRow {
   last_boxes: number | null;
   image_url: string;
 }
+
+/** A row that can be ordered: priced for the customer, with its tax rule in place. */
+export type PricedRow = ProductRow & { price: number; tax_rate: string };
+
+export const isPriced = (row: ProductRow): row is PricedRow => row.price !== null && row.tax_rate !== null;
 
 export interface LastOrder {
   id: string;

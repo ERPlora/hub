@@ -2,14 +2,15 @@ import { QuantityStepper } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { useOrderDraft } from '../composables/useOrderDraft';
-import { flush, LOIN, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
+import { flush, LOIN, mountSalesOrder, productRow, unpricedRow } from '../__tests__/mount-sales-order';
+import type { ProductRow } from '../operations';
 import ProductRows from './ProductRows.vue';
 
 const BEER = productRow({ last_boxes: 10 });
 const TONIC = productRow({ product_id: 'p8', name: 'Tónica caja 24 × 20 cl', low_stock: true, stock: '4.000', price: 1482 });
 const SQUID = productRow({ product_id: 'p12', name: 'Calamares caja 6 × 1 kg', out_of_stock: true, stock: '0.000' });
 
-async function setup(rows = [BEER, TONIC, SQUID, LOIN], locale: 'en' | 'es' = 'es') {
+async function setup(rows: ProductRow[] = [BEER, TONIC, SQUID, LOIN], locale: 'en' | 'es' = 'es') {
   const draft = useOrderDraft('2026-12-10');
   const m = await mountSalesOrder(ProductRows, { props: { rows, draft }, locale });
   await m.live();
@@ -65,6 +66,16 @@ describe('ProductRows (SALES_ORDER-F02)', () => {
     expect(s.row('p8').text()).toContain('14,82 € · −33,33 % · Compra 2, llévate 1');
     expect(s.row('p8').text()).toContain('59,28 €');
     expect(s.row('p1').text()).not.toContain('%');
+  });
+
+  it('lists a product without its tax rule without price nor boxes, saying which rule it misses', async () => {
+    const reason = '«Rosas» no se puede pedir todavía: ninguna regla fiscal se aplica aquí a su categoría fiscal «Flores». Crea su regla en Impuestos › Reglas.';
+    const roses = unpricedRow({ product_id: 'p30', name: 'Rosas', no_tax_rule: reason });
+    const s = await setup([BEER, roses]);
+    expect(s.said('sales-order-product-p30-no-rule')).toBe(reason);
+    expect(s.row('p30').text()).not.toContain('€');
+    expect(s.wrapper.findAllComponents(QuantityStepper)).toHaveLength(1);
+    expect([s.find('sales-order-product-p1-quantity-field').exists(), s.find('sales-order-product-p30-quantity-field').exists()]).toEqual([true, false]);
   });
 
   it('names its buttons for whoever does not see them', async () => {

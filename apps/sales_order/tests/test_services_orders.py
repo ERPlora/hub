@@ -204,3 +204,18 @@ def test_a_product_priced_for_a_hundred_units_is_saved_at_that_price_and_rounded
     ]
     assert [line.amount for line in more.lines] == [875]
     assert order.base_amount == 365
+
+
+def test_a_product_without_its_tax_rule_refuses_the_order_saying_which_rule_is_missing(shop):
+    run("tax.category.create", {"key": "shop.flowers", "name": "Flores"})
+    roses = product("Rosas", "ROS-01", 900, tax="shop.flowers")
+
+    with pytest.raises(Conflict) as refused:
+        take(shop.arcos, (shop.beer, 2), (roses, 3))
+
+    said = (
+        "“Rosas” cannot be ordered yet: no tax rule applies to its tax category “Flores” here. Create its rule in "
+        "Taxes › Rules."
+    )
+    assert (refused.value.code, refused.value.fields) == ("sales_order.no_tax_rule", {"lines.1.product_id": said})
+    assert SalesOrder.objects.count() == 0

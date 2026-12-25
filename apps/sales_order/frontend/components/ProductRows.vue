@@ -2,8 +2,9 @@
 // The products a customer can order (SALES_ORDER-F02): each with its price for them without VAT (per box; a product
 // sold by weight, the approximate kilos of its box and its price per kilo; once in the order, the price for its boxes),
 // the boxes of last time, its stock when it is at its minimum or out, and the boxes with − and + (or typed) with the
-// amount of the line, «≈» while it is estimated, and its discount with the Price lists rule it comes from.
-import { formatMoney, formatQuantity, QuantityStepper, StatusPill } from '@erplora/ui/components';
+// amount of the line, «≈» while it is estimated, and its discount with the Price lists rule it comes from. One whose tax
+// category has no rule here yet says so, with the rule it misses, and has no price nor boxes.
+import { formatMoney, formatQuantity, InlineFeedback, QuantityStepper, StatusPill } from '@erplora/ui/components';
 import { IonItem, IonList } from '@ionic/vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -11,7 +12,7 @@ import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { OrderDraft } from '../composables/useOrderDraft';
 import { discountNote } from '../lib/discount';
 import { lineAmount } from '../lib/totals';
-import type { ProductRow } from '../operations';
+import { isPriced, type PricedRow, type ProductRow } from '../operations';
 
 const props = defineProps<{ rows: ProductRow[]; draft: OrderDraft }>();
 
@@ -23,7 +24,7 @@ const kilos = (value: string) => formatQuantity(value, locale.value);
 
 const lineOf = (row: ProductRow) => props.draft.items.value.find((each) => each.productId === row.product_id);
 
-function meta(row: ProductRow): string {
+function meta(row: PricedRow): string {
   const item = lineOf(row);
   const each = price(item?.price ?? row.price);
   const priced = row.weighed ? t('sales_order.products.perKilo', { kilos: kilos(row.box_weight ?? '1'), price: each }) : each;
@@ -43,7 +44,7 @@ function amount(row: ProductRow): string {
 }
 
 /** The stepper hands over whole boxes only: what is not one it puts back on screen. */
-function change(row: ProductRow, typed: string): void {
+function change(row: PricedRow, typed: string): void {
   props.draft.setBoxes(row, Number(typed));
 }
 </script>
@@ -64,7 +65,10 @@ function change(row: ProductRow, typed: string): void {
         <div class="product-rows__text">
           <span class="product-rows__name">{{ row.name }}</span>
           <span class="product-rows__meta">
-            <span class="product-rows__price">{{ meta(row) }}</span>
+            <span
+              v-if="isPriced(row)"
+              class="product-rows__price"
+            >{{ meta(row) }}</span>
             <span
               v-if="row.last_boxes"
               class="product-rows__flag"
@@ -82,8 +86,18 @@ function change(row: ProductRow, typed: string): void {
               :label="stockLeft(row)"
             />
           </span>
+          <InlineFeedback
+            v-if="!isPriced(row)"
+            tone="warning"
+            :data-testid="`sales-order-product-${row.product_id}-no-rule`"
+          >
+            {{ row.no_tax_rule }}
+          </InlineFeedback>
         </div>
-        <div class="product-rows__end">
+        <div
+          v-if="isPriced(row)"
+          class="product-rows__end"
+        >
           <QuantityStepper
             :quantity="draft.boxesOf(row.product_id)"
             :max="9999"

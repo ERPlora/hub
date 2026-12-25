@@ -293,6 +293,14 @@ msgstr "contadores de pedidos"
 msgid "This order no longer exists."
 msgstr "Este pedido ya no existe."
 
+#: prices.py:25
+msgid ""
+"“%(name)s” cannot be ordered yet: no tax rule applies to its tax category "
+"“%(category)s” here. Create its rule in Taxes › Rules."
+msgstr ""
+"«%(name)s» no se puede pedir todavía: ninguna regla fiscal se aplica aquí a "
+"su categoría fiscal «%(category)s». Crea su regla en Impuestos › Reglas."
+
 #: schemas/orders.py:25
 msgid "Order"
 msgstr "Pedido"

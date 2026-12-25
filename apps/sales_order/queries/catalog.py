@@ -11,7 +11,7 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.sales_order.models import SalesOrder, SalesOrderLine
-from apps.sales_order.prices import Pricer, Priced, weighed
+from apps.sales_order.prices import Pricer, Priced, Unpriced, weighed
 from apps.sales_order.schemas.catalog import CatalogIn, CatalogOut, PricesIn, PricesOut, UsualIn, UsualOut
 from apps.sales_order.totals import KILO_IN
 from base.operations import call
@@ -42,7 +42,20 @@ def _stock(product) -> Decimal:
     return product.stock / KILO_IN[product.unit] if weighed(product) else product.stock
 
 
-def _row(product, priced: Priced, last: int | None) -> dict:
+def _figures(priced: Priced | Unpriced) -> dict:
+    """What a row says of its price: none, with the rule it misses, of one that cannot be priced here yet."""
+    if isinstance(priced, Unpriced):
+        return {"price": None, "price_quantity": Decimal(1), "discount": Decimal(0), "rule": None, "tax_rate": None}
+    return {
+        "price": priced.price,
+        "price_quantity": priced.per,
+        "discount": priced.discount,
+        "rule": priced.rule,
+        "tax_rate": priced.tax_rate,
+    }
+
+
+def _row(product, priced: Priced | Unpriced, last: int | None) -> dict:
     stock = _stock(product)
     tracked = product.tracks_stock
     threshold = product.low_stock_threshold / KILO_IN[product.unit] if weighed(product) else product.low_stock_threshold
@@ -54,11 +67,8 @@ def _row(product, priced: Priced, last: int | None) -> dict:
         "unit": product.unit,
         "weighed": weighed(product),
         "box_weight": product.box_weight if weighed(product) else None,
-        "price": priced.price,
-        "price_quantity": priced.per,
-        "discount": priced.discount,
-        "rule": priced.rule,
-        "tax_rate": priced.tax_rate,
+        **_figures(priced),
+        "no_tax_rule": priced.reason if isinstance(priced, Unpriced) else "",
         "tax_category_key": priced.tax_category_key,
         "tracks_stock": tracked,
         "stock": stock,
@@ -72,8 +82,9 @@ def _row(product, priced: Priced, last: int | None) -> dict:
 def _priced_rows(
     ctx: OperationContext, customer_id: UUID, products: list, boxes: dict[UUID, int] | None = None
 ) -> tuple[list[dict], str | None]:
-    """The rows of ``products`` that can be priced for the customer, each for its ``boxes`` (a box, or a kilo of one sold
-    by weight, without them), and the price list that priced any of them."""
+    """The rows of ``products`` priced for the customer, each for its ``boxes`` (a box, or a kilo of one sold by weight,
+    without them), or without price when its tax category has no rule here yet, and the price list that priced any of
+    them."""
     pricer = Pricer(ctx, customer_id)
     last = _last_boxes(customer_id, [product.id for product in products])
     rows, price_list = [], None
@@ -81,7 +92,8 @@ def _priced_rows(
         priced = pricer.price(product, (boxes or {}).get(product.id))
         if priced is None:
             continue
-        price_list = price_list or priced.price_list
+        if isinstance(priced, Priced):
+            price_list = price_list or priced.price_list
         rows.append(_row(product, priced, last.get(product.id)))
     return rows, price_list
 
@@ -158,4 +170,5 @@ def prices(ctx: OperationContext, params: PricesIn) -> dict:
     the catalog prices them."""
     products = [product for product_id in params.product_ids if (product := _on_sale(ctx, product_id))]
     rows, _price_list = _priced_rows(ctx, params.customer_id, products, dict(zip(params.product_ids, params.boxes, strict=True)))
-    return {"rows": rows}
+    # One that cannot be priced is no new price for the order on screen, which keeps the one it has.
+    return {"rows": [row for row in rows if row["price"] is not None]}

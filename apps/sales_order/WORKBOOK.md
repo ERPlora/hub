@@ -128,6 +128,7 @@ del teléfono la cierra y deja la lista como estaba.
 | Sin resultados | «Ningún cliente coincide con «…»»; «Nada coincide con «…»» con «Borrar la búsqueda»; «Ningún pedido coincide». |
 | Vacío | «Todavía no hay pedidos» en la lista; «Sin líneas todavía» en el pedido. |
 | Sin stock | «Sin stock» en la fila; se puede pedir igual. |
+| Sin regla de impuestos | La fila del producto, sin precio ni cantidad, dice que aún no se puede pedir y que su regla se crea en Impuestos › Reglas. |
 | Facturas vencidas | Un aviso rojo en la cabecera del pedido: «2 facturas vencidas · 290,63 €». |
 | Falta pesar | «Falta pesar N líneas» y cada campo sin kilos dice «Escribe los kilos»: la factura espera. |
 | Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
@@ -195,7 +196,10 @@ el descuento de la regla de Tarifas que vale para esas cajas («Compra 2, lléva
 como su descuento; el tipo de IVA de cada producto, de Impuestos.
 Sale: las líneas en pantalla, sin guardar todavía. Un producto sin stock se puede pedir, con su aviso.
 Si falla: «No se pudieron cargar los productos» con «Reintentar». Un producto sin categoría fiscal, o con una que se
-desactivó en Impuestos, no sale: no se podría facturar. Si no se cargan los precios del cliente nuevo o de las cajas
+desactivó en Impuestos, no sale: no se podría facturar. Uno cuya categoría fiscal aún no tiene regla aquí (un negocio de
+Canarias, Ceuta o Melilla que no ha creado las suyas) sale en el catálogo y en «Habitual» sin precio ni cantidad, con el
+aviso «… no se puede pedir todavía: ninguna regla fiscal se aplica aquí a su categoría fiscal «…». Crea su regla en
+Impuestos › Reglas.». Si no se cargan los precios del cliente nuevo o de las cajas
 cambiadas, el pedido dice «No se pudieron cargar los precios de este cliente» con «Reintentar», y hasta tenerlos no se
 guarda ni se entrega.
 Implicados: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18, TAX-F21
@@ -211,7 +215,7 @@ Pasos:
 3. Cambia lo que haga falta y sigue.
 Entra: el último pedido del cliente que no está cancelado.
 Sale: las líneas en pantalla.
-Si falla: un producto que ya no se vende no entra en el pedido.
+Si falla: un producto que ya no se vende, o que aún no tiene su regla de impuestos, no entra en el pedido.
 Implicados: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Revisar el pedido: descuento, entrega y nota
@@ -251,7 +255,8 @@ Entra: el cliente, las líneas, la entrega y la nota.
 Sale: el pedido pendiente. Pedidos de venta avisa de un pedido nuevo (`sales_order.order.created`).
 Si falla: «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. Dos pedidos
 guardados a la vez nunca comparten número. Con un descuento mal escrito no se guarda nada: el botón
-lleva a ese descuento.
+lleva a ese descuento. Con un producto cuya categoría fiscal se quedó sin regla, no se guarda y su línea dice qué regla
+falta.
 Implicados: SALES_ORDER-F08
 
 ### SALES_ORDER-F06 Entregar y facturar un pedido
