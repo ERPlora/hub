@@ -17,6 +17,7 @@ import { askedQuestion, discardChanges, noQuestion } from './unsaved-back-helper
 
 const [DESK, , PHONE] = FLEET_SIZES;
 const TYPED = 'E2E not saved';
+const SHEET_ROW = 'sheet-row-1-description';
 
 appsOnForTheFile(['customer', 'invoice']);
 ownerSignedInForTheFile();
@@ -46,10 +47,12 @@ async function backAlwaysAsks(page: Page, unsaved: Unsaved): Promise<void> {
   }
 }
 
-/** «Discard changes» goes to the list, and the next Back leaves the visit. */
-async function discardGoesToTheList(page: Page, list: string): Promise<void> {
+/** «Discard changes» goes to the list, and the next Back leaves the visit. `written` is the field's `data-testid`: until
+ *  Ionic hides its screen, a moment after the list has come in, the browser itself still asks on the way out (BASE-F143). */
+async function discardGoesToTheList(page: Page, list: string, written: string): Promise<void> {
   await discardChanges(page, () => browserBack(page));
   await expect(page).toHaveURL(list);
+  await expect(page.locator(`[data-testid=${written}]:not(.ion-page-hidden *)`)).toHaveCount(0);
   await untilStill(page);
   await browserBack(page);
   await expect(page).toHaveURL(BEFORE);
@@ -59,7 +62,7 @@ async function writeSheet(page: Page, list: string, add: string): Promise<Unsave
   await firstPage(page, `${A}${list}`);
   await shown(page).locator(`[data-testid=${add}]`).click();
   await expect(page).toHaveURL(`${A}${list}/new`);
-  const field = shown(page).locator('[data-testid=sheet-row-1-description]');
+  const field = shown(page).locator(`[data-testid=${SHEET_ROW}]`);
   await field.fill(TYPED);
   await untilStill(page);
   return { field, address: `${A}${list}/new` };
@@ -77,7 +80,7 @@ for (const size of [DESK, PHONE]) {
         await login(page, A);
         const sheet = await writeSheet(page, list, add);
         await backAlwaysAsks(page, sheet);
-        await discardGoesToTheList(page, `${A}${list}`);
+        await discardGoesToTheList(page, `${A}${list}`, SHEET_ROW);
       });
     }
 
@@ -95,7 +98,7 @@ for (const size of [DESK, PHONE]) {
       await untilStill(page);
 
       await backAlwaysAsks(page, { field, address });
-      await discardGoesToTheList(page, list);
+      await discardGoesToTheList(page, list, 'customer-form-city');
     });
 
     test('CUSTOMER-F01: a window with something typed over the first page asks every time', async ({ page }) => {
