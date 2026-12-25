@@ -19,6 +19,7 @@ from apps.inventory.schemas.fields import (
     _text,
 )
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import colour
 
 CategorySort = Literal[
@@ -98,6 +99,10 @@ class CategoryIn(Schema):
     tax_category_key: TaxKey | None = Field(
         None, title=TAX_RATE, description="Key of a tax category (Taxes app), optional.", json_schema_extra=A_TAX_CATEGORY
     )
+
+
+class CategoryCreateIn(AttemptIn, CategoryIn):
+    pass
 
 
 class CategoryRecoverIn(CategoryIn):

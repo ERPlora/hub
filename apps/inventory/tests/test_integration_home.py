@@ -16,7 +16,7 @@ from live.operations import get
 from live.outbox import channel_for
 
 from apps.inventory.schemas.fields import ProductRefIn
-from apps.inventory.schemas.products import ProductIn, ProductPatchIn, ProductSoldOutIn
+from apps.inventory.schemas.products import ProductCreateIn, ProductPatchIn, ProductSoldOutIn
 from apps.inventory.tests.conftest import A, B, HOST, HUB_DB, HUB_DB_COMMITTED, ctx_for, ctx_with
 from apps.tax.models import TaxCategory
 from base.schemas.home import SetupStatusIn, WidgetListIn
@@ -56,7 +56,7 @@ def answer(panel: dict, ctx) -> dict:
 
 
 def create(name: str, sku: str, scope=A, **fields):
-    data = ProductIn(name=name, sku=sku, price=100, tax_category_key=TAX, **fields)
+    data = ProductCreateIn(name=name, sku=sku, price=100, tax_category_key=TAX, **fields)
     return get("inventory.product.create")(ctx_for(scope=scope), data)
 
 

@@ -69,7 +69,7 @@ def _inventory_category_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _inventory_category_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {natural_key(row.name) for row in pages(ctx, "inventory.category.list")}
+    existing = [natural_key(row.name) for row in pages(ctx, "inventory.category.list")]
 
     def build(row: dict) -> dict:
         fields = {"name": text_of(row, "name"), "tax_category_key": text_of(row, "tax_category_key") or None}
@@ -193,7 +193,7 @@ def _service_category_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _service_category_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {natural_key(row.name) for row in pages(ctx, "service.category.list")}
+    existing = [natural_key(row.name) for row in pages(ctx, "service.category.list")]
     # A parent before its children: the ones without a parent first.
     ordered = sorted(rows, key=lambda row: bool(text_of(row, "parent")))
 
@@ -225,8 +225,13 @@ def _service_rows(ctx: OperationContext) -> list[dict]:
     ]
 
 
+def _service_key(name: str, category: str) -> str:
+    """A service as its screen tells it apart: two may share a name in two categories («Cut» for women and for men)."""
+    return f"{natural_key(category)}\x00{natural_key(name)}" if name.strip() else ""
+
+
 def _service_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {natural_key(row.name) for row in pages(ctx, "service.service.list")}
+    existing = [_service_key(row.name, row.category_name or "") for row in pages(ctx, "service.service.list")]
 
     def build(row: dict) -> dict:
         fields = {name: row[name] for name in SERVICE_FIELDS if name in row}
@@ -234,7 +239,8 @@ def _service_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> No
             fields["tax_category_key"] = None
         return {"name": text_of(row, "name"), "category": text_of(row, "category") or None, **fields}
 
-    create_each(ctx, rows, loaded, name="service.service.create", key=lambda row: natural_key(text_of(row, "name")),
+    create_each(ctx, rows, loaded, name="service.service.create",
+                 key=lambda row: _service_key(text_of(row, "name"), text_of(row, "category")),
                  existing=existing, build=build, label=lambda row: text_of(row, "name"),
                  after=lambda row, pk: load_image(ctx, loaded, SERVICE_IMAGES, pk, row, text_of(row, "name")))
 
@@ -250,7 +256,7 @@ def _zone_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _zone_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {natural_key(row.name) for row in pages(ctx, "table.zone.list")}
+    existing = [natural_key(row.name) for row in pages(ctx, "table.zone.list")]
 
     def build(row: dict) -> dict:
         fields = {"name": text_of(row, "name")}
@@ -272,7 +278,7 @@ def _table_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _table_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = {_table_key(row.zone_name or "", row.number) for row in pages(ctx, "table.table.list")}
+    existing = [_table_key(row.zone_name or "", row.number) for row in pages(ctx, "table.table.list")]
 
     def build(row: dict) -> dict:
         fields = {"number": text_of(row, "number"), "zone": text_of(row, "zone") or None}

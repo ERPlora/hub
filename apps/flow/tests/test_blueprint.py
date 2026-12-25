@@ -55,3 +55,42 @@ def test_only_the_automations_travel_never_their_permissions(ctx):
 
     assert set(data) == {"flow.flow"}
     assert data["flow.flow"] == [{"name": "Welcome", "trigger": welcome.trigger, "steps": welcome.steps}]
+
+
+def from_amount(cents: int) -> dict:
+    """An automation that starts with every sale from an amount on, named like the other one."""
+    trigger = {"kind": "event", "event": "sale.sale.completed", "filter": {"input.total": {"gte": cents}}}
+    return {"name": "Big sales", "trigger": trigger, "steps": [TASK_STEP]}
+
+
+def big_sales(ctx) -> list:
+    return sorted((row.name, row.trigger["filter"]["input.total"]["gte"]) for row in call(ctx, "flow.flow.list", limit=100).rows)
+
+
+def test_two_automations_named_alike_with_another_condition_both_come_back(ctx):
+    for cents in (50000, 100000):
+        call(ctx, "flow.flow.create", **from_amount(cents))
+    before = big_sales(ctx)
+    file = exported(ctx, ["flow"])
+    for row in call(ctx, "flow.flow.list", limit=100).rows:
+        call(ctx, "flow.flow.delete", id=row.id)
+
+    report = loaded_back(ctx, file)
+
+    assert big_sales(ctx) == before
+    assert [(part["created"], part["already"]) for part in app_report(report, "flow")["datasets"]] == [(2, 0)]
+    assert report["status"] == "complete"
+
+
+def test_of_two_automations_named_alike_the_one_missing_comes_back(ctx):
+    for cents in (50000, 100000):
+        call(ctx, "flow.flow.create", **from_amount(cents))
+    before = big_sales(ctx)
+    file = exported(ctx, ["flow"])
+    call(ctx, "flow.flow.delete", id=next(row.id for row in call(ctx, "flow.flow.list", limit=100).rows
+                                         if row.trigger["filter"]["input.total"]["gte"] == 50000))
+
+    report = loaded_back(ctx, file)
+
+    assert big_sales(ctx) == before
+    assert [(part["created"], part["already"]) for part in app_report(report, "flow")["datasets"]] == [(1, 1)]

@@ -49,6 +49,18 @@ describe('useAttemptedWrite', () => {
     expect(s.write.lost.value).toBe(false);
   });
 
+  it('says that it could not be confirmed in the window’s own words while the answer is lost, and else what the server said', async () => {
+    const write = useAttemptedWrite('service.grant.redeem', 'voucher-session', () => 'Not confirmed.');
+    command.run.mockImplementationOnce(lost);
+    await write.run(SAID).catch(() => null);
+    expect(write.error.value?.message).toBe('Not confirmed.');
+    const refusal = new ApiError(409, 'service.grant_no_uses_left', 'Refused.');
+    command.error.value = refusal;
+    command.run.mockImplementationOnce(() => Promise.reject(refusal));
+    await write.run(SAID).catch(() => null);
+    expect(write.error.value).toBe(refusal);
+  });
+
   it('keeps its attempt until it is made, started again or refused as reused', async () => {
     const s = setup();
     await s.tryIt(lost);

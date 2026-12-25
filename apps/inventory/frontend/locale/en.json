@@ -128,7 +128,8 @@
       "removeCategory": "Remove {name}",
       "categoriesLoadError": "The categories could not be loaded",
       "cancelEdit": "Cancel editing",
-      "photoNotSaved": "The product has been saved, but the photo has not: {reason}"
+      "photoNotSaved": "The product has been saved, but the photo has not: {reason}",
+      "unknown": "We couldn’t confirm whether the product was created. Saving again won’t create it twice."
     },
     "stock": {
       "current": "Current stock",
@@ -145,7 +146,9 @@
       "writeOffTitle": "Write-off — {name}",
       "writeOffQty": "Quantity written off",
       "writeOffReason": "Reason: waste, breakage, own consumption… (required)",
-      "writeOffSubmit": "Write off"
+      "writeOffSubmit": "Write off",
+      "receiveUnknown": "We couldn’t confirm whether the goods were received. Recording them again won’t bring them in twice.",
+      "writeOffUnknown": "We couldn’t confirm whether the stock was written off. Writing it off again won’t take it out twice."
     },
     "import": {
       "previewTitle": "Check the import",
@@ -228,7 +231,8 @@
         "name": "Name",
         "slug": "Slug (optional)",
         "tax": "Tax rate",
-        "cancelEdit": "Cancel editing"
+        "cancelEdit": "Cancel editing",
+        "unknown": "We couldn’t confirm whether the category was created. Saving again won’t create it twice."
       },
       "delete": {
         "title": "Delete category",
