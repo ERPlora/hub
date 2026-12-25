@@ -5,7 +5,15 @@ from decimal import Decimal
 
 import pytest
 
-from apps.sales_order.totals import Line, delivered_quantity, line_amount, line_quantity, net_price, totals
+from apps.sales_order.totals import (
+    Line,
+    delivered_quantity,
+    invoiced_quantity,
+    line_amount,
+    line_quantity,
+    net_price,
+    totals,
+)
 
 
 def beer(**fields) -> Line:
@@ -71,3 +79,14 @@ def test_what_is_delivered_is_counted_in_the_unit_of_the_product():
     assert delivered_quantity(loin(kilos=Decimal("10.35")), "kg") == Decimal("10.35")
     assert delivered_quantity(loin(kilos=Decimal("10.35")), "g") == Decimal("10350")
     assert delivered_quantity(loin(kilos=Decimal("1250")), "t") == Decimal("1.25")
+
+
+def test_a_price_for_more_than_one_box_is_multiplied_once_by_the_share_of_it_the_line_takes():
+    screws = Line(boxes=200, unit_price=248, tax_rate=Decimal("21"), price_quantity=Decimal(100))
+    clips = Line(boxes=500, unit_price=3, tax_rate=Decimal("21"), price_quantity=Decimal(100))
+    assert (line_amount(screws), line_amount(clips)) == (496, 15)
+    assert (invoiced_quantity(screws), invoiced_quantity(clips)) == (Decimal("2.000"), Decimal("5.000"))
+    # Counted to the thousandth, as an invoice counts it: one egg of a dozen at 12,34 € is 0,083 of it.
+    egg = Line(boxes=1, unit_price=1234, tax_rate=Decimal("10"), price_quantity=Decimal(12))
+    assert (invoiced_quantity(egg), line_amount(egg)) == (Decimal("0.083"), 102)
+    assert invoiced_quantity(loin(kilos=Decimal("10.35"))) == Decimal("10.35")
