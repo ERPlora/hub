@@ -50,7 +50,7 @@ watch(
 );
 
 watch(customer, (picked) => {
-  if (picked) name.value = picked.customer_name;
+  if (picked) name.value = picked.display_name || picked.customer_name;
 });
 
 async function save(): Promise<void> {

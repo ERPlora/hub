@@ -108,8 +108,8 @@ watch(
   { immediate: true },
 );
 
-// A card picked from Customers fills the guest's name, phone and email (read whole: the pick brings only
-// its tax details).
+// A card picked from Customers fills the guest's name (the person's: the pick's `customer_name` is the company's when
+// the card has one, for the tax documents), phone and email (read whole: the pick brings only its tax details).
 watch(customer, async (picked) => {
   if (!picked) {
     // A new guest without a card again: her phone and email are asked for.
@@ -119,7 +119,7 @@ watch(customer, async (picked) => {
     }
     return;
   }
-  name.value = picked.customer_name;
+  name.value = picked.display_name || picked.customer_name;
   try {
     const card = await client.api.call('customer.customer.detail', { id: picked.customer_id });
     if (customer.value?.customer_id !== picked.customer_id) return;
