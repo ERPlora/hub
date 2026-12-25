@@ -577,7 +577,7 @@ Pasos:
    factura.
 10. Con el asistente («hazle una factura a Carpintería Lema por dos horas de trabajo a 50 €»), antes de emitir nada sale
    «¿Ejecutar esta acción?» con los datos de la factura y, en «Lo que va a pasar», la que va a salir: el «Siguiente
-   número» de su serie (la dicha, si no la predeterminada del año, si no «FACT»; no queda reservado), la «Fecha de
+   número» de su serie (la dicha o, si no se dice, la misma en que empieza la hoja; no queda reservado), la «Fecha de
    emisión» (hoy si no se ha dicho otra), la «Base imponible», el «Impuesto» y el «Total», calculados como al emitirla,
    y, si lleva retención, la «Retención de IRPF» y el «Total a pagar». Escribe «CONFIRMAR» y pulsa «Ejecutar»: se emite
    esa misma factura. Si otra factura toma ese número antes, no se emite nada y la tarjeta vuelve a salir con el
@@ -585,7 +585,9 @@ Pasos:
 Entra: lo que escribe la persona; el emisor configurado. La fecha, el vencimiento y la retención se pueden decir
 también al asistente («hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días», «hazle una
 factura a Carpintería Lema con retención del 15») y por la API; sin fecha, la factura es de hoy, y sin retención, se
-cobra su total. Sin forma de pago ni IBAN, lleva los datos de cobro del negocio; uno vacío la deja sin él. Sin bloques
+cobra su total. Sin serie, sale en la misma en que empieza la hoja: la predeterminada, también en enero, cuando el año
+nuevo aún no la ha abierto, o «FACT» si no hay ninguna o está inactiva. Sin forma de pago ni IBAN, lleva los
+datos de cobro del negocio; uno vacío la deja sin él. Sin bloques
 ni nota al pie, por la API o el asistente lleva los de su modelo (INVOICE-F39). Por la API o el asistente una línea puede
 llevar además la categoría fiscal de Impuestos: entonces su tipo y su calificación son los de la regla
 vigente el día de la factura, no el tipo escrito. El tipo escrito es del impuesto del territorio fiscal del negocio

@@ -1,5 +1,7 @@
 """The default series goes on being the default one in a new year (INVOICE-F11): the series that opens by itself inherits
-it, unless a later choice of the business says another, and no number changes for it."""
+it, unless a later choice of the business says another, and no number changes for it. An invoice asked for without naming
+its series, to the assistant or through the API (INVOICE-F03), is numbered in the one its sheet starts on: that default
+one, also while the new year has not opened it, else FACT."""
 
 import datetime as dt
 
@@ -105,3 +107,52 @@ def test_another_series_marked_default_while_this_one_opens_leaves_it_open_witho
     opened = series_of_year("CONS", 2027)
     assert (opened.code, opened.year, opened.is_default) == ("CONS", 2027, False)
     assert defaults() == [("CONS", 2026), ("WEB", 2027)]
+
+
+def said_and_issued(**asked) -> tuple[str, str]:
+    """The number the assistant's card says before the yes, and the one the invoice gets."""
+    said = run("invoice.invoice.create_preview", {"lines": [LINE], **RECIPIENT, **asked}).next_number
+    return said, manual(**asked).number
+
+
+def test_the_first_invoice_of_the_year_is_numbered_in_last_years_default_series():
+    series("CONS", 2026, default=True, prefix="C", format="{prefix}/{year}/{seq:04d}")
+    assert said_and_issued() == ("C/2027/0001", "C/2027/0001")
+    assert said_and_issued() == ("C/2027/0002", "C/2027/0002")
+    assert not InvoiceSeries.objects.filter(code="FACT").exists()
+
+
+def test_the_card_opens_no_series():
+    series("CONS", 2026, default=True)
+    run("invoice.invoice.create_preview", {"lines": [LINE], **RECIPIENT})
+    assert [(row.code, row.year) for row in InvoiceSeries.objects.all()] == [("CONS", 2026)]
+
+
+def test_the_last_one_marked_is_the_one():
+    series("CONS", 2025, default=True)
+    series("WEB", 2026, default=True)
+    assert said_and_issued() == ("WEB-2027-000001", "WEB-2027-000001")
+
+
+def test_a_default_series_the_new_year_has_without_being_it_leaves_fact():
+    series("OLD", 2025, default=True)
+    series("CONS", 2026, default=True)
+    series("CONS", 2027)
+    assert said_and_issued() == ("FACT-2027-000001", "FACT-2027-000001")
+
+
+def test_a_default_series_marked_later_does_not_number_an_earlier_year():
+    series("CONS", 2027, default=True)
+    assert said_and_issued(issue_date="2026-12-31") == ("FACT-2026-000001", "FACT-2026-000001")
+
+
+@pytest.mark.parametrize("year", [2026, 2027])
+@pytest.mark.parametrize("unusable", [{"is_active": False}, {"invoice_type": "R1"}])
+def test_a_default_series_that_issues_no_manual_invoice_leaves_fact(year, unusable):
+    series("CONS", year, default=True, **unusable)
+    assert said_and_issued() == ("FACT-2027-000001", "FACT-2027-000001")
+
+
+def test_a_named_series_is_the_one_whatever_is_default():
+    series("CONS", 2026, default=True)
+    assert said_and_issued(series_code="FACT") == ("FACT-2027-000001", "FACT-2027-000001")
