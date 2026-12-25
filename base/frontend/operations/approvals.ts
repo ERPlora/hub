@@ -15,6 +15,8 @@ export interface ApprovalRow {
   operation: string;
   /** Who did it, or asked to. */
   requested_by: string;
+  /** The platform did it, not a person. */
+  requested_by_platform: boolean;
   /** Empty when whoever did it needed no approval. */
   approved_by: string;
   way: ApprovalWay;

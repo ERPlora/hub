@@ -33,6 +33,8 @@ export interface MovementRow {
   gift_total: number | null;
   created_at: string;
   created_by: string;
+  /** The platform did it, not a person. */
+  by_platform: boolean;
 }
 
 export interface MovementAddIn extends SessionRefIn {

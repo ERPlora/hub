@@ -8,6 +8,7 @@ from ninja import Field, Schema
 
 from apps.sale.schemas.fields import Closed, PositiveCents
 from apps.tip.schemas import A_MEMBER, T_FOR
+from base.who_acted import says_platform
 
 MONEY = {"money": True}
 
@@ -36,6 +37,7 @@ class PoolOut(Schema):
     settled: bool = Field(description="Approved: each one's share is fixed.")
     settled_at: datetime | None = Field(description="When it was approved.")
     settled_by: str = Field(description="Who approved it, by the name a colleague reads.")
+    settled_by_platform: bool = says_platform("settled_by", unsigned=False)
     paid: bool = Field(
         description="true: tips of that day are paid out already, so it cannot be reopened (someone of it was paid "
         "since it was approved) or approved (it is up to the last payout made without split rules)."
@@ -62,6 +64,7 @@ class PayoutOut(Schema):
     pending: int = Field(description="What is still pending for that person after it, in cents.", json_schema_extra=MONEY)
     created_at: datetime
     created_by: str
+    by_platform: bool = says_platform("created_by")
 
 
 class PendingIn(Closed):

@@ -8,13 +8,15 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, useId } from 'vue';
 
-import { useLocale } from '../composables/useT';
+import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/money';
 import type { CountOut } from '../operations/counts';
+import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ sessionId: string }>();
 
+const t = useT();
 const locale = useLocale();
 const zone = useBusinessZone();
 const business = useBusinessMoney();
@@ -35,7 +37,7 @@ const loading = computed(() => !data.value && !failed.value);
 
 const ICONS: Record<CountOut['type'], string> = { opening: 'ion:log-in-outline', closing: 'ion:log-out-outline' };
 const detail = (count: CountOut): string =>
-  [formatDateTime(count.counted_at, locale.value, { timeZone: zone.value }), count.counted_by, count.notes].filter(Boolean).join(' · ');
+  [formatDateTime(count.counted_at, locale.value, { timeZone: zone.value }), whoDidIt(t, count.counted_by, count.by_platform), count.notes].filter(Boolean).join(' · ');
 const total = (count: CountOut): string => formatMoney(count.total, locale.value, business.value);
 </script>
 

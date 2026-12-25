@@ -42,6 +42,7 @@ export const REFUND = {
   response_code: 'SIS0057',
   created_at: '2026-12-05T12:35:00Z',
   resolved_by: '',
+  resolved_by_platform: false,
   resolved_at: null,
 };
 
@@ -64,6 +65,7 @@ export const DETAIL: PaymentOut = {
   sale: { id: 's1', number: '20261205-0001', opens: true },
   refunds: [REFUND],
   decided_by: 'Ana',
+  decided_by_platform: false,
   decided_at: '2026-12-05T12:40:00Z',
 };
 

@@ -372,3 +372,14 @@ def test_a_refund_key_reused_for_another_sale_or_other_lines_is_refused(mixed, c
     with pytest.raises(Conflict) as refusal:
         refund(mixed, {"payment_id": cash_leg, "amount": 500}, lines=[{"line_id": str(mixed.lines[0].id)}], idempotency_key="refund-key-01")
     assert refusal.value.code == "sale.idempotency_key_reused"
+
+
+def test_a_refund_key_reused_is_refused_in_a_refund_s_words_not_a_charge_s(mixed):
+    cash_leg = leg(mixed, "cash")
+    refund(mixed, {"payment_id": cash_leg, "amount": 500}, lines=[{"line_id": str(mixed.lines[1].id), "quantity": "1"}], idempotency_key="refund-key-02")
+    with pytest.raises(Conflict) as refusal:
+        refund(mixed, {"payment_id": cash_leg, "amount": 500}, idempotency_key="refund-key-02")
+    assert (refusal.value.code, refusal.value.message) == (
+        "sale.idempotency_key_reused",
+        "That refund was already recorded with other lines or on another sale. Open the refund again to see what is left.",
+    )

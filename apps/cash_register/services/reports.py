@@ -19,6 +19,7 @@ from apps.cash_register.queries.settings import current_settings
 from apps.cash_register.schemas.sessions import SessionGetIn, SessionPrintOut
 from apps.sale.queries.business import business_currency
 from base.business import paper_date
+from base.who_acted import name_on_paper
 
 REPORT_HIDDEN = _(
     "With the blind count on, the report of an open session is printed by whoever may see the expected cash."
@@ -66,9 +67,9 @@ def _report(ctx: OperationContext, session: Session, report: str) -> dict:
         if report == "z" and session.difference is not None:
             lines.append({"label": str(OVER_SHORT), "amount": _units(session.difference, scale)})
         if report == "x":
-            cashier = session.opened_by
+            cashier = name_on_paper(session.opened_by)
         else:
-            cashier = str(CLOSED_BY_ITSELF) if session.auto_closed else session.closed_by
+            cashier = str(CLOSED_BY_ITSELF) if session.auto_closed else name_on_paper(session.closed_by)
     return {
         "receipt_id": f"{session.number} ({report.upper()})",
         "date": paper_date(session.closed_at or timezone.now()),

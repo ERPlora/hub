@@ -20,7 +20,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { SHELL_BACK_EVENT } from '@erplora/ui/shell';
 
-import { closeTopmostLayer, screenBack } from './system-back';
+import { closeTopmostLayer, overlayOnTop, screenBack } from './system-back';
 import { type FakeMenu, freshEachTest, openMenu, presentOverlay, screen } from '../__tests__/system-back-layers';
 
 freshEachTest();
@@ -127,5 +127,15 @@ describe('screenBack — the Back of the screen on view', () => {
     screen();
 
     expect(screenBack(document)).toBeNull();
+  });
+});
+
+describe('overlayOnTop — a dialog or a menu of options open over the screen', () => {
+  it('is an Ionic overlay that is presented, not one parked hidden', () => {
+    expect(overlayOnTop()).toBe(false);
+    presentOverlay('ion-popover', { hidden: true });
+    expect(overlayOnTop()).toBe(false);
+    presentOverlay('ion-modal');
+    expect(overlayOnTop()).toBe(true);
   });
 });

@@ -77,6 +77,7 @@ def test_the_operations_of_the_app():
         "online_order.public.check": ("query", "online_order.public"),
         "online_order.public.pay": ("command", "online_order.public"),
         "online_order.public.payment": ("query", "online_order.public"),
+        "online_order.public.quote": ("query", "online_order.public"),
         "online_order.order.list": ("query", "online_order.view_order"),
         "online_order.order.get": ("query", "online_order.view_order"),
         "online_order.order.count_pending": ("query", "online_order.view_order"),

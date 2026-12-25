@@ -5,6 +5,9 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.meta import Category, Help, LiveAppConfig, Nav
 
+#: Who books when nobody is signed in (the appointment's «created by»; its history says «the customer»).
+ONLINE_ACTOR = "online booking"
+
 
 class OnlineBookingConfig(LiveAppConfig):
     name = "apps.online_booking"
@@ -47,6 +50,7 @@ class OnlineBookingConfig(LiveAppConfig):
     }
     # The page base's public door serves without a session at /p/<slug>/book: whoever opens it holds
     # ``online_booking.public`` and nothing else.
+    public_actor = ONLINE_ACTOR
     public_pages = {"book": "online_booking.public"}
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included).
     role_permissions = {

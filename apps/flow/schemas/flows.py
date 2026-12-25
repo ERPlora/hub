@@ -33,6 +33,7 @@ from apps.flow.schemas.fields import (
 from apps.flow.schemas.steps import Steps
 from apps.flow.schemas.triggers import ManualTrigger, Trigger
 from base.schemas.assistant import names
+from base.who_acted import says_platform
 
 
 class FlowRefIn(In):
@@ -174,7 +175,9 @@ class FlowOut(Schema):
     created_at: dt.datetime
     updated_at: dt.datetime
     created_by: str
+    created_by_platform: bool = says_platform("created_by")
     updated_by: str
+    updated_by_platform: bool = says_platform("updated_by")
     last_run: LastRunOut | None
     fixed_by_app: FixedByAppOut | None = None
     gallery_card: str = Field(description="The id of the gallery card it was created with; empty for the rest.")

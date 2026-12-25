@@ -8,15 +8,31 @@ from apps.online_booking.service_price import ServicePriceOut, shown_price
 from apps.service.models.catalog import Service
 
 
+def _as_it_is(amount, category):
+    return amount
+
+
 @pytest.mark.parametrize("pricing_type", ["fixed", "hourly", "from", "variable", "free"])
 def test_a_shown_price_says_how_it_is_priced(pricing_type):
     service = Service(price=6500, pricing_type=pricing_type)
-    assert shown_price(service, show_prices=True) == {"price": 6500, "pricing_type": pricing_type}
+    assert shown_price(service, True, _as_it_is) == {"price": 6500, "pricing_type": pricing_type}
+
+
+def test_a_shown_price_is_what_the_customer_pays_for_it():
+    service = Service(price=6000, pricing_type="from")
+    asked = []
+
+    def priced(amount, category):
+        asked.append((amount, category))
+        return 7260
+
+    assert shown_price(service, True, priced) == {"price": 7260, "pricing_type": "from"}
+    assert asked == [(6000, None)]
 
 
 def test_a_business_that_hides_its_prices_hides_how_they_are_priced_too():
     service = Service(price=0, pricing_type="free")
-    assert shown_price(service, show_prices=False) == {"price": None, "pricing_type": None}
+    assert shown_price(service, False, _as_it_is) == {"price": None, "pricing_type": None}
 
 
 def test_the_price_is_money_and_its_pricing_one_of_the_services():

@@ -1,7 +1,7 @@
 """The settings, and what the page without a table's code offers: ordering ahead for pickup, for delivery or both.
 
 Delivery is off while the business has it turned off or has no delivery zone. On, the page gives each zone's postal
-codes, minimum and charge, never its name, and the send finds the zone by the postal code as the zones keep it.
+codes, minimum and charge (with its VAT when the business's prices do not carry it), never its name, and the send finds the zone by the postal code as the zones keep it.
 """
 
 from django.db.models.functions import Lower
@@ -10,7 +10,9 @@ from django.utils.translation import gettext_lazy as _
 from live.errors import Conflict
 
 from apps.online_order.models import DeliveryPostalCode, DeliveryZone, Settings
+from apps.online_order.models_delivery import DELIVERY_TAX
 from base.business import business_zone
+from base.consumer_prices import Pricer
 
 PICKUP_OFF = _("This business is not taking pickup orders right now.")
 DELIVERY_OFF = _("This business is not taking delivery orders right now.")
@@ -40,20 +42,21 @@ def refuse_while_both_off() -> None:
         raise Conflict(str(PICKUP_OFF), code="online_order.pickup_off")
 
 
-def ahead_offer() -> dict:
-    """Whether pickup and delivery are off on the page without a table's code, and where it delivers."""
+def ahead_offer(priced: Pricer) -> dict:
+    """Whether pickup and delivery are off on the page without a table's code, and where it delivers, each charge at
+    what the customer pays for it (``priced``)."""
     settings = current_settings()
-    zones = _zones_offered() if settings.delivery_orders else []
+    zones = _zones_offered(priced) if settings.delivery_orders else []
     return {"pickup_off": not settings.pickup_orders, "delivery_off": not zones, "delivery_zones": zones}
 
 
-def _zones_offered() -> list[dict]:
+def _zones_offered(priced: Pricer) -> list[dict]:
     zones = DeliveryZone.objects.order_by(Lower("name"), "id").prefetch_related("postal_codes")
     return [
         {
             "postal_codes": [code.postal_code for code in zone.postal_codes.all()],
             "min_order": zone.min_order,
-            "delivery_fee": zone.delivery_fee,
+            "delivery_fee": priced(zone.delivery_fee, DELIVERY_TAX),
         }
         for zone in zones
     ]

@@ -22,6 +22,7 @@ from apps.kitchen.services.writes import logger
 from base.business import paper_time
 from base.queries.people import without_address
 from base.queries.catalog_images import business_language
+from base.who_acted import person_or_nobody
 
 URGENT = _("!! URGENT !!")
 VOIDED_DISH = _("VOIDED DISH · %(label)s")
@@ -102,7 +103,7 @@ def _sheet(  # noqa: PLR0913
         "round_number": ticket.round_no,
         "table": heading or ticket.label,
         "label": heading or label,
-        "waiter": without_address(ticket.waiter),
+        "waiter": person_or_nobody(without_address(ticket.waiter)),
         "priority": str(URGENT) if rush else "",
         "duplicate": duplicate,
         "time": paper_time(timezone.now() if negative else ticket.received_at),

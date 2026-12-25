@@ -3,7 +3,7 @@
 // for; it says what it adds to the payment being taken, starts again for the next one, and once the sale is charged
 // records the tip of each payment that carries one, once per attempt.
 import { ChoiceButton, ChoiceGroup } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { click, errorFrame, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import type { Added, StepPart } from '../../../sale/frontend/lib/checkout/steps';
@@ -113,6 +113,10 @@ describe('TipStep: what it reads', () => {
 });
 
 describe('TipStep: how the row is laid out', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('one group of choices named «Tip», a choice button per option, and who it is for under them', async () => {
     const s = await setup(ON, { method: CASH });
     const group = s.wrapper.findComponent(ChoiceGroup);
@@ -126,6 +130,21 @@ describe('TipStep: how the row is laid out', () => {
       'tip-step-change',
     ]);
     expect(group.find('.choice-group__below [data-testid="tip-step-for"]').exists()).toBe(true);
+  });
+
+  it('in the one column of a phone’s or an upright tablet’s sheet, the options take one line that slides (hub#4516)', async () => {
+    // Two rows of options pushed the last keys of the cash keypad under «Charge» on a low phone.
+    const oneColumn = (narrow: boolean) =>
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: narrow && query === '(max-width: 820px)',
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    oneColumn(true);
+    expect((await setup()).wrapper.findComponent(ChoiceGroup).props('slide')).toBe(true);
+    oneColumn(false);
+    expect((await setup()).wrapper.findComponent(ChoiceGroup).props('slide')).toBe(false);
   });
 
   it('the amount of «Other amount» goes under the options too', async () => {

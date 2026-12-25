@@ -23,6 +23,7 @@ const OPEN: PoolOut = {
   settled: false,
   settled_at: null,
   settled_by: '',
+  settled_by_platform: false,
   paid: false,
   rows: [],
   tips: 0,
@@ -57,6 +58,17 @@ describe('SplitDayBar: nothing to say', () => {
   ])('%s', async (_, props) => {
     const s = await setup(props);
     expect(s.bar().exists()).toBe(false);
+  });
+});
+
+describe('SplitDayBar: a day no person approved', () => {
+  it.each([
+    ['en', 'the platform'],
+    ['es', 'la plataforma'],
+  ] as const)('says the platform approved it, never its mark (%s)', async (locale, said) => {
+    const s = await setup({ pool: { ...SETTLED, settled_by: 'system', settled_by_platform: true }, preview: PREVIEW }, locale);
+    expect(s.text()).toContain(said);
+    expect(s.text()).not.toContain('system');
   });
 });
 

@@ -56,7 +56,7 @@ async function setup(page: Component, path: string, quote?: QuoteOut) {
   await flush();
   /** Where the sheet's button is: once, in the bar or at the foot. */
   const placed = (testid: string) =>
-    m.wrapper.findAll(`[data-testid="${testid}"]`).map((button) => (button.element.closest('.sheet-foot') ? 'foot' : 'bar'));
+    m.wrapper.findAll(`[data-testid="${testid}"]`).map((button) => (button.element.closest('.invoice-sheet-foot') ? 'foot' : 'bar'));
   async function rows(): Promise<{ id: string | undefined; words: string }[]> {
     await click(m.find('topbar-more').element);
     return m.wrapper.findAll('[data-testid="topbar-more-menu"] ion-button').map((row) => ({ id: row.attributes('data-testid'), words: plain(row.text()) }));
