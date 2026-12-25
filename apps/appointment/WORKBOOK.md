@@ -113,7 +113,8 @@ dirección.
   cliente («Cobrar: 10:00 · Lucía Pérez»); lo que no cabe en el teléfono sale al abrir la fila, primero el cliente.
 - **Por profesional · Día**: como la vista de día de las agendas de peluquería, una columna por profesional
   reservable y una columna «Sin asignar» si hay citas sin profesional (dos citas que se pisan comparten la columna,
-  una al lado de la otra); las horas del calendario van hacia abajo, a la escala de las agendas habituales, que la lupa
+  una al lado de la otra, y la que no se pisa con ninguna la ocupa entera aunque a otra hora del día haya dos a la
+  vez); las horas del calendario van hacia abajo, a la escala de las agendas habituales, que la lupa
   de encima de la agenda cambia: **Alejar** enseña más horas y **Acercar**, más de cada cita (APPOINTMENT-F29). La agenda
   ocupa el alto que deja la pantalla y se desplaza por dentro, con los nombres de los profesionales arriba y las horas
   a la izquierda siempre a la vista (en el teléfono, o con muchos profesionales, también de lado); hoy se abre media
