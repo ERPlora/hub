@@ -2422,6 +2422,8 @@
       "delivery": "Datos de entrega",
       "delivery_off": "Encargos a domicilio apagados",
       "delivery_zones": "Zonas de reparto",
+      "dishes": "Platos",
+      "quoted_total": "Total calculado aparte",
       "hours_restricted": "Horario limitado",
       "html": "HTML",
       "icon": "Icono",

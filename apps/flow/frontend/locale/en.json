@@ -2422,6 +2422,8 @@
       "delivery": "Delivery details",
       "delivery_off": "Delivery orders off",
       "delivery_zones": "Delivery zones",
+      "dishes": "Dishes",
+      "quoted_total": "Total worked out apart",
       "hours_restricted": "Hours restricted",
       "html": "HTML",
       "icon": "Icon",
