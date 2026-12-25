@@ -16,31 +16,26 @@ const QUOTE = '/invoice/quotes/new';
 const openMenu = (page: Page): Locator => page.locator('ion-popover:not(.overlay-hidden)');
 
 /** Opens the menu behind `door` and presses Escape while Ionic is still opening it: the menu is on screen with the focus
- *  still on the page, and Ionic moves it in once its entry, about 100 ms, has played. The page tells the test at the
- *  first frame the menu is painted (a poll that starts after the click can miss so short a window on a busy machine),
- *  and records where the focus was when the key arrived. */
+ *  still on the page, and Ionic moves it in once its entry, about 100 ms, has played. The page itself presses the key at
+ *  the first frame the menu is painted, on whatever has the focus, as the keyboard would: a key sent from the test comes
+ *  a round trip later, and on a busy machine that is after the entry. It records where the focus was then. */
 async function escapeWhileOpening(page: Page, door: Locator): Promise<void> {
-  let shows = () => {};
-  const menuShown = new Promise<void>((done) => (shows = done));
-  await page.exposeBinding('e2eMenuShows', () => shows());
   await page.evaluate(() => {
     const watch = new MutationObserver(() => {
       // Just mounted, before Stencil hydrates it, a menu has no `overlay-hidden` yet: it is not opening.
       if (!document.querySelector('ion-popover.hydrated:not(.overlay-hidden)')) return;
       watch.disconnect();
-      requestAnimationFrame(() => void (window as unknown as { e2eMenuShows: () => Promise<void> }).e2eMenuShows());
+      requestAnimationFrame(() => {
+        const focused = document.activeElement ?? document.body;
+        Object.assign(window, { e2eFocusInMenu: !!focused.closest('ion-popover') });
+        const escape = { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true, composed: true };
+        focused.dispatchEvent(new KeyboardEvent('keydown', escape));
+      });
     });
     watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
-    const record = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      Object.assign(window, { e2eFocusInMenu: !!document.activeElement?.closest('ion-popover') });
-      removeEventListener('keydown', record, true);
-    };
-    addEventListener('keydown', record, true);
   });
   await door.click();
-  await menuShown;
-  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => 'e2eFocusInMenu' in window);
   const inMenu = await page.evaluate(() => (window as unknown as { e2eFocusInMenu?: boolean }).e2eFocusInMenu);
   expect(inMenu, 'Escape came while the menu was opening, the focus not in it yet').toBe(false);
 }
