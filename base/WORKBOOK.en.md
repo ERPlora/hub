@@ -2057,7 +2057,7 @@ entering: the first one is chosen in **My profile**.
 Involved: BASE-F52, BASE-F65
 
 ### BASE-F55 Enter with a PIN
-<!-- from WORKBOOK.md sha256:7e99e87566d6 -->
+<!-- from WORKBOOK.md sha256:7729c12baa33 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Access
@@ -2068,8 +2068,9 @@ Steps:
      the one of their linked Staff record (STAFF-F03), and if they have none either, their account's. It is the same
      for every role, and what goes before the @ of their email does not count as a name while there is another. With a
      single person, they are already chosen.
-  2. They tap their name: "PIN of {name}" and the keypad show, with as many circles as the business's PIN has
-     digits. The arrow ("Change user") goes back to the faces. The keypad shows whole, down to the 0 and the erase
+  2. They tap their name: "PIN of {name}" and the keypad show, with as many circles as their PIN has digits, also
+     when they chose it before the business changed the PIN's digits (BASE-F66). The arrow ("Change user") goes back
+     to the faces. The keypad shows whole, down to the 0 and the erase
      key, without scrolling the screen: on a tablet in landscape (in its browser too), a laptop or a low phone, the
      name shows without the big face and the keys sit a little closer, always the size of a finger.
   3. They type the PIN: it enters by itself at the last digit, with no button.
@@ -2323,7 +2324,7 @@ chosen size shows all the same.
 Involved: BASE-F51
 
 ### BASE-F65 Change my PIN from My profile
-<!-- from WORKBOOK.md sha256:5fac781725c1 -->
+<!-- from WORKBOOK.md sha256:adf7beaece32 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2332,7 +2333,8 @@ Steps:
      anybody else doing it; if you do not have one yet, you set it here to also enter from the till.
   2. If they already have a PIN, they type "Current PIN".
   3. They type "New PIN" and "Repeat the new PIN" and tap "Change PIN" (or "Set PIN"): "PIN updated".
-In: the session; the business's PIN digits.
+In: the session; the business's PIN digits, for the new PIN. The "Current PIN" is typed with the digits it has, even
+if the business changed them later (BASE-F66).
 Out: the new PIN, stored encrypted; the tills accept it at once.
 If it fails: a different length: "The PIN must have 4 digits."; the two do not match: "The two PINs do not
 match."; easy to guess: "That PIN is too easy to guess: avoid repeated digits (1111) and runs (1234)."; someone
@@ -2342,20 +2344,22 @@ to change the PIN." and the minutes they have to wait. The notice goes as soon a
 Involved: BASE-F54
 
 ### BASE-F66 Choose how many digits the business's PIN has
-<!-- from WORKBOOK.md sha256:c9e0ad91da78 -->
+<!-- from WORKBOOK.md sha256:84b0970697e2 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
 Steps:
   1. With the PIN pad on, under "PIN digits" they choose "4 digits" or "6 digits".
-  2. It is saved at once. Below: "Everyone types the same number of digits, which is what lets the keypad enter
-     at the last one instead of asking you to confirm. The PINs in use keep working until their owner changes
-     them.".
-  3. From then on, the PIN pad, the screen where each person creates their PIN and **My profile** ask for that length.
+  2. It is saved at once. Below: "Each person types as many digits as their PIN has, so the keypad enters at the
+     last one instead of asking you to confirm. New PINs take this length; the PINs in use keep theirs until their
+     owner changes them.".
+  3. From then on, the screen where each person creates their PIN and **My profile** ask for that length for a new
+     PIN. Whoever already has a PIN keeps typing it with its digits until they change it: their keypad, on
+     **Access**, on **Switch user** and when approving something with their PIN, has as many circles as their PIN.
 In: the choice.
-Out: the length of the business's PIN. It does not touch the PINs there are.
+Out: the length of the business's new PINs. It does not touch the PINs there are.
 If it fails: "Could not change it. Check the connection and try again.".
-Involved: BASE-F67
+Involved: BASE-F55, BASE-F60, BASE-F65, BASE-F67, BASE-F84
 
 ### BASE-F67 Decide whether the till asks for a PIN and when it asks again
 <!-- from WORKBOOK.md sha256:c364906627d2 -->

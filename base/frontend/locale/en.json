@@ -862,7 +862,7 @@
       "digits": "PIN digits",
       "four": "4 digits",
       "six": "6 digits",
-      "digitsHelp": "Everyone types the same number of digits, which is what lets the keypad enter at the last one instead of asking you to confirm. The PINs in use keep working until their owner changes them.",
+      "digitsHelp": "Each person types as many digits as their PIN has, so the keypad enters at the last one instead of asking you to confirm. New PINs take this length; the PINs in use keep theirs until their owner changes them.",
       "adminOnly": "Only an administrator can change whether it asks.",
       "failed": "Could not change it. Check the connection and try again.",
       "loadError": "Could not load how the business asks for the PIN. Check the connection and try again."

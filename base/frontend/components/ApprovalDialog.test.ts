@@ -11,8 +11,8 @@ vi.mock('@ionic/vue', async (importOriginal) => {
 });
 
 const QUESTION = { operation: 'sale.sale.void', label: 'Void a sale', fingerprint: 'f'.repeat(64) };
-const ADAM = { id: '0199aaaa-0000-7000-8000-000000000002', name: 'Adam', initials: 'A' };
-const OLGA = { id: '0199aaaa-0000-7000-8000-000000000001', name: 'Olga', initials: 'O' };
+const ADAM = { id: '0199aaaa-0000-7000-8000-000000000002', name: 'Adam', initials: 'A', pin_length: 4 };
+const OLGA = { id: '0199aaaa-0000-7000-8000-000000000001', name: 'Olga', initials: 'O', pin_length: 4 };
 const PASS = { token: 'elev_pass', approver: 'Adam', expires_in: 120 };
 
 async function open(options: Parameters<typeof mountBase>[1] = {}) {
@@ -48,7 +48,7 @@ describe('ApprovalDialog', () => {
   it('names what is approved in the app’s words and asks who approves it, by PIN or badge', async () => {
     const m = await open({ locale: 'es' });
     expect(m.client.stream.subscriptions('base.approval.approvers')[0]?.params).toEqual({ operation: 'sale.sale.void' });
-    await m.result(m.call, 'base.approval.approvers', { people: [ADAM, OLGA], pin_length: 4 });
+    await m.result(m.call, 'base.approval.approvers', { people: [ADAM, OLGA] });
     const text = m.wrapper.text();
     expect(text).toContain('Hace falta una aprobación');
     expect(text).toContain('Se aprueba: Void a sale');
@@ -65,7 +65,7 @@ describe('ApprovalDialog', () => {
 
   it('the person’s PIN approves it: the dialog closes with the pass and says who approved', async () => {
     const m = await open({ onApi: () => Response.json(PASS) });
-    await m.result(m.call, 'base.approval.approvers', { people: [ADAM, OLGA], pin_length: 4 });
+    await m.result(m.call, 'base.approval.approvers', { people: [ADAM, OLGA] });
     await m.wrapper.get('[data-testid="pin-face"]').trigger('click');
     expect(document.querySelector('[aria-label="PIN of Adam"]')).not.toBeNull();
     await typePin('2581');
@@ -78,7 +78,7 @@ describe('ApprovalDialog', () => {
 
   it('«Another person» goes back to the people', async () => {
     const m = await open();
-    await m.result(m.call, 'base.approval.approvers', { people: [ADAM, OLGA], pin_length: 6 });
+    await m.result(m.call, 'base.approval.approvers', { people: [{ ...ADAM, pin_length: 6 }, OLGA] });
     await m.wrapper.get('[data-testid="pin-face"]').trigger('click');
     expect(m.wrapper.findAll('.pinpad__dot')).toHaveLength(6);
     (document.querySelector('[aria-label="Another person"]') as HTMLElement).click();
@@ -88,7 +88,7 @@ describe('ApprovalDialog', () => {
 
   it('a badge swiped at any moment approves it, with nothing pressed first', async () => {
     const m = await open({ onApi: () => Response.json(PASS) });
-    await m.result(m.call, 'base.approval.approvers', { people: [ADAM], pin_length: 4 });
+    await m.result(m.call, 'base.approval.approvers', { people: [ADAM] });
     await swipe('CARD0002');
     expect(posted(m)).toEqual([['/api/approvals', { operation: 'sale.sale.void', fingerprint: 'f'.repeat(64), badge: 'CARD0002' }]]);
     expect(modalController.dismiss).toHaveBeenCalledWith('elev_pass', 'approved');
@@ -106,7 +106,7 @@ describe('ApprovalDialog', () => {
     for (const [code, status, said] of cases) {
       const message = code === 'base.too_many_attempts' ? said : 'Server words';
       const m = await open({ onApi: () => Response.json({ error: { code, message } }, { status }) });
-      await m.result(m.call, 'base.approval.approvers', { people: [ADAM], pin_length: 4 });
+      await m.result(m.call, 'base.approval.approvers', { people: [ADAM] });
       await typePin('1111');
       expect(m.wrapper.text(), code).toContain(said);
       expect(modalController.dismiss, code).not.toHaveBeenCalled();
@@ -117,7 +117,7 @@ describe('ApprovalDialog', () => {
 
   it('nobody with a PIN who may do it: says so, and the badge still works', async () => {
     const m = await open();
-    await m.result(m.call, 'base.approval.approvers', { people: [], pin_length: 4 });
+    await m.result(m.call, 'base.approval.approvers', { people: [] });
     expect(byTestId('approval-nobody')?.textContent).toContain(
       'Nobody here can approve this with a PIN. Somebody who may do it can swipe their badge.',
     );

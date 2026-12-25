@@ -862,7 +862,7 @@
       "digits": "Dígitos del PIN",
       "four": "4 dígitos",
       "six": "6 dígitos",
-      "digitsHelp": "Todo el mundo teclea el mismo número de dígitos, que es lo que permite que el teclado entre al último en vez de pedirte confirmar. Los PIN que ya se usan siguen funcionando hasta que su dueño los cambie.",
+      "digitsHelp": "Cada persona teclea tantos dígitos como tiene su PIN, así que el teclado entra al último en vez de pedirte confirmar. Los PIN nuevos tienen esta longitud; los que ya se usan conservan la suya hasta que su dueño los cambie.",
       "adminOnly": "Solo un administrador puede cambiar si se pregunta.",
       "failed": "No se pudo cambiar. Comprueba la conexión e inténtalo de nuevo.",
       "loadError": "No se pudo cargar cómo pide el PIN el negocio. Comprueba la conexión e inténtalo de nuevo."

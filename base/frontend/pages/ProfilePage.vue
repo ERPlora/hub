@@ -486,7 +486,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             label-placement="floating"
             fill="outline"
             mode="md"
-            :maxlength="profile.pin_length"
+            :maxlength="profile.current_pin_length ?? undefined"
             @ion-input="setPin('current', $event.detail.value)"
           />
           <ion-input

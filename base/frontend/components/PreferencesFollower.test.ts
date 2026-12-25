@@ -28,6 +28,7 @@ function profile(language: ProfileLanguage, change: Partial<Profile> = {}): Prof
     palette: '',
     role: 'hub_owner',
     has_pin: false,
+    current_pin_length: null,
     pin_length: 4,
     ...change,
   };
