@@ -361,18 +361,24 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador
 Pantalla: Personal
 Pasos:
-1. En la fila, pulsa **Dar de baja**: el diálogo pide «Último día (hoy si se deja vacío)» y «Motivo
-   (opcional)», hasta 500 caracteres.
+1. En la fila, pulsa **Dar de baja**: el diálogo avisa de que la persona sale del equipo en el acto y
+   pide «Último día (hoy si se deja vacío)», que es hoy o un día anterior (el calendario no ofrece días
+   posteriores a hoy en el día del negocio), y «Motivo (opcional)», hasta 500 caracteres.
 2. Confirma: la persona desaparece de la tabla y del directorio.
-Entra: la fecha (vacía, hoy en el día del negocio) y el motivo.
+Entra: la fecha (vacía, hoy en el día del negocio; nunca posterior) y el motivo.
 Sale: la ficha **Dada de baja**, sin Reservable, con su fecha y su motivo, y su cuenta liberada
-(`staff.member.terminated`; el aviso no lleva el motivo). Es definitiva: no se edita ni se reabre.
+(`staff.member.terminated`; el aviso no lleva el motivo). Es definitiva y en el acto: no se edita ni se
+reabre, y no se programa para más adelante (a quien se va dentro de unos días se le da de baja en su
+último día).
 Sus horarios dejan de contar y sus ausencias dejan de salir en las listas y en las cifras. Se puede
 dar de baja a quien está Inactivo o tiene ausencias. En unos segundos, las apps que dependen de
 Personal hacen su parte con ese aviso: Citas pasa sus citas futuras a «Sin asignar», Servicios la quita
 de los servicios que hacía, Control horario cierra su jornada abierta y Tareas deja sin asignar sus
 tareas abiertas (sus flujos, en «Implicados»).
-Si falla: «Ese miembro del personal no existe en este negocio.» si ya estaba dado de baja.
+Si falla: «Ese miembro del personal no existe en este negocio.» si ya estaba dado de baja; «El último
+día no puede ser posterior a hoy: dar de baja saca a la persona del equipo en el acto, así que hazlo en
+su último día.» bajo el último día si es posterior a hoy (también al asistente, antes de su tarjeta), y la
+persona sigue en el equipo.
 Implicados: APPOINTMENT-F25, SERVICE-F32, ATTENDANCE-F13, TASK-F15
 
 ### STAFF-F07 Dar de alta a varios profesionales de golpe
