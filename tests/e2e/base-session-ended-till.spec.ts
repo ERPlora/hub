@@ -15,6 +15,7 @@ import { asTheInstalledApp } from './installed-app';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { businessByPin, joinsAsEmployee, type SaasBusiness, type SaasOwner } from './saas-owner';
+import { signInOnView } from './saas-sign-in';
 import { capturedAtEachSize } from './screen';
 import { rowAction } from './service-helpers';
 import { SAAS } from './stack';
@@ -103,6 +104,9 @@ test('BASE-F58: removed from the business, the till they entered by PIN says on 
 test('BASE-F58: removed again, the same till inside the installed app also says on its PIN pad that the session ended', async () => {
   // Invited again, the employee accepts and enters the till with the PIN they had; this time its page is the app's, a
   // new window of the same device (the tab before reloaded a moment ago, and the SDK would not reload it again so soon).
+  // On a till erplora.com keeps no session (BASE-F52): they sign in there again to accept.
+  await employee.page.goto(`${SAAS}/launch`);
+  await signInOnView(employee.page, origin, employee.credentials);
   memberId = await joinsAsEmployee(owner, employee, business);
   await till.close();
   till = await employee.context.newPage();
