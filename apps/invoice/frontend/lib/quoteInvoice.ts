@@ -1,6 +1,7 @@
 // What the sheet of a quote's invoice starts with (INVOICE-F35): what is left to invoice of the quote, as the server
 // leaves it when a conversion sends no rows (`quote_rows.py`): each item with the quantity its invoices have not taken,
-// and a section with its notes while one of its items lacks something; a section with only text keeps coming.
+// and a section with its notes while one of its items lacks something; a section with only text keeps coming. An item of
+// the catalog starts with the rate its invoice takes today, which is the one issuing it applies.
 import type { DraftLine } from '../components/lines';
 import type { QuoteLineOut } from '../operations/quotes';
 import type { Money } from './format';
@@ -34,8 +35,15 @@ export function rowsToInvoice(lines: readonly QuoteLineOut[]): QuoteLineOut[] {
   return sectionsOf(lines).flatMap(([section, rows]) => sectionLeft(section, rows));
 }
 
+const atTodaysRate = (line: QuoteLineOut): QuoteLineOut => (line.invoice_tax_rate === null ? line : { ...line, tax_rate: line.invoice_tax_rate });
+
 /** What is left of `lines` as the sheet keeps it, each item naming the quote's item it invoices. */
 export function invoiceLinesOf(lines: readonly QuoteLineOut[], locale: string, money: Money): DraftLine[] {
   const rows = rowsToInvoice(lines);
-  return draftLinesOf(rows, locale, money).map((line, index) => (line.kind === 'item' ? { ...line, source: rows[index].position } : line));
+  return draftLinesOf(rows.map(atTodaysRate), locale, money).map((line, index) => (line.kind === 'item' ? { ...line, source: rows[index].position } : line));
+}
+
+/** Whether an item left to invoice of `lines` takes today another rate than the one its quote was accepted with. */
+export function taxChangedSince(lines: readonly QuoteLineOut[]): boolean {
+  return rowsToInvoice(lines).some((line) => line.invoice_tax_rate !== null && Number(line.invoice_tax_rate) !== Number(line.tax_rate));
 }

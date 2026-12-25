@@ -300,6 +300,16 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
     expect(s.text('sheet-heading')).toBe('Invoice');
     expect(s.wrapper.findComponent(RecipientFields).props('modelValue')).toMatchObject({ customerId: 'c1', name: 'Reformas Lema SL', taxId: 'B76543214' });
     expect(s.text('invoice-sheet-issue')).toBe('Issue invoice');
+    expect(s.find('invoice-sheet-tax-changed').exists()).toBe(false);
+  });
+
+  it('says the VAT changed since the quote and adds up with today’s rate, the one its invoice takes', async () => {
+    const today = { ...ACCEPTED.lines[0], tax_category_key: 'product.generic', product_id: 'p1', invoice_tax_rate: '22.00' };
+    const s = await setupQuoteSheet({ doc: { ...ACCEPTED, lines: [today] } });
+    expect(s.text('invoice-sheet-tax-changed')).toBe(
+      'The VAT changed since the quote: the total is today’s, the one the invoice will have, not the one the customer accepted.',
+    );
+    expect(s.text('sheet-totals-total')).toMatch(/€976\.00$/);
   });
 
   it('everything on it is written before it is issued: its rows, its footnote, «Attention of» and its blocks', async () => {

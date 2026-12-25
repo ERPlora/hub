@@ -137,6 +137,22 @@ describe('useQuoteInvoice', () => {
     ]);
   });
 
+  it('starts an item whose tax category takes another rate today with that rate, sends it so and says it changed', async () => {
+    const today = { ...QUOTE.lines[0], tax_category_key: 'product.generic', product_id: 'p1', invoice_tax_rate: '22.00' };
+    const s = await setup({ quote: { ...ACCEPTED, lines: [today] } });
+    expect([s.draft.lines.lines.value[0].taxRate, s.source.taxChanged.value, s.draft.dirty.value]).toEqual(['22', true, false]);
+    s.answerBy({ [CONVERT]: [200, INVOICED] });
+    await s.source.convert(s.draft.payload()!);
+    expect((s.sent().find((sent) => sent.path === CONVERT)?.body as { lines: unknown[] }).lines).toEqual([
+      { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '22', tax_category_key: 'product.generic', product_id: 'p1', quote_position: 1 },
+    ]);
+  });
+
+  it('says nothing changed while every item takes the quote’s rate', async () => {
+    const s = await setup();
+    expect(s.source.taxChanged.value).toBe(false);
+  });
+
   it('without its card, the invoice goes to the customer written and to no card', async () => {
     const s = await setup();
     s.draft.terms.recipient.value = { ...RECIPIENT, customerId: null };

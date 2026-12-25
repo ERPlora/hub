@@ -7,6 +7,7 @@ import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, shallowRef, watch } from 'vue';
 
 import { snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
+import { taxChangedSince } from '../lib/quoteInvoice';
 import { recipientFrom } from '../lib/recipient';
 import type { InvoiceCreateIn } from '../operations/invoices';
 import type { QuoteOut } from '../operations/quotes';
@@ -44,6 +45,9 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
     { immediate: true },
   );
 
+  /** An item takes today another rate than the quote's: the sheet starts with today's, the invoice's. */
+  const taxChanged = computed(() => !!quote.value && taxChangedSince(quote.value.lines));
+
   const loadError = computed(() => {
     const error = live.error.value;
     if (!error || quote.value) return null;
@@ -59,5 +63,5 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
     return made;
   }
 
-  return { quote, loadError, convert };
+  return { quote, taxChanged, loadError, convert };
 }

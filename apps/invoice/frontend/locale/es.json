@@ -456,7 +456,8 @@
       "convert": {
         "button": "Convertir en factura",
         "title": "Convertir {number} en factura",
-        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos."
+        "cardFailed": "No se ha podido leer la ficha del cliente: escribe sus datos.",
+        "taxChanged": "El IVA ha cambiado desde el presupuesto: el total es el de hoy, el que tendrá la factura, y no el que aceptó el cliente."
       }
     },
     "document": {
