@@ -7,7 +7,7 @@ from live.errors import InvalidPayload
 
 from apps.customer.models import Customer
 from apps.customer.phone_cards import card_with_phone
-from apps.customer.phones import InvalidPhone, to_e164
+from base.phones import InvalidPhone, to_e164
 from apps.customer.queries.reads import business_country, find_customer
 from apps.customer.services.writes import PHONE_INVALID
 from apps.reservation.queries.guests import phone_guest, phone_names

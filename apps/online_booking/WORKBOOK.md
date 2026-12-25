@@ -543,7 +543,7 @@ del equipo con su sesión abierta.
   Horarios y Personal (como `appointment.queries.agenda.reader`), y como actor «online booking» cuando no hay
   persona. La reserva va con `source = "online"`: Citas aplica la antelación, la ventana y que la clienta
   nunca solapa, y decide Pendiente o Confirmada.
-- **Ficha por teléfono**: el móvil se normaliza a E.164 (`apps.customer.phones`); entre las fichas vivas con
+- **Ficha por teléfono**: el móvil se normaliza a E.164 (`base.phones`); entre las fichas vivas con
   ese número gana la de nombre igual (sin acentos ni mayúsculas) y, si no, la primera por nombre; sin
   ninguna, se crea con `customer.customer.create` (origen `website`). La página nunca cambia una ficha que
   ya existe.

@@ -119,7 +119,7 @@
       "showPrices": "Show prices",
       "phone": "Phone",
       "whatsapp": "WhatsApp",
-      "whatsappHelp": "With the country code, for example +34 600 123 456",
+      "whatsappHelp": "Without a country code it is read as a number of this business's country; for another one, write its code (+44…).",
       "email": "Email",
       "instagram": "Instagram",
       "facebook": "Facebook",

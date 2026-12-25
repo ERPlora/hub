@@ -8,7 +8,7 @@ from live.operations import AI, operation
 
 from apps.customer import consent_notice
 from apps.customer.models import Consent, Customer, CustomField, CustomFieldValue
-from apps.customer.phones import candidates
+from base.phones import candidates
 from apps.customer.queries.reads import _ordered, business_country, find_customer, page
 from apps.customer.schemas.cards import (
     ByPhoneIn,
