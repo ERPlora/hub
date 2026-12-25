@@ -1,13 +1,13 @@
-// Cash register → the sessions (WORKBOOK «Pantallas · Caja»): the title «Cash register» and «Open session» (off while a
-// session is open, saying why), the live `cash_register.session.list` newest first in a server-side DataTable —
+// Cash register → the sessions (WORKBOOK «Pantallas · Caja»): the title «Cash register» and «Open session» (while a
+// session is open, pressing it says why), the live `cash_register.session.list` newest first in a server-side DataTable —
 // Session, Opened on, Status, Opening, Expected, Counted, Difference — with search, the filters behind the table's
 // funnel and 50 a page. «Detail» on every row (the row opens it too) and, on the open session,
 // «Movement», «Count» and «Close», each by its permission. A closing count opens the close. The drawer charged with no
 // session open is said, and so is a forgotten session past its cut-off. Nothing here refetches: it all re-runs by
 // itself.
 import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
-import { AppPage } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { AppPage, toastWarning } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   business,
@@ -125,17 +125,28 @@ describe('SessionsPage: the screen', () => {
     expect(s.cells(OPEN.id)[4]).toBe('—');
   });
 
-  it('«Open session» is off while a session is open, saying why; on with the drawer closed', async () => {
+  it('«Open session» can be pressed while a session is open, and says why instead of opening the window', async () => {
     const s = await setup();
     await s.ready();
-    const disabled = () => (s.find('cash-register-new-session').element as HTMLElement & { disabled?: boolean }).disabled;
-    expect(disabled()).toBe(true);
-    expect(s.find('cash-register-new-session').attributes('title')).toBe('There is already an open cash session. Close it before opening another one.');
+    const button = s.find('cash-register-new-session');
+    expect([(button.element as HTMLElement & { disabled?: boolean }).disabled, button.attributes('title')]).toEqual([false, undefined]);
+    await button.trigger('click');
+    await flush();
+    expect(vi.mocked(toastWarning)).toHaveBeenCalledExactlyOnceWith('There is already an open cash session. Close it before opening another one.');
+    expect(s.wrapper.findComponent(OpenSessionModal).props('open')).toBe(false);
+  });
+
+  it('says it in Spanish too, and with the drawer closed opens the window and says nothing', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.ready();
+    await s.find('cash-register-new-session').trigger('click');
+    expect(vi.mocked(toastWarning)).toHaveBeenCalledExactlyOnceWith('Ya hay una sesión de caja abierta. Ciérrala antes de abrir otra.');
+    vi.mocked(toastWarning).mockClear();
     await s.result(CURRENT, NONE);
-    expect(disabled()).toBe(false);
     await s.find('cash-register-new-session').trigger('click');
     await flush();
     expect(s.wrapper.findComponent(OpenSessionModal).props('open')).toBe(true);
+    expect(vi.mocked(toastWarning)).not.toHaveBeenCalled();
   });
 
   it('a forgotten session past its cut-off is said, and «Open session» closes it by opening the next', async () => {
