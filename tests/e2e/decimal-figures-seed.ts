@@ -1,10 +1,12 @@
 // The figures with decimals numbers-in-language.spec.ts puts in the business before it walks the screens, through each
 // app's own API: an article by the kilo with its stock, sold, refunded, ordered, invoiced, quoted and in the kitchen; a
-// tax rate, a commission, a price list, discounts and a split of tips. The quantities are under a whole: «0.750» is
-// always a decimal, where «1.750» could be Spanish thousands.
+// tax rate, a commission, a price list, discounts and a split of tips; a customer whose card has a number field of the
+// business's own; and an automation with a condition. The quantities are under a whole: «0.750» is always a decimal,
+// where «1.750» could be Spanish thousands.
 import type { BrowserContext, Page } from '@playwright/test';
 
-import { cleanUp as cleanCustomers, PREFIX } from './customer-helpers';
+import { cleanUp as cleanCustomers, createCard, PREFIX } from './customer-helpers';
+import { deleteFlowsNamed } from './flow-helpers';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { deleteQuotes, deliver } from './invoice-helpers';
 import { shown } from './page-on-view';
@@ -45,6 +47,7 @@ export function removeDecimalFigures(): void {
   cleanSalesOrders();
   cleanSales();
   cleanPricing();
+  deleteFlowsNamed(TEAM);
   // Their categories go with the products of the clean-up of Inventory.
   psql(`delete from tax_taxrule where category_id in (select id from tax_taxcategory where key like 'e2e.inv.num.%')`);
   cleanInventory();
@@ -118,6 +121,22 @@ async function seedSales(context: BrowserContext, product: { id: string; sku: st
   ];
 }
 
+/** A customer whose card has a number field of the business's own, «0.75». */
+async function seedCard(context: BrowserContext): Promise<FigureScreen> {
+  const field = await post<{ id: string }>(context, '/customer/fields', { name: `${PREFIX} Superficie ${RUN}`, field_type: 'number' });
+  const card = await createCard(context, { name: `${PREFIX} Terraza ${RUN}` });
+  await post(context, '/customer/customers/update', { id: card.id, field_values: [{ field_id: field.id, value: '0.75' }] }, 200);
+  return { screen: 'the card of a customer with a number of its own', address: `/customer/customers/${card.id}`, says: /0[.,]75/ };
+}
+
+/** An automation that only carries on while a stock is under three quarters of a kilo. */
+async function seedAutomation(context: BrowserContext): Promise<FigureScreen> {
+  const trigger = { kind: 'event', event: 'inventory.stock.changed' };
+  const steps = [{ id: 's1', kind: 'condition', when: { 'input.stock_after': { lt: 0.75 } } }];
+  const flow = await post<{ id: string }>(context, '/flow/flows', { name: `${TEAM} Stock bajo`, trigger, steps });
+  return { screen: 'an automation with a condition under one', address: `/flow/automations/${flow.id}`, open: (page) => shown(page).locator('[data-testid=flow-step-open-s1]').click(), says: /menor que 0[.,]75/ };
+}
+
 /** Puts the figures in the business open in `context`, its apps on and its issuer set. */
 export async function seedDecimalFigures(context: BrowserContext): Promise<FigureScreen[]> {
   await post(context, '/tax/categories', { key: TAX, name: `E2E ${TAX}` });
@@ -132,7 +151,8 @@ export async function seedDecimalFigures(context: BrowserContext): Promise<Figur
     low_stock_threshold: '0.25',
     tax_category_key: TAX,
   });
-  const screens = [await seedPrices(context, product.id), ...(await seedSales(context, product)), ...(await seedOrders(context, product.id))];
+  const screens = [await seedPrices(context, product.id), ...(await seedSales(context, product)), ...(await seedOrders(context, product.id)), await seedCard(context)];
   await seedTeam(context);
+  screens.push(await seedAutomation(context));
   return [...screens, { screen: 'the sheet of an article by the kilo', address: `/inventory/products?search=${product.sku}`, open: (page) => rowAction(page, 'inventory-products', product.id, 'edit'), says: /0,25/ }];
 }

@@ -15,15 +15,16 @@ from django.test import Client
 from django.utils import timezone
 
 from base import access, device_duties
-from base.models import Hub, Membership
+from base.models import Hub, HubUser, Membership
 from base.models.access import TrustedDevice
 from base.models.profile import Profile
 from base.saas_store import plans_url
 from base.tenancy.context import use_hub
-from base.tests.conftest import ANA
+from base.tests.conftest import ANA, SECRET
 from base.tests.test_access_account import enter
 from base.tests.test_access_pin import a_device, code, pin, with_pin
 from base.tests.test_auth_views import A, B_HOST, HOST, ON_HUB_A
+from base.tests.test_internal import HUB_ID, PATH, signed
 
 pytestmark = ON_HUB_A
 
@@ -280,3 +281,80 @@ class TestWithThePin:
         response = pin(till, credential.pk, "0000")
         assert (response.status_code, code(response)) == (401, "base.pin_incorrect")
         assert held(till).json() == {"held": False}
+
+
+OLGA = "0199c4b0-0000-7000-8000-00000000b0b0"
+BEA = "0199c4b0-0000-7000-8000-00000000c0c0"
+
+
+def account(saas_id: str, role: str) -> dict:
+    return {"user_id": saas_id, "email": f"{saas_id[-4:]}@example.com", "name": "Someone", "locale": "es", "role": role}
+
+
+def business_photo(version: int, *people: tuple[str, str]) -> dict:
+    """erplora.com's photo of the business: one device at a time, and its people with their roles."""
+    members = [{"user_id": saas_id, "role": role} for saas_id, role in people]
+    return {"hub_id": HUB_ID, "slug": A, "version": version, "plan": {"max_devices": 1}, "members": members}
+
+
+def arrives(client, photo: dict) -> bool:
+    """erplora.com sends the photo (``PUT /internal/hubs/{id}/state``); whether the Hub kept it."""
+    return signed(client, "put", PATH, photo, secret=SECRET).json()["applied"]
+
+
+def role_of(saas_id: str) -> str | None:
+    return Membership.objects.filter(user__username=f"saas:{saas_id}", host=A).values_list("role", flat=True).first()
+
+
+class TestWhatTheBusinessSaysWhileTheEntryWaits:
+    """The photo erplora.com sends while the question is open is the business's latest word on who the person is in
+    it: whoever it no longer lists does not enter, and whoever it gives another role enters with that one. A photo from
+    before the question says nothing of a person who just came in. erplora.com is not asked again."""
+
+    @pytest.fixture
+    def waiting(self, fake_saas, one_device):
+        """The owner's tablet in, and Bea's laptop on the question, as a manager."""
+        fake_saas(body=account(OLGA, "hub_owner"))
+        tablet = Client()
+        enter(tablet)
+        fake_saas(body=account(BEA, "hub_manager"))
+        laptop = Client()
+        assert enter(laptop)["Location"] == "/login?entry=held&next=%2F"
+        return tablet, laptop
+
+    def test_whoever_erplora_com_took_out_meanwhile_does_not_enter(self, client, waiting, hub_a):
+        tablet, laptop = waiting
+        assert arrives(client, business_photo(1, (OLGA, "hub_owner")))
+        refused = enter_anyway(laptop)
+        assert refused.status_code == 403
+        assert code(refused) == "base.user_inactive"
+        assert me(laptop) is None
+        assert me(tablet) is not None
+        assert role_of(BEA) is None
+        with use_hub(hub_a):
+            assert not HubUser.objects.filter(username=f"saas:{BEA}", is_active=True).exists()
+
+    def test_whoever_erplora_com_gave_another_role_meanwhile_enters_with_it(self, client, waiting):
+        _, laptop = waiting
+        handover = business_photo(1, (BEA, "hub_owner"), (OLGA, "hub_admin"))
+        assert arrives(client, handover)
+        assert enter_anyway(laptop).status_code == 200
+        assert me(laptop) is not None
+        assert role_of(BEA) == "hub_owner"
+
+    def test_a_photo_from_before_the_question_leaves_out_nobody_who_just_came_in(self, client, fake_saas, one_device):
+        assert arrives(client, business_photo(1, (OLGA, "hub_owner")))
+        fake_saas(body=account(OLGA, "hub_owner"))
+        enter(Client())
+        fake_saas(body=account(BEA, "hub_manager"))
+        laptop = Client()
+        enter(laptop)
+        assert enter_anyway(laptop).status_code == 200
+        assert role_of(BEA) == "hub_manager"
+
+    def test_a_newer_photo_without_its_people_says_nothing_of_them(self, client, waiting):
+        _, laptop = waiting
+        nobody_listed = {key: value for key, value in business_photo(1).items() if key != "members"}
+        assert arrives(client, nobody_listed)
+        assert enter_anyway(laptop).status_code == 200
+        assert role_of(BEA) == "hub_manager"

@@ -10,6 +10,7 @@ from live.errors import PermissionDenied
 
 from apps.customer.models import CustomerGroup, CustomerTag
 from apps.customer.schemas.exports import CustomerExportIn
+from apps.customer.schemas.importing import ImportRowIn
 
 from .conftest import HUB_DB, NOW, card, run
 
@@ -59,6 +60,9 @@ def test_the_export_columns_follow_the_import_and_add_the_figures():
         total_spent=1250,
         last_purchase_at=NOW,
         notes="VIP",
+        preferred_channel="email",
+        birthday="1988-03-05",
+        anniversary="--06-12",
     )
     ana.groups.add(
         CustomerGroup.objects.create(name="Gold"),
@@ -68,7 +72,8 @@ def test_the_export_columns_follow_the_import_and_add_the_figures():
     result, [row] = exported()
     assert result.csv.splitlines()[0] == (
         "name,email,phone,tax_id,company_name,address,city,postal_code,country,lifecycle_stage,notes,"
-        "source,is_active,total_purchases,total_spent,last_purchase_at,created_at,groups,tags"
+        "source,preferred_channel,birthday,anniversary,avatar,"
+        "is_active,total_purchases,total_spent,last_purchase_at,created_at,groups,tags"
     )
     assert (row["email"], row["tax_id"], row["lifecycle_stage"], row["notes"]) == (
         "ana@example.com",
@@ -83,6 +88,13 @@ def test_the_export_columns_follow_the_import_and_add_the_figures():
     )
     assert row["last_purchase_at"] == NOW.isoformat()
     assert (row["groups"], row["tags"]) == ("Alpha; Gold", "Moroso")
+    assert (row["preferred_channel"], row["birthday"], row["anniversary"]) == ("email", "1988-03-05", "'--06-12")
+
+
+def test_the_file_carries_every_column_the_import_reads_so_a_card_comes_back_whole():
+    card("Ana")
+    _, [row] = exported()
+    assert set(ImportRowIn.model_fields) <= set(row)
 
 
 def test_a_cell_a_spreadsheet_would_run_as_a_formula_gets_an_apostrophe():

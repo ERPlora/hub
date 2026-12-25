@@ -11,6 +11,7 @@
 // (`online-booking-public-<state>-<width>`).
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { browserBack } from './browser-back-helpers';
 import { capture } from './captures';
 import { THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
@@ -20,6 +21,8 @@ import { removeBusinessLogo, setBusinessLogo } from './business-logo';
 import { pickDay } from './date-time-fields';
 import { cast, keepTheBusiness } from './online-booking-helpers';
 import { noHorizontalScroll, ownerPage, post } from './service-helpers';
+import { untilStill } from './still';
+import { QUESTION } from './unsaved-back-helpers';
 
 const TAG = 'E2E PB';
 const RUN = Date.now().toString(36);
@@ -161,6 +164,16 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await page.locator('[data-testid=ob-preview-cancel]').click();
       await expect(page.locator('[data-testid=ob-cancel]')).toBeVisible();
       await page.locator('[data-testid=ob-cancel-reason] textarea').fill('No puedo ir');
+      // The phone's Back stays on her booking with the reason written: it asks, and the next Back keeps editing.
+      const discard = page.locator('ion-alert, ion-modal').filter({ hasText: QUESTION }).last();
+      await untilStill(page);
+      await browserBack(page);
+      await expect(discard).toBeVisible();
+      await untilStill(page);
+      await browserBack(page);
+      await expect(discard).toBeHidden();
+      await expect(page).toHaveURL(address ?? '');
+      await expect(page.locator('[data-testid=ob-cancel-reason] textarea')).toHaveValue('No puedo ir');
       await page.locator('[data-testid=ob-cancel-submit]').click();
       await expect(status).toContainText('Cancelada');
       await expect(page.locator('[data-testid=ob-personal-cancelled]')).toContainText('Esta reserva está cancelada.');

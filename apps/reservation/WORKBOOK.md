@@ -372,7 +372,7 @@ vista.»); día bloqueado: «Esa fecha está bloqueada (festivo o cierre): ese d
 negocio cerrado a esa hora (Horarios): «A esa hora el negocio está cerrado.»; ninguna franja cubre esa
 hora: «No hay servicio a esa hora: ninguna franja la cubre.»; franja llena: «Esa franja ya está completa
 para ese día.» (al personal se le pregunta «¿Reservar igualmente?» y, si lo confirma, la reserva entra;
-por internet o WhatsApp, nunca); mesa fuera de servicio: «Esa mesa no se puede reservar: está bloqueada o
+por internet o WhatsApp, nunca); mesa fuera de servicio: «La mesa 5 (Terraza) no se puede reservar: está bloqueada o
 fuera de servicio.»; mesa ya reservada a esa hora: «La mesa 5 ya tiene una reserva de 21:00 a 23:00.».
 Dos reservas a la vez sobre el último hueco o sobre la misma mesa y hora: entra una y la otra recibe su
 motivo (en la franja llena, el personal puede después reservar igualmente; en la mesa, nunca). En la

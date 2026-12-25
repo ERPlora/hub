@@ -165,6 +165,7 @@ async function decide(question: QuestionOut, approve: boolean): Promise<void> {
       <InlineFeedback
         v-if="problems[question.id]"
         tone="danger"
+        answers
         :data-testid="`flow-question-problem-${question.id}`"
       >
         {{ problems[question.id] }}

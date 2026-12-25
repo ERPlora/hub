@@ -1,10 +1,11 @@
-"""Schemas of a card's groups and tags, the whole set at once."""
+"""Schemas of a card's groups and tags, the whole set at once, and of who is in each, as a backup carries it."""
 
 from typing import Annotated
 
-from ninja import Field
+from ninja import Field, Schema
 
-from apps.customer.schemas.fields import GROUPS, TAGS, CustomerRefIn, GroupId, Reference, TagId
+from apps.customer.schemas.contact import EMAIL, PHONE
+from apps.customer.schemas.fields import GROUPS, TAGS, CustomerRefIn, GroupId, Page, Reference, TagId
 from base.schemas.assistant import IN_OWN_WORDS
 
 #: A group or a tag by the name the person says.
@@ -27,3 +28,16 @@ class SetTagsIn(CustomerRefIn):
     tags: list[SaidName] = Field(
         [], max_length=200, description="The names of the tags the customer has."
     )
+
+
+class MembershipRow(Schema):
+    """The groups and tags a card is in, with the card and each of them by name."""
+
+    customer: str = Field(description="The card's name.")
+    phone: str | None = PHONE
+    email: str | None = EMAIL
+    groups: list[str] = Field(description="The names of its active groups.")
+    tags: list[str] = Field(description="The names of its active tags.")
+
+
+MembershipPage = Page[MembershipRow]

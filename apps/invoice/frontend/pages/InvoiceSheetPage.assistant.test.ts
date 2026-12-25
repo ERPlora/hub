@@ -42,7 +42,7 @@ describe('InvoiceSheetPage and the assistant', () => {
     await flush();
     await click(s.find('sheet-proposal-1-accept').element);
     await flush();
-    const body = (await s.issue([200, { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009' }] }])) as {
+    const body = (await s.issue([200, { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009', can_open: true }] }])) as {
       lines: { description: string; quote_position?: number }[];
     };
     expect(body.lines.map(({ description, quote_position }) => [description, quote_position])).toEqual([

@@ -1,18 +1,20 @@
 <script setup lang="ts">
 // System › Logs: the last events between the hub's apps, never their content; the error itself stays in Failed events.
 // The list re-runs when a failed event appears, is resent or discarded; other new events show when the tab opens again.
-import { DataTable, type DataTableColumn, StatusPill, type StatusPillTone } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, formatDateTime, StatusPill, type StatusPillTone } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
 import { browserListQuery } from '../lib/browser-list-query';
 import { useBaseI18n } from '../lib/i18n';
 import type { EventLogEntry } from '../operations/system';
+import { useBusinessZone } from '../lib/zone';
 
 const LEVELS = ['info', 'warning', 'error'] as const;
 const TONE: Record<EventLogEntry['level'], StatusPillTone> = { info: 'neutral', warning: 'warning', error: 'danger' };
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 
 const { data, status, refresh } = useLive('base.event.list', {});
 /** What the table's «Download» and «Analyze» read: the log with the level and the search on screen. */
@@ -22,7 +24,7 @@ const rows = computed<EventLogEntry[]>(() => data.value?.entries ?? []);
 const failed = computed(() => status.value === 'error' && data.value === undefined);
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  formatDateTime(iso, locale.value, { timeZone: zone.value });
 
 const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
   { key: 'at', label: t('base.system.log.columns.at'), format: (_, row) => when(row.at), minWidth: '10rem' },

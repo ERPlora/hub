@@ -3380,3 +3380,11 @@ msgstr "No se ha entregado: su profundidad, %(depth)s, supera el nivel más prof
 #: base/models/relay.py
 msgid "data of the last error"
 msgstr "datos del último error"
+
+#: attempts.py
+msgid "attempt key"
+msgstr "clave del intento"
+
+#: attempts.py
+msgid "attempt content"
+msgstr "contenido del intento"

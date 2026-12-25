@@ -300,6 +300,7 @@ async function update(card: Card): Promise<void> {
           <InlineFeedback
             v-if="errors[card.key]"
             tone="danger"
+            answers
             :data-testid="`whatsapp-inbox-autoreply-${card.key}-error`"
             :heading="errors[card.key]"
           />

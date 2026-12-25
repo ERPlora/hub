@@ -8,7 +8,7 @@ import type { DraftLine } from '../components/lines';
 import { centsFromAmount, type Money, typedRate } from './format';
 import { typed } from './quote';
 import { type FreeKind, type FreeSheetBlock, insertBlock, newBlock, type SheetBlock } from './sheetBlocks';
-import { QUANTITY, RATE } from './sheetFigures';
+import { RATE } from './sheetFigures';
 
 export type BlockPlace = 'before' | 'after' | 'end';
 export interface ProposedRows {
@@ -71,6 +71,9 @@ export function objectAt(list: unknown[], index: number, what: string): Args {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${what} ${index + 1} is not an object.`);
   return value as Args;
 }
+
+/** The tool asks for a number: its dot is the decimal mark, never thousands. */
+const QUANTITY = /^\d+(?:[.,]\d{1,3})?$/;
 
 /** An item's quantity as the sheet types it; `at` names the row in what the model hears. */
 export function quantityOf(row: Args, at: string, locale: string): string {

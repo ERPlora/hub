@@ -11,9 +11,9 @@ vi.mock('../lib/access', async (original) => ({ ...(await original<typeof import
 const door = vi.hoisted(() => ({ doorRequest: vi.fn() }));
 vi.mock('../lib/door-request', () => door);
 
-const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL' };
-const BEA = { id: 'c-bea', name: 'Bea', initials: 'B' };
-const PIN_DOOR: AccessDoor = { pin: true, pin_length: 4, people: [ANA, BEA], wait: 0, plan_url: 'https://erplora.example/store/plans' };
+const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL', pin_length: 4 };
+const BEA = { id: 'c-bea', name: 'Bea', initials: 'B', pin_length: 4 };
+const PIN_DOOR: AccessDoor = { pin: true, people: [ANA, BEA], wait: 0, plan_url: 'https://erplora.example/store/plans' };
 const NO_PIN: AccessDoor = { ...PIN_DOOR, pin: false, people: [] };
 
 function answering(...doors: (AccessDoor | Response)[]) {
@@ -73,6 +73,15 @@ describe('LoginPage — the PIN pad of a shared till', () => {
     await press('4826');
     expect(access.enterWith).toHaveBeenCalledWith('/auth/pin', { person: 'c-ana', pin: '4826', next: '/sale/pos' });
     expect(access.leaveTo).toHaveBeenCalledWith('/sale/pos');
+  });
+
+  it('a PIN kept after the business changed its length enters at its own last digit', async () => {
+    access.enterWith.mockResolvedValue('/sale/pos');
+    const { wrapper, press } = await login([{ ...PIN_DOOR, people: [ANA, { ...BEA, pin_length: 6 }] }]);
+    await wrapper.findAll('[data-testid="pin-face"]')[1].trigger('click');
+    expect(wrapper.findAll('[data-testid="pinpad-dot"]')).toHaveLength(6);
+    await press('907113');
+    expect(access.enterWith).toHaveBeenCalledWith('/auth/pin', { person: 'c-bea', pin: '907113', next: '/sale/pos' });
   });
 
   it('a wrong PIN says so under the circles and reads the faces again (someone may have left)', async () => {

@@ -2,7 +2,7 @@
 // System › Failed events: the events between apps that the relay gave up on, the most recent first, in a server-side
 // table. The list is read again whenever the relay gives one up or one is resent or discarded, so the bell and this
 // list never disagree. A failed read is never shown as «All in order», because a lost event may be fiscal.
-import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, liveListOf, useConfirm, useTablePages } from '@erplora/ui/components';
+import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState, formatDateTime, liveListOf, useConfirm, useTablePages } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonTextarea } from '@ionic/vue';
@@ -13,8 +13,10 @@ import { listLink } from '../lib/list-link';
 import { failureKey } from '../lib/system';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FailedEvent } from '../operations/failed_events';
+import { useBusinessZone } from '../lib/zone';
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const { confirm } = useConfirm();
 
 const list = useTablePages();
@@ -63,7 +65,7 @@ const reason = ref('');
 const canDismiss = useUnsavedFormOnOpen('failed-event-discard-dialog', reason, discardOpen);
 
 const when = (iso: string) =>
-  new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  formatDateTime(iso, locale.value, { timeZone: zone.value });
 
 function why(error: unknown): string {
   return t(failureKey((error as ApiError | undefined)?.code));

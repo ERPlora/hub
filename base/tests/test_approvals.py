@@ -242,7 +242,13 @@ class TestApproving:
         assert response.status_code == 200, response.content
         assert [person["name"] for person in response.json()["people"]] == ["Adam"]
         assert response.json()["people"][0]["id"] == person_id("saas:2")
-        assert response.json()["pin_length"] == 4
+        assert response.json()["people"][0]["pin_length"] == 4
+
+    def test_after_the_business_changes_its_digits_an_approver_still_types_their_own_pin(self, client, adam, eva):
+        AccessSettings.objects.create(pin_length=6)
+        people = get(client, "/approvals/approvers", operation=APPROVABLE).json()["people"]
+        assert [(person["name"], person["pin_length"]) for person in people] == [("Adam", 4)]
+        assert approve(client, refused(client), "saas:2", "2580").status_code == 200
 
 
 class TestThePassIsBound:
