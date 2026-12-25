@@ -333,7 +333,8 @@ describe('ServiceFormModal: two rows opened one after the other', () => {
 
 // SERVICE-F34/F35: «Photo» in the form, for who may edit services; the library opens with the service's name and the
 // Hair and Beauty sectors first. The image goes once the service is saved (`set_image`, `upload_image`); if the service
-// saved and the photo did not, the form says so with «Retry», which sends only the photo.
+// saved and the photo did not, the form says so with «Retry»; «Save changes» stays on, and either saves what changed
+// since with the photo.
 describe('ServiceFormModal: photo', () => {
   const MECHAS = {
     reference: 'catalog:beauty_hair/mechas',
@@ -384,7 +385,7 @@ describe('ServiceFormModal: photo', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
-  it('a photo of its own goes up after the changes; failing, the form says so and «Retry» sends only the photo', async () => {
+  it('a photo of its own goes up after the changes; failing, the form says so, «Save changes» stays on and «Retry» saves the rest too', async () => {
     const s = await setup(WITH_PHOTO, 'es');
     s.answerBy({
       '/api/service/services/update': [200, CUT],
@@ -396,14 +397,16 @@ describe('ServiceFormModal: photo', () => {
     expect(s.inDoc('service-form-photo-failed')?.textContent).toContain(
       'El servicio se ha guardado, pero la foto no: No se pudo guardar la foto. Inténtalo de nuevo.',
     );
-    expect(s.save().disabled).toBe(true);
+    expect(s.save().disabled).toBe(false);
     expect(s.wrapper.emitted('update:open')?.at(-1)).not.toEqual([false]);
-    s.answerBy({ '/api/service/services/image/upload': [200, CUT] });
+    await ionValue(s.field('price'), '130', 'ionInput');
+    s.answerBy({ '/api/service/services/update': [200, { ...CUT, price: 13000 }], '/api/service/services/image/upload': [200, CUT] });
     await click(s.inDoc('service-form-photo-retry'));
     await vi.waitFor(() => expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]));
     expect(writes(s).map((call) => [call.path, call.body])).toEqual([
       ['/api/service/services/update', { id: 's1' }],
       ['/api/service/services/image/upload', { id: 's1', data_base64: 'QUJD' }],
+      ['/api/service/services/update', { id: 's1', price: 13000 }],
       ['/api/service/services/image/upload', { id: 's1', data_base64: 'QUJD' }],
     ]);
   });

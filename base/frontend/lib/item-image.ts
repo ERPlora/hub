@@ -1,8 +1,9 @@
 // The image of a product, a service or a set menu. A form keeps a draft while the person chooses (an image of the shared library, a photo of their own read
 // on the device, or none) and sends one step once the record is saved: `set_image` for a library image or none,
-// `upload_image` for a photo of its own (the server makes it a 512 × 512 WebP). The step's refusal is kept with the
-// saved record for «Retry»: the record saved, the photo not, and it keeps the one it had.
-import { type Ref, shallowRef } from 'vue';
+// `upload_image` for a photo of its own (the server makes it a 512 × 512 WebP). The step's refusal is kept for «Retry»:
+// the record saved, the photo not, and it keeps the one it had. The record saved is the one the form edits from then on,
+// so saving again changes it with what was typed since, instead of making another.
+import { type Ref, shallowRef, watch } from 'vue';
 
 /** The largest photo the Hub takes (`base/images.py` `MAX_UPLOAD_BYTES`). */
 export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -93,35 +94,56 @@ export interface ImageSteps {
   upload(id: string, data: string): Promise<unknown>;
 }
 
-export interface ImageSave {
+/** What a form saves with its image: the record as the server answers it. */
+export interface ImageRecord {
+  id: string;
+  image?: string;
+}
+
+export interface ImageSave<R extends ImageRecord> {
+  /** The record the form edits: the one it opened on and, once a save answers, that answer (`null`: a new one, not made
+   *  yet). Saving again edits it, also when its photo was refused. */
+  record: Ref<R | null>;
   /** The last step refused: the record it was for and the server's message (`''`: none, the form says its own). */
   failure: Ref<{ id: string; reason: string } | null>;
   /** A step is on its way. */
   pending: Ref<boolean>;
   /** A photo of its own is going up («Uploading photo…»). */
   uploading: Ref<boolean>;
-  /** Sends the step for the saved record `id`; whether the image is now as the draft says. */
-  save(id: string, original: string, draft: ImageDraft): Promise<boolean>;
-  reset(): void;
+  /** The record's write answered `saved`: the form edits it from now on, and the draft's step goes for it. Whether the
+   *  image is now as the draft says. */
+  save(saved: R): Promise<boolean>;
+  /** The form opens on `record` (`null`: a new one). */
+  reset(record: R | null): void;
 }
 
-export function useImageSave(steps: ImageSteps): ImageSave {
+/** The image step of the form whose «Photo» is `draft`. Another photo chosen takes a refused one's reason away. */
+export function useImageSave<R extends ImageRecord>(steps: ImageSteps, draft: Ref<ImageDraft>): ImageSave<R> {
+  const record: Ref<R | null> = shallowRef(null);
   const failure = shallowRef<{ id: string; reason: string } | null>(null);
   const pending = shallowRef(false);
   const uploading = shallowRef(false);
+  /** The image the record had when the form opened: the step is what the person changed since, so a photo changed
+   *  meanwhile elsewhere is not overwritten, and a refused photo leaves it as it was. */
+  let opening = '';
 
-  async function save(id: string, original: string, draft: ImageDraft): Promise<boolean> {
-    const step = imageStep(original, draft);
+  watch(draft, () => {
+    failure.value = null;
+  });
+
+  async function save(saved: R): Promise<boolean> {
+    record.value = saved;
+    const step = imageStep(opening, draft.value);
     failure.value = null;
     if (step.kind === 'none') return true;
     pending.value = true;
     uploading.value = step.kind === 'upload';
     try {
-      if (step.kind === 'set') await steps.set(id, step.image);
-      else await steps.upload(id, step.data);
+      if (step.kind === 'set') await steps.set(saved.id, step.image);
+      else await steps.upload(saved.id, step.data);
       return true;
     } catch (reason) {
-      failure.value = { id, reason: reason instanceof Error ? reason.message.trim() : '' };
+      failure.value = { id: saved.id, reason: reason instanceof Error ? reason.message.trim() : '' };
       return false;
     } finally {
       pending.value = false;
@@ -130,11 +152,14 @@ export function useImageSave(steps: ImageSteps): ImageSave {
   }
 
   return {
+    record,
     failure,
     pending,
     uploading,
     save,
-    reset: () => {
+    reset: (opened) => {
+      record.value = opened;
+      opening = opened?.image ?? '';
       failure.value = null;
     },
   };

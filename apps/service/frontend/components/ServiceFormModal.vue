@@ -10,12 +10,13 @@
 // saved it sends first and counts as unsaved changes (hub#4539). «Photo» (SERVICE-F34/F35,
 // for who may edit services): a library image (Hair and Beauty first) or a photo of its own, sent once the service is
 // saved (`set_image`, `upload_image`, «Uploading photo…»); if the service saved and the photo did not, the form says so
-// with «Retry» (only the photo goes again) and the service keeps the photo it had. A new service whose answer is lost on
+// with «Retry» and the service keeps the photo it had. The form then edits the service it saved: «Retry» or «Save
+// changes» sends what was changed since and the photo again, and a new service is not made twice. A new service whose answer is lost on
 // its way says it could not be confirmed, and «Create service» again is the same attempt, which the server answers with
 // the service it had created.
 import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
@@ -23,6 +24,7 @@ import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
+import ImageNotSaved from '../../../../base/frontend/components/ImageNotSaved.vue';
 import { draftOf, type ImageDraft, useImageSave } from '../../../../base/frontend/lib/item-image';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
@@ -79,21 +81,23 @@ const creation = useAttemptedWrite('service.service.create', 'service');
 const update = useCommand('service.service.update');
 const setImage = useCommand('service.service.set_image');
 const uploadImage = useCommand('service.service.upload_image');
-const photo = useImageSave({
-  set: (id, image) => setImage.run({ id, image }),
-  upload: (id, data) => uploadImage.run({ id, data_base64: data }),
-});
+const image = ref<ImageDraft>(draftOf(props.service));
+const photo = useImageSave<ServiceOut>(
+  { set: (id, chosen) => setImage.run({ id, image: chosen }), upload: (id, data) => uploadImage.run({ id, data_base64: data }) },
+  image,
+);
+/** The service the form edits: the one it opened on, or the one it saved (`null`: a new one, not made yet). */
+const current = photo.record;
 const pending = computed(() => creation.pending.value || update.pending.value || photo.pending.value || !!professionals.value?.saving);
 const createError = computed(() =>
   creation.lost.value ? new ApiError(0, 'answer_lost', t('service.services.form.unknown')) : creation.error.value,
 );
-const error = computed(() => (props.service ? update.error.value : createError.value));
+const error = computed(() => (current.value ? update.error.value : createError.value));
 const title = computed(() =>
-  props.service ? t('service.services.form.titleEdit', { name: props.service.name }) : t('service.services.form.titleNew'),
+  current.value ? t('service.services.form.titleEdit', { name: current.value.name }) : t('service.services.form.titleNew'),
 );
 
 const form = ref<Form>(blank());
-const image = ref<ImageDraft>(draftOf(props.service));
 const taxTouched = ref(false);
 const tried = ref(false);
 
@@ -118,7 +122,7 @@ function fromService(service: ServiceOut): Form {
   };
 }
 
-const original = computed<Form>(() => (props.service ? fromService(props.service) : { ...blank(), tax: defaultTax() }));
+const original = computed<Form>(() => (current.value ? fromService(current.value) : { ...blank(), tax: defaultTax() }));
 
 watch(
   () => [open.value, props.service?.id] as const,
@@ -126,7 +130,7 @@ watch(
     if (!isOpen) return;
     form.value = props.service ? fromService(props.service) : { ...blank(), tax: defaultTax() };
     image.value = draftOf(props.service);
-    photo.reset();
+    photo.reset(props.service);
     taxTouched.value = false;
     tried.value = false;
     creation.start();
@@ -139,14 +143,15 @@ watch(
 // rewritten from the service with the currency's decimals («15.00» → «1500» in yen); what they typed stays as
 // typed, read in the new currency when they save (the field says so when it cannot be).
 watch(money, (now, before) => {
-  if (!open.value || !props.service) return;
-  if (form.value.price !== moneyFieldText(props.service.price, locale.value, before)) return;
-  form.value = { ...form.value, price: moneyFieldText(props.service.price, locale.value, now) };
+  const service = current.value;
+  if (!open.value || !service) return;
+  if (form.value.price !== moneyFieldText(service.price, locale.value, before)) return;
+  form.value = { ...form.value, price: moneyFieldText(service.price, locale.value, now) };
 });
 
 // The settings may arrive after the dialog opened: a new service takes their tax category until one is picked.
 watch(settings, () => {
-  if (!props.service && !taxTouched.value) form.value = { ...form.value, tax: defaultTax() };
+  if (!current.value && !taxTouched.value) form.value = { ...form.value, tax: defaultTax() };
 });
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
@@ -184,9 +189,10 @@ async function save(): Promise<void> {
   const price = read.cents ?? 0;
   // A row that cannot be sent keeps the window open, with the reason in its section and the service not sent yet.
   if (professionals.value && !(await professionals.value.saveTyped(business))) return;
-  let saved: { id: string };
+  const record = current.value;
+  let saved: ServiceOut;
   try {
-    if (props.service) saved = await update.run(patch(props.service, price));
+    if (record) saved = await update.run(patch(record, price));
     else
       saved = await creation.run({
         name: f.name.trim(),
@@ -200,17 +206,9 @@ async function save(): Promise<void> {
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
-  await savePhoto(saved.id);
-}
-
-/** The photo's step for the saved service; the dialog closes once the photo is as the form says. */
-async function savePhoto(id: string): Promise<void> {
-  if (await photo.save(id, props.service?.image ?? '', image.value)) open.value = false;
-}
-
-function retryPhoto(): void {
-  const failed = photo.failure.value;
-  if (failed) void savePhoto(failed.id);
+  // Shown as saved: what is typed while a refused photo waits goes on this service, compared with what it has now.
+  form.value = fromService(saved);
+  if (await photo.save(saved)) open.value = false;
 }
 </script>
 
@@ -222,11 +220,11 @@ function retryPhoto(): void {
     :copy-link="!!service"
     :phone-layout="service ? 'fullscreen' : 'sheet'"
     :title="title"
-    :submit-label="photo.uploading.value ? $t('base.imageField.uploading') : service ? $t('service.services.form.save') : $t('service.services.form.create')"
+    :submit-label="photo.uploading.value ? $t('base.imageField.uploading') : current ? $t('service.services.form.save') : $t('service.services.form.create')"
     :pending="pending"
     :error="error"
     :missing="missingOf({ name: form.name, tax_category_key: form.tax })"
-    :submit-disabled="!money || (!service && noTaxes) || !!photo.failure.value"
+    :submit-disabled="!money || (!current && noTaxes)"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -234,24 +232,15 @@ function retryPhoto(): void {
         class="service-form"
       >
         <BusinessMoneyError />
-        <InlineFeedback
-          v-if="photo.failure.value"
-          tone="warning"
-          data-testid="service-form-photo-failed"
+        <ImageNotSaved
+          v-slot="{ reason }"
+          :failure="photo.failure.value"
+          :disabled="pending"
+          testid="service-form"
+          @retry="save"
         >
-          {{ t('service.services.form.photoNotSaved', { reason: photo.failure.value.reason || $t('base.imageField.notSaved') }) }}
-          <template #actions>
-            <ion-button
-              data-testid="service-form-photo-retry"
-              fill="outline"
-              size="small"
-              :disabled="photo.pending.value"
-              @click="retryPhoto"
-            >
-              {{ $t('base.imageField.retry') }}
-            </ion-button>
-          </template>
-        </InlineFeedback>
+          {{ t('service.services.form.photoNotSaved', { reason }) }}
+        </ImageNotSaved>
         <ion-input
           data-testid="service-form-name"
           name="name"
@@ -335,7 +324,7 @@ function retryPhoto(): void {
           @update:model-value="pickTax"
         />
         <InlineFeedback
-          v-if="!service && noTaxes"
+          v-if="!current && noTaxes"
           tone="warning"
           data-testid="service-form-tax-missing"
         >

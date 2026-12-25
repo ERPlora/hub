@@ -10,7 +10,8 @@ afterEach(() => {
 
 // INVENTORY-F30/F31: «Photo» in the form, for who may change products. The image goes once the product is saved: a
 // library image or none with `set_image`, a photo of its own with `upload_image` («Uploading photo…»). If the product
-// saved and the photo did not, the dialog says so with «Retry» and keeps the photo it had.
+// saved and the photo did not, the dialog says so with «Retry» and keeps the photo it had; «Save changes» stays on, and
+// «Retry» or «Save changes» saves what was changed since, on the product already saved, and the photo again.
 describe('ProductFormModal: photo', () => {
   const LATTE = { reference: 'catalog:hospitality/latte', folder: 'hospitality', name: 'latte', title: 'Latte', url: '/p/catalog/hospitality/latte.webp' };
   const WITH_PHOTO = { image: 'catalog:hospitality/americano', image_url: '/p/catalog/hospitality/americano.webp' };
@@ -97,12 +98,13 @@ describe('ProductFormModal: photo', () => {
     expect(r.sent(IMAGE)).toEqual({ id: 'p1', image: '' });
   });
 
-  it('the product saved and the photo not: says why with «Retry», which sends only the photo', async () => {
+  /** The photo refused while `refused()` says so: the server's 503, else the product saved. */
+  const flaky = (refused: () => boolean, saved: Record<string, unknown> = {}) =>
+    server(saved, () => (refused() ? refusal(503, 'base.photo_not_saved', 'The photo could not be saved. Try again.') : ok(product(saved))));
+
+  it('the product saved and the photo not: says why, «Save changes» stays on, and «Retry» saves what changed since with the photo', async () => {
     let fail = true;
-    const s = await setup(
-      { product: product(WITH_PHOTO) },
-      { api: server({}, () => (fail ? refusal(503, 'base.photo_not_saved', 'The photo could not be saved. Try again.') : ok(product()))) },
-    );
+    const s = await setup({ product: product(WITH_PHOTO) }, { api: flaky(() => fail) });
     await chooseFile(s, new File(['ABC'], 'mine.png', { type: 'image/png' }));
     await s.submit();
     await vi.waitFor(() => expect(s.el('inventory-product-photo-failed')).not.toBeNull());
@@ -110,13 +112,47 @@ describe('ProductFormModal: photo', () => {
       'The product has been saved, but the photo has not: The photo could not be saved. Try again.',
     );
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
-    expect(s.el('inventory-product-form-submit')?.disabled).toBe(true);
-    const updates = s.calls('/api/inventory/products/update').length;
+    expect(s.el('inventory-product-form-submit')?.disabled).toBe(false);
+    await s.type('inventory-product-price', '2,75');
     fail = false;
     s.el('inventory-product-photo-retry')!.click();
     await vi.waitFor(() => expect(s.wrapper.emitted('update:open')).toEqual([[false]]));
+    expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p1', price: 275 });
     expect(s.calls(UPLOAD)).toHaveLength(2);
-    expect(s.calls('/api/inventory/products/update')).toHaveLength(updates);
+    expect(s.sent(UPLOAD)).toEqual({ id: 'p1', data_base64: 'QUJD' });
+  });
+
+  it('a new product whose photo was refused is not created again: «Save» edits the one it made, its photo included', async () => {
+    let fail = true;
+    const s = await setup({}, { api: flaky(() => fail, { id: 'p9' }) });
+    await s.fillRequired();
+    await chooseFile(s, new File(['ABC'], 'mine.png', { type: 'image/png' }));
+    await s.submit();
+    await vi.waitFor(() => expect(s.el('inventory-product-photo-failed')).not.toBeNull());
+    expect(s.el('inventory-product-sku')?.disabled).toBe(true);
+    await s.type('inventory-product-price', '2,75');
+    fail = false;
+    await s.submit();
+    await vi.waitFor(() => expect(s.wrapper.emitted('update:open')).toEqual([[false]]));
+    expect(s.calls('/api/inventory/products')).toHaveLength(1);
+    expect(s.sent('/api/inventory/products/update')).toEqual({ id: 'p9', price: 275 });
+    expect(s.sent(UPLOAD)).toEqual({ id: 'p9', data_base64: 'QUJD' });
+  });
+
+  it('another photo chosen after a refusal takes the refused one’s reason away, and «Save changes» uploads it', async () => {
+    let fail = true;
+    const s = await setup({ product: product(WITH_PHOTO) }, { api: flaky(() => fail) });
+    await chooseFile(s, new File(['ABC'], 'broken.jpg', { type: 'image/jpeg' }));
+    await s.submit();
+    await vi.waitFor(() => expect(s.el('inventory-product-photo-failed')).not.toBeNull());
+    const input = s.el('inventory-product-image-file') as unknown as HTMLInputElement;
+    Object.defineProperty(input, 'files', { configurable: true, value: [new File(['GOOD'], 'good.png', { type: 'image/png' })] });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(s.el('inventory-product-photo-failed')).toBeNull());
+    fail = false;
+    await s.submit();
+    await vi.waitFor(() => expect(s.wrapper.emitted('update:open')).toEqual([[false]]));
+    expect(s.sent(UPLOAD)).toEqual({ id: 'p1', data_base64: 'R09PRA==' });
   });
 
   it('in Spanish', async () => {

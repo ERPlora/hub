@@ -6,15 +6,17 @@
 // and «On sale». «Save» waits in grey until the business has answered its money (the price is read in it;
 // hub#918), and says so with «Retry» if that read fails (hub#938). A menu eaten in without a VAT category, or an amount that is not one, is refused before anything is sent. «Menu · {name}» sends only what changed. Refusals stay under their field. «Photo» (COMBO-F14,
 // like an item's): a library image or a photo of its own, sent once the menu is saved (`set_image`, `upload_image`,
-// «Uploading photo…»); if the menu saved and the photo did not, the dialog says so with «Retry» (only the photo goes
-// again) and the menu keeps the photo it had.
-import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+// «Uploading photo…»); if the menu saved and the photo did not, the dialog says so with «Retry» and the menu keeps the
+// photo it had. The dialog then edits the menu it saved: «Retry» or «Save» sends what was changed since and the photo
+// again, and a new menu is not made twice.
+import { Combo, type ComboOption, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { IonButton, IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
+import ImageNotSaved from '../../../../base/frontend/components/ImageNotSaved.vue';
 import { draftOf, type ImageDraft, useImageSave } from '../../../../base/frontend/lib/item-image';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useLocale, useT } from '../composables/useT';
@@ -47,13 +49,16 @@ const creation = useCommand('combo.combo.create');
 const update = useCommand('combo.combo.update');
 const setImage = useCommand('combo.combo.set_image');
 const uploadImage = useCommand('combo.combo.upload_image');
-const photo = useImageSave({
-  set: (id, image) => setImage.run({ id, image }),
-  upload: (id, data) => uploadImage.run({ id, data_base64: data }),
-});
+const image = ref<ImageDraft>(draftOf(props.combo));
+const photo = useImageSave<ComboOut>(
+  { set: (id, chosen) => setImage.run({ id, image: chosen }), upload: (id, data) => uploadImage.run({ id, data_base64: data }) },
+  image,
+);
+/** The menu the dialog edits: the one it opened on, or the one it saved (`null`: a new one, not made yet). */
+const current = photo.record;
 const pending = computed(() => creation.pending.value || update.pending.value || photo.pending.value);
-const error = computed(() => (props.combo ? update.error.value : creation.error.value));
-const title = computed(() => (props.combo ? t('combo.form.titleEdit', { name: props.combo.name }) : t('combo.form.titleNew')));
+const error = computed(() => (current.value ? update.error.value : creation.error.value));
+const title = computed(() => (current.value ? t('combo.form.titleEdit', { name: current.value.name }) : t('combo.form.titleNew')));
 
 function fromCombo(current: ComboOut | null): Form {
   if (!current) return { name: '', kitchenName: '', price: '', supplyKind: 'service', tax: null, order: '0', active: true };
@@ -69,7 +74,6 @@ function fromCombo(current: ComboOut | null): Form {
 }
 
 const form = ref<Form>(fromCombo(null));
-const image = ref<ImageDraft>(draftOf(props.combo));
 const tried = ref(false);
 
 watch(
@@ -78,7 +82,7 @@ watch(
     if (!isOpen) return;
     form.value = fromCombo(props.combo);
     image.value = draftOf(props.combo);
-    photo.reset();
+    photo.reset(props.combo);
     tried.value = false;
     creation.error.value = null;
     update.error.value = null;
@@ -90,9 +94,10 @@ watch(
 // is rewritten from the menu with the currency's decimals («13.50» → «1350» in yen); what they typed stays as
 // typed, read in the new currency when they save (the field says so when it cannot be).
 watch(money, (now, before) => {
-  if (!open.value || !props.combo) return;
-  if (form.value.price !== moneyFieldText(props.combo.price, locale.value, before)) return;
-  form.value = { ...form.value, price: moneyFieldText(props.combo.price, locale.value, now) };
+  const menu = current.value;
+  if (!open.value || !menu) return;
+  if (form.value.price !== moneyFieldText(menu.price, locale.value, before)) return;
+  form.value = { ...form.value, price: moneyFieldText(menu.price, locale.value, now) };
 });
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
@@ -140,24 +145,17 @@ async function save(): Promise<void> {
   const price = parseMoney(form.value.price, { money: business });
   if (!price.ok || taxMissing.value) return;
   const full = body(price.cents ?? 0);
-  let saved: { id: string };
+  const record = current.value;
+  let saved: ComboOut;
   try {
-    if (props.combo) saved = await update.run(patch(props.combo, full));
+    if (record) saved = await update.run(patch(record, full));
     else saved = await creation.run(full);
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
-  await savePhoto(saved.id);
-}
-
-/** The photo's step for the saved menu; the dialog closes once the photo is as the form says. */
-async function savePhoto(id: string): Promise<void> {
-  if (await photo.save(id, props.combo?.image ?? '', image.value)) open.value = false;
-}
-
-function retryPhoto(): void {
-  const failed = photo.failure.value;
-  if (failed) void savePhoto(failed.id);
+  // Shown as saved: what is typed while a refused photo waits goes on this menu, compared with what it has now.
+  form.value = fromCombo(saved);
+  if (await photo.save(saved)) open.value = false;
 }
 
 // An untouched price follows the business's money when it answers after the window opened: that is no change.
@@ -181,30 +179,21 @@ const canDismiss = useUnsavedFormOnOpen(
     :pending="pending"
     :error="error"
     :missing="missingOf({ name: form.name })"
-    :submit-disabled="!money || !!photo.failure.value"
+    :submit-disabled="!money"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
       <div class="combo-menu-form">
         <BusinessMoneyError />
-        <InlineFeedback
-          v-if="photo.failure.value"
-          tone="warning"
-          data-testid="combo-menu-form-photo-failed"
+        <ImageNotSaved
+          v-slot="{ reason }"
+          :failure="photo.failure.value"
+          :disabled="pending"
+          testid="combo-menu-form"
+          @retry="save"
         >
-          {{ t('combo.form.photoNotSaved', { reason: photo.failure.value.reason || $t('base.imageField.notSaved') }) }}
-          <template #actions>
-            <ion-button
-              data-testid="combo-menu-form-photo-retry"
-              fill="outline"
-              size="small"
-              :disabled="photo.pending.value"
-              @click="retryPhoto"
-            >
-              {{ $t('base.imageField.retry') }}
-            </ion-button>
-          </template>
-        </InlineFeedback>
+          {{ t('combo.form.photoNotSaved', { reason }) }}
+        </ImageNotSaved>
         <ion-input
           data-testid="combo-menu-form-name"
           name="name"
