@@ -69,10 +69,12 @@ interface DraftState {
   editing: Ref<{ id: string; number: string } | null>;
   /** What was typed in each line's discount that is no discount; while there is any, the order is not sent. */
   refusedDiscounts: Ref<Readonly<Record<string, string>>>;
+  /** Goes up each time the boxes of a line are put down or changed: a volume price depends on them. */
+  boxEdits: Ref<number>;
 }
 
 /** What changes the lines of the order on screen. */
-function lineActions({ items, refusedDiscounts }: DraftState) {
+function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
   const find = (productId: string) => items.value.find((item) => item.productId === productId);
   const putRight = (productId: string) => {
     if (productId in refusedDiscounts.value)
@@ -88,6 +90,7 @@ function lineActions({ items, refusedDiscounts }: DraftState) {
     if (boxes <= 0) drop(row.product_id);
     else if (kept) kept.boxes = boxes;
     else items.value = [...items.value, itemOf(row, boxes)];
+    boxEdits.value += 1;
   }
 
   /** Changes the boxes of a line already in the order; none takes it out. */
@@ -95,6 +98,7 @@ function lineActions({ items, refusedDiscounts }: DraftState) {
     const kept = find(productId);
     if (kept && boxes > 0) kept.boxes = boxes;
     else drop(productId);
+    boxEdits.value += 1;
   }
 
   /** Sets a line's discount from what was typed (empty is none); `false` when it is no discount, which is kept as
@@ -179,6 +183,7 @@ export function useOrderDraft(today: MaybeRefOrGetter<string>) {
     note: ref(''),
     editing: ref<{ id: string; number: string } | null>(null),
     refusedDiscounts: ref({}),
+    boxEdits: ref(0),
   };
   const { items, refusedDiscounts } = state;
   const figures = computed(() => totals(items.value.map(lineOf)));

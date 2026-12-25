@@ -2040,6 +2040,8 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | La rectificativa que emitiría rectificar una factura, sin emitirla ni gastar número (lo que el asistente enseña antes de su confirmación y dentro de ella) | rectificar | F08 | `invoice.invoice.rectification_preview` |
 | El tipo con que empieza una línea tecleada: el general del territorio, de su propia regla en Impuestos (vacío sin ella) | emitir | F03 | `invoice.invoice.line_defaults` |
 | Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; y de qué catálogos puede tomarlos quien escribe | emitir | F47 | `invoice.catalog_item.search` |
+| El tipo con que empieza una línea tecleada en la hoja de un presupuesto, el mismo que en una factura a mano; no es herramienta del asistente | hacer presupuestos | F36 | `invoice.quote.line_defaults` |
+| Los productos y los servicios que puede llevar una partida de un presupuesto, los mismos que en una factura; no es herramienta del asistente | hacer presupuestos | F47 | `invoice.quote.catalog` |
 | Las series, con búsqueda, filtros y páginas | ver | F12, F13 | `invoice.series.list` |
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |
@@ -2054,6 +2056,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |
 | El emisor y los datos de cobro | ver | F21, F27 | `invoice.issuer.get` |
+| El emisor y los datos de cobro que imprime la hoja de un presupuesto, los mismos; no es herramienta del asistente | ver los presupuestos | F36 | `invoice.quote.issuer` |
 | Los presupuestos, con búsqueda, filtros (también los caducados), orden y páginas (hasta 100) | ver los presupuestos | F31 | `invoice.quote.list` |
 | Un presupuesto con sus filas, sus bloques y sus importes, por su id o su número | ver los presupuestos | F31, F36 | `invoice.quote.get` |
 | La numeración de los presupuestos del año: prefijo, formato y el número que llevará el próximo, sin gastarlo | ver los presupuestos | F32 | `invoice.quote_numbering.get` |
