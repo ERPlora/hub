@@ -188,7 +188,7 @@ describe('TaskSheet', () => {
     expect(box.label).toBe('Add subtask');
     await ionValue(box, ' Buy bleach ', 'ionInput');
     await click(s.el('task-sheet-add-subtask'));
-    expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/task/tasks', { title: 'Buy bleach', parent_id: 't1' }]]);
+    expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/task/tasks', { title: 'Buy bleach', parent_id: 't1', attempt_key: expect.stringMatching(/^subtask-[0-9a-f-]{36}$/) }]]);
     expect(s.el('task-sheet-new-subtask').value).toBe('');
   });
 
@@ -200,7 +200,7 @@ describe('TaskSheet', () => {
     s.answer(201, { id: 'c3' });
     await ionValue(s.el('task-sheet-new-comment'), ' Finished ', 'ionInput');
     await click(s.el('task-sheet-add-comment'));
-    expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/task/comments', { task_id: 't1', text: 'Finished' }]]);
+    expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/task/comments', { task_id: 't1', text: 'Finished', attempt_key: expect.stringMatching(/^comment-[0-9a-f-]{36}$/) }]]);
     expect(s.el('task-sheet-new-comment').value).toBe('');
   });
 
@@ -349,8 +349,8 @@ describe('TaskSheet: one subtask or comment per tap, however fast the second one
     await ionValue(s.el('task-sheet-new-subtask'), 'Buy bleach', 'ionInput');
     await click(s.el('task-sheet-add-subtask'));
     expect(created().map((call) => call.body)).toEqual([
-      { title: 'Buy bleach', parent_id: 't1' },
-      { title: 'Buy bleach', parent_id: 't1' },
+      { title: 'Buy bleach', parent_id: 't1', attempt_key: expect.stringMatching(/^subtask-[0-9a-f-]{36}$/) },
+      { title: 'Buy bleach', parent_id: 't1', attempt_key: expect.stringMatching(/^subtask-[0-9a-f-]{36}$/) },
     ]);
   });
 
@@ -375,8 +375,8 @@ describe('TaskSheet: one subtask or comment per tap, however fast the second one
     await ionValue(s.el('task-sheet-new-comment'), 'Finished', 'ionInput');
     await click(s.el('task-sheet-add-comment'));
     expect(sentComments().map((call) => call.body)).toEqual([
-      { task_id: 't1', text: 'Finished' },
-      { task_id: 't1', text: 'Finished' },
+      { task_id: 't1', text: 'Finished', attempt_key: expect.stringMatching(/^comment-[0-9a-f-]{36}$/) },
+      { task_id: 't1', text: 'Finished', attempt_key: expect.stringMatching(/^comment-[0-9a-f-]{36}$/) },
     ]);
   });
 

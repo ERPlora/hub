@@ -201,7 +201,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | TASK-F15 | When someone leaves the team | done |
 
 ### TASK-F01 Create a task
-<!-- from WORKBOOK.md sha256:55dc36961144 -->
+<!-- from WORKBOOK.md sha256:b7e67aaa3a7a -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee, assistant, an automation with permission
 Screen: Tasks
@@ -221,6 +221,11 @@ If it fails: under each field and without creating anything or spending a number
 exist, a date that is not one, "That project does not exist in this business.", "That task does not exist in
 this business." (the parent), "That staff member does not exist in this business.", "That person is not
 active in the team." or, by name, several people or projects that match (it says which).
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the task was created. Creating
+it again won’t duplicate it."; tapping **Create task** again, if it had already been created, keeps that one, with its
+number. If something is changed first and it had already been created, no other one is created: "The task
+TSK-20260901-0001 was already created, as it was before your latest changes. Find it in Tasks: creating it again makes
+another one.".
 Involved: Staff (the assignee's record)
 
 ### TASK-F02 See and search the tasks
@@ -336,7 +341,7 @@ If it fails: the same refusals as when creating.
 Involved: FLOW-F12
 
 ### TASK-F09 Add a subtask
-<!-- from WORKBOOK.md sha256:f712e47df7bf -->
+<!-- from WORKBOOK.md sha256:72068a03aa67 -->
 Status: done (server and screen)
 Actor: whoever can create tasks and sees the parent
 Screen: Task
@@ -348,10 +353,12 @@ Steps:
 In: the title and the parent.
 Out: the subtask (`task.task.created`).
 If it fails: the reason inside the sheet; the typed title stays.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the subtask was added. Adding
+it again won’t duplicate it."; tapping **Add subtask** again, if it had already been added, keeps that one.
 Involved: BASE-F05
 
 ### TASK-F10 Comment on a task
-<!-- from WORKBOOK.md sha256:40a6fa994c91 -->
+<!-- from WORKBOOK.md sha256:372629ce873f -->
 Status: done (server and screen)
 Actor: whoever can change it
 Screen: Task
@@ -365,6 +372,10 @@ names them as it names the task's creator (TASK-F02). That of an automation with
 task of the business, shows as "anonymous".
 Out: the comment (`task.comment.added`). The thread is a record: it is neither edited nor deleted.
 If it fails: empty text; "That task does not exist in this business.".
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the comment was added.
+Commenting again won’t duplicate it."; tapping **Comment** again, if it was already in the thread, does not add another. If
+the text is changed first and it was already there, no other one is added: "Your comment was already added, as it was
+before your latest changes: it is in the task. Commenting again adds another one.".
 Involved: BASE-F05, FLOW-F12
 
 ### TASK-F11 Delete a task
@@ -399,7 +410,7 @@ If it fails: "There is already a project with that code." under the field; a col
 Involved: Staff (the owner)
 
 ### TASK-F13 Open and change a project
-<!-- from WORKBOOK.md sha256:53d7bc7b828b -->
+<!-- from WORKBOOK.md sha256:f12a22dbe8e9 -->
 Status: done (server and screen)
 Actor: everyone opens it; the owner, the administrator and the manager change it
 Screen: Project (sheet)
@@ -413,6 +424,9 @@ In: the project, by id or, from the assistant, by its code or its name.
 Out: the project (`task.project.updated`). Saving without changes announces nothing.
 If it fails: "That project does not exist in this business." inside the sheet, which stays open; from the link of a
 project that no longer exists, in a notice, and the list stays; with an empty name, **Save** sends nothing and marks it ("Fill in this field.").
+If the server's answer to a task being added does not arrive (the connection is cut), a notice says "We couldn’t confirm
+whether the task was created. Creating it again won’t duplicate it." and the title stays; tapping **Add task** again, if it
+had already been created, keeps that one.
 Involved: BASE-F05
 
 ### TASK-F14 Delete a project

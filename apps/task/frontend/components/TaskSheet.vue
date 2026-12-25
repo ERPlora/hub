@@ -6,7 +6,8 @@
 // above) and «Add subtask»; the comments, newest first, signed and dated, and «Comment». The task, its
 // subtasks and its comments are followed live. A box empties as soon as what it sent is accepted (only
 // if nothing new was typed meanwhile); a refusal stays inside the sheet, with the text kept. The task it opened on is at
-// its own address, which «Copy link» copies; a subtask opened inside it has none.
+// its own address, which «Copy link» copies; a subtask opened inside it has none. A subtask or a comment whose answer is
+// lost on its way says that it could not be confirmed, and adding it again is the same attempt, which makes no other.
 import { Combo, type ComboOption, ConfirmDialog, CopyLinkButton, InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
@@ -23,6 +24,7 @@ import {
 } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useRemovedHere } from '../../../../base/frontend/lib/removed-here';
 import { useSheetWaysOut, useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
@@ -75,8 +77,8 @@ const canDelete = computed(() => session.can('task.delete'));
 const setStatus = useCommand('task.task.set_status');
 const complete = useCommand('task.task.complete');
 const assign = useCommand('task.task.assign');
-const createSubtask = useCommand('task.task.create');
-const addComment = useCommand('task.comment.add');
+const createSubtask = useAttemptedWrite('task.task.create', 'subtask', () => t('task.unknown.subtask'));
+const addComment = useAttemptedWrite('task.comment.add', 'comment', () => t('task.unknown.comment'));
 const remove = useCommand('task.task.delete');
 const busy = computed(() =>
   [setStatus, complete, assign, createSubtask, addComment].some((command) => command.pending.value),
@@ -95,16 +97,20 @@ const { canDismiss, close } = useSheetWaysOut(
   open,
 );
 
-watch(current, () => {
+/** Another task, or the sheet closed: nothing typed or said stays, and what is added next is another attempt. */
+function startOver(): void {
   actionError.value = null;
-  assignTo.value = null;
   newSubtask.value = '';
   newComment.value = '';
+  createSubtask.start();
+  addComment.start();
+}
+watch(current, () => {
+  assignTo.value = null;
+  startOver();
 });
 watch(open, (isOpen) => {
-  if (isOpen) return;
-  newSubtask.value = '';
-  newComment.value = '';
+  if (!isOpen) startOver();
 });
 
 /** Runs a command of the sheet; `accepted` runs as soon as the hub says yes. A second tap while one is on its way does
@@ -366,7 +372,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
           answers
           dismissible
           data-testid="task-sheet-error"
-          :heading="t('task.tasks.rowError')"
+          :heading="actionError.code === 'answer_lost' ? undefined : t('task.tasks.rowError')"
           @dismiss="actionError = null"
         >
           {{ actionError.message }}

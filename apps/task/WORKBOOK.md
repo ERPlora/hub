@@ -217,6 +217,10 @@ Si falla: debajo de cada campo y sin crear nada ni gastar número: título vací
 existe, una fecha que no lo es, «Ese proyecto no existe en este negocio.», «Esa tarea no existe en
 este negocio.» (la madre), «Ese miembro del personal no existe en este negocio.», «Esa persona no
 está activa en el equipo.» o, por nombre, varias personas o proyectos que encajan (se dicen cuáles).
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la tarea se creó. Si vuelves a
+crearla no se duplicará.»; al volver a pulsar **Crear tarea**, si ya se había creado, se queda esa, con su número. Si antes
+se cambia algo y ya se había creado, no se crea otra: «La tarea TSK-20260901-0001 ya está creada, tal como estaba antes de
+tus últimos cambios. Búscala en Tareas: si vuelves a crearla, saldrá otra.».
 Implicados: Personal (la ficha del responsable)
 
 ### TASK-F02 Ver y buscar las tareas
@@ -337,6 +341,8 @@ Pasos:
 Entra: el título y la madre.
 Sale: la subtarea (`task.task.created`).
 Si falla: el motivo dentro de la hoja; el título tecleado se queda.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la subtarea se añadió. Si
+vuelves a añadirla no se duplicará.»; al volver a pulsar **Añadir subtarea**, si ya se había añadido, se queda esa.
 Implicados: BASE-F05
 
 ### TASK-F10 Comentar una tarea
@@ -353,6 +359,10 @@ como al creador de la tarea (TASK-F02). El de una automatización con permiso, q
 negocio, sale como «anónimo».
 Sale: el comentario (`task.comment.added`). El hilo es un registro: no se edita ni se borra.
 Si falla: texto vacío; «Esa tarea no existe en este negocio.».
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el comentario se añadió. Si
+vuelves a comentar no se duplicará.»; al volver a pulsar **Comentar**, si ya estaba en el hilo, no sale otro. Si antes se
+cambia el texto y ya estaba, no se añade otro: «Tu comentario ya está puesto, tal como estaba antes de tus últimos cambios:
+está en la tarea. Si vuelves a comentar, saldrá otro.».
 Implicados: BASE-F05, FLOW-F12
 
 ### TASK-F11 Borrar una tarea
@@ -398,6 +408,9 @@ Entra: el proyecto, por id o, desde el asistente, por su código o su nombre.
 Sale: el proyecto (`task.project.updated`). Guardar sin cambios no avisa.
 Si falla: «Ese proyecto no existe en este negocio.» dentro de la hoja, que sigue abierta; desde el enlace de un
 proyecto que ya no existe, en un aviso, y se queda la lista; con el nombre vacío, **Guardar** no envía nada y lo marca («Rellena este campo.»).
+Si al añadir una tarea la respuesta del servidor no llega (la conexión se corta), un aviso dice «No hemos podido confirmar
+si la tarea se creó. Si vuelves a crearla no se duplicará.» y el título se queda; al volver a pulsar **Añadir tarea**, si
+ya se había creado, se queda esa.
 Implicados: BASE-F05
 
 ### TASK-F14 Borrar un proyecto

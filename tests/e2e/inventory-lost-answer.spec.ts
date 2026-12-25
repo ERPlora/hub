@@ -6,22 +6,17 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { cleanInventory, createProduct, dialog, fill, pickCombo, productBySku, stamp } from './inventory-helpers';
-import { loseTheAnswer } from './lost-answer';
+import { pressedTwice } from './lost-answer';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { capturedAtSizes, ownerPage, REVIEW_SIZES, rowAction } from './service-helpers';
+import { ownerPage, rowAction } from './service-helpers';
 
 test.afterAll(cleanInventory);
 
 /** `window` sent with its answer lost: it says `said` and keeps its button in view at every size; sent again, it closes. */
 async function sentTwice(page: Page, window: Locator, testid: string, lost: { path: string; status: number; said: string }): Promise<void> {
-  const submit = window.locator(`[data-testid=${testid}-submit]`);
-  const answer = await loseTheAnswer(page, lost.path);
-  await submit.click();
-  await expect(window.locator(`[data-testid=${testid}-error]`)).toHaveText(lost.said);
-  expect(answer().status).toBe(lost.status);
-  await capturedAtSizes(page, `lost-answer${lost.path.replaceAll('/', '-')}`, REVIEW_SIZES, () => expect(submit).toBeInViewport());
-  await submit.click();
+  const at = { submit: window.locator(`[data-testid=${testid}-submit]`), notice: window.locator(`[data-testid=${testid}-error]`) };
+  await pressedTwice(page, at, { ...lost, capture: lost.path.slice(1).replaceAll('/', '-') });
   await expect(window).toBeHidden();
 }
 
