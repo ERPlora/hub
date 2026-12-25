@@ -129,3 +129,16 @@ def test_loading_two_subtasks_named_alike_again_duplicates_neither(ctx):
     report = loaded_back(ctx, exported(ctx, ["task"]))
 
     assert task_parts(report)["task.task"] == (0, 4, 0)
+
+
+def test_of_two_subtasks_named_alike_the_one_missing_comes_back_under_its_own_task(ctx):
+    two_returns(ctx)
+    before = the_tasks(ctx)
+    file = exported(ctx, ["task"])
+    call(ctx, "task.task.delete", id=next(row.id for row in call(ctx, "task.task.list", limit=100).rows
+                                         if row.parent_title == "Return of Abad"))
+
+    report = loaded_back(ctx, file)
+
+    assert the_tasks(ctx) == before
+    assert task_parts(report)["task.task"] == (1, 3, 0)
