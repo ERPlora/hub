@@ -115,7 +115,8 @@ dirección.
 - **Por profesional · Día**: como la vista de día de las agendas de peluquería, una columna por profesional
   reservable y una columna «Sin asignar» si hay citas sin profesional (dos citas que se pisan comparten la columna,
   una al lado de la otra, y la que no se pisa con ninguna la ocupa entera aunque a otra hora del día haya dos a la
-  vez); las horas del calendario van hacia abajo, a la escala de las agendas habituales, que la lupa
+  vez); las horas del calendario van hacia abajo (y, si ese día hay una cita antes o después de ellas, también las
+  horas enteras que hacen falta para verla, sin huecos libres que tocar), a la escala de las agendas habituales, que la lupa
   de encima de la agenda cambia: **Alejar** enseña más horas y **Acercar**, más de cada cita (APPOINTMENT-F29). La agenda
   ocupa el alto que deja la pantalla y se desplaza por dentro, con los nombres de los profesionales arriba y las horas
   a la izquierda siempre a la vista (en el teléfono, o con muchos profesionales, también de lado); hoy se abre media
@@ -388,7 +389,7 @@ Pasos:
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
    otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
-   ni más allá del final de la ventana del calendario. Un aviso que flota y se va solo dice «Cita movida.» o
+   ni más allá del final de la agenda de ese día. Un aviso que flota y se va solo dice «Cita movida.» o
    «Duración cambiada.».
 4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de profesional» o «Cambio
    de servicio».
@@ -736,6 +737,8 @@ Pasos:
 1. Abre la pestaña **Ajustes** de Citas.
 2. Cambia los ajustes y pulsa **Guardar**: «Ajustes guardados.» Se guarda solo lo que cambia.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
+   «El calendario empieza a las (hora)» y «El calendario termina a las (hora)» marcan las horas que se ofrecen y las
+   que la agenda del día enseña siempre; una cita ya reservada fuera de ellas se sigue viendo.
    Con **Ofrecer reservar la próxima cita al cobrar una** (encendido de fábrica), al cobrar una cita entera
    el TPV ofrece reservar la siguiente.
 Entra: los ajustes actuales de Citas.

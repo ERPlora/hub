@@ -98,7 +98,7 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:975b6722fa6e -->
+<!-- from WORKBOOK.md sha256:7501ecd3365c -->
 A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
@@ -116,7 +116,8 @@ the view and **Day · Week** go in the address too.
 - **By professional · Day**: like the day view of hair salon agendas, one column per bookable professional and an
   "Unassigned" column if there are appointments without a professional (two appointments that overlap share the
   column, side by side, and one that overlaps none takes the whole column even if two others are at the same time
-  at another hour of the day); the calendar hours run downwards, at the scale of the usual agendas, which the magnifier
+  at another hour of the day); the calendar hours run downwards (and, if that day has an appointment before or after them, also the
+  whole hours it takes to see it, with no free slots to tap), at the scale of the usual agendas, which the magnifier
   above the agenda changes: **Zoom out** shows more hours and **Zoom in**, more of each appointment
   (APPOINTMENT-F29). The agenda takes the
   height the screen leaves and scrolls inside, with the professionals' names at the top and the hours on the left
@@ -398,7 +399,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:a6feea7c3351 -->
+<!-- from WORKBOOK.md sha256:76090ba050ef -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -416,7 +417,7 @@ Steps:
 3. Shortcut: in "By professional" drag it to another time or another professional (on the day, to another column;
    on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
    panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":
-   never less than one slot nor past the end of the calendar window. A floating notice that leaves by itself says
+   never less than one slot nor past the end of that day's agenda. A floating notice that leaves by itself says
    "Appointment moved." or "Duration changed.".
 4. The appointment keeps its number and the history says "Time changed", "Professional changed" or
    "Service changed".
@@ -778,7 +779,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:a3616adc6f99 -->
+<!-- from WORKBOOK.md sha256:0e514ebf43d9 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -786,6 +787,8 @@ Steps:
 1. Open the Appointments **Settings** tab.
 2. Change the settings and tap **Save**: "Settings saved." Only what changes is saved.
    What is changed while it is saving is not lost: it stays on screen, still to save.
+   "Calendar starts at (hour)" and "Calendar ends at (hour)" set the times offered and the hours the day's agenda
+   always shows; an appointment already booked outside them is still seen.
    With **Offer to book the next appointment when charging one** (on by default), charging an
    appointment whole makes the till offer to book the next one.
 In: the current Appointments settings.
