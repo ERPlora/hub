@@ -49,11 +49,11 @@ def tests_in(root: Path, paths: Iterable[str]) -> int:
 
 
 def tests_of(root: Path, roots: tuple[str, ...], path: str) -> set[str]:
-    """The tests of a file outside the apps: itself when it is a test module, those that read it and those named after
-    it."""
-    own = {path} if TEST_MODULE.fullmatch(Path(path).name) and path.split("/")[0] in roots else set()
+    """The tests of the Hub's suite for a file outside the apps: itself when it is a test module, those that read it and
+    those named after it."""
+    own = {path} if TEST_MODULE.fullmatch(Path(path).name) else set()
     named = {str(test) for test in named_tests(Path(path))} if path.endswith(".py") else set()
-    return {test for test in own | named | read_by(path) if (root / test).is_file()}
+    return {test for test in own | named | read_by(path) if test.split("/")[0] in roots and (root / test).is_file()}
 
 
 def chosen(root: Path, changed: list[str]) -> set[str]:

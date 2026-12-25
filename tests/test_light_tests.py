@@ -77,6 +77,14 @@ def test_a_change_to_the_platform_runs_the_tests_named_after_it(repo):
     assert select(repo, "base/services/hub.py")[0]["paths"] == ["base/tests/test_services_hub.py", GUARDRAIL]
 
 
+def test_a_change_outside_the_hub_suite_never_brings_the_tests_of_another_suite(repo):
+    commit_files(repo, {"reports_runner/runner/block.py": "", "reports_runner/tests/test_block.py": a_module_of(1)})
+    run_git(repo, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    chosen, log = select(repo, "reports_runner/runner/block.py")
+    assert chosen["paths"] == [GUARDRAIL]
+    assert "reports_runner/runner/block.py" in log and "merge queue" in log
+
+
 def test_a_change_no_test_is_named_after_never_runs_the_whole_suite(repo):
     chosen, log = select(repo, "uv.lock")
     assert (chosen["paths"], chosen["shards"]) == ([GUARDRAIL], [1])
