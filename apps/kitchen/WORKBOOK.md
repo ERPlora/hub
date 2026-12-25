@@ -635,8 +635,8 @@ Pasos:
 Entra: las comandas de cada actualización y los ajustes.
 Sale: el sonido y el aviso del sistema, una vez por comanda y dispositivo, también si la ronda aún no se
 ha guardado; guardarla no lo repite.
-Si falla: si el navegador no deja sonar hasta el primer toque, ese aviso se pierde. Con volumen 0 no
-suena. Si Android aún no permite notificar, la app pide el permiso una vez; la comanda sigue llegando.
+Si falla: si el navegador no deja sonar hasta el primer toque, lo que llegó antes suena una sola vez con
+ese toque, y desde ahí cada comanda suena al llegar. Con volumen 0 no suena. Si Android aún no permite notificar, la app pide el permiso una vez; la comanda sigue llegando.
 Implicados: KITCHEN-F05, KITCHEN-F10, KITCHEN-F12, KITCHEN-F14, KITCHEN-F26
 
 ### KITCHEN-F17 Imprimir el pase al marcar lista
