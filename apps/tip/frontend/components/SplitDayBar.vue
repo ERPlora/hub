@@ -130,6 +130,7 @@ function press(action: Action): Promise<void> {
       v-if="refused"
       class="ion-margin-top"
       tone="danger"
+      answers
       role="alert"
       data-testid="tip-split-day-refused"
     >

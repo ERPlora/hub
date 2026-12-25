@@ -376,16 +376,6 @@
     ]
   },
   {
-    "path": "base/blueprint/datasets.py",
-    "file_name": "datasets.py",
-    "functions": [
-      {
-        "name": "_customer_load",
-        "complexity": 17
-      }
-    ]
-  },
-  {
     "path": "base/catalog/workbooks.py",
     "file_name": "workbooks.py",
     "functions": [

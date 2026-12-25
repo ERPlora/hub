@@ -84,8 +84,8 @@ class TestTheDoor:
             with_pin(bea, "9071")
         make_user("saas:3", host=A, first_name="Carla")  # no PIN: not on the grid
         answer = door(client)
-        assert (answer["pin"], answer["pin_length"], answer["wait"]) == (True, 4, 0)
-        assert [(p["name"], p["initials"]) for p in answer["people"]] == [("Ana López", "AL"), ("Bea", "B")]
+        assert (answer["pin"], answer["wait"]) == (True, 0)
+        assert [(p["name"], p["initials"], p["pin_length"]) for p in answer["people"]] == [("Ana López", "AL", 4), ("Bea", "B", 4)]
         with use_hub(hub_a):
             assert {p["id"] for p in answer["people"]} == {str(c.pk) for c in Credential.objects.all()}
         assert "example.com" not in json.dumps(answer) and "saas:" not in json.dumps(answer)
@@ -132,12 +132,19 @@ class TestTheDoor:
         answer = door(client)
         assert answer["plan_url"] == "https://erplora.example/dashboard/store/plans"
 
-    def test_a_business_of_six_digit_pins_says_so(self, client, ana, hub_a):
+    def test_after_the_business_changes_its_digits_each_face_still_types_its_own_pin(self, client, ana, bea, hub_a):
+        # The PINs in use keep working until their owner changes them: each face's pad waits for the digits of that
+        # person's PIN, never for the business's new length.
+        chosen(client, ana, "4826")
+        with use_hub(hub_a):
+            AccessSettings.objects.create(pin_length=6)
+        chosen(client, bea, "482613")
+        client.logout()
         with use_hub(hub_a):
             a_device(client)
-            with_pin(ana, "482613")
-            AccessSettings.objects.create(pin_length=6)
-        assert door(client)["pin_length"] == 6
+            kept = Credential.objects.get(username=ana.username)
+        assert [(face["name"], face["pin_length"]) for face in door(client)["people"]] == [("Ana López", 4), ("Bea", 6)]
+        assert pin(client, kept.pk, "4826").status_code == 200
 
     def test_an_address_that_tried_too_many_pins_hears_how_long_to_wait_and_nobody_is_named(self, client, ana, hub_a):
         with use_hub(hub_a):
@@ -349,6 +356,13 @@ def set_pin(client, digits, current="", host=HOST):
     return client.post(
         "/api/me/pin", json.dumps({"pin": digits, "current": current}), content_type="application/json", HTTP_HOST=host
     )
+
+
+def chosen(client, user, digits):
+    """``user`` chooses the PIN ``digits`` in My profile, as anyone of the hub does."""
+    client.force_login(user)
+    response = set_pin(client, digits)
+    assert response.status_code == 200, response.content
 
 
 @pytest.fixture

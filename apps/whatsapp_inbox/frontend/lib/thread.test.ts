@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { MessageOut } from '../operations/messages';
 import type { NoteOut } from '../operations/notes';
-import { kindLabel, reactionsByMessage, renderTemplate, timeline } from './thread';
+import { kindLabel, quotedMessages, quoteText, reactionsByMessage, renderTemplate, timeline } from './thread';
 
 const message = (id: string, sent_at: string): MessageOut => ({
   id,
@@ -85,5 +85,26 @@ describe('kindLabel', () => {
     expect(kindLabel('location', t)).toBe('whatsapp_inbox.thread.kinds.location');
     expect(kindLabel('media_placeholder', t)).toBe('whatsapp_inbox.thread.kinds.media_placeholder');
     expect(kindLabel('errors', t)).toBe('whatsapp_inbox.thread.kinds.unsupported');
+  });
+});
+
+describe('quotedMessages', () => {
+  it("are the business's messages each one answers, by the answer's id: never for a reaction, her own or one not in the thread", () => {
+    const at = '2026-10-15T10:05:00Z';
+    const ours = { ...message('q', '2026-10-15T10:00:00Z'), direction: 'outbound' as const, origin: 'hub' as const };
+    const answer = (id: string, replyTo: string, kind = 'button') => ({ ...message(id, at), kind, reply_to: replyTo });
+    const quoted = quotedMessages([answer('a', 'wamid.q'), answer('r', 'wamid.q', 'reaction'), answer('b', 'wamid.h'), answer('c', 'wamid.none'), ours, message('h', at)]);
+    expect([...quoted].map(([id, of]) => [id, of.id])).toEqual([['a', 'q']]);
+  });
+});
+
+describe('quoteText', () => {
+  it('is the text of the message quoted, else its caption or file name, else what it is', () => {
+    const t = (key: string) => key;
+    const quoted = { ...message('q', '2026-10-15T10:00:00Z'), body: '' };
+    expect(quoteText({ ...quoted, body: 'Can you come?' }, t)).toBe('Can you come?');
+    expect(quoteText({ ...quoted, kind: 'image', media_caption: 'Our new salon' }, t)).toBe('Our new salon');
+    expect(quoteText({ ...quoted, kind: 'document', media_filename: 'prices.pdf' }, t)).toBe('prices.pdf');
+    expect(quoteText({ ...quoted, kind: 'image' }, t)).toBe('whatsapp_inbox.thread.kinds.image');
   });
 });

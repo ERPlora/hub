@@ -12,7 +12,7 @@ from live.models import OutboxEvent
 
 from apps.sales_order.models import SalesOrder
 
-from .conftest import HUB_DB, ctx_for, run, take
+from .conftest import HUB_DB, ctx_for, lines, run, take
 
 pytestmark = HUB_DB
 
@@ -121,6 +121,16 @@ def test_a_change_replaces_the_lines_at_today_s_prices_and_keeps_the_rest(shop):
     assert (changed.number, changed.note, changed.total_amount) == (order.number, "Por la tarde", 25265)
     assert [name for name, _payload in outbox()] == ["sales_order.order.updated"]
 
+
+def test_each_line_takes_the_volume_price_its_boxes_reach_also_when_its_boxes_change(shop):
+    # PRICING-F07: «Tarifa Hostelería» has the beer at 15,96 € the box and, from 10 boxes, at 14,90 €.
+    run("pricing.price_item.add", {"price_list_id": str(shop.price_list.id), "product": "CER-01", "price": 1490, "min_quantity": "10"})
+
+    order = take(shop.plaza, (shop.beer, 12))
+    assert ([(line.boxes, line.unit_price, line.amount) for line in order.lines], order.base_amount) == ([(12, 1490, 17880)], 17880)
+
+    changed = run("sales_order.order.update", {"id": str(order.id), "lines": lines((shop.beer, 9))})
+    assert ([(line.boxes, line.unit_price, line.amount) for line in changed.lines], changed.base_amount) == ([(9, 1596, 14364)], 14364)
 
 def test_a_change_of_the_note_alone_keeps_the_prices(shop):
     order = take(shop.plaza, (shop.beer, 10))

@@ -2,7 +2,7 @@
 // What the customer can order (SALES_ORDER-F02, F03): «Usual» (what they have ordered, with «Repeat the last order»),
 // «Catalog» (by category) and the magnifier (a search over everything), each a list of products with their boxes.
 import { EmptyState, InlineFeedback, syncSearchbarInputName } from '@erplora/ui/components';
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastSuccess, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonIcon, IonLabel, IonSearchbar, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
@@ -10,10 +10,12 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { OrderDraft } from '../composables/useOrderDraft';
 import type { Products } from '../composables/useProducts';
 import ProductRows from './ProductRows.vue';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ products: Products; draft: OrderDraft }>();
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const tab = ref<'usual' | 'catalog' | 'search'>('usual');
 const category = ref('');
 const search = ref('');
@@ -28,7 +30,7 @@ watch([bar, searchHint], ([searchbar]) => syncSearchbarInputName(searchbar?.$el.
 const usual = computed(() => props.products.usual.value);
 const catalog = computed(() => props.products.catalog.value);
 const last = computed(() => usual.value?.last_order ?? null);
-const day = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short' }).format(new Date(iso));
+const day = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: zone.value }).format(new Date(iso));
 
 function repeat(): void {
   const order = last.value;
@@ -71,8 +73,8 @@ function clearSearch(): void {
         <ion-label>{{ $t('sales_order.products.catalog') }}</ion-label>
       </ion-segment-button>
       <ion-segment-button
+        v-native-aria="{ 'aria-label': $t('sales_order.products.searchAll') }"
         value="search"
-        :aria-label="$t('sales_order.products.searchAll')"
         :title="$t('sales_order.products.searchAll')"
       >
         <ion-icon

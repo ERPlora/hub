@@ -141,7 +141,7 @@ async function saveOwn(row: AssignmentOut): Promise<void> {
     ...(draft.minutes.trim() !== own.minutes ? { custom_duration: minutes(draft.minutes) } : {}),
     ...(draft.price.trim() !== own.price ? { custom_price: custom.cents } : {}),
   };
-  if (await act(() => update.run(body), () => update.error.value)) drafts.value = { ...drafts.value, [row.id]: draft };
+  await act(() => update.run(body), () => update.error.value);
 }
 
 const setDraft = (id: string, part: Partial<Draft>) => {

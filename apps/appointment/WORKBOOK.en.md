@@ -156,9 +156,9 @@ the view and **Day · Week** go in the address too.
   and the **Free times**. "Duration (min)" is one-tap buttons (15, 30, 45, 60, 90 and 120) and **Other** to type it;
   by default it marks the sum of the durations and, once changed, **Use the sum** goes back to it. The free times
   are big buttons split into one tab per span of the professional's shift that day, each with how many free times
-  it has left, under the sentence of the shift ("Pablo Serrano works today from 10:00 AM to 2:00 PM and from 4:00 PM
-  to 8:00 PM."); below, **Enter another time**. The foot sums up what is chosen beside the buttons: "12:00 PM –
-  12:30 PM · 30 min" and, under it, the day and the professional. "Duration (min)" and the **Total** come with the professional's own duration and price for
+  it has left, under the sentence of the shift ("Pablo Serrano works today …", with their hours); below, **Enter another
+  time**. The foot sums up what is chosen beside the buttons: "12:00 PM – 12:30 PM · 30 min" and, under it, the day
+  and the professional. "Duration (min)" and the **Total** come with the professional's own duration and price for
   each service (Services, "Professionals who perform it"), or the catalogue's if they have none; it is what the
   appointment books. Amounts are in the business's currency, its country's, with its decimals (BASE-F50:
   "65,00 zł" in a business in Poland; "—" while the business has not answered, never in euros or with guessed
@@ -217,7 +217,7 @@ need and tap **Save**.
 automatically" and "Offer to book the next appointment when charging one"; **Save** button.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:af1d434a4bfc -->
+<!-- from WORKBOOK.md sha256:2be963592f05 -->
 
 | State | What the person sees |
 |---|---|
@@ -227,7 +227,7 @@ automatically" and "Offer to book the next appointment when charging one"; **Sav
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not available in this business" (BASE-F26). |
 | No permission | What they cannot do does not appear; if it arrives through another door, "You do not have permission". |
-| Another time zone | "This device is on a different time zone. The agenda always shows the business clock: {zone}." |
+| Another time zone | "This device is on a different time zone. The agenda always shows the business clock: {zone}.", with the zone by the name it is picked by on erplora.com ("Canaries (Western European Time)"). |
 
 Dates, times and amounts show in the format of the language of whoever is looking and on the business
 clock.
@@ -285,7 +285,7 @@ for those of any professional, just as the customer books with whoever she likes
 they do not do (APPOINTMENT-F01 and F04).
 
 ### APPOINTMENT-F01 Book an appointment from the agenda
-<!-- from WORKBOOK.md sha256:91ad1c4477a4 -->
+<!-- from WORKBOOK.md sha256:6357555d94d7 -->
 Status: done
 Actor: employee (for themselves), manager, assistant
 Screen: Agenda
@@ -302,7 +302,8 @@ Steps:
    time in **Enter another time**.
 4. Tap **Add appointment**. If the business allows overlaps and that time clashes with another appointment
    of the professional, answer "Overlapping appointment".
-5. The appointment shows as **Confirmed** with its number (for example, APT-20261116-0001).
+5. "Appointment APT-20261116-0001 booked: Monday, November 16, 10:00 AM." comes, also when the agenda shows another
+   day, and the appointment shows on its day as **Confirmed** with its number.
 6. Through the assistant, the confirmation card puts first the customer, the day and the time and the service; then
    the professional.
 In: the customer's card (Customers), the services with their price and duration (Services), the
@@ -327,16 +328,16 @@ booking; a deleted one comes back the same, APPOINTMENT-F11), APPOINTMENT-F17 (w
 charged, the till asks for the next one)
 
 ### APPOINTMENT-F02 See which times are still free
-<!-- from WORKBOOK.md sha256:bf0c2907e3ae -->
+<!-- from WORKBOOK.md sha256:0fb2e187d551 -->
 Status: done
 Actor: employee, assistant, customer
 Screen: Agenda (new appointment and editing)
 Steps:
 1. With services, professional and day picked, the **Free times** appear as big buttons, in one tab per span of
    the day the professional works, each with how many free times it has left (with a single span there are no
-   tabs), under the sentence of the shift ("Pablo Serrano works today from 10:00 AM to 2:00 PM and from 4:00 PM to
-   8:00 PM."; another day, with its date). The tab of the chosen time opens or, if none, the first with free times.
-   While something is missing, in their place: "Pick the services, a professional and a day to see the free
+   tabs), under the sentence of the shift ("Pablo Serrano works today …", with their hours; another day, with its date).
+   The tab of the chosen time opens or, if none, the first with free times. While something is missing, in their
+   place: "Pick the services, a professional and a day to see the free
    times.".
 2. The candidate times come every "Slot interval (minutes)" inside the calendar window ("Calendar starts
    at (hour)", "Calendar ends at (hour)"). Only the one that fits whole shows: inside the business's
@@ -367,9 +368,9 @@ service and the settings.
 Out: the list of times and the spans of the day the professional works; it saves nothing.
 If it fails: "The free times could not be loaded. You can still pick a time." with
 **Retry**; the picked time is judged when saving. With no times: "No free times that day for this
-professional. You can still pick a time.". If they do not work that day: "Pablo Serrano does not work on Thursday,
-November 26." and "Pick another day or another professional.", with no times and no **Enter another time**,
-because any time of that day would be refused when saving.
+professional. You can still pick a time.". If they do not work that day: "Pablo does not work on Thursday, November 26."
+and "Pick another day or another professional.", with no times and no **Enter another time**, because any time of that
+day would be refused when saving.
 Involved: SCHEDULE-F11, STAFF-F16, SERVICE-F33, SERVICE-F02, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F03 Confirm a pending appointment
@@ -876,7 +877,7 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: CUSTOMER-F16, ONLINE_BOOKING-F12
 
 ### APPOINTMENT-F25 A professional leaves with upcoming appointments
-<!-- from WORKBOOK.md sha256:b3b4cabce18a -->
+<!-- from WORKBOOK.md sha256:88419810a07d -->
 Status: done
 Actor: system
 Screen: none
@@ -884,7 +885,9 @@ Steps:
 1. In **Staff** someone is marked as having left (`staff.member.terminated`).
 2. Their upcoming pending or confirmed appointments go to the **Unassigned** lane, with "Professional left:
    to be reassigned" in their history, and the agenda warns "{n} appointments have no professional: assign
-   them by editing or dragging them to a professional.". Their series are paused.
+   them by editing or dragging them to a professional.". The notice counts only those that can still be
+   assigned (pending or confirmed and not charged): once cancelled, completed or charged, no longer. Their
+   series are paused.
 3. Deactivating someone or marking them not bookable does not touch their appointments: they stay in their
    column with the notice "… no longer takes new appointments".
 In: the Staff event with the professional who left.
@@ -893,14 +896,15 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: STAFF-F06
 
 ### APPOINTMENT-F26 A service is archived with appointments or series that use it
-<!-- from WORKBOOK.md sha256:2545ec39575c -->
+<!-- from WORKBOOK.md sha256:e6a81a173942 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. In **Services** a service is archived (`service.service.archived`).
 2. Nothing is cancelled or changed (the market: Fresha, Phorest, TimeTap): the appointments already booked
-   keep it (name, price and duration frozen) and can be charged; it is no longer offered for booking.
+   keep it (name, price and duration frozen) and can be charged and moved, with their free times when
+   edited; it is no longer offered for booking.
 3. A series that uses it skips its new dates with the reason "A service of this series can no longer be
    booked." (`service_unavailable`) until it is edited with another service.
 4. Before archiving, Services can ask how many upcoming appointments use it

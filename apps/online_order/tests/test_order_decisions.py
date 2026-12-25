@@ -13,9 +13,6 @@ from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
 
 from apps.combo.tests.conftest import make_product
-from apps.modifier.tests.conftest import group as modifier_group
-from apps.modifier.tests.conftest import link as modifier_link
-from apps.modifier.tests.conftest import option as modifier_option
 from apps.online_order import services
 from apps.online_order.models import Order, TableCode
 from apps.sale.models.orders import Order as Check
@@ -56,14 +53,6 @@ def lines_of(check: Check) -> list[tuple]:
 
 def events(name: str) -> list[dict]:
     return list(OutboxEvent.objects.filter(name=name).order_by("id").values_list("payload", flat=True))
-
-
-@pytest.fixture
-def aioli(dishes):
-    modifier_group("Sauces", min_choices=0, max_choices=2)
-    sauce = modifier_option("Sauces", "Aioli", price_delta=50)
-    modifier_link("Sauces", product_id=str(dishes["croquettes"].id))
-    return sauce
 
 
 def test_a_table_without_an_open_check_waits(table_code, dishes):

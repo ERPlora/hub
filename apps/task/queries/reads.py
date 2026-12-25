@@ -17,6 +17,7 @@ from apps.staff.models import Member
 from apps.staff.queries.reads import actor_user_id, own_member, resolve_member
 from base.business import business_zone
 from base.only_theirs import only_theirs
+from base.queries.ownership import acts_for_the_business
 from base.queries.people import team_name_at
 from base.text_search import contains_text
 from apps.task.models import Project, Task
@@ -74,7 +75,11 @@ class Caller:
         return tasks.filter(self.seen())
 
     def may_change(self, task: Task) -> bool:
-        return self.ctx.has(CHANGE_ALL) or (self.ctx.has(CHANGE) and self.is_own(task))
+        """Any task with «any task»; with «their own tasks», a person's own, and any for an automation the business
+        granted it."""
+        if self.ctx.has(CHANGE_ALL):
+            return True
+        return self.ctx.has(CHANGE) and (acts_for_the_business(self.ctx) or self.is_own(task))
 
 
 def business_today() -> dt.date:

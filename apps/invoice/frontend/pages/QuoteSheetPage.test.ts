@@ -27,6 +27,13 @@ beforeEach(() => mocks.confirm.mockReset());
 
 const MAKER = withMenu('invoice', { ...OWNER, permissions: [...OWNER.permissions, 'invoice.view_quote', 'invoice.add_quote'] });
 const LOOKER = withMenu('invoice', { ...OWNER, permissions: ['invoice.view_invoice', 'invoice.view_quote'] });
+/** A role of the business's own that makes quotes and issues no invoices, as a sales rep's. */
+const SALES_REP = withMenu('invoice', {
+  ...OWNER,
+  apps: [{ label: 'inventory', state: 'on' }],
+  permissions: ['invoice.view_quote', 'invoice.add_quote', 'tax.view', 'inventory.view_product'],
+});
+const QUOTE_CATALOG = '/api/invoice/quotes/catalog';
 const DRAFT: QuoteOut = { ...QUOTE, status: 'draft', customer_id: null };
 const ACCEPTED: QuoteOut = { ...QUOTE, status: 'accepted', customer_id: null, decided_at: '2026-11-25T09:30:00Z' };
 
@@ -36,7 +43,7 @@ async function setup(id: string | undefined, options: MountOptions = {}) {
   const m = await mountInvoice(QuoteSheetPage, { path: id ? `/invoice/quotes/${id}` : '/invoice/quotes/new', props: id ? { id } : {}, session: MAKER, ...options });
   const call = await m.live();
   await m.result('base.business.get', business());
-  await m.result('invoice.invoice.line_defaults', { tax_rate: '21.00' });
+  await m.result('invoice.quote.line_defaults', { tax_rate: '21.00' });
   if (!id) await m.result('invoice.template.list', NO_TEMPLATES);
   const text = (testid: string) => plain(m.find(testid).text());
   const named = (testid: string) => [accessibleName(m.find(testid).element), plain(m.find(testid).text())];
@@ -46,12 +53,23 @@ async function setup(id: string | undefined, options: MountOptions = {}) {
 describe('QuoteSheetPage: a new quote', () => {
   it('opens a blank sheet with one item to write and Save', async () => {
     const s = await setup(undefined);
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('New quote');
     expect(s.find('sheet-heading').text()).toBe('Quote');
     expect(s.find('sheet-number').text()).toBe('—');
     expect(s.wrapper.findAll('.sheet-row--item')).toHaveLength(1);
     expect(s.find('quote-sheet-save').text()).toBe('Save');
     expect(s.find('quote-sheet-pdf').exists()).toBe(false);
     expect(s.find('quote-sheet-status').exists()).toBe(false);
+  });
+
+  it('whoever makes quotes and issues no invoices starts an item at the general rate, under the issuer and with the catalog', async () => {
+    const s = await setup(undefined, { session: SALES_REP, answers: { [QUOTE_CATALOG]: [200, { sources: ['product'], rows: [] }] } });
+    await s.result('invoice.quote.issuer', { configured: true, legal_name: 'Peluquería Ana SL', vat_number: 'B12345674', address_line: 'Calle Mayor 1' });
+    expect((s.find('sheet-row-1-rate').element as HTMLInputElement).value).toBe('21');
+    const issuer = s.find('sheet-issuer').findAll('strong, span').map((part) => part.text());
+    expect(issuer).toEqual(['Peluquería Ana SL', 'B12345674', 'Calle Mayor 1']);
+    expect(s.sent().map((sent) => sent.path)).toContain(QUOTE_CATALOG);
+    expect(s.find('sheet-add-catalog').exists()).toBe(true);
   });
 
   it('adds up what is typed as it is typed', async () => {
@@ -91,9 +109,12 @@ describe('QuoteSheetPage: a new quote', () => {
 describe('QuoteSheetPage: a saved quote', () => {
   it('loads with the shape of the sheet, then opens it as it is with its status', async () => {
     const s = await setup('q1');
+    const title = () => s.wrapper.findComponent(AppPage).props('title');
     expect(s.find('quote-sheet-loading').exists()).toBe(true);
+    expect(title()).toBe('Invoicing');
     await s.result('invoice.quote.get', DRAFT);
     expect(s.find('quote-sheet-loading').exists()).toBe(false);
+    expect(title()).toBe('Quote PRE-2026-000001');
     expect(s.text('quote-sheet-status')).toBe('Draft');
     expect(s.text('sheet-number')).toBe('PRE-2026-000001');
     expect((s.find('sheet-customer-name').element as HTMLInputElement).value).toBe('Reformas Lema SL');
@@ -171,8 +192,8 @@ describe('QuoteSheetPage: a saved quote', () => {
   it('a quote invoiced in part says so with each of its invoices, and still opens the sheet of the next one', async () => {
     const s = await setup('q1');
     const invoices = [
-      { id: 'i1', number: 'FACT-2026-000001' },
-      { id: 'i2', number: 'FACT-2026-000002' },
+      { id: 'i1', number: 'FACT-2026-000001', can_open: true },
+      { id: 'i2', number: 'FACT-2026-000002', can_open: true },
     ];
     await s.result('invoice.quote.get', { ...ACCEPTED, status: 'partially_invoiced', invoices });
     expect(s.text('quote-sheet-status')).toBe('Partially invoiced');
@@ -185,9 +206,21 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.text('quote-sheet-convert')).toBe('Convert into invoice');
   });
 
+  it('names every invoice and offers a button only for the ones whoever looks may open', async () => {
+    const s = await setup('q1');
+    const theirs = { id: 'i1', number: 'FACT-2026-000001', can_open: false };
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [theirs, { id: 'i2', number: 'FACT-2026-000002', can_open: true }] });
+    expect(s.text('quote-sheet-answered')).toContain('Invoiced in FACT-2026-000001 and FACT-2026-000002');
+    expect(s.wrapper.findAll('[data-testid=quote-sheet-invoice-link]').map((link) => plain(link.text()))).toEqual(['FACT-2026-000002']);
+
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [theirs] });
+    expect(s.text('quote-sheet-answered')).toContain('Invoiced in FACT-2026-000001');
+    expect(s.find('quote-sheet-invoice-link').exists()).toBe(false);
+  });
+
   it('a quote invoiced in full names its invoices and is no longer converted', async () => {
     const s = await setup('q1', { locale: 'es' });
-    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i1', number: 'FACT-2026-000001' }] });
+    await s.result('invoice.quote.get', { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i1', number: 'FACT-2026-000001', can_open: true }] });
     expect([s.text('quote-sheet-status'), s.find('quote-sheet-convert').exists()]).toEqual(['Facturado', false]);
     expect(s.text('quote-sheet-answered')).toContain('Facturado en FACT-2026-000001');
   });
@@ -207,6 +240,7 @@ describe('QuoteSheetPage: a saved quote', () => {
     s.call.push(errorFrame(s.subId('invoice.quote.get'), 'invoice.quote_not_found'));
     await flush();
     expect(s.text('quote-sheet-load-error')).toContain('Quote not found');
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Invoicing');
   });
 
   it('asks before leaving what was written unsaved, and leaves at once with nothing to lose', async () => {

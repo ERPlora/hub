@@ -5,7 +5,7 @@
 import { useLive } from '@erplora/ui/sdk';
 import { computed, shallowRef, watch } from 'vue';
 
-import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { useBusinessZone, useWallNow } from '../../../../base/frontend/lib/zone';
 import type { WithholdingRate } from '../invoice-withholding';
 import { type Recipient, recipientComplete, recipientFrom, recipientPayload } from '../lib/recipient';
 import type { InvoiceType } from '../operations/fields';
@@ -45,17 +45,17 @@ function usePaymentDetails() {
   };
 }
 
-/** The date (today on the business's clock until an earlier day is chosen: none is today) and the due date. */
+/** The date (today on the business's clock until an earlier day is chosen: none is today, also once the day changes with
+ *  the sheet open, as the server dates it) and the due date. */
 function useDates() {
   const zone = useBusinessZone();
-  const openedAt = shallowRef(new Date());
+  const { today } = useWallNow(() => zone.value);
   const issueDate = shallowRef('');
   const dueDate = shallowRef('');
   const resetDates = () => {
-    openedAt.value = new Date();
     [issueDate.value, dueDate.value] = ['', ''];
   };
-  return { today: computed(() => todayIn(zone.value, openedAt.value)), issueDate, dueDate, resetDates };
+  return { today, issueDate, dueDate, resetDates };
 }
 
 /** The recipient, and the one the window opened with. */

@@ -5,7 +5,7 @@
   ``format_is_valid`` refuses a format without a sequence (every document would carry the same number)
   or without the year (next year's series, born from this one, would repeat its numbers);
   ``number_fits`` says whether a series' widest number is VeriFactu's ``NumSerieFactura`` (at most 60
-  printable ASCII characters).
+  printable ASCII characters, none of " ' < = >).
 - The breakdown: one entry per **fiscal key** (tax, regime, qualification, exemption cause, rate and
   equivalence surcharge), the shape VeriFactu's ``Desglose`` reads. ``close_charged`` closes what a sale
   charged without moving a cent (VAT included: the key's base by division, its quota by difference,
@@ -34,6 +34,8 @@ NUMBER_MAX_LENGTH = 60
 #: The widest sequence a number is checked with (nine digits: a billion documents a year).
 WIDEST_SEQUENCE = 999_999_999
 _SEQ = re.compile(r"\{seq(?::0([1-9])d)?\}")
+#: Printable, yet the AEAT refuses them in ``NumSerieFactura`` (VERI*FACTU's validations and errors).
+_NOT_IN_A_NUMBER = frozenset("\"'<=>")
 _HUNDRED = Decimal(100)
 _TWO_PLACES = Decimal("0.01")
 SUBJECT = "subject"
@@ -67,16 +69,16 @@ def number_pattern(template: str, *, prefix: str, code: str, year: int) -> str:
     return render_number(counter_left_out, prefix=prefix, code=code, year=year, seq=0)
 
 
-def is_printable_ascii(text: str) -> bool:
-    """Only the printable ASCII characters (space to «~»), the ones ``NumSerieFactura`` admits."""
-    return all(" " <= char <= "~" for char in text)
+def is_number_text(text: str) -> bool:
+    """Only what ``NumSerieFactura`` admits: printable ASCII (space to «~») without " ' < = >."""
+    return all(" " <= char <= "~" and char not in _NOT_IN_A_NUMBER for char in text)
 
 
 def format_is_valid(template: str) -> bool:
-    """One line of at most 60 printable ASCII characters with the year and a sequence placeholder."""
+    """One line of at most 60 characters ``NumSerieFactura`` admits, with the year and a sequence placeholder."""
     return (
         0 < len(template) <= FORMAT_MAX_LENGTH
-        and is_printable_ascii(template)
+        and is_number_text(template)
         and "{year}" in template
         and _SEQ.search(template) is not None
     )
@@ -84,9 +86,9 @@ def format_is_valid(template: str) -> bool:
 
 def number_fits(template: str, *, prefix: str, code: str, year: int) -> bool:
     """Whether every number of a series is a ``NumSerieFactura``: its widest one (nine-digit sequence)
-    has at most 60 characters, all printable ASCII."""
+    has at most 60 characters, all of them ones it admits."""
     widest = render_number(template, prefix=prefix, code=code, year=year, seq=WIDEST_SEQUENCE)
-    return len(widest) <= NUMBER_MAX_LENGTH and is_printable_ascii(widest)
+    return len(widest) <= NUMBER_MAX_LENGTH and is_number_text(widest)
 
 
 # ── Keys and entries ────────────────────────────────────────────────────────────────────────────

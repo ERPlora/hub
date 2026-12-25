@@ -47,6 +47,16 @@ describe('ProductRows (SALES_ORDER-F02)', () => {
     expect(s.find('sales-order-product-p1-amount').exists()).toBe(false);
   });
 
+  it('says the price of a box for the boxes put down, once they reach a volume price', async () => {
+    const s = await setup();
+    s.stepper(0).vm.$emit('change', '12');
+    s.draft.reprice([productRow({ price: 1490 })]);
+    await flush();
+    expect(s.row('p1').text()).toContain('14,90 €');
+    expect(s.row('p1').text()).not.toContain('15,96 €');
+    expect(s.said('sales-order-product-p1-amount')).toBe('178,80 €');
+  });
+
   it('names its buttons for whoever does not see them', async () => {
     const s = await setup([BEER], 'en');
     expect([s.stepper(0).props('label'), s.stepper(0).props('decreaseLabel'), s.stepper(0).props('increaseLabel')]).toEqual([

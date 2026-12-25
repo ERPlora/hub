@@ -25,6 +25,7 @@ import { useLocale, useT } from '../composables/useT';
 import { fileToBase64 } from '../lib/files';
 import { refusal } from '../lib/refusal';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('verifactu');
 
@@ -33,6 +34,7 @@ const MAX_CERTIFICATE_BYTES = 1024 * 1024;
 
 const t = useT();
 const locale = useLocale();
+const zone = useBusinessZone();
 const session = useSession();
 const canConfigure = computed(() => session.can('verifactu.configure'));
 const { confirm } = useConfirm();
@@ -49,7 +51,7 @@ const picked = shallowRef<File | null>(null);
 const password = shallowRef('');
 const problem = shallowRef<string | null>(null);
 
-const date = (value: string | null | undefined) => (value ? formatDateTime(value, locale.value) : '—');
+const date = (value: string | null | undefined) => (value ? formatDateTime(value, locale.value, { timeZone: zone.value }) : '—');
 
 const expiry = computed(() => {
   const cert = config.value?.own_certificate;

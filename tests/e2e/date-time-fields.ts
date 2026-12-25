@@ -94,6 +94,14 @@ export async function pickDay(page: Page, field: Locator, day: string): Promise<
   await expect(picker).toBeHidden();
 }
 
+/** Picks `day` (`YYYY-MM-DD`) in the DateField `field` once its calendar shows it offers no later day. */
+export async function pickLastDay(page: Page, field: Locator, day: string): Promise<void> {
+  const picker = await openPicker(page, field, 'date');
+  await expect.poll(() => picker.evaluate((calendar: HTMLElement & { max?: string }) => calendar.max)).toBe(day);
+  await (await dayIn(picker, day)).click();
+  await expect(picker).toBeHidden();
+}
+
 /** A wheel of Ionic's picker, by what it holds. */
 type Wheel = 'year' | 'hour' | 'minute' | 'dayPeriod';
 

@@ -3,7 +3,7 @@
 import { type Browser, type BrowserContext, type Cookie, expect, type Page } from '@playwright/test';
 
 import { openWhenFree } from './busy-page';
-import { landedOrHeld, onToNext, sameAddress } from './landing';
+import { enterAgainIfEnded, landedOrHeld, onToNext, sameAddress } from './landing';
 import { alongTheTrip, loginTimeout, shellOrSaas, watchTrip } from './login-trip';
 import { withRetry } from './retry';
 import { type Credentials, OWNER, signInWithCode } from './saas-sign-in';
@@ -62,7 +62,9 @@ async function hubSessionOf(context: BrowserContext, origin: string): Promise<Co
  * The same with the hub: the session a jump opened for the account is kept for that hub (`hubSessions`), and a
  * fresh context starts with it and lands on `next` without going through the SaaS, so a spec jumps once per
  * account and hub while that session lives. When it has ended (a spec signed out of the hub), the hub sends to
- * the SaaS as always and the new session is the one kept. A context that already has a session of the hub keeps
+ * the SaaS as always and the new session is the one kept; when another device's entry ended it (a spec on the Free
+ * plan's one device), the hub's Access page says so and the login enters again with the account from there
+ * (`enterAgainIfEnded`). A context that already has a session of the hub keeps
  * it. Only a session the SaaS opened for `credentials` is kept: one signed in with the form, or with the account's
  * own SaaS session in a context that had none. `fresh: true` jumps through the SaaS even with a kept session (a
  * spec about the jump itself), and keeps the session it opens.
@@ -121,6 +123,7 @@ export async function login(
       async () => {
         trip.restart();
         const jumped = await goneOrJumped(page, target, origin);
+        await enterAgainIfEnded(page);
         const where = await shellOrSaas(page, origin, trip, { orSaas: true });
         if (where === 'saas') {
           const neither = `the SaaS showed neither its sign-in form nor the hub within ${timeout} ms`;

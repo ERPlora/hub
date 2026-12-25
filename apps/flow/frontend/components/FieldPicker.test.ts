@@ -37,6 +37,7 @@ describe('FieldPicker', () => {
       [
         { path: 'input.tax_included', group: 'input', example: true },
         { path: 'input.is_test', group: 'input', example: false },
+        { path: 'input.stock_after', group: 'input', example: '9.750' },
         { path: 'input.appointment_id', group: 'input', example: null },
         { path: 'input.created_at', group: 'input', example: '2026-11-27T23:38:51.945538+00:00' },
       ],
@@ -44,6 +45,7 @@ describe('FieldPicker', () => {
     );
     expect(m.find('flow-picker-input.tax_included').text()).toContain('p. ej. Sí');
     expect(m.find('flow-picker-input.is_test').text()).toContain('p. ej. No');
+    expect(m.find('flow-picker-input.stock_after').text()).toMatch(/p\. ej\. 9,75$/);
     expect(m.find('flow-picker-input.appointment_id').text()).not.toContain('p. ej.');
     expect(m.find('flow-picker-input.created_at').text()).toMatch(/p\. ej\. 2\d nov 2026, \d{1,2}:38$/);
     expect(m.wrapper.text()).not.toMatch(/true|false|null|T23:38/);
@@ -78,6 +80,27 @@ describe('FieldPicker', () => {
     const said = screenText(m.find('flow-picker'));
     for (const words of ['Factura', 'Tarjeta', 'Venta del TPV', 'Viernes', 'Ana']) expect(said).toContain(`p. ej. ${words}`);
     expect(internalCodesIn(said, catalogNames(catalog))).toEqual([]);
+  });
+
+  // hub#4327 (FLOW-F11): «Product» gave the internal id of the last product as its example.
+  it('gives no example of the reference of a record: the row keeps its name, and it is still picked', async () => {
+    const id = '01a2a748-e608-71f1-99bb-e3872f12a695';
+    const m = await setup(
+      [
+        { path: 'input.product_id', group: 'input', example: id },
+        { path: 'input.source.id', group: 'input', example: id.toUpperCase() },
+        { path: 'input.reference', group: 'input', example: `Pedido ${id.slice(0, 8)}` },
+      ],
+      { locale: 'es' },
+    );
+    const row = m.find('flow-picker-input.product_id');
+    expect(screenText(row)).toBe('Producto');
+    expect(row.find('ion-note').exists()).toBe(false);
+    expect(m.find('flow-picker-input.source.id').find('ion-note').exists()).toBe(false);
+    expect(m.find('flow-picker-input.reference').text()).toContain('p. ej. Pedido 01a2a748');
+    expect(internalCodesIn(screenText(m.find('flow-picker')), catalogNames(TASK_CATALOG))).toEqual([]);
+    await click(row.element);
+    expect(m.wrapper.emitted('pick')).toEqual([['input.product_id']]);
   });
 
   it('a tap picks the datum and closes', async () => {

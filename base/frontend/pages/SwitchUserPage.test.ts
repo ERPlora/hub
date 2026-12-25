@@ -9,9 +9,9 @@ import SwitchUserPage from './SwitchUserPage.vue';
 const access = vi.hoisted(() => ({ enterWith: vi.fn(), replaceWith: vi.fn(), announceSwitch: vi.fn() }));
 vi.mock('../lib/access', async (original) => ({ ...(await original<typeof import('../lib/access')>()), ...access }));
 
-const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL' };
-const BEA = { id: 'c-bea', name: 'Bea', initials: 'B' };
-const FACES: AccessDoor = { pin: true, pin_length: 4, people: [ANA, BEA], wait: 0, plan_url: '' };
+const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL', pin_length: 4 };
+const BEA = { id: 'c-bea', name: 'Bea', initials: 'B', pin_length: 4 };
+const FACES: AccessDoor = { pin: true, people: [ANA, BEA], wait: 0, plan_url: '' };
 
 async function switchUser(faces: AccessDoor | null = FACES, locale: 'en' | 'es' = 'en') {
   const mounted = await mountBase(SwitchUserPage, { path: '/sale/pos', routes: ['/sale/pos', '/switch-user'], locale });

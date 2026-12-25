@@ -12,6 +12,7 @@ import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { statusTone } from '../lib/status';
 import type { LineOut, OrderOut } from '../operations';
 import OrderBreakdown from './OrderBreakdown.vue';
+import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = withDefaults(defineProps<{ order?: OrderOut | null; orderId?: string }>(), { order: null, orderId: '' });
 const open = defineModel<boolean>('open', { default: false });
@@ -22,14 +23,27 @@ const live = props.orderId ? useLive('sales_order.order.get', () => ({ id: props
 const shown = computed(() => props.order ?? live?.data.value ?? null);
 
 const { t, locale } = useBaseI18n();
+const zone = useBusinessZone();
 const money = useBusinessMoney();
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
-const day = (iso: string) => formatDateTime(iso, locale.value, { only: 'day' });
+const day = (iso: string) => formatDateTime(iso, locale.value, { only: 'day', timeZone: zone.value });
 const longDay = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 
+// How its invoice is paid today, as Invoicing says it; nothing for whoever does not see the invoice.
 function payment(order: OrderOut): string {
-  if (order.payment !== 'credit') return t('sales_order.view.paid');
-  return order.due_date ? t('sales_order.view.dueOn', { date: longDay(order.due_date) }) : '';
+  const due = order.due_date ? longDay(order.due_date) : '';
+  switch (order.payment_status) {
+    case 'paid':
+      return t('sales_order.view.paid');
+    case 'cancelled':
+      return t('sales_order.view.cancelled');
+    case 'overdue':
+      return t('sales_order.view.overdueSince', { date: due });
+    case 'due':
+      return due && t('sales_order.view.dueOn', { date: due });
+    default:
+      return '';
+  }
 }
 
 const meta = computed(() => {
@@ -41,7 +55,9 @@ const meta = computed(() => {
     [t('sales_order.view.delivery'), day(order.delivery_date)],
     [t('sales_order.view.rep'), order.taken_by_name],
   ];
-  if (order.invoice_number) rows.push([t('sales_order.view.invoice'), order.invoice_number], [t('sales_order.view.payment'), payment(order)]);
+  if (order.invoice_number) rows.push([t('sales_order.view.invoice'), order.invoice_number]);
+  const paid = payment(order);
+  if (order.invoice_number && paid) rows.push([t('sales_order.view.payment'), paid]);
   if (order.note) rows.push([t('sales_order.view.note'), order.note]);
   return rows;
 });

@@ -306,7 +306,7 @@ in this business." and leaves the list; whoever cannot edit records sees the lis
 Involved: BASE-F119
 
 ### STAFF-F03 Link the record to an account of the business
-<!-- from WORKBOOK.md sha256:e05423f185c4 -->
+<!-- from WORKBOOK.md sha256:a2394cb87dfe -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
@@ -316,15 +316,17 @@ Steps:
    made ready before their first day.
 2. Choose that person's account, or "No Hub access" to unlink, and save.
 In: the active accounts with access to this business, only their identifier and their name, the same one the rest
-of the Hub calls the person by: the one in My profile or, without it, their account's, or, if they have none, what
-goes before the @ of their e-mail, never the whole e-mail; they are sorted and searched by that name
+of the Hub calls the person by: the one in My profile or, without it, the one of the record already linked to that
+account, else their account's, or, if they have none, what goes before the @ of their e-mail, never the whole e-mail;
+they are sorted and searched by that name
 (`staff.account.list`; whoever can add or edit records reads them). The assistant ("Link Ana's record to her user")
 uses the same ones: it looks the account up in that list, and its confirmation card says the record and the name of
 the account being linked. An account without access to this business is checked before the card: no card shows,
 the assistant says that account has no access and nothing changes.
 Out: the link; the one of whoever has not come in yet is theirs from the first time they do. With it, the person sees their own record (STAFF-F08) and asks for their time off
-(STAFF-F24), and if they have no name in their profile, the faces of the till and the card of the user menu call
-them by the record's (BASE-F55). It changes no permission nor the commission: a sale counts for whoever was chosen when it was
+(STAFF-F24), and if they have no name in their profile, they are called by the record's on the faces of the till, the
+card of the user menu (BASE-F55), **Employees › Staff** (BASE-F81), "No access" (BASE-F118), the "Send to" drop-down
+of a document or of the expenses and what they sign, such as the server of a table (TABLE-F10). It changes no permission nor the commission: a sale counts for whoever was chosen when it was
 charged (STAFF-F21). Terminating the record frees the account.
 If it fails: "That Hub user is already linked to Ana García. A Hub user can belong to only one staff member:
 unlink it there first, or pick another user.", under "Hub user" until another is chosen, also if two people
@@ -370,23 +372,28 @@ member is already inactive."; "That staff member does not exist in this business
 Involved: none
 
 ### STAFF-F06 Terminate a professional
-<!-- from WORKBOOK.md sha256:982571aabf24 -->
+<!-- from WORKBOOK.md sha256:53089d794bf7 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Staff
 Steps:
-1. In the row, tap **Terminate**: the dialog asks for "Last day (today if empty)" and "Reason
-   (optional)", up to 500 characters.
+1. In the row, tap **Terminate**: the dialog warns that the person leaves the team at once and asks
+   for "Last day (today if empty)", which is today or an earlier day (the calendar offers no day after
+   today in the business's day), and "Reason (optional)", up to 500 characters.
 2. Confirm: the person disappears from the table and from the directory.
-In: the date (empty, today in the business's day) and the reason.
+In: the date (empty, today in the business's day; never a later one) and the reason.
 Out: the record **Terminated**, without Bookable, with its date and its reason, and its account freed
-(`staff.member.terminated`; the notice does not carry the reason). It is final: it is not edited nor
-reopened. Its schedules stop counting and its time off stops showing in the lists and in the figures. A
+(`staff.member.terminated`; the notice does not carry the reason). It is final and at once: it is not
+edited nor reopened, and it is not scheduled for later (someone leaving in a few days is terminated on
+their last day). Its schedules stop counting and its time off stops showing in the lists and in the figures. A
 person who is Inactive or has time off can be terminated. Within a few seconds, the apps that depend on
 Staff do their part with that notice: Appointments moves their future appointments to "Unassigned",
 Services removes them from the services they performed, Time clock closes their open working day and Tasks
 leaves their open tasks unassigned (their flows, in "Involved").
-If it fails: "That staff member does not exist in this business." if it was already terminated.
+If it fails: "That staff member does not exist in this business." if it was already terminated; "The
+last day cannot be later than today: terminating takes the person out of the team at once, so do it on
+their last day." under the last day if it is later than today (also to the assistant, before its card),
+and the person stays in the team.
 Involved: APPOINTMENT-F25, SERVICE-F32, ATTENDANCE-F13, TASK-F15
 
 ### STAFF-F07 Add several professionals at once

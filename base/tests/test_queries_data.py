@@ -357,6 +357,7 @@ def test_every_app_on_is_listed_with_what_of_it_travels_and_how_many_rows(owner)
         ("customer.customer", True),
         ("customer.group", False),
         ("customer.tag", False),
+        ("customer.membership", True),
         ("customer.field", False),
         ("customer.field_value", True),
     ]

@@ -13,6 +13,7 @@ import { useSheetRows } from '../composables/useSheetRows';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money } from '../lib/format';
 import type { SheetFigures } from '../lib/sheetFigures';
+import type { SheetReads } from '../lib/sheetReads';
 import CatalogPicker from './CatalogPicker.vue';
 import type { DraftLine } from './lines';
 import SheetLineRow from './SheetLineRow.vue';
@@ -26,6 +27,8 @@ const props = withDefaults(
     rateLabel: string;
     /** What a new item's rate starts with. */
     defaultRate: string;
+    /** The read its catalog is searched with. */
+    catalog: SheetReads['catalog'];
     /** What cannot be sent, by `row-<uid>` and `lines`. */
     errors: Readonly<Record<string, string>>;
     readonly?: boolean;
@@ -153,6 +156,7 @@ const ADDS = [
       <CatalogPicker
         v-if="money"
         :money="money"
+        :read="catalog"
         @pick="rows.add"
       />
     </div>

@@ -15,6 +15,8 @@ const props = withDefaults(
   defineProps<{
     orders: PublicOrderOut[];
     money: Money | undefined;
+    /** The business's clock, from the public door: a visitor has no session to read it with. */
+    timeZone: string | undefined;
     reconnecting: boolean;
     /** A pending order can be cancelled: on a table's page. */
     cancellable?: boolean;
@@ -52,7 +54,7 @@ function deliveredAt(order: PublicOrderOut): string {
 }
 
 function sentAt(order: PublicOrderOut): string {
-  return `${formatMoney(order.total, locale.value, props.money)} · ${formatDateTime(order.created_at, locale.value)}`;
+  return `${formatMoney(order.total, locale.value, props.money)} · ${formatDateTime(order.created_at, locale.value, { timeZone: props.timeZone })}`;
 }
 </script>
 

@@ -33,6 +33,7 @@ VIP_TICKET = _("That ticket is VIP: a rush does not change its priority.")
 NOT_DELETABLE = _(
     "That ticket cannot be deleted: it comes from a check or it is already being cooked. Cancel it instead."
 )
+CANCELLED_REPRINT = _("That ticket is cancelled: there is nothing to reprint.")
 NOTHING_ON_PAPER = _(
     "Nothing of this ticket goes to paper: its stations are screen only."
 )
@@ -367,6 +368,8 @@ def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
 def reprint_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
+    if ticket.status == TicketStatus.CANCELLED:
+        raise Conflict(str(CANCELLED_REPRINT), code="kitchen.ticket_cancelled")
     live = [item for item in _dishes(ticket) if item.status not in STRUCK]
     if not _paper(live):
         raise Conflict(str(NOTHING_ON_PAPER), code="kitchen.nothing_on_paper")

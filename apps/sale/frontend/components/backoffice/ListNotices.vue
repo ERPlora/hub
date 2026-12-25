@@ -58,6 +58,7 @@ const blocked = computed(() => blockingError(props.error));
   <InlineFeedback
     v-if="refused"
     tone="danger"
+    answers
     :data-testid="`${testid}-error`"
     :heading="refused.heading"
   >

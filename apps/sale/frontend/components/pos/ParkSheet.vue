@@ -11,6 +11,7 @@ import { useLocale } from '../../composables/useT';
 import PosSheet from './PosSheet.vue';
 import PosSheetRefusal from './PosSheetRefusal.vue';
 import { parkedTitle } from './till';
+import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 const props = defineProps<{
   /** The title the check has; empty without one. */
@@ -22,6 +23,7 @@ const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ park: [label: string] }>();
 
 const locale = useLocale();
+const zone = useBusinessZone();
 const typed = shallowRef('');
 const field = useTemplateRef<HTMLInputElement>('field');
 
@@ -29,7 +31,7 @@ watch(
   open,
   async (isOpen) => {
     if (!isOpen) return;
-    typed.value = parkedTitle(props.label, locale.value);
+    typed.value = parkedTitle(props.label, locale.value, zone.value);
     await nextTick();
     field.value?.focus();
     field.value?.select();

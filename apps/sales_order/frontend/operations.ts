@@ -4,6 +4,8 @@
 
 export type OrderStatus = 'pending' | 'invoiced' | 'cancelled';
 export type Payment = 'credit' | 'cash' | 'transfer';
+/** How an order's invoice is paid today, as Invoicing says it. */
+export type PaymentStatus = 'due' | 'overdue' | 'paid' | 'cancelled';
 export type Terms = 15 | 30 | 60;
 
 export interface LineIn {
@@ -37,6 +39,8 @@ export interface WeightIn {
 }
 
 export interface DeliverIn extends OrderRefIn {
+  /** Of the attempt: the same on a retry, which answers with the order the first try delivered. */
+  attempt_key?: string;
   customer_id?: string;
   lines?: LineIn[];
   delivery_date?: string | null;
@@ -103,6 +107,8 @@ export interface OrderOut extends OrderRow {
   invoice_id: string | null;
   payment: Payment | '';
   due_date: string | null;
+  /** None before it is invoiced, or for whoever does not see its invoice. */
+  payment_status: PaymentStatus | null;
   updated_at: string;
   lines: LineOut[];
   rates: RateOut[];
@@ -201,7 +207,7 @@ declare module '@erplora/ui/sdk' {
     'sales_order.order.customers': { input: CustomersIn; output: CustomersOut };
     'sales_order.order.usual': { input: { customer_id: string }; output: UsualOut };
     'sales_order.order.catalog': { input: CatalogIn; output: CatalogOut };
-    'sales_order.order.prices': { input: { customer_id: string; product_ids: string[] }; output: { rows: ProductRow[] } };
+    'sales_order.order.prices': { input: { customer_id: string; product_ids: string[]; boxes: number[] }; output: { rows: ProductRow[] } };
     'sales_order.order.create': { input: OrderIn; output: OrderOut };
     'sales_order.order.update': { input: OrderPatchIn; output: OrderOut };
     'sales_order.order.cancel': { input: OrderRefIn; output: OrderOut };

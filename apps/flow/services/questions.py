@@ -24,7 +24,7 @@ from apps.flow.queries.reads import ANSWER, SYSTEM, TURN
 from apps.flow.phrasing import action_label
 from apps.flow.schemas.fields import DueIn, DueOut
 from apps.flow.schemas.questions import AnsweredOut, AnswerIn
-from base.queries.people import actor_name
+from base.queries.people import acting_name
 
 from .assistant_steps import _make_proposal, _step_of
 from .engine import _finish, _go_on, _log, _own
@@ -44,7 +44,7 @@ def _asked_for(run: FlowRun) -> dict[str, str]:
 
 def _who(ctx: OperationContext) -> str:
     """The name of whoever answers, as the history says it («Marta»)."""
-    return actor_name(ctx.actor)[:128]
+    return acting_name(ctx)[:128]
 
 
 def _carry_on(ctx: OperationContext, run: FlowRun, flow: Flow, step: dict, left: dict, now: dt.datetime) -> None:  # noqa: PLR0913, PLR0917

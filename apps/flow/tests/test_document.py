@@ -208,9 +208,21 @@ def test_number_reads_numbers_and_numeric_text_but_not_booleans():
     assert doc.number(5) == Decimal(5)
     assert doc.number(2.5) == Decimal("2.5")
     assert doc.number("10.50") == Decimal("10.50")
+    assert doc.number(" -2,5 ") == Decimal("-2.5")
     assert doc.number(True) is None
     assert doc.number("ten") is None
+    assert [doc.number(text) for text in ("v 2,5", "1,2,3", "1.234,5", ",5", "5,")] == [None] * 5
     assert doc.number(None) is None
+
+
+def test_a_figure_kept_with_a_comma_compares_as_the_number_it_is():
+    data = {"input": {"stock": "1.000", "note": "v 2,5", "typed": "2,5"}, "steps": {}}
+    for value in (2.5, "2.5", "2,5"):
+        assert doc.holds({"input.stock": {"lt": value}}, data) is True
+        assert doc.holds({"input.stock": {"gt": value}}, data) is False
+        assert doc.holds({"input.typed": {"eq": value}}, data) is True
+        assert doc.holds({"input.typed": {"in": [7, value]}}, data) is True
+    assert doc.holds({"input.note": {"contains": "2,5", "eq": "v 2,5"}}, data) is True
 
 
 # Schedules, in the business's time zone

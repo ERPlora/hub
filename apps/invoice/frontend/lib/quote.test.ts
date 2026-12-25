@@ -77,8 +77,8 @@ describe('draftLinesOf', () => {
       [2, 'item', 'Hours of work', '20', '40', '21'],
       [3, 'note', 'Tiles apart', '', '', ''],
     ]);
-    expect(linesReady(lines)).toBe(true);
-    expect(lines.map((typed) => linePayload(typed, EUR))).toEqual([
+    expect(linesReady(lines, 'en')).toBe(true);
+    expect(lines.map((typed) => linePayload(typed, 'en', EUR))).toEqual([
       { kind: 'section', description: 'Kitchen' },
       { description: 'Hours of work', quantity: '20', unit_price: 4000, tax_rate: '21' },
       { kind: 'note', description: 'Tiles apart' },
@@ -88,8 +88,16 @@ describe('draftLinesOf', () => {
   it('never groups thousands, so the form reads back the same amount and quantity', () => {
     const [typed] = draftLinesOf([line({ quantity: '1500.000', unit_price: '123456.00' })], 'es', EUR);
     expect([typed.quantity, typed.price]).toEqual(['1500', '1234,56']);
-    expect(linesReady([typed])).toBe(true);
-    expect(linePayload(typed, EUR)).toEqual({ description: 'Hours of work', quantity: '1500', unit_price: 123456, tax_rate: '21' });
+    expect(linesReady([typed], 'es')).toBe(true);
+    expect(linePayload(typed, 'es', EUR)).toEqual({ description: 'Hours of work', quantity: '1500', unit_price: 123456, tax_rate: '21' });
+  });
+
+  it('reads back a stored quantity of three decimals in the page’s language, whichever its decimal mark', () => {
+    for (const locale of ['es', 'en']) {
+      const [typed] = draftLinesOf([line({ quantity: '1.125' })], locale, EUR);
+      expect(linePayload(typed, locale, EUR)).toMatchObject({ quantity: '1.125' });
+      expect(linesReady([typed], locale)).toBe(true);
+    }
   });
 
   it('writes a price in the decimals of the business’s money', () => {

@@ -43,6 +43,10 @@ NOT_A_NARROWING: dict[str, str] = {
     "apps/attendance/queries/reads.py": (
         "Only defines the helpers (_reads_any, _own_days); the reads that narrow with them say so where they narrow."
     ),
+    "apps/invoice/queries/ownership.py": (
+        "The declaration of whose an invoice is and which of the invoices a document names the caller may open: every one "
+        "is named and says whether it opens, no row held back; the reads narrow through INVOICES.visible, which says so."
+    ),
     "apps/staff/queries/members.py": (
         "The caller's own record, asked for as theirs, and a colleague's contact, hidden field by field: no row held "
         "back."

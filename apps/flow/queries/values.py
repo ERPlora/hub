@@ -15,6 +15,7 @@ from live.errors import OperationError
 from live.operations import Operation, registry
 
 from apps.flow import document
+from apps.flow.phrasing import figure_text
 from base.business import babel_locale, money_text
 from base.home.device_notices import ISO_HOUR, moment
 from base.operations import business_currency
@@ -143,7 +144,8 @@ def words_for(
     step, else the business (``_currency_data``) — one in a currency of its own (``CURRENCY_IN``), only in the one its
     datum gives —, or one the app of the ``event`` that started the run declares, in the currency it brings, else the
     business's, and one of the values that app lists for what the event brings («Factura», never ``invoice``) by its
-    words; anything else as it is. A number nobody declares an amount is never guessed as money."""
+    words; a figure with decimals in the mark of ``language``; anything else as it is. A number nobody declares an
+    amount is never guessed as money."""
     money = {**_money_currencies(steps), **_event_currencies(event)}
     business = functools.cache(lambda: _currency(scope))
     listed = functools.cache(lambda: _listed_words(event, language))
@@ -155,10 +157,10 @@ def words_for(
         if path.startswith("input.") and isinstance(value, str | int) and (path, value) in listed():
             return listed()[path, value]
         if isinstance(value, str):
-            return _moment_words(value, language) or value
+            return _moment_words(value, language) or figure_text(value, language)
         if isinstance(value, int) and path in money and (code := _first_currency(data or {}, money[path], business)):
             return money_text(value, code, language=language)
-        return str(value)
+        return figure_text(value, language)
 
     return say
 
