@@ -10,7 +10,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
+import CustomerSearch, { type CustomerSnapshot, personName } from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { WaitlistOut } from '../operations/waitlist';
 import PartyField from './PartyField.vue';
 
@@ -50,7 +50,7 @@ watch(
 );
 
 watch(customer, (picked) => {
-  if (picked) name.value = picked.display_name || picked.customer_name;
+  if (picked) name.value = personName(picked);
 });
 
 async function save(): Promise<void> {
