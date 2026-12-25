@@ -41,11 +41,16 @@ function title(row: ActivityRow): string {
   return te(key) ? t(key) : row.kind;
 }
 
-function detail(row: ActivityRow): string {
-  if (row.text) return row.text;
+function amountOf(row: ActivityRow): string {
   const amount = row.data.amount;
   if (typeof amount !== 'number') return '';
   return formatMoney(amount, locale.value, recordMoney({ currency: row.data.currency, currency_decimals: row.currency_decimals }, money.value));
+}
+
+// A refund says how much came back next to its reason (CUSTOMER-F22); a void, only its reason (CUSTOMER-F21).
+function detail(row: ActivityRow): string {
+  if (row.kind === 'purchase_refunded') return [amountOf(row), row.text].filter(Boolean).join(' · ');
+  return row.text || amountOf(row);
 }
 
 function who(row: ActivityRow): string {
