@@ -257,6 +257,7 @@ async function save(): Promise<void> {
         />
         <div class="series-form__grid">
           <ion-select
+            class="series-form__repeat"
             data-testid="series-form-frequency"
             :value="frequency"
             :label="$t('appointment.series.form.frequency')"
@@ -276,6 +277,7 @@ async function save(): Promise<void> {
           </ion-select>
           <ion-select
             v-if="weekly"
+            class="series-form__repeat"
             data-testid="series-form-weekday"
             :value="weekday"
             :label="$t('appointment.series.form.weekday')"
@@ -355,6 +357,12 @@ async function save(): Promise<void> {
 /* Its label is the longest of the form: on a row of its own it is never cut. */
 .series-form__wide {
   grid-column: 1 / -1;
+}
+/* On a phone, half a row leaves «Day of the week» no room before the select's arrow. */
+@media (max-width: 575px) {
+  .series-form__repeat {
+    grid-column: 1 / -1;
+  }
 }
 .series-form__label {
   display: block;

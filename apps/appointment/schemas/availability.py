@@ -45,7 +45,8 @@ class SlotsIn(ServicesByScalar):
     )
     staff: Said | None = Field(None, description="Only this professional, by name.")
     exclude_id: UUID | None = Field(
-        None, description="An appointment being moved: its own time does not count."
+        None,
+        description="An appointment being moved: its own time does not count, and its services count even if archived.",
     )
     for_customer: bool = Field(
         False,
@@ -60,7 +61,8 @@ class CheckIn(ServicesByScalar):
     )
     staff: Said | None = Field(None, description="The professional's name.")
     exclude_id: UUID | None = Field(
-        None, description="An appointment being moved: its own time does not count."
+        None,
+        description="An appointment being moved: its own time does not count, and its services count even if archived.",
     )
     for_customer: bool = Field(False, description="True when the customer books.")
 

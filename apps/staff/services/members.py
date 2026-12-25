@@ -17,7 +17,7 @@ from live.permissions import refusal
 from apps.staff import events
 from apps.staff.models import Member
 from apps.staff.queries.accounts import account
-from apps.staff.queries.reads import business_today, load_member, resolve_member
+from apps.staff.queries.reads import business_today, last_day, load_member, resolve_member
 from apps.staff.queries.roles import active_role, role_for
 from apps.staff.queries.time_off_reads import LIVE_TIME_OFF
 from apps.staff.schemas.fields import MemberRefIn
@@ -269,25 +269,27 @@ def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member | None
             "en": (
                 "Pablo is leaving the business, terminate him today",
                 "Lucía no longer comes: end her contract and free her user",
-                "terminate Ana for good from Friday",
+                "Ana's last day was Friday: terminate her",
             ),
             "es": (
                 "Pablo se va del negocio, dalo de baja hoy",
                 "Lucía ya no viene: termina su contrato y libera su usuario",
-                "da de baja definitiva a Ana desde el viernes",
+                "el último día de Ana fue el viernes: dala de baja",
             ),
         },
-        "description": "Terminates a staff member (named by id or by name) for good: stamps the last day "
-        "(today by default) and the reason, frees their user and removes them from the team.",
+        "description": "Terminates a staff member (named by id or by name) for good, at once: stamps the last day "
+        "(today by default, never a later day) and the reason, frees their user and removes them from the team.",
         "risk": "high",
-        "check": "staff.member.find",
+        # The person, as the card reads them, and then their last day: a later one is told before the card.
+        "check": ("staff.member.find", "staff.member.leaving"),
     },
 )
 def terminate_member(ctx: OperationContext, data: TerminateIn) -> dict:
     """STAFF-F06: the only road to ``terminated``; irreversible, and it frees the linked user."""
     member = resolve_member(data.id, data.member, lock=True)
+    termination_date = last_day(data.termination_date)
     member.status, member.is_bookable = Member.Status.TERMINATED, False
-    member.termination_date = data.termination_date or business_today()
+    member.termination_date = termination_date
     member.termination_reason = data.reason
     member.save(
         update_fields=[
