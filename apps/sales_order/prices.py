@@ -1,7 +1,8 @@
 """What a customer pays for each product, without VAT: the price Price lists resolves for them (their group's price
 list, else the catalog's) for the boxes ordered, so a volume price applies from the quantity it starts at, with the VAT
 Taxes says for the product's category taken out when that price carries it. Price lists compares only prices of one tax
-basis, so it is asked for both and the lower price without VAT wins, as Business Central compares them. A product sold by weight (a unit of weight
+basis, so when the business has a price list with the tax it is asked for both and the lower price without VAT wins, as
+Business Central compares them. A product sold by weight (a unit of weight
 and a price by weight, INVENTORY-F26) is priced per kilo, its boxes counted by their weight; any other, per box, which
 is one of its unit, or per the boxes its price is set for (3,50 € a hundred screws), so the line multiplies that price
 once and never one box's rounded to the cent. One whose tax category has no rule here yet cannot be priced: it is said
@@ -116,6 +117,7 @@ class Pricer:
         self.ctx = ctx
         self.customer_id = customer_id
         self._carries: bool | None = None
+        self._with_tax: bool | None = None
 
     def priced(self, products) -> list[Priced]:
         """Each product of ``products`` with its price, in their order; one that cannot be priced or taxed is left out,
@@ -171,11 +173,21 @@ class Pricer:
 
     def resolve(self, product, quantity: Decimal):
         """Price lists' answer for ``quantity`` of ``product`` whose price is the lower without VAT: of the lists
-        without the tax and of those with it, each with those that follow the business; on a tie, the first."""
-        without, carrying = (self.ask(product, quantity, included) for included in (False, True))
+        without the tax and, when the business has any, of those with it, each with those that follow the business; on a
+        tie, the first."""
+        without = self.ask(product, quantity, False)
+        if not self.lists_with_tax():
+            return without
+        carrying = self.ask(product, quantity, True)
         if without.price_list_id == carrying.price_list_id:
             return without
         return min((without, carrying), key=lambda answer: self.taxed(product, answer.unit_price, answer).base)
+
+    def lists_with_tax(self) -> bool:
+        """Whether the business has an active price list whose prices carry the tax; read once."""
+        if self._with_tax is None:
+            self._with_tax = call(self.ctx, "pricing.price_list.list", {"tax_basis": "included", "limit": 1}).total > 0
+        return self._with_tax
 
     def ask(self, product, quantity: Decimal, tax_included: bool):
         return call(

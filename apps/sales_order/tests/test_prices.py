@@ -111,6 +111,28 @@ def test_between_a_price_list_with_vat_and_one_without_it_the_lower_price_withou
     )
 
 
+def test_without_a_price_list_with_vat_price_lists_is_asked_once_per_price(monkeypatch):
+    # The catalog asks for a price per product: a second question to Price lists, for the lists with VAT, only when the
+    # business has one.
+    prices_with_tax(True)
+    folders = product("Carpetas", "CAR-01", 500)
+    group, listed = hospitality(tax_included=False)
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "CAR-01", "price": 300})
+    office = customer("Gestoría Centro")
+    in_group(office, group)
+    asked = []
+    real = Pricer.ask
+    monkeypatch.setattr(Pricer, "ask", lambda self, *args: asked.append(args[-1]) or real(self, *args))
+
+    pricer = Pricer(ctx_for(), office.id)
+    assert [pricer.price(folders).price for _ in range(2)] == [300, 300]
+    assert asked == [False, False]
+    hospitality_with_vat = run("pricing.price_list.create", {"code": "IVA", "name": "Con IVA", "tax_included": True})
+    assert hospitality_with_vat.tax_included is True
+    assert Pricer(ctx_for(), office.id).price(folders).price == 300
+    assert asked == [False, False, False, True]
+
+
 def test_a_product_sold_by_weight_is_priced_per_kilo_whatever_its_unit_of_weight():
     prices_with_tax(False)
     loin = product("Lomo de cerdo caja", "LOM-01", 810, unit="kg", box_weight="5")
