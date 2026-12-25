@@ -8,7 +8,7 @@ import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
-import { click, flush, ionValue, mountOpen, mountService, settle } from '../__tests__/mount-service';
+import { click, flush, ionValue, mountOpen, mountService, reopen, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
 import { pkg } from '../__tests__/package';
 import type { RedeemCheckOut } from '../operations/grant_checks';
@@ -187,9 +187,7 @@ describe('GrantRedeemModal', () => {
     s.member().vm.$emit('update:modelValue', { id: 'm9', label: 'Ana López' });
     await ionValue(s.el('service-grant-redeem-note'), 'came late', 'ionInput');
     expect(await refusedSpend(s)).toContain('This voucher has expired.');
-    await s.wrapper.setProps({ open: false });
-    await s.wrapper.setProps({ open: true });
-    await settle();
+    await reopen(s.wrapper);
     expect(s.inDoc('service-grant-redeem-error')?.textContent ?? '').not.toContain('This voucher has expired.');
     expect([s.member().props('modelValue'), s.el('service-grant-redeem-note').value]).toEqual([null, '']);
   });
@@ -283,9 +281,7 @@ describe('GrantRedeemModal: an answer lost on its way', () => {
     s.answerBy({ [CHECK]: [200, ok()], [REDEEM]: () => Promise.reject(new TypeError('Failed to fetch')) });
     await click(s.el('service-grant-redeem-submit'));
     await settle();
-    await s.wrapper.setProps({ open: false });
-    await s.wrapper.setProps({ open: true });
-    await settle();
+    await reopen(s.wrapper);
     expect(s.el('service-grant-redeem-error')).toBeNull();
     await click(s.el('service-grant-redeem-submit'));
     await settle();

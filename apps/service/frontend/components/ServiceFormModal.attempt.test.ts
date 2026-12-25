@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { SettingsOut } from '../operations/settings';
-import { click, ionValue, mountOpen, settle } from '../__tests__/mount-service';
+import { click, ionValue, mountOpen, reopen, settle } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
 import ServiceFormModal from './ServiceFormModal.vue';
 
@@ -62,9 +62,7 @@ describe('ServiceFormModal, an answer lost on its way', () => {
     const s = await setup();
     s.answerBy({ [CREATE]: () => Promise.reject(new TypeError('Failed to fetch')) });
     await s.create();
-    await s.wrapper.setProps({ open: false });
-    await s.wrapper.setProps({ open: true });
-    await settle();
+    await reopen(s.wrapper);
     expect(s.inDoc('service-form-error')).toBeNull();
     await ionValue(s.inDoc('service-form-name') as HTMLElement, 'Beard', 'ionInput');
     await ionValue(s.inDoc('service-form-price') as HTMLElement, '12', 'ionInput');
