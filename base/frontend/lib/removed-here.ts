@@ -31,7 +31,7 @@ function keepingFailures(client: LiveClient, removingHere: ComputedRef<boolean>)
   });
   const subscribe: LiveClient['stream']['subscribe'] = (op, params, listener) => {
     const read = Symbol(op);
-    const subscription = client.stream.subscribe(op, params, (event: SubEvent) => {
+    return client.stream.subscribe(op, params, (event: SubEvent) => {
       if (event.type === 'error' && removingHere.value) {
         kept.set(read, () => listener(event));
         return;
@@ -39,11 +39,6 @@ function keepingFailures(client: LiveClient, removingHere: ComputedRef<boolean>)
       if (event.type !== 'status') kept.delete(read);
       listener(event);
     });
-    const unsubscribe = () => {
-      kept.delete(read);
-      subscription();
-    };
-    return Object.assign(unsubscribe, { id: subscription.id });
   };
   return { ...client, stream: { ...client.stream, subscribe } };
 }
