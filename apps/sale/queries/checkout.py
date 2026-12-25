@@ -45,6 +45,34 @@ def lines_to_charge(order: Order, line_ids: list[UUID]) -> tuple[list[OrderLine]
     return chosen, len(chosen) == len(pending)
 
 
+def _payable(lines: list[OrderLine], percent: Decimal) -> int:
+    """What ``lines`` come to with their own discount and the check's percent, before its fixed amount."""
+    return sum(
+        0
+        if part.voucher_session_id is not None
+        else pricing.line_amount(
+            part.unit_price,
+            ratio_of(part),
+            line_percent=part.discount_percent,
+            ticket_percent=percent,
+            is_gift=part.is_gift,
+        )
+        for part in charge_parts(lines)
+    )
+
+
+def fixed_amount_share(order: Order, lines: list[OrderLine], closes: bool) -> int:
+    """What a charge of ``lines`` takes of the check's fixed amount off (SALE-F22): all that is left of it when the
+    charge closes the check; otherwise its share in proportion to what it charges against what stays, as splitting the
+    check shares it (SALE-F23), so what stays can always be charged with the rest."""
+    if closes or not order.discount_amount:
+        return order.discount_amount
+    charged = {line.pk for line in lines}
+    kept = [line for line in pending_lines(order) if line.pk not in charged]
+    weights = [_payable(lines, order.discount_percent), _payable(kept, order.discount_percent)]
+    return pricing.allocate(order.discount_amount, weights)[0]
+
+
 def valuate(
     lines: list[OrderLine],
     *,
@@ -185,7 +213,7 @@ def preview(ctx: OperationContext, params: PreviewIn) -> dict:
             raise Conflict(str(ORDER_CHANGED), code="sale.order_changed")
         lines, closes = lines_to_charge(order, params.line_ids)
         refresh_combos(ctx, lines)
-        percent, amount = order.discount_percent, order.discount_amount if closes else 0
+        percent, amount = order.discount_percent, fixed_amount_share(order, lines, closes)
         version = order.version
     else:
         lines = loose_lines(

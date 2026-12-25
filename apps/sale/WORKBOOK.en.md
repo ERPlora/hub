@@ -1074,7 +1074,7 @@ another business".
 Involved: PRINTING-F09, PRINTING-F26, TABLE-F34, INVOICE-F21, BASE-F97
 
 ### SALE-F22 Charge only part of the check
-<!-- from WORKBOOK.md sha256:f6b48edff776 -->
+<!-- from WORKBOOK.md sha256:a93f2498ffad -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1092,7 +1092,10 @@ Steps:
    The lines charged are those marked when the sheet opened, even if another one is marked later.
 In: the marked lines.
 Out: a sale with those lines (announces: sale charged); the lines are left tied to their sale. The
-check's % discount applies to each charge; the fixed-amount one, only to the one that closes it.
+check's % discount applies to each charge; the fixed-amount one is shared between the charges in proportion to
+what each one takes, as when splitting the check (SALE-F23): each charge takes off its share, the check keeps
+what is left for the charges to come and what is left can always be charged. The parts add up to the check's
+total to the cent.
 If it fails: if the server cannot work out what is marked, the foot says so in its words and the button
 shows a dash, never the whole check's total. When charging, the same refusals as a normal charge, also
 that of the check that changed while it was being charged: the sheet charges what it showed when it

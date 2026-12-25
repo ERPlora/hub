@@ -1040,7 +1040,10 @@ Pasos:
    Se cobran las líneas que estaban marcadas al abrir la hoja, aunque después se marque otra.
 Entra: las líneas marcadas.
 Sale: una venta con esas líneas (avisa: venta cobrada); las líneas quedan atadas a su venta. El
-descuento en % de la cuenta se aplica a cada cobro; el de importe fijo, solo al que la cierra.
+descuento en % de la cuenta se aplica a cada cobro; el de importe fijo se reparte entre los cobros en proporción
+a lo que lleva cada uno, como al dividir la cuenta (SALE-F23): cada cobro descuenta su parte, la cuenta se queda
+con lo que falta para los cobros que vienen y lo que queda siempre se puede cobrar. Las partes suman al céntimo
+el total de la cuenta.
 Si falla: si el servidor no puede calcular lo marcado, el pie lo dice con sus palabras y el botón enseña
 una raya, nunca el total de la cuenta. Al cobrar, los mismos rechazos que un cobro normal, también el de
 la cuenta que cambió mientras se cobraba: la hoja cobra lo que enseñaba al abrirse, nunca lo de después. Si con la hoja abierta otro
