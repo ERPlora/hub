@@ -160,4 +160,4 @@ def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
     order.delivered_at = timezone.now()
     order.save()
     _delivered(ctx, order, lines)
-    return load_order(order)
+    return load_order(ctx, order)
