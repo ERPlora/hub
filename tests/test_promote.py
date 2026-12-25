@@ -94,7 +94,7 @@ def test_a_promotion_in_the_queue_is_left_alone(hub):
 
 def test_a_branch_whose_pull_request_was_never_opened_is_taken_up(hub):
     hub.land(6)
-    hub.branches["refs/heads/release/0000006"] = "0000006" + "a" * 33
+    hub.branches[f"refs/heads/release/0000006{'a' * 33}"] = "0000006" + "a" * 33
     step()
     assert hub.promotions("pre") == [("release/0000006", "OPEN", True)]
 
@@ -123,7 +123,7 @@ def test_nobody_else_s_pull_request_passes_for_a_promotion(hub, base, whose):
 
 def test_a_branch_somebody_left_at_another_commit_is_never_promoted(hub):
     hub.land(6)
-    hub.branches["refs/heads/release/0000006"] = "f" * 40
+    hub.branches[f"refs/heads/release/0000006{'a' * 33}"] = "f" * 40
     assert step() == 1
     assert hub.prs == []
 
@@ -225,7 +225,7 @@ def test_four_halvings_at_most(hub):
 def test_red_checks_of_its_own_branch_are_a_red_batch(hub):
     hub.land(6)
     step()
-    hub.prs[0].update(queued=False, red=["test / test"])
+    hub.prs[0].update(queued=False, red={"ci": True})
     step()
     assert hub.promotions("pre")[0][1] == "CLOSED"
 
@@ -369,6 +369,24 @@ def test_the_go_ahead_never_skips_the_deploy_of_pre(hub, monkeypatch):
     batch_into_pre(hub, deploy=None)
     step(monkeypatch, NOW="main")
     assert hub.promotions("main") == []
+
+
+@pytest.mark.parametrize("red", [{"deploy": False}, {"reports-runner": False}, {"deploy": True}])
+def test_a_red_run_that_is_not_the_battery_of_ci_does_not_close_the_promotion(hub, red):
+    batch_into_pre(hub)
+    step()
+    hub.prs[-1].update(queued=False, red=red)
+    step()
+    assert hub.promotions("main") == [("release/e000001", "OPEN", True)]
+
+
+def test_newer_pull_requests_of_others_never_hide_the_promotions(hub):
+    hub.land(6)
+    step()
+    hub.prs += [{"number": 1000 + n, "state": "CLOSED", "headRefName": f"patch-{n}", "headRefOid": "c" * 40, "base": "pre",
+                 "body": "", "queued": False, "author": "somebody"} for n in range(250)]
+    step()
+    assert [pr["number"] for pr in hub.prs if pr["headRefName"].startswith("release/")] == [101]
 
 
 def test_a_stage_that_fails_does_not_hold_the_other(hub):

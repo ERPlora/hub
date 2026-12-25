@@ -81,9 +81,18 @@ def test_the_red_run_of_a_promotion_is_the_one_of_its_own_entry_in_the_queue(gh)
     assert github.queue_run(STAGE, PROMOTION) == "https://github.com/ERPlora/hub/pull/12"
 
 
-def test_a_promotion_whose_checks_have_not_started_is_not_red(gh):
-    gh([], error="no checks reported on the 'release/0a1b2c3' branch")
+@pytest.mark.parametrize("error", ["no checks reported on the 'release/0a1b2c3' branch",
+                                   "no required checks reported on the 'release/0a1b2c3' branch"])
+def test_a_promotion_whose_checks_have_not_started_is_not_red(gh, error):
+    gh([], error=error)
     assert github.red_checks(PROMOTION) == []
+
+
+def test_only_the_required_checks_of_ci_count(gh):
+    call = gh([{"name": "test / test", "workflow": "deploy", "bucket": "fail"},
+               {"name": "test / test", "workflow": "ci", "bucket": "cancel"}, {"name": "x", "workflow": "ci", "bucket": "pass"}])
+    assert github.red_checks(PROMOTION) == ["test / test"]
+    assert "--required" in call.read_text().splitlines()
 
 
 def test_an_answer_that_never_came_is_an_error_and_not_a_green(gh):
@@ -97,7 +106,7 @@ def test_an_answer_that_never_came_is_an_error_and_not_a_green(gh):
 def pull(number, **changed):
     given = {"number": number, "state": "open", "merged_at": None, "body": "<!-- halving: 2 -->",
              "user": {"login": "erplora-promotions[bot]"},
-             "head": {"ref": "release/aaaaaaa", "sha": "a" * 40, "repo": {"full_name": "ERPlora/hub"}}}
+             "head": {"ref": "release/" + "a" * 40, "sha": "a" * 40, "repo": {"full_name": "ERPlora/hub"}}}
     return given | changed
 
 
@@ -106,11 +115,18 @@ def test_a_promotion_is_a_pull_request_of_the_app_from_this_repository(gh, monke
     head = pull(1)["head"]
     call = gh([pull(9, user={"login": "somebody"}), pull(8, user=None), pull(7, head=head | {"repo": None}),
                pull(6, head=head | {"repo": {"full_name": "somebody/hub"}}), pull(5, head=head | {"ref": "release/notes"}),
-               pull(10, head=head | {"sha": "b" * 40}),
+               pull(10, head=head | {"sha": "b" * 40}), pull(11, head=head | {"ref": "release/aaaaaaa"}),
                pull(4), pull(3, state="closed", body=None), pull(2, state="closed", merged_at="2026-12-25T01:00:00Z")])
     assert github.promotions(STAGE) == [Promotion(4, "OPEN", "a" * 40, 2), Promotion(3, "CLOSED", "a" * 40, 0),
                                         Promotion(2, "MERGED", "a" * 40, 2)]
-    assert "pulls?state=all&base=pre&per_page=100" in call.read_text()
+    assert "pulls?state=all&base=pre&per_page=100&page=1" in call.read_text()
+
+
+def test_it_looks_back_no_further_than_it_needs(gh, monkeypatch):
+    monkeypatch.setenv("APP_SLUG", "erplora-promotions")
+    call = gh([pull(number) for number in range(100)])
+    assert len(github.promotions(STAGE)) == 100
+    assert "&page=1\n" in call.read_text()
 
 
 def test_without_the_app_s_name_nothing_is_a_promotion(gh, monkeypatch):

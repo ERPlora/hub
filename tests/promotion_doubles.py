@@ -51,7 +51,8 @@ class FakeGitHub:
                                 "url": f"https://runs/{len(self.deploys) + 1}"})
 
     def promotions(self, base):
-        return [(pr["headRefName"], pr["state"], pr["queued"]) for pr in self.prs if pr["base"] == base]
+        """Each with its branch cut to seven digits of its commit."""
+        return [(pr["headRefName"][:15], pr["state"], pr["queued"]) for pr in self.prs if pr["base"] == base]
 
     # What gh answers.
     def run(self, *args, token=""):
@@ -89,9 +90,11 @@ class FakeGitHub:
 
     def on_pulls(self, path, query, args):
         base = dict(pair.split("=") for pair in query.split("&"))["base"]
-        return [{"number": pr["number"], "state": pr["state"], "head": pr["headRefOid"], "branch": pr["headRefName"],
+        page = int(dict(pair.split("=") for pair in query.split("&"))["page"])
+        rows = [{"number": pr["number"], "state": pr["state"], "head": pr["headRefOid"], "branch": pr["headRefName"],
                  "body": pr["body"], "author": pr.get("author", BOT), "origin": pr.get("origin", "ERPlora/hub")}
                 for pr in reversed(self.prs) if pr["base"] == base]
+        return rows[(page - 1) * 100:page * 100]
 
     def create_ref(self, args):
         given = dict(value.split("=", 1) for value in args if "=" in value)
@@ -148,8 +151,12 @@ class FakeGitHub:
                 "removed": pr.get("removed", "")}
 
     def on_pr_checks(self, args):
-        red = self.find(args[2]).get("red", [])
-        return CompletedProcess(args, 1 if red else 0, json.dumps([{"name": name, "bucket": "fail"} for name in red]), "")
+        red = self.find(args[2]).get("red", {})
+        rows = [{"name": "test / test", "workflow": workflow, "bucket": "fail"} for workflow, required in red.items()
+                if required or "--required" not in args]
+        if not rows:
+            return CompletedProcess(args, 1, "", "no required checks reported on the 'x' branch")
+        return CompletedProcess(args, 1, json.dumps(rows), "")
 
     def on_pr_create(self, args):
         value = {flag: args[args.index(flag) + 1] for flag in ("--head", "--base", "--title", "--body")}

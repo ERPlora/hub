@@ -10,9 +10,11 @@ import re
 import subprocess
 from collections.abc import Iterable
 from dataclasses import dataclass
+from itertools import count
 
 SNAPSHOT_PREFIX = "release/"
 PAGE = 100
+HISTORY = 20  # the promotions a step looks back at: more than the halvings and the tries of any batch
 
 COMPARE_JQ = (
     '{total: .total_commits, commits: [.commits[] | {sha, headline: (.commit.message | split("\\n")[0]),'
@@ -127,15 +129,20 @@ def promotions(stage: Stage) -> list[Promotion]:
     """The latest promotions of the stage, newest first. Anybody may open a pull request here from a fork, with the
     branch, the title and the body of a promotion: only the App's own, from this repository, are promotions,
     while the branch is at the commit it names."""
-    author = bot()
-    rows = ask_json("api", f"repos/{repository()}/pulls?state=all&base={stage.target}&per_page={PAGE}", "--jq", PULLS_JQ)
-    found = []
-    for row in rows:
-        named = row["branch"] == SNAPSHOT_PREFIX + row["head"][:7]
-        if named and (row["author"], row["origin"]) == (author, repository()):
-            halving = re.search(r"<!-- halving: (\d+) -->", row["body"])
-            found.append(Promotion(row["number"], row["state"], row["head"], int(halving[1]) if halving else 0))
+    author, found = bot(), []
+    for number in count(1):
+        page = ask_json("api", f"repos/{repository()}/pulls?state=all&base={stage.target}&per_page={PAGE}&page={number}",
+                        "--jq", PULLS_JQ)
+        found += [promotion_of(row) for row in page if row["branch"] == SNAPSHOT_PREFIX + row["head"]
+                  and (row["author"], row["origin"]) == (author, repository())]
+        if len(page) < PAGE or len(found) >= HISTORY:
+            break
     return sorted(found, key=lambda promotion: promotion.number, reverse=True)
+
+
+def promotion_of(row: dict) -> Promotion:
+    halving = re.search(r"<!-- halving: (\d+) -->", row["body"])
+    return Promotion(row["number"], row["state"], row["head"], int(halving[1]) if halving else 0)
 
 
 def owner_and_name() -> list[str]:
@@ -164,12 +171,15 @@ def deploys(branch: str) -> list[dict]:
 
 
 def red_checks(promotion: Promotion) -> list[str]:
-    done = run_gh("pr", "checks", str(promotion.number), "-R", repository(), "--json", "name,bucket")
+    """The checks of ci the branch needs. The commit of pre also carries those of its deploys, a red one of which stays
+    there after another one has passed."""
+    done = run_gh("pr", "checks", str(promotion.number), "-R", repository(), "--required", "--json", "name,workflow,bucket")
     if not done.stdout.strip():
-        if "no checks reported" in done.stderr:
+        if re.search("no (required )?checks reported", done.stderr):
             return []
         raise PromotionError(f"gh pr checks {promotion.number}: {done.stderr.strip()}")
-    return sorted({row["name"] for row in json.loads(done.stdout) if row["bucket"] in ("fail", "cancel")})
+    return sorted({row["name"] for row in json.loads(done.stdout)
+                   if row["workflow"] == "ci" and row["bucket"] in ("fail", "cancel")})
 
 
 def queue_run(stage: Stage, promotion: Promotion) -> str:
@@ -184,16 +194,16 @@ def queue_run(stage: Stage, promotion: Promotion) -> str:
 def open_promotion(stage: Stage, batch: list[Change], halving: int) -> None:
     """The branch at the last change of the batch, and its pull request. A run cut in the middle leaves the branch."""
     sha = batch[-1].sha
-    branch = SNAPSHOT_PREFIX + sha[:7]
+    branch = SNAPSHOT_PREFIX + sha
     done = run_gh("api", f"repos/{repository()}/git/refs", "-f", f"ref=refs/heads/{branch}", "-f", f"sha={sha}")
     if done.returncode != 0 and "already exists" not in done.stderr:
         raise PromotionError(f"could not create {branch}: {done.stderr.strip()}")
     if done.returncode != 0 and ask("api", f"repos/{repository()}/git/ref/heads/{branch}", "--jq", ".object.sha") != sha:
         raise PromotionError(f"{branch} already exists at another commit: somebody else made it, delete it")
-    count = len(own(batch))
+    size = len(own(batch))
     items = "".join(f"- {change.name}\n" for change in own(batch))
     ask("pr", "create", "-R", repository(), "--base", stage.target, "--head", branch,
-        "--title", f"Promoción a {stage.target}: {count} cambio{'' if count == 1 else 's'}",
+        "--title", f"Promoción a {stage.target}: {size} cambio{'' if size == 1 else 's'}",
         "--body", f"Cambios que ya están en `{stage.source}` y entran juntos en `{stage.target}`. La batería completa"
                   f" corre una vez para todo el lote en la cola de fusión; al pasar, se despliegan.\n\n{items}\n"
                   f"<!-- halving: {halving} -->\n")

@@ -600,7 +600,7 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
    Lo que se deja fuera sale escrito en el registro del job `select`.
 3. **`develop` llega a producción en dos promociones**, y las hace solo `promote.yml` (`scripts/promote.py`): `develop` →
    `pre`, que despliega pre, y `pre` → `main`, que despliega producción cuando ese despliegue de pre ha acabado en verde,
-   con su `/readyz`. Cada una es una PR desde una rama `release/<sha corto>`; la batería completa la corre una vez por etapa
+   con su `/readyz`. Cada una es una PR desde una rama `release/<sha>`; la batería completa la corre una vez por etapa
    la cola de fusión de la rama a la que entra, y fusiona con merge commit, para que las tres ramas no se separen. A `pre`
    sale con seis cambios, o cuando el más antiguo lleva 30 minutos. Un push a `develop` no lanza pruebas.
 4. **El despliegue no repite la batería de la cola** (`.github/scripts/queue-verdict.sh`): la cola deja en `pre` y en

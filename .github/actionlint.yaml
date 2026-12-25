@@ -1,0 +1,5 @@
+# `queue` is a documented key of concurrency that actionlint does not know yet (rhysd/actionlint#654).
+paths:
+  .github/workflows/promote.yml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'

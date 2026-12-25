@@ -30,8 +30,8 @@ def test_a_person_may_ask_for_one_of_the_two_branches():
     assert EVENTS["workflow_dispatch"]["inputs"]["now"]["options"] == ["none", "pre", "main"]
 
 
-def test_one_run_at_a_time_and_none_is_cut():
-    assert WORKFLOW["concurrency"] == {"group": "promote", "cancel-in-progress": False}
+def test_one_run_at_a_time_and_none_that_waits_is_dropped_a_go_ahead_by_hand_least_of_all():
+    assert WORKFLOW["concurrency"] == {"group": "promote", "cancel-in-progress": False, "queue": "max"}
 
 
 def test_it_runs_the_code_of_main_on_a_machine_of_github():

@@ -26,9 +26,11 @@ on:
         options: [none, pre, main]
         default: none
 
+# One step at a time. Every run waits its turn: by default a newer one would drop the one waiting, and with it a go-ahead.
 concurrency:
   group: promote
   cancel-in-progress: false
+  queue: max
 
 permissions: {}
 

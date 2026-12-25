@@ -3,7 +3,7 @@
     python3 -m scripts.promote
 
 Each run does one step of each stage and waits for nothing: the state is on GitHub, so the next run goes on from there.
-A promotion is a snapshot: the branch release/<short sha> on a commit and its pull request, which the merge queue of
+A promotion is a snapshot: the branch release/<sha> on a commit and its pull request, which the merge queue of
 the branch it enters tests whole, once for the batch, and merges with a merge commit.
 
 From develop to pre: the tip, once MIN_CHANGES wait or the oldest has waited MAX_AGE_MIN minutes. A red batch is closed
