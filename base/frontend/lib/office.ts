@@ -15,11 +15,14 @@
 // element. A script, a style, a frame, an event handler, a `javascript:` link or an image from an address never makes
 // it into the tree.
 import { OFFICE_UNPACKED_MAX_BYTES, PreviewTooLarge, type SheetCell } from './files';
+import { type CellFormat, sheetFormats } from './sheet-formats';
 
-/** A sheet of a spreadsheet: its name and its rows, as the cells come (`cellText` writes them). */
+/** A sheet of a spreadsheet: its name, its rows as the cells come and, by row and column, the cells whose format
+ *  shows other than their value (`sheetCellText` writes them). */
 export interface Sheet {
   name: string;
   rows: SheetCell[][];
+  formats: CellFormat[][];
 }
 
 /** The elements a document keeps. */
@@ -50,7 +53,11 @@ const SPAN = /^[1-9]\d{0,2}$/;
 
 /** The parts of the zip `data` that `wanted` names, unpacked here and stored again without compression; refused as
  *  `PreviewTooLarge` past `maxUnpacked` bytes. */
-async function repack(data: Uint8Array, wanted: (name: string) => boolean, maxUnpacked: number): Promise<ArrayBuffer> {
+async function repack(
+  data: Uint8Array,
+  wanted: (name: string) => boolean,
+  maxUnpacked: number,
+): Promise<{ parts: Record<string, Uint8Array>; stored: ArrayBuffer }> {
   const { unzipSync, zipSync } = await import('fflate');
   let unpacked = 0;
   const parts = unzipSync(data, {
@@ -62,20 +69,25 @@ async function repack(data: Uint8Array, wanted: (name: string) => boolean, maxUn
     },
   });
   const stored = zipSync(parts, { level: 0 });
-  return stored.buffer.slice(stored.byteOffset, stored.byteOffset + stored.byteLength) as ArrayBuffer;
+  return { parts, stored: stored.buffer.slice(stored.byteOffset, stored.byteOffset + stored.byteLength) as ArrayBuffer };
 }
 
 /** Every sheet of the spreadsheet `data`, in order. Refused when it is no spreadsheet (damaged, or another file). */
 export async function readSheets(data: Uint8Array, maxUnpacked = OFFICE_UNPACKED_MAX_BYTES): Promise<Sheet[]> {
-  const stored = await repack(data, (name) => /\.(?:xml|rels)$/i.test(name), maxUnpacked);
+  const { parts, stored } = await repack(data, (name) => /\.(?:xml|rels)$/i.test(name), maxUnpacked);
   const { default: readXlsxFile } = await import('read-excel-file/universal');
   const sheets = await readXlsxFile(stored);
-  return sheets.map(({ sheet, data: rows }) => ({ name: sheet, rows: rows as unknown as SheetCell[][] }));
+  const formats = sheetFormats(parts);
+  return sheets.map(({ sheet, data: rows }, index) => ({
+    name: sheet,
+    rows: rows as unknown as SheetCell[][],
+    formats: formats[index] ?? [],
+  }));
 }
 
 /** The Word document `data` as the elements a preview shows. Refused when it is no Word document. */
 export async function readDocument(data: Uint8Array, maxUnpacked = OFFICE_UNPACKED_MAX_BYTES): Promise<DocumentNode[]> {
-  const stored = await repack(data, () => true, maxUnpacked);
+  const { stored } = await repack(data, () => true, maxUnpacked);
   const { default: mammoth } = await import('mammoth');
   // The browser build of mammoth reads `arrayBuffer`; its Node one (the tests'), `buffer`.
   const input = { arrayBuffer: stored, buffer: stored } as unknown as { arrayBuffer: ArrayBuffer };
