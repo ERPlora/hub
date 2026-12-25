@@ -138,7 +138,8 @@
         "name": "Escribe tu nombre.",
         "phone": "Escribe tu móvil.",
         "email": "Escribe tu email."
-      }
+      },
+      "unknown": "No hemos podido confirmar si tu reserva se hizo. Si vuelves a reservar no se duplicará."
     },
     "door": {
       "title": "Reserva online",

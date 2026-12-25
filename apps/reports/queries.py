@@ -38,7 +38,7 @@ from apps.reports.schemas import (
 from base import operations as platform
 from base.models import HubUser
 from base.ordering import list_order_for
-from base.queries.people import hub_user_of, team_name
+from base.queries.people import hub_user_of, team_name, team_name_at, with_shown_names
 from base.text_search import contains_text
 
 REPORT_NOT_FOUND = _("This report no longer exists.")
@@ -74,6 +74,7 @@ def report_list(ctx: OperationContext, params: ReportListIn) -> dict:
         blocks_count=Count("blocks"),
         mine_at=Max("blocks__calculated_at", filter=Q(blocks__calculated_by=me) if me else Q(blocks__calculated_by=None)),
     ).select_related("saved_by").order_by(*list_order_for(params.sort, columns=REPORT_ORDER))
+    rows = with_shown_names(rows, "saved_by")
     return {
         "rows": [_row(report) for report in rows[params.offset : params.offset + params.limit]],
         "total": reports.count(),
@@ -304,7 +305,7 @@ def _row(report: Report) -> dict[str, Any]:
         "blocks": report.blocks_count,
         "period": report.period,
         "saved_at": report.saved_at,
-        "saved_by": team_name(report.saved_by),
+        "saved_by": team_name_at(report, "saved_by"),
         "updated_at": report.updated_at,
         "calculated_at": report.mine_at,
     }

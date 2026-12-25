@@ -11,7 +11,7 @@ from ninja.decorators import decorate_view
 
 from apps.service import queries, services
 from apps.service.schemas.assignments import AssignIn, AssignmentListIn, AssignmentPatchIn, AssignmentRefIn, EligibleIn
-from apps.service.schemas.catalog import ServiceBulkIn, ServiceForSaleIn, ServiceIn, ServiceListIn, ServicePatchIn
+from apps.service.schemas.catalog import ServiceBulkIn, ServiceCreateIn, ServiceForSaleIn, ServiceListIn, ServicePatchIn
 from apps.service.schemas.categories import CategoryIn, CategoryListIn, CategoryPatchIn
 from apps.service.schemas.fields import ArchivedServiceRefIn, ByIdIn, CategoryRefIn, PackageRefIn, PageIn, ServiceRefIn
 from apps.service.schemas.grant_checks import RedeemCheckIn
@@ -51,7 +51,7 @@ async def service_for_sale(request, params: Query[ServiceForSaleIn]):
 
 
 @bind(router, "service.service.create", "/service/services", status=201)
-async def service_create(request, data: ServiceIn):
+async def service_create(request, data: ServiceCreateIn):
     return await run_operation(request, services.catalog.create_service, data)
 
 

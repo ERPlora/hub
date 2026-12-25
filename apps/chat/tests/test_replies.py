@@ -23,6 +23,7 @@ from apps.chat.schemas.messages import MessageOut
 from apps.chat.services.replies import REPLY_LIMIT
 from base.operations import hub_id
 from base.storage import hub_prefix
+from base.tests.staff_named import named_only_in_staff
 
 from .conftest import HUB_DB, A, conversation, key_of, run, team, visitor, written
 from .conftest import events as recorded
@@ -228,3 +229,11 @@ def test_a_conversation_the_code_of_before_signed_takes_its_email_s_key_with_an_
 
     chat.refresh_from_db()
     assert (chat.token_hash, chat.provisional_hash) == (hash_key(key_of(chat)), hash_key(before))
+
+
+def test_the_answer_of_someone_named_only_in_staff_is_signed_with_that_name():
+    irene = named_only_in_staff(get_user_model().objects.create_user(username="saas:7"))
+
+    sent = answer(conversation(), ctx=team(actor=irene))
+
+    assert (sent.author_name, Message.objects.get().author_name) == ("Irene Propietaria", "Irene Propietaria")

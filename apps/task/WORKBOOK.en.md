@@ -224,7 +224,7 @@ active in the team." or, by name, several people or projects that match (it says
 Involved: Staff (the assignee's record)
 
 ### TASK-F02 See and search the tasks
-<!-- from WORKBOOK.md sha256:39e3d84f118a -->
+<!-- from WORKBOOK.md sha256:9cdebf2fa548 -->
 Status: done (server and screen)
 Actor: everyone; the employee sees only their own
 Screen: Tasks (All)
@@ -234,8 +234,8 @@ Steps:
 In: search (number, title, description, assignee, project or tag) and filters: number, title, status, priority, open
 or closed, overdue, project (id, code or name), assignee (id or name), unassigned, parent task, only the top-level
 ones, tag, and ranges of due date, of completion and of creation. Up to 100 per page.
-Out: the tasks with their project, their parent, their assignee, their creator (by their name in My profile or,
-without it, their account's, or, if they have none, by what goes before the @ of their e-mail, never the whole
+Out: the tasks with their project, their parent, their assignee, their creator (by their name in My profile,
+else their Staff record's, else their account's, or, if they have none, by what goes before the @ of their e-mail, never the whole
 e-mail), how many subtasks and comments they have and whether whoever is looking can change them.
 If it fails: "The tasks could not be loaded." with **Retry**; through the API, a filter that does not exist is refused.
 Involved: Staff (the assignee's name)

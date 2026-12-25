@@ -14,7 +14,7 @@ import {
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { ServiceOut } from '../operations/catalog';
 import type { SettingsOut } from '../operations/settings';
-import { business, click, ionValue, JAPANESE, type MountOptions, mountService, page, POLISH, settle } from '../__tests__/mount-service';
+import { business, click, ionValue, JAPANESE, type MountOptions, mountOpen, mountService, page, POLISH, settle } from '../__tests__/mount-service';
 import ServiceFormModal from './ServiceFormModal.vue';
 import ServiceProfessionals from './ServiceProfessionals.vue';
 
@@ -66,10 +66,7 @@ const SETTINGS: SettingsOut = {
 };
 
 async function setup(service: ServiceOut | null = null, locale: 'en' | 'es' = 'en', canChange = true, options: MountOptions = {}) {
-  const m = await mountService(ServiceFormModal, { props: { open: false, service, canChange }, locale, ...options });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
+  const m = await mountOpen(ServiceFormModal, { props: { open: false, service, canChange }, locale, ...options });
   await m.live();
   const field = (name: string) => m.inDoc(`service-form-${name}`) as Control;
   const save = () => m.inDoc('service-form-submit') as Control;
@@ -119,7 +116,15 @@ describe('ServiceFormModal: New service', () => {
         method: 'POST',
         path: '/api/service/services',
         query: {},
-        body: { name: 'Haircut', pricing_type: 'from', price: 2250, duration_minutes: 30, category_id: 'c1', tax_category_key: 'service.generic' },
+        body: {
+          name: 'Haircut',
+          pricing_type: 'from',
+          price: 2250,
+          duration_minutes: 30,
+          category_id: 'c1',
+          tax_category_key: 'service.generic',
+          attempt_key: expect.stringMatching(/^service-[0-9a-f-]{36}$/),
+        },
       },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);

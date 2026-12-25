@@ -501,7 +501,7 @@ Pasos:
 1. El empleado cobra en **Ventas → Vender**.
 2. Junto con el cobro, Ventas pide a Impresión el tique: el tique simplificado o la factura completa,
    con el QR de VeriFactu y el nombre de quien cobró («Cajero: Bea Ruiz»): el de «Mi perfil» en este
-   negocio o, si no lo ha puesto, el de su cuenta. Sin nombre que poner, el papel no lleva esa línea:
+   negocio, si no el de su ficha de Personal, si no el de su cuenta. Sin nombre que poner, el papel no lleva esa línea:
    nunca su correo ni un identificador interno, porque el tique se lo lleva el cliente. El tique dice cada tipo
    de impuesto aplicado con su cuota, una línea por tipo y con el nombre del impuesto que se cobró, el mismo que
    en pantalla: «IVA 10 % 5,48 €»; en un negocio de Canarias, «IGIC 7 % 0,10 €»; en uno de Ceuta o Melilla,

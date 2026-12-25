@@ -221,3 +221,11 @@ def test_a_booking_deleted_while_its_detail_is_read_is_never_a_server_error(salo
         gone = error
     assert isinstance(gone, OperationError), gone
     assert (gone.status, gone.code) == (404, "online_booking.booking_not_found")
+
+
+def test_the_same_booking_sent_three_times_at_once_is_one_appointment(salon):
+    again = book(salon, "198.51.100.1", "612000001", attempt_key="booking-0190c5a0-0009")
+    results = at_once(again, again, again)
+    assert codes(results) == ["ok", "ok", "ok"]
+    assert len({result.number for result in results}) == 1
+    assert (Appointment.objects.count(), Booking.objects.count()) == (1, 1)

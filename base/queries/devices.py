@@ -228,7 +228,7 @@ def _device_rows(ctx: OperationContext, devices: list[TrustedDevice]) -> list[di
 def last_users(scope: Scope, devices: list[TrustedDevice]) -> dict[Any, str]:
     """Who entered last on each of ``devices``, by the name the team knows them by now (``team_names``), not the one
     they had when they entered."""
-    names = team_names(scope, {device.last_username for device in devices})
+    names = team_names({device.last_username for device in devices})
     return {device.pk: names.get(device.last_username) or without_address(device.last_user_label) for device in devices}
 
 

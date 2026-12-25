@@ -32,6 +32,7 @@ from base.models.access import TrustedDevice
 from base.models.profile import Profile
 from base.queries.devices import ended_by_the_device_limit
 from base.tenancy.context import use_hub
+from base.tests.staff_named import named_only_in_staff
 from base.tests.test_access_account import enter
 from base.tests.conftest import ANA
 from base.tests.test_auth_views import A, B, HOST, ON_HUB_A
@@ -92,6 +93,15 @@ class TestThisDevice:
             assert OutboxEvent.objects.filter(name="base.device.mode_changed").count() == 1
         assert (device.mode, device.mode_set_by) == ("personal", "Olga")
         assert device.mode_set_at is not None
+
+    def test_who_chose_its_mode_is_named_by_their_staff_record_when_nothing_else_does(self, client, owner, hub_a):
+        with use_hub(hub_a):
+            device = a_device(client)
+            named_only_in_staff(owner)
+        post(client, "/device/mode", {"mode": "personal"})
+        with use_hub(hub_a):
+            device.refresh_from_db()
+        assert device.mode_set_by == "Irene Propietaria"
 
     def test_a_device_nobody_entered_with_an_account_cannot_be_set(self, client, owner):
         response = post(client, "/device/mode", {"mode": "personal"})
