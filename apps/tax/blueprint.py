@@ -19,8 +19,8 @@ from base.blueprint.calls import (
     count_of,
     create_each,
     given,
+    identity,
     listed,
-    natural_key,
     pages,
     text_of,
 )
@@ -71,8 +71,8 @@ def _fill(ctx: OperationContext, loaded: Loaded, row: dict) -> None:
 def _category_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     """Each category the business does not have, by its key (a deactivated one too), made as one of its own with its
     rules."""
-    existing = [natural_key(category.key) for category in pages(ctx, "tax.category.list", status="all")]
-    create_each(ctx, rows, loaded, name="tax.category.create", key=lambda row: natural_key(text_of(row, "key")),
+    existing = [identity(category.key) for category in pages(ctx, "tax.category.list", status="all")]
+    create_each(ctx, rows, loaded, name="tax.category.create", key=lambda row: identity(text_of(row, "key")),
                 existing=existing, build=lambda row: given(row, CATEGORY_FIELDS),
                 label=lambda row: text_of(row, "name") or text_of(row, "key"), after=lambda row, pk: _fill(ctx, loaded, row))
 

@@ -1,10 +1,10 @@
 """What of Price lists travels in an export of the business (BASE-F35): the active price lists, each with its prices,
 and the active discount rules, read with the app's own lists and written with its own creates. A list and a rule are
-named by their code; a product by its code (its name without one), and a category, a service and a customer group by
-their name, never by an id of the business that made the file. What names a customer group, a product, a category or a
-service the business that loads it does not have is refused with Price lists' own reason, so a group's prices or
-discount never reach every customer. The general list keeps its mark only in a business without one of its own.
-Deactivated lists and rules stay out, and stay when the app is reset."""
+named by their code; a product by its code (its name without one), a category and a customer group by their name, and
+a service by its name and its category, never by an id of the business that made the file. What names a customer
+group, a product, a category or a service the business that loads it does not have is refused with Price lists' own
+reason, so a group's prices or discount never reach every customer. The general list keeps its mark only in a business
+without one of its own. Deactivated lists and rules stay out, and stay when the app is reset."""
 
 from collections import defaultdict
 from decimal import Decimal
@@ -16,6 +16,7 @@ from live.errors import OperationError
 
 from base.blueprint.calls import (
     Dataset,
+    Identity,
     Loaded,
     as_text,
     attempt,
@@ -23,21 +24,22 @@ from base.blueprint.calls import (
     count_of,
     create_each,
     given,
+    identity,
     ids_of,
     listed,
-    natural_key,
     pages,
     remover,
     text_of,
 )
+from base.blueprint.datasets import SERVICE_CATEGORY, known_services, service_categories, to_service
 
 LIST_FIELDS = ("code", "name", "currency", "tax_included", "customer_group", "valid_from", "valid_until", "is_default")
-PRICE_FIELDS = ("product", "service", "min_quantity", "price")
+PRICE_FIELDS = ("product", "service", "service_id", "min_quantity", "price")
 RULE_OWN_FIELDS = (
     "code", "name", "rule_type", "percent", "amount", "buy_quantity", "get_quantity", "applies_to", "min_quantity",
     "valid_from", "valid_until", "priority",
 )  # fmt: skip
-RULE_FIELDS = (*RULE_OWN_FIELDS, "tiers", "category", "product", "service", "customer_group")
+RULE_FIELDS = (*RULE_OWN_FIELDS, "tiers", "category", "product", "service", "service_id", "customer_group")
 EVERY = {"status": "all"}
 GENERAL_KEPT = _("“%(row)s” arrives as one more price list: this business already has its own general one.")
 
@@ -47,8 +49,8 @@ def _named(row: dict) -> str:
     return text_of(row, "name") or text_of(row, "code")
 
 
-def _code(row: dict) -> str:
-    return natural_key(text_of(row, "code"))
+def _code(row: dict) -> Identity:
+    return identity(text_of(row, "code"))
 
 
 def _cell(value: Any) -> Any:
@@ -58,8 +60,12 @@ def _cell(value: Any) -> Any:
 
 def _list_rows(ctx: OperationContext) -> list[dict]:
     prices = defaultdict(list)
+    categories = service_categories(ctx)
     for item in pages(ctx, "pricing.price_item.list"):
-        article = {"product": item.sku or item.name} if item.kind == "product" else {"service": item.name}
+        if item.kind == "product":
+            article = {"product": item.sku or item.name}
+        else:
+            article = {"service": item.name, SERVICE_CATEGORY: categories.get(item.service_id, "")}
         prices[item.price_list_id].append(article | {"min_quantity": _cell(item.min_quantity), "price": item.price})
     return [
         {name: _cell(getattr(row, name)) for name in LIST_FIELDS if name != "customer_group"}
@@ -73,6 +79,7 @@ def _list_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     its mark."""
     lists = list(pages(ctx, "pricing.price_list.list", **EVERY))
     general_kept = any(row.is_default for row in lists)
+    services = known_services(ctx)
 
     def build(row: dict) -> dict:
         return given(row, LIST_FIELDS) | {"is_default": row.get("is_default") is True and not general_kept}
@@ -84,10 +91,10 @@ def _list_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
         for price in listed(row, "prices", dict):
             article = text_of(price, "product") or text_of(price, "service")
             attempt(ctx, loaded, f"{name} · {article}", "pricing.price_item.add", price_list_id=pk,
-                    **given(price, PRICE_FIELDS))
+                    **given(to_service(price, services), PRICE_FIELDS))
 
     create_each(ctx, rows, loaded, name="pricing.price_list.create", key=_code,
-                existing=[natural_key(row.code) for row in lists], build=build, label=_named, after=fill)
+                existing=[identity(row.code) for row in lists], build=build, label=_named, after=fill)
 
 
 def _remove_list(ctx: OperationContext, pk: str) -> None:
@@ -110,6 +117,7 @@ def _product_code(ctx: OperationContext, rule) -> str:
 
 
 def _rule_rows(ctx: OperationContext) -> list[dict]:
+    categories = service_categories(ctx)
     return [
         {name: _cell(getattr(rule, name)) for name in RULE_OWN_FIELDS}
         | {
@@ -117,6 +125,7 @@ def _rule_rows(ctx: OperationContext) -> list[dict]:
             "category": rule.category_name or "",
             "product": _product_code(ctx, rule),
             "service": rule.service_name or "",
+            SERVICE_CATEGORY: categories.get(rule.service_id, ""),
             "customer_group": rule.customer_group_name or "",
         }
         for rule in pages(ctx, "pricing.rule.list")
@@ -128,9 +137,10 @@ def _rule_rows(ctx: OperationContext) -> list[dict]:
 
 def _rule_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     """Each rule the business does not have, active or not, by its code."""
-    existing = [natural_key(rule.code) for rule in pages(ctx, "pricing.rule.list", **EVERY)]
+    existing = [identity(rule.code) for rule in pages(ctx, "pricing.rule.list", **EVERY)]
+    services = known_services(ctx)
     create_each(ctx, rows, loaded, name="pricing.rule.create", key=_code, existing=existing,
-                build=lambda row: given(row, RULE_FIELDS), label=_named)
+                build=lambda row: given(to_service(row, services), RULE_FIELDS), label=_named)
 
 
 DATASETS = [
