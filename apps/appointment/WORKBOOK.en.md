@@ -807,7 +807,7 @@ taken (`appointment.slot_taken`); the automation offers another time.
 Involved: CUSTOMER-F26, ONLINE_BOOKING-F01, ONLINE_BOOKING-F13
 
 ### APPOINTMENT-F19 Adjust the booking rules
-<!-- from WORKBOOK.md sha256:0e514ebf43d9 -->
+<!-- from WORKBOOK.md sha256:7160445748f9 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -819,6 +819,8 @@ Steps:
    always shows; an appointment already booked outside them is still seen.
    With **Offer to book the next appointment when charging one** (on by default), charging an
    appointment whole makes the till offer to book the next one.
+3. Leaving **Appointments → Settings** with a change not saved first asks "Discard changes?": "Keep editing" keeps it
+   and "Discard changes" leaves without it, and the settings, opened again, show as saved.
 In: the current Appointments settings.
 Out: `appointment.settings.updated`.
 If it fails: each reason under its field, once, without losing what was written: the notice "The

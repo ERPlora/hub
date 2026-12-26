@@ -411,7 +411,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:15be91947807 -->
+<!-- from WORKBOOK.md sha256:0429774475b3 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -444,7 +444,14 @@ Steps:
 In: the notices of the active apps.
 Out: the trigger, on **Save**.
 If it fails: a notice that does not exist in the business, a schedule without a time, a past date or a condition of
-"Only when…" without its "Data" are refused by the server on saving, next to the field. The value of a condition typed
+"Only when…" without its "Data" are refused by the server on saving, next to the field. A condition on a piece of data
+the last time that notice happened in the business did not bring is marked under it ("The last time “a customer card is
+created” happened, it did not bring “Payment method name”. If it never does, choose another one or take it out."), and
+changing what starts it opens the card or the first step that reads such data; what both notices bring is not marked. It
+is saved all the same, because a notice does not always bring the same ("a reservation changes" brings only what
+changed); if that notice has not happened in the business yet, nothing is marked. Changing a row's "Data" takes away
+the value chosen from the list of the previous one ("Total equal to" is left without a value, never "Card"); what was
+typed by hand is kept. The value of a condition typed
 as a figure is read as the amounts of the Hub are: "1.000,50" in Spanish is 1000.50. "1.000", which
 in Spanish reads two ways, is not saved: pressing **Save** says "Check the highlighted details." and, under the
 condition, "This figure can be read in two ways: “1.000” could be 1000 or 1. Write one of the two so there is no
@@ -458,7 +465,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:ead02255546b -->
+<!-- from WORKBOOK.md sha256:e4947f2bacef -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -564,7 +571,9 @@ Out: the steps, on **Save**. Each action or query that is named starts asking fo
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of
 a step that does not come before, a day or a time written another way ("15/01/2027", saved before they were chosen:
 "Enter a valid date."), a text where a list goes ("Add its values one by one.") or where rows go, an empty
-condition or a wait out of range, next to the step. A condition row
+condition or a wait out of range, next to the step. A piece of data inserted that the last time what starts it
+happened did not bring is marked in its pill and under the value, with the same warning as a condition of "Only
+when…", and is saved all the same. A condition row
 without its "Data" is marked, with what was typed ("Choose the "Data" of this condition."), and a step without any
 row says "Add at least one comparison.". What is wrong with the wait shows under
 "How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. In a piece of data
@@ -656,7 +665,7 @@ real notices, "You do not have permission".
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F14 Save and turn on from the editor
-<!-- from WORKBOOK.md sha256:b519cd89f1cd -->
+<!-- from WORKBOOK.md sha256:28aec912a115 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -664,7 +673,9 @@ Steps:
 1. Move the header's switch: the label changes to "Active". If it lacks permissions it warns that it will
    do nothing until you grant them on the Permissions tab; if it has never run and **Try it** has not been
    opened on this visit, "You have not tried it yet…". As soon as its History has a run, from its trigger or
-   with **Run now**, that warning no longer shows, also when it is opened again. It does not prevent turning it on.
+   with **Run now**, that warning no longer shows, also when it is opened again. If it reads data the last time what
+   starts it happened did not bring, "The last time “…” happened, it did not bring data this automation reads: check
+   the marked ones." It does not prevent turning it on.
 2. Press **Save** ("Saving…" and then "Saved."): the document is saved and, if the switch changed, it is
    then turned on or paused. What is changed while it saves stays in the editor, unsaved until the next **Save**,
    also in an automation just created.

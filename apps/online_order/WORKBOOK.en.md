@@ -482,7 +482,7 @@ staff sorts it out at the POS.
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F05, ONLINE_ORDER-F19, SALE-F19, REDSYS-F03
 
 ### ONLINE_ORDER-F07 Set up ordering from the table
-<!-- from WORKBOOK.md sha256:9753f841fadc -->
+<!-- from WORKBOOK.md sha256:7e7968289526 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of whoever speaks
 Screen: Settings
@@ -497,6 +497,8 @@ Steps:
    them be sent; within the opening hours, ordering works as always.
 4. Tap **Save**: the changes apply from the next order. The orders already waiting keep waiting for someone to decide
    them.
+5. Leaving **Online orders → Settings** with a change not saved first asks "Discard changes?": "Keep editing" keeps it
+   and "Discard changes" leaves without it, and the settings, opened again, show as saved.
 In: the app's settings and the business's opening hours (Schedules), which say whether it is open now and whether its
 week is confirmed.
 Out: the saved settings, with who and when, and its notice.
