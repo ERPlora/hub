@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin, PluginOption, Rollup } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { business } from './base/frontend/__tests__/business';
+import { todayIn } from './base/frontend/lib/zone';
 import config from './vite.config';
 
 const HUB_DIR = dirname(fileURLToPath(import.meta.url));
@@ -146,6 +148,13 @@ describe('vite.config', () => {
     );
     // Vitest's default `exclude` drops every `vite.config.*`, this test included.
     expect(config.test?.exclude).toEqual(['**/node_modules/**', '**/dist/**']);
+  });
+
+  it('runs every test on the clock of the test businesses, wherever the run is', () => {
+    // 23:30 UTC is already the next day in Madrid: a machine in UTC would count «today» from the day before.
+    const lateEveningUtc = new Date('2026-12-25T23:30:00Z');
+    expect(todayIn(undefined, lateEveningUtc)).toBe(todayIn(business().timezone, lateEveningUtc));
+    expect(new Intl.DateTimeFormat().resolvedOptions().timeZone).toBe(business().timezone);
   });
 
   it('runs the hub setup before every test file: no real timer outlives a test', () => {
