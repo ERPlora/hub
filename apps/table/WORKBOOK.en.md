@@ -796,7 +796,7 @@ If it fails: as TABLE-F18.
 Involved: TABLE-F21, SALE-F18
 
 ### TABLE-F21 Close a table by hand
-<!-- from WORKBOOK.md sha256:4cba7ab1dc24 -->
+<!-- from WORKBOOK.md sha256:d59010583790 -->
 Status: done
 Actor: employee, manager
 Screen: Sessions, Floor plan (Service)
@@ -810,6 +810,7 @@ Steps:
    that gets up without ordering does not need a manager.
 4. If its check has something ordered, nothing is closed: it is charged, moved to another table or
    deleted in Sales.
+5. In Sessions, a notice says which one was closed: "Table 4: Closed.".
 In: the open table check and the status of its check in Sales.
 Out: the table check "Closed" with its time (announces: `table.session.closed`).
 If it fails: "This table's bill is still open in Sales: charge it, move it to another table or delete it

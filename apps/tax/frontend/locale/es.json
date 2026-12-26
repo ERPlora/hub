@@ -17,6 +17,7 @@
     "save": "Guardar",
     "noResults": "Sin resultados",
     "noResultsMessage": "Nada coincide con tu búsqueda o tus filtros.",
+    "state": { "active": "Activa", "inactive": "Desactivada" },
     "status": {
       "name": "Estado",
       "label": "Filtrar por estado",

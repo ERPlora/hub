@@ -3,7 +3,6 @@ work, the nightly measurement and the moves."""
 
 import datetime as dt
 import logging
-import threading
 from collections.abc import Callable
 
 from django.db import close_old_connections
@@ -13,6 +12,7 @@ from live.context import OperationContext, Scope
 from live.operations import get as get_operation
 
 from base import schemas, services, usage
+from base.stop_request import StopRequest
 from base.tenancy import dumps, move, offboarding, provision, recovery, restore
 from base.tenancy.connections import close_hub_aliases
 from base.tenancy.context import use_control, use_hub
@@ -28,7 +28,7 @@ _measured: dt.date | None = None
 EMPTYING_LEASE = dt.timedelta(minutes=15)
 
 
-def _data(now: dt.datetime, stop: threading.Event | None = None) -> bool:
+def _data(now: dt.datetime, stop: StopRequest | None = None) -> bool:
     """The data work of one hub due by ``now``, under its lease: a reset asked (its database copied, then its sections
     emptied), the copy of a business that left, or a business past its 90 days (``base.tenancy.offboarding``). It runs in
     the worker's data thread (:class:`Background`), one hub at a time: a copy takes a while, and the loop goes on
@@ -93,7 +93,7 @@ def _usage(now: dt.datetime) -> None:
         logger.info("worker: measured the use of %d hub(s) on %s.", measured, day)
 
 
-def _moves(now: dt.datetime, stop: threading.Event | None = None) -> bool:
+def _moves(now: dt.datetime, stop: StopRequest | None = None) -> bool:
     """Move the hub asked longest ago to its new cluster and drop the copies past their days
     (``base.tenancy.move.worker_pass.run_due``), then restore the hub asked longest ago from its copy
     (``base.tenancy.restore.run_due``),

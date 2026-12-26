@@ -4,6 +4,7 @@
 // table…», filters by zone, server and status; newest first. Details, Close session (asks first; Sales’
 // refusal shows), Seat again (a parked one) and Delete (a finished one, owner and admin).
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -144,6 +145,12 @@ describe('SessionsPage', () => {
     await flush();
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([['/api/table/sessions/close', { id: 's1', order_id: 'o1' }]]);
     expect(s.dialog('table-sessions-close')?.props('error')).toMatchObject({ message: 'This table’s bill is still open in Sales.' });
+    expect(toastSuccess).not.toHaveBeenCalled();
+    s.answer(200, { ...OPEN, status: 'closed' });
+    dialog?.vm.$emit('confirm');
+    await flush();
+    expect(s.dialog('table-sessions-close')?.props('open')).toBe(false);
+    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Table 4: Closed.', { id: 'row-changed' });
   });
 
   it('Details, Seat again and Delete open their dialogs', async () => {

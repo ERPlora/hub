@@ -153,6 +153,8 @@ const { restoring, confirmOpen, askToDeactivate, deactivate, restore } = useActi
   activation: useCommand('tax.rule.activate'),
   refOf: (row: RuleOut) => ({ id: row.id }),
   idOf: (row: RuleOut) => row.id,
+  nameOf: ruleName,
+  t,
 });
 
 const actions = computed<DataTableAction<RuleOut>[]>(() =>

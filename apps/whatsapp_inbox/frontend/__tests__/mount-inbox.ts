@@ -4,7 +4,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { type Answers, mountInShell } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { type Answers, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import customerEn from '../../../customer/frontend/locale/en.json';
 import customerEs from '../../../customer/frontend/locale/es.json';
 import en from '../locale/en.json';
@@ -68,7 +68,7 @@ export async function mountInbox(component: Component, options: MountOptions = {
   return mountInShell(component, options, {
     path: '/whatsapp_inbox/inbox',
     session: OWNER,
-    messages: { en: { ...customerEn, ...en }, es: { ...customerEs, ...es } },
+    messages: overBase({ ...customerEn, ...en }, { ...customerEs, ...es }),
     inDocFrom: 'component',
   });
 }
