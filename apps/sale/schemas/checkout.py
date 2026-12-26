@@ -259,6 +259,11 @@ class PreviewLineOut(Schema):
     net_amount: int = Field(description="Base in cents.", json_schema_extra={"money": True})
     tax_amount: int = Field(description="Tax in cents.", json_schema_extra={"money": True})
     line_total: int = Field(description="Total in cents.", json_schema_extra={"money": True})
+    listed_amount: int = Field(
+        description="What it comes to with its own discount and before the check's, in cents and in the prices' mode "
+        "(with or without VAT): what its row of the bill says.",
+        json_schema_extra={"money": True},
+    )
     modifiers: list[str] = Field(description="The options charged inside the line.")
     notes: str = Field(description="The line's note, as its bill and its ticket print it.")
     is_child: bool = Field(

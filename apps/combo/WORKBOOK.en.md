@@ -556,7 +556,7 @@ on its own; meanwhile, they stay marked and nobody sells them.
 Involved: INVENTORY-F04, INVENTORY-F34, COMBO-F06, COMBO-F15
 
 ### COMBO-F14 The menu's photo
-<!-- from WORKBOOK.md sha256:4839e49af0e9 -->
+<!-- from WORKBOOK.md sha256:b6aaac9e7d5b -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menus
@@ -577,10 +577,12 @@ another one, choosing one of the library, "Remove photo" or withdrawing the menu
 If it fails: next to "Photo", on choosing it, and nothing is
 uploaded: "The photo weighs more than 2 MB. Choose a lighter one." and "That file is not a photo. Upload
 a JPG, PNG or WebP image.". If the menu was saved and the photo was not, the window says so ("The menu
-has been saved, but the photo has not:", followed by the reason) with "Retry", which only sends the photo again, and
-the menu keeps the photo it had; the reason is "That image is no longer in the library. Choose another
-one.", "There is no space left for that file: your plan includes 1 GB." (with your plan's space) or "The photo could not be
-saved. Try again.". A menu without a photo, or whose photo does not load, shows its initials on its till tile and Menus' icon in its row of the list.
+has been saved, but the photo has not:", followed by the reason) with "Retry", and the menu keeps the photo it had;
+the reason is "That image is no longer in the library. Choose another one.", "There is no space left for that file:
+your plan includes 1 GB." (with your plan's space) or "The photo could not be saved. Try again.". The window stays open
+on the menu already saved and "Save" can be pressed: "Retry" or "Save" save whatever was changed afterwards on that same
+menu (a new one is not created twice) and send the photo again, and the window closes once everything is saved.
+Choosing another photo takes away the notice about the previous one. A menu without a photo, or whose photo does not load, shows its initials on its till tile and Menus' icon in its row of the list.
 Involved: COMBO-F03, COMBO-F04, COMBO-F07, INVENTORY-F30, INVENTORY-F31, INVENTORY-F32
 
 ### COMBO-F15 Recover the menus, their courses and their choices from a separate copy

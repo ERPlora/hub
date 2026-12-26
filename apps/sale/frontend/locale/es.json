@@ -170,7 +170,8 @@
         "vat": "IVA",
         "surcharge": "RE",
         "igic": "IGIC",
-        "ipsi": "IPSI"
+        "ipsi": "IPSI",
+        "all": "Impuestos"
       },
       "customerLinkFailed": "No se ha podido unir el cliente a la cuenta. Vuelve a elegirlo.",
       "customerLoadFailed": "No se ha podido leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.",

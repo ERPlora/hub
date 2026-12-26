@@ -97,6 +97,7 @@
       "waitingJobs": "{n} en cola",
       "paper": "{n} mm",
       "a4": "A4",
+      "inactiveName": "{name} (inactiva)",
       "actions": {
         "edit": "Editar",
         "test": "Probar",
@@ -132,7 +133,6 @@
       "signedOut": "Sesión cerrada",
       "signedOutHeading": "«{name}» no imprime: perdió la sesión al entrar alguien en otro dispositivo.",
       "signedOutHint": "Tu plan no cubre más dispositivos a la vez: vuelve a entrar en él, o amplía los dispositivos de tu plan.",
-      "inactive": "{name} (inactiva)",
       "lastSeen": "hace {age}",
       "never": "Nunca",
       "thisPrints": "Este dispositivo imprime para: {printers}.",
@@ -368,6 +368,7 @@
       },
       "automatic": "La primera activa con esa función",
       "receiptPerDevice": "Desde un dispositivo con su propia impresora de tiques, el tique sale por la suya.",
+      "chosenInactive": "Está inactiva: mientras tanto, sale por la primera activa con esa función.",
       "receiptText": "El encabezado y el pie del tique forman parte de los ajustes de Ventas, que es de donde sale el tique.",
       "receiptLink": "Abrir los ajustes del tique",
       "save": "Guardar ajustes",

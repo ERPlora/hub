@@ -226,13 +226,14 @@ whether devices without their own printer can print the bill and the receipt and
 the same role, which one prints each thing. The receipt's header and footer are written in the Sales settings: this screen's note takes you there.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:cb6bf627e0f3 -->
+<!-- from WORKBOOK.md sha256:5e34a14ab4fe -->
 Menu **Printing → Settings**. A card "Receipt settings" with "Print receipt on checkout", "Open drawer on
 checkout", "Print the logo" ("On the receipt, the table bill and the invoice; never on the kitchen orders. The logo is
 uploaded in Settings › Business."), "Devices without their own printer can print the bill and the receipt" ("Off, only a device set up
 with its own receipt printer prints them. Kitchen orders always print.") and "Receipt copies" (1, 2 or 3); another "Printer of each role" with a dropdown per
 role ("Receipt", "Kitchen", "Bar", "Label"): "The first active one of this role" or one of its
-active printers. The note "The receipt header and footer are part of your till settings,
+active printers; the chosen one later switched off stays named, "Kitchen (inactive)", and says below "It is
+inactive: meanwhile, it comes out of the first active one of this role.". The note "The receipt header and footer are part of your till settings,
 where the receipt is printed from." with the link "Open the receipt settings" (if Sales is switched on). "Save settings" saves what
 changed and says "Settings saved.". Whoever cannot change them does not open them:
 by its address, "No access" (BASE-F118). Loading: "Loading settings…". Error: "Could not load the
@@ -418,7 +419,7 @@ without tapping "Save" again; another field's stays until its own changes.
 Involved: PRINTING-F02, PRINTING-F04, PRINTING-F05
 
 ### PRINTING-F04 Assign what comes out of each printer
-<!-- from WORKBOOK.md sha256:975d3699487e -->
+<!-- from WORKBOOK.md sha256:e25d4d3f719f -->
 Status: done
 Actor: administrator, manager
 Screen: Printers, Settings
@@ -429,7 +430,10 @@ Steps:
 2. If there are several printers with the same role, in **Settings → Printer of each role** choose the
    one that prints it; if you do not choose, it comes out of the first active one with that role (by name).
 3. "Deactivate" leaves a printer out without deleting it: it gets no new jobs and its jobs that are
-   waiting keep waiting (retrying them sends them to whichever printer fits then).
+   waiting keep waiting (retrying them sends them to whichever printer fits then). If it was the one
+   chosen for its role, Settings keeps it chosen and named, "Kitchen (inactive)", with "It is inactive:
+   meanwhile, it comes out of the first active one of this role." below, and once switched on its role comes
+   out of it again.
 In: each printer's role and, if there are several, the chosen one.
 Out: each document comes out of the printer of its role. A printer is not deleted: the queue names it.
 If it fails: if no active printer has the role, the job **waits** in the queue without a

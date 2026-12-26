@@ -113,10 +113,18 @@ def charge_parts(lines: Iterable[OrderLine]) -> list[OrderLine]:
     return parts
 
 
+def _taken(line: OrderLine, dish: dict) -> dict:
+    """The quantity of a dish's part, or of an option of it on a line of its own, as the customer took it: the times
+    the dish was picked in a menu by the menus of the line (SALE-F12). Its share of one menu's amount is the price of
+    the dish's picks in one menu (``price_quantity``), so what the part charges stays that share by the menus."""
+    picks = Decimal(dish["quantity"])
+    return {"quantity": line.quantity * picks, "price_quantity": picks}
+
+
 def _dish_parts(line: OrderLine, dish: dict) -> list[OrderLine]:
     """A dish of a split menu as a part of the charge, with the options inside it, and after it a part per option of a
-    line of its own, under the dish's (``parent_part``): one each per menu of the line, at its share of one menu's
-    amount and its tax category, with the menu's discount and comp."""
+    line of its own, under the dish's (``parent_part``): each in the units the customer took, at its share of one
+    menu's amount and its tax category, with the menu's discount and comp."""
     part = _dish_part(line, dish)
     parts = [part]
     for option in dish.get("options", []):
@@ -128,7 +136,7 @@ def _dish_parts(line: OrderLine, dish: dict) -> list[OrderLine]:
             name=option["name"],
             unit="ud",
             increment=WHOLE,
-            quantity=line.quantity,
+            **_taken(line, dish),
             unit_price=option["amount"],
             tax_category_key=option["line_tax_category_key"],
             discount_percent=line.discount_percent,
@@ -155,7 +163,7 @@ def _dish_part(line: OrderLine, dish: dict) -> OrderLine:
         category_id=dish["category_id"],
         unit="ud",
         increment=WHOLE,
-        quantity=line.quantity,
+        **_taken(line, dish),
         unit_price=dish["amount"],
         tax_category_key=dish["tax_category_key"],
         discount_percent=line.discount_percent,
@@ -183,19 +191,20 @@ def combo_name(part: OrderLine) -> str:
 
 
 def dishes_of(part: OrderLine) -> list[dict]:
-    """The dishes a part charges: all the menu's when it goes in one line, its own when it is a dish of a
-    split menu, none otherwise."""
+    """The dishes a part charges, each with how many go in one unit of the part: all the menu's when it goes in one
+    line, its picks in one menu; its own when it is a dish of a split menu, one, as the part counts the dish's units;
+    none otherwise."""
     if getattr(part, "dish", None) is not None:
-        dishes = [part.dish]
+        dishes, each = [part.dish], 1
     elif part.combo_id is not None and not is_child(part):
-        dishes = part.combo["components"]
+        dishes, each = part.combo["components"], None
     else:
         return []
     return [
         {
             "product_id": dish["product_id"],
             "product_name": dish["product_name"],
-            "quantity": dish["quantity"],
+            "quantity": each or dish["quantity"],
             "is_service": dish["is_service"],
             "category_id": dish["category_id"],
             "modifiers": [option["name"] for option in inside(dish)],

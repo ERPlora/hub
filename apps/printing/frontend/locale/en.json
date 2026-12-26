@@ -97,6 +97,7 @@
       "waitingJobs": "{n} waiting",
       "paper": "{n} mm",
       "a4": "A4",
+      "inactiveName": "{name} (inactive)",
       "actions": {
         "edit": "Edit",
         "test": "Test",
@@ -132,7 +133,6 @@
       "signedOut": "Session closed",
       "signedOutHeading": "“{name}” is not printing: it lost its session when someone entered on another device.",
       "signedOutHint": "Your plan covers no more devices at a time: enter on it again, or add devices to your plan.",
-      "inactive": "{name} (inactive)",
       "lastSeen": "{age} ago",
       "never": "Never",
       "thisPrints": "This device prints for: {printers}.",
@@ -368,6 +368,7 @@
       },
       "automatic": "The first active one of this role",
       "receiptPerDevice": "From a device with its own receipt printer, the receipt comes out of its own.",
+      "chosenInactive": "It is inactive: meanwhile, it comes out of the first active one of this role.",
       "receiptText": "The receipt header and footer are part of your till settings, where the receipt is printed from.",
       "receiptLink": "Open the receipt settings",
       "save": "Save settings",

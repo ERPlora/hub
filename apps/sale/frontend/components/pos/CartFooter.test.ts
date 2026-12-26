@@ -149,3 +149,16 @@ describe('CartFooter', () => {
     m.wrapper.unmount();
   });
 });
+
+describe('CartFooter: prices without VAT (SALE-F34)', () => {
+  it('says the tax the total adds to the lines, by its name, right over the total', async () => {
+    const m = await setup({ total: 11156, taxAdded: { label: 'IVA', amount: 1856 } }, 'es');
+    const row = m.find('pos-tax-row');
+    expect(row.findAll('span').map((cell) => plain(cell.text()))).toEqual(['IVA', '18,56 €']);
+    expect(row.element.nextElementSibling?.querySelector('[data-testid="pos-total"]')).not.toBeNull();
+  });
+
+  it('with prices with VAT, the total says it all and there is no tax row', async () => {
+    expect((await setup({ taxAdded: null })).find('pos-tax-row').exists()).toBe(false);
+  });
+});

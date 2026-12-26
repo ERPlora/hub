@@ -605,7 +605,7 @@
     "functions": [
       {
         "name": "_complete",
-        "complexity": 41
+        "complexity": 38
       }
     ]
   },

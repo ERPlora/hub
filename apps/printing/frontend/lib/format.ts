@@ -59,6 +59,11 @@ export function printerAddress(printer: Pick<PrinterOut, 'kind' | 'address' | 'p
   return printer.address;
 }
 
+/** Its name, with «(inactive)» while it is switched off. */
+export function printerName(printer: Pick<PrinterOut, 'name' | 'is_active'>, t: Translate): string {
+  return printer.is_active ? printer.name : t('printing.printers.inactiveName', { name: printer.name });
+}
+
 /** Its paper: «80 mm», «58 mm», or A4 for the computer's printer. */
 export function printerPaper(printer: PrinterOut, t: Translate): string {
   return printer.kind === 'system' ? t('printing.printers.a4') : t('printing.printers.paper', { n: printer.paper_width });

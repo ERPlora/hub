@@ -200,8 +200,12 @@ describe('ReceiptPaper', () => {
     });
     const s = await paper({ sale: { ...sale, lines: [part('d1', 'Bocadillo', 415), part('d2', 'Caña', 185)] }, settings: SETTINGS });
     expect(s.all('sale-receipt-menu-head')).toEqual(['Bocadillo y caña']);
-    expect(s.all('sale-receipt-line')).toEqual(['Bocadillo 1 × 4,15 € 4,15 €', 'Caña 1 × 1,85 € 1,85 €']);
+    // Its price is its share of the menu's, not one of the carte: it says the units taken, as a menu's dishes do.
+    expect(s.all('sale-receipt-line')).toEqual(['Bocadillo 4,15 €', 'Caña 1,85 €']);
     expect(s.all('sale-receipt-dish')).toEqual([]);
+    const teas = { ...part('d3', 'Té verde', 1185), quantity: '2.000', price_quantity: '2.000' };
+    const twice = await paper({ sale: { ...sale, lines: [teas, part('d4', 'Taza', 814)] }, settings: SETTINGS });
+    expect(twice.all('sale-receipt-line')).toEqual(['2× Té verde 11,85 €', 'Taza 8,14 €']);
   });
 
   it('prints the options of a dish under it and an option of another tax as its own line under the dish (SALE-F11)', async () => {

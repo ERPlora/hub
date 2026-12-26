@@ -644,7 +644,7 @@ def test_paying_part_of_a_check_leaves_the_rest_open(catalog, without_kitchen):
     assert Order.objects.get(pk=order.id).sales.count() == 2
 
 
-def test_a_fixed_ticket_amount_only_comes_off_the_charge_that_closes_the_check(catalog):
+def test_a_fixed_ticket_amount_is_shared_between_the_charges_of_the_check(catalog):
     order = open_order({"product": "STK"}, {"product": "WAT"})
     run(
         "sale.order.set_discount",
@@ -655,11 +655,12 @@ def test_a_fixed_ticket_amount_only_comes_off_the_charge_that_closes_the_check(c
         line_ids=[str(order.lines[0].id)],
         payments=[{"method": "card"}],
     )
-    assert first.total == 1800
+    # 0.50 off 18.00 and 1.10: 0.47 with the first charge and 0.03 with the one that closes the check.
+    assert first.total == 1753
     second = complete(
         key="pos-attempt-0002", order_id=str(order.id), payments=[{"method": "card"}]
     )
-    assert second.total == 60
+    assert (second.total, first.total + second.total) == (107, 1800 + 110 - 50)
 
 
 def test_a_check_that_changed_since_the_screen_read_it_is_not_charged(catalog):
