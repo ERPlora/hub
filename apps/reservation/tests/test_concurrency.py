@@ -21,6 +21,7 @@ from .conftest import (
     A,
     book,
     ctx_for,
+    events,
     make_customer,
     make_entry,
     make_slot,
@@ -106,6 +107,7 @@ def test_a_waitlist_entry_sent_three_times_at_once_by_the_same_attempt_is_added_
     assert codes(results) == ["ok", "ok", "ok"]
     assert {result.id for result in results} == {WaitlistEntry.objects.get().id}
     assert Customer.objects.count() == 1
+    assert events() == ["reservation.waitlist.created"]
 
 
 def test_a_conversion_and_a_new_booking_racing_for_the_last_place_leave_one():
