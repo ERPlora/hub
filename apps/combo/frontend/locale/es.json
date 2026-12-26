@@ -65,7 +65,8 @@
       "active": "A la venta",
       "noName": "El menú necesita un nombre.",
       "noTaxCategory": "Un menú que se consume en el local necesita su propio tipo de IVA: sin él no se puede facturar.",
-      "photoNotSaved": "El menú se ha guardado, pero la foto no: {reason}"
+      "photoNotSaved": "El menú se ha guardado, pero la foto no: {reason}",
+      "unknown": "No hemos podido confirmar si el menú se creó. Si vuelves a guardar no se duplicará."
     },
     "builder": {
       "serviceWarning": "Este menú se factura como un único servicio: una sola línea a su tipo de IVA, tributen como tributen sus componentes.",

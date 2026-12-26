@@ -99,6 +99,7 @@ describe('MenuFormModal: New menu', () => {
           tax_category_key: 'restaurant.food',
           sort_order: 0,
           is_active: true,
+          attempt_key: expect.stringMatching(/^combo-menu-/),
         },
       },
     ]);

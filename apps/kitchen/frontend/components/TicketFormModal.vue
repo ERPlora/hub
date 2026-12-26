@@ -3,13 +3,15 @@
 // Destination and Notes (optional) and its dishes — a product of the catalogue (searched as the person
 // types) or the dish written by hand, its quantity and a note — with «Add dish» and «Remove dish».
 // «Create ticket» only with a dish; each dish goes to its station on the server. A refusal shows here, each
-// reason under its field (hub#833).
+// reason under its field (hub#833). When its answer is lost, the dialog says so, and creating again is the same
+// attempt, which sends nothing to the kitchen twice.
 import { Combo, type ComboOption, DecimalInput, FormModal, missingOf, serverDecimal } from '@erplora/ui/components';
-import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -38,7 +40,7 @@ interface Dish {
 const t = useT();
 const client = useLiveClient();
 const findProducts = searchProducts(client);
-const command = useCommand('kitchen.ticket.create');
+const command = useAttemptedWrite('kitchen.ticket.create', 'kitchen-ticket', () => t('kitchen.form.unknown'));
 
 let next = 0;
 const dish = (): Dish => ({ key: next++, product: null, name: '', quantity: '1', notes: '' });
@@ -58,7 +60,7 @@ watch(
     label.value = '';
     notes.value = '';
     dishes.value = [dish()];
-    command.error.value = null;
+    command.start();
   },
   { immediate: true },
 );

@@ -65,6 +65,7 @@ describe('TicketFormModal', () => {
             { product_id: 'p1', quantity: '2', notes: 'Well done' },
             { name: 'Salad', quantity: '1', notes: '' },
           ],
+          attempt_key: expect.stringMatching(/^kitchen-ticket-/),
         },
       ],
     ]);
