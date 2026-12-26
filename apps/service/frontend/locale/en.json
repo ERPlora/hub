@@ -98,6 +98,7 @@
       "title": "Professionals who perform it",
       "empty": "Nobody assigned yet: the whole bookable team may perform it.",
       "add": "Add professional…",
+      "whom": "Choose the professional, or clear their minutes and price.",
       "minutes": "Minutes (optional)",
       "price": "Price (optional)",
       "priceIn": "Price ({currency}, optional)",
