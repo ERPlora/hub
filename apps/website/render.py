@@ -6,10 +6,10 @@ section frames, in Bootstrap 5.3's classes only) that share one partial per body
 its own classes) and ``templates/website/base.html``. The theme's palette is written as Bootstrap's
 CSS variables for light and for dark (``_theme``, from ``palettes``); the content and the theme are
 validated again before painting (a row written by hand cannot smuggle markup), and every text goes through Django's
-escaping or, for ``about.text``, through ``live.markdown`` (nh3). The page carries no nonce, no inline script and no
-CSRF token: it is rendered without a request so its HTML can be cached and shared (``public_home``), and its only
-script is the public bundle, ``frontend/website.ts``. The chrome (« Log in », the days, the headings) speaks the
-visitor's language; what the owner wrote is shown as written.
+escaping or, for ``about.text``, through ``live.markdown.render_typed_markdown`` (CommonMark and nh3). The page
+carries no nonce, no inline script and no CSRF token: it is rendered without a request so its HTML can be cached and
+shared (``public_home``), and its only script is the public bundle, ``frontend/website.ts``. The chrome (« Log in »,
+the days, the headings) speaks the visitor's language; what the owner wrote is shown as written.
 
 The catalog is painted from a snapshot (``published_content["catalog"]``, or the preview's fresh read) in a block the
 bundle refreshes (``data-ep-block="catalog"``); :func:`catalog_view` prices it for the language in the business's
@@ -24,7 +24,6 @@ passes it, and the public home keeps one page per day.
 
 import datetime as dt
 import math
-import re
 from html import escape
 from urllib.parse import quote
 
@@ -33,7 +32,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone, translation
 from django.utils.timesince import timesince
 from django.utils.translation import gettext, ngettext, pgettext
-from live.markdown import render_markdown
+from live.markdown import render_typed_markdown
 
 from apps.website.booking_link import view as book_view
 from apps.website.chat_button import view as chat_view
@@ -325,17 +324,12 @@ def _body(  # noqa: PLR0913, PLR0917
     return body
 
 
-def _keep_lines(text: str) -> str:
-    """``text`` with every line break somebody typed inside a paragraph as Markdown's hard one: two spaces before it."""
-    return re.sub(r"(?<=\S)[ \t\r]*\n(?=[ \t]*\S)", "  \n", text)
-
-
 def _about(section) -> dict | None:
     if not section.text and section.image is None:
         return None
     return {
         "title": section.title or pgettext("website", "About us"),
-        "html": render_markdown(_keep_lines(section.text)),
+        "html": render_typed_markdown(section.text),
         "image": section.image,
     }
 

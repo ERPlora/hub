@@ -402,6 +402,10 @@ class SaleLineRow(Schema):
         "its sale's refunds gave back, also in part; 0 when its sale was voided.",
         json_schema_extra={"money": True},
     )
+    sold_quantity: Decimal = Field(
+        description="How much of it counts as sold, in its unit, as `revenue` counts its money: its quantity minus what "
+        "came back with its sale's refunds; 0 when its sale was voided. Money given back alone takes no unit back."
+    )
     staff_id: UUID | None = Field(description="Who served its sale.", json_schema_extra=A_MEMBER)
     currency: str = Field(description="ISO 4217 currency its sale was charged in.")
     currency_decimals: int = Field(description="The decimals of its currency as the server counts them (0 in JPY).")

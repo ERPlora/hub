@@ -597,6 +597,37 @@ def test_what_each_product_sold_adds_up_to_what_sales_counts_with_a_line_given_b
     assert LINES_SOLD in door.sent[0]["messages"][0]["content"]
 
 
+#: What the model that writes the code hears of how much of each line was sold.
+LINES_UNITS = (
+    "Its `sold_quantity` is how much of it counts as sold, in its unit (kilos for what is sold by weight): its "
+    "`quantity` minus what came back with its sale's refunds, and 0 when its sale was voided. How much of a product "
+    "or a category was sold is the sum of `sold_quantity`, never of `quantity`."
+)
+
+
+def test_the_units_sold_of_a_product_leave_out_those_that_came_back_and_those_of_a_voided_sale(
+    function, door, ana, factory_data
+):
+    """«46 bottles of water for 11,80 €», with the water at 2,00 €: the units added up those that came back and those of
+    the voided sales, while the amount took them off. The lines come with how much of each counts as sold, as its
+    money does, and the code is told to add those up."""
+    products()
+    _kept, given_back, voided = (charge(f"units-sold-000{n}", ("WAT", "2")) for n in range(1, 4))
+    (water,) = Sale.objects.get(pk=given_back.id).lines.all()
+    allocation = {"payment_id": str(given_back.payments[0].id), "amount": 200}
+    back = {"line_id": str(water.id), "quantity": "2"}
+    run("sale.sale.refund", {"sale_id": str(given_back.id), "reason": "Cold", "allocations": [allocation], "lines": [back]})
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    fn = function(done({"type": "figure", "label": "Water sold", "value": 2, "format": "number"}))
+    asked = "Units and amount sold of water this month"
+    block = ask(notebook(period="this_month"), person_ctx(ana), key="sale_lines", request=asked)
+    assert block.result.status == "done"
+    rows = fn.table(source="sale_lines")
+    assert sum(Decimal(row["sold_quantity"]) for row in rows) == Decimal(2)
+    assert sum(Decimal(row["revenue"]) for row in rows) == Decimal("2.00")
+    assert LINES_UNITS in door.sent[0]["messages"][0]["content"]
+
+
 # A code that only looks at the data
 
 #: The model's first code for «Sales by payment method in a bar chart» in a new notebook: it only looks at the data.

@@ -3,6 +3,7 @@ Each adds up the sales the caller counts (``SALES.counted``): the whole business
 business totals, else their own (SALE-F28)."""
 
 import datetime as dt
+from decimal import Decimal
 from fractions import Fraction
 from itertools import groupby
 from operator import attrgetter
@@ -303,6 +304,13 @@ def line_revenue_of(line: SaleLine, left: dict[UUID, int]) -> int:
     """What ``line`` counts as sold in these figures, in cents, with ``left`` (``lines_left``) of its sale: its total
     minus its share of what went back, nothing when its sale was voided. A sale's lines add up to its ``revenue_of``."""
     return left.get(line.id, line.line_total) if line.sale.status in COUNTED else 0
+
+
+def line_quantity_of(line: SaleLine, returned: dict[UUID, Decimal]) -> Decimal:
+    """How much of ``line`` counts as sold in these figures, in its unit, with ``returned`` (``returned_by_line``) of its
+    sale: its quantity minus what came back with refunds, nothing when its sale was voided. Money given back alone takes
+    no unit back."""
+    return line.quantity - returned.get(line.id, Decimal(0)) if line.sale.status in COUNTED else Decimal(0)
 
 
 def _left_after_refunds(sales):

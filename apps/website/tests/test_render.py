@@ -207,6 +207,13 @@ def test_each_line_of_about_us_is_a_line_of_the_page_and_a_blank_one_a_new_parag
     assert re.sub(r"\s*\n\s*", "", html) == "<p>We are three.<br>We work at your office.</p><p>We answer in 24 h.</p>"
 
 
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_a_list_written_right_under_a_sentence_of_about_us_is_a_list(newline):
+    html = about_text(newline.join(["We are three and we love hair.", "- Cut", "- Colour"]))
+
+    assert re.sub(r"\s*\n\s*", "", html) == "<p>We are three and we love hair.</p><ul><li>Cut</li><li>Colour</li></ul>"
+
+
 def test_about_us_keeps_its_bold_its_lists_its_links_and_its_headings():
     html = about_text("# Us\nWe are **three**.\n[Write](https://example.com)\n\n- One\n- Two\n\n1. First\n2. Second")
 
@@ -221,11 +228,16 @@ def test_about_us_keeps_its_bold_its_lists_its_links_and_its_headings():
 def test_what_the_owner_types_is_text_never_html():
     content = full_content(
         hero={"title": "<script>alert(1)</script>"},
-        about={"text": 'Hi <img src=x onerror="alert(1)"> <script>alert(2)</script> [link](javascript:alert(3))'},
+        about={
+            "text": 'Hi <img src=x onerror="alert(1)"> <script>alert(2)</script> [link](javascript:alert(3))'
+            ' <a href="javascript:alert(4)">x</a>'
+        },
     )
     html = render(content=content)
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
-    assert "onerror" not in html and "alert(2)" not in html and "javascript:" not in html
+    assert "onerror" not in html and "alert(2)" not in html
+    # A script address is never a link: the Markdown one stays as the text typed and the HTML one loses its href.
+    assert html.count("javascript:") == html.count("[link](javascript:alert(3))") == 1
 
 
 def test_the_draft_is_validated_again_before_painting():
