@@ -8,6 +8,7 @@ from ninja import Field, Schema
 
 from apps.sale.schemas.fields import Closed, PositiveCents
 from apps.tip.schemas import A_MEMBER, T_FOR
+from base.attempt_key import AttemptIn
 from base.who_acted import says_platform
 
 MONEY = {"money": True}
@@ -48,7 +49,7 @@ class PoolOut(Schema):
     unassigned: int = Field(description="The pool's tips no rule took, in cents.", json_schema_extra=MONEY)
 
 
-class PayoutIn(Closed):
+class PayoutIn(AttemptIn, Closed):
     member_id: UUID = Field(title=T_FOR, description="Who is paid.", json_schema_extra=A_MEMBER)
     amount: PositiveCents | None = Field(None, description="How much, in cents; empty: all that is pending.")
     way: Way = Field("cash", description="cash: out of the open drawer; other: a bank transfer, the payroll…")

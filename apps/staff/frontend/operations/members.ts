@@ -56,6 +56,11 @@ export interface MemberIn {
   notes?: string;
 }
 
+/** `attempt_key`: the same on a retry, which answers with the record the first try made. */
+export interface MemberCreateIn extends MemberIn {
+  attempt_key?: string;
+}
+
 /** Only the fields sent change; `null` clears role_id, user_id and hire_date. */
 export interface MemberPatchIn extends MemberRefIn {
   first_name?: string;
@@ -182,7 +187,7 @@ declare module '@erplora/ui/sdk' {
     'staff.member.current': { input: NoInput; output: CurrentMemberOut };
     'staff.member.compensation': { input: CompensationListIn; output: Page<CompensationOut> };
     'staff.member.stats': { input: NoInput; output: MemberStatsOut };
-    'staff.member.create': { input: MemberIn; output: MemberDetailOut };
+    'staff.member.create': { input: MemberCreateIn; output: MemberDetailOut };
     'staff.member.bulk_create': { input: BulkCreateIn; output: BulkCreatedOut };
     'staff.member.update': { input: MemberPatchIn; output: MemberDetailOut };
     'staff.member.deactivate': { input: MemberRefIn; output: MemberDetailOut };

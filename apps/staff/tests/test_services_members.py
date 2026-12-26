@@ -15,7 +15,7 @@ from live.operations import get
 from apps.staff import events
 from apps.staff.models import Member, TimeOff
 from apps.staff.schemas.fields import MemberRefIn
-from apps.staff.schemas.members import BulkCreateIn, MemberIn, MemberPatchIn, TerminateIn
+from apps.staff.schemas.members import BulkCreateIn, MemberCreateIn, MemberPatchIn, TerminateIn
 from apps.staff.services import members
 
 from .conftest import HUB_DB, LATE_EVENING_UTC, A, B, ctx_for, make_member, make_role, make_time_off, outbox, run, today
@@ -24,7 +24,7 @@ pytestmark = HUB_DB
 
 
 def create(first="Ana", last="López", as_role="hub_admin", **fields):
-    return run("staff.member.create", MemberIn(first_name=first, last_name=last, **fields), as_role)
+    return run("staff.member.create", MemberCreateIn(first_name=first, last_name=last, **fields), as_role)
 
 
 def update(as_role="hub_admin", **fields):
@@ -160,11 +160,11 @@ def test_pay_needs_the_pay_permission():
         with pytest.raises(PermissionDenied) as refused:
             get("staff.member.create")(
                 ctx_for(permissions=clerk),
-                MemberIn(first_name="A", last_name="B", **fields),
+                MemberCreateIn(first_name="A", last_name="B", **fields),
             )
         assert refused.value.permission == "staff.view_compensation"
     assert get("staff.member.create")(
-        ctx_for(permissions=clerk), MemberIn(first_name="A", last_name="B")
+        ctx_for(permissions=clerk), MemberCreateIn(first_name="A", last_name="B")
     ).id
     assert not Member.objects.filter(hourly_rate__gt=0).exists()
 

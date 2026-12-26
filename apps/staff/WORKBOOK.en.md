@@ -253,7 +253,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 The services each professional performs are in the Services app (SERVICE-F31, F32 and F33).
 
 ### STAFF-F01 Add a professional
-<!-- from WORKBOOK.md sha256:defbd848a8c3 -->
+<!-- from WORKBOOK.md sha256:d416b5334860 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Staff
@@ -280,6 +280,11 @@ assistant says that role is not available and which ones there are, or that that
 nothing is created. Save (also when editing) is grey while the business has not yet said its
 currency, because the hourly rate is read in it (without it, "1500" yen would be saved as 150,000). If the currency cannot be read, the window says so ("The business's currency could not be read", with the
 reason) and offers "Retry", which asks for it again; as soon as it arrives, Save lights up.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the person was added. Saving
+again won’t add them twice."; tapping Save again, if the record had already been created, keeps that one and creates no
+other, also when their account is linked. If something is changed first and it had already been created, nothing else is
+created: "Bea Ruiz was already added, as they were before your latest changes. Find them in Staff: saving again adds
+another person.".
 Involved: BASE-F97, BASE-F119
 
 ### STAFF-F02 Edit a professional's record

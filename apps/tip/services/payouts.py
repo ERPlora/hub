@@ -14,7 +14,9 @@ from apps.tip.models import Payout, Rule
 from apps.tip.queries.payouts import pending_of
 from apps.tip.schemas.pools import PayoutIn, PayoutOut
 from apps.tip.services import drawer
+from apps.tip.services.attempts import payout_before
 from apps.tip.services.tips import MEMBER_NOT_FOUND
+from base.attempts import attempt_of
 
 OVER_PENDING = _("You cannot pay more than what is pending.")
 
@@ -58,11 +60,20 @@ def add_payout(ctx: OperationContext, data: PayoutIn) -> dict:
     if member is None:
         raise Conflict(str(MEMBER_NOT_FOUND), code="tip.member_not_found")
     pending = pending_of(member.id)
+    # Before looking at what is pending: this attempt may already have paid all of it.
+    already = payout_before(data)
+    if already is not None:
+        return _row(already, member, pending)
     amount = pending if data.amount is None else data.amount
     if amount <= 0 or amount > pending:
         raise Conflict(str(OVER_PENDING), code="tip.payout_over_pending", fields={"amount": str(OVER_PENDING)})
     payout = Payout(
-        member=member, amount=amount, way=data.way, without_rules=not Rule.objects.exists(), created_by=actor(ctx)
+        member=member,
+        amount=amount,
+        way=data.way,
+        without_rules=not Rule.objects.exists(),
+        created_by=actor(ctx),
+        **attempt_of(data),
     )
     if data.way == Payout.Way.CASH:
         payout.session_id = drawer.pay_out(ctx, amount, member.full_name)

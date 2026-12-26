@@ -18,7 +18,7 @@ from apps.staff.schemas.members import (
     BulkCreatedOut,
     BulkCreateIn,
     MemberDetailOut,
-    MemberIn,
+    MemberCreateIn,
     MemberPatchIn,
     TerminatedOut,
     TerminateIn,
@@ -40,7 +40,7 @@ WAIT = 1.0
 @pytest.mark.parametrize(
     ("name", "permission", "input", "output", "expose_api"),
     [
-        ("staff.member.create", "staff.add_member", MemberIn, MemberDetailOut, True),
+        ("staff.member.create", "staff.add_member", MemberCreateIn, MemberDetailOut, True),
         (
             "staff.member.bulk_create",
             "staff.add_member",
@@ -177,7 +177,7 @@ def received(session, timeout=WAIT, stop_after=None):
 def test_a_command_in_scope_b_notifies_the_channel_of_b_only(listen, hub_b):
     on_a, on_b = listen(A), listen(B)
     with use_hub(hub_b):
-        get("staff.member.create")(ctx_for(scope=B), MemberIn(first_name="Ana", last_name="López"))
+        get("staff.member.create")(ctx_for(scope=B), MemberCreateIn(first_name="Ana", last_name="López"))
 
     assert received(on_b, stop_after=1) == [
         (channel_for(B), {"events": [events.MEMBER_CREATED]})

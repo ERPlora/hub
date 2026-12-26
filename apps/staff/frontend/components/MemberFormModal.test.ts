@@ -140,6 +140,7 @@ describe('MemberFormModal: New (STAFF-F01)', () => {
           hourly_rate: 1250,
           commission_rate: '10',
           notes: '',
+          attempt_key: expect.stringMatching(/^staff-member-/),
         },
       },
     ]);
