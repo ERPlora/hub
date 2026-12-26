@@ -4,9 +4,8 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import { addDish, type Answer, MENU, type MenuPage, SENT, setup, setupPickup } from '../__tests__/menu-page';
-import { click, ionValue, settle } from '../__tests__/mount-online-order';
+import { addDish, type Answer, MENU, type MenuPage, SENT, sendPickup, setup, setupPickup } from '../__tests__/menu-page';
+import { click, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
 
 const UNCONFIRMED = 'We couldn’t confirm whether your order was sent. Sending it again won’t send it twice.';
@@ -81,13 +80,7 @@ describe('TableMenu when the order’s answer is lost', () => {
   it('sends an order ahead for pickup with its attempt’s key too', async () => {
     const s = await setupPickup({ ...MENU, table_number: null, zone_name: null });
     s.answers['online_order.public.send'] = [new TypeError('Failed to fetch'), SENT];
-    await addDish(s, 'p2');
-    await click(s.inDoc('oo-order-view'));
-    await ionValue(s.inDoc('oo-pickup-name'), 'Ana García', 'ionInput');
-    await ionValue(s.inDoc('oo-pickup-phone'), '600 111 222', 'ionInput');
-    await pick(s.inDoc('oo-pickup-time')!, '13:30');
-    await click(s.inDoc('oo-order-sheet-submit'));
-    await settle();
+    await sendPickup(s);
     expect(words(s.inDoc('oo-order-sheet')!)).toContain(UNCONFIRMED);
     await click(s.inDoc('oo-order-sheet-submit'));
     await settle();
