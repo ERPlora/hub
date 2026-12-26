@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import TOTALS from '../../tests/sheet_totals.json';
 import type { DraftLine } from '../components/lines';
 import { rateOf, sheetFigures, taxAt } from './sheetFigures';
 
@@ -9,6 +10,23 @@ const section = (uid: number): DraftLine => ({ uid, kind: 'section', description
 const note = (uid: number): DraftLine => ({ uid, kind: 'note', description: 'A note', quantity: '', price: '', taxRate: '' });
 
 describe('sheetFigures', () => {
+  it.each(TOTALS)('adds up the total the server keeps: $case', ({ rows, tax_rate: rate, surcharge_rate: surcharge, total }) => {
+    const lines = rows.map((row, index) => ({
+      ...item(index + 1, row.quantity, String(row.unit_price / 100), rate),
+      ...(row.from_category ? { taxCategoryKey: 'product.generic', surchargeRate: surcharge } : {}),
+    }));
+    expect(sheetFigures(lines, EUR, 'en').total).toBe(total);
+  });
+
+  it('says the surcharge of a rate apart from its tax, and the same rate without it on its own', () => {
+    const figures = sheetFigures([{ ...item(1, '2', '10'), surchargeRate: '5.20' }, item(2, '1', '10')], EUR, 'es');
+    expect(figures.rates).toEqual([
+      { rate: '21', base: 2000, tax: 420, surchargeRate: '5.2', surcharge: 104 },
+      { rate: '21', base: 1000, tax: 210 },
+    ]);
+    expect([figures.base, figures.tax, figures.total]).toEqual([3000, 734, 3734]);
+  });
+
   it('adds each item up and closes the tax of each rate once over the sum of its bases, as the server does', () => {
     const figures = sheetFigures([item(1, '1', '0,05'), item(2, '1', '0,05'), item(3, '2', '10', '10')], EUR, 'es');
     // 5 + 5 cents at 21 %: 2.1 → 2 cents once, not 1 + 1; 20.00 at 10 %: 2.00.

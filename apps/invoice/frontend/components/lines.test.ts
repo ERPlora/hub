@@ -95,8 +95,8 @@ describe('manual invoice lines', () => {
     it('keeps its tax category while its rate stays, and loses it once another rate is typed', () => {
       expect(edited(taken, 'description', 'Course for two')).toEqual({ ...taken, description: 'Course for two' });
       expect(edited(taken, 'taxRate', '21')).toEqual(taken);
-      const retyped = edited(taken, 'taxRate', '10');
-      expect(retyped).toEqual({ ...taken, taxRate: '10', taxCategoryKey: undefined });
+      const retyped = edited({ ...taken, surchargeRate: '5.20' }, 'taxRate', '10');
+      expect(retyped).toEqual({ ...taken, taxRate: '10', taxCategoryKey: undefined, surchargeRate: undefined });
       expect(linePayload(retyped, 'es')).toEqual({ description: 'Course', quantity: '1', unit_price: 1250, tax_rate: '10', product_id: 'p1' });
     });
   });

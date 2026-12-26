@@ -48,10 +48,12 @@ export function useQuoteSheet(id: () => string | undefined) {
   const live = id() ? useLive('invoice.quote.get', () => ({ quote_id: id() as string })) : null;
   const justMade = takeSavedQuote(id());
   const quote = computed<QuoteOut | null>(() => live?.data.value ?? justMade?.quote ?? null);
-  const draft = useQuoteDraft();
+  const editable = computed(() => canAdd.value && (!quote.value || WRITABLE.has(quote.value.status)));
+  const { today } = useWallNow(() => zone.value);
+  const draft = useQuoteDraft({ editable: () => editable.value, today: () => today.value });
   const readCard = useQuoteCard(draft);
   const { issuer, brand, logo, figures, rateLabel } = useSheetPaper(draft.lines);
-  const actions = useQuoteSheetActions(draft, quote);
+  const actions = useQuoteSheetActions(draft, quote, () => editable.value);
   const payment = () => {
     const details = issuer.value;
     if (!details) return '';
@@ -66,8 +68,6 @@ export function useQuoteSheet(id: () => string | undefined) {
   const templates = useSheetTemplates(draft, { fresh: !id(), own: () => quote.value?.template?.id, logo });
 
   const ready = computed(() => (id() ? !!quote.value : templates.ready.value));
-  const editable = computed(() => canAdd.value && (!quote.value || WRITABLE.has(quote.value.status)));
-  const { today } = useWallNow(() => zone.value);
 
   function open(doc: QuoteOut, typed?: Written): void {
     draft.load(doc, typed);

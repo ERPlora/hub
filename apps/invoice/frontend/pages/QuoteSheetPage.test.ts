@@ -50,27 +50,6 @@ async function setup(id: string | undefined, options: MountOptions = {}) {
   return { ...m, call, text, named };
 }
 
-describe('QuoteSheetPage: a quote whose VAT changed', () => {
-  const VAT_CHANGED = { lines: [{ ...QUOTE.lines[0], tax_category_key: 'product.generic', product_id: 'p1', current_tax_rate: '22.00' }] };
-
-  it('says so before it is saved, with the total it will be saved with, and no more once saved', async () => {
-    const s = await setup('q1');
-    await s.result('invoice.quote.get', { ...DRAFT, ...VAT_CHANGED });
-    expect(s.text('quote-sheet-tax-changed')).toBe('The VAT changed since the quote was saved: the total you see is the one it will have when you save it.');
-    expect(s.text('sheet-totals-total')).toMatch(/€976\.00$/);
-    s.answerBy({ '/api/invoice/quotes/update': [200, { ...DRAFT, lines: [{ ...VAT_CHANGED.lines[0], tax_rate: '22.00' }] }] });
-    await click(s.find('quote-sheet-save').element);
-    await flush();
-    expect(s.find('quote-sheet-tax-changed').exists()).toBe(false);
-  });
-
-  it('says nothing of it on an accepted one, which keeps the total its customer accepted', async () => {
-    const s = await setup('q1');
-    await s.result('invoice.quote.get', { ...ACCEPTED, ...VAT_CHANGED });
-    expect(s.find('quote-sheet-tax-changed').exists()).toBe(false);
-  });
-});
-
 describe('QuoteSheetPage: a new quote', () => {
   it('opens a blank sheet with one item to write and Save', async () => {
     const s = await setup(undefined);

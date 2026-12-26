@@ -22,8 +22,8 @@ import { useLocale, useT } from './useT';
 export function useInvoiceDraft() {
   const t = useT();
   const locale = useLocale();
-  const lines = useDocumentLines(INVOICE_SHEET);
   const terms = useInvoiceTerms();
+  const lines = useDocumentLines(INVOICE_SHEET, () => terms.issueDate.value || terms.today.value);
   const contact = shallowRef('');
   const texts = useSheetTexts();
   const { templateId, notes, noteShown, blocks } = texts;

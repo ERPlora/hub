@@ -47,6 +47,9 @@ live(
 # What a typed line starts with follows the business's territory and Taxes' rules (TAX-F11).
 live("invoice.invoice.line_defaults", on=RULE_EVENTS)
 live("invoice.quote.line_defaults", on=RULE_EVENTS)
+# The rates of the items of the catalog on a sheet, while it is written (INVOICE-F47).
+live("invoice.invoice.category_rates", on=RULE_EVENTS)
+live("invoice.quote.category_rates", on=RULE_EVENTS)
 live("invoice.series.list", on=E.SERIES_EVENTS)
 live("invoice.series.peek_next", on=E.SERIES_EVENTS)
 live("invoice.series.preview", on=E.SERIES_EVENTS)

@@ -3,13 +3,13 @@
 // the rows of its table and its texts (`useSheetTexts`), a new one's from its template (INVOICE-F39). It tells whether
 // anything differs from what it opened with, what cannot be sent yet (each under its row or its block) and the command's
 // body.
-import { shallowRef } from 'vue';
+import { computed, shallowRef } from 'vue';
 
 import type { CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import type { DraftLine } from '../components/lines';
+import { taxDiffers } from '../lib/categoryRates';
 import { moneyOf } from '../lib/format';
 import { draftLinesOf } from '../lib/quote';
-import { atRateNow, rateChanged } from '../lib/ratesNow';
 import type { SheetBlock } from '../lib/sheetBlocks';
 import { rowsProblems } from '../lib/sheetProblems';
 import { QUOTE_SHEET } from '../lib/sheetReads';
@@ -29,12 +29,6 @@ function linkedCard(quote: QuoteOut | null): CustomerSnapshot | null {
   if (!quote?.customer_id) return null;
   return { customer_id: quote.customer_id, customer_name: quote.customer_name, customer_tax_id: '', customer_address: '', customer_country: '' };
 }
-
-/** The rows of `quote` as its sheet opens them, each at the rate saving it gives; none, a blank sheet's. */
-const rowsOf = (quote: QuoteOut | null, locale: string): DraftLine[] | undefined =>
-  quote ? draftLinesOf(quote.lines.map(atRateNow('current_tax_rate')), locale, moneyOf(quote)) : undefined;
-
-const vatChanged = (quote: QuoteOut | null): boolean => !!quote && rateChanged(quote.lines, 'current_tax_rate');
 
 /** What cannot be sent yet: the rows and blocks (`rowsProblems`) and, by `customer_name`, a quote without customer. */
 function sheetProblems(sheet: { customerName: string; lines: readonly DraftLine[]; blocks: readonly SheetBlock[] }, t: Say, locale: string): Record<string, string> {
@@ -63,14 +57,17 @@ function useQuoteCustomer() {
   return { card, customerName, contact, pick, takeCustomer };
 }
 
-export function useQuoteDraft() {
+/** `editable`: whether it can still be changed; `today`: the business's, the date of a quote that has none. */
+export function useQuoteDraft({ editable = () => true, today = () => '' }: { editable?: () => boolean; today?: () => string } = {}) {
   const t = useT();
   const locale = useLocale();
-  const lines = useDocumentLines(QUOTE_SHEET);
-  const { card, customerName, contact, pick, takeCustomer } = useQuoteCustomer();
   const [date, validUntil] = [shallowRef(''), shallowRef('')];
-  /** An item opened with another rate than the quote's, the one saving it gives. */
-  const taxChanged = shallowRef(false);
+  const lines = useDocumentLines(QUOTE_SHEET, () => (editable() ? date.value || today() : null));
+  const { card, customerName, contact, pick, takeCustomer } = useQuoteCustomer();
+  /** The quote on the sheet, as it is saved. */
+  const kept = shallowRef<QuoteOut | null>(null);
+  /** Saving it taxes an item another way than the quote was saved with: the sheet shows how. */
+  const taxChanged = computed(() => !!kept.value && taxDiffers(kept.value, lines.rates.value, locale.value));
   const texts = useSheetTexts();
   const { templateId, notes, noteShown, blocks } = texts;
   const fields = () =>
@@ -87,8 +84,8 @@ export function useQuoteDraft() {
     contact.value = quote?.customer_contact ?? '';
     date.value = quote?.date ?? '';
     validUntil.value = quote?.valid_until ?? '';
-    lines.reset(rowsOf(quote, locale.value));
-    taxChanged.value = vatChanged(quote);
+    kept.value = quote;
+    lines.reset(quote ? draftLinesOf(quote.lines, locale.value, moneyOf(quote)) : undefined);
     texts.write(quote);
     take();
     write(typed);

@@ -1428,9 +1428,11 @@ Pasos:
    la regla de la fecha del presupuesto), la hoja abre con el tipo nuevo y con el total que tendrá al guardarlo, y lo dice
    encima: «El IVA ha cambiado desde que se guardó el presupuesto: el total que ves es el que tendrá al guardarlo.». Marcarlo
    como enviado, aceptado o rechazado, descargar su PDF y enviarlo por correo lo guardan antes así. Un tipo escrito a mano no
-   cambia.
-Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39). `invoice.quote.get` dice de
-cada partida el tipo que tomará al guardarlo (`current_tax_rate`).
+   cambia. Uno aceptado, rechazado o facturado enseña siempre lo que se guardó: su PDF se descarga y su correo se envía sin
+   guardar nada.
+5. Al cambiar la fecha, las partidas del catálogo toman el tipo de ese día y el total cambia a la vez, antes de guardar.
+Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39). La
+hoja pide el tipo y el recargo de cada categoría fiscal en la fecha del presupuesto (`invoice.quote.category_rates`).
 Sale: el presupuesto con sus cambios y sus importes recalculados, en el mismo estado; su número no cambia, aunque la
 fecha pase a otro año. Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
 Si falla: solo se cambia uno en borrador o pendiente (también si ya caducó: así se le alarga la validez). Uno aceptado,
@@ -2007,6 +2009,9 @@ Pasos:
    el que tomará la factura; al volver a abrir el presupuesto, con el que tomará al guardarlo. Mientras no se le cambie el tipo, la partida lleva la
    categoría fiscal de su producto o su servicio, que es la que dice cómo tributa (por ejemplo, exenta); con el tipo
    cambiado, cuenta como un tipo escrito a mano.
+6. El tipo de esas partidas es el de la fecha del documento: al cambiarla, cambian con ella y el total enseña lo que se
+   guardará o se emitirá. Si la regla de la categoría lleva recargo de equivalencia, los totales lo suman en su propia
+   fila, «Recargo de equivalencia 5,2 %», con su base.
 Entra: lo que se busca; los productos de Inventario y los servicios de Servicios, pedidos por su nombre
 (`inventory.product.list`, `service.service.list`) solo si la app está encendida y con los permisos de quien escribe; y
 «Precios con IVA incluido» de Ventas (`sale.settings.get`) si Ventas está encendida.
@@ -2069,6 +2074,8 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; y de qué catálogos puede tomarlos quien escribe | emitir | F47 | `invoice.catalog_item.search` |
 | El tipo con que empieza una línea tecleada en la hoja de un presupuesto, el mismo que en una factura a mano; no es herramienta del asistente | hacer presupuestos | F36 | `invoice.quote.line_defaults` |
 | Los productos y los servicios que puede llevar una partida de un presupuesto, los mismos que en una factura; no es herramienta del asistente | hacer presupuestos | F47 | `invoice.quote.catalog` |
+| El tipo y el recargo de equivalencia que da cada categoría fiscal a una partida en la fecha de la factura; no es herramienta del asistente | emitir | F47 | `invoice.invoice.category_rates` |
+| Lo mismo en la fecha de un presupuesto; no es herramienta del asistente | hacer presupuestos | F29, F47 | `invoice.quote.category_rates` |
 | Las series, con búsqueda, filtros y páginas | ver | F12, F13 | `invoice.series.list` |
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |

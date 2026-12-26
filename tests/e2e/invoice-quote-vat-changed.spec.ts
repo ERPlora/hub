@@ -5,18 +5,22 @@
 // with 22 % on that item and 21 % on the typed one, says the VAT changed since the quote, and its total is the one
 // «Issue invoice» issues. The invoice's VeriFactu record is sealed for the AEAT's test environment, never production.
 // A draft of today whose category changes after it is saved opens on its own sheet the same way (INVOICE-F29): it shows, and
-// says, the total that «Save» keeps.
+// says, the total that «Save» keeps, also after its date moves to a day with another rate, and with an equivalence
+// surcharge on its category. A quote accepted or rejected before the change shows what it kept, and its PDF is downloaded
+// and its email opened without saving it.
 // What the run makes is deleted after: the quotes, the invoices, the card, the rules and the category.
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
+import { pickDay } from './date-time-fields';
 import { cleanInvoices, deleteQuotes, invoiceOf, issueSheet, readyToInvoice } from './invoice-helpers';
 import { login } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { post } from './signed-in';
 import { A } from './stack';
+import { pressBarAction } from './topbar';
 
 const RUN = Date.now().toString(36);
 const CUSTOMER = `e2e IVA cambiado ${RUN}`;
@@ -129,5 +133,83 @@ for (const size of FLEET_SIZES) {
     expect(((await (await saved).json()) as { total_amount: number }).total_amount).toBe(TODAY_S_TOTAL);
     await expect(notice).toHaveCount(0);
     await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText('121.11');
+  });
+}
+
+for (const size of FLEET_SIZES) {
+  test(`INVOICE-F29 INVOICE-F47: a draft moved to a day with another VAT shows the total «Save» keeps, at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await login(page, A, '/invoice/quotes');
+    const made = await post<{ id: string; total_amount: number }>(page.context(), '/invoice/quotes', { customer_name: CUSTOMER, date: today, lines: ROWS }, 201);
+    expect(made.total_amount).toBe(TODAY_S_TOTAL);
+    await page.goto(`${A}/invoice/quotes/${made.id}`);
+    const sheet = shown(page);
+    const total = sheet.locator('[data-testid=sheet-totals-total]');
+    await expect(total).toContainText('121.11');
+
+    await pickDay(page, sheet.locator('[data-testid=sheet-date]'), yesterday);
+    await expect(sheet.locator('[data-testid=sheet-row-1-rate]')).toHaveValue('21');
+    await expect(total).toContainText('120.52');
+    await capture(page, `invoice-quote-vat-other-day-${size.width}`);
+    const saved = page.waitForResponse((answer) => answer.url().endsWith('/invoice/quotes/update'));
+    await sheet.locator('[data-testid=quote-sheet-save]').click();
+    expect(((await (await saved).json()) as { total_amount: number }).total_amount).toBe(12052);
+    await expect(total).toContainText('120.52');
+  });
+}
+
+for (const size of FLEET_SIZES) {
+  test(`INVOICE-F47: a draft with an equivalence surcharge shows it in the total «Save» keeps, at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await login(page, A, '/invoice/quotes');
+    const context = page.context();
+    const key = `${CATEGORY}_surcharge_${size.width}`;
+    const component = { parent_id: await categoryAt21(context, key), component_label: 'Recargo de equivalencia', tax_type: 'surcharge', rate_pct: '5.2' };
+    await post(context, '/tax/rules', { country_code: 'ES', tax_category_key: key, valid_from: '2026-01-01', ...component }, 201);
+    const lines = [
+      { description: 'Paint', quantity: '2', unit_price: 1000, tax_category_key: key },
+      { description: 'Hour of work', quantity: '20', unit_price: 4000, tax_rate: '21' },
+    ];
+    const made = await post<{ id: string; total_amount: number }>(context, '/invoice/quotes', { customer_name: CUSTOMER, date: today, lines }, 201);
+    expect(made.total_amount).toBe(99324);
+
+    await page.goto(`${A}/invoice/quotes/${made.id}`);
+    const sheet = shown(page);
+    await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText('993.24');
+    await expect(sheet.locator('[data-testid=sheet-totals-rate]').filter({ hasText: 'Equivalence surcharge 5.2%' })).toContainText('1.04');
+    await capture(page, `invoice-quote-surcharge-${size.width}`);
+    await sheet.locator('[data-testid=sheet-row-2-description]').fill('Hour of work, painting');
+    const saved = page.waitForResponse((answer) => answer.url().endsWith('/invoice/quotes/update'));
+    await sheet.locator('[data-testid=quote-sheet-save]').click();
+    expect(((await (await saved).json()) as { total_amount: number }).total_amount).toBe(99324);
+    await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText('993.24');
+  });
+}
+
+for (const answer of ['accept', 'reject'] as const) {
+  test(`INVOICE-F29 INVOICE-F33 INVOICE-F34: a quote answered («${answer}») before its VAT changed keeps what was saved, and is downloaded and emailed without saving it`, async ({ page }) => {
+    await login(page, A, '/invoice/quotes');
+    const context = page.context();
+    const key = `${CATEGORY}_${answer}`;
+    const rule = await categoryAt21(context, key);
+    const lines = [{ ...ROWS[0], tax_category_key: key }, ROWS[1]];
+    const made = await post<{ id: string; number: string }>(context, '/invoice/quotes', { customer_name: CUSTOMER, date: today, lines }, 201);
+    await post(context, `/invoice/quotes/${answer}`, { quote_id: made.id });
+    await raiseRate(context, key, rule);
+    const updates: string[] = [];
+    page.on('request', (request) => void (request.url().endsWith('/invoice/quotes/update') && updates.push(request.url())));
+
+    await page.goto(`${A}/invoice/quotes/${made.id}`);
+    const sheet = shown(page);
+    await expect(sheet.frameLocator('iframe').locator('.summary .grand')).toContainText('120.52');
+    await expect(sheet.locator('[data-testid=quote-sheet-tax-changed]')).toHaveCount(0);
+    const download = page.waitForEvent('download');
+    await pressBarAction(page, 'quote-sheet-pdf');
+    expect((await download).suggestedFilename()).toBe(`${made.number}.pdf`);
+    await pressBarAction(page, 'quote-sheet-email');
+    await expect(page.locator('ion-modal[data-testid=invoice-email]:not(.overlay-hidden)')).toBeVisible();
+    await expect(sheet.locator('[data-testid=quote-sheet-failure]')).toHaveCount(0);
+    await capture(page, `invoice-quote-${answer}-vat-changed`);
+    expect(updates).toEqual([]);
   });
 }

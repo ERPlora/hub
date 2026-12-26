@@ -1467,7 +1467,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:bee5594557f5 -->
+<!-- from WORKBOOK.md sha256:19163da9bb20 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1487,8 +1487,11 @@ Steps:
    quote's date counts), the sheet opens with the new rate and the total it will have when saved, and says so above: "The VAT
    changed since the quote was saved: the total you see is the one it will have when you save it.". Marking it as sent,
    accepted or rejected, downloading its PDF and emailing it save it that way first. A rate written by hand does not change.
-In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39). `invoice.quote.get` says
-of each item the rate it will take when saved (`current_tax_rate`).
+   One accepted, rejected or invoiced always shows what was saved: its PDF is downloaded and its email sent without saving
+   anything.
+5. When the date changes, the items of the catalog take the rate of that day and the total changes at once, before saving.
+In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39). The sheet
+asks for the rate and the surcharge of each tax category on the quote's date (`invoice.quote.category_rates`).
 Out: the quote with its changes and its amounts added up again, in the same status; its number does not change, even if
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it
 announces nothing.
@@ -2054,7 +2057,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:35ed4416893c -->
+<!-- from WORKBOOK.md sha256:c226e6d34cea -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -2081,6 +2084,9 @@ Steps:
    one the invoice takes; opened again, the quote starts with the one it takes when saved. While its rate is not changed, the item carries the tax
    category of its product or service, which is what says how it is taxed (for example, exempt); with the rate changed,
    it counts as a rate written by hand.
+6. The rate of those items is the one of the document's date: when it changes, they change with it and the total shows what
+   will be saved or issued. If the category's rule carries an equivalence surcharge, the totals add it on a row of its own,
+   "Equivalence surcharge 5.2%", with its base.
 In: what is searched; the products of Inventory and the services of Services, asked by their name
 (`inventory.product.list`, `service.service.list`) only if the app is on and with the permissions of whoever writes; and
 "Prices include VAT" of Sales (`sale.settings.get`) if Sales is on.
@@ -2123,7 +2129,7 @@ asks which one. The "yes" holds only for what the card showed: if before confirm
 better, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:147f38d8f210 -->
+<!-- from WORKBOOK.md sha256:1b7e704d48cc -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -2145,6 +2151,8 @@ better, nothing is touched and the new card comes up.
 | The products of Inventory and the services of Services an item can carry, with search and up to 50: its description, its price without tax, the rate and the tax category; and which catalogs whoever writes may take them from | issue | F47 | `invoice.catalog_item.search` |
 | The rate a typed line starts with on a quote's sheet, the same as on a manual invoice; not an assistant tool | make quotes | F36 | `invoice.quote.line_defaults` |
 | The products and the services an item of a quote can carry, the same as on an invoice; not an assistant tool | make quotes | F47 | `invoice.quote.catalog` |
+| The rate and the equivalence surcharge each tax category gives an item on the invoice's date; not an assistant tool | issue | F47 | `invoice.invoice.category_rates` |
+| The same on a quote's date; not an assistant tool | make quotes | F29, F47 | `invoice.quote.category_rates` |
 | The series, with search, filters and pages | view | F12, F13 | `invoice.series.list` |
 | The next number of a series, without using it up | view | F13 | `invoice.series.peek_next` |
 | A series, by its id or its code, and how it is named outside its screen: its code, its year and its name | view | F13 | `invoice.series.get` |

@@ -12,6 +12,7 @@ from ninja.decorators import decorate_view
 
 from apps.invoice import queries, services
 from apps.invoice.schemas.catalog import CatalogItemListIn
+from apps.invoice.schemas.category_rates import CategoryRatesIn
 from apps.invoice.schemas.document_templates import TemplateCreateIn, TemplateLogoIn, TemplateRefIn, TemplateUpdateIn
 from apps.invoice.schemas.emails import (
     EmailCopyIn,
@@ -132,6 +133,11 @@ async def email_send(request, data: SendEmailIn):
 @bind(router, "invoice.invoice.line_defaults", "/invoice/invoices/line_defaults")
 async def invoice_line_defaults(request):
     return await run_operation(request, queries.invoices.line_defaults)
+
+
+@bind(router, "invoice.invoice.category_rates", "/invoice/invoices/category_rates")
+async def invoice_category_rates(request, params: Query[CategoryRatesIn]):
+    return await run_operation(request, queries.category_rates.category_rates, params)
 
 
 @bind(router, "invoice.catalog_item.search", "/invoice/catalog_items")
@@ -278,6 +284,11 @@ async def quote_list(request, params: Query[QuoteListIn]):
 @bind(router, "invoice.quote.line_defaults", "/invoice/quotes/line_defaults")
 async def quote_line_defaults(request):
     return await run_operation(request, queries.quote_sheet.quote_line_defaults)
+
+
+@bind(router, "invoice.quote.category_rates", "/invoice/quotes/category_rates")
+async def quote_category_rates(request, params: Query[CategoryRatesIn]):
+    return await run_operation(request, queries.quote_sheet.quote_category_rates, params)
 
 
 @bind(router, "invoice.quote.catalog", "/invoice/quotes/catalog")

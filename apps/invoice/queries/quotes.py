@@ -1,9 +1,6 @@
 """Quotes (INVOICE-F31): the list and one quote, and how a quote reads as an output. Expired is read, never kept: a
 pending quote whose validity has passed."""
 
-import datetime as dt
-from decimal import Decimal
-
 from babel.numbers import get_currency_precision
 from django.db.models import Case, F, Q, Value, When
 from django.utils.translation import gettext_lazy as _
@@ -75,19 +72,14 @@ def _invoices(ctx: OperationContext, quote: Quote) -> list[dict]:
     return [{**invoice, "can_open": invoice["id"] in opens} for invoice in invoices]
 
 
-def _rates_now(lines: list[dict], on: dt.date | None = None) -> list[Decimal | None]:
-    """The rate the tax category of each of ``lines`` has now for a document dated ``on`` (today unless said); none for a
-    line without one or whose category has no rule that day."""
-    rules = {key: resolve_tax(category_key=key, on=on) for key in {line["tax_category_key"] for line in lines} if key}
-    found = [rules.get(line["tax_category_key"]) for line in lines]
-    return [rule.root.rate_pct if rule else None for rule in found]
-
-
-def with_rates_now(lines: list[dict], date: dt.date) -> list[dict]:
-    """``lines`` of a quote dated ``date`` with the rate each item takes if the quote is saved now, by the rule on its
-    date, and if it is invoiced now, by today's."""
-    pairs = zip(_rates_now(lines, date), _rates_now(lines), strict=True)
-    return [{**line, "current_tax_rate": saved, "invoice_tax_rate": invoiced} for line, (saved, invoiced) in zip(lines, pairs, strict=True)]
+def invoiced_today(lines: list[dict]) -> list[dict]:
+    """``lines`` with the rate an invoice issued today gives each item, as issuing it prices one that names its tax
+    category: by the rule the category has today."""
+    rules = {key: resolve_tax(category_key=key) for key in {line["tax_category_key"] for line in lines} if key}
+    for line in lines:
+        rule = rules.get(line["tax_category_key"])
+        line["invoice_tax_rate"] = rule.root.rate_pct if rule else None
+    return lines
 
 
 def quote_detail(ctx: OperationContext, quote: Quote) -> dict:
@@ -110,7 +102,7 @@ def quote_detail(ctx: OperationContext, quote: Quote) -> dict:
         **quote_row(quote),
         "customer_contact": quote.customer_contact,
         "notes": quote.notes,
-        "lines": with_subtotals(with_rates_now(list(lines), quote.date)),
+        "lines": with_subtotals(invoiced_today(list(lines))),
         "blocks": quote.blocks,
         "decided_at": quote.decided_at,
         "decided_by": quote.decided_by,

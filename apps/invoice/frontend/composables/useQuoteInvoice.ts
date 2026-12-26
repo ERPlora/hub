@@ -45,8 +45,8 @@ export function useQuoteInvoice(id: string, draft: InvoiceDraft) {
     { immediate: true },
   );
 
-  /** An item takes today another rate than the quote's: the sheet starts with today's, the invoice's. */
-  const taxChanged = computed(() => !!quote.value && taxChangedSince(quote.value.lines));
+  /** An item takes another rate on the invoice's date than the quote's: the sheet shows the invoice's. */
+  const taxChanged = computed(() => !!quote.value && taxChangedSince(quote.value.lines, draft.lines.rates.value));
 
   const loadError = computed(() => {
     const error = live.error.value;

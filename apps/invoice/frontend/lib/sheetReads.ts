@@ -3,6 +3,8 @@
 // line, the catalog and the issuer on its quotes (INVOICE-F36, INVOICE-F47).
 export interface SheetReads {
   lineDefaults: 'invoice.quote.line_defaults' | 'invoice.invoice.line_defaults';
+  /** The rate and the surcharge of the tax category of each item of the catalog on the document's date. */
+  categoryRates: 'invoice.quote.category_rates' | 'invoice.invoice.category_rates';
   catalog: 'invoice.quote.catalog' | 'invoice.catalog_item.search';
   issuer: 'invoice.quote.issuer' | 'invoice.issuer.get';
   /** Who sees the document, and so its issuer. */
@@ -11,6 +13,7 @@ export interface SheetReads {
 
 export const QUOTE_SHEET: SheetReads = {
   lineDefaults: 'invoice.quote.line_defaults',
+  categoryRates: 'invoice.quote.category_rates',
   catalog: 'invoice.quote.catalog',
   issuer: 'invoice.quote.issuer',
   sees: 'invoice.view_quote',
@@ -18,6 +21,7 @@ export const QUOTE_SHEET: SheetReads = {
 
 export const INVOICE_SHEET: SheetReads = {
   lineDefaults: 'invoice.invoice.line_defaults',
+  categoryRates: 'invoice.invoice.category_rates',
   catalog: 'invoice.catalog_item.search',
   issuer: 'invoice.issuer.get',
   sees: 'invoice.view_invoice',

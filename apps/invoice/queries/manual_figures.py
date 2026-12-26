@@ -4,7 +4,6 @@ table (``services.quotes``) take these same rules, so what the card says is what
 """
 
 import datetime as dt
-from decimal import Decimal
 
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
@@ -151,7 +150,7 @@ def _rule_key(category_key: str, *, field: str, on: dt.date) -> fiscal.FiscalKey
         cls=resolution.operation_class,
         exempt_reason=resolution.exempt_reason,
         rate=resolution.root.rate_pct,
-        surcharge_rate=sum((rule.rate_pct for rule in resolution.components[1:]), Decimal(0)),
+        surcharge_rate=resolution.surcharge_pct,
     )
 
 

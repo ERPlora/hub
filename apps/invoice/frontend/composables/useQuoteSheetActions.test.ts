@@ -2,6 +2,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, shallowRef } from 'vue';
 
+import { GENERIC, genericAt } from '../__tests__/category-rates';
 import { business, flush, mountComposable } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import { takeSavedQuote } from '../lib/savedQuote';
@@ -22,13 +23,15 @@ afterEach(() => vi.restoreAllMocks());
 
 const DRAFT: QuoteOut = { ...QUOTE, status: 'draft' };
 
-async function setup(quote: QuoteOut | null) {
+const withCatalogItem = (quote: QuoteOut): QuoteOut => ({ ...quote, lines: [{ ...quote.lines[0], tax_category_key: GENERIC, product_id: 'p1' }] });
+
+async function setup(quote: QuoteOut | null, editable = () => true) {
   let draft!: QuoteDraft;
   let actions!: ReturnType<typeof useQuoteSheetActions>;
   const shown = shallowRef<QuoteOut | null>(quote);
   const m = await mountComposable(() => {
     draft = useQuoteDraft();
-    actions = useQuoteSheetActions(draft, shown);
+    actions = useQuoteSheetActions(draft, shown, editable);
   });
   await m.live();
   await m.result('base.business.get', business());
@@ -287,12 +290,32 @@ describe('useQuoteSheetActions: the quote’s status', () => {
   });
 
   it('a quote whose VAT changed is saved with the total on the sheet before it is marked, with nothing else written', async () => {
-    const line = { ...DRAFT.lines[0], tax_category_key: 'product.generic', product_id: 'p1', current_tax_rate: '22.00' };
-    const s = await setup({ ...DRAFT, lines: [line] });
+    const s = await setup(withCatalogItem(DRAFT));
     expect(s.actions.unsaved.value).toBe(false);
     s.answerBy({ '/api/invoice/quotes/update': [200, DRAFT], '/api/invoice/quotes/mark_sent': [200, { ...DRAFT, status: 'pending' }] });
-    await s.actions.markSent();
+    const marked = s.actions.markSent();
+    await s.reopen();
+    expect(s.sent()).toEqual([]);
+    await s.result('invoice.quote.category_rates', genericAt('22.00'));
+    await marked;
     expect(s.sent().map((call) => call.path)).toEqual(['/api/invoice/quotes/update', '/api/invoice/quotes/mark_sent']);
-    expect(s.sent()[0].body).toMatchObject({ lines: [{ tax_rate: '22', tax_category_key: 'product.generic' }] });
+    expect(s.sent()[0].body).toMatchObject({ lines: [{ tax_rate: '22', tax_category_key: GENERIC }] });
+  });
+
+  it('nothing is saved while the rates of another day are on their way', async () => {
+    const s = await setup(withCatalogItem(DRAFT));
+    await s.reopen();
+    await s.result('invoice.quote.category_rates', genericAt('21.00'));
+    s.draft.date.value = '2026-12-10';
+    await nextTick();
+    expect(await s.actions.save()).toBeNull();
+    expect(s.sent()).toEqual([]);
+  });
+
+  it('a quote that can no longer be changed has nothing to save', async () => {
+    const s = await setup({ ...DRAFT, status: 'accepted' }, () => false);
+    s.draft.contact.value = 'Coral Verde';
+    expect(await s.actions.saved()).toBe(true);
+    expect(s.sent()).toEqual([]);
   });
 });

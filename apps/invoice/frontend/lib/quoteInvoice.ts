@@ -4,9 +4,9 @@
 // the catalog starts with the rate its invoice takes today, which is the one issuing it applies.
 import type { DraftLine } from '../components/lines';
 import type { QuoteLineOut } from '../operations/quotes';
+import type { CategoryRates } from './categoryRates';
 import type { Money } from './format';
 import { draftLinesOf } from './quote';
-import { atRateNow, rateChanged } from './ratesNow';
 
 /** Thousandths, the quantity's own precision: subtracting them is exact. */
 const thousandths = (quantity: string): number => Math.round(Number(quantity) * 1000);
@@ -36,13 +36,19 @@ export function rowsToInvoice(lines: readonly QuoteLineOut[]): QuoteLineOut[] {
   return sectionsOf(lines).flatMap(([section, rows]) => sectionLeft(section, rows));
 }
 
+const atTodaysRate = (line: QuoteLineOut): QuoteLineOut => (line.invoice_tax_rate === null ? line : { ...line, tax_rate: line.invoice_tax_rate });
+
 /** What is left of `lines` as the sheet keeps it, each item naming the quote's item it invoices. */
 export function invoiceLinesOf(lines: readonly QuoteLineOut[], locale: string, money: Money): DraftLine[] {
   const rows = rowsToInvoice(lines);
-  return draftLinesOf(rows.map(atRateNow('invoice_tax_rate')), locale, money).map((line, index) => (line.kind === 'item' ? { ...line, source: rows[index].position } : line));
+  return draftLinesOf(rows.map(atTodaysRate), locale, money).map((line, index) => (line.kind === 'item' ? { ...line, source: rows[index].position } : line));
 }
 
-/** Whether an item left to invoice of `lines` takes today another rate than the one its quote was accepted with. */
-export function taxChangedSince(lines: readonly QuoteLineOut[]): boolean {
-  return rateChanged(rowsToInvoice(lines), 'invoice_tax_rate');
+/** Whether an item left to invoice of `lines` takes another rate than the one its quote was accepted with: by `rates`, those
+ *  of the invoice's date, or by today's until they are known. */
+export function taxChangedSince(lines: readonly QuoteLineOut[], rates: CategoryRates = new Map()): boolean {
+  return rowsToInvoice(lines).some((line) => {
+    const now = rates.get(line.tax_category_key)?.tax_rate ?? line.invoice_tax_rate;
+    return now !== null && Number(now) !== Number(line.tax_rate);
+  });
 }
