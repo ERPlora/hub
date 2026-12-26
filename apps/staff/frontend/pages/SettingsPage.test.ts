@@ -10,6 +10,7 @@ import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fiel
 import { between, pressEnter, refusalMarks } from '../../../../base/frontend/__tests__/settings-form';
 import type { SettingsOut } from '../operations/settings';
 import { click, EMPLOYEE, errorFrame, flush, ionValue, type MountOptions, mountStaff, settle } from '../__tests__/mount-staff';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; type?: string; readonly?: boolean; required?: boolean; helperText?: string; errorText?: string; disabled?: boolean };
@@ -222,5 +223,13 @@ describe('SettingsPage (STAFF-F22)', () => {
       'De 0 (sin descanso) a 480 minutos, más corto que la jornada.',
       'Guardar',
     ]);
+  });
+});
+
+describe('SettingsPage (STAFF-F22, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.result('staff.settings.get', PROPOSED);
+    return { ...s, change: () => ionValue(s.field('default_break_duration'), '30', 'ionInput'), shown: () => s.field('default_break_duration').value };
   });
 });

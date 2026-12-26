@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { SETTINGS } from '../__tests__/kitchen';
 import { pressEnter, refusalMarks } from '../../../../base/frontend/__tests__/settings-form';
 import { click, EMPLOYEE, errorFrame, flush, ionChecked, ionValue, type MountOptions, mountKitchen } from '../__tests__/mount-kitchen';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const play = vi.spyOn(Chime.prototype, 'play').mockImplementation(() => undefined);
@@ -140,5 +141,13 @@ describe('SettingsPage', () => {
     const words = (name: string) => [...s.field(name).querySelectorAll('ion-select-option')].map((o) => o.textContent?.trim());
     expect(words('sound_tone')).toEqual(['Campanilla', 'Timbre', 'Zumbador']);
     expect(words('default_order_type')).toEqual(['En sala', 'Para llevar', 'A domicilio']);
+  });
+});
+
+describe('SettingsPage (KITCHEN-F26, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    return { ...s, change: () => ionValue(s.field('warning_minutes'), '10', 'ionInput'), shown: () => s.field('warning_minutes').value };
   });
 });

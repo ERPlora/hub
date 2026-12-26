@@ -55,6 +55,9 @@ export interface Till {
    *  the check is read back with its round. `printed` is false when its sheet did not reach the printer (KITCHEN-F08). */
   sendToKitchen(rush: boolean): Promise<WriteResult & { round?: number; printed?: boolean; code?: string }>;
   setQuantity(line: OrderLineOut, quantity: string): Promise<void>;
+  /** Once every write queued so far has answered: whether every quantity typed on the check is saved (if not, says so).
+   *  What goes on from the check (the charge) waits for it. */
+  settled(): Promise<boolean>;
   toggleGift(line: OrderLineOut): Promise<void>;
   setNote: ReturnType<typeof useLineNote>;
   setLineStaff(line: OrderLineOut, staffId: string | null): Promise<void>;
@@ -92,5 +95,6 @@ export function useTill(options: TillOptions): Till {
     ...useCheckActions(writes),
     ...useFollowCheck(writes, options),
     release: writes.release,
+    settled: writes.settled,
   };
 }
