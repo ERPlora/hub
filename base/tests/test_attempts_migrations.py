@@ -45,6 +45,8 @@ def columns(database, table: str) -> dict[str, bool]:
         ("reservation", "0004_custom_data", "0005_attempt_key", "reservation_waitlistentry"),
         ("staff", "0008_attempt_key", "0009_schedule_attempt_key", "staff_schedule"),
         ("sale", "0030_orderline_appointment", "0031_orderline_attempt_key", "sale_orderline"),
+        ("appointment", "0010_forget_erased_names", "0011_attempt_key", "appointment_recurring"),
+        ("appointment", "0010_forget_erased_names", "0011_attempt_key", "appointment_blockedtime"),
         ("flow", "0011_flow_without_search_text", "0012_attempt_key", "flow_flow"),
         ("flow", "0011_flow_without_search_text", "0012_attempt_key", "flow_flowrun"),
     ],
