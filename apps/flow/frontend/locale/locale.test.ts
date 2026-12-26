@@ -75,6 +75,17 @@ describe('flow catalogues (en source + es)', () => {
     ]);
   });
 
+  it('name an event by what really happens: the moves of a merge and the erasure of personal data', () => {
+    // Appointments and sales are re-pointed only when two customer cards are merged, never when the professional
+    // changes; erasing a customer empties the personal data of their reservations and vouchers, which stay.
+    expectWords(CATALOGUES, [
+      ['flow.events.appointment__appointment__reassigned', "a customer's appointments move to another card as two are merged", 'las citas de un cliente pasan a otra ficha, al unir dos'],
+      ['flow.events.sale__sale__reassigned', "a customer's sales move to another card as two are merged", 'las ventas de un cliente pasan a otra ficha, al unir dos'],
+      ['flow.events.reservation__customer__erased', "the personal data of a customer's reservations are erased", 'se borran los datos personales de las reservas de un cliente'],
+      ['flow.events.service__grant__erased', "the personal data of a customer's vouchers are erased", 'se borran los datos personales de los bonos de un cliente'],
+    ]);
+  });
+
   it('quote in English with English quotation marks, never the Spanish «»', () => {
     for (const [key, message] of EN) expect(message, key).not.toMatch(/[«»]/);
     expect(EN.get('flow.quoted')).toBe('“{text}”');

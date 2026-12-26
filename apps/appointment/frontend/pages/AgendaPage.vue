@@ -5,7 +5,7 @@
 // one of them, in windows of 100 —, the agenda's rows (`appointment.agenda.lanes`), the blocks and the
 // bookings to confirm, which «N to confirm» lists instead of the view, of every day. «Add appointment» and a
 // tapped slot open the booking panel; an appointment opens its panel (or its history once it can no longer move);
-// a drag moves it, a stretch changes its length; the row actions run (`useAgendaActions`). An employee sees her own
+// a drag moves it, a stretch changes its length (a date of a series asks first for which ones); the row actions run (`useAgendaActions`). An employee sees her own
 // agenda, and is told when her account has no record. The address may name the day (`?date=YYYY-MM-DD`: a tap on the
 // device's notice of a booking, APPOINTMENT-F28), ask for the bookings to confirm (`?to_confirm=1`: the bell's
 // «Confirm the appointments», APPOINTMENT-F03) or for the next appointment of the one just charged at the till
@@ -29,6 +29,7 @@ import GridZoom from '../components/GridZoom.vue';
 import HistoryModal from '../components/HistoryModal.vue';
 import PageNotices from '../components/PageNotices.vue';
 import SeriesList from '../components/SeriesList.vue';
+import SeriesScopeDialog from '../components/SeriesScopeDialog.vue';
 import SlotMenu from '../components/SlotMenu.vue';
 import ToConfirmList from '../components/ToConfirmList.vue';
 import WeekBoard from '../components/WeekBoard.vue';
@@ -487,6 +488,11 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       @update:open="(value: boolean) => !value && (actions.overlap.value = null)"
       @confirm="actions.confirmOverlap()"
       @cancel="actions.overlap.value = null"
+    />
+    <SeriesScopeDialog
+      v-model:open="actions.scopeOpen.value"
+      testid="appointment-move-scope"
+      @choose="actions.chooseScope"
     />
   </AppPage>
 </template>
