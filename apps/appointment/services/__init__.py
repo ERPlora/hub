@@ -32,4 +32,5 @@ from . import (
     series_states as series_states,
     settings as settings,
     reactions as reactions,
+    attempts as attempts,
 )

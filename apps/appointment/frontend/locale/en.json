@@ -72,7 +72,8 @@
         "save": "Save changes",
         "remove": "Remove block",
         "hintHours": "Choose when it starts and ends.",
-        "hintUntil": "Choose the last day it repeats."
+        "hintUntil": "Choose the last day it repeats.",
+        "unknown": "We couldn’t confirm whether the time was blocked. Blocking it again won’t block it twice."
       },
       "types": {
         "break": "Break",
@@ -332,7 +333,8 @@
         "scopeCharged": "{count} already charged will not be touched | {count} already charged will not be touched",
         "scopeOpenCheck": "{count} with its check open at the till will not be touched | {count} with their check open at the till will not be touched",
         "scopeStarted": "{count} already started or completed will not be touched | {count} already started or completed will not be touched",
-        "scopeUpcoming": "{count} booked appointment | {count} booked appointments"
+        "scopeUpcoming": "{count} booked appointment | {count} booked appointments",
+        "unknown": "We couldn’t confirm whether the repeating appointment was created. Creating it again won’t create it twice."
       },
       "outcome": {
         "booked": "{count} appointment booked | {count} appointments booked",

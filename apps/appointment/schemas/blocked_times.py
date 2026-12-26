@@ -22,6 +22,7 @@ from apps.appointment.schemas.fields import (
     _text,
 )
 from apps.appointment.schemas.series import Frequency
+from base.attempt_key import AttemptIn
 
 BlockType = Literal["holiday", "vacation", "break", "lunch", "meeting", "maintenance", "other"]
 
@@ -41,7 +42,7 @@ class BlockedTimeRepeatIn(In):
     until: dt.date = Field(description="Its last day (included).")
 
 
-class BlockedTimeCreateIn(In):
+class BlockedTimeCreateIn(AttemptIn, In):
     title: _text(200, 1) = Field(description="What it is (e.g. Training, Holiday).")
     block_type: BlockType = Field(
         "other",
