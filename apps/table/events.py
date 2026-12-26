@@ -7,7 +7,9 @@ Reactions, each through an operation of this app run as the system, in its own t
 
 - a check of Sales charged in full (``sale.order.completed``) or voided (``sale.order.voided``) closes the
   table checks that hold it (TABLE-F18, F20);
-- a customer's card erased (``customer.customer.erased``) leaves her holds without her name (F31).
+- a customer's card erased (``customer.customer.erased``) leaves her holds without her name (F31);
+- a customer's card merged into another (``customer.customer.merged``) moves its holds to the card that stays, so
+  seating the party puts that card on the check (F35).
 
 Reservations is no reaction: it holds, moves and releases its table by calling ``table.hold.sync_reservation``,
 ``table.hold.move_reservation`` and ``table.hold.release`` inside its own transaction (F25–F28). Its events,
@@ -95,6 +97,7 @@ SALE_EVENTS = [
 #: Sales records this one event with every one of them.
 BILL_EVENTS = ["sale.order.changed"]
 CUSTOMER_ERASED = "customer.customer.erased"
+CUSTOMER_MERGED = "customer.customer.merged"
 #: A check paints its customer's name (a card deleted, merged or erased no longer shows; one recovered from the
 #: separate copy, CUSTOMER-F33, shows again).
 CUSTOMER_EVENTS = [
@@ -103,7 +106,7 @@ CUSTOMER_EVENTS = [
     "customer.customer.updated",
     CUSTOMER_ERASED,
     "customer.customer.deleted",
-    "customer.customer.merged",
+    CUSTOMER_MERGED,
     "customer.customer.restored",
 ]
 #: An order from a table's QR that arrives, is decided or is cancelled changes whether the table is Occupied. Online orders' events, by
@@ -120,6 +123,7 @@ REACTIONS = {
     SALE_ORDER_COMPLETED: "table.session.close_by_order",
     SALE_ORDER_VOIDED: "table.session.close_by_order",
     CUSTOMER_ERASED: "table.hold.forget_customer",
+    CUSTOMER_MERGED: "table.hold.reassign_customer",
 }
 
 

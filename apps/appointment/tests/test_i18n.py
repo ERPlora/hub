@@ -100,6 +100,7 @@ def test_the_card_says_each_title_with_the_spanish_of_the_workbook():
             "Dates and times": "Fechas y horas",
             "Asked by the customer": "Lo pide la clienta",
             "Applies from": "Se aplica desde",
+            "Moves to": "Pasa al",
             "Book from": "Reservar desde",
             "Book up to": "Reservar hasta",
             "Duplicate customer": "Ficha duplicada",

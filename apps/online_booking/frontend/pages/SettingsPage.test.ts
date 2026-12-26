@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { SettingsOut } from '../operations';
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, errorFrame, flush, ionChecked, ionValue, MANAGER, type MountOptions, mountOnlineBooking, page, settle } from '../__tests__/mount-online-booking';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'online_booking.settings.get';
@@ -209,5 +210,13 @@ describe('SettingsPage', () => {
     expect(s.find('ob-settings').text()).toContain('Configuración de la página de reservas');
     expect(s.field('is_enabled').textContent).toBe('Página pública activada');
     expect(s.field('save').textContent?.trim()).toBe('Guardar');
+  });
+});
+
+describe('SettingsPage (ONLINE_BOOKING-F07, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    return { ...s, change: () => ionValue(s.field('page_title'), 'Salón Lucía', 'ionInput'), shown: () => s.field('page_title').value };
   });
 });

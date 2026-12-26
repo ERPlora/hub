@@ -51,6 +51,16 @@ describe('FieldPicker', () => {
     expect(m.wrapper.text()).not.toMatch(/true|false|null|T23:38/);
   });
 
+  // hub#4815 (FLOW-F11): a day without an hour (a shift's working day, a reservation's date) said «e.g. 2026-12-26»,
+  // as kept, while the question says it «26 dic 2026».
+  it('says the example of a day without an hour as the language writes it, never as it is kept', async () => {
+    const day = [{ path: 'input.business_day', group: 'input', example: '2026-12-26' }];
+    const es = await setup(day, { locale: 'es' });
+    const en = await setup(day, { locale: 'en' });
+    expect(es.find('flow-picker-input.business_day').text()).toMatch(/p\. ej\. 26 dic 2026$/);
+    expect(en.find('flow-picker-input.business_day').text()).toMatch(/e\.g\. Dec 26, 2026$/);
+  });
+
   // hub#3348 (FLOW-F10, F11): the last WhatsApp message brought its direction as the app keeps it («inbound»); its
   // example is the words the app gives that value.
   it('says the example of a datum its event lists by the words of the value', async () => {

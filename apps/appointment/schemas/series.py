@@ -110,6 +110,11 @@ class RecurringUpdateIn(In):
         title=gettext_noop("Applies from"),
         description="The occurrence from which the change applies (this and all following).",
     )
+    moves_to: dt.date | None = Field(
+        None,
+        title=gettext_noop("Moves to"),
+        description="The day that occurrence is taken to, when it changes day: the series repeats from it on.",
+    )
     frequency: Frequency | None = Field(None, description="The new repetition.")
     day_of_week: Weekday | None = Field(None, description="The new weekday, Monday = 0.")
     time: dt.time | None = Field(None, description="The new time.")
@@ -241,6 +246,12 @@ class RecurringUpdatedOut(Schema):
         description="Appointments that did not fit and keep their time."
     )
     booked: int = Field(description="New dates booked.")
+    not_booked: list[SkippedOut] = Field(
+        description="New dates that could not be booked, with the reason."
+    )
+    next_from: dt.date | None = Field(
+        description="New dates are left to book from this one on: one run books at most 50."
+    )
 
 
 class RecurringDeletedOut(Schema):

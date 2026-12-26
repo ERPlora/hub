@@ -14,6 +14,7 @@ import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import type { OrderLineOut } from '../../operations/orders';
+import { useTypedQuantity } from '../../composables/pos/useTypedQuantities';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, formatPercent, perUnitPrice, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import CartLineDetails from './CartLineDetails.vue';
@@ -41,6 +42,7 @@ const emit = defineEmits<{
 const t = useT();
 const locale = useLocale();
 const business = useBusinessMoney();
+const typed = useTypedQuantity();
 
 const fired = computed(() => !!props.line.fired_at);
 const covered = computed(() => props.line.paid_by_voucher);
@@ -213,6 +215,8 @@ function onRow(): void {
         :decrease-label="t('sale.pos.decrease')"
         :increase-label="t('sale.pos.increase')"
         testid="pos-qty"
+        :error-text="typed.refusalOf(line.id)"
+        @unsettled="typed.unsettled(line.id, $event)"
         @change="emit('quantity', $event)"
       />
     </div>

@@ -621,11 +621,14 @@ Entra: la unidad del artículo, su escalón y la cantidad a la que se refiere su
 Sale: la línea con su cantidad y su unidad congeladas. Ya enviada a cocina, la línea dice «0,532 kg» donde una
 por unidades dice «×2». El tique, en la pantalla y en papel, y la cuenta escriben la línea igual que el TPV, con
 el precio de la cantidad a la que se refiere: «0,532 kg × 18,00 € / kg» (en papel, bajo el nombre y con «x»).
-Si falla: una cantidad que no encaja con el escalón de la unidad se rechaza con «La cantidad no encaja
-con el escalón del producto (…).» y la línea queda como estaba. Una que se puede leer de dos maneras («1.250», que
-tanto puede ser 1250 como 1,25) no cambia la línea: se queda escrita y bajo el selector se dicen las dos lecturas,
-«Esta cifra se puede leer de dos maneras: …», hasta que se escribe una de las dos o se toca − o +. No hay lector de
-báscula.
+Si falla: una cantidad que no encaja con el escalón de la unidad se rechaza y la línea queda como estaba: la cifra se
+queda escrita y bajo el selector se dice «La cantidad no encaja con el escalón del producto (…).», hasta que se
+escribe otra o se toca − o +. Una que se puede leer de dos maneras («1.250», que tanto puede ser 1250 como 1,25) no
+cambia la línea: se queda escrita y bajo el selector se dicen las dos lecturas, «Esta cifra se puede leer de dos
+maneras: …», hasta que se escribe una de las dos o se toca − o +. Mientras una cantidad de la cuenta está así, sin
+guardar, «Cobrar» y «Enviar comanda» no siguen, también si se tocan nada más escribirla: sale arriba «Una cantidad de
+la cuenta no se ha guardado. Corrígela para seguir.» y no se envía nada a cocina ni se abre el cobro. Con una
+cantidad que vale, un solo toque en «Cobrar» o en «Enviar comanda» la guarda y sigue. No hay lector de báscula.
 Implicados: INVENTORY-F26
 
 ### SALE-F11 Elegir los suplementos de un artículo
@@ -985,7 +988,9 @@ Entra: las líneas pendientes de la cuenta.
 Sale: las líneas con su ronda y la comanda abierta en Cocina, urgente si se armó la llama (avisa: comanda
 enviada, con las líneas, sus notas, sus suplementos, los platos de cada menú y quién atiende); al anular una
 línea enviada, avisa de la línea anulada con su motivo.
-Si falla: sin nada pendiente, «No hay nada nuevo que enviar a cocina.»; si Cocina no responde, sale arriba de la
+Si falla: sin nada pendiente, «No hay nada nuevo que enviar a cocina.»; con una cantidad de la cuenta escrita sin
+guardar, ni se envía ni se abre el cobro, y sale arriba «Una cantidad de la cuenta no se ha guardado. Corrígela para
+seguir.»; si Cocina no responde, sale arriba de la
 pantalla «No se ha podido enviar la comanda a cocina. Inténtalo de nuevo.» (sin conexión, «No se pudo conectar con el
 servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.») y no se cobra: puedes volver a pulsar
 «Cobrar» o «Enviar comanda» sin esperar a que se vaya. Si la comanda se envía pero su hoja no se imprime, el TPV
@@ -1999,8 +2004,8 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 |---|---|---|---|
 | Venta cobrada | Cobrar | La venta, su número, cuenta, documento, importes en céntimos, moneda, momento, cliente y su copia fiscal, quién atendió, cita, cobros (cada uno con lo que otra app le añadió aparte, y su nombre) y líneas (producto o servicio, cantidad, si es servicio, si la pagó un bono, importes) | `sale.sale.completed` |
 | Venta nacida de una cita | Cobrar algo de una cita, un aviso por cita | La venta, la cita, quién atendió y el total | `sale.sale.created_from_appointment` |
-| Venta anulada | Anular | La venta, su número, motivo, quién y cuándo, total, cliente, cuenta, las citas que cobró y documento | `sale.sale.voided` |
-| Venta devuelta | Devolver | La venta, la devolución, el importe, el motivo, si queda devuelta del todo, los cobros y las líneas devueltas | `sale.sale.refunded` |
+| Venta anulada | Anular | La venta, su número, motivo, quién (por su nombre) y cuándo, total, cliente, cuenta, las citas que cobró y documento | `sale.sale.voided` |
+| Venta devuelta | Devolver | La venta, la devolución, el importe, el motivo, quién (por su nombre) y cuándo, si queda devuelta del todo, los cobros y las líneas devueltas | `sale.sale.refunded` |
 | Ventas re-apuntadas | Unir fichas | La ficha que queda y la absorbida | `sale.sale.reassigned` |
 | Una línea pagó un bono, o ya no | Servicios concede o anula un bono diciendo su venta | La venta y la línea | `sale.sale.voucher_line_changed` |
 | Una sesión de bono hecha fuera del cobro | Servicios gasta una sesión diciendo quién la hizo | La sesión y la profesional | `sale.voucher_session.recorded` |

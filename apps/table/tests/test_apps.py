@@ -225,10 +225,10 @@ def test_every_operation_is_a_tool_of_the_assistant():
     from base.assistant.tools import is_tool
 
     operations = [op for name, op in registry.items() if name.startswith("table.")]
-    assert len(operations) == 48
+    assert len(operations) == 49
     assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
     operations = [op for op in operations if op.ai is not INTERNAL]
-    assert sum(is_tool(op) for op in operations) == 34  # positive control: the platform's 6 are left out
+    assert sum(is_tool(op) for op in operations) == 34  # positive control: the platform's 7 are left out
     for op in operations:
         assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
         expected = {"description", "risk"} if op.kind == "command" else {"description"}
