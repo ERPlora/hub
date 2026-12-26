@@ -5,6 +5,7 @@
 // many charged ones it leaves alone, and «Save from this occurrence on» sends only what changed.
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
@@ -270,6 +271,23 @@ describe('SeriesFormModal: Edit repeating appointment', () => {
       await s.add('colour');
       await ionValue(s.field('minutes'), '30', 'ionInput');
       expect(await s.save()).toMatchObject({ services: [{ service_id: 'colour' }], duration_minutes: 30 });
+    });
+
+    it('a length typed with its services as they were is sent', async () => {
+      const s = await edit();
+      await ionValue(s.field('minutes'), '45', 'ionInput');
+      expect(await s.save()).toEqual({ id: 'r1', from_date: '2026-11-02', duration_minutes: 45 });
+    });
+
+    it('a length typed while the minutes of the new services are still being asked for is kept', async () => {
+      const s = await edit();
+      await s.remove('cut');
+      await (s.combo('series-form-service-add').props('search') as (q: string) => Promise<unknown>)('');
+      s.combo('series-form-service-add').vm.$emit('update:modelValue', { id: 'colour', label: 'Colour' });
+      await nextTick();
+      await ionValue(s.field('minutes'), '50', 'ionInput');
+      await settle();
+      expect(s.field('minutes').value).toBe('50');
     });
   });
 

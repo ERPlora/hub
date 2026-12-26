@@ -28,6 +28,7 @@ def test_the_notices_of_who_was_already_erased_lose_her_name(database):
     hers = announced(CREATED, erased, customer_name="Remedios Íñigo")
     others = announced(CREATED, lucia, customer_name="Lucía Pérez")
     nameless = announced("appointment.appointment.confirmed", erased)
+    another_apps = announced("demo.item.created", erased, customer_name="Remedios Íñigo")
 
     for target in (AFTER, BEFORE):
         rows = migrate(database, target).get_model("live", "OutboxEvent").objects.using(database.alias)
@@ -35,3 +36,4 @@ def test_the_notices_of_who_was_already_erased_lose_her_name(database):
         assert payloads[hers.pk] == {"number": "APT-1", "customer_id": str(erased.pk), "customer_name": ""}
         assert payloads[others.pk]["customer_name"] == "Lucía Pérez"
         assert payloads[nameless.pk] == nameless.payload
+        assert payloads[another_apps.pk] == another_apps.payload
