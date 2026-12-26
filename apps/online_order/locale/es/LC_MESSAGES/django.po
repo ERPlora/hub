@@ -504,3 +504,9 @@ msgstr "La cuenta de esta mesa está dividida: págala con el personal."
 #: services/table_payment.py:28
 msgid "The check has changed. Review it and pay again."
 msgstr "La cuenta ha cambiado. Revísala y vuelve a pagar."
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"
