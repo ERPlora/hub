@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { SettingsOut } from '../operations/settings';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, EMPLOYEE, ionChecked, ionValue, type MountOptions, mountAppointment, settle } from '../__tests__/mount-appointment';
 import SettingsPage from './SettingsPage.vue';
@@ -170,5 +171,13 @@ describe('SettingsPage', () => {
   it('is closed to who may not change them', async () => {
     const s = await setup({ session: EMPLOYEE });
     expect(s.field('forbidden')?.textContent).toContain('You do not have permission');
+  });
+});
+
+describe('SettingsPage (APPOINTMENT-F19): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    return { ...s, change: () => ionValue(s.field('slot_interval'), '30', 'ionInput'), shown: () => s.field('slot_interval').value };
   });
 });
