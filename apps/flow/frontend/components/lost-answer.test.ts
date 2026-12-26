@@ -3,7 +3,8 @@
 // says that it could not be confirmed, and pressing again is the same attempt, which the server answers with what the
 // first made. For another automation or card, or once made, it is another attempt.
 import { DataTable } from '@erplora/ui/components';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { lastOfIsAnotherAttempt } from '../../../../base/frontend/__tests__/attempts';
@@ -16,21 +17,11 @@ import FlowEditor from './FlowEditor.vue';
 import FlowGallery from './FlowGallery.vue';
 import FlowList from './FlowList.vue';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn(), toastSuccess: vi.fn(async () => undefined), toastError: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
-  useConfirm: () => ({ confirm: mocks.confirm }),
-}));
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
-  toastSuccess: mocks.toastSuccess,
-  toastError: mocks.toastError,
-}));
-afterEach(() => {
-  mocks.confirm.mockReset();
-  mocks.toastSuccess.mockClear();
-  mocks.toastError.mockClear();
-});
+// The toasts are the shell's spies in every test of the Hub (`toast-spies.ts`); «Run now» asks first, and the test says yes.
+const confirm = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('@erplora/ui/components', async (original) =>
+  (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(original, confirm),
+);
 
 const CATALOG = { events: [{ name: 'sale.sale.completed', app: 'sale', app_name: 'Sales' }], actions: [], off_apps: [] } as unknown as CatalogOut;
 const cut = () => Promise.reject(new TypeError('Failed to fetch'));
@@ -102,7 +93,6 @@ describe('«Run now» whose answer is lost', () => {
       locale,
     });
     await settle();
-    mocks.confirm.mockResolvedValue(true);
     const press = async () => {
       await click(s.find('flow-editor-run').element);
       await settle();
@@ -123,7 +113,7 @@ describe('«Run now» whose answer is lost', () => {
     const s = await lostOnce();
     s.answer(200, { id: 'r1', status: 'succeeded', step_index: 1 });
     await s.press();
-    expect(mocks.toastSuccess).toHaveBeenCalledWith('Run. See it in History.');
+    expect(toastSuccess).toHaveBeenCalledWith('Run. See it in History.');
     await s.press();
     const [lost, again, next] = s.keys();
     expect(lost).toMatch(/^flow-run-[0-9a-f-]{36}$/);
@@ -162,7 +152,7 @@ describe('«Make a copy» whose answer is lost', () => {
     ['es', 'No hemos podido confirmar si la copia se hizo. Si vuelves a copiarla no se duplicará.'],
   ] as const)('says that it could not be confirmed (%s)', async (locale, said) => {
     await lostOnce(locale);
-    expect(mocks.toastError).toHaveBeenCalledWith(said);
+    expect(toastError).toHaveBeenCalledWith(said);
   });
 
   it('copied again is the same attempt, which says it was copied', async () => {
@@ -172,7 +162,7 @@ describe('«Make a copy» whose answer is lost', () => {
     const [lost, again] = s.keys();
     expect(lost).toMatch(/^flow-copy-[0-9a-f-]{36}$/);
     expect(again).toBe(lost);
-    expect(mocks.toastSuccess).toHaveBeenCalledTimes(1);
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
   });
 
   it('another automation copied after it is another attempt', async () => {
