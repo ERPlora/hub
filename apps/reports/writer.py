@@ -1,8 +1,8 @@
 """The code of a block, written on the Hub's side. The chat only asks the notebook for a block in words; the model that
 writes its code is asked here, through erplora.com's door for a turn answered at once (``base.assistant.once``), so
 the code never travels to the screen nor stays in the conversation. It calls ``run_code`` with the code, the Hub runs
-it on the business's data and, if the code fails, tells the model, which corrects it once in the same turn: that round
-answers its tool and spends no message. Its first round, for a block the chat asked for, names the chat's call
+it on the business's data and, if the code fails or shows nothing, tells the model its error and what it printed,
+which writes another, up to ``RUNS`` codes in the same turn: each round answers its tool and spends no message. Its first round, for a block the chat asked for, names the chat's call
 (``once.ForCall``) and spends none either: the person's request is one message.
 
 In English, as every instruction to the model."""
@@ -53,6 +53,9 @@ by hand: `fmt.date(day)` for a date, a datetime or an ISO date; `fmt.date_range(
 `fmt.percent(value)`, 21 for 21 % (with at most three decimals). They write them as the language does: in Spanish 1 de diciembre de 2026, 1.234,50 € \
 and 21,5 %, in English December 1, 2026 and €1,234.50. Write the sentence as a person would say it, whole and correct in \
 that language. An all-time report has `params["date_from"]` and `params["date_to"]` null: write no period.
+- What the code prints never reaches the person: when the code shows nothing or fails, `run_code` tells you what it \
+printed. What `show` shows is the block the person reads: the answer, never a check of the data (its columns, its \
+values or its rows as they come).
 - The code has no network: reaching the internet or resolving a name hangs about 20 s and fails, so compute only with \
 `data` and `params`. No file but the sources exists."""
 
@@ -66,6 +69,9 @@ RUN_CODE = {
         "required": ["code"],
     },
 }
+#: The codes the model may run for one block: a code that only looks at the data (it shows nothing) does not take the
+#: correction of the one that follows it.
+RUNS = 3
 #: The failures a corrected code may fix; the rest (data, permissions, the function) are the block's as they are.
 CODE_FAILURES = frozenset({"code_error", "timeout", "output_too_large", "bad_request"})
 #: A change starts from the block as it is: what it answers stays what is calculated, and the change is said apart.
@@ -107,15 +113,18 @@ class NotWritten(Exception):
 
 def write(hub: str, asked: Asked, run: Callable[[str], dict], for_call: once.ForCall | None = None) -> Written:
     """The code of ``asked`` written by the model and run with ``run`` (which answers its outcome); a code that fails
-    in itself is told to the model, which corrects it once. ``for_call``: the chat's call it is written for, if any."""
+    in itself is told to the model, which writes another, up to ``RUNS``. ``for_call``: the chat's call it is written
+    for, if any."""
     messages: list[dict] = [{"role": "user", "content": _request(asked)}]
     call = _code_call(hub, messages, for_call)
     code, outcome = _ran(call, run)
-    if not _its_code(outcome):
-        return Written(code, outcome, corrected=False)
-    call = _code_call(hub, [*messages, _called(call), _told(call, outcome)], call["continuation"])
-    code, outcome = _ran(call, run)
-    return Written(code, outcome, corrected=outcome["status"] != "failed")
+    runs = 1
+    while _its_code(outcome) and runs < RUNS:
+        messages = [*messages, _called(call), _told(call, outcome)]
+        call = _code_call(hub, messages, call["continuation"])
+        code, outcome = _ran(call, run)
+        runs += 1
+    return Written(code, outcome, corrected=runs > 1 and outcome["status"] != "failed")
 
 
 def _ran(call: dict, run: Callable[[str], dict]) -> tuple[str, dict]:
@@ -154,5 +163,10 @@ def _called(call: dict) -> dict:
 
 
 def _told(call: dict, outcome: dict) -> dict:
-    error = {"kind": outcome.get("error_code"), "error": outcome.get("traceback") or outcome.get("error_message")}
+    """What the model hears of a code that failed: its error and what it printed, which the person never sees."""
+    error = {
+        "kind": outcome.get("error_code"),
+        "error": outcome.get("traceback") or outcome.get("error_message"),
+        "printed": outcome.get("stdout", ""),
+    }
     return {"role": "tool", "tool_call_id": call["call_id"], "content": json.dumps(error, ensure_ascii=False)}

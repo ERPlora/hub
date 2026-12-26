@@ -9,6 +9,7 @@ import { useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
 
+import { useMayDeliver } from '../composables/useMayDeliver';
 import type { OrderDraft } from '../composables/useOrderDraft';
 import OrderBreakdown from './OrderBreakdown.vue';
 import OrderLines from './OrderLines.vue';
@@ -32,6 +33,7 @@ const props = withDefaults(
 const emit = defineEmits<{ save: []; deliver: []; reprice: [] }>();
 useUnsavedScreen(props.draft.unsaved);
 
+const mayDeliver = useMayDeliver();
 const empty = computed(() => props.draft.items.value.length === 0);
 const held = computed(() => empty.value || props.saving || props.pricing !== 'ready');
 const lines = useTemplateRef<InstanceType<typeof OrderLines>>('lines');
@@ -154,6 +156,7 @@ function unlessRefused(then: () => void): void {
           {{ $t('sales_order.panel.save') }}
         </ion-button>
         <ion-button
+          v-if="mayDeliver"
           data-testid="sales-order-deliver"
           :disabled="held"
           @click="unlessRefused(() => emit('deliver'))"

@@ -42,11 +42,26 @@ export function useNotebookCommands(id: string, state: NotebookState) {
     state.report.value = { ...saved, blocks: keepResults(saved.blocks, state.report.value?.blocks ?? []) };
   }
 
+  /** A block whose own calculation failed, asked again from its request and its data: its code is written anew. */
+  async function again(block: BlockOut): Promise<void> {
+    if (state.calculating(block.id)) return;
+    state.begin(block.id);
+    const sources = block.sources.map(({ key, params }) => ({ key, params }));
+    try {
+      const asked = { report_id: id, block_id: block.id, request: block.request, sources, again: true };
+      state.apply(await client.api.call('reports.block.run', asked));
+    } catch (failure) {
+      state.errors.value = { ...state.errors.value, [block.id]: failure instanceof Error ? failure.message : String(failure) };
+    } finally {
+      state.end(block.id);
+    }
+  }
+
   async function changePeriod(choice: Omit<ReportPeriodIn, 'id'>, recalculate: () => Promise<void>): Promise<void> {
     const report: ReportOut = await client.api.call('reports.report.set_period', { id, ...choice });
     state.report.value = report;
     await recalculate();
   }
 
-  return { setChart, setPinned, duplicate, move, delete: remove, save, changePeriod };
+  return { setChart, setPinned, duplicate, move, delete: remove, save, again, changePeriod };
 }

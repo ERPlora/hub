@@ -31,9 +31,10 @@ import { useBusinessZone, useWallNow } from '../../../../base/frontend/lib/zone'
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
 import { useOrderColumns } from '../composables/useOrderColumns';
+import { useMayDeliver } from '../composables/useMayDeliver';
 import { useOrderDraft } from '../composables/useOrderDraft';
 import { statusIcon, statusTone } from '../lib/status';
-import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms } from '../operations';
+import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms, WeightIn } from '../operations';
 
 type Sort = NonNullable<OrderListIn['sort']>;
 
@@ -46,6 +47,7 @@ const zone = useBusinessZone();
 const { confirm } = useConfirm();
 const client = useLiveClient();
 const canManage = computed(() => session.can('sales_order.manage'));
+const mayDeliver = useMayDeliver();
 
 const filters = ref<DataTableFilters>({});
 const statusFilter = computed(() => {
@@ -72,7 +74,7 @@ const { mounted: viewMounted, dismissed: viewDismissed } = useWindowMount(viewOp
 
 const { today } = useWallNow(() => zone.value);
 const draft = useOrderDraft(today);
-const delivering = ref<OrderRow | OrderOut | null>(null);
+const delivering = ref<OrderOut | null>(null);
 const deliverOpen = computed({ get: () => delivering.value !== null, set: (open) => (delivering.value = open ? delivering.value : null) });
 const deliverCommand = useCommand('sales_order.order.deliver');
 const cancelCommand = useCommand('sales_order.order.cancel');
@@ -80,9 +82,9 @@ const cancelCommand = useCommand('sales_order.order.cancel');
 const pending = (row: OrderRow) => row.status !== 'pending';
 const actions = computed<DataTableAction<OrderRow>[]>(() => [
   { id: 'view', label: t('sales_order.orders.actions.view'), icon: 'ion:eye', ariaLabel: (row) => `${t('sales_order.orders.actions.view')}: ${row.number}` },
+  ...(mayDeliver.value ? [{ id: 'deliver', label: t('sales_order.orders.actions.deliver'), icon: 'ion:receipt-outline', pinned: true, hidden: pending }] : []),
   ...(canManage.value
     ? [
-        { id: 'deliver', label: t('sales_order.orders.actions.deliver'), icon: 'ion:receipt-outline', pinned: true, hidden: pending },
         { id: 'repeat', label: t('sales_order.orders.actions.repeat'), icon: 'ion:refresh-outline', menuOnly: true },
         { id: 'change', label: t('sales_order.orders.actions.change'), icon: 'ion:create-outline', menuOnly: true, hidden: pending },
         { id: 'cancel', label: t('sales_order.orders.actions.cancel'), icon: 'ion:close-circle-outline', color: 'danger', menuOnly: true, hidden: pending },
@@ -92,23 +94,32 @@ const actions = computed<DataTableAction<OrderRow>[]>(() => [
 
 const amount = (row: OrderRow) => `${row.estimated ? '≈ ' : ''}${formatMoney(row.total_amount, locale.value, money.value)}`;
 
+/** The order to deliver as it is now, with the kilos already weighed of its lines that are still there. */
+async function readForDelivery(id: string, kilos: WeightIn[] = []): Promise<void> {
+  const order = await client.api.call('sales_order.order.get', { id });
+  draft.load(order, { id: order.customer_id, name: order.customer_name, tax_id: '', city: '', last_order_at: null, owed: null, overdue: null, overdue_count: null });
+  for (const weight of kilos) draft.setKilos(weight.product_id, weight.kilos);
+  delivering.value = order;
+}
+
 async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
   viewOpen.value = false;
   draft.reset();
-  const order = await client.api.call('sales_order.order.get', { id: row.id });
-  draft.load(order, { id: order.customer_id, name: order.customer_name, tax_id: '', city: '', last_order_at: null, owed: null, overdue: null, overdue_count: null });
-  delivering.value = row;
+  await readForDelivery(row.id);
 }
 
 async function deliver(choice: { payment: Payment; days: Terms }): Promise<void> {
-  const row = delivering.value;
-  if (!row) return;
+  const order = delivering.value;
+  if (!order) return;
   try {
-    const done = await deliverCommand.run({ id: row.id, weights: draft.weightsIn(), ...choice });
+    const done = await deliverCommand.run({ id: order.id, order_version: order.version, weights: draft.weightsIn(), ...choice });
     delivering.value = null;
     toastSuccess(t('sales_order.deliver.issued', { number: done.invoice_number }));
   } catch {
-    // The window says why (its `error`) and stays open.
+    // The window says why (its `error`) and stays open; an order someone changed meanwhile shows as it is now.
+    if (deliverCommand.error.value?.code === 'sales_order.order_changed') {
+      await readForDelivery(order.id, draft.weightsIn()).catch((failure: unknown) => toastError(failure instanceof Error ? failure.message : String(failure)));
+    }
   }
 }
 
@@ -208,6 +219,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       :today="today"
       :pending="deliverCommand.pending.value"
       :error="deliverCommand.error.value"
+      :tax-changed="delivering?.tax_changed"
       @confirm="deliver"
     />
     <!-- The order's window comes and goes last: Ionic moves a presented window out of the page, and what is added

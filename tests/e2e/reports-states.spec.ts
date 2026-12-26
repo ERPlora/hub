@@ -87,6 +87,23 @@ function recalculated(id: string, blockId: string): Record<string, unknown> | un
   return blockId === 'nothing' ? { ...current, result: result('failed', 'code_error') } : current;
 }
 
+/** Its own calculation failed: Retry asks for the block again from its request and its data, never the same code. */
+async function askedAgain(page: Page, id: string): Promise<void> {
+  const asked: unknown[] = [];
+  await page.route(/\/api\/reports\/blocks\/run$/, async (route) => {
+    asked.push(route.request().postDataJSON());
+    const block = { ...stateBlock('nothing', 6, completed()), report_id: id, told: '{"ok": true}' };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(block) });
+  });
+  await expect(testid(page, 'block-nothing-retry')).toHaveCount(0);
+  await testid(page, 'block-nothing-again').click();
+  await expect(testid(page, 'block-nothing-error')).toHaveCount(0);
+  expect(asked).toEqual([
+    { report_id: id, block_id: 'nothing', request: 'Sales to compare with the expenses', sources: [{ key: SALES_SOURCE.key, params: SALES_SOURCE.params }], again: true },
+  ]);
+  await page.unroute(/\/api\/reports\/blocks\/run$/);
+}
+
 async function captureAt(page: Page, id: string, width: number): Promise<void> {
   const target = ['cannot', 'no-block', 'quota'].includes(id)
     ? testid(page, `notebook-${id}`)
@@ -128,10 +145,12 @@ async function statesFlow(browser: Browser, size: (typeof REPORT_SIZES)[number])
     await expect(page.locator('[data-testid="block-corrected-error"]')).toHaveCount(0);
     await captureAt(page, 'corrected', size.width);
     await captureAt(page, 'empty', size.width);
+    // The function did not answer: Retry calculates the same again.
+    await expect(testid(page, 'block-failed-retry')).toBeVisible();
     await captureAt(page, 'failed', size.width);
     await expect(testid(page, 'block-nothing-error')).toContainText('This block could not be calculated.');
-    await expect(testid(page, 'block-nothing-retry')).toBeVisible();
     await captureAt(page, 'nothing', size.width);
+    await askedAgain(page, id);
 
     const turn = playedTurn(page);
     turn.script.push(asks(call('cannot-1', 'cannot_answer', { request: 'Weather tomorrow' })), says('No business data answers that.'));
