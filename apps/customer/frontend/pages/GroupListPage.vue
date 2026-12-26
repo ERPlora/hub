@@ -60,13 +60,7 @@ const columns = computed<DataTableColumn<GroupRow>[]>(() => [
     priority: 2,
     minWidth: '4.75rem',
     cell: 'active',
-    filter: {
-      type: 'select',
-      options: [
-        { value: 'true', label: t('customer.groups.showActive') },
-        { value: 'false', label: t('customer.groups.showInactive') },
-      ],
-    },
+    filter: { type: 'boolean' },
   },
 ]);
 

@@ -89,9 +89,10 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     priority: 4,
     format: unreadWord,
     ...filtered({ type: 'boolean' }),
+    // A read one comes empty, as its «—».
     exportOptions: [
       { value: 'true', label: t('chat.conversations.unread') },
-      { value: 'false', label: t('chat.conversations.read') },
+      { value: 'false', label: '' },
     ],
   },
 ]);
