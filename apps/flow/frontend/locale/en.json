@@ -2943,6 +2943,7 @@
       "rule_code": "Rule code",
       "rule_id": "Rule",
       "rule_name": "Rule name",
+      "rule_percent": "Rule discount (%)",
       "rule_type": "Rule type",
       "rush": "Rush",
       "rush_count": "Rush count",

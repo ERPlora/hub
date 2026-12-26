@@ -2943,6 +2943,7 @@
       "rule_code": "Código de la regla",
       "rule_id": "Regla",
       "rule_name": "Nombre de la regla",
+      "rule_percent": "Descuento de la regla (%)",
       "rule_type": "Tipo de regla",
       "rush": "Urgente",
       "rush_count": "Urgentes",
