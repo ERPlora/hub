@@ -14,7 +14,8 @@ import { keyedBy, keyedByFormat, keyTemplate, rowIn, type Scope, said, saidByFor
 import { frontendSources, HUB, hubFrontends, scriptBlocks } from './__tests__/frontend-sources';
 import { rowFields } from './__tests__/row-types';
 import { type Column, columnsOf, downloads, filterOf, textOf } from './__tests__/table-columns';
-import { DIRECTIVE, elements, INTERPOLATION, templateRoot, type TemplateNode } from './__tests__/template-ast';
+import { boundWords, painted, slotsNamed } from './__tests__/table-slots';
+import { elements, templateRoot, type TemplateNode } from './__tests__/template-ast';
 import { NO_CLOCK } from '../../vitest.load';
 import { readTexts } from '../../vitest.offload';
 
@@ -40,22 +41,10 @@ function sayTheFile(column: Column): boolean {
 
 const has = (node: TemplateNode, directive: string): boolean => (node.props ?? []).some((prop) => prop.name === directive);
 
-function expressionOf(node: TemplateNode): ts.Expression[] {
-  const { content } = node.content as unknown as { content: string };
-  const [statement] = ts.createSourceFile('cell.ts', `(${content});`, ts.ScriptTarget.Latest, true).statements;
-  return statement && ts.isExpressionStatement(statement) ? [statement.expression] : [];
-}
-
-function painted(node: TemplateNode): ts.Expression[] {
-  return [...(node.type === INTERPOLATION ? expressionOf(node) : []), ...(node.children ?? []).flatMap(painted)];
-}
-
 /** Whether the slot `name` of a component's table says something where the row holds no value: an expression that does,
  *  or a `v-else` of words only (what an `if` paints beside the value is no stand-in for it). */
 function slotStandsIn(root: TemplateNode | undefined, name: string, scope: Scope): boolean {
-  const slots = [...(root ? elements(root) : [])].filter(
-    (node) => node.tag === 'template' && (node.props ?? []).some((prop) => prop.name === 'slot' && prop.arg?.content === name),
-  );
+  const slots = slotsNamed(root, name);
   const outcomes = (node: TemplateNode) => painted(node).map((expression) => said(expression, scope));
   return slots.some((slot) => {
     const inSlot = outcomes(slot);
@@ -84,21 +73,9 @@ function closedList(column: Column): boolean {
   return column.props.has('exportOptions') && wordsHead(column) !== undefined;
 }
 
-/** The words a person reads of an element: what it paints and the texts it is bound. */
-const WORDS = new Set(['label', 'title', 'aria-label', 'text']);
-
-function boundWords(node: TemplateNode): ts.Expression[] {
-  return (node.props ?? [])
-    .filter((prop) => prop.type === DIRECTIVE && prop.name === 'bind' && WORDS.has(prop.arg?.content ?? ''))
-    .flatMap((prop) => expressionOf({ content: { content: prop.exp?.content ?? '' } } as unknown as TemplateNode));
-}
-
 /** The fields of its row the slot `name` of a component's table picks the words of a closed list by (`head`). */
 function slotReads(root: TemplateNode | undefined, name: string, scope: Scope, head: string | undefined): string[] {
-  const slots = [...(root ? elements(root) : [])].filter(
-    (node) => node.tag === 'template' && (node.props ?? []).some((prop) => prop.name === 'slot' && prop.arg?.content === name),
-  );
-  const words = slots.flatMap((slot) => [...painted(slot), ...[...elements(slot)].flatMap(boundWords)]);
+  const words = slotsNamed(root, name).flatMap((slot) => [...painted(slot), ...[...elements(slot)].flatMap(boundWords)]);
   return [...new Set(words.flatMap((expression) => keyedBy(expression, rowIn('row', scope), head)))];
 }
 
