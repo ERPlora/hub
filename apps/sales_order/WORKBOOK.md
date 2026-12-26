@@ -424,8 +424,9 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. En Clientes se borran los datos personales de una ficha.
-2. Sus pedidos dejan de guardar su nombre: la lista y el pedido dicen «Cliente borrado». Las líneas, las fechas, los
-   importes y el estado se conservan; la factura conserva su copia, que es un documento fiscal.
+2. Sus pedidos dejan de guardar su nombre: la lista, el pedido y la lista descargada en Excel, PDF o CSV dicen «Cliente
+   borrado». Las líneas, las fechas, los importes y el estado se conservan; la factura conserva su copia, que es un
+   documento fiscal.
 Entra: el aviso de datos borrados de Clientes.
 Sale: los pedidos de esa ficha sin su nombre. Repetido, no cambia nada.
 Si falla: no aplica; lo hace el sistema solo, y un aviso que no se atiende se vuelve a intentar.

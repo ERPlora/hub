@@ -441,14 +441,15 @@ If it fails: does not apply; the system does it alone, and a notice that is not 
 Involved: CUSTOMER-F13
 
 ### SALES_ORDER-F14 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:6033c005b801 -->
+<!-- from WORKBOOK.md sha256:c0adc6a062e3 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. In Customers, the personal data of a card is erased.
-2. Its orders stop keeping its name: the list and the order say "Deleted customer". The lines, the dates, the amounts
-   and the state are kept; the invoice keeps its copy, which is a tax document.
+2. Its orders stop keeping its name: the list, the order and the list downloaded in Excel, PDF or CSV say "Deleted
+   customer". The lines, the dates, the amounts and the state are kept; the invoice keeps its copy, which is a tax
+   document.
 In: the notice of erased data from Customers.
 Out: the orders of that card without its name. Repeated, nothing changes.
 If it fails: does not apply; the system does it alone, and a notice that is not attended is tried again.
