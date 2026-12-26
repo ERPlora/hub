@@ -405,7 +405,8 @@ Pasos:
    precios de Ventas y se mandan a cocina; el pedido sale de la lista. Desde Vender, esa cuenta queda además en el TPV,
    para seguir atendiendo la mesa. Si la mesa estaba Reservada, quien pide desde ella es el grupo de la reserva: la
    reserva pasa a Sentada con esa cuenta (en Reservas se ve en unos segundos) y, si la pintan dos, la de hora más
-   cercana, mientras la otra sigue esperando. Con «Aceptar los pedidos automáticamente», igual.
+   cercana, mientras la otra sigue esperando; la cuenta lleva el cliente de esa reserva. Con «Aceptar los pedidos
+   automáticamente», igual.
 4. O pulsa **Rechazar** y confirma: el pedido sale de la lista, la cuenta de la mesa no cambia y la mesa vuelve a como
    estaba (Disponible o Reservada), si no espera otro pedido suyo.
 5. Cobrada o anulada la cuenta, el siguiente pedido de esa mesa vuelve a esperar.

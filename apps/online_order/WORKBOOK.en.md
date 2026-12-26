@@ -412,7 +412,7 @@ total at today's prices; tapping **Send order** again sends it with that total.
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10, SALE-F42
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:a3be45eeb800 -->
+<!-- from WORKBOOK.md sha256:a71003ffebf2 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders; Sales › Sell, "Choose table"
@@ -431,7 +431,7 @@ Steps:
    sent to the kitchen; the order leaves the list. From Sell, that check is also left at the POS, to keep serving the
    table. If the table was Reserved, whoever orders from it is the booking's party: the booking becomes Seated with that
    check (Reservations shows it within a few seconds) and, if two paint the table, the one whose time is nearest, while the
-   other keeps waiting. With "Accept orders automatically", the same.
+   other keeps waiting; the check carries that booking's customer. With "Accept orders automatically", the same.
 4. Or tap **Reject** and confirm: the order leaves the list, the table's check does not change and the table is back
    to what it was (Available or Reserved), unless another order of it waits.
 5. Once the check is charged or voided, that table's next order waits again.
