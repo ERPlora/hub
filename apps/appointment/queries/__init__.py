@@ -24,6 +24,7 @@ from . import (
     series as series,
     settings as settings,
     said as said,
+    service_terms as service_terms,
     access as access,
     agenda as agenda,
     booking as booking,

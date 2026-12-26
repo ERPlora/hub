@@ -105,11 +105,12 @@ def test_navigation_is_the_agenda_and_its_settings_with_registered_icons():
 #: the blocks by their list; the agenda's list of the bookings to confirm, as the model counts them and lists them
 #: by their status; the blocks still to come that an export of the business carries; and what finds the professional
 #: and the services, the appointment by its number and the customer a write takes by the words a person said, for its
-#: card and its check (hub#3364).
+#: card and its check (hub#3364); and what each service costs and lasts with no professional chosen, which the
+#: website's catalog reads beside Services' own list, as the model reads the booking page's services.
 INTERNAL_READS = {
     "appointment.blocked_time.get", "appointment.appointment.list_to_confirm", "appointment.blocked_time.list_upcoming",
     "appointment.staff.find", "appointment.service.find", "appointment.service.find_all", "appointment.appointment.find",
-    "appointment.customer.find", "appointment.customer.asking",
+    "appointment.customer.find", "appointment.customer.asking", "appointment.service.terms",
 }
 
 

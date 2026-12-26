@@ -12,6 +12,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { perUnitPrice, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { DraftItem, OrderDraft } from '../composables/useOrderDraft';
 import { discountNote } from '../lib/discount';
+import { about } from '../lib/estimated';
 import { lineAmount, lineKilos } from '../lib/totals';
 
 const props = defineProps<{ draft: OrderDraft }>();
@@ -33,7 +34,7 @@ const estimated = (item: DraftItem) => item.weighed && item.kilos === null;
 
 function meta(item: DraftItem): string {
   if (!item.weighed) return perUnitPrice(price(item.price), { price_quantity: item.priceQuantity, pricing_unit: item.unit }, locale.value);
-  const kilos = `${estimated(item) ? '≈ ' : ''}${formatQuantity(lineKilos(item), locale.value)} kg`;
+  const kilos = about(`${formatQuantity(lineKilos(item), locale.value)} kg`, estimated(item));
   return `${kilos} · ${price(item.price)}/kg`;
 }
 
@@ -84,7 +85,7 @@ function boxes(item: DraftItem, text: string): void {
             <span class="order-lines__name">{{ item.name }}</span>
             <span class="order-lines__meta">{{ meta(item) }}<template v-if="discountNote(item, locale)"> · {{ discountNote(item, locale) }}</template></span>
           </div>
-          <strong class="order-lines__amount">{{ estimated(item) ? '≈ ' : '' }}{{ price(lineAmount(item)) }}</strong>
+          <strong class="order-lines__amount">{{ about(price(lineAmount(item)), estimated(item)) }}</strong>
         </div>
         <div class="order-lines__controls">
           <QuantityStepper

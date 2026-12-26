@@ -7,7 +7,8 @@
 // of one record of every app, its id in the address, opens a record of the seed's, in Spanish and in English, and one
 // with none fails: an automation's editor, with each kind of step open with its «More options», the labels of their
 // fields too, its History; and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
-// says whose they are, and the window that delivers a sales order, its choices three to a row; with them, the email inbox with an account, its «Drafts» and its «Scheduled», each subject whole, and the notice of an upload that refused a file. Any text cut fails, with a screenshot of where it showed. The walk of every screen
+// says whose they are, and the window that delivers a sales order, its choices three to a row; with them, what a screen shows
+// only halfway through its work (text-fits-steps.ts), the email inbox with an account, its «Drafts» and its «Scheduled», each subject whole, and the notice of an upload that refused a file. Any text cut fails, with a screenshot of where it showed. The walk of every screen
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
 // it about 460 px; on a branch, CI runs its tests tagged @screens over the apps whose interface the branch changes
 // (TEXT_FITS_APPS), so the PR that cuts a text is the one that turns red; the browser smoke, which stops a merge, runs
@@ -276,7 +277,7 @@ for (const language of LANGUAGES) {
 }
 
 test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes, on a tablet held sideways and on a phone of 320 @screens', async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   await speaking('es');
   await turnOnMissing(context, A, RECORD_APPS, turnedOn);
   try {

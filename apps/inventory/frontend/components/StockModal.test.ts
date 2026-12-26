@@ -246,6 +246,8 @@ describe('StockModal: write-off', () => {
   it('writes off the quantity with its reason; not enough stock is said under the quantity', async () => {
     const s = await setup('write_off');
     expect(s.el('inventory-stock-form')?.getAttribute('aria-label')).toBe('Write-off — Coffee');
+    const reason = s.el('inventory-stock-reason') as (HTMLElement & { label?: string; helperText?: string }) | null;
+    expect([reason?.label, reason?.helperText]).toEqual(['Reason (required)', 'Waste, breakage, own consumption…']);
     expect(s.el('inventory-stock-form-submit')?.textContent?.trim()).toBe('Write off');
     const message = 'There is not enough stock to complete the operation.';
     s.net.onApi(() => refusal(409, 'inventory.insufficient_stock', message, { qty: message }));
