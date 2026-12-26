@@ -228,7 +228,8 @@ describe('MenuFormModal: in the business’s currency', () => {
 
 // COMBO-F14: «Photo» in «Edit details» of a menu, like an item's (INVENTORY-F30/F31): a library image (searched by the
 // menu's name) or a photo of its own, sent once the menu is saved; if the menu saved and the photo did not, the dialog
-// says so with «Retry», which sends only the photo, and the menu keeps the photo it had.
+// says so with «Retry» and the menu keeps the photo it had; «Save» stays on, and either saves what changed since, on the
+// menu already saved, with the photo.
 describe('MenuFormModal: photo', () => {
   const DETAIL = { ...MENU, groups: [], sellable: false, blockers: [] };
   const MENU_DIA = { reference: 'catalog:hospitality/menu_dia', folder: 'hospitality', name: 'menu_dia', title: 'Menú del día', url: '/p/catalog/hospitality/menu_dia.webp' };
@@ -272,7 +273,7 @@ describe('MenuFormModal: photo', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
-  it('a photo of its own that fails: the menu saved, «Retry» sends only the photo; in Spanish', async () => {
+  it('a photo of its own that fails: the menu saved, «Save» stays on and «Retry» saves the rest too; in Spanish', async () => {
     const s = await setup(WITH_PHOTO, 'es');
     s.answerBy({
       '/api/combo/combos/update': [200, DETAIL],
@@ -284,15 +285,40 @@ describe('MenuFormModal: photo', () => {
     expect(s.inDoc('combo-menu-form-photo-failed')?.textContent).toContain(
       'El menú se ha guardado, pero la foto no: Ese archivo no es una foto. Sube una imagen JPG, PNG o WebP.',
     );
-    expect(s.save().disabled).toBe(true);
-    s.answerBy({ '/api/combo/combos/image/upload': [200, DETAIL] });
+    expect(s.save().disabled).toBe(false);
+    await ionValue(s.field('price'), '14,50', 'ionInput');
+    s.answerBy({ '/api/combo/combos/update': [200, { ...DETAIL, price: 1450 }], '/api/combo/combos/image/upload': [200, DETAIL] });
     await click(s.inDoc('combo-menu-form-photo-retry'));
     await vi.waitFor(() => expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]));
+    expect(writes(s).map((call) => [call.path, call.body])).toEqual([
+      ['/api/combo/combos/update', { id: 'm1' }],
+      ['/api/combo/combos/image/upload', { id: 'm1', data_base64: 'QUJD' }],
+      ['/api/combo/combos/update', { id: 'm1', price: 1450 }],
+      ['/api/combo/combos/image/upload', { id: 'm1', data_base64: 'QUJD' }],
+    ]);
+  });
+
+  it('a new menu whose photo was refused is not created again: «Save» edits the menu it made', async () => {
+    const s = await setup();
+    const MADE = { ...DETAIL, id: 'm9', name: 'Menú del día' };
+    s.answerBy({ '/api/combo/combos': [201, MADE], '/api/combo/combos/image/upload': [503, { error: { code: 'base.photo_not_saved', message: 'No se pudo guardar la foto.' } }] });
+    await ionValue(s.field('name'), 'Menú del día', 'ionInput');
+    await ionValue(s.field('price'), '13,50', 'ionInput');
+    s.tax().vm.$emit('update:modelValue', { id: 'restaurant.food', label: 'Restaurant — food · 10%' });
+    await chooseFile(s, new File(['ABC'], 'mine.png', { type: 'image/png' }));
+    await click(s.save());
+    await vi.waitFor(() => expect(s.inDoc('combo-menu-form-photo-failed')).not.toBeNull());
+    await ionValue(s.field('price'), '14,50', 'ionInput');
+    s.answerBy({ '/api/combo/combos/update': [200, { ...MADE, price: 1450 }], '/api/combo/combos/image/upload': [200, MADE] });
+    await click(s.save());
+    await vi.waitFor(() => expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]));
     expect(writes(s).map((call) => call.path)).toEqual([
+      '/api/combo/combos',
+      '/api/combo/combos/image/upload',
       '/api/combo/combos/update',
       '/api/combo/combos/image/upload',
-      '/api/combo/combos/image/upload',
     ]);
+    expect(writes(s)[2].body).toEqual({ id: 'm9', price: 1450 });
   });
 
   it('«Remove photo» clears it when saved', async () => {

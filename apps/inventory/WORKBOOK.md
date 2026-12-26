@@ -1216,9 +1216,12 @@ por la API.
 Si falla: junto a «Foto», al elegirla, y no se sube nada: una imagen de más de 2 MB, «La foto pesa más
 de 2 MB. Elige una más ligera.»; un archivo que no es una imagen, «Ese archivo no es una foto. Sube una
 imagen JPG, PNG o WebP.». Si el artículo se guardó y la foto no, el panel lo dice («El producto se ha
-guardado, pero la foto no:» seguido del motivo) con «Reintentar», que solo vuelve a subir la foto, y el
-artículo se queda con la foto que tenía; el motivo es, sin espacio en el plan, «No queda espacio para ese
-archivo: tu plan incluye 1 GB.» (el espacio de tu plan) y, si el almacén no contesta, «No se pudo guardar la foto. Inténtalo de nuevo.».
+guardado, pero la foto no:» seguido del motivo) con «Reintentar», y el artículo se queda con la foto que tenía; el
+motivo es, sin espacio en el plan, «No queda espacio para ese archivo: tu plan incluye 1 GB.» (el espacio de tu plan) y,
+si el almacén no contesta, «No se pudo guardar la foto. Inténtalo de nuevo.». El panel sigue abierto sobre el artículo
+ya guardado y «Guardar cambios» se puede pulsar: «Reintentar» o «Guardar cambios» guardan lo que se haya cambiado
+después en ese mismo artículo (uno nuevo no se crea dos veces) y vuelven a subir la foto, y el panel se cierra cuando
+todo queda guardado. Elegir otra foto quita el aviso de la anterior.
 Implicados: INVENTORY-F01, INVENTORY-F02, INVENTORY-F04, INVENTORY-F32, BASE-F40
 
 ### INVENTORY-F32 La foto en la ficha del TPV
@@ -1840,8 +1843,10 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
     dispositivo en base64 tras comprobar tipo y 2 MB, o ninguna), con la ventana
     `base/frontend/components/ImageLibraryModal.vue` (`base.catalog_image.search`, 60 por página, pestañas por
     carpeta, la respuesta vieja se descarta). Nada se manda al elegir: `useImageSave` manda, tras guardar el
-    artículo, `set_image` (librería o vacío) o `upload_image` (foto propia), y un fallo se queda en el panel con
-    «Reintentar» (solo la foto) y «Guardar» apagado. La pantalla no usa `suggest_image`: buscar el nombre del
+    artículo, `set_image` (librería o vacío) o `upload_image` (foto propia), y un fallo se queda en el panel con el
+    aviso común `base/frontend/components/ImageNotSaved.vue`, cuyo «Reintentar» hace lo mismo que «Guardar
+    cambios»: el panel edita desde entonces el registro guardado (`record` de `useImageSave`) y la foto se compara con
+    la que tenía al abrirse. La pantalla no usa `suggest_image`: buscar el nombre del
     artículo da las mismas candidatas, paginadas; `suggest_image` es la herramienta del asistente. Lista:
     la identidad de la columna del nombre del `DataTable` (`identity.image`) en `ProductsPage.vue`; ficha: 128 px arriba en
     `ProductDetailModal.vue`. Tests: `base/frontend/lib/item-image.test.ts`, `base/frontend/components/ItemImage.test.ts`,

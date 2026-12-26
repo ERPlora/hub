@@ -12,7 +12,6 @@ import { silentButtons, unmarkedMissing } from './__tests__/silent-buttons';
 
 const NEXT_TO_IT = 'whenever it is off for this, the window says next to the button what is missing (`submit-hint`)';
 const READING = 'what the window works with is still being read';
-const PHOTO = 'the money is still being read, or the photo says under itself why it could not be used';
 const SAYS_SO = 'the window says in its own notice why it cannot go on';
 const RUNNING = 'something started in the window is still running, with its spinner';
 const SAYS_SO_OR_TOTALLING = `${SAYS_SO}, or the total is still being worked out, with its spinner where the total goes`;
@@ -39,7 +38,7 @@ const OFF_FOR_NO_FIELD: Record<string, string> = {
   'apps/cash_register/frontend/components/MovementModal.vue#!business': READING,
   'apps/cash_register/frontend/components/OpenSessionModal.vue#!business': READING,
   "apps/chat/frontend/public/ChatComposer.vue#!sendable · sendable: props.canSend && !sending.value && (text.value.trim() !== '' || held.value.length > 0)": ONE_BOX,
-  'apps/combo/frontend/components/MenuFormModal.vue#!money || !!photo.failure.value': PHOTO,
+  'apps/combo/frontend/components/MenuFormModal.vue#!money': READING,
   'apps/customer/frontend/components/ActivityPanel.vue#pending || !note.trim()': ONE_BOX,
   'apps/demo/frontend/pages/ItemDetailPage.vue#!lineText.trim()': ONE_BOX,
   'apps/demo/frontend/pages/ItemDetailPage.vue#!noteDirty || updating · noteDirty: syncedNote.value !== undefined && note.value !== syncedNote.value': UNCHANGED,
@@ -51,7 +50,7 @@ const OFF_FOR_NO_FIELD: Record<string, string> = {
   'apps/expense/frontend/pages/ExpenseDetailPage.vue#!previousId · previousId: queueIndex.value > 0 ? queueRows.value[queueIndex.value - 1].id : undefined · queueIndex: queueRows.value.findIndex((row) => row.id === props.id) · queueRows: queue.data.value?.rows ?? []': ENDS,
   'apps/inventory/frontend/components/CategoryReorderModal.vue#submitDisabled · submitDisabled: loading.value || !!loadError.value || order.value.length === 0': READING,
   "apps/inventory/frontend/components/ImportPreviewModal.vue#!canImport · canImport: props.requiredMapped && props.rehearsal.status === 'ready' && ready.value > 0 · ready: (props.rehearsal.status === 'ready' ? (report.value?.ready ?? 0) : 0) · report: props.rehearsal.report": SAYS_SO,
-  'apps/inventory/frontend/components/ProductFormModal.vue#!business || !!photo.failure.value': PHOTO,
+  'apps/inventory/frontend/components/ProductFormModal.vue#!business': READING,
   "apps/inventory/frontend/components/StockModal.vue#waitsForMoney · waitsForMoney: props.kind === 'receive' && !business.value": READING,
   "apps/invoice/frontend/components/QuoteNumberingModal.vue#!changed · changed: JSON.stringify(written()) !== JSON.stringify(kept()) · written: [prefix.value.trim(), format.value.trim()] · kept: [numbering.data.value?.prefix ?? '', numbering.data.value?.format ?? ''] · prefix: typedPrefix.value ?? numbering.data.value?.prefix ?? '' · format: typedFormat.value ?? numbering.data.value?.format ?? ''": UNCHANGED,
   'apps/invoice/frontend/pages/InvoiceSheetPage.vue#disabled · disabled: issue.busy.value || !lines.money.value || !ready.value': `${PAGE_READING}, or the invoice is still being issued`,
@@ -79,7 +78,7 @@ const OFF_FOR_NO_FIELD: Record<string, string> = {
   'apps/service/frontend/components/GrantAdjustModal.vue#!limited && !expires · limited: props.grant?.max_uses !== null && props.grant?.max_uses !== undefined · expires: !!props.grant?.expires_at': SAYS_SO,
   "apps/service/frontend/components/GrantRedeemModal.vue#blocked · blocked: !props.grant || checking.value || !!refusal.value · refusal: { const answer = verdict.value; if (!answer || answer.redeemable) return ''; return answer.reason ? t(`service.redeem.reason.${answer.reason}`) : t('service.redeem.refused'); }": SAYS_SO,
   'apps/service/frontend/components/PackageFormModal.vue#!money': READING,
-  'apps/service/frontend/components/ServiceFormModal.vue#!money || (!service && noTaxes) || !!photo.failure.value · noTaxes: taxes.value !== undefined && taxes.value.total === 0': SAYS_SO,
+  'apps/service/frontend/components/ServiceFormModal.vue#!money || (!current && noTaxes) · noTaxes: taxes.value !== undefined && taxes.value.total === 0': SAYS_SO,
   "apps/service/frontend/components/ServiceProfessionals.vue#!money || !changed(row) || update.pending.value · changed: const draft = drafts.value[row.id]; if (!draft) return false; const own = ownOf(row, money.value); return draft.minutes.trim() !== own.minutes || draft.price.trim() !== own.price; · ownOf: ({ minutes: row.custom_duration === null ? '' : String(row.custom_duration), price: moneyFieldText(row.custom_price, locale.value, currency), }) · minutes: serverWhole(value) as number | null": UNCHANGED,
   'apps/staff/frontend/components/MemberFormModal.vue#!money || loading || !!loadError': READING,
   "apps/table/frontend/components/RestoreModal.vue#data !== undefined && free.length === 0 · free: (data.value?.rows ?? []).filter((table) => table.status === 'available' || table.status === 'reserved')": SAYS_SO,

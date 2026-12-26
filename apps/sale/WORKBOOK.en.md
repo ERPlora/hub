@@ -690,7 +690,7 @@ again in a few seconds.", and nothing goes in either.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F08
 
 ### SALE-F12 Put together a menu
-<!-- from WORKBOOK.md sha256:8af21e56aa54 -->
+<!-- from WORKBOOK.md sha256:6a2ecfa306d5 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -716,10 +716,13 @@ In: Menus and combos' menus; Menus checks the dishes chosen and sets the price w
 and again when charging, with the amount ordered.
 Out: the menu line with its dishes and its amount frozen (announces: check changed); the kitchen order
 carries it with its kitchen name and each dish with its quantity (announces: order sent); when charged,
-the ticket puts the menu's name and under it each dish on its own line, or, split, the name as a header
-and each dish with its amount and its VAT; the sale notice carries each dish times the number of menus,
-so that Inventory lowers the stock of each dish and never that of the menu (announces: sale charged); a
-refund gives back each dish times the menus refunded (announces: sale refunded).
+the ticket puts the menu's name and under it each dish on its own line, or, split, one line per dish with
+the units the customer took (the times it was picked by the menus: 2 menus of 2 coffees are 4 coffees), its
+amount and its VAT; the ticket on screen puts the menu's name as the header of its dishes and the printed one
+and its PDF, which have no header, put it after each dish ("Green tea (Gift pack)"); the invoice of that sale
+says the same units; the sale notice carries each dish by those units, so that Inventory lowers the stock of
+each dish and never that of the menu (announces: sale charged); a refund gives back each dish times the menus
+refunded or, split, by the units of its line that come back (announces: sale refunded).
 If it fails: Menus' reasons show inside the sheet ("The menu still needs a pick in “Mains”: pick 1.", "“Flan”
 is sold out."…). A half-made menu does not go into the check, not through the assistant either, so it never
 reaches the kitchen without its dishes. A quantity with decimals: "The quantity does not fit the step of the
@@ -1035,7 +1038,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:6de081853799 -->
+<!-- from WORKBOOK.md sha256:b84f7aacba87 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1048,9 +1051,11 @@ Steps:
    notes, discounts, the VAT breakdown, the total and the title, and the notice "Bill — this is not an
    invoice. The fiscal receipt is issued on payment.". With a discount on the check, the "Discount" row
    says what it takes off (the same amount as the check's footer): with prices including VAT, the lines
-   minus the discount give the total. A comped line carries "(On the house)" after its name, as on the receipt.
+   minus the discount give the total. A line with a discount of its own says it under it, as its row of the check
+   does ("Discount −20 %"). A comped line carries "(On the house)" after its name, as on the receipt.
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
-   it, with each line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
+   it, with the same lines at their price, each one's own discount and the check's "Discount" row, and with each
+   line's note under it, as on the receipt (on a delivery order, the delivery's: the address and the
    phone), and with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
    dialog with the bill alone: the browser's or, in the installed app, its print screen (the system's
    dialog, with the printer or "Save as PDF"). With "Devices without their own printer can print the bill and the receipt"
@@ -1074,7 +1079,7 @@ another business".
 Involved: PRINTING-F09, PRINTING-F26, TABLE-F34, INVOICE-F21, BASE-F97
 
 ### SALE-F22 Charge only part of the check
-<!-- from WORKBOOK.md sha256:f6b48edff776 -->
+<!-- from WORKBOOK.md sha256:a93f2498ffad -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1092,7 +1097,10 @@ Steps:
    The lines charged are those marked when the sheet opened, even if another one is marked later.
 In: the marked lines.
 Out: a sale with those lines (announces: sale charged); the lines are left tied to their sale. The
-check's % discount applies to each charge; the fixed-amount one, only to the one that closes it.
+check's % discount applies to each charge; the fixed-amount one is shared between the charges in proportion to
+what each one takes, as when splitting the check (SALE-F23): each charge takes off its share, the check keeps
+what is left for the charges to come and what is left can always be charged. The parts add up to the check's
+total to the cent.
 If it fails: if the server cannot work out what is marked, the foot says so in its words and the button
 shows a dash, never the whole check's total. When charging, the same refusals as a normal charge, also
 that of the check that changed while it was being charged: the sheet charges what it showed when it
@@ -1501,7 +1509,7 @@ If it fails: there is no screen; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### SALE-F34 Set up the POS
-<!-- from WORKBOOK.md sha256:947f688acd80 -->
+<!-- from WORKBOOK.md sha256:c68792668f82 -->
 Status: done
 Vertical: common
 Actor: manager, administrator
@@ -1521,7 +1529,10 @@ In: nothing from other apps.
 Out: the business's settings (one row). The server applies when charging "Allow cash / card / bank
 transfer", "Require a customer", "Allow discounts", the maximum discount and prices including VAT; the POS
 reads the rest when it opens, also "Send the receipt by email" and "Share the receipt", which hold for the whole
-business, not per device.
+business, not per device. With "Prices include VAT" off, each line of the receipt (on screen, printed and as a PDF)
+and of the bill's paper says its amount without VAT, what its quantity and its price make, so the lines add up to
+the subtotal and the VAT goes under it; in Sell, over "Total", a row says the VAT the total adds ("VAT €18.56", or
+"Taxes" when there are several).
 If it fails: "Could not save settings." and, if the refusal is of a field, its reason under it. As in the
 form windows, the notice goes as soon as something is changed and a field's reason as soon as that field is
 corrected; both come back if the next try is refused too. A refusal that names no field goes with the first

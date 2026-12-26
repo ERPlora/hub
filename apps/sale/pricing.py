@@ -127,6 +127,8 @@ class LineOut:
     net_amount: int = 0
     tax_amount: int = 0
     line_total: int = 0
+    #: What its row paints: its own discount and none of the ticket's, in the prices' mode (SALE-F21).
+    listed: int = 0
     tax_rate: Decimal = Decimal(0)
     tax_rule_id: Any = None
     tax_country_code: str = ""
@@ -223,7 +225,8 @@ def value(  # noqa: PLR0913, PLR0915
     ticket_discount_amount = sum(listed) - sum(amounts)
 
     outs = [
-        LineOut(key=line.key, tax_category_key=line.tax_category_key) for line in lines
+        LineOut(key=line.key, tax_category_key=line.tax_category_key, listed=amount)
+        for line, amount in zip(lines, listed, strict=True)
     ]
     # Each category resolved once to its rule (a closing of nothing); its lines go to the rule's key.
     rules: dict[str, dict] = {}

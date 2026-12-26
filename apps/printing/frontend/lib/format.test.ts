@@ -8,7 +8,7 @@ import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { JobOut } from '../operations/jobs';
 import type { PrinterOut } from '../operations/printers';
-import { JOB_TONE, jobDetail, jobFlags, jobTitle, printerAddress, printerPaper, printerState, STATE_TONE, waited } from './format';
+import { JOB_TONE, jobDetail, jobFlags, jobTitle, printerAddress, printerName, printerPaper, printerState, STATE_TONE, waited } from './format';
 
 const i18n = createShellI18n({ locale: 'en', messages: { en, es } });
 const t = (key: string, named?: Record<string, unknown>) => (named ? i18n.global.t(key, named) : i18n.global.t(key));
@@ -163,6 +163,13 @@ describe('a printer', () => {
     expect(printerPaper(printer(), t)).toBe('80 mm');
     expect(printerPaper(printer({ paper_width: 58 }), t)).toBe('58 mm');
     expect(printerPaper(printer({ kind: 'system' }), t)).toBe('A4');
+  });
+
+  it('is named as it is, and says «(inactive)» while it is switched off', () => {
+    const inSpanish = (key: string, named?: Record<string, unknown>) => i18n.global.t(key, named ?? {}, { locale: 'es' });
+    expect(printerName(printer({ name: 'Kitchen', is_active: true }), t)).toBe('Kitchen');
+    expect(printerName(printer({ name: 'Kitchen', is_active: false }), t)).toBe('Kitchen (inactive)');
+    expect(printerName(printer({ name: 'Cocina', is_active: false }), inSpanish)).toBe('Cocina (inactiva)');
   });
 });
 
