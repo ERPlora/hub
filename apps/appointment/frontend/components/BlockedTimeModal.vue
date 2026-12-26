@@ -3,12 +3,15 @@
 // type, for one professional or the whole business, a day from one time to another or whole days up to a last day, and
 // how it repeats. A block that is there opens here to change it or remove it: one that repeats asks «This one only» or
 // «This and the following ones», but a change of its repetition can only apply from that date on and asks nothing.
+// When the answer to a new block is lost, the dialog says so, and blocking again is the same attempt, which never
+// blocks the time twice.
 import { ConfirmDialog, DateField, FormModal, TimeField } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
 import {
@@ -40,7 +43,7 @@ const emit = defineEmits<{ outcome: [text: string] }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const t = useT();
-const create = useCommand('appointment.blocked_time.create');
+const create = useAttemptedWrite('appointment.blocked_time.create', 'appointment-block', () => t('appointment.block.form.unknown'));
 const update = useCommand('appointment.blocked_time.update');
 const removal = useCommand('appointment.blocked_time.delete');
 const pending = computed(() => create.pending.value || update.pending.value || removal.pending.value);
@@ -68,7 +71,7 @@ watch(
   () => [open.value, props.block?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
-    create.error.value = null;
+    create.start();
     update.error.value = null;
     removal.error.value = null;
     asking.value = null;

@@ -5,13 +5,15 @@
 // (optional)»; «Create repeating appointment» creates it and books its window (the page shows what was
 // booked and skipped). «Edit repeating appointment»: the change applies from a date on («From») — the
 // panel says how many booked appointments it reaches and how many charged ones it leaves alone — and
-// «Save from this occurrence on» sends only what changed.
+// «Save from this occurrence on» sends only what changed. When the answer to a new one is lost, the panel says so, and
+// creating it again is the same attempt, which never makes the series twice.
 import { type ComboOption, DateField, DecimalInput, FormModal, isoTime, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -64,7 +66,7 @@ const openedMinutes = ref('');
 const endDate = ref('');
 const occurrences = ref('');
 
-const create = useCommand('appointment.recurring.create');
+const create = useAttemptedWrite('appointment.recurring.create', 'appointment-series', () => t('appointment.series.form.unknown'));
 const update = useCommand('appointment.recurring.update');
 const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => (props.series ? update.error.value : create.error.value));
@@ -83,7 +85,7 @@ let asked = 0;
 function reset(): void {
   const series = props.series;
   asked += 1;
-  create.error.value = null;
+  create.start();
   update.error.value = null;
   minutesTouched.value = false;
   customer.value = null;

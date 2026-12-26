@@ -1,5 +1,5 @@
-"""What the tests of the appointment app's writes share: booking Lucía's cut with Ana, the events in the outbox,
-the history of an appointment, and that a refusal leaves no trace."""
+"""What the tests of the appointment app's writes share: booking Lucía's cut with Ana, once or every week, the events
+in the outbox, the history of an appointment, and that a refusal leaves no trace."""
 
 import pytest
 from live.errors import Conflict
@@ -20,6 +20,19 @@ def book(salon, start="10:00", day=MONDAY, **extra):
         **extra,
     }
     return run("appointment.appointment.create", data)
+
+
+def weekly_cuts(salon, **extra) -> dict:
+    """What creating Lucía's weekly cut with Ana sends: from Monday, at 10:00."""
+    return {
+        "customer_id": str(salon.lucia.id),
+        "services": [{"service_id": str(salon.cut.id)}],
+        "staff_id": str(salon.ana.id),
+        "frequency": "weekly",
+        "start_date": MONDAY.isoformat(),
+        "time": "10:00",
+        **extra,
+    }
 
 
 def book_cut_and_colour(*, colour_price: int):
