@@ -100,6 +100,7 @@ describe('ComposePane', () => {
   it('says it stays in «Drafts» when it is left with something written', async () => {
     const empty = await mountCompose();
     empty.wrapper.unmount();
+    await flush();
     expect(vi.mocked(toastInfo)).not.toHaveBeenCalled();
     const m = await mountCompose({ accountId: 'a1' }, () => Response.json(draftOut({ conversation_id: null })));
     m.wrapper.findComponent(InboxComposer).vm.$emit('update:modelValue', 'Dos cajas de naranjas');
