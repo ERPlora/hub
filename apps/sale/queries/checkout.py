@@ -1,8 +1,10 @@
 """The valuation of a charge, shared by its preview and the checkout, and the counter sale's lines."""
 
 import datetime as dt
+import math
 from collections.abc import Iterable
 from decimal import Decimal
+from fractions import Fraction
 from uuid import UUID
 
 from django.db.models import Sum
@@ -63,14 +65,16 @@ def _payable(lines: list[OrderLine], percent: Decimal) -> int:
 
 def fixed_amount_share(order: Order, lines: list[OrderLine], closes: bool) -> int:
     """What a charge of ``lines`` takes of the check's fixed amount off (SALE-F22): all that is left of it when the
-    charge closes the check; otherwise its share in proportion to what it charges against what stays, as splitting the
-    check shares it (SALE-F23), so what stays can always be charged with the rest."""
+    charge closes the check; otherwise its share in proportion to what it charges against what stays, rounded up to the
+    cent. What stays never keeps more than its own share, so it is always within the business's maximum discount when
+    the whole check was, and can always be charged with the rest."""
     if closes or not order.discount_amount:
         return order.discount_amount
     charged = {line.pk for line in lines}
     kept = [line for line in pending_lines(order) if line.pk not in charged]
-    weights = [_payable(lines, order.discount_percent), _payable(kept, order.discount_percent)]
-    return pricing.allocate(order.discount_amount, weights)[0]
+    part = _payable(lines, order.discount_percent)
+    whole = part + _payable(kept, order.discount_percent)
+    return math.ceil(Fraction(order.discount_amount * part, whole)) if whole else 0
 
 
 def valuate(

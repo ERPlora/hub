@@ -8,6 +8,14 @@ import { CUSTOMER, preview, PREVIEW_OP, SALE, setup } from './__tests__/checkout
 import { previewLine } from './__tests__/vouchers';
 import VoucherLines from './VoucherLines.vue';
 
+/** Charged by card, the sale coming back: the check's version the charge sent. */
+async function chargedVersion(s: Awaited<ReturnType<typeof setup>>): Promise<number | undefined> {
+  s.replies({ '/api/sale/sales': [Response.json(SALE)] });
+  await click(s.find('sale-checkout-method-m-card').element);
+  await click(s.confirm());
+  return s.body().order_version;
+}
+
 describe('CheckoutPanel: part of the check (SALE-F22)', () => {
   it('values only the lines marked and says how many of the whole check', async () => {
     const s = await setup({ props: { lineIds: ['l1', 'l2'] }, preview: null });
@@ -51,10 +59,44 @@ describe('CheckoutPanel: it charges what it showed (frozen when it opens)', () =
 
   it('sends the version of the total it paints (the preview’s), not the till’s', async () => {
     const s = await setup({ props: { orderVersion: 3 }, preview: preview({ order_version: 4, total: 4300 }) });
-    s.replies({ '/api/sale/sales': [Response.json(SALE)] });
+    expect(await chargedVersion(s)).toBe(4);
+  });
+
+  it('a check that grows under the open sheet (an order from the table’s QR) is never charged in silence: the press is refused with the new amount in view, and the next one charges it', async () => {
+    const s = await setup({ preview: preview({ total: 3820, order_version: 3 }) });
     await click(s.find('sale-checkout-method-m-card').element);
+    await s.push(PREVIEW_OP, preview({ total: 4170, order_version: 4 }));
+    const message = 'The check changed while it was being charged. Nothing was charged.';
+    s.replies({ '/api/sale/sales': [Response.json({ error: { code: 'sale.order_changed', message } }, { status: 409 }), Response.json(SALE)] });
+    await click(s.confirm());
+    expect(s.body().order_version).toBe(3);
+    expect(s.text('sale-checkout-error')).toBe(message);
+    expect(s.text('sale-checkout-total')).toBe('€41.70');
+    expect(s.wrapper.emitted('charged')).toBeUndefined();
     await click(s.confirm());
     expect(s.body().order_version).toBe(4);
+    expect(s.wrapper.emitted('charged')).toEqual([[SALE, []]]);
+  });
+
+  it('a second order that comes once the sheet said the check changed is not charged in silence either', async () => {
+    const s = await setup({ preview: preview({ total: 3820, order_version: 3 }) });
+    await click(s.find('sale-checkout-method-m-card').element);
+    await s.push(PREVIEW_OP, preview({ total: 4170, order_version: 4 }));
+    const changed = () => Response.json({ error: { code: 'sale.order_changed', message: 'The check changed.' } }, { status: 409 });
+    s.replies({ '/api/sale/sales': [changed(), changed(), Response.json(SALE)] });
+    await click(s.confirm());
+    await s.push(PREVIEW_OP, preview({ total: 4520, order_version: 5 }));
+    await click(s.confirm());
+    expect(s.body().order_version).toBe(4);
+    expect(s.wrapper.emitted('charged')).toBeUndefined();
+    await click(s.confirm());
+    expect(s.body().order_version).toBe(5);
+  });
+
+  it('the till’s own round to the kitchen right before opening: a total still on the version before it charges the till’s', async () => {
+    const s = await setup({ props: { orderVersion: 5 }, preview: preview({ order_version: 4 }) });
+    await s.push(PREVIEW_OP, preview({ order_version: 5 }));
+    expect(await chargedVersion(s)).toBe(5);
   });
 
   it('hands the sale up with the lines it charged (none = the whole check)', async () => {
@@ -110,6 +152,22 @@ describe('CheckoutPanel: lines paid with a voucher (SALE-F27)', () => {
     await click(s.confirm());
     expect(s.body()).toMatchObject({ line_ids: ['l1', 'l8'] });
     expect(s.wrapper.emitted('charged')).toEqual([[SALE, ['l1', 'l8']]]);
+  });
+
+  /** The version charged once a write of the sheet on a check painted at version 3 left `wrote`, and the total came back. */
+  async function chargedAfterOwnWrite(wrote: number): Promise<number | undefined> {
+    const s = await setup({ session: WITH_SERVICES, props: { customer: ANA }, preview: preview({ order_version: 3, lines: LINES }) });
+    s.wrapper.findComponent(VoucherLines).vm.$emit('wrote', wrote);
+    await s.push(PREVIEW_OP, preview({ total: 2500, order_version: wrote, lines: LINES }));
+    return chargedVersion(s);
+  }
+
+  it('what the sheet itself writes on the check (a voucher spent, undone or a line split) moves on the version it charges', async () => {
+    expect(await chargedAfterOwnWrite(4)).toBe(4);
+  });
+
+  it('a write of its own that skips a version leaves the one it painted: someone else changed the check meanwhile', async () => {
+    expect(await chargedAfterOwnWrite(5)).toBe(3);
   });
 
   it('a check paid whole with vouchers is charged at 0 without any payment', async () => {

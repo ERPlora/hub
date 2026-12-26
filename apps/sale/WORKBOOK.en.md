@@ -1078,7 +1078,7 @@ another business".
 Involved: PRINTING-F09, PRINTING-F26, TABLE-F34, INVOICE-F21, BASE-F97
 
 ### SALE-F22 Charge only part of the check
-<!-- from WORKBOOK.md sha256:a93f2498ffad -->
+<!-- from WORKBOOK.md sha256:a19e9d301463 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1097,9 +1097,11 @@ Steps:
 In: the marked lines.
 Out: a sale with those lines (announces: sale charged); the lines are left tied to their sale. The
 check's % discount applies to each charge; the fixed-amount one is shared between the charges in proportion to
-what each one takes, as when splitting the check (SALE-F23): each charge takes off its share, the check keeps
-what is left for the charges to come and what is left can always be charged. The parts add up to the check's
-total to the cent.
+what each one takes, each charge taking its share rounded up to the cent: each charge takes off its share, the
+check keeps what is left for the charges to come and what is left can always be charged. The parts add up to the
+check's total to the cent. The maximum discount given without a manager is measured on the whole check left, not
+on the part being charged: with the fixed amount right at the maximum, no part is refused for the cent of the
+sharing.
 If it fails: if the server cannot work out what is marked, the foot says so in its words and the button
 shows a dash, never the whole check's total. When charging, the same refusals as a normal charge, also
 that of the check that changed while it was being charged: the sheet charges what it showed when it
@@ -1109,7 +1111,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:cffa4ee421a4 -->
+<!-- from WORKBOOK.md sha256:54f3af93ef93 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1122,7 +1124,9 @@ In: the check and the lines that move.
 Out: two open checks that add up to the same as the original to the cent (announces: check opened). The
 new one is born with the same "Check discount" percent as the original, also when it is born empty, and
 the lines move with the discount they already had; a fixed amount is shared between the two in
-proportion to what each one holds. What a manager authorised is not asked again when charging.
+proportion to what each one holds, and with the fixed amount right at the maximum discount, the cent of the
+sharing never makes either of them ask for a manager when charged. What a manager authorised is not asked again
+when charging.
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
 ("The check changed…") without moving anything.
 Involved: TABLE-F17

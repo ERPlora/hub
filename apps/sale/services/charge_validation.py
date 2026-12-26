@@ -3,6 +3,7 @@ drawer and who served."""
 
 import logging
 from decimal import Decimal
+from fractions import Fraction
 from uuid import UUID
 
 from django.db import DatabaseError
@@ -21,6 +22,7 @@ from apps.sale.models.settings import Settings
 from apps.sale.queries.business import CASH_LIMIT, money_text
 from apps.sale.queries.checkout_steps import declared_steps, steps_at_the_charge
 from apps.sale.queries.line_parts import ratio_of
+from apps.sale.queries.orders import pending_lines
 from apps.sale.queries.other_apps import call_app
 from apps.sale.queries.payment_methods import (
     METHOD_NOT_AVAILABLE,
@@ -138,6 +140,17 @@ def _check_discounts(  # noqa: PLR0913
             raise Conflict(str(DISCOUNT_OVER_LIMIT), code="sale.discount_over_limit")
     if approved:
         return
+    if percent > cap or fixed_over_cap(lines, percent, amount, cap):
+        raise Conflict(str(DISCOUNT_OVER_LIMIT), code="sale.discount_over_limit")
+
+
+def fixed_over_cap(lines: list[OrderLine], percent: Decimal, amount: int, cap: int) -> bool:
+    """Whether the fixed ``amount`` off goes over ``cap`` percent of what it comes off, in cents rounded as any amount.
+    A part of an open check is judged with the whole check left, the part and the lines that stay, and all of the amount
+    the check still has: the amount was written on the whole check, and the share of a part only rounds it."""
+    check = lines[0].order if lines and lines[0].order_id is not None else None
+    if check is not None:
+        lines, amount = pending_lines(check), check.discount_amount
     # What is left to pay: a line a voucher pays is worth nothing (SALE-F27).
     payable = sum(
         pricing.line_amount(
@@ -150,8 +163,7 @@ def _check_discounts(  # noqa: PLR0913
         for line in lines
         if line.voucher_session_id is None
     )
-    if percent > cap or amount > payable * cap // 100:
-        raise Conflict(str(DISCOUNT_OVER_LIMIT), code="sale.discount_over_limit")
+    return amount > pricing.half_up(Fraction(payable * cap, 100))
 
 
 def _legs(ctx: OperationContext, data: CompleteIn, total: int, settings: Settings, operation: int) -> list[dict]:

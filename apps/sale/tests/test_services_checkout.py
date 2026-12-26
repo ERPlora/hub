@@ -655,12 +655,12 @@ def test_a_fixed_ticket_amount_is_shared_between_the_charges_of_the_check(catalo
         line_ids=[str(order.lines[0].id)],
         payments=[{"method": "card"}],
     )
-    # 0.50 off 18.00 and 1.10: 0.47 with the first charge and 0.03 with the one that closes the check.
-    assert first.total == 1753
+    # 0.50 off 18.00 and 1.10: 0.48 with the first charge (0.471… rounded up) and 0.02 with the one that closes the check.
+    assert first.total == 1752
     second = complete(
         key="pos-attempt-0002", order_id=str(order.id), payments=[{"method": "card"}]
     )
-    assert (second.total, first.total + second.total) == (107, 1800 + 110 - 50)
+    assert (second.total, first.total + second.total) == (108, 1800 + 110 - 50)
 
 
 def test_a_check_that_changed_since_the_screen_read_it_is_not_charged(catalog):
