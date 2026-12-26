@@ -168,11 +168,22 @@ for (const size of FLEET_SIZES) {
       const created = await api<{ id: string }>(context, A, 'POST', '/flow/flows', { name: `${FLOWS} ${label} ${s}`, trigger: { kind: 'manual' }, steps });
       expect(created.status, JSON.stringify(created.data)).toBe(201);
       const kept = async () => (await api<{ steps: { params?: unknown }[] }>(context, A, 'GET', `/flow/flows/detail?id=${created.data.id}`)).data.steps[0].params;
+      // The actions of the apps, held until the step is open: nothing is typed before the editor knows what each datum takes.
+      let letIn = (): void => undefined;
+      const held = new Promise<void>((resolve) => (letIn = resolve));
+      await page.route('**/api/flow/catalog', async (route) => {
+        await held;
+        await route.continue();
+      });
       await openWhenFree(page, `${A}/flow/automations/${created.data.id}`);
       const editor = shown(page);
       await editor.locator('[data-testid=flow-step-open-s1]').click();
       const stock = editor.locator('[data-testid=flow-step-param-s1-stock-text-0]');
       const save = editor.locator('[data-testid=flow-editor-save]');
+      await expect(stock).toHaveValue('5');
+      await expect(stock).not.toBeEditable();
+      await capture(page, `flow-action-waiting-${label}`);
+      letIn();
       await stock.fill('1.000');
       await editor.locator('[data-testid=flow-step-param-s1-reason-text-0]').fill('Recuento 1.000');
       await save.click();

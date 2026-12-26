@@ -59,6 +59,11 @@ export function useInboxPane() {
     pushed = true;
   }
 
+  /** The new email open here is now the draft `id`. Kept once the person is on another screen, it leaves them there. */
+  async function nameDraft(id: string): Promise<void> {
+    if (route.path === own) await show({ compose: id });
+  }
+
   async function close(): Promise<void> {
     await closeAddressWindow(router, ['conversation', 'compose'], pushed);
   }
@@ -67,6 +72,7 @@ export function useInboxPane() {
     pane,
     openConversation: (id: string) => show({ conversation: id }),
     compose: (draftId?: string | null) => show({ compose: draftId ?? 'new' }),
+    nameDraft,
     close,
   };
 }
