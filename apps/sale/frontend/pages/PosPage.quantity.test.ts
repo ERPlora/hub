@@ -1,5 +1,5 @@
 // Sell by weight (SALE-F10): a quantity typed on a line that does not fit the step of its unit is refused with the
-// server's reason, and the line and its field stay as they were.
+// server's reason, said under the figure typed, which stays until another is asked; the line stays as it was.
 import { QuantityStepper } from '@erplora/ui/components';
 import { toastError } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,13 +33,15 @@ async function confirm(el: HTMLInputElement, value: string) {
 }
 
 describe('PosPage: a typed weight that does not fit the step of its unit', () => {
-  it('says why in the server’s words and leaves the line and its field as they were', async () => {
+  it('says why in the server’s words under the figure typed, and the line stays as it was', async () => {
     const s = await sellingPrawns();
     expect(s.field().value).toBe('0,532');
     s.net.onApi(() => refused('sale.quantity_off_grid', OFF_GRID));
     await confirm(s.field(), '1,2505');
     expect(s.lineWrites()).toEqual([{ order_id: 'o1', line_id: 'l1', quantity: '1.2505' }]);
-    expect(toastError).toHaveBeenCalledExactlyOnceWith(OFF_GRID);
-    expect(s.field().value).toBe('0,532');
+    expect(toastError).not.toHaveBeenCalled();
+    expect(s.field().value).toBe('1,2505');
+    expect(s.find('pos-qty-error').text()).toBe(OFF_GRID);
+    expect(s.wrapper.findComponent(QuantityStepper).props('quantity')).toBe('0.532');
   });
 });
