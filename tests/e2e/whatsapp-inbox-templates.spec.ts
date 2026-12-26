@@ -16,7 +16,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { formatPhone } from '../../base/frontend/lib/phone-display';
-import { shot } from './captures';
+import { capture, shot } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
@@ -192,7 +192,7 @@ test('the owner sees Meta’s templates and makes, changes and deletes them from
     const notice = toastWithId(page, 'row-changed');
     await expect(notice).toContainText(`${made}: Not sent to Meta`);
     await expectInSight(notice);
-    await page.screenshot({ path: shot(`row-action-${TABLE}-retry-${viewport.label}`) });
+    await capture(page, `row-action-${TABLE}-retry-${viewport.label}`);
     await dismissToasts(page);
     await expect.poll(() => offersRowAction(page, TABLE, idOf(made), 'retry'), { timeout: 30_000 }).toBe(true);
   }
