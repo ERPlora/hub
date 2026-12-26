@@ -141,6 +141,12 @@ describe('TablesPage: the list fills the page', () => {
 });
 
 describe('a whole-number filter (Seats)', () => {
+  it('its column is a range of whole numbers, so the table reads an end with the thousands of the page’s language', async () => {
+    const s = await setup();
+    const column = s.prop<Array<{ key: string; filter?: unknown }>>('columns').find((c) => c.key === 'capacity');
+    expect(column?.filter).toEqual({ type: 'range', step: 1 });
+  });
+
   it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
     const s = await setup();
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));

@@ -129,7 +129,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
     priority: 4,
     align: 'right',
     format: (_, row) => String(row.duration_minutes),
-    filter: { type: 'range' },
+    filter: { type: 'range', step: 1 },
   },
   {
     key: 'status',
