@@ -77,6 +77,8 @@ describe('describeUpdate', () => {
     started: 0,
     skipped: [],
     booked: 0,
+    not_booked: [],
+    next_from: null,
     ...over,
   });
 
@@ -137,6 +139,8 @@ describe('with the app catalogues, one appointment reads in the singular', () =>
     started: count,
     skipped: Array.from({ length: count }, (_, day) => closed(`2026-10-2${day}`)),
     booked: count,
+    not_booked: [],
+    next_from: null,
   });
 
   it('booking a series', () => {
@@ -180,6 +184,28 @@ describe('with the app catalogues, one appointment reads in the singular', () =>
       '2 appointments moved · 2 new dates booked · 2 cancelled because they no longer fit the pattern · ' +
         '2 left alone because they are already charged · 2 left alone because their checks are open at the till · 2 left alone because they have already started · 2 could not be moved and keep their time:',
     );
+  });
+
+  it('a new date that could not be booked is said with its day and why, after those that keep their time', () => {
+    const missed = { occurrence_date: '2026-11-11', code: 'overlap', message: 'That time is taken.' };
+    const outcomeOf = (over: Partial<RecurringUpdatedOut>, locale: 'en' | 'es') =>
+      outcomeSentence(describeUpdate({ ...edited(0), not_booked: [missed], ...over }, {}, translator(locale), locale));
+    expect(outcomeOf({ booked: 2, cancelled: 3 }, 'es')).toBe(
+      '2 fechas nuevas reservadas · 3 canceladas porque ya no caen en la repetición · 1 no se ha podido reservar: ' +
+        'miércoles, 11 de noviembre de 2026: That time is taken.',
+    );
+    expect(outcomeOf({ moved: 1, skipped: [closed('2026-10-20')] }, 'en')).toBe(
+      '1 appointment moved · 1 could not be moved and keeps its time: Tuesday, October 20, 2026: Closed. ' +
+        '1 could not be booked: Wednesday, November 11, 2026: That time is taken.',
+    );
+  });
+
+  it('new dates one run did not reach are said from which one, and where to book them', () => {
+    const left = describeUpdate({ ...edited(0), booked: 50, next_from: '2027-03-01' }, {}, translator('es'), 'es');
+    expect(outcomeSentence(left)).toBe(
+      '50 fechas nuevas reservadas Las fechas desde el lunes, 1 de marzo de 2027 aún no están reservadas: pulsa «Reservar citas» en la serie para reservarlas.',
+    );
+    expect(describeUpdate({ ...edited(0), booked: 3 }, {}, translator('en'), 'en').more).toBe('');
   });
 
   it('handing a series to someone else or changing its services', () => {

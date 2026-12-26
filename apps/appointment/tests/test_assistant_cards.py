@@ -98,6 +98,12 @@ def test_a_series_changed_says_from_when_its_new_time_and_its_new_professional()
     ]
 
 
+def test_a_date_taken_to_another_day_says_from_which_and_to_which():
+    arguments = {"id": str(uuid.uuid4()), "from_date": "2027-02-01", "moves_to": "2027-02-02"}
+    line = its_line(fields_of("appointment.recurring.update", arguments))
+    assert [(field["name"], field["value"]) for field in line] == [("when", {"from_date": "1 feb 2027", "moves_to": "2 feb 2027"})]
+
+
 def test_a_series_changed_says_first_which_series(salon):
     arguments = {"id": str(make_series(salon).id), "from_date": "2027-02-01", "time": "11:00", "staff": "Carlos"}
     assert names(fields_of("appointment.recurring.update", arguments)) == ["id", "when", "staff"]

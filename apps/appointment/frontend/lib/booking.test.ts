@@ -4,7 +4,7 @@ import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 
 import { BOOKED } from '../__tests__/appointment-form';
-import { type Chosen, newBooking, noteChanges, refusedFields, seriesChange, slotChanges } from './booking';
+import { asksScope, type Chosen, movedSlot, newBooking, noteChanges, refusedFields, seriesChange, slotChanges } from './booking';
 
 const AS_BOOKED: Chosen = {
   day: '2026-10-19',
@@ -48,16 +48,38 @@ describe('slotChanges and noteChanges', () => {
 describe('seriesChange', () => {
   const OCCURRENCE = { ...BOOKED, recurring_id: 'r1', occurrence_date: '2026-10-19' };
 
-  it('moves the series from the occurrence’s date: the time, and the weekday when the day changed', () => {
-    expect(seriesChange(OCCURRENCE, { ...AS_BOOKED, time: '9:30' })).toEqual({ id: 'r1', from_date: '2026-10-19', time: '09:30' });
-    expect(seriesChange(OCCURRENCE, { ...AS_BOOKED, day: '2026-10-21', minutes: 45, staffId: 's2' })).toEqual({
+  it('moves the series from the occurrence’s date: the time, and the day it goes to when it changed', () => {
+    expect(seriesChange(OCCURRENCE, slotChanges(OCCURRENCE, { ...AS_BOOKED, time: '9:30' }))).toEqual({ id: 'r1', from_date: '2026-10-19', time: '09:30' });
+    expect(seriesChange(OCCURRENCE, slotChanges(OCCURRENCE, { ...AS_BOOKED, day: '2026-10-21', minutes: 45, staffId: 's2' }))).toEqual({
       id: 'r1',
       from_date: '2026-10-19',
       time: '10:00',
-      day_of_week: 2,
+      moves_to: '2026-10-21',
       duration_minutes: 45,
       staff_id: 's2',
     });
+  });
+});
+
+describe('movedSlot', () => {
+  it('is what a drag or a stretch really changes', () => {
+    expect(movedSlot(BOOKED, { start: '2026-10-19T10:00', staffId: 's1' })).toEqual({});
+    expect(movedSlot(BOOKED, { start: '2026-10-19T10:00', staffId: 's2' })).toEqual({ staff_id: 's2' });
+    expect(movedSlot(BOOKED, { start: '2026-10-19T12:00', staffId: 's1' })).toEqual({ start: '2026-10-19T12:00' });
+    expect(movedSlot(BOOKED, { start: '2026-10-19T12:00', staffId: null })).toEqual({ start: '2026-10-19T12:00' });
+    expect(movedSlot(BOOKED, { durationMinutes: BOOKED.duration_minutes + 15 })).toEqual({ duration_minutes: BOOKED.duration_minutes + 15 });
+  });
+});
+
+describe('asksScope', () => {
+  it('only a date of a series whose slot changes asks', () => {
+    const date = { ...BOOKED, recurring_id: 'r1', occurrence_date: '2026-10-19' };
+    const slot = { start: '2026-10-19T12:00' };
+    expect(asksScope(date, slot)).toBe(true);
+    expect(asksScope(date, {})).toBe(false);
+    expect(asksScope(BOOKED, slot)).toBe(false);
+    expect(asksScope({ ...date, occurrence_date: null }, slot)).toBe(false);
+    expect(asksScope({ ...date, recurring_id: null }, slot)).toBe(false);
   });
 });
 

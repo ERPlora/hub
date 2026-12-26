@@ -447,7 +447,7 @@ describe('AppointmentFormModal: Edit appointment', () => {
     await click(s.submit());
     const scope = s.inDoc('appointment-scope');
     expect(scope?.textContent).toContain('This appointment is part of a repeating series.');
-    s.answer(200, { recurring: {}, moved: 3, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0 });
+    s.answer(200, { recurring: {}, moved: 3, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [], next_from: null });
     await click(s.inDoc('appointment-scope-following'));
     expect(s.sent().filter((call) => call.method === 'POST')).toEqual([
       {

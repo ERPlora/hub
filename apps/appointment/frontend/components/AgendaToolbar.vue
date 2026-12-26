@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// The agenda's bar (WORKBOOK «Agenda»): the day (‹ date › and «Today», and the calendar to jump to a date;
-// in a week, the week), «Filter by status», «N to confirm» when customers' bookings wait (a tap shows them all, of
-// every day, where the rest of the bar does not apply), the «List · By professional · Repeating» switch (icons only on
-// a phone) and, for the first two, «Day · Week». A device on another zone than the business is told the agenda shows
-// the business's clock. One or two rows, as the old agenda: on a phone, ‹ the day's field › and «Today», then the
-// filter and the switches; the long date only where it fits.
+// The agenda's bar (WORKBOOK «Agenda»): the day (‹ the day's field › and «Today», then the day in words, or the
+// week: its width changes with the day, so it goes last and the arrows stay where they are), «Filter by status»,
+// «N to confirm» when customers' bookings wait (a tap shows them all, of every day, where the rest of the bar does not
+// apply), the «List · By professional · Repeating» switch (icons only on a phone) and, for the first two,
+// «Day · Week». A device on another zone than the business is told the agenda shows the business's clock. One or two
+// rows; on a phone the day in words is left out: its field says the day.
 import { DateField, formatTimeZone } from '@erplora/ui/components';
 import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -66,7 +66,6 @@ function jump(value: string): void {
     >
       <ion-button
         fill="clear"
-        class="agenda-toolbar__prev"
         data-testid="appointment-toolbar-prev"
         :aria-label="span === 'week' ? $t('appointment.toolbar.prevWeek') : $t('appointment.toolbar.prevDay')"
         :title="span === 'week' ? $t('appointment.toolbar.prevWeek') : $t('appointment.toolbar.prevDay')"
@@ -77,13 +76,16 @@ function jump(value: string): void {
           name="ion:chevron-back-outline"
         />
       </ion-button>
-      <strong
-        class="agenda-toolbar__date"
-        data-testid="appointment-toolbar-date"
-      >{{ label }}</strong>
+      <DateField
+        class="agenda-toolbar__calendar"
+        testid="appointment-toolbar-calendar"
+        :model-value="day"
+        :label="$t('appointment.toolbar.date')"
+        required
+        @update:model-value="jump"
+      />
       <ion-button
         fill="clear"
-        class="agenda-toolbar__next"
         data-testid="appointment-toolbar-next"
         :aria-label="span === 'week' ? $t('appointment.toolbar.nextWeek') : $t('appointment.toolbar.nextDay')"
         :title="span === 'week' ? $t('appointment.toolbar.nextWeek') : $t('appointment.toolbar.nextDay')"
@@ -97,20 +99,15 @@ function jump(value: string): void {
       <ion-button
         fill="outline"
         size="small"
-        class="agenda-toolbar__today"
         data-testid="appointment-toolbar-today"
         @click="day = today"
       >
         {{ $t('appointment.toolbar.today') }}
       </ion-button>
-      <DateField
-        class="agenda-toolbar__calendar"
-        testid="appointment-toolbar-calendar"
-        :model-value="day"
-        :label="$t('appointment.toolbar.date')"
-        required
-        @update:model-value="jump"
-      />
+      <strong
+        class="agenda-toolbar__date"
+        data-testid="appointment-toolbar-date"
+      >{{ label }}</strong>
     </div>
     <div class="agenda-toolbar__controls">
       <ion-button
@@ -216,10 +213,6 @@ function jump(value: string): void {
   align-items: center;
   gap: 6px;
 }
-.agenda-toolbar__date {
-  min-width: 12rem;
-  text-align: center;
-}
 .agenda-toolbar__calendar {
   flex: 0 0 10.5rem;
   width: 10.5rem;
@@ -247,19 +240,6 @@ function jump(value: string): void {
   /* The day's field says the day: the long date would take a row of its own. */
   .agenda-toolbar__date {
     display: none;
-  }
-  /* ‹ the day's field ›, then «Today», as the old agenda. */
-  .agenda-toolbar__prev {
-    order: 1;
-  }
-  .agenda-toolbar__calendar {
-    order: 2;
-  }
-  .agenda-toolbar__next {
-    order: 3;
-  }
-  .agenda-toolbar__today {
-    order: 4;
   }
   .agenda-toolbar__status {
     flex: 1 1 9rem;

@@ -98,8 +98,9 @@ it to another time or another professional. The **N to confirm** notice shows yo
 booked that is waiting for your confirmation, whatever its day.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a949ef14f6d7 -->
-A bar with the day (‹ date › and **Today**, and the calendar button to jump to a date), **Filter by
+<!-- from WORKBOOK.md sha256:00674b4b745a -->
+A bar with the day (‹ date field › and **Today**, always in the same place, and behind them the date in words, which a
+phone leaves out; the field opens the calendar to jump to a date), **Filter by
 status** (the chosen one goes in the address: on reloading or opening the link it stays), the **N to
 confirm** notice when there are pending bookings made by customers, and the **List · By professional ·
 Repeating** switch (on a phone, icons only). In **List** and in **By professional**, also **Day · Week**. The day,
@@ -401,7 +402,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:a91fe33a7a57 -->
+<!-- from WORKBOOK.md sha256:4b000ad9d804 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -422,7 +423,9 @@ Steps:
 3. Shortcut: in "By professional" drag it to another time or another professional (on the day, to another column;
    on the week, to another day or another row). Dragging does not take it to a time already past (that, from the
    panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":
-   never less than one slot nor past the end of that day's agenda. A floating notice that leaves by itself says
+   never less than one slot nor past the end of that day's agenda. If the appointment belongs to a series, dropping it
+   asks the same question as the panel (**This appointment only** or **This and all following appointments**);
+   closing it without choosing leaves it where it was. A floating notice that leaves by itself says
    "Appointment moved." or "Duration changed.".
 4. The appointment keeps its number and the history says "Time changed", "Duration changed", "Time and duration
    changed", "Professional changed" or "Service changed".
@@ -620,13 +623,13 @@ its appointments."); one without dates, "This repeating appointment has no dates
 Involved: SCHEDULE-F11, STAFF-F16
 
 ### APPOINTMENT-F14 Edit a series from this appointment on
-<!-- from WORKBOOK.md sha256:d61433b6f2a9 -->
+<!-- from WORKBOOK.md sha256:bab59e9e8526 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Repeating, Agenda
 Steps:
-1. Tap **Edit series**, or move an appointment of the series in the Agenda and choose **This and all
-   following appointments**.
+1. Tap **Edit series**, or change an appointment of the series in the Agenda (from its panel or by dragging it) and
+   choose **This and all following appointments**.
 2. Change the time, the minutes, the repetition, the day of the week, the professional or the services. With
    other services, "Duration (min)" becomes what their professional takes to do them, unless you have typed
    another; changing only the professional leaves it as it was. The panel says from which date it applies, how
@@ -640,18 +643,22 @@ Steps:
    series is active: editing a paused series leaves it paused; the one that was paused because its
    professional left books again when it is given another one). An appointment cancelled because it no
    longer falls on the pattern frees its date: if the pattern comes back, it is booked again. What has its
-   check open at the till is not touched either.
+   check open at the till is not touched either. If you take the appointment to another day in the Agenda, that same
+   appointment goes to that day and the series repeats from it on.
 5. A floating notice says only what happened: how many appointments move, with whom and with which services they
    go now, how many new dates are booked, how many are cancelled, how many are left alone (charged, with their
-   check open at the till or already started, each by its name) and which stay at their time, with their date; if no appointment had to change, "Saved: no appointment had to change.". It leaves by itself, unless an
-   appointment stays at its time: then it stays until it is closed.
+   check open at the till or already started, each by its name), which stay at their time and which
+   new dates could not be booked, with their day and the reason; if they are more than the 50 booked at once, it says
+   from which date they are missing and that **Book appointments** on the series books them; if no appointment had to change, "Saved: no appointment had to change.". It leaves by itself, unless an
+   appointment stays at its time or a new date could not be booked: then it stays until it is closed.
 6. Through the assistant, the confirmation card puts first the series, from when and what changes of when it
    repeats, and then the new professional and services.
 In: a series and the date from which it changes.
 Out: the series split in two (the old one ends the day before) or, if the change starts on its first date,
 the same series edited; the `appointment.recurring.updated` event.
 If it fails: "Ends on (optional)" before the date of the change or the start of the series, in that field
-("The end cannot be before the start.").
+("The end cannot be before the start."). If the appointment you take to another day does not fit there, or can no
+longer move (charged, with its check open, started, cancelled or past), nothing changes and the Agenda says why.
 Involved: none
 
 ### APPOINTMENT-F15 Pause, reactivate or delete a series
