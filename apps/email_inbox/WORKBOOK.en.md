@@ -299,14 +299,15 @@ cannot be unticked. Buttons **Save** and **Cancel**.
 | Connect an account (window) | "Looking for the settings…" while it looks; **Connect** busy while it tries the server; **Sign in with Microsoft** busy until Microsoft's page opens, and "Connecting with Microsoft…" on coming back | — | the server's or Microsoft's reason, at the top | only the owner and the administrator open it |
 
 ## Unsaved changes
-<!-- from WORKBOOK.md sha256:8b445372360c -->
+<!-- from WORKBOOK.md sha256:53a5f91de3f4 -->
 
 A reply and a new email are kept by themselves as a draft, as in any email program: closing them with their button,
 opening another conversation or a new email, the arrow of the top bar and the phone's back button ask nothing, and
 what was written stays in its conversation or in "Drafts". Only if the draft could not be kept do they ask "Discard
 changes?"; reloading or closing the tab with the latest still unsaved is asked by the browser. A half-written internal
 note, which is not kept by itself, also asks: "Keep editing" keeps what was typed
-and "Discard changes" lets it go. While an email is going out, neither the new email nor the conversation closes, and
+and "Discard changes" lets it go: opening that conversation or that email again (a notice of the device, a link)
+does not bring back what was discarded. While an email is going out, neither the new email nor the conversation closes, and
 no other conversation or email opens: if the Hub refuses it, everything works again and the reason shows. "Connect an
 account", which is a window, asks the same. Opening the assistant asks nothing and closes nothing: it opens beside it
 and what was written stays.
