@@ -10,6 +10,7 @@ import { resolveIcon } from '../../../../packages/ui/src/shell/icons';
 import { EMPLOYEE, click, flush, ionChecked, ionValue, mountAttendance, settle } from '../__tests__/mount-attendance';
 import { between, pressEnter, refusalMarks } from '../../../../base/frontend/__tests__/settings-form';
 import type { SettingsOut } from '../operations';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const geo = vi.hoisted(() => ({ getPosition: vi.fn() }));
@@ -385,5 +386,12 @@ describe('SettingsPage (ATTENDANCE-F04)', () => {
     expect(s.field('auto_close_after_hours').label).toBe('Marcar a revisar tras (horas)');
     expect(s.find('attendance-settings-use-location').text()).toContain('Usar mi ubicación actual');
     expect(s.field('save').textContent?.trim()).toBe('Guardar');
+  });
+});
+
+describe('SettingsPage: left with a change discarded (BASE-F05)', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    return { ...s, change: () => ionValue(s.field('auto_close_after_hours'), '10', 'ionInput'), shown: () => s.field('auto_close_after_hours').value };
   });
 });

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { EMPLOYEE, errorFrame, flush, ionValue, type MountOptions, mountSchedule, settle } from '../__tests__/mount-schedule';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'schedule.settings.get';
@@ -108,5 +109,13 @@ describe('SettingsPage', () => {
     expect(s.find('schedule-settings-timezone').text()).toContain('Madrid (hora de Europa central)');
     expect(s.control().label).toBe('Semana empieza');
     expect(s.find('schedule-settings-save').text()).toBe('Guardar');
+  });
+});
+
+describe('SettingsPage: left with a change discarded (BASE-F05)', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    return { ...s, change: () => ionValue(s.control(), 7), shown: () => s.control().value };
   });
 });
