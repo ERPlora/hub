@@ -283,7 +283,7 @@
     "settings": {
       "title": "Tables",
       "promptGuests": "Ask for the guests when seating a table",
-      "promptGuestsHint": "Off: seating a free table opens the check with the table's capacity in one tap.",
+      "promptGuestsHint": "Off: a free table's window does not ask for the guests, and “Seat” opens the check with the table's capacity.",
       "warning": "Amber warning (minutes)",
       "warningHint": "An open check turns amber in Sessions after these minutes.",
       "critical": "Red warning (minutes)",

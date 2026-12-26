@@ -266,10 +266,10 @@ business's time. What was charged goes in the currency it was charged in: the bu
 with its decimals), never in euros if the business charges in another.
 
 ### Settings
-<!-- from WORKBOOK.md sha256:73aa03dc474f -->
+<!-- from WORKBOOK.md sha256:15dd86ab2ad3 -->
 Here you decide how the room works: whether the guests are asked for when a table is seated, and after
-how many minutes the time of an occupied table turns amber and then red. If they are not asked for, the
-table is seated with its capacity. Change what you need and tap **Save**: it applies to the whole
+how many minutes the time of an occupied table turns amber and then red. If they are not asked for, "Seat",
+in the table's window, seats it with its capacity. Change what you need and tap **Save**: it applies to the whole
 business, on every device.
 
 #### Details
@@ -499,7 +499,7 @@ none is created and it says which ones.
 Involved: TABLE-F02
 
 ### TABLE-F08 Set up the room: guests when seating and time warnings
-<!-- from WORKBOOK.md sha256:9599e4c3ccbe -->
+<!-- from WORKBOOK.md sha256:4a98af968fae -->
 Status: done
 Actor: administrator
 Screen: Settings
@@ -509,8 +509,8 @@ Steps:
    than the amber one).
 3. Tap "Save".
    What is changed while it is saving is not lost: it stays on screen, still to save.
-4. Unticked, tapping a free table seats it with its capacity (with the booking's guests if it is
-   Reserved). In **Sessions**, the time of an open check turns amber and red from those minutes. Until
+4. Unticked, a free table's window does not ask for the guests: "Seat" seats it with its capacity (with
+   the booking's guests if it is Reserved). In **Sessions**, the time of an open check turns amber and red from those minutes. Until
    they are saved, the factory ones apply: the guests are asked and the warnings come at 60 and at 90
    minutes.
 In: the three values.
