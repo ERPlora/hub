@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import CustomerHeader from '../components/CustomerHeader.vue';
 import CustomerPicker from '../components/CustomerPicker.vue';
 import DeliverModal from '../components/DeliverModal.vue';
-import { type Answers, customerRow, flush, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
+import OrderBar from '../components/OrderBar.vue';
+import OrderPanel from '../components/OrderPanel.vue';
+import { type Answers, customerRow, flush, LOIN, mountSalesOrder, orderOut, page, PRODUCT_GONE, productRow, refusedAndClosed } from '../__tests__/mount-sales-order';
 import NewOrderPage from './NewOrderPage.vue';
 
 const PLAZA = customerRow();
@@ -151,6 +153,29 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
       payment: 'cash',
     });
     expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+  });
+
+  it.each([
+    ['beside the products', false],
+    ['in its window, on a phone or a tablet', true],
+  ])('opens the delivery of the next order without the notice of the one that could not be invoiced, from the order %s', async (_where, inWindow) => {
+    const s = await setup('/sales_order/new', { ...SAVES, '/api/sales_order/orders/deliver': [409, { error: PRODUCT_GONE }] });
+    const modal = () => s.wrapper.findComponent(DeliverModal);
+    await s.withBeer();
+    await s.find('sales-order-deliver').trigger('click');
+    await flush();
+    expect(await refusedAndClosed(s.wrapper)).toMatchObject(PRODUCT_GONE);
+
+    await s.find('sales-order-save').trigger('click');
+    await flush();
+    await s.choose(ARCOS);
+    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    if (inWindow) s.wrapper.findComponent(OrderBar).vm.$emit('review');
+    await flush();
+    const panel = s.wrapper.findAllComponents(OrderPanel).find((found) => Boolean(found.props('heading')) !== inWindow);
+    panel?.vm.$emit('deliver');
+    await flush();
+    expect([modal().props('open'), modal().props('customerName'), modal().props('error')]).toEqual([true, 'Bar Los Arcos', null]);
   });
 
   it('opens a pending order to change it', async () => {

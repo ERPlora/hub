@@ -307,7 +307,15 @@
         "noEvent": "Elige qué tiene que pasar para que arranque",
         "manual": "Solo cuando pulses Ejecutar",
         "day": "Todos los días a las {time}",
-        "week": "Todos los {weekday} a las {time}",
+        "week": [
+          "Todos los lunes a las {time}",
+          "Todos los martes a las {time}",
+          "Todos los miércoles a las {time}",
+          "Todos los jueves a las {time}",
+          "Todos los viernes a las {time}",
+          "Todos los sábados a las {time}",
+          "Todos los domingos a las {time}"
+        ],
         "month": "Todos los meses el día {day} a las {time}",
         "at": "Una vez, el {date}",
         "noDate": "Una vez, en la fecha que elijas"
@@ -3064,6 +3072,7 @@
       "tag": "Etiqueta",
       "tag_ids": "Etiquetas",
       "taken_from": "Ocupado desde",
+      "taken_off": "Quitado de la cuenta",
       "taken_until": "Ocupado hasta",
       "takes_bookings": "Acepta reservas",
       "target": "Destino",

@@ -11,7 +11,7 @@ import { dayOf, formatDay, formatTime, timeOf } from '../../../appointment/front
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useLocale, useT } from '../composables/useT';
-import type { BookedOut, BookingRow, PublicBookingOut } from '../operations';
+import type { BookedOut, BookingOut, BookingRow, PublicBookingOut } from '../operations';
 
 const props = withDefaults(defineProps<{
   booking: BookingRow | PublicBookingOut | BookedOut | null;
@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<{
   pending?: boolean;
   error?: ApiError | null;
 }>(), { token: '', pending: false, error: null });
-const emit = defineEmits<{ confirm: [reason: string] }>();
+const emit = defineEmits<{ confirm: [reason: string]; cancelled: [booking: BookingOut] }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const t = useT();
@@ -52,12 +52,14 @@ async function confirm(): Promise<void> {
     return;
   }
   if (!('id' in props.booking)) return;
+  let cancelled: BookingOut;
   try {
-    await cancel.run({ id: props.booking.id, reason: reason.value.trim() });
+    cancelled = await cancel.run({ id: props.booking.id, reason: reason.value.trim() });
   } catch {
     return; // The dialog says why.
   }
   open.value = false;
+  emit('cancelled', cancelled);
 }
 </script>
 

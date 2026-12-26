@@ -283,7 +283,7 @@
     "settings": {
       "title": "Mesas",
       "promptGuests": "Preguntar los comensales al sentar una mesa",
-      "promptGuestsHint": "Desactivado: sentar una mesa libre abre la cuenta con el aforo de la mesa en un solo toque.",
+      "promptGuestsHint": "Desactivado: la ventana de una mesa libre no pregunta los comensales y «Sentar» abre la cuenta con el aforo de la mesa.",
       "warning": "Aviso ámbar (minutos)",
       "warningHint": "Una cuenta abierta se pone ámbar en la vista de Sesiones a partir de estos minutos.",
       "critical": "Aviso rojo (minutos)",

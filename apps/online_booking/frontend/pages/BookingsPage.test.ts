@@ -5,7 +5,7 @@
 // reason) and Delete (with its confirmation, only for who may delete), greyed out when the state does not
 // allow them (the diary's rules). Changes come back through the stream.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage, toastError } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -14,6 +14,7 @@ import { booking } from '../__tests__/booking';
 import type { BookingRow } from '../operations';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
+  click,
   EMPLOYEE,
   flush,
   itPaintsTheTabsItsSessionOpens,
@@ -43,6 +44,15 @@ async function setup(options: MountOptions = {}) {
   const actions = () => prop<Array<{ id: string; disabled?: (r: BookingRow) => boolean }>>('actions');
   const enabled = (row: BookingRow) => actions().filter((a) => !a.disabled?.(row)).map((a) => a.id);
   return { ...m, table, prop, rows, cells, actions, enabled, list: () => m.params(OP), show: (data: unknown) => m.result(OP, data) };
+}
+
+/** The list with the cancelling dialog of its second booking open. */
+async function askingToCancel() {
+  const s = await setup();
+  await s.show(page(ROWS));
+  s.table().vm.$emit('action', { actionId: 'cancel', row: ROWS[1] });
+  await settle();
+  return s;
 }
 
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
@@ -214,16 +224,58 @@ describe('BookingsPage', () => {
     s.table().vm.$emit('action', { actionId: 'no_show', row: ROWS[1] });
     await settle();
     expect(toastError).toHaveBeenCalledWith('It is not the appointment’s time yet.');
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
     expect(s.wrapper.find('[data-testid="ob-bookings-row-error"]').exists()).toBe(false);
   });
 
   it('cancelling opens its dialog for that booking', async () => {
-    const s = await setup();
-    await s.show(page(ROWS));
-    s.table().vm.$emit('action', { actionId: 'cancel', row: ROWS[1] });
-    await settle();
+    const s = await askingToCancel();
     const dialog = s.wrapper.findComponent(CancelDialog);
     expect([dialog.props('open'), dialog.props('booking')]).toEqual([true, ROWS[1]]);
+  });
+
+  // On a phone the row folds «Status» away, so the row alone does not show what a tap did.
+  describe.each([['folded', false], ['unfolded', true]])('with the row %s on a phone', (_, unfolded) => {
+    afterEach(() => vi.restoreAllMocks());
+
+    async function onPhone() {
+      layOutPhone();
+      const s = await setup();
+      await s.show(page(ROWS));
+      expect(columnHeaders(s.wrapper)).not.toContain('Status');
+      if (unfolded) await openRow(s.wrapper, 'b1');
+      return s;
+    }
+
+    it.each([
+      ['confirm', 'confirmed', "Lucía Pérez's appointment: Confirmed."],
+      ['complete', 'completed', "Lucía Pérez's appointment: Completed."],
+      ['no_show', 'no_show', "Lucía Pérez's appointment: No-show."],
+    ] as const)('%s says whose booking it was and the state the server left it in', async (actionId, status, said) => {
+      const s = await onPhone();
+      s.answer(200, { ...ROWS[0], status });
+      s.table().vm.$emit('action', { actionId, row: ROWS[0] });
+      await settle();
+      expect(toastSuccess).toHaveBeenLastCalledWith(said, { id: 'ob-bookings-outcome' });
+    });
+
+    it('cancel says it once its dialog has cancelled, not before', async () => {
+      const s = await onPhone();
+      s.table().vm.$emit('action', { actionId: 'cancel', row: ROWS[0] });
+      await settle();
+      expect(toastSuccess).not.toHaveBeenCalled();
+      s.answer(200, { ...ROWS[0], status: 'cancelled' });
+      await click(s.inDoc('ob-cancel-submit'));
+      expect(toastSuccess).toHaveBeenLastCalledWith("Lucía Pérez's appointment: Cancelled.", { id: 'ob-bookings-outcome' });
+    });
+  });
+
+  it('a refused cancellation stays in its dialog, and nothing is said to be done', async () => {
+    const s = await askingToCancel();
+    s.answer(409, { error: { code: 'appointment.cannot_cancel', message: 'It can no longer be cancelled.' } });
+    await click(s.inDoc('ob-cancel-submit'));
+    expect(s.inDoc('ob-cancel-error')?.textContent).toContain('It can no longer be cancelled.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('deleting asks first and deletes on confirming', async () => {
@@ -255,6 +307,10 @@ describe('BookingsPage', () => {
       'Reservada',
     ]);
     expect(s.cells(0)[6]).toBe('Pendiente');
+    s.answer(200, { ...ROWS[0], status: 'confirmed' });
+    s.table().vm.$emit('action', { actionId: 'confirm', row: ROWS[0] });
+    await settle();
+    expect(toastSuccess).toHaveBeenLastCalledWith('Cita de Lucía Pérez: Confirmada.', { id: 'ob-bookings-outcome' });
   });
 });
 

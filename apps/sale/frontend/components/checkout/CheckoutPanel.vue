@@ -8,7 +8,7 @@
 // What decides is the server's: the total, the cash limit and the ticket limit (preview), the methods
 // that may charge (`allowed`), the default document (`sale.pos_settings.get`); the client only adds up
 // what the person types, and the server re-checks it all when charging.
-import { InlineFeedback, useRefusal } from '@erplora/ui/components';
+import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { HubIcon, toastWarning, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -16,6 +16,8 @@ import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
+import { useChargedVersion } from '../../composables/checkout/useChargedVersion';
+import { useChargeRefusal } from '../../composables/checkout/useChargeRefusal';
 import { useCheckout } from '../../composables/checkout/useCheckout';
 import { useTender } from '../../composables/checkout/useTender';
 import { useMoneyText } from '../../composables/useMoneyText';
@@ -60,8 +62,8 @@ const emit = defineEmits<{
   holding: [holding: boolean];
 }>();
 
-// Frozen on purpose: this opening charges what it showed, whatever the till's live check does next. Only
-// a line split here to pay with a voucher adds its new lines to a part charge.
+// Frozen on purpose: this opening charges what it showed, whatever the till's live check does next (its version, too:
+// useChargedVersion). Only a line split here to pay with a voucher adds its new lines to a part charge.
 const lineIds = shallowRef<readonly string[]>([...props.lineIds]);
 const openedVersion = props.orderVersion;
 
@@ -188,10 +190,14 @@ const steps = useTemplateRef<InstanceType<typeof CheckoutSteps>>('steps');
 const charged = shallowRef<SaleOut | null>(null);
 const finished = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
-/** The last refusal as a form says it: one about how the sale is paid goes once the way to pay changes (SALE-F08). */
-const said = useRefusal(() => (checkout.failure.value?.kind === 'refused' ? checkout.failure.value : null), { inView: useTemplateRef('panel') });
-watch([tender.method, tender.legs], () => said.changed('payments'));
-const failure = computed(() => (checkout.failure.value?.kind === 'refused' && !said.showsError.value ? null : checkout.failure.value));
+const changed = () => (checkout.failure.value?.kind === 'refused' && checkout.failure.value.code === 'sale.order_changed' ? checkout.failure.value : null);
+const charging = useChargedVersion(() => preview.data.value?.order_version, changed, openedVersion);
+const { shown: failure, recipientErrors, linesChanged } = useChargeRefusal(() => checkout.failure.value, {
+  payments: [tender.method, tender.legs],
+  recipient: () => recipient.value,
+  customer: () => props.customer?.customer_id ?? null,
+  inView: useTemplateRef('panel'),
+});
 const busy = computed(() => checkout.busy.value || (charged.value !== null && !finished.value));
 const chargeOpen = computed(() => busy.value || finished.value || checkout.failure.value?.kind === 'unknown');
 /** What the steps are mounted with, once the methods are there, for a sale that charges something: the payment being
@@ -229,6 +235,11 @@ const previewLines = computed(() => preview.data.value?.lines ?? []);
 function onSplit(newLines: readonly string[]): void {
   if (partial.value) lineIds.value = [...lineIds.value, ...newLines];
 }
+/** The sheet wrote on the check's lines: the version it charges moves on, and a refusal over them has been answered. */
+function onWrote(version: number): void {
+  charging.wrote(version);
+  linesChanged();
+}
 watch(busy, (now) => emit('busy', now));
 const holding = computed(() => tender.legs.value.length > 0 && !chargeOpen.value);
 watch(holding, (now) => emit('holding', now));
@@ -245,15 +256,6 @@ function onBlocked(reason: ChargeBlock, message: string): void {
   if (RECIPIENT_BLOCKS.has(reason.kind)) sideOpen.value = true;
 }
 
-/** What the server refused on a field of the recipient (SALE-F04), said under that field until the recipient is edited. */
-watch(
-  () => JSON.stringify(recipient.value),
-  () => ['customer_tax_id', 'customer_id_type'].forEach((field) => said.changed(field)),
-);
-const recipientErrors = computed(() => {
-  const { customer_tax_id: taxId, customer_id_type: idType } = said.fieldErrors.value;
-  return taxId || idType ? { taxId, idType } : undefined;
-});
 watch(recipientErrors, (errors) => errors && (sideOpen.value = true));
 
 function confirm(): void {
@@ -262,7 +264,7 @@ function confirm(): void {
   void checkout.charge({
     order_id: props.orderId,
     ...(partial.value ? { line_ids: [...lineIds.value] } : {}),
-    order_version: preview.data.value?.order_version ?? openedVersion,
+    order_version: charging.version.value,
     payments,
     document_type: documentType.value,
     ...(props.customer ? { customer_id: props.customer.customer_id } : {}),
@@ -407,6 +409,7 @@ function goToDrawer(): void {
           :lines="previewLines"
           :customer-id="customer?.customer_id ?? null"
           @split="onSplit"
+          @wrote="onWrote"
         />
       </CheckoutSide>
       <div class="pay-tender">

@@ -39,6 +39,7 @@ def test_the_reactions_are_the_workbooks():
         "customer.customer.erased": "appointment.customer.erase",
         "staff.member.terminated": "appointment.staff.release",
         "sale.sale.created_from_appointment": "appointment.appointment.mark_charged",
+        "sale.order.completed": "appointment.appointment.mark_charged",
         "sale.sale.voided": "appointment.appointment.unmark_charged",
         "sale.order.voided": "appointment.appointment.release_check",
     }

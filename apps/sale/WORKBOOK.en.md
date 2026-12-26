@@ -636,7 +636,7 @@ missing.", until it is restored or it gets another one.
 Involved: TAX-F18, TAX-F21, BASE-F84
 
 ### SALE-F10 Sell by weight, typing the quantity
-<!-- from WORKBOOK.md sha256:aa7efcfd5d09 -->
+<!-- from WORKBOOK.md sha256:46c53b947966 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -651,7 +651,9 @@ Out: the line with its quantity and its unit frozen. Once sent to the kitchen, t
 one sold by units says "×2". The receipt, on screen and on paper, and the bill write the line as the POS does,
 with the price of the quantity it refers to: "0.532 kg × €18.00 / kg" (on paper, under the name and with "x").
 If it fails: a quantity that does not fit the unit's step is refused with "The quantity does not fit
-the step of the product (…)." and the line stays as it was. There is no scale reader.
+the step of the product (…)." and the line stays as it was. One that can be read in two ways ("1.250", which could
+be 1250 or 1.25) does not change the line: it stays as typed and both readings are said under the selector, "This
+figure can be read in two ways: …", until one of the two is typed or − or + is tapped. There is no scale reader.
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers
@@ -1078,7 +1080,7 @@ another business".
 Involved: PRINTING-F09, PRINTING-F26, TABLE-F34, INVOICE-F21, BASE-F97
 
 ### SALE-F22 Charge only part of the check
-<!-- from WORKBOOK.md sha256:a93f2498ffad -->
+<!-- from WORKBOOK.md sha256:a19e9d301463 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1097,9 +1099,11 @@ Steps:
 In: the marked lines.
 Out: a sale with those lines (announces: sale charged); the lines are left tied to their sale. The
 check's % discount applies to each charge; the fixed-amount one is shared between the charges in proportion to
-what each one takes, as when splitting the check (SALE-F23): each charge takes off its share, the check keeps
-what is left for the charges to come and what is left can always be charged. The parts add up to the check's
-total to the cent.
+what each one takes, each charge taking its share rounded up to the cent: each charge takes off its share, the
+check keeps what is left for the charges to come and what is left can always be charged. The parts add up to the
+check's total to the cent. The maximum discount given without a manager is measured on the whole check left, not
+on the part being charged: with the fixed amount right at the maximum, no part is refused for the cent of the
+sharing.
 If it fails: if the server cannot work out what is marked, the foot says so in its words and the button
 shows a dash, never the whole check's total. When charging, the same refusals as a normal charge, also
 that of the check that changed while it was being charged: the sheet charges what it showed when it
@@ -1109,7 +1113,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:cffa4ee421a4 -->
+<!-- from WORKBOOK.md sha256:54f3af93ef93 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1122,7 +1126,9 @@ In: the check and the lines that move.
 Out: two open checks that add up to the same as the original to the cent (announces: check opened). The
 new one is born with the same "Check discount" percent as the original, also when it is born empty, and
 the lines move with the discount they already had; a fixed amount is shared between the two in
-proportion to what each one holds. What a manager authorised is not asked again when charging.
+proportion to what each one holds, and with the fixed amount right at the maximum discount, the cent of the
+sharing never makes either of them ask for a manager when charged. What a manager authorised is not asked again
+when charging.
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
 ("The check changed…") without moving anything.
 Involved: TABLE-F17
@@ -1166,7 +1172,7 @@ If it fails: Tables will say.
 Involved: TABLE-F15
 
 ### SALE-F26 Charge an appointment from the calendar
-<!-- from WORKBOOK.md sha256:0a45bbbf2397 -->
+<!-- from WORKBOOK.md sha256:5e7d1bce1c62 -->
 Status: done (the calendar's "Charge" button belongs to Appointments: APPOINTMENT-F17)
 Vertical: hair salon
 Actor: employee, manager
@@ -1180,7 +1186,8 @@ Steps:
 2. It is charged as always; if it is parked and retrieved, the check stays tied to the appointment.
 3. Pressing "Charge" again (or on another device at the same time) goes back to the same open check: an
    appointment has a single open check, never two. If only part of it is charged, it goes back to
-   what is left; the appointment is charged with the last line.
+   what is left; the appointment is charged with the last line. If, with a part charged, all that was left is
+   taken off, the check closes by itself, leaves the screen and the appointment is charged with what was paid.
 4. When the whole check is charged, the sale's document offers **Book next appointment**: it closes the
    document and opens the Appointments agenda with **New appointment** already filled in with the customer,
    the services and the professional. It can be closed without booking; charging only part of it offers nothing.
@@ -1195,7 +1202,7 @@ charged; "Continue" gives the POS back as it was.
 Involved: APPOINTMENT-F17, CUSTOMER-F19
 
 ### SALE-F27 Pay a line with a voucher
-<!-- from WORKBOOK.md sha256:010309d0e04f -->
+<!-- from WORKBOOK.md sha256:bdea39f08362 -->
 Status: done
 Vertical: hair salon
 Actor: employee, manager
@@ -1227,7 +1234,10 @@ has expired."…). A line that is not a service, a comp or one of several units 
 voucher ("A voucher pays a line of one unit: split the line first."); a fixed-amount check discount
 bigger than what would be left to pay is refused ("That discount is bigger than what it comes off.").
 When charging, nothing is charged if the session is no longer held (a day went by) or if the
-sale is not the voucher holder's: the reason is read in the sheet and the voucher is undone. The maximum
+sale is not the voucher holder's: the reason is read in the sheet and the voucher is undone. The reason
+goes as soon as the voucher is undone, a session is spent, a line is split or the check's client changes,
+as when another way to pay is chosen, and it does not come back when the session is spent again: if it
+still does not hold, the next "Charge" says so. The maximum
 discount without a manager is measured on what is left to pay: a line paid with a voucher does not count.
 Without the permission to spend sessions, the slot does not appear. Without Services active in the
 business the slot does not appear either and, if it is turned off with lines paid with a voucher,
@@ -2056,7 +2066,7 @@ the quick notes and what is refundable can be followed live.
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:1ee763d93883 -->
+<!-- from WORKBOOK.md sha256:fb65c95bdc23 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -2071,7 +2081,7 @@ the quick notes and what is refundable can be followed live.
 | Check opened | Open or split | The check | `sale.order.opened` |
 | Check changed | Any change of lines, discounts or title, and its first printed bill | The check | `sale.order.changed` |
 | Order sent | Send to the kitchen | The check, its title, the name said for that round if one was given, the channel, the round, who serves and the lines with their notes, their product's and their modifiers' allergens (in a menu, each dish's) and the customer's allergy | `sale.order.fired` |
-| Check closed | Charge the last of a check | The check | `sale.order.completed` |
+| Check closed | Charge the last of a check or, on an appointment's with a part charged, take off what was left | The check and its appointment | `sale.order.completed` |
 | Check voided | Void an open check | The check | `sale.order.voided` |
 | Checks merged | Merge | The absorbed one and the one that stays | `sale.order.merged` |
 | Check with a new title | Change the title of an open check, also when moving it to another table, seating it again or taking its table away | The check | `sale.order.relabeled` |
@@ -2132,7 +2142,7 @@ the quick notes and what is refundable can be followed live.
 | VeriFactu | Whether tickets and invoices can be issued now, and if not, why | F07 | `verifactu.config.get` |
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:08e1a04adaeb -->
+<!-- from WORKBOOK.md sha256:d4bc24aaf83c -->
 
 | App | What for | Service |
 |---|---|---|
@@ -2141,7 +2151,7 @@ the quick notes and what is refundable can be followed live.
 | Services | Does not react to notices: Sales calls its session operations when building, charging, voiding and refunding; Services tells it which line paid for a voucher and who did a session spent outside the checkout, through its internal operations | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
 | Invoicing | Sales asks it for the document in the same charge, void or refund; its reactions to the notices issue it if it could not then (INVOICE-F06); to issue that of a sale or the corrective invoice of its void it asks Sales for the sale with its lines, and for that of a refund, for the refund with what goes back (Sales requires Invoicing); its public page asks it for the sale of a ticket's code (INVOICE-F04); to give the invoice of a sale it asks it for the sale as whoever asks sees it (INVOICE-F20), and for a refund by its id to name it (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Cash register | Does not react to notices: it reads the sales, voids and refunds of each shift (it requires it); Sales asks it whether the cash register is open | `Sale`, `Refund`, `sale.order.list` |
-| Appointments | Marks the appointment as charged when the last line of its check is, and undoes it when a sale of it is voided; asks which services of the appointment are paid (`sale.sale.of_appointment`); opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.sale.voided` |
+| Appointments | Marks the appointment as charged when the last line of its check is, or when the check closes because what was left was taken off, and undoes it when a sale of it is voided; asks which services of the appointment are paid (`sale.sale.of_appointment`); opens an appointment's check (`sale.order.open`) and takes it to the POS through its address | `sale.sale.created_from_appointment`, `sale.order.completed`, `sale.sale.voided` |
 | Tables | Opens, retitles, splits and merges its tables' checks and voids the empty one of a table being closed, through Sales' operations with the session of whoever is on the floor; reads each check's state | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
 | Online orders | Puts on a table's check what the customer orders from their phone and sends it to the kitchen to eat in; the check its order opens, through Tables, carries the origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08). A pickup or delivery order opens its own check with that origin and sends it to the kitchen for takeaway or delivery; the delivery one adds its zone's "Delivery" line at an open price, as a service that does not go to the kitchen (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Kitchen | Opens the kitchen order of each round sent and brings it up to date when the check is charged in full, voided or one of its lines is voided (KITCHEN-F05, KITCHEN-F27 to KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |

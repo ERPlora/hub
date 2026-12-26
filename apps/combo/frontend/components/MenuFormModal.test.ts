@@ -9,47 +9,15 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { Business } from '../../../../base/frontend/operations/business';
 import type { ComboOut } from '../operations';
 import {
   expectAmountLeftWaitsForMoney,
   expectSaveWaitsForMoney,
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
+import { MENU, setup } from '../__tests__/menu-form';
 import { business, click, ionChecked, ionValue, JAPANESE, mountCombo, POLISH, settle } from '../__tests__/mount-combo';
 import MenuFormModal from './MenuFormModal.vue';
-
-type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; checked?: boolean };
-
-const MENU: ComboOut = {
-  id: 'm1',
-  name: 'Menu of the day',
-  kitchen_name: 'MENU',
-  price: 1350,
-  supply_kind: 'service',
-  tax_category_key: 'restaurant.food',
-  tax_category_name: 'Restaurant — food',
-  sort_order: 2,
-  is_active: true,
-  is_published: false,
-  group_count: 3,
-  created_at: '2026-10-15T10:00:00Z',
-  updated_at: '2026-10-15T10:00:00Z',
-};
-
-/** `answer`: what the business answers when the stream opens, one in Spain, in euros, unless a test says another
- *  (`null`: it opens and the business does not answer yet; «Save» waits for it, hub#918). */
-async function setup(combo: ComboOut | null = null, locale: 'en' | 'es' = 'en', answer: Business | null = business()) {
-  const m = await mountCombo(MenuFormModal, { props: { open: false, combo }, locale, business: answer });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.live();
-  await m.wrapper.setProps({ open: true });
-  await settle();
-  const field = (name: string) => m.inDoc(`combo-menu-form-${name}`) as Control;
-  const save = () => m.inDoc('combo-menu-form-submit') as Control;
-  const tax = () => m.wrapper.findComponent(Combo);
-  return { ...m, field, save, tax };
-}
 
 describe('MenuFormModal: New menu', () => {
   it('asks what the old panel asked, eaten in and on sale by default', async () => {
@@ -99,6 +67,7 @@ describe('MenuFormModal: New menu', () => {
           tax_category_key: 'restaurant.food',
           sort_order: 0,
           is_active: true,
+          attempt_key: expect.stringMatching(/^combo-menu-/),
         },
       },
     ]);

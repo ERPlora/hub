@@ -1,9 +1,10 @@
 // A figure that is not money, written with its thousands grouped, as in Spain: a customer's own number, a price list's
 // quantity, a counted stock and the value of an automation's condition or of a datum of one of its steps. «1.250,75» is
-// saved as what it is; «1.250», which
-// reads two ways, says so under its field and nothing is saved until it is clear. In Spanish, at a computer's, a tablet's
-// and a phone's size.
-// flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26, FLOW-F10, FLOW-F11
+// saved as what it is; «1.250», which reads two ways, says so under its field and nothing is saved until it is clear. A
+// whole number has no decimals to mistake them for: «1.000» minutes of a settings page and «1.000» boxes of a sales
+// order are a thousand. The till's quantity takes decimals, so «1.000» grams say both readings under the quantity
+// selector and the line stays as it was. In Spanish, at a computer's, a tablet's and a phone's size.
+// flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26, FLOW-F10, FLOW-F11, RESERVATION-F03, SALE-F10, SALES_ORDER-F02
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openWhenFree } from './busy-page';
@@ -16,10 +17,13 @@ import { whileSignedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { cleanPricing, newList, pick, ready, TAG } from './pricing-helpers';
 import { psql } from './psql';
+import { cleanTill, drawerOff, openTillCart, tillIsPhone } from './sale-helpers';
+import { cleanSalesOrders, hook, pickBar, searchTheRun, shopFor } from './sales-order-helpers';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
 
 const TWO_WAYS = 'Esta cifra se puede leer de dos maneras: «1.250» tanto puede ser 1250 como 1,25. Escribe una de las dos para que no haya duda.';
+const A_THOUSAND_TWO_WAYS = 'Esta cifra se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.';
 
 const FLOWS = 'E2E FlowTwoWays';
 
@@ -27,6 +31,8 @@ test.afterAll(() => {
   cleanUp();
   cleanPricing();
   deleteFlowsNamed(FLOWS);
+  cleanTill();
+  cleanSalesOrders();
   cleanInventory();
 });
 
@@ -176,3 +182,96 @@ for (const size of FLEET_SIZES) {
     });
   });
 }
+
+/** `typed` in the box `field` and confirmed, as a person does: the box filled and Enter. */
+async function typeIn(field: Locator, typed: string): Promise<void> {
+  await field.scrollIntoViewIfNeeded();
+  await field.fill(typed);
+  await field.press('Enter');
+}
+
+const sizeLabel = (size: (typeof FLEET_SIZES)[number]) => `${size.width}x${size.height}`;
+
+test('RESERVATION-F03: a settings page saves «1.000» minutes as a thousand, at the three sizes', async ({ browser }) => {
+  await whileSignedInSpanish(browser, FLEET_SIZES[0], '/reservation/settings', async (page, context) => {
+    const settings = () => api<{ default_duration_minutes: number }>(context, A, 'GET', '/reservation/settings');
+    const before = (await settings()).data.default_duration_minutes;
+    try {
+      for (const size of FLEET_SIZES) {
+        await api(context, A, 'POST', '/reservation/settings', { default_duration_minutes: 120 });
+        await page.setViewportSize(size);
+        await openWhenFree({ goto: () => page.reload() }, '/reservation/settings');
+        const field = shown(page).locator('[data-testid=reservation-settings-default_duration_minutes] input');
+        await expect(field).toHaveValue('120');
+        await field.fill('1.000');
+        await shown(page).locator('[data-testid=reservation-settings-save]').click();
+        await expect(shown(page).locator('[data-testid=reservation-settings-saved]')).toBeVisible();
+        expect((await settings()).data.default_duration_minutes, `the duration saved at ${sizeLabel(size)}`).toBe(1000);
+        await expect(field).toHaveValue('1000');
+        await capture(page, `reservation-thousands-${sizeLabel(size)}`);
+      }
+    } finally {
+      await api(context, A, 'POST', '/reservation/settings', { default_duration_minutes: before });
+    }
+  });
+});
+
+test('SALE-F10: «1.000» grams say both readings and keep the line, and «1000» weighs a thousand, at the three sizes', async ({ browser }) => {
+  await whileSignedInSpanish(browser, FLEET_SIZES[0], '/sale/pos', async (page, context) => {
+    await drawerOff(context);
+    const cheese = await createProduct(context, {
+      name: `E2E Queso ${stamp()}`,
+      sku: `E2E-GRAMS-${stamp()}`,
+      price: 235,
+      unit: 'g',
+      pricing_unit: 'g',
+      price_quantity: '100',
+    });
+    await openWhenFree({ goto: () => page.reload() }, '/sale/pos');
+    await shown(page).locator(`[data-testid=pos-product-${cheese.id}]`).click();
+    const line = shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: cheese.name }).first();
+    for (const size of FLEET_SIZES) {
+      await page.setViewportSize(size);
+      await tillIsPhone(page);
+      await openTillCart(page);
+      const field = line.locator('[data-testid=pos-qty-field]');
+      // Two grams, not one: «1.000» misread as one gram would then change the line.
+      await typeIn(field, '2');
+      await expect(line).toContainText(/0,05\s€/);
+      await typeIn(field, '1.000');
+      const doubt = line.locator('[data-testid=pos-qty-doubt]');
+      await expect(doubt).toHaveText(A_THOUSAND_TWO_WAYS);
+      await expect(field).toHaveValue('1.000');
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(line).toContainText(/0,05\s€/);
+      const ends = await line.evaluate((row) => [row.querySelector('[data-testid=pos-qty-doubt]')!.getBoundingClientRect().right, row.getBoundingClientRect().right]);
+      expect(ends[0], `the readings inside their line at ${sizeLabel(size)}`).toBeLessThanOrEqual(ends[1] + 0.5);
+      await doubt.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await capture(page, `sale-grams-two-ways-${sizeLabel(size)}`);
+      await typeIn(field, '1000');
+      await expect(line).toContainText(/23,50\s€/);
+      await expect(field).toHaveValue('1000');
+      await expect(doubt).toHaveCount(0);
+      await capture(page, `sale-grams-thousand-${sizeLabel(size)}`);
+    }
+  });
+});
+
+test('SALES_ORDER-F02: «1.000» boxes are a thousand, at the three sizes', async ({ browser }) => {
+  await whileSignedInSpanish(browser, FLEET_SIZES[0], '/sales_order/new', async (page, context) => {
+    const shop = await shopFor(context, `t4284${stamp().toLowerCase()}`);
+    for (const size of FLEET_SIZES) {
+      await page.setViewportSize(size);
+      await openWhenFree({ goto: () => page.goto(`${A}/sales_order/new`) }, '/sales_order/new');
+      await pickBar(page, shop);
+      await searchTheRun(page, shop);
+      const field = hook(page, `sales-order-product-${shop.beer.id}-quantity-field`);
+      await typeIn(field, '5');
+      await expect(field).toHaveValue('5');
+      await typeIn(field, '1.000');
+      await expect(field).toHaveValue('1000');
+      await expect(hook(page, `sales-order-product-${shop.beer.id}-amount`)).toHaveText(/15\.960,00\s€/);
+      await capture(page, `sales-order-thousand-boxes-${sizeLabel(size)}`);
+    }
+  });
+});

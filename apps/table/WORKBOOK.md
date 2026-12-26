@@ -260,8 +260,8 @@ país, con sus decimales), nunca en euros si el negocio cobra en otra.
 
 ### Ajustes
 Aquí decides cómo trabaja la sala: si al sentar una mesa se preguntan los comensales y a los cuántos
-minutos el tiempo de una mesa ocupada se pone ámbar y, después, rojo. Si no se preguntan, la mesa se
-sienta con su aforo. Cambia lo que necesites y pulsa **Guardar**: vale para todo el negocio, en todos
+minutos el tiempo de una mesa ocupada se pone ámbar y, después, rojo. Si no se preguntan, «Sentar», en la
+ventana de la mesa, la sienta con su aforo. Cambia lo que necesites y pulsa **Guardar**: vale para todo el negocio, en todos
 los aparatos.
 
 #### Detalle
@@ -483,8 +483,8 @@ Pasos:
    ámbar).
 3. Pulsa «Guardar».
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
-4. Desmarcado, tocar una mesa libre la sienta con su aforo (con los comensales de la reserva si está
-   Reservada). En **Sesiones**, el tiempo de una cuenta abierta se pone ámbar y rojo a partir de esos
+4. Desmarcado, la ventana de una mesa libre no pregunta los comensales: «Sentar» la sienta con su aforo
+   (con los comensales de la reserva si está Reservada). En **Sesiones**, el tiempo de una cuenta abierta se pone ámbar y rojo a partir de esos
    minutos. Mientras no se guarden, valen los de fábrica: se preguntan los comensales y los avisos
    saltan a los 60 y a los 90 minutos.
 Entra: los tres valores.

@@ -144,8 +144,7 @@ def _schedule(trigger: dict, p: Phrasing) -> str:
     said = p.words["trigger"]["describe"]
     every = trigger.get("every")
     if every == "week":
-        weekday = p.words["trigger"]["weekdays"][trigger.get("weekday") or 0]
-        return _fill(said["week"], weekday=weekday, time=_clock(trigger["time"], p))
+        return _fill(said["week"][trigger.get("weekday") or 0], time=_clock(trigger["time"], p))
     if every == "month":
         return _fill(said["month"], day=trigger.get("day") or 1, time=_clock(trigger["time"], p))
     return _fill(said["day"], time=_clock(trigger["time"], p))

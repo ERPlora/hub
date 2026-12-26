@@ -2,7 +2,8 @@
 // till, end to end between the agenda and Sales. The panel says the price booked with another professional too; with
 // the check open it refuses her and keeps the notes; the first part leaves «Go to the check» on what is left, the last
 // one charges the appointment, and voiding a part makes «Charge» ask only for that part, even with its service archived
-// meanwhile. Everything the run creates is named «e2e Apt Parts <stamp>…» and deleted before and after it.
+// meanwhile. In another one, what was left is taken off at the till: the check closes and the appointment is charged with
+// what was paid. Everything the run creates is named «e2e Apt Parts <stamp>…» and deleted before and after each test.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -25,7 +26,7 @@ function cleanUp(): void {
   cleanSalonAndCards(TAG);
 }
 
-test.beforeAll(cleanUp);
+test.beforeEach(cleanUp);
 test.afterAll(() => {
   cleanUp();
   restoreDrawer();
@@ -160,6 +161,33 @@ test('an appointment is charged in two parts, and a part voided is the only one 
     });
     const repaid = await pay(context, again, unpaid(booked.id));
     expect(saleOf(booked.id)).toBe(repaid.id);
+  } finally {
+    await context.close();
+  }
+});
+
+test('taking off at the till all that was left charges the appointment with what was paid', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const { context, page } = await ownerPage(browser, '/appointment/agenda');
+  try {
+    await drawerOff(context);
+    const booked = await bookTwoServices(context);
+    await agenda(page);
+    const orderId = await opensTheTillWith(page, booked.id, /65\.00/);
+    const [cutLine, colourLine] = unpaid(booked.id);
+    const paid = await pay(context, orderId, [cutLine]);
+    await expect(shown(page).locator('[data-testid=pos-total]')).toContainText('45.00');
+
+    await shown(page).locator(`[data-testid=pos-line-${colourLine}] [data-testid=pos-qty-minus]`).click();
+    await expect.poll(() => psql(`select status from sale_order where id = '${orderId}'`)).toBe('completed');
+    await capturedAtSizes(page, 'SALE-F26-check-closed-when-emptied', REVIEW_SIZES, async () => {
+      await expect(page.locator(`[data-testid=pos-line-${colourLine}]`)).toHaveCount(0);
+    });
+    relayPass();
+    expect(saleOf(booked.id)).toBe(paid.id);
+
+    await agenda(page);
+    await expect(chargeButton(page, booked.id)).toHaveAttribute('disabled', /.*/);
   } finally {
     await context.close();
   }

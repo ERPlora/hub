@@ -40,6 +40,19 @@ function namesWhatAFigureCounts(key: string, message: string, english: string): 
   return BARE_PLURAL.test(message) && !NEVER_PLURAL.has(message) && /^\p{Ll}/u.test(english) && !PAIRED.test(key);
 }
 
+/** A slot right after a Spanish plural article: «los {weekday}», «sus {n} filas», «Las {time}». */
+const AFTER_A_PLURAL_ARTICLE = /\b(?:los|las|unos|unas|estos|estas|esos|esas|sus|mis|tus|nuestros|nuestras)\s+\{(\w+)\}/giu;
+
+/** The slots of each Spanish message of `ES` (key → message) that come right after a plural article, by key: a figure
+ *  or an hour may go there, never a word the screen translates, which comes in the singular of its list («domingo»). */
+export function slotsAfterAPluralArticle(ES: ReadonlyMap<string, string>): Map<string, Set<string>> {
+  return new Map(
+    [...ES]
+      .map(([key, message]): [string, Set<string>] => [key, new Set([...message.matchAll(AFTER_A_PLURAL_ARTICLE)].map(([, slot]) => slot))])
+      .filter(([, slots]) => slots.size > 0),
+  );
+}
+
 /** Every message of an app's catalogues (`EN`, `ES`, key → message) that counts something with a figure, or names
  *  what a figure beside it counts, and lacks vue-i18n's singular and plural forms («one | other») in English or in
  *  Spanish, as «key: Spanish message». */

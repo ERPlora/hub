@@ -127,6 +127,8 @@ export interface TicketCreateIn {
   label?: string;
   notes?: string;
   items: ManualItemIn[];
+  /** The same on a retry, which answers with the ticket the first try made. */
+  attempt_key?: string;
 }
 
 export interface TicketCancelIn extends TicketRefIn {

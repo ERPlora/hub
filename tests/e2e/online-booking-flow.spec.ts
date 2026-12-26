@@ -24,6 +24,7 @@ import { expectTextClearOfLabel } from './field-labels';
 import { type Cast, cast, keepTheBusiness } from './online-booking-helpers';
 import { filterBy, noHorizontalScroll, ownerPage, rowAction, settled } from './service-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
+import { expectInSight, toastWithId } from './toast-helpers';
 
 const TAG = 'E2E OB';
 const RUN = Date.now().toString(36);
@@ -107,6 +108,10 @@ async function namesFit(page: Page): Promise<void> {
 /** `row` shows `text`, in it or under it where its status does not fit (a phone). */
 const says = (page: Page, row: Locator, text: string) =>
   expectInOpenedRow(page, row, (opened) => expect(opened.getByText(text).first()).toBeVisible(ONE_LOOK));
+
+/** The toast that says the state an action left `name`'s booking in: a phone's row folds «Status» away. */
+const tells = (page: Page, name: string, status: string) =>
+  expectInSight(toastWithId(page, 'ob-bookings-outcome').filter({ hasText: `${name}'s appointment: ${status}.` }));
 
 /** The inbox row of the booking `number`, by its id: on a phone its number waits under the row. */
 const bookingRow = (page: Page, number: string) => shown(page).locator(`[data-testid=ob-bookings-row][data-id="${idOf(number)}"]`);
@@ -239,22 +244,25 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       let row = await inboxRow(page, first.number);
       await says(page, row, 'Pending');
       await rowAction(page, 'ob-bookings', firstId, 'confirm');
+      await tells(page, named(`Lucía ${vp.label}`), 'Confirmed');
+      await capture('ONLINE_BOOKING-F02');
       await says(page, row, 'Confirmed');
       await expect.poll(() => statusOf(firstId)).toBe('confirmed');
-      await capture('ONLINE_BOOKING-F02');
 
       // ONLINE_BOOKING-F03: and completed.
       await rowAction(page, 'ob-bookings', firstId, 'complete');
+      await tells(page, named(`Lucía ${vp.label}`), 'Completed');
+      await capture('ONLINE_BOOKING-F03');
       await says(page, row, 'Completed');
       await expect.poll(() => statusOf(firstId)).toBe('completed');
-      await capture('ONLINE_BOOKING-F03');
 
       // ONLINE_BOOKING-F04: the one whose time has passed, marked as a no-show.
       row = await inboxRow(page, third.number);
       await rowAction(page, 'ob-bookings', thirdId, 'no_show');
+      await tells(page, named(`Eva ${vp.label}`), 'No-show');
+      await capture('ONLINE_BOOKING-F04');
       await says(page, row, 'No-show');
       await expect.poll(() => statusOf(thirdId)).toBe('no_show');
-      await capture('ONLINE_BOOKING-F04');
 
       // ONLINE_BOOKING-F05: the second cancelled from its dialog, with a reason.
       row = await inboxRow(page, second.number);
@@ -267,6 +275,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await capture('ONLINE_BOOKING-F05');
       await page.locator('[data-testid=ob-cancel-submit]').click();
       await expect(dialog).toBeHidden();
+      await tells(page, named(`Nora ${vp.label}`), 'Cancelled');
       await says(page, row, 'Cancelled');
       expect(psql(`select status || ' ' || cancellation_reason from appointment_appointment where id = '${secondId}'`)).toBe('cancelled Fully booked');
 

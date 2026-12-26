@@ -1,33 +1,15 @@
 // «New ticket» (WORKBOOK «Pantallas · Comandas»; KITCHEN-F23): Type (it starts at the settings' default),
 // Destination and Notes (optional) and its dishes — a product of the catalogue, or the dish written by
 // hand, its quantity and a note — with «Add dish» and «Remove dish»; «Create ticket» only with a dish.
-import { Combo } from '@erplora/ui/components';
 import { DOMWrapper } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import type { Component } from 'vue';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { ticket } from '../__tests__/kitchen';
-import { click, ionValue, mountKitchen, settle } from '../__tests__/mount-kitchen';
-import TicketFormModal from './TicketFormModal.vue';
-
-/** A prop of a mounted component, whatever its type (a generic component's props read as `never`). */
-const prop = (wrapper: { props: () => unknown }, name: string): unknown => (wrapper.props() as Record<string, unknown>)[name];
-
-type Control = HTMLElement & { value?: unknown; disabled?: boolean; label?: string };
-
-async function form(props: Record<string, unknown> = {}, answers: Record<string, [number, unknown]> = {}, locale: 'en' | 'es' = 'en') {
-  const m = await mountKitchen(TicketFormModal, { props: { open: false, defaultType: 'takeaway', ...props }, answers, locale });
-  await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
-  await m.wrapper.setProps({ open: true });
-  await settle();
-  const field = (name: string) => m.inDoc(`kitchen-ticket-form-${name}`) as Control;
-  const combo = (index: number) =>
-    m.wrapper.findAllComponents(Combo as unknown as Component).find((c) => prop(c, 'testid') === `kitchen-ticket-form-dish-${index}-product`);
-  return { ...m, field, combo, closed: () => prop(m.wrapper, 'open') === false };
-}
+import { click, ionValue, settle } from '../__tests__/mount-kitchen';
+import { type Control, openTicketForm as form, prop } from '../__tests__/ticket-form';
 
 describe('TicketFormModal', () => {
   it('takes a dish’s quantity in a text field with the decimal keyboard: «0,5» typed in Spanish is half, never 5', async () => {
@@ -65,6 +47,7 @@ describe('TicketFormModal', () => {
             { product_id: 'p1', quantity: '2', notes: 'Well done' },
             { name: 'Salad', quantity: '1', notes: '' },
           ],
+          attempt_key: expect.stringMatching(/^kitchen-ticket-/),
         },
       ],
     ]);

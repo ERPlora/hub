@@ -46,7 +46,7 @@ from apps.sale.services.charge_validation import (
     _served_by,
 )
 from apps.sale.services.documents import RECIPIENT_KEYS, _fiscal_document, _issue_waiting_document
-from apps.sale.services.orders import _recount, _save_lines
+from apps.sale.services.orders import _record_completed, _recount, _save_lines
 from apps.sale.services.printouts import _print_sale
 from apps.sale.services.sale_lines import _completed_payload, _sale_lines, _sale_payments
 from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, TICKET_LIMIT, business_country
@@ -326,7 +326,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
             },
         )
     if closes:
-        record_event(ctx, events.ORDER_COMPLETED, {"order_id": str(order.id)})
+        _record_completed(ctx, order)
     # Its ticket (F2) or its invoice (F1), numbered by Invoicing in this very transaction (INVOICE-F01, F02).
     # A ticket's recipient is its card (Invoicing reads it); an invoice's, the one checked above.
     recipient = {key: completed[key] or "" for key in RECIPIENT_KEYS} if invoice else {}

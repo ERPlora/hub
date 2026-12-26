@@ -621,10 +621,11 @@ def test_the_preview_says_what_a_ticket_percent_takes_off_not_zero(product):
         "sale.checkout.preview", {**ref, "line_ids": [str(order.lines[1].id)]}
     )
     assert (part.total, part.ticket_discount_amount) == (495, 55)
-    # A fixed amount on top is shared between the charges by what each takes: 0.42 of 0.65 comes off the cheesecake.
+    # A fixed amount on top is shared between the charges by what each takes: 0.43 of 0.65 comes off the cheesecake
+    # (0.4206… rounded up).
     run("sale.order.set_discount", {**ref, "discount_percent": "10", "discount_amount": 65})
     assert run("sale.checkout.preview", ref).ticket_discount_amount == 150
-    assert run("sale.checkout.preview", {**ref, "line_ids": [str(order.lines[1].id)]}).ticket_discount_amount == 55 + 42
+    assert run("sale.checkout.preview", {**ref, "line_ids": [str(order.lines[1].id)]}).ticket_discount_amount == 55 + 43
     # Loose lines (a counter sale) say it the same way.
     loose = run(
         "sale.checkout.preview",
