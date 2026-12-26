@@ -2,9 +2,9 @@
 // sheet opened by its address (a bookmark), the first page of the visit, or a reload. Nothing of the Hub sees that Back,
 // so it used to leave and lose what was written (hub#4336); now the browser asks, with its own question, every time.
 // With nothing written it leaves at once, and a session that ended leaves without waiting for an answer.
-import { type Dialog, expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { BEFORE, firstPage, onComputerAndPhone } from './browser-back-helpers';
+import { askedByTheBrowser, BEFORE, firstPage, onComputerAndPhone } from './browser-back-helpers';
 import { capture } from './captures';
 import { appsOnForTheFile } from './local-owner-apps';
 import { login } from './login';
@@ -20,23 +20,6 @@ const QUOTE = `${A}/invoice/quotes/new`;
 appsOnForTheFile(['invoice']);
 
 const row = (page: Page): Locator => shown(page).locator('[data-testid=sheet-row-1-description]');
-
-/** How long a way out that the person stays from is waited for: Playwright never hears that it did not happen. */
-const STAY_MS = 2_000;
-
-/** Whether the browser asked during `leave`, with `answer` given to it. */
-async function askedByTheBrowser(page: Page, answer: 'leave' | 'stay', leave: (timeout?: number) => Promise<unknown>): Promise<boolean> {
-  let asked = false;
-  const onDialog = async (dialog: Dialog): Promise<void> => {
-    asked = dialog.type() === 'beforeunload';
-    await (answer === 'leave' ? dialog.accept() : dialog.dismiss());
-  };
-  page.on('dialog', onDialog);
-  if (answer === 'leave') await leave();
-  else await leave(STAY_MS).catch(() => undefined);
-  page.off('dialog', onDialog);
-  return asked;
-}
 
 const back = (page: Page) => (timeout?: number) => page.goBack({ waitUntil: 'commit', timeout });
 

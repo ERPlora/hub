@@ -952,7 +952,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:f49de6e9defe -->
+<!-- from WORKBOOK.md sha256:68cb2292bae3 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -963,6 +963,10 @@ Steps:
    accepts it, it turns "Sent".
 4. **Discard** (the bin) deletes what was written and folds the composer; with something written it asks first
    ("Discard the draft?", with **Cancel** and **Discard**).
+5. What is written and not sent stays in its conversation while the person is in the inbox: opening another
+   conversation or pressing **Close** does not delete it, and it is there on coming back. Leaving the inbox with
+   something half written, in whichever conversation, asks "Discard changes?", with **Keep editing** and **Discard
+   changes**; on reloading or closing the tab the browser asks. The Hub keeps no drafts.
 In: the text (up to 4096 characters) and a message key (the screen and the assistant generate it; the same one when
 retrying).
 Out: the message saved in the queue and, after saving, handed to erplora.com; notices `whatsapp_inbox.message.sent`
@@ -1055,13 +1059,14 @@ If it fails: the reason inside the panel; the status does not change.
 Involved: no other app
 
 ### WHATSAPP_INBOX-F36 Leave an internal note
-<!-- from WORKBOOK.md sha256:5783c3a742fc -->
+<!-- from WORKBOOK.md sha256:8ca04fff4e9e -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. In the panel, tab **Internal note**, also when nothing can be sent: write and press **Add note** (**Cancel** folds
-   the composer).
+   the composer). A half-written note stays in its conversation and asks on leaving the inbox, as a reply
+   does.
 2. The note shows in the thread, in yellow, with its author (by the name the rest of the Hub calls them by, never
    their e-mail) and its time; the customer never sees it.
 3. Whoever wrote it, the manager, the administrator and the owner can **Delete** it.

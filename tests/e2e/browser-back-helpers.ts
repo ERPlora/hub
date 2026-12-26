@@ -1,5 +1,5 @@
 // The browser's own Back (Chrome's on an Android tablet or a phone), in the browser, with no installed app (BASE-F05).
-import { expect, type Page, test, type ViewportSize } from '@playwright/test';
+import { type Dialog, expect, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -14,6 +14,23 @@ export async function browserBack(page: Page): Promise<void> {
 
 /** The page the visit comes from, no page of the Hub: a press that leaves the Hub lands on it. */
 export const BEFORE = 'about:blank';
+
+/** How long a way out that the person stays from is waited for: Playwright never hears that it did not happen. */
+const STAY_MS = 2_000;
+
+/** Whether the browser asked during `leave`, with `answer` given to it. */
+export async function askedByTheBrowser(page: Page, answer: 'leave' | 'stay', leave: (timeout?: number) => Promise<unknown>): Promise<boolean> {
+  let asked = false;
+  const onDialog = async (dialog: Dialog): Promise<void> => {
+    asked = dialog.type() === 'beforeunload';
+    await (answer === 'leave' ? dialog.accept() : dialog.dismiss());
+  };
+  page.on('dialog', onDialog);
+  if (answer === 'leave') await leave();
+  else await leave(STAY_MS).catch(() => undefined);
+  page.off('dialog', onDialog);
+  return asked;
+}
 
 /** `address` opened as a QR, a bookmark or a link of another site opens it: the first page of the Hub in the history. */
 export async function firstPage(page: Page, address: string): Promise<void> {
