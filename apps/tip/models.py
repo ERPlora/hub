@@ -12,6 +12,7 @@ from apps.cash_register.models import Session
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.models.sales import Sale
 from apps.staff.models import Member, Role
+from base.attempts import Attempted
 from base.models.access import ACTOR_MAX_LENGTH
 
 
@@ -48,8 +49,9 @@ class Settings(UUIDModel):
         return str(self._meta.verbose_name)
 
 
-class Tip(UUIDModel):
-    """A tip: of a sale (and of whoever it belongs to) or, without a sale nor a person, to the pool."""
+class Tip(Attempted, UUIDModel):
+    """A tip: of a sale (and of whoever it belongs to) or, without a sale nor a person, to the pool. Its attempt is the
+    window's, or the charge's with the position of its payment."""
 
     class Status(models.TextChoices):
         ACTIVE = "active", pgettext_lazy("tip status", "Active")
@@ -75,8 +77,6 @@ class Tip(UUIDModel):
     session = models.ForeignKey(
         Session, on_delete=models.PROTECT, null=True, blank=True, related_name="+", verbose_name=_("cash session")
     )
-    # The charge's attempt key (with its leg), so a retry never records the tip twice.
-    attempt_key = models.CharField(_("attempt key"), max_length=128, null=True, blank=True, unique=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     created_by = _actor(_("created by"))
     adjusted_at = models.DateTimeField(_("adjusted at"), null=True, blank=True)
@@ -236,7 +236,7 @@ class PoolShare(UUIDModel):
         return f"{self.member} {self.total}"
 
 
-class Payout(UUIDModel):
+class Payout(Attempted, UUIDModel):
     """Tips paid to a person (TIP-F12): in cash out of the open drawer, or another way."""
 
     class Way(models.TextChoices):

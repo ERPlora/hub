@@ -88,6 +88,32 @@ def test_a_line_says_who_served_its_sale(menu):
     assert {row.staff_id for row in listed().rows} == {lucia, None}
 
 
+def refund(sale, amount: int, *lines: dict) -> None:
+    allocation = {"payment_id": str(sale.payments[0].id), "amount": amount}
+    run("sale.sale.refund", {"sale_id": str(sale.id), "reason": "Cold", "allocations": [allocation], "lines": list(lines)})
+
+
+def test_each_line_says_what_it_counts_as_sold_and_the_lines_add_up_to_the_sales_figures(menu):
+    """Reports adds up what each product sold from these lines: a sale that took a coffee back, or gave money back
+    alone, kept every line's whole total, so the products added up to more than Sales. Each line comes with what it
+    counts as sold, sharing out what went back as the figures by professional do; a voided sale's lines, nothing."""
+    given_back, money_back, voided = (charge(f"lines-sold-000{n}") for n in range(1, 4))
+    coffee = Sale.objects.get(pk=given_back.id).lines.get(name="Coffee")
+    refund(given_back, 150, {"line_id": str(coffee.id), "quantity": "1"})
+    refund(money_back, 300)
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    rows = listed(sort="created_at", dir="asc").rows
+    assert [(row.sale_id, row.name, row.revenue) for row in rows] == [
+        (given_back.id, "Coffee", 150),
+        (given_back.id, "Lunch", 1200),
+        (money_back.id, "Coffee", 240),
+        (money_back.id, "Lunch", 960),
+        (voided.id, "Coffee", 0),
+        (voided.id, "Lunch", 0),
+    ]
+    assert sum(row.revenue for row in rows) == run("sale.sale.stats", {}).total_revenue == 2550
+
+
 # Found by the sales list's filters
 
 

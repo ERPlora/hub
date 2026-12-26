@@ -19,7 +19,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import get, operation
 
-from apps.reports import assistant, periods, runner, sources, writer
+from apps.reports import assistant, periods, runner, sources, titles, writer
 from apps.reports.models import Report
 from apps.reports.queries import BLOCK_NOT_FOUND, find_block, find_report
 from apps.reports.schemas import MAX_SOURCES, BlockOut, BlockRefIn, BlockRunIn, BlockRunOut, RunnerErrorOut, SourceIn
@@ -131,10 +131,12 @@ def _ready_to_ask(ctx: OperationContext, data: BlockRunIn) -> _Ready:
 
 def _asked(data: BlockRunIn, ready: _Ready, code: str) -> dict | None:
     """The block asked for, as it is kept: a change keeps its title, unless the person asked for a new one, and its
-    sources. A block whose sources no longer read keeps what it was."""
+    sources; a new block is titled with what was asked, without the period it names (``titles``). A block whose
+    sources no longer read keeps what it was."""
     if not ready.sources:
         return None
-    title = data.title or (ready.before[0] if ready.before else data.request)
+    asked = titles.without_period(data.request) if data.block_id is None else data.request
+    title = data.title or (ready.before[0] if ready.before else asked)
     return {"request": title, "sources": [item.model_dump() for item in ready.sources], "code": code}
 
 

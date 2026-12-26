@@ -14,7 +14,6 @@ from live.models import OutboxEvent
 
 from apps.cash_register.models import Movement
 from apps.tip.models import Tip
-from apps.tip.services import tips
 
 from .conftest import (
     CARD,
@@ -139,18 +138,6 @@ def test_the_same_attempt_records_the_tip_once(coffee):
     assert again.id == first.id
     assert (Tip.objects.count(), len(added_events()), Movement.objects.filter(app="tip").count()) == (1, 1, 1)
     assert tips_lines(session)["Tips by card"] == 150
-
-
-def test_a_retry_that_lands_while_the_first_is_being_recorded_is_refused_and_records_nothing(coffee, monkeypatch):
-    open_session()
-    sale = charge(payments=CARD)
-    add_tip(150, sale_id=str(sale.id), attempt_key="charge-0002:1")
-    # The other request has not committed yet when this one looks for the attempt.
-    monkeypatch.setattr(tips, "_attempted", lambda key: None)
-    with pytest.raises(Conflict) as refused:
-        add_tip(150, sale_id=str(sale.id), attempt_key="charge-0002:1")
-    assert refused.value.code == "tip.attempt_in_progress"
-    assert (Tip.objects.count(), len(added_events()), Movement.objects.filter(app="tip").count()) == (1, 1, 1)
 
 
 def test_the_same_attempt_on_another_sale_or_the_pool_is_refused(coffee):

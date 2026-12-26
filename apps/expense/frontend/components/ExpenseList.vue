@@ -37,6 +37,7 @@ const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_da
 const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
 /** What an expense keeps, and what the list reads of the confirmed ones: still to pay, and overdue. */
 const STATUSES: ExpenseListStatus[] = ['reading', 'to_review', 'confirmed', 'unpaid', 'overdue'];
+const KINDS: ExpenseKind[] = ['invoice', 'receipt'];
 const CATEGORIES: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -61,21 +62,26 @@ function query(name: string): string {
   return typeof value === 'string' ? value : '';
 }
 
-const status = computed(() => (STATUSES.includes(query('status') as ExpenseListStatus) ? query('status') as ExpenseListStatus : undefined));
-const kind = computed(() => (['invoice', 'receipt'].includes(query('kind')) ? query('kind') as ExpenseKind : undefined));
-const category = computed(() => (CATEGORIES.includes(query('category') as ExpenseCategory) ? query('category') as ExpenseCategory : undefined));
+/** The search and the filters are told by the table, which reads them from the address. Never computed from the route
+ *  here: closing the filters panel, or an expense opened from the list, goes back in the history, and what the address
+ *  said on the way would undo them. */
+const search = ref('');
+const filters = ref<DataTableFilters>({});
+const chosen = (name: string) => filters.value[name] || undefined;
+const oneOf = <V extends string>(values: readonly V[], name: string) => values.find((value) => value === chosen(name));
+const yesOrNo = (name: string) => (chosen(name) ? chosen(name) === 'true' : undefined);
 const today = useBusinessToday();
 const period = computed(() => readExpensePeriod(today.value, { period: query('period') || undefined, dateFrom: query('date_from') || undefined, dateTo: query('date_to') || undefined }));
 const everyDate = computed(() => query('period') === ALL_DATES);
 /** What narrows the list: its search, filters and period; its figures add it up without the status. */
 const filterParams = computed(() => ({
-  search: query('search').trim() || undefined,
-  status: status.value,
-  kind: kind.value,
-  category: category.value,
-  paid: query('paid') ? query('paid') === 'true' : undefined,
-  no_data: query('no_data') ? query('no_data') === 'true' : undefined,
-  supplier_id: query('supplier_id') || undefined,
+  search: search.value.trim() || undefined,
+  status: oneOf(STATUSES, 'status'),
+  kind: oneOf(KINDS, 'kind'),
+  category: oneOf(CATEGORIES, 'category'),
+  paid: yesOrNo('paid'),
+  no_data: yesOrNo('no_data'),
+  supplier_id: chosen('supplier_id'),
   date_from: everyDate.value ? undefined : query('date_from') || period.value.date_from,
   date_to: everyDate.value ? undefined : query('date_to') || period.value.date_to,
 }));
@@ -94,8 +100,7 @@ function review(id: string): void {
 const uploads = useExpenseUploads(liveRows, { open, review });
 const rows = computed(() => [...uploads.rows.value, ...liveRows.value]);
 const inactive = computed(() => error.value?.code === 'app_inactive');
-const filtered = computed(() => Boolean(query('search').trim() || FILTER_KEYS.some((key) => query(key))));
-const filters = computed<DataTableFilters>(() => Object.fromEntries(FILTER_KEYS.map((key) => [key, query(key)]).filter(([, value]) => value)));
+const filtered = computed(() => Boolean(search.value.trim() || FILTER_KEYS.some(chosen)));
 const paidCommand = useCommand('expense.expense.mark_paid');
 
 // New search, filters or period: from the first page again. The table keeps its page in the address too, so a change of
@@ -122,9 +127,9 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
 ]);
 
 const bySupplier = useSearchedFilter({
-  value: () => query('supplier_id'),
-  search: async (search) => {
-    const answer = await client.api.call('expense.supplier.list', { search: search || undefined, limit: 10 });
+  value: () => chosen('supplier_id'),
+  search: async (typed) => {
+    const answer = await client.api.call('expense.supplier.list', { search: typed || undefined, limit: 10 });
     return answer.rows.map((supplier) => ({ value: supplier.id, label: supplier.name }));
   },
   nameOf: async (id) => (await client.api.call('expense.supplier.get', { id })).name,
@@ -132,7 +137,7 @@ const bySupplier = useSearchedFilter({
 
 const filterFields = computed<DataTableFilterField[]>(() => [
   { key: 'no_data', label: t('expense.list.noData'), type: 'boolean' },
-  { key: 'kind', label: t('expense.list.kind'), type: 'select', options: ['invoice', 'receipt'].map((value) => ({ value, label: t(`expense.list.${value}`) })) },
+  { key: 'kind', label: t('expense.list.kind'), type: 'select', options: KINDS.map((value) => ({ value, label: t(`expense.list.${value}`) })) },
   { key: 'category', label: t('expense.list.category'), type: 'select', options: CATEGORIES.map((value) => ({ value, label: t(`expense.categories.${value}`) })) },
   { ...bySupplier.value, type: 'lookup', key: 'supplier_id', label: t('expense.list.supplierFilter') },
 ]);
@@ -236,14 +241,14 @@ async function send(files: File[]): Promise<void> {
         {{ $t('expense.upload.reading', uploads.progress.value) }}
       </p>
       <DataTable
+        v-model:search="search"
+        v-model:filters="filters"
         testid="expense-table"
         server-side
         :table="tableLink"
         :screen-filters="screenFilters"
         searchable
         row-clickable
-        :search="query('search')"
-        :filters="filters"
         :filter-fields="filterFields"
         :rows="rows"
         :total="(result?.total ?? 0) + uploads.rows.value.length"

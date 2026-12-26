@@ -13,12 +13,11 @@ import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { A } from './stack';
 import { localDay, pickDay } from './date-time-fields';
-import { createProduct } from './inventory-helpers';
-import { chargeByApi, drawerOff, stamp } from './sale-helpers';
+import { drawerOff, stamp } from './sale-helpers';
 import { capturedAtEachSize, THREE_SIZES } from './screen';
 import { ownerPage, rowAction } from './service-helpers';
 import { pickSelect } from './tax-helpers';
-import { openTipPooling, splitSpecGone } from './tip-helpers';
+import { openTipPooling, saleWithTip, splitSpecGone } from './tip-helpers';
 
 const RUN = stamp();
 const TAG = `E2E Split ${RUN}`;
@@ -79,9 +78,7 @@ test.beforeAll(async ({ browser }) => {
   ana = (await post<{ id: string }>(context, '/staff/members', { first_name: `${TAG} Ana`, last_name: 'Floor', role_id: roles.waiter })).id;
   carl = (await post<{ id: string }>(context, '/staff/members', { first_name: `${TAG} Carl`, last_name: 'Cook', role_id: roles.kitchen })).id;
   for (const member of [ana, carl]) await post(context, '/attendance/clock_in', { member_id: member });
-  const product = await createProduct(context, { name: `E2E Tip split ${RUN}`, sku: SKU, price: 4000 });
-  sale = await chargeByApi(context, { lines: [{ product: product.sku, quantity: '1' }], payments: [{ method: 'card' }], staff_id: ana });
-  await post(context, '/tip/tips', { sale: sale.number, method: 'card', amount: 600 });
+  sale = await saleWithTip(context, { name: `E2E Tip split ${RUN}`, sku: SKU }, ana, 600);
   await context.close();
 });
 

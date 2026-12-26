@@ -53,11 +53,13 @@ export interface PoolOut {
 
 export type PayoutWay = 'cash' | 'other';
 
+/** `attempt_key`: the same on a retry, which answers with the payout the first try made. */
 export interface PayoutIn {
   member_id: string;
   /** None: all that is pending. */
   amount?: number | null;
   way: PayoutWay;
+  attempt_key?: string;
 }
 
 export interface PayoutOut {

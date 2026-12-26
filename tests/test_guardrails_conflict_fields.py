@@ -38,7 +38,6 @@ NOT_A_FIELD = {
     "apps/sale/services/refunds.py#sale.refund_in_progress": "the same sale is being refunded at once",
     "apps/service/services/sessions.py#service.line_already_held": "the line is being held at once with another voucher",
     "apps/tip/services/pools.py#tip.day_settled": "the day is being distributed at once by someone else",
-    "apps/tip/services/tips.py#tip.attempt_in_progress": "the same tip is being recorded at once",
     "apps/whatsapp_inbox/services/templates.py#whatsapp_inbox.template_submitting": "the template is on its way to Meta",
 }
 #: Taken values that are a field and still name none, by ``<file>#<code>``: the list only goes down, and nothing is

@@ -15,7 +15,7 @@ from apps.staff.schemas.fields import ByIdIn, MemberDetailIn, MemberRefIn
 from apps.staff.schemas.members import (
     BulkCreateIn,
     CompensationListIn,
-    MemberIn,
+    MemberCreateIn,
     MemberListIn,
     MemberPatchIn,
     TerminateIn,
@@ -66,7 +66,7 @@ async def member_stats(request):
     description="Adds a staff member (a person who works in the business). Their role is one of the business's active "
     "roles, which staff.role.list gives: with a role the business does not have it is refused and nothing is created.",
 )
-async def member_create(request, data: MemberIn):
+async def member_create(request, data: MemberCreateIn):
     return await run_operation(request, services.members.create_member, data)
 
 

@@ -1807,7 +1807,7 @@ Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F
 MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Read what was sold line by line
-<!-- from WORKBOOK.md sha256:8d8543bf81ff -->
+<!-- from WORKBOOK.md sha256:33fd057494f4 -->
 Status: done
 Vertical: common
 Actor: employee (the lines of their sales), manager (everyone's)
@@ -1824,7 +1824,10 @@ Steps:
    every line and not over a page.
 2. Each line says its sale (number, business day, time of the charge and status), what was sold (the product, the name
    the receipt prints it with and the product's category; a service or an open price has no product), the quantity,
-   the price per unit, the line's discount in %, the line's total and who served the sale.
+   the price per unit, the line's discount in %, the line's total, what it counts as sold and who served the sale.
+   What a line sold is what the Sales figures count: its total minus its share of what its sale's refunds gave back,
+   also in part, shared out as in what each professional sold (SALE-F31), and nothing if the sale was voided; the
+   lines of all the sales add up to what Sales says was sold.
 3. They arrive 100 at a time at most, sorted by the time of the charge or by their sale's number and, within each sale,
    by the order of the receipt, one way or the other; unless told otherwise, the newest sale first.
 In: nothing from other apps.
@@ -1961,12 +1964,12 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:a2a4d1926036 -->
+<!-- from WORKBOOK.md sha256:4e67bc5fee59 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending and what it counts as sold, as the figures do (`revenue`: its total minus what was refunded, 0 when voided) | see sales | F28, F29 | `sale.sale.list` |
-| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
+| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total, what it counts as sold, as the figures do (`revenue`: its total minus its share of what was refunded, 0 when voided), and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
 | A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, it is no tool of the assistant (which reprints the receipt) | see sales | F29, F44, F45 | `sale.sale.pdf` |

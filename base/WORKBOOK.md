@@ -712,7 +712,11 @@ podido cargar tus apps. Recarga la página; si sigue fallando, vuelve a iniciar 
 hay apps. En una aplicación de Android antigua, que aún no sabe quedarse en segundo plano, el botón atrás
 vuelve a ser el del sistema. Tras una actualización de ERPlora, una pantalla que esa pestaña aún no había abierto
 se abre igual (desde una baldosa, «Mis apps», el menú o cualquier botón), en una carga nueva de la página, que ya
-trae la versión nueva; nunca se queda el toque sin hacer nada. Si el servidor no responde (sin conexión o con la red
+trae la versión nueva; nunca se queda el toque sin hacer nada. Mientras se publica la versión nueva, esa carga puede
+no recibir alguno de los ficheros con los que arranca: entonces vuelve a cargarse sola, una vez, y si sigue sin poder
+dice «ERPlora no ha podido cargar. Puede que se esté actualizando o que se haya cortado la conexión: vuelve a intentarlo
+en un momento.», con «Reintentar», que la vuelve a cargar; nunca se queda la pantalla en blanco. Si el servidor no
+responde (sin conexión o con la red
 inestable), la persona se queda donde estaba y un aviso dice «No se ha podido abrir Reservas. Comprueba la conexión e
 inténtalo de nuevo.» («esa página» si la pantalla no es de una app), con «Reintentar», que vuelve a probar y la abre
 en cuanto el servidor responde. Si lo que no se abrió era una pestaña de la barra de abajo, la barra sigue marcando la
