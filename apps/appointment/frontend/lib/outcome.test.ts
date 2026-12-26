@@ -72,6 +72,9 @@ describe('describeUpdate', () => {
     moved: 0,
     cancelled: 0,
     locked: 0,
+    charged: 0,
+    open_check: 0,
+    started: 0,
     skipped: [],
     booked: 0,
     ...over,
@@ -79,12 +82,12 @@ describe('describeUpdate', () => {
 
   it('says only what happened', () => {
     expect(describeUpdate(updated({ moved: 3 }), {}, t, 'en').summary).toBe('appointment.series.outcome.moved{"count":3}');
-    expect(describeUpdate(updated({ moved: 2, cancelled: 1, locked: 1, booked: 4 }), {}, t, 'en').summary).toBe(
+    expect(describeUpdate(updated({ moved: 2, cancelled: 1, locked: 1, charged: 1, booked: 4 }), {}, t, 'en').summary).toBe(
       [
         'appointment.series.outcome.moved{"count":2}',
         'appointment.series.outcome.newDates{"count":4}',
         'appointment.series.outcome.cancelled{"count":1}',
-        'appointment.series.outcome.locked{"count":1}',
+        'appointment.series.outcome.charged{"count":1}',
       ].join(' · '),
     );
     expect(describeUpdate(updated({}), {}, t, 'en').summary).toBe('appointment.series.outcome.unchanged{}');
@@ -128,7 +131,10 @@ describe('with the app catalogues, one appointment reads in the singular', () =>
     recurring: series,
     moved: count,
     cancelled: count,
-    locked: count,
+    locked: count * 3,
+    charged: count,
+    open_check: count,
+    started: count,
     skipped: Array.from({ length: count }, (_, day) => closed(`2026-10-2${day}`)),
     booked: count,
   });
@@ -160,19 +166,19 @@ describe('with the app catalogues, one appointment reads in the singular', () =>
   it('editing a series from this occurrence on', () => {
     expect(describeUpdate(edited(1), {}, translator('es'), 'es').summary).toBe(
       '1 cita movida · 1 fecha nueva reservada · 1 cancelada porque ya no cae en la repetición · ' +
-        '1 sin tocar porque ya está cobrada · 1 no se ha podido mover y se queda a su hora:',
+        '1 sin tocar porque ya está cobrada · 1 sin tocar porque tiene la cuenta abierta en el TPV · 1 sin tocar porque ya ha empezado · 1 no se ha podido mover y se queda a su hora:',
     );
     expect(describeUpdate(edited(1), {}, translator('en'), 'en').summary).toBe(
       '1 appointment moved · 1 new date booked · 1 cancelled because it no longer fits the pattern · ' +
-        '1 left alone because it is already charged · 1 could not be moved and keeps its time:',
+        '1 left alone because it is already charged · 1 left alone because its check is open at the till · 1 left alone because it has already started · 1 could not be moved and keeps its time:',
     );
     expect(describeUpdate(edited(2), {}, translator('es'), 'es').summary).toBe(
       '2 citas movidas · 2 fechas nuevas reservadas · 2 canceladas porque ya no caen en la repetición · ' +
-        '2 sin tocar porque ya están cobradas · 2 no se han podido mover y se quedan a su hora:',
+        '2 sin tocar porque ya están cobradas · 2 sin tocar porque tienen la cuenta abierta en el TPV · 2 sin tocar porque ya han empezado · 2 no se han podido mover y se quedan a su hora:',
     );
     expect(describeUpdate(edited(2), {}, translator('en'), 'en').summary).toBe(
       '2 appointments moved · 2 new dates booked · 2 cancelled because they no longer fit the pattern · ' +
-        '2 left alone because they are already charged · 2 could not be moved and keep their time:',
+        '2 left alone because they are already charged · 2 left alone because their checks are open at the till · 2 left alone because they have already started · 2 could not be moved and keep their time:',
     );
   });
 
