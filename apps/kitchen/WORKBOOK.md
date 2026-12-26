@@ -773,6 +773,11 @@ plato.»). Lo que el servidor rechaza de un campo se marca bajo ese campo, con s
 marca la cantidad de ese plato («Debe ser mayor que 0.»), aunque haya filas vacías encima, y la ventana
 trae el campo a la vista si la persona estaba más abajo. La marca se va al cambiar ese campo o al quitar
 el plato, y solo la de ese campo aunque otro diga lo mismo (también la del producto de un plato, al elegir otro). Como no cuelga de ninguna cuenta, cobrar no la cierra.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la comanda se creó. Si vuelves
+a crearla no irá dos veces a cocina.»; al volver a pulsar «Crear comanda», si ya se había creado, el panel se cierra con
+esa comanda, que no se repite en la pantalla, no toma otro número ni vuelve a imprimirse. Si antes se cambia algo y ya se
+había creado, no se crea nada más: «La comanda 20261014-0001 ya se creó, tal como estaba antes de tus últimos cambios.
+Búscala en Comandas: si vuelves a crearla, irá otra a cocina.».
 Implicados: KITCHEN-F04, KITCHEN-F10, KITCHEN-F21, KITCHEN-F24, KITCHEN-F27, INVENTORY-F27
 
 ### KITCHEN-F24 Borrar una comanda
