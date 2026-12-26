@@ -219,6 +219,15 @@ describe('PosPage: «Print bill» and parking with a quantity typed and not save
     expect(s.field().value).toBe('1.250');
   });
 
+  it('«1.250» typed and the check renamed: only parking waits for the figure, the title is saved', async () => {
+    const s = await sellingCheese();
+    s.type('1.250');
+    s.wrapper.findComponent(PosCart).vm.$emit('rename', 'Ana');
+    await settle();
+    expect(s.posted(SET_LABEL)).toEqual([{ order_id: 'o1', label: 'Ana' }]);
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
   it('a valid weight typed and «Park this check» tapped at once: the weight is saved, then the check is parked', async () => {
     const s = await sellingCheese();
     s.type('1,25');
