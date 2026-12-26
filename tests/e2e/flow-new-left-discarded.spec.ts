@@ -11,8 +11,8 @@ import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { openFromMyApps, pressBarAction } from './topbar';
-import { question } from './unsaved-back-helpers';
+import { pressBarAction } from './topbar';
+import { discardedOnTheWayOut } from './unsaved-back-helpers';
 
 const TAG = 'E2E left new flow';
 
@@ -24,10 +24,7 @@ const nameField = (page: Page) => shown(page).locator('[data-testid=flow-editor-
 
 /** Through «Mis apps» to Taxes, its changes discarded on the way out, and back to the list of Automations. */
 async function awayAndBackToTheList(page: Page): Promise<void> {
-  await openFromMyApps(page, 'Impuestos');
-  await question(page).locator('.ep-form-modal__submit').click();
-  await page.waitForURL(/\/tax\//);
-  await openFromMyApps(page, 'Automatizaciones');
+  await discardedOnTheWayOut(page, 'Automatizaciones');
   await page.waitForURL(/\/flow\/automations$/);
 }
 
