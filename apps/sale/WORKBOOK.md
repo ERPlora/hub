@@ -620,7 +620,10 @@ Sale: la línea con su cantidad y su unidad congeladas. Ya enviada a cocina, la 
 por unidades dice «×2». El tique, en la pantalla y en papel, y la cuenta escriben la línea igual que el TPV, con
 el precio de la cantidad a la que se refiere: «0,532 kg × 18,00 € / kg» (en papel, bajo el nombre y con «x»).
 Si falla: una cantidad que no encaja con el escalón de la unidad se rechaza con «La cantidad no encaja
-con el escalón del producto (…).» y la línea queda como estaba. No hay lector de báscula.
+con el escalón del producto (…).» y la línea queda como estaba. Una que se puede leer de dos maneras («1.250», que
+tanto puede ser 1250 como 1,25) no cambia la línea: se queda escrita y bajo el selector se dicen las dos lecturas,
+«Esta cifra se puede leer de dos maneras: …», hasta que se escribe una de las dos o se toca − o +. No hay lector de
+báscula.
 Implicados: INVENTORY-F26
 
 ### SALE-F11 Elegir los suplementos de un artículo

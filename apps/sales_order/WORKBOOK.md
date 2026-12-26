@@ -184,12 +184,13 @@ Pasos:
 1. Con el cliente elegido, **Habitual** enseña lo que suele pedir con la cantidad de la última vez; un cliente nuevo
    dice «Aún no ha pedido nada» con «Ver el catálogo».
 2. En **Catálogo**, elige una categoría o «Todo»; con la lupa, busca en todo el catálogo.
-3. Pon la cantidad de cajas de cada producto con − y + o tecleándola: la línea sale en el pedido con su importe. Su
-   precio es el de la tarifa para esas cajas: con un precio por volumen («desde 10»), la línea pasa a él al llegar a esa
-   cantidad y vuelve al de antes si se baja de ella. Un producto al peso cuenta sus cajas por su peso aproximado; si no
-   llegan a un kilo, su precio es el de un kilo. Un producto con su precio puesto para varias unidades (tornillos a
-   3,50 € las 100) se pide por unidades; su fila y su línea dicen el precio con lo que cubre, «3,50 € / 100 ud», y la
-   línea sale de ese precio por la parte que se pide, redondeada al céntimo una sola vez: 250 tornillos, 8,75 €.
+3. Pon la cantidad de cajas de cada producto con − y + o tecleándola, también con el punto de los miles («1.000» son
+   mil cajas): la línea sale en el pedido con su importe. Su precio es el de la tarifa para esas cajas: con un precio
+   por volumen («desde 10»), la línea pasa a él al llegar a esa cantidad y vuelve al de antes si se baja de ella. Un
+   producto al peso cuenta sus cajas por su peso aproximado; si no llegan a un kilo, su precio es el de un kilo. Un
+   producto con su precio puesto para varias unidades (tornillos a 3,50 € las 100) se pide por unidades; su fila y su
+   línea dicen el precio con lo que cubre, «3,50 € / 100 ud», y la línea sale de ese precio por la parte que se pide,
+   redondeada al céntimo una sola vez: 250 tornillos, 8,75 €.
 4. Un producto al peso enseña el peso aproximado de la caja y el precio por kilo, y su importe sale con «≈».
 5. En la tableta y el teléfono, la barra de abajo va sumando; «Revisar pedido» abre el pedido.
 6. Con líneas apuntadas, «Cambiar de cliente» y elige otro: cada línea pasa al precio del cliente nuevo, el que dice su

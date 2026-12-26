@@ -636,7 +636,7 @@ missing.", until it is restored or it gets another one.
 Involved: TAX-F18, TAX-F21, BASE-F84
 
 ### SALE-F10 Sell by weight, typing the quantity
-<!-- from WORKBOOK.md sha256:aa7efcfd5d09 -->
+<!-- from WORKBOOK.md sha256:46c53b947966 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -651,7 +651,9 @@ Out: the line with its quantity and its unit frozen. Once sent to the kitchen, t
 one sold by units says "×2". The receipt, on screen and on paper, and the bill write the line as the POS does,
 with the price of the quantity it refers to: "0.532 kg × €18.00 / kg" (on paper, under the name and with "x").
 If it fails: a quantity that does not fit the unit's step is refused with "The quantity does not fit
-the step of the product (…)." and the line stays as it was. There is no scale reader.
+the step of the product (…)." and the line stays as it was. One that can be read in two ways ("1.250", which could
+be 1250 or 1.25) does not change the line: it stays as typed and both readings are said under the selector, "This
+figure can be read in two ways: …", until one of the two is typed or − or + is tapped. There is no scale reader.
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers

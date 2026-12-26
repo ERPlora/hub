@@ -186,7 +186,7 @@ without what they owe.
 Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
 
 ### SALES_ORDER-F02 Take the order from the usual or the catalog
-<!-- from WORKBOOK.md sha256:cfba7d1c9443 -->
+<!-- from WORKBOOK.md sha256:10f35132db4e -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -194,13 +194,13 @@ Steps:
 1. With the customer chosen, **Usual** shows what they usually order with the quantity of the last time; a new customer
    says "Nothing ordered yet" with "See the catalog".
 2. In **Catalog**, choose a category or "All"; with the magnifier, search the whole catalog.
-3. Put the number of boxes of each product with − and + or by typing it: the line comes out in the order with its
-   amount. Its price is the price list's for those boxes: with a volume price ("from 10"), the line moves to it on
-   reaching that quantity and back to the one before if it goes below it. A product sold by weight counts its boxes by
-   their approximate weight; if they do not reach a kilo, its price is a kilo's. A product with its price set for
-   several units (screws at €3.50 the 100) is ordered by the unit; its row and its line say the price with what it
-   covers, "€3.50 / 100 ud", and the line comes from that price for the share ordered, rounded to the cent only once:
-   250 screws, €8.75.
+3. Put the number of boxes of each product with − and + or by typing it, also with the thousands mark ("1.000" in
+   Spanish is a thousand boxes): the line comes out in the order with its amount. Its price is the price list's for
+   those boxes: with a volume price ("from 10"), the line moves to it on reaching that quantity and back to the one
+   before if it goes below it. A product sold by weight counts its boxes by their approximate weight; if they do not
+   reach a kilo, its price is a kilo's. A product with its price set for several units (screws at €3.50 the 100) is
+   ordered by the unit; its row and its line say the price with what it covers, "€3.50 / 100 ud", and the line comes
+   from that price for the share ordered, rounded to the cent only once: 250 screws, €8.75.
 4. A product sold by weight shows the approximate weight of the box and the price per kilo, and its amount comes with
    "≈".
 5. On a tablet and a phone, the bar at the bottom keeps adding up; "Review order" opens the order.
