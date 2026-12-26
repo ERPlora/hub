@@ -589,8 +589,10 @@ Pantalla: Periódicas, Agenda
 Pasos:
 1. Pulsa **Editar serie**, o mueve en la Agenda una cita de la serie y elige **Esta y todas las
    siguientes**.
-2. Cambia la hora, los minutos, la repetición, el día de la semana, el profesional o los servicios; el
-   panel dice desde qué fecha se aplica, cuántas citas alcanza y, si las hay, cuántas no se tocarán y por qué:
+2. Cambia la hora, los minutos, la repetición, el día de la semana, el profesional o los servicios. Con otros
+   servicios, «Duración (min)» pasa a lo que tarda en hacerlos su profesional, salvo que hayas escrito otra; con
+   solo cambiar de profesional se queda como estaba. El panel dice desde qué fecha se aplica, cuántas citas
+   alcanza y, si las hay, cuántas no se tocarán y por qué:
    ya cobradas, con la cuenta abierta en el TPV, o ya empezadas o completadas. Son las mismas que cuenta el
    aviso al guardar.
 3. Pulsa **Guardar de esta cita en adelante**.
@@ -839,11 +841,12 @@ Pantalla: ninguna
 Pasos:
 1. En **Clientes** se borran los datos personales de una ficha (`customer.customer.erased`).
 2. Sus citas (en cualquier estado, también las borradas) se quedan sin nombre, teléfono, email, notas y
-   motivo de cancelación; sus series sin nombre, y pausadas; su historial sin nombres ni motivos.
+   motivo de cancelación; sus series sin nombre, y pausadas; su historial sin nombres ni motivos; y los
+   avisos de cita creada que dejaron, sin su nombre.
 3. Donde estaba el nombre, la agenda dice «Cliente borrado». Se quedan la cita, su número, los
    servicios, el precio, el profesional, la hora, el estado y la venta.
 Entra: el aviso de Clientes con la ficha borrada.
-Sale: las citas, las series y el historial vaciados.
+Sale: las citas, las series, el historial y los avisos vaciados.
 Si falla: no se queda a medias (todo o nada) y se reintenta solo.
 Implicados: CUSTOMER-F16, ONLINE_BOOKING-F12
 
@@ -1051,7 +1054,7 @@ confirmación antes de hacerlas.
 
 | Aviso | Cuándo | Qué lleva |
 |---|---|---|
-| `appointment.appointment.created` | Reserva (una por cita del lote y de la serie) | La cita, su número, la clienta, el profesional y su hora |
+| `appointment.appointment.created` | Reserva (una por cita del lote y de la serie) | La cita, su número, la clienta (con su nombre, que se vacía al borrar sus datos), el profesional y su hora |
 | `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Cada cambio de estado | La cita |
 | `appointment.appointment.restored` | Una cita borrada vuelve a la agenda (recuperar desde una copia aparte) | La cita |
 | `appointment.appointment.rescheduled` | Mover (hora, profesional o servicios) | La cita, la hora y el profesional nuevos |
@@ -1072,7 +1075,7 @@ Los avisos llevan identificadores, nunca notas ni motivos (pueden llevar datos d
 | Aviso de otra app | Qué hace Citas | Flujos |
 |---|---|---|
 | `customer.customer.merged` (Clientes) | Pasa citas y series de la ficha absorbida a la que queda | F23 |
-| `customer.customer.erased` (Clientes) | Vacía los datos de la clienta en citas, series e historial | F24 |
+| `customer.customer.erased` (Clientes) | Vacía los datos de la clienta en citas, series, historial y avisos | F24 |
 | `staff.member.terminated` (Personal) | Sus citas futuras pasan a «Sin asignar»; sus series se pausan | F25 |
 | `sale.sale.created_from_appointment` (Venta) | Con la última línea de su cuenta, anota la venta en la cita y la completa; con una parte, o ya cobrada, no cambia nada (409 si la cita está cancelada, no presentada o borrada) | F17 |
 | `sale.order.completed` (Venta) | Si la cuenta se cerró al quitar lo que faltaba, con una parte ya cobrada, anota la venta en cada cita que tenía algo en ella y la completa; la de una cita ya cobrada, o la de ninguna cita, no cambia nada | F17 |

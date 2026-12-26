@@ -17,6 +17,7 @@ from apps.reservation.services.lifecycle import step
 from apps.reservation.services.other_apps import status_changed
 from apps.reservation.services.writes import S
 from apps.table.models import Hold
+from base.services.announced import forget_announced
 
 
 @operation(
@@ -62,14 +63,7 @@ def forget_names_announced(customer_id) -> int:
     ids = [str(pk) for pk in Reservation.objects.filter(customer_id=customer_id).values_list("pk", flat=True)]
     if not ids:
         return 0
-    named = OutboxEvent.objects.filter(name__in=NAMED_EVENTS, payload__id__in=ids, payload__has_key="guest_name")
-    redacted = []
-    for event in named:
-        if event.payload.get("guest_name"):
-            event.payload = {**event.payload, "guest_name": ""}
-            redacted.append(event)
-    OutboxEvent.objects.bulk_update(redacted, ["payload"])
-    return len(redacted)
+    return forget_announced(OutboxEvent.objects.filter(name__in=NAMED_EVENTS, payload__id__in=ids), "guest_name")
 
 
 @operation(
