@@ -380,6 +380,12 @@ Dos reservas a la vez sobre el último hueco o sobre la misma mesa y hora: entra
 motivo (en la franja llena, el personal puede después reservar igualmente; en la mesa, nunca). En la
 ventana, el motivo de un campo (la Mesa incluida) sale debajo de él y se quita en cuanto se corrige ese
 campo, aunque otro diga lo mismo.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la reserva se hizo. Si vuelves
+a reservar no se duplicará.»; al volver a pulsar «Reservar», si la reserva ya se había hecho, la ventana se cierra con
+ella: el día no cuenta dos veces sus comensales, su mesa no sale como ya reservada y, si se reservó igualmente en una
+franja llena, no lo vuelve a preguntar. Si antes se cambia algo y ya se había hecho, no se reserva nada más: «La reserva
+de Ana García ya se hizo, tal como estaba antes de tus últimos cambios. Búscala en Reservas: si vuelves a reservar, se
+hará otra.».
 Implicados: CUSTOMER-F10, CUSTOMER-F11, SCHEDULE-F02, RESERVATION-F23, TABLE-F25, BASE-F119
 
 ### RESERVATION-F07 Confirmar una reserva
@@ -535,6 +541,11 @@ campo sale marcado con «Rellena este campo.» y no se apunta a nadie; un teléf
 Clientes, «No es un teléfono válido de su país: revisa las cifras o escríbelo con su prefijo
 internacional (+44…).», en el campo Teléfono, y no se apunta a nadie ni se crea la ficha. El motivo de
 un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si se apuntó en la lista de
+espera. Si vuelves a añadir, no se apuntará dos veces.»; al volver a pulsar «Añadir a la lista de espera», si ya se
+había apuntado, la ventana se cierra y el cliente sale una sola vez en la lista. Si antes se cambia algo y ya se había
+apuntado, no se apunta nada más: «Luis Pérez ya se apuntó en la lista de espera, tal como estaba antes de tus últimos
+cambios. Busca su entrada en Lista de espera: si vuelves a añadirla, se apuntará dos veces.».
 Implicados: RESERVATION-F16, CUSTOMER-F10
 
 ### RESERVATION-F15 Marcar contactado o quitar de la lista de espera

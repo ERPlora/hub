@@ -349,7 +349,7 @@ the tab with "Retry".
 Involved: RESERVATION-F01, RESERVATION-F02, SCHEDULE-F02
 
 ### RESERVATION-F06 Take a reservation by hand (phone or counter)
-<!-- from WORKBOOK.md sha256:92b161619f0b -->
+<!-- from WORKBOOK.md sha256:e64113c15d5d -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations ("New reservation")
@@ -398,6 +398,12 @@ on the last place or on the same table and time: one goes in and the other gets 
 slot, the staff can then book anyway; on the table, never). In the window, the reason of a field (the
 Table included) shows under it and goes away as soon as that field is corrected, even if another one says
 the same.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the reservation was made.
+Booking again won’t book it twice."; tapping "Reserve" again, if the reservation had already been made, closes the
+window with it: the day does not count its guests twice, its table is not said to be reserved already and, if it was
+booked anyway in a full slot, it is not asked again. If something is changed first and it had already been made, nothing
+else is booked: "The reservation for Ana García was already made, as it was before your latest changes. Find it in
+Reservations: booking again makes another one.".
 Involved: CUSTOMER-F10, CUSTOMER-F11, SCHEDULE-F02, RESERVATION-F23, TABLE-F25, BASE-F119
 
 ### RESERVATION-F07 Confirm a reservation
@@ -544,7 +550,7 @@ If it fails: a pass that fails changes nothing and the next one tries again.
 Involved: RESERVATION-F03
 
 ### RESERVATION-F14 Put someone on the waitlist
-<!-- from WORKBOOK.md sha256:6305dc92e89a -->
+<!-- from WORKBOOK.md sha256:fccd6eaed0bd -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Waitlist ("Add guest")
@@ -565,6 +571,11 @@ that field is marked with "Fill in this field." and nobody is added; a phone tha
 Customers' reason, "This is not a valid phone number of its country: check the digits or write it with
 its international prefix (+44…).", in the Phone field, and nobody is added nor is the card created. The
 reason of a field goes away as soon as that field is corrected, even if another one says the same.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the guest was added to the
+waitlist. Adding again won’t put them on it twice."; tapping "Add to waitlist" again, if they had already been added,
+closes the window and the guest is on the list once. If something is changed first and they had already been added,
+nothing else is added: "Luis Pérez was already added to the waitlist, as they were before your latest changes. Find them
+in the Waitlist: adding them again puts them on it twice.".
 Involved: RESERVATION-F16, CUSTOMER-F10
 
 ### RESERVATION-F15 Mark as contacted or remove from the waitlist

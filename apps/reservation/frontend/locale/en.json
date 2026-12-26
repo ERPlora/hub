@@ -146,7 +146,8 @@
       "internalNotes": "Internal notes",
       "submitNew": "Reserve",
       "submitEdit": "Save",
-      "notesOnly": "This reservation is {status}: only its notes can change."
+      "notesOnly": "This reservation is {status}: only its notes can change.",
+      "unknown": "We couldn’t confirm whether the reservation was made. Booking again won’t book it twice."
     },
     "waitlist": {
       "title": "Waitlist",
@@ -179,7 +180,8 @@
       },
       "form": {
         "title": "Add to the waitlist",
-        "submit": "Add to waitlist"
+        "submit": "Add to waitlist",
+        "unknown": "We couldn’t confirm whether the guest was added to the waitlist. Adding again won’t put them on it twice."
       },
       "remove": {
         "title": "Remove from the waitlist?",
