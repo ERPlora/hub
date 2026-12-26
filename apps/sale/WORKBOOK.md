@@ -897,8 +897,9 @@ Pasos:
    En una mesa que sus reservas pintan Reservada, antes se abre una ventana con la mesa y su zona
    («Mesa 4 · Terraza») que pregunta «¿De quién es el grupo?», con un botón por cada una de esas reservas
    (su nombre, su hora y sus comensales: «Marta · 21:00 · 4 pax») y otro «Sin reserva». Al elegir una
-   reserva, la cuenta se sienta con sus comensales y esa reserva pasa a Sentada con la cuenta; las demás
-   siguen esperando. Con «Sin reserva» se sienta sin tocar ninguna reserva, y la mesa vuelve a salir
+   reserva, la cuenta se sienta con sus comensales y esa reserva pasa a Sentada con la cuenta, que enseña al
+   momento el cliente de la reserva si aún no tenía uno; las demás siguen esperando. Con «Sin reserva» se
+   sienta sin tocar ninguna reserva, y la mesa vuelve a salir
    Reservada cuando el grupo se va. La ✕ de esa ventana vuelve a las mesas sin sentar nada. Una mesa
    apartada a mano, sin reserva, no pregunta nada.
 3. Toca una mesa con un pedido del QR que espera: deja de parpadear y se abre, sin salir de Vender, una

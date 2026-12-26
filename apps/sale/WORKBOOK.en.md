@@ -912,7 +912,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:00ec9e6a22c1 -->
+<!-- from WORKBOOK.md sha256:fa7a5a5dbbe6 -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -941,8 +941,9 @@ Steps:
    At a table its bookings paint Reserved, a window first opens with the table and its zone
    ("Table 4 · Terrace") that asks "Whose party is it?", with a button for each of those bookings
    (its name, its time and its guests: "Marta · 21:00 · 4 pax") and another one, "No reservation".
-   Picking a booking seats the check with its guests and that booking turns Seated with the check; the
-   others keep waiting. "No reservation" seats it without touching any booking, and the table shows
+   Picking a booking seats the check with its guests and that booking turns Seated with the check, which shows
+   the booking's customer at once if it had none yet; the others keep waiting. "No reservation" seats it
+   without touching any booking, and the table shows
    Reserved again when the party leaves. That window's ✕ goes back to the tables without seating anything.
    A table set aside by hand, with no booking, asks nothing.
 3. Tap a table with an order from its QR that waits: it stops blinking and, without leaving Sell, a

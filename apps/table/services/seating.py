@@ -1,15 +1,11 @@
 """Seating a party, closing its check by hand and moving it to another table (TABLE-F10, F15, F21, F28, F32)."""
 
-import logging
-from uuid import UUID
-
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, OperationError
-from live.operations import atomic, operation
+from live.errors import Conflict
+from live.operations import operation
 
-from apps.customer.queries.reads import find_customer
 from apps.sale.models.orders import Order
 from apps.table import events
 from apps.table.models import SessionMove, TableSession
@@ -23,7 +19,10 @@ from apps.table.services.writes import (
     _event,
     _open_session,
     _parked_holding,
+    _party_customer,
+    _party_hold,
     _party_of,
+    _put_customer,
     _release,
     _reseat,
     _seat_at,
@@ -37,24 +36,9 @@ from apps.table.services.writes import (
     title,
 )
 
-# The writes of the table app log under the package's name, whichever of its modules writes the line.
-logger = logging.getLogger("apps.table.services")
-
 BILL_OPEN = _(
     "This table's bill is still open in Sales: charge it, move it to another table or delete it from the till."
 )
-
-
-def _put_customer(ctx: OperationContext, order_id: UUID, customer_id: UUID | None, said: str | None) -> None:
-    """Puts the customer on the table's check (Customers' link). If Customers refuses (no such card, several
-    match, not allowed), the table is seated all the same and the check stays without one (TABLE-F32): the
-    reply says so with its empty customer."""
-    try:
-        with atomic():
-            customer = find_customer(ctx, customer_id, said)
-            call_app(ctx, "customer.order.link", {"order_id": str(order_id), "customer_id": str(customer.pk)})
-    except OperationError as refusal:
-        logger.info("table: seated without the customer (%s)", refusal.code)
 
 
 @operation(
@@ -95,11 +79,8 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     now = timezone.now()
     table = _seatable_table(data.table_id, data.table, data.zone)
     spent = _seating_holds(table, now, data)
-    hold = spent.filter(party_size__gt=0).order_by("held_from", "id").first()
+    hold = _party_hold(spent)
     guests = data.guests_count or (hold.party_size if hold else table.capacity)
-    # Only a new check takes the reservation's customer: linking one to a brought check would replace its own.
-    reserved_for = hold.customer_id if hold and data.order_id is None and not data.customer else None
-    customer_id = data.customer_id or reserved_for
     if data.order_id is not None:
         _bring_order(ctx, data.order_id, table)
         order_id = data.order_id
@@ -117,8 +98,10 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     _stamp(session, ctx, created=True)
     session.save()
     _seat_at(session, table, SessionMove.Reason.OPENED, now, spent)
-    if customer_id or data.customer:
-        _put_customer(ctx, order_id, customer_id, data.customer)
+    if data.customer_id or data.customer:
+        _put_customer(ctx, order_id, data.customer_id, data.customer)
+    else:
+        _party_customer(ctx, order_id, hold)
     _event(
         ctx, events.SESSION_OPENED, session, order_id=str(order_id), guests_count=guests, reservation_id=_party_of(data)
     )
@@ -234,8 +217,11 @@ def transfer_session(ctx: OperationContext, data: SessionTransferIn) -> dict:
     )
     _stamp(moved, ctx, created=True)
     moved.save()
-    _seat_at(moved, target, SessionMove.Reason.TRANSFERRED, now, _seating_holds(target, now, data))
+    spent = _seating_holds(target, now, data)
+    hold = _party_hold(spent)
+    _seat_at(moved, target, SessionMove.Reason.TRANSFERRED, now, spent)
     retitle(ctx, order_id, target)
+    _party_customer(ctx, order_id, hold)
     _event(
         ctx,
         events.SESSION_TRANSFERRED,
