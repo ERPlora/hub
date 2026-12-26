@@ -13,12 +13,16 @@ import { fittedToSize, scrolledToIfShown } from './resized';
  *  and keeps the last one. Its control is on view while the layout seen is not `folded`. */
 function pageWith(looks: (string | null)[]) {
   let seen = 0;
+  let frames = 0;
   const scrolls: unknown[] = [];
   const now = () => looks[Math.min(seen, looks.length) - 1] ?? looks[0];
   const page = {
     viewportSize: () => ({ width: 375, height: 667 }),
     evaluate: async (_run: unknown, asked?: unknown) => {
-      if (asked === undefined) return undefined; // painted(): a frame, not a look
+      if (asked === undefined) {
+        frames += 1; // painted(): a frame, not a look
+        return undefined;
+      }
       seen += 1;
       return now();
     },
@@ -30,7 +34,7 @@ function pageWith(looks: (string | null)[]) {
       scrolls.push(options);
     },
   } as unknown as Locator;
-  return { page, target, scrolls, looks: () => seen };
+  return { page, target, scrolls, looks: () => seen, frames: () => frames };
 }
 
 describe('fittedToSize() waits for the shell and its lists to answer the new size (hub#4791)', () => {
@@ -40,6 +44,7 @@ describe('fittedToSize() waits for the shell and its lists to answer the new siz
     await fittedToSize(list.page);
 
     expect(list.looks()).toBe(5);
+    expect(list.frames(), 'a painted frame before each look').toBe(5);
   });
 });
 
@@ -61,9 +66,18 @@ describe('scrolledToIfShown() asks once the page fits its size (hub#4791)', () =
   });
 });
 
-/** The questions of `source` whose answer decides a scroll in the same statement: `if (await x.isVisible()) await scrolledTo(x)`. */
+/** How many lines after the question its scroll is looked for. */
+const LINES_TO_SCROLL = 5;
+
+/** The controls `source` asks whether the page shows and then scrolls to, a few lines below at most: `if (await
+ *  x.isVisible()) await scrolledTo(x)`, in whatever words. What a spec asserts (`expect(await x.count())`) is no question. */
 const scrollsIfVisible = (source: string): string[] =>
-  source.match(/if \(await [^\n]*\.isVisible\(\)\)\s*\{?\s*await [^\n]*(?:scrolledTo\(|scrollIntoViewIfNeeded\()/g) ?? [];
+  [...source.matchAll(/(?<!expect\()await ([^\n]+?)\.(?:isVisible|isHidden|count)\(\)/g)]
+    .filter(({ 0: question, 1: target, index }) => {
+      const after = source.slice(index + question.length).split('\n').slice(0, LINES_TO_SCROLL + 1).join('\n');
+      return after.includes(`scrolledTo(${target})`) || after.includes(`${target}.scrollIntoViewIfNeeded(`);
+    })
+    .map(([question]) => question);
 
 describe('no spec asks by itself whether to scroll', () => {
   it('only resized.ts scrolls to what it finds on view', () => {
@@ -71,9 +85,23 @@ describe('no spec asks by itself whether to scroll', () => {
     expect(own, 'use scrolledToIfShown(target) of resized.ts').toEqual([]);
   });
 
-  it('the check sees the question on one line and in a block', () => {
-    expect(scrollsIfVisible('if (await target.isVisible()) await scrolledTo(target);')).toHaveLength(1);
-    expect(scrollsIfVisible('if (await row.isVisible()) {\n  await row.scrollIntoViewIfNeeded();\n}')).toHaveLength(1);
-    expect(scrollsIfVisible('if (await tabs.isVisible()) await tabs.click();\nawait scrolledTo(row);')).toEqual([]);
+  it('the check sees the question however it is written, and not one about something else', () => {
+    const asked = [
+      'if (await target.isVisible()) await scrolledTo(target);',
+      'if (await row.isVisible()) {\n  await settled(page);\n  await row.scrollIntoViewIfNeeded();\n}',
+      'const seen = await target.isVisible();\nif (seen) await scrolledTo(target);',
+      'if (width > 400 && (await target.isVisible())) await scrolledTo(target);',
+      'if (\n  await target.isVisible()\n) await scrolledTo(target);',
+      'if (!(await target.isVisible())) continue;\nawait scrolledTo(target);',
+      'if (await target.isHidden()) return;\nawait target.scrollIntoViewIfNeeded();',
+      'if (await list.getByRole("switch").count()) await scrolledTo(list.getByRole("switch"));',
+    ];
+    const others = [
+      'if (await tabs.isVisible()) await tabs.click();\nawait scrolledTo(row);',
+      'expect(await rows.count()).toBe(3);\nawait scrolledTo(rows);',
+      'await expect(row).toBeVisible();\nawait scrolledTo(row);',
+    ];
+    expect(asked.filter((source) => scrollsIfVisible(source).length !== 1)).toEqual([]);
+    expect(others.flatMap(scrollsIfVisible)).toEqual([]);
   });
 });
