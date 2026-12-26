@@ -1,6 +1,6 @@
 // What the e2e that charge an appointment at the till share (APPOINTMENT-F17): the appointment booked, its row in the
 // agenda, the till it opens and the lines charged there.
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { openForACut } from './appointment-helpers';
 import { spanishMobile } from './customer-helpers';
@@ -9,8 +9,8 @@ import { api } from './hub-api';
 import { relayPass } from './outbox-relay';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { chargeByApi, type SaleOut } from './sale-helpers';
-import { post, rowAction } from './service-helpers';
+import { chargeByApi, drawerOff, type SaleOut } from './sale-helpers';
+import { ownerPage, post, rowAction } from './service-helpers';
 import { A } from './stack';
 
 export interface Booked {
@@ -21,7 +21,7 @@ export interface Booked {
 }
 
 /** A cut (€20.00) and a colour (€45.00) of `<tag> Marta` booked with Ana on `day`; Leo does the same cut at €80.00. */
-export async function bookTwoServices(context: BrowserContext, tag: string, day: string): Promise<Booked> {
+async function bookTwoServices(context: BrowserContext, tag: string, day: string): Promise<Booked> {
   const { service, member } = await openForACut(context, tag, day);
   const colour = await post<{ id: string; name: string }>(context, '/service/services', {
     name: `${tag} Color`,
@@ -75,4 +75,19 @@ export const saleOf = (appointmentId: string): string => psql(`select coalesce(s
 export async function openCheck(context: BrowserContext, appointmentId: string): Promise<{ order: string; lines: string[] }> {
   const { order_id: order } = await post<{ order_id: string }>(context, '/appointment/appointments/charge', { id: appointmentId }, 200);
   return { order, lines: psql(`select id from sale_orderline where order_id = '${order}'`).split('\n') };
+}
+
+/** `then` as the owner on the agenda, the cash register off and an appointment of two services booked (`bookTwoServices`). */
+export async function withTwoServicesBooked(
+  browser: Browser,
+  visit: { tag: string; day: string },
+  then: (at: { context: BrowserContext; page: Page; booked: Booked }) => Promise<void>,
+): Promise<void> {
+  const { context, page } = await ownerPage(browser, '/appointment/agenda');
+  try {
+    await drawerOff(context);
+    await then({ context, page, booked: await bookTwoServices(context, visit.tag, visit.day) });
+  } finally {
+    await context.close();
+  }
 }

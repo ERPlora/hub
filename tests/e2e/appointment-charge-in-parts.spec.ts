@@ -10,9 +10,9 @@ import { relayPass } from './outbox-relay';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { aMonday, cleanSalonAndCards, REVIEW_SIZES } from './appointment-helpers';
-import { agendaOn, bookTwoServices, chargeButton, opensTheTillWith, pay, saleOf } from './appointment-till-helpers';
-import { cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
-import { capturedAtSizes, ownerPage, pick, post, rowAction } from './service-helpers';
+import { agendaOn, chargeButton, opensTheTillWith, pay, saleOf, withTwoServicesBooked } from './appointment-till-helpers';
+import { cleanSales, restoreDrawer, stamp } from './sale-helpers';
+import { capturedAtSizes, pick, post, rowAction } from './service-helpers';
 
 const TAG = `e2e Apt Parts ${stamp()}`;
 const DAY = aMonday();
@@ -41,10 +41,7 @@ const unpaid = (appointmentId: string): string[] =>
 
 test('an appointment is charged in two parts, and a part voided is the only one asked for again', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { context, page } = await ownerPage(browser, '/appointment/agenda');
-  try {
-    await drawerOff(context);
-    const booked = await bookTwoServices(context, TAG, DAY);
+  await withTwoServicesBooked(browser, { tag: TAG, day: DAY }, async ({ context, page, booked }) => {
 
     // The panel says what is saved: another professional alone keeps the €65.00 booked.
     await agendaOn(page, DAY);
@@ -102,17 +99,12 @@ test('an appointment is charged in two parts, and a part voided is the only one 
     });
     const repaid = await pay(context, again, unpaid(booked.id));
     expect(saleOf(booked.id)).toBe(repaid.id);
-  } finally {
-    await context.close();
-  }
+  });
 });
 
 test('taking off at the till all that was left charges the appointment with what was paid', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { context, page } = await ownerPage(browser, '/appointment/agenda');
-  try {
-    await drawerOff(context);
-    const booked = await bookTwoServices(context, TAG, DAY);
+  await withTwoServicesBooked(browser, { tag: TAG, day: DAY }, async ({ context, page, booked }) => {
     await agendaOn(page, DAY);
     const orderId = await opensTheTillWith(page, booked.id, /65\.00/);
     const [cutLine, colourLine] = unpaid(booked.id);
@@ -129,7 +121,5 @@ test('taking off at the till all that was left charges the appointment with what
 
     await agendaOn(page, DAY);
     await expect(chargeButton(page, booked.id)).toHaveAttribute('disabled', /.*/);
-  } finally {
-    await context.close();
-  }
+  });
 });

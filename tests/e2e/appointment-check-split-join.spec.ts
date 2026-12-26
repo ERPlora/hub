@@ -5,12 +5,12 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { aMonday, cleanSalonAndCards, REVIEW_SIZES } from './appointment-helpers';
-import { agendaOn, bookTwoServices, chargeButton, openCheck, opensTheTillWith, pay, saleOf } from './appointment-till-helpers';
+import { agendaOn, chargeButton, openCheck, opensTheTillWith, pay, saleOf, withTwoServicesBooked } from './appointment-till-helpers';
 import { relayPass } from './outbox-relay';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
-import { capturedAtSizes, ownerPage, post } from './service-helpers';
+import { cleanSales, restoreDrawer, stamp } from './sale-helpers';
+import { capturedAtSizes, post } from './service-helpers';
 
 const TAG = `e2e Apt Join ${stamp()}`;
 const DAY = aMonday();
@@ -41,10 +41,7 @@ async function chargedInTheAgenda(page: Page, appointmentId: string): Promise<vo
 
 test('the check of an appointment split in two is charged in two checks, and the agenda goes to what is left', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { context, page } = await ownerPage(browser, '/appointment/agenda');
-  try {
-    await drawerOff(context);
-    const booked = await bookTwoServices(context, TAG, DAY);
+  await withTwoServicesBooked(browser, { tag: TAG, day: DAY }, async ({ context, page, booked }) => {
     await agendaOn(page, DAY);
     const first = await opensTheTillWith(page, booked.id, /65\.00/);
     const [, colour] = unpaid(first);
@@ -65,9 +62,7 @@ test('the check of an appointment split in two is charged in two checks, and the
     expect(saleOf(booked.id)).toBe(last.id);
     await agendaOn(page, DAY);
     await chargedInTheAgenda(page, booked.id);
-  } finally {
-    await context.close();
-  }
+  });
 });
 
 /** A second appointment of `first`'s customer: the same cut with Leo, an hour later. */
@@ -87,10 +82,7 @@ async function another(context: BrowserContext, first: { id: string; cut: string
 
 test('two appointments whose checks are joined are both charged by the one sale', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { context, page } = await ownerPage(browser, '/appointment/agenda');
-  try {
-    await drawerOff(context);
-    const mother = await bookTwoServices(context, TAG, DAY);
+  await withTwoServicesBooked(browser, { tag: TAG, day: DAY }, async ({ context, page, booked: mother }) => {
     const daughter = await another(context, mother);
     const [joined, stays] = [(await openCheck(context, mother.id)).order, (await openCheck(context, daughter)).order];
     await post(context, '/sale/orders/merge', { from_order_id: joined, to_order_id: stays }, 200);
@@ -107,7 +99,5 @@ test('two appointments whose checks are joined are both charged by the one sale'
     });
     await chargedInTheAgenda(page, mother.id);
     await chargedInTheAgenda(page, daughter);
-  } finally {
-    await context.close();
-  }
+  });
 });

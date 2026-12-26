@@ -4,7 +4,7 @@
 // Everything the run creates is named «e2e Apt Edit <stamp>…» and deleted before and after.
 import { expect, test } from '@playwright/test';
 
-import { aMonday, bookACut, cleanSalonAndCards, openForACut, REVIEW_SIZES } from './appointment-helpers';
+import { aMonday, bookACut, bookWeeklyCuts, cleanSalonAndCards, openForACut, openTheDay, REVIEW_SIZES } from './appointment-helpers';
 import { agendaOn, openCheck, pay } from './appointment-till-helpers';
 import { pickDay, pickTime } from './date-time-fields';
 import { shown } from './page-on-view';
@@ -33,20 +33,8 @@ test('the window and the notice of a series count the same, and name what is cha
   try {
     await drawerOff(context);
     const { service, member } = await openForACut(context, TAG, FIRST!);
-    for (const date of LATER) {
-      await post(context, '/schedule/special_days', { date, name: `${TAG} Abierto`, is_closed: false, intervals: [{ open_time: '09:00', close_time: '18:00' }] });
-    }
-    const customer = await post<{ id: string }>(context, '/customer/customers', { name: `${TAG} Paula`, phone: `6${String(Date.now()).slice(-8)}` });
-    await post(context, '/appointment/recurring', {
-      customer_id: customer.id,
-      services: [{ service_id: service.id }],
-      staff_id: member.id,
-      frequency: 'weekly',
-      start_date: FIRST,
-      time: '10:00',
-      max_occurrences: 4,
-    });
-    const series = psql(`select id from appointment_recurring where customer_id = '${customer.id}'`);
+    for (const day of LATER) await openTheDay(context, TAG, day);
+    const series = await bookWeeklyCuts(context, { tag: TAG, day: FIRST!, service, member, customer: 'Paula', count: 4 });
     const [charged, waiting] = psql(`select id from appointment_appointment where recurring_id = '${series}' order by start`).split('\n');
     const paid = await openCheck(context, charged!);
     await pay(context, paid.order, paid.lines);
