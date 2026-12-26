@@ -84,7 +84,7 @@ const functionOf = (code: Code | undefined, name: string): Target | undefined =>
 };
 
 /** The function `key` of what the composable called in `value` hands back. */
-function handedBack(code: Code, value: ts.Expression, key: string, readFile: Reader): Target | undefined {
+function handedBack(code: Code, { value, key }: Required<Binding>, readFile: Reader): Target | undefined {
   if (!ts.isCallExpression(value) || !ts.isIdentifier(value.expression)) return undefined;
   const composable = value.expression.text;
   const imported = code.imports.get(composable);
@@ -102,7 +102,7 @@ function named(code: Code, name: string, readFile: Reader): Target | undefined {
   const bound = code.bindings.get(name);
   if (!bound?.key) return undefined;
   if (bound.key === 'run' && isCall(bound.value, 'useCommand')) return { kind: 'command' };
-  return handedBack(code, bound.value, bound.key, readFile);
+  return handedBack(code, { value: bound.value, key: bound.key }, readFile);
 }
 
 /** What the callee `callee` of `code` is, or nothing when it is none of what is followed. */
@@ -115,7 +115,7 @@ export function resolve(code: Code, callee: ts.Expression, readFile: Reader): Ta
   const bound = ts.isIdentifier(of) ? code.bindings.get(of.text) : undefined;
   const member = callee.name.text;
   if (bound && !bound.key && isCall(bound.value, 'useRouter')) return GOES.has(member) ? { kind: 'answer' } : undefined;
-  const handed = bound && !bound.key ? handedBack(code, bound.value, member, readFile) : undefined;
+  const handed = bound && !bound.key ? handedBack(code, { value: bound.value, key: member }, readFile) : undefined;
   return handed ?? (member === 'run' ? { kind: 'command' } : undefined);
 }
 

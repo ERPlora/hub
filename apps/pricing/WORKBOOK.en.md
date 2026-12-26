@@ -297,7 +297,7 @@ until it is removed or another one is chosen.
 Involved: Customers
 
 ### PRICING-F04 Choose the general price list
-<!-- from WORKBOOK.md sha256:b59b06b28d95 -->
+<!-- from WORKBOOK.md sha256:c8f71def468b -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists, Price list (detail)
@@ -305,7 +305,7 @@ Steps:
 1. **Make general** on an active price list, without a group and in the business's currency (on any other it
    is not offered).
 2. Confirm "VIP members becomes the general price list: it will apply to every customer, and the current one will
-   stop being general.".
+   stop being general.". A notice says "VIP members: General.".
 In: the price list. Through the assistant or the API the mark can also be **taken off** (no general list).
 Out: the new general price list and `pricing.price_list.default_changed` (with the previous one). If two people
 choose at the same time, a single one remains: the last one.
@@ -316,7 +316,7 @@ in a moment.", never a server error.
 Involved: none
 
 ### PRICING-F05 Deactivate or reactivate a price list
-<!-- from WORKBOOK.md sha256:7ef7851fc9fc -->
+<!-- from WORKBOOK.md sha256:3d376e10bb06 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists, Price list (detail)
@@ -324,6 +324,8 @@ Steps:
 1. **Deactivate** and confirm "VIP members will stop applying to new sales. Its prices are
    kept.".
 2. To use it again, filter by **Inactive** and tap **Activate**.
+3. A notice says what it is now, also where the Status column does not fit: 
+   "VIP members: Inactive." or "VIP members: Active.".
 In: the price list.
 Out: the price list and `pricing.price_list.deactivated` or `…activated`. Sales already made do not change.
 If it fails: "This is the general price list: make another one general or take its mark off before
@@ -467,13 +469,15 @@ does not exist." and leaves the list; to whoever does not manage the price lists
 Involved: Inventory, Services, Customers, Sales
 
 ### PRICING-F12 Deactivate or reactivate a rule
-<!-- from WORKBOOK.md sha256:fe061d03f300 -->
+<!-- from WORKBOOK.md sha256:139be26a68fa -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Price Lists (Discounts tab)
 Steps:
 1. **Deactivate** and confirm "Happy hour will stop applying to new sales.".
 2. To use it again, filter by **Inactive** and tap **Activate**.
+3. A notice says what it is now, also where the Status column does not fit: 
+   "Happy hour: Inactive." or "Happy hour: Active.".
 In: the rule.
 Out: `pricing.rule.deactivated` or `pricing.rule.activated`. Sales already made do not change.
 If it fails: "That discount rule is already deactivated.", "That discount rule is already active." and, if

@@ -21,14 +21,13 @@ interface Heard {
 }
 
 interface Scan {
-  file: string;
   readFile: Reader;
   heard?: Heard;
   found: Set<string>;
 }
 
-/** A command on its way up: the calls that led to it, the nearest last. */
-interface Call {
+/** A piece of the hub's code, with the module its names are of. */
+interface Place {
   code: Code;
   node: ts.Node;
 }
@@ -37,7 +36,7 @@ const isFunction = (node: ts.Node): node is ts.FunctionLikeDeclaration =>
   ts.isFunctionDeclaration(node) || ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isMethodDeclaration(node);
 
 /** An expression of a template as code of its component, so its names resolve as the script's do. */
-function expression(code: Code, text: string): ts.Node {
+function expression(text: string): ts.Node {
   return ts.createSourceFile('expression.ts', `(${text})`, ts.ScriptTarget.Latest, true);
 }
 
@@ -48,9 +47,9 @@ function heardAnswers(call: ts.CallExpression, scan: Scan, seen: Set<ts.Node>): 
   const listener = scan.heard.by.get(event.text);
   if (!listener) return false;
   const code = scan.heard.code;
-  const target = /^[\w$.]+$/.test(listener) ? resolve(code, expressionOf(expression(code, listener)), scan.readFile) : undefined;
-  if (target?.kind === 'function') return says(target.code, target.node, { ...scan, heard: undefined }, seen);
-  return says(code, expression(code, listener), { ...scan, heard: undefined }, seen);
+  const target = /^[\w$.]+$/.test(listener) ? resolve(code, expressionOf(expression(listener)), scan.readFile) : undefined;
+  if (target?.kind === 'function') return says(target, { ...scan, heard: undefined }, seen);
+  return says({ code, node: expression(listener) }, { ...scan, heard: undefined }, seen);
 }
 
 function expressionOf(file: ts.Node): ts.Expression {
@@ -63,7 +62,7 @@ const opensWindow = (node: ts.Node): boolean =>
   ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && /open\.value$/i.test(node.left.getText()) && node.right.kind === ts.SyntaxKind.TrueKeyword;
 
 /** Whether `node` says something when it runs, by itself or through what it calls; what a `catch` says is a refusal. */
-function says(code: Code, node: ts.Node, scan: Scan, seen = new Set<ts.Node>()): boolean {
+function says({ code, node }: Place, scan: Scan, seen = new Set<ts.Node>()): boolean {
   if (seen.has(node)) return false;
   seen.add(node);
   if (ts.isCatchClause(node)) return false;
@@ -71,15 +70,15 @@ function says(code: Code, node: ts.Node, scan: Scan, seen = new Set<ts.Node>()):
   if (ts.isCallExpression(node)) {
     const target = resolve(code, node.expression, scan.readFile);
     if (isAnswer(target) || heardAnswers(node, scan, seen)) return true;
-    if (target?.kind === 'function' && says(target.code, target.node, scan, seen)) return true;
+    if (target?.kind === 'function' && says(target, scan, seen)) return true;
   }
-  return !!ts.forEachChild(node, (child) => says(code, child, scan, seen) || undefined);
+  return !!ts.forEachChild(node, (child) => says({ code, node: child }, scan, seen) || undefined);
 }
 
 /** Whether the call `parent` says what `child`, one of its arguments, came back with: `changed(await run(…))`. */
 function calledWith(code: Code, parent: ts.CallExpression, scan: Scan): boolean {
   const target = resolve(code, parent.expression, scan.readFile);
-  return isAnswer(target) || heardAnswers(parent, scan, new Set()) || (target?.kind === 'function' && says(target.code, target.node, scan));
+  return isAnswer(target) || heardAnswers(parent, scan, new Set()) || (target?.kind === 'function' && says(target, scan));
 }
 
 /** What runs after `child` inside `parent`, once `child` went through. */
@@ -91,19 +90,30 @@ function follows(parent: ts.Node, child: ts.Node): ts.Node[] {
   return [];
 }
 
+/** Whether what runs after `child` inside `parent` says something, and whether it leaves the function there. */
+function saysNext(code: Code, [parent, child]: readonly [ts.Node, ts.Node], scan: Scan): { said: boolean; leaves: boolean } {
+  const next = follows(parent, child);
+  const leaving = next.findIndex((each) => ts.isReturnStatement(each));
+  const run = leaving === -1 ? next : next.slice(0, leaving + 1);
+  return { said: run.some((node) => says({ code, node }, scan)), leaves: leaving !== -1 };
+}
+
+const waits = (node: ts.Node): boolean => ts.isAwaitExpression(node) || ts.isReturnStatement(node);
+
 /** Whether something is said once the call at `node` goes through, up to the function it is in; and whether that function
  *  waits for it, so its own caller may be the one that says it. What runs without waiting, or past a `return`, says
  *  nothing of it. */
-function saidAfter({ code, node }: Call, scan: Scan): { said: boolean; waited: boolean } {
+function saidAfter({ code, node }: Place, scan: Scan): { said: boolean; waited: boolean } {
   let waited = false;
   let over = false;
   for (let child = node, parent = node.parent; parent; child = parent, parent = parent.parent) {
-    if (ts.isAwaitExpression(parent) || ts.isReturnStatement(parent)) waited = true;
+    waited ||= waits(parent);
     if (ts.isCallExpression(parent) && child !== parent.expression && calledWith(code, parent, scan)) return { said: true, waited };
-    const next = over || !(waited || ts.isPropertyAccessExpression(parent)) ? [] : follows(parent, child);
-    const leaves = next.findIndex(ts.isReturnStatement);
-    if ((leaves === -1 ? next : next.slice(0, leaves + 1)).some((each) => says(code, each, scan))) return { said: true, waited };
-    over ||= leaves !== -1;
+    if (!over && (waited || ts.isPropertyAccessExpression(parent))) {
+      const next = saysNext(code, [parent, child], scan);
+      if (next.said) return { said: true, waited };
+      over = next.leaves;
+    }
     if (!isFunction(parent)) continue;
     if (!ts.isCallExpression(parent.parent)) return { said: false, waited: waited || parent.body === child };
     over = false;
@@ -112,7 +122,7 @@ function saidAfter({ code, node }: Call, scan: Scan): { said: boolean; waited: b
 }
 
 /** Whether what `calls` led to is said by the function that runs it or by one that waits for it. */
-function answered(calls: readonly Call[], scan: Scan): boolean {
+function answered(calls: readonly Place[], scan: Scan): boolean {
   for (const call of [...calls].reverse()) {
     const { said, waited } = saidAfter(call, scan);
     if (said) return true;
@@ -121,18 +131,23 @@ function answered(calls: readonly Call[], scan: Scan): boolean {
   return false;
 }
 
-/** Follows every call from `node` to the commands it runs, and keeps the ones nobody says went through. */
-function follow(code: Code, node: ts.Node, calls: readonly Call[], scan: Scan): void {
+/** Keeps the operations of the command `calls` led to, when nobody says it went through. */
+function judge(calls: readonly Place[], scan: Scan): void {
+  // A command its composable was handed is named where the component calls it.
+  const operations = [...calls].reverse().map((call) => operationsOf(call.code, call.node)).find((named) => named.length > 0) ?? [];
+  const changes = operations.filter((operation) => !REMOVES.test(operation));
+  if (operations.length > 0 && changes.length === 0) return;
+  if (!answered(calls, scan)) scan.found.add(changes.join(', ') || nameOf(calls[calls.length - 1].node));
+}
+
+/** Follows every call from `node` to the commands it runs. */
+function follow({ code, node }: Place, calls: readonly Place[], scan: Scan): void {
   const visit = (each: ts.Node): void => {
     if (ts.isCallExpression(each)) {
       const here = [...calls, { code, node: each }];
       const target = resolve(code, each.expression, scan.readFile);
-      if (target?.kind === 'command') {
-        // A command its composable was handed is named where the component calls it.
-        const operations = [...here].reverse().map((call) => operationsOf(call.code, call.node)).find((named) => named.length > 0) ?? [];
-        const changes = operations.filter((operation) => !REMOVES.test(operation));
-        if ((changes.length > 0 || operations.length === 0) && !answered(here, scan)) scan.found.add(changes.join(', ') || nameOf(each));
-      } else if (target?.kind === 'function' && !calls.some((call) => call.node === each)) follow(target.code, target.node, here, scan);
+      if (target?.kind === 'command') judge(here, scan);
+      else if (target?.kind === 'function' && !calls.some((call) => call.node === each)) follow(target, here, scan);
     }
     ts.forEachChild(each, visit);
   };
@@ -141,11 +156,11 @@ function follow(code: Code, node: ts.Node, calls: readonly Call[], scan: Scan): 
 
 /** What a template's listener runs: the function it names, or its own code. */
 function followListener(code: Code, listener: string, scan: Scan): void {
-  const written = expression(code, listener);
+  const written = expression(listener);
   const name = /^[\w$.]+$/.test(listener) ? expressionOf(written) : undefined;
   const target = name && resolve(code, name, scan.readFile);
-  if (target?.kind === 'function') follow(target.code, target.node, [{ code, node: name! }], scan);
-  else follow(code, written, [], scan);
+  if (target?.kind === 'function') follow(target, [{ code, node: name! }], scan);
+  else follow({ code, node: written }, [], scan);
 }
 
 /** The listeners of `node`, by event. */
@@ -155,27 +170,35 @@ const listenersOf = (node: TemplateNode): Map<string, string> =>
 /** Whether the page opens `node`: `v-model:open`, `v-model:action`. */
 const opened = (node: TemplateNode): boolean => (node.props ?? []).some((prop) => prop.name === 'model' || (prop.name === 'bind' && prop.arg?.content === 'open'));
 
+/** Follows the question of the dialog of its own that `node` paints, if the page opens it. */
+function followDialog(code: Code, node: TemplateNode, scan: Scan): void {
+  const dialog = code.components.get(node.tag ?? '');
+  const source = dialog && opened(node) ? scan.readFile(dialog) : undefined;
+  // A window with a form is not an action of the row: its own closing is what answers.
+  if (!dialog || !source || !/<ConfirmDialog\b/.test(source) || /<FormModal\b/.test(source)) return;
+  const root = templateRoot(source, dialog);
+  const own = codeOf(dialog, scan.readFile);
+  if (!root || !own) return;
+  for (const each of elements(root)) {
+    const confirm = listenersOf(each).get('confirm');
+    if (confirm) followListener(own, confirm, { ...scan, heard: { code, by: listenersOf(node) } });
+  }
+}
+
 /** Each action of the rows of the lists at `path` that changes something and does not say so, as `<file>#<operation>`. */
 export function silentRowActions(path: string, readFile: Reader): string[] {
   const source = readFile(path);
   const root = source?.includes('@action') ? templateRoot(source, path) : undefined;
-  if (!source || !root) return [];
-  const code = codeOf(path, readFile);
-  if (!code) return [];
-  const nodes = [...elements(root)];
-  const scan: Scan = { file: path, readFile, found: new Set() };
-  for (const node of nodes) {
+  const code = root && codeOf(path, readFile);
+  if (!root || !code) return [];
+  const scan: Scan = { readFile, found: new Set() };
+  for (const node of elements(root)) {
     const listeners = listenersOf(node);
-    for (const event of ['action', 'confirm']) if (listeners.has(event)) followListener(code, listeners.get(event)!, scan);
-    const dialog = code.components.get(node.tag ?? '');
-    const asks = dialog && opened(node) ? readFile(dialog) : undefined;
-    const inside = asks && /<ConfirmDialog\b/.test(asks) && !/<FormModal\b/.test(asks) ? templateRoot(asks, dialog!) : undefined;
-    const dialogCode = inside && codeOf(dialog!, readFile);
-    if (!inside || !dialogCode) continue;
-    for (const each of elements(inside)) {
-      const confirm = listenersOf(each).get('confirm');
-      if (confirm) followListener(dialogCode, confirm, { ...scan, heard: { code, by: listeners } });
+    for (const event of ['action', 'confirm']) {
+      const listener = listeners.get(event);
+      if (listener) followListener(code, listener, scan);
     }
+    followDialog(code, node, scan);
   }
   return [...scan.found].map((what) => `${path}#${what}`);
 }

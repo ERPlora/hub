@@ -390,6 +390,8 @@ Pasos:
 1. «Confirmar» en una reserva Pendiente.
 2. Pasa a Confirmada y, si tiene mesa, Mesas la retiene: desde una hora antes la mesa sale Reservada
    en el plano con el nombre y la hora.
+3. Un aviso dice en qué quedó, también donde la columna Estado no cabe: 
+   «Ana García: Confirmada.».
 Entra: la reserva.
 Sale: la reserva confirmada (avisa: `reservation.reservation.status_changed`).
 Si falla: desde otro estado: «Esta reserva está confirmada: no se puede confirmar.»; con su mesa fuera
@@ -434,6 +436,8 @@ Pasos:
 3. Junto a «Cancelada», la fila (también abierta en el móvil) y el formulario de la reserva dicen «Motivo: …» con lo
    que se escribió, tal cual (uno largo, acortado con «…» en la fila y entero en el formulario); sin motivo,
    solo «Cancelada».
+4. Un aviso dice en qué quedó, también donde la columna Estado no cabe: 
+   «Ana García: Cancelada.».
 Entra: la reserva y el motivo.
 Sale: la reserva cancelada (avisa: `reservation.reservation.status_changed`).
 Si falla: desde otro estado: «Esta reserva está sentada: no se puede cancelar.».
@@ -446,6 +450,8 @@ Pantalla: Reservas (fila → «No presentado»)
 Pasos:
 1. «No presentado» en una reserva Pendiente o Confirmada y confirma.
 2. Pasa a No presentada, deja su hueco libre y Mesas suelta su mesa.
+3. Un aviso dice en qué quedó, también donde la columna Estado no cabe: 
+   «Ana García: No presentada.».
 Entra: la reserva.
 Sale: la reserva no presentada (avisa: `reservation.reservation.status_changed`).
 Si falla: desde otro estado: «Esta reserva está sentada: no se puede marcar como no presentada.».
@@ -489,6 +495,8 @@ Pantalla: Reservas (fila → «Completar»)
 Pasos:
 1. El grupo se va: «Completar» en su reserva Sentada.
 2. Pasa a Completada; su cuenta de mesa sigue su curso en Mesas y Ventas (se cobra o se cierra allí).
+3. Un aviso dice en qué quedó, también donde la columna Estado no cabe: 
+   «Ana García: Completada.».
 Entra: la reserva.
 Sale: la reserva completada (avisa: `reservation.reservation.status_changed`).
 Si falla: sin sentar antes: «Esta reserva está confirmada: no se puede completar sin sentarla antes.».

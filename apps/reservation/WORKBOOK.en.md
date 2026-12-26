@@ -401,7 +401,7 @@ the same.
 Involved: CUSTOMER-F10, CUSTOMER-F11, SCHEDULE-F02, RESERVATION-F23, TABLE-F25, BASE-F119
 
 ### RESERVATION-F07 Confirm a reservation
-<!-- from WORKBOOK.md sha256:addbb503a91a -->
+<!-- from WORKBOOK.md sha256:6d249fb3dda0 -->
 Status: done
 Actor: employee, manager
 Screen: Reservations (row → "Confirm")
@@ -409,6 +409,8 @@ Steps:
 1. "Confirm" on a Pending reservation.
 2. It becomes Confirmed and, if it has a table, Tables holds it: from one hour before, the table shows
    Reserved on the floor plan with the name and the time.
+3. A notice says what it is now, also where the Status column does not fit: 
+   "Ana García: Confirmed.".
 In: the reservation.
 Out: the confirmed reservation (announces: `reservation.reservation.status_changed`).
 If it fails: from another status: "This reservation is confirmed: it cannot be confirmed."; with its
@@ -447,7 +449,7 @@ window, and the notice "You do not have permission to open this.".
 Involved: TABLE-F26, RESERVATION-F06, RESERVATION-F18, BASE-F119
 
 ### RESERVATION-F09 Cancel a reservation
-<!-- from WORKBOOK.md sha256:bd0fb66aebe8 -->
+<!-- from WORKBOOK.md sha256:2f3a85226a9c -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Cancel")
@@ -457,19 +459,23 @@ Steps:
 3. Next to "Cancelled", the row (also opened on the phone) and the reservation form say "Reason: …" with what was
    typed, as typed (a long one, shortened with "…" in the row and whole in the form); without a reason,
    only "Cancelled".
+4. A notice says what it is now, also where the Status column does not fit: 
+   "Ana García: Cancelled.".
 In: the reservation and the reason.
 Out: the cancelled reservation (announces: `reservation.reservation.status_changed`).
 If it fails: from another status: "This reservation is seated: it cannot be cancelled.".
 Involved: TABLE-F27, RESERVATION-F18
 
 ### RESERVATION-F10 Mark that they did not show up
-<!-- from WORKBOOK.md sha256:f881bd32d484 -->
+<!-- from WORKBOOK.md sha256:384877c53884 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "No-show")
 Steps:
 1. "No-show" on a Pending or Confirmed reservation and confirm.
 2. It becomes No-show, frees its place and Tables releases its table.
+3. A notice says what it is now, also where the Status column does not fit: 
+   "Ana García: No-show.".
 In: the reservation.
 Out: the no-show reservation (announces: `reservation.reservation.status_changed`).
 If it fails: from another status: "This reservation is seated: it cannot be marked a no-show.".
@@ -508,7 +514,7 @@ seat).
 Involved: TABLE-F10, TABLE-F28, FLOW-F12
 
 ### RESERVATION-F12 Complete the reservation
-<!-- from WORKBOOK.md sha256:99944064f804 -->
+<!-- from WORKBOOK.md sha256:fddfd10a15c2 -->
 Status: done
 Actor: employee, manager
 Screen: Reservations (row → "Complete")
@@ -516,6 +522,8 @@ Steps:
 1. The party leaves: "Complete" on their Seated reservation.
 2. It becomes Completed; its table check follows its course in Tables and Sales (it is charged or closed
    there).
+3. A notice says what it is now, also where the Status column does not fit: 
+   "Ana García: Completed.".
 In: the reservation.
 Out: the completed reservation (announces: `reservation.reservation.status_changed`).
 If it fails: without seating it first: "This reservation is confirmed: it cannot be completed before it
