@@ -909,7 +909,8 @@ más.
   ids: el precio de cada plato es el de `inventory.product.list_for_sale` (con «Mostrar en la carta»), Suplementos valora
   y comprueba los suplementos con `modifier.selection.resolve` y Menús los cursos y sus suplementos con
   `combo.combo.resolve`. Lo que no está en la carta da el 409 `online_order.not_on_menu` con la línea (`lines.<n>`).
-- La página manda con el pedido el total que enseñaba su hoja (`shown_total`, con el envío de la zona). Si el pedido
+- La página manda con el pedido el total que enseñaba su hoja (`shown_total`, con el envío de la zona; fuera del OpenAPI
+  y de Automatizaciones, como el campo trampa, porque solo lo manda la página). Si el pedido
   valorado ahora da otro (un plato, un suplemento, un menú o el envío cambiaron con la página abierta), no se guarda nada:
   409 `online_order.shown_changed`, con la pieza común `base/as_shown.py`, la misma de la página de reservas. La página
   relee la carta y desde entonces pide el total al servidor (`online_order.public.quote`), como con los precios sin IVA,

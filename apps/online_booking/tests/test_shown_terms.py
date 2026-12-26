@@ -13,6 +13,7 @@ from django.utils import translation
 from live.errors import Conflict
 
 from apps.appointment.models.appointments import Appointment
+from apps.online_booking.schemas.public import PublicBookIn
 from apps.online_booking.services.public_booking import TERMS_CHANGED
 from apps.service.models.catalog import Assignment
 from apps.service.models.settings import ServiceSettings
@@ -111,3 +112,7 @@ def test_a_price_the_business_hides_is_not_compared_the_page_never_showed_it(sal
 def test_a_caller_that_sends_nothing_books_as_before(salon):
     changed(salon.cut, price=2500)
     assert public("book", booking_data(salon)).services[0].price == 2500
+
+
+def test_only_the_page_sends_it_the_assistant_and_the_api_are_not_offered_it():
+    assert "shown_terms" not in PublicBookIn.model_json_schema()["properties"]

@@ -12,6 +12,7 @@ from live.errors import Conflict
 
 from apps.customer.models import Customer
 from apps.online_order.models import Order
+from apps.online_order.schemas import PublicSendIn
 from apps.online_order.services import PRICE_CHANGED
 
 from .conftest import HUB_DB, delivery_details, dish, run, visitor, week
@@ -119,3 +120,7 @@ def test_a_pickup_whose_dish_price_changed_saves_nothing(dishes):
     pickup = {"name": "Ana García", "phone": "600111222", "time": "13:30"}
     assert refused(250, dish(dishes["cola"]), pickup=pickup).code == "online_order.shown_changed"
     assert (Order.objects.count(), Customer.objects.count()) == (0, 0)
+
+
+def test_only_the_page_sends_it_automations_and_the_api_are_not_offered_it():
+    assert "shown_total" not in PublicSendIn.model_json_schema()["properties"]

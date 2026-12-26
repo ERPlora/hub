@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from apps.appointment.schemas.fields import A_MEMBER, A_SERVICE, OF_STATUS
 from apps.customer.schemas.fields import Email
@@ -146,12 +147,12 @@ class PublicBookIn(AttemptIn, In, TrapIn, RecaptchaIn):
     notes: _text(500) = Field(
         "", description="A note for the business (when it allows notes)."
     )
-    shown_terms: list[ShownTermsIn] | None = Field(
+    # Out of the OpenAPI and the assistant's tools: only the page sends it; the assistant reads in its answer the price
+    # and the length it booked.
+    shown_terms: SkipJsonSchema[list[ShownTermsIn] | None] = Field(
         None,
         max_length=MAX_SERVICES,
-        title=gettext_noop("Prices and lengths shown"),
-        description="What the page showed of each service, in order: when one costs or lasts otherwise now, nothing is "
-        "booked (online_booking.shown_changed).",
+        description="What the page showed of each service, in order: one that costs or lasts otherwise now books nothing.",
     )
 
     _different = field_validator("service_ids")(lambda cls, value: _different(value))
