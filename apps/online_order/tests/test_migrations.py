@@ -2,8 +2,8 @@
 table sends and their lines, 0003 who decided an order and when, 0004 the settings, 0005 the pickup orders, 0006 the
 switch of orders ahead for pickup, 0007 the delivery zones with their postal codes and the switch of orders ahead for
 delivery, 0008 the orders ahead for delivery with their address, postal code and charge, 0009 a line's quantity with
-decimals and its unit, for a dish sold by a measure, 0011 the status of an order its customer cancelled, 0012 the key
-of the attempt that sent an order and its digest, and going back undoes each.
+decimals and its unit, for a dish sold by a measure, 0011 the status of an order its customer cancelled, and going back
+undoes each (0012, the attempt that sent an order, with the others' in ``base/tests/test_attempts_migrations.py``).
 
 They run on a business's own database, cloned from the template for the test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -143,14 +143,3 @@ def test_0011_goes_back_and_forth(database):
     assert "cancelled" in dict(forth.get_model("online_order", "Order")._meta.get_field("status").choices)
     assert column_types(database, order) == before
 
-
-def test_0012_goes_back_and_forth(database):
-    attempt = {"attempt_key", "attempt_digest"}
-    assert attempt <= columns(database, "online_order_order")
-    migrate(database, [("online_order", "0011_order_cancelled_by_the_customer")])
-    assert not attempt & columns(database, "online_order_order")
-    migrate(database, [("online_order", "0012_order_attempt_key")])
-    assert attempt <= columns(database, "online_order_order")
-    with database.cursor() as cursor:
-        constraints = database.introspection.get_constraints(cursor, "online_order_order")
-    assert ("attempt_key",) in {tuple(found["columns"]) for found in constraints.values() if found["unique"]}
