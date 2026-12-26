@@ -54,7 +54,7 @@ function moduleOf(name: string, { file, path }: Scope): string | undefined {
 }
 
 /** The function `name` of `scope`, its own or imported from a module of the app, and the scope it is written in. */
-function functionNamed(name: string, scope: Scope): [ts.FunctionLikeDeclaration, Scope] | undefined {
+export function functionNamed(name: string, scope: Scope): [ts.FunctionLikeDeclaration, Scope] | undefined {
   const own = functionIn(scope.file, name);
   if (own) return [own, scope];
   const path = moduleOf(name, scope);

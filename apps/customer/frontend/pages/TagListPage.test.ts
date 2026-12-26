@@ -69,7 +69,7 @@ describe('TagListPage', () => {
     const columns = s.prop<Array<{ key: string; filter?: Filter }>>('columns');
     expect(columns.filter((c) => c.filter).map((c) => [c.key, c.filter?.type])).toEqual([
       ['color', 'select'],
-      ['is_active', 'select'],
+      ['is_active', 'boolean'],
     ]);
     expect(columns.find((c) => c.key === 'color')?.filter?.options?.map((o) => o.label)).toEqual([
       'Blue',
@@ -80,10 +80,6 @@ describe('TagListPage', () => {
       'Red',
       'Grey',
       'Black',
-    ]);
-    expect(columns.find((c) => c.key === 'is_active')?.filter?.options).toEqual([
-      { value: 'true', label: 'Active' },
-      { value: 'false', label: 'Not active' },
     ]);
     await s.find('customer-tags-filters-toggle').trigger('click');
     await flush();
@@ -114,7 +110,8 @@ describe('TagListPage', () => {
     expect(exportList).toHaveBeenCalledOnce();
     const texts = Object.fromEntries(columns.map((column) => [column.key, column.options]));
     expect(texts.color).toMatchObject({ success: 'Green', danger: 'Red' });
-    expect(texts.is_active).toEqual({ true: 'Active', false: 'Not active' });
+    // No words of its own: the file writes the yes or the no as «Yes» or «No», what the column shows.
+    expect(texts.is_active).toBeUndefined();
   });
 
   it('«Add», «Edit» and the row open the tag\'s dialog; «Delete» asks in its own', async () => {

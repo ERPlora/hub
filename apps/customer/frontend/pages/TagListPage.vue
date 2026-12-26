@@ -69,13 +69,7 @@ const columns = computed<DataTableColumn<TagRow>[]>(() => [
     priority: 3,
     minWidth: '4.75rem',
     cell: 'active',
-    filter: {
-      type: 'select',
-      options: [
-        { value: 'true', label: t('customer.tags.showActive') },
-        { value: 'false', label: t('customer.tags.showInactive') },
-      ],
-    },
+    filter: { type: 'boolean' },
   },
 ]);
 
