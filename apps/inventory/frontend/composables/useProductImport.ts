@@ -15,7 +15,8 @@
 import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, ref, shallowRef } from 'vue';
 
-import { guessMapping, mapRow, PRODUCT_IMPORT_ALIASES, PRODUCT_IMPORT_REQUIRED, type ProductImportField } from '../lib/import-mapping';
+import { productCells } from '../lib/import-figures';
+import { guessMapping, PRODUCT_IMPORT_ALIASES, PRODUCT_IMPORT_REQUIRED, type ProductImportField } from '../lib/import-mapping';
 import { addReport, chunk, emptyReport, type FailedRow, failRows, type ImportReport } from '../lib/import-report';
 import type { ProductImportRowIn } from '../operations/imports';
 import { useT } from './useT';
@@ -48,7 +49,7 @@ const message = (failure: unknown): string => (failure instanceof Error ? failur
 
 export function useProductImport() {
   const client = useLiveClient();
-  const { t } = useT();
+  const { t, locale } = useT();
 
   const phase = ref<ImportPhase>('idle');
   const table = shallowRef<FileTable | null>(null);
@@ -73,19 +74,21 @@ export function useProductImport() {
 
   const fiscalText = (cells: Partial<Record<ProductImportField, string>>): string => (cells.tax_category_key ?? '').trim();
 
-  /** The rows as the API takes them; a SKU seen before in the file fails here, never sent. */
+  /** The rows as the API takes them; a SKU seen before in the file, or a quantity that reads two ways, fails here, never
+   *  sent. */
   function rowsToSend(taxKey: (text: string) => string): { send: Array<ProductImportRowIn & { text: string }>; local: FailedRow[] } {
     const seen = new Set<string>();
     const send: Array<ProductImportRowIn & { text: string }> = [];
     const local: FailedRow[] = [];
     for (const row of table.value?.rows ?? []) {
-      const cells = mapRow(row.values, mapping.value);
+      const { cells, twoWays } = productCells(row, mapping.value, locale.value);
       const sku = (cells.sku ?? '').trim();
-      if (sku && seen.has(sku)) {
-        local.push({ line: row.line, key: sku, reason: t('inventory.import.duplicateInFile') });
+      const refused = sku && seen.has(sku) ? t('inventory.import.duplicateInFile') : twoWays && t('inventory.common.quantityTwoWays', twoWays);
+      if (sku) seen.add(sku);
+      if (refused) {
+        local.push({ line: row.line, key: sku, reason: refused });
         continue;
       }
-      if (sku) seen.add(sku);
       const text = fiscalText(cells);
       send.push({ ...cells, line: row.line, tax_category_key: taxKey(text), text });
     }

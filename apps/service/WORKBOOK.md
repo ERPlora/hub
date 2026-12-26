@@ -540,6 +540,8 @@ no haya dicho todavía su moneda, porque el precio cerrado y el descuento se lee
 «1500» yenes se guardaría como 150 000); hasta entonces, salir del precio cerrado o del descuento lo deja como se
 escribió, sin inventarle decimales ni juzgarlo: «¥9500» o «7,50 zł» no salen en rojo como «Esto no es un importe», y en cuanto llega la moneda se leen en ella. Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, el botón se enciende.
+Solo cuenta el descuento del tipo elegido: si se escribió algo en el otro y después se cambió el Tipo de descuento, eso no
+se lee ni impide guardar (tampoco al editar el bono).
 Implicados: SERVICE-F14, SERVICE-F22
 
 ### SERVICE-F13 Editar o eliminar un bono

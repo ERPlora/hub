@@ -104,8 +104,9 @@ BUSINESS_LIMIT = 120
 LIMIT_WINDOW = 600
 #: What putting an order straight into the table's open check adds to the visitor's: writing in that check of Sales.
 CHECK_WRITES = frozenset({"sale.add_sale"})
-#: What accepting it automatically adds when the table has no check: seating the table, which opens its check.
-SEAT_WRITES = CHECK_WRITES | {"table.add_session"}
+#: What accepting it automatically adds when the table has no check: seating the table, which opens its check and, at a
+#: reserved table, puts the reservation's customer on it, as a person accepting it does with their own permissions.
+SEAT_WRITES = CHECK_WRITES | {"table.add_session", "customer.manage"}
 TOO_MANY_ORDERS = _("Too many orders in a row. Try again in a few minutes or ask the staff for help.")
 DECIDED = _("This order has already been decided.")
 CLOSED = _("Orders are not being taken right now. Ask the staff.")

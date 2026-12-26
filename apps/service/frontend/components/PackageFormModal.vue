@@ -153,12 +153,13 @@ function setLine(index: number, part: Partial<Line>): void {
 }
 
 /** The money (in the business's `currency`) and discount of the form, or `null` when something typed is not an amount
- *  (it says so). */
+ *  (it says so). Only the discount of the chosen type is read: the other one's field is not on screen to say why. */
 function amounts(currency: Money) {
   const f = form.value;
+  const isPercentage = f.discountType === 'percentage';
   const fixedPrice = minor(f.fixedPrice, currency);
-  const amount = minor(f.amount, currency);
-  if (fixedPrice === undefined || amount === undefined || (f.discountType === 'percentage' && percentBp.value === null)) return null;
+  const amount = isPercentage ? 0 : minor(f.amount, currency);
+  if (fixedPrice === undefined || amount === undefined || (isPercentage && percentBp.value === null)) return null;
   return { fixedPrice, amount: amount ?? 0, percent: percentBp.value ?? 0 };
 }
 

@@ -35,7 +35,7 @@ Para qué: abrir la caja, llevar la agenda del día (citas que llegan, se mueven
 17. APPOINTMENT-F20 — las citas de una clienta, en su ficha.
 18. APPOINTMENT-F12 — un tinte cada mes, como cita periódica, pedida al asistente: su tarjeta dice la clienta, cuándo se repite y el servicio.
 19. APPOINTMENT-F13 — se reservan las citas de la serie.
-20. APPOINTMENT-F14 — desde la tercera, a otra hora y con otra profesional, pedido al asistente: su tarjeta dice desde cuándo, la hora y la profesional nuevas. Antes se cobra una de sus fechas y se abre la cuenta de otra: la ventana de la serie y el aviso al guardar cuentan las mismas y dicen cuál está cobrada y cuál tiene la cuenta abierta.
+20. APPOINTMENT-F14 — desde la tercera, a otra hora y con otra profesional, pedido al asistente: su tarjeta dice desde cuándo, la hora y la profesional nuevas. Antes se cobra una de sus fechas y se abre la cuenta de otra: la ventana de la serie y el aviso al guardar cuentan las mismas y dicen cuál está cobrada y cuál tiene la cuenta abierta. En esa ventana se le cambia el servicio por otro más largo: «Duración (min)» dice lo que durarán las citas.
 21. APPOINTMENT-F15 — la serie, en pausa y reactivada.
 22. APPOINTMENT-F11 — el propietario borra una cita de prueba.
 23. BASE-F55, APPOINTMENT-F27 — Bea, empleada, entra con su PIN: en la agenda solo están su fila y sus citas.

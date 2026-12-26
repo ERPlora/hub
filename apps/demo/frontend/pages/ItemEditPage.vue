@@ -9,6 +9,7 @@ import { IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import ItemForm, { changedFields, type ItemFields } from '../components/ItemForm.vue';
 
 const props = defineProps<{ id: string }>();
@@ -25,14 +26,27 @@ const { run: update, error, pending } = useCommand('demo.item.update');
 const original = ref<ItemFields>();
 const form = ref<ItemFields>({ name: '', status: 'open', note: '' });
 
+function startFrom(now: NonNullable<typeof item.value>): void {
+  original.value = { name: now.name, status: now.status, note: now.note };
+  form.value = { ...original.value };
+}
+
 watch(
   item,
   (now) => {
-    if (!now || original.value) return;
-    original.value = { name: now.name, status: now.status, note: now.note };
-    form.value = { ...original.value };
+    if (now && !original.value) startFrom(now);
   },
   { immediate: true },
+);
+// An edit already on its way is not discarded: the form keeps it, as saved. Another item's edit opened over this one
+// asks nothing, and what was written stays for coming back to it.
+onLeftUnsaved(
+  () => {
+    if (pending.value || !item.value) return;
+    startFrom(item.value);
+    error.value = null;
+  },
+  (path) => /^\/demo\/items\/[^/]+\/edit$/.test(path),
 );
 
 async function save(): Promise<void> {

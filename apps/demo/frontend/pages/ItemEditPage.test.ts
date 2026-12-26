@@ -6,6 +6,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { IonInput, IonTextarea } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { itReleasesOnLeave, pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountDemo, subId } from '../__tests__/mount-demo';
 import ItemForm from '../components/ItemForm.vue';
 import ItemEditPage from './ItemEditPage.vue';
@@ -22,6 +23,8 @@ const ITEM = {
   lines: [],
 };
 
+const FIELDS = { name: ITEM.name, status: ITEM.status, note: ITEM.note };
+
 async function setup(options: MountOptions = {}) {
   const m = await mountDemo(ItemEditPage, { props: { id: 'i1' }, path: '/demo/items/i1/edit', ...options });
   const call = await m.live();
@@ -33,7 +36,18 @@ async function setup(options: MountOptions = {}) {
     await flush();
   }
   const body = () => JSON.parse(m.net.api.at(-1)!.init.body as string);
-  return { ...m, call, show, testid, form, save, body };
+  /** Another screen opened over the page: Ionic keeps the page under it, out of sight. */
+  async function leaveFor(path: string) {
+    await m.router.push(path);
+    pageLeft(m.wrapper);
+  }
+  /** The same edit opened again: Ionic shows the page it kept. */
+  async function openAgain() {
+    await m.router.push('/demo/items/i1/edit');
+    pageEnters(m.wrapper);
+    await flush();
+  }
+  return { ...m, call, show, testid, form, save, body, leaveFor, openAgain };
 }
 
 afterEach(() => {
@@ -120,6 +134,57 @@ describe('ItemEditPage', () => {
     await s.show(ITEM);
     expect(s.form().exists()).toBe(false);
     expect(s.wrapper.findComponent(InlineFeedback).attributes('data-testid')).toBe('demo-form-forbidden');
+  });
+
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(ITEM);
+    return { ...s, change: () => s.wrapper.findComponent(IonInput).setValue('Mine'), shown: () => s.form().props('modelValue') };
+  }, 'an edit discarded on the way out is gone: the item opens again as saved');
+
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(ITEM);
+    s.net.onApi(() => Response.json({ error: { code: 'permission_denied', message: 'You do not have permission.' } }, { status: 403 }));
+    const change = async () => {
+      await s.wrapper.findComponent(IonInput).setValue('Mine');
+      await s.save();
+    };
+    const failure = () => s.testid('demo-form-failure').exists();
+    return { ...s, change, shown: () => [s.form().props('modelValue'), failure()] };
+  }, 'an edit refused and discarded on the way out is gone with its refusal');
+
+  it('opened again after an edit was discarded, the form starts from the item as it is saved now', async () => {
+    const s = await setup();
+    await s.show(ITEM);
+    await s.wrapper.findComponent(IonInput).setValue('Mine');
+    await s.show({ ...ITEM, name: 'Theirs' }, 2);
+    await s.leaveFor('/tax/settings');
+    await s.openAgain();
+    expect(s.form().props('modelValue')).toEqual({ ...FIELDS, name: 'Theirs' });
+  });
+
+  it('an edit on its way as the page is left is kept: opened again, the item shows it saved', async () => {
+    const s = await setup();
+    await s.show(ITEM);
+    let update!: (response: Response) => void;
+    s.net.onApi(() => new Promise<Response>((resolve) => (update = resolve)));
+    await s.wrapper.findComponent(IonInput).setValue('Bar');
+    await s.save();
+    await s.leaveFor('/tax/settings');
+    update(Response.json({ ...ITEM, name: 'Bar' }));
+    await flush();
+    await s.openAgain();
+    expect(s.form().props('modelValue')).toEqual({ ...FIELDS, name: 'Bar' });
+  });
+
+  it('an edit not saved stays when another item’s edit is opened over this one and the person comes back', async () => {
+    const s = await setup();
+    await s.show(ITEM);
+    await s.wrapper.findComponent(IonInput).setValue('Mine');
+    await s.leaveFor('/demo/items/i2/edit');
+    await s.openAgain();
+    expect(s.form().props('modelValue')).toEqual({ ...FIELDS, name: 'Mine' });
   });
 
   it('speaks Spanish', async () => {

@@ -604,7 +604,9 @@ Pasos:
 3. Mira las primeras filas («Primeras 5 filas de 120») y el ensayo de todo el fichero: «118 filas
    listas · 2 con problemas» («1 fila lista» con una), con la línea y el motivo de las diez primeras.
    Los precios, los costes y el stock de esas filas salen como se escriben en el idioma del Hub («6,5» en español),
-   también los de un Excel, que por dentro los guarda con punto.
+   también los de un Excel, que por dentro los guarda con punto. El stock y el umbral se leen con los miles del idioma
+   del Hub («1.250,5» en español); uno que se puede leer de dos maneras («1.000»: 1000 o 1) sale entre las filas con
+   problemas, con sus dos lecturas, y esa fila no se importa hasta que el fichero escriba una.
 4. Pulsa «Importar 118 productos» («Importar 1 producto» con uno; o «Cancelar», que no deja rastro).
 5. Si algún texto fiscal no se reconoce, o hay filas sin columna fiscal («Filas sin categoría
    fiscal»), sale «Categorías fiscales del CSV». Para cada uno: «Elegir» una categoría, «Crear» una
@@ -626,8 +628,8 @@ desde la ventana fiscal. Una fila con un SKU que ya tiene un producto vivo se cu
 ese producto no se toca, digan lo que digan sus otras celdas (así el propio export se vuelve a importar
 sin fallos, también con un stock negativo); un SKU de un producto eliminado crea uno nuevo.
 Si falla: motivos de fila: «Faltan nombre o SKU», «Precio no numérico» (también para el coste),
-«Precio o coste demasiado alto», «SKU duplicado en el fichero», «Cantidad no numérica», «Cantidad
-demasiado grande», «La cantidad no respeta el incremento permitido para esta unidad», «Unidad de
+«Precio o coste demasiado alto», «SKU duplicado en el fichero», «Cantidad no numérica», una cantidad que se puede leer de dos
+maneras (con sus dos lecturas), «Cantidad demasiado grande», «La cantidad no respeta el incremento permitido para esta unidad», «Unidad de
 medida no reconocida», «Un texto es más largo de lo que admite su columna», «Ese EAN-13 ya lo tiene
 otro producto del catálogo» y «Falta la categoría fiscal» o «Categoría fiscal no reconocida»; por el asistente o la
 API, también «Tipo de producto no reconocido», «Un servicio no lleva stock.» y «El precio tiene que referirse a una

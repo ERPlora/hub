@@ -56,6 +56,7 @@ export function productRow(overrides: Partial<PricedRow> = {}): PricedRow {
     discount: '0.00',
     rule: null,
     tax_rate: '21.00',
+    surcharge_rate: '0.00',
     no_tax_rule: '',
     tax_category_key: 'product.generic',
     tracks_stock: true,
@@ -123,6 +124,7 @@ export function lineOut(overrides: Partial<LineOut> = {}): LineOut {
     rule: '',
     discount_typed: false,
     tax_rate: '21.00',
+    surcharge_rate: '0.00',
     tax_category_key: 'product.generic',
     amount: 15960,
     ...overrides,
@@ -144,7 +146,7 @@ export function orderOut(overrides: Partial<OrderOut> = {}): OrderOut {
     tax_changed: false,
     version: 1,
     lines: [lineOut()],
-    rates: [{ rate: '21.00', base: 15960, tax: 3352, estimated: false }],
+    rates: [{ rate: '21.00', surcharge_rate: '0.00', base: 15960, tax: 3352, surcharge: 0, estimated: false }],
     ...overrides,
   };
 }

@@ -610,7 +610,7 @@ A product without a category is sold all the same: it shows under "All".
 Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Import products from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:c548beff2465 -->
+<!-- from WORKBOOK.md sha256:afd223388a58 -->
 Status: done
 Actor: administrator, manager
 Screen: Import products
@@ -625,7 +625,9 @@ Steps:
 3. Look at the first rows ("First 5 rows of 120") and at the rehearsal of the whole file: "118 rows
    ready · 2 with problems" ("1 row ready" with one), with the line and the reason of the first ten.
    The prices, costs and stock of those rows are written as the Hub's language writes them ("6,5" in Spanish), also
-   those of an Excel, which keeps them inside with a point.
+   those of an Excel, which keeps them inside with a point. The stock and the threshold are read with the thousands of
+   the Hub's language ("1.250,5" in Spanish); one that can be read two ways ("1.000": 1000 or 1) shows among the rows
+   with problems, with both readings, and that row is not imported until the file writes one.
 4. Tap "Import 118 products" ("Import 1 product" with one; or "Cancel", which leaves no trace).
 5. If some tax text is not recognised, or there are rows with no tax column ("Rows with no tax
    category"), "CSV tax categories" shows. For each one: "Pick" a category, "Create" one (Key and Name)
@@ -647,7 +649,8 @@ A row with a SKU that a live product already has counts as skipped and that prod
 whatever its other cells say (so the export itself imports back without failures, also with a negative
 stock); a SKU of a deleted product creates a new one.
 If it fails: row reasons: "Name or SKU missing", "Price is not a number" (also for the cost), "Price or
-cost too large", "SKU repeated in the file", "Quantity is not a number", "Quantity too large", "The
+cost too large", "SKU repeated in the file", "Quantity is not a number", a quantity that can be read two ways (with both
+readings), "Quantity too large", "The
 quantity does not respect the step allowed for this unit", "Unit of measure not recognized", "A text is
 longer than its column allows", "Another product of the catalog already has that EAN-13" and "The tax
 category is missing" or "Tax category not recognized"; through the assistant or the API, also "Product type not

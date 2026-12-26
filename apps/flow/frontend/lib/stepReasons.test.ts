@@ -100,5 +100,26 @@ describe('refuseTwoWays: a figure of a condition that reads two ways is never sa
       expect(refused({ ...emptyDocument(), steps: [step('s1', 'command', 'inventory.stock.count', { stock: '1.000' })] }, 'es', null)).toBeNull();
       expect(refused({ ...emptyDocument(), steps: [step('s1', 'command', 'inventory.stock.count', { stock: '1.000' })] }, 'en', CATALOG)).toBeNull();
     });
+
+    describe('the fixed data of a step «Ask the assistant»', () => {
+      const ask = (pinned: Record<string, Record<string, unknown>>): Step =>
+        ({ id: 's1', kind: 'assistant', prompt: 'Cuenta el stock', tools: Object.keys(pinned), pinned, mode: 'ask', max_rounds: 6 }) as Step;
+
+      it('says both readings beside «Fixed data» when a figure datum holds one', () => {
+        const pinned = { 'inventory.product.list_low_stock': { stock_max: '1.250,5' }, 'inventory.stock.count': { reason: '1.000', stock: '1.000' } };
+        expect(refused(doc(task(), ask(pinned)), 'es', CATALOG)).toEqual({ 'steps.1.pinned': TWO_WAYS('1.000', '1000', '1') });
+      });
+
+      it('lets through a figure read one way, a text, a whole number, a datum inserted and a tool the catalog does not know', () => {
+        const pinned = {
+          'inventory.stock.count': { stock: '1.250,5', reason: '1.000' },
+          'table.session.set_guests': { guests_count: 1000 },
+          'inventory.product.list_low_stock': { stock_max: '{{input.stock}}' },
+          'gone.thing.do': { amount: '1.000' },
+        };
+        expect(refused(doc(ask(pinned)), 'es', CATALOG)).toBeNull();
+        expect(refused(doc(ask({ 'inventory.stock.count': { stock: '1.000' } })), 'en', CATALOG)).toBeNull();
+      });
+    });
   });
 });

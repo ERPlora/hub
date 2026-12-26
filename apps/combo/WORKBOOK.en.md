@@ -306,7 +306,7 @@ what was said, nothing is withdrawn and the new card comes up.
 Involved: SALE-F12, COMBO-F15
 
 ### COMBO-F05 Set up the courses of a menu
-<!-- from WORKBOOK.md sha256:e79d5450792b -->
+<!-- from WORKBOOK.md sha256:f873681fed27 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -322,6 +322,10 @@ Steps:
 5. To change the order the courses are asked in, drag the handle or use "Move up" and "Move down": the new
    order is saved whole at once. "Edit details" opens the course in the form and keeps its place. "Withdraw" removes it with
    its choices, after confirming it.
+6. Leaving the builder with a course half written, or with one opened in "Edit details" and changed, first asks
+   "Discard changes?": "Keep editing" keeps it and "Discard changes" leaves without it, and the menu, opened again,
+   shows as saved, with "Add a course" blank. Opening another menu over it does not ask: what was written stays for
+   coming back to this one.
 In: name, minimum, maximum and repetition.
 Out: the course (announces: course new, changed, reordered or withdrawn).
 If it fails: next to the field: "The course needs a name.", "The maximum (1) is below the
@@ -337,7 +341,7 @@ only for the menu the card showed.
 Involved: COMBO-F15
 
 ### COMBO-F06 Choose the products of each course and their supplement
-<!-- from WORKBOOK.md sha256:d77a1e59323c -->
+<!-- from WORKBOOK.md sha256:e7bf6f90c14b -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -355,6 +359,8 @@ Steps:
 4. To change the product or the supplement of a choice, tap its pencil: the form says
    "Editing «Flan». It keeps its position in the course.". With the handle, move up or move down
    it is reordered; the bin removes it, after confirming it.
+5. Leaving the builder with a product picked or a supplement typed and not added first asks "Discard changes?", as a
+   course half written does, and the menu, opened again, shows without them.
 In: the products of Inventory (the active ones, sold by units; also those sold out today,
 which can be put in a menu although the till does not offer them until they come back).
 Out: the choice (announces: choice new, changed, reordered or removed). The supplement is added to the

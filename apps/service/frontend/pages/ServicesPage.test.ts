@@ -27,6 +27,7 @@ import {
 import { service } from '../__tests__/service';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import ServicesPage from './ServicesPage.vue';
+import { itIsAWholeRange } from '../../../../base/frontend/__tests__/whole-filter';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
@@ -347,4 +348,6 @@ describe('a whole-number filter (Duration)', () => {
     const asked = s.list().at(-1) as Record<string, unknown>;
     expect([asked['duration_min'], asked['duration_max']]).toEqual([undefined, 6]);
   });
+
+  itIsAWholeRange(setup, 'duration_minutes');
 });
