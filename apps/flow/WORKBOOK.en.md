@@ -411,7 +411,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:15be91947807 -->
+<!-- from WORKBOOK.md sha256:429eba07f66b -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -444,8 +444,13 @@ Steps:
 In: the notices of the active apps.
 Out: the trigger, on **Save**.
 If it fails: a notice that does not exist in the business, a schedule without a time, a past date or a condition of
-"Only when…" without its "Data" are refused by the server on saving, next to the field. The value of a condition typed
-as a figure is read as the amounts of the Hub are: "1.000,50" in Spanish is 1000.50. "1.000", which
+"Only when…" without its "Data" are refused by the server on saving, next to the field. If what starts it is changed,
+a condition or a step that reads a piece of data the new notice does not bring is not saved either: the card or the step
+opens and, next to it, one reads for example: "Payment method name" does not come with "a customer card is created":
+choose another datum or take it out. What both notices bring is kept. What a notice brings is known from the last time
+it happened in the business: if it has not happened yet, nothing is marked. When the "Data" of a row changes, the value
+chosen from the list of the previous piece of data goes ("Total equal to" is left without a value, never "Card"); what
+was typed by hand is kept. The value of a condition typed as a figure is read as the amounts of the Hub are: "1.000,50" in Spanish is 1000.50. "1.000", which
 in Spanish reads two ways, is not saved: pressing **Save** says "Check the highlighted details." and, under the
 condition, "This figure can be read in two ways: “1.000” could be 1000 or 1. Write one of the two so there is no
 doubt.", until it is written one way ("1000" or "1"). The same in an "Only continue if…" step and in a step's "Only
@@ -458,7 +463,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:eb548aeb63fb -->
+<!-- from WORKBOOK.md sha256:0c15b956ea62 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -562,7 +567,8 @@ the email conversations and of a category or a role is "Order" (in Spanish «Ord
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of
-a step that does not come before, a day or a time written another way ("15/01/2027", saved before they were chosen:
+a step that does not come before, data the notice that starts it does not bring (if that notice has already happened in
+the business), a day or a time written another way ("15/01/2027", saved before they were chosen:
 "Enter a valid date."), a text where a list goes ("Add its values one by one.") or where rows go, an empty
 condition or a wait out of range, next to the step. A condition row
 without its "Data" is marked, with what was typed ("Choose the "Data" of this condition."), and a step without any

@@ -21,6 +21,7 @@ import pytest
 from django.utils import translation
 from django.utils.functional import Promise
 from live.errors import InvalidPayload, PermissionDenied
+from live.models import OutboxEvent
 from live.operations import registry
 
 import apps.flow
@@ -171,6 +172,14 @@ def creating(document: dict) -> dict:
 
 LATER = {"id": "s2", "kind": "query", "operation": "customer.customer.by_phone", "params": {"phone": "input.phone"}}
 
+
+def not_brought() -> dict:
+    """An «Only when…» on the payment method of what the last customer card created here did not bring."""
+    OutboxEvent.objects.create(scope_kind=A.kind, scope_key=A.key, name="customer.customer.created", payload={"name": "Ana"})
+    trigger = {"kind": "event", "event": "customer.customer.created", "filter": {"input.payment_method_name": {"eq": "Card"}}}
+    return creating({"trigger": trigger, "steps": [TASK_STEP]})
+
+
 #: Each text and what gets it: ``(module, name)`` → the operation, its data and, if not the owner's, the caller's
 #: permissions. Tasks is turned off first for the ones in ``OFF``.
 CASES = {
@@ -184,6 +193,7 @@ CASES = {
     ("queries.problems", "ASK_FIRST_ONLY"): lambda: granting([CANCEL]),
     ("queries.problems", "BAD_HTTP_GRANT"): lambda: granting(["http:https://api.example.com/orders"]),
     ("queries.problems", "NOT_FOR_THE_ASSISTANT"): lambda: creating(assistant([not_for_the_assistant()])),
+    ("queries.event_data", "NOT_BROUGHT"): not_brought,
     ("queries.literals", "PINNED_REFUSED"): lambda: creating(assistant(["task.task.create"], {"task.task.create": {"due_date": "15/01/2027"}})),
     ("queries.pinned", "PINNED_NOT_A_TOOL"): lambda: creating(assistant([CANCEL], {UPDATE: {"on_behalf_of": "input.customer"}})),
     ("queries.pinned", "PINNED_NO_INPUT"): lambda: creating(assistant([CANCEL], {CANCEL: {"customer_id": "input.customer"}})),

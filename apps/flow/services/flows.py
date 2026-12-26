@@ -116,7 +116,7 @@ def update_flow(ctx: OperationContext, data: UpdateIn) -> dict:
     now = timezone.now()
     flow = resolve_flow(data.id, data.flow, lock=True)
     _taken_off(ctx, flow, data.trigger, data.steps)
-    _check(ctx, data.trigger, data.steps, now, saved_at=flow.run_at)
+    _check(ctx, data.trigger, data.steps, now, saved=flow)
     changed_document = False
     if data.name is not None:
         with translation.override(ctx.language):
