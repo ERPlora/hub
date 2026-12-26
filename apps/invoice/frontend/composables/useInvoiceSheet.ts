@@ -4,6 +4,7 @@
 // what it withholds and what is paid while it is written, its template (`useSheetTemplates`, INVOICE-F39; the quote's, and
 // no other, on the one written from a quote), what the assistant proposes on it, waiting for the person
 // (`useSheetProposals`, INVOICE-F40), and «Issue invoice», which converts the quote when there is one.
+import { onPageReturn } from '@erplora/ui/sdk';
 import { computed } from 'vue';
 
 import { withheldOf, withholdingOf } from '../lib/withholding';
@@ -31,6 +32,15 @@ export function useInvoiceSheet(quoteId: () => string | undefined = () => undefi
   const templates = useSheetTemplates(draft, { fresh: !source, fixed: !!source, own: () => quote.value?.template?.id, logo });
   const ready = computed(() => (source ? !!quote.value : templates.ready.value));
   const heading = computed(() => t(terms.full.value ? 'invoice.paper.invoice' : 'invoice.paper.simplified'));
+
+  // Ionic keeps the page of a sheet left for another screen, and opening the sheet again shows that same one.
+  onPageReturn(() => {
+    issue.forget();
+    proposals.clear();
+    draft.clear();
+    source?.again();
+    templates.again();
+  });
 
   const withheld = computed(() => {
     const rate = terms.full.value ? terms.withholding.value : null;

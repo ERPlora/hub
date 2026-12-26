@@ -137,6 +137,13 @@ describe('invoiceLinesOf with the rate of today', () => {
 });
 
 describe('taxChangedSince', () => {
+  it('goes by the rates of the day of the invoice once the sheet knows them', () => {
+    const lines = [catalogItem(1, 'Shampoo', '22.00')];
+    const on = (rate: string) => new Map([[lines[0].tax_category_key, { tax_category_key: lines[0].tax_category_key, tax_rate: rate, surcharge_rate: '0' }]]);
+    expect(taxChangedSince(lines, on('21.00'))).toBe(false);
+    expect(taxChangedSince(lines, on('22.00'))).toBe(true);
+  });
+
   it('says so when an item left to invoice takes another rate today', () => {
     expect(taxChangedSince([catalogItem(1, 'Shampoo', '22.00'), item(2, 'Hours', '20.000')])).toBe(true);
   });

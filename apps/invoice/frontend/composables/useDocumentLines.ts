@@ -1,7 +1,8 @@
 // The lines of a document, the same in «New manual invoice» (INVOICE-F03) and on the quote's sheet (INVOICE-F36). The
 // rate of a line is named by the tax of the business's territory, as Taxes publishes it, and a new line
 // starts at its general rate (the line defaults of its sheet's `reads`), both followed live (TAX-F11); a line still at the
-// rate it started with follows the territory's answer, a rate the person typed stays. No price is read before the
+// rate it started with follows the territory's answer, a rate the person typed stays, and an item of the catalog takes its
+// tax category's on the document's date (`useCategoryRates`). No price is read before the
 // business answers its money: until then «12,50 zł» is not an amount and «1234» would be read with two decimals,
 // whatever its currency counts (hub#907).
 import { useLive } from '@erplora/ui/sdk';
@@ -12,6 +13,7 @@ import { blankItem, blankLine, type DraftLine, linePayload, linesReady, unreadab
 import { amountProblem, type Money, typedRate, useBusinessMoney } from '../lib/format';
 import type { SheetReads } from '../lib/sheetReads';
 import type { ManualLineIn } from '../operations/invoices';
+import { type PricedOn, useCategoryRates } from './useCategoryRates';
 import { useLocale, useT } from './useT';
 
 /** `rows` in place of `lines`: each with the uid of the line at its place, and one past them with a uid above all of theirs. */
@@ -20,7 +22,7 @@ function inPlaceOf(rows: readonly DraftLine[], lines: readonly DraftLine[]): Dra
   return rows.map((row, index) => ({ ...row, uid: lines[index]?.uid ?? top + index + 1 - lines.length }));
 }
 
-export function useDocumentLines(reads: SheetReads) {
+export function useDocumentLines(reads: SheetReads, pricedOn: PricedOn = () => '') {
   const t = useT();
   const locale = useLocale();
   /** The tax a typed rate is declared with (the business territory's, from Taxes) and its general rate. */
@@ -30,11 +32,12 @@ export function useDocumentLines(reads: SheetReads) {
   /** The business's money: each price is read in it (its symbol is no part of it; its own decimals). */
   const money = useBusinessMoney();
   const lines = shallowRef<DraftLine[]>([blankLine(1)]);
+  const { rates, pending, settled } = useCategoryRates(reads.categoryRates, lines, pricedOn);
   /** The form's own refusal (a price that cannot be read), before anything is sent. */
   const refused = shallowRef<string | null>(null);
 
   watch(defaultRate, (now, before) => {
-    lines.value = lines.value.map((line) => (line.kind === 'item' && line.taxRate === before ? { ...line, taxRate: now } : line));
+    lines.value = lines.value.map((line) => (line.kind === 'item' && !line.taxCategoryKey && line.taxRate === before ? { ...line, taxRate: now } : line));
   });
 
   /** One blank line at the territory's rate known now. */
@@ -70,7 +73,7 @@ export function useDocumentLines(reads: SheetReads) {
     return refused.value ? null : lines.value.map((line) => linePayload(line, locale.value, business));
   }
 
-  return { reads, tax, defaultRate, money, lines, refused, ready, territoryUnknown, blank, reset, payload };
+  return { reads, tax, defaultRate, money, lines, rates, pending, settled, refused, ready, territoryUnknown, blank, reset, payload };
 }
 
 export type DocumentLines = ReturnType<typeof useDocumentLines>;

@@ -127,4 +127,13 @@ describe('useInvoiceTerms', () => {
     terms.startWith(recipientFrom(null));
     expect(terms.recipient.value.name).toBe('Other SL');
   });
+
+  it('starts again with the series it opened with, not with the one chosen since', async () => {
+    const { terms } = await setup();
+    terms.seriesCode.value = 'FACT';
+    await flush();
+    terms.seriesCode.value = 'TICKET';
+    terms.reset();
+    expect([terms.seriesCode.value, terms.opened().series]).toEqual(['FACT', 'FACT']);
+  });
 });

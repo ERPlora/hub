@@ -82,7 +82,7 @@
       },
       "deactivate": {
         "title": "Deactivate tax category",
-        "message": "It will no longer be offered when choosing the tax category of a product, a service or a menu, and whatever still has it cannot be sold until it gets another one or you restore this one. What was already sold does not change.",
+        "message": "It will no longer be offered when choosing the tax category of a product, a service or a menu, and whatever still has it cannot be sold until it gets another one or you restore this one. Quotes and orders that already have it cannot be invoiced until you restore it. What was already sold does not change.",
         "confirm": "Deactivate category"
       }
     },

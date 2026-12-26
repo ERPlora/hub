@@ -1399,6 +1399,10 @@
     "method": "get",
     "path": "/api/invoice/invoices/line_defaults"
   },
+  "invoice.invoice.category_rates": {
+    "method": "get",
+    "path": "/api/invoice/invoices/category_rates"
+  },
   "invoice.catalog_item.search": {
     "method": "get",
     "path": "/api/invoice/catalog_items"
@@ -1490,6 +1494,10 @@
   "invoice.quote.line_defaults": {
     "method": "get",
     "path": "/api/invoice/quotes/line_defaults"
+  },
+  "invoice.quote.category_rates": {
+    "method": "get",
+    "path": "/api/invoice/quotes/category_rates"
   },
   "invoice.quote.catalog": {
     "method": "get",

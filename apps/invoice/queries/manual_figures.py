@@ -4,12 +4,11 @@ table (``services.quotes``) take these same rules, so what the card says is what
 """
 
 import datetime as dt
-from decimal import Decimal
 
 from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, InvalidPayload, NotFound
+from live.errors import Conflict, InvalidPayload, NotFound, OperationError
 from live.operations import INTERNAL, operation
 
 from apps.invoice import fiscal
@@ -24,7 +23,7 @@ from apps.invoice.withholding import withheld
 from apps.tax.queries.calculation import round_half_up
 from apps.tax.queries.categories import tax_category_name
 from apps.tax.queries.jurisdiction import LIMITS_CURRENCY, TICKET_LIMIT, business_country, business_tax_kind, business_today
-from apps.tax.queries.naming import resolve_category_text
+from apps.tax.queries.naming import category_by_reference, own_category_by_name, resolve_category_text
 from apps.tax.queries.resolution import resolve_tax
 from base.business import money_text, quantity_text
 
@@ -43,6 +42,10 @@ TICKET_OVER_LIMIT = _("Above %(limit)s a receipt cannot be issued: issue an invo
 WITHHOLDING_ON_TICKET = _("A receipt carries no IRPF withholding: issue an invoice (F1) with the customer's details.")
 WITHHOLDING_ABROAD = _("IRPF withholding is a Spanish tax: a business outside Spain does not withhold it.")
 UNKNOWN_CATEGORY = _("There is no tax category “%(category)s”.")
+CATEGORY_INACTIVE = _(
+    "“%(name)s” cannot be sold: its tax category “%(category)s” is deactivated. Restore it in Taxes › Categories."
+)
+RETYPE_RATE = _("You can also type the tax % of the line again.")
 NO_TAX_RULE = _("No tax rule applies that day to the tax category “%(category)s”. Create its rule in Taxes › Rules.")
 LINE_UNDERFLOW = _("Line %(line)s: %(quantity)s at that price comes to 0.00, so no invoice was issued.")
 
@@ -107,17 +110,33 @@ def refuse_before_last(series: InvoiceSeries, issue_date: dt.date) -> None:
         raise _refused_date("issue_date", "invoice.issue_date_before_last", message)
 
 
-def item_key(item, field: str, on: dt.date, typed_kind: str) -> tuple[fiscal.FiscalKey, str]:
+def item_key(
+    item, field: str, on: dt.date, typed_kind: str, *, retypable: bool = False
+) -> tuple[fiscal.FiscalKey, str]:
     """The fiscal key of an item of a manual invoice or of a quote, and the tax category it is closed in: the rule on
-    ``on`` of the category it names (``field`` says where a refusal goes), else the rate typed, subject."""
+    ``on`` of the category it names (``field`` says where a refusal goes), else the rate typed, subject. ``retypable``:
+    typing its rate again always frees the item from a deactivated category, so the refusal says that too."""
     if not item.tax_category_key:
         typed = fiscal.FiscalKey(tax=typed_kind, regime=fiscal.GENERAL_REGIME, cls="subject", exempt_reason="", rate=item.tax_rate)
         return typed, ""
     category, _matched = resolve_category_text(item.tax_category_key)
     if category is None:
-        message = str(UNKNOWN_CATEGORY) % {"category": item.tax_category_key}
-        raise InvalidPayload(message, code="invoice.unknown_tax_category", fields={field: message})
+        raise _unusable_category(item, field, retypable)
     return _rule_key(category, field=field, on=on), category
+
+
+def _unusable_category(item, field: str, retypable: bool) -> OperationError:
+    """Why ``item`` cannot take the category it names, which no active one answers to: Taxes deactivated it, or there
+    is none."""
+    named = item.tax_category_key
+    inactive = category_by_reference(named) or own_category_by_name(named)
+    if inactive is None:
+        message = str(UNKNOWN_CATEGORY) % {"category": named}
+        return InvalidPayload(message, code="invoice.unknown_tax_category", fields={field: message})
+    message = str(CATEGORY_INACTIVE) % {"name": item.description, "category": inactive.display_name}
+    if retypable:
+        message = f"{message} {RETYPE_RATE}"
+    return Conflict(message, code="invoice.tax_category_inactive", fields={field: message})
 
 
 def _rule_key(category_key: str, *, field: str, on: dt.date) -> fiscal.FiscalKey:
@@ -131,7 +150,7 @@ def _rule_key(category_key: str, *, field: str, on: dt.date) -> fiscal.FiscalKey
         cls=resolution.operation_class,
         exempt_reason=resolution.exempt_reason,
         rate=resolution.root.rate_pct,
-        surcharge_rate=sum((rule.rate_pct for rule in resolution.components[1:]), Decimal(0)),
+        surcharge_rate=resolution.surcharge_pct,
     )
 
 
