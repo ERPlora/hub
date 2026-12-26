@@ -103,11 +103,16 @@ describe('TablePicker: whose party sits at a Reserved table', () => {
     expect(m.posts()).toEqual([['/api/table/sessions/open', { table_id: 't1', order_id: 'o1' }]]);
   });
 
-  it('a check whose table was taken away sits again at once: seating it again says nothing of whose party it is', async () => {
-    const m = await setup({ parked: tableCheck({ id: 's7', status: 'parked', table_id: null, table_number: null }) });
-    await m.tables([table(RESERVED)]);
+  it.each([
+    ['r2', { reservation_id: 'r2' }],
+    ['walk-in', { walk_in: true }],
+  ])('a check whose table was taken away asks it too, and sits again saying so (%s)', async (choice, whose) => {
+    const m = await atAReservedTable({ parked: tableCheck({ id: 's7', status: 'parked', table_id: null, table_number: null }) });
+    expect(m.posts()).toEqual([]);
+    expect(m.asking()).toBe(true);
     m.answer(200, tableCheck({ id: 's7' }));
-    await click(m.find('pos-table-tile-t1').element);
-    expect(m.posts()).toEqual([['/api/table/sessions/restore', { id: 's7', table_id: 't1' }]]);
+    await click(m.find(`pos-table-party-${choice}`).element);
+    expect(m.posts()).toEqual([['/api/table/sessions/restore', { id: 's7', table_id: 't1', ...whose }]]);
+    expect(m.open.value).toBe(false);
   });
 });

@@ -295,6 +295,31 @@ describe('useDraft: a new email', () => {
     expect(s.sent().map((call) => [call.path, call.query])).toContainEqual(['/api/email_inbox/drafts/detail', { id: 'd1' }]);
     expect(s.it.form.value.subject).toBe('Pedido');
   });
+
+  it('reads one back by its id when the accounts arrive after it opened, before the draft does', async () => {
+    const account = ref('');
+    let answer: (response: Response) => void = () => undefined;
+    const s = await setup({ accountId: () => account.value, draftId: 'd1' }, {
+      '/api/email_inbox/drafts/detail': () => new Promise<Response>((resolve) => (answer = resolve)),
+    });
+    account.value = 'a1';
+    await flush();
+    answer(Response.json(draft({ conversation_id: null, subject: 'Pedido' })));
+    await flush();
+    expect(s.it.form.value.subject).toBe('Pedido');
+    expect(s.it.state.value).toBe('saved');
+    expect(s.it.dirty.value).toBe(false);
+  });
+
+  it('keeps nothing when the account it goes from by default arrives after it opened', async () => {
+    const account = ref('');
+    const s = await setup({ accountId: () => account.value, draftId: null });
+    account.value = 'a1';
+    await flush();
+    expect(s.it.dirty.value).toBe(false);
+    await wait(2100);
+    expect(s.calls('save')).toHaveLength(0);
+  });
 });
 
 describe('useDraft: what a save asks the Hub besides what is written', () => {

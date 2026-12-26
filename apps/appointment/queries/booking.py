@@ -135,6 +135,16 @@ def booked_minutes(service: Service, assignment: Assignment | None) -> int:
     return service.duration_minutes
 
 
+def unchosen_terms(service: Service, people: list[tuple[Member, Assignment | None]]) -> tuple[int, str, int]:
+    """What ``service`` costs, how it is priced and how long it takes booked with no professional chosen, when any of
+    ``people`` (``who_does``) may do it: a price that depends on who does it is «from» the lowest, and a length they
+    do not all take is the service's."""
+    prices = [booked_price(service, own) for _, own in people] or [booked_price(service, None)]
+    lengths = {booked_minutes(service, own) for _, own in people}
+    pricing = service.pricing_type if len(set(prices)) == 1 else Service.PricingType.FROM
+    return min(prices), pricing, lengths.pop() if len(lengths) == 1 else service.duration_minutes
+
+
 def lines_for(member: Member | None, services: list[Service]) -> list[dict]:
     """Each service as the booking freezes it: its name, its price (``booked_price``) and its length
     (``booked_minutes``)."""

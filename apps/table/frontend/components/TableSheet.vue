@@ -13,7 +13,7 @@
 // Opened to open a check (`intent: 'check'`, a tap on a split table), it only lists the checks and hands the
 // order of the one chosen to the page, which takes it to the till.
 // The buttons a person may not use are not shown.
-import { FLOOR_WALK_IN, type FloorParty, FloorPartyChoice, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { FLOOR_WALK_IN, FloorPartyChoice, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -22,10 +22,11 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { refusedWith } from '../../../../base/frontend/lib/file-refusal';
 
 import CustomerSearch, { type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
+import { usePartyLines, whoseParty } from '../composables/usePartyLines';
 import { useLocale, useT } from '../composables/useT';
 import { clock, minutesSince } from '../lib/format';
-import { holdName, type PickMode } from '../lib/floor';
-import type { HoldShownOut, ReservationShownOut, TableCheckOut, TableOut } from '../operations/floor';
+import type { PickMode } from '../lib/floor';
+import type { ReservationShownOut, TableCheckOut, TableOut } from '../operations/floor';
 import type { SettingsOut } from '../operations/settings';
 import GuestsPrompt from './GuestsPrompt.vue';
 import SplitLines from './SplitLines.vue';
@@ -94,11 +95,7 @@ const startGuests = computed(() => {
   return (props.table?.hold?.reserving && props.table.hold.party_size) || capacity;
 });
 
-function partyLine(hold: Pick<HoldShownOut, 'label' | 'erased' | 'held_from' | 'party_size'>): string {
-  const parts = [holdName(hold, t('table.erasedCustomer')), clock(hold.held_from, locale.value, props.settings.timezone)];
-  if (hold.party_size) parts.push(t('table.pax', { count: hold.party_size }));
-  return parts.filter(Boolean).join(' · ');
-}
+const { partyLine, partiesAt } = usePartyLines(() => props.settings.timezone);
 
 const holdLine = computed(() => {
   if (party.value === FLOOR_WALK_IN) return '';
@@ -168,13 +165,14 @@ async function seatWith(guests: number | null): Promise<void> {
   const table = props.table;
   if (!table) return;
   const picked = customer.value;
+  const asked = party.value;
   refusal.value = null;
   try {
     const seated = await seat.run({
       table_id: table.id,
       ...(guests === null ? {} : { guests_count: guests }),
       ...(picked ? { customer_id: picked.customer_id } : {}),
-      ...whose(),
+      ...(asked ? whoseParty(asked === FLOOR_WALK_IN ? asked : asked.reservation_id) : {}),
     });
     if (picked && !seated.customer_id) {
       // Seated all the same: the window stays to say the customer is not on the check.
@@ -188,14 +186,7 @@ async function seatWith(guests: number | null): Promise<void> {
   open.value = false;
 }
 
-function whose(): { reservation_id: string } | { walk_in: true } | Record<string, never> {
-  if (party.value === FLOOR_WALK_IN) return { walk_in: true };
-  return party.value ? { reservation_id: party.value.reservation_id } : {};
-}
-
-const parties = computed<FloorParty[]>(() =>
-  (props.table?.reservations ?? []).map((row) => ({ id: row.reservation_id, text: partyLine(row) })),
-);
+const parties = computed(() => partiesAt(props.table));
 
 function pickParty(choice: string): void {
   const reservation = props.table?.reservations.find((row) => row.reservation_id === choice);

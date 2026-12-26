@@ -1014,6 +1014,7 @@ permiso que la acción, nunca el de ver la agenda.
 | Los servicios dichos de una cita o de una serie: lo que comprueba antes de sacar la tarjeta, igual | reservar o cambiar citas | F01, F04, F12, F14, F21 | `appointment.service.find_all` |
 | La clienta dicha al reservar una cita, varias o una serie, igual | reservar | F01, F12, F21 | `appointment.customer.find` |
 | La clienta que pide ella misma anular o mover su cita, igual (si lo hace el equipo, ninguna) | cambiar citas | F06 | `appointment.customer.asking` |
+| Lo que cuesta y dura cada servicio ofrecido reservado sin elegir profesional, como lo dice la página de reservas: lo de quien lo hace, «desde» lo más bajo si no todos cobran lo mismo, y la duración del servicio si no todos tardan lo mismo; lo lee el catálogo de la página web, no es herramienta del asistente ni tiene ruta en la API | ver disponibilidad | WEBSITE-F05 | `appointment.service.terms` |
 
 ### Lo que ofrece: acciones (cambian datos)
 

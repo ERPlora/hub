@@ -300,6 +300,7 @@ async function confirmDelete(): Promise<void> {
       v-if="restoreMounted"
       v-model:open="restoreOpen"
       :session="target"
+      :time-zone="settings.timezone"
       @did-dismiss="restoreDismissed"
     />
     <ConfirmDialog

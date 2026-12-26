@@ -4,6 +4,7 @@ check: «Seat» on the reservation afterwards never opens a second one, nor leav
 mocked; the reaction runs as the relay delivers it.
 """
 
+import pytest
 from live.models import OutboxEvent
 
 from apps.reservation import events
@@ -26,9 +27,9 @@ def from_the_plan(table, **party):
     return run("table.session.open", {"table_id": str(table.id), **party}, ctx_for(EMPLOYEE))
 
 
-def delivered(opened):
-    """The relay hands Reservations the event Tables recorded when it seated ``opened``."""
-    event = OutboxEvent.objects.filter(name="table.session.opened", payload__id=str(opened.id)).get()
+def delivered(seated, name="table.session.opened"):
+    """The relay hands Reservations the event Tables recorded when it seated ``seated``."""
+    event = OutboxEvent.objects.filter(name=name, payload__id=str(seated.id)).get()
     return events.react(A, event.name, event.payload)
 
 
@@ -102,3 +103,45 @@ def test_a_check_that_did_not_spend_the_reservations_hold_does_not_seat_it(terra
     elsewhere = from_the_plan(bar, reservation_id=str(ana.id))
     assert delivered(elsewhere).changed == 0
     assert Reservation.objects.get(pk=ana.id).status == "confirmed"
+
+
+def moved_to(table, **party):
+    """A party at the bar moved to ``table`` on the floor plan."""
+    bar = from_the_plan(make_table("2", zone=make_zone("Bar")))
+    return run("table.session.transfer", {"id": str(bar.id), "to_table_id": str(table.id), **party}, ctx_for(EMPLOYEE))
+
+
+def seated_again_at(table, **party):
+    """A check whose table was taken away, seated again at ``table``."""
+    bar = from_the_plan(make_table("2", zone=make_zone("Bar")))
+    run("table.session.park", {"id": str(bar.id)}, ctx_for(EMPLOYEE))
+    return run("table.session.restore", {"id": str(bar.id), "table_id": str(table.id), **party}, ctx_for(EMPLOYEE))
+
+
+WAYS = pytest.mark.parametrize(
+    ("bring", "event"), [(moved_to, "table.session.transferred"), (seated_again_at, "table.session.restored")]
+)
+
+
+@WAYS
+def test_a_reservations_party_brought_from_another_table_is_seated_in_the_book(terrace, monkeypatch, bring, event):
+    ana, bea = confirmed(terrace, "19:00"), confirmed(terrace, "21:00", "Bea", "600333444")
+    pin_clock(monkeypatch, at(DAY, "20:50"))
+    brought = bring(terrace, reservation_id=str(bea.id))
+    assert delivered(brought, event).changed == 1
+    assert delivered(brought, event).changed == 0
+    seated = Reservation.objects.get(pk=bea.id)
+    assert (seated.status, seated.table_session_id) == ("seated", brought.id)
+    assert Reservation.objects.get(pk=ana.id).status == "confirmed"
+    assert [hold.status for hold in holds(ana.id)] == ["held"]
+
+
+@WAYS
+def test_a_walk_in_brought_from_another_table_leaves_the_table_to_its_reservation(terrace, monkeypatch, bring, event):
+    ana = confirmed(terrace)
+    pin_clock(monkeypatch, at(DAY, "20:10"))
+    brought = bring(terrace, walk_in=True)
+    assert delivered(brought, event).changed == 0
+    leave(brought)
+    assert (Reservation.objects.get(pk=ana.id).status, plan_status(terrace)) == ("confirmed", "reserved")
+    assert seat(ana).table_session_id != brought.id

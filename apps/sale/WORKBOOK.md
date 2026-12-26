@@ -876,7 +876,7 @@ Pasos:
    servicio, arriba van las pestañas de las zonas, en su orden y con el punto de su color, y debajo solo
    las mesas de la zona elegida: al abrir, la de la mesa de la cuenta o, si no tiene, la primera; otra
    pestaña enseña sus mesas al momento. Con una sola zona, o sin permiso de ver las zonas, no hay
-   pestañas y salen todas. Debajo, un buscador («Buscar mesa…») que busca en todas las zonas: mientras
+   pestañas y salen todas. Debajo, un buscador («Buscar mesa…»; «Mesa 3» encuentra lo mismo que «3») que busca en todas las zonas: mientras
    busca no hay pestaña marcada, y tocar una borra la búsqueda. Las mesas son baldosas que dibujan cada
    mesa como el plano de sala, con su forma, sus sillas y los colores del plano (Disponible verde,
    Ocupada azul, Reservada amarilla, Bloqueada gris), con el número, la zona, las plazas («4 pax»), el
@@ -888,7 +888,7 @@ Pasos:
    mesa · Pedido por aceptar»). Con el movimiento reducido del dispositivo no parpadea nada: queda la
    marca, fija.
 2. Toca una mesa Disponible o Reservada: la cuenta en pantalla se sienta allí y toma su nombre como
-   título («Mesa 4»); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
+   título («Mesa 4», con su zona si otra mesa lleva ese número); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
    cuenta a la que se quitó la mesa se vuelve a sentar igual. Las Ocupadas y Bloqueadas no se pueden
    tocar (su título dice por qué), salvo la que tiene un pedido del QR que espera.
    En una mesa que sus reservas pintan Reservada, antes se abre una ventana con la mesa y su zona
@@ -897,8 +897,7 @@ Pasos:
    reserva, la cuenta se sienta con sus comensales y esa reserva pasa a Sentada con la cuenta; las demás
    siguen esperando. Con «Sin reserva» se sienta sin tocar ninguna reserva, y la mesa vuelve a salir
    Reservada cuando el grupo se va. La ✕ de esa ventana vuelve a las mesas sin sentar nada. Una mesa
-   apartada a mano, sin reserva, no pregunta nada, y una cuenta a la que se quitó la mesa se vuelve a
-   sentar sin preguntar.
+   apartada a mano, sin reserva, no pregunta nada.
 3. Toca una mesa con un pedido del QR que espera: deja de parpadear y se abre, sin salir de Vender, una
    ventana con la mesa y su zona («Mesa 4 · Terraza») y cada pedido que espera, como una comanda: su
    total, cuándo llegó («Llegó a las 21:05») y sus platos con sus opciones y su nota. Con permiso de
@@ -917,8 +916,8 @@ Entra: las mesas, su estado, las zonas y la mesa de la cuenta, de Mesas (`table.
 `table.zone.list`, `table.floor.status`, `table.session.by_order`), y los pedidos de las mesas que
 esperan, de Pedidos online (`online_order.order.list`, por su nombre: Ventas no requiere Pedidos online),
 seguidos en vivo.
-Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta y, en una mesa Reservada, de quién es el
-grupo: `reservation_id` o `walk_in`; `.restore`) o suelta
+Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta, o `.restore`, y, en una mesa Reservada, de
+quién es el grupo: `reservation_id` o `walk_in`) o suelta
 (`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`);
 Pedidos online acepta o rechaza el pedido (`online_order.order.accept`, `.reject`), también con la
 sesión de quien atiende.

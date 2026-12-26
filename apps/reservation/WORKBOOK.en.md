@@ -476,7 +476,7 @@ If it fails: from another status: "This reservation is seated: it cannot be mark
 Involved: TABLE-F27
 
 ### RESERVATION-F11 Seat the reservation
-<!-- from WORKBOOK.md sha256:597b6204ce7c -->
+<!-- from WORKBOOK.md sha256:1e78cd553969 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Seat")
@@ -486,10 +486,9 @@ Steps:
    table's check opens in Sales and this reservation's hold is spent, only its own: with
    Ana at 19:00 and Bea at 21:00 at table 5, seating Ana at 20:10 leaves the table reserved for Bea,
    which shows Reserved again when Ana leaves.
-3. If the party already sat from the floor plan or from the till's "Choose table" picking this reservation,
-   the reservation turns Seated on its own with the table's check, within seconds. If "Seat" is pressed before that, or the party
-   reached that table without saying whose reservation it was (moving its check from another table, or
-   through the assistant), only the reservation is marked, with the check it had: no other opens, not even
+3. If the party already sat from the floor plan or from the till's "Choose table" picking this reservation, or its
+   check was moved or seated again at that table so, the reservation turns Seated on its own with the table's check, within seconds. If "Seat" is pressed before that, or the party
+   reached that table without saying whose reservation it was (through the assistant or the API), only the reservation is marked, with the check it had: no other opens, not even
    if it has paid and left, if it moved to another table or if another party is at its table now. A party
    seated with "No reservation" is not the reservation's: when its own arrives, "Seat" opens its own check.
 4. A notice that floats and leaves on its own says so, without moving the table: "Ana García is seated at
@@ -731,7 +730,7 @@ If it fails: it retries by itself; repeating it changes nothing.
 Involved: CUSTOMER-F16, TABLE-F31
 
 ### RESERVATION-F23 Pick a free table for the reservation
-<!-- from WORKBOOK.md sha256:7aab98c6e059 -->
+<!-- from WORKBOOK.md sha256:fe1a5e4ca894 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (Table field of the reservation form)
@@ -740,7 +739,8 @@ Steps:
    free at that time (without another live reservation that overlaps), first the ones that fit the party,
    with their capacity and their zone; the ones that are too small show flagged, and can be chosen all
    the same.
-2. By voice: "at table 5" or "at table 4 on the terrace".
+2. Searching "Table 3", as it is shown, finds the same as "3".
+3. By voice: "at table 5" or "at table 4 on the terrace".
 In: date, time, duration, guests.
 Out: nothing (query).
 If it fails: without free tables at that time, the field offers none and the reservation can be taken
@@ -863,13 +863,13 @@ Tables).
 numbers. Tables does not listen to these notices: it receives the hold through the call of Reservations in the same transaction (TABLE-F25–F28).
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:8f889ddbfb31 -->
+<!-- from WORKBOOK.md sha256:20372d32372f -->
 
 | Notice | From | What it does | Flows | Service |
 |---|---|---|---|---|
 | `customer.customer.merged` | Customers | Moves their reservations and entries to the card that remains | F21 | `reservation.customer.reassign` |
 | `customer.customer.erased` | Customers | Erases their personal data from reservations and entries | F22 | `reservation.customer.erase` |
-| `table.session.opened` | Tables | Marks Seated, with that check, the reservation whose party sat from the floor plan spending its hold; one already seated does not change | F11 | `reservation.reservation.mark_seated` |
+| `table.session.opened`, `.transferred`, `.restored` | Tables | Marks Seated, with that check, the reservation whose party sat there, or whose check was moved or seated again there, spending its hold; one already seated does not change | F11 | `reservation.reservation.mark_seated` |
 
 ### What it needs from other apps
 <!-- from WORKBOOK.md sha256:801f3d1cb777 -->
