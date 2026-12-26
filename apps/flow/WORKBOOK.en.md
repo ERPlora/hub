@@ -1299,7 +1299,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:aaf30ff6e427 -->
+<!-- from WORKBOOK.md sha256:525556c3396c -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1348,8 +1348,9 @@ own", neither:
 ""…" needs a person's yes first: choose "Ask me first".". Next to **Fixed data**, a fixed piece of data of
 something it cannot use is not saved (""…" has fixed data but the assistant may not use it: add it to what it
 may use or remove its fixed data."), nor one that query or action does not have (""…" is no datum of "…"."),
-nor one without a value ("Give "…" of "…" a value, or remove it."), nor one that reads a secret or a later
-step, like the request. Nor one its app fixes, left without a value or removed.
+nor one without a value ("Give "…" of "…" a value, or remove it."), nor a figure with decimals that can be read
+two ways ("1.000": 1000 or 1), which says both readings, nor one that reads a secret or a later step, like the
+request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation

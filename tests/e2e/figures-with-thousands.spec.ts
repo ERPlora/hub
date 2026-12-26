@@ -1,10 +1,11 @@
 // A figure that is not money, written with its thousands grouped, as in Spain: a customer's own number, a price list's
-// quantity, a counted stock and the value of an automation's condition or of a datum of one of its steps. «1.250,75» is
+// quantity, a counted stock and the value of an automation's condition, of a datum of one of its steps or of a datum
+// fixed for the assistant. «1.250,75» is
 // saved as what it is; «1.250», which reads two ways, says so under its field and nothing is saved until it is clear. A
 // whole number has no decimals to mistake them for: «1.000» minutes of a settings page and «1.000» boxes of a sales
 // order are a thousand. The till's quantity takes decimals, so «1.000» grams say both readings under the quantity
 // selector and the line stays as it was. In Spanish, at a computer's, a tablet's and a phone's size.
-// flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26, FLOW-F10, FLOW-F11, RESERVATION-F03, SALE-F10, SALES_ORDER-F02
+// flow: CUSTOMER-F04, PRICING-F07, INVENTORY-F14, INVENTORY-F26, FLOW-F10, FLOW-F11, FLOW-F37, RESERVATION-F03, SALE-F10, SALES_ORDER-F02
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { openWhenFree } from './busy-page';
@@ -179,6 +180,35 @@ for (const size of FLEET_SIZES) {
       await save.click();
       await expect(editor.locator('[data-testid=flow-editor-notice]')).toHaveText('Guardada.');
       expect(await kept()).toEqual({ ...params, stock: 1000.5, reason: 'Recuento 1.000' });
+    });
+  });
+
+  test(`FLOW-F37: a stock fixed for the assistant of «1.000» asks which one it is before it is saved, at ${label}`, async ({ browser }) => {
+    await whileSignedInSpanish(browser, size, '/flow/automations', async (page, context) => {
+      const tool = 'inventory.stock.count';
+      const step = { id: 's1', kind: 'assistant', prompt: 'Cuenta el stock', tools: [tool], pinned: { [tool]: { stock: 5 } }, mode: 'ask', max_rounds: 6 };
+      const created = await api<{ id: string }>(context, A, 'POST', '/flow/flows', { name: `${FLOWS} ask ${label} ${stamp()}`, trigger: { kind: 'manual' }, steps: [step] });
+      expect(created.status, JSON.stringify(created.data)).toBe(201);
+      const kept = async () => (await api<{ steps: { pinned?: unknown }[] }>(context, A, 'GET', `/flow/flows/detail?id=${created.data.id}`)).data.steps[0].pinned;
+      await openWhenFree(page, `${A}/flow/automations/${created.data.id}`);
+      const editor = shown(page);
+      await editor.locator('[data-testid=flow-step-open-s1]').click();
+      const stock = editor.locator(`[data-testid="flow-assistant-pin-s1-${tool}-stock-text-0"]`);
+      const save = editor.locator('[data-testid=flow-editor-save]');
+      await stock.fill('1.000');
+      await save.click();
+      const reason = editor.locator('[data-testid=flow-assistant-pinned-error-s1]');
+      await expect(reason).toHaveText(A_THOUSAND_TWO_WAYS);
+      await expect(editor.locator('[data-testid=flow-editor-error]')).toContainText('Revisa los datos marcados.');
+      await expect(stock).toHaveValue('1.000');
+      expect(await kept()).toEqual({ [tool]: { stock: 5 } });
+      await reason.scrollIntoViewIfNeeded();
+      await capture(page, `flow-assistant-pin-two-ways-${label}`);
+      await stock.fill('1.000,50');
+      await expect(reason).toHaveCount(0);
+      await save.click();
+      await expect(editor.locator('[data-testid=flow-editor-notice]')).toHaveText('Guardada.');
+      expect(await kept()).toEqual({ [tool]: { stock: 1000.5 } });
     });
   });
 }
