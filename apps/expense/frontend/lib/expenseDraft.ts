@@ -97,7 +97,7 @@ export function inputOf(draft: ExpenseDraft, money?: Money): ExpensePatchInput {
     total: cents(draft.total, money),
     category: draft.category || null,
     paid: draft.paid,
-    due_date: draft.paid ? null : draft.due_date || null,
+    due_date: draft.due_date || null,
   };
 }
 
