@@ -334,6 +334,9 @@ del total; al añadir una línea de IVA se quita «Añade al menos una línea de
 los motivos de esa línea y de las que vienen detrás. Volver a pulsar «Confirmar» vuelve a decir lo que
 siga faltando. Si «Confirmar» se rechaza, lo que se cambió mientras tanto sigue en el formulario.
 Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
+Salir de la revisión con una corrección sin guardar, también la de un gasto confirmado (EXPENSE-F08), pregunta antes
+«¿Descartar los cambios?»: «Seguir editando» la conserva y «Descartar cambios» sale sin ella, y el gasto, abierto otra
+vez, sale como está guardado.
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado

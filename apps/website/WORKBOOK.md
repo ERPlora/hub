@@ -221,7 +221,8 @@ WhatsApp),
 puede aparecer una vez.», «Pega el enlace de tu negocio en Google Maps, o su Place ID.» o «Esta imagen no se subió a
 la página web de este negocio: vuelve a subirla.».
 Con un cambio rechazado sin corregir, salir de la pantalla pregunta antes «¿Descartar los cambios?»: «Seguir editando»
-se queda para corregirlo y «Descartar cambios» sale sin él.
+se queda para corregirlo y «Descartar cambios» sale sin él, sin volver a mandarlo, y la página, abierta otra vez, sale
+con el borrador guardado.
 Implicados: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12
 
 ### WEBSITE-F02 Elegir el diseño, la paleta y el fondo
