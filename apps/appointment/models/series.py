@@ -8,10 +8,11 @@ from live.models import UUIDModel
 
 from apps.appointment.models.audit import Audited
 from apps.appointment.models.settings import MAX_MINUTES
+from base.attempts import Attempted
 from base.weekdays import weekdays
 
 
-class Recurring(Audited):
+class Recurring(Attempted, Audited):
     """A repeating booking: who, what, with whom and its rule; each date it books is an appointment."""
 
     class Frequency(models.TextChoices):
