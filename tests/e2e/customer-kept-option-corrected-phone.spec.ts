@@ -1,8 +1,11 @@
 // Customers in Chrome, in Spanish, on the real stack and at three sizes:
 //   - CUSTOMER-F04, CUSTOMER-F29 (hub#4725): «Talla» loses its option «M» after a card was saved with it; the card still
-//     shows «M», its list offers it beside today's options, and a note saves without touching it.
-// flow: CUSTOMER-F04 CUSTOMER-F29
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+//     shows «M», its list offers it beside today's options, and a note saves without touching it;
+//   - CUSTOMER-F18, CUSTOMER-F25 (hub#4752): in the quick add of the till and of «Add appointment», a phone that is
+//     another card's asks about her; correcting the phone takes the question away, and «Create and assign» asks again
+//     about whoever has the new one, so no second card of the same person is made in silence.
+// flow: CUSTOMER-F04 CUSTOMER-F29 CUSTOMER-F18 CUSTOMER-F25
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -11,9 +14,10 @@ import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
-import { cardOf, cleanUp, createCard, e2eName, FLOW_VIEWPORTS } from './customer-helpers';
+import { cardOf, cleanUp, createCard, e2eName, FLOW_VIEWPORTS, inputOf, spanishMobile } from './customer-helpers';
+import { openTillCart, tillReady } from './sale-helpers';
 
-const NEEDED = ['customer'];
+const NEEDED = ['customer', 'sale', 'appointment'];
 const turnedOn: string[] = [];
 
 /** The owner of `a`, signed in with the app in Spanish from the next page loaded. */
@@ -78,5 +82,64 @@ test('CUSTOMER-F04: a card keeps the option taken out of its select, shows it an
   await expect(toastSaying(page, /Cliente actualizado/)).toBeVisible();
   const saved = (await cardOf(context, card.id)).data as unknown as { notes: string; custom_fields: { field_id: string; value: string }[] };
   expect([saved.notes, saved.custom_fields.find((f) => f.field_id === size.data.id)?.value]).toEqual(['Prefiere las mañanas', 'M']);
+  await context.close();
+});
+
+/** Two cards with a phone each: whoever the quick add types first and whoever it should have been. */
+async function twoCards(context: BrowserContext) {
+  const [rosaPhone, martaPhone] = [spanishMobile(), spanishMobile()];
+  const rosa = await createCard(context, { name: e2eName('Rosa Vidal'), phone: rosaPhone });
+  const marta = await createCard(context, { name: e2eName('Marta Solís'), phone: martaPhone });
+  return { rosa, marta, rosaPhone, martaPhone };
+}
+
+/** The quick add of the search open in `scope`, asked about Rosa, then the phone corrected to Marta's: the question
+ *  goes and «Create and assign» asks about Marta; «Use» her card assigns it. */
+async function correctThePhone(page: Page, scope: Locator, context: BrowserContext, key: string): Promise<void> {
+  const { rosa, marta, rosaPhone, martaPhone } = await twoCards(context);
+  await scope.locator('[data-testid=customer-search-trigger]').click();
+  const modal = page.locator('ion-modal[data-testid=customer-search-modal]');
+  await modal.locator('[data-testid=customer-picker-search] input').fill(e2eName('Marta Solis Nueva'));
+  await modal.locator('[data-testid=customer-search-quick-add]').click();
+  await inputOf(modal, 'customer-search-quick-phone').fill(rosaPhone);
+  await modal.locator('[data-testid=customer-search-quick-submit]').click();
+  const taken = modal.locator('[data-testid=customer-search-phone-taken]');
+  await expect(taken).toContainText(rosa.name);
+
+  await inputOf(modal, 'customer-search-quick-phone').fill(martaPhone);
+  await expect(taken).toBeHidden();
+  const submit = modal.locator('[data-testid=customer-search-quick-submit]');
+  await expect(submit).toHaveText('Crear y asignar');
+  for (const vp of FLOW_VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await expect(submit).toBeInViewport();
+    await capture(page, `${key}-phone-corrected-${vp.label}`);
+  }
+  await submit.click();
+  await expect(taken).toContainText(marta.name);
+  await expect(taken.locator(`[data-testid=customer-search-use-${marta.id}]`)).toBeVisible();
+  await capture(page, `${key}-new-phone-asked-1440`);
+  await taken.locator(`[data-testid=customer-search-use-${marta.id}]`).click();
+  await expect(modal).toBeHidden();
+  const same = await api<{ rows: unknown[] }>(context, A, 'GET', `/customer/customers/by_phone?phone=${martaPhone}`);
+  expect(same.data.rows, 'no second card with her phone').toHaveLength(1);
+}
+
+test('CUSTOMER-F18: on the till, a corrected phone is asked about again (hub#4752)', async ({ browser }) => {
+  const [context, page] = await inSpanish(browser, '/sale/pos');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await tillReady(page);
+  await openTillCart(page);
+  await correctThePhone(page, shown(page), context, 'CUSTOMER-F18');
+  await context.close();
+});
+
+test('CUSTOMER-F25: in «Add appointment», a corrected phone is asked about again (hub#4752)', async ({ browser }) => {
+  const [context, page] = await inSpanish(browser, '/appointment/agenda');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await shown(page).locator('[data-testid=appointment-list-add]').click();
+  const form = page.locator('ion-modal[data-testid=appointment-form]');
+  await expect(form).toBeVisible();
+  await correctThePhone(page, form, context, 'CUSTOMER-F25');
   await context.close();
 });

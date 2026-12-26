@@ -278,6 +278,31 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
     expect(s.value.value).toEqual(SNAPSHOT);
   });
 
+  it('correcting the phone takes the question away, and «Create and assign» asks who has the new one (hub#4752)', async () => {
+    const s = await setup(null, undefined, true);
+    await s.results([]);
+    await s.type('customer-picker-search', 'Marta Solís');
+    await s.click('customer-search-quick-add');
+    await s.type('customer-search-quick-phone', '600 000 111');
+    const owners: Record<string, { id: string; name: string; email: string; phone: string }> = {
+      '600 000 111': { id: 'c1', name: 'Rosa Vidal', email: '', phone: '+34600000111' },
+      '600 000 222': { id: 'c2', name: 'Marta Solís', email: '', phone: '+34600000222' },
+    };
+    s.net.onApi((call) => json({ rows: [owners[sent(call).query.phone]] }));
+    await s.click('customer-search-quick-submit');
+    expect(s.el('customer-search-phone-taken')!.textContent).toContain('There is already Rosa Vidal with this phone.');
+
+    await s.type('customer-search-quick-phone', '600 000 222');
+    expect([s.el('customer-search-phone-taken'), s.el('customer-search-quick-submit')?.textContent?.trim()]).toEqual([
+      null,
+      'Create and assign',
+    ]);
+    await s.click('customer-search-quick-submit');
+    expect(s.net.api.map((c) => sent(c).query.phone)).toEqual(['600 000 111', '600 000 222']);
+    expect(s.el('customer-search-phone-taken')!.textContent).toContain('There is already Marta Solís with this phone.');
+    expect(s.value.value).toBeNull();
+  });
+
   it('«Create a new one» creates the card despite the shared phone (a mother and her daughter)', async () => {
     const s = await setup(null, undefined, true);
     await s.results([]);

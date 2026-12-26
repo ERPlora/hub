@@ -679,7 +679,8 @@ Pasos:
 2. Completa «Nombre» y «Teléfono» y pulsa **Crear y asignar**.
 3. Si ese teléfono ya es el de una ficha viva, sale «Ya existe {nombre} con este teléfono. ¿Usar esa
    ficha o crear una nueva?» (con varias, «Estas fichas ya tienen este teléfono…» y la lista) con
-   **Usar {nombre}** y **Crear una nueva**; nada se asigna hasta elegir (como Square y Lightspeed).
+   **Usar {nombre}** y **Crear una nueva**; nada se asigna hasta elegir (como Square y Lightspeed). Si se corrige el
+   teléfono, la pregunta se quita y vuelve **Crear y asignar**, que mira otra vez quién tiene el teléfono nuevo.
 4. La ficha elegida o la nueva queda asignada a la venta como en CUSTOMER-F17.
 Entra: nombre y teléfono.
 Sale: la ficha con origen «En el local», el teléfono en E.164, el aviso de ficha creada y la venta

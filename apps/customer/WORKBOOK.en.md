@@ -701,7 +701,7 @@ read. Choose them again if the sale needs one." (or with the reason Customers gi
 Involved: SALE-F04, SALE-F05, SALE-F17, INVOICE-F02
 
 ### CUSTOMER-F18 Create a customer from the till's search
-<!-- from WORKBOOK.md sha256:527ba58aa3b8 -->
+<!-- from WORKBOOK.md sha256:9921c8144578 -->
 Status: done — the search is `CustomerSearch` (see "Till customer search · API"); Sales & POS mounts it on its screen
 Actor: everyone who manages cards
 Screen: Till customer search
@@ -712,7 +712,8 @@ Steps:
 3. If that phone is already a live card's, "There is already {name} with this phone. Use that card or
    create a new one?" shows (with several, "These customers already have this phone…" and the list) with
    **Use {name}** and **Create a new one**; nothing is assigned until choosing (like Square and
-   Lightspeed).
+   Lightspeed). If the phone is corrected, the question goes and **Create and assign** comes back, which looks
+   again at who has the new phone.
 4. The chosen card or the new one is assigned to the sale as in CUSTOMER-F17.
 In: name and phone.
 Out: the card with source "Walk-in", the phone in E.164, the card-created notice and the sale with a
