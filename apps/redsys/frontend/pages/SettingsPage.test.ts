@@ -273,7 +273,7 @@ describe('SettingsPage', () => {
   });
 });
 
-describe('SettingsPage: left with a change discarded (BASE-F05)', () => {
+describe('SettingsPage (REDSYS-F01, BASE-F05): left with a change discarded', () => {
   itReleasesOnLeave(async () => {
     const s = await setup();
     await s.show(SAVED);

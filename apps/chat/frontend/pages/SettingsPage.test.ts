@@ -150,7 +150,7 @@ describe('SettingsPage: its tab bar', () => {
   );
 });
 
-describe('SettingsPage: left with a change discarded (BASE-F05)', () => {
+describe('SettingsPage (CHAT-F01, BASE-F05): left with a change discarded', () => {
   itReleasesOnLeave(async () => {
     const s = await setup();
     await s.show(OPEN);

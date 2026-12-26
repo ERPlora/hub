@@ -189,7 +189,7 @@ describe('SettingsPage', () => {
   });
 });
 
-describe('SettingsPage: left with a change discarded (BASE-F05)', () => {
+describe('SettingsPage (INVENTORY-F19, BASE-F05): left with a change discarded', () => {
   itReleasesOnLeave(async () => {
     const m = await mountInventory(inOutlet(SettingsPage), { path: '/inventory/settings' });
     const call = await m.live();

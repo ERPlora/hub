@@ -389,7 +389,7 @@ describe('SettingsPage (ATTENDANCE-F04)', () => {
   });
 });
 
-describe('SettingsPage: left with a change discarded (BASE-F05)', () => {
+describe('SettingsPage (ATTENDANCE-F04, BASE-F05): left with a change discarded', () => {
   itReleasesOnLeave(async () => {
     const s = await setup();
     return { ...s, change: () => ionValue(s.field('auto_close_after_hours'), '10', 'ionInput'), shown: () => s.field('auto_close_after_hours').value };

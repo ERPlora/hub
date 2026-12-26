@@ -277,7 +277,7 @@ describe('IssuerPage', () => {
   });
 });
 
-describe('IssuerPage: left with a change discarded (BASE-F05)', () => {
+describe('IssuerPage (INVOICE-F21, INVOICE-F27, BASE-F05): left with a change discarded', () => {
   async function opened() {
     const m = await mountInvoice(inOutlet(IssuerPage), { path: '/invoice/issuer' });
     await m.live();

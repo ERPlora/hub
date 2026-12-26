@@ -40,7 +40,7 @@ describe('SettingsPage', () => {
   });
 });
 
-describe('SettingsPage: left with a change discarded (BASE-F05)', () => {
+describe('SettingsPage (PRINTING-F06, BASE-F05): left with a change discarded', () => {
   itReleasesOnLeave(async () => {
     const m = await mountPrinting(inOutlet(SettingsPage), { path: '/printing/settings' });
     await m.live();
