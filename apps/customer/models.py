@@ -262,7 +262,7 @@ class CustomFieldValue(UUIDModel):
         return f"{self.field}: {self.value}"
 
 
-class Activity(UUIDModel):
+class Activity(Attempted, UUIDModel):
     """One entry of a card's timeline. A note IS its entry (``note_added``), as in Odoo's chatter.
 
     For the entries of this app ``kind`` is a key the screens translate: no sentence of the
