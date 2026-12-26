@@ -45,7 +45,11 @@ function booked(): string[] {
 
 const AS_BOOKED = WEDNESDAYS.map((day) => `${day} 10:00 30 Ana`);
 const question = (page: Page): Locator => page.locator('ion-modal[data-testid=appointment-move-scope]');
-const answer = (page: Page, which: 'this' | 'following'): Promise<void> => page.locator(`[data-testid=appointment-move-scope-${which}]`).click();
+
+async function answer(page: Page, which: 'this' | 'following'): Promise<void> {
+  await page.locator(`[data-testid=appointment-move-scope-${which}]`).click();
+  await expect(question(page)).toBeHidden();
+}
 
 async function agenda(page: Page, span: 'day' | 'week', date: string): Promise<Locator> {
   await page.goto(`/appointment/agenda?view=staff&span=${span}&date=${date}`);
