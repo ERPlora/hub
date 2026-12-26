@@ -4,7 +4,7 @@
 // SKU, From (with its unit), Price and Catalog price, «Search product or service…», 50 a page by item.
 // «+» adds a price, a row is edited or removed (asking first). A list that does not exist says so.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage, toastError } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -213,6 +213,7 @@ describe('ListDetailPage', () => {
     s.answer(200, own);
     await click(s.find('pricing-detail-activate').element);
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/pricing/price_lists/activate', query: {}, body: { id: 'l1' } }]);
+    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith(`${own.name}: Active.`, { id: 'row-changed' });
   });
 
   // On a tablet held upright the three actions in words left the name in the bar «ZZA1…» over «Terra…»: the bar folds

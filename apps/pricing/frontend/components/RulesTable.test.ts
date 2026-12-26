@@ -4,7 +4,8 @@
 // Deactivate (asking first), Activate and Delete (asking first).
 import { ConfirmDialog, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
-import { describe, expect, it } from 'vitest';
+import { toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import type { Business } from '../../../../base/frontend/operations/business';
@@ -131,6 +132,8 @@ describe('RulesTable', () => {
       ['/api/pricing/rules/deactivate', { id: 'r1' }],
       ['/api/pricing/rules/activate', { id: 'r3' }],
     ]);
+    // «Status» folds away on a narrow screen: each change says which rule and what it is now.
+    expect(vi.mocked(toastSuccess).mock.calls.map(([said]) => said)).toEqual([`${TEN.name}: Inactive.`, `${OFF.name}: Active.`]);
   });
 
   it('Delete asks first, runs and closes; a rule someone else deleted first is refused inside the dialog', async () => {

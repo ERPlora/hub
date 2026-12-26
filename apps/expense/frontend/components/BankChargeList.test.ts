@@ -1,6 +1,7 @@
 import { DataTable, FilePicker, StatCard } from '@erplora/ui/components';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, listQueryOf, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { type Component, h } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 
@@ -79,6 +80,35 @@ describe('BankChargeList', () => {
       ['/api/expense/bank/charges/unmatch', { id: 'c2' }],
       ['/api/expense/bank/charges/mark_needed', { id: 'c3' }],
     ]);
+  });
+
+  it('says what each charge is now, as a phone folds «Status» away', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([charge(), MATCHED, NOT_NEEDED]));
+    s.answer(200, { ...NOT_NEEDED, status: 'missing' });
+    await pressRowAction(s.wrapper, 'c3', 'needed');
+    await flush();
+    s.answer(200, { ...charge(), status: 'not_needed' });
+    await pressRowAction(s.wrapper, 'c1', 'not_needed');
+    await flush();
+    s.answer(200, { ...MATCHED, status: 'missing', expense: null });
+    await pressRowAction(s.wrapper, 'c2', 'unmatch');
+    await flush();
+    expect(vi.mocked(toastSuccess).mock.calls).toEqual([
+      ['COMISION: No invoice.', { id: 'row-changed' }],
+      [`${charge().description}: No invoice needed.`, { id: 'row-changed' }],
+      [`${MATCHED.description}: No invoice.`, { id: 'row-changed' }],
+    ]);
+  });
+
+  it('a refused action says only why', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([charge()]));
+    s.answer(409, { error: { code: 'expense.refused', message: 'That charge has an invoice.' } });
+    await pressRowAction(s.wrapper, 'c1', 'not_needed');
+    await flush();
+    expect(toastError).toHaveBeenCalledWith('That charge has an invoice.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('takes the invoice of a charge through the file picker, as a PDF or a photo', async () => {

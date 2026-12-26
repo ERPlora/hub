@@ -34,6 +34,7 @@ import type { SessionListIn, SessionOut, SessionStatus } from '../operations/ses
 import type { SettingsOut } from '../operations/settings';
 import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 
 const tabs = useAppTabs('table');
@@ -88,6 +89,7 @@ function onSegment(event: CustomEvent<{ value?: string | number }>): void {
 const { data: result, status, error, refresh } = useLiveList('table.session.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
+const tableOf = (row: SessionOut): string => (row.table_number ? t('table.tableLabel', { number: row.table_number }) : t('table.sessions.noTable'));
 const minutesOf = (row: SessionOut) => durationMinutes(row.opened_at, row.closed_at, now.value);
 const when = (iso: string | null) => clockTime(iso, now.value, locale.value, settings.value.timezone);
 
@@ -110,7 +112,7 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       key: 'table_number',
       label: t('table.sessions.columns.table'),
       sortable: true,
-      format: (_, row) => (row.table_number ? t('table.tableLabel', { number: row.table_number }) : t('table.sessions.noTable')),
+      format: (_, row) => tableOf(row),
       exportOptions: [{ value: '', label: t('table.sessions.noTable') }],
     },
     ...(finished ? finishedColumns() : []),
@@ -202,13 +204,15 @@ function onAction({ actionId, row }: { actionId: string; row: SessionOut }): voi
 }
 
 async function confirmClose(): Promise<void> {
-  if (!target.value) return;
+  const row = target.value;
+  if (!row) return;
   try {
-    await close.run({ id: target.value.id, order_id: target.value.order_id });
+    await close.run({ id: row.id, order_id: row.order_id });
   } catch {
     return; // The dialog says why.
   }
   closeOpen.value = false;
+  sayRowChanged(tableOf(row), t('table.sessionStatus.closed'), t);
 }
 
 async function confirmDelete(): Promise<void> {
