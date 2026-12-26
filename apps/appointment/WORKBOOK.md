@@ -928,7 +928,7 @@ Operaciones: ninguna
 Pasos:
 1. En «Por profesional · Día», junto a la lupa de encima de la agenda, pulsa **Acercar** para ver más de cada cita
    (en una de media hora se leen enteros la clienta y su servicio aunque sean largos) o **Alejar** para ver más
-   horas en la pantalla, hasta el día entero de un vistazo.
+   horas en la pantalla; a las que no caben se llega bajando por la agenda.
 2. Hay cuatro tamaños; el botón que ya no puede ir más allá sale en gris. Las horas, las citas, lo bloqueado y lo
    cerrado cambian de tamaño juntos, y la hora que estaba arriba de la agenda sigue arriba.
 3. Tocar un hueco, abrir una cita y arrastrarla funcionan igual en cualquier tamaño.
