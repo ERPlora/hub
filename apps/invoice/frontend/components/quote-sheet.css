@@ -352,12 +352,12 @@
 }
 
 /* InvoiceSheetTerms: an invoice's series, dates and payment details under its number: the dates share a row where both
-   are read whole. */
+   are read whole. A width of its own beside the business's name: one in % of the head would shrink to what it holds. */
 .sheet-terms {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: 10px;
-  width: min(380px, 100%);
+  width: 380px;
   margin: 12px 0 0 auto;
   text-align: left;
 }
