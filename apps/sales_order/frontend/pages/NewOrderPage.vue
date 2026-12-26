@@ -6,6 +6,7 @@
 // Back, while an order is being taken, goes back to choosing the customer and keeps what was put down.
 import { FormModal } from '@erplora/ui/components';
 import { AppPage, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
+import { onIonViewDidLeave } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -34,6 +35,10 @@ const take = useTakeOrder(draft);
 useOrderInAddress(draft, take, (number) => toastSuccess(t('sales_order.products.repeatedOrder', { number })));
 // Also while the customer is chosen again: the lines are kept, but the order's panel is off screen.
 useUnsavedScreen(draft.unsaved);
+// Ionic keeps this page mounted under the screen opened over it, and opening Sales orders again shows this same page.
+// Whatever is on it was discarded on the way out, so it is let go once the page is out of sight: back on view, the page
+// starts from its address, a new order or the pending one it names, as saved.
+onIonViewDidLeave(draft.reset);
 const chosen = computed(() => draft.customer.value?.id ?? null);
 const products = useProducts(chosen);
 const panelOpen = ref(false);
