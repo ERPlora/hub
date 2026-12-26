@@ -8,11 +8,11 @@ handlers come back when it returns.
 """
 
 import signal
-import threading
 
 from django.core.management.base import BaseCommand, CommandError
 
 from base import worker
+from base.stop_request import StopRequest
 
 STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT)
 
@@ -32,7 +32,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, databases_only: bool = False, **options):
-        stop = threading.Event()
+        stop = StopRequest()
 
         def request_stop(signum, frame):
             stop.set()

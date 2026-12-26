@@ -388,14 +388,15 @@ If it fails: it reads nothing of the business; without permission, "You do not h
 Involved: FLOW-F04, FLOW-F21
 
 ### FLOW-F09 Create an automation from scratch
-<!-- from WORKBOOK.md sha256:d42ce068e3a6 -->
+<!-- from WORKBOOK.md sha256:418cf3bc451e -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
 Steps:
 1. In **Automations** press **New automation**.
 2. The empty editor opens: "Untitled automation", "Paused", the trigger "Only when you press Run" and "No
-   steps yet…".
+   steps yet…". Also on coming back after leaving for another screen with a new automation half done: what it had
+   was discarded on the way out.
 3. Write the name, choose when it starts and add the steps.
 4. Press **Save**: "Saved." appears and the editor stays open on it; permissions can now be granted to
    it.
@@ -763,7 +764,7 @@ step leaves, is refused before it is saved and the assistant says so.
 Involved: FLOW-F18, FLOW-F19, FLOW-F33
 
 ### FLOW-F18 Review an assistant's draft and create it
-<!-- from WORKBOOK.md sha256:e1df45f45982 -->
+<!-- from WORKBOOK.md sha256:80b681160fe8 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -777,7 +778,8 @@ Steps:
 In: the pending draft, as the assistant left it, with its notes. If you ask the assistant for it, its card
 names the draft by its name, never by its code.
 Out: a new automation without permissions and the used draft, with the link to it (`flow.flow.created`,
-`flow.draft.used`). Leaving without saving leaves the draft in the tray.
+`flow.draft.used`). Leaving without saving leaves the draft in the tray, and reviewing it again shows it as the
+assistant wrote it, without what was changed before leaving.
 If it fails: if it does not fit (an action that does not exist here), the message next to the step and
 nothing is created; a draft already decided, "That draft was already decided.". If it is created but cannot be
 turned on, the automation opens with the reason and the switch not saved: it stays paused until **Save** turns it

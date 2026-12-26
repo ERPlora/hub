@@ -3,12 +3,15 @@ carries beside it the name its screens give each value in the language of whoeve
 and shows the stage by that name: from Customers › «Analyse», «Customers by stage» said «Lead», «Primera compra» and
 «Posible cliente» where the list and the card say «Contacto» and «1ª compra». The code stays: a filter takes it."""
 
+import dataclasses
 import json
 from pathlib import Path
+from typing import Literal
 
 import pytest
 from live import assistant as shared
 from live.operations import registry
+from pydantic import create_model
 
 from apps.reports import assistant, code_names, record_names, sources
 from base import list_reading
@@ -78,3 +81,43 @@ def test_every_closed_list_of_a_list_goes_with_the_names_its_screens_give_it():
 
 def test_the_class_finds_the_stage_of_the_customers():
     assert _named_lists(registry["customer.customer.list"])["lifecycle_stage"] == "lifecycle_stage_name"
+
+
+# The edges of a column of codes
+
+LIST = registry["customer.customer.list"]
+STAGE = code_names.Coding("lifecycle_stage", "lifecycle_stage_name", None, False)
+
+
+def test_a_row_without_a_code_has_no_name_and_a_code_no_screen_names_goes_as_it_is():
+    names = code_names.Names(LIST, "es")
+    assert [names.of(STAGE, value) for value in (None, "", "lead", "gone")] == [None, None, STAGES["es"]["lead"], "gone"]
+
+
+def test_a_list_of_codes_goes_with_the_name_of_each_and_an_empty_one_with_none():
+    several = dataclasses.replace(STAGE, column="lifecycle_stage_names", many=True)
+    names = code_names.Names(LIST, "es")
+    assert names.of(several, ["lead", "gone"]) == [STAGES["es"]["lead"], "gone"]
+    assert [names.of(several, value) for value in (None, [])] == [[], []]
+
+
+def test_the_same_code_of_two_columns_is_named_by_each_and_asked_once_however_many_rows_hold_it(monkeypatch):
+    asked = []
+
+    def screen_name(op, name, mark, code):
+        asked.append((name, code))
+        return f"{name} {code}"
+
+    monkeypatch.setattr(code_names.shared, "screen_name", screen_name)
+    names, kind = code_names.Names(LIST, "es"), code_names.Coding("kind", "kind_name", None, False)
+    assert [names.of(coding, "new") for coding in (STAGE, kind, STAGE)] == ["lifecycle_stage new", "kind new", "lifecycle_stage new"]
+    assert asked == [("lifecycle_stage", "new"), ("kind", "new")]
+
+
+def test_a_column_of_codes_gets_no_names_when_no_screen_names_them_or_the_row_brings_them_already():
+    row = list_reading.row_schema(LIST)
+    assert "lifecycle_stage" in [coding.of for coding in code_names.codings(LIST, row, ["lifecycle_stage"])]
+    named = create_model("Named", __base__=row, lifecycle_stage_name=(str, ""))
+    unknown = create_model("Unknown", __base__=row, probe=(Literal["one", "two"], "one"))
+    assert code_names.codings(LIST, named, ["lifecycle_stage"]) == []
+    assert code_names.codings(LIST, unknown, ["probe"]) == []

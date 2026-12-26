@@ -25,6 +25,7 @@ from django.db import connections
 
 from base import catalog, worker
 from base.catalog.errors import SharedSchemaNotReady
+from base.stop_request import StopRequest
 from shared.models import App, AppDoc
 
 HUB_DIR = Path(__file__).resolve().parent.parent.parent
@@ -73,7 +74,7 @@ def test_a_signal_asks_the_worker_to_stop_and_it_exits_0(monkeypatch, guard, sig
     handler, received = guard
     seen = {}
 
-    def fake_run(stop: threading.Event, **kwargs) -> int:
+    def fake_run(stop: StopRequest, **kwargs) -> int:
         signal.raise_signal(sig)
         seen["stop"] = stop.is_set()
         return 0
@@ -262,6 +263,70 @@ def stop_worker(process: subprocess.Popen) -> None:
     if process.poll() is None:
         process.kill()
         process.wait()
+
+
+# The real command and the real loop, waiting for the shared schema (no database is needed). The first run gets the signal
+# at the first line its wait runs, the next one at the second, and so on until a wait ends with no line left. A run that
+# hangs is ended by the watchdog, which writes where it was.
+SIGNAL_AT_EVERY_LINE = """
+import faulthandler, itertools, signal, sys
+import django
+from django.core.management import call_command
+
+django.setup()
+from base import catalog, worker
+
+def not_migrated():
+    raise catalog.errors.SharedSchemaNotReady(["shared.app"])
+
+catalog.register_apps.register_apps = not_migrated
+worker.RETRY_FIRST_SECONDS = 0.001
+real_run = worker.run
+
+def run_with_the_signal_at(line):
+    lines, sent = itertools.count(), []
+
+    def trace(frame, event, arg):
+        if event == "line" and next(lines) == line:
+            sent.append(line)
+            signal.raise_signal(signal.SIGTERM)
+        return trace
+
+    def run(stop, **options):
+        def wait(seconds):
+            sys.settrace(trace)
+            try:
+                stop.wait(seconds)
+            finally:
+                sys.settrace(None)
+            if not sent:
+                signal.raise_signal(signal.SIGTERM)
+
+        return real_run(stop, wait=wait, **options)
+
+    worker.run = run
+    call_command("run_worker")
+    return bool(sent)
+
+faulthandler.dump_traceback_later(int(sys.argv[1]), exit=True)
+tried = sum(1 for _ in itertools.takewhile(run_with_the_signal_at, itertools.count()))
+print("stopped at every line:", tried)
+"""
+
+
+def test_the_real_process_stops_whatever_its_wait_is_doing_when_the_signal_lands():
+    ended = subprocess.run(
+        [sys.executable, "-c", SIGNAL_AT_EVERY_LINE, str(STOP_TIMEOUT)],
+        cwd=HUB_DIR,
+        env={"DJANGO_SETTINGS_MODULE": "config.settings", **worker_env()},
+        capture_output=True,
+        text=True,
+        timeout=STARTUP,
+    )
+
+    assert ended.returncode == 0, ended.stdout + ended.stderr
+    tried = int(ended.stdout.rpartition("stopped at every line:")[2])
+    assert tried > 0  # the signal did land inside the wait
 
 
 def shared_tables_exist() -> bool:
