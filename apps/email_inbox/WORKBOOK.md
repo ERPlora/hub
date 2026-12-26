@@ -302,7 +302,8 @@ botón, abrir otra conversación o un correo nuevo, la flecha de la barra de arr
 preguntan, y lo escrito sigue en su conversación o en «Borradores». Solo si el borrador no se ha podido guardar
 preguntan «¿Descartar los cambios?»; recargar o cerrar la pestaña con lo último aún sin guardar lo pregunta el
 navegador. Una nota interna a medias, que no se guarda sola, también pregunta: «Seguir
-editando» conserva lo tecleado y «Descartar cambios» lo deja. Mientras sale un correo, ni el correo nuevo ni la
+editando» conserva lo tecleado y «Descartar cambios» lo deja: abrir otra vez esa conversación o ese correo (un aviso
+del dispositivo, un enlace) no trae lo descartado. Mientras sale un correo, ni el correo nuevo ni la
 conversación se cierran, ni se abre otra conversación u otro correo: si el Hub lo rechaza, todo vuelve a funcionar y el
 motivo se ve. «Conectar una cuenta», que es una ventana, pregunta igual. Abrir el asistente no pregunta ni cierra nada:
 se abre al lado y lo escrito sigue ahí.
