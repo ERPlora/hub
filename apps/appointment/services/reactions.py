@@ -11,6 +11,7 @@ from django.utils import timezone
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
+from live.models import OutboxEvent
 from live.outbox import record_event
 
 from apps.appointment import events
@@ -41,6 +42,7 @@ from apps.appointment.services.writes import (
 )
 from apps.customer.services.writes import lock_customers
 from base.operations import answer_if_on
+from base.services.announced import forget_announced
 
 
 def _done_by(ctx: OperationContext, actor: str) -> OperationContext:
@@ -272,7 +274,8 @@ def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
     output=ReactionOut,
     ai={
         "description": "Platform reaction to customer.customer.erased: the customer's name, contact, notes and "
-        "cancellation reasons are emptied in her appointments, series and their history; her series are paused.",
+        "cancellation reasons are emptied in her appointments, series, their history and the notices they left; her "
+        "series are paused.",
         "risk": "normal",
     },
 )
@@ -281,6 +284,9 @@ def erase_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     lock_series(series.values_list("id", flat=True))
     rows = Appointment.objects.filter(customer_id=data.id)
     lock_appointments(rows.values_list("id", flat=True))
+    # By the card each notice names: one merged into hers is erased with a notice of its own (Customers).
+    announced = OutboxEvent.objects.filter(name=events.APPOINTMENT_CREATED, payload__customer_id=str(data.id))
+    forget_announced(announced, "customer_name")
     changed = rows.exclude(
         customer_name="",
         customer_phone="",

@@ -90,3 +90,16 @@ def test_a_price_for_more_than_one_box_is_multiplied_once_by_the_share_of_it_the
     egg = Line(boxes=1, unit_price=1234, tax_rate=Decimal("10"), price_quantity=Decimal(12))
     assert (invoiced_quantity(egg), line_amount(egg)) == (Decimal("0.083"), 102)
     assert invoiced_quantity(loin(kilos=Decimal("10.35"))) == Decimal("10.35")
+
+
+def test_the_equivalence_surcharge_is_closed_apart_from_the_vat_as_the_invoice_closes_it():
+    # 47,40 €: 21 % is 9,954 € and 5,2 % is 2,4648 €, each to the cent; the combined 26,2 % would give 12,42 €.
+    shop = Line(boxes=20, unit_price=237, tax_rate=Decimal("21"), surcharge_rate=Decimal("5.2"))
+    plain = Line(boxes=1, unit_price=1000, tax_rate=Decimal("21"))
+    figures = totals([shop, plain])
+
+    assert [(rate.rate, rate.surcharge_rate, rate.base, rate.tax, rate.surcharge) for rate in figures.rates] == [
+        (Decimal("21"), Decimal("5.2"), 4740, 995, 246),
+        (Decimal("21"), Decimal("0"), 1000, 210, 0),
+    ]
+    assert (figures.base, figures.tax, figures.total) == (5740, 995 + 246 + 210, 5740 + 1451)

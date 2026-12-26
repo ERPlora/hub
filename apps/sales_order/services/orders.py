@@ -123,6 +123,7 @@ def built_lines(
                 **_discount(line, priced),
                 tax_category_key=priced.tax_category_key,
                 tax_rate=priced.tax_rate,
+                surcharge_rate=priced.surcharge_rate,
                 amount=0,
             )
         )

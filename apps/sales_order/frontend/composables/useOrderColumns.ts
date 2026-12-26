@@ -13,7 +13,15 @@ export function useOrderColumns(): ComputedRef<DataTableColumn<OrderRow>[]> {
   return computed(() => [
     { key: 'number', label: t('sales_order.orders.columns.number'), sortable: true, minWidth: '8rem' },
     { key: 'created_at', label: t('sales_order.orders.columns.date'), cell: 'date', sortable: true, priority: 6 },
-    { key: 'customer_name', label: t('sales_order.orders.columns.customer'), cell: 'customer', sortable: true, priority: 1 },
+    {
+      key: 'customer_name',
+      label: t('sales_order.orders.columns.customer'),
+      cell: 'customer',
+      sortable: true,
+      priority: 1,
+      // The list says «Deleted customer» where the customer was erased: the file says it too.
+      exportOptions: [{ value: '', label: t('sales_order.deletedCustomer') }],
+    },
     { key: 'taken_by_name', label: t('sales_order.orders.columns.rep'), priority: 7 },
     { key: 'delivery_date', label: t('sales_order.orders.columns.delivery'), cell: 'delivery', sortable: true, priority: 5 },
     { key: 'total_amount', label: t('sales_order.orders.columns.total'), cell: 'total', align: 'right', sortable: true, priority: 3 },

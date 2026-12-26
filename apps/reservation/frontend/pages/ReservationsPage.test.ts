@@ -29,6 +29,7 @@ import ReservationFormModal from '../components/ReservationFormModal.vue';
 import StepDialog from '../components/StepDialog.vue';
 import ReservationsPage from './ReservationsPage.vue';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { itIsAWholeRange } from '../../../../base/frontend/__tests__/whole-filter';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'reservation.reservation.list';
@@ -366,4 +367,6 @@ describe('a whole-number filter (Party)', () => {
     const asked = s.list().at(-1) as Record<string, unknown>;
     expect([asked['party_size_from'], asked['party_size_to']]).toEqual([undefined, 6]);
   });
+
+  itIsAWholeRange(setup, 'party_size');
 });

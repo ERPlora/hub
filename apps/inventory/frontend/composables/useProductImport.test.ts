@@ -12,7 +12,7 @@ import { defineComponent, h } from 'vue';
 import { type ApiCall, flush, mountInventory, ok, refusal } from '../__tests__/mount-inventory';
 import { useProductImport } from './useProductImport';
 
-type Row = { line: number; sku?: string; name?: string; tax_category_key?: string; price?: string };
+type Row = { line: number; sku?: string; name?: string; tax_category_key?: string; price?: string; stock?: string; low_stock_threshold?: string };
 
 /** What `bulk_create` answers: a rehearsal says «ready», a real call «created»; SKU «OLD» exists. */
 function bulk(call: ApiCall) {
@@ -27,7 +27,7 @@ function bulk(call: ApiCall) {
   return ok({ dry_run: !!input.dry_run, total: rows.length, ready: count('ready'), created: count('created'), skipped: count('skipped'), failed: count('failed'), rows });
 }
 
-async function setup(answers: Record<string, (call: ApiCall) => Response | Promise<Response>> = {}) {
+async function setup(answers: Record<string, (call: ApiCall) => Response | Promise<Response>> = {}, locale?: 'en' | 'es') {
   let api: ReturnType<typeof useProductImport> | undefined;
   const Probe = defineComponent({
     setup() {
@@ -35,7 +35,7 @@ async function setup(answers: Record<string, (call: ApiCall) => Response | Promi
       return () => h('div');
     },
   });
-  const m = await mountInventory(Probe);
+  const m = await mountInventory(Probe, { locale });
   m.net.onApi((call) => {
     const path = call.url.split('?')[0];
     if (answers[path]) return answers[path](call);
@@ -96,6 +96,29 @@ describe('useProductImport: the preview', () => {
     const calls = s.bodies('/api/inventory/products/bulk_create');
     expect(calls.map((body) => body.rows.length)).toEqual([100, 20]);
     expect(s.api().rehearsal.value.report?.failed).toEqual([{ line: 122, key: 'SKU-3', reason: 'SKU repeated in the file' }]);
+  });
+
+  it('a stock or a threshold is read in the Hub’s language, and one that reads two ways says so instead of importing another', async () => {
+    const s = await setup({}, 'es');
+    const file = [
+      'Nombre;Código;Stock;Umbral;IVA',
+      'Harina;HAR-1;1.250,5;1.250,5;IVA 21',
+      'Sal;SAL-1;1.000;5;IVA 21',
+      'Azúcar;AZU-1;3;1.000;IVA 21',
+      'Agua;AGU-1;-1.250,5;;IVA 21',
+    ].join('\n');
+    await s.api().start(csv(file));
+    await flush();
+    const [rehearsal] = s.bodies('/api/inventory/products/bulk_create') as Array<{ rows: Row[] }>;
+    expect(rehearsal.rows.map((row) => [row.sku, row.stock, row.low_stock_threshold])).toEqual([
+      ['HAR-1', '1250.5', '1250.5'],
+      ['AGU-1', '-1250.5', ''],
+    ]);
+    const twoWays = 'Esta cantidad se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.';
+    expect(s.api().rehearsal.value.report?.failed).toEqual([
+      { line: 3, key: 'SAL-1', reason: twoWays },
+      { line: 4, key: 'AZU-1', reason: twoWays },
+    ]);
   });
 
   it('a file it cannot read says so and opens nothing', async () => {

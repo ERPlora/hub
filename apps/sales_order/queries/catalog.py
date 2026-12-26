@@ -45,13 +45,21 @@ def _stock(product) -> Decimal:
 def _figures(priced: Priced | Unpriced) -> dict:
     """What a row says of its price: none, with the rule it misses, of one that cannot be priced here yet."""
     if isinstance(priced, Unpriced):
-        return {"price": None, "price_quantity": Decimal(1), "discount": Decimal(0), "rule": None, "tax_rate": None}
+        return {
+            "price": None,
+            "price_quantity": Decimal(1),
+            "discount": Decimal(0),
+            "rule": None,
+            "tax_rate": None,
+            "surcharge_rate": None,
+        }
     return {
         "price": priced.price,
         "price_quantity": priced.per,
         "discount": priced.discount,
         "rule": priced.rule,
         "tax_rate": priced.tax_rate,
+        "surcharge_rate": priced.surcharge_rate,
     }
 
 

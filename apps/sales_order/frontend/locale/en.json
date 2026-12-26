@@ -95,8 +95,10 @@
     },
     "breakdown": {
       "base": "Taxable base {rate} %",
+      "baseWithSurcharge": "Taxable base {rate} % + {surcharge} %",
       "subtotal": "Total without VAT",
       "vat": "VAT {rate} %",
+      "surcharge": "Equivalence surcharge {rate} %",
       "total": "Total",
       "estimate": "Estimated: {count} line to weigh | Estimated: {count} lines to weigh"
     },

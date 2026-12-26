@@ -236,7 +236,7 @@ If it fails: a product that is no longer sold, or does not have its tax rule yet
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F04 Review the order: discount, delivery and note
-<!-- from WORKBOOK.md sha256:6a52797fa003 -->
+<!-- from WORKBOOK.md sha256:a8bae7b01671 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -249,9 +249,10 @@ Steps:
    What is typed prevails over the rule, a 0 too: the line goes down or up and the tag is filled; emptying the field
    gives it back the rule's.
 3. Choose the "Delivery" day (at first, the next one from Monday to Friday; not before today) and write the "Order note" if needed.
-4. The breakdown says the base of each VAT rate, the total without VAT, the VAT and the total. With products sold by
-   weight still to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to
-   weigh".
+4. The breakdown says the base of each VAT rate, the total without VAT, the VAT of each rate and the total. A product
+   with the equivalence surcharge has its surcharge in a line of its own, under its VAT ("VAT 21 %" and "Equivalence
+   surcharge 5.2 %"), each rounded to the cent on the same base, as on the invoice. With products sold by weight still
+   to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to weigh".
 In: the lines on screen; from Price lists, the discount rule of each one for its boxes.
 Out: the order reviewed, on screen.
 If it fails: a discount out of 0 to 100 or with more than two decimals says under its field "Write a discount from 0 to
@@ -316,7 +317,7 @@ latest changes. Open it in Orders: invoicing again makes another order.".
 Involved: INVOICE-F03, INVENTORY-F39, TAX-F21
 
 ### SALES_ORDER-F07 Weigh the products sold by weight before invoicing
-<!-- from WORKBOOK.md sha256:6fdec0a3658c -->
+<!-- from WORKBOOK.md sha256:beceb1a05406 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -327,6 +328,9 @@ Steps:
 3. Press "Continue". If one is missing, "N lines still to weigh" comes out and the empty field says "Write the kilos";
    the invoice waits until all of them are there.
 4. In the payment, "Back to weighing" goes back to this step with what was written.
+5. If the window is closed and the boxes of a line already weighed change, the line is unweighed again: its amount comes
+   with "≈" and in **Weigh** its "Real kilos" are empty, because the ones written were those of the other boxes. If its
+   boxes do not change, the kilos written stay.
 In: the order's lines sold by weight.
 Out: the real kilos of each line, which go to the invoice and the stock; the breakdown and the total are now exact.
 If it fails: kilos of zero or with more than three decimals come out under their field and nothing is invoiced.
@@ -440,14 +444,15 @@ If it fails: does not apply; the system does it alone, and a notice that is not 
 Involved: CUSTOMER-F13
 
 ### SALES_ORDER-F14 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:6033c005b801 -->
+<!-- from WORKBOOK.md sha256:c0adc6a062e3 -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. In Customers, the personal data of a card is erased.
-2. Its orders stop keeping its name: the list and the order say "Deleted customer". The lines, the dates, the amounts
-   and the state are kept; the invoice keeps its copy, which is a tax document.
+2. Its orders stop keeping its name: the list, the order and the list downloaded in Excel, PDF or CSV say "Deleted
+   customer". The lines, the dates, the amounts and the state are kept; the invoice keeps its copy, which is a tax
+   document.
 In: the notice of erased data from Customers.
 Out: the orders of that card without its name. Repeated, nothing changes.
 If it fails: does not apply; the system does it alone, and a notice that is not attended is tried again.
@@ -497,14 +502,14 @@ Involved: CUSTOMER-F16
 | Data erased (`customer.customer.erased`) | Customers | Erases the name copied on the card's orders | F14 | `sales_order.order.forget_customer` |
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:abaf84b8cb23 -->
+<!-- from WORKBOOK.md sha256:251e644bcc31 -->
 
 | From | What for | Flows | Service |
 |---|---|---|---|
 | Customers | The customers to choose from and the customer's card | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
 | Inventory | The active products, with their category, their stock, their unit and their weight per box; the categories | F02 | `inventory.product.list`, `inventory.category.list` |
 | Price lists | The price of each product for the customer and its boxes, and the discount of its rule | F02, F05 | `pricing.price.resolve` |
-| Taxes | Each product's VAT rate and, if its price carries VAT, the price without it | F02, F05 | `tax.rate.calculate` |
+| Taxes | Each product's VAT rate and equivalence surcharge and, if its price carries VAT, the price without it | F02, F05 | `tax.rate.calculate` |
 | Sales | Whether the business's prices carry VAT ("Prices include VAT"); without Sales, yes | F02 | `sale.settings.get` |
 | Invoicing | What each customer owes and what is overdue | F01 | `invoice.invoice.owed` |
 | Invoicing | Issuing the invoice and, if it is paid on the spot, marking it paid | F06 | `invoice.invoice.create`, `invoice.invoice.mark_paid` |

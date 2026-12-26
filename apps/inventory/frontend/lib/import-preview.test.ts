@@ -12,6 +12,13 @@ describe('previewCell', () => {
     expect(previewCell(row('6.5', true), { index: 0, field }, 'en')).toBe('6.5');
   });
 
+  it.each(['price', 'cost', 'stock', 'low_stock_threshold'] as const)('a figure of %s written with the thousands of the language, as written: «1.000» reads two ways', (field) => {
+    expect(previewCell(row('1.000'), { index: 0, field }, 'es')).toBe('1.000');
+    expect(previewCell(row('1.000', false), { index: 0, field }, 'es')).toBe('1.000');
+    // An Excel's own number has no thousands: 1.125 is one and a bit.
+    expect(previewCell(row('1.125', true), { index: 0, field }, 'es')).toBe('1,125');
+  });
+
   it.each(['name', 'sku', 'ean13', 'description'] as const)('%s, as it will be saved', (field) => {
     expect(previewCell(row('6.5', true), { index: 0, field }, 'es')).toBe('6.5');
   });

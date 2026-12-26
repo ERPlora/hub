@@ -6,6 +6,8 @@
 // with the text of `value: ''`, or a field the server already writes in words. A column the file writes in the words of
 // a closed list (a status) paints the field the file writes and works it out from no other: an overdue invoice painted
 // «Overdue» from two fields of its row (its status and whether it is overdue) was «Issued» in the file, which writes one.
+import { dirname, resolve } from 'node:path';
+
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -79,35 +81,87 @@ function slotReads(root: TemplateNode | undefined, name: string, scope: Scope, h
   return [...new Set(words.flatMap((expression) => keyedBy(expression, rowIn('row', scope), head)))];
 }
 
+/** Where the columns of a table are read: its template's slots and its component's script (`slots`), the code their
+ *  `format` is written in (`formats`: the component's, or the module's it takes them from) and the fields of its rows. */
+interface ColumnsIn {
+  root: TemplateNode | undefined;
+  slots: Scope;
+  formats: Scope;
+  fields: ReadonlySet<string>;
+}
+
 /** What the table of a closed list paints its words from, in its cell and in its text, beside the field `written` the
  *  file writes. */
-function paintedFromOthers(column: Column, written: string, root: TemplateNode | undefined, scope: Scope): string[] {
+function paintedFromOthers(column: Column, written: string, where: ColumnsIn): string[] {
   if (!closedList(column)) return [];
   const cell = textOf(column.props.get('cell'));
   const format = column.props.get('format');
   const head = wordsHead(column);
-  const reads = [...(cell ? slotReads(root, cell, scope, head) : []), ...(format ? keyedByFormat(format, scope, head) : [])];
+  const reads = [...(cell ? slotReads(where.root, cell, where.slots, head) : []), ...(format ? keyedByFormat(format, where.formats, head) : [])];
   return [...new Set(reads)].filter((field) => field !== written);
 }
 
-/** The columns of `text` (the component `path`) the file would leave out or write empty, as `<line> <key>: <why>`.
- *  `fields` are those of its rows. */
-function holes(text: string, path: string, fields: ReadonlySet<string>, words: Scope['text']): string[] {
+/** Why the file would leave `column` out or write it empty, if it would. */
+function holeOf(column: Column, where: ColumnsIn): string | undefined {
+  const written = (textOf(column.props.get('exportKey')) ?? column.key).split('.')[0];
+  if (!where.fields.has(written)) return 'no field of its rows';
+  const others = paintedFromOthers(column, written, where);
+  if (others.length) return `another value in the file, painted from ${others.join(', ')}`;
+  if (sayTheFile(column)) return undefined;
+  const cell = textOf(column.props.get('cell'));
+  const format = column.props.get('format');
+  const standsIn = cell ? slotStandsIn(where.root, cell, where.slots) : !!format && standsInForNothing(saidByFormat(format, where.formats));
+  return standsIn ? 'empty in the file' : undefined;
+}
+
+/** A module of the component's own frontend its table takes columns from (`useOrderColumns`): its path, its text and the
+ *  fields of the rows of those columns. */
+interface Imported {
+  path: string;
+  text: string;
+  fields: ReadonlySet<string>;
+}
+
+/** The `.ts` modules the component `path`, of script `text`, imports by a relative path. */
+function relativeImports(text: string, path: string): string[] {
+  const code = scriptBlocks(text, path).map((block) => block.code).join('\n');
+  const file = ts.createSourceFile('imports.ts', code, ts.ScriptTarget.Latest, true);
+  return file.statements.flatMap((statement) =>
+    ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier) && statement.moduleSpecifier.text.startsWith('.')
+      ? [`${resolve(dirname(path), statement.moduleSpecifier.text)}.ts`]
+      : [],
+  );
+}
+
+/** The modules of `sources` (path → text) that the component `path`, of script `text`, imports by a relative path and
+ *  that write a table's columns; `fields` are the fields of the rows of each module's columns. */
+function importedColumns(text: string, path: string, sources: ReadonlyMap<string, string>, fields: ReadonlyMap<string, ReadonlySet<string>>): Imported[] {
+  return relativeImports(text, path).flatMap((module) => {
+    const written = sources.get(module);
+    return written?.includes('DataTableColumn') ? [{ path: module, text: written, fields: fields.get(module) ?? new Set<string>() }] : [];
+  });
+}
+
+/** The columns of `text` (the component `path`) the file would leave out or write empty, as `<line> <key>: <why>`, and
+ *  those of the modules it takes columns from (`imported`), as `<module>:<line> <key>: <why>`. `fields` are those of its
+ *  rows. */
+function holes(text: string, path: string, fields: ReadonlySet<string>, words: Scope['text'], imported: readonly Imported[] = []): string[] {
   const [{ code, offset }] = scriptBlocks(text, path);
   const scope = scopeOf(path, code, words);
   const root = templateRoot(text, path);
-  return columnsOf(scope.file).flatMap((column) => {
-    const at = `${column.line + offset} ${column.key}`;
-    const written = (textOf(column.props.get('exportKey')) ?? column.key).split('.')[0];
-    if (!fields.has(written)) return [`${at}: no field of its rows`];
-    const others = paintedFromOthers(column, written, root, scope);
-    if (others.length) return [`${at}: another value in the file, painted from ${others.join(', ')}`];
-    if (sayTheFile(column)) return [];
-    const cell = textOf(column.props.get('cell'));
-    const format = column.props.get('format');
-    const standsIn = cell ? slotStandsIn(root, cell, scope) : !!format && standsInForNothing(saidByFormat(format, scope));
-    return standsIn ? [`${at}: empty in the file`] : [];
-  });
+  const found = (columns: Column[], where: ColumnsIn, at: (column: Column) => string) =>
+    columns.flatMap((column) => {
+      const hole = holeOf(column, where);
+      return hole ? [`${at(column)} ${column.key}: ${hole}`] : [];
+    });
+  return [
+    ...found(columnsOf(scope.file), { root, slots: scope, formats: scope, fields }, (column) => `${column.line + offset}`),
+    ...imported.flatMap((module) => {
+      const formats = scopeOf(module.path, module.text, words);
+      const named = module.path.slice(HUB.length + 1);
+      return found(columnsOf(formats.file), { root, slots: scope, formats, fields: module.fields }, (column) => `${named}:${column.line}`);
+    }),
+  ];
 }
 
 describe('guardrail: the file of a list says in each cell what its table shows', () => {
@@ -197,13 +251,47 @@ describe('guardrail: the file of a list says in each cell what its table shows',
     ]);
   });
 
+  it('follows the columns a table takes from a module of its own frontend, as its own', () => {
+    const page = `${HUB}/apps/order/frontend/pages/Orders.vue`;
+    const module = `${HUB}/apps/order/frontend/composables/useColumns.ts`;
+    const text = [
+      '<script setup lang="ts">',
+      "import { useColumns } from '../composables/useColumns';",
+      'const columns = useColumns();',
+      '</script>',
+      '<template>',
+      '  <DataTable :table="table" :columns="columns">',
+      "    <template #customer=\"{ row }\"><span>{{ row.customer || $t('order.gone') }}</span></template>",
+      '  </DataTable>',
+      '</template>',
+    ].join('\n');
+    const columns = [
+      "import type { DataTableColumn } from '@erplora/ui/components';",
+      'interface Order { number: string; customer: string }',
+      "export const useColumns = () => computed<DataTableColumn<Order>[]>(() => [",
+      "  { key: 'number', label: 'Number' },",
+      "  { key: 'customer', label: 'Customer', cell: 'customer' },",
+      "  { key: 'customer', label: 'Customer', cell: 'customer', exportOptions: [{ value: '', label: t('order.gone') }] },",
+      ']);',
+    ].join('\n');
+    const fields = rowFields(new Map([[page, text], [module, columns]]));
+    const imported = importedColumns(text, page, new Map([[module, columns]]), fields);
+    expect(holes(text, page, fields.get(page)!, (key) => ({ 'order.gone': 'Deleted customer' })[key], imported)).toEqual([
+      'apps/order/frontend/composables/useColumns.ts:5 customer: empty in the file',
+    ]);
+  });
+
   it('every column of every table that downloads is written as the table shows it, or is left out with its reason', async () => {
     const frontends = hubFrontends({ ui: false });
     const listed = await Promise.all(frontends.map(async ({ app, dir }) => ({ app, files: await frontendSources(dir).catch(() => []) })));
     const all = listed.flatMap(({ app, files }) => files.filter((file) => file.endsWith('.vue')).map((file) => ({ app, file })));
     const read = await readTexts(all.map(({ file }) => file));
     const tables = all.map((one, index) => ({ ...one, text: read[index] })).filter(({ file, text }) => downloads(text, file));
-    const fields = rowFields(new Map(tables.map(({ file, text }) => [file, text])));
+    const code = new Set(listed.flatMap(({ files }) => files.filter((file) => file.endsWith('.ts'))));
+    const modules = [...new Set(tables.flatMap(({ file, text }) => relativeImports(text, file)))].filter((module) => code.has(module));
+    const texts = await readTexts(modules);
+    const withColumns = new Map(modules.map((module, index): [string, string] => [module, texts[index]]).filter(([, text]) => text.includes('DataTableColumn')));
+    const fields = rowFields(new Map([...tables.map(({ file, text }) => [file, text] as [string, string]), ...withColumns]));
     const catalogues = new Map(
       await Promise.all(
         [...new Set(tables.map(({ app }) => app))].map(async (app) => {
@@ -214,7 +302,9 @@ describe('guardrail: the file of a list says in each cell what its table shows',
       ),
     );
     const found = tables.flatMap(({ app, file, text }) =>
-      holes(text, file, fields.get(file)!, (key) => catalogues.get(app)?.get(key)).map((hole) => `${file.slice(HUB.length + 1)}:${hole}`),
+      holes(text, file, fields.get(file)!, (key) => catalogues.get(app)?.get(key), importedColumns(text, file, withColumns, fields)).map(
+        (hole) => `${file.slice(HUB.length + 1)}:${hole}`,
+      ),
     );
     const leftOut = (hole: string): string => hole.replace(/:\d+ ([^:]+):.*$/, ' $1');
     expect(tables.length).toBeGreaterThan(50);
