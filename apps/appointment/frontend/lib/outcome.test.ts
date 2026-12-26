@@ -78,6 +78,7 @@ describe('describeUpdate', () => {
     skipped: [],
     booked: 0,
     not_booked: [],
+    next_from: null,
     ...over,
   });
 
@@ -139,6 +140,7 @@ describe('with the app catalogues, one appointment reads in the singular', () =>
     skipped: Array.from({ length: count }, (_, day) => closed(`2026-10-2${day}`)),
     booked: count,
     not_booked: [],
+    next_from: null,
   });
 
   it('booking a series', () => {
@@ -196,6 +198,14 @@ describe('with the app catalogues, one appointment reads in the singular', () =>
       '1 appointment moved · 1 could not be moved and keeps its time: Tuesday, October 20, 2026: Closed. ' +
         '1 could not be booked: Wednesday, November 11, 2026: That time is taken.',
     );
+  });
+
+  it('new dates one run did not reach are said from which one, and where to book them', () => {
+    const left = describeUpdate({ ...edited(0), booked: 50, next_from: '2027-03-01' }, {}, translator('es'), 'es');
+    expect(outcomeSentence(left)).toBe(
+      '50 fechas nuevas reservadas Las fechas desde el lunes, 1 de marzo de 2027 aún no están reservadas: pulsa «Reservar citas» en la serie para reservarlas.',
+    );
+    expect(describeUpdate({ ...edited(0), booked: 3 }, {}, translator('en'), 'en').more).toBe('');
   });
 
   it('handing a series to someone else or changing its services', () => {

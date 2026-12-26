@@ -79,6 +79,7 @@ describe('asksScope', () => {
     expect(asksScope(date, {})).toBe(false);
     expect(asksScope(BOOKED, slot)).toBe(false);
     expect(asksScope({ ...date, occurrence_date: null }, slot)).toBe(false);
+    expect(asksScope({ ...date, recurring_id: null }, slot)).toBe(false);
   });
 });
 

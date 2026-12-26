@@ -608,7 +608,8 @@ Pasos:
 5. Un aviso que flota dice solo lo que ha pasado: cuántas citas se mueven, con quién y con qué servicios van ahora,
    cuántas fechas nuevas se reservan, cuántas se cancelan, cuántas siguen sin tocar (cobradas, con la cuenta
    abierta en el TPV o ya empezadas, cada una por su nombre), cuáles se quedan a su hora y qué fechas nuevas no se han
-   podido reservar, con su día y su motivo;
+   podido reservar, con su día y su motivo; si son más de las 50 que se reservan de una vez, dice desde qué fecha
+   faltan y que se reservan con **Reservar citas** en la serie;
    si no ha hecho falta cambiar ninguna, «Guardado: no ha hecho falta cambiar ninguna cita.». Se va solo, salvo
    que alguna cita se quede a su hora o alguna fecha nueva no se haya podido reservar: entonces sigue hasta que se
    cierra.
@@ -618,8 +619,8 @@ Entra: una serie y la fecha desde la que cambia.
 Sale: la serie partida en dos (la vieja termina el día antes) o, si el cambio empieza en su primera
 fecha, la misma serie editada; el aviso `appointment.recurring.updated`.
 Si falla: «Termina el (opcional)» antes de la fecha del cambio o del inicio de la serie, en ese campo («El
-final no puede ser anterior al inicio.»). Si la cita que llevas a otro día no cabe allí, no cambia nada y la Agenda
-dice por qué.
+final no puede ser anterior al inicio.»). Si la cita que llevas a otro día no cabe allí, o ya no se puede mover
+(cobrada, con la cuenta abierta, empezada, cancelada o pasada), no cambia nada y la Agenda dice por qué.
 Implicados: ninguno
 
 ### APPOINTMENT-F15 Pausar, reactivar o borrar una serie

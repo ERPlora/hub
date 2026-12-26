@@ -3,7 +3,7 @@
 // skipped date with the server's reason (in the reader's language), and either the dates still to book (from
 // `next_from`: «Book appointments» again) or, when nothing was in the window yet, the series' next date beyond it. Editing a
 // series «from this occurrence on» (APPOINTMENT-F14) says only what happened, to whom
-// and for which services the appointments now go (#256, #294), what kept its time and which new dates could not be booked. Every count goes to the
+// and for which services the appointments now go (#256, #294), what kept its time, which new dates could not be booked and from which one they are still to book. Every count goes to the
 // catalogue as `count`, so vue-i18n picks its singular or plural: «1 appointment booked», never «1 appointments».
 import type { MaterializeOut, RecurringUpdatedOut, RecurringUpdateIn, SkippedOut } from '../operations/series';
 import { formatDay } from './clock';
@@ -21,11 +21,15 @@ function datesWithWhy(dates: SkippedOut[], locale: string): string[] {
   return dates.map((skip) => `${formatDay(skip.occurrence_date, locale)}: ${skip.message}`);
 }
 
+/** The dates one run did not reach, from which one, and where to book them; empty when it booked them all. */
+function stillToBook(nextFrom: string | null, t: Translate, locale: string): string {
+  return nextFrom ? t('appointment.series.outcome.pendingFrom', { date: formatDay(nextFrom, locale) }) : '';
+}
+
 export function describeOutcome(outcome: MaterializeOut, t: Translate, locale: string): OutcomeText {
   const skipped = datesWithWhy(outcome.skipped, locale);
-  let more = '';
-  if (outcome.next_from) more = t('appointment.series.outcome.pendingFrom', { date: formatDay(outcome.next_from, locale) });
-  else if (outcome.upcoming_date) more = t('appointment.series.outcome.upcoming', { date: formatDay(outcome.upcoming_date, locale) });
+  let more = stillToBook(outcome.next_from, t, locale);
+  if (!more && outcome.upcoming_date) more = t('appointment.series.outcome.upcoming', { date: formatDay(outcome.upcoming_date, locale) });
   const parts: string[] = [];
   if (outcome.booked) parts.push(t('appointment.series.outcome.booked', { count: outcome.booked }));
   if (skipped.length) parts.push(t('appointment.series.outcome.notBooked', { count: skipped.length }));
@@ -80,7 +84,7 @@ export function describeUpdate(
   return {
     summary: parts.length ? parts.join(' · ') : t('appointment.series.outcome.unchanged'),
     skipped: dates,
-    more: '',
+    more: stillToBook(outcome.next_from, t, locale),
   };
 }
 

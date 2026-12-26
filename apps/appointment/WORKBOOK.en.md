@@ -623,7 +623,7 @@ its appointments."); one without dates, "This repeating appointment has no dates
 Involved: SCHEDULE-F11, STAFF-F16
 
 ### APPOINTMENT-F14 Edit a series from this appointment on
-<!-- from WORKBOOK.md sha256:75e26d816364 -->
+<!-- from WORKBOOK.md sha256:bab59e9e8526 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Repeating, Agenda
@@ -648,7 +648,8 @@ Steps:
 5. A floating notice says only what happened: how many appointments move, with whom and with which services they
    go now, how many new dates are booked, how many are cancelled, how many are left alone (charged, with their
    check open at the till or already started, each by its name), which stay at their time and which
-   new dates could not be booked, with their day and the reason; if no appointment had to change, "Saved: no appointment had to change.". It leaves by itself, unless an
+   new dates could not be booked, with their day and the reason; if they are more than the 50 booked at once, it says
+   from which date they are missing and that **Book appointments** on the series books them; if no appointment had to change, "Saved: no appointment had to change.". It leaves by itself, unless an
    appointment stays at its time or a new date could not be booked: then it stays until it is closed.
 6. Through the assistant, the confirmation card puts first the series, from when and what changes of when it
    repeats, and then the new professional and services.
@@ -656,8 +657,8 @@ In: a series and the date from which it changes.
 Out: the series split in two (the old one ends the day before) or, if the change starts on its first date,
 the same series edited; the `appointment.recurring.updated` event.
 If it fails: "Ends on (optional)" before the date of the change or the start of the series, in that field
-("The end cannot be before the start."). If the appointment you take to another day does not fit there, nothing changes
-and the Agenda says why.
+("The end cannot be before the start."). If the appointment you take to another day does not fit there, or can no
+longer move (charged, with its check open, started, cancelled or past), nothing changes and the Agenda says why.
 Involved: none
 
 ### APPOINTMENT-F15 Pause, reactivate or delete a series

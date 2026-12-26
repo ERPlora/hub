@@ -334,7 +334,7 @@ describe('AgendaPage', () => {
     await settle();
     expect(s.sent().filter((call) => call.method === 'POST')).toEqual([]);
     expect(s.inDoc('appointment-move-scope')?.textContent).toContain('This appointment is part of a repeating series.');
-    if (answer === 'following') s.answer(200, { recurring: {}, moved: 1, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [] });
+    if (answer === 'following') s.answer(200, { recurring: {}, moved: 1, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [], next_from: null });
     (s.inDoc(`appointment-move-scope-${answer}`) as HTMLElement).click();
     await settle();
     expect(s.sent().filter((call) => call.method === 'POST')).toMatchObject([{ path, body: body(day) }]);

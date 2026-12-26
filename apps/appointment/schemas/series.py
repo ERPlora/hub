@@ -249,6 +249,9 @@ class RecurringUpdatedOut(Schema):
     not_booked: list[SkippedOut] = Field(
         description="New dates that could not be booked, with the reason."
     )
+    next_from: dt.date | None = Field(
+        description="New dates are left to book from this one on: one run books at most 50."
+    )
 
 
 class RecurringDeletedOut(Schema):

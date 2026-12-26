@@ -118,3 +118,21 @@ def test_a_paused_series_still_moves_the_appointment_taken(salon):
     out = take(series, FRIDAY + weeks(2), FRIDAY + weeks(2) - days(1))
     assert out.recurring.is_active is False
     assert booked_days() == [FRIDAY, FRIDAY + weeks(1), FRIDAY + weeks(2) - days(1)]
+
+
+@pytest.mark.parametrize("status", ["in_progress", "completed", "cancelled"])
+def test_an_appointment_that_can_no_longer_move_refuses_the_whole_edit(salon, status):
+    series = series_on_fridays(salon)
+    Appointment.objects.filter(recurring_id=series, occurrence_date=FRIDAY + weeks(1)).update(status=status)
+    with pytest.raises(Conflict) as refused:
+        take(series, FRIDAY + weeks(1), FRIDAY + weeks(1) + days(1))
+    assert refused.value.code == "appointment.cannot_reschedule"
+    assert booked_days() == [FRIDAY, FRIDAY + weeks(2)]  # No second appointment that week, on the new day.
+    assert Recurring.objects.count() == 1
+
+
+def test_a_day_before_dates_that_stay_books_every_week_from_it(salon):
+    series = series_on_fridays(salon, max_occurrences=None)
+    out = take(series, FRIDAY + weeks(2), FRIDAY + days(1))
+    following = Appointment.objects.filter(recurring_id=out.recurring.id, status="confirmed").order_by("start")
+    assert [item.occurrence_date for item in following][:3] == [FRIDAY + days(1) + weeks(week) for week in range(3)]

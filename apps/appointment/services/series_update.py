@@ -35,6 +35,7 @@ from apps.appointment.services.series import (
     _series_services,
 )
 from apps.appointment.services.writes import (
+    CANNOT,
     CHANGE_OWN_ONLY,
     A,
     S,
@@ -195,11 +196,16 @@ def _take_to(
     return moved
 
 
+def _is_taken(appointment: Appointment, data: RecurringUpdateIn) -> bool:
+    """Whether ``appointment`` is the one the edit takes to another day."""
+    return data.moves_to is not None and appointment.occurrence_date == data.from_date
+
+
 def _changed(
     ctx: OperationContext, appointment: Appointment, target: Recurring, data: RecurringUpdateIn, in_pattern: bool
 ) -> tuple[Counter, str]:
     """Takes one booked appointment to ``target``: what became of it, and why it could not (empty when it could)."""
-    if data.moves_to and appointment.occurrence_date == data.from_date:
+    if _is_taken(appointment, data):
         return Counter(moved=_take_to(ctx, appointment, target, data.services, data.moves_to)), ""
     if not in_pattern:
         _cancel(ctx, appointment)
@@ -223,6 +229,9 @@ def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: Re
             done.update(counted)
             if code:
                 skipped.append(_skipped(appointment, code))
+        elif _is_taken(appointment, data):
+            # Charged, started or over, it stays on its day: booking the new day too would give that week two.
+            raise Conflict(str(CANNOT["reschedule"]), code="appointment.cannot_reschedule")
         else:
             done[reach] += 1
         if in_pattern and appointment.recurring_id != target.id:
@@ -261,7 +270,8 @@ def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: Re
         "the series follows it. Before that date nothing changes (the series "
         "is split); appointments already charged, with their check open, in progress or completed are left alone; the booked ones that still "
         "fall on the pattern move, the others are cancelled, and the ones that do not fit stay and are listed, "
-        "and the new dates that cannot be booked are listed with the reason.",
+        "and the new dates that cannot be booked are listed with the reason (next_from: the date the ones "
+        "one run did not reach start from; appointment.recurring.materialize books them).",
         "risk": "normal",
         "check": ("appointment.staff.find", "appointment.service.find_all"),
         "summary": assistant_cards.series_change,
@@ -291,5 +301,13 @@ def update_series(ctx: OperationContext, data: RecurringUpdateIn) -> dict:
     record_event(ctx, events.RECURRING_UPDATED, {"id": str(series.id)})
     if target is not series:
         record_event(ctx, events.RECURRING_UPDATED, {"id": str(target.id)})
-    new = _book_window(ctx, target, from_date=data.from_date) if target.is_active else {"booked": 0, "skipped": []}
-    return {"recurring": load_series(target.id), **outcome, "booked": new["booked"], "not_booked": new["skipped"]}
+    new = {"booked": 0, "skipped": [], "next_from": None}
+    if target.is_active:
+        new = _book_window(ctx, target, from_date=data.moves_to or data.from_date)
+    return {
+        "recurring": load_series(target.id),
+        **outcome,
+        "booked": new["booked"],
+        "not_booked": new["skipped"],
+        "next_from": new["next_from"],
+    }

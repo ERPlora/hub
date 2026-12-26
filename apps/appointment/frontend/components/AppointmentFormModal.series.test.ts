@@ -9,7 +9,7 @@ describe('AppointmentFormModal: an appointment of a series', () => {
     const s = await setup({ appointment: { ...BOOKED, recurring_id: 'r1', occurrence_date: '2026-10-19' } });
     await s.pick('day', '2026-10-21');
     await click(s.submit());
-    s.answer(200, { recurring: {}, moved: 1, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [] });
+    s.answer(200, { recurring: {}, moved: 1, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0, not_booked: [], next_from: null });
     const following = s.inDoc('appointment-scope-following') as HTMLElement;
     following.click();
     following.click();
