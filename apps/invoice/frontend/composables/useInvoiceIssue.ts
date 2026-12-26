@@ -79,11 +79,17 @@ export function useInvoiceIssue(draft: InvoiceDraft, by?: IssueBy) {
   }
 
   async function run(): Promise<void> {
-    if (busy.value || issued.value) return;
+    if (busy.value || issued.value || draft.lines.pending.value) return;
     const missing = draft.problems();
     if (Object.keys(missing).length) return stop(t('invoice.sheet.problems.fixInvoice'), missing);
     await send();
   }
 
-  return { run, busy, issued, failure, problems };
+  /** The sheet starts again: what is issued next is another invoice. */
+  function forget(): void {
+    attempt.done();
+    clear();
+  }
+
+  return { run, busy, issued, failure, problems, forget };
 }

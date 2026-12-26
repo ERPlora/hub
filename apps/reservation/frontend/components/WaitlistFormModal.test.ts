@@ -58,7 +58,15 @@ describe('WaitlistFormModal', () => {
     s.answer(201, entryRow());
     await click(s.submit());
     expect(s.sent().map((call) => call.body)).toEqual([
-      { guest_name: 'Luis', guest_phone: '', date: '2026-10-15', preferred_time: '21:00', party_size: 2, notes: '' },
+      {
+        guest_name: 'Luis',
+        guest_phone: '',
+        date: '2026-10-15',
+        preferred_time: '21:00',
+        party_size: 2,
+        notes: '',
+        attempt_key: expect.stringMatching(/^reservation-waitlist-/),
+      },
     ]);
     expect(s.wrapper.emitted('saved')).toHaveLength(1);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);

@@ -570,7 +570,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:a9508d70dc96 -->
+<!-- from WORKBOOK.md sha256:d96ab3a23ab9 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -652,7 +652,9 @@ invoice (F1) with the customer's details.") or in a business outside Spain ("IRP
 business outside Spain does not withhold it."), a receipt above the Sales limit ("Above €3,000.00 a receipt cannot be
 issued…", RD 1619/2012 art. 4), or the missing issuer. A line with a tax category (through the API or the assistant)
 that has no rule in force in the business's territory is refused on that line's field, naming the category as Taxes
-names it in the reader's language (e.g. "Product — generic") and with "Create its rule in Taxes › Rules.". Nothing is
+names it in the reader's language (e.g. "Product — generic") and with "Create its rule in Taxes › Rules.". One whose tax
+category was deactivated in Taxes is refused on its line too: "“Sala grande” cannot be sold: its tax category
+“Alquiler” is deactivated. Restore it in Taxes › Categories.". Nothing is
 issued, no number is used, and what was typed stays on the sheet. A field's message goes as soon as that field is
 corrected (also when a customer's card fills it, and the tax ID's when the country or the document type changes), the
 notice that only points at fields as soon as anything is changed, and both come back if the next try is refused too. If
@@ -668,7 +670,7 @@ could not be read", with the reason) and offers "Retry", which asks for it again
 lights up. Leaving the sheet with something written asks "Discard changes?" first. Asked of the assistant, what
 issuing would refuse (a withholding on a receipt, a date after today or before the last invoice of its series, a
 rectifying series…) brings no card: nothing is issued and the assistant says why.
-Involved: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
+Involved: TAX-F18, TAX-F21, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 The customer asks for the full invoice of their receipt
 <!-- from WORKBOOK.md sha256:8dcdc288951f -->
@@ -1465,7 +1467,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:acdd4e97f6a4 -->
+<!-- from WORKBOOK.md sha256:19163da9bb20 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1481,7 +1483,15 @@ Steps:
    date.
 3. If the card was merged into another in Customers, the quote goes on with the one that stays; if it was deleted, it goes
    on with the name written and no card, and is changed all the same.
-In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39).
+4. If the rate of the tax category of an item of the catalog changed in Taxes after the quote was saved (the rule on the
+   quote's date counts), the sheet opens with the new rate and the total it will have when saved, and says so above: "The VAT
+   changed since the quote was saved: the total you see is the one it will have when you save it.". Marking it as sent,
+   accepted or rejected, downloading its PDF and emailing it save it that way first. A rate written by hand does not change.
+   One accepted, rejected or invoiced always shows what was saved: its PDF is downloaded and its email sent without saving
+   anything.
+5. When the date changes, the items of the catalog take the rate of that day and the total changes at once, before saving.
+In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39). The sheet
+asks for the rate and the surcharge of each tax category on the quote's date (`invoice.quote.category_rates`).
 Out: the quote with its changes and its amounts added up again, in the same status; its number does not change, even if
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it
 announces nothing.
@@ -1489,7 +1499,7 @@ If it fails: only a draft or pending one is changed (also once it has expired: t
 accepted, rejected or invoiced one shows as its A4, without it being possible to change it, and to the assistant or
 through the API, "This quote can no longer be changed: a quote is changed only while it is a draft or pending.". What is
 missing or not valid, as when making it. One that does not exist, "Quote not found.". Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, CUSTOMER-F07, CUSTOMER-F13
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
 <!-- from WORKBOOK.md sha256:85c3348815d2 -->
@@ -1630,7 +1640,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:d2b979d11e8e -->
+<!-- from WORKBOOK.md sha256:1c05f17202f9 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1689,14 +1699,16 @@ one, "Only an accepted or partially invoiced quote is turned into an invoice. No
 comes from something that is not an item of that quote, "That row is not an item of this quote.". The rest, as when
 issuing a manual invoice: on an invoice series, without the customer's name, tax ID or address, "Some parts of the
 invoice are not complete yet." and each gap under its field; an inactive series, a date after today or missing business
-details are said on the sheet, under their field when they are about a field, and what was written stays. Whoever cannot
+details are said on the sheet, under their field when they are about a field, and what was written stays. If the tax category
+of an item was deactivated in Taxes after the quote was made, the reason shows under its row and says which one to
+restore. Whoever cannot
 issue invoices does not see the button. Nothing is issued, no number is spent and the quote stays as it was. If the
 server's answer does not arrive, "Retry" opens the invoice that had already gone out, as with an invoice by hand: that part of the
 quote is not invoiced twice.
-Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
+Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13, TAX-F21
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:dd93414b3f50 -->
+<!-- from WORKBOOK.md sha256:442bfef47301 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1746,16 +1758,18 @@ rest. With more than 100 rows it is not saved, and it says so above the sheet an
 Each gap goes as soon as what it points at changes, without pressing "Save" again: the customer's when it is
 written, the table's when an item is written, a row's or a block's when it changes; the notice above goes with the first
 change, and a new "Save" with something half done says again what is missing. What the server refuses shows and goes
-the same way. The rest, as when making a quote.
+the same way. An item whose tax category was deactivated in Taxes says so under its row, with the two ways out: "“Sala
+grande” cannot be sold: its tax category “Alquiler” is deactivated. Restore it in Taxes › Categories. You can also type
+the tax % of the line again.". The rest, as when making a quote.
 If it cannot be saved, above the sheet shows "The quote could not be saved", the reason and "Your changes are still on
 the sheet.", with "Retry", and what was written stays. If the server's answer to a new quote does not arrive (the
 connection drops), "We couldn’t confirm whether the quote was saved" and "Retry won’t save it twice." show: if it had
 already been saved, that one opens, without spending another number. If something is changed first and it had already been
 saved, no other is saved and the sheet says which one it is: "Quote PRE-2026-000004 was already saved, as it was before
-your latest changes. Open it in Quotes: saving again makes another quote.". Leaving with unsaved changes asks "Discard changes?". An
+your latest changes. Open it in Quotes: saving again makes another quote.". Leaving with unsaved changes asks "Discard changes?", and what is discarded does not come back when the sheet is opened again. An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
 it is a draft or pending.".
-Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
+Involved: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47, TAX-F21
 
 ### INVOICE-F37 Move a quote from draft to pending
 <!-- from WORKBOOK.md sha256:a13a92fd8078 -->
@@ -1777,7 +1791,7 @@ sheet cannot be saved, it is not marked and the sheet says why. One that does no
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F31, INVOICE-F34, INVOICE-F36
 
 ### INVOICE-F38 Issue a manual invoice on its sheet
-<!-- from WORKBOOK.md sha256:29c2eca65d9d -->
+<!-- from WORKBOOK.md sha256:1fac2c5ac622 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Invoices, Invoice sheet, assistant, API
@@ -1791,7 +1805,7 @@ Steps:
 3. Items, sections with their subtotal, notes and free blocks (text with title, footer note and annex) are added, moved and
    removed as in the quote. The payment method is not a block of the "+": it is the invoice's own.
 4. Press "Issue invoice": it is issued and its page opens. Until then nothing is saved, and leaving with changes asks
-   "Discard changes?".
+   "Discard changes?"; what is discarded does not come back when the sheet is opened again.
 5. Once issued, its page is its A4, the one the server makes, with its rows and its blocks in the order of the sheet,
    its series number, the VeriFactu QR and, above it, the receipt, and it is printed, downloaded in PDF and sent as
    always. Correcting it is a rectifying invoice.
@@ -1808,7 +1822,7 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:41f9dd17d8a5 -->
+<!-- from WORKBOOK.md sha256:b7bbfbd6eec6 -->
 Status: done
 Actor: employee, manager, owner, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1821,7 +1835,7 @@ Steps:
    customer and the items are not stored. The sheet goes on with that template, except the sheet of the invoice of a quote,
    which always carries the quote's.
 3. Every new quote and every new invoice is born from the template used for new documents, with its blocks already
-   written, its logo and its colour. Without any saved template, they are born as until now ("Standard"): without
+   written, its logo and its colour, also after another template is saved from a sheet that is discarded. Without any saved template, they are born as until now ("Standard"): without
    blocks, with the business's logo and the usual colour.
 4. On a desktop, the sheet's template is chosen in the bar; on a tablet and a phone, or if the buttons do not fit in the bar, in the "⋮". On a new sheet with
    nothing written yet, it brings the blocks and the footer note of the template chosen; changing the template of a
@@ -2043,7 +2057,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:c0f46762aa3d -->
+<!-- from WORKBOOK.md sha256:c226e6d34cea -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -2067,9 +2081,12 @@ Steps:
    stays as always.
 5. When the quote is saved or the invoice issued, each item remembers which product or service it came from, and when the
    quote is converted into an invoice the invoice's item keeps it and starts with the rate its tax category has today, the
-   one the invoice takes. While its rate is not changed, the item carries the tax
+   one the invoice takes; opened again, the quote starts with the one it takes when saved. While its rate is not changed, the item carries the tax
    category of its product or service, which is what says how it is taxed (for example, exempt); with the rate changed,
    it counts as a rate written by hand.
+6. The rate of those items is the one of the document's date: when it changes, they change with it and the total shows what
+   will be saved or issued. If the category's rule carries an equivalence surcharge, the totals add it on a row of its own,
+   "Equivalence surcharge 5.2%", with its base.
 In: what is searched; the products of Inventory and the services of Services, asked by their name
 (`inventory.product.list`, `service.service.list`) only if the app is on and with the permissions of whoever writes; and
 "Prices include VAT" of Sales (`sale.settings.get`) if Sales is on.
@@ -2084,7 +2101,7 @@ a service without a tax category does not come up: it is completed on its card. 
 nothing and the search says why: "“Tax advice” cannot be added yet: no tax rule applies to its tax category “Product —
 general” here. Create its rule in Taxes › Rules."; the notice goes away when something else is searched. If the product or the service is later
 deleted or archived, the item stays in the quote and the invoice as it was saved.
-Involved: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
+Involved: INVOICE-F29, INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:1328e586eb58 -->
@@ -2112,7 +2129,7 @@ asks which one. The "yes" holds only for what the card showed: if before confirm
 better, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:147f38d8f210 -->
+<!-- from WORKBOOK.md sha256:1b7e704d48cc -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -2134,6 +2151,8 @@ better, nothing is touched and the new card comes up.
 | The products of Inventory and the services of Services an item can carry, with search and up to 50: its description, its price without tax, the rate and the tax category; and which catalogs whoever writes may take them from | issue | F47 | `invoice.catalog_item.search` |
 | The rate a typed line starts with on a quote's sheet, the same as on a manual invoice; not an assistant tool | make quotes | F36 | `invoice.quote.line_defaults` |
 | The products and the services an item of a quote can carry, the same as on an invoice; not an assistant tool | make quotes | F47 | `invoice.quote.catalog` |
+| The rate and the equivalence surcharge each tax category gives an item on the invoice's date; not an assistant tool | issue | F47 | `invoice.invoice.category_rates` |
+| The same on a quote's date; not an assistant tool | make quotes | F29, F47 | `invoice.quote.category_rates` |
 | The series, with search, filters and pages | view | F12, F13 | `invoice.series.list` |
 | The next number of a series, without using it up | view | F13 | `invoice.series.peek_next` |
 | A series, by its id or its code, and how it is named outside its screen: its code, its year and its name | view | F13 | `invoice.series.get` |

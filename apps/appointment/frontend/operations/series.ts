@@ -35,8 +35,11 @@ export interface RecurringOut {
 
 export interface RecurringDetailOut extends RecurringOut {
   next_date: string | null;
+  /** What an edit from the date asked on changes, and what it leaves alone. */
   upcoming: number;
   charged: number;
+  open_check: number;
+  started: number;
   /** How a person names it, as the series list titles one (customer · repetition · weekday · hour). */
   label: string;
 }
@@ -98,7 +101,11 @@ export interface RecurringUpdatedOut {
   recurring: RecurringOut;
   moved: number;
   cancelled: number;
+  /** Left alone in all: the three below. */
   locked: number;
+  charged: number;
+  open_check: number;
+  started: number;
   skipped: SkippedOut[];
   booked: number;
 }

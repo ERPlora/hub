@@ -32,6 +32,7 @@ from apps.reservation.schemas.fields import (
     Said,
 )
 from apps.reservation.schemas.reservations import ReservationOut
+from base.attempt_key import AttemptIn
 from base.sensitive import CUSTOMER_CONTACT
 
 SAY_WHICH_ENTRY = _("Say which waitlist entry: its id, or its guest's name or phone.")
@@ -80,7 +81,7 @@ class WaitlistListIn(PageIn):
     )
 
 
-class WaitlistIn(In):
+class WaitlistIn(AttemptIn, In):
     customer_id: UUID | None = Field(
         None,
         description="The guest's customer card (an id of Customers).",

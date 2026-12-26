@@ -9,11 +9,14 @@
 // one); once seated, completed, cancelled or not shown, only its notes change, as the server says — and a
 // cancelled one says why on top (F09, F13). A phone or an email that came without it (null: to whoever does not see the
 // customers' contact details) is neither shown nor sent, so saving keeps it; a card picked so books with the card's.
+// When the answer to a new reservation is lost, the panel says so, and booking again is the same attempt (booked anyway
+// in a full slot too), which books nothing twice.
 import { Combo, type ComboOption, ConfirmDialog, DateField, DecimalInput, FormModal, InlineFeedback, isoTime, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import CustomerSearch, { type CustomerSnapshot, personName } from '../../../customer/frontend/components/CustomerSearch.vue';
@@ -36,7 +39,7 @@ const canDismiss = useUnsavedFormOnOpen('reservation-form', () => ({ customer: c
 
 const t = useT();
 const client = useLiveClient();
-const create = useCommand('reservation.reservation.create');
+const create = useAttemptedWrite('reservation.reservation.create', 'reservation', () => t('reservation.form.unknown'));
 const update = useCommand('reservation.reservation.update');
 const pending = computed(() => create.pending.value || update.pending.value);
 
@@ -81,6 +84,7 @@ const small = computed(() => {
 });
 
 function reset(): void {
+  create.start();
   failure.value = null;
   overbookMessage.value = null;
   seats.clear();
@@ -199,18 +203,23 @@ function changes(booked: ReservationOut, overbook: boolean): ReservationPatchIn 
   return out;
 }
 
+/** Whether the attempt whose answer was lost booked a full slot anyway: pressing «Reserve» again is that attempt. */
+let lostAnyway = false;
+
 async function save(overbook = false): Promise<void> {
   failure.value = null;
   const booked = props.reservation;
+  const anyway = overbook || (!booked && create.lost.value && lostAnyway);
   try {
-    const saved = booked ? await update.run(changes(booked, overbook)) : await create.run(newBooking(overbook));
+    const saved = booked ? await update.run(changes(booked, overbook)) : await create.run(newBooking(anyway));
     emit('saved', saved);
     open.value = false;
   } catch (error) {
+    lostAnyway = anyway;
     const caught = error as ApiError;
     // The server says when a full slot may be booked anyway (`fields.overbook`): the staff, never online.
-    if (caught?.code === 'reservation.no_capacity' && caught.fields?.overbook && !overbook) overbookMessage.value = caught.message;
-    else failure.value = caught;
+    if (caught?.code === 'reservation.no_capacity' && caught.fields?.overbook && !anyway) overbookMessage.value = caught.message;
+    else failure.value = booked ? caught : create.error.value;
   }
 }
 

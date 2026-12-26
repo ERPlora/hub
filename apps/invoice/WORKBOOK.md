@@ -627,7 +627,9 @@ con los datos del cliente.») o en un negocio de fuera de España («La retenci�
 de fuera de España no la practica.»), un tique por encima del límite de Ventas («Por encima de 3.000,00 € no se puede
 emitir un tique…», RD 1619/2012 art. 4), o la falta de emisor. Una línea con categoría fiscal (por la API o el asistente)
 sin regla vigente en el territorio del negocio se rechaza en el campo de esa línea, con la categoría por el nombre que le
-da Impuestos en el idioma de quien mira (p. ej. «Producto — general») y «Crea su regla en Impuestos › Reglas.». No se
+da Impuestos en el idioma de quien mira (p. ej. «Producto — general») y «Crea su regla en Impuestos › Reglas.». Una cuya
+categoría fiscal se desactivó en Impuestos se rechaza igual en su línea: ««Sala grande» no se puede vender: su
+categoría fiscal «Alquiler» está desactivada. Reactívala en Impuestos › Categorías.». No se
 emite nada ni se gasta número, y lo escrito se queda en la hoja. El mensaje de un campo se va en cuanto se corrige ese
 campo (también si lo rellena la tarjeta de un cliente, y el del NIF si cambia el país o el tipo de documento), el aviso
 que solo señala campos en cuanto se cambia algo, y los dos vuelven si el siguiente intento también se rechaza. Si la
@@ -643,7 +645,7 @@ leer la moneda del negocio», con el motivo) y ofrece «Reintentar», que la vue
 factura» se enciende. Salir de la hoja con algo escrito pregunta antes «¿Descartar los cambios?». Pedida al asistente,
 lo que la emisión rechazaría (una retención en un tique, una fecha posterior a hoy o anterior a la última factura de su
 serie, una serie de rectificativas…) no saca la tarjeta: no se emite nada y el asistente dice por qué.
-Implicados: TAX-F18, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
+Implicados: TAX-F18, TAX-F21, CUSTOMER-F17, TAX-F11, INVOICE-F16, INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, INVOICE-F38, INVOICE-F39
 
 ### INVOICE-F04 El cliente pide la factura completa de su tique
 Estado: hecho
@@ -1422,14 +1424,22 @@ Pasos:
    vacía lo deja en 30 días desde su fecha.
 3. Si la ficha se fusionó con otra en Clientes, el presupuesto sigue con la que se queda; si se eliminó, sigue con el
    nombre escrito y sin ficha, y se cambia igual.
-Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39).
+4. Si el tipo de la categoría fiscal de una partida del catálogo cambió en Impuestos después de guardar el presupuesto (cuenta
+   la regla de la fecha del presupuesto), la hoja abre con el tipo nuevo y con el total que tendrá al guardarlo, y lo dice
+   encima: «El IVA ha cambiado desde que se guardó el presupuesto: el total que ves es el que tendrá al guardarlo.». Marcarlo
+   como enviado, aceptado o rechazado, descargar su PDF y enviarlo por correo lo guardan antes así. Un tipo escrito a mano no
+   cambia. Uno aceptado, rechazado o facturado enseña siempre lo que se guardó: su PDF se descarga y su correo se envía sin
+   guardar nada.
+5. Al cambiar la fecha, las partidas del catálogo toman el tipo de ese día y el total cambia a la vez, antes de guardar.
+Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39). La
+hoja pide el tipo y el recargo de cada categoría fiscal en la fecha del presupuesto (`invoice.quote.category_rates`).
 Sale: el presupuesto con sus cambios y sus importes recalculados, en el mismo estado; su número no cambia, aunque la
 fecha pase a otro año. Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
 Si falla: solo se cambia uno en borrador o pendiente (también si ya caducó: así se le alarga la validez). Uno aceptado,
 rechazado o facturado se ve como su A4, sin poder cambiarlo, y al asistente o por la API, «Este presupuesto ya no se
 puede cambiar: solo se cambia mientras está en borrador o pendiente.». Lo que falta o no vale, como al hacerlo. Uno que
 no existe, «Presupuesto no encontrado.». No se cambia nada.
-Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, CUSTOMER-F07, CUSTOMER-F13
+Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F30 Marcar un presupuesto como aceptado o rechazado
 Estado: hecho
@@ -1627,12 +1637,14 @@ Si falla: solo se convierte uno «Aceptado» o «Facturado en parte»: uno en bo
 salir de algo que no es una partida de ese presupuesto, «Esa fila no es una partida de este presupuesto.». Lo demás,
 como al emitir una factura a mano: en una serie de facturas, sin el nombre, el NIF o la dirección del cliente, «Hay partes
 de la factura sin completar.» y cada falta bajo su campo; una serie inactiva, una fecha posterior a hoy o la falta de los
-datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Quien no puede emitir
+datos del negocio se dicen en la hoja, bajo su campo cuando son de un campo, y lo escrito se queda. Si la categoría fiscal
+de una partida se desactivó en Impuestos después de hacer el presupuesto, el motivo sale bajo su fila y dice cuál hay que
+reactivar. Quien no puede emitir
 facturas no ve el botón. No se emite nada, no se gasta número y el presupuesto sigue como estaba. Si la respuesta del
 servidor no llega, «Reintentar» abre la factura que ya había salido, igual que en una factura a mano: esa
 parte del presupuesto no se
 factura dos veces.
-Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
+Implicados: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13, TAX-F21
 
 ### INVOICE-F36 Escribir un presupuesto sobre su hoja
 Estado: hecho
@@ -1684,15 +1696,18 @@ Con más de 100 filas no se guarda, y lo dice encima de la hoja y bajo la tabla:
 Cada falta se quita en cuanto se cambia lo que señala, sin volver a pulsar «Guardar»: la del cliente al escribirlo, la de
 la tabla al escribir una partida, la de una fila o un bloque al cambiarlo; el aviso de encima se va con el primer cambio,
 y un nuevo «Guardar» con algo a medias vuelve a decir lo que falte. Lo que rechaza el servidor sale y se quita igual.
+Una partida cuya categoría fiscal se desactivó en Impuestos lo dice bajo su fila, con las dos salidas: ««Sala grande» no se
+puede vender: su categoría fiscal «Alquiler» está desactivada. Reactívala en Impuestos › Categorías. También puedes volver a
+escribir el % de impuesto de la partida.».
 Lo demás, como al hacer un presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar el presupuesto», el motivo y «Tus cambios
 siguen en la hoja.», con «Reintentar», y lo escrito se queda. Si a un presupuesto nuevo no le llega la respuesta del
 servidor (la conexión se corta), sale «No hemos podido confirmar si el presupuesto se guardó» y «Si pulsas Reintentar no
 se duplicará.»: si ya se había guardado, se abre ese, sin gastar otro número. Si antes se cambia algo y ya se había
 guardado, no se guarda otro y la hoja dice cuál es: «El presupuesto PRE-2026-000004 ya está guardado, tal como estaba
 antes de tus últimos cambios. Ábrelo en Presupuestos: si vuelves a guardar, saldrá otro presupuesto.». Salir con cambios sin guardar pregunta «¿Descartar los
-cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
+cambios?», y lo descartado no vuelve al abrir la hoja otra vez. Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
 mientras está en borrador o pendiente.».
-Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47
+Implicados: INVOICE-F28, INVOICE-F29, INVOICE-F31, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F37, INVOICE-F39, INVOICE-F40, CUSTOMER-F17, INVOICE-F47, TAX-F21
 
 ### INVOICE-F37 Pasar un presupuesto de borrador a pendiente
 Estado: hecho
@@ -1726,7 +1741,7 @@ Pasos:
 3. Las partidas, las secciones con su subtotal, las notas y los bloques libres (texto con título, nota al pie y anexo) se
    añaden, se mueven y se quitan como en el presupuesto. La forma de pago no es un bloque del «+»: es la de la factura.
 4. Pulsa «Emitir factura»: se emite y se abre su ficha. Hasta entonces no se guarda nada, y salir con cambios pregunta
-   «¿Descartar los cambios?».
+   «¿Descartar los cambios?»; lo descartado no vuelve al abrir la hoja otra vez.
 5. Emitida, su ficha es su A4, el que genera el servidor, con sus filas y sus bloques en el orden de la hoja, su número
    de serie, el QR de VeriFactu y, encima, el justificante, y se imprime, se descarga en PDF y se envía como siempre.
    Corregirla es una rectificativa.
@@ -1755,7 +1770,7 @@ Pasos:
    cliente y las partidas no se guardan. La hoja pasa a usar ese modelo, menos la de la factura de un presupuesto, que lleva
    siempre el del presupuesto.
 3. Todo presupuesto y toda factura nuevos nacen del modelo que se usa en los documentos nuevos, con sus bloques ya
-   escritos, su logo y su color. Sin ningún modelo guardado, nacen como hasta ahora («Estándar»): sin bloques, con el logo
+   escritos, su logo y su color, también después de guardar otro modelo desde una hoja que se descarta. Sin ningún modelo guardado, nacen como hasta ahora («Estándar»): sin bloques, con el logo
    del negocio y el color de siempre.
 4. En escritorio, el modelo de la hoja se elige en la barra; en la tableta y en el teléfono, o si los botones no caben en la barra, en el «⋮». En una hoja nueva
    en la que aún no se ha escrito nada, trae los bloques y la nota al pie del modelo elegido; cambiar de modelo en un
@@ -1991,9 +2006,12 @@ Pasos:
    partida a mano sigue igual que siempre.
 5. Al guardar el presupuesto o al emitir la factura, cada partida recuerda de qué producto o servicio salió, y al convertir
    el presupuesto en factura la partida de la factura lo conserva y empieza con el tipo que tiene hoy su categoría fiscal,
-   el que tomará la factura. Mientras no se le cambie el tipo, la partida lleva la
+   el que tomará la factura; al volver a abrir el presupuesto, con el que tomará al guardarlo. Mientras no se le cambie el tipo, la partida lleva la
    categoría fiscal de su producto o su servicio, que es la que dice cómo tributa (por ejemplo, exenta); con el tipo
    cambiado, cuenta como un tipo escrito a mano.
+6. El tipo de esas partidas es el de la fecha del documento: al cambiarla, cambian con ella y el total enseña lo que se
+   guardará o se emitirá. Si la regla de la categoría lleva recargo de equivalencia, los totales lo suman en su propia
+   fila, «Recargo de equivalencia 5,2 %», con su base.
 Entra: lo que se busca; los productos de Inventario y los servicios de Servicios, pedidos por su nombre
 (`inventory.product.list`, `service.service.list`) solo si la app está encendida y con los permisos de quien escribe; y
 «Precios con IVA incluido» de Ventas (`sale.settings.get`) si Ventas está encendida.
@@ -2008,7 +2026,7 @@ servicio sin categoría fiscal no sale: se completa en su ficha. Al elegir uno a
 añade nada y el buscador dice por qué: «“Asesoría fiscal” no se puede añadir todavía: ninguna regla fiscal se aplica
 aquí a su categoría fiscal “Producto — general”. Crea su regla en Impuestos › Reglas.»; el aviso se va al buscar otra cosa. Si después se borra o se archiva el producto o el
 servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.
-Implicados: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
+Implicados: INVOICE-F29, INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 
 ## Servicios: lo que entra y lo que sale
 
@@ -2056,6 +2074,8 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Los productos de Inventario y los servicios de Servicios que puede llevar una partida, con búsqueda y hasta 50: su descripción, su precio sin impuesto, el tipo y la categoría fiscal; y de qué catálogos puede tomarlos quien escribe | emitir | F47 | `invoice.catalog_item.search` |
 | El tipo con que empieza una línea tecleada en la hoja de un presupuesto, el mismo que en una factura a mano; no es herramienta del asistente | hacer presupuestos | F36 | `invoice.quote.line_defaults` |
 | Los productos y los servicios que puede llevar una partida de un presupuesto, los mismos que en una factura; no es herramienta del asistente | hacer presupuestos | F47 | `invoice.quote.catalog` |
+| El tipo y el recargo de equivalencia que da cada categoría fiscal a una partida en la fecha de la factura; no es herramienta del asistente | emitir | F47 | `invoice.invoice.category_rates` |
+| Lo mismo en la fecha de un presupuesto; no es herramienta del asistente | hacer presupuestos | F29, F47 | `invoice.quote.category_rates` |
 | Las series, con búsqueda, filtros y páginas | ver | F12, F13 | `invoice.series.list` |
 | El siguiente número de una serie, sin gastarlo | ver | F13 | `invoice.series.peek_next` |
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |

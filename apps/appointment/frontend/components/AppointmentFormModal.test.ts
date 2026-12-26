@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
-import { BOOKED, fillNew, READS, SERVICES, setup } from '../__tests__/appointment-form';
+import { BOOKED, fillNew, READS, saveNote, SERVICES, setup } from '../__tests__/appointment-form';
 import { click, ionValue, page, POLISH, settle } from '../__tests__/mount-appointment';
 import AppointmentHistory from './AppointmentHistory.vue';
 import DurationPicker from './DurationPicker.vue';
@@ -394,11 +394,7 @@ describe('AppointmentFormModal: Edit appointment', () => {
   it('booked on a day the professional no longer works, its notes are still saved: the press marks nothing', async () => {
     const s = await setup({ appointment: BOOKED });
     s.wrapper.findComponent(FreeSlots).vm.$emit('off', true);
-    await s.unfold('notes');
-    await ionValue(s.field('notes'), 'Bring photo', 'ionInput');
-    s.answer(200, BOOKED);
-    await click(s.submit());
-    expect(s.sent().filter((call) => call.method === 'POST').map((call) => call.body)).toEqual([{ id: 'a1', notes: 'Bring photo', confirm_overlap: false }]);
+    expect(await saveNote(s)).toEqual([{ id: 'a1', notes: 'Bring photo', confirm_overlap: false }]);
   });
 
   /** Whether the panel is still open, and the screen the router stands on. */
@@ -451,7 +447,7 @@ describe('AppointmentFormModal: Edit appointment', () => {
     await click(s.submit());
     const scope = s.inDoc('appointment-scope');
     expect(scope?.textContent).toContain('This appointment is part of a repeating series.');
-    s.answer(200, { recurring: {}, moved: 3, cancelled: 0, locked: 1, skipped: [], booked: 0 });
+    s.answer(200, { recurring: {}, moved: 3, cancelled: 0, locked: 1, charged: 1, open_check: 0, started: 0, skipped: [], booked: 0 });
     await click(s.inDoc('appointment-scope-following'));
     expect(s.sent().filter((call) => call.method === 'POST')).toEqual([
       {

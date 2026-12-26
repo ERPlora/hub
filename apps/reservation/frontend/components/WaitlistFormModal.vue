@@ -2,15 +2,17 @@
 // RESERVATION-F14: «Add guest» puts somebody on the waitlist — the Customer (Customers' own search) or the
 // guest's Name and, if given, Phone (the server links the card with that phone, or makes one), the Date
 // (the day the list is on), the preferred Time, the Party and notes. No contact is required (market, duda
-// 7). A refusal goes on top, a bad field under it, and what was typed stays.
+// 7). A refusal goes on top, a bad field under it, and what was typed stays. When the answer is lost, the dialog says
+// so, and adding again is the same attempt, which puts nobody on the list twice.
 import { DateField, FormModal, isoTime, missingOf, serverWhole, TimeField } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import CustomerSearch, { type CustomerSnapshot, personName } from '../../../customer/frontend/components/CustomerSearch.vue';
+import { useT } from '../composables/useT';
 import type { WaitlistOut } from '../operations/waitlist';
 import PartyField from './PartyField.vue';
 
@@ -20,7 +22,8 @@ const open = defineModel<boolean>('open', { default: false });
 
 const canDismiss = useUnsavedFormOnOpen('reservation-waitlist-form', () => ({ customer: customer.value, name: name.value, phone: phone.value, date: date.value, time: time.value, party: party.value, notes: notes.value }), open);
 
-const create = useCommand('reservation.waitlist.create');
+const t = useT();
+const create = useAttemptedWrite('reservation.waitlist.create', 'reservation-waitlist', () => t('reservation.waitlist.form.unknown'));
 const customer = ref<CustomerSnapshot | null>(null);
 const name = ref('');
 const phone = ref('');
@@ -28,7 +31,6 @@ const date = ref('');
 const time = ref('');
 const party = ref('2');
 const notes = ref('');
-const failure = ref<ApiError | null>(null);
 
 /** The party as the server takes it: a whole number, or what was typed for it to refuse. */
 const partySize = computed(() => serverWhole(party.value) as number | null);
@@ -44,7 +46,7 @@ watch(
     time.value = '';
     party.value = '2';
     notes.value = '';
-    failure.value = null;
+    create.start();
   },
   { immediate: true },
 );
@@ -54,7 +56,6 @@ watch(customer, (picked) => {
 });
 
 async function save(): Promise<void> {
-  failure.value = null;
   try {
     const saved = await create.run({
       ...(customer.value ? { customer_id: customer.value.customer_id } : {}),
@@ -67,8 +68,8 @@ async function save(): Promise<void> {
     });
     emit('saved', saved);
     open.value = false;
-  } catch (error) {
-    failure.value = error as ApiError;
+  } catch {
+    // The dialog paints the error; what was typed stays.
   }
 }
 
@@ -84,7 +85,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
     :title="$t('reservation.waitlist.form.title')"
     :submit-label="$t('reservation.waitlist.form.submit')"
     :pending="create.pending.value"
-    :error="failure"
+    :error="create.error.value"
     :missing="missingOf({ guest_name: !!customer || name, date, preferred_time: time, party_size: partySize })"
     @submit="save"
   >

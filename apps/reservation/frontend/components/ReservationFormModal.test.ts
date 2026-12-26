@@ -130,6 +130,7 @@ describe('ReservationFormModal: New reservation', () => {
         notes: 'Birthday',
         internal_notes: '',
         overbook: false,
+        attempt_key: expect.stringMatching(/^reservation-/),
       },
     ]);
     expect(s.wrapper.emitted('saved')?.[0]).toEqual([booked]);

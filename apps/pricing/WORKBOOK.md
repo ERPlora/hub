@@ -494,7 +494,8 @@ Pasos:
 Entra: lo anterior; de Inventario, el producto (precio, unidad y escalón); de Servicios, el servicio
 (por su consulta, con el permiso de quien pregunta); de Clientes, la ficha y sus grupos.
 Sale: el precio de ficha, el precio de la línea y la tarifa de la que sale (o ninguna), si sus precios
-llevan el impuesto, la divisa, el importe de la línea, el descuento y la regla que lo da, y el total.
+llevan el impuesto, la divisa, el importe de la línea, el descuento y la regla que lo da (con su porcentaje tal
+como se escribió, si es un porcentaje o va por tramos), y el total.
 No escribe nada ni avisa.
 Si falla: un producto o un cliente que no existe (404), un nombre que vale para varios (409 con la
 lista), una tarifa concreta que no existe, está desactivada o no está vigente ese día (409

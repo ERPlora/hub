@@ -45,6 +45,8 @@ export interface ReservationIn {
   notes?: string;
   internal_notes?: string;
   overbook?: boolean;
+  /** The same on a retry, which answers with the reservation the first try made. */
+  attempt_key?: string;
 }
 
 export interface ReservationPatchIn extends ReservationRefIn {

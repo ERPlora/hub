@@ -54,7 +54,7 @@ const title = computed(() => {
   return quote.value ? t('invoice.quotes.convert.title', { number: quote.value.number }) : t('invoice.quotes.convert.button');
 });
 const backHref = props.quoteId ? `/invoice/quotes/${props.quoteId}` : '/invoice/invoices';
-const disabled = computed(() => issue.busy.value || !lines.money.value || !ready.value);
+const disabled = computed(() => issue.busy.value || !lines.money.value || !ready.value || lines.pending.value);
 const total = computed(() => formatMoney(figures.value.total, locale.value, lines.money.value));
 
 useUnsavedScreen(() => !issue.issued.value && draft.dirty.value);

@@ -100,6 +100,17 @@ describe('ServiceFormModal: «Save changes» saves what is typed in a profession
     expect(s.el('service-professionals-price-a2').value).toBe('33');
   });
 
+  it('whoever is chosen with 0 minutes, refused by the server, has the reason under their minutes (hub#4767)', async () => {
+    const s = await setup();
+    const reason = 'Ensure this value is greater than or equal to 1.';
+    s.answerBy({ [UPDATE_SERVICE]: [200, CUT], [ASSIGN]: [422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { custom_duration: reason } } }] });
+    await s.choose(CARLA);
+    await ionValue(s.el('service-professionals-minutes'), '0', 'ionInput');
+    await s.saveChanges();
+    expect(s.closed()).toBe(false);
+    expect((s.el('service-professionals-minutes') as HTMLElement & { errorText?: string }).errorText).toBe(reason);
+  });
+
   it('while a row is on its way, «Save changes» waits: pressed again, the row is not sent twice', async () => {
     const s = await setup();
     let answerRow: (answer: Response) => void = () => {};

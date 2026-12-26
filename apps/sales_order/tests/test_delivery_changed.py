@@ -87,6 +87,26 @@ def test_an_order_whose_vat_rule_went_is_not_delivered_and_says_which_rule_is_mi
     assert run("sales_order.order.get", {"id": str(order.id)}).status == "pending"
 
 
+def test_an_order_whose_tax_category_was_deactivated_is_not_delivered_and_says_which_one_to_restore(shop):
+    run("tax.category.create", {"key": "shop.flowers", "name": "Flores"})
+    run("tax.rule.create", {"country_code": "ES", "tax_category_key": "shop.flowers", "rate_pct": "10"})
+    roses = run("inventory.product.create", {"name": "Rosas", "sku": "ROS-01", "price": 900, "tax_category_key": "shop.flowers"})
+    order = take(shop.plaza, (shop.beer, 10), (roses, 2))
+    run("tax.category.deactivate", {"tax_category_key": "shop.flowers"})
+
+    with pytest.raises(Conflict) as refused:
+        run("sales_order.order.deliver", {"id": str(order.id), "payment": "cash"})
+
+    assert (refused.value.code, refused.value.message) == (
+        "invoice.tax_category_inactive",
+        "“Rosas” cannot be sold: its tax category “Flores” is deactivated. Restore it in Taxes › Categories.",
+    )
+    assert run("sales_order.order.get", {"id": str(order.id)}).status == "pending"
+
+    run("tax.category.activate", {"tax_category_key": "shop.flowers"})
+    assert run("sales_order.order.deliver", {"id": str(order.id), "payment": "cash"}).status == "invoiced"
+
+
 CHANGED = "This order changed while it was being delivered. Nothing was invoiced: check its total and issue the invoice again."
 
 

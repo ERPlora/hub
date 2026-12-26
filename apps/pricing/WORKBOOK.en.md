@@ -486,7 +486,7 @@ before activating it.": without a group it would apply to everybody.
 Involved: Customers
 
 ### PRICING-F13 Look up the price of a line
-<!-- from WORKBOOK.md sha256:4d32bbe7413f -->
+<!-- from WORKBOOK.md sha256:b04a15957313 -->
 Status: done (it has no screen of its own: Sales orders and the assistant ask for it; Sales does not ask for it yet, see "Contract with Sales")
 Actor: system (Sales orders), assistant, employee through the API
 Screen: none
@@ -512,7 +512,8 @@ Steps:
 In: the above; from Inventory, the product (price, unit and step); from Services, the service
 (through its query, with the permission of whoever asks); from Customers, the record and its groups.
 Out: the catalog price, the line's price and the price list it comes from (or none), whether its prices
-include tax, the currency, the line's amount, the discount and the rule that gives it, and the total.
+include tax, the currency, the line's amount, the discount and the rule that gives it (with its percent as it
+was written, if it is a percentage or goes by tiers), and the total.
 It writes nothing and sends no notice.
 If it fails: a product or a customer that does not exist (404), a name that fits several (409 with the
 list), a specific price list that does not exist, is deactivated or is not valid that day (409

@@ -21,6 +21,7 @@ from .conftest import (
     A,
     book,
     ctx_for,
+    events,
     make_customer,
     make_entry,
     make_slot,
@@ -89,6 +90,24 @@ def test_the_last_place_of_a_slot_goes_to_one_reservation():
         "reservation.no_capacity",
     ]
     assert Reservation.objects.count() == 1
+
+
+def test_a_reservation_sent_three_times_at_once_by_the_same_attempt_is_made_once():
+    open_week()
+    results = at_once(*(as_host(attempt_key="attempt-0190c5a0-0030") for _ in range(3)))
+    assert codes(results) == ["ok", "ok", "ok"]
+    assert {result.id for result in results} == {Reservation.objects.get().id}
+    assert Customer.objects.count() == 1
+
+
+def test_a_waitlist_entry_sent_three_times_at_once_by_the_same_attempt_is_added_once():
+    data = {"guest_name": "Luis", "guest_phone": "600333444", "date": TOMORROW.isoformat(), "preferred_time": "21:00",
+            "party_size": 2, "attempt_key": "attempt-0190c5a0-0031"}
+    results = at_once(*(lambda: run("reservation.waitlist.create", data, ctx_for(EMPLOYEE)) for _ in range(3)))
+    assert codes(results) == ["ok", "ok", "ok"]
+    assert {result.id for result in results} == {WaitlistEntry.objects.get().id}
+    assert Customer.objects.count() == 1
+    assert events() == ["reservation.waitlist.created"]
 
 
 def test_a_conversion_and_a_new_booking_racing_for_the_last_place_leave_one():

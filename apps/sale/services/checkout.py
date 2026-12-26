@@ -46,6 +46,7 @@ from apps.sale.services.charge_validation import (
     _served_by,
 )
 from apps.sale.services.documents import RECIPIENT_KEYS, _fiscal_document, _issue_waiting_document
+from apps.sale.queries.appointment_sales import appointments_of
 from apps.sale.services.orders import _record_completed, _recount, _save_lines
 from apps.sale.services.printouts import _print_sale
 from apps.sale.services.sale_lines import _completed_payload, _sale_lines, _sale_payments
@@ -156,7 +157,6 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
         percent = order.discount_percent
         amount = fixed_amount_share(order, lines, closes)
         approved = bool(order.discount_approved_by)
-        appointment_id = order.appointment_id
     else:
         claimed = _claim_counter(ctx, data)
         if isinstance(claimed, dict):
@@ -175,11 +175,10 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
             ),
             True,
         )
-        percent, amount, approved, appointment_id = (
+        percent, amount, approved = (
             data.discount_percent,
             data.discount_amount,
             False,
-            data.appointment_id,
         )
 
     _check_discounts(
@@ -236,6 +235,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
             {"order_id": str(order.id), "lines_count": len(lines)},
         )
 
+    charged_for = appointments_of(order, lines)
     served_by = _served_by(ctx, data.staff_id, order.staff_id)
     sequence = _number(day)
     principal = max(legs, key=lambda leg: leg["amount"]) if legs else None
@@ -260,7 +260,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
                     else {}
                 ),
                 staff_id=served_by,
-                appointment_id=appointment_id,
+                appointment_id=next(iter(charged_for), None),
                 tax_included=settings.default_tax_included,
                 currency=business_currency(ctx),
                 subtotal=valuation.subtotal,
@@ -314,7 +314,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
         data.customer_id_type,
     )
     record_event(ctx, events.SALE_COMPLETED, completed)
-    if appointment_id is not None:
+    for appointment_id in charged_for:
         record_event(
             ctx,
             events.SALE_CREATED_FROM_APPOINTMENT,

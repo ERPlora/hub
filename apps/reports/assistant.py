@@ -17,7 +17,7 @@ from live.assistant.tools import MAX_RESULT_CHARS, description, input_schema, to
 from live.context import OperationContext
 from live.operations import registry
 
-from apps.reports import periods, record_names, sources
+from apps.reports import code_names, periods, record_names, sources
 from apps.reports.schemas import BlockAskIn
 from base.business import business_zone
 
@@ -108,10 +108,11 @@ def _offered_text(ctx: OperationContext, source: sources.Source, opened: set[str
 
 def source_text(ctx: OperationContext, source: sources.Source) -> str:
     """``source`` as the models are told of it: what it holds, the columns ``ctx``'s person sees, each with the column of
-    the names of the records it names, and its filters."""
+    the names of the records or the codes it holds, and its filters."""
     seen = set(sources.columns(ctx, source))
     properties = sources.row_schema(source).model_json_schema()["properties"]
     named = {naming.of: record_names.told(naming) for naming in sources.namings(ctx, source)}
+    named |= {coding.of: code_names.told(coding) for coding in sources.codings(ctx, source)}
     columns = ", ".join(
         ", ".join(filter(None, (f"{name} ({_kind(prop)})", named.get(name))))
         for name, prop in properties.items()

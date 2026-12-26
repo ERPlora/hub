@@ -34,4 +34,5 @@ from . import (
     gate as gate,
     guests as guests,
     seating as seating,
+    attempts as attempts,
 )

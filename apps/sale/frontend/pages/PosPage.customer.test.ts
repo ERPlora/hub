@@ -5,7 +5,7 @@ import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, EMPLOYEE, MANAGER, settle } from '../__tests__/mount-sale';
-import { freshEachTest, LUCIA, setup, TWO } from '../__tests__/pos-page';
+import { freshEachTest, LUCIA, LUCIA_CARD, setup, TWO } from '../__tests__/pos-page';
 import { order } from '../components/pos/__tests__/fixtures';
 import CartHeading from '../components/pos/CartHeading.vue';
 import CheckFollower from '../components/pos/CheckFollower.vue';
@@ -14,17 +14,6 @@ import { CURRENT_CHECK_KEY } from '../composables/pos/useCurrentCheck';
 
 freshEachTest();
 
-/** Lucía's card as Customers reads it whole (`customer.customer.detail`). */
-const LUCIA_CARD = {
-  id: 'c1',
-  name: 'Lucía',
-  company_name: '',
-  tax_id: '',
-  address: 'Calle Mayor 1',
-  postal_code: '28001',
-  city: 'Madrid',
-  country: 'ES',
-};
 /** What the charge gets: her tax details, with the address as one line. */
 const CHECKOUT_LUCIA = { ...LUCIA, display_name: 'Lucía', customer_address: 'Calle Mayor 1, 28001 Madrid, Spain' };
 

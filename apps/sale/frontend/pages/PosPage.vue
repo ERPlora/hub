@@ -316,12 +316,12 @@ function applyDiscount(discount: { percent: string; amount: number }): void {
 const { voiding, begin: beginVoid, confirm: voidLine } = useVoidLine({ openSheet, fromSheet, voidLine: till.voidLine });
 
 // ── The table of the check (SALE-F19; Tables' operations only) ───────────────────────────────────
-// A check Tables opened for the table goes on the till with the customer already chosen.
+// A check Tables opened for the table goes on the till with the customer already chosen, or else the one Tables put on it.
 const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, tablePickerMounted, tablePickerDismissed, onSeated, sitsAtTable } = useCheckTable({
   orderId: till.orderId,
   open: (id) => {
     till.resume(id);
-    if (customer.value) void linkCustomer(id, customer.value);
+    void (customer.value ? linkCustomer(id, customer.value) : loadCustomer(id));
   },
 });
 

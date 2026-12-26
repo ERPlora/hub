@@ -18,61 +18,10 @@ from .conftest import (
     make_service,
     run,
 )
-from .write_checks import actions, book_cut_and_colour
+from .till_checks import CHECK_CLOSED, FROM_APPOINTMENT, deliver, names_on, open_check, pay, read, take_off, void
+from .write_checks import actions
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
-
-FROM_APPOINTMENT = "sale.sale.created_from_appointment"
-CHECK_CLOSED = "sale.order.completed"
-
-
-@pytest.fixture
-def visit(db):
-    """An appointment of two services: a cut of 20,00 and a colour of 150,00."""
-    return book_cut_and_colour(colour_price=15000)
-
-
-def deliver(name: str):
-    """Hands the newest event ``name`` to Appointments, as the relay does; its reaction's answer."""
-    return events.deliver(OutboxEvent.objects.filter(name=name).latest("id"))
-
-
-def open_check(visit):
-    return run("appointment.appointment.charge", {"id": str(visit.id)}).order_id
-
-
-def names_on(order_id) -> list[str]:
-    """The services left to charge on a check."""
-    return list(
-        Order.objects.get(pk=order_id).lines.live().unpaid().order_by("position", "id").values_list("name", flat=True)
-    )
-
-
-def pay(order_id, *names: str, tell: bool = True):
-    """Charges the lines ``names`` of the check (all that is left without them) and tells Appointments."""
-    chosen = Order.objects.get(pk=order_id).lines.live().unpaid().filter(name__in=names)
-    sale = run(
-        "sale.sale.complete",
-        {
-            "idempotency_key": f"part-{order_id}-{'-'.join(names) or 'rest'}",
-            "order_id": str(order_id),
-            "line_ids": [str(line.id) for line in chosen],
-            "payments": [{"method": "card"}],
-        },
-    )
-    if tell:
-        deliver(FROM_APPOINTMENT)
-    return sale
-
-
-def void(sale, *, tell: bool = True):
-    run("sale.sale.void", {"sale_id": str(sale.id), "reason": "Wrong card"})
-    if tell:
-        deliver("sale.sale.voided")
-
-
-def read(visit):
-    return run("appointment.appointment.get", {"id": str(visit.id)})
 
 
 def test_one_part_leaves_the_appointment_uncharged_and_going_back_to_its_open_check(visit):
@@ -179,15 +128,6 @@ def test_a_service_taken_off_the_check_at_the_till_is_not_owed(visit):
     assert read(visit).sale_id == last.id
 
 
-def take_off(order_id, name: str, *, tell: bool = True):
-    """Removes the unpaid line ``name`` of the check at the till; the check as the till answers it."""
-    line = Order.objects.get(pk=order_id).lines.live().unpaid().get(name=name)
-    order = run("sale.order.remove_line", {"order_id": str(order_id), "line_id": str(line.id)})
-    if tell and order.status == "completed":
-        deliver(CHECK_CLOSED)
-    return order
-
-
 def test_taking_off_all_that_was_left_charges_the_appointment_with_what_was_paid(visit):
     order_id = open_check(visit)
     paid = pay(order_id, "Haircut")
@@ -229,7 +169,9 @@ def test_a_part_voided_before_the_agenda_heard_of_it_is_charged_again(visit):
     paid = pay(order_id, "Haircut", tell=False)
     take_off(order_id, "Colour", tell=False)
     void(paid, tell=False)
-    assert [deliver(name).changed for name in ("sale.sale.voided", CHECK_CLOSED, FROM_APPOINTMENT)] == [0, 0, 0]
+    assert [deliver(name).changed for name in ("sale.sale.voided", CHECK_CLOSED, FROM_APPOINTMENT)] == [0, 1, 0]
+    # Not charged, and its closed check let go: the agenda offers «Charge» again.
+    assert (read(visit).sale_id, read(visit).order_id) == (None, None)
     again = open_check(visit)
     assert (again != order_id, names_on(again)) == (True, ["Haircut"])
 
