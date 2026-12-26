@@ -15,6 +15,7 @@ import type { MessageAddressOut, MessageOut } from '../operations/messages';
 import AttachmentList from './AttachmentList.vue';
 import EmailBody from './EmailBody.vue';
 import MessageActions from './MessageActions.vue';
+import MessageHead from './MessageHead.vue';
 
 const props = defineProps<{
   message: MessageOut;
@@ -70,7 +71,7 @@ function addresses(list: readonly MessageAddressOut[] | null): string {
 const to = computed(() => addresses(props.message.to));
 const cc = computed(() => addresses(props.message.cc));
 const bcc = computed(() => addresses(props.message.bcc));
-const showAddress = computed(() => !!props.message.from_address && props.message.from_address !== props.message.from_name);
+const address = computed(() => (props.message.from_address === props.message.from_name ? '' : (props.message.from_address ?? '')));
 </script>
 
 <template>
@@ -109,55 +110,18 @@ const showAddress = computed(() => !!props.message.from_address && props.message
       >{{ when }}</small>
     </button>
     <template v-else>
-      <header class="ei-message__head">
-        <UserAvatar
-          size="md"
-          decorative
-          :name="message.from_name"
-        />
-        <div class="ei-message__people">
-          <p
-            class="ei-message__from"
-            data-testid="email-inbox-message-from"
-          >
-            <strong>{{ message.from_name }}</strong>
-            <small v-if="showAddress">{{ message.from_address }}</small>
-          </p>
-          <p
-            v-if="origin"
-            class="ei-message__origin"
-            data-testid="email-inbox-message-origin"
-          >
-            {{ origin }}
-          </p>
-          <p
-            v-if="to"
-            class="ei-message__line"
-            data-testid="email-inbox-message-to"
-          >
-            {{ t('email_inbox.thread.to', { addresses: to }) }}
-          </p>
-          <p
-            v-if="cc"
-            class="ei-message__line"
-            data-testid="email-inbox-message-cc"
-          >
-            {{ t('email_inbox.thread.cc', { addresses: cc }) }}
-          </p>
-          <p
-            v-if="bcc"
-            class="ei-message__line"
-            data-testid="email-inbox-message-bcc"
-          >
-            {{ t('email_inbox.thread.bcc', { addresses: bcc }) }}
-          </p>
-        </div>
-        <span class="ei-message__side">
-          <small
-            class="ei-message__when"
-            data-testid="email-inbox-message-when"
-            :title="whole"
-          >{{ when }}</small>
+      <MessageHead
+        testid="email-inbox-message"
+        :name="message.from_name"
+        :address="address"
+        :origin="origin"
+        :to="to"
+        :cc="cc"
+        :bcc="bcc"
+        :when="when"
+        :whole="whole"
+      >
+        <template #actions>
           <MessageActions
             v-if="actions"
             testid="email-inbox-message"
@@ -165,8 +129,8 @@ const showAddress = computed(() => !!props.message.from_address && props.message
             @answer="(mode) => emit('answer', mode)"
             @move="emit('move')"
           />
-        </span>
-      </header>
+        </template>
+      </MessageHead>
       <p
         v-if="replyTo"
         class="ei-message__reply-to"
@@ -299,34 +263,6 @@ const showAddress = computed(() => !!props.message.from_address && props.message
   white-space: nowrap;
   color: var(--ep-text-muted);
 }
-.ei-message__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 4px 12px;
-}
-.ei-message__people {
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-/* When and the email's actions stay together, and go under who wrote it when the pane is narrow. */
-.ei-message__side {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  margin-inline-start: auto;
-}
-.ei-message__people p {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.ei-message__from {
-  display: flex;
-  flex-direction: column;
-}
-.ei-message__from small,
-.ei-message__line,
 .ei-message__when {
   color: var(--ep-text-muted);
   font-size: 0.8125rem;
