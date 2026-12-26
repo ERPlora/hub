@@ -13,6 +13,7 @@ import { EMPLOYEE, flush, type MountOptions, mountStaff, page } from '../__tests
 import { role } from '../__tests__/rows';
 import RoleFormModal from '../components/RoleFormModal.vue';
 import RolesPage from './RolesPage.vue';
+import { itIsAWholeRange } from '../../../../base/frontend/__tests__/whole-filter';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
@@ -72,6 +73,8 @@ describe('RolesPage', () => {
     await flush();
     expect(s.list()).toEqual([{ search: 'sty', sort: '-member_count', limit: 50, offset: 0 }]);
   });
+
+  itIsAWholeRange(setup, 'member_count');
 
   it('filters behind the table funnel: members from–to on its column, then status (a yes/no on the server) and colour', async () => {
     const s = await setup();

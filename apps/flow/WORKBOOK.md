@@ -138,7 +138,8 @@ borrador. La flecha atrás de la barra vuelve a la lista; si hay cambios sin gua
 automatización guardada tiene su propia dirección: en la barra, **Copiar enlace** (solo el icono; en el teléfono, dentro
 del «⋮») la copia y avisa «Enlace copiado»; una nueva no la tiene hasta que se guarda. Cabecera: el
 nombre (vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pausa», el interruptor, **Probar**,
-**Ejecutar ahora** y **Guardar** («Guardando…»). Cuatro pestañas:
+**Ejecutar ahora** y **Guardar** («Guardando…»; se puede pulsar en cuanto ha cargado lo que hace cada paso). Cuatro
+pestañas:
 
 - **Pasos**: la tarjeta del disparador («Cuando pase esto…»), los pasos en columna, cada uno con su asa
   para arrastrar y × (las esperas y los «Solo sigue si…» son tiras estrechas; el resto, tarjetas que se
@@ -1312,8 +1313,9 @@ cuenta», tampoco:
 ««…» necesita antes el sí de una persona: elige «Que me lo pregunte».». Junto a **Datos fijos**, no se guarda un
 dato fijo de algo que no puede usar (««…» tiene datos fijos, pero el asistente no puede usarla: añádela a lo que
 puede usar o quita sus datos fijos.»), uno que esa consulta o acción no tiene (««…» no es un dato de «…».»), uno
-sin valor («Dale un valor a «…» de «…», o quítalo.»), ni uno que lee un secreto o un paso de después, como el
-encargo. Uno que fija su app, sin valor o quitado, tampoco.
+sin valor («Dale un valor a «…» de «…», o quítalo.»), una cifra con decimales que se puede leer de dos maneras
+(«1.000»: 1000 o 1), que dice sus dos lecturas, ni uno que lee un secreto o un paso de después, como el encargo. Uno
+que fija su app, sin valor o quitado, tampoco.
 Implicados: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 El asistente hace el paso que le toca dentro de una automatización
