@@ -223,7 +223,7 @@ With the window as it opened, Back closes it without asking (BASE-F05); the draw
 | CASH_REGISTER-F18 | See the tips in the cash register | common | done |
 
 ### CASH_REGISTER-F01 Set up how the cash register works
-<!-- from WORKBOOK.md sha256:0654bfa2fb50 -->
+<!-- from WORKBOOK.md sha256:a24a523a71df -->
 Status: done
 Vertical: common
 Actor: administrator
@@ -244,6 +244,8 @@ Steps:
 5. Through the assistant ("I want it to ask me for the float when opening and to make me count the cash when
    closing"), the card says each setting it changes by its name and its value, as in **Cash register → Settings**:
    "Change in Cash register: Require an opening float: Yes · Require a count to close: Yes".
+6. Leaving **Cash register → Settings** with a change not saved first asks "Discard changes?": "Keep editing" keeps
+   it and "Discard changes" leaves without it, and the settings, opened again, show as saved.
 In: the administrator's decisions.
 Out: the business's cash register settings, a single row (announces: `cash_register.settings.updated`, also
 the first save with no changes). Never saved, the default ones apply and "Your cash drawer" stays pending;

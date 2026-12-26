@@ -4,16 +4,20 @@
 // (no permission per menu entry yet), so whoever lacks `cash_register.manage_settings` reads them blocked,
 // with the reason, never a refused read. Remounted when the person changes (a PIN switch).
 import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import RegistersCard from '../components/RegistersCard.vue';
 import SettingsCard from '../components/SettingsCard.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 
 const tabs = useAppTabs('cash_register');
 
 const session = useSession();
 const canManage = computed(() => session.can('cash_register.manage_settings'));
+/** How many times the settings changed and discarded on the way out were let go: each time, they start again as saved. */
+const released = ref(0);
+onLeftUnsaved(() => (released.value += 1));
 </script>
 
 <template>
@@ -25,7 +29,7 @@ const canManage = computed(() => session.can('cash_register.manage_settings'));
   >
     <div class="cash-settings-page">
       <SettingsCard
-        :key="canManage ? 'manage' : 'read'"
+        :key="`${canManage ? 'manage' : 'read'}:${released}`"
         :editable="canManage"
       />
       <RegistersCard :editable="canManage" />

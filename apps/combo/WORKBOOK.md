@@ -311,6 +311,10 @@ Pasos:
 5. Para cambiar el orden en que se preguntan los platos, arrastra el asa o usa «Subir» y «Bajar»: el orden
    nuevo se guarda entero de una vez. «Editar datos» abre el plato en el formulario y conserva su sitio. «Retirar» lo quita con
    sus elecciones, tras confirmarlo.
+6. Salir del constructor con un plato a medio escribir, o con uno abierto en «Editar datos» y cambiado, pregunta antes
+   «¿Descartar los cambios?»: «Seguir editando» lo conserva y «Descartar cambios» sale sin él, y el menú, abierto otra
+   vez, sale como está guardado, con «Añadir un plato» en blanco. Abrir otro menú encima no pregunta: lo escrito se
+   queda para cuando se vuelva a este.
 Entra: nombre, mínimo, máximo y repetición.
 Sale: el plato (avisa: plato nuevo, cambiado, reordenado o retirado).
 Si falla: junto al campo: «El plato necesita un nombre.», «El máximo (1) queda por debajo del
@@ -343,6 +347,8 @@ Pasos:
 4. Para cambiar el producto o el suplemento de una elección, pulsa su lápiz: el formulario dice
    «Editando «Flan». Conserva su posición en el plato.». Con el asa, subir o bajar se reordena;
    la papelera la quita, tras confirmarlo.
+5. Salir del constructor con un producto elegido o un suplemento escrito sin añadir pregunta antes «¿Descartar los
+   cambios?», como un plato a medio escribir, y el menú, abierto otra vez, sale sin ellos.
 Entra: los productos de Inventario (los activos, que se venden por unidades; también los agotados hoy,
 que se pueden poner en un menú aunque el TPV no los ofrezca hasta que vuelvan).
 Sale: la elección (avisa: elección nueva, cambiada, reordenada o quitada). El suplemento se suma al
