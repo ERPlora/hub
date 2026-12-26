@@ -620,15 +620,17 @@ its appointments."); one without dates, "This repeating appointment has no dates
 Involved: SCHEDULE-F11, STAFF-F16
 
 ### APPOINTMENT-F14 Edit a series from this appointment on
-<!-- from WORKBOOK.md sha256:e0658798690c -->
+<!-- from WORKBOOK.md sha256:d61433b6f2a9 -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Repeating, Agenda
 Steps:
 1. Tap **Edit series**, or move an appointment of the series in the Agenda and choose **This and all
    following appointments**.
-2. Change the time, the minutes, the repetition, the day of the week, the professional or the services;
-   the panel says from which date it applies, how many appointments it reaches and, if there are any, how
+2. Change the time, the minutes, the repetition, the day of the week, the professional or the services. With
+   other services, "Duration (min)" becomes what their professional takes to do them, unless you have typed
+   another; changing only the professional leaves it as it was. The panel says from which date it applies, how
+   many appointments it reaches and, if there are any, how
    many will not be touched and why: already charged, with their check open at the till, or already started
    or completed. They are the same ones the notice counts on saving.
 3. Tap **Save from this occurrence on**.

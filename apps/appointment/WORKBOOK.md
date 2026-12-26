@@ -589,8 +589,10 @@ Pantalla: Periódicas, Agenda
 Pasos:
 1. Pulsa **Editar serie**, o mueve en la Agenda una cita de la serie y elige **Esta y todas las
    siguientes**.
-2. Cambia la hora, los minutos, la repetición, el día de la semana, el profesional o los servicios; el
-   panel dice desde qué fecha se aplica, cuántas citas alcanza y, si las hay, cuántas no se tocarán y por qué:
+2. Cambia la hora, los minutos, la repetición, el día de la semana, el profesional o los servicios. Con otros
+   servicios, «Duración (min)» pasa a lo que tarda en hacerlos su profesional, salvo que hayas escrito otra; con
+   solo cambiar de profesional se queda como estaba. El panel dice desde qué fecha se aplica, cuántas citas
+   alcanza y, si las hay, cuántas no se tocarán y por qué:
    ya cobradas, con la cuenta abierta en el TPV, o ya empezadas o completadas. Son las mismas que cuenta el
    aviso al guardar.
 3. Pulsa **Guardar de esta cita en adelante**.

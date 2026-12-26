@@ -183,6 +183,96 @@ describe('SeriesFormModal: Edit repeating appointment', () => {
     ]);
   });
 
+  describe('«Duration (min)» says what will be saved', () => {
+    const service = (id: string, name: string, minutes: number) => ({ id, name, price: 2000, duration_minutes: minutes, is_bookable: true, pricing_type: 'fixed' });
+    const CATALOG = { cut: service('cut', 'Haircut', 30), colour: service('colour', 'Colour', 90) };
+    const HERS = { cut: { s2: 40 }, colour: { s1: 105 } } as Record<string, Record<string, number>>;
+
+    /** The series of a haircut with Ana, open to edit: Ana colours in 105 minutes, and Bea cuts in 40. */
+    async function edit() {
+      const s = await setup({ series: SERIES, fromDate: '2026-11-02' });
+      s.net.onApi(({ url }) => {
+        const asked = new URL(url, 'http://a.localhost');
+        const one = CATALOG[asked.pathname.split('/').at(-1) as keyof typeof CATALOG];
+        if (one) return Response.json(one);
+        if (asked.pathname === '/api/service/services/for_sale') return Response.json(page(Object.values(CATALOG)));
+        if (asked.pathname === '/api/staff/members') return Response.json(page([{ id: 's1', full_name: 'Ana López' }, { id: 's2', full_name: 'Bea Ruiz' }]));
+        const doing = Object.entries(HERS[asked.searchParams.get('service_id') ?? ''] ?? {});
+        return Response.json(page(doing.map(([member_id, duration]) => ({ member_id, duration, price: 2000 }))));
+      });
+      const add = async (id: 'cut' | 'colour') => {
+        await (s.combo('series-form-service-add').props('search') as (q: string) => Promise<unknown>)('');
+        s.combo('series-form-service-add').vm.$emit('update:modelValue', { id, label: CATALOG[id].name });
+        await settle();
+      };
+      const remove = (id: string) => click(s.inDoc(`series-form-service-${id}`)!.querySelector('ion-button')!);
+      const choose = async (staff: { id: string; label: string } | null) => {
+        s.combo('series-form-staff').vm.$emit('update:modelValue', staff);
+        await settle();
+      };
+      const save = async () => {
+        s.answer(200, { recurring: SERIES, moved: 1, cancelled: 0, locked: 0, charged: 0, open_check: 0, started: 0, skipped: [], booked: 0 });
+        await click(s.submit());
+        return s.sent().filter((call) => call.method === 'POST').at(-1)?.body;
+      };
+      return { ...s, add, remove, choose, save };
+    }
+
+    it('other services: their minutes as the professional does them, left for the server to add up', async () => {
+      const s = await edit();
+      await s.remove('cut');
+      await s.add('colour');
+      expect(s.field('minutes').value).toBe('105');
+      expect(await s.save()).toEqual({ id: 'r1', from_date: '2026-11-02', services: [{ service_id: 'colour' }] });
+    });
+
+    it('one service more: the one it already had counts too', async () => {
+      const s = await edit();
+      await s.add('colour');
+      expect(s.field('minutes').value).toBe('135');
+    });
+
+    it('another professional alone changes nothing; with other services, they are hers', async () => {
+      const s = await edit();
+      await s.choose({ id: 's2', label: 'Bea Ruiz' });
+      expect(s.field('minutes').value).toBe('30');
+      await s.add('colour');
+      expect(s.field('minutes').value).toBe('130');
+    });
+
+    it('with the professional cleared, the series keeps its own: the minutes are still hers', async () => {
+      const s = await edit();
+      await s.choose(null);
+      await s.remove('cut');
+      await s.add('colour');
+      expect(s.field('minutes').value).toBe('105');
+    });
+
+    it('back to its services, back to its length', async () => {
+      const s = await edit();
+      await s.add('colour');
+      await s.remove('colour');
+      expect(s.field('minutes').value).toBe('30');
+    });
+
+    it('a length typed is kept when the services change after it, and sent', async () => {
+      const s = await edit();
+      await ionValue(s.field('minutes'), '50', 'ionInput');
+      await s.remove('cut');
+      await s.add('colour');
+      expect(s.field('minutes').value).toBe('50');
+      expect(await s.save()).toMatchObject({ services: [{ service_id: 'colour' }], duration_minutes: 50 });
+    });
+
+    it('with other services, the length the series had is sent when typed: the server would book theirs', async () => {
+      const s = await edit();
+      await s.remove('cut');
+      await s.add('colour');
+      await ionValue(s.field('minutes'), '30', 'ionInput');
+      expect(await s.save()).toMatchObject({ services: [{ service_id: 'colour' }], duration_minutes: 30 });
+    });
+  });
+
   // Closing the panel while what it reaches is still loading closes it for good; the answer
   // that arrives afterwards opens nothing.
   it('closed while it loads, it stays closed when the answer arrives', async () => {
