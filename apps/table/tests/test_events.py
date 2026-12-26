@@ -54,6 +54,7 @@ def test_the_reactions_are_the_workbooks():
         "sale.order.completed": "table.session.close_by_order",
         "sale.order.voided": "table.session.close_by_order",
         "customer.customer.erased": "table.hold.forget_customer",
+        "customer.customer.merged": "table.hold.reassign_customer",
     }
 
 
@@ -157,6 +158,26 @@ def test_an_erasure_without_a_card_touches_no_hold():
     events.react(A, "customer.customer.erased", {"id": None})
     hold.refresh_from_db()
     assert hold.label == "Pedro"
+
+
+def test_merged_cards_move_every_hold_of_the_duplicate_to_the_card_that_stays_keeping_its_name():
+    # hub#4839: the hold kept the duplicate's card and seating its party left the check without a customer.
+    table = make_table("8", zone=make_zone())
+    stays, absorbed, luis = uuid.uuid7(), uuid.uuid7(), uuid.uuid7()
+    live = make_hold(table, ref="r-1", label="Ana G.", source="reservation", customer_id=absorbed)
+    done = make_hold(table, ref="r-2", label="", source="reservation", customer_id=absorbed, status="consumed")
+    other = make_hold(table, ref="r-3", label="Luis", source="reservation", customer_id=luis)
+    merged = {"id": str(stays), "absorbed_id": str(absorbed)}
+    assert events.react(A, "customer.customer.merged", merged).changed == 2
+    for hold in (live, done, other):
+        hold.refresh_from_db()
+    assert [(h.customer_id, h.label, h.status) for h in (live, done, other)] == [
+        (stays, "Ana G.", "held"),
+        (stays, "", "consumed"),
+        (luis, "Luis", "held"),
+    ]
+    # Delivered again, nothing is left to move.
+    assert events.react(A, "customer.customer.merged", merged).changed == 0
 
 
 # ── Reservations: the operations it calls by name inside its transaction ─────────────────────────
