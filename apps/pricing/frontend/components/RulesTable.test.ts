@@ -155,6 +155,19 @@ describe('RulesTable', () => {
       ['/api/pricing/rules/delete', { id: OFF.id }],
     ]);
     expect(deleteDialog(s).props('open')).toBe(false);
+    // A deleted rule leaves the list: nothing says what it is now.
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('a refused deactivation stays in its dialog and says nothing else', async () => {
+    const s = await setup();
+    await s.show(page([TEN]));
+    s.table().vm.$emit('action', { actionId: 'deactivate', row: TEN });
+    await settle();
+    s.answer(409, { error: { code: 'pricing.refused', message: 'This discount rule is already inactive.' } });
+    await click(s.inDoc('pricing-rules-deactivate-submit'));
+    expect(s.inDoc('pricing-rules-deactivate')?.textContent).toContain('This discount rule is already inactive.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('an employee reads the rules without acting on them', async () => {

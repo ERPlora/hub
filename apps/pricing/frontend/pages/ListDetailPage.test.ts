@@ -169,6 +169,7 @@ describe('ListDetailPage', () => {
     await click(s.find('pricing-detail-activate').element);
     await settle();
     expect(toastError).toHaveBeenCalledWith('Its customer group no longer exists.');
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(s.wrapper.find('[data-testid="pricing-detail-action-error"]').exists()).toBe(false);
   });
 

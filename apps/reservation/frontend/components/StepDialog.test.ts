@@ -59,6 +59,7 @@ describe('StepDialog', () => {
     await click(s.inDoc('reservation-step-cancel-submit'));
     expect(s.inDoc('reservation-step-cancel-error')?.textContent).toContain('no se puede cancelar');
     expect(s.wrapper.emitted('done')).toBeUndefined();
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });
 
