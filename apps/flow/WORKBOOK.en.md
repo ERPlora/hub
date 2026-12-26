@@ -421,12 +421,12 @@ Automations: saving again creates another one.".
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:0429774475b3 -->
+<!-- from WORKBOOK.md sha256:6adc201413d5 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
 Steps:
-1. Tap the "When this happens…" card and choose:
+1. Tap the "When this happens…" card, anywhere on it (as a step's), and choose:
    - **Something happens**: in "Choose what happens", the notices of the business's active apps, said in
      words ("a sale is charged", "a customer card is created", "an appointment is marked as a no-show"…), with
      the word of the app they belong to ("an opening hours override is created", as in Schedule), by what

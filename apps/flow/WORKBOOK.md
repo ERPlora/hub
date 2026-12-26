@@ -418,7 +418,7 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador
 Pantalla: Editor de automatización
 Pasos:
-1. Toca la tarjeta «Cuando pase esto…» y elige:
+1. Toca la tarjeta «Cuando pase esto…», en cualquier punto (como la de un paso), y elige:
    - **Pasa algo**: en «Elige qué pasa», los avisos de las apps activas del negocio, dichos en palabras
      («se cobra una venta», «se crea una ficha de cliente», «una cita se marca como no vino»…), con la
      palabra de la app que los tiene («se crea un cambio temporal», como en Horarios), por lo que pasa de verdad
