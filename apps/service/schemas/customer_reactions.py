@@ -5,10 +5,10 @@ from uuid import UUID
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
-from apps.service.schemas.fields import In
+from base.reactions import Reaction
 
 
-class ReassignIn(In):
+class ReassignIn(Reaction):
     """The payload of ``customer.customer.merged``."""
 
     id: UUID = Field(description="The customer's card that stays.")
@@ -21,7 +21,7 @@ class ReassignedOut(Schema):
     moved: int = Field(description="How many vouchers moved to the card that stays.")
 
 
-class ForgetCustomerIn(In):
+class ForgetCustomerIn(Reaction):
     """The payload of ``customer.customer.erased``."""
 
     id: UUID = Field(description="The customer's card whose personal data was erased.")

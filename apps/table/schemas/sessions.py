@@ -11,6 +11,8 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import model_validator
 
+from base.reactions import Reaction
+
 from apps.table.schemas.fields import (
     A_BROUGHT_CHECK,
     A_CHECK,
@@ -350,6 +352,12 @@ class SessionLinkOrderIn(SessionRefIn):
 
 
 class ByOrderIn(In):
+    order_id: UUID = Field(description="The check of Sales.")
+
+
+class OrderEndedIn(Reaction):
+    """``sale.order.completed`` or ``sale.order.voided``: the check of Sales charged in full or voided."""
+
     order_id: UUID = Field(description="The check of Sales.")
 
 
