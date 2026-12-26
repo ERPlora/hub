@@ -21,6 +21,7 @@ import { computed, ref, useTemplateRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { uploadContent } from '../lib/uploadContent';
 import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
@@ -71,6 +72,7 @@ const uploadCommand = useCommand('expense.charge.upload_invoice');
 const picker = useTemplateRef<{ open: () => void }>('picker');
 const uploadingFor = ref<string>();
 const linking = ref<BankCharge | null>(null);
+const { open: linkOpen, mounted: linkMounted, dismissed: linkDismissed } = useWindowMount();
 
 const columns = computed<DataTableColumn<BankCharge>[]>(() => [
   {
@@ -124,6 +126,7 @@ async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
   }
   if (event.actionId === 'link') {
     linking.value = event.row;
+    linkOpen.value = true;
     return;
   }
   try {
@@ -234,9 +237,10 @@ async function picked([file]: File[]): Promise<void> {
       </template>
     </DataTable>
     <BankChargeLinkModal
-      v-if="linking"
+      v-if="linkMounted && linking"
+      v-model:open="linkOpen"
       :charge="linking"
-      @close="linking = null"
+      @did-dismiss="linkDismissed"
     />
   </section>
 </template>

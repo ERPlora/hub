@@ -38,6 +38,7 @@ from apps.kitchen.schemas.fields import (
     TicketStatus,
     _text,
 )
+from base.attempt_key import AttemptIn
 from base.allergens import Allergy, AllergyInDish
 from base.schemas.assistant import IN_OWN_WORDS
 from base.who_acted import PersonName
@@ -233,7 +234,7 @@ class ManualItemIn(In):
         return self
 
 
-class TicketCreateIn(In):
+class TicketCreateIn(AttemptIn, In):
     order_type: OrderType | None = Field(
         None, description="dine_in, takeaway or delivery; none: the settings' default."
     )

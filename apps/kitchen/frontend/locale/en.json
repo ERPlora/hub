@@ -194,7 +194,8 @@
       "noDish": "Add at least one dish.",
       "submit": "Create ticket",
       "error": "Could not create the ticket",
-      "dishesMissing": "Add at least one dish."
+      "dishesMissing": "Add at least one dish.",
+      "unknown": "We couldn’t confirm whether the ticket was created. Creating it again won’t send it to the kitchen twice."
     },
     "stations": {
       "title": "Production stations",

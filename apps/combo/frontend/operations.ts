@@ -66,6 +66,11 @@ export interface ComboIn {
   is_active?: boolean;
 }
 
+/** `attempt_key`: the same on a retry, which answers with the menu the first try made. */
+export interface ComboCreateIn extends ComboIn {
+  attempt_key?: string;
+}
+
 /** Only the fields sent change. */
 export interface ComboPatchIn extends ComboRefIn {
   name?: string;
@@ -251,7 +256,7 @@ declare module '@erplora/ui/sdk' {
     'combo.combo.get': { input: ComboRefIn; output: ComboViewOut };
     'combo.combo.for_sale': { input: ForSaleIn; output: Page<SaleComboOut> };
     'combo.combo.resolve': { input: ResolveIn; output: ResolvedOut };
-    'combo.combo.create': { input: ComboIn; output: ComboDetailOut };
+    'combo.combo.create': { input: ComboCreateIn; output: ComboDetailOut };
     'combo.combo.update': { input: ComboPatchIn; output: ComboDetailOut };
     'combo.combo.delete': { input: ComboRefIn; output: DeletedOut };
     'combo.combo.set_image': { input: ComboImageIn; output: ComboDetailOut };

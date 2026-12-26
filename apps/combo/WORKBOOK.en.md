@@ -221,7 +221,7 @@ first one with the + button.".
 Involved: none
 
 ### COMBO-F02 Create a menu at a closed price
-<!-- from WORKBOOK.md sha256:7c2d2d11e062 -->
+<!-- from WORKBOOK.md sha256:09a32e4d7934 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menus
@@ -253,6 +253,11 @@ negative." (to make a choice cheaper, it gets a negative supplement in the build
 another currency's sign: "€13.50" in a business in Poland) and the one about the two possible readings of an amount ("1.250"), which quotes what was typed. A VAT category that
 does not exist in Taxes: "That tax category does not exist in Taxes.". The reason of a field goes as soon as that field is corrected, even if another one says the same. Without the right to manage
 there is no + button.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the menu was created. Saving
+again won’t create it twice."; tapping "Save" again, if the menu had already been created, keeps that one and creates no
+other with the same name. If something is changed first and it had already been created, nothing else is created: "The
+menu Menu of the day was already created, as it was before your latest changes. Find it in Menus: saving again creates
+another one.".
 Involved: TAX-F01
 
 ### COMBO-F03 Change the details of a menu, put it on sale or take it off sale

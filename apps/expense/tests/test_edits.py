@@ -88,6 +88,16 @@ def test_marking_as_paid_once():
     assert outbox() == [("expense.expense.paid", {"id": str(expense.id)})]
 
 
+def test_a_paid_expense_keeps_its_due_date_when_corrected_and_when_it_is_owed_again():
+    expense = ready_to_confirm()
+    update(expense, due_date=dt.date(2026, 4, 1))
+    run("expense.expense.confirm", {"id": str(expense.id)})
+    assert run("expense.expense.mark_paid", {"id": str(expense.id)}).due_date == dt.date(2026, 4, 1)
+    assert update(expense, category="rent").due_date == dt.date(2026, 4, 1)
+    owed = update(expense, paid=False)
+    assert (owed.paid, owed.due_date) == (False, dt.date(2026, 4, 1))
+
+
 def test_the_accountant_changes_nothing():
     expense = make_expense()
     for name in ("expense.expense.update", "expense.expense.mark_paid"):

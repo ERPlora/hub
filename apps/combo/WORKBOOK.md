@@ -248,6 +248,10 @@ negativo.» (para abaratar una opción, se le pone un suplemento negativo en el 
 una cifra, por ejemplo 12,50.» (también con el símbolo de otra moneda: «13,50 €» en un negocio de
 Polonia) y el de las dos lecturas posibles de un importe («1.250»), que cita lo escrito. Un tipo de IVA que no existe en Impuestos: «Ese tipo de IVA no existe en Impuestos.». El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo. Sin
 permiso de gestión no hay botón +.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si el menú se creó. Si vuelves a
+guardar no se duplicará.»; al volver a pulsar «Guardar», si el menú ya se había creado, se queda ese y no se crea otro con
+el mismo nombre. Si antes se cambia algo y ya se había creado, no se crea nada más: «El menú Menú del día ya se creó, tal
+como estaba antes de tus últimos cambios. Búscalo en Menús: si vuelves a guardar se creará otro.».
 Implicados: TAX-F01
 
 ### COMBO-F03 Cambiar los datos de un menú, ponerlo o quitarlo de la venta

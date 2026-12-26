@@ -8,7 +8,8 @@
 // like an item's): a library image or a photo of its own, sent once the menu is saved (`set_image`, `upload_image`,
 // «Uploading photo…»); if the menu saved and the photo did not, the dialog says so with «Retry» and the menu keeps the
 // photo it had. The dialog then edits the menu it saved: «Retry» or «Save» sends what was changed since and the photo
-// again, and a new menu is not made twice.
+// again, and a new menu is not made twice. When the answer to a new menu is lost, the dialog says so, and saving again
+// is the same attempt, which makes no second menu.
 import { Combo, type ComboOption, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -17,6 +18,7 @@ import { computed, ref, watch } from 'vue';
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
 import ImageNotSaved from '../../../../base/frontend/components/ImageNotSaved.vue';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { draftOf, type ImageDraft, useImageSave } from '../../../../base/frontend/lib/item-image';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useLocale, useT } from '../composables/useT';
@@ -45,7 +47,7 @@ const locale = useLocale();
 const client = useLiveClient();
 const money = useBusinessMoney();
 const searchTax = computed(() => searchTaxCategories(client, locale.value));
-const creation = useCommand('combo.combo.create');
+const creation = useAttemptedWrite('combo.combo.create', 'combo-menu', () => t('combo.form.unknown'));
 const update = useCommand('combo.combo.update');
 const setImage = useCommand('combo.combo.set_image');
 const uploadImage = useCommand('combo.combo.upload_image');
@@ -84,7 +86,7 @@ watch(
     image.value = draftOf(props.combo);
     photo.reset(props.combo);
     tried.value = false;
-    creation.error.value = null;
+    creation.start();
     update.error.value = null;
   },
   { immediate: true },
