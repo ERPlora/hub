@@ -1,5 +1,5 @@
-"""Setting tables aside: by hand, for the reservations of Reservations, and forgetting the name of an erased customer
-(TABLE-F25, F26, F27, F29, F30, F31).
+"""Setting tables aside: by hand, for the reservations of Reservations, forgetting the name of an erased customer and
+following a customer's card merged into another (TABLE-F25, F26, F27, F29, F30, F31, F35).
 """
 
 import datetime as dt
@@ -28,6 +28,7 @@ from apps.table.schemas.holds import (
 )
 from apps.table.services.writes import _stamp
 from base.business import business_zone
+from base.schemas.customer_events import MergedIn
 
 #: How long a reservation holds its table when it does not say.
 DEFAULT_RESERVATION_MINUTES = 120
@@ -292,3 +293,21 @@ def forget_customer(ctx: OperationContext, data: CustomerErasedIn) -> dict:
         # The live plan paints the hold again, now without her name (TABLE-F09).
         _hold_event(ctx, events.TABLE_HELD, hold)
     return {"changed": len(named)}
+
+
+@operation(
+    "table.hold.reassign_customer",
+    kind="command",
+    permission=SYSTEM,
+    input=MergedIn,
+    output=HoldsChangedOut,
+    ai={
+        "description": "Platform only: the holds of a customer's card merged into another move to the card that "
+        "stays, so seating the party puts that card on the check (the name it was booked with does not change).",
+        "risk": "normal",
+    },
+)
+def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
+    # Nothing the plan paints changes: no notice.
+    moved = Hold.objects.filter(customer_id=data.absorbed_id).update(customer_id=data.id)
+    return {"changed": moved}

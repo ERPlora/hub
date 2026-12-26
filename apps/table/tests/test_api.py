@@ -90,6 +90,7 @@ def test_the_platforms_writes_have_no_route():
         "table.hold.sync_reservation",
         "table.hold.move_reservation",
         "table.hold.forget_customer",
+        "table.hold.reassign_customer",
     }
 
 

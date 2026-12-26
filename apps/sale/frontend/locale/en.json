@@ -79,6 +79,7 @@
       "quantity": "Quantity",
       "decrease": "One less",
       "increase": "One more",
+      "quantityUnsaved": "A quantity on the check is not saved yet. Correct it to go on.",
       "lineChangeFailed": "That change to the line could not be saved. The line is back as it was.",
       "lineNotSaved": "Couldn't save that item — tap again",
       "menuUnconfirmed": "We couldn’t confirm whether the menu was added to the check. Adding it again won’t add it twice.",
