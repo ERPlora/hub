@@ -46,6 +46,7 @@ from .conftest import (
     run,
     wall,
 )
+from .write_checks import weekly_cuts
 
 pytestmark = [
     HUB_DB_COMMITTED,
@@ -91,18 +92,7 @@ def test_two_professionals_at_the_same_time_both_book_with_their_own_numbers(sal
 
 
 def test_two_runs_of_the_same_series_never_book_a_date_twice(salon):
-    out = run(
-        "appointment.recurring.create",
-        {
-            "customer_id": str(salon.lucia.id),
-            "services": [{"service_id": str(salon.cut.id)}],
-            "staff_id": str(salon.ana.id),
-            "frequency": "weekly",
-            "start_date": MONDAY.isoformat(),
-            "time": "10:00",
-            "max_occurrences": 2,
-        },
-    )
+    out = _book_a_series(salon)
     Appointment.objects.filter(recurring_id=out.recurring.id).delete()
     again = lambda: run(
         "appointment.recurring.materialize", {"id": str(out.recurring.id)}
@@ -117,16 +107,7 @@ def test_two_runs_of_the_same_series_never_book_a_date_twice(salon):
 
 
 def test_a_series_sent_three_times_at_once_by_the_same_attempt_is_created_once(salon):
-    data = {
-        "customer_id": str(salon.lucia.id),
-        "services": [{"service_id": str(salon.cut.id)}],
-        "staff_id": str(salon.ana.id),
-        "frequency": "weekly",
-        "start_date": MONDAY.isoformat(),
-        "time": "10:00",
-        "max_occurrences": 2,
-        "attempt_key": "attempt-0190c5a0-0042",
-    }
+    data = weekly_cuts(salon, max_occurrences=2, attempt_key="attempt-0190c5a0-0042")
     results = at_once(*(lambda: run("appointment.recurring.create", data) for _ in range(3)))
     assert codes(results) == ["ok", "ok", "ok"]
     assert {result.recurring.id for result in results} == {Recurring.objects.get().id}
@@ -641,18 +622,7 @@ def _book_a_batch(salon):
 
 
 def _book_a_series(salon):
-    return run(
-        "appointment.recurring.create",
-        {
-            "customer_id": str(salon.lucia.id),
-            "services": [{"service_id": str(salon.cut.id)}],
-            "staff_id": str(salon.ana.id),
-            "frequency": "weekly",
-            "start_date": MONDAY.isoformat(),
-            "time": "10:00",
-            "max_occurrences": 2,
-        },
-    )
+    return run("appointment.recurring.create", weekly_cuts(salon, max_occurrences=2))
 
 
 def booking_data(salon, start: str) -> dict:

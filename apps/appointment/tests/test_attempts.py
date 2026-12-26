@@ -10,26 +10,14 @@ from apps.appointment.models.blocked_times import BlockedTime, BlockedTimeSeries
 from apps.appointment.models.series import Recurring
 
 from .conftest import HUB_DB, MONDAY, TUESDAY, run, wall
-from .write_checks import events
+from .write_checks import events, weekly_cuts
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
 KEY = "attempt-0190c5a0-0041"
 
 
 def create_series(salon, **more):
-    return run(
-        "appointment.recurring.create",
-        {
-            "customer_id": str(salon.lucia.id),
-            "services": [{"service_id": str(salon.cut.id)}],
-            "staff_id": str(salon.ana.id),
-            "frequency": "weekly",
-            "start_date": MONDAY.isoformat(),
-            "time": "10:00",
-            "max_occurrences": 3,
-            **more,
-        },
-    )
+    return run("appointment.recurring.create", weekly_cuts(salon, max_occurrences=3, **more))
 
 
 def block(**more):
