@@ -769,6 +769,7 @@ Pasos:
    se levanta sin pedir no necesita a un responsable.
 4. Si su cuenta tiene algo pedido, no se cierra nada: se cobra, se pasa a otra mesa o se elimina en
    Ventas.
+5. En Sesiones, un aviso dice cuál se cerró: «Mesa 4: Cerrada.».
 Entra: la cuenta de mesa abierta y el estado de su cuenta en Ventas.
 Sale: la cuenta de mesa «Cerrada» con su hora (avisa: `table.session.closed`).
 Si falla: «La cuenta de esta mesa sigue abierta en Ventas: cóbrala, pásala a otra mesa o elimínala

@@ -4,6 +4,8 @@
 // (`useFormRefusal`, or `useRefusal` with `inView`), and a notice that answers a tap says so (`<InlineFeedback answers>`).
 import { describe, expect, it } from 'vitest';
 
+import { hubFile, SOURCES } from './__tests__/form-modal-field-names';
+import { silentRowActions } from './__tests__/row-action-answers';
 import { unseenAnswersInTheHub } from './__tests__/unseen-answers';
 
 /** Notices that answer no press: something the page read by itself failed, and bringing it into view would move the
@@ -35,5 +37,35 @@ describe('the answer to a press is seen wherever the button is', () => {
 
   it('what stays where it is painted is still there', () => {
     expect(Object.keys(NOBODY_PRESSED).filter((finding) => !found.includes(finding))).toEqual([]);
+  });
+});
+
+/** Row actions with nothing more to say: what they did is on view at 375 px too, where a list folds its columns. */
+const SEEN_IN_THE_LIST: Record<string, string> = {
+  'apps/email_inbox/frontend/components/AccountSettings.vue#email_inbox.account.microsoft_sign_in': "the browser leaves for Microsoft's page",
+  'apps/kitchen/frontend/pages/TicketsPage.vue#kitchen.ticket.start, kitchen.ticket.ready, kitchen.ticket.serve, kitchen.ticket.recall': '«Status» stays beside the ticket on a phone',
+  'apps/kitchen/frontend/pages/TicketsPage.vue#kitchen.ticket.cancel': '«Status» stays beside the ticket on a phone',
+  'apps/schedule/frontend/components/OverridesList.vue#remove': 'it is deleted: its row leaves',
+  'apps/schedule/frontend/components/SpecialDaysList.vue#remove': 'it is deleted: its row leaves',
+  'apps/service/frontend/pages/ServicesPage.vue#service.service.archive': 'the list shows either the archived ones or the rest: its row leaves',
+  'apps/service/frontend/pages/ServicesPage.vue#service.service.restore': 'the list shows either the archived ones or the rest: its row leaves',
+  'apps/staff/frontend/components/MemberSchedules.vue#staff.schedule.set_active': '«Active» stays beside the schedule on a phone',
+  'apps/staff/frontend/pages/MembersPage.vue#staff.member.deactivate': '«Status» stays beside the name on a phone',
+  'apps/staff/frontend/pages/TimeOffPage.vue#staff.time_off.approve': '«Status» stays beside the name on a phone',
+  'apps/staff/frontend/pages/TimeOffPage.vue#staff.time_off.reject': '«Status» stays beside the name on a phone',
+  'apps/staff/frontend/pages/TimeOffPage.vue#staff.time_off.cancel': '«Status» stays beside the name on a phone',
+};
+
+// A list folds its columns by the room it has: an action that changes one of them leaves its row as it was on a phone,
+// and whoever pressed cannot tell. It says what became of the row (`sayRowChanged`, or a notice of its own).
+describe('an action of a row says what it did', () => {
+  const found = [...SOURCES.keys()].flatMap((path) => silentRowActions(path, hubFile));
+
+  it('every one that changes its row says so', () => {
+    expect(found.filter((finding) => !(finding in SEEN_IN_THE_LIST))).toEqual([]);
+  });
+
+  it('what the list shows by itself is still there', () => {
+    expect(Object.keys(SEEN_IN_THE_LIST).filter((finding) => !found.includes(finding))).toEqual([]);
   });
 });

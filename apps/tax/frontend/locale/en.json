@@ -17,6 +17,7 @@
     "save": "Save",
     "noResults": "No results",
     "noResultsMessage": "Nothing matches your search or filters.",
+    "state": { "active": "Active", "inactive": "Deactivated" },
     "status": {
       "name": "Status",
       "label": "Filter by status",
