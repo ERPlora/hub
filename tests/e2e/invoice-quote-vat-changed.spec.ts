@@ -4,9 +4,12 @@
 // into invoice» opens the sheet
 // with 22 % on that item and 21 % on the typed one, says the VAT changed since the quote, and its total is the one
 // «Issue invoice» issues. The invoice's VeriFactu record is sealed for the AEAT's test environment, never production.
+// A draft of today whose category changes after it is saved opens on its own sheet the same way (INVOICE-F29): it shows, and
+// says, the total that «Save» keeps.
 // What the run makes is deleted after: the quotes, the invoices, the card, the rules and the category.
 import { type BrowserContext, expect, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { cleanUp as cleanCards, createCard } from './customer-helpers';
 import { cleanInvoices, deleteQuotes, invoiceOf, issueSheet, readyToInvoice } from './invoice-helpers';
 import { login } from './login';
@@ -26,6 +29,7 @@ const ROWS = [
 /** 59.60 + 13.11 (22 %) + 40 + 8.40 (21 %), in cents; at 21 % on both it was 120.52. */
 const TODAY_S_TOTAL = 12111;
 let card = '';
+let today = '';
 let yesterday = '';
 
 /** The business's today and yesterday, on its own clock: the deployment's, Madrid's, while it chose none. */
@@ -37,14 +41,23 @@ function days(): { today: string; yesterday: string } {
   return { today, yesterday };
 }
 
+/** A category of the run's own at 21 %; gives its rule. */
+async function categoryAt21(context: BrowserContext, key: string): Promise<string> {
+  await post(context, '/tax/categories', { key, name: `e2e VAT ${key}` }, 201);
+  const rule = { country_code: 'ES', tax_category_key: key, rate_pct: '21', valid_from: '2026-01-01' };
+  return (await post<{ id: string }>(context, '/tax/rules', rule, 201)).id;
+}
+
+/** The category's rule `id` ends yesterday and 22 % applies from today. */
+async function raiseRate(context: BrowserContext, key: string, id: string): Promise<void> {
+  await post(context, '/tax/rules/end', { id, valid_to: yesterday });
+  await post(context, '/tax/rules', { country_code: 'ES', tax_category_key: key, rate_pct: '22', valid_from: today }, 201);
+}
+
 test.beforeAll(async ({ browser }) => {
   const context = await readyToInvoice(browser);
-  const day = days();
-  yesterday = day.yesterday;
-  await post(context, '/tax/categories', { key: CATEGORY, name: `e2e VAT ${RUN}` }, 201);
-  const old = await post<{ id: string }>(context, '/tax/rules', { country_code: 'ES', tax_category_key: CATEGORY, rate_pct: '21', valid_from: '2026-01-01' }, 201);
-  await post(context, '/tax/rules/end', { id: old.id, valid_to: yesterday });
-  await post(context, '/tax/rules', { country_code: 'ES', tax_category_key: CATEGORY, rate_pct: '22', valid_from: day.today }, 201);
+  ({ today, yesterday } = days());
+  await raiseRate(context, CATEGORY, await categoryAt21(context, CATEGORY));
   card = (await createCard(context, { name: CUSTOMER, tax_id: 'B12345674', address: 'Calle Luna 3', postal_code: '28013', city: 'Madrid' })).id;
   await context.close();
 });
@@ -62,7 +75,7 @@ test.afterAll(() => {
   deleteQuotes(`select id from invoice_quote where customer_name = '${CUSTOMER}'`);
   cleanInvoices();
   cleanCards();
-  psql(`delete from tax_taxrule where category_id in (select id from tax_taxcategory where key = '${CATEGORY}'); delete from tax_taxcategory where key = '${CATEGORY}'`);
+  psql(`delete from tax_taxrule where category_id in (select id from tax_taxcategory where key like '${CATEGORY}%'); delete from tax_taxcategory where key like '${CATEGORY}%'`);
 });
 
 for (const size of FLEET_SIZES) {
@@ -86,5 +99,35 @@ for (const size of FLEET_SIZES) {
     const record = psql(`select environment || ' ' || qr_url from verifactu_record where invoice_id = '${invoice.id}' and record_type = 'alta'`);
     expect(record).toMatch(/^testing https:\/\/prewww2\.aeat\.es\//);
     expect(record).not.toContain('agenciatributaria.gob.es');
+  });
+}
+
+for (const size of FLEET_SIZES) {
+  test(`INVOICE-F29: a draft whose VAT changed opens with the total «Save» keeps, and says so, at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await login(page, A, '/invoice/quotes');
+    const context = page.context();
+    const key = `${CATEGORY}_${size.width}`;
+    const rule = await categoryAt21(context, key);
+    const lines = [{ ...ROWS[0], tax_category_key: key }, ROWS[1]];
+    const made = await post<{ id: string; total_amount: number }>(context, '/invoice/quotes', { customer_name: CUSTOMER, date: today, lines }, 201);
+    expect(made.total_amount).toBe(12052);
+    await raiseRate(context, key, rule);
+
+    await page.goto(`${A}/invoice/quotes/${made.id}`);
+    const sheet = shown(page);
+    const notice = sheet.locator('[data-testid=quote-sheet-tax-changed]');
+    await expect(notice).toHaveText('The VAT changed since the quote was saved: the total you see is the one it will have when you save it.');
+    await expect(sheet.locator('[data-testid=sheet-row-1-rate]')).toHaveValue('22');
+    await expect(sheet.locator('[data-testid=sheet-row-2-rate]')).toHaveValue('21');
+    await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText('121.11');
+    await capture(page, `invoice-quote-vat-changed-${size.width}`);
+
+    await sheet.locator('[data-testid=sheet-row-2-description]').fill('Hour of work, painting');
+    const saved = page.waitForResponse((answer) => answer.url().endsWith('/invoice/quotes/update'));
+    await sheet.locator('[data-testid=quote-sheet-save]').click();
+    expect(((await (await saved).json()) as { total_amount: number }).total_amount).toBe(TODAY_S_TOTAL);
+    await expect(notice).toHaveCount(0);
+    await expect(sheet.locator('[data-testid=sheet-totals-total]')).toContainText('121.11');
   });
 }

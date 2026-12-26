@@ -1424,14 +1424,20 @@ Pasos:
    vacía lo deja en 30 días desde su fecha.
 3. Si la ficha se fusionó con otra en Clientes, el presupuesto sigue con la que se queda; si se eliminó, sigue con el
    nombre escrito y sin ficha, y se cambia igual.
-Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39).
+4. Si el tipo de la categoría fiscal de una partida del catálogo cambió en Impuestos después de guardar el presupuesto (cuenta
+   la regla de la fecha del presupuesto), la hoja abre con el tipo nuevo y con el total que tendrá al guardarlo, y lo dice
+   encima: «El IVA ha cambiado desde que se guardó el presupuesto: el total que ves es el que tendrá al guardarlo.». Marcarlo
+   como enviado, aceptado o rechazado, descargar su PDF y enviarlo por correo lo guardan antes así. Un tipo escrito a mano no
+   cambia.
+Entra: el presupuesto y lo que cambia; por la API o al asistente, también su modelo (INVOICE-F39). `invoice.quote.get` dice de
+cada partida el tipo que tomará al guardarlo (`current_tax_rate`).
 Sale: el presupuesto con sus cambios y sus importes recalculados, en el mismo estado; su número no cambia, aunque la
 fecha pase a otro año. Avisa `invoice.quote.updated` con los campos cambiados; si no cambia nada, no avisa.
 Si falla: solo se cambia uno en borrador o pendiente (también si ya caducó: así se le alarga la validez). Uno aceptado,
 rechazado o facturado se ve como su A4, sin poder cambiarlo, y al asistente o por la API, «Este presupuesto ya no se
 puede cambiar: solo se cambia mientras está en borrador o pendiente.». Lo que falta o no vale, como al hacerlo. Uno que
 no existe, «Presupuesto no encontrado.». No se cambia nada.
-Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, CUSTOMER-F07, CUSTOMER-F13
+Implicados: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F30 Marcar un presupuesto como aceptado o rechazado
 Estado: hecho
@@ -1998,7 +2004,7 @@ Pasos:
    partida a mano sigue igual que siempre.
 5. Al guardar el presupuesto o al emitir la factura, cada partida recuerda de qué producto o servicio salió, y al convertir
    el presupuesto en factura la partida de la factura lo conserva y empieza con el tipo que tiene hoy su categoría fiscal,
-   el que tomará la factura. Mientras no se le cambie el tipo, la partida lleva la
+   el que tomará la factura; al volver a abrir el presupuesto, con el que tomará al guardarlo. Mientras no se le cambie el tipo, la partida lleva la
    categoría fiscal de su producto o su servicio, que es la que dice cómo tributa (por ejemplo, exenta); con el tipo
    cambiado, cuenta como un tipo escrito a mano.
 Entra: lo que se busca; los productos de Inventario y los servicios de Servicios, pedidos por su nombre
@@ -2015,7 +2021,7 @@ servicio sin categoría fiscal no sale: se completa en su ficha. Al elegir uno a
 añade nada y el buscador dice por qué: «“Asesoría fiscal” no se puede añadir todavía: ninguna regla fiscal se aplica
 aquí a su categoría fiscal “Producto — general”. Crea su regla en Impuestos › Reglas.»; el aviso se va al buscar otra cosa. Si después se borra o se archiva el producto o el
 servicio, la partida sigue en el presupuesto y en la factura tal como se guardó.
-Implicados: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
+Implicados: INVOICE-F29, INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 
 ## Servicios: lo que entra y lo que sale
 

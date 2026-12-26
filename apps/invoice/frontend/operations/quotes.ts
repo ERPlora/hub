@@ -63,6 +63,9 @@ export interface QuoteLineOut {
   subtotal: number | null;
   /** How much of an item its invoices took («8.000»); «0.000» on a section or a note. */
   invoiced_quantity: string;
+  /** The rate saving the quote again gives the item, by the rule its tax category has now on the quote's date; `null` as
+   *  `invoice_tax_rate`. */
+  current_tax_rate: string | null;
   /** The rate an invoice issued today gives the item, by the rule its tax category has today; `null` on a rate typed by
    *  hand, a section, a note or a category without a rule today. */
   invoice_tax_rate: string | null;

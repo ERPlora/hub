@@ -269,6 +269,11 @@ class QuoteListIn(PageIn):
 class QuoteLineOut(DocumentLineOut):
     unit_price: Decimal = Field(description="Unit price WITHOUT tax, in cents with two decimals.")
     invoiced_quantity: Decimal = Field(description="How much of an item its invoices took; 0 on a section or a note.")
+    current_tax_rate: Decimal | None = Field(
+        description="The VAT rate saving the quote again gives the item: the rule its tax category has now on the quote's "
+        "date, which differs from tax_rate when the rule changed since; none for a rate typed by hand, a section, a note "
+        "or a category without a rule that day."
+    )
     invoice_tax_rate: Decimal | None = Field(
         description="The VAT rate an invoice issued today gives the item: the rule its tax category has today, which "
         "differs from tax_rate when the rule changed since the quote; none for a rate typed by hand, a section, a note or "

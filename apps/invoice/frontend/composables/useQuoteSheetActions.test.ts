@@ -285,4 +285,14 @@ describe('useQuoteSheetActions: the quote’s status', () => {
     await s.actions.answer('rejected');
     expect(s.sent()).toEqual([]);
   });
+
+  it('a quote whose VAT changed is saved with the total on the sheet before it is marked, with nothing else written', async () => {
+    const line = { ...DRAFT.lines[0], tax_category_key: 'product.generic', product_id: 'p1', current_tax_rate: '22.00' };
+    const s = await setup({ ...DRAFT, lines: [line] });
+    expect(s.actions.unsaved.value).toBe(false);
+    s.answerBy({ '/api/invoice/quotes/update': [200, DRAFT], '/api/invoice/quotes/mark_sent': [200, { ...DRAFT, status: 'pending' }] });
+    await s.actions.markSent();
+    expect(s.sent().map((call) => call.path)).toEqual(['/api/invoice/quotes/update', '/api/invoice/quotes/mark_sent']);
+    expect(s.sent()[0].body).toMatchObject({ lines: [{ tax_rate: '22', tax_category_key: 'product.generic' }] });
+  });
 });

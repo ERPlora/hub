@@ -9,6 +9,7 @@ import type { CustomerSnapshot } from '../../../customer/frontend/components/Cus
 import type { DraftLine } from '../components/lines';
 import { moneyOf } from '../lib/format';
 import { draftLinesOf } from '../lib/quote';
+import { atRateNow, rateChanged } from '../lib/ratesNow';
 import type { SheetBlock } from '../lib/sheetBlocks';
 import { rowsProblems } from '../lib/sheetProblems';
 import { QUOTE_SHEET } from '../lib/sheetReads';
@@ -28,6 +29,12 @@ function linkedCard(quote: QuoteOut | null): CustomerSnapshot | null {
   if (!quote?.customer_id) return null;
   return { customer_id: quote.customer_id, customer_name: quote.customer_name, customer_tax_id: '', customer_address: '', customer_country: '' };
 }
+
+/** The rows of `quote` as its sheet opens them, each at the rate saving it gives; none, a blank sheet's. */
+const rowsOf = (quote: QuoteOut | null, locale: string): DraftLine[] | undefined =>
+  quote ? draftLinesOf(quote.lines.map(atRateNow('current_tax_rate')), locale, moneyOf(quote)) : undefined;
+
+const vatChanged = (quote: QuoteOut | null): boolean => !!quote && rateChanged(quote.lines, 'current_tax_rate');
 
 /** What cannot be sent yet: the rows and blocks (`rowsProblems`) and, by `customer_name`, a quote without customer. */
 function sheetProblems(sheet: { customerName: string; lines: readonly DraftLine[]; blocks: readonly SheetBlock[] }, t: Say, locale: string): Record<string, string> {
@@ -62,6 +69,8 @@ export function useQuoteDraft() {
   const lines = useDocumentLines(QUOTE_SHEET);
   const { card, customerName, contact, pick, takeCustomer } = useQuoteCustomer();
   const [date, validUntil] = [shallowRef(''), shallowRef('')];
+  /** An item opened with another rate than the quote's, the one saving it gives. */
+  const taxChanged = shallowRef(false);
   const texts = useSheetTexts();
   const { templateId, notes, noteShown, blocks } = texts;
   const fields = () =>
@@ -78,7 +87,8 @@ export function useQuoteDraft() {
     contact.value = quote?.customer_contact ?? '';
     date.value = quote?.date ?? '';
     validUntil.value = quote?.valid_until ?? '';
-    lines.reset(quote ? draftLinesOf(quote.lines, locale.value, moneyOf(quote)) : undefined);
+    lines.reset(rowsOf(quote, locale.value));
+    taxChanged.value = vatChanged(quote);
     texts.write(quote);
     take();
     write(typed);
@@ -109,7 +119,7 @@ export function useQuoteDraft() {
     };
   }
 
-  return { lines, card, customerName, contact, date, validUntil, templateId, notes, noteShown, blocks, texts, dirty, load, written, writtenSince, start, pick, takeCustomer, problems, payload };
+  return { lines, card, customerName, contact, date, validUntil, templateId, notes, noteShown, blocks, texts, dirty, taxChanged, load, written, writtenSince, start, pick, takeCustomer, problems, payload };
 }
 
 export type QuoteDraft = ReturnType<typeof useQuoteDraft>;

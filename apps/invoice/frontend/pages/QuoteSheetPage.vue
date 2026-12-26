@@ -193,6 +193,12 @@ function invoiceIt(): void {
           :heading="loadError"
           data-testid="quote-sheet-load-error"
         />
+        <InlineFeedback
+          v-if="editable && draft.taxChanged.value"
+          tone="warning"
+          :heading="$t('invoice.sheet.taxChanged')"
+          data-testid="quote-sheet-tax-changed"
+        />
         <SheetStartFailure
           v-if="templates.failure.value"
           :reason="templates.failure.value"

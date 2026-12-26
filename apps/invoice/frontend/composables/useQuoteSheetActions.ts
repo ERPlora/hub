@@ -139,8 +139,8 @@ function useSheetSave(draft: QuoteDraft, quote: Readonly<Ref<QuoteOut | null | u
     }
   }
 
-  /** What was written, saved; `false` when it could not be. */
-  const saved = async (): Promise<boolean> => !draft.dirty.value || (await save()) !== null;
+  /** What the sheet says, saved; `false` when it could not be. */
+  const saved = async (): Promise<boolean> => !(draft.dirty.value || draft.taxChanged.value) || (await save()) !== null;
 
   return { problems, failure, heading, busy, unsaved, save, saved, refused, another, clear };
 }

@@ -20,6 +20,7 @@ const item = (position: number, description: string, quantity: string, invoiced 
   total_amount: 0,
   subtotal: null,
   invoiced_quantity: invoiced,
+  current_tax_rate: null,
   invoice_tax_rate: null,
   tax_category_key: '',
   product_id: null,

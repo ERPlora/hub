@@ -1467,7 +1467,7 @@ its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
 
 ### INVOICE-F29 Change a quote
-<!-- from WORKBOOK.md sha256:acdd4e97f6a4 -->
+<!-- from WORKBOOK.md sha256:bee5594557f5 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, assistant, API
@@ -1483,7 +1483,12 @@ Steps:
    date.
 3. If the card was merged into another in Customers, the quote goes on with the one that stays; if it was deleted, it goes
    on with the name written and no card, and is changed all the same.
-In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39).
+4. If the rate of the tax category of an item of the catalog changed in Taxes after the quote was saved (the rule on the
+   quote's date counts), the sheet opens with the new rate and the total it will have when saved, and says so above: "The VAT
+   changed since the quote was saved: the total you see is the one it will have when you save it.". Marking it as sent,
+   accepted or rejected, downloading its PDF and emailing it save it that way first. A rate written by hand does not change.
+In: the quote and what changes; through the API or to the assistant, its template too (INVOICE-F39). `invoice.quote.get` says
+of each item the rate it will take when saved (`current_tax_rate`).
 Out: the quote with its changes and its amounts added up again, in the same status; its number does not change, even if
 the date moves to another year. Announces `invoice.quote.updated` with the fields changed; if nothing changes, it
 announces nothing.
@@ -1491,7 +1496,7 @@ If it fails: only a draft or pending one is changed (also once it has expired: t
 accepted, rejected or invoiced one shows as its A4, without it being possible to change it, and to the assistant or
 through the API, "This quote can no longer be changed: a quote is changed only while it is a draft or pending.". What is
 missing or not valid, as when making it. One that does not exist, "Quote not found.". Nothing changes.
-Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, CUSTOMER-F07, CUSTOMER-F13
+Involved: INVOICE-F28, INVOICE-F30, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F43, INVOICE-F47, CUSTOMER-F07, CUSTOMER-F13
 
 ### INVOICE-F30 Mark a quote as accepted or rejected
 <!-- from WORKBOOK.md sha256:85c3348815d2 -->
@@ -2049,7 +2054,7 @@ the business totals (an employee) it says they have no permission to see the bus
 Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
-<!-- from WORKBOOK.md sha256:c0f46762aa3d -->
+<!-- from WORKBOOK.md sha256:35ed4416893c -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Quote sheet, Invoice sheet
@@ -2073,7 +2078,7 @@ Steps:
    stays as always.
 5. When the quote is saved or the invoice issued, each item remembers which product or service it came from, and when the
    quote is converted into an invoice the invoice's item keeps it and starts with the rate its tax category has today, the
-   one the invoice takes. While its rate is not changed, the item carries the tax
+   one the invoice takes; opened again, the quote starts with the one it takes when saved. While its rate is not changed, the item carries the tax
    category of its product or service, which is what says how it is taxed (for example, exempt); with the rate changed,
    it counts as a rate written by hand.
 In: what is searched; the products of Inventory and the services of Services, asked by their name
@@ -2090,7 +2095,7 @@ a service without a tax category does not come up: it is completed on its card. 
 nothing and the search says why: "“Tax advice” cannot be added yet: no tax rule applies to its tax category “Product —
 general” here. Create its rule in Taxes › Rules."; the notice goes away when something else is searched. If the product or the service is later
 deleted or archived, the item stays in the quote and the invoice as it was saved.
-Involved: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
+Involved: INVOICE-F29, INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:1328e586eb58 -->

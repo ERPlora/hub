@@ -15,7 +15,7 @@ const SECTIONED: QuoteOut = {
   notes: '',
   blocks: [{ kind: 'text', title: 'Object', body: 'Move the shop' }, { kind: 'lines' }],
   lines: [
-    { position: 1, kind: 'section', description: 'Migration', quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0, subtotal: 80000, invoiced_quantity: '0.000', invoice_tax_rate: null, tax_category_key: '', product_id: null, service_id: null },
+    { position: 1, kind: 'section', description: 'Migration', quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0, subtotal: 80000, invoiced_quantity: '0.000', current_tax_rate: null, invoice_tax_rate: null, tax_category_key: '', product_id: null, service_id: null },
     QUOTE.lines[0],
   ],
 };
@@ -53,6 +53,18 @@ describe('useQuoteDraft', () => {
     await m.result(DEFAULTS, { tax_rate: '21.00' });
     expect(captured.lines.lines.value[0].taxRate).toBe('21');
     expect(captured.dirty.value).toBe(false);
+  });
+
+  it('opens a quote whose VAT changed with the rate it will be saved with, says so and holds nothing written', async () => {
+    const s = await setup();
+    const changed = { ...QUOTE.lines[0], tax_category_key: 'product.generic', product_id: 'p1', current_tax_rate: '22.00', invoice_tax_rate: '23.00' };
+    s.draft().load({ ...QUOTE, lines: [changed, { ...QUOTE.lines[0], position: 2 }] });
+    expect(s.draft().lines.lines.value.map((line) => line.taxRate)).toEqual(['22', '21']);
+    expect([s.draft().taxChanged.value, s.draft().dirty.value]).toEqual([true, false]);
+    s.draft().load({ ...QUOTE, lines: [{ ...changed, tax_rate: '22.00' }] });
+    expect(s.draft().taxChanged.value).toBe(false);
+    s.draft().load(null);
+    expect(s.draft().taxChanged.value).toBe(false);
   });
 
   it('opens a quote as it is: its customer, contact, rows, blocks and footnote', async () => {

@@ -32,6 +32,15 @@ async function setup(id: string | undefined, session = MAKER) {
   return { ...m, sheet: () => sheet };
 }
 
+/** A new sheet, open with the template for new documents. */
+async function openNew() {
+  const s = await setup(undefined);
+  s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });
+  await s.result('invoice.template.list', templateList());
+  await flush();
+  return s;
+}
+
 describe('useQuoteSheet', () => {
   it('a new sheet is written from scratch, with nothing to read', async () => {
     const s = await setup(undefined);
@@ -126,10 +135,7 @@ describe('useQuoteSheet', () => {
   });
 
   it('a new sheet starts with the texts, the logo and the colour of the template for new documents', async () => {
-    const s = await setup(undefined);
-    s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });
-    await s.result('invoice.template.list', templateList());
-    await flush();
+    const s = await openNew();
     expect(s.sheet().ready.value).toBe(true);
     expect(s.sheet().draft.notes.value).toBe('Thank you');
     expect(s.sheet().templates.look.value.color).toBe('#aa3300');
@@ -148,10 +154,7 @@ describe('useQuoteSheet', () => {
   });
 
   it('left and opened again, a new sheet is a new one: from the template for new documents, not from the one saved on it', async () => {
-    const s = await setup(undefined);
-    s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });
-    await s.result('invoice.template.list', templateList());
-    await flush();
+    const s = await openNew();
     const { draft, templates, proposals } = s.sheet();
     draft.customerName.value = 'Bodas Mar';
     draft.lines.lines.value = [{ uid: 1, kind: 'item', description: 'Cake', quantity: '1', price: '40', taxRate: '21' }];
@@ -180,10 +183,7 @@ describe('useQuoteSheet', () => {
   });
 
   it('left while the template for new documents changes, a new sheet waits to know it and starts from it', async () => {
-    const s = await setup(undefined);
-    s.answerBy({ [TEMPLATE_READ]: [200, RENOVATIONS] });
-    await s.result('invoice.template.list', templateList());
-    await flush();
+    const s = await openNew();
     const page = s.wrapper.findComponent(ComposableHost);
     leave(page);
     await s.clock.advance(5000);
