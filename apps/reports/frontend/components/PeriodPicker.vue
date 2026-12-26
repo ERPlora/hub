@@ -51,38 +51,40 @@ function submit(): void {
     :can-dismiss="mayClose"
     @submit="submit"
   >
-    <ion-select
-      mode="md"
-      fill="outline"
-      data-testid="period-select"
-      :label="$t('reports.period.label')"
-      :value="selected"
-      @ion-change="selected = $event.detail.value"
-    >
-      <ion-select-option
-        v-for="key in PERIOD_KEYS"
-        :key="key"
-        :value="key"
+    <div class="ep-form-fields">
+      <ion-select
+        mode="md"
+        fill="outline"
+        data-testid="period-select"
+        :label="$t('reports.period.label')"
+        :value="selected"
+        @ion-change="selected = $event.detail.value"
       >
-        {{ $t(`reports.periods.${key || 'all'}`) }}
-      </ion-select-option>
-    </ion-select>
-    <div
-      v-if="selected === 'custom'"
-      class="period-picker__days"
-    >
-      <DateField
-        v-model="from"
-        data-testid="period-from"
-        :label="$t('reports.period.from')"
-        required
-      />
-      <DateField
-        v-model="to"
-        data-testid="period-to"
-        :label="$t('reports.period.to')"
-        required
-      />
+        <ion-select-option
+          v-for="key in PERIOD_KEYS"
+          :key="key"
+          :value="key"
+        >
+          {{ $t(`reports.periods.${key || 'all'}`) }}
+        </ion-select-option>
+      </ion-select>
+      <div
+        v-if="selected === 'custom'"
+        class="ep-form-fields period-picker__days"
+      >
+        <DateField
+          v-model="from"
+          data-testid="period-from"
+          :label="$t('reports.period.from')"
+          required
+        />
+        <DateField
+          v-model="to"
+          data-testid="period-to"
+          :label="$t('reports.period.to')"
+          required
+        />
+      </div>
     </div>
   </FormModal>
 </template>
