@@ -15,6 +15,7 @@ from django.utils.translation import get_language, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
+from base.attempts import Attempted
 from base.business import babel_locale
 
 #: Who saved a row, as a person reads it (a user's name, the system's label).
@@ -195,7 +196,7 @@ class BlockedDate(Audited):
         return f"{self.date} {self.reason}".strip()
 
 
-class Reservation(Audited):
+class Reservation(Attempted, Audited):
     """A table booked for a party at a day and time of the business, from pending to completed."""
 
     # Short labels carry a context: Django merges the apps' catalogues, and another app may translate
@@ -314,7 +315,7 @@ class Reservation(Audited):
         return f"{self.guest_name} · {self.date} {self.time:%H:%M}"
 
 
-class WaitlistEntry(Audited):
+class WaitlistEntry(Attempted, Audited):
     """Somebody waiting for a table on a day, around a time; converted, it points at its reservation."""
 
     customer = models.ForeignKey(
