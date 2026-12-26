@@ -22,16 +22,38 @@ import { elements, templateRoot, type TemplateNode } from './__tests__/template-
 import { NO_CLOCK } from '../../vitest.load';
 import { readTexts } from '../../vitest.offload';
 
-/** The yes or no columns this guard cannot judge, by component and key, each with why its file says what its table
- *  does: words built at run time, or a cell that says more than the yes or no the file writes. */
-const BY_HAND: Readonly<Record<string, string>> = {
-  'apps/expense/frontend/components/ExpenseList.vue paid':
-    'its filter’s options and its cell’s pill both take their words from paymentLabel (lib/payment.ts).',
-  'apps/pricing/frontend/components/PriceListsTable.vue tax_included':
-    'its exportOptions and its cell both take their words from taxBasisLabel (lib/rules.ts).',
-  'apps/modifier/frontend/pages/GroupsPage.vue min_choices':
-    'its cell says the whole rule of choosing («Required (min. 1) · max. 1»), from three fields; the file writes whether it must be chosen (is_required), in the words that rule starts with.',
+/** What was judged by hand of a column: the hole this guard finds in it, and why its file says what its table does. */
+interface ByHand {
+  hole: RegExp;
+  why: string;
+}
+
+/** Words built at run time. */
+const UNREAD = /the words of its options cannot be read$/;
+
+/** The yes or no columns this guard cannot judge, by component and key: words built at run time, or a cell that says
+ *  more than the yes or no the file writes. Any other hole of theirs still counts. */
+const BY_HAND: Readonly<Record<string, ByHand>> = {
+  'apps/expense/frontend/components/ExpenseList.vue paid': {
+    hole: UNREAD,
+    why: 'its filter’s options and its cell’s pill both take their words from paymentLabel (lib/payment.ts).',
+  },
+  'apps/pricing/frontend/components/PriceListsTable.vue tax_included': {
+    hole: UNREAD,
+    why: 'its exportOptions and its cell both take their words from taxBasisLabel (lib/rules.ts).',
+  },
+  'apps/modifier/frontend/pages/GroupsPage.vue min_choices': {
+    // The one word of the file the table does not say alone is the one its cell starts with.
+    hole: /the file says «([^»]+)», the table «\1 \(/,
+    why: 'its cell says the whole rule of choosing («Required (min. 1) · max. 1»), from three fields; the file writes whether it must be chosen (is_required), in the words that rule starts with.',
+  },
 };
+
+/** The column a hole is of, as `BY_HAND` names it. */
+const columnOf = (hole: string): string => hole.replace(/:\d+ ([^:]+):.*$/, ' $1');
+
+/** Whether a hole is the one judged by hand for its column. */
+const excused = (hole: string): boolean => BY_HAND[columnOf(hole)]?.hole.test(hole) ?? false;
 
 /** A language: the component's catalogue, and the Yes and No the file writes on its own. */
 interface Language {
@@ -227,6 +249,16 @@ describe('guardrail: the file of a list says a yes or a no as its table does', (
     ]);
   });
 
+  it('lets a column judged by hand off for what was judged, and for nothing else it comes to say', () => {
+    const expense = 'apps/expense/frontend/components/ExpenseList.vue:127 paid: [es]';
+    expect(excused(`${expense} the words of its options cannot be read`)).toBe(true);
+    expect(excused(`${expense} the file says «Pago», the table «Pagada», «Pendiente»`)).toBe(false);
+    const choosing = 'apps/modifier/frontend/pages/GroupsPage.vue:61 min_choices: [es]';
+    expect(excused(`${choosing} the file says «Obligatorio», the table «Obligatorio (mín. {min})», «Opcional», «máx. {max}»`)).toBe(true);
+    expect(excused(`${choosing} the file says «Elección», the table «Obligatorio (mín. {min})», «Opcional», «máx. {max}»`)).toBe(false);
+    expect(excused('apps/x/frontend/pages/Made.vue:8 is_active: [en] the words of its options cannot be read')).toBe(false);
+  });
+
   it('reads the Spanish Yes and No of the file from the server’s catalogue', () => {
     expect(spanishYesNo()).toEqual(['Sí', 'No']);
   });
@@ -250,10 +282,9 @@ describe('guardrail: the file of a list says a yes or a no as its table does', (
     const found = tables.flatMap(({ app, file, text }) =>
       otherWords(text, file, fields.get(file)!, languages.get(app)!).map((hole) => `${file.slice(HUB.length + 1)}:${hole}`),
     );
-    const judged = (hole: string): string => hole.replace(/:\d+ ([^:]+):.*$/, ' $1');
     expect(tables.length).toBeGreaterThan(50);
     expect([...fields.values()].reduce((sum, one) => sum + one.size, 0)).toBeGreaterThan(20);
-    expect(found.filter((hole) => !(judged(hole) in BY_HAND))).toEqual([]);
-    expect(Object.keys(BY_HAND).filter((one) => !found.some((hole) => judged(hole) === one)), 'judged now: take them off BY_HAND').toEqual([]);
+    expect(found.filter((hole) => !excused(hole))).toEqual([]);
+    expect(Object.keys(BY_HAND).filter((one) => !found.some((hole) => columnOf(hole) === one && excused(hole))), 'judged now: take them off BY_HAND').toEqual([]);
   }, NO_CLOCK);
 });
