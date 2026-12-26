@@ -22,6 +22,7 @@ import {
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { SettingsOut } from '../operations';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'redsys.settings.get';
@@ -269,5 +270,13 @@ describe('SettingsPage', () => {
     expect(s.save()?.textContent?.trim()).toBe('Guardar');
     await s.show(SAVED, 2);
     expect(s.field('environment-live-why')?.textContent?.trim()).toBe('El entorno Real solo se puede elegir en el Hub de producción.');
+  });
+});
+
+describe('SettingsPage (REDSYS-F01, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(SAVED);
+    return { ...s, change: () => ionChecked(s.field('table_payments'), true), shown: () => s.field('table_payments')?.checked };
   });
 });

@@ -3,9 +3,24 @@
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { EMPLOYEE, MANAGER, mountPrinting } from '../__tests__/mount-printing';
+import { inOutlet, itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
+import { EMPLOYEE, ionToggle, MANAGER, mountPrinting } from '../__tests__/mount-printing';
 import SettingsCard from '../components/SettingsCard.vue';
+import type { SettingsOut } from '../operations/settings';
 import SettingsPage from './SettingsPage.vue';
+
+const SAVED: SettingsOut = {
+  print_receipt_on_sale: true,
+  open_drawer_on_sale: false,
+  print_logo: true,
+  any_device_prints_receipts: true,
+  receipt_copies: 1,
+  receipt_printer_id: null,
+  kitchen_printer_id: null,
+  bar_printer_id: null,
+  label_printer_id: null,
+  updated_at: null,
+};
 
 describe('SettingsPage', () => {
   it('is Printing’s settings page, with its tabs and the settings', async () => {
@@ -22,5 +37,15 @@ describe('SettingsPage', () => {
     expect(manager.wrapper.findComponent(SettingsCard).props('editable')).toBe(true);
     const employee = await mountPrinting(SettingsPage, { path: '/printing/settings', session: EMPLOYEE });
     expect(employee.wrapper.findComponent(SettingsCard).props('editable')).toBe(false);
+  });
+});
+
+describe('SettingsPage (PRINTING-F06, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const m = await mountPrinting(inOutlet(SettingsPage), { path: '/printing/settings' });
+    await m.live();
+    await m.result('printing.settings.get', SAVED);
+    const drawer = () => m.inDoc('printing-setting-open_drawer_on_sale') as (Element & { checked?: boolean }) | null;
+    return { ...m, wrapper: m.wrapper.findComponent(SettingsPage), change: () => ionToggle(drawer(), true), shown: () => drawer()?.checked };
   });
 });
