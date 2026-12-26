@@ -3,8 +3,8 @@
 // shows it whole next to its unit («0,532 kg»). The field was a fixed 2.3rem and cut the last digit («0,53» with half
 // a «2» under «kg»), the only place the line shows the weight. In Spanish, on a desktop, a tablet standing up and a
 // phone; a one-figure quantity keeps the old 2.3rem, the field's tap target. hub#2010: a weight finer than the step of
-// its unit («1,2505», where the kilo steps by the gram) was dropped in silence; the till says why, in the server's words,
-// and the line keeps its weight. What a run creates, its product `E2E-WEIGHT-<run>` and its check, is deleted after it.
+// its unit («1,2505», where the kilo steps by the gram) was dropped in silence; the till says why, in the server's words
+// under the figure, which stays typed (hub#4825), and the line keeps its weight. What a run creates, its product `E2E-WEIGHT-<run>` and its check, is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -13,7 +13,6 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { createProduct, type Product } from './inventory-helpers';
 import { cleanTill, drawerOff, openTillCart, stamp, tillIn, tillIsPhone } from './sale-helpers';
-import { dismissToasts, toastSaying } from './toast-helpers';
 
 const KEY = 'FIX-HUB-2009-WEIGHT-QTY';
 const RUN = stamp();
@@ -135,20 +134,19 @@ for (const weight of WEIGHTS) {
   });
 }
 
-test('SALE-F10: «1,2505 kg» says why and the line keeps its weight, on a desktop, a tablet and a phone', async () => {
+test('SALE-F10: «1,2505 kg» says why under the figure typed and the line keeps its weight, at the three sizes', async () => {
   const [kept] = WEIGHTS;
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await tillIsPhone(page);
     await weigh(kept);
     const field = await confirm('1,2505');
-    await expect(toastSaying(page, OFF_STEP)).toBeVisible();
-    await expect(field).toHaveValue(kept.shown);
+    await expect(line().locator('[data-testid=pos-qty-error]')).toHaveText(OFF_STEP);
+    await expect(field).toHaveValue('1,2505');
     await expect(line()).toContainText(kept.amount);
     await expect(shown(page).locator('[data-testid=pos-total]')).toHaveText(kept.amount);
     await field.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await capture(page, `FIX-HUB-2010-WEIGHT-OFF-STEP-${size.label}`);
-    await dismissToasts(page);
     await closeCartOnPhone();
   }
 });

@@ -18,6 +18,7 @@ import {
   words,
 } from '../__tests__/mount-expense';
 import type { ExpenseSettings } from '../operations/settings';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'expense.settings.get';
@@ -144,5 +145,13 @@ describe('SettingsPage', () => {
     expect(s.field('sending').textContent).toContain('Envío a la gestoría');
     expect(words(s.field('next'))).toBe('Próximo envío: 1 ene 2027 (oct–dic 2026)');
     expect(words(s.field('due'))).toBe('Ahora: 1 vencido y 2 que vencen en 3 días');
+  });
+});
+
+describe('SettingsPage (EXPENSE-F19, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    return { ...s, change: () => ionValue(s.field('remind_days'), '5', 'ionInput'), shown: () => s.field('remind_days').value };
   });
 });

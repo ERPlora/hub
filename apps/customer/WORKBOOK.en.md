@@ -563,7 +563,7 @@ If it fails: the duplicate card is created; it is joined later.
 Involved: WHATSAPP_INBOX-F37
 
 ### CUSTOMER-F13 Merge two cards of the same person
-<!-- from WORKBOOK.md sha256:907f6cd8893e -->
+<!-- from WORKBOOK.md sha256:e36d482a5da3 -->
 Status: done
 Actor: owner, administrator, manager; the employee, with a manager's PIN
 Screen: Customer card
@@ -587,13 +587,13 @@ the consents move to it, and the consents keep the address they were given for. 
 with the figures at zero, and keeps its details and the field values that clashed until the data of the
 one that stays is erased: CUSTOMER-F16 erases both at once (it is the same person). Cards previously
 merged into the absorbed one move to point at the one that stays, so there are never chains. The
-cards-merged notice (`customer.customer.merged`) makes Appointments, Sales & POS, Reservations, WhatsApp,
-Services and Invoicing (its quotes and its invoices) re-point what is theirs; Online booking follows it through Appointments. Kitchen keeps no
+cards-merged notice (`customer.customer.merged`) makes Appointments, Sales & POS, Reservations, Tables (the tables set aside for its
+bookings), WhatsApp, Services and Invoicing (its quotes and its invoices) re-point what is theirs; Online booking follows it through Appointments. Kitchen keeps no
 customer: it has nothing to re-point.
 If it fails: "This customer is no longer available." if one of the two is no longer there; choosing the
 same card: "Pick another card: a card cannot be merged into itself."; if "Cancel" is tapped in "An
 approval is needed", "This needs a manager's approval.". Nothing changes.
-Involved: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, INVOICE-F29, INVOICE-F35, BASE-F84
+Involved: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, TABLE-F35, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, INVOICE-F29, INVOICE-F35, BASE-F84
 
 ### CUSTOMER-F14 Record the consent of a channel
 <!-- from WORKBOOK.md sha256:4a43433ada52 -->

@@ -26,12 +26,29 @@ describe('useTill: the lines', () => {
     ]);
   });
 
-  it('a refused quantity says why and the line stays as the server keeps it', async () => {
+  // The line's stepper says the words under the figure asked (PosPage.unsaved-quantity.test.ts), and what goes on from
+  // the check waits for a quantity that is saved.
+  it('a refused quantity stays with the line’s stepper, the line as the server keeps it, and the check waits', async () => {
     const s = await withCheck();
     s.net.onApi(() => refused('sale.quantity_off_grid', 'Quantity doesn’t fit the product’s step'));
     await s.till().setQuantity(line({ id: 'l1' }), '0.5');
-    expect(toastError).toHaveBeenCalledExactlyOnceWith('Quantity doesn’t fit the product’s step');
+    expect(toastError).not.toHaveBeenCalled();
     expect(s.till().order.value).toEqual(CHECK);
+    expect(await s.till().settled()).toBe(false);
+    expect(toastError).toHaveBeenCalledExactlyOnceWith('A quantity on the check is not saved yet. Correct it to go on.', {
+      position: 'top',
+    });
+    s.reply(CHECK);
+    await s.till().setQuantity(line({ id: 'l1' }), '1');
+    expect(await s.till().settled()).toBe(true);
+  });
+
+  it('a line paid with a voucher has no stepper: a refusal to take it off is said in a toast, and nothing waits', async () => {
+    const s = await withCheck();
+    s.net.onApi(() => refused('sale.line_locked', 'That line cannot change.'));
+    await s.till().setQuantity(line({ id: 'l1', paid_by_voucher: true }), '0');
+    expect(toastError).toHaveBeenCalledExactlyOnceWith('That line cannot change.');
+    expect(await s.till().settled()).toBe(true);
   });
 
   it('comps a line with its reason, and takes the comp off', async () => {

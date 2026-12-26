@@ -14,6 +14,7 @@ import {
   OWNER,
 } from '../__tests__/mount-chat';
 import type { SettingsOut } from '../operations';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'chat.settings.get';
@@ -147,4 +148,12 @@ describe('SettingsPage: its tab bar', () => {
       ['settings', 'Settings'],
     ],
   );
+});
+
+describe('SettingsPage (CHAT-F01, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(OPEN);
+    return { ...s, change: () => ionChecked(s.field('page-toggle'), false), shown: () => s.field('page-toggle')?.checked };
+  });
 });

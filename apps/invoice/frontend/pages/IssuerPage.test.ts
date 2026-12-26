@@ -6,6 +6,7 @@
 // looks.
 import { describe, expect, it, vi } from 'vitest';
 
+import { inOutlet, itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { click, errorFrame, flush, ionChecked, ionValue, MANAGER, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
 import type { IssuerOut } from '../operations/issuer';
@@ -274,4 +275,25 @@ describe('IssuerPage', () => {
     expect(prop(s.field('legal-name'), 'label')).toBe('Razón social');
     expect(s.find('invoice-issuer-save').text()).toBe('Guardar');
   });
+});
+
+describe('IssuerPage (INVOICE-F21, INVOICE-F27, BASE-F05): left with a change discarded', () => {
+  async function opened() {
+    const m = await mountInvoice(inOutlet(IssuerPage), { path: '/invoice/issuer' });
+    await m.live();
+    await m.result(OP, { ...SET, payment_method: 'Bank transfer' });
+    return { ...m, wrapper: m.wrapper.findComponent(IssuerPage) };
+  }
+
+  itReleasesOnLeave(async () => {
+    const m = await opened();
+    const city = () => m.find('invoice-issuer-city').element;
+    return { ...m, change: () => ionValue(city(), 'Toledo', 'ionInput'), shown: () => prop(city(), 'value') };
+  }, 'the issuer, left with its changes discarded, opened again as saved');
+
+  itReleasesOnLeave(async () => {
+    const m = await opened();
+    const method = () => m.find('invoice-payment-payment-method').element;
+    return { ...m, change: () => ionValue(method(), 'Cash', 'ionInput'), shown: () => prop(method(), 'value') };
+  }, 'the payment details, left with their changes discarded, opened again as saved');
 });

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, EMPLOYEE, ionChecked, ionValue, type MountOptions, mountReservation, settle } from '../__tests__/mount-reservation';
 import { settingsOut } from '../__tests__/rows';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'reservation.settings.get';
@@ -116,5 +117,13 @@ describe('SettingsPage', () => {
     await s.show(settingsOut());
     expect([s.field('max_party_size').label, s.field('save').textContent?.trim()]).toEqual(['Comensales máximos', 'Guardar']);
     expect(s.field('auto_confirm').textContent?.trim()).toBe('Confirmar solas las reservas nuevas');
+  });
+});
+
+describe('SettingsPage (RESERVATION-F03, BASE-F05): left with a change discarded', () => {
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(settingsOut());
+    return { ...s, change: () => ionValue(s.field('max_party_size'), '12', 'ionInput'), shown: () => s.field('max_party_size').value };
   });
 });

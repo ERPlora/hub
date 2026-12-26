@@ -430,7 +430,7 @@ async function sendRound(rush: boolean): Promise<boolean> {
 }
 
 async function charge(): Promise<void> {
-  if (!order.value || !lines.value.length) return;
+  if (!order.value || !lines.value.length || !(await till.settled())) return;
   if (needsCustomer.value) return askCustomer();
   // What is pending goes to the kitchen before the charge, or the customer pays for a dish nobody cooks.
   if (kitchenOn.value && lines.value.some((line) => !line.fired_at && !line.is_service) && !(await sendRound(false))) return;
