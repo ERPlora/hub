@@ -55,6 +55,11 @@ function takeOffer(item: DraftItem, row: ProductRow): void {
   if (!item.typed) item.discount = item.offer?.discount ?? '0';
 }
 
+/** Its kilos were weighed for the boxes it had: with other boxes, the line is weighed again. */
+function changeBoxes(item: DraftItem, boxes: number): void {
+  if (item.boxes !== boxes) Object.assign(item, { boxes, kilos: null });
+}
+
 function itemOf(row: PricedRow, boxes: number): DraftItem {
   const offer = offerOf(row);
   return {
@@ -115,7 +120,7 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
   function setBoxes(row: PricedRow, boxes: number): void {
     const kept = find(row.product_id);
     if (boxes <= 0) drop(row.product_id);
-    else if (kept) kept.boxes = boxes;
+    else if (kept) changeBoxes(kept, boxes);
     else items.value = [...items.value, itemOf(row, boxes)];
     boxEdits.value += 1;
   }
@@ -123,7 +128,7 @@ function lineActions({ items, refusedDiscounts, boxEdits }: DraftState) {
   /** Changes the boxes of a line already in the order; none takes it out. */
   function setLineBoxes(productId: string, boxes: number): void {
     const kept = find(productId);
-    if (kept && boxes > 0) kept.boxes = boxes;
+    if (kept && boxes > 0) changeBoxes(kept, boxes);
     else drop(productId);
     boxEdits.value += 1;
   }

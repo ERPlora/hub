@@ -317,7 +317,7 @@ latest changes. Open it in Orders: invoicing again makes another order.".
 Involved: INVOICE-F03, INVENTORY-F39, TAX-F21
 
 ### SALES_ORDER-F07 Weigh the products sold by weight before invoicing
-<!-- from WORKBOOK.md sha256:6fdec0a3658c -->
+<!-- from WORKBOOK.md sha256:beceb1a05406 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -328,6 +328,9 @@ Steps:
 3. Press "Continue". If one is missing, "N lines still to weigh" comes out and the empty field says "Write the kilos";
    the invoice waits until all of them are there.
 4. In the payment, "Back to weighing" goes back to this step with what was written.
+5. If the window is closed and the boxes of a line already weighed change, the line is unweighed again: its amount comes
+   with "≈" and in **Weigh** its "Real kilos" are empty, because the ones written were those of the other boxes. If its
+   boxes do not change, the kilos written stay.
 In: the order's lines sold by weight.
 Out: the real kilos of each line, which go to the invoice and the stock; the breakdown and the total are now exact.
 If it fails: kilos of zero or with more than three decimals come out under their field and nothing is invoiced.

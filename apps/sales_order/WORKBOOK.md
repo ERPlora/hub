@@ -312,6 +312,9 @@ Pasos:
 3. Pulsa «Continuar». Si falta alguno, sale «Falta pesar N líneas» y el campo vacío dice «Escribe los kilos»; la
    factura espera hasta tenerlos todos.
 4. En el cobro, «Volver a pesar» vuelve a este paso con lo escrito.
+5. Si se cierra la ventana y se cambian las cajas de una línea ya pesada, la línea vuelve a estar sin pesar: su importe
+   sale con «≈» y en **Pesar** sus «Kilos reales» están vacíos, porque los escritos eran de las otras cajas. Si sus cajas
+   no cambian, los kilos escritos se quedan.
 Entra: las líneas al peso del pedido.
 Sale: los kilos reales de cada línea, que van a la factura y al stock; el desglose y el total ya son exactos.
 Si falla: unos kilos de cero o con más de tres decimales salen debajo de su campo y no se factura.

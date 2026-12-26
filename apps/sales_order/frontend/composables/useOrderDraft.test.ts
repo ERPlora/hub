@@ -151,6 +151,21 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
     expect(draft.weightsIn()).toEqual([{ product_id: 'p17', kilos: '10.35' }]);
   });
 
+  it('takes a weighed line back to be weighed when its boxes change, and keeps its kilos while they do not (SALES_ORDER-F07)', () => {
+    const draft = useOrderDraft('2026-12-10');
+    draft.setBoxes(LOIN, 2);
+    draft.setKilos('p17', '9.12');
+    draft.setBoxes(LOIN, 2);
+    draft.setLineBoxes('p17', 2);
+    expect([draft.weightsIn(), draft.figures.value.estimated]).toEqual([[{ product_id: 'p17', kilos: '9.12' }], false]);
+    // Two more boxes on the line: the 9,12 kg were those of two; four go unweighed, an estimate, until they are weighed.
+    draft.setLineBoxes('p17', 4);
+    expect([draft.weightsIn(), draft.figures.value.estimated, draft.figures.value.toWeigh, draft.figures.value.base]).toEqual([[], true, 1, 4 * 5 * 810]);
+    draft.setKilos('p17', '18.40');
+    draft.setBoxes(LOIN, 3);
+    expect([draft.weightsIn(), draft.figures.value.toWeigh]).toEqual([[], 1]);
+  });
+
   it('is delivered the next weekday unless another day is chosen', () => {
     expect([nextWeekday('2026-12-10'), nextWeekday('2026-12-11'), nextWeekday('2026-12-12')]).toEqual(['2026-12-11', '2026-12-14', '2026-12-14']);
   });
