@@ -7,15 +7,15 @@ import { markSaved, takeSaved } from './justSaved';
 
 describe('justSaved', () => {
   it('a mark is read once, and only for its automation', () => {
-    markSaved('f1', () => null);
+    markSaved('f1', () => null, 'Not turned on.');
     expect(takeSaved('f2')).toBeNull();
-    expect(takeSaved('f1')).toEqual({ written: null });
+    expect(takeSaved('f1')).toEqual({ written: null, failed: 'Not turned on.' });
     expect(takeSaved('f1')).toBeNull();
   });
 
   it('brings what is on screen when it is read, not when it was left', () => {
     let name = 'Big';
-    markSaved('f1', () => ({ ...emptyDocument(), name }));
+    markSaved('f1', () => ({ ...emptyDocument(), name }), '');
     name = 'Big sale';
     expect(takeSaved('f1')?.written?.name).toBe('Big sale');
   });

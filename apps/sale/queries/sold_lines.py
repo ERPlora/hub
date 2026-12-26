@@ -8,6 +8,7 @@ from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
 from apps.sale.models.sales import SaleLine
+from apps.sale.queries.figures import line_revenue_of, lines_left
 from apps.sale.queries.sales import filtered_sales
 from apps.sale.schemas.sales import SaleLineListIn, SaleLinePage
 from base.business import currency_decimals
@@ -21,7 +22,7 @@ _LINE_SORT = {
 }
 
 
-def sold_line_row(line: SaleLine) -> dict:
+def sold_line_row(line: SaleLine, revenue: int) -> dict:
     sale = line.sale
     return {
         "id": line.id,
@@ -37,6 +38,7 @@ def sold_line_row(line: SaleLine) -> dict:
         "unit_price": line.unit_price,
         "discount_percent": line.discount_percent,
         "line_total": line.line_total,
+        "revenue": revenue,
         "staff_id": sale.staff_id,
         "currency": sale.currency,
         "currency_decimals": currency_decimals(sale.currency),
@@ -60,9 +62,10 @@ def list_sold_lines(ctx: OperationContext, params: SaleLineListIn) -> dict:
     if params.search:
         lines = lines.filter(contains_text(params.search.strip(), "name", "sale__number", "sale__customer_name"))
     order = list_order(*_LINE_SORT[params.sort], descending=params.dir == "desc")
-    page = lines.select_related("sale").order_by(*order)[params.offset : params.offset + params.limit]
+    page = list(lines.select_related("sale").order_by(*order)[params.offset : params.offset + params.limit])
+    left = lines_left({line.sale_id for line in page})
     return {
-        "rows": [sold_line_row(line) for line in page],
+        "rows": [sold_line_row(line, line_revenue_of(line, left)) for line in page],
         "total": lines.count(),
         "limit": params.limit,
         "offset": params.offset,

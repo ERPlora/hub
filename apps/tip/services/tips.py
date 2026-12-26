@@ -1,7 +1,6 @@
 """Recording, adjusting and voiding a tip (TIP-F03 to TIP-F06): one operation = one transaction, with its event in the
 outbox and its line in the open drawer (``drawer.move``)."""
 
-from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -24,10 +23,10 @@ from apps.tip.queries.said import refuse_pool_to_others, tipped_sale
 from apps.tip.queries.shift_day import shift_day
 from apps.tip.schemas import TipAddIn, TipOut, TipPatchIn, TipVoidIn
 from apps.tip.services import drawer
+from apps.tip.services.attempts import tip_before
+from base.attempts import attempt_of, saved_once
 
 MEMBER_NOT_FOUND = _("That person is not on the team: choose someone from Staff.")
-ATTEMPT_KEY_REUSED = _("That attempt already recorded another tip.")
-ATTEMPT_IN_PROGRESS = _("That tip is being recorded right now: try again in a moment.")
 
 
 def _sale(data: TipAddIn) -> Sale | None:
@@ -41,26 +40,6 @@ def _member(named, sale: Sale | None) -> Member | None:
     if member is None and named:
         raise Conflict(str(MEMBER_NOT_FOUND), code="tip.member_not_found")
     return member
-
-
-def _same_sale(done: Tip, data: TipAddIn) -> bool:
-    if data.pool:
-        return done.pool
-    if data.sale_id is not None:
-        return done.sale_id == data.sale_id
-    return done.sale is not None and done.sale.number == data.sale
-
-
-def _the_same(done: Tip, data: TipAddIn) -> Tip:
-    """A retry of the attempt that recorded ``done`` gets it back; another tip under its key is refused."""
-    if done.amount != data.amount or not _same_sale(done, data):
-        raise Conflict(str(ATTEMPT_KEY_REUSED), code="tip.attempt_key_reused")
-    return done
-
-
-def _attempted(key: str | None) -> Tip | None:
-    """The tip the charge's attempt ``key`` already recorded, if any."""
-    return Tip.objects.filter(attempt_key=key).first() if key else None
 
 
 @operation(
@@ -88,16 +67,16 @@ def _attempted(key: str | None) -> Tip | None:
 )
 def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
     refuse_pool_to_others(ctx, data.pool)
-    done = _attempted(data.attempt_key)
-    if done is not None:
-        return tip_row(_the_same(done, data))
+    already = tip_before(data)
+    if already is not None:
+        return tip_row(already)
     sale = _sale(data)
     member = _member(data.member_id, sale)
     working_day = shift_day(ctx, member.id if member else None)
     if data.pool:
         refuse_on_settled(working_day or business_today(), TO_ADD)
     method = find_method(None, PaymentMethod.Type.CASH) if data.pool else find_method(data.method_id, data.method)
-    tip = Tip(
+    new = Tip(
         sale=sale,
         member=member,
         shift_day=working_day,
@@ -105,27 +84,33 @@ def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
         method_name=method.name,
         method_type=method.type,
         amount=data.amount,
-        attempt_key=data.attempt_key,
         created_by=actor(ctx),
+        **attempt_of(data),
     )
-    tip.session_id = drawer.move(ctx, tip, "in", tip.amount, strict=True)
-    try:
+
+    def enter_and_save(tip: Tip) -> None:
+        tip.session_id = drawer.move(ctx, tip, "in", tip.amount, strict=True)
         tip.save()
-    except IntegrityError:
-        raise Conflict(str(ATTEMPT_IN_PROGRESS), code="tip.attempt_in_progress") from None
+
+    tip, now = saved_once(new, lambda: tip_before(data), enter_and_save)
+    if now:
+        _record_added(ctx, tip)
+    return tip_row(tip)
+
+
+def _record_added(ctx: OperationContext, tip: Tip) -> None:
     record_event(
         ctx,
         events.TIP_ADDED,
         {
             "tip_id": str(tip.id),
-            "sale_id": str(sale.id) if sale else None,
-            "sale_number": sale.number if sale else "",
+            "sale_id": str(tip.sale_id) if tip.sale_id else None,
+            "sale_number": tip.sale.number if tip.sale else "",
             "member_id": str(tip.member_id) if tip.member_id else None,
             "method_type": tip.method_type,
             "amount": tip.amount,
         },
     )
-    return tip_row(tip)
 
 
 def _figures(tip: Tip) -> dict:

@@ -106,6 +106,9 @@ msgstr "sesión de caja"
 msgid "attempt key"
 msgstr "clave del intento"
 
+msgid "attempt content"
+msgstr "contenido del intento"
+
 msgid "created at"
 msgstr "creado el"
 
@@ -199,11 +202,11 @@ msgstr "Esa venta está anulada: no admite propina."
 msgid "That person is not on the team: choose someone from Staff."
 msgstr "Esa persona no está en el equipo: elige a alguien de Personal."
 
-msgid "That attempt already recorded another tip."
-msgstr "Ese intento ya anotó otra propina."
+msgid "This tip was already recorded, as it was before your latest changes. Saving again records another one."
+msgstr "Esta propina ya se anotó, tal como estaba antes de tus últimos cambios. Si vuelves a guardar se anotará otra."
 
-msgid "That tip is being recorded right now: try again in a moment."
-msgstr "Esa propina se está anotando ahora mismo: inténtalo de nuevo en un momento."
+msgid "These tips were already paid, as they were before your latest changes. Paying again makes another payment."
+msgstr "Estas propinas ya se pagaron, tal como estaban antes de tus últimos cambios. Si vuelves a pagar se hará otro pago."
 
 msgid "That tip is voided: it no longer changes."
 msgstr "Esa propina está anulada: ya no cambia."

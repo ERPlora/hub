@@ -71,6 +71,9 @@ export interface TipOut {
 /** `TipAddIn` from the Tips screen: of a sale by its number with its payment method, or cash to the pool. */
 export type TipRecordIn = { sale: string; method_id: string; amount: number } | { pool: true; amount: number };
 
+/** What the Tips screen sends: `attempt_key`, the same on a retry, which answers with the tip the first try recorded. */
+export type TipAttemptIn = TipRecordIn & { attempt_key?: string };
+
 export interface TipListIn {
   limit: number;
   offset: number;
@@ -185,7 +188,7 @@ export interface MineOut {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'tip.suggestion.get': { input: SuggestionIn; output: SuggestionOut };
-    'tip.tip.add': { input: TipAddIn | TipRecordIn; output: TipOut };
+    'tip.tip.add': { input: TipAddIn | TipAttemptIn; output: TipOut };
     'tip.tip.list': { input: TipListIn; output: TipPage };
     'tip.tip.update': { input: TipPatchIn; output: TipOut };
     'tip.tip.void': { input: TipVoidIn; output: TipOut };

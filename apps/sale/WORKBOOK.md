@@ -1753,7 +1753,10 @@ Pasos:
    todas las líneas y no sobre una página.
 2. Cada línea dice su venta (número, día del negocio, hora del cobro y estado), lo vendido (el producto, el nombre con
    que lo imprime el tique y la categoría del producto; un servicio o un precio libre no tiene producto), la cantidad,
-   el precio por unidad, el descuento de la línea en %, el total de la línea y quién atendió la venta.
+   el precio por unidad, el descuento de la línea en %, el total de la línea, lo que cuenta como vendido y quién
+   atendió la venta. Lo vendido de una línea es lo que cuentan las cifras de Ventas: su total menos su parte de lo que
+   devolvieron las devoluciones de su venta, también en parte, repartido como en lo vendido por profesional
+   (SALE-F31), y nada si la venta se anuló; las líneas de todas las ventas suman lo vendido de Ventas.
 3. Llegan de 100 en 100 como mucho, ordenadas por la hora del cobro o por el número de su venta y, dentro de cada venta,
    por el orden del tique, en un sentido o en el contrario; sin decir nada, la venta más nueva primero.
 Entra: nada de otras apps.
@@ -1886,7 +1889,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las ventas, con búsqueda por número o cliente, filtros (estado, pago, cliente, profesional, días, total), orden y páginas (hasta 100); cada una dice si tiene algún documento fiscal pendiente y lo que cuenta como vendido, como las cifras (`revenue`: su total menos lo devuelto, 0 si se anuló) | ver ventas | F28, F29 | `sale.sale.list` |
-| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total y quién atendió la venta; con los filtros de la lista de ventas, una búsqueda también por lo vendido, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
+| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total, lo que cuenta como vendido, como las cifras (`revenue`: su total menos su parte de lo devuelto, 0 si se anuló), y quién atendió la venta; con los filtros de la lista de ventas, una búsqueda también por lo vendido, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
 | El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo pide la ventana del tique, no es herramienta del asistente (que reimprime el tique) | ver ventas | F29, F44, F45 | `sale.sale.pdf` |

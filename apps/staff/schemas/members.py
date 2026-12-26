@@ -31,6 +31,7 @@ from apps.staff.schemas.fields import (
     _both_ways,
     _text,
 )
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
 from base.sensitive import TEAM_CONTACT
 
@@ -184,6 +185,10 @@ class MemberIn(Schema):
     hourly_rate: Cents = Field(0, description=D_HOURLY_RATE)
     commission_rate: Percent = Field(Decimal("0"), description=D_COMMISSION)
     notes: str = Field("", description=D_HR_NOTES)
+
+
+class MemberCreateIn(AttemptIn, MemberIn):
+    pass
 
 
 class MemberPatchIn(MemberRefIn):

@@ -10,7 +10,7 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints, field_validator, model_validator
 
 from apps.sale.schemas.fields import A_METHOD, A_SALE, Cents, Closed, MethodType, Page, PageIn, PositiveCents
-from base.attempt_key import AttemptKey
+from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
 from base.who_acted import says_platform
 
@@ -140,7 +140,7 @@ class SuggestionOut(Schema):
 # Tips
 
 
-class TipAddIn(Closed):
+class TipAddIn(AttemptIn, Closed):
     """A tip of a sale, by its id or its number, with its payment method; or, with ``pool``, cash to the pool."""
 
     sale_id: UUID | None = Field(None, title=T_SALE, json_schema_extra=A_SALE)
@@ -158,9 +158,6 @@ class TipAddIn(Closed):
         title=T_FOR,
         description="Who it belongs to; empty: whoever served the sale.",
         json_schema_extra=A_MEMBER,
-    )
-    attempt_key: AttemptKey | None = Field(
-        None, description="The charge's attempt key (with its leg): the same one records the tip once."
     )
 
     @model_validator(mode="after")

@@ -108,6 +108,7 @@
         "hourlyRate": "Tarifa por hora",
         "commission": "Comisión (%)",
         "notes": "Notas de RRHH",
+        "unknown": "No hemos podido confirmar si la ficha se creó. Si vuelves a guardar no se duplicará.",
         "loadError": "No se pudo cargar la ficha",
         "hubUserGone": "Sin acceso a este negocio"
       },
