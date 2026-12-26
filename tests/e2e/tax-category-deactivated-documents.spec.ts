@@ -7,15 +7,16 @@
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { cleanInventory } from './inventory-helpers';
 import { cleanInvoices, deleteQuotes, issueSheet, readyToInvoice } from './invoice-helpers';
 import { whileSignedInSpanish } from './login';
 import { FLEET_SIZES, horizontalOverflow, scrolledTo, shown } from './page-on-view';
-import { cleanSalesOrders, hook, made, shopFor } from './sales-order-helpers';
+import { cleanSalesOrders, hook, made, shopFor, viewOnlyOrder } from './sales-order-helpers';
 import { rowAction } from './service-helpers';
 import { post } from './signed-in';
 import { A } from './stack';
-import { cleanUp as cleanTaxes, searchFor } from './tax-helpers';
+import { cleanUp as cleanTaxes, rows } from './tax-helpers';
 
 const RUN = Date.now().toString(36);
 const CUSTOMER = `e2e Alquileres ${RUN}`;
@@ -27,7 +28,7 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(() => {
-  deleteQuotes(`select id from invoice_quote where customer_name like '${CUSTOMER}%'`);
+  deleteQuotes(`select id from invoice_quote where customer_name like 'e2e Alquileres %'`);
   cleanSalesOrders();
   cleanInvoices();
   cleanInventory();
@@ -78,8 +79,10 @@ for (const size of FLEET_SIZES) {
       await rate.fill('');
       await rate.fill('21');
       await expect(reason).toBeHidden();
+      await afterADoubleTap(page);
+      const saved = page.waitForResponse((answer) => answer.url().endsWith('/api/invoice/quotes/update') && answer.ok());
       await sheet.locator('[data-testid=quote-sheet-save]').click();
-      await expect(sheet.locator('[data-testid=quote-sheet-failure]')).toBeHidden();
+      await saved;
       await page.reload();
       await expect(shown(page).locator('[data-testid=sheet-customer-name]')).toHaveValue(`${CUSTOMER} SL`);
     });
@@ -102,6 +105,7 @@ for (const size of FLEET_SIZES) {
       await snap(page, `invoice-convert-category-off-${at}`, reason);
 
       await switched(context, key, 'activate');
+      await afterADoubleTap(page);
       await issueSheet(page);
     });
   });
@@ -120,11 +124,7 @@ for (const size of FLEET_SIZES) {
       });
       const order = await made(context, '/sales_order/orders', { customer_id: shop.bar.id, lines: [{ product_id: room.id, boxes: 2 }] });
       await switched(context, key, 'deactivate');
-      await page.goto(`${A}/sales_order/orders`);
-      await hook(page, 'sales-order-orders-search').locator('input').fill(shop.bar.name);
-      await expect(shown(page).locator('[data-testid=sales-order-orders-row]')).toHaveCount(1);
-      await rowAction(page, 'sales-order-orders', order.id, 'view');
-      const view = page.locator('ion-modal[data-testid=sales-order-view]:not(.overlay-hidden)');
+      const view = await viewOnlyOrder(page, shop.bar.name, order.id);
       await hook(view, 'sales-order-view-deliver').click();
 
       const dialog = page.locator('ion-modal[data-testid=sales-order-deliver-modal]:not(.overlay-hidden)');
@@ -139,7 +139,8 @@ for (const size of FLEET_SIZES) {
   test(`TAX-F21: before deactivating it says its quotes and orders cannot be invoiced, at ${at}`, async ({ browser }) => {
     await whileSignedInSpanish(browser, size, '/tax/categories', async (page, context) => {
       const key = await rental(context, `t${size.width}`);
-      await searchFor(page, 'categories', key);
+      await shown(page).locator('[data-testid=tax-categories-search] input').fill(key);
+      await expect(rows(page, 'categories')).toHaveCount(1);
       await rowAction(page, 'tax-categories', key, 'deactivate');
       const question = page.locator('ion-modal[data-testid=tax-category-deactivate]');
       const said = question.getByText('Los presupuestos y los pedidos que ya la lleven no se podrán facturar hasta que la reactives.');
