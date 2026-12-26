@@ -1,12 +1,13 @@
 // The draft as the Hub keeps it, under what the composer edits: a reply's, followed live with whom a reply goes to; a
-// new email's, read once by its id. And the clock that tells whether somebody else is still typing.
+// new email's, read by its id when it opens and when asked again. And the clock that tells whether somebody else is
+// still typing.
 import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { onBeforeUnmount, type Ref, ref, shallowRef, watch } from 'vue';
 
 import type { DraftOut, Recipient } from '../operations/drafts';
 import type { DraftTarget } from './draftState';
 
-/** The draft as the Hub has it: the conversation's (live), or a new email's, read once. */
+/** The draft as the Hub has it: the conversation's (live), or a new email's, read by its id. */
 export function useKeptDraft(target: DraftTarget) {
   const replyTo = shallowRef<Recipient[]>([]);
   /** Whom a reply goes to is not shown to whoever may not see the customers' addresses. */
@@ -27,10 +28,11 @@ export function useKeptDraft(target: DraftTarget) {
     return { replyTo, replyHidden, server, loadError, ready, reload: async () => undefined };
   }
   const client = useLiveClient();
-  const draftId = target.draftId;
-  async function reload(): Promise<void> {
+  const openedOn = target.draftId;
+  /** Read again: the draft it opened on, or ``id``, the one kept since (a new email has none when it opens). */
+  async function reload(id: string | null = openedOn): Promise<void> {
     try {
-      if (draftId) server.value = await client.api.call('email_inbox.draft.get', { id: draftId });
+      if (id) server.value = await client.api.call('email_inbox.draft.get', { id });
       loadError.value = '';
     } catch (error) {
       loadError.value = (error as ApiError).message;
