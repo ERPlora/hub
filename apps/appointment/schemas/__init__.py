@@ -20,4 +20,5 @@ from . import (
     said as said,
     series as series,
     settings as settings,
+    terms as terms,
 )

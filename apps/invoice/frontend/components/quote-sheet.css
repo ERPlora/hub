@@ -143,9 +143,9 @@
 }
 
 /* The table: description, quantity, price, rate and amount; the handle and «⋮» take the row's own ends. The price's
-   cell fits a seven-figure price in the widest system letter, a Mac's, whose figures are wider than Linux's or Android's. */
+   cell fits a seven-figure price in the widest system letter, a Linux's DejaVu Sans. */
 .sheet-lines {
-  --sheet-columns: minmax(0, 1fr) 64px 100px 56px 96px;
+  --sheet-columns: minmax(0, 1fr) 64px 102px 56px 96px;
 }
 .sheet-row {
   position: relative;
@@ -313,6 +313,7 @@
   line-height: 1.15;
 }
 .sheet-head__doc {
+  max-width: 380px;
   text-align: right;
 }
 .sheet-head__title {
@@ -342,6 +343,7 @@
   }
   .sheet-head__doc {
     align-self: stretch;
+    max-width: none;
     text-align: left;
   }
   .sheet-head__meta {
@@ -349,18 +351,23 @@
   }
 }
 
-/* InvoiceSheetTerms: an invoice's series, dates and payment details under its number, two to a row. */
+/* InvoiceSheetTerms: an invoice's series, dates and payment details under its number: the dates share a row where both
+   are read whole. */
 .sheet-terms {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: 10px;
   width: min(380px, 100%);
   margin: 12px 0 0 auto;
   text-align: left;
 }
 .sheet-terms__wide,
-.sheet-terms > [name='payment_iban'] {
+.sheet-terms__payment {
   grid-column: 1 / -1;
+}
+.sheet-terms__payment {
+  display: grid;
+  gap: 10px;
 }
 @container sheet (max-width: 560px) {
   .sheet-terms {

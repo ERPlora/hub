@@ -41,6 +41,11 @@ def menu(db):
     return {"toast": toast, "latte": latte}
 
 
+def as_it_is(amount: int, category_key: str | None) -> int:
+    """The pricer of a business whose prices carry the tax: each price as it is."""
+    return amount
+
+
 def own_photo_url() -> str:
     hub = Hub.objects.get(slug=A.key).id
     return f"/p/media/{hub.hex}/{PHOTO.removeprefix('file:')}"
@@ -98,9 +103,11 @@ def test_the_public_catalog_names_each_dishs_allergens_in_the_visitors_language(
 
 
 def test_a_service_brings_what_it_always_brought():
-    row = type("Row", (), {"name": "Cut", "price": 1500, "pricing_type": "from", "duration_minutes": 30})()
+    row = type(
+        "Row", (), {"name": "Cut", "price": 1500, "pricing_type": "from", "duration_minutes": 30, "tax_category_key": None}
+    )()
 
-    assert service_item(row) == {"name": "Cut", "price": 1500, "price_kind": "from", "minutes": 30}
+    assert service_item(row, as_it_is) == {"name": "Cut", "price": 1500, "price_kind": "from", "minutes": 30}
 
 
 def test_a_product_without_a_price_shows_none():
@@ -115,10 +122,11 @@ def test_a_product_without_a_price_shows_none():
             "allergens": ["gluten"],
             "price_quantity": Decimal("1.000"),
             "pricing_unit": "ud",
+            "tax_category_key": None,
         },
     )()
 
-    assert product_item(row)["price_kind"] == "none"
+    assert product_item(row, as_it_is)["price_kind"] == "none"
 
 
 def test_a_catalog_published_before_photos_and_allergens_paints_without_them():

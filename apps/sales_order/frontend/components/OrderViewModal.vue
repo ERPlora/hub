@@ -9,6 +9,7 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { pricePer, perUnitPrice, useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { about } from '../lib/estimated';
 import { statusTone } from '../lib/status';
 import type { LineOut, OrderOut } from '../operations';
 import OrderBreakdown from './OrderBreakdown.vue';
@@ -72,7 +73,7 @@ function pricedFor(line: LineOut): string {
 
 function weight(line: LineOut): string {
   const kilos = line.kilos ?? String(line.boxes * Number(line.box_weight ?? 1));
-  return `${line.kilos ? '' : '≈ '}${formatQuantity(kilos, locale.value)} kg · ${price(line.unit_price)}/kg`;
+  return `${about(`${formatQuantity(kilos, locale.value)} kg`, !line.kilos)} · ${price(line.unit_price)}/kg`;
 }
 
 const figures = computed(() => {
@@ -157,7 +158,7 @@ const figures = computed(() => {
               >{{ pricedFor(line) }}</span>
             </th>
             <td>{{ line.boxes }}</td>
-            <td>{{ line.weighed && !line.kilos ? '≈ ' : '' }}{{ price(line.amount) }}</td>
+            <td>{{ about(price(line.amount), line.weighed && !line.kilos) }}</td>
           </tr>
         </tbody>
       </table>

@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { OrderDraft } from '../composables/useOrderDraft';
+import { about } from '../lib/estimated';
 
 const props = defineProps<{ draft: OrderDraft }>();
 defineEmits<{ review: [] }>();
@@ -21,7 +22,7 @@ const lines = computed(() => {
   const said = t('sales_order.panel.lines', { count: count.value });
   return figures.value.toWeigh ? `${said} · ${t('sales_order.panel.toWeigh', { count: figures.value.toWeigh })}` : said;
 });
-const total = computed(() => `${figures.value.estimated ? '≈ ' : ''}${formatMoney(figures.value.base, locale.value, money.value)}`);
+const total = computed(() => about(formatMoney(figures.value.base, locale.value, money.value), figures.value.estimated));
 </script>
 
 <template>

@@ -12,6 +12,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { perUnitPrice, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { OrderDraft } from '../composables/useOrderDraft';
 import { discountNote } from '../lib/discount';
+import { about } from '../lib/estimated';
 import { lineAmount } from '../lib/totals';
 import { isPriced, type PricedRow, type ProductRow } from '../operations';
 
@@ -42,7 +43,7 @@ function stockLeft(row: ProductRow): string {
 function amount(row: ProductRow): string {
   const item = lineOf(row);
   if (!item) return '';
-  return `${item.weighed && item.kilos === null ? '≈ ' : ''}${price(lineAmount(item))}`;
+  return about(price(lineAmount(item)), item.weighed && item.kilos === null);
 }
 
 /** The stepper hands over whole boxes only: what is not one it puts back on screen. */
