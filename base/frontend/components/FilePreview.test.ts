@@ -254,6 +254,15 @@ describe('FilePreview', () => {
     expect(cells).toEqual(['1500', '10 %', '21 %', '9:30', '25:30', '7,5']);
   });
 
+  it('shows a date with its time to the second when its cell’s format shows the seconds, and without them when not', async () => {
+    // 25/12/2026 8:59:45 as «dd/mm/yyyy h:mm:ss» and 25/12/2026 23:59:40 as «dd/mm/yyyy h:mm».
+    arrives(sample('date-times.xlsx'), 'fichajes.xlsx');
+    await show(item('fichajes.xlsx', '', XLSX), 'es');
+    await settled();
+    const cells = [...(inDoc('file-preview-table')?.querySelectorAll('td') ?? [])].map((cell) => cell.textContent);
+    expect(cells).toEqual(['25/12/2026, 8:59:45', '25/12/2026, 23:59']);
+  });
+
   it('shows a real .docx as its formatted text, and nothing of it runs', async () => {
     arrives(sample('sample.docx'), 'informe.docx');
     await show(item('informe.docx', '', DOCX));

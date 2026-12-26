@@ -408,7 +408,7 @@ that does not fit the step of its unit is not saved ("The quantity does not fit 
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10, SALE-F42
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:539d097a5185 -->
+<!-- from WORKBOOK.md sha256:a3be45eeb800 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders; Sales › Sell, "Choose table"
@@ -425,7 +425,9 @@ Steps:
    with no waiter.
 3. Tap **Accept**, in Orders or in the table's window in Sell: the table's check opens, as when seating someone in Tables, the lines go in at Sales' prices and are
    sent to the kitchen; the order leaves the list. From Sell, that check is also left at the POS, to keep serving the
-   table.
+   table. If the table was Reserved, whoever orders from it is the booking's party: the booking becomes Seated with that
+   check (Reservations shows it within a few seconds) and, if two paint the table, the one whose time is nearest, while the
+   other keeps waiting. With "Accept orders automatically", the same.
 4. Or tap **Reject** and confirm: the order leaves the list, the table's check does not change and the table is back
    to what it was (Available or Reserved), unless another order of it waits.
 5. Once the check is charged or voided, that table's next order waits again.
@@ -439,7 +441,7 @@ the customer cancelled it ("This order has already been decided."); Tables or Sa
 a dish is no longer sold: their reason, with the dish; one of its modifiers is no longer offered: "“Oat milk” is no
 longer offered with “Coffee”."), and then it is rejected; whoever may not accept orders or open a table's check
 ("You do not have permission").
-Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, ONLINE_ORDER-F19, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F19, SALE-F20, KITCHEN-F05
+Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, ONLINE_ORDER-F19, TABLE-F09, TABLE-F10, TABLE-F18, TABLE-F28, SALE-F19, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 The customer sees whether their order was accepted and their table's check
 <!-- from WORKBOOK.md sha256:b85d2a39e75a -->
@@ -520,7 +522,7 @@ If it fails: does not apply; the order itself sets it.
 Involved: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
-<!-- from WORKBOOK.md sha256:a273f05c98d1 -->
+<!-- from WORKBOOK.md sha256:57d51dfe1bba -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -537,7 +539,7 @@ one with the same name, if several share it) and, if not found, their card is cr
 Out: the order, each dish and set menu at the menu's price and its total as the till will charge it, with the customer's card and the pickup time, pending in
 **Orders**, and its notice.
 If it fails: nothing is saved and the order stays on the phone to be sent again. The name, the phone or the time is
-missing (the field says so); the phone is not a valid number (Customers' reason); the time has already passed ("That
+missing (its field says "This field is required."); the phone is not a valid number (Customers' reason); the time has already passed ("That
 time has already passed: pick a later one."); the business is closed at that time according to Schedules ("There is no
 pickup at that time: pick a time within today's opening hours."); too many orders in a row from the same phone or in
 the business ("Too many orders in a row…"); a dish, a set menu or a modifier no longer offered (under its line, as at a table); the business turned orders

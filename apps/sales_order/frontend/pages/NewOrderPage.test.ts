@@ -7,6 +7,7 @@ import CustomerPicker from '../components/CustomerPicker.vue';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderBar from '../components/OrderBar.vue';
 import OrderPanel from '../components/OrderPanel.vue';
+import { pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { type Answers, customerRow, flush, LOIN, mountSalesOrder, orderOut, page, PRODUCT_GONE, productRow, refusedAndClosed } from '../__tests__/mount-sales-order';
 import NewOrderPage from './NewOrderPage.vue';
 
@@ -37,7 +38,20 @@ async function setup(path = '/sales_order/new', answers: Answers = ANSWERS) {
     await m.find('sales-order-product-p1-quantity-plus').trigger('click');
     await flush();
   };
-  return { ...m, choose, withBeer };
+  /** Another screen opened over it, and this one again at `back`, as Ionic does it: the page stays mounted under the
+   *  other one, told that it left once the address has moved on, and told that it is on view again back at `back`. */
+  const awayAndBack = async (back: string) => {
+    await m.router.push('/tax/settings');
+    await flush();
+    pageLeft(m.wrapper);
+    await flush();
+    await m.router.push(back);
+    await flush();
+    pageEnters(m.wrapper);
+    await flush();
+    await flush();
+  };
+  return { ...m, choose, withBeer, awayAndBack };
 }
 
 describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
@@ -178,6 +192,16 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     expect([modal().props('open'), modal().props('customerName'), modal().props('error')]).toEqual([true, 'Bar Los Arcos', null]);
   });
 
+  it('left for another screen with its changes discarded, starts a new order on coming back', async () => {
+    const s = await setup();
+    await s.withBeer();
+    await s.awayAndBack('/sales_order/new');
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+    expect(unsavedOn(s.wrapper.findComponent(AppPage).element)).toBe(false);
+    await s.choose();
+    expect(s.find('sales-order-line-p1').exists()).toBe(false);
+  });
+
   it('opens a pending order to change it', async () => {
     const s = await setup('/sales_order/new?change=o142', { ...ANSWERS, '/api/sales_order/orders/detail': [200, orderOut()] });
     await flush();
@@ -254,6 +278,25 @@ describe('NewOrderPage: the order being changed is in the address (SALES_ORDER-F
     await flush();
     await flush();
     expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+  });
+
+  it('left for another screen with its changes discarded, is back as it was saved at its own address', async () => {
+    const s = await changing();
+    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+    await s.awayAndBack(CHANGE);
+    expect([s.address(), s.title()]).toEqual([CHANGE, 'Cambiar P-2026-0142']);
+    await s.find('sales-order-save').trigger('click');
+    await flush();
+    expect(s.sent().find((call) => call.path === '/api/sales_order/orders/update')?.body).toMatchObject({ lines: [{ product_id: 'p1', boxes: 10 }] });
+  });
+
+  it('left for another screen with its changes discarded, starts a new order when opened again from the menu', async () => {
+    const s = await changing();
+    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+    await s.awayAndBack('/sales_order/new');
+    expect([s.address(), s.wrapper.findComponent(CustomerPicker).exists()]).toEqual(['/sales_order/new', true]);
   });
 
   it('keeps it under another screen, whose address is not its own', async () => {

@@ -847,7 +847,8 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   (las tarifas activas, cada una con sus precios) y `pricing.rule` (las reglas activas), leídas con
   `pricing.price_list.list`, `pricing.price_item.list` y `pricing.rule.list` y escritas con `pricing.price_list.create`,
   `pricing.price_item.add` y `pricing.rule.create`. Una tarifa y una regla se reconocen por su código, activas o no; el
-  producto viaja por su SKU (su nombre si no tiene), y la categoría, el servicio y el grupo de clientes por su nombre: lo
+  producto viaja por su SKU (su nombre si no tiene), la categoría y el grupo de clientes por su nombre y el servicio por
+  su nombre y su categoría (`service_category`), con la que la carga elige entre dos que se llaman igual: lo
   que nombra un grupo que el negocio que carga no tiene lo rechaza la propia alta, así que el precio o el descuento de un
   grupo nunca pasa a todos; por lo mismo, una regla cuyo grupo Clientes acaba de borrar, y que Tarifas aún no ha
   apagado, no entra en el archivo. La general del archivo solo se lleva la marca en un negocio sin la suya. Deshacer la carga y

@@ -8,15 +8,16 @@ from live.context import OperationContext
 
 from base.blueprint.calls import (
     Dataset,
+    Identity,
     Loaded,
     attempt,
     call,
     count_of,
     create_each,
     given,
+    identity,
     ids_of,
     listed,
-    natural_key,
     pages,
     remover,
     text_of,
@@ -59,14 +60,14 @@ def _fill(ctx: OperationContext, loaded: Loaded, row: dict, pk: str) -> None:
     load_image(ctx, loaded, IMAGES, pk, row, menu)
 
 
-def _menu_key(name: str, price: str) -> str:
+def _menu_key(name: str, price: str) -> Identity:
     """A menu as its list tells it apart: two may share a name at two prices (a cheap and a dear Christmas hamper)."""
-    return f"{natural_key(name)}\x00{price}" if name.strip() else ""
+    return identity(name, price)
 
 
 def _menu_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    """Each menu the business does not have, by its name and price, made with its courses, their choices and its
-    photo."""
+    """Each menu the business does not have, by its name (and its price, between namesakes), made with its courses,
+    their choices and its photo."""
     existing = [_menu_key(menu.name, str(menu.price)) for menu in pages(ctx, "combo.combo.list")]
     create_each(ctx, rows, loaded, name="combo.combo.create",
                 key=lambda row: _menu_key(text_of(row, "name"), text_of(row, "price")),

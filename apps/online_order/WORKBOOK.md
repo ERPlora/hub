@@ -399,7 +399,9 @@ Pasos:
    no espera: abre la cuenta de la mesa él solo, como al aceptarlo, sin camarero.
 3. Pulsa **Aceptar**, en Pedidos o en la ventana de la mesa en Vender: se abre la cuenta de la mesa, como al sentar a alguien en Mesas, entran las líneas con los
    precios de Ventas y se mandan a cocina; el pedido sale de la lista. Desde Vender, esa cuenta queda además en el TPV,
-   para seguir atendiendo la mesa.
+   para seguir atendiendo la mesa. Si la mesa estaba Reservada, quien pide desde ella es el grupo de la reserva: la
+   reserva pasa a Sentada con esa cuenta (en Reservas se ve en unos segundos) y, si la pintan dos, la de hora más
+   cercana, mientras la otra sigue esperando. Con «Aceptar los pedidos automáticamente», igual.
 4. O pulsa **Rechazar** y confirma: el pedido sale de la lista, la cuenta de la mesa no cambia y la mesa vuelve a como
    estaba (Disponible o Reservada), si no espera otro pedido suyo.
 5. Cobrada o anulada la cuenta, el siguiente pedido de esa mesa vuelve a esperar.
@@ -412,7 +414,7 @@ cliente lo ha cancelado («Este pedido ya está decidido.»); Mesas o Ventas no 
 ya no se vende: su motivo, con el plato; uno de sus suplementos ya no se ofrece: «“Leche de avena” ya no se ofrece con
 “Café”.»), y entonces se rechaza; quien no puede aceptar pedidos o abrir la cuenta de una mesa («No
 tienes permiso»).
-Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, ONLINE_ORDER-F19, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F19, SALE-F20, KITCHEN-F05
+Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, ONLINE_ORDER-F19, TABLE-F09, TABLE-F10, TABLE-F18, TABLE-F28, SALE-F19, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 El cliente ve si su pedido se ha aceptado y la cuenta de su mesa
 Estado: hecho
@@ -504,7 +506,7 @@ mismo nombre, si varios lo comparten) y, si no está, se crea su ficha con el or
 Sale: el encargo, cada plato y cada menú al precio de la carta y su total como lo cobrará el TPV, con la ficha del cliente y la hora de recogida, pendiente
 en **Pedidos**, y su aviso.
 Si falla: no se guarda nada y el encargo se queda en el móvil para enviarlo otra vez. Falta el nombre, el teléfono o la
-hora (lo dice el campo); el teléfono no es un número válido (el motivo de Clientes); la hora ya ha pasado («Esa hora ya
+hora (su campo dice «Este campo es obligatorio.»); el teléfono no es un número válido (el motivo de Clientes); la hora ya ha pasado («Esa hora ya
 ha pasado: elige una más tarde.»); a esa hora el negocio está cerrado según Horarios («A esa hora no se recoge: elige
 una hora dentro del horario de hoy.»); demasiados encargos seguidos desde el mismo móvil o en el negocio («Demasiados
 pedidos seguidos…»); un plato, un menú o un suplemento que ya no se ofrece (debajo de su línea, como en la mesa); el negocio ha apagado los encargos para recoger
@@ -908,7 +910,9 @@ más.
   manda la ronda con `into_sale_check`), al enviarlo si
   `table.table.get` da una cuenta abierta (la más antigua, si se ha dividido) o al aceptarlo: si no hay cuenta, la
   abre `table.session.open` con `source = online`, que Mesas pasa a `sale.order.open` y la cuenta guarda como su origen
-  (`Order.Source.ONLINE`, «Pedido online»); cada línea entra con `sale.order.add_line` (el plato y sus suplementos, por
+  (`Order.Source.ONLINE`, «Pedido online»). En una mesa Reservada lleva además el `reservation_id` de la reserva de
+  hora más cercana de las `reservations` que da `table.table.get`: Mesas gasta solo su retención y Reservas la marca
+  Sentada con esa cuenta al recibir `table.session.opened`; cada línea entra con `sale.order.add_line` (el plato y sus suplementos, por
   sus ids) o `sale.order.add_combo_line` (el menú y sus platos), que le ponen el precio de Ventas, y `sale.order.fire`
   manda a cocina todo lo pendiente de la cuenta con `channel = dine_in`; Cocina recibe la ronda por `sale.order.fired`.
   El canal se queda en la llamada y no en la cuenta: `dine_in` en una mesa, `takeaway` en un encargo. Al

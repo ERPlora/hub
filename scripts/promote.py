@@ -2,7 +2,8 @@
 
     python3 -m scripts.promote
 
-Each run does one step of each stage and waits for nothing: the state is on GitHub, so the next run goes on from there.
+Each run does one step of each stage and never waits for a battery or a deploy: the state is on GitHub, so the next run
+goes on from there.
 A promotion is a snapshot: the branch release/<sha> on a commit and its pull request, which the merge queue of
 the branch it enters tests whole, once for the batch, and merges with a merge commit.
 
@@ -18,7 +19,8 @@ once more and then waits for the next one that pre deploys.
 What needs somebody opens a Bug (promotion_alarm.py). A target that already holds the changes gets no promotion.
 
 Env: GH_TOKEN (the promotions' App), APP_SLUG (its name), ISSUES_TOKEN (the job's), GITHUB_REPOSITORY; optional PROMOTE_MAIN (auto, or manual:
-main waits for NOW=main) and NOW (pre or main: replaces what is open towards that branch with the newest, at once).
+main waits for NOW=main), NOW (pre or main: replaces what is open towards that branch with the newest, at once) and
+RED_BRANCH (the branch whose run has just ended without passing: its promotion is leaving the queue).
 """
 
 import os
@@ -148,7 +150,7 @@ def plan_for_main(changes: list[Change], promotions: list[Promotion], now: bool)
 
 def follow(stage: Stage, promotion: Promotion) -> bool:
     """Looks at the open promotion; true when it had to be closed, so the next one can go at once."""
-    view = github.queue_view(promotion)
+    view = github.settled_view(promotion)
     # GitHub may take it out of the queue as merged a moment before the pull request reads so.
     if view["queued"] or view["removed"] == "merged":
         return False
