@@ -638,7 +638,7 @@ missing.", until it is restored or it gets another one.
 Involved: TAX-F18, TAX-F21, BASE-F84
 
 ### SALE-F10 Sell by weight, typing the quantity
-<!-- from WORKBOOK.md sha256:98c9156227a8 -->
+<!-- from WORKBOOK.md sha256:672b580c1632 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -656,10 +656,11 @@ If it fails: a quantity that does not fit the unit's step is refused and the lin
 as typed and "The quantity does not fit the step of the product (…)." is said under the selector, until another is
 typed or − or + is tapped. One that can be read in two ways ("1.250", which could be 1250 or 1.25) does not change
 the line: it stays as typed and both readings are said under the selector, "This figure can be read in two ways: …",
-until one of the two is typed or − or + is tapped. While a quantity on the check is like that, not saved, "Charge"
-and "Send order" do not go on, also when tapped right after typing it: "A quantity on the check is not saved yet.
-Correct it to go on." shows at the top, nothing is sent to the kitchen and the charge does not open. With a quantity
-that is valid, a single tap on "Charge" or on "Send order" saves it and goes on. There is no scale reader.
+until one of the two is typed or − or + is tapped. While a quantity on the check is like that, not saved, neither
+"Charge", "Send order", "Print bill" nor parking the check goes on, also when tapped right after
+typing it: "A quantity on the check is not saved yet. Correct it to go on." shows at the top, nothing is sent to the
+kitchen and neither the charge, the bill nor "Park check" opens. With a quantity that is valid, a single tap on any
+of them saves it and goes on. There is no scale reader.
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers
@@ -862,7 +863,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:aec3b35ef64e -->
+<!-- from WORKBOOK.md sha256:8829fa9453c4 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -886,7 +887,9 @@ put on it or taken off it elsewhere (its table's window on the floor plan, anoth
 once (TABLE-F32).
 Out: the check stays open with its title, the same in **Open checks** and on the printed bill
 (SALE-F21); parking never voids it nor changes its title unless someone edits it.
-If it fails: "The check could not be parked. It is still on screen.". With "Allow parked checks" off
+If it fails: "The check could not be parked. It is still on screen.". With a quantity on the check typed and not
+saved, "Park check" does not open and "Park it and open" does not park: they say "A quantity on the check is not
+saved yet. Correct it to go on." and the check stays on screen with what was typed. With "Allow parked checks" off
 there is no park button anywhere. If its customer's card cannot be read, "The check's customer could not be
 read. Choose them again if the sale needs one." and the check stays as it was.
 Involved: CUSTOMER-F19, TABLE-F11, TABLE-F33
@@ -1052,7 +1055,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:b84f7aacba87 -->
+<!-- from WORKBOOK.md sha256:431a6aac8d54 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1084,7 +1087,9 @@ it is neither printed nor marked, and its receipt says it was not done, with the
 this bill: open it in Sales to print it on this device.". If it takes it but no device that is on prints its queue,
 the assistant says it waits in that printer's queue and will come out when a device set up to print it does, never
 that it has printed it.
-If it fails: while the business has not yet said its currency, "Bill" keeps loading and the printer stays grey:
+If it fails: with a quantity on the check typed and not saved, "Bill" does not open: "A quantity on the check is not
+saved yet. Correct it to go on." shows at the top. While the business has not yet said its currency, "Bill" keeps
+loading and the printer stays grey:
 the paper never goes out with a supposed figure; if the currency cannot be read, it says so with "Retry", as
 when the bill cannot be worked out. If it does not print, "Bill could not be printed"; if the installed app does
 not open its print screen, the notice says why after a colon: "…: this version of the ERPlora app cannot print; update it", "…: the device's print
@@ -1832,7 +1837,7 @@ Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F
 MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Read what was sold line by line
-<!-- from WORKBOOK.md sha256:33fd057494f4 -->
+<!-- from WORKBOOK.md sha256:2c3c86378153 -->
 Status: done
 Vertical: common
 Actor: employee (the lines of their sales), manager (everyone's)
@@ -1852,7 +1857,9 @@ Steps:
    the price per unit, the line's discount in %, the line's total, what it counts as sold and who served the sale.
    What a line sold is what the Sales figures count: its total minus its share of what its sale's refunds gave back,
    also in part, shared out as in what each professional sold (SALE-F31), and nothing if the sale was voided; the
-   lines of all the sales add up to what Sales says was sold.
+   lines of all the sales add up to what Sales says was sold. The same with the quantity: what a line sold in units,
+   or in kilos when it is sold by weight, is its quantity minus what came back with its sale's refunds, and nothing if
+   the sale was voided; money given back without lines gives back no unit.
 3. They arrive 100 at a time at most, sorted by the time of the charge or by their sale's number and, within each sale,
    by the order of the receipt, one way or the other; unless told otherwise, the newest sale first.
 In: nothing from other apps.
@@ -1989,12 +1996,12 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:4e67bc5fee59 -->
+<!-- from WORKBOOK.md sha256:3518da227c4e -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The sales, with search by number or customer, filters (status, payment, customer, professional, days, total), sorting and pages (up to 100); each one says whether it has some fiscal document pending and what it counts as sold, as the figures do (`revenue`: its total minus what was refunded, 0 when voided) | see sales | F28, F29 | `sale.sale.list` |
-| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total, what it counts as sold, as the figures do (`revenue`: its total minus its share of what was refunded, 0 when voided), and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
+| The lines of the sales, one per row: its sale (number, day, time and status), what was sold (product, name and category), the quantity, the price, the discount, the total, what it counts as sold, as the figures do (`revenue`: its total minus its share of what was refunded, 0 when voided), and in quantity (`sold_quantity`: its quantity minus what came back, 0 when voided), and who served the sale; with the sales list's filters, a search by what was sold too, sorting and pages (up to 100) | see sales | F43 | `sale.sale_line.list` |
 | A whole sale: header, customer with its tax ID and address (on an invoice), lines, payments, VAT breakdown and what was refunded | see sales | F29 | `sale.sale.get` |
 | The business as the paper names it: name, tax ID and lines (address and receipt header); for a sale, those of its fiscal document | see sales | F21, F29 | `sale.letterhead.get` |
 | A sale's ticket or invoice as a PDF: the receipt printer's paper, with its fiscal QR, on an 80 mm strip; with its fiscal document pending or its VeriFactu record unreadable, it is not made and says why; the receipt's window asks for it, it is no tool of the assistant (which reprints the receipt) | see sales | F29, F44, F45 | `sale.sale.pdf` |

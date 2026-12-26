@@ -9,6 +9,15 @@ const STEP = 'backStep';
 
 const isStep = (state: RouterHistory['state']): boolean => state[STEP] === true;
 
+/** Ionic finds the screen of an entry by its place in the history (`position`), counted from the first page's. The step
+ *  takes the page's place, and the page under it, never on view again, goes one down: else every screen opened after
+ *  the step is one place off for Ionic, which then keeps the wrong one on view after a Back. A history in memory counts
+ *  no places. */
+function lowerThePage(history: RouterHistory): void {
+  const { position } = history.state;
+  if (typeof position === 'number') window.history.replaceState({ ...window.history.state, position: position - 1 }, '');
+}
+
 export interface BackStep {
   /** Something opened: the page has something of its own behind from now on. */
   add: () => void;
@@ -23,6 +32,7 @@ export function createBackStep(history: RouterHistory): BackStep {
   return {
     add() {
       if (onStep || history.state.back !== null) return;
+      lowerThePage(history);
       // Still the first page for what asks what is behind (a window that closes, the topbar's arrow).
       history.push(history.location, { back: null, [STEP]: true });
       onStep = true;

@@ -16,6 +16,14 @@ import { useWriteQueue } from './useWriteQueue';
 
 export type CheckWrites = ReturnType<typeof useCheckWrites>;
 
+export interface AttemptOptions {
+  /** Told the words of a refusal before the next write runs. */
+  refused?: (message: string) => void;
+  /** Only while every quantity typed on the check is saved; if not, nothing is written and the words say so. For what
+   *  takes the check off the screen (parking it): the figure typed would be lost with it. */
+  onlySaved?: boolean;
+}
+
 export async function toast(result: Promise<WriteResult>): Promise<void> {
   const done = await result;
   if (!done.ok) toastError(done.message);
@@ -48,14 +56,15 @@ export function useCheckWrites() {
     if (!current || current.id !== next.id || next.version >= current.version) order.value = next;
   }
 
-  /** Runs a write on the check; on a refusal, its words (or `fallbackKey`'s when nobody answered), also to `refused`
-   *  before the next write runs. */
+  /** Runs a write on the check; on a refusal, its words (or `fallbackKey`'s when nobody answered). */
   function attempt(
     write: (orderId: string) => Promise<OrderOut>,
     fallbackKey: string,
-    refused?: (message: string) => void,
+    { refused, onlySaved = false }: AttemptOptions = {},
   ): Promise<WriteResult> {
     return serial(async () => {
+      const unsaved = typed.verdict(order.value);
+      if (onlySaved && !unsaved.ok) return unsaved;
       const id = order.value?.id ?? check.id.value;
       if (!id) return { ok: false, message: t(fallbackKey) };
       try {

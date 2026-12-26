@@ -4,12 +4,14 @@ and searched by what was sold.
 Reports reads them whole to calculate what sells most, and integrations through the API. No tool of the assistant: a
 page of 100 lines would answer that question from a part of the data."""
 
+from decimal import Decimal
+
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
 from apps.sale.models.sales import SaleLine
-from apps.sale.queries.figures import line_revenue_of, lines_left
-from apps.sale.queries.sales import filtered_sales
+from apps.sale.queries.figures import line_quantity_of, line_revenue_of, lines_left
+from apps.sale.queries.sales import filtered_sales, returned_by_line
 from apps.sale.schemas.sales import SaleLineListIn, SaleLinePage
 from base.business import currency_decimals
 from base.ordering import list_order
@@ -22,7 +24,7 @@ _LINE_SORT = {
 }
 
 
-def sold_line_row(line: SaleLine, revenue: int) -> dict:
+def sold_line_row(line: SaleLine, revenue: int, sold_quantity: Decimal) -> dict:
     sale = line.sale
     return {
         "id": line.id,
@@ -39,6 +41,7 @@ def sold_line_row(line: SaleLine, revenue: int) -> dict:
         "discount_percent": line.discount_percent,
         "line_total": line.line_total,
         "revenue": revenue,
+        "sold_quantity": sold_quantity,
         "staff_id": sale.staff_id,
         "currency": sale.currency,
         "currency_decimals": currency_decimals(sale.currency),
@@ -63,9 +66,10 @@ def list_sold_lines(ctx: OperationContext, params: SaleLineListIn) -> dict:
         lines = lines.filter(contains_text(params.search.strip(), "name", "sale__number", "sale__customer_name"))
     order = list_order(*_LINE_SORT[params.sort], descending=params.dir == "desc")
     page = list(lines.select_related("sale").order_by(*order)[params.offset : params.offset + params.limit])
-    left = lines_left({line.sale_id for line in page})
+    sales_of_page = {line.sale_id for line in page}
+    left, returned = lines_left(sales_of_page), returned_by_line(*sales_of_page)
     return {
-        "rows": [sold_line_row(line, line_revenue_of(line, left)) for line in page],
+        "rows": [sold_line_row(line, line_revenue_of(line, left), line_quantity_of(line, returned)) for line in page],
         "total": lines.count(),
         "limit": params.limit,
         "offset": params.offset,

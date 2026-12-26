@@ -96,8 +96,8 @@ entre los dos.
     dice debajo del campo) y logotipo; **Entrar** siempre.
   - **Cabecera** (siempre): título (hasta 80; vacío = el nombre del negocio), lema (hasta 160) y foto de portada.
   - **Sobre nosotros**: interruptor **Mostrar**, encabezado (vacío = «Sobre nosotros»), texto (hasta 4000, con
-    **negrita**, listas y enlaces en Markdown; nada de HTML; cada línea escrita se lee en su línea y una en blanco
-    separa párrafos) y una foto.
+    **negrita**, listas y enlaces en Markdown; nada de HTML; cada línea escrita se lee en su línea, una lista puede ir
+    justo debajo de una frase y una línea en blanco separa párrafos) y una foto.
   - **Catálogo**: **Mostrar**, encabezado (vacío = «Nuestros productos» o «Nuestros servicios»), **Qué mostrar**
     (Nada, Productos o Servicios; solo los de las apps activas en el negocio), las **Categorías** (ninguna elegida =
     todas) y **Mostrar precios**.
@@ -710,8 +710,9 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   `Image` (`key` única, `sha256`, tipo, ancho, alto, tamaño y nombre del fichero). UUIDv7.
 - **Contenido = JSON validado** por `schemas.Content` (nueve secciones cerradas; topbar, hero y footer sin
   `hidden`); `render_site` lo valida otra vez antes de pintar: una fila escrita a mano no cuela marcado. Lo que
-  escribe el propietario pasa por el escape de Django, y el texto de Sobre nosotros por `live.markdown` (nh3, sin
-  imágenes). Los enlaces solo `https://`.
+  escribe el propietario pasa por el escape de Django, y el texto de Sobre nosotros por
+  `live.markdown.render_typed_markdown` (CommonMark, como los comentarios de GitHub, y nh3, sin imágenes). Los enlaces
+  solo `https://`.
 - **Render y caché**: `public_home.respond` pinta la plantilla con lo publicado, en el idioma de `Accept-Language`
   (nunca una cookie) y, si no pide ninguno que el Hub hable, en español (`base.public_language.visitor_language`, el
   mismo de las páginas de la puerta pública y de sus llamadas; el guion de la página pide el catálogo y las reseñas con

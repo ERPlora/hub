@@ -626,9 +626,10 @@ queda escrita y bajo el selector se dice «La cantidad no encaja con el escalón
 escribe otra o se toca − o +. Una que se puede leer de dos maneras («1.250», que tanto puede ser 1250 como 1,25) no
 cambia la línea: se queda escrita y bajo el selector se dicen las dos lecturas, «Esta cifra se puede leer de dos
 maneras: …», hasta que se escribe una de las dos o se toca − o +. Mientras una cantidad de la cuenta está así, sin
-guardar, «Cobrar» y «Enviar comanda» no siguen, también si se tocan nada más escribirla: sale arriba «Una cantidad de
-la cuenta no se ha guardado. Corrígela para seguir.» y no se envía nada a cocina ni se abre el cobro. Con una
-cantidad que vale, un solo toque en «Cobrar» o en «Enviar comanda» la guarda y sigue. No hay lector de báscula.
+guardar, ni «Cobrar», ni «Enviar comanda», ni «Imprimir cuenta» ni aparcar la cuenta siguen,
+también si se tocan nada más escribirla: sale arriba «Una cantidad de la cuenta no se ha guardado. Corrígela para
+seguir.» y no se envía nada a cocina ni se abre el cobro, la cuenta ni «Aparcar cuenta». Con una cantidad que vale, un
+solo toque en cualquiera de ellos la guarda y sigue. No hay lector de báscula.
 Implicados: INVENTORY-F26
 
 ### SALE-F11 Elegir los suplementos de un artículo
@@ -844,7 +845,9 @@ se le pone o se le quita desde otro sitio (la ventana de su mesa en el plano de 
 en ella al momento (TABLE-F32).
 Sale: la cuenta sigue abierta con su título, el mismo en **Cuentas abiertas** y en la cuenta impresa
 (SALE-F21); aparcar nunca la anula ni le cambia el título si nadie lo toca.
-Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir aparcar cuentas»
+Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con una cantidad de la cuenta escrita sin guardar,
+«Aparcar cuenta» no se abre y «Aparcarla y abrir» no aparca: dicen «Una cantidad de la cuenta no se ha guardado.
+Corrígela para seguir.» y la cuenta sigue en pantalla con lo escrito. Con «Permitir aparcar cuentas»
 apagado no hay botón de aparcar en ningún sitio. Si no se puede leer la ficha de su cliente, «No se ha podido
 leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.» y la cuenta sigue como estaba.
 Implicados: CUSTOMER-F19, TABLE-F11, TABLE-F33
@@ -1034,8 +1037,9 @@ imprime ni se marca, y su recibo dice que no se hizo, con el motivo: «Ninguna i
 cuenta: ábrela en Ventas para imprimirla en este dispositivo.». Si la recibe pero ningún dispositivo encendido imprime
 su cola, el asistente dice que queda en la cola de esa impresora y que saldrá cuando un dispositivo dado de alta la
 imprima, nunca que la ha impreso.
-Si falla: mientras el negocio no haya dicho todavía su moneda, «Cuenta» sigue cargando y la impresora en gris: el
-papel nunca sale con una cifra supuesta; si la moneda no se puede leer, lo dice con «Reintentar», como si falla
+Si falla: con una cantidad de la cuenta escrita sin guardar, «Cuenta» no se abre: sale arriba «Una cantidad de la cuenta
+no se ha guardado. Corrígela para seguir.». Mientras el negocio no haya dicho todavía su moneda, «Cuenta» sigue
+cargando y la impresora en gris: el papel nunca sale con una cifra supuesta; si la moneda no se puede leer, lo dice con «Reintentar», como si falla
 el cálculo de la cuenta. Si no se imprime, «No se pudo imprimir la cuenta»; si la app instalada no abre su
 pantalla de impresión, el aviso dice por qué tras dos puntos: «…: esta versión de la app de ERPlora no puede imprimir; actualízala», «…: el
 servicio de impresión del dispositivo no se abrió», «…: el documento está vacío o es demasiado grande para
@@ -1779,7 +1783,9 @@ Pasos:
    el precio por unidad, el descuento de la línea en %, el total de la línea, lo que cuenta como vendido y quién
    atendió la venta. Lo vendido de una línea es lo que cuentan las cifras de Ventas: su total menos su parte de lo que
    devolvieron las devoluciones de su venta, también en parte, repartido como en lo vendido por profesional
-   (SALE-F31), y nada si la venta se anuló; las líneas de todas las ventas suman lo vendido de Ventas.
+   (SALE-F31), y nada si la venta se anuló; las líneas de todas las ventas suman lo vendido de Ventas. Lo mismo con la
+   cantidad: lo vendido de una línea en unidades, o en kilos si se vende al peso, es su cantidad menos la que volvió con
+   las devoluciones de su venta, y nada si la venta se anuló; un dinero devuelto sin líneas no devuelve ninguna unidad.
 3. Llegan de 100 en 100 como mucho, ordenadas por la hora del cobro o por el número de su venta y, dentro de cada venta,
    por el orden del tique, en un sentido o en el contrario; sin decir nada, la venta más nueva primero.
 Entra: nada de otras apps.
@@ -1912,7 +1918,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las ventas, con búsqueda por número o cliente, filtros (estado, pago, cliente, profesional, días, total), orden y páginas (hasta 100); cada una dice si tiene algún documento fiscal pendiente y lo que cuenta como vendido, como las cifras (`revenue`: su total menos lo devuelto, 0 si se anuló) | ver ventas | F28, F29 | `sale.sale.list` |
-| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total, lo que cuenta como vendido, como las cifras (`revenue`: su total menos su parte de lo devuelto, 0 si se anuló), y quién atendió la venta; con los filtros de la lista de ventas, una búsqueda también por lo vendido, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
+| Las líneas de las ventas, una por fila: su venta (número, día, hora y estado), lo vendido (producto, nombre y categoría), la cantidad, el precio, el descuento, el total, lo que cuenta como vendido, como las cifras (`revenue`: su total menos su parte de lo devuelto, 0 si se anuló), y en cantidad (`sold_quantity`: su cantidad menos la devuelta, 0 si se anuló), y quién atendió la venta; con los filtros de la lista de ventas, una búsqueda también por lo vendido, orden y páginas (hasta 100) | ver ventas | F43 | `sale.sale_line.list` |
 | Una venta entera: cabecera, cliente con su NIF y domicilio (en una factura), líneas, cobros, desglose de IVA y lo devuelto | ver ventas | F29 | `sale.sale.get` |
 | El negocio tal como lo nombra el papel: nombre, NIF y líneas (domicilio y cabecera del recibo); de una venta, los de su documento fiscal | ver ventas | F21, F29 | `sale.letterhead.get` |
 | El tique o la factura de una venta en PDF: el papel de la impresora de tiques, con su QR fiscal, en una tira de 80 mm; con su documento fiscal pendiente o su registro de VeriFactu que no se lee, no se hace y dice por qué; lo pide la ventana del tique, no es herramienta del asistente (que reimprime el tique) | ver ventas | F29, F44, F45 | `sale.sale.pdf` |
