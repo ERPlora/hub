@@ -468,6 +468,8 @@ Pasos:
    horario, se pide como siempre.
 4. Pulsa **Guardar**: los cambios valen desde el pedido siguiente. Los pedidos que ya esperan siguen esperando a que
    alguien los decida.
+5. Salir de **Pedidos online → Ajustes** con un cambio sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir
+   editando» lo conserva y «Descartar cambios» sale sin él, y los ajustes, abiertos otra vez, salen como están guardados.
 Entra: los ajustes de la app y el horario del negocio (Horarios), que dice si ahora está abierto y si su semana está
 confirmada.
 Sale: los ajustes guardados, con quién y cuándo, y su aviso.
