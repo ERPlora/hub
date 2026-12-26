@@ -105,7 +105,7 @@ def test_an_appointments_check_closes_when_what_was_left_of_it_is_taken_off(serv
     assert Order.objects.get(pk=order.id).closed_at is not None
     assert asked()[:3] == (None, True, paid.id)
     closed = OutboxEvent.objects.get(name="sale.order.completed")
-    assert closed.payload == {"order_id": str(order.id), "appointment_ids": [str(VISIT)]}
+    assert closed.payload == {"order_id": str(order.id), "appointment_id": str(VISIT), "appointment_ids": [str(VISIT)]}
 
 
 def test_voiding_the_last_line_the_kitchen_had_closes_it_too(services):

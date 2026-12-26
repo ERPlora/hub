@@ -133,7 +133,10 @@ def _close_if_charged(ctx: OperationContext, order: Order) -> None:
 
 def _record_completed(ctx: OperationContext, order: Order) -> None:
     owners = [str(owner) for owner in appointments_of(order)]
-    record_event(ctx, events.ORDER_COMPLETED, {"order_id": str(order.id), "appointment_ids": owners})
+    first = owners[0] if owners else None
+    record_event(
+        ctx, events.ORDER_COMPLETED, {"order_id": str(order.id), "appointment_id": first, "appointment_ids": owners}
+    )
 
 
 def _name_appointment(order: Order, lines: list[OrderLine]) -> None:
