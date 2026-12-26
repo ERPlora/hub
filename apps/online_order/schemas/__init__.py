@@ -202,6 +202,8 @@ class SendLineIn(Schema):
 
 
 TIME_OF_DAY = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
+#: A time of today, HH:MM. Left empty it is a missing value, so its field says it is required, as an empty name does.
+TimeOfDay = Annotated[str, StringConstraints(min_length=1, pattern=TIME_OF_DAY)]
 
 
 class PickupIn(Schema):
@@ -211,7 +213,7 @@ class PickupIn(Schema):
 
     name: str = Field(min_length=1, max_length=100, description="The customer's name.")
     phone: str = Field(min_length=1, max_length=30, description="The customer's phone, as they typed it.")
-    time: str = Field(pattern=TIME_OF_DAY, description="When they pick it up today, HH:MM on the business's clock.")
+    time: TimeOfDay = Field(description="When they pick it up today, HH:MM on the business's clock.")
 
 
 def _without_spaces(value):
@@ -231,7 +233,7 @@ PostalCode = Annotated[
 class DeliveryIn(PickupIn):
     """Who orders delivery, where it goes, and when it is delivered today."""
 
-    time: str = Field(pattern=TIME_OF_DAY, description="When it is delivered today, HH:MM on the business's clock.")
+    time: TimeOfDay = Field(description="When it is delivered today, HH:MM on the business's clock.")
     address: str = Field(min_length=1, max_length=255, description="Where it goes: street, number, floor and door.")
     postal_code: PostalCode = Field(description="The address's postal code, which chooses the delivery zone.")
 

@@ -504,7 +504,7 @@ mismo nombre, si varios lo comparten) y, si no está, se crea su ficha con el or
 Sale: el encargo, cada plato y cada menú al precio de la carta y su total como lo cobrará el TPV, con la ficha del cliente y la hora de recogida, pendiente
 en **Pedidos**, y su aviso.
 Si falla: no se guarda nada y el encargo se queda en el móvil para enviarlo otra vez. Falta el nombre, el teléfono o la
-hora (lo dice el campo); el teléfono no es un número válido (el motivo de Clientes); la hora ya ha pasado («Esa hora ya
+hora (su campo dice «Este campo es obligatorio.»); el teléfono no es un número válido (el motivo de Clientes); la hora ya ha pasado («Esa hora ya
 ha pasado: elige una más tarde.»); a esa hora el negocio está cerrado según Horarios («A esa hora no se recoge: elige
 una hora dentro del horario de hoy.»); demasiados encargos seguidos desde el mismo móvil o en el negocio («Demasiados
 pedidos seguidos…»); un plato, un menú o un suplemento que ya no se ofrece (debajo de su línea, como en la mesa); el negocio ha apagado los encargos para recoger

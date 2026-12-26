@@ -520,7 +520,7 @@ If it fails: does not apply; the order itself sets it.
 Involved: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
-<!-- from WORKBOOK.md sha256:a273f05c98d1 -->
+<!-- from WORKBOOK.md sha256:57d51dfe1bba -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -537,7 +537,7 @@ one with the same name, if several share it) and, if not found, their card is cr
 Out: the order, each dish and set menu at the menu's price and its total as the till will charge it, with the customer's card and the pickup time, pending in
 **Orders**, and its notice.
 If it fails: nothing is saved and the order stays on the phone to be sent again. The name, the phone or the time is
-missing (the field says so); the phone is not a valid number (Customers' reason); the time has already passed ("That
+missing (its field says "This field is required."); the phone is not a valid number (Customers' reason); the time has already passed ("That
 time has already passed: pick a later one."); the business is closed at that time according to Schedules ("There is no
 pickup at that time: pick a time within today's opening hours."); too many orders in a row from the same phone or in
 the business ("Too many orders in a row…"); a dish, a set menu or a modifier no longer offered (under its line, as at a table); the business turned orders
