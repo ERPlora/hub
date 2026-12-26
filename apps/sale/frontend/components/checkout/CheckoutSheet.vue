@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The charge sheet the till opens with «Charge» (WORKBOOK «Pantallas · Cobro», SALE-F01–F06, F22):
 //   <CheckoutSheet v-model:open="charging" :order-id="orderId" :line-ids="markedLineIds"
-//                  :order-version="order.version" :customer="customer" :staff-id="staffId" @charged="onCharged" @done="onDone" />
+//                  :order-version="order.version" :customer="customer" :staff-id="staffId" :read-customer="readCustomer"
+//                  @charged="onCharged" @done="onDone" />
 // An `ion-modal`: from 821 px a centred 46rem card in two columns; below, a full-width sheet from the
 // bottom (the old `.pay-sheet`). Its content (CheckoutPanel) is mounted only while it is shown, and anew
 // on each opening: nothing is read while it is closed, and every opening is a new attempt with its own
@@ -31,6 +32,8 @@ const props = withDefaults(
     orderVersion: number;
     customer?: CustomerSnapshot | null;
     staffId?: string | null;
+    /** Reads the check's customer again into `customer`; `false` when she could not be read. */
+    readCustomer: () => Promise<boolean>;
   }>(),
   { lineIds: () => [], customer: null, staffId: null },
 );
@@ -104,6 +107,7 @@ function onDone(sale: SaleOut): void {
       :order-version="check.orderVersion"
       :customer="check.customer"
       :staff-id="check.staffId"
+      :read-customer="readCustomer"
       @charged="onCharged"
       @done="onDone"
       @close="close"

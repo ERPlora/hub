@@ -389,9 +389,11 @@ teclado se lee «Marca en el teclado el importe entregado»; si no llega, «Lo e
 artículo sin IVA sale marcado «Falta el IVA» y al tocarlo dice «No se puede vender: sin categoría fiscal. Falta
 configurar el IVA.»; uno agotado sale en gris con «Agotado» y al tocarlo dice «… está agotado.». Un rechazo al
 cobrar se lee en la hoja con su frase (p. ej. «Un producto de la cuenta ya no está en el catálogo. Quita la línea y
-vuelve a añadirla.») y la cuenta sigue intacta. Si otro dispositivo cambia la cuenta mientras cobras, no se cobra
-nada y la hoja dice «La cuenta ha cambiado mientras se cobraba…»: revisa las líneas y vuelve a pulsar «Cobrar»,
-que cobra lo que hay.
+vuelve a añadirla.») y la cuenta sigue intacta. Si otro dispositivo cambia la cuenta mientras cobras, también si solo
+le cambia, le pone o le quita el cliente, no se cobra nada y la hoja dice «La cuenta ha cambiado mientras se
+cobraba…»: enseña ya las líneas y los datos del cliente de ahora y conserva los pagos y la propina que llevabas;
+revísala y vuelve a pulsar «Cobrar», que cobra lo que hay. El cliente que eliges en ese mismo TPV antes de cobrar no
+da el aviso.
 Implicados: INVENTORY-F21, CUSTOMER-F19, CUSTOMER-F20, TAX-F18
 
 ### SALE-F02 Cobrar con tarjeta u otro medio sin cambio
@@ -1979,6 +1981,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Enlaza una cuenta a su cita | montar la cuenta | F26 | `sale.order.set_appointment` |
 | Imprime la cuenta de una mesa (no es factura: sin número ni cobro) por la impresora de tiques; si ninguna la recibe, falla y dice por qué, y la pantalla la imprime en el dispositivo; la mesa queda «Cuenta pedida» hasta cobrarla entera | ver ventas | F21 | `sale.order.print_bill` |
 | Apunta que el dispositivo imprimió la cuenta de una mesa porque ninguna impresora de tiques la recibió: la mesa queda «Cuenta pedida»; solo la pantalla (el asistente no imprime en el dispositivo) | ver ventas | F21 | `sale.order.note_bill` |
+| Apunta en una cuenta abierta que Clientes le cambió el cliente: cuenta como un cambio más de la cuenta; una ya cobrada no cambia | solo Clientes, al enlazar o soltar el cliente | F01, CUSTOMER-F19 | `sale.order.note_customer` |
 | Crea un medio de pago | crear medios de pago | F37 | `sale.payment_method.create` |
 | Da el medio «Pago online», y lo crea la primera vez: tipo otro, activo y sin ofrecer en el TPV; dos llamadas a la vez dan el mismo | solo la app que cobra por internet | F02, F37, REDSYS-F05 | `sale.payment_method.ensure_online` |
 | Guarda los ajustes del TPV | ajustes | F34 | `sale.settings.update` |
@@ -1998,7 +2001,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Una sesión de bono hecha fuera del cobro | Servicios gasta una sesión diciendo quién la hizo | La sesión y la profesional | `sale.voucher_session.recorded` |
 | Venta con su documento | Un documento que no se pudo emitir en el cobro, la anulación o la devolución se emite después (reintento del cobro, «Emitir ahora» o la reacción de Facturación) | La venta, el documento, su número, la devolución (`refund_id`) o si es el de la anulación (`void`); uno por documento | `sale.sale.invoiced` |
 | Cuenta abierta | Abrir o dividir | La cuenta | `sale.order.opened` |
-| Cuenta cambiada | Cualquier cambio de líneas, descuentos o título, y su primera precuenta impresa | La cuenta | `sale.order.changed` |
+| Cuenta cambiada | Cualquier cambio de líneas, descuentos, título o cliente, y su primera precuenta impresa | La cuenta | `sale.order.changed` |
 | Comanda enviada | Enviar a cocina | La cuenta, su título, el nombre dicho para esa ronda si se dio uno, el canal, la ronda, quién atiende y las líneas con sus notas, los alérgenos de su producto y de sus suplementos (en un menú, los de cada plato) y la alergia del cliente | `sale.order.fired` |
 | Cuenta cerrada | Cobrar lo último de una cuenta o, en la de una cita con una parte cobrada, quitar lo que faltaba | La cuenta y las citas que tenían algo en ella | `sale.order.completed` |
 | Cuenta anulada | Anular una cuenta abierta | La cuenta | `sale.order.voided` |
@@ -2022,7 +2025,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 - **Impuestos** (requisito): la regla y el cálculo del IVA de cada línea al cobrar.
 - **Clientes** (requisito): la ficha del cliente de la venta y su búsqueda por nombre o, para quien ve el
   contacto de los clientes, por teléfono o email; el enlace de la cuenta con su cliente lo guarda Clientes
-  (`customer.order.link`).
+  (`customer.order.link`), que avisa a Ventas de cada cambio (`sale.order.note_customer`).
 - **Inventario** (opcional): el catálogo de venta, el precio, la unidad y la categoría fiscal de cada
   artículo, leídos con sus propias consultas al añadir la línea.
 - **Personal** (opcional): el equipo para el chip «Atiende», la ficha de quien tiene la sesión
@@ -2214,7 +2217,7 @@ es una línea.
   base y cuota al céntimo (1,50 € de comida y 1,50 € de bebida al 10 %, IVA incluido: 2,73 + 0,27, no
   1,36 + 1,36). Sin regla: `sale.no_tax_rule`.
 - **Concurrencia**: toda escritura sobre una cuenta bloquea antes su fila (`select_for_update`) y
-  sube `version` (también pagar o deshacer un bono, que además bloquea la compra del bono en
+  sube `version` (también cambiarle el cliente en Clientes, y pagar o deshacer un bono, que además bloquea la compra del bono en
   Servicios: dos cajas sobre la última sesión van en fila y la segunda recibe su motivo); el cobro bloquea la cuenta, comprueba que sigue abierta, que las líneas que cobra
   siguen vivas y sin cobrar y, si la pantalla manda `order_version`, que es la misma
   (`sale.order_changed`). Anular y devolver una venta bloquean su fila: gana el primero.

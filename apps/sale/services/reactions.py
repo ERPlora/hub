@@ -1,5 +1,5 @@
-"""What the sale does when another app tells it something: a customer merged into another, an invoice issued."""
-
+"""What the sale does when another app tells it something: a customer merged into another, another customer on an open
+check, an invoice issued."""
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
@@ -7,9 +7,18 @@ from live.outbox import record_event
 
 from apps.customer.services.writes import lock_customers
 from apps.sale import events
+from apps.sale.models.orders import Order
 from apps.sale.models.refunds import Refund
 from apps.sale.models.sales import FiscalStatus, Sale
-from apps.sale.schemas.reactions import CustomerMergedIn, CustomerReassignOut, InvoiceIssuedIn, InvoiceRecordedOut
+from apps.sale.schemas.orders import OrderRefIn
+from apps.sale.schemas.reactions import (
+    CustomerMergedIn,
+    CustomerNotedOut,
+    CustomerReassignOut,
+    InvoiceIssuedIn,
+    InvoiceRecordedOut,
+)
+from apps.sale.services.orders import _touch
 
 
 @operation(
@@ -37,6 +46,24 @@ def reassign_customer(ctx: OperationContext, data: CustomerMergedIn) -> dict:
             {"customer_id": str(data.id), "absorbed_id": str(data.absorbed_id)},
         )
     return {"customer_id": data.id, "moved": moved}
+
+
+@operation(
+    "sale.order.note_customer",
+    kind="command",
+    # Declared by no role: Customers adds it to whoever changes the customer of a check.
+    permission="sale.note_customer",
+    input=OrderRefIn,
+    output=CustomerNotedOut,
+    # Customers keeps who a check is for and tells it here, in the same transaction, when that changes: it is a change
+    # of the check like any other, so a charge opened before it is refused. A check that is not open stays as it is.
+    ai=INTERNAL,
+)
+def note_customer(ctx: OperationContext, data: OrderRefIn) -> dict:
+    order = Order.objects.select_for_update().filter(pk=data.order_id, status=Order.Status.OPEN).first()
+    if order is not None:
+        _touch(ctx, order)
+    return {"order_id": data.order_id, "noted": order is not None}
 
 
 #: The documents of a charge its paper prints: the ticket or the invoice issued from the sale.
