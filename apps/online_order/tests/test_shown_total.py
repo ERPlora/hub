@@ -7,6 +7,7 @@ the page sent it) is priced as it always was.
 """
 
 import pytest
+from django.utils import translation
 from live.errors import Conflict
 
 from apps.customer.models import Customer
@@ -42,6 +43,15 @@ def test_a_dish_whose_price_went_up_while_the_menu_was_open_saves_nothing_and_sa
     refusal = refused(2 * 750, dish(croquettes, 2), code=table_code)
     assert (refusal.status, refusal.code, refusal.message) == (409, "online_order.shown_changed", str(PRICE_CHANGED))
     assert not Order.objects.exists()
+
+
+def test_a_customer_reading_in_spanish_is_told_in_spanish(table_code, dishes):
+    price(dishes["cola"], price=300)
+    with translation.override("es"):
+        refusal = refused(250, dish(dishes["cola"]), code=table_code)
+    assert refusal.message == (
+        "Ha cambiado un precio mientras pedías: tu pedido ya lo muestra. Revísalo y vuelve a enviarlo."
+    )
 
 
 def test_sent_again_with_the_total_the_page_shows_now_it_is_saved_at_that_total(table_code, dishes):

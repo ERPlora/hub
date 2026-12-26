@@ -4,9 +4,9 @@
 // says so in sight, and booking again sends what it shows now.
 import { describe, expect, it } from 'vitest';
 
-import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { PageOut, PublicServiceOut, PublicSlotsOut } from '../operations';
-import { business, click, ionChecked, ionValue, mountOnlineBooking, page, settle } from '../__tests__/mount-online-booking';
+import { fillBooking } from '../__tests__/fill-booking';
+import { business, click, ionValue, mountOnlineBooking, page, settle } from '../__tests__/mount-online-booking';
 import { BOOKED } from '../__tests__/public-booking';
 import PreviewPage from './PreviewPage.vue';
 
@@ -55,14 +55,8 @@ async function setup(listed: PublicServiceOut[][], refusals = 0) {
   return { ...m, el, books, asked };
 }
 
-async function book(s: Awaited<ReturnType<typeof setup>>, { services = ['v1'], staff = '' } = {}) {
-  for (const id of services) await ionChecked(s.el(`service-${id}`), true);
-  if (staff) await ionValue(s.el('staff'), staff, 'ionChange');
-  await pick(s.el('day'), '2030-03-05');
-  await settle();
-  await click(s.el('time-10:00'));
-  await ionValue(s.el('name'), 'Marta Gil', 'ionInput');
-  await ionValue(s.el('phone'), '612 345 678', 'ionInput');
+async function book(s: Awaited<ReturnType<typeof setup>>, chosen: Parameters<typeof fillBooking>[1] = {}) {
+  await fillBooking(s.el, chosen);
   await ionValue(s.el('notes'), 'Short, please', 'ionInput');
   await click(s.el('book'));
   await settle();

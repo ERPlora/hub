@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import appointmentEn from '../../../appointment/frontend/locale/en.json';
 import appointmentEs from '../../../appointment/frontend/locale/es.json';
-import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import { click, ionChecked, ionValue, mountInShell, overBase, page, settle } from '../__tests__/mount-online-booking';
+import { click, ionValue, mountInShell, overBase, page, settle } from '../__tests__/mount-online-booking';
+import { fillBooking } from '../__tests__/fill-booking';
 import * as answered from '../__tests__/public-booking';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -219,17 +219,8 @@ describe('PublicBookingPage', () => {
     expect(s.el('error')?.textContent).toContain(message);
   });
 
-  async function fillBooking(s: Awaited<ReturnType<typeof open>>): Promise<void> {
-    await ionChecked(s.el('service-v1'), true);
-    await pick(s.el('day'), '2030-03-05');
-    await settle();
-    await click(s.el('time-10:00'));
-    await ionValue(s.el('name'), 'Marta Gil', 'ionInput');
-    await ionValue(s.el('phone'), '612 345 678', 'ionInput');
-  }
-
   async function booked(s: Awaited<ReturnType<typeof open>>): Promise<void> {
-    await fillBooking(s);
+    await fillBooking(s.el);
     const clock = vi.spyOn(Date, 'now');
     clock.mockReturnValue(Date.now() + 4000);
     try {
@@ -256,7 +247,7 @@ describe('PublicBookingPage', () => {
   it('waits three seconds from opening the page before sending a booking', async () => {
     door();
     const s = await open();
-    await fillBooking(s);
+    await fillBooking(s.el);
     vi.useFakeTimers();
     try {
       s.el('book')!.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
@@ -350,7 +341,7 @@ describe('PublicBookingPage', () => {
     const answers: Record<string, [number, unknown] | 'lost'> = { ...ANSWERS, 'online_booking.public.book': 'lost' };
     door(answers);
     const s = await open(locale);
-    await fillBooking(s);
+    await fillBooking(s.el);
     const clock = vi.spyOn(Date, 'now');
     clock.mockReturnValue(Date.now() + 4000);
     try {
@@ -364,7 +355,7 @@ describe('PublicBookingPage', () => {
       // Another booking, once this one is made, is another attempt.
       await click(s.el('again'));
       await settle();
-      await fillBooking(s);
+      await fillBooking(s.el);
       await click(s.el('book'));
       await settle();
     } finally {

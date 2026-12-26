@@ -9,6 +9,7 @@ read the services again before she books again. What the page hides is not compa
 """
 
 import pytest
+from django.utils import translation
 from live.errors import Conflict
 
 from apps.appointment.models.appointments import Appointment
@@ -42,6 +43,16 @@ def test_a_service_whose_price_went_up_while_the_page_was_open_books_nothing_and
     changed(salon.cut, price=2500)
     refusal = refused(salon, terms(2000, 30))
     assert (refusal.status, refusal.code, refusal.message) == (409, "online_booking.shown_changed", str(TERMS_CHANGED))
+
+
+def test_a_customer_reading_in_spanish_is_told_in_spanish(salon):
+    changed(salon.cut, price=2500)
+    with translation.override("es"):
+        refusal = refused(salon, terms(2000, 30))
+    assert refusal.message == (
+        "Ha cambiado el precio o la duración de un servicio mientras reservabas: la página ya lo muestra. Revísalo y "
+        "vuelve a reservar."
+    )
 
 
 def test_a_service_whose_length_changed_books_nothing(salon):
