@@ -24,7 +24,9 @@ from apps.staff.schemas.schedules import (
     SetActiveIn,
 )
 from apps.staff.workday import with_working_days, workday_of
+from base.attempts import attempt_of
 
+from .attempts import schedule_before
 from .locks import _locked_live_member
 
 DEFAULT_SCHEDULE_NAME = _("Regular schedule")
@@ -61,6 +63,8 @@ def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:
     """STAFF-F13: a new default schedule demotes the member's others in the same transaction."""
     week = _week(data.days)
     member = resolve_member(data.member_id, data.member, lock=True)
+    if (already := schedule_before(data)) is not None:
+        return load_schedule(already.id)
     if data.is_default:
         member.schedules.filter(is_default=True).update(is_default=False)
     schedule = Schedule.objects.create(
@@ -69,6 +73,7 @@ def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:
         is_default=data.is_default,
         effective_from=data.effective_from,
         effective_until=data.effective_until,
+        **attempt_of(data),
     )
     _write_week(schedule, week)
     record_event(
