@@ -8,7 +8,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { flatten } from './app-catalogues';
-import { countsWithoutForms, pluralsInParentheses } from './catalogue-plurals';
+import { countsWithoutForms, pluralsInParentheses, slotsAfterAPluralArticle } from './catalogue-plurals';
 import { bare, findingsByApp, hubFrontends } from './frontend-sources';
 import { flattened, HUB, hubCatalogues } from './hub-catalogues';
 import { NO_CLOCK } from '../../../vitest.load';
@@ -217,6 +217,103 @@ describe('receiptSentencesOf', () => {
   });
 });
 
+describe('slotsAfterAPluralArticle', () => {
+  it('names the slots of each Spanish message that come right after a plural article', () => {
+    const es = catalogue({
+      'a.week': 'Todos los {weekday} a las {time}',
+      'a.rows': 'Borra sus {n} filas',
+      'a.start': 'Las {time}; cámbiala en el disparador.',
+      'a.each': 'Cada {weekday} a las {time}',
+      'a.one': 'El {day} a la {hour}',
+    });
+    expect(slotsAfterAPluralArticle(es)).toEqual(
+      new Map([
+        ['a.week', new Set(['weekday', 'time'])],
+        ['a.rows', new Set(['n'])],
+        ['a.start', new Set(['time'])],
+        ['a.each', new Set(['time'])],
+      ]),
+    );
+  });
+});
+
+/** The names a translation's values give, each with the expression it is given (a name alone gives itself). */
+function valuesGiven(call: string): [name: string, value: ts.Expression][] {
+  const source = ts.createSourceFile('call.ts', `t${call}`, ts.ScriptTarget.Latest, true);
+  const statement = source.statements[0];
+  const expression = statement && ts.isExpressionStatement(statement) ? statement.expression : undefined;
+  const values = expression && ts.isCallExpression(expression) ? expression.arguments[1] : undefined;
+  if (!values || !ts.isObjectLiteralExpression(bare(values))) return [];
+  return (bare(values) as ts.ObjectLiteralExpression).properties.flatMap((property): [string, ts.Expression][] => {
+    if (ts.isShorthandPropertyAssignment(property)) return [[property.name.text, property.name]];
+    const name = propertyName(property);
+    return name && ts.isPropertyAssignment(property) ? [[name, property.initializer]] : [];
+  });
+}
+
+/** A call of vue-i18n's `t`, however it is reached: `t(…)`, `$t(…)`, `p.t(…)`. */
+const TRANSLATION = /^(?:[\w$]+\.)*\$?t\(/;
+
+/** Whether `value` is a word the screen translates: a translation, or a name whose last value in `before` was one. */
+function isTranslatedWord(value: ts.Expression, before: string): boolean {
+  const given = bare(value);
+  if (ts.isIdentifier(given)) {
+    const last = [...before.matchAll(new RegExp(String.raw`\b${given.text}\s*=(?![=>])\s*([^\n;]*)`, 'g'))].at(-1);
+    return Boolean(last && TRANSLATION.test(last[1]));
+  }
+  return ts.isCallExpression(given) && TRANSLATION.test(given.getText());
+}
+
+/** A translation whose key is built when it runs: `t(`<prefix>${…}`; the prefix is the first group. */
+const BUILT_KEY_CALL = /\bt\(\s*`([\w.-]+)\$\{/g;
+
+/** The lines of `text` that hand a translated word to a Spanish slot right after a plural article, of the sentences
+ *  `slots` names (key → those slots): «Todos los {weekday}» with «domingo» reads «Todos los domingo». */
+function wordsInPluralSlots(text: string, slots: ReadonlyMap<string, ReadonlySet<string>>): number[] {
+  const slotsOf = (key: string, built: boolean): Set<string> =>
+    new Set([...slots].filter(([sentence]) => (built ? sentence.startsWith(key) : sentence === key)).flatMap(([, names]) => [...names]));
+  const calls = [...[...text.matchAll(TRANSLATE_CALL)].map((match) => ({ match, key: match[2], built: false })), ...[...text.matchAll(BUILT_KEY_CALL)].map((match) => ({ match, key: match[1], built: true }))];
+  return calls
+    .filter(({ match, key, built }) => {
+      const open = (match.index ?? 0) + match[0].indexOf('(');
+      const names = slotsOf(key, built);
+      return valuesGiven(callText(text, open)).some(([name, value]) => names.has(name) && isTranslatedWord(value, text.slice(0, open)));
+    })
+    .map(({ match }) => text.slice(0, match.index).split('\n').length)
+    .sort((a, b) => a - b);
+}
+
+describe('wordsInPluralSlots', () => {
+  const slots = slotsAfterAPluralArticle(
+    catalogue({ 'a.week': 'Todos los {weekday} a las {time}', 'a.rows': 'Borra las {n} filas', 'a.each': 'Cada {weekday} a las {time}', 'a.weeks.0': 'Todos los lunes a las {time}' }),
+  );
+
+  it('reads a translated word handed to a slot right after a plural article, by a call or by a name given one', () => {
+    const source = [
+      "const a = t('a.week', { weekday: t(`a.days.${day}`), time });",
+      "const b = p.t('a.week', { weekday: p.t('a.days.6'), time: clock(at) });",
+      'const weekday = t(`a.days.${day}`);',
+      "const c = t('a.week', { weekday, time });",
+      '<p>{{ $t("a.week", { weekday: $t("a.days.0"), time }) }}</p>',
+      "const d = t(`a.${kind}`, { weekday: t('a.days.1') });",
+    ].join('\n');
+    expect(wordsInPluralSlots(source, slots)).toEqual([1, 2, 4, 5, 6]);
+  });
+
+  it('lets through a figure, an hour, a datum, a slot after no plural article and a sentence written whole', () => {
+    const source = [
+      "const a = t('a.rows', { n: rows.length });",
+      "const b = t('a.week', { weekday: row.weekday_name, time: clock(at) });",
+      "const c = t('a.each', { weekday: t('a.days.6'), time });",
+      "const d = t(`a.weeks.${day}`, { time: clock(at) });",
+      'const weekday = row.day;',
+      "const e = t('a.week', { weekday });",
+      "const f = t('a.other', { weekday: t('a.days.6') });",
+    ].join('\n');
+    expect(wordsInPluralSlots(source, slots)).toEqual([]);
+  });
+});
+
 describe('every catalogue of the Hub, and the code that paints it', () => {
   it('says a count with its singular and plural forms, in English and in Spanish', () => {
     const pairs = hubCataloguePairs();
@@ -236,5 +333,11 @@ describe('every catalogue of the Hub, and the code that paints it', () => {
     expect(await findingsByApp(hubFrontends({ ui: false }), find)).toEqual({});
     expect(withForms.size).toBeGreaterThan(50);
     expect([...withForms].filter((key) => !named.has(key))).toEqual([]);
+  }, NO_CLOCK);
+
+  it('hands no translated word to a Spanish slot right after a plural article: each case has its whole sentence', async () => {
+    const slots = slotsAfterAPluralArticle(new Map(hubCataloguePairs().flatMap(({ ES }) => [...ES])));
+    expect(slots.size).toBeGreaterThan(10);
+    expect(await findingsByApp(hubFrontends({ ui: false }), (text) => wordsInPluralSlots(text, slots))).toEqual({});
   }, NO_CLOCK);
 });

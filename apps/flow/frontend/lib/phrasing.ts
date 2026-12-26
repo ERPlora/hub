@@ -175,7 +175,7 @@ export function describeTrigger(trigger: Trigger, catalog: CatalogOut | null | u
   }
   if (trigger.kind === 'schedule') {
     if (trigger.every === 'week') {
-      return p.t('flow.trigger.describe.week', { weekday: p.t(`flow.trigger.weekdays.${trigger.weekday ?? 0}`), time: formatTimeOfDay(trigger.time, p.locale) });
+      return p.t(`flow.trigger.describe.week.${trigger.weekday ?? 0}`, { time: formatTimeOfDay(trigger.time, p.locale) });
     }
     if (trigger.every === 'month') return p.t('flow.trigger.describe.month', { day: trigger.day ?? 1, time: formatTimeOfDay(trigger.time, p.locale) });
     return p.t('flow.trigger.describe.day', { time: formatTimeOfDay(trigger.time, p.locale) });
