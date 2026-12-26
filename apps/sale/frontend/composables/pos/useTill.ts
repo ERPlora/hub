@@ -49,6 +49,8 @@ export interface Till {
   addService(service: { id: string }, staffId: string | null, unitPrice?: number): Promise<WriteResult>;
   /** A menu of Menus with the dishes picked (SALE-F12): always a line of its own; Menus prices it. */
   addComboLine(combo: { id: string }, staffId: string | null, choices: readonly ComboChoiceIn[]): Promise<WriteResult>;
+  /** The menu's sheet opens: the menu it adds is another attempt, never the one whose answer was lost before. */
+  startComboLine(): void;
   /** Kitchen sends what is pending as a new round, normal or rush (SALE-F20, KITCHEN-F18), naming who serves the check;
    *  the check is read back with its round. `printed` is false when its sheet did not reach the printer (KITCHEN-F08). */
   sendToKitchen(rush: boolean): Promise<WriteResult & { round?: number; printed?: boolean; code?: string }>;

@@ -1316,3 +1316,10 @@ msgstr "La dirección desde la que se iba a enviar ha dejado de aceptar su contr
 
 msgid "The address it was to be sent from lost its permission at Microsoft. Sign in with Microsoft again in the email inbox's Settings and send it again."
 msgstr "La dirección desde la que se iba a enviar ha perdido el permiso de Microsoft. Vuelve a iniciar sesión con Microsoft en los Ajustes de la Bandeja de correo y vuelve a enviarlo."
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
+#, python-format
+msgid "%(name)s was already added to the check, as it was before your latest changes: adding it again adds another one."
+msgstr "%(name)s ya está en la cuenta, tal como estaba antes de tus últimos cambios: si vuelves a añadirlo, se añadirá otro."

@@ -66,6 +66,7 @@ describe('TableMenu for delivery', () => {
         address: 'Calle Mayor 3, 2.º B',
         postal_code: '28001',
       },
+      shown_total: 370,
     });
   });
 

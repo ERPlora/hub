@@ -82,6 +82,7 @@
       "quantityUnsaved": "A quantity on the check is not saved yet. Correct it to go on.",
       "lineChangeFailed": "That change to the line could not be saved. The line is back as it was.",
       "lineNotSaved": "Couldn't save that item — tap again",
+      "menuUnconfirmed": "We couldn’t confirm whether the menu was added to the check. Adding it again won’t add it twice.",
       "lineStaffFailed": "The line could not be moved to another professional. It stays with the one it had.",
       "staffSaveFailed": "Who serves the check could not be changed. It stays with whoever served it.",
       "discountTicket": "Check discount",

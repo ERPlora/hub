@@ -43,10 +43,12 @@ BUDGET = 5000
 PER_SHARD = 1700
 MOST_SHARDS = 3
 #: The changes no test is named after that a test holding a closed list of them catches: the map of every route, which
-#: the test of base's routes compares with its list, and a migration, which the code of before has to survive.
+#: the test of base's routes compares with its list; a migration, which the code of before has to survive; and the
+#: operations of an app or of the platform, whose cards' reads need a sample of the data they take.
 CONTRACTS = (
     (re.compile(r"frontend/generated/operations\.json"), "base/tests/test_api.py"),
     (re.compile(r"(?:\w+/)+migrations/\d{4}_\w+\.py"), "base/tests/test_migration_safety.py"),
+    (re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas)(?:/\w+)*\.py"), "base/tests/test_card_reads.py"),
 )
 #: A test of the frontend, which no screen draws.
 FRONTEND_TEST = re.compile(r"(?:.+/)?__tests__/.+|.+\.test\.ts")

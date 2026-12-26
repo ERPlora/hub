@@ -701,6 +701,11 @@ Si falla: los motivos de Menús salen dentro de la hoja («Al menú le falta ele
 llega a cocina sin sus platos. Una cantidad con decimales: «La cantidad no encaja con el escalón del producto
 (1 ud).». Si no se pueden leer los menús, encima de la rejilla «No se han podido leer los menús. Inténtalo de
 nuevo.» con «Reintentar», y los productos se venden igual. Sin Menús y combos activa, el TPV no ofrece menús.
+Si al añadir un menú a una cuenta ya abierta la respuesta del servidor no llega (la conexión se corta): «No hemos podido
+confirmar si el menú se añadió a la cuenta. Si vuelves a añadirlo no se duplicará.»; al volver a pulsar «Añadir», si el
+menú ya había entrado, la cuenta se queda con ese y no entra otro. Si antes se cambia un plato y ya había entrado, no
+entra nada más: «Menú del día ya está en la cuenta, tal como estaba antes de tus últimos cambios: si vuelves a añadirlo,
+se añadirá otro.». Cerrar la hoja y volver a abrirla es otro menú.
 Implicados: COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, INVENTORY-F22, SALE-F42
 
 ### SALE-F13 Poner una nota en una línea

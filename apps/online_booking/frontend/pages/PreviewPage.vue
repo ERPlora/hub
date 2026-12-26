@@ -6,7 +6,8 @@
 // calls, the money and the customer's words); without it, the team's preview on the dev server (routes.ts; WORKBOOK
 // «Vista previa de la reserva»), through the session. A booking whose answer is lost on its way (a phone whose coverage
 // comes and goes) says it could not be confirmed, and «Book» again is the same attempt, which the server answers with
-// the booking it had made.
+// the booking it had made. The booking goes with what the page showed of each service: one the business changed
+// meanwhile is refused, and the page reads the services and the free times again before she books again.
 import { DateField, EmptyState, InlineFeedback, missingOf, useMissingFields, useRefusal } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
@@ -15,6 +16,7 @@ import { computed, inject, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
 import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
+import { shownChanged } from '../../../../base/frontend/lib/as-shown';
 import { attemptAt } from '../../../../base/frontend/lib/attempt';
 import BookingResult from '../components/BookingResult.vue';
 import PublicBookingSubmit from '../components/PublicBookingSubmit.vue';
@@ -29,6 +31,7 @@ import type {
   ProfessionalOut,
   PublicBookingOut,
   PublicServiceOut,
+  ServiceTerms,
 } from '../operations';
 
 /** The services the preview lists (the server's cap on a page). */
@@ -56,10 +59,14 @@ const services = ref<PublicServiceOut[]>([]);
 const servicesLoaded = ref(false);
 const loadError = ref<ApiError | null>(null);
 
+async function readServices(): Promise<void> {
+  services.value = (await api.call('online_booking.public.services', { limit: SERVICE_WINDOW })).rows;
+}
+
 onMounted(async () => {
   try {
     info.value = await api.call('online_booking.public.page', {});
-    services.value = (await api.call('online_booking.public.services', { limit: SERVICE_WINDOW })).rows;
+    await readServices();
     servicesLoaded.value = true;
   } catch (failure) {
     loadError.value = asError(failure);
@@ -92,7 +99,16 @@ watch(professionals, (now) => {
 });
 
 /** What it costs and lasts with the professional chosen, who may keep a price and a length of their own. */
-const termsOf = (service: PublicServiceOut): string => terms(service.professionals.find((person) => person.id === staff.value) ?? service);
+const termsWith = (service: PublicServiceOut): ServiceTerms => service.professionals.find((person) => person.id === staff.value) ?? service;
+const termsOf = (service: PublicServiceOut): string => terms(termsWith(service));
+/** What the page shows of each service chosen, in order, as the booking goes with it. */
+const shownTerms = (): ServiceTerms[] =>
+  chosen.value
+    .flatMap((id) => services.value.filter((service) => service.id === id))
+    .map((service) => {
+      const { price, pricing_type, duration_minutes } = termsWith(service);
+      return { price, pricing_type, duration_minutes };
+    });
 
 // The free times
 const { start, slots, loading: slotsLoading, error: slotsError, readAgain } = useFreeTimes(api, () =>
@@ -155,15 +171,26 @@ async function book(): Promise<void> {
       notes: notes.value.trim(),
       ...(door ? { website: website.value } : {}),
       attempt_key: attempt.key(),
+      shown_terms: shownTerms(),
     });
     attempt.done();
   } catch (failure) {
     const refusal = attempt.lost(failure) ? new ApiError(0, 'answer_lost', t('online_booking.preview.unknown')) : asError(failure);
     // The diary refused it: her time may be somebody else's by now. Read before the notice, which then stays in sight.
     if (refusal.status === 409) await readAgain();
+    if (shownChanged(refusal)) await readServicesAgain();
     bookError.value = refusal;
   } finally {
     booking.value = false;
+  }
+}
+
+/** The services as they are now, after a booking refused for what the page showed of them. */
+async function readServicesAgain(): Promise<void> {
+  try {
+    await readServices();
+  } catch {
+    // She keeps the services she was reading, and is told they changed.
   }
 }
 

@@ -81,8 +81,18 @@ describe('useTill: the menus of Menus (SALE-F12)', () => {
     await s.till().addComboLine({ id: 'm1' }, null, PICKS);
     await s.till().addComboLine({ id: 'm1' }, 'st1', PICKS);
     expect(s.calls().slice(1)).toEqual([
-      ['/add_combo_line', { order_id: 'o1', combo_id: 'm1', choices: PICKS, staff_id: 'st1' }],
+      ['/add_combo_line', { order_id: 'o1', combo_id: 'm1', choices: PICKS, staff_id: 'st1', attempt_key: expect.stringMatching(/^sale-menu-/) }],
     ]);
+  });
+
+  it('every menu added is an attempt of its own: the next one never repeats the key of the one before', async () => {
+    const s = await setup();
+    s.reply(MENU_CHECK);
+    await s.till().addComboLine({ id: 'm1' }, null, PICKS);
+    await s.till().addComboLine({ id: 'm1' }, null, PICKS);
+    await s.till().addComboLine({ id: 'm1' }, null, PICKS);
+    const [first, second] = s.calls().slice(1).map(([, body]) => (body as { attempt_key: string }).attempt_key);
+    expect(first).not.toBe(second);
   });
 
   it('hands Menus’ refusal back to the sheet instead of a toast', async () => {

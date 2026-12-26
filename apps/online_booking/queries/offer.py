@@ -10,7 +10,13 @@ from live.operations import get, operation
 from apps.appointment.queries.booking import bookable_members, check_member, who_does
 from apps.appointment.schemas.availability import SlotsIn
 from apps.online_booking.models import Settings
-from apps.online_booking.schemas.public import PublicServicePage, PublicServicesIn, PublicSlotsIn, PublicSlotsOut
+from apps.online_booking.schemas.public import (
+    PublicServicePage,
+    PublicServicesIn,
+    PublicSlotsIn,
+    PublicSlotsOut,
+    ShownTermsIn,
+)
 from apps.online_booking.service_price import shown_terms
 from apps.service.models.catalog import Service
 from apps.service.queries.settings import current_settings as service_settings
@@ -68,6 +74,18 @@ def chosen_member(own: Settings, staff_id, services: list[Service]) -> Member | 
     member = resolve_member(staff_id, None)
     check_member(member, services)
     return member
+
+
+def terms_as_shown(ctx: OperationContext, services: list[Service], member: Member | None) -> list[dict]:
+    """What each of ``services`` costs, how it is priced and how long it lasts, as ``online_booking.public.services``
+    lists it today: with ``member``'s own terms when she was chosen, else with no preference."""
+    doing, shown, priced = who_does(services), service_settings(), consumer_prices(ctx)
+    out = []
+    for service in services:
+        terms = shown_terms(service, doing[service.id], shown, priced)
+        own = next((person for person in terms["professionals"] if member and person["id"] == member.id), terms)
+        out.append({key: own[key] for key in ShownTermsIn.model_fields})
+    return out
 
 
 @operation(

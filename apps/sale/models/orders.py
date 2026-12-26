@@ -11,6 +11,7 @@ from live.models import UUIDModel
 
 from apps.sale.models.departments import Department
 from apps.sale.models.fields import PERCENT, QUANTITY, _actor, _json_list, _percent_range
+from base.attempts import Attempted
 
 
 class Order(UUIDModel):
@@ -96,7 +97,7 @@ class OrderLineQuerySet(models.QuerySet):
         return self.filter(Q(appointment_id=appointment_id) | Q(appointment_id=None, order__in=checks))
 
 
-class OrderLine(UUIDModel):
+class OrderLine(Attempted, UUIDModel):
     """A working row of an open check: its price, unit and tax category are frozen when it is added."""
 
     order = models.ForeignKey(
