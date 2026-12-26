@@ -6,6 +6,7 @@ the table, the one whose time is nearest. Nothing is mocked; the reaction runs a
 
 import pytest
 
+from apps.customer.queries.orders import linked_customer_id
 from apps.reservation.models import Reservation
 from apps.reservation.tests.conftest import NOW, THURSDAY, holds, make_slot, make_table, make_zone, open_week, pin_clock
 from apps.reservation.tests.test_integration_plan_names_the_party import delivered
@@ -56,6 +57,19 @@ def test_accepted_on_its_own_it_seats_the_reservation_too(terrace, monkeypatch, 
     assert delivered(session).changed == 1
     seated = Reservation.objects.get(pk=ana.id)
     assert (seated.status, seated.table_session_id) == ("seated", session.id)
+
+
+@pytest.mark.parametrize("on_its_own", [False, True], ids=["by_the_staff", "on_its_own"])
+def test_the_check_it_opens_is_in_the_reservation_s_customer_s_name(terrace, monkeypatch, dishes, on_its_own):
+    if on_its_own:
+        run("online_order.settings.update", {"auto_accept": True})
+    ana = confirmed(terrace)
+    sent = ordered_at(monkeypatch, terrace, "20:50", dishes)
+    if not on_its_own:
+        run("online_order.order.accept", {"id": str(sent.id)}, employee())
+    customer_id = Reservation.objects.get(pk=ana.id).customer_id
+    assert customer_id is not None
+    assert linked_customer_id(seated_session().order_id) == customer_id
 
 
 def test_with_two_reservations_the_one_whose_time_is_nearest_is_seated_and_the_other_waits(terrace, monkeypatch, dishes):

@@ -76,6 +76,16 @@ describe('ConversationsPage: the list', () => {
     expect(s.wrapper.findAll('[data-testid=chat-conversations-unread-name]').map((name) => name.text())).toEqual(['Carmen Ruiz']);
   });
 
+  it('downloads «Unread» as its cell says it, and a read one empty, where its cell says «—»', async () => {
+    const s = await setup();
+    await s.result(LIST, PAGE);
+    const unread = s.prop<{ key: string; exportOptions?: unknown }[]>('columns').find((column) => column.key === 'unread');
+    expect(unread?.exportOptions).toEqual([
+      { value: 'true', label: 'Unread' },
+      { value: 'false', label: '' },
+    ]);
+  });
+
   it('says when the last message came on the business’s clock: the time today, «Yesterday», or the day and the month', async () => {
     const s = await setup();
     await s.result(LIST, PAGE);
