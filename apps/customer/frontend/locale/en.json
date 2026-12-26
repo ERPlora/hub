@@ -211,7 +211,8 @@
       "heading": "Add note",
       "label": "Note",
       "add": "Add",
-      "added": "Note added"
+      "added": "Note added",
+      "unknown": "We couldn’t confirm whether the note was added. Adding it again won’t duplicate it."
     },
     "activity": {
       "heading": "Activity",
