@@ -411,7 +411,7 @@ first change; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:5076ef9f66a0 -->
+<!-- from WORKBOOK.md sha256:15be91947807 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -419,8 +419,9 @@ Steps:
 1. Tap the "When this happens…" card and choose:
    - **Something happens**: in "Choose what happens", the notices of the business's active apps, said in
      words ("a sale is charged", "a customer card is created", "an appointment is marked as a no-show"…), with
-     the word of the app they belong to ("an opening hours override is created", as in Schedule), with the
-     name of that app under each one and never its code, and with a search box. Those only the platform
+     the word of the app they belong to ("an opening hours override is created", as in Schedule), by what
+     really happens ("a customer's appointments move to another card as two are merged", not "an appointment
+     changes professional"), with the name of that app under each one and never its code, and with a search box. Those only the platform
      records, which start nothing, are left out: the clean-up of old prints and what a recovery from a
      separate copy brings back ("an appointment is recovered"). Below, **Only when…**: conditions on the
      notice's data ("the total is greater than 10000"); without them it starts on its own with every notice. A

@@ -412,8 +412,9 @@ Pasos:
 1. Toca la tarjeta «Cuando pase esto…» y elige:
    - **Pasa algo**: en «Elige qué pasa», los avisos de las apps activas del negocio, dichos en palabras
      («se cobra una venta», «se crea una ficha de cliente», «una cita se marca como no vino»…), con la
-     palabra de la app que los tiene («se crea un cambio temporal», como en Horarios), con el nombre de
-     esa app debajo de cada uno y nunca su código, y con buscador. No salen los que solo anota la
+     palabra de la app que los tiene («se crea un cambio temporal», como en Horarios), por lo que pasa de verdad
+     («las citas de un cliente pasan a otra ficha, al unir dos», no «una cita cambia de profesional»), con el
+     nombre de esa app debajo de cada uno y nunca su código, y con buscador. No salen los que solo anota la
      plataforma, que no arrancan nada: la limpieza de las impresiones antiguas y lo que devuelve una
      recuperación desde una copia aparte («se recupera una cita»). Debajo, **Solo cuando…**: condiciones
      sobre los datos del aviso («el total es mayor que 10000»); sin ellas arranca sola con cada aviso. Un dato
