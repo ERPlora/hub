@@ -691,7 +691,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:e2a469184c2a -->
+<!-- from WORKBOOK.md sha256:37ce3bc0e002 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -748,7 +748,9 @@ After an ERPlora update, a screen that tab had not opened yet still opens (from 
 any button), in a fresh load of the page, which already brings the new version; a tap never does nothing. While the
 new version is being published, that load may not get one of the files it starts with: then it loads again by itself,
 once, and if it still cannot it says "ERPlora could not load. It may be updating, or the connection may have dropped:
-try again in a moment.", with "Retry", which loads it again; the screen never stays blank. If the server does not
+try again in a moment.", with "Retry", which loads it again; before each load it asks the server again for the files
+that did not arrive, past what the browser kept, so it opens as soon as the new version is up, also in Safari on an
+iPhone or an iPad. The screen never stays blank. If the server does not
 answer (offline or on a flaky network), the person stays where they were and a notice says
 "Could not open Reservations. Check the connection and try again." ("that page" when the screen is not an app's), with
 "Retry", which tries again and opens it as soon as the server answers. If what did not open was a tab of the bar at

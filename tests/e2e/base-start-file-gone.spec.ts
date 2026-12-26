@@ -3,7 +3,8 @@
 // so the shell opens it in a fresh document (base-stale-chunk.spec.ts), and that document's own files may then be asked
 // of the server that does not have them. The page stayed blank, with no word, until the app was closed. Here the
 // server stops serving the page's entry to the fresh document: once, and the page loads again by itself and paints;
-// for good, and after its one try the page says so with «Retry», which paints it once the file is back.
+// for good, and after its one try the page says so with «Retry», which paints it once the file is back. Before each
+// reload the page asks again, past the browser's cache, for the files of its own that did not arrive.
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -62,19 +63,59 @@ for (const size of FLEET_SIZES) {
       await addAppsAfterADeploy(page);
       await expect(notice(page)).toBeVisible();
       await expect(notice(page).getByRole('button', { name: 'Retry' })).toBeVisible();
-      expect(entry.refused(), 'the fresh document and its one reload').toBe(2);
+      expect(entry.refused(), 'the fresh document, the file asked for again before its one reload, and that reload').toBe(3);
       await capture(page, `start-file-gone-2-notice-${size.width}x${size.height}`);
 
       entry.back();
       await notice(page).getByRole('button', { name: 'Retry' }).click();
       await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
       await expect(notice(page)).toHaveCount(0);
-      expect(entry.refused()).toBe(2);
+      expect(entry.refused()).toBe(3);
     } finally {
       await context.close();
     }
   });
 }
+
+/** The cache each fetch of the page's entry asked for, across the documents to come (a fetch with no `cache`, `default`). */
+async function entryFetches(page: Page): Promise<() => Promise<string[]>> {
+  await page.addInitScript((entrySource) => {
+    const entry = new RegExp(entrySource);
+    const own = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (entry.test(url)) {
+        const asked = JSON.parse(sessionStorage.getItem('e2e.entryFetches') ?? '[]') as string[];
+        sessionStorage.setItem('e2e.entryFetches', JSON.stringify([...asked, init?.cache ?? 'default']));
+      }
+      return own(input, init);
+    };
+  }, ENTRY.source);
+  return () => page.evaluate(() => JSON.parse(sessionStorage.getItem('e2e.entryFetches') ?? '[]') as string[]);
+}
+
+// Safari (WebKit) keeps the failure of a file the page asked for ahead, as Vite's modulepreload does, and repeats it on
+// the next loads without asking the server, so «Retry» kept saying the same after the deploy was over. Asked for with
+// `cache: 'reload'`, past the browser's cache, the server's answer takes its place; `no-store` does not do it.
+test('BASE-F05: before each of its reloads, the page asks the server again, past the browser’s cache, for its files that did not arrive', async ({
+  browser,
+}) => {
+  const { context, page } = await markedHome(browser, FLEET_SIZES[0]);
+  try {
+    const fetches = await entryFetches(page);
+    const entry = await gone(page, ENTRY, Number.POSITIVE_INFINITY);
+    await addAppsAfterADeploy(page);
+    await expect(notice(page)).toBeVisible();
+    expect(await fetches(), 'before its one reload by itself').toEqual(['reload']);
+
+    entry.back();
+    await notice(page).getByRole('button', { name: 'Retry' }).click();
+    await expect(shown(page).getByTestId('apps-counter')).toBeVisible();
+    expect(await fetches(), 'and before the reload of «Retry»').toEqual(['reload', 'reload']);
+  } finally {
+    await context.close();
+  }
+});
 
 test('BASE-F05: in Spanish, the page whose entry stays gone says so in Spanish, with «Reintentar»', async ({ browser }) => {
   const size = FLEET_SIZES[1];
