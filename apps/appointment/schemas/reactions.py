@@ -35,13 +35,15 @@ class SaleFromAppointmentIn(AtTheTill):
 
     sale_id: UUID | None = None
     appointment_id: UUID | None = None
-    appointment_ids: list[UUID] = []
+    appointment_ids: list[UUID] = Field([], title=gettext_noop("Appointments"))
 
 
 class SaleVoidedIn(AtTheTill):
     sale_id: UUID
     appointment_id: UUID | None = Field(None, description="The first of them.")
-    appointment_ids: list[UUID] = Field([], description="The appointments that sale charged, whole or in part.")
+    appointment_ids: list[UUID] = Field(
+        [], title=gettext_noop("Appointments"), description="The appointments that sale charged, whole or in part."
+    )
 
 
 class OrderVoidedIn(Payload):
@@ -49,7 +51,9 @@ class OrderVoidedIn(Payload):
 
 
 class OrderMergedIn(Payload):
-    from_order_id: UUID = Field(description="The check that was joined into another one.")
+    from_order_id: UUID = Field(
+        title=gettext_noop("Joined check"), description="The check that was joined into another one."
+    )
 
 
 class ReactionOut(Schema):

@@ -103,6 +103,7 @@ def test_the_card_says_each_title_with_the_spanish_of_the_workbook():
             "Book from": "Reservar desde",
             "Book up to": "Reservar hasta",
             "Duplicate customer": "Ficha duplicada",
+            "Joined check": "Cuenta juntada",
             "Applies to": "Se aplica a",
             "Repeats": "Se repite",
         }
