@@ -433,6 +433,7 @@ def test_the_platforms_writes_are_for_the_system_alone():
         ("table.hold.expire", {}),
         ("table.session.close_by_order", {"order_id": str(uuid.uuid7())}),
         ("table.hold.forget_customer", {"id": str(uuid.uuid7())}),
+        ("table.hold.reassign_customer", {"id": str(uuid.uuid7()), "absorbed_id": str(uuid.uuid7())}),
     ):
         with pytest.raises(PermissionDenied):
             run(name, data)
