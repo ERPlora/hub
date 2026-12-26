@@ -228,12 +228,16 @@ def test_about_us_keeps_its_bold_its_lists_its_links_and_its_headings():
 def test_what_the_owner_types_is_text_never_html():
     content = full_content(
         hero={"title": "<script>alert(1)</script>"},
-        about={"text": 'Hi <img src=x onerror="alert(1)"> <script>alert(2)</script> [link](javascript:alert(3))'},
+        about={
+            "text": 'Hi <img src=x onerror="alert(1)"> <script>alert(2)</script> [link](javascript:alert(3))'
+            ' <a href="javascript:alert(4)">x</a>'
+        },
     )
     html = render(content=content)
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
-    assert "onerror" not in html and "alert(2)" not in html and 'href="javascript:' not in html
-    assert "[link](javascript:alert(3))" in html
+    assert "onerror" not in html and "alert(2)" not in html
+    # A script address is never a link: the Markdown one stays as the text typed and the HTML one loses its href.
+    assert html.count("javascript:") == html.count("[link](javascript:alert(3))") == 1
 
 
 def test_the_draft_is_validated_again_before_painting():
