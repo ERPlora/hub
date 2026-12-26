@@ -35,7 +35,9 @@ export function useCheckActions({ order, check, pendingLabel, attempt, release }
   }
 
   async function park(next = parkedTitle(title.value, locale.value, zone.value)): Promise<WriteResult> {
-    const done = await attempt((id) => label.run({ order_id: id, label: next }), 'sale.pos.parkCheckFailed');
+    const done = await attempt((id) => label.run({ order_id: id, label: next }), 'sale.pos.parkCheckFailed', {
+      onlySaved: true,
+    });
     if (done.ok) release();
     return done;
   }
