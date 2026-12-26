@@ -116,3 +116,12 @@ export async function fillNew(s: Awaited<ReturnType<typeof setup>>) {
   await s.pickCustomer();
   await fillChoices(s);
 }
+
+/** Notes «Bring photo» in the open edit panel and saves it: what was posted. */
+export async function saveNote(s: Awaited<ReturnType<typeof setup>>): Promise<unknown[]> {
+  await s.unfold('notes');
+  await ionValue(s.field('notes'), 'Bring photo', 'ionInput');
+  s.answer(200, BOOKED);
+  await click(s.submit());
+  return s.sent().filter((call) => call.method === 'POST').map((call) => call.body);
+}

@@ -389,7 +389,8 @@ Pantalla: Editor de automatización
 Pasos:
 1. En **Automatizaciones** pulsa **Nueva automatización**.
 2. Se abre el editor vacío: «Automatización sin nombre», «En pausa», el disparador «Solo cuando pulses
-   Ejecutar» y «Todavía no hay pasos…».
+   Ejecutar» y «Todavía no hay pasos…». También al volver tras salir a otra pantalla con una automatización nueva a
+   medias: lo que tenía se descartó al salir.
 3. Escribe el nombre, elige cuándo arranca y añade los pasos.
 4. Pulsa **Guardar**: sale «Guardada.» y el editor sigue abierto sobre ella; ya se le pueden conceder
    permisos.
@@ -738,7 +739,8 @@ Pasos:
    ventas grandes · Pasos: Total mayor o igual que 10000, Crear una tarea»), nunca cuántos pasos lleva. Una que se
    crea sin decir nada de ella sale por el nombre que tendrá: «Crear en Automatizaciones: Automatización sin nombre».
 4. Te dice que lo ha dejado esperando en Automatizaciones y repite sus dudas; lo revisas en **Propuestas por el
-   asistente** (FLOW-F18).
+   asistente** (FLOW-F18). Si la automatización necesita un permiso que aún no tiene, lo nombra como la pestaña
+   **Permisos** («Crear una tarea»), nunca por su nombre interno.
 Entra: lo que se pide, en palabras, y lo que pueden usar las automatizaciones del negocio.
 Sale: un borrador pendiente (`flow.draft.proposed`). **No** crea ninguna automatización, no concede
 permisos y no ejecuta nada. Solo quien puede gestionar las automatizaciones (propietario y administrador) se lo
@@ -762,7 +764,8 @@ Pasos:
 Entra: el borrador pendiente, tal como lo dejó el asistente, con sus notas. Si se lo pides al asistente, su
 tarjeta nombra el borrador por su nombre, nunca por su código.
 Sale: una automatización nueva sin permisos y el borrador usado, con el enlace a ella
-(`flow.flow.created`, `flow.draft.used`). Salir sin guardar deja el borrador en la bandeja.
+(`flow.flow.created`, `flow.draft.used`). Salir sin guardar deja el borrador en la bandeja, y al revisarlo otra vez
+sale como lo escribió el asistente, sin lo que se cambió antes de salir.
 Si falla: si no encaja (una acción que no existe aquí), el mensaje junto al paso y no se crea nada; un
 borrador ya decidido, «Ese borrador ya se decidió.». Si se crea pero no se puede encender, se abre la
 automatización con el motivo y el interruptor sin guardar: sigue en pausa hasta que **Guardar** la encienda, sin

@@ -16,13 +16,14 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { formatPhone } from '../../base/frontend/lib/phone-display';
-import { shot } from './captures';
+import { capture, shot } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { noHorizontalScroll, offersRowAction, rowAction, settled } from './service-helpers';
 import { expectRowShows } from './opened-row';
+import { dismissToasts, expectInSight, toastWithId } from './toast-helpers';
 import {
   cleanUp,
   e2ePhone,
@@ -183,6 +184,19 @@ test('the owner sees Meta’s templates and makes, changes and deletes them from
   await expect(rowOf(page, made)).toContainText('Not sent to Meta');
   await expect(rowOf(page, made)).toContainText(`Not accepted: ${EXPIRED}`, { timeout: 30_000 });
   await expect(rowOf(page, made)).not.toContainText('In review');
+
+  // F29: «Send again» says whose template and what it is now, in sight also where its Status folds away.
+  for (const viewport of FLOW_VIEWPORTS) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await rowAction(page, TABLE, idOf(made), 'retry');
+    const notice = toastWithId(page, 'row-changed');
+    await expect(notice).toContainText(`${made}: Not sent to Meta`);
+    await expectInSight(notice);
+    await capture(page, `row-action-${TABLE}-retry-${viewport.label}`);
+    await dismissToasts(page);
+    await expect.poll(() => offersRowAction(page, TABLE, idOf(made), 'retry'), { timeout: 30_000 }).toBe(true);
+  }
+  await page.setViewportSize({ width: 1280, height: 860 });
 
   // F30: «Edit» an approved one: it stays approved (and sendable) while the change waits for Meta.
   await rowAction(page, TABLE, idOf(approved), 'edit');

@@ -564,6 +564,7 @@
         "reject": "Mark as rejected"
       },
       "sent": "Quote {number} marked as sent",
+      "taxChanged": "The VAT changed since the quote was saved: the total you see is the one it will have when you save it.",
       "saveFailed": "The quote could not be saved",
       "unknown": "We couldn’t confirm whether the quote was saved",
       "retryIsSafe": "Retry won’t save it twice.",

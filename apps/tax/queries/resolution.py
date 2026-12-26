@@ -34,6 +34,11 @@ class Resolution:
         return sum((component.rate_pct for component in self.components), Decimal(0))
 
     @property
+    def surcharge_pct(self) -> Decimal:
+        """What the components add on top of the root's own rate."""
+        return self.rate_pct - self.root.rate_pct
+
+    @property
     def tax_kind(self) -> str:
         return self.root.tax_type or DEFAULT_TAX_KIND
 

@@ -41,6 +41,7 @@ from apps.reservation.schemas.fields import (
     Said,
     _text,
 )
+from base.attempt_key import AttemptIn
 from base.sensitive import CUSTOMER_CONTACT
 
 #: The sources where the guest books herself (engine.GUEST_SOURCES): without a name, her phone names her.
@@ -163,7 +164,7 @@ class ReservationRefIn(In):
         return self
 
 
-class ReservationIn(In):
+class ReservationIn(AttemptIn, In):
     customer_id: UUID | None = Field(
         None,
         description="The guest's customer card (an id of Customers).",

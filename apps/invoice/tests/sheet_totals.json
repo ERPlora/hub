@@ -1,0 +1,39 @@
+[
+  {
+    "case": "one rate for the catalog and for what is typed",
+    "tax_rate": "21",
+    "surcharge_rate": "0",
+    "rows": [
+      { "quantity": "2", "unit_price": 1000, "from_category": true },
+      { "quantity": "20", "unit_price": 4000, "from_category": false }
+    ],
+    "total": 99220
+  },
+  {
+    "case": "an equivalence surcharge on the category, and none on what is typed at its same rate",
+    "tax_rate": "21",
+    "surcharge_rate": "5.2",
+    "rows": [
+      { "quantity": "2", "unit_price": 1000, "from_category": true },
+      { "quantity": "20", "unit_price": 4000, "from_category": false }
+    ],
+    "total": 99324
+  },
+  {
+    "case": "the rate and its surcharge are rounded apart",
+    "tax_rate": "21",
+    "surcharge_rate": "5.2",
+    "rows": [{ "quantity": "1", "unit_price": 1002, "from_category": true }],
+    "total": 1264
+  },
+  {
+    "case": "with a surcharge, the category closes apart from what is typed",
+    "tax_rate": "21",
+    "surcharge_rate": "5.2",
+    "rows": [
+      { "quantity": "1", "unit_price": 3, "from_category": true },
+      { "quantity": "1", "unit_price": 3, "from_category": false }
+    ],
+    "total": 8
+  }
+]

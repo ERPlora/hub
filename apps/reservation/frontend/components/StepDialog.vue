@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // The steps of a reservation that ask first (RESERVATION-F09, F10, F20; the market: a confirmation naming
 // whose booking and when). «Cancel reservation» keeps an optional reason; «Mark no-show» and «Delete for
-// good» only ask. Each runs its own operation; a refusal stays in the dialog, and once done it closes and
-// emits `done` with its kind.
+// good» only ask. Each runs its own operation; a refusal stays in the dialog, and once done it closes, says
+// what the reservation is now (a phone folds «Status» away; a deleted one leaves the list) and emits `done` with its kind.
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useLocale, useT } from '../composables/useT';
@@ -38,10 +39,12 @@ watch(open, (isOpen) => {
   command.value.error.value = null;
 });
 
+const guestOf = (item: ReservationOut): string => item.guest_name || t('reservation.erasedCustomer');
+
 const message = computed(() => {
   const item = props.reservation;
   if (!item) return '';
-  const guest = item.guest_name || t('reservation.erasedCustomer');
+  const guest = guestOf(item);
   const when = `${formatDay(item.date, locale.value)} · ${formatTime(item.time, locale.value)}`;
   return t(`reservation.${key.value}.message`, { guest, when });
 });
@@ -57,6 +60,7 @@ async function confirm(): Promise<void> {
     return; // The dialog says why.
   }
   open.value = false;
+  if (props.kind !== 'delete') sayRowChanged(guestOf(item), t(`reservation.status.${props.kind === 'cancel' ? 'cancelled' : 'no_show'}`), t);
   emit('done', props.kind);
 }
 </script>

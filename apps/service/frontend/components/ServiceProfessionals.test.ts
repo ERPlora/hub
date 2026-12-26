@@ -9,6 +9,7 @@ import { Combo, InlineFeedback } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
+import { expectTheCorrectedFieldAloneLosesItsMark, refusedWithTheSameWords } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { expectAmountLeftWaitsForMoney, expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import type { AssignmentOut } from '../operations/assignments';
@@ -363,5 +364,66 @@ describe('ServiceProfessionals', () => {
     await flush();
     expect(s.el('service-professionals-load-error')?.textContent).toContain('No se han podido cargar los profesionales.');
     expect(s.el('service-professionals-retry')?.textContent).toContain('Reintentar');
+  });
+});
+
+// hub#4767 (SERVICE-F31, F32): what the server refuses of a professional's own minutes or price is said under that field,
+// in the row it was sent for or in «Add professional…», and not only «Check the highlighted details.» above the list.
+describe('ServiceProfessionals: a field the server refuses', () => {
+  const AT_LEAST_ONE = 'Ensure this value is greater than or equal to 1.';
+  const refused = (fields: Record<string, string>) => ({ error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields } });
+  const said = (s: Awaited<ReturnType<typeof setup>>, ...testids: string[]) => testids.map((testid) => s.el(testid).errorText || '');
+
+  /** Carla chosen in «Add professional…» with 0 minutes, and «Assign» answered with the refusal `answer`. */
+  async function carlaAtZero(answer: unknown) {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.member().vm.$emit('update:modelValue', { id: 'm9', label: 'Carla' });
+    await ionValue(s.el('service-professionals-minutes'), '0', 'ionInput');
+    s.answer(422, answer);
+    return s;
+  }
+
+  /** Bea's row with `typed` in its `field`, its «Save» refused with `fields`. */
+  async function beaRefused(field: 'minutes' | 'price', typed: string, fields: Record<string, string>) {
+    const s = await setup();
+    await s.show(page(ROWS));
+    await ionValue(s.el(`service-professionals-${field}-a2`), typed, 'ionInput');
+    s.answer(422, refused(fields));
+    await click(s.el('service-professionals-save-a2'));
+    return s;
+  }
+
+  it('«Assign» with 0 minutes says why under the minutes of «Add professional…», and under no row', async () => {
+    const s = await carlaAtZero(refused({ custom_duration: AT_LEAST_ONE }));
+    await click(s.el('service-professionals-assign'));
+    expect(said(s, 'service-professionals-minutes', 'service-professionals-minutes-a1', 'service-professionals-minutes-a2')).toEqual([AT_LEAST_ONE, '', '']);
+    expect(s.el('service-professionals-error')?.textContent).toContain('Check the highlighted details.');
+  });
+
+  it('a row’s «Save» with 0 minutes says why under that row’s minutes only', async () => {
+    const s = await beaRefused('minutes', '0', { custom_duration: AT_LEAST_ONE });
+    expect(said(s, 'service-professionals-minutes-a2', 'service-professionals-minutes-a1', 'service-professionals-minutes')).toEqual([AT_LEAST_ONE, '', '']);
+  });
+
+  it('a refused own price is said under that row’s price', async () => {
+    const tooBig = 'Ensure this value is less than or equal to 99999999.';
+    const s = await beaRefused('price', '99999999', { custom_price: tooBig });
+    expect(said(s, 'service-professionals-price-a2', 'service-professionals-minutes-a2', 'service-professionals-price')).toEqual([tooBig, '', '']);
+  });
+
+  it.each(['custom_duration', 'custom_price'])('%s of «Add professional…», corrected, alone loses the words both were refused with', async (corrected) => {
+    const keys = ['custom_duration', 'custom_price'];
+    const s = await carlaAtZero(refusedWithTheSameWords(keys));
+    const fieldOf: Record<string, string> = { custom_duration: 'service-professionals-minutes', custom_price: 'service-professionals-price' };
+    const window = { field: (key: string) => s.el(fieldOf[key]), send: () => click(s.el('service-professionals-assign')), settle: flush };
+    await expectTheCorrectedFieldAloneLosesItsMark(window, keys, corrected);
+  });
+
+  it('typing in another row leaves the refused row’s reason', async () => {
+    const s = await beaRefused('minutes', '0', { custom_duration: AT_LEAST_ONE });
+    s.el('service-professionals-minutes-a1').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.el('service-professionals-minutes-a1'), '35', 'ionInput');
+    expect(said(s, 'service-professionals-minutes-a2', 'service-professionals-minutes-a1')).toEqual([AT_LEAST_ONE, '']);
   });
 });

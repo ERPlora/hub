@@ -576,6 +576,28 @@ def test_each_type_of_rule_and_the_best_single_one_wins():
     assert resolve(product_id=str(product.id), quantity="2").rule_code == "FIX"  # 300 > 200 (10 %), 100 (5 %)
 
 
+def test_the_line_says_the_percent_its_rule_was_written_with():
+    # 5 % of 87,10 € is 4,355 €, which goes to 4,36 €: the percent stays the 5 written in the rule, never 5,01.
+    cola = make_product("Cola", "CO-1", price=1742)
+    rule = make_rule("PCT", percent=Decimal("5"))
+    line = resolve(product_id=str(cola.id), quantity="5")
+    assert (line.line_amount, line.discount, line.rule_percent) == (8710, 436, Decimal("5"))
+    rule.is_active = False
+    rule.save()
+    assert resolve(product_id=str(cola.id), quantity="5").rule_percent is None
+    tiers = [{"min_quantity": "5", "percent": "5"}, {"min_quantity": "10", "percent": "7.5"}]
+    tiered = make_rule("VOL", "tiered", tiers=tiers)
+    asked = {quantity: resolve(product_id=str(cola.id), quantity=quantity).rule_percent for quantity in ("4", "5", "9", "10")}
+    assert asked == {"4": None, "5": Decimal("5"), "9": Decimal("5"), "10": Decimal("7.5")}
+    tiered.is_active = False
+    tiered.save()
+    make_rule("FIX", "fixed", amount=100)
+    assert resolve(product_id=str(cola.id), quantity="1").rule_percent is None
+    make_rule("BOGO", "buy_x_get_y", buy_quantity=2, get_quantity=1)
+    bogo = resolve(product_id=str(cola.id), quantity="3")
+    assert (bogo.rule_code, bogo.rule_percent) == ("BOGO", None)
+
+
 def test_rules_count_a_product_sold_by_weight_in_the_unit_of_its_price():
     # Coffee at 20 €/kg, sold in grams (as Odoo, Business Central and Dynamics 365
     # Commerce count it): an amount per unit is per kg, buy 2 get 1 gives 1 kg of every 3 kg, a tier or a minimum

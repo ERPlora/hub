@@ -326,7 +326,7 @@ was erased.
 Involved: CUSTOMER-F24, BASE-F119
 
 ### CUSTOMER-F04 Edit the card and its custom fields
-<!-- from WORKBOOK.md sha256:1c8de8106057 -->
+<!-- from WORKBOOK.md sha256:a95564c167dd -->
 Status: done
 Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
@@ -349,7 +349,10 @@ If it fails: without a name, **Save** saves nothing: it marks "Name" ("Fill in t
 ("Enter a number." if "three" is written in a number, "Choose one of the options."), a number that can be read in two ways, such as "1,250" ("This figure can be
 read in two ways…"), a field that no longer
 exists or a phone that is not of its country reject the WHOLE save: the reason shows next to its field,
-until that field is corrected, and the card keeps what it had saved. The "Active" checkbox unticked only changes the "Active" figure:
+until that field is corrected, and the card keeps what it had saved. A value the card already had and that was not
+touched is kept even if its field changed afterwards (an option taken out of a select): it still shows in the form,
+the list offers it beside today's options, and it does not stop the rest from being saved. The "Active"
+checkbox unticked only changes the "Active" figure:
 the card still shows in searches, at the till and on WhatsApp.
 Involved: WHATSAPP_INBOX-F04
 
@@ -698,7 +701,7 @@ read. Choose them again if the sale needs one." (or with the reason Customers gi
 Involved: SALE-F04, SALE-F05, SALE-F17, INVOICE-F02
 
 ### CUSTOMER-F18 Create a customer from the till's search
-<!-- from WORKBOOK.md sha256:527ba58aa3b8 -->
+<!-- from WORKBOOK.md sha256:9921c8144578 -->
 Status: done — the search is `CustomerSearch` (see "Till customer search · API"); Sales & POS mounts it on its screen
 Actor: everyone who manages cards
 Screen: Till customer search
@@ -709,7 +712,8 @@ Steps:
 3. If that phone is already a live card's, "There is already {name} with this phone. Use that card or
    create a new one?" shows (with several, "These customers already have this phone…" and the list) with
    **Use {name}** and **Create a new one**; nothing is assigned until choosing (like Square and
-   Lightspeed).
+   Lightspeed). If the phone is corrected, the question goes and **Create and assign** comes back, which looks
+   again at who has the new phone.
 4. The chosen card or the new one is assigned to the sale as in CUSTOMER-F17.
 In: name and phone.
 Out: the card with source "Walk-in", the phone in E.164, the card-created notice and the sale with a
@@ -722,7 +726,7 @@ pressing **Create and assign** again makes no other.
 Involved: SALE-F05, WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F19 Link the customer to the open order
-<!-- from WORKBOOK.md sha256:a1d2f6ef5169 -->
+<!-- from WORKBOOK.md sha256:154b6185a65d -->
 Status: done
 Actor: system (Sales & POS asks for it)
 Screen: none
@@ -736,8 +740,9 @@ Steps:
    Sales & POS asks for the link without a customer and the link is removed.
 In: the order and the customer (or none), with the permission of whoever is at the till.
 Out: the customer ↔ order link and its notice (`customer.order.linked` or `customer.order.unlinked`).
-Sales & POS reads it to give the customer back to the check (CUSTOMER-F17) and, when a check is charged
-without naming the customer (through the assistant or the API), so that the sale is theirs (SALE-F01). The
+If the check is still open, it counts as a change of the check: another POS that was charging it finds out before
+charging it (SALE-F01). Sales & POS reads it to give the customer back to the check (CUSTOMER-F17) and, when
+a check is charged without naming the customer (through the assistant or the API), so that the sale is theirs (SALE-F01). The
 customer's card shows it in its **Orders** tab.
 If it fails: the sale goes on; Sales & POS warns "The customer could not be linked to the check. Choose
 them again." (or with the reason Customers gives). A customer that is no longer available is not linked.
@@ -923,7 +928,7 @@ The link of a tag that no longer exists says "That tag no longer exists." and le
 Involved: BASE-F84
 
 ### CUSTOMER-F29 Define the card's custom fields
-<!-- from WORKBOOK.md sha256:73b12db5ff31 -->
+<!-- from WORKBOOK.md sha256:a7c6bd06bfc1 -->
 Status: done
 Actor: owner, administrator, manager; an employee does not open Fields: by its address, "No access" (BASE-F118)
 Screen: Fields
@@ -934,7 +939,8 @@ Steps:
    editing it, with its shape.
 3. When editing ("Edit · Size") "Active" appears: an inactive field does not show on the cards and is
    not demanded, and its values stay. Everything can be changed except the type, if there are already
-   cards with a value. As a group's, that window has its own address and **Copy link**. **Delete** → "Delete Size? The values saved on the cards are deleted too." →
+   cards with a value. Taking an option out does not touch the cards that had it: they keep it and can still be
+   edited. As a group's, that window has its own address and **Copy link**. **Delete** → "Delete Size? The values saved on the cards are deleted too." →
    "Field Size deleted".
 4. As with the groups, an employee does not open Fields: by its address, "No access".
 In: the field's definition.
@@ -1251,10 +1257,11 @@ out (a few seconds after the charge, the void or the refund). Customers does not
 it is the only link.
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:95fde5167879 -->
+<!-- from WORKBOOK.md sha256:03cb2f3c085c -->
 
-Nothing to work. With **Sales & POS**, the till's search, the link to the order and the purchases are
-used; with **Appointments**, the visits block and adding from the agenda; with the **WhatsApp inbox**,
+Nothing to work. With **Sales & POS**, the till's search, the link to the order, which also tells Sales & POS
+that the check changed (`sale.order.note_customer`), and the purchases are used; with **Appointments**, the
+visits block and adding from the agenda; with the **WhatsApp inbox**,
 recognition by number and automatic adding. None of those apps is a requirement of Customers: it is they
 who use the services of Customers.
 

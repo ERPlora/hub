@@ -4,7 +4,7 @@
 // — Name, Language, Category, Status in Meta and Text, «Search template…», Meta's reason on a rejected
 // one, «No templates.» with where they are made. Whoever may not configure reads «You do not have permission».
 import { DataTable, EmptyState, UsageMeter } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -284,6 +284,17 @@ describe('SettingsPage: making, changing and deleting templates (WHATSAPP_INBOX-
     s.table().vm.$emit('action', { actionId: 'retry', row: template({ submit_state: 'failed' }) });
     await flush();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/whatsapp_inbox/templates/retry', query: {}, body: { id: 't1' } }]);
+    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith(`${template().name}: Approved · Sending to Meta…`, { id: 'row-changed' });
+  });
+
+  it('a refused «Send to Meta again» says why under the list and nothing else', async () => {
+    const s = await setup();
+    await s.result(TEMPLATES, PAGE);
+    s.answer(409, { error: { code: 'whatsapp_inbox.not_retryable', message: 'This template is already with Meta.' } });
+    s.table().vm.$emit('action', { actionId: 'retry', row: template({ submit_state: 'failed' }) });
+    await flush();
+    expect(s.wrapper.find('[data-testid="whatsapp-inbox-templates-retry-error"]').text()).toContain('This template is already with Meta.');
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });
 

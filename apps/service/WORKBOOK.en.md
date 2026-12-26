@@ -992,7 +992,7 @@ customer could not be loaded.".
 Involved: SERVICE-F29, SERVICE-F17
 
 ### SERVICE-F31 Assign a professional to a service
-<!-- from WORKBOOK.md sha256:77bc511b6090 -->
+<!-- from WORKBOOK.md sha256:28296e4926bd -->
 Status: done
 Actor: manager, assistant
 Screen: Services (Editing service)
@@ -1012,7 +1012,9 @@ price; their main service only changes if it is said.
 If it fails: inside the section, "That staff member does not exist in this business.", a name that fits
 several (the list to choose from) or the amount unreadable or negative. **Save changes** with minutes or a price typed
 and nobody chosen saves nothing and says so in "Add professional…": "Choose the professional, or clear their minutes and
-price.". **Assign** is off while the
+price.". What the Hub refuses of the minutes or the price is said under that field of "Add professional…", with its reason
+(minutes at 0: "Ensure this value is greater than or equal to 1."), besides the notice above, and goes once that field
+is corrected. **Assign** is off while the
 business has not yet said its currency: the own price is read in it, and without it "1500" yen would be
 saved as 150,000 (leaving the own price keeps it as typed, without inventing decimals for it or judging it: "¥1500" or "12,50 zł" are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it); if it cannot be read, "Editing service" says so at the top ("The business's currency
 could not be read", with the reason) and offers "Retry"; as soon as it arrives, **Assign** lights up.
@@ -1024,7 +1026,7 @@ same operation, to whoever performed it and the business still has on its staff;
 with why)
 
 ### SERVICE-F32 Change or remove a professional from a service
-<!-- from WORKBOOK.md sha256:f506a2433681 -->
+<!-- from WORKBOOK.md sha256:bcece2dcb1db -->
 Status: done
 Actor: manager, assistant
 Screen: Services (Editing service)
@@ -1041,8 +1043,10 @@ Steps:
 In: the assignment.
 Out: the change (`service.assignment.updated`, `service.assignment.removed`). A person leaving in Staff
 removes them from every service they performed.
-If it fails: "That assignment does not exist in this business.". **Save** waits, off, for the business's
-currency, like **Assign**: the own price is read in it.
+If it fails: "That assignment does not exist in this business.". What the Hub refuses of the minutes or the price is
+said under that field in that person's row, with its reason (minutes at 0: "Ensure this value is greater than or equal
+to 1."), and goes once it is corrected; typing in another row does not take it away. **Save** waits, off, for the
+business's currency, like **Assign**: the own price is read in it.
 Involved: SERVICE-F31, SERVICE-F33, STAFF-F06
 
 ### SERVICE-F33 Know who can perform a service

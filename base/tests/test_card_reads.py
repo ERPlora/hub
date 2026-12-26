@@ -27,8 +27,8 @@ from base.tests.test_assistant_card_class import sample
 
 __all__ = ["in_business_a"]
 
-#: A value for a datum whose pattern a sample cannot meet, by its name.
-WRITTEN = {"recipe": "sale/daily_close"}
+#: A value for a datum whose pattern or length a sample cannot meet, by its name.
+WRITTEN = {"recipe": "sale/daily_close", "attempt_key": "first-attempt"}
 
 #: The reads that ask, inside, for a permission of a door their write goes through too, by write and read, and why.
 DOORS = {

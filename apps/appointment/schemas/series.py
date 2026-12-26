@@ -189,11 +189,11 @@ class RecurringDetailOut(RecurringOut):
         description="Its next date from today; empty when it has none left."
     )
     upcoming: int = Field(
-        description="Appointments booked from the date asked on (today by default)."
+        description="Booked appointments an edit from the date asked on (today by default) would change."
     )
-    charged: int = Field(
-        description="Of those, how many are charged: an edit leaves them alone."
-    )
+    charged: int = Field(description="Appointments from that date on an edit leaves alone because they are charged.")
+    open_check: int = Field(description="The same, because their check is open at the till.")
+    started: int = Field(description="The same, because they are in progress or completed.")
     label: str = Field(
         description="How a person names it, as the series list titles one: its customer and how it repeats."
     )
@@ -232,8 +232,11 @@ class RecurringUpdatedOut(Schema):
         description="Appointments that no longer fall on the pattern."
     )
     locked: int = Field(
-        description="Appointments left alone: charged, in progress or completed."
+        description="Appointments left alone in all: charged, with their check open, in progress or completed."
     )
+    charged: int = Field(description="Of those left alone, how many are charged.")
+    open_check: int = Field(description="Of those left alone, how many have their check open at the till.")
+    started: int = Field(description="Of those left alone, how many are in progress or completed.")
     skipped: list[SkippedOut] = Field(
         description="Appointments that did not fit and keep their time."
     )

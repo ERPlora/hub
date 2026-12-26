@@ -49,6 +49,16 @@ describe('useChargeRefusal', () => {
     expect(s.shown.value).toBeNull();
   });
 
+  it('«the check changed» stays when its new customer and her details come after it: she may be what changed', async () => {
+    const changed: CheckoutFailure = { kind: 'refused', code: 'sale.order_changed', message: 'The check changed.' };
+    const s = setup(changed);
+    await nextTick();
+    s.customer.value = 'c2';
+    s.recipient.value = { ...BLANK_RECIPIENT, customer_name: 'Mateo Gil' };
+    await nextTick();
+    expect(s.shown.value).toEqual(changed);
+  });
+
   it('what it says on a field of the recipient stays under it until that field is edited, also once the notice went', async () => {
     const taxId = 'This tax id is not valid.';
     const s = setup({ kind: 'refused', code: 'sale.tax_id_invalid', message: taxId, fields: { customer_tax_id: taxId } });

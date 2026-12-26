@@ -54,6 +54,8 @@ const lines = draft.lines;
 const menu = useTemplateMenu(templates);
 
 const readonly = computed(() => !editable.value);
+/** Being saved, or its total not known yet. */
+const saving = computed(() => actions.busy.value || lines.pending.value);
 const status = computed(() => (quote.value ? quoteStatus(quote.value) : null));
 const title = computed(() => {
   if (quote.value) return t('invoice.quotes.detail.title', { number: quote.value.number });
@@ -171,7 +173,7 @@ function invoiceIt(): void {
         v-if="editable && ready && !folded"
         fill="solid"
         class="sheet-desk__primary"
-        :disabled="actions.busy.value"
+        :disabled="saving"
         data-testid="quote-sheet-save"
         @click="actions.save()"
       >
@@ -192,6 +194,12 @@ function invoiceIt(): void {
           tone="warning"
           :heading="loadError"
           data-testid="quote-sheet-load-error"
+        />
+        <InlineFeedback
+          v-if="editable && draft.taxChanged.value"
+          tone="warning"
+          :heading="$t('invoice.sheet.taxChanged')"
+          data-testid="quote-sheet-tax-changed"
         />
         <SheetStartFailure
           v-if="templates.failure.value"
@@ -310,7 +318,7 @@ function invoiceIt(): void {
       <SheetFoot
         :total="total"
         :label="editable ? $t('invoice.sheet.actions.save') : $t('invoice.quotes.convert.button')"
-        :disabled="editable && actions.busy.value"
+        :disabled="editable && saving"
         testid="quote-sheet"
         :button="editable ? 'quote-sheet-save' : 'quote-sheet-convert'"
         @press="editable ? actions.save() : invoiceIt()"

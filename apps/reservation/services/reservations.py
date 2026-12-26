@@ -17,11 +17,13 @@ from apps.reservation.queries.guests import card_of_phone, phone_names
 from apps.reservation.queries.reservations import find_reservation, reservation_out
 from apps.reservation.queries.said import choose_table
 from apps.reservation.schemas.reservations import ReservationIn, ReservationOut, ReservationPatchIn, ReservationRefIn
+from apps.reservation.services.attempts import reservation_before
 from apps.reservation.services.gate import judge, lock_book
 from apps.reservation.services.guests import _guest_contact, booking_card, typed_phone
 from apps.reservation.services.other_apps import drop_hold, status_changed, sync_hold
 from apps.reservation.services.writes import S, _stamp
 from base.assistant import card_order
+from base.attempts import attempt_of
 
 #: What a reservation may still change once seated, completed, cancelled or not shown.
 NOTES_ONLY = {"notes", "internal_notes"}
@@ -115,6 +117,8 @@ def _whom_by_phone(ctx: OperationContext, arguments: dict) -> dict | None:
 def create_reservation(ctx: OperationContext, data: ReservationIn) -> dict:
     typed = typed_phone(ctx, data.guest_phone)
     settings = lock_book()
+    if (already := reservation_before(data)) is not None:
+        return _loaded(ctx, already)
     card, name, phone, email = _guest_contact(ctx, data, typed)
     table = choose_table(data.table_id, data.table, data.zone)
     minutes = data.duration_minutes or settings.default_duration_minutes
@@ -153,6 +157,7 @@ def create_reservation(ctx: OperationContext, data: ReservationIn) -> dict:
         internal_notes=data.internal_notes,
         status=S.CONFIRMED if confirmed else S.PENDING,
         confirmed_at=timezone.now() if confirmed else None,
+        **attempt_of(data),
     )
     _stamp(reservation, ctx, created=True)
     reservation.save()

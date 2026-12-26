@@ -1,9 +1,11 @@
 """The repeating appointments (series): their list, one with its next date, and how one is named."""
 
 import datetime as dt
+from collections import Counter
+from enum import StrEnum
 from uuid import UUID
 
-from django.db.models import Count, Q, QuerySet
+from django.db.models import QuerySet
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import npgettext, pgettext
@@ -21,7 +23,7 @@ from base.text_search import contains_text
 from base.weekdays import weekday_name
 
 from .access import VIEW_OWN
-from .business import day_bounds, now, today
+from .business import now, today
 from .ownership import SERIES
 from .reads import MOVABLE, _page
 
@@ -174,16 +176,38 @@ def series_label(series: Recurring) -> str:
     return " · ".join(str(part) for part in parts if part)
 
 
-def series_reach(series: Recurring, from_date: dt.date) -> tuple[int, int]:
-    """``(upcoming, charged)``: the live appointments of the series from ``from_date`` on, and how many are charged."""
-    start, _ = day_bounds(from_date, from_date)
-    rows = Appointment.objects.filter(
-        deleted_at__isnull=True, recurring=series, status__in=MOVABLE, start__gte=max(start, now())
-    )
-    counts = rows.aggregate(
-        upcoming=Count("id"), charged=Count("id", filter=Q(sale_id__isnull=False))
-    )
-    return counts["upcoming"], counts["charged"]
+class Reach(StrEnum):
+    """What an edit of a series does with one of its appointments: it changes it, or why it leaves it alone."""
+
+    CHANGES = "upcoming"
+    CHARGED = "charged"
+    OPEN_CHECK = "open_check"
+    STARTED = "started"
+
+
+def reach_of(appointment: Appointment, moment: dt.datetime) -> Reach | None:
+    """What an edit does with ``appointment``; ``None`` for one that is over (past, cancelled or a no-show)."""
+    if appointment.sale_id:
+        return Reach.CHARGED
+    if appointment.order_id:
+        return Reach.OPEN_CHECK
+    if appointment.status in (Appointment.Status.IN_PROGRESS, Appointment.Status.COMPLETED):
+        return Reach.STARTED
+    if appointment.status in MOVABLE and appointment.start >= moment:
+        return Reach.CHANGES
+    return None
+
+
+def appointments_from(series: Recurring, from_date: dt.date) -> QuerySet[Appointment]:
+    """The dates of ``series`` an edit from ``from_date`` goes through."""
+    return Appointment.objects.filter(recurring=series, deleted_at__isnull=True, occurrence_date__gte=from_date)
+
+
+def series_reach(series: Recurring, from_date: dt.date) -> dict[str, int]:
+    """How many appointments an edit from ``from_date`` would change, and how many it would leave alone and why."""
+    moment = now()
+    found = Counter(reach_of(appointment, moment) for appointment in appointments_from(series, from_date))
+    return {reach.value: found[reach] for reach in Reach}
 
 
 @operation(
@@ -205,7 +229,7 @@ def series_reach(series: Recurring, from_date: dt.date) -> tuple[int, int]:
             ),
         },
         "description": "One repeating appointment with its next date and how many booked appointments an edit from a "
-        "date would reach (and how many of those are charged, which an edit never touches)."
+        "date would change, and how many it would leave alone: charged, with their check open at the till, or already started."
     },
 )
 def get_series(ctx: OperationContext, data: RecurringGetIn) -> dict:
@@ -213,13 +237,11 @@ def get_series(ctx: OperationContext, data: RecurringGetIn) -> dict:
     dates, upcoming_date = engine.dates(pattern_of(series), until=today())
     remaining = [day for day in dates if day >= today()]
     next_date = remaining[0] if remaining else upcoming_date
-    upcoming, charged = series_reach(series, data.from_date or today())
     with translation.override(ctx.language):
         label = series_label(series)
     return {
         **series_out(series),
         "next_date": next_date,
-        "upcoming": upcoming,
-        "charged": charged,
+        **series_reach(series, data.from_date or today()),
         "label": label,
     }

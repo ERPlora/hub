@@ -22,8 +22,8 @@ import { useLocale, useT } from './useT';
 export function useInvoiceDraft() {
   const t = useT();
   const locale = useLocale();
-  const lines = useDocumentLines(INVOICE_SHEET);
   const terms = useInvoiceTerms();
+  const lines = useDocumentLines(INVOICE_SHEET, () => terms.issueDate.value || terms.today.value);
   const contact = shallowRef('');
   const texts = useSheetTexts();
   const { templateId, notes, noteShown, blocks } = texts;
@@ -37,6 +37,15 @@ export function useInvoiceDraft() {
     contact.value = quote.customer_contact;
     lines.reset(invoiceLinesOf(quote.lines, locale.value, moneyOf(quote)));
     texts.write(quote);
+    changes.take();
+  }
+
+  /** Starts again blank. */
+  function clear(): void {
+    terms.reset();
+    contact.value = '';
+    lines.reset();
+    texts.write(null);
     changes.take();
   }
 
@@ -64,7 +73,7 @@ export function useInvoiceDraft() {
     };
   }
 
-  return { lines, terms, contact, templateId, notes, noteShown, blocks, texts, dirty, load, start, problems, payload };
+  return { lines, terms, contact, templateId, notes, noteShown, blocks, texts, dirty, load, clear, start, problems, payload };
 }
 
 export type InvoiceDraft = ReturnType<typeof useInvoiceDraft>;

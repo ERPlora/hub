@@ -336,7 +336,10 @@ Si falla: sin nombre, **Guardar** no guarda: marca «Nombre» («Rellena este ca
 tipo («Introduce un número.» si se escribe «tres» en un número, «Elige una de las opciones.»), un
 número que se puede leer de dos maneras, como «1.250» («Esta cifra se puede leer de dos maneras…»), un
 campo que ya no existe o un teléfono que no es de su país rechazan TODO el guardado:
-el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. La casilla «Activo»
+el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. Un valor
+que la ficha ya tenía y que no se ha tocado se conserva aunque su campo haya cambiado después (una opción quitada de una
+selección): se sigue viendo en el formulario, la lista lo ofrece junto a las opciones de ahora, y no impide guardar lo
+demás. La casilla «Activo»
 desmarcada solo cambia la cifra «Activos»: la ficha sigue saliendo en búsquedas, en el TPV y en
 WhatsApp.
 Implicados: WHATSAPP_INBOX-F04
@@ -676,7 +679,8 @@ Pasos:
 2. Completa «Nombre» y «Teléfono» y pulsa **Crear y asignar**.
 3. Si ese teléfono ya es el de una ficha viva, sale «Ya existe {nombre} con este teléfono. ¿Usar esa
    ficha o crear una nueva?» (con varias, «Estas fichas ya tienen este teléfono…» y la lista) con
-   **Usar {nombre}** y **Crear una nueva**; nada se asigna hasta elegir (como Square y Lightspeed).
+   **Usar {nombre}** y **Crear una nueva**; nada se asigna hasta elegir (como Square y Lightspeed). Si se corrige el
+   teléfono, la pregunta se quita y vuelve **Crear y asignar**, que mira otra vez quién tiene el teléfono nuevo.
 4. La ficha elegida o la nueva queda asignada a la venta como en CUSTOMER-F17.
 Entra: nombre y teléfono.
 Sale: la ficha con origen «En el local», el teléfono en E.164, el aviso de ficha creada y la venta
@@ -701,7 +705,8 @@ Pasos:
    enlace sin cliente y el enlace se quita.
 Entra: el pedido y el cliente (o ninguno), con el permiso de quien está en la caja.
 Sale: el enlace cliente ↔ pedido y su aviso (`customer.order.linked` o `customer.order.unlinked`).
-Venta lo lee para devolver el cliente a la cuenta (CUSTOMER-F17) y, al cobrar una cuenta sin decir el
+Si la cuenta sigue abierta, cuenta como un cambio de la cuenta: otro TPV que la estuviera cobrando se entera antes de
+cobrarla (SALE-F01). Venta lo lee para devolver el cliente a la cuenta (CUSTOMER-F17) y, al cobrar una cuenta sin decir el
 cliente (por el asistente o la API), para que la venta sea suya (SALE-F01). La ficha del cliente lo enseña en su
 pestaña **Pedidos**.
 Si falla: la venta sigue; Venta avisa «No se ha podido unir el cliente a la cuenta. Vuelve a
@@ -891,7 +896,8 @@ Pasos:
 2. **Guardar** → «Campo creado». El campo aparece en la ficha de TODOS los clientes, al verla y al
    editarla, con su forma.
 3. Al editar («Editar · Talla») aparece «Activo»: un campo inactivo no sale en las fichas ni se
-   exige, y sus valores se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Como la de un
+   exige, y sus valores se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Quitar una opción no
+   toca las fichas que la tenían: la conservan y se siguen pudiendo editar. Como la de un
    grupo, esa ventana tiene su propia dirección y **Copiar enlace**.
    **Eliminar** → «¿Eliminar Talla? Se borran también los valores guardados en las fichas.» →
    «Campo Talla eliminado».
@@ -1196,7 +1202,8 @@ enlace.
 
 ### Lo que necesita de otras apps
 
-Nada para funcionar. Con **Venta** se usan el buscador del TPV, el enlace al pedido y las compras;
+Nada para funcionar. Con **Venta** se usan el buscador del TPV, el enlace al pedido, que además avisa a
+Venta de que la cuenta cambió (`sale.order.note_customer`), y las compras;
 con **Citas**, el bloque de visitas y el alta desde la agenda; con la **Bandeja de WhatsApp**, el
 reconocimiento por número y el alta automática. Ninguna de esas apps es requisito de Clientes: son
 ellas las que usan los servicios de Clientes.

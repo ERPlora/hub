@@ -30,6 +30,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ReservationFormModal from '../components/ReservationFormModal.vue';
 import StepDialog, { type StepKind } from '../components/StepDialog.vue';
 import { useLocale, useT } from '../composables/useT';
+import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import { formatShortDate, formatTime } from '../lib/clock';
@@ -191,9 +192,10 @@ const completeCommand = useCommand('reservation.reservation.complete');
 
 async function quickStep(action: 'confirm' | 'seat' | 'complete', row: ReservationOut): Promise<void> {
   try {
-    if (action === 'confirm') await confirmCommand.run({ id: row.id });
-    else if (action === 'complete') await completeCommand.run({ id: row.id });
-    else {
+    if (action !== 'seat') {
+      const done = await (action === 'confirm' ? confirmCommand : completeCommand).run({ id: row.id });
+      sayRowChanged(guestOf(done), t(`reservation.status.${done.status}`), t);
+    } else {
       const done = await seatCommand.run({ id: row.id });
       toastSuccess(
         done.check_open

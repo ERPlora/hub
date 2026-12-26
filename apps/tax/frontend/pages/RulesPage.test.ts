@@ -6,7 +6,7 @@
 // «New tax rule»; row actions «Set end date» and «Deactivate» (confirmed), «Restore» on a deactivated
 // one. An employee sees the rules without «+» nor row actions.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage, toastError } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -344,6 +344,7 @@ describe('RulesPage: the row actions (TAX-F07, F08)', () => {
     await click(s.inDoc('tax-rule-deactivate-submit'));
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/tax/rules/deactivate', query: {}, body: { id: 'r3' } }]);
     expect(s.wrapper.findComponent(ConfirmDialog).props('open')).toBe(false);
+    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Servicio — sanitario: Deactivated.', { id: 'row-changed' });
   });
 
   it('cancelling the deactivation sends nothing; a refusal stays in the dialog with its words', async () => {

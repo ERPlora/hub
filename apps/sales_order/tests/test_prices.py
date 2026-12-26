@@ -315,6 +315,49 @@ def test_a_rule_from_a_quantity_gives_its_discount_once_the_boxes_reach_it():
     assert [(each.discount, each.rule) for each in pricer.priced([juice])] == [(Decimal(0), None)]
 
 
+def discounts(pricer, sold, *boxes) -> list[Decimal]:
+    return [pricer.price(sold, each).discount for each in boxes]
+
+
+def test_a_rule_written_as_a_percent_gives_the_line_that_percent_whatever_its_amount_rounds_to():
+    # Off 87,10 €, 5 % is 4,355 €, rounded to 4,36 €, which would be 5,01 %; off 0,30 € it is 2 cents, 6,67 %.
+    prices_with_tax(True)
+    cola = product("Refresco de cola caja 24 × 33 cl", "REF-01", 1742)
+    straw = product("Pajita", "PAJ-01", 30)
+    tiers = [{"min_quantity": "5", "percent": "5"}, {"min_quantity": "10", "percent": "7.5"}]
+    for code, sold in (("COLA", "REF-01"), ("PAJ", "PAJ-01")):
+        rule = {"code": code, "name": "Por volumen", "rule_type": "tiered", "tiers": tiers}
+        run("pricing.rule.create", {"applies_to": "product", "product": sold, **rule})
+
+    pricer = Pricer(ctx_for(), customer("Bar Los Arcos").id)
+
+    assert discounts(pricer, cola, 4, 5, 9, 10) == [Decimal(0), Decimal(5), Decimal(5), Decimal("7.5")]
+    assert discounts(pricer, straw, 5, 11) == [Decimal(5), Decimal("7.5")]
+
+
+def test_a_customer_with_a_price_list_and_one_without_it_get_the_same_percent_of_a_rule():
+    prices_with_tax(True)
+    cola = product("Refresco de cola caja 24 × 33 cl", "REF-01", 1742)
+    group, listed = hospitality()
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "REF-01", "price": 1368})
+    listed_bar, plain_bar = customer("Bar La Plaza"), customer("Bar Los Arcos")
+    in_group(listed_bar, group)
+    run("pricing.rule.create", {"code": "VOL", "name": "Cola por volumen", "rule_type": "percent", "percent": "5", "min_quantity": "5"})
+
+    priced = [Pricer(ctx_for(), bar.id).price(cola, 5) for bar in (listed_bar, plain_bar)]
+
+    assert [(each.price, each.discount, each.rule) for each in priced] == [
+        (1368, Decimal(5), "Cola por volumen"),
+        (1440, Decimal(5), "Cola por volumen"),
+    ]
+
+
+def test_an_amount_per_unit_is_still_the_part_of_the_line_it_takes_off():
+    juice = juice_offer({"code": "FIX", "name": "0,50 € menos", "rule_type": "fixed", "amount": 50})
+
+    assert discounts(Pricer(ctx_for(), customer("Bar Los Arcos").id), juice, 1, 5) == [Decimal("14.29")] * 2
+
+
 def test_a_box_priced_in_another_unit_keeps_the_price_of_one_box_for_more_of_them():
     # 1,00 € the 750 ml is 1,33 € a box of a litre; two boxes stay at 1,33 €, never half of the 2,67 € of two.
     prices_with_tax(False)

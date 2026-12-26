@@ -961,7 +961,9 @@ su servicio principal solo cambia si se dice.
 Si falla: dentro de la sección, «Ese miembro del personal no existe en este negocio.», un nombre que
 vale para varios (la lista para elegir) o el importe ilegible o negativo. **Guardar cambios** con minutos o precio
 escritos y nadie elegido no guarda nada y lo dice en «Añadir profesional…»: «Elige al profesional o borra sus minutos y
-su precio.». **Asignar** está apagado
+su precio.». Lo que el Hub rechaza de los minutos o del precio sale bajo ese campo de «Añadir profesional…», con su
+motivo (unos minutos a 0: «Debe ser mayor o igual que 1.»), además del aviso de arriba, y se quita al corregir ese campo.
+**Asignar** está apagado
 mientras el negocio no haya dicho todavía su moneda: el precio propio se lee en ella, y sin ella «1500»
 yenes se guardaría como 150 000 (salir del precio propio lo deja como se escribió, sin inventarle decimales ni juzgarlo: «¥1500» o «12,50 zł» no salen en rojo como «Esto no es un importe», y en cuanto llega la moneda se leen en ella); si no se puede leer, «Editando servicio» lo dice arriba («No se ha podido
 leer la moneda del negocio», con el motivo) y ofrece «Reintentar»; en cuanto llega, **Asignar** se
@@ -989,7 +991,9 @@ Pasos:
 Entra: la asignación.
 Sale: el cambio (`service.assignment.updated`, `service.assignment.removed`). Dar de baja a una
 persona en Personal la quita de todos los servicios que hacía.
-Si falla: «Esa asignación no existe en este negocio.». **Guardar** espera apagado a la moneda del
+Si falla: «Esa asignación no existe en este negocio.». Lo que el Hub rechaza de los minutos o del precio sale bajo ese
+campo en la fila de esa persona, con su motivo (unos minutos a 0: «Debe ser mayor o igual que 1.»), y se quita al
+corregirlo; escribir en otra fila no lo quita. **Guardar** espera apagado a la moneda del
 negocio, como **Asignar**: el precio propio se lee en ella.
 Implicados: SERVICE-F31, SERVICE-F33, STAFF-F06
 

@@ -6,7 +6,7 @@ import { h } from 'vue';
 export const CHECKOUT_SHEET = {
   default: {
     name: 'CheckoutSheet',
-    props: { open: Boolean, orderId: String, lineIds: Array, orderVersion: Number, customer: Object, staffId: String },
+    props: { open: Boolean, orderId: String, lineIds: Array, orderVersion: Number, customer: Object, staffId: String, readCustomer: Function },
     emits: ['update:open', 'charged', 'done'],
     render: () => h('div', { 'data-testid': 'checkout-stub' }),
   },

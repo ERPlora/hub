@@ -33,6 +33,17 @@ export const LUCIA = {
   customer_address: '',
   customer_country: 'ES',
 };
+/** Lucía's card as Customers reads it whole (`customer.customer.detail`). */
+export const LUCIA_CARD = {
+  id: 'c1',
+  name: 'Lucía',
+  company_name: '',
+  tax_id: '',
+  address: 'Calle Mayor 1',
+  postal_code: '28001',
+  city: 'Madrid',
+  country: 'ES',
+};
 
 export async function setup(
   options: { settings?: Parameters<typeof settings>[0]; session?: typeof MANAGER; locale?: 'en' | 'es'; ready?: boolean; path?: string } = {},

@@ -5,7 +5,7 @@ import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, EMPLOYEE, MANAGER, settle } from '../__tests__/mount-sale';
-import { freshEachTest, LUCIA, setup, TWO } from '../__tests__/pos-page';
+import { CHECK, freshEachTest, LUCIA, LUCIA_CARD, setup, TWO } from '../__tests__/pos-page';
 import { order } from '../components/pos/__tests__/fixtures';
 import CartHeading from '../components/pos/CartHeading.vue';
 import CheckFollower from '../components/pos/CheckFollower.vue';
@@ -14,17 +14,6 @@ import { CURRENT_CHECK_KEY } from '../composables/pos/useCurrentCheck';
 
 freshEachTest();
 
-/** Lucía's card as Customers reads it whole (`customer.customer.detail`). */
-const LUCIA_CARD = {
-  id: 'c1',
-  name: 'Lucía',
-  company_name: '',
-  tax_id: '',
-  address: 'Calle Mayor 1',
-  postal_code: '28001',
-  city: 'Madrid',
-  country: 'ES',
-};
 /** What the charge gets: her tax details, with the address as one line. */
 const CHECKOUT_LUCIA = { ...LUCIA, display_name: 'Lucía', customer_address: 'Calle Mayor 1, 28001 Madrid, Spain' };
 
@@ -106,6 +95,38 @@ describe('PosPage: the customer of the check, followed live', () => {
     await settle();
     expect(toastError).toHaveBeenCalledWith('No se ha podido leer el cliente de la cuenta. Vuelve a elegirlo si la venta lo necesita.');
     expect(shownName(s)).toBeNull();
+  });
+});
+
+describe('PosPage: «Charge» and the customer of the check', () => {
+  it('right after choosing the customer, opens with the check as her own link left it, so it is not taken for a change made elsewhere', async () => {
+    const s = await setup();
+    await s.addProduct();
+    let linked!: () => void;
+    s.answerBy({
+      '/api/customer/orders/link': () => new Promise<Response>((r) => (linked = () => r(Response.json({ order_id: 'o1', customer_id: 'c1' })))),
+      '/api/sale/orders/detail': [200, order({ ...CHECK, version: 2 })],
+    });
+    s.wrapper.findComponent({ name: 'CustomerSearch' }).vm.$emit('update:modelValue', LUCIA);
+    await click(s.find('pos-charge').element);
+    const sheet = s.wrapper.findComponent({ name: 'CheckoutSheet' });
+    expect(sheet.props('open')).toBe(false);
+    linked();
+    await settle();
+    expect(sheet.props()).toMatchObject({ open: true, orderVersion: 2, customer: LUCIA });
+  });
+
+  it('the open sheet reads the customer another device put on the check', async () => {
+    const s = await checkWithoutCustomer();
+    await click(s.find('pos-charge').element);
+    s.answerBy({
+      '/api/customer/orders/customer': [200, { order_id: 'o1', customer_id: 'c1' }],
+      '/api/customer/customers/detail': [200, LUCIA_CARD],
+    });
+    const sheet = s.wrapper.findComponent({ name: 'CheckoutSheet' });
+    expect(await (sheet.props('readCustomer') as () => Promise<boolean>)()).toBe(true);
+    await settle();
+    expect(sheet.props('customer')).toEqual(CHECKOUT_LUCIA);
   });
 });
 

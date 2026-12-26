@@ -10,6 +10,7 @@ import { api } from './hub-api';
 import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
+import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { settled } from './still';
 
@@ -105,6 +106,15 @@ export async function typeBoxesOf(page: Page, id: string, boxes: number): Promis
 /** Types `boxes` of the lager in its row of the catalog: what the row then says of its price and its amount. */
 export async function typeBoxes(page: Page, shop: Shop, boxes: number): Promise<{ price: Locator; amount: Locator }> {
   return typeBoxesOf(page, shop.beer.id, boxes);
+}
+
+/** The window of the order `id`, opened from its row of the list of orders, where it is the only one of the customer `name`. */
+export async function viewOnlyOrder(page: Page, name: string, id: string): Promise<Locator> {
+  await page.goto(`${A}/sales_order/orders`);
+  await hook(page, 'sales-order-orders-search').locator('input').fill(name);
+  await expect(shown(page).locator('[data-testid=sales-order-orders-row]')).toHaveCount(1);
+  await rowAction(page, 'sales-order-orders', id, 'view');
+  return page.locator('ion-modal[data-testid=sales-order-view]:not(.overlay-hidden)');
 }
 
 /** The run's own products, found by its tag, whatever earlier runs left in the catalog. */

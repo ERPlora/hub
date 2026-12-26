@@ -29,6 +29,7 @@ import { AppPage, toastError, TopbarButton, useSession } from '@erplora/ui/shell
 import { IonSpinner } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import ListConfirm, { type ListAction } from '../components/ListConfirm.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import PriceItemFormModal from '../components/PriceItemFormModal.vue';
@@ -153,7 +154,9 @@ async function activateList(): Promise<void> {
     await activate.run({ id: props.id });
   } catch {
     toastError(activate.error.value?.message || t('pricing.lists.rowError'));
+    return;
   }
+  if (list.value) sayRowChanged(list.value.name, t('pricing.state.active'), t);
 }
 
 async function confirmRemove(): Promise<void> {

@@ -1778,6 +1778,7 @@
         "outdated": "esta versión de la app de ERPlora no puede imprimir; actualízala"
       }
     },
+    "rows": { "changed": "{name}: {now}." },
     "pageFrame": {
       "loadError": "No se pudo cargar el documento",
       "retry": "Reintentar"

@@ -91,6 +91,8 @@ def test_each_query_and_its_events():
         "invoice.invoice.rectification_preview": PREVIEW,
         "invoice.invoice.line_defaults": TAX_RULES,
         "invoice.quote.line_defaults": TAX_RULES,
+        "invoice.invoice.category_rates": TAX_RULES,
+        "invoice.quote.category_rates": TAX_RULES,
         "invoice.series.list": SERIES,
         "invoice.series.peek_next": SERIES,
         "invoice.series.preview": SERIES,
@@ -124,13 +126,18 @@ def test_every_event_is_a_literal_of_events_py():
             assert f'"{event}"' in sources[event.partition(".")[0]], event
 
 
-def test_a_tax_rule_or_the_territory_re_runs_only_what_a_typed_line_starts_with():
+def test_a_tax_rule_or_the_territory_re_runs_only_the_rates_a_sheet_reads():
     affected = {
         name
         for name in live_registry.affected(["tax.settings.updated"])
         if name.startswith("invoice.")
     }
-    assert affected == {"invoice.invoice.line_defaults", "invoice.quote.line_defaults"}
+    assert affected == {
+        "invoice.invoice.line_defaults",
+        "invoice.quote.line_defaults",
+        "invoice.invoice.category_rates",
+        "invoice.quote.category_rates",
+    }
 
 
 def test_issuing_re_runs_the_lists_the_series_and_the_book_but_not_the_issuer():
@@ -144,6 +151,8 @@ def test_issuing_re_runs_the_lists_the_series_and_the_book_but_not_the_issuer():
         "invoice.quote.issuer",
         "invoice.invoice.line_defaults",
         "invoice.quote.line_defaults",
+        "invoice.invoice.category_rates",
+        "invoice.quote.category_rates",
         "invoice.email.list",
         "invoice.quote_email.list",
         "invoice.quote.list",

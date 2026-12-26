@@ -1,7 +1,9 @@
 // The steps that ask first (RESERVATION-F09, F10, F20; the market: a confirmation naming whose booking
 // and when): «Cancel reservation» with an optional reason, «Mark no-show» and «Delete for good». A
-// refusal stays in the dialog; done, it closes and says which reservation changed.
-import { describe, expect, it } from 'vitest';
+// refusal stays in the dialog; done, it closes and says whose reservation changed and what it is
+// now, which a phone folds away; a deleted one leaves the list.
+import { toastSuccess } from '@erplora/ui/shell';
+import { describe, expect, it, vi } from 'vitest';
 
 import { click, ionValue, mountReservation, settle } from '../__tests__/mount-reservation';
 import { reservationRow } from '../__tests__/rows';
@@ -29,6 +31,7 @@ describe('StepDialog', () => {
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
     expect(s.wrapper.emitted('done')).toEqual([['cancel']]);
+    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Ana García: Cancelled.', { id: 'row-changed' });
   });
 
   it('marks a no-show and deletes, each with its own words and route', async () => {
@@ -38,11 +41,14 @@ describe('StepDialog', () => {
     noShow.answer(200, reservationRow({ status: 'no_show' }));
     await click(noShow.inDoc('reservation-step-no_show-submit'));
     expect(noShow.sent()[0]).toMatchObject({ path: '/api/reservation/reservations/no_show', body: { id: 'r1' } });
+    expect(toastSuccess).toHaveBeenLastCalledWith('Ana García: No-show.', { id: 'row-changed' });
+    vi.mocked(toastSuccess).mockClear();
     const gone = await setup('delete');
     expect(gone.inDoc('reservation-step-delete')?.textContent).toContain('It leaves the book for good');
     gone.answer(200, { id: 'r1' });
     await click(gone.inDoc('reservation-step-delete-submit'));
     expect(gone.sent()[0]).toMatchObject({ path: '/api/reservation/reservations/delete', body: { id: 'r1' } });
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('keeps a refusal in the dialog, says «Deleted customer» for an erased guest, and speaks Spanish', async () => {
@@ -53,6 +59,7 @@ describe('StepDialog', () => {
     await click(s.inDoc('reservation-step-cancel-submit'));
     expect(s.inDoc('reservation-step-cancel-error')?.textContent).toContain('no se puede cancelar');
     expect(s.wrapper.emitted('done')).toBeUndefined();
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 });
 

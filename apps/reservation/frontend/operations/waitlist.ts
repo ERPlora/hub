@@ -24,6 +24,8 @@ export interface WaitlistIn {
   preferred_time: string;
   party_size: number;
   notes?: string;
+  /** The same on a retry, which answers with the entry the first try made. */
+  attempt_key?: string;
 }
 
 export interface WaitlistRefIn {

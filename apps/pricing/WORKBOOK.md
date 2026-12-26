@@ -296,7 +296,7 @@ Pantalla: Tarifas, Tarifa (detalle)
 Pasos:
 1. **Hacer general** en una tarifa activa, sin grupo y en la divisa del negocio (en otra no se ofrece).
 2. Confirma «Socios VIP pasa a ser la tarifa general: valdrá para todos los clientes y la actual dejará de
-   serlo.».
+   serlo.». Un aviso dice «Socios VIP: General».
 Entra: la tarifa. Por el asistente o la API también se puede **quitar** la marca (ninguna general).
 Sale: la tarifa general nueva y `pricing.price_list.default_changed` (con la anterior). Si dos personas
 eligen a la vez, queda una sola: la última.
@@ -314,6 +314,8 @@ Pasos:
 1. **Desactivar** y confirma «Socios VIP dejará de aplicarse a las ventas nuevas. Sus precios se
    guardan.».
 2. Para volver a usarla, filtra por **Inactivas** y pulsa **Activar**.
+3. Un aviso dice en qué quedó, también donde la columna Estado no cabe: 
+   «Socios VIP: Inactiva» o «Socios VIP: Activa».
 Entra: la tarifa.
 Sale: la tarifa y `pricing.price_list.deactivated` o `…activated`. Las ventas ya hechas no cambian.
 Si falla: «Esta es la tarifa general: elige otra como general o quítale la marca antes de
@@ -458,6 +460,8 @@ Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
 1. **Desactivar** y confirma «Happy hour dejará de aplicarse a las ventas nuevas.».
 2. Para volver a usarla, filtra por **Inactivas** y pulsa **Activar**.
+3. Un aviso dice en qué quedó, también donde la columna Estado no cabe: 
+   «Happy hour: Inactiva» o «Happy hour: Activa».
 Entra: la regla.
 Sale: `pricing.rule.deactivated` o `pricing.rule.activated`. Las ventas ya hechas no cambian.
 Si falla: «Esa regla de descuento ya está desactivada.», «Esa regla de descuento ya está activa.» y, si
@@ -490,7 +494,8 @@ Pasos:
 Entra: lo anterior; de Inventario, el producto (precio, unidad y escalón); de Servicios, el servicio
 (por su consulta, con el permiso de quien pregunta); de Clientes, la ficha y sus grupos.
 Sale: el precio de ficha, el precio de la línea y la tarifa de la que sale (o ninguna), si sus precios
-llevan el impuesto, la divisa, el importe de la línea, el descuento y la regla que lo da, y el total.
+llevan el impuesto, la divisa, el importe de la línea, el descuento y la regla que lo da (con su porcentaje tal
+como se escribió, si es un porcentaje o va por tramos), y el total.
 No escribe nada ni avisa.
 Si falla: un producto o un cliente que no existe (404), un nombre que vale para varios (409 con la
 lista), una tarifa concreta que no existe, está desactivada o no está vigente ese día (409

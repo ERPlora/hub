@@ -492,3 +492,17 @@ msgstr "Franjas de reserva"
 
 msgid "Blocked days"
 msgstr "Días bloqueados"
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
+#, python-format
+msgid "The reservation for %(name)s was already made, as it was before your latest changes. Find it in Reservations: booking again makes another one."
+msgstr "La reserva de %(name)s ya se hizo, tal como estaba antes de tus últimos cambios. Búscala en Reservas: si vuelves a reservar, se hará otra."
+
+#, python-format
+msgid "%(name)s was already added to the waitlist, as they were before your latest changes. Find them in the Waitlist: adding them again puts them on it twice."
+msgstr "%(name)s ya se apuntó en la lista de espera, tal como estaba antes de tus últimos cambios. Busca su entrada en Lista de espera: si vuelves a añadirla, se apuntará dos veces."

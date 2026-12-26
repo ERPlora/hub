@@ -153,6 +153,8 @@ const quickFailure = computed(() => (create.error.value && showsError.value && !
 const creating = ref(false);
 /** Live cards that already have the phone typed: shown, and nothing happens until a choice. */
 const matches = ref<{ id: string; name: string; phone: string | null }[]>([]);
+/** The cards found were the ones of the phone asked about: a corrected phone is asked about again. */
+watch(quickPhone, () => (matches.value = []));
 
 function openQuickAdd(): void {
   const typed = term.value.trim();

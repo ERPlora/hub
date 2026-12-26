@@ -69,7 +69,7 @@ export interface Setup {
 
 export async function setup(options: Setup = {}) {
   const m = await mountSale(CheckoutPanel, {
-    props: { orderId: 'o1', lineIds: [], orderVersion: 3, customer: null, staffId: null, ...options.props },
+    props: { orderId: 'o1', lineIds: [], orderVersion: 3, customer: null, staffId: null, readCustomer: async () => true, ...options.props },
     locale: options.locale,
     session: options.session,
     business: options.business,
