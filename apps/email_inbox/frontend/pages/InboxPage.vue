@@ -8,6 +8,7 @@
 // While a composer is open, the assistant beside it writes in it.
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
+import { onIonViewDidLeave } from '@ionic/vue';
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -84,6 +85,15 @@ const holding = ref(false);
 const sending = ref(false);
 useUnsavedScreen(holding);
 const mayLeave = useUnsavedChanges('email-inbox-layout', holding, () => t('email_inbox.unsent'));
+/** How many times what was open was let go: each time, it opens again from what is kept. */
+const released = ref(0);
+// Ionic keeps the inbox mounted under the screen opened over it, and a link to what it has open shows this same page:
+// what leaving asked about was discarded, so once the page is out of sight what is open starts again.
+onIonViewDidLeave(() => {
+  if (!holding.value) return;
+  holding.value = false;
+  released.value += 1;
+});
 watch(
   () => JSON.stringify(pane.value),
   () => {
@@ -231,7 +241,7 @@ function kept(draft: DraftOut): void {
       <template #pane="{ wide }">
         <ConversationPane
           v-if="pane?.kind === 'conversation'"
-          :key="pane.id"
+          :key="`${pane.id}:${released}`"
           ref="opened"
           :conversation-id="pane.id"
           :zone="zone"
@@ -246,7 +256,7 @@ function kept(draft: DraftOut): void {
         />
         <ComposePane
           v-else-if="pane?.kind === 'compose'"
-          :key="composeKey"
+          :key="`${composeKey}:${released}`"
           ref="opened"
           :accounts="accounts ?? []"
           :account-id="accountId"

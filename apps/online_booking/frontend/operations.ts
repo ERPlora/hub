@@ -196,6 +196,8 @@ export interface PublicBookIn {
   website?: string;
   /** The same on a retry, which answers with the booking the first try made. */
   attempt_key?: string;
+  /** What the page showed of each service, in order: one that costs or lasts otherwise now books nothing. */
+  shown_terms?: ServiceTerms[];
 }
 
 export interface BookedOut {

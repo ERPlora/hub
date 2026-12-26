@@ -132,7 +132,7 @@ class Member(Attempted, UUIDModel):
         return f"{self.first_name} {self.last_name}"
 
 
-class Schedule(UUIDModel):
+class Schedule(Attempted, UUIDModel):
     """A weekly schedule of a member, valid between two optional dates."""
 
     member = models.ForeignKey(

@@ -22,6 +22,7 @@ from . import (
     discounts as discounts,
     documents as documents,
     invoice_source as invoice_source,
+    line_attempts as line_attempts,
     line_allergy as line_allergy,
     line_vouchers as line_vouchers,
     online_payment as online_payment,

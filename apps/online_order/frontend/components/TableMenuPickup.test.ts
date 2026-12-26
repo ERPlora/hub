@@ -47,6 +47,7 @@ describe('TableMenu for pickup', () => {
     expect(s.call).toHaveBeenCalledWith('online_order.public.send', {
       lines: [{ product_id: 'p2', option_ids: [], quantity: 1, notes: '' }],
       pickup: { name: 'Ana García', phone: '600 111 222', time: '13:30' },
+      shown_total: 120,
     });
     expect(s.call).toHaveBeenCalledWith('online_order.public.orders', { ids: ['order-1'] });
     expect(s.inDoc('oo-sent-order-order-1')!.getAttribute('data-status')).toBe('pending');

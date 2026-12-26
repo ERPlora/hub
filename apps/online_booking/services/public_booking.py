@@ -23,12 +23,13 @@ from apps.online_booking.events import BOOKING_CREATED
 from apps.online_booking.models import Booking, Settings
 from apps.online_booking.queries.bookings import ONLINE, S
 from apps.online_booking.queries.links import booked_services
-from apps.online_booking.queries.offer import chosen_member, services_to_book
+from apps.online_booking.queries.offer import chosen_member, services_to_book, terms_as_shown
 from apps.online_booking.queries.settings import page_settings
 from apps.online_booking.queries.visitors import PUBLIC, delegated, hash_token, visitor_key
 from apps.online_booking.schemas.public import BookedOut, PublicBookIn
 from apps.service.models.catalog import Service
 from apps.staff.models import Member
+from base.as_shown import as_shown
 from base.attempts import attempt_of, done_before
 from base.business import business_zone
 
@@ -60,6 +61,9 @@ TOO_MANY_UPCOMING = _(
     "This mobile already has upcoming bookings with this business: cancel one, or call the business to book more."
 )
 TIME_TAKEN = _("That time is no longer free. Pick another one.")
+TERMS_CHANGED = _(
+    "The price or the length of a service changed while you were booking: the page shows it now. Check it and book again."
+)
 EMAIL_REQUIRED = _("Enter your email: this business needs it to book.")
 NOTES_DISABLED = _("This business does not take notes with a booking.")
 PHONE_INVALID = _(
@@ -235,6 +239,9 @@ def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
     acting = delegated(ctx)
     services = services_to_book(data.service_ids)
     member = chosen_member(own, data.staff_id, services)
+    if data.shown_terms is not None:
+        shown = [terms.model_dump() for terms in data.shown_terms]
+        as_shown(shown, terms_as_shown(ctx, services, member), app="online_booking", message=TERMS_CHANGED)
     _check_form(own, data)
     phone = _mobile(ctx, data.phone)
     visitor = visitor_key(ctx)
