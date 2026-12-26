@@ -338,35 +338,6 @@ describe('ConditionRows', () => {
     });
   });
 
-  // hub#4828: moved from «Payment method name» to «Total», the row kept the «Card» chosen from the old list, as Sales
-  // keeps it («Total igual a Card»).
-  describe('a row moved to another datum', () => {
-    const CHARGED = { off_apps: [], actions: [], events: [saleCharged('es')] } as CatalogOut;
-    const choices = [...CHOICES, { path: 'input.subtotal', group: 'input', example: 10000 }];
-
-    async function moved(from: Record<string, Record<string, unknown>>, to: string) {
-      const m = await mountFlow(ConditionRows, {
-        locale: 'es',
-        provide: { [TRIGGER_EVENT as symbol]: computed(() => 'sale.sale.completed') },
-        props: { modelValue: from, choices, steps: [], catalog: CHARGED, testid: 'cond' },
-      });
-      await ionValue(m.find('cond-path-0').element, to);
-      return (m.wrapper.emitted('update:modelValue') ?? []).map(([value]) => value).at(-1);
-    }
-
-    it('drops the value chosen from the list of the datum it had', async () => {
-      expect(await moved({ 'input.payment_method_name': { eq: 'Card' } }, 'input.total')).toEqual({ 'input.total': { eq: '' } });
-      expect(await moved({ 'input.payment_method_name': { in: ['Cash', 'Card'] } }, 'input.document_type')).toEqual({
-        'input.document_type': { in: [] },
-      });
-    });
-
-    it('keeps what was typed', async () => {
-      expect(await moved({ 'input.total': { gt: 100 } }, 'input.subtotal')).toEqual({ 'input.subtotal': { gt: 100 } });
-      expect(await moved({ 'input.payment_method_name': { eq: 'Visa' } }, 'input.total')).toEqual({ 'input.total': { eq: 'Visa' } });
-    });
-  });
-
   it('another event lists nothing for the same datum: its value is typed', async () => {
     const m = await mountFlow(ConditionRows, {
       provide: { [TRIGGER_EVENT as symbol]: computed(() => 'sale.sale.completed') },

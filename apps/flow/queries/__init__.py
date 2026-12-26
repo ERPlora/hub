@@ -19,7 +19,6 @@ from . import (
     catalog as catalog,
     drafts as drafts,
     dry_run as dry_run,
-    event_data as event_data,
     flows as flows,
     literals as literals,
     pinned as pinned,

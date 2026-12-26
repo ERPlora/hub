@@ -237,9 +237,6 @@ msgstr "Varias automatizaciones encajan con «%(text)s»: %(names)s. Di cuál."
 msgid "That does not happen in this business: “%(name)s”."
 msgstr "Eso no pasa en este negocio: «%(name)s»."
 
-msgid "“%(datum)s” does not come with “%(event)s”: choose another datum or take it out."
-msgstr "«%(datum)s» no llega con «%(event)s»: elige otro dato o quítalo."
-
 msgid "That action does not exist in this business: “%(name)s”."
 msgstr "Esa acción no existe en este negocio: «%(name)s»."
 

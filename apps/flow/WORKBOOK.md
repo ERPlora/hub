@@ -438,13 +438,8 @@ Pasos:
 Entra: los avisos de las apps activas.
 Sale: el disparador, al **Guardar**.
 Si falla: un aviso que no existe en el negocio, un horario sin hora, una fecha pasada o una condición de
-«Solo cuando…» sin su «Dato» los rechaza el servidor al guardar, junto al campo. Si se cambia lo que la arranca, una
-condición o un paso que lee un dato que el aviso nuevo no trae tampoco se guarda: se abre la tarjeta o el paso y,
-junto a él, se lee por ejemplo: «Nombre de la forma de pago» no llega con «se crea una ficha de cliente»: elige otro
-dato o quítalo. Lo que traen los dos avisos se conserva. Lo que trae un aviso se sabe por la última vez que pasó en el
-negocio: si aún no ha pasado, no se marca nada. Al cambiar el «Dato» de una fila, el valor elegido en la lista del
-dato anterior se quita («Total igual a» se queda sin valor, nunca «Card»); lo escrito a mano se conserva. El valor de
-una condición escrito como cifra se lee como los importes del Hub: «1.000,50» es mil con cincuenta. «1.000», que en español se puede leer de
+«Solo cuando…» sin su «Dato» los rechaza el servidor al guardar, junto al campo. El valor de una condición escrito
+como cifra se lee como los importes del Hub: «1.000,50» es mil con cincuenta. «1.000», que en español se puede leer de
 dos maneras, no se guarda: al pulsar **Guardar** se lee «Revisa los datos marcados.» y, bajo la condición, «Esta cifra
 se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.»,
 hasta que se escribe de una sola manera («1000» o «1»). Lo mismo en un paso «Solo sigue si…» y en «Solo si…» de un
@@ -560,9 +555,8 @@ también lo que deja un paso: a quién se envió un correo es «Para», como en 
 «Orden», y no un «Pedido» de Ventas.
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
-de un paso que no va antes, un dato que no trae el aviso que la arranca (si ese aviso ya ha pasado en el
-negocio), un día o una hora escritos de otra forma («15/01/2027», guardado antes de que se eligieran: «Introduce una
-fecha válida.»), un texto donde va una lista («Añade sus valores uno a uno.») o donde van filas,
+de un paso que no va antes, un día o una hora escritos de otra forma («15/01/2027», guardado antes de que se
+eligieran: «Introduce una fecha válida.»), un texto donde va una lista («Añade sus valores uno a uno.») o donde van filas,
 una condición vacía o una espera fuera de rango, junto al paso. Una fila de
 condición sin su «Dato» queda marcada, con lo escrito («Elige el «Dato» de esta condición.»), y un paso sin ninguna
 fila dice «Añade al menos una condición.». Lo de la espera sale debajo de

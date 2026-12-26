@@ -12,7 +12,6 @@ from live.outbox import record_event
 
 from apps.flow import document, events, phrasing, recipes
 from apps.flow.models import Flow
-from apps.flow.queries.event_data import event_data_problems
 from apps.flow.queries.literals import literal_problems
 from apps.flow.queries.problems import catalog_problems
 from base.business import business_zone
@@ -73,35 +72,13 @@ def _taken_off(ctx: OperationContext, flow: Flow, trigger: Any, steps: list[Any]
         raise InvalidPayload(next(iter(problems.values())), code=RECIPE_FIXED_CODE, fields=problems)
 
 
-def _as_saved(trigger: Any, steps: list[Any] | None, saved: Flow | None) -> tuple[str, dict, list[dict]]:
-    """The event that will start the automation, its «Only when…» and its steps: what is sent, else what it keeps."""
-    if trigger is not None:
-        event, conditions = (trigger.event, trigger.filter or {}) if trigger.kind == "event" else ("", {})
-    elif saved is not None and saved.trigger_kind == Flow.Trigger.EVENT:
-        event, conditions = saved.trigger_event, saved.trigger_filter or {}
-    else:
-        event, conditions = "", {}
-    if steps is not None:
-        return event, conditions, [step.model_dump(mode="json", exclude_none=True) for step in steps]
-    return event, conditions, list(saved.steps) if saved is not None else []
-
-
 def _check(
-    ctx: OperationContext,
-    trigger: Any,
-    steps: list[Any] | None,
-    now: dt.datetime,
-    saved: Flow | None = None,
+    ctx: OperationContext, trigger: Any, steps: list[Any] | None, now: dt.datetime, saved_at: dt.datetime | None = None
 ) -> None:
-    """Refuses, by field, what this business does not have, a datum the event that starts it does not bring (when what
-    starts it or its steps are sent: a rename never trips on what was saved) and a date that has passed — only a date
-    that changes (``saved`` keeps the one it has)."""
+    """Refuses, by field, what this business does not have and a date that has passed — only a date that
+    changes (``saved_at`` is the one it keeps): one that already went off must not block a rename."""
     problems, code = catalog_problems(ctx.scope, trigger, steps or [])
     problems = literal_problems(ctx.scope, steps or []) | problems
-    if trigger is not None or steps is not None:
-        for key, why in event_data_problems(ctx, *_as_saved(trigger, steps, saved)).items():
-            problems.setdefault(key, why)
-    saved_at = saved.run_at if saved is not None else None
     if trigger is not None and trigger.kind == "at" and trigger.at != saved_at and trigger.at <= now:
         problems["trigger.at"] = str(PAST_DATE)
     if problems:
