@@ -27,6 +27,7 @@ from apps.combo.schemas.fields import (
 )
 from apps.combo.schemas.references import ComboRefIn
 from apps.tax.schemas.references import A_TAX_CATEGORY
+from base.attempt_key import AttemptIn
 from base.recovery import ImageInCopyIn
 
 
@@ -69,6 +70,10 @@ class ComboIn(In):
     is_active: bool = Field(
         True, description="On sale: false keeps it on the list but off the till."
     )
+
+
+class ComboCreateIn(AttemptIn, ComboIn):
+    pass
 
 
 class ComboRecoverIn(ComboIn, ImageInCopyIn):
