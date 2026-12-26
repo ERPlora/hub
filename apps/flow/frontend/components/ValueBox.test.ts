@@ -3,8 +3,11 @@
 // the editor's one picker and adds what it answers.
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
+import { computed, shallowRef } from 'vue';
 
 import { click, ionValue, mountFlow, settle, TASK_CATALOG, TASK_STEPS } from '../__tests__/mount-flow';
+import { EVENT_SAMPLE, type SampleState } from '../composables/useEventSample';
+import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
 import ValueBox from './ValueBox.vue';
 
 async function setup(modelValue: unknown, pick: () => Promise<string | null> = async () => 'input.customer_name') {
@@ -200,6 +203,31 @@ describe('ValueBox', () => {
       const s = await choice('High');
       expect(s.wrapper.find('[data-testid="vb-choice"]').exists()).toBe(false);
       expect((s.find('vb-text-0').element as HTMLInputElement).value).toBe('High');
+    });
+  });
+
+  // hub#4828: what starts it changed, and the question kept a datum the new event did not bring, without a word.
+  describe('a datum the last event of what starts it did not bring', () => {
+    async function asked(sample: Record<string, unknown> | null) {
+      const provide = {
+        [EVENT_SAMPLE as symbol]: { sample: shallowRef(sample), state: shallowRef<SampleState>(sample ? 'found' : 'missing'), error: shallowRef(null), reload: async () => undefined },
+        [TRIGGER_EVENT as symbol]: computed(() => 'customer.customer.created'),
+      };
+      const modelValue = '¿Bien el cobro de {{input.total}} a {{input.name}}?';
+      return mountFlow(ValueBox, { locale: 'es', provide, props: { modelValue, label: 'La pregunta', testid: 'vb', steps: [], catalog: null, pick: async () => null } });
+    }
+    const marked = (m: Awaited<ReturnType<typeof asked>>) => m.wrapper.findAll('.flow-value__pill').map((pill) => pill.classes('flow-value__pill--unbrought'));
+
+    it('is marked in its pill and said under the value', async () => {
+      const m = await asked({ name: 'Ana' });
+      expect(m.find('vb-unbrought').text()).toBe('La última vez que pasó «se crea una ficha de cliente» no trajo «Total». Si no lo trae nunca, elige otro dato o quítalo.');
+      expect(marked(m)).toEqual([true, false]);
+    });
+
+    it('nothing is said while that event has not happened in the business', async () => {
+      const m = await asked(null);
+      expect(m.find('vb-unbrought').exists()).toBe(false);
+      expect(marked(m)).toEqual([false, false]);
     });
   });
 });

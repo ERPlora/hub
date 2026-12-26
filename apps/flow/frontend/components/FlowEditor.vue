@@ -9,6 +9,7 @@ import { computed, effectScope, type EffectScope, nextTick, onScopeDispose, ref,
 import { useCatalog } from '../composables/useCatalog';
 import { provideEventSample } from '../composables/useEventSample';
 import { useFlowSave } from '../composables/useFlowSave';
+import { useNotBroughtNotice } from '../composables/useNotBrought';
 import { provideTriggerEvent } from '../composables/useTriggerEvent';
 import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
@@ -127,10 +128,11 @@ watch(() => JSON.stringify(doc.value), () => say(''));
 // ── The last real event, for the picker and «Only when…» ──
 const triggerEvent = (): string => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : '');
 provideTriggerEvent(triggerEvent);
-const { sample } = provideEventSample(triggerEvent);
+const eventSample = provideEventSample(triggerEvent);
+const notBrought = useNotBroughtNotice({ doc: () => doc.value, read: eventSample, catalog: () => catalog.value, open: (place) => (openStep.value = place) });
 
-const triggerChoices = computed(() => dataChoices([], 0, sample.value, catalog.value));
-const choicesFor = (index: number): DataChoice[] => dataChoices(doc.value.steps, index, sample.value, catalog.value);
+const triggerChoices = computed(() => dataChoices([], 0, eventSample.sample.value, catalog.value));
+const choicesFor = (index: number): DataChoice[] => dataChoices(doc.value.steps, index, eventSample.sample.value, catalog.value);
 
 // ── The secrets a call can insert (FLOW-F27): followed only while the column has a call ──
 const secretNames = shallowRef<string[]>([]);
@@ -232,6 +234,7 @@ const warnings = computed(() => {
   if (!doc.value.enabled) return [];
   const out: string[] = [];
   if (missing.value.length) out.push(phrasing.value.t('flow.list.enabledMissing'));
+  if (notBrought.value) out.push(notBrought.value);
   // «Try it» saves nothing, so after leaving only a run in its History says it was tried.
   if (!tested.value && !props.flow?.last_run) out.push(phrasing.value.t('flow.editor.notTested'));
   return out;

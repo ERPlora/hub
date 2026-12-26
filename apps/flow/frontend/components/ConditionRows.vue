@@ -15,17 +15,19 @@ import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
+import { useNotBrought } from '../composables/useNotBrought';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoOptions } from '../lib/choices';
 import { type ConditionRow, conditionRows, type DataChoice, OPERATORS, rowsToCondition } from '../lib/document';
 import { figureText, isDecimalText, joined, readValue, separated } from '../lib/figures';
 import { isPath } from '../lib/paths';
-import { listedValues, pathLabel } from '../lib/phrasing';
+import { datumChoices, listedValues, pathLabel } from '../lib/phrasing';
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
 import InsertButton from './InsertButton.vue';
 import NoDataNote from './NoDataNote.vue';
+import NotBroughtNote from './NotBroughtNote.vue';
 
 const props = defineProps<{
   modelValue: Condition | undefined;
@@ -36,7 +38,7 @@ const props = defineProps<{
    *  one or there is none to choose (a disabled field fades its text). */
   error?: string;
   /** Prefix of the hooks: `<testid>-row-<n>`, `-path-<n>`, `-op-<n>`, `-value-<n>`, `-pill-<n>`, `-unpill-<n>`,
-   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-add`, `-reason`, and those of `NoDataNote`. */
+   *  `-insert-<n>`, `-remove-<n>`, `-locked-<n>`, `-unbrought-<n>`, `-add`, `-reason`, and those of `NoDataNote`. */
   testid: string;
   /** The data an app puts a condition on (FLOW-F36): their rows keep their datum and never come off; the value changes. */
   lockedBy?: { app: string; paths: readonly string[] } | null;
@@ -46,6 +48,7 @@ const props = defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [value: Condition] }>();
 const phrasing = usePhrasing();
 const event = useTriggerEvent();
+const notBrought = useNotBrought();
 /** The list of «Data» and the one of «Value»: a long name («1. Read an appointment › Start date, as text», «Debit
  *  card (not in the list)») wraps instead of being cut. */
 const WRAPPED_LIST = { cssClass: 'flow-conditions__wrapped-list' };
@@ -84,10 +87,22 @@ function asksYesNo(row: ConditionRow): boolean {
 const listed = (row: ConditionRow): readonly EventChoiceOut[] | undefined =>
   listedValues(row, { steps: props.steps, catalog: props.catalog, event: event.value, p: phrasing.value });
 
-/** A new datum for row `index`: one of yes or no starts at Yes; another datum drops a Yes / No. */
+/** What of `value` stays when a row moves from the datum `from` to `to`: a value chosen from the list of `from` goes
+ *  unless `to` lists it too; what was typed stays. */
+function keptOnMove(from: string, to: string, value: unknown): unknown {
+  const words = { steps: props.steps, catalog: props.catalog, event: event.value };
+  const old = datumChoices(from, words)?.map((choice) => choice.value) ?? [];
+  const next = datumChoices(to, words)?.map((choice) => choice.value) ?? [];
+  const stays = (one: unknown): boolean => !old.includes(one as string) || next.includes(one as string);
+  if (Array.isArray(value)) return value.filter(stays);
+  return stays(value) ? value : '';
+}
+
+/** A new datum for row `index`: one of yes or no starts at Yes; another datum drops a Yes / No and a value chosen from
+ *  the list of the datum it had. */
 function setPath(index: number, path: string): void {
   const row = rows.value[index];
-  let value = row.value;
+  let value = keptOnMove(row.path, path, row.value);
   if (row.op !== 'exists' && isYesNo(path) && typeof value !== 'boolean') value = true;
   else if (row.op !== 'exists' && !isYesNo(path) && typeof value === 'boolean') value = '';
   patch(index, { path, value });
@@ -308,6 +323,13 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
           name="ion:close-outline"
         />
       </IonButton>
+      <NotBroughtNote
+        class="flow-conditions__note"
+        :paths="notBrought([row.path, row.value])"
+        :steps="steps"
+        :catalog="catalog"
+        :data-testid="`${testid}-unbrought-${index}`"
+      />
     </div>
     <span
       v-if="error && (!paths.length || rows.every((row) => row.path))"
@@ -394,6 +416,9 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 .flow-conditions__hint {
   font-size: 0.78rem;
   color: var(--ep-text-muted);
+}
+.flow-conditions__note {
+  grid-column: 1 / -1;
 }
 .flow-conditions__reason {
   font-size: 0.82rem;
