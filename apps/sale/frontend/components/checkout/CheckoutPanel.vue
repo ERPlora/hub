@@ -46,6 +46,8 @@ const props = defineProps<{
   orderVersion: number;
   customer: CustomerSnapshot | null;
   staffId: string | null;
+  /** Reads the check's customer again into `customer`; `false` when she could not be read. */
+  readCustomer: () => Promise<boolean>;
 }>();
 
 const emit = defineEmits<{
@@ -65,7 +67,6 @@ const emit = defineEmits<{
 // Frozen on purpose: this opening charges what it showed, whatever the till's live check does next (its version, too:
 // useChargedVersion). Only a line split here to pay with a voucher adds its new lines to a part charge.
 const lineIds = shallowRef<readonly string[]>([...props.lineIds]);
-const openedVersion = props.orderVersion;
 
 /** Methods are a handful; one page holds them all. */
 const METHODS_PAGE = 100;
@@ -140,6 +141,7 @@ const wordsOf = (what: Added): string =>
 const addedText = computed(() => wordsOf(tender.splitting.value ? addedAcross(tender.legs.value.map((leg) => leg.added)) : added.value));
 
 const recipient = ref(recipientFrom(props.customer));
+watch(() => props.customer?.customer_id, () => (recipient.value = recipientFrom(props.customer)));
 const complete = computed(() => recipientComplete(recipient.value));
 const chosenDocument = shallowRef<DocumentType | null>(null);
 const overLimit = computed(() => ticketLimit.value !== null && total.value !== undefined && total.value > ticketLimit.value);
@@ -191,7 +193,12 @@ const charged = shallowRef<SaleOut | null>(null);
 const finished = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
 const changed = () => (checkout.failure.value?.kind === 'refused' && checkout.failure.value.code === 'sale.order_changed' ? checkout.failure.value : null);
-const charging = useChargedVersion(() => preview.data.value?.order_version, changed, openedVersion);
+const charging = useChargedVersion({
+  painted: () => preview.data.value?.order_version,
+  changed,
+  opened: props.orderVersion,
+  readCustomer: () => props.readCustomer(),
+});
 const { shown: failure, recipientErrors, linesChanged } = useChargeRefusal(() => checkout.failure.value, {
   payments: [tender.method, tender.legs],
   recipient: () => recipient.value,

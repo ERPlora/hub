@@ -1,14 +1,32 @@
 """A customer put on an open order, or taken off it (CUSTOMER-F19)."""
 
+from dataclasses import replace
+from uuid import UUID
+
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import operation
+from live.errors import AppInactive
+from live.operations import UnknownOperation, get, operation
 from live.outbox import record_event
 
 from apps.customer import events
 from apps.customer.models import OrderLink
 from apps.customer.queries.reads import find_customer
 from apps.customer.schemas.orders import OrderCustomerOut, OrderLinkIn
+from base.operations import call
+
+#: Sales' note that an open check changed its customer; Customers does not require Sales.
+SALES_NOTE = "sale.order.note_customer"
+
+
+def _tell_sales(ctx: OperationContext, order_id: UUID) -> None:
+    """The customer of the order changes, so a charge of it that is open somewhere no longer holds. It is the
+    platform's own note, whatever the caller may do in Sales; without Sales there is nobody to tell."""
+    try:
+        teller = replace(ctx, permissions=ctx.permissions | {get(SALES_NOTE).permission})
+        call(teller, SALES_NOTE, {"order_id": str(order_id)})
+    except (UnknownOperation, AppInactive):
+        return
 
 
 @operation(
@@ -39,6 +57,11 @@ def link_order(ctx: OperationContext, data: OrderLinkIn) -> dict:
     customer = (
         None if unlinking else find_customer(ctx, data.customer_id, data.customer, lock=True)
     )
+    linked = OrderLink.objects.filter(order_id=data.order_id).values_list("customer_id", flat=True).first()
+    if linked == (customer.id if customer else None):
+        return {"order_id": data.order_id, "customer_id": linked}
+    # The check before its link: Tables holds the check already when it puts a customer on it.
+    _tell_sales(ctx, data.order_id)
     link = OrderLink.objects.select_for_update().filter(order_id=data.order_id).first()
     if customer is None:
         if link is not None:

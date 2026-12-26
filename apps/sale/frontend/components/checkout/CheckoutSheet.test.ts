@@ -46,7 +46,7 @@ const OPS = ['sale.checkout.preview', 'sale.payment_method.list', 'sale.pos_sett
 
 async function setup(session?: MountOptions['session']) {
   const m = await mountSale(CheckoutSheet, {
-    props: { open: false, orderId: 'o1', lineIds: [], orderVersion: 3, customer: null, staffId: null },
+    props: { open: false, orderId: 'o1', lineIds: [], orderVersion: 3, customer: null, staffId: null, readCustomer: async () => true },
     session,
   });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
@@ -94,7 +94,7 @@ describe('CheckoutSheet', () => {
     const s = await setup();
     await s.open();
     expect(s.modal().attributes('aria-label')).toBe('Charge');
-    expect(s.panel().props()).toEqual({ orderId: 'o1', lineIds: [], orderVersion: 3, customer: null, staffId: null });
+    expect(s.panel().props()).toEqual({ orderId: 'o1', lineIds: [], orderVersion: 3, customer: null, staffId: null, readCustomer: expect.any(Function) });
     expect(s.subscribed()).toHaveLength(3);
   });
 
