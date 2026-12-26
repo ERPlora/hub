@@ -302,7 +302,9 @@ y restaurantes». Una tarjeta se esconde si falta una app de las que usa, y deba
 cuál.
 Sale: una automatización nueva, **en pausa y sin permisos**, con el nombre y los valores de la tarjeta
 (esperar un día, 100,00 €, seis personas…).
-Si falla: el mensaje en rojo dentro de la tarjeta; no se crea nada.
+Si falla: el mensaje en rojo dentro de la tarjeta; no se crea nada. Si la respuesta del servidor no llega (la conexión
+se corta), dentro de la tarjeta: «No hemos podido confirmar si la automatización se creó. Si vuelves a usarla no se
+duplicará.»; al volver a pulsar **Usar esta** en esa tarjeta, si ya se había creado, se abre esa y no se crea otra.
 Implicados: FLOW-F05, FLOW-F08, FLOW-F12, FLOW-F13, FLOW-F14
 
 Las diez tarjetas de la galería, con su sector, cuándo arrancan y qué hacen.
@@ -350,7 +352,9 @@ Entra: la automatización que se copia (por voz, por su nombre; la tarjeta del a
 «Automatización: …», por su nombre y nunca por su código).
 Sale: una automatización nueva con los mismos pasos, en pausa, sin permisos y sin historial
 (`flow.flow.created`).
-Si falla: el mensaje en rojo arriba; no se crea nada.
+Si falla: el mensaje en rojo arriba; no se crea nada. Si la respuesta del servidor no llega (la conexión se corta):
+«No hemos podido confirmar si la copia se hizo. Si vuelves a copiarla no se duplicará.»; al volver a pulsar **Hacer una
+copia** en esa fila, si ya se había hecho, se queda esa y no sale otra «Copia de … (2)».
 Implicados: FLOW-F02, FLOW-F12
 
 ### FLOW-F07 Borrar una automatización
@@ -402,6 +406,11 @@ sin permisos (`flow.flow.created`). Sin nombre se guarda como «Automatización 
 Si falla: lo que no encaja, en rojo y junto al paso que lo tiene («Elige qué tiene que hacer este
 paso.», «Eso no pasa en este negocio: «…».», «Esa fecha y hora ya ha pasado.»…); no se guarda nada. Cada
 motivo se quita en cuanto se corrige, aunque otro paso diga lo mismo, y el aviso de arriba con el primer cambio; al quitar o mover un paso, los de los pasos.
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la automatización se creó. Si
+vuelves a guardar no se duplicará.»; al volver a pulsar **Guardar**, si ya se había creado, el editor sigue sobre esa y no
+se crea otra igual. Si antes se cambia algo y ya se había creado, no se crea nada más: «La automatización Pedido semanal
+ya se creó, tal como estaba antes de tus últimos cambios. Búscala en Automatizaciones: si vuelves a guardar se creará
+otra.».
 Implicados: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Elegir cuándo arranca
@@ -695,7 +704,11 @@ Sale: una ejecución real, con todos sus efectos (`flow.run.started`, `flow.run.
 un aviso, lo que lee del aviso sale vacío.
 Si falla: en pausa, «Esta automatización está en pausa: enciéndela para ejecutarla.»; sin guardar,
 el botón no sale; con cambios sin guardar está desactivado: «Guárdala primero: «Ejecutar ahora» ejecuta lo
-guardado.».
+guardado.». Si la respuesta del servidor no llega (la conexión se corta), no dice que no se pudo: «No hemos podido
+confirmar si la automatización se ejecutó. Si vuelves a ejecutarla no se ejecutará dos veces.»; al volver a pulsar
+**Ejecutar ahora** › **Sí, ejecútala**, si ya se había ejecutado, sale lo de esa ejecución y sus pasos no se repiten. Si
+entre medias se guardó un cambio, no se ejecuta: «Pedido semanal ya se ejecutó, tal como estaba antes de tus últimos
+cambios: si vuelves a ejecutarla se ejecutará otra vez.».
 Implicados: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 Ver qué hizo y por qué falló

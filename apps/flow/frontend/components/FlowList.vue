@@ -24,6 +24,7 @@ import { IonButton, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
+import { useAttempted } from '../composables/useAttempted';
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
@@ -87,7 +88,7 @@ useFirstAnswer({ data: result, error: listError }, () => emit('ready'));
 
 const selected = ref<string[]>([]);
 const switching = useCommand('flow.flow.set_enabled');
-const duplicating = useCommand('flow.flow.duplicate');
+const duplicating = useAttempted('flow.flow.duplicate', 'flow-copy', () => phrasing.value.t('flow.list.copyUnknown'));
 /** The automation being copied: its button waits with a spinner, and a second tap on any copy is ignored. */
 const copying = ref('');
 const deleting = useCommand('flow.flow.delete');
@@ -128,7 +129,7 @@ async function onAction({ actionId, row }: { actionId: string; row: FlowOut }): 
     if (copying.value) return;
     copying.value = row.id;
     await attempt(async () => {
-      await duplicating.run({ id: row.id });
+      await duplicating.run({ id: row.id }, row.id);
       toastSuccess(t('flow.list.copied'));
     });
     copying.value = '';

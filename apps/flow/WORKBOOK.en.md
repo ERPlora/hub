@@ -280,7 +280,7 @@ If it fails: the message in red at the top; the row stays as it was.
 Involved: FLOW-F12, FLOW-F14, FLOW-F22, FLOW-F23
 
 ### FLOW-F04 Create an automation from a gallery card
-<!-- from WORKBOOK.md sha256:d8e5a440fb41 -->
+<!-- from WORKBOOK.md sha256:4d8a5feda52c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -303,7 +303,10 @@ In: the ten cards: seven of "Any business", two of "Hair and beauty" and one of 
 card hides if an app it uses is missing, and below the gallery it says which.
 Out: a new automation, **paused and without permissions**, with the card's name and values (wait a day,
 €100.00, six people…).
-If it fails: the message in red inside the card; nothing is created.
+If it fails: the message in red inside the card; nothing is created. If the server's answer does not arrive (the
+connection is cut), inside the card: "We couldn’t confirm whether the automation was created. Using it again won’t create
+it twice."; pressing **Use this one** on that card again, if it had already been created, opens that one and no other is
+created.
 Involved: FLOW-F05, FLOW-F08, FLOW-F12, FLOW-F13, FLOW-F14
 
 The ten cards of the gallery, with their sector, when they start and what they do.
@@ -339,7 +342,7 @@ this business"; a card that cannot be used here does not open.
 Involved: FLOW-F04, FLOW-F20
 
 ### FLOW-F06 Make a copy
-<!-- from WORKBOOK.md sha256:bb83a809160a -->
+<!-- from WORKBOOK.md sha256:b97ee413758f -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -352,7 +355,9 @@ In: the automation being copied (by voice, by its name; the assistant's card nam
 its name and never by its code).
 Out: a new automation with the same steps, paused, without permissions and without history
 (`flow.flow.created`).
-If it fails: the message in red at the top; nothing is created.
+If it fails: the message in red at the top; nothing is created. If the server's answer does not arrive (the connection is
+cut): "We couldn’t confirm whether the copy was made. Copying again won’t make it twice."; pressing **Make a copy** on
+that row again, if it had already been made, that one stays and no other "Copy of … (2)" appears.
 Involved: FLOW-F02, FLOW-F12
 
 ### FLOW-F07 Delete an automation
@@ -388,7 +393,7 @@ If it fails: it reads nothing of the business; without permission, "You do not h
 Involved: FLOW-F04, FLOW-F21
 
 ### FLOW-F09 Create an automation from scratch
-<!-- from WORKBOOK.md sha256:418cf3bc451e -->
+<!-- from WORKBOOK.md sha256:93c3233a5b73 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -408,6 +413,11 @@ If it fails: what does not fit, in red and next to the step that has it ("Choose
 "That does not happen in this business: «…».", "That date and time has already passed."…); nothing is
 saved. Each reason goes as soon as it is corrected, even if another step says the same, and the notice on top with the
 first change; removing or moving a step takes away those of the steps.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the automation was created.
+Saving again won’t create it twice."; pressing **Save** again, if it had already been created, the editor goes on with
+that one and no other like it is created. If something is changed first and it had already been created, nothing else
+is created: "The automation Weekly order was already created, as it was before your latest changes. Find it in
+Automations: saving again creates another one.".
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
@@ -693,7 +703,7 @@ technical text; what was written stays in the editor.
 Involved: FLOW-F03, FLOW-F12, FLOW-F13, FLOW-F15, FLOW-F26
 
 ### FLOW-F15 Run by hand
-<!-- from WORKBOOK.md sha256:9a5d018f4015 -->
+<!-- from WORKBOOK.md sha256:d680e72d5b35 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -707,7 +717,11 @@ by its name and never by its code).
 Out: a real run, with all its effects (`flow.run.started`, `flow.run.finished`). Without the data of a
 notice, what it reads from the notice comes out empty.
 If it fails: paused, "This automation is paused: turn it on to run it."; unsaved, the button does not show;
-with unsaved changes it is disabled: "Save it first: "Run now" runs what is saved.".
+with unsaved changes it is disabled: "Save it first: "Run now" runs what is saved.". If the server's answer does not
+arrive (the connection is cut), it does not say that it could not be done: "We couldn’t confirm whether the automation
+ran. Running it again won’t run it twice."; pressing **Run now** › **Yes, run it** again, if it had already run, what
+that run did is shown and its steps are not repeated. If a change was saved in between, it does not run: "Weekly order
+already ran, as it was before your latest changes: running it again runs it once more.".
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
