@@ -4,16 +4,19 @@ again) and ending its stretch there.
 """
 
 import datetime as dt
+import logging
 from uuid import UUID
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import AppInactive, Conflict
-from live.operations import UnknownOperation, get
+from live.errors import AppInactive, Conflict, OperationError
+from live.operations import UnknownOperation, atomic, get
 from live.outbox import record_event
 
+from apps.customer.queries.orders import linked_customer_id
+from apps.customer.queries.reads import find_customer
 from apps.sale.models.orders import Order
 from apps.table import events
 from apps.table.models import ACTOR_MAX_LENGTH, Hold, SessionMove, Table, TableSession
@@ -23,6 +26,9 @@ from apps.table.queries.tables import seat_refusal
 from apps.table.queries.floor import ended_orders, reserving_holds, table_label
 from base.queries.catalog_images import business_language
 from base.queries.people import acting_name
+
+# The writes of the table app log under the package's name, whichever of its modules writes the line.
+logger = logging.getLogger("apps.table.services")
 
 S = TableSession.Status
 #: The checks still alive: seated (open) or parked; Sales ending their check ends them.
@@ -197,6 +203,30 @@ def _seating_holds(table: Table, now: dt.datetime, party):
     return holds
 
 
+def _party_hold(spent) -> Hold | None:
+    """The hold of the party that sits, among the ``spent`` ones (``_seating_holds``), read before they are spent."""
+    return spent.filter(party_size__gt=0).order_by("held_from", "id").first()
+
+
+def _put_customer(ctx: OperationContext, order_id: UUID, customer_id: UUID | None, said: str | None) -> None:
+    """Puts the customer on the table's check (Customers' link). If Customers refuses (no such card, several
+    match, not allowed), the table is seated all the same and the check stays without one (TABLE-F32): the
+    reply says so with its empty customer."""
+    try:
+        with atomic():
+            customer = find_customer(ctx, customer_id, said)
+            call_app(ctx, "customer.order.link", {"order_id": str(order_id), "customer_id": str(customer.pk)})
+    except OperationError as refusal:
+        logger.info("table: seated without the customer (%s)", refusal.code)
+
+
+def _party_customer(ctx: OperationContext, order_id: UUID | None, hold: Hold | None) -> None:
+    """A check with no customer takes the one of the reservation whose party sits (TABLE-F28), however it got to the
+    table; one that has a customer keeps it."""
+    if order_id is not None and hold is not None and hold.customer_id and linked_customer_id(order_id) is None:
+        _put_customer(ctx, order_id, hold.customer_id, None)
+
+
 def _event(ctx: OperationContext, name: str, session: TableSession, **more) -> None:
     payload = {
         "id": str(session.pk),
@@ -250,7 +280,10 @@ def _reseat(ctx: OperationContext, session: TableSession, data) -> dict:
     session.status, session.table = S.OPEN, table
     _stamp(session, ctx)
     session.save()
-    _seat_at(session, table, SessionMove.Reason.RESTORED, now, _seating_holds(table, now, data))
+    spent = _seating_holds(table, now, data)
+    hold = _party_hold(spent)
+    _seat_at(session, table, SessionMove.Reason.RESTORED, now, spent)
     retitle(ctx, session.order_id, table)
+    _party_customer(ctx, session.order_id, hold)
     _event(ctx, events.SESSION_RESTORED, session, reservation_id=_party_of(data))
     return session_out(session)

@@ -4,7 +4,7 @@ import '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, MANAGER, settle } from '../__tests__/mount-sale';
-import { CHECK, freshEachTest, LUCIA, setup } from '../__tests__/pos-page';
+import { CHECK, freshEachTest, LUCIA, LUCIA_CARD, setup } from '../__tests__/pos-page';
 import { line, order, settings } from '../components/pos/__tests__/fixtures';
 import CartHeading from '../components/pos/CartHeading.vue';
 import DirtyCheckDialog from '../components/pos/DirtyCheckDialog.vue';
@@ -119,6 +119,21 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
     expect(s.params('table.session.by_order')).toEqual([{ order_id: 'o9' }]);
     expect(s.writes()).toEqual([['/api/customer/orders/link', { order_id: 'o9', customer_id: 'c1' }]]);
     expect(s.wrapper.findComponent(CartHeading).props('customerName')).toBe('Lucía');
+  });
+
+  it('seated with no check yet at a reserved table: the till shows the customer Tables put on it, the reservation’s (TABLE-F28)', async () => {
+    const s = await setup({ session: WITH_TABLES });
+    await click(s.find('pos-table-trigger').element);
+    s.answerBy({
+      '/api/customer/orders/customer': [200, { order_id: 'o9', customer_id: 'c1' }],
+      '/api/customer/customers/detail': [200, LUCIA_CARD],
+    });
+    s.wrapper.findComponent(TablePicker).vm.$emit('seated', seatOf({ order_id: 'o9' }));
+    await settle();
+    expect(s.sent().some((c) => c.path === '/api/customer/orders/customer' && c.query.order_id === 'o9')).toBe(true);
+    expect(s.wrapper.findComponent(CartHeading).props('customerName')).toBe('Lucía');
+    // The customer is the one Tables put on the check: the till links nobody.
+    expect(s.writes()).toEqual([]);
   });
 
   it('seated with the check on screen: the till keeps it', async () => {

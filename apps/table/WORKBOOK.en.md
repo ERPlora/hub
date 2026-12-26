@@ -928,7 +928,7 @@ If it fails: if it is asked twice, nothing changes.
 Involved: RESERVATION-F09, RESERVATION-F10, RESERVATION-F20, TABLE-F25
 
 ### TABLE-F28 Seat the party of a booking
-<!-- from WORKBOOK.md sha256:037d767a7a03 -->
+<!-- from WORKBOOK.md sha256:0f989eeb195c -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service); Sales → Sell ("Choose table")
@@ -948,15 +948,16 @@ Steps:
    later with their own check. A table set aside by hand is spent all the same, whatever the party.
 5. In **Sales → Sell**, "Choose table" asks the same when a Reserved table is tapped, in a window with the
    table and its zone, and the check is seated as soon as the choice is made, without asking for the guests:
-   the picked booking's or, with "No reservation", the table's seats.
+   the picked booking's or, with "No reservation", the table's seats. The POS shows the check's customer at once.
 6. From Reservations ("Seat" on the booking) only that booking counts too; if Reservations seats a party
    more than an hour before its booking, the table does not show Reserved again for whoever already sat
    down.
 7. Seating another party at that table hours before the booking (the table still Available) does **not**
    touch the evening's booking.
-8. Transferring a check to a Reserved table and seating a parked one there again (from
-   "Choose table" too) ask the same and count alike: the booking picked turns Seated and the others wait. Splitting
-   a table's check seats nobody new and spends no hold.
+8. Seating a check already open at a Reserved table (the one on screen, from "Choose table"), transferring another
+   table's check there and seating a parked one there again (from "Choose table" too) ask the same and count alike:
+   the booking picked turns Seated, the others wait and a check with no customer yet takes that booking's; one that
+   already has a customer keeps it. Splitting a table's check seats nobody new and spends no hold.
 9. The assistant and the API say whose party it is too. Seating, transferring or seating again without saying it
    spends every hold that already painted the table.
 In: the Reserved table and whose party it is (from Reservations, the booking that is seated,
