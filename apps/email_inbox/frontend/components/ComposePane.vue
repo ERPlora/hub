@@ -50,7 +50,7 @@ watch(
 /** The draft it writes: a new one, or the one it goes on with; it goes from the account chosen when it is kept. */
 const target = { accountId: () => from.value, draftId: props.draftId };
 const sending = ref(false);
-/** What is written could not be kept: leaving does not say it stays in «Drafts». */
+/** What is written could not be kept: leaving asks, so once left it was discarded. */
 const holding = ref(false);
 const composer = useTemplateRef<InstanceType<typeof EmailComposer>>('composer');
 
@@ -67,10 +67,24 @@ async function sendNow(draft: DraftOut): Promise<void> {
   if (await scheduling.sendNow(draft)) emit('close');
 }
 
-// Leaving with something written keeps it in «Drafts», and says so (the composer keeps it as it goes).
-onBeforeUnmount(() => {
-  if (composer.value?.written && !holding.value) toastInfo(t('email_inbox.drafts.keptInDrafts'));
-});
+/** What is written was already said to be in «Drafts»: it is not said again until something more is written. */
+let told = false;
+watch(
+  () => composer.value?.dirty,
+  (dirty) => {
+    if (dirty) told = false;
+  },
+);
+
+/** Leaving with something written keeps it in «Drafts», and says so once it is kept. */
+async function tellKept(): Promise<void> {
+  const left = composer.value;
+  if (told || sending.value || holding.value || !left?.written) return;
+  told = true;
+  if (await left.flush()) toastInfo(t('email_inbox.drafts.keptInDrafts'));
+  else told = false;
+}
+onBeforeUnmount(() => void tellKept());
 
 /** While the email is on its way it stays: closing it then could send it twice. */
 function leave(): void {
@@ -93,6 +107,8 @@ defineExpose({
   written: () => !!composer.value?.written,
   /** Brings into view what is being written. */
   showWritten: async () => composer.value?.show(),
+  /** The page went out of view, mounted under another screen: the person left this email as if they had closed it. */
+  pageLeft: tellKept,
 });
 </script>
 

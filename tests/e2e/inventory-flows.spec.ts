@@ -321,7 +321,8 @@ test('INVENTORY-F26: a quantity off its unit\'s step is refused under its field;
   await shootFlow(page, 'INVENTORY-F26');
 
   await pick(page, form.locator('[data-testid=inventory-product-unit]'), /(Kilogram|Kilogramo)/);
-  await fill(form, 'inventory-product-initial-stock', '1,532');
+  // The Hub is in English here, where «1,532» also reads one thousand five hundred and thirty-two.
+  await fill(form, 'inventory-product-initial-stock', '1.532');
   await form.locator('[data-testid=inventory-product-form-submit]').click();
   await expect(form).toBeHidden();
   await searchProducts(page, sku);
