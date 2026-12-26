@@ -73,7 +73,9 @@ const composeKey = computed(() => {
   if (open?.kind !== 'compose') return '';
   return open.id ? (keptAs.get(open.id) ?? open.id) : `new-${newOnes}`;
 });
-const opened = useTemplateRef<{ flush: () => Promise<boolean>; showWritten: () => Promise<void> }>('opened');
+const opened = useTemplateRef<{ flush: () => Promise<boolean>; showWritten: () => Promise<void>; pageLeft?: () => Promise<void> }>('opened');
+// Ionic keeps this page mounted under the screen opened over it: what is open is not unmounted until the way back.
+onIonViewDidLeave(() => void opened.value?.pageLeft?.());
 /** What is open: the new email only for whoever may answer. */
 const pane = computed(() => (panes.pane.value?.kind === 'compose' && !session.can('email_inbox.reply') ? null : panes.pane.value));
 const connecting = ref(false);
@@ -157,7 +159,7 @@ function scheduled(out: DraftOut): void {
 function kept(draft: DraftOut): void {
   if (pane.value?.kind !== 'compose' || pane.value.id === draft.id) return;
   keptAs.set(draft.id, composeKey.value);
-  void panes.compose(draft.id);
+  void panes.nameDraft(draft.id);
 }
 </script>
 
