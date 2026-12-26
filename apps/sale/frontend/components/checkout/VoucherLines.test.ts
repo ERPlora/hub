@@ -70,6 +70,16 @@ describe('VoucherLines', () => {
     expect(s.wrapper.emitted('split')).toEqual([[['l8', 'l9']]]);
   });
 
+  it('says the version of the check each of its writes left: a session undone or spent, or a line split', async () => {
+    const s = await setup([previewLine('l1', { paid_by_voucher: true, voucher_name: 'Bono', voucher_remaining: 1, line_total: 0 }), previewLine('l2', { quantity: '2.000', line_total: 5000 }), previewLine('l3')]);
+    s.answer(200, { version: 4 });
+    await click(s.find('voucher-l1-undo').element);
+    s.answer(200, { order: { version: 5 }, new_line_ids: ['l9'] });
+    await click(s.find('voucher-l2-split').element);
+    s.wrapper.findComponent(VoucherChooser).vm.$emit('spent', 6);
+    expect(s.wrapper.emitted('wrote')).toEqual([[4], [5], [6]]);
+  });
+
   it('a line that cannot be split (a fraction, more than 50) says no voucher can cover it', async () => {
     const s = await setup([previewLine('l1', { quantity: '1.500', line_total: 3750 }), previewLine('l2', { quantity: '60.000' })]);
     expect(s.text('voucher-l1-not-splittable')).toBe('Esta línea no se puede separar, así que ningún bono puede cubrirla.');

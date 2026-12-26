@@ -20,7 +20,8 @@ import VoucherChooser from './VoucherChooser.vue';
 const MAX_SPLIT = 50;
 
 const props = defineProps<{ orderId: string; lines: readonly PreviewLineOut[]; customerId: string | null }>();
-const emit = defineEmits<{ split: [lineIds: string[]] }>();
+/** `wrote`: the check's version each write here left, which the sheet charges as its own. */
+const emit = defineEmits<{ split: [lineIds: string[]]; wrote: [version: number] }>();
 
 const t = useT();
 const remove = useCommand('sale.order.remove_voucher');
@@ -65,7 +66,7 @@ async function attempt(row: Row, write: () => Promise<void>, fallbackKey: string
 }
 
 const undo = (row: Row) =>
-  attempt(row, async () => void (await remove.run({ order_id: props.orderId, line_id: row.id })), 'sale.voucher.releaseFailed');
+  attempt(row, async () => emit('wrote', (await remove.run({ order_id: props.orderId, line_id: row.id })).version), 'sale.voucher.releaseFailed');
 
 const splitLine = (row: Row) =>
   attempt(
@@ -73,6 +74,7 @@ const splitLine = (row: Row) =>
     async () => {
       const done = await split.run({ order_id: props.orderId, line_id: row.id });
       emit('split', [...(done.new_line_ids ?? [])]);
+      emit('wrote', done.order.version);
     },
     'sale.voucher.splitFailed',
   );
@@ -153,6 +155,7 @@ const splitLine = (row: Row) =>
         :line-id="row.id"
         :service-id="row.line.service_id as string"
         :customer-id="customerId"
+        @spent="emit('wrote', $event)"
       />
       <InlineFeedback
         v-if="failures[row.id]"

@@ -74,6 +74,14 @@ describe('VoucherChooser', () => {
     });
   });
 
+  it('says the version of the check its spending wrote, so the sheet charges it', async () => {
+    const s = await setup();
+    await s.result(OP, page(TWO));
+    s.answer(200, { version: 7 });
+    await click(s.find('voucher-l1-confirm').element);
+    expect(s.wrapper.emitted('spent')).toEqual([[7]]);
+  });
+
   it('a single voucher is the only option', async () => {
     const s = await setup('en');
     await s.result(OP, page([option('g1', { is_default: true, default_reason: 'only_option' })]));

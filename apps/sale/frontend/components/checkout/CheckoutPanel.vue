@@ -16,6 +16,7 @@ import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
+import { useChargedVersion } from '../../composables/checkout/useChargedVersion';
 import { useCheckout } from '../../composables/checkout/useCheckout';
 import { useTender } from '../../composables/checkout/useTender';
 import { useMoneyText } from '../../composables/useMoneyText';
@@ -60,8 +61,8 @@ const emit = defineEmits<{
   holding: [holding: boolean];
 }>();
 
-// Frozen on purpose: this opening charges what it showed, whatever the till's live check does next. Only
-// a line split here to pay with a voucher adds its new lines to a part charge.
+// Frozen on purpose: this opening charges what it showed, whatever the till's live check does next (its version, too:
+// useChargedVersion). Only a line split here to pay with a voucher adds its new lines to a part charge.
 const lineIds = shallowRef<readonly string[]>([...props.lineIds]);
 const openedVersion = props.orderVersion;
 
@@ -188,6 +189,8 @@ const steps = useTemplateRef<InstanceType<typeof CheckoutSteps>>('steps');
 const charged = shallowRef<SaleOut | null>(null);
 const finished = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
+const changed = () => checkout.failure.value?.kind === 'refused' && checkout.failure.value.code === 'sale.order_changed';
+const charging = useChargedVersion(() => preview.data.value?.order_version, changed, openedVersion);
 /** The last refusal as a form says it: one about how the sale is paid goes once the way to pay changes (SALE-F08). */
 const said = useRefusal(() => (checkout.failure.value?.kind === 'refused' ? checkout.failure.value : null), { inView: useTemplateRef('panel') });
 watch([tender.method, tender.legs], () => said.changed('payments'));
@@ -262,7 +265,7 @@ function confirm(): void {
   void checkout.charge({
     order_id: props.orderId,
     ...(partial.value ? { line_ids: [...lineIds.value] } : {}),
-    order_version: preview.data.value?.order_version ?? openedVersion,
+    order_version: charging.version.value,
     payments,
     document_type: documentType.value,
     ...(props.customer ? { customer_id: props.customer.customer_id } : {}),
@@ -407,6 +410,7 @@ function goToDrawer(): void {
           :lines="previewLines"
           :customer-id="customer?.customer_id ?? null"
           @split="onSplit"
+          @wrote="charging.wrote"
         />
       </CheckoutSide>
       <div class="pay-tender">
