@@ -284,5 +284,5 @@ def update_series(ctx: OperationContext, data: RecurringUpdateIn) -> dict:
     record_event(ctx, events.RECURRING_UPDATED, {"id": str(series.id)})
     if target is not series:
         record_event(ctx, events.RECURRING_UPDATED, {"id": str(target.id)})
-    booked = _book_window(ctx, target, from_date=data.moves_to or data.from_date)["booked"] if target.is_active else 0
+    booked = _book_window(ctx, target, from_date=data.from_date)["booked"] if target.is_active else 0
     return {"recurring": load_series(target.id), **outcome, "booked": booked}

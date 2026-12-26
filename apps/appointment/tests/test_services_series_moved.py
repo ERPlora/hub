@@ -4,12 +4,13 @@ was taken to, and the series follows it from there."""
 import datetime as dt
 
 import pytest
-from live.errors import Conflict
+from live.errors import Conflict, InvalidPayload
 
 from apps.appointment.models.appointments import Appointment, History
 from apps.appointment.models.series import Recurring
 
 from .conftest import HUB_DB, MONDAY, at, make_appointment, make_settings, run
+from .test_services_recurring import create
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("anytime")]
 
@@ -25,20 +26,8 @@ def days(count: int) -> dt.timedelta:
 
 
 def series_on_fridays(salon, **extra) -> str:
-    out = run(
-        "appointment.recurring.create",
-        {
-            "customer_id": str(salon.lucia.id),
-            "services": [{"service_id": str(salon.cut.id)}],
-            "staff_id": str(salon.ana.id),
-            "frequency": "weekly",
-            "start_date": FRIDAY.isoformat(),
-            "time": "10:00",
-            "max_occurrences": 3,
-            **extra,
-        },
-    )
-    return str(out.recurring.id)
+    rule = {"start_date": FRIDAY.isoformat(), "day_of_week": None, "max_occurrences": 3, **extra}
+    return str(create(salon, **rule).recurring.id)
 
 
 def take(series: str, from_date: dt.date, moves_to: dt.date, **extra):
@@ -97,6 +86,13 @@ def test_a_last_date_before_the_new_day_goes_with_it(salon):
     out = take(series, FRIDAY + weeks(1), FRIDAY + weeks(1) + days(1))
     assert booked_days() == [FRIDAY, FRIDAY + weeks(1) + days(1)]
     assert out.recurring.end_date == FRIDAY + weeks(1) + days(1)
+
+
+def test_a_last_date_asked_for_before_the_new_day_is_refused_on_its_field(salon):
+    series = series_on_fridays(salon)
+    with pytest.raises(InvalidPayload) as refused:
+        take(series, FRIDAY, FRIDAY + days(1), end_date=FRIDAY.isoformat())
+    assert "end_date" in refused.value.fields
 
 
 def test_a_new_day_that_is_taken_is_refused_and_nothing_changes(salon):
