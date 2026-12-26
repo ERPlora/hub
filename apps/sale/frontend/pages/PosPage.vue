@@ -100,8 +100,9 @@ const till = useTill({
   },
   opening: () => serving.opening(),
 });
-const { customer, customerRead, followsCustomer, linkCustomer, onCustomer, loadCustomer, onLinked, clear: clearCustomer } = useCheckCustomer({
+const { customer, customerRead, followsCustomer, linkCustomer, linked, onCustomer, loadCustomer, readCustomer, onLinked, clear: clearCustomer } = useCheckCustomer({
   orderId: till.orderId,
+  follow: onOrder,
 });
 const { staff, ...serving } = useCheckStaff(till);
 const order = computed(() => till.order.value);
@@ -430,12 +431,10 @@ async function sendRound(rush: boolean): Promise<boolean> {
 
 async function charge(): Promise<void> {
   if (!order.value || !lines.value.length) return;
-  if (needsCustomer.value) {
-    askCustomer();
-    return;
-  }
+  if (needsCustomer.value) return askCustomer();
   // What is pending goes to the kitchen before the charge, or the customer pays for a dish nobody cooks.
   if (kitchenOn.value && lines.value.some((line) => !line.fired_at && !line.is_service) && !(await sendRound(false))) return;
+  await linked();
   chargingLines = lines.value.map((line) => line.id);
   heldWhileCharging = null;
   charging.value = true;
@@ -743,6 +742,7 @@ onMounted(() => {
         :order-version="order?.version ?? 0"
         :customer="customer"
         :staff-id="staff.id"
+        :read-customer="readCustomer"
         @charged="onCharged"
         @done="onChargeDone"
       />

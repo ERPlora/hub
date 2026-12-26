@@ -1,6 +1,7 @@
 // What the charge sheet still says of the server's last refusal, as a form does (useRefusal): its notice goes as soon as
 // the person changes something it may be about, so it never asks for what was already done — the way to pay (SALE-F08),
-// a line's voucher spent or undone or a line split (SALE-F27), or the check's customer, the voucher's owner or not.
+// a line's voucher spent or undone or a line split (SALE-F27), or the check's customer, the voucher's owner or not;
+// «the check changed» stays while the new customer and her details come, since she may be what changed.
 // What it says on a field of the recipient stays under that field until the field is edited (SALE-F04).
 import { useRefusal } from '@erplora/ui/components';
 import { computed, type MaybeRefOrGetter, watch, type WatchSource } from 'vue';
@@ -27,10 +28,11 @@ export function useChargeRefusal(failure: () => CheckoutFailure | null, sources:
   };
   const said = useRefusal(refused, { inView: sources.inView });
   watch(sources.payments, () => said.changed('payments'));
-  watch(sources.customer, () => said.changed());
+  const checkChanged = () => refused()?.code === 'sale.order_changed';
+  watch(sources.customer, () => checkChanged() || said.changed());
   watch(
     () => JSON.stringify(sources.recipient()),
-    () => RECIPIENT_FIELDS.forEach((field) => said.changed(field)),
+    () => checkChanged() || RECIPIENT_FIELDS.forEach((field) => said.changed(field)),
   );
   return {
     /** What the foot says: a refusal until something it may be about changes; a charge not made or unknown, always. */

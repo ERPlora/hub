@@ -361,7 +361,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | SALE-F45 | Send the receipt by email | common | done |
 
 ### SALE-F01 Sell and charge in cash
-<!-- from WORKBOOK.md sha256:ce114f246259 -->
+<!-- from WORKBOOK.md sha256:f8eb78b62df3 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -405,9 +405,11 @@ not cover the total" (on the button too, which says it when tapped). An article 
 missing" and, when tapped, says "Cannot be sold: no tax category. VAT needs to be set up."; a sold-out one shows
 greyed with "Sold out" and, when tapped, says "«…» is sold out.". A refusal when charging is read in the sheet
 with its sentence (e.g. "A product of the check is no longer in the catalog. Remove the line and add it
-again.") and the check stays intact. If another device changes the check while you charge, nothing is charged
-and the sheet says "The check changed while it was being charged…": review the lines and press "Charge" again,
-which charges what is there.
+again.") and the check stays intact. If another device changes the check while you charge, also if it only
+changes, sets or removes its customer, nothing is charged and the sheet says "The check changed while it was
+being charged…": it already shows the lines and the customer's details as they are now, and keeps the payments
+and the tip you had entered; review it and press "Charge" again, which charges what is there. The customer you
+choose on that same POS before charging does not bring up the notice.
 Involved: INVENTORY-F21, CUSTOMER-F19, CUSTOMER-F20, TAX-F18
 
 ### SALE-F02 Charge by card or another method with no change
@@ -2029,7 +2031,7 @@ The sales, the figures, the checks, the charge preview, the payment methods, the
 the quick notes and what is refundable can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:b8abf732fa4e -->
+<!-- from WORKBOOK.md sha256:725c836c418a -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -2067,6 +2069,7 @@ the quick notes and what is refundable can be followed live.
 | Links a check to its appointment | build the check | F26 | `sale.order.set_appointment` |
 | Prints the bill of a table (not an invoice: no number, no payment) on the receipt printer; if none takes it, it fails and says why, and the screen prints it on the device; the table shows "Bill requested" until it is charged in full | see sales | F21 | `sale.order.print_bill` |
 | Notes that the device printed a table's bill because no receipt printer took it: the table shows "Bill requested"; the screen only (the assistant does not print on the device) | see sales | F21 | `sale.order.note_bill` |
+| Notes on an open check that Customers changed its customer: it counts as one more change of the check; one already charged does not change | only Customers, when linking or letting go of the customer | F01, CUSTOMER-F19 | `sale.order.note_customer` |
 | Creates a payment method | create payment methods | F37 | `sale.payment_method.create` |
 | Gives the method "Online payment", and creates it the first time: of type other, active and not offered at the POS; two calls at once give the same one | only the app that charges over the internet | F02, F37, REDSYS-F05 | `sale.payment_method.ensure_online` |
 | Saves the POS settings | settings | F34 | `sale.settings.update` |
@@ -2074,7 +2077,7 @@ the quick notes and what is refundable can be followed live.
 | Creates, changes and deletes quick notes | settings | F36 | `sale.quick_note.create`, `.update`, `.delete` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:e50ad6a571d1 -->
+<!-- from WORKBOOK.md sha256:8f77f27ba5e2 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -2087,7 +2090,7 @@ the quick notes and what is refundable can be followed live.
 | A voucher session done outside the checkout | Services spends a session saying who did it | The session and the professional | `sale.voucher_session.recorded` |
 | Sale with its document | A document that could not be issued in the charge, the void or the refund is issued later (the charge's retry, "Issue now" or Invoicing's reaction) | The sale, the document, its number, the refund (`refund_id`) or whether it is the void's (`void`); one per document | `sale.sale.invoiced` |
 | Check opened | Open or split | The check | `sale.order.opened` |
-| Check changed | Any change of lines, discounts or title, and its first printed bill | The check | `sale.order.changed` |
+| Check changed | Any change of lines, discounts, title or customer, and its first printed bill | The check | `sale.order.changed` |
 | Order sent | Send to the kitchen | The check, its title, the name said for that round if one was given, the channel, the round, who serves and the lines with their notes, their product's and their modifiers' allergens (in a menu, each dish's) and the customer's allergy | `sale.order.fired` |
 | Check closed | Charge the last of a check or, on an appointment's with a part charged, take off what was left | The check and the appointments with something on it | `sale.order.completed` |
 | Check voided | Void an open check | The check | `sale.order.voided` |
@@ -2108,12 +2111,12 @@ the quick notes and what is refundable can be followed live.
 | Personal data erased (`customer.customer.erased`) | Customers | Takes the address off the emails its sales' receipts were sent in (F45); the rest of the log stays | `sale.email.forget_customer` |
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:91b2acf86490 -->
+<!-- from WORKBOOK.md sha256:fe1b772a8123 -->
 
 - **Taxes** (required): the rule and the VAT calculation of each line when charging.
 - **Customers** (required): the sale's customer record and its search by name or, for whoever sees the
   customers' contact details, by phone or email; the link of the check with its customer is kept by
-  Customers (`customer.order.link`).
+  Customers (`customer.order.link`), which tells Sales of each change (`sale.order.note_customer`).
 - **Inventory** (optional): the sale catalog, the price, the unit and the tax category of each article,
   read with its own queries when the line is added.
 - **Staff** (optional): the team for the "Served by" chip, the record of whoever is signed in
