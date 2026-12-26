@@ -638,7 +638,7 @@ missing.", until it is restored or it gets another one.
 Involved: TAX-F18, TAX-F21, BASE-F84
 
 ### SALE-F10 Sell by weight, typing the quantity
-<!-- from WORKBOOK.md sha256:46c53b947966 -->
+<!-- from WORKBOOK.md sha256:98c9156227a8 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -652,10 +652,14 @@ In: the article's unit, its step and the quantity its price refers to, from Inve
 Out: the line with its quantity and its unit frozen. Once sent to the kitchen, the line says "0.532 kg" where
 one sold by units says "×2". The receipt, on screen and on paper, and the bill write the line as the POS does,
 with the price of the quantity it refers to: "0.532 kg × €18.00 / kg" (on paper, under the name and with "x").
-If it fails: a quantity that does not fit the unit's step is refused with "The quantity does not fit
-the step of the product (…)." and the line stays as it was. One that can be read in two ways ("1.250", which could
-be 1250 or 1.25) does not change the line: it stays as typed and both readings are said under the selector, "This
-figure can be read in two ways: …", until one of the two is typed or − or + is tapped. There is no scale reader.
+If it fails: a quantity that does not fit the unit's step is refused and the line stays as it was: the figure stays
+as typed and "The quantity does not fit the step of the product (…)." is said under the selector, until another is
+typed or − or + is tapped. One that can be read in two ways ("1.250", which could be 1250 or 1.25) does not change
+the line: it stays as typed and both readings are said under the selector, "This figure can be read in two ways: …",
+until one of the two is typed or − or + is tapped. While a quantity on the check is like that, not saved, "Charge"
+and "Send order" do not go on, also when tapped right after typing it: "A quantity on the check is not saved yet.
+Correct it to go on." shows at the top, nothing is sent to the kitchen and the charge does not open. With a quantity
+that is valid, a single tap on "Charge" or on "Send order" saves it and goes on. There is no scale reader.
 Involved: INVENTORY-F26
 
 ### SALE-F11 Choose an article's modifiers
@@ -985,7 +989,7 @@ Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F28, TABLE-F33, RESE
 ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
-<!-- from WORKBOOK.md sha256:3eca7dead042 -->
+<!-- from WORKBOOK.md sha256:5c5e5a7e5508 -->
 Status: done
 Vertical: restaurant
 Actor: employee (send), manager (void; the cashier, with a manager's approval)
@@ -1028,8 +1032,9 @@ In: the check's pending lines.
 Out: the lines with their round and the kitchen order open in Kitchen, a rush if the flame was armed
 (announces: order sent, with the lines, their notes, their modifiers, the dishes of each menu and who
 serves); on voiding a sent line, it announces the voided line with its reason.
-If it fails: with nothing pending, "There is nothing new to send to the kitchen."; if Kitchen does not
-answer, "The order could not be sent to the kitchen. Try again." shows at the top of the screen (with no
+If it fails: with nothing pending, "There is nothing new to send to the kitchen."; with a quantity on the
+check typed and not saved, nothing is sent and the charge does not open, and "A quantity on the check is not saved
+yet. Correct it to go on." shows at the top; if Kitchen does not answer, "The order could not be sent to the kitchen. Try again." shows at the top of the screen (with no
 connection, "Could not connect to the server. Check your connection and try again in a few seconds.") and nothing
 is charged: you can press "Charge" or "Send order" again without waiting for it to go. If the order is sent
 but its slip does not print, the POS warns, at the top too, "Order N sent to the kitchen, but it did not
