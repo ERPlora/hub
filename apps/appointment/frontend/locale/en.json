@@ -328,9 +328,10 @@
         "occurrences": "Number of appointments (optional)",
         "create": "Create repeating appointment",
         "save": "Save from this occurrence on",
-        "scopeHintNoneCharged": "The change applies from {from}: it reaches {upcoming}. What is already past stays as it is.",
-        "scopeHint": "The change applies from {from}: it reaches {upcoming}; {charged}. What is already past stays as it is.",
+        "scopeHint": "The change applies from {from}: it reaches {reach}. What is already past stays as it is.",
         "scopeCharged": "{count} already charged will not be touched | {count} already charged will not be touched",
+        "scopeOpenCheck": "{count} with its check open at the till will not be touched | {count} with their check open at the till will not be touched",
+        "scopeStarted": "{count} already started or completed will not be touched | {count} already started or completed will not be touched",
         "scopeUpcoming": "{count} booked appointment | {count} booked appointments"
       },
       "outcome": {
@@ -346,7 +347,9 @@
         "handedWithServices": "{count} appointment now with {staff} for {services} | {count} appointments now with {staff} for {services}",
         "newDates": "{count} new date booked | {count} new dates booked",
         "cancelled": "{count} cancelled because it no longer fits the pattern | {count} cancelled because they no longer fit the pattern",
-        "locked": "{count} left alone because it is already charged | {count} left alone because they are already charged",
+        "charged": "{count} left alone because it is already charged | {count} left alone because they are already charged",
+        "openCheck": "{count} left alone because its check is open at the till | {count} left alone because their checks are open at the till",
+        "started": "{count} left alone because it has already started | {count} left alone because they have already started",
         "notMoved": "{count} could not be moved and keeps its time: | {count} could not be moved and keep their time:",
         "unchanged": "Saved: no appointment had to change."
       },

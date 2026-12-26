@@ -104,10 +104,10 @@ UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
         NO_ROW_READ,
         "How many upcoming appointments carry a service and when the first is: the warning before it is archived.",
     ),
-    ("apps/appointment/queries/series.py", "series_reach"): (
-        NO_ROW_READ,
-        "How many booked appointments an edit of a repeating appointment the caller sees would reach, and how many of "
-        "them are charged.",
+    ("apps/appointment/queries/series.py", "appointments_from"): (
+        REACHED_THROUGH,
+        "The booked dates of a repeating appointment the caller sees that an edit of it goes through: how many it "
+        "would change or leave alone, and the ones it then changes, once the caller may change the series.",
     ),
     ("apps/appointment/queries/recovery.py", "appointments_deleted_in_business"): (
         ONLY_THE_SYSTEM,

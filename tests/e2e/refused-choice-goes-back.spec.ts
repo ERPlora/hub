@@ -4,16 +4,15 @@
 // Each refusal is captured at the three sizes.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
-import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
+import { aMonday, bookWeeklyCuts, cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { capture } from './captures';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { openedRow } from './opened-row';
 import { appsOnForTheFile } from './local-owner-apps';
 import { login } from './login';
 import { chosen, scrolledTo, shown, FLEET_SIZES } from './page-on-view';
-import { psql } from './psql';
 import { OWNER } from './saas-sign-in';
-import { ownerPage, post, rowAction } from './service-helpers';
+import { ownerPage, rowAction } from './service-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 import { cleanUp as forgetConversations, e2ePhone, keepPhoto, receive, restorePhoto } from './whatsapp-helpers';
@@ -129,17 +128,7 @@ test('the switches of a repeating appointment, an automation and a professional 
   try {
     const day = aMonday(1);
     const { service, member } = await openForACut(context, TAG, day);
-    const customer = await post<{ id: string }>(context, '/customer/customers', { name: `${TAG} Lucía`, phone: `6${String(Date.now()).slice(-8)}` });
-    await post(context, '/appointment/recurring', {
-      customer_id: customer.id,
-      services: [{ service_id: service.id }],
-      staff_id: member.id,
-      frequency: 'weekly',
-      start_date: day,
-      time: '10:00',
-      max_occurrences: 3,
-    });
-    const series = psql(`select id from appointment_recurring where customer_id = '${customer.id}'`);
+    const series = await bookWeeklyCuts(context, { tag: TAG, day, service, member, customer: 'Lucía', count: 3 });
 
     await test.step('APPOINTMENT-F15', async () => {
       await shown(page).getByTestId('appointment-toolbar-view-series').click();

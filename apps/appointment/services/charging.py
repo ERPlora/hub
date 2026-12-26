@@ -71,16 +71,18 @@ def charge(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     if appointment.sale_id:
         raise Conflict(str(ALREADY_CHARGED), code="appointment.already_charged")
     try:
-        if appointment.order_id:
-            # One check per appointment: while the one it opened is open, charging goes back to it; once
-            # charged (the sale's notice may not have arrived yet) it is charged; voided, a new one opens.
-            current = _check_of(ctx, appointment.order_id)
-            if current is not None and current.status == "open":
-                return _charge_out(appointment, current)
-            # Voided before its notice arrived, there is something to charge again.
-            if current is not None and current.status == "completed" and not till_charges(ctx, appointment).voided:
-                raise Conflict(str(ALREADY_CHARGED), code="appointment.already_charged")
-        order = _open_check(ctx, appointment)
+        charges = till_charges(ctx, appointment)
+        # While something of it is left on an open check (the one it opened, or the one its lines went to when that was
+        # split or joined), charging goes to it, as to its own one left empty; charged or voided, only what is owed goes
+        # on a new one.
+        current_id = charges.open_order_id or appointment.order_id
+        current = _check_of(ctx, current_id) if current_id else None
+        if current is not None and current.status == "open" and (charges.open_order_id or current.appointment_id == appointment.id):
+            if appointment.order_id != current.id:
+                appointment.order_id = current.id
+                appointment.save(update_fields=["order_id", "updated_at"])
+            return _charge_out(appointment, current)
+        order = _open_check(ctx, appointment, charges)
     except UnknownOperation, AppInactive:
         raise Conflict(
             str(SALE_UNAVAILABLE), code="appointment.sale_unavailable"
@@ -104,12 +106,12 @@ def _check_of(ctx: OperationContext, order_id: UUID):
         return None
 
 
-def _open_check(ctx: OperationContext, appointment: Appointment):
+def _open_check(ctx: OperationContext, appointment: Appointment, charges):
     """Opens the appointment's check in the till: titled «customer · number», a service line per service
     (SALE-F38: a voucher of the customer can pay it, SALE-F27) at its booked price, by the professional
     who did it. Only what no sale pays yet: a part of it may have been charged, and another one voided. Sales
     answers the check already open for it, if any (``already``)."""
-    owed = owed_lines(appointment, till_charges(ctx, appointment))
+    owed = owed_lines(appointment, charges)
     if not owed:
         raise Conflict(str(ALREADY_CHARGED), code="appointment.already_charged")
     staff_id = str(appointment.staff_id) if appointment.staff_id else None

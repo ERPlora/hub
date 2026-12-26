@@ -386,7 +386,7 @@ def test_a_series_edited_from_a_date_on_leaves_the_appointment_with_an_open_chec
         "appointment.recurring.update",
         {"id": str(series.recurring.id), "from_date": MONDAY.isoformat(), "staff": "Bea", **services("Colour")},
     )
-    assert (edited.locked, edited.moved) == (1, len(rest))
+    assert (edited.locked, edited.charged, edited.open_check, edited.moved) == (1, 0, 1, len(rest))
     kept = run("appointment.appointment.get", {"id": str(first.id)})
     assert (kept.staff_name, kept.service_names) == ("Ana López", "Haircut")
 

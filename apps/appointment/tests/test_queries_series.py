@@ -1,6 +1,7 @@
 """The repeating appointments: their list, one with its next date, and the one a write answers back."""
 
 import datetime as dt
+import uuid
 
 import pytest
 from django.utils import timezone, translation
@@ -56,7 +57,24 @@ def test_a_series_says_its_next_date_and_how_many_booked_appointments_an_edit_re
         "appointment.recurring.get",
         {"id": str(series.id), "from_date": MONDAY + dt.timedelta(weeks=1)},
     )
-    assert (detail.next_date, detail.upcoming, detail.charged) == (MONDAY, 2, 1)
+    assert (detail.next_date, detail.upcoming, detail.charged) == (MONDAY, 1, 1)
+
+
+def test_what_an_edit_says_it_reaches_is_what_saving_it_does(salon):
+    """hub#4741: charging a date completes it, and it still counts as charged; one with its check open is not charged."""
+    series = make_series(salon)
+    states = [{}, {"sale_id": uuid.uuid7(), "status": "completed"}, {"order_id": uuid.uuid7()}, {"status": "in_progress"}]
+    for weeks, state in enumerate([*states, {}, {"status": "cancelled"}]):
+        day = MONDAY + dt.timedelta(weeks=weeks)
+        make_appointment(
+            salon.lucia, salon.ana, [salon.cut], at(day, "10:00"), recurring=series, occurrence_date=day, **state
+        )
+    from_first = {"id": str(series.id), "from_date": MONDAY.isoformat()}
+    said = run("appointment.recurring.get", from_first)
+    assert (said.upcoming, said.charged, said.open_check, said.started) == (2, 1, 1, 1)
+    saved = run("appointment.recurring.update", {**from_first, "time": "12:00"})
+    assert (saved.moved, saved.charged, saved.open_check, saved.started) == (2, 1, 1, 1)
+    assert saved.locked == 3
 
 
 def test_an_employee_reads_their_own_series_but_not_a_colleagues_nor_a_deleted_one(

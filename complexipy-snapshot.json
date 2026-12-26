@@ -10,16 +10,6 @@
     ]
   },
   {
-    "path": "apps/appointment/services/series_update.py",
-    "file_name": "series_update.py",
-    "functions": [
-      {
-        "name": "update_series",
-        "complexity": 76
-      }
-    ]
-  },
-  {
     "path": "apps/cash_register/tests/test_integration_assistant.py",
     "file_name": "test_integration_assistant.py",
     "functions": [

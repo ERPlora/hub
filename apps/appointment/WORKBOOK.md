@@ -389,7 +389,9 @@ Pasos:
    mostrador se puede llevar a una hora ya pasada (para apuntar lo que ya ocurrió). Una cita reservada con otra
    duración que la suma de sus servicios abre con **Usar la suma**, que la lleva a esa suma. El **Total** y la
    duración del panel son los que se guardan: los reservados mientras no cambien los servicios, aunque cambie el
-   profesional, y los del profesional (o los del catálogo) en cuanto cambian.
+   profesional, y los del profesional (o los del catálogo) en cuanto cambian. La cita se abre siempre con el
+   profesional con que se reservó, aunque en Servicios ya no la haga: quién hace los servicios se mira al
+   cambiarlos o al elegir otro profesional.
 3. Atajo: en «Por profesional» arrástrala a otra hora u otro profesional (en el día, a otra columna; en la semana, a
    otro día u otra fila). Arrastrando no se lleva a una hora ya pasada (eso, desde el panel). En el día, el tirador
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
@@ -588,8 +590,9 @@ Pasos:
 1. Pulsa **Editar serie**, o mueve en la Agenda una cita de la serie y elige **Esta y todas las
    siguientes**.
 2. Cambia la hora, los minutos, la repetición, el día de la semana, el profesional o los servicios; el
-   panel dice desde qué fecha se aplica, cuántas citas alcanza y, si hay alguna cobrada, cuántas no se
-   tocarán.
+   panel dice desde qué fecha se aplica, cuántas citas alcanza y, si las hay, cuántas no se tocarán y por qué:
+   ya cobradas, con la cuenta abierta en el TPV, o ya empezadas o completadas. Son las mismas que cuenta el
+   aviso al guardar.
 3. Pulsa **Guardar de esta cita en adelante**.
 4. Lo anterior a hoy, lo cancelado, lo en curso, lo completado y lo cobrado no se toca. Las citas que
    siguen cayendo en la pauta se mueven; las que ya no caen se cancelan; las que no caben se quedan como
@@ -598,7 +601,8 @@ Pasos:
    darle otro). Una cita cancelada por no caer ya en la pauta deja libre su fecha: si la pauta vuelve,
    se reserva otra vez. Lo que tiene su cuenta abierta en el TPV tampoco se toca.
 5. Un aviso que flota dice solo lo que ha pasado: cuántas citas se mueven, con quién y con qué servicios van ahora,
-   cuántas fechas nuevas se reservan, cuántas se cancelan y cuáles se quedan a su hora, con su fecha;
+   cuántas fechas nuevas se reservan, cuántas se cancelan, cuántas siguen sin tocar (cobradas, con la cuenta
+   abierta en el TPV o ya empezadas, cada una por su nombre) y cuáles se quedan a su hora, con su fecha;
    si no ha hecho falta cambiar ninguna, «Guardado: no ha hecho falta cambiar ninguna cita.». Se va solo, salvo
    que alguna cita se quede a su hora: entonces sigue hasta que se cierra.
 6. Por el asistente, la tarjeta de confirmación pone delante la serie, desde cuándo y lo que cambia de cuándo se
@@ -697,7 +701,10 @@ Pasos:
    cuenta** lleva a lo que falta; si lo que falta se quita de la cuenta en el TPV, la cuenta se cierra y la cita
    queda cobrada con lo pagado. Si la venta se anula, la cita deja de estar cobrada y **Cobrar** vuelve a
    estar activo; si se cobró en partes y se anula una, la cuenta nueva lleva solo los servicios de esa parte,
-   nunca lo que ya está pagado ni lo que se quitó de la cuenta. En su historial,
+   nunca lo que ya está pagado ni lo que se quitó de la cuenta, tampoco si se quitó de la cuenta nueva. Si en el TPV
+   la cuenta se **divide**, lo que pasa a la otra sigue siendo de la cita: **Ir a la cuenta** lleva a donde quede
+   algo suyo por cobrar y la cita queda cobrada con la última parte. Si se **junta** con otra, la cita sigue a la
+   cuenta que queda y se cobra con ella; si las dos eran de citas, quedan cobradas las dos. En su historial,
    «Cobrada», la «Completada» que trae el cobro y «Venta anulada» dicen quién cobró o anuló la venta en
    el TPV, como el resto de cambios.
 6. Al cobrar la cita entera, el documento de la venta en el TPV ofrece **Reservar la próxima cita**: se abre
@@ -1068,9 +1075,10 @@ Los avisos llevan identificadores, nunca notas ni motivos (pueden llevar datos d
 | `customer.customer.erased` (Clientes) | Vacía los datos de la clienta en citas, series e historial | F24 |
 | `staff.member.terminated` (Personal) | Sus citas futuras pasan a «Sin asignar»; sus series se pausan | F25 |
 | `sale.sale.created_from_appointment` (Venta) | Con la última línea de su cuenta, anota la venta en la cita y la completa; con una parte, o ya cobrada, no cambia nada (409 si la cita está cancelada, no presentada o borrada) | F17 |
-| `sale.order.completed` (Venta) | Si la cuenta de la cita se cerró al quitar lo que faltaba, con una parte ya cobrada, anota la venta en la cita y la completa; la de una cita ya cobrada, o la de ninguna cita, no cambia nada | F17 |
-| `sale.sale.voided` (Venta) | Si deja sin pagar algún servicio de su cita, le quita la marca de cobrada y su cuenta | F17 |
-| `sale.order.voided` (Venta) | Suelta la cuenta anulada: **Cobrar** abre una nueva | F17 |
+| `sale.order.completed` (Venta) | Si la cuenta se cerró al quitar lo que faltaba, con una parte ya cobrada, anota la venta en cada cita que tenía algo en ella y la completa; la de una cita ya cobrada, o la de ninguna cita, no cambia nada | F17 |
+| `sale.sale.voided` (Venta) | A cada cita que cobró y deja con algún servicio sin pagar le quita la marca de cobrada y su cuenta | F17 |
+| `sale.order.voided` (Venta) | Suelta la cuenta anulada: **Cobrar** abre una nueva, o va a la cuenta a la que se pasó una parte | F17 |
+| `sale.order.merged` (Venta) | La cita cuya cuenta se juntó con otra pasa a la que queda | F17 |
 
 ### Contrato con Ventas
 
@@ -1080,12 +1088,13 @@ título «{clienta} · {nº}» y una línea de servicio por servicio (`service_l
 `service_id`, `staff_id` = el profesional y `booked_price` = el precio reservado, que Venta comprueba
 contra `appointment.appointment.get`: `services[].service_id` y `services[].price`), para que un bono de
 la clienta pueda pagarla (`sale.order.apply_voucher`, SALE-F27); nunca líneas de precio abierto. Cobrar la cuenta emite
-`sale.sale.created_from_appointment` con `sale_id` y `appointment_id`, una vez por cada parte cobrada; anular la
-venta, `sale.sale.voided` con `sale_id` y `appointment_id`. Con cada aviso, y al abrir una cuenta, Citas pregunta a
-Venta qué hay cobrado de la cita (`sale.sale.of_appointment`: si le queda una cuenta abierta, si alguna se cobró
+`sale.sale.created_from_appointment` con `sale_id` y `appointment_id`, una vez por cada parte cobrada y por cada
+cita que lleve algo en ella; anular la venta, `sale.sale.voided` con `sale_id` y `appointment_ids`. Juntar su cuenta
+con otra emite `sale.order.merged` con `from_order_id`. Con cada aviso, y al abrir una cuenta, Citas pregunta a
+Venta qué hay cobrado de la cita (`sale.sale.of_appointment`: qué cuenta abierta tiene algo suyo por cobrar, si alguna se cobró
 hasta no quedar nada en ella, los servicios pagados y anulados, y los que se quitaron de una cuenta cobrada) y solo debe
 lo que ninguna venta paga, sin lo quitado; quitar lo que faltaba de una cuenta con una parte cobrada la cierra y emite
-`sale.order.completed` con `order_id` y `appointment_id`; anular la cuenta abierta, `sale.order.voided` con `order_id`. La cita guarda su cuenta
+`sale.order.completed` con `order_id` y `appointment_ids`; anular la cuenta abierta, `sale.order.voided` con `order_id`. La cita guarda su cuenta
 (`order_id`) mientras está abierta: volver a cobrar la consulta con `sale.order.get` y, si sigue abierta,
 la devuelve sin abrir otra (Venta, por su parte, devuelve la cuenta abierta de una cita con
 `already = true`).
