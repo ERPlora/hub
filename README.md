@@ -604,8 +604,11 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
    que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los guardarraíles, las apps tocadas, los
    módulos de prueba tocados, los que llevan el nombre de cada módulo tocado y los que guardan una lista cerrada de lo
    que la rama cambia: el del mapa de rutas de `base/` (`base/tests/test_api.py`) si cambia el mapa generado
-   `frontend/generated/operations.json`, y el de las migraciones que aguanta el código de antes
-   (`base/tests/test_migration_safety.py`) si trae o cambia una migración. Con ellos van las apps que dependen de las
+   `frontend/generated/operations.json`, el de las migraciones que aguanta el código de antes
+   (`base/tests/test_migration_safety.py`) si trae o cambia una migración, y el de las lecturas que hace la ficha de cada
+   escritura del asistente (`base/tests/test_card_reads.py`) si cambia las operaciones de una app o de la plataforma
+   (sus `services`, `queries` o `schemas`). Otra prueba de ese tipo entra en la lista (`CONTRACTS`) cuando se la ve caer
+   en la cola por un cambio que la rama no probó. Con ellos van las apps que dependen de las
    tocadas y las pruebas que nombran el frontend, mientras quepan en tres trozos. Si la rama cambia la pantalla de una
    app (su `frontend/`, sin sus pruebas), corre también, en un solo job de las máquinas de GitHub, el humo de navegador
    de esa app: las specs `@smoke` que llevan su nombre (`sale-pos.spec.ts` para `sale`), app a app mientras quepan nueve

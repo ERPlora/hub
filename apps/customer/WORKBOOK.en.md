@@ -726,7 +726,7 @@ pressing **Create and assign** again makes no other.
 Involved: SALE-F05, WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F19 Link the customer to the open order
-<!-- from WORKBOOK.md sha256:a1d2f6ef5169 -->
+<!-- from WORKBOOK.md sha256:154b6185a65d -->
 Status: done
 Actor: system (Sales & POS asks for it)
 Screen: none
@@ -740,8 +740,9 @@ Steps:
    Sales & POS asks for the link without a customer and the link is removed.
 In: the order and the customer (or none), with the permission of whoever is at the till.
 Out: the customer ↔ order link and its notice (`customer.order.linked` or `customer.order.unlinked`).
-Sales & POS reads it to give the customer back to the check (CUSTOMER-F17) and, when a check is charged
-without naming the customer (through the assistant or the API), so that the sale is theirs (SALE-F01). The
+If the check is still open, it counts as a change of the check: another POS that was charging it finds out before
+charging it (SALE-F01). Sales & POS reads it to give the customer back to the check (CUSTOMER-F17) and, when
+a check is charged without naming the customer (through the assistant or the API), so that the sale is theirs (SALE-F01). The
 customer's card shows it in its **Orders** tab.
 If it fails: the sale goes on; Sales & POS warns "The customer could not be linked to the check. Choose
 them again." (or with the reason Customers gives). A customer that is no longer available is not linked.
@@ -1256,10 +1257,11 @@ out (a few seconds after the charge, the void or the refund). Customers does not
 it is the only link.
 
 ### What it needs from other apps
-<!-- from WORKBOOK.md sha256:95fde5167879 -->
+<!-- from WORKBOOK.md sha256:03cb2f3c085c -->
 
-Nothing to work. With **Sales & POS**, the till's search, the link to the order and the purchases are
-used; with **Appointments**, the visits block and adding from the agenda; with the **WhatsApp inbox**,
+Nothing to work. With **Sales & POS**, the till's search, the link to the order, which also tells Sales & POS
+that the check changed (`sale.order.note_customer`), and the purchases are used; with **Appointments**, the
+visits block and adding from the agenda; with the **WhatsApp inbox**,
 recognition by number and automatic adding. None of those apps is a requirement of Customers: it is they
 who use the services of Customers.
 

@@ -168,6 +168,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.order.check_void",
         "sale.order.names",
         "sale.order.note_bill",
+        "sale.order.note_customer",
         "sale.order_line.check",
         "sale.order_line.department",
         "sale.order_line.dish",

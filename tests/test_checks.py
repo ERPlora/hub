@@ -159,16 +159,17 @@ TREE_GUARDS = (
 
 
 def without_the_other_guards(tree: Path) -> dict[str, str]:
-    """Removes every other guardrail test of the tree and those of its tests folder the command runs on a change to any
-    app, and returns the complexity snapshot without the functions they had frozen in it. This suite runs those tests
-    itself, and inside each test of this file they took the CI a minute each. The removal goes in the tree's commit:
-    left as a change, it would be checked as one."""
+    """Removes every other guardrail test of the tree, and returns the tests the command runs on a change to any app
+    left blank, and the complexity snapshot without the functions they all had frozen in it. This suite runs those
+    tests itself, and inside each test of this file they took the CI a minute each. Blank and not gone: one may be the
+    test a new module needs. All of it goes in the tree's commit: left as a change, it would be checked as one."""
     guards = {path.relative_to(tree).as_posix() for path in (tree / "tests").glob("test_guardrails*.py")}
-    others = [path for path in guards | load_helper().every_app_walkers(tree) if Path(path).name not in TREE_GUARDS]
-    subprocess.run(["git", "rm", "-q", *others], cwd=tree, check=True)
+    walkers = load_helper().every_app_walkers(tree) - guards
+    gone = [path for path in guards if Path(path).name not in TREE_GUARDS]
+    subprocess.run(["git", "rm", "-q", *gone], cwd=tree, check=True)
     snapshot = json.loads((tree / "complexipy-snapshot.json").read_text(encoding="utf-8"))
-    kept = [entry for entry in snapshot if entry["path"] not in others]
-    return {"complexipy-snapshot.json": json.dumps(kept, indent=2)}
+    kept = [entry for entry in snapshot if entry["path"] not in walkers.union(gone)]
+    return {**dict.fromkeys(walkers, ""), "complexipy-snapshot.json": json.dumps(kept, indent=2)}
 
 
 @pytest.fixture

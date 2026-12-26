@@ -1,33 +1,27 @@
 // The customer of the check on the till (CUSTOMER-F19, TABLE-F32), through Customers' operations only.
-import { type OutputOf, useCommand } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, type Ref, shallowRef } from 'vue';
 
 import { type CustomerSnapshot, snapshotOf } from '../../../../customer/frontend/components/CustomerSearch.vue';
+import type { OrderOut } from '../../operations/orders';
 import { useLocale } from '../useT';
+import { useCustomerLink } from './useCustomerLink';
+import { useFollowedCustomer } from './useFollowedCustomer';
 import { useWordsOf } from './useWordsOf';
 
 export interface CheckCustomerOptions {
   /** The check on the till; `null` with none. */
   orderId: Readonly<Ref<string | null>>;
-}
-
-type Linked = OutputOf<'customer.order.customer'>;
-
-/** The customer a live answer about the check's link puts on the till (`null`: none), or `undefined` when it changes
- *  nothing. The first answer of a check is only where it starts: what the till shows then is its own choice or its
- *  read-back, and a link of its own may still be on its way. */
-function changeOf(before: Linked | null, answer: Linked, shown: string | null): string | null | undefined {
-  const now = answer.customer_id;
-  if (before?.order_id !== answer.order_id || before.customer_id === now || now === shown) return undefined;
-  return now;
+  /** Takes the check as the server has it now. */
+  follow: (check: OrderOut) => void;
 }
 
 export function useCheckCustomer(options: CheckCustomerOptions) {
   const session = useSession();
   const locale = useLocale();
   const wordsOf = useWordsOf();
-  const link = useCommand('customer.order.link');
+  const { linkCustomer, linked } = useCustomerLink(options.follow);
   const linkOf = useCommand('customer.order.customer');
   const cardOf = useCommand('customer.customer.detail');
 
@@ -36,17 +30,6 @@ export function useCheckCustomer(options: CheckCustomerOptions) {
   const customerRead = shallowRef<string | null>(null);
   /** The link of the check on the till is followed live: a check, and the right to read customers. */
   const followsCustomer = computed(() => !!options.orderId.value && session.can('customer.view'));
-  /** The last live answer, to tell a change made elsewhere from the first answer of a check. */
-  let heard: Linked | null = null;
-
-  async function linkCustomer(orderId: string, snapshot: CustomerSnapshot | null): Promise<void> {
-    try {
-      await link.run({ order_id: orderId, customer_id: snapshot?.customer_id ?? null });
-    } catch (error) {
-      toastError(wordsOf(error, 'sale.pos.customerLinkFailed'));
-    }
-  }
-
   function onCustomer(next: CustomerSnapshot | null): void {
     customer.value = next;
     if (options.orderId.value) void linkCustomer(options.orderId.value, next);
@@ -57,6 +40,8 @@ export function useCheckCustomer(options: CheckCustomerOptions) {
     const card = await cardOf.run({ id: customerId });
     if (options.orderId.value === orderId) customer.value = snapshotOf(card, locale.value);
   }
+
+  const { onLinked, readCustomer } = useFollowedCustomer({ orderId: options.orderId, customer, follows: followsCustomer, showCard });
 
   /** A resumed (or reloaded) check gets its customer back from the card linked to it. */
   async function loadCustomer(orderId: string): Promise<void> {
@@ -70,21 +55,11 @@ export function useCheckCustomer(options: CheckCustomerOptions) {
     }
   }
 
-  /** A live answer about the link of the check on the till. */
-  function onLinked(answer: Linked): void {
-    const orderId = options.orderId.value;
-    if (answer.order_id !== orderId) return;
-    const now = changeOf(heard, answer, customer.value?.customer_id ?? null);
-    heard = answer;
-    if (now === null) customer.value = null;
-    else if (now) showCard(orderId, now).catch((error: unknown) => toastError(wordsOf(error, 'sale.pos.customerLoadFailed')));
-  }
-
   /** No customer and nothing read back: the till starts afresh. */
   function clear(): void {
     customer.value = null;
     customerRead.value = null;
   }
 
-  return { customer, customerRead, followsCustomer, linkCustomer, onCustomer, loadCustomer, onLinked, clear };
+  return { customer, customerRead, followsCustomer, linkCustomer, linked, onCustomer, loadCustomer, readCustomer, onLinked, clear };
 }

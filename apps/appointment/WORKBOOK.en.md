@@ -981,7 +981,7 @@ whose data were erased shows without a name ("New appointment").
 Involved: BASE-F113, BASE-F133
 
 ### APPOINTMENT-F29 Change the size of the agenda by professional
-<!-- from WORKBOOK.md sha256:a95d05dc1ec9 -->
+<!-- from WORKBOOK.md sha256:15ece71b3876 -->
 Status: done
 Actor: employee, manager
 Screen: Agenda (By professional · Day)
@@ -989,7 +989,7 @@ Operations: none
 Steps:
 1. In "By professional · Day", next to the magnifier above the agenda, tap **Zoom in** to see more of each
    appointment (in a half-hour one the customer and their service read whole even when they are long) or **Zoom
-   out** to see more hours on the screen, up to the whole day at a glance.
+   out** to see more hours on the screen; scroll down the agenda for the ones that do not fit.
 2. There are four sizes; the button that cannot go any further is greyed out. The hours, the appointments, what is
    blocked and what is closed change size together, and the hour that was at the top of the agenda stays at the top.
 3. Tapping a slot, opening an appointment and dragging it work the same at any size.

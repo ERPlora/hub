@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { shown } from './page-on-view';
 
 /** On the till with a check on screen: «Charge» pressed. Returns its Charge sheet, open. */
@@ -21,4 +22,16 @@ export async function chargeByCard(page: Page, card: string, total?: RegExp): Pr
   const receipt = page.locator('[data-testid=sale-document-modal] [data-testid=sale-receipt]');
   await expect(receipt).toBeVisible();
   return receipt;
+}
+
+/** On an open Charge `sheet` of more than €2: «Split the payment», €2.00 by `card` (the id of the business's card
+ *  method), then the rest by card. */
+export async function splitByCard(page: Page, sheet: Locator, card: string): Promise<void> {
+  await sheet.locator('[data-testid=sale-checkout-split]').click();
+  await sheet.locator(`[data-testid=sale-checkout-method-${card}]`).click();
+  await sheet.locator('[data-testid=sale-checkout-keypad-2]').click();
+  await sheet.locator('[data-testid=sale-checkout-add-leg]').click();
+  await afterADoubleTap(page);
+  await sheet.locator('[data-testid=sale-checkout-add-leg]').click();
+  await expect(sheet.locator('[data-testid=sale-checkout-leg]')).toHaveCount(2);
 }
