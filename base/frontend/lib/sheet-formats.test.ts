@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatOf, sheetCellText, sheetFormats } from './sheet-formats';
+import { cellText, formatOf, sheetCellText, sheetFormats } from './sheet-formats';
 
 const words = { yes: 'TRUE', no: 'FALSE' };
 const spaced = (text: string) => text.replace(/\s/g, ' ');
@@ -13,6 +13,12 @@ describe('the number format of a cell', () => {
     // A date, an amount, a number with a unit written in it, a text and the general one show their value.
     expect(['dd/mm/yyyy', 'dd/mm/yyyy hh:mm', '#,##0 "€"', '0.0" h"', '#,##0.00\\ [$€-C0A]', '@', 'General', ''].map(formatOf))
       .toEqual(Array(8).fill(undefined));
+  });
+
+  it('tells a date with its time that shows its seconds; one that does not shows its value', () => {
+    expect(['dd/mm/yyyy h:mm:ss', 'yyyy-mm-dd hh:mm:ss', 'd/m/yy h:mm:ss AM/PM'].map(formatOf))
+      .toEqual(['date-seconds', 'date-seconds', 'date-seconds']);
+    expect(['dd/mm/yyyy h:mm', 'dd/mm/yyyy', 'd "de" mmmm "de" yyyy'].map(formatOf)).toEqual([undefined, undefined, undefined]);
   });
 
   it('tells a time and a duration that show their seconds', () => {
@@ -77,6 +83,20 @@ describe('a cell of a spreadsheet, with its format', () => {
     expect(sheetCellText({ value: new Date('2026-11-03T18:45:30Z'), format: 'time-seconds' }, 'es', words)).toBe('18:45:30');
   });
 
+  it('a date with its time that shows its seconds keeps them, in the person’s language', () => {
+    expect(sheetCellText({ value: new Date('2026-12-25T08:59:45Z'), format: 'date-seconds' }, 'es', words)).toBe('25/12/2026, 8:59:45');
+    expect(spaced(sheetCellText({ value: new Date('2026-12-25T20:05:09Z'), format: 'date-seconds' }, 'en', words)))
+      .toBe('12/25/2026, 8:05:09 PM');
+    // Midnight still shows its time, as the format asks; a stored second a hair under is still that second.
+    expect(sheetCellText({ value: new Date('2026-12-25T00:00:00Z'), format: 'date-seconds' }, 'es', words)).toBe('25/12/2026, 0:00:00');
+    expect(sheetCellText({ value: new Date(Date.UTC(2026, 11, 25, 8, 59, 44, 999)), format: 'date-seconds' }, 'es', words))
+      .toBe('25/12/2026, 8:59:45');
+  });
+
+  it('a date with its time that does not show its seconds cuts them, as the sheet does', () => {
+    expect(sheetCellText({ value: new Date('2026-12-25T23:59:40Z') }, 'es', words)).toBe('25/12/2026, 23:59');
+  });
+
   it('a time or a duration without its seconds cuts them, as the sheet does, and never rounds up the minute', () => {
     expect(sheetCellText({ value: new Date('1899-12-30T08:59:45Z'), format: 'time' }, 'es', words)).toBe('8:59');
     expect(sheetCellText({ value: 23 / 24 + 59 / 1440 + 40 / 86400, format: 'time' }, 'es', words)).toBe('23:59');
@@ -89,5 +109,35 @@ describe('a cell of a spreadsheet, with its format', () => {
     expect(sheetCellText({ value: 1500 }, 'es', words)).toBe('1500');
     expect(sheetCellText({ value: '9:30', format: 'time' }, 'es', words)).toBe('9:30');
     expect(sheetCellText({ value: null, format: 'percent' }, 'es', words)).toBe('');
+  });
+});
+
+describe('a cell of a spreadsheet', () => {
+  const words = { yes: 'TRUE', no: 'FALSE' };
+
+  it('reads as the sheet shows it: a number in the person’s language, never grouped (a postcode stays 28001)', () => {
+    expect(cellText(1.2, 'es', words)).toBe('1,2');
+    expect(cellText(1.2, 'en', words)).toBe('1.2');
+    expect(cellText(28001, 'es', words)).toBe('28001');
+    // The float a sheet stores for 0.1 + 0.2 reads as Excel shows it.
+    expect(cellText(0.1 + 0.2, 'en', words)).toBe('0.3');
+  });
+
+  it('a date as a day (in UTC, as the sheet stores it), with its time only when it has one', () => {
+    expect(cellText(new Date('2026-11-03T00:00:00Z'), 'es', words)).toBe('03/11/2026');
+    expect(cellText(new Date('2026-11-03T00:00:00Z'), 'en', words)).toBe('11/03/2026');
+    expect(cellText(new Date('2026-11-03T21:30:00Z'), 'es', words)).toBe('03/11/2026, 21:30');
+  });
+
+  it('writes the time of a date as the language does, as every other time of the Hub (hub#3048)', () => {
+    expect(cellText(new Date('2026-11-03T21:30:00Z'), 'en', words).replace(/\s/g, ' ')).toBe('11/03/2026, 9:30 PM');
+    expect(cellText(new Date('2026-11-03T09:05:00Z'), 'es', words)).toBe('03/11/2026, 9:05');
+  });
+
+  it('a yes/no in the person’s words, a text as it is (never markup) and an empty cell as nothing', () => {
+    expect(cellText(true, 'es', { yes: 'VERDADERO', no: 'FALSO' })).toBe('VERDADERO');
+    expect(cellText(false, 'en', words)).toBe('FALSE');
+    expect(cellText('<b>Café</b>', 'es', words)).toBe('<b>Café</b>');
+    expect(cellText(null, 'es', words)).toBe('');
   });
 });

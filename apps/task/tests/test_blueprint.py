@@ -8,6 +8,8 @@ Every test runs against the real apps, in business A's own database, as producti
 
 import datetime as dt
 
+import pytest
+
 from apps.task.tests.conftest import HUB_DB, in_business_a
 from base import blueprint
 from base.tests.blueprint_round_trip import app_report, call, ctx, data_of, exported, loaded_back
@@ -142,3 +144,45 @@ def test_of_two_subtasks_named_alike_the_one_missing_comes_back_under_its_own_ta
 
     assert the_tasks(ctx) == before
     assert task_parts(report)["task.task"] == (1, 3, 0)
+
+
+def two_projects_with_a_return_each(ctx):
+    """Two clients' projects, each with its own «Return 2026» and, under it, its own «Ask for the papers»."""
+    for code, day in (("abad", 10), ("blanco", 20)):
+        call(ctx, "task.project.create", code=code, name=code.title())
+        parent = call(ctx, "task.task.create", title="Return 2026", project=code)
+        call(ctx, "task.task.create", title="Ask for the papers", parent_id=parent.id, due_date=dt.date(2030, 4, day))
+
+
+def every_task_deleted(ctx) -> None:
+    for row in sorted(call(ctx, "task.task.list", limit=100).rows, key=lambda row: row.parent_id is None):
+        call(ctx, "task.task.delete", id=row.id)
+
+
+@pytest.mark.parametrize(("deleted", "parts"), [(every_task_deleted, (4, 0, 0)), (subtasks_deleted, (2, 2, 0))])
+def test_the_subtasks_of_two_tasks_named_alike_in_two_projects_come_back_each_under_its_own(ctx, deleted, parts):
+    two_projects_with_a_return_each(ctx)
+    before = the_tasks(ctx)
+    file = exported(ctx, ["task"])
+    deleted(ctx)
+
+    report = loaded_back(ctx, file)
+
+    assert the_tasks(ctx) == before
+    assert task_parts(report)["task.task"] == parts
+
+
+@pytest.mark.parametrize("gone", ["Abad", "Blanco"])
+def test_of_two_tasks_named_alike_in_two_projects_the_one_missing_comes_back_in_its_own_project(ctx, gone):
+    for code in ("abad", "blanco"):
+        call(ctx, "task.project.create", code=code, name=code.title())
+        call(ctx, "task.task.create", title="Return 2026", project=code)
+    before = the_tasks(ctx)
+    file = exported(ctx, ["task"])
+    call(ctx, "task.task.delete", id=next(row.id for row in call(ctx, "task.task.list", limit=100).rows
+                                         if row.project_name == gone))
+
+    report = loaded_back(ctx, file)
+
+    assert the_tasks(ctx) == before
+    assert task_parts(report)["task.task"] == (1, 1, 0)
