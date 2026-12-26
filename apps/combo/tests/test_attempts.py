@@ -5,6 +5,7 @@ import pytest
 from live.errors import Conflict
 
 from apps.combo.models import Combo
+from apps.tax.models import TaxCategory
 
 from .conftest import FOOD, HUB_DB, events, run
 
@@ -29,6 +30,12 @@ def test_a_menu_created_again_is_the_one_made_even_if_it_was_changed_since():
     again = create(attempt_key=KEY)
     assert (again.id, again.price) == (first.id, 1400)
     assert Combo.objects.count() == 1
+
+
+def test_a_menu_created_again_is_the_one_made_even_if_its_tax_category_was_retired_since():
+    first = create(attempt_key=KEY)
+    TaxCategory.objects.filter(key=FOOD).update(is_active=False)
+    assert create(attempt_key=KEY).id == first.id
 
 
 def test_a_menu_without_a_key_or_with_another_is_another_menu():
