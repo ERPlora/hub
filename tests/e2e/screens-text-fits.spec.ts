@@ -37,7 +37,7 @@ import { A } from './stack';
 import { settled } from './still';
 import { heldMegabytes } from './page-heap';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
-import { DECLARED } from './text-fits-declared';
+import { DECLARED, DECLARED_SHEETS } from './text-fits-declared';
 import { appOf, hubApps, measuredApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
 import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { chooseInPickers, pickersIn } from './text-fits-pickers';
@@ -134,6 +134,13 @@ const REPORT: TableHost = {
 const addressOf = (screen: string): string => (screen === '/appointment/agenda' ? `${screen}?date=${BOOKED_DAY}` : screen);
 const described = (seen: SeenCut): string => `${seen.screen} · ${seen.size} · ${seen.kind} · ${seen.box} «${seen.text}»`;
 const declaredLine = (cut: DeclaredCut): string => `${cut.screen} · ${cut.size} · ${cut.kind} «${cut.text}» · ${cut.issue}`;
+
+/** Fails with the texts of `seen` that no line of `declared` waits for, and with the lines whose cut no longer shows. */
+function onlyDeclared(seen: readonly SeenCut[], declared: readonly DeclaredCut[]): void {
+  const { undeclared, gone } = againstDeclared(seen, declared);
+  expect(undeclared.map(described), 'texts cut').toEqual([]);
+  expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line from text-fits-declared.ts').toEqual([]);
+}
 const snapName = (seen: SeenCut): string => `text-fits-${seen.screen.replace(/[^a-z0-9]+/gi, '-')}-${seen.size}`;
 
 /** The texts cut on the page on view, or in what of it `within` matches (inside `whole`, also those a title gives whole),
@@ -258,7 +265,7 @@ async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size
     await opened(record.address);
     if (record.open) await withinTime(`opening the ${record.screen}`, record.open(page), STEP_MS);
     if (record.says) await expect(record.whole ? page.locator(record.whole) : shown(page), `the ${record.screen} on view`).toContainText(record.says);
-    seen.push(...(await measured(page, record.screen, { whole: record.whole, sizes, atEach: record.atEach })));
+    seen.push(...(await measured(page, record.screen, { whole: record.whole, sizes, atEach: record.atEach, within: record.within })));
   }
   return seen;
 }
@@ -283,7 +290,8 @@ test('the sheet of a record says whose it is, the email inbox its texts and an u
   try {
     const sheets = (await seedRecords(context)).filter((record) => measures(record.address));
     test.skip(!sheets.length, 'none of the apps measured has a sheet of the seed');
-    expect((await recordCuts(sheets, [...SIZES, SIDEWAYS])).map(described), 'texts cut').toEqual([]);
+    const declared = DECLARED_SHEETS.filter((cut) => sheets.some((record) => record.screen === cut.screen));
+    onlyDeclared(await recordCuts(sheets, [...SIZES, SIDEWAYS]), declared);
   } finally {
     await removeRecords(context);
   }
@@ -465,8 +473,6 @@ for (const language of LANGUAGES) {
       await refuseWrites(page);
       seen.push(...(await chosenCuts(screen)));
     }
-    const { undeclared, gone } = againstDeclared(seen, DECLARED[language.code].filter((cut) => measures(cut.screen)));
-    expect(undeclared.map(described), 'texts cut').toEqual([]);
-    expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line from DECLARED').toEqual([]);
+    onlyDeclared(seen, DECLARED[language.code].filter((cut) => measures(cut.screen)));
   });
 }

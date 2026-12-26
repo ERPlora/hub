@@ -99,7 +99,9 @@ SOURCES: dict[str, Source] = {
             "by category. Its `revenue` is what it counts as sold, as the Sales figures count it: its `line_total` minus "
             "its share of what its sale's refunds gave back, also in part, and 0 when its sale was voided. What a "
             "product or a category sold is the sum of `revenue`, and the lines of all the sales add up to what Sales "
-            "says was sold.",
+            "says was sold. Its `sold_quantity` is how much of it counts as sold, in its unit (kilos for what is sold "
+            "by weight): its `quantity` minus what came back with its sale's refunds, and 0 when its sale was voided. "
+            "How much of a product or a category was sold is the sum of `sold_quantity`, never of `quantity`.",
             rows_of={"sales": {"search": "sale_search"}},
         ),
         Source("products", "inventory.product.list", _("the products"), _("Products"), {"sort": "created_at"}),

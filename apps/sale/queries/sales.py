@@ -49,9 +49,10 @@ def visible_sale(ctx: OperationContext, sale_id: UUID | None, number: str | None
     return find_sale(sale_id, number, lock=lock, among=SALES.visible(ctx))
 
 
-def returned_by_line(sale: Sale) -> dict[UUID, Decimal]:
+def returned_by_line(*sales: Sale | UUID) -> dict[UUID, Decimal]:
+    """The quantity that came back with refunds of each line of ``sales`` that had any, by line."""
     totals = (
-        RefundLine.objects.filter(sale_line__sale=sale)
+        RefundLine.objects.filter(sale_line__sale__in=sales)
         .values("sale_line_id")
         .annotate(q=Sum("quantity"))
     )

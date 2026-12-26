@@ -114,6 +114,41 @@ def test_each_line_says_what_it_counts_as_sold_and_the_lines_add_up_to_the_sales
     assert sum(row.revenue for row in rows) == run("sale.sale.stats", {}).total_revenue == 2550
 
 
+def test_each_line_says_how_much_of_it_counts_as_sold_without_what_came_back_or_a_voided_sale(menu):
+    """«46 bottles of water for 11,80 €», with the water at 2,00 €: Reports added up the units charged, also those
+    that came back and those of the voided sales, while what each line sold in money took them off. Each line comes
+    with how much of it counts as sold, as its money does: the quantity charged minus what came back with its sale's
+    refunds, nothing of a voided sale; money given back alone takes no unit back."""
+    given_back, money_back, all_back, voided = (charge(f"lines-units-000{n}") for n in range(1, 5))
+    coffee = Sale.objects.get(pk=given_back.id).lines.get(name="Coffee")
+    refund(given_back, 150, {"line_id": str(coffee.id), "quantity": "1"})
+    refund(money_back, 300)
+    back = {line.name: str(line.id) for line in Sale.objects.get(pk=all_back.id).lines.all()}
+    refund(all_back, 150, {"line_id": back["Coffee"], "quantity": "1"})
+    refund(all_back, 1350, {"line_id": back["Coffee"], "quantity": "1"}, {"line_id": back["Lunch"], "quantity": "1"})
+    run("sale.sale.void", {"sale_id": str(voided.id), "reason": "Wrong table"})
+    rows = listed(sort="created_at", dir="asc").rows
+    assert [(row.sale_id, row.name, row.quantity, row.sold_quantity) for row in rows] == [
+        (given_back.id, "Coffee", Decimal("2"), Decimal("1")),
+        (given_back.id, "Lunch", Decimal("1"), Decimal("1")),
+        (money_back.id, "Coffee", Decimal("2"), Decimal("2")),
+        (money_back.id, "Lunch", Decimal("1"), Decimal("1")),
+        (all_back.id, "Coffee", Decimal("2"), Decimal("0")),
+        (all_back.id, "Lunch", Decimal("1"), Decimal("0")),
+        (voided.id, "Coffee", Decimal("2"), Decimal("0")),
+        (voided.id, "Lunch", Decimal("1"), Decimal("0")),
+    ]
+
+
+def test_what_is_sold_by_weight_counts_the_kilos_left_once_part_of_them_came_back(product):
+    product("Ribeye", "RIB", 5200, "restaurant.food", unit="kg")
+    sale = charge("lines-weight-0001", {"product": "RIB", "quantity": "0.750"})
+    (line,) = Sale.objects.get(pk=sale.id).lines.all()
+    refund(sale, 1300, {"line_id": str(line.id), "quantity": "0.250"})
+    ((quantity, sold_quantity),) = [(row.quantity, row.sold_quantity) for row in listed().rows]
+    assert (quantity, sold_quantity) == (Decimal("0.750"), Decimal("0.500"))
+
+
 # Found by the sales list's filters
 
 

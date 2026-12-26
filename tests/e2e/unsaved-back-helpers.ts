@@ -10,6 +10,7 @@ import { capture } from './captures';
 import { login } from './login';
 import { screenOf, shown } from './page-on-view';
 import { A } from './stack';
+import { openFromMyApps } from './topbar';
 import { presentedDialog, whenPresented } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 import { insideTheApp, pressBack } from './system-back-helpers';
@@ -54,6 +55,15 @@ export const question = (page: Page): Locator => page.locator('ion-modal.ep-conf
 export const QUESTION = /Discard changes\?|¿Descartar los cambios\?/;
 /** No question on screen. */
 export const noQuestion = (page: Page) => expect(page.locator('ion-modal.ep-confirm-dialog:visible')).toHaveCount(0);
+
+/** Through «Mis apps» to another app (Taxes, unless the screen is Taxes'), the changes discarded on the way out, and
+ *  back through «Mis apps» to `app`. */
+export async function discardedOnTheWayOut(page: Page, app: string | RegExp, away = { app: 'Impuestos', at: /\/tax\// }): Promise<void> {
+  await openFromMyApps(page, away.app);
+  await question(page).locator('.ep-form-modal__submit').click();
+  await page.waitForURL(away.at);
+  await openFromMyApps(page, app);
+}
 
 /** With no window left, a screen reader finds the screen again. */
 export async function expectScreenReadable(page: Page, way?: string): Promise<void> {
