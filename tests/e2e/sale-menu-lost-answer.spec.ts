@@ -8,6 +8,7 @@ import { expect, test } from '@playwright/test';
 import { cleanInventory, createProduct } from './inventory-helpers';
 import { hostPage, saveSessionForTheSweep } from './login';
 import { pressedTwice } from './lost-answer';
+import { cleanMenusAndGroups } from './menu-cleanup';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -16,24 +17,15 @@ import { ownerPage, post } from './service-helpers';
 
 const RUN = stamp();
 const SKU = `E2E-SML-${RUN}`;
-const MENU = `e2e Lost Till Menu ${RUN}`;
+const MENUS = 'e2e Lost Till Menu ';
+const MENU = `${MENUS}${RUN}`;
 const FOOD = 'restaurant.food';
 
 let menuId = '';
 let hake = '';
 
-function cleanRun(): void {
-  const combos = "select id from combo_combo where name like 'e2e Lost Till Menu %'";
-  const groups = `select id from combo_choicegroup where combo_id in (${combos})`;
-  psql(
-    [`delete from combo_choiceoption where group_id in (${groups})`, `delete from combo_choicegroup where combo_id in (${combos})`, `delete from combo_combo where id in (${combos})`].join(
-      '; ',
-    ),
-  );
-}
-
 test.beforeAll(async ({ browser }) => {
-  cleanRun();
+  cleanMenusAndGroups(MENUS, MENUS);
   const { context } = await hostPage(browser, A, { next: '/sale/pos' });
   await drawerOff(context);
   menuId = (await post<{ id: string }>(context, '/combo/combos', { name: MENU, kitchen_name: 'MENU', price: 600, tax_category_key: FOOD })).id;
@@ -45,7 +37,7 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(() => {
   cleanSales();
-  cleanRun();
+  cleanMenusAndGroups(MENUS, MENUS);
   cleanInventory();
   restoreDrawer();
 });

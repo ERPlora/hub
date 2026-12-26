@@ -19,7 +19,15 @@ export const SUMMER: ScheduleOut = {
   days: [{ weekday: 1, start_time: '08:00:00', end_time: '15:00:00', break_start: null, break_end: null }],
 };
 
-export async function setup(schedule: ScheduleOut | null = null, locale: 'en' | 'es' = 'en', proposeDefault = true, settings?: SettingsOut) {
+export interface ScheduleWindow {
+  locale?: 'en' | 'es';
+  /** A new one starts as «Default» (the person has none yet). */
+  proposeDefault?: boolean;
+  /** The business's working day, answered before the window opens. */
+  settings?: SettingsOut;
+}
+
+export async function setup(schedule: ScheduleOut | null = null, { locale = 'en', proposeDefault = true, settings }: ScheduleWindow = {}) {
   const m = await mountStaff(ScheduleFormModal, { props: { open: false, memberId: 'm1', schedule, proposeDefault }, locale, path: '/staff/schedules' });
   if (settings) {
     await m.live();

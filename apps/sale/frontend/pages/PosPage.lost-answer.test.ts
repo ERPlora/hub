@@ -4,7 +4,7 @@
 // Opened again, the sheet is another attempt.
 import { describe, expect, it } from 'vitest';
 
-import { itAnswersALostWrite, type LostOnce } from '../../../../base/frontend/__tests__/attempts';
+import { itAnswersALostWrite, type LostOnce, pressedWithTheAnswerLost } from '../../../../base/frontend/__tests__/attempts';
 import { click, MANAGER, settle } from '../__tests__/mount-sale';
 import { freshEachTest, setup } from '../__tests__/pos-page';
 import ComboSheet from '../components/pos/ComboSheet.vue';
@@ -28,23 +28,25 @@ const MENU = {
 };
 const WITH_MENU = order({ id: 'o1', version: 2, lines: [line({ id: 'l1' }), line({ id: 'l2', product_id: null, name: 'Menu of the day' })] });
 
-async function lostOnce(locale: 'en' | 'es' = 'en') {
+/** The till with Menus on: tapping the menu opens its sheet, where «Hake» is picked and «Add» pressed. */
+async function tillWithMenus(locale: 'en' | 'es' = 'en') {
   const s = await setup({ session: WITH_MENUS, locale });
-  await s.addProduct();
-  const sheet = () => s.wrapper.findComponent(ComboSheet);
   const openIt = async () => {
     s.wrapper.findComponent(PosCatalog).vm.$emit('combo', MENU);
     await settle();
   };
-  const fill = () => click(s.inDoc('pos-menu-dish-hake'));
   const press = async () => {
     await click(s.inDoc('pos-menu-add'));
     await settle();
   };
-  s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+  return { s, openIt, press, fill: () => click(s.inDoc('pos-menu-dish-hake')) };
+}
+
+async function lostOnce(locale: 'en' | 'es' = 'en') {
+  const { s, openIt, press, fill } = await tillWithMenus(locale);
+  await s.addProduct();
+  const sheet = () => s.wrapper.findComponent(ComboSheet);
   await openIt();
-  await fill();
-  await press();
   // The sheet lives in the page: opening it is tapping the menu, closing it is the sheet's own way out, and whether it
   // is open is what the page tells it.
   const wrapper = {
@@ -55,19 +57,14 @@ async function lostOnce(locale: 'en' | 'es' = 'en') {
     },
     emitted: (event: string) => (event === 'update:open' ? [[sheet().props('open')]] : undefined),
   } as unknown as LostOnce['wrapper'];
-  return {
+  return pressedWithTheAnswerLost(s, {
     wrapper,
     fill,
     press,
     change: () => click(s.inDoc('pos-menu-dish-steak')),
     error: () => s.inDoc('pos-menu-error')?.textContent?.trim(),
-    keys: () =>
-      s
-        .sent()
-        .filter((call) => call.path === '/api/sale/orders/add_combo_line')
-        .map((call) => (call.body as { attempt_key?: string }).attempt_key),
-    answer: (status: number, body: unknown) => s.net.onApi(() => Response.json(body, { status })),
-  };
+    posts: () => s.sent().filter((call) => call.path === '/api/sale/orders/add_combo_line'),
+  });
 }
 
 describe('a menu added to the check whose answer is lost on its way', () => {
@@ -85,14 +82,12 @@ describe('a menu added to the check whose answer is lost on its way', () => {
 
 describe('the first menu of a check, which opens it', () => {
   it('goes without a key, and a lost answer does not promise that adding it again is safe', async () => {
-    const s = await setup({ session: WITH_MENUS });
+    const { s, openIt, press, fill } = await tillWithMenus();
     s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
-    s.wrapper.findComponent(PosCatalog).vm.$emit('combo', MENU);
-    await settle();
-    await click(s.inDoc('pos-menu-dish-hake'));
-    await click(s.inDoc('pos-menu-add'));
-    await settle();
-    expect(s.writes()).toEqual([['/api/sale/orders', { combo_lines: [{ combo_id: 'm1', choices: [{ option_id: 'hake', quantity: 1 }] }] }]]);
+    await openIt();
+    await fill();
+    await press();
+    expect(s.sent().filter((call) => call.method === 'POST').map((call) => [call.path, call.body])).toEqual([['/api/sale/orders', { combo_lines: [{ combo_id: 'm1', choices: [{ option_id: 'hake', quantity: 1 }] }] }]]);
     expect(s.inDoc('pos-menu-error')?.textContent?.trim()).toBe(
       'Could not connect to the server. Check your connection and try again in a few seconds.',
     );

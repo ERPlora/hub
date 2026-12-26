@@ -4,49 +4,34 @@
 // it had made. Opened again, it is another one.
 import { describe, expect, it } from 'vitest';
 
-import { itAnswersALostWrite } from '../../../../base/frontend/__tests__/attempts';
+import { itAnswersALostWrite, pressedWithTheAnswerLost } from '../../../../base/frontend/__tests__/attempts';
 import { click, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { DETAIL, ROW, setup } from '../__tests__/member-form';
 import { setup as openSchedule, SUMMER } from '../__tests__/schedule-form';
 
-const keysOf = (posts: { body: unknown }[]) => posts.map((call) => (call.body as { attempt_key?: string }).attempt_key);
-
 async function memberLostOnce(locale: 'en' | 'es' = 'en') {
   const s = await setup(null, { locale });
-  const fill = async () => {
-    await ionValue(s.field('first_name'), 'Bea', 'ionInput');
-    await ionValue(s.field('last_name'), 'Ruiz', 'ionInput');
-  };
-  const press = () => click(s.save());
-  s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
-  await fill();
-  await press();
-  return {
-    ...s,
-    fill,
-    press,
+  return pressedWithTheAnswerLost(s, {
+    fill: async () => {
+      await ionValue(s.field('first_name'), 'Bea', 'ionInput');
+      await ionValue(s.field('last_name'), 'Ruiz', 'ionInput');
+    },
+    press: () => click(s.save()),
     change: () => ionValue(s.field('last_name'), 'Gil', 'ionInput'),
     error: () => s.inDoc('staff-member-form-error')?.textContent?.trim(),
-    keys: () => keysOf(s.posts()),
-  };
+    posts: s.posts,
+  });
 }
 
 async function scheduleLostOnce(locale: 'en' | 'es' = 'en') {
-  const s = await openSchedule(null, locale);
-  const fill = () => ionValue(s.field('name'), 'Winter', 'ionInput');
-  const press = () => click(s.save());
-  const posts = () => s.sent().filter((call) => call.method === 'POST');
-  s.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
-  await fill();
-  await press();
-  return {
-    ...s,
-    fill,
-    press,
+  const s = await openSchedule(null, { locale });
+  return pressedWithTheAnswerLost(s, {
+    fill: () => ionValue(s.field('name'), 'Winter', 'ionInput'),
+    press: () => click(s.save()),
     change: () => ionValue(s.field('name'), 'Summer', 'ionInput'),
     error: () => s.inDoc('staff-schedule-form-error')?.textContent?.trim(),
-    keys: () => keysOf(posts()),
-  };
+    posts: () => s.sent().filter((call) => call.method === 'POST'),
+  });
 }
 
 describe('a new staff member whose answer is lost on its way', () => {

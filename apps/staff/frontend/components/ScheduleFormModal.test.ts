@@ -52,7 +52,7 @@ describe('ScheduleFormModal: New (STAFF-F13)', () => {
   });
 
   it('proposes the business’s working day from Staff › Settings, its break in the middle of the day, and sends it', async () => {
-    const s = await setup(null, 'en', true, EARLY);
+    const s = await setup(null, { settings: EARLY });
     const monday = ['start', 'end', 'break_start', 'break_end'].map((part) => s.hour(0, part));
     expect(monday).toEqual(['08:00', '16:00', '11:45', '12:15']);
     expect([1, 2, 3, 4].map((d) => s.hour(d, 'start'))).toEqual(['08:00', '08:00', '08:00', '08:00']);
@@ -65,7 +65,7 @@ describe('ScheduleFormModal: New (STAFF-F13)', () => {
   });
 
   it('for a member who has a default schedule already, a new one starts without «Default»', async () => {
-    const s = await setup(null, 'en', false);
+    const s = await setup(null, { proposeDefault: false });
     expect(s.field('is_default').checked).toBe(false);
   });
 
@@ -315,7 +315,7 @@ describe('ScheduleFormModal: Edit · {name} (STAFF-F14)', () => {
   });
 
   it('speaks Spanish', async () => {
-    const s = await setup(SUMMER, 'es');
+    const s = await setup(SUMMER, { locale: 'es' });
     expect(s.inDoc('staff-schedule-form')?.getAttribute('aria-label')).toBe('Editar · Summer');
     expect([s.field('effective_from').label, s.day(0, 'working').textContent?.trim(), s.day(0, 'off').textContent?.trim()]).toEqual([
       'Vigente desde',
