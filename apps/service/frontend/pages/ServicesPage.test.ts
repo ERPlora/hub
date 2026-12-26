@@ -27,6 +27,7 @@ import {
 import { service } from '../__tests__/service';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import ServicesPage from './ServicesPage.vue';
+import { itIsAWholeRange } from '../../../../base/frontend/__tests__/whole-filter';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
@@ -337,11 +338,7 @@ describe('ServicesPage: its tab bar', () => {
 });
 
 describe('a whole-number filter (Duration)', () => {
-  it('its column is a range of whole numbers, so the table reads an end with the thousands of the page’s language', async () => {
-    const s = await setup();
-    const column = s.prop<Array<{ key: string; filter?: unknown }>>('columns').find((c) => c.key === 'duration_minutes');
-    expect(column?.filter).toEqual({ type: 'range', step: 1 });
-  });
+  itIsAWholeRange(setup, 'duration_minutes');
 
   it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
     const s = await setup();

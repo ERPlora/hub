@@ -11,6 +11,7 @@ import { EMPLOYEE, flush, MANAGER, type MountOptions, mountTable, page } from '.
 import { occupied, tableRow, zoneRow } from '../__tests__/tables';
 import TableFormModal from '../components/TableFormModal.vue';
 import TablesPage from './TablesPage.vue';
+import { itIsAWholeRange } from '../../../../base/frontend/__tests__/whole-filter';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
@@ -141,11 +142,7 @@ describe('TablesPage: the list fills the page', () => {
 });
 
 describe('a whole-number filter (Seats)', () => {
-  it('its column is a range of whole numbers, so the table reads an end with the thousands of the page’s language', async () => {
-    const s = await setup();
-    const column = s.prop<Array<{ key: string; filter?: unknown }>>('columns').find((c) => c.key === 'capacity');
-    expect(column?.filter).toEqual({ type: 'range', step: 1 });
-  });
+  itIsAWholeRange(setup, 'capacity');
 
   it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
     const s = await setup();

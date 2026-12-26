@@ -29,6 +29,7 @@ import ReservationFormModal from '../components/ReservationFormModal.vue';
 import StepDialog from '../components/StepDialog.vue';
 import ReservationsPage from './ReservationsPage.vue';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
+import { itIsAWholeRange } from '../../../../base/frontend/__tests__/whole-filter';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'reservation.reservation.list';
@@ -356,11 +357,7 @@ describe('ReservationsPage: its tab bar', () => {
 });
 
 describe('a whole-number filter (Party)', () => {
-  it('its column is a range of whole numbers, so the table reads an end with the thousands of the page’s language', async () => {
-    const s = await setup();
-    const column = s.prop<Array<{ key: string; filter?: unknown }>>('columns').find((c) => c.key === 'party_size');
-    expect(column?.filter).toEqual({ type: 'range', step: 1 });
-  });
+  itIsAWholeRange(setup, 'party_size');
 
   it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
     const s = await setup();
