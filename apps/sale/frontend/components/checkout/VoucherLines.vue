@@ -5,7 +5,9 @@
 // session back). A voucher pays a line of ONE unit: a line of several whole units (2 to 50) is split
 // first — «Split into N lines» (`sale.order.split_line`), the new lines go up (`split`) so a part charge
 // takes them too —; one that cannot be split says no voucher can cover it. The rest offer the customer's
-// vouchers (VoucherChooser). Without a customer only the lines a voucher already pays are listed.
+// vouchers (VoucherChooser). Without a customer only the lines a voucher already pays are listed. A refusal is
+// said under its line while the line is as it was: one whose answer was lost after the server did it reads changed
+// (without its voucher, or split) once the connection is back, and what was said no longer holds.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
@@ -27,9 +29,9 @@ const t = useT();
 const remove = useCommand('sale.order.remove_voucher');
 const split = useCommand('sale.order.split_line');
 
-/** The line whose write is in flight, and the last refusal of each line. */
+/** The line whose write is in flight, and the last refusal of each line with how the line was when it was said. */
 const busy = shallowRef<string | null>(null);
-const failures = shallowRef<Record<string, string>>({});
+const failures = shallowRef<Record<string, { message: string; was: string } | undefined>>({});
 
 interface Row {
   line: PreviewLineOut;
@@ -45,6 +47,8 @@ const rows = computed<Row[]>(() =>
 );
 
 const splittable = (row: Row) => Number.isInteger(row.units) && row.units >= 2 && row.units <= MAX_SPLIT;
+const stateOf = (row: Row) => `${row.line.paid_by_voucher}:${row.units}`;
+const failureOf = (row: Row) => (failures.value[row.id]?.was === stateOf(row) ? failures.value[row.id]?.message : '');
 
 function held(line: PreviewLineOut): string {
   return line.voucher_remaining === null
@@ -55,11 +59,12 @@ function held(line: PreviewLineOut): string {
 async function attempt(row: Row, write: () => Promise<void>, fallbackKey: string): Promise<void> {
   if (busy.value) return;
   busy.value = row.id;
-  failures.value = { ...failures.value, [row.id]: '' };
+  failures.value = { ...failures.value, [row.id]: undefined };
   try {
     await write();
   } catch (error) {
-    failures.value = { ...failures.value, [row.id]: refusal(error, t(fallbackKey))?.message ?? t(fallbackKey) };
+    const message = refusal(error, t(fallbackKey))?.message ?? t(fallbackKey);
+    failures.value = { ...failures.value, [row.id]: { message, was: stateOf(row) } };
   } finally {
     busy.value = null;
   }
@@ -158,12 +163,12 @@ const splitLine = (row: Row) =>
         @spent="emit('wrote', $event)"
       />
       <InlineFeedback
-        v-if="failures[row.id]"
+        v-if="failureOf(row)"
         tone="danger"
         answers
         :data-testid="`voucher-${row.id}-error`"
       >
-        {{ failures[row.id] }}
+        {{ failureOf(row) }}
       </InlineFeedback>
     </div>
   </section>
