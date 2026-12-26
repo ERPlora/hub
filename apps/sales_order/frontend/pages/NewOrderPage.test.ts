@@ -7,7 +7,7 @@ import CustomerPicker from '../components/CustomerPicker.vue';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderBar from '../components/OrderBar.vue';
 import OrderPanel from '../components/OrderPanel.vue';
-import { type Answers, customerRow, flush, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
+import { type Answers, customerRow, flush, LOIN, mountSalesOrder, orderOut, page, PRODUCT_GONE, productRow, refusedAndClosed } from '../__tests__/mount-sales-order';
 import NewOrderPage from './NewOrderPage.vue';
 
 const PLAZA = customerRow();
@@ -159,17 +159,13 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     ['beside the products', false],
     ['in its window, on a phone or a tablet', true],
   ])('opens the delivery of the next order without the notice of the one that could not be invoiced, from the order %s', async (_where, inWindow) => {
-    const gone = { code: 'sales_order.product_gone', message: '«Se borra H1» ya no se vende: quítalo del pedido.' };
-    const s = await setup('/sales_order/new', { ...SAVES, '/api/sales_order/orders/deliver': [409, { error: gone }] });
+    const s = await setup('/sales_order/new', { ...SAVES, '/api/sales_order/orders/deliver': [409, { error: PRODUCT_GONE }] });
     const modal = () => s.wrapper.findComponent(DeliverModal);
     await s.withBeer();
     await s.find('sales-order-deliver').trigger('click');
     await flush();
-    modal().vm.$emit('confirm', { payment: 'cash', days: 30 });
-    await flush();
-    expect(modal().props('error')).toMatchObject(gone);
+    expect(await refusedAndClosed(s.wrapper)).toMatchObject(PRODUCT_GONE);
 
-    modal().vm.$emit('update:open', false);
     await s.find('sales-order-save').trigger('click');
     await flush();
     await s.choose(ARCOS);

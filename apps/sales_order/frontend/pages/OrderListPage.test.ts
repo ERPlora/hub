@@ -7,7 +7,7 @@ import type { Component } from 'vue';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
 import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
-import { flush, lineOut, mountSalesOrder, orderOut, orderRow, page, TAKER, VIEWER } from '../__tests__/mount-sales-order';
+import { flush, lineOut, mountSalesOrder, orderOut, orderRow, page, PRODUCT_GONE, refusedAndClosed, TAKER, VIEWER } from '../__tests__/mount-sales-order';
 import OrderListPage from './OrderListPage.vue';
 
 const confirm = vi.hoisted(() => vi.fn());
@@ -156,21 +156,16 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
   });
 
   it('opens the delivery of another order without the notice of the one that could not be invoiced (hub#4749)', async () => {
-    const gone = { code: 'sales_order.product_gone', message: '«Se borra H1» ya no se vende: quítalo del pedido.' };
     const s = await setup({
       answers: {
         '/api/sales_order/orders/detail': [200, orderOut()],
-        '/api/sales_order/orders/deliver': [409, { error: gone }],
+        '/api/sales_order/orders/deliver': [409, { error: PRODUCT_GONE }],
       },
     });
     const modal = () => s.wrapper.findComponent(DeliverModal);
     await s.act('deliver');
-    modal().vm.$emit('confirm', { payment: 'cash', days: 30 });
-    await flush();
-    expect(modal().props('error')).toMatchObject(gone);
+    expect(await refusedAndClosed(s.wrapper)).toMatchObject(PRODUCT_GONE);
 
-    modal().vm.$emit('update:open', false);
-    await flush();
     s.answerBy({ '/api/sales_order/orders/detail': [200, orderOut({ id: 'o143', number: 'P-2026-0143', customer_name: 'Inés Cobo' })] });
     await s.act('deliver', orderRow({ id: 'o143', number: 'P-2026-0143', customer_name: 'Inés Cobo' }));
     await flush();

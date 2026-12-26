@@ -2,11 +2,12 @@
 // a hospitality group with its price list without VAT, a bar in it with its tax ID and its address, a lager sold by the
 // case and a pork loin sold by weight in cases of about 5 kg. Everything carries the run's tag and the «e2e» prefix, so
 // `cleanSalesOrders` takes it away again with the invoices the run issued. And where the specs find what is on screen.
-import { type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOn } from './app-commands';
 import { capture } from './captures';
 import { api } from './hub-api';
+import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -135,6 +136,25 @@ export async function savedOrderOf<T = SavedOrder>(context: BrowserContext, name
   const listed = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/sales_order/orders?search=${encodeURIComponent(name)}`);
   expect(listed.data.rows, JSON.stringify(listed.data)).toHaveLength(1);
   return (await api<T>(context, A, 'GET', `/sales_order/orders/detail?id=${listed.data.rows[0].id}`)).data;
+}
+
+/** The orders of the shop's bar in Orders, searched by its name: `count` of them. */
+export async function ordersOfTheBar(page: Page, shop: Shop, count: number): Promise<void> {
+  await page.goto(`${A}/sales_order/orders`);
+  await hook(page, 'sales-order-orders-search').locator('input').fill(shop.bar.name);
+  await expect(shown(page).locator('[data-testid=sales-order-orders-row]')).toHaveCount(count);
+}
+
+/** A file whose orders are invoiced: the business ready to issue invoices before them, the run's orders and invoices
+ *  gone after them. */
+export function invoicingOrders(): void {
+  test.beforeAll(async ({ browser }) => {
+    await (await readyToInvoice(browser)).close();
+  });
+  test.afterAll(() => {
+    cleanSalesOrders();
+    cleanInvoices();
+  });
 }
 
 /** The orders of the run's customers, gone: their lines first. */
