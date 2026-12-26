@@ -53,6 +53,10 @@ export const chosen = (selector: Locator): Promise<unknown> => selector.evaluate
 /** How many times `scrolledTo` looks again for an element the page painted again while it scrolled to it. */
 const SCROLL_REPAINTS = 10;
 
+/** How long each of those looks waits for an element that is not on the page: without a limit of its own Playwright waits
+ *  until the test runs out of time. */
+const SCROLL_TIMEOUT_MS = 30_000;
+
 /** Playwright's error when the element an action took is gone from the page (painted again in its place). */
 const notAttached = (error: unknown): boolean => error instanceof Error && error.message.includes('Element is not attached to the DOM');
 
@@ -68,7 +72,7 @@ const notAttached = (error: unknown): boolean => error instanceof Error && error
 export async function scrolledTo(target: Locator): Promise<void> {
   for (let repaints = 0; repaints < SCROLL_REPAINTS; repaints++) {
     try {
-      await target.scrollIntoViewIfNeeded();
+      await target.scrollIntoViewIfNeeded({ timeout: SCROLL_TIMEOUT_MS });
       return;
     } catch (error) {
       if (!notAttached(error)) throw error;
