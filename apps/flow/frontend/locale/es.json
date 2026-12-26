@@ -2390,6 +2390,7 @@
       "frequency": "Frecuencia",
       "from": "Desde",
       "from_date": "Desde la fecha",
+      "moves_to": "Pasa al",
       "from_order_id": "Pedido de origen",
       "full_name": "Nombre completo",
       "fully_refunded": "Devuelta entera",
