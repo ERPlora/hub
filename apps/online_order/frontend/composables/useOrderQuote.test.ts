@@ -1,7 +1,8 @@
 // `useOrderQuote(api, asked)` (ONLINE_ORDER-F04, F09, F14): what the order comes to when the business's prices do not
 // carry the VAT, which the till adds once on each rate's lines. The server values the order a moment after it last
 // changes; until it answers nothing is guessed, an older answer never overwrites a newer one, and one it could not give is
-// said as failed. While the prices carry the VAT nothing is asked: the page adds up what it shows.
+// said as failed. While the prices carry the VAT nothing is asked: the page adds up what it shows. Told that a price
+// changed, it asks again though the order did not change.
 import { ApiError, type ApiClient } from '@erplora/ui/sdk';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,16 +28,16 @@ function host(call: ReturnType<typeof vi.fn>, active = true, code?: string) {
   const lines = ref<BasketLine[]>([PEN]);
   const postalCode = ref<string | undefined>(undefined);
   const on = ref(active);
-  let figures!: ReturnType<typeof useOrderQuote>;
+  let quote!: ReturnType<typeof useOrderQuote>;
   mount(
     defineComponent({
       setup() {
-        figures = useOrderQuote({ call } as unknown as ApiClient, { where: code ? { code } : {}, lines, postalCode, active: on });
+        quote = useOrderQuote({ call } as unknown as ApiClient, { where: code ? { code } : {}, lines, postalCode, active: on });
         return () => h('div');
       },
     }),
   );
-  return { figures, lines, postalCode, on };
+  return { figures: quote.figures, again: quote.again, lines, postalCode, on };
 }
 
 async function waited(): Promise<void> {
@@ -111,5 +112,19 @@ describe('useOrderQuote', () => {
     await waited();
     expect(call).not.toHaveBeenCalled();
     expect(s.figures.value).toEqual({ dishes: 0, lines: [], delivery_fee: 0, total: 0, failed: false });
+  });
+
+  it('asks again when told a price changed, though the order did not', async () => {
+    const call = vi
+      .fn()
+      .mockResolvedValueOnce({ dishes: 3025, lines: [3025], delivery_fee: 0, total: 3025 })
+      .mockResolvedValueOnce({ dishes: 3300, lines: [3300], delivery_fee: 0, total: 3300 });
+    const s = host(call);
+    await waited();
+    s.again();
+    expect(s.figures.value?.total).toBeNull();
+    await waited();
+    expect(call).toHaveBeenCalledTimes(2);
+    expect(s.figures.value).toEqual({ dishes: 3300, lines: [3300], delivery_fee: 0, total: 3300, failed: false });
   });
 });

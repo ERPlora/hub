@@ -1,7 +1,8 @@
 // A price the business changes while the customer has the table's menu open, on a phone without a session, in each of
 // the three sizes: «Send order» saves nothing and says so in sight, the menu and the order show the new price, and
-// sending again sends the order at what it shows. A supplement of a set menu that changes does the same. The run's
-// table, zone, dish and menu are removed after it.
+// sending again sends the order at what it shows. A price that changes a second time before sending is said and shown
+// again, and the order goes at the last one. A supplement of a set menu that changes does the same. The run's table,
+// zone, dish and menu are removed after it.
 // flow: ONLINE_ORDER-F04
 import { expect, type Page, test } from '@playwright/test';
 
@@ -80,6 +81,31 @@ for (const [place, size] of THREE_SIZES.entries()) {
     expect(ordersOf(tableId)).toBe('1500');
   });
 }
+
+test('a dish whose price changed twice while ordering is shown and sent at its last price', async () => {
+  const { owner, phone, run } = started;
+  await done('/inventory/products/update', { id: run.productId, price: 1200 });
+  const tableId = await runTable(started, '978');
+  await phone.setViewportSize(THREE_SIZES[0]);
+  await phone.goto(`${A}/p/a/order/${await newTableCode(owner, tableId)}`);
+  const sheet = await addDishAndOpenTheOrder(phone, run.productId);
+  const total = sheet.locator('[data-testid=oo-order-total]');
+  const said = sheet.locator('[data-testid=oo-order-sheet-error]');
+  await expect(total).toContainText('€12.00');
+
+  await done('/inventory/products/update', { id: run.productId, price: 1500 });
+  await pressSend(phone);
+  await expect(said).toContainText(CHANGED);
+  await expect(total).toContainText('€15.00');
+  await done('/inventory/products/update', { id: run.productId, price: 1800 });
+  await pressSend(phone);
+  await expect(said).toContainText(CHANGED);
+  await expect(total).toContainText('€18.00');
+  expect(ordersOf(tableId)).toBe('');
+  await pressSend(phone);
+  await expect(shown(phone).locator('[data-testid^=oo-sent-order-]')).toBeVisible();
+  expect(ordersOf(tableId)).toBe('1800');
+});
 
 test('a supplement of a set menu that changed while ordering is said, and the menu goes at its new price', async () => {
   const { owner, phone } = started;
