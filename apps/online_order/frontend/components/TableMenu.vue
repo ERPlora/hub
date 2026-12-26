@@ -11,13 +11,15 @@
 // (ONLINE_ORDER-F12, ONLINE_ORDER-F13), that page says so under the business's name, with no menu; the orders this
 // phone already sent still show. A way turned off while ordering leaves the page offering the other one. Once something
 // picked turns out to be gone, the menu is read again, so that it stops offering it. While the business's prices do not
-// carry the VAT, the order's total is the server's (useOrderQuote).
+// carry the VAT, the order's total is the server's (useOrderQuote). The order goes with the total it shows: a price that
+// changed while ordering is refused, and the page reads the menu again and the server values the order from then on.
 import { EmptyState, type FormModalError, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { IonButton, IonCol, IonGrid, IonList, IonListHeader, IonRow, IonSpinner, IonText, IonToolbar } from '@ionic/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 
+import { shownChanged } from '../../../../base/frontend/lib/as-shown';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useProductGroups } from '../../../sale/frontend/composables/pos/useDishGroups';
 import { useOrderCancel } from '../composables/useOrderCancel';
@@ -167,11 +169,13 @@ const saysSent = computed(() => {
   return justSent.value !== null && status !== 'rejected' && status !== 'cancelled';
 });
 const units = computed(() => basketCount(lines.value));
+/** A price changed while ordering: the order's prices may be older than the menu's. */
+const repriced = ref(false);
 const figures = useOrderQuote(props.api, {
   where,
   lines,
   postalCode: computed(() => (ahead.value?.way === 'delivery' ? ahead.value.postal_code : undefined)),
-  active: computed(() => !!menu.value?.quoted_total),
+  active: computed(() => !!menu.value?.quoted_total || repriced.value),
 });
 const total = computed(() => {
   const cents = figures.value ? figures.value.total : basketTotal(lines.value);
@@ -205,16 +209,18 @@ function refuse(error: ApiError): void {
   else if (!off || ways.value.length) {
     const ofALine = refusedLine(error, lines.value, (name) => t('online_order.order.optionGone', { name }));
     sendError.value = ofALine ?? error;
-    if (ofALine) void refreshMenu();
+    if (shownChanged(error)) repriced.value = true;
+    if (ofALine || shownChanged(error)) void refreshMenu();
   }
 }
 
-async function send(): Promise<void> {
+async function send(shownTotal: number | null): Promise<void> {
   sending.value = true;
   sendError.value = null;
   try {
     const who = ahead.value ? aheadBlock(ahead.value) : {};
-    const sent = await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who });
+    const shown = shownTotal === null ? {} : { shown_total: shownTotal };
+    const sent = await props.api.call('online_order.public.send', { ...where, lines: toSend(lines.value), ...who, ...shown });
     track(sent, lines.value);
     justSent.value = sent.id;
     lines.value = [];

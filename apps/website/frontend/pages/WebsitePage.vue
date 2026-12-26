@@ -25,6 +25,7 @@ import {
   IonSpinner,
   IonTextarea,
   IonToggle,
+  onIonViewDidLeave,
   onIonViewWillLeave,
 } from '@ionic/vue';
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
@@ -91,7 +92,8 @@ const mistyped = computed(() => {
 });
 // A change is saved by itself, also on leaving; what is lost on leaving is a change the server refused, or a colour
 // written wrong, which it is asked about at once instead of two seconds later.
-useUnsavedScreen(() => dirty.value && (!!save.error.value || mistyped.value));
+const holding = computed(() => dirty.value && (!!save.error.value || mistyped.value));
+useUnsavedScreen(holding);
 /** A field's reason goes as soon as that field changes, and the notice of a refusal by fields with the first change. */
 const { fields, showsError, showWhy } = useRefusedSave(useTemplateRef<HTMLElement>('editor'), save.error, { openSections, showForm });
 const state = computed(() => {
@@ -166,10 +168,18 @@ async function saveOnPress(): Promise<void> {
   if (!(await saveNow())) await showWhy();
 }
 
+/** What leaving asked about was discarded: it is not sent again. */
 function flushPending(): void {
-  if (dirty.value && canManage.value) void saveNow();
+  if (dirty.value && canManage.value && !holding.value) void saveNow();
 }
 onIonViewWillLeave(flushPending);
+// Ionic keeps this page mounted under the screen opened over it, and opening the website again shows this same page:
+// once it is out of sight, the form goes back to the draft as saved.
+onIonViewDidLeave(() => {
+  if (!holding.value || !saved.value) return;
+  draft.value = copyOf(saved.value);
+  save.error.value = null;
+});
 onBeforeUnmount(() => {
   flushPending();
   clearTimeout(timer);

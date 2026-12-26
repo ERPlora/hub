@@ -3,6 +3,7 @@
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
+import { itReleasesOnLeave, pageEnters, pageLeaving, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { ionValue, mountWebsite, settle } from '../__tests__/mount-website';
 import { SITE } from '../__tests__/site';
@@ -96,5 +97,55 @@ describe('WebsitePage: a refused save', () => {
       shown: () => [colour().value, (s.field('hero-tagline') as HTMLElement & { value?: string }).value],
       typed: ['#12zz', 'Since 1999'],
     };
+  });
+
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    const colour = s.wrapper.get('[data-testid="website-colour-primary"]').element as HTMLElement & { value?: string };
+    return { ...s, change: () => ionValue(colour, '#12zz', 'ionInput'), shown: () => colour.value };
+  }, 'a colour written wrong and discarded on the way out is gone when the page is opened again');
+
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    const change = async () => {
+      await ionValue(s.field('location-map_url'), 'http://x', 'ionInput');
+      await s.wrapper.get('[data-testid="website-save"]').trigger('click');
+    };
+    const shown = () => [(s.field('location-map_url') as HTMLElement & { value?: string }).value, s.wrapper.find('[data-testid="website-save-error"]').exists()];
+    return { ...s, change, shown };
+  }, 'a refused change discarded on the way out is gone when the page is opened again');
+
+  it('a refused change is not sent again as the page is left: leaving asked, and it was discarded', async () => {
+    const s = await setup();
+    await ionValue(s.field('location-map_url'), 'http://x', 'ionInput');
+    await s.wrapper.get('[data-testid="website-save"]').trigger('click');
+    await settle();
+    const saves = s.sent().length;
+    await s.router.push('/tax/settings');
+    pageLeaving(s.wrapper);
+    await settle();
+    expect(s.sent()).toHaveLength(saves);
+  });
+
+  it('a change on its way as the page is left is kept: opened again, the page shows it saved', async () => {
+    const m = await mountWebsite(WebsitePage);
+    const call = await m.live();
+    await m.result(call, 'website.site.get', SITE, 1);
+    const held: ((response: Response) => void)[] = [];
+    m.net.onApi(() => new Promise<Response>((resolve) => void held.push(resolve)));
+    const tagline = m.wrapper.get('[data-testid="website-field-hero-tagline"]').element as HTMLElement & { value?: string };
+    await ionValue(tagline, 'Since 1999', 'ionInput');
+    await m.router.push('/tax/settings');
+    pageLeaving(m.wrapper);
+    await settle();
+    pageLeft(m.wrapper);
+    expect(held, 'saved on the way out').toHaveLength(1);
+    held[0](Response.json({}));
+    await settle();
+    await m.router.push('/website');
+    pageEnters(m.wrapper);
+    await settle();
+    const state = m.wrapper.get('[data-testid="website-save-state"]').text();
+    expect([tagline.value, state, unsavedOn(m.wrapper.findComponent(AppPage).element)]).toEqual(['Since 1999', 'All changes saved', false]);
   });
 });

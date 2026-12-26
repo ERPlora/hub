@@ -154,3 +154,16 @@ def test_a_person_sent_three_times_at_once_by_the_same_attempt_is_added_once(lin
     assert not [result for result in results if isinstance(result, Exception)], results
     assert {result.id for result in results} == {Member.objects.get().id}
     assert OutboxEvent.objects.filter(name="staff.member.created").count() == 1
+
+
+def test_a_schedule_sent_three_times_at_once_by_the_same_attempt_is_created_once():
+    ana = make_member()
+    winter = {"member_id": str(ana.id), "name": "Winter", "days": WEEK, "attempt_key": "attempt-0190c5a0-0010"}
+
+    def send():
+        return run("staff.schedule.create", winter)
+
+    results = at_once(send, send, send)
+    assert not [result for result in results if isinstance(result, Exception)], results
+    assert {result.id for result in results} == {Schedule.objects.get().id}
+    assert OutboxEvent.objects.filter(name="staff.schedule.created").count() == 1
