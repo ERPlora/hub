@@ -8,7 +8,7 @@ import type { BrowserContext, Locator, Page } from '@playwright/test';
 export const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 
 interface KeyboardDriver {
-  up(height: number): void;
+  up(height: number, panned: number): void;
   down(): void;
 }
 
@@ -17,12 +17,13 @@ export async function withIphoneKeyboard(context: BrowserContext): Promise<void>
   await context.addInitScript(() => {
     const view = new EventTarget();
     let covered = 0;
+    let offsetTop = 0;
     const handlers: Record<string, EventListener | null> = { resize: null, scroll: null };
     const readOnly = (get: () => number) => ({ get, configurable: true });
     Object.defineProperties(view, {
       width: readOnly(() => window.innerWidth),
       height: readOnly(() => window.innerHeight - covered),
-      offsetTop: readOnly(() => 0),
+      offsetTop: readOnly(() => offsetTop),
       offsetLeft: readOnly(() => 0),
       pageTop: readOnly(() => window.scrollY),
       pageLeft: readOnly(() => window.scrollX),
@@ -40,12 +41,14 @@ export async function withIphoneKeyboard(context: BrowserContext): Promise<void>
     }
     Object.defineProperty(window, 'visualViewport', { get: () => view, configurable: true });
     const driver: KeyboardDriver = {
-      up: (height) => {
+      up: (height, panned) => {
         covered = height;
+        offsetTop = panned;
         view.dispatchEvent(new Event('resize'));
       },
       down: () => {
         covered = 0;
+        offsetTop = 0;
         view.dispatchEvent(new Event('resize'));
       },
     };
@@ -53,9 +56,10 @@ export async function withIphoneKeyboard(context: BrowserContext): Promise<void>
   });
 }
 
-/** The keyboard comes up `height` px tall over the bottom of the screen. */
-export async function keyboardUp(page: Page, height: number): Promise<void> {
-  await page.evaluate((h) => (window as unknown as { __iphoneKeyboard: KeyboardDriver }).__iphoneKeyboard.up(h), height);
+/** The keyboard comes up `height` px tall over the bottom of the screen; `panned`, how far down the page Safari has moved
+ *  the part in view, as it does to show a field low on it. */
+export async function keyboardUp(page: Page, height: number, panned = 0): Promise<void> {
+  await page.evaluate(([h, p]) => (window as unknown as { __iphoneKeyboard: KeyboardDriver }).__iphoneKeyboard.up(h, p), [height, panned] as const);
 }
 
 export async function keyboardDown(page: Page): Promise<void> {
@@ -80,6 +84,23 @@ export function placeOf(box: Locator): Promise<{ top: number; bottom: number; in
       inView: Math.round(view.offsetTop + view.height),
       reached: !!hit && (field.contains(hit) || hit.contains(field)) && !hit.classList.contains('cloned-input'),
       hit: hit ? `${hit.tagName.toLowerCase()}.${[...hit.classList].join('.')}` : 'nothing',
+    };
+  });
+}
+
+/** Where the open list of the search box `box` is, against the part of the page the keyboard leaves in view and against its
+ *  field: `gap` is the air between the two, negative when the list covers the field. */
+export function placeOfList(box: Locator): Promise<{ top: number; bottom: number; inViewFrom: number; inViewTo: number; gap: number }> {
+  return box.evaluate((el) => {
+    const view = window.visualViewport!;
+    const field = el.closest('ion-input')!.getBoundingClientRect();
+    const list = document.querySelector('ion-popover:not(.overlay-hidden)')!.shadowRoot!.querySelector('.popover-content')!.getBoundingClientRect();
+    return {
+      top: Math.round(list.top),
+      bottom: Math.round(list.bottom),
+      inViewFrom: Math.round(view.offsetTop),
+      inViewTo: Math.round(view.offsetTop + view.height),
+      gap: Math.round(Math.max(field.top - list.bottom, list.top - field.bottom)),
     };
   });
 }
