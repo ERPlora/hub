@@ -3,7 +3,7 @@
 // leaves on the business clock, with a dashed border. Its author has «Send now», «Change the time» and «Cancel the
 // send»; one that could not leave says «Not sent» with why, «Retry» and «Change the time». One whose author is gone or
 // lost the account offers «Take the draft» to whoever may answer; others only read it.
-import { SendLaterDialog, StatusPill, UserAvatar } from '@erplora/ui/components';
+import { SendLaterDialog, StatusPill } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -11,6 +11,7 @@ import { computed, ref } from 'vue';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { scheduledFor, threadTime } from '../lib/time';
 import type { DraftOut } from '../operations/drafts';
+import MessageHead from './MessageHead.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -61,47 +62,36 @@ function pick(): void {
     data-testid="email-inbox-scheduled"
     :data-scheduled-id="draft.id"
   >
-    <header class="ei-scheduled__head">
-      <UserAvatar
-        size="md"
-        decorative
-        :name="draft.author_name"
-      />
-      <div class="ei-scheduled__people">
-        <p data-testid="email-inbox-scheduled-from">
-          <strong>{{ draft.author_name }}</strong>
-        </p>
-        <p
-          v-if="to"
-          class="ei-scheduled__line"
-          data-testid="email-inbox-scheduled-to"
-        >
-          {{ t('email_inbox.thread.to', { addresses: to }) }}
-        </p>
-      </div>
-      <small class="ei-scheduled__line">{{ saved }}</small>
-      <span
+    <MessageHead
+      testid="email-inbox-scheduled"
+      :name="draft.author_name"
+      :to="to"
+      :when="saved"
+    >
+      <template
         v-if="draft.mine && !failed"
-        class="ei-scheduled__actions"
+        #actions
       >
-        <ion-button
-          v-for="action in actions"
-          :key="action.id"
-          fill="clear"
-          size="small"
-          :data-testid="`email-inbox-scheduled-${action.id}`"
-          :aria-label="action.label"
-          :title="action.label"
-          :disabled="busy || (action.id === 'reschedule' && !zone)"
-          @click="action.run"
-        >
-          <HubIcon
-            slot="icon-only"
-            :name="action.icon"
-          />
-        </ion-button>
-      </span>
-    </header>
+        <span class="ei-scheduled__actions">
+          <ion-button
+            v-for="action in actions"
+            :key="action.id"
+            fill="clear"
+            size="small"
+            :data-testid="`email-inbox-scheduled-${action.id}`"
+            :aria-label="action.label"
+            :title="action.label"
+            :disabled="busy || (action.id === 'reschedule' && !zone)"
+            @click="action.run"
+          >
+            <HubIcon
+              slot="icon-only"
+              :name="action.icon"
+            />
+          </ion-button>
+        </span>
+      </template>
+    </MessageHead>
     <p
       class="ei-scheduled__text"
       data-testid="email-inbox-scheduled-text"
@@ -181,30 +171,13 @@ function pick(): void {
 .ei-scheduled--failed {
   border-color: var(--ep-danger-text);
 }
-.ei-scheduled__head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-.ei-scheduled__people {
-  flex: 1;
-  min-width: 0;
-}
-.ei-scheduled__people p,
-.ei-scheduled__text {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.ei-scheduled__line {
-  flex: none;
-  color: var(--ep-text-muted);
-  font-size: 0.8125rem;
-}
 .ei-scheduled__actions {
   display: inline-flex;
   flex: none;
 }
 .ei-scheduled__text {
+  margin: 0;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .ei-scheduled__state {

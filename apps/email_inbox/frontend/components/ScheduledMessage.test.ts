@@ -52,6 +52,8 @@ describe('ScheduledMessage', () => {
       ['Change the time', 'Change the time'],
       ['Cancel the send', 'Cancel the send'],
     ]);
+    const when = m.find('email-inbox-scheduled-when').element.parentElement;
+    expect(when?.contains(m.icon('email-inbox-scheduled-send-now').element), 'together with when, so both go under the name').toBe(true);
     await click(m.icon('email-inbox-scheduled-send-now').element);
     await click(m.icon('email-inbox-scheduled-cancel').element);
     expect(Object.keys(m.wrapper.emitted())).toEqual(expect.arrayContaining(['send-now', 'cancel']));
