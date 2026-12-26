@@ -3066,6 +3066,7 @@
       "supplements": "Suplementos",
       "supplier_invoice_ref": "Factura del proveedor",
       "supply_kind": "Tipo de suministro",
+      "surcharge_rate": "Tipo del recargo de equivalencia",
       "synced_at": "Sincronizado el",
       "synced_version": "Versión sincronizada",
       "table": "Mesa",

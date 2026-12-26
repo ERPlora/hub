@@ -207,7 +207,8 @@ class LineOut(Schema):
     discount: Decimal
     rule: str = Field(description="The Price lists rule the discount comes from; empty when it was typed or there is none.")
     discount_typed: bool = Field(description="Whether the discount was typed in the line: it stays when the order is changed, also a 0.")
-    tax_rate: Decimal
+    tax_rate: Decimal = Field(description="Its VAT, %, without the equivalence surcharge.")
+    surcharge_rate: Decimal = Field(description="The equivalence surcharge its tax category adds on top of the VAT, %; 0 without one.")
     tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
     amount: int = Field(
         description="Without VAT, after the discount, in cents; estimated while it waits to be weighed.",
@@ -220,6 +221,8 @@ class RateOut(Schema):
     base: int = Field(description="The base without VAT at this rate, in cents.", json_schema_extra={"money": True})
     tax: int = Field(description="The VAT at this rate, in cents.", json_schema_extra={"money": True})
     estimated: bool
+    surcharge_rate: Decimal = Field(description="The equivalence surcharge on the same base, %; 0 without one.")
+    surcharge: int = Field(description="That surcharge, in cents, closed apart from the VAT.", json_schema_extra={"money": True})
 
 
 class OrderRow(Schema):

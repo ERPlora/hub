@@ -138,7 +138,8 @@ borrador. La flecha atrás de la barra vuelve a la lista; si hay cambios sin gua
 automatización guardada tiene su propia dirección: en la barra, **Copiar enlace** (solo el icono; en el teléfono, dentro
 del «⋮») la copia y avisa «Enlace copiado»; una nueva no la tiene hasta que se guarda. Cabecera: el
 nombre (vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pausa», el interruptor, **Probar**,
-**Ejecutar ahora** y **Guardar** («Guardando…»). Cuatro pestañas:
+**Ejecutar ahora** y **Guardar** («Guardando…»; se puede pulsar en cuanto ha cargado lo que hace cada paso). Cuatro
+pestañas:
 
 - **Pasos**: la tarjeta del disparador («Cuando pase esto…»), los pasos en columna, cada uno con su asa
   para arrastrar y × (las esperas y los «Solo sigue si…» son tiras estrechas; el resto, tarjetas que se
@@ -704,11 +705,12 @@ Pasos:
 Entra: las ejecuciones de esa automatización de los últimos 90 días, y todas las que siguen esperando.
 Sale: nada. El historial guarda cada ejecución terminada **90 días** y después la olvida; una que
 espera o está en marcha no se borra nunca. Lo que leyeron sus pasos (la ficha de un cliente) no se
-guarda al terminar: solo los ids y los importes del aviso que la arrancó y los ids de lo que leyeron, nunca sus
+guarda al terminar: solo lo que traía el aviso que la arrancó y los ids de lo que leyeron, nunca sus
 datos; una parada por un error lo guarda 7 días, para poder reanudarla (FLOW-F24). Si se borran los datos
 personales de un cliente (CUSTOMER-F16), toda ejecución que nombra su ficha (lo que la arrancó o lo que leyeron
 sus pasos, también una lanzada a mano o por horario o cuyo asistente leyó la ficha), también una ya terminada,
-olvida en ese momento los textos libres de su historial que pueden llevar su nombre: la nota de
+olvida en ese momento los nombres que traía lo que la arrancó y los textos libres de su historial que pueden
+llevar su nombre: la nota de
 una respuesta, lo que contestó el asistente o la app que hizo la acción (también de cada campo, y su texto
 técnico) y el título de la pregunta en un «no» o en un silencio. Cada uno dice «[borrado con los datos personales del cliente]»; lo que pasó
 se queda (cómo terminó, quién contestó y qué). Las de los demás clientes no cambian.
@@ -811,7 +813,8 @@ Pasos:
 3. Si su «Solo cuando…» ya no se puede leer (porque se escribió a mano en la administración o con una
    versión anterior), no se queda callada: empieza una ejecución que se para con «Ya no se puede leer
    su «Solo cuando…»…», visible en Historial, y las demás automatizaciones de ese aviso siguen.
-Entra: el aviso de otra app, con sus datos (ids, importes y estados; nunca nombres ni textos), que la
+Entra: el aviso de otra app, con sus datos (ids, importes y estados; el de una cita creada o una reserva de mesa,
+también el nombre de quien viene, que se vacía al borrar sus datos; nunca notas ni motivos), que la
 plataforma le entrega a los pocos segundos de pasar, fuera de la petición que lo dejó. Una automatización en
 pausa no recibe lo que pasó mientras lo estaba. Lo que el personal de ERPlora recupera desde una copia aparte del
 negocio (BASE-F114) no arranca ninguna: sus avisos («cliente creado», «cliente recuperado», «cita creada»…) dicen que
@@ -1312,8 +1315,9 @@ cuenta», tampoco:
 ««…» necesita antes el sí de una persona: elige «Que me lo pregunte».». Junto a **Datos fijos**, no se guarda un
 dato fijo de algo que no puede usar (««…» tiene datos fijos, pero el asistente no puede usarla: añádela a lo que
 puede usar o quita sus datos fijos.»), uno que esa consulta o acción no tiene (««…» no es un dato de «…».»), uno
-sin valor («Dale un valor a «…» de «…», o quítalo.»), ni uno que lee un secreto o un paso de después, como el
-encargo. Uno que fija su app, sin valor o quitado, tampoco.
+sin valor («Dale un valor a «…» de «…», o quítalo.»), una cifra con decimales que se puede leer de dos maneras
+(«1.000»: 1000 o 1), que dice sus dos lecturas, ni uno que lee un secreto o un paso de después, como el encargo. Uno
+que fija su app, sin valor o quitado, tampoco.
 Implicados: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 El asistente hace el paso que le toca dentro de una automatización

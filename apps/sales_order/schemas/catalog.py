@@ -40,6 +40,10 @@ class ProductRow(Schema):
     discount: Decimal = Field(description="What the Price lists rule for its boxes takes off the line, %; 0 without one.")
     rule: str | None = Field(description="That rule's name; none without one.")
     tax_rate: Decimal | None = Field(description="Its VAT, %; none without a tax rule for its category.")
+    surcharge_rate: Decimal | None = Field(
+        description="The equivalence surcharge its tax category adds on top of the VAT, %; 0 without one, none without "
+        "a tax rule for its category."
+    )
     no_tax_rule: str = Field(
         description="Of one that cannot be ordered yet, the tax rule it misses in Taxes › Rules, in a sentence; empty "
         "for any other."

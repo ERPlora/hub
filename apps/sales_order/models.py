@@ -97,7 +97,9 @@ class SalesOrderLine(UUIDModel):
     # The discount was typed in the line, also a 0: it stays when the order is changed, over any rule.
     discount_typed = models.BooleanField(_("typed discount"), default=False, db_default=False)
     tax_category_key = models.CharField(_("tax category"), max_length=64)
+    # The VAT and, apart, the equivalence surcharge its tax category adds on top (21 and 5.2, never a combined 26.2).
     tax_rate = models.DecimalField(_("VAT"), **PERCENT)
+    surcharge_rate = models.DecimalField(_("equivalence surcharge"), default=0, db_default=0, **PERCENT)
     # Without VAT, after the discount; an estimate while a line sold by weight waits for its kilos.
     amount = models.BigIntegerField(_("amount"))
 

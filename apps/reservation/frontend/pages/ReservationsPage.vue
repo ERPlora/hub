@@ -131,7 +131,7 @@ const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
     align: 'right',
     priority: 3,
     format: (_, row) => String(row.party_size),
-    filter: { type: 'range' },
+    filter: { type: 'range', step: 1 },
   },
   { key: 'table', label: t('reservation.list.columns.table'), sortable: true, priority: 4, exportKey: 'table_label', format: (_, row) => row.table_label || '—' },
   {

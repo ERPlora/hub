@@ -27,10 +27,20 @@ describe('what an order adds up to (as the server and the invoice close it)', ()
   it('closes the VAT once per rate, the highest first', () => {
     const figures = totals([beer(), loin({ kilos: '10.35' }), beer({ price: 1368, boxes: 4 })]);
     expect(figures.rates).toEqual([
-      { rate: '21.00', base: 21432, tax: 4501, estimated: false },
-      { rate: '10.00', base: 8384, tax: 838, estimated: false },
+      { rate: '21.00', surchargeRate: '0', base: 21432, tax: 4501, surcharge: 0, estimated: false },
+      { rate: '10.00', surchargeRate: '0', base: 8384, tax: 838, surcharge: 0, estimated: false },
     ]);
     expect([figures.base, figures.tax, figures.total, figures.estimated, figures.toWeigh]).toEqual([29816, 5339, 35155, false, 0]);
+  });
+
+  it('closes the equivalence surcharge apart from the VAT, on the same base, as the invoice closes it', () => {
+    // 47,40 €: 21 % is 9,954 € and 5,2 % is 2,4648 €, each to the cent; a combined 26,2 % would give 12,42 €.
+    const figures = totals([beer({ boxes: 20, price: 237, surchargeRate: '5.20' }), beer({ boxes: 1, price: 1000 })]);
+    expect(figures.rates).toEqual([
+      { rate: '21.00', surchargeRate: '5.20', base: 4740, tax: 995, surcharge: 246, estimated: false },
+      { rate: '21.00', surchargeRate: '0', base: 1000, tax: 210, surcharge: 0, estimated: false },
+    ]);
+    expect([figures.base, figures.tax, figures.total]).toEqual([5740, 1451, 7191]);
   });
 
   it('is an estimate while a line sold by weight waits for its kilos', () => {

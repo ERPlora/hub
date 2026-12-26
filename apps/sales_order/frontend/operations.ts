@@ -81,15 +81,21 @@ export interface LineOut {
   rule: string;
   /** Whether the discount was typed in the line: it stays when the order is changed, also a 0. */
   discount_typed: boolean;
+  /** The VAT, without the equivalence surcharge. */
   tax_rate: string;
+  /** The equivalence surcharge its tax category adds on top of the VAT; «0.00» without one. */
+  surcharge_rate: string;
   tax_category_key: string;
   amount: number;
 }
 
 export interface RateOut {
   rate: string;
+  /** The equivalence surcharge on the same base, closed apart from the VAT; «0.00» and 0 without one. */
+  surcharge_rate: string;
   base: number;
   tax: number;
+  surcharge: number;
   estimated: boolean;
 }
 
@@ -179,6 +185,8 @@ export interface ProductRow {
   /** That rule's name. */
   rule: string | null;
   tax_rate: string | null;
+  /** The equivalence surcharge its tax category adds on top of the VAT; «0.00» without one. */
+  surcharge_rate: string | null;
   /** Of one that cannot be ordered yet, the tax rule it misses, in a sentence; empty for any other. */
   no_tax_rule: string;
   tax_category_key: string;
@@ -192,9 +200,9 @@ export interface ProductRow {
 }
 
 /** A row that can be ordered: priced for the customer, with its tax rule in place. */
-export type PricedRow = ProductRow & { price: number; tax_rate: string };
+export type PricedRow = ProductRow & { price: number; tax_rate: string; surcharge_rate: string };
 
-export const isPriced = (row: ProductRow): row is PricedRow => row.price !== null && row.tax_rate !== null;
+export const isPriced = (row: ProductRow): row is PricedRow => row.price !== null && row.tax_rate !== null && row.surcharge_rate !== null;
 
 export interface LastOrder {
   id: string;

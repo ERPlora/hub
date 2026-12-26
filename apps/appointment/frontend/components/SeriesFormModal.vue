@@ -18,7 +18,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useCustomerChoice } from '../composables/useCustomerChoice';
 import { useT } from '../composables/useT';
-import { ownTerms, type ServiceFacts } from '../lib/pickers';
+import { chosenTerms, type ServiceFacts } from '../lib/pickers';
 import type { Frequency, MaterializeOut, RecurringCreateIn, RecurringOut, RecurringUpdatedOut, RecurringUpdateIn } from '../operations/series';
 import SeriesScopeHint from './SeriesScopeHint.vue';
 import ServicesField from './ServicesField.vue';
@@ -71,18 +71,23 @@ const error = computed(() => (props.series ? update.error.value : create.error.v
 const editing = computed(() => props.series !== null);
 const weekly = computed(() => frequency.value === 'weekly' || frequency.value === 'biweekly');
 const serviceIds = computed(() => services.value.map((option) => option.id));
+/** The edit names other services, or in another order: the server books their minutes unless others are sent. */
+const newServices = computed(() => props.series !== null && serviceIds.value.join() !== props.series.services.map((line) => line.service_id).join());
 
 /** A typed count as the server takes it: a whole number, or what was typed for the server to refuse; `null` empty. */
 const whole = (value: string): number | null => serverWhole(value) as number | null;
 
+/** Number of the last question for the professional's terms: an older answer is dropped. */
+let asked = 0;
+
 function reset(): void {
   const series = props.series;
+  asked += 1;
   create.error.value = null;
   update.error.value = null;
   minutesTouched.value = false;
   customer.value = null;
   if (series) {
-    for (const line of series.services) facts.set(line.service_id, { name: line.name, minutes: 0, price: 0, free: false });
     services.value = series.services.map((line) => ({ id: line.service_id, label: line.name }));
     staff.value = series.staff_id ? { id: series.staff_id, label: series.staff_name } : null;
     frequency.value = series.frequency;
@@ -117,27 +122,26 @@ watch(
   { immediate: true },
 );
 
-/** Number of the last question for the professional's terms: an older answer is dropped. */
-let asked = 0;
-
-// A new series proposes the services' minutes as its professional does them (her own, else the
-// catalog's), unless typed: what the server books.
+// Unless typed, the minutes are what the server books: the services' as their professional does them (her own, else the
+// catalog's). A series edited keeps its length until its services change, whoever does them; with the professional
+// cleared it keeps the one it had.
 watch(
   () => `${staff.value?.id ?? ''}|${serviceIds.value.join()}`,
   async () => {
-    if (minutesTouched.value || editing.value) return;
     const mine = ++asked;
-    const catalog = (id: string) => facts.get(id)?.minutes ?? 0;
-    let own = new Map<string, { minutes: number }>();
-    if (staff.value && serviceIds.value.length) {
-      try {
-        own = await ownTerms(client, staff.value.id, serviceIds.value);
-      } catch {
-        // The catalog's stay; the server books her own anyway.
-      }
+    if (minutesTouched.value) return;
+    if (editing.value && (!newServices.value || !serviceIds.value.length)) {
+      minutes.value = openedMinutes.value;
+      return;
     }
-    if (mine !== asked || minutesTouched.value || editing.value) return;
-    const sum = serviceIds.value.reduce((acc, id) => acc + (own.get(id)?.minutes ?? catalog(id)), 0);
+    let own = new Map<string, { minutes: number }>();
+    try {
+      own = await chosenTerms(client, { staffId: staff.value?.id ?? props.series?.staff_id ?? null, services: services.value }, facts);
+    } catch {
+      // The catalog's stay; the server books her own anyway.
+    }
+    if (mine !== asked || minutesTouched.value) return;
+    const sum = serviceIds.value.reduce((acc, id) => acc + ((own.get(id) ?? facts.get(id))?.minutes ?? 0), 0);
     minutes.value = sum ? String(sum) : '';
   },
 );
@@ -158,16 +162,19 @@ function newSeries(): RecurringCreateIn {
   return out;
 }
 
+/** The length typed, if the server would not book it by itself. */
+function typedMinutes(series: RecurringOut): Pick<RecurringUpdateIn, 'duration_minutes'> {
+  const typed = minutesTouched.value ? whole(minutes.value) : null;
+  return typed && (newServices.value || typed !== series.duration_minutes) ? { duration_minutes: typed } : {};
+}
+
 function changes(series: RecurringOut): RecurringUpdateIn {
-  const out: RecurringUpdateIn = { id: series.id, from_date: from.value || props.businessToday };
+  const out: RecurringUpdateIn = { id: series.id, from_date: from.value || props.businessToday, ...typedMinutes(series) };
   if (frequency.value !== series.frequency) out.frequency = frequency.value;
   if (weekly.value && weekday.value !== series.day_of_week && weekday.value !== null) out.day_of_week = weekday.value;
   if (isoTime(time.value) !== isoTime(series.time)) out.time = isoTime(time.value);
-  if (whole(minutes.value) && whole(minutes.value) !== series.duration_minutes) out.duration_minutes = whole(minutes.value);
   if (staff.value && staff.value.id !== series.staff_id) out.staff_id = staff.value.id;
-  if (serviceIds.value.join() !== series.services.map((line) => line.service_id).join()) {
-    out.services = serviceIds.value.map((id) => ({ service_id: id }));
-  }
+  if (newServices.value) out.services = serviceIds.value.map((id) => ({ service_id: id }));
   if ((endDate.value || null) !== series.end_date) out.end_date = endDate.value || null;
   if ((whole(occurrences.value) ?? null) !== series.max_occurrences && whole(occurrences.value)) {
     out.max_occurrences = whole(occurrences.value);
