@@ -7,6 +7,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import DeliveryZones from '../components/DeliveryZones.vue';
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, errorFrame, ionChecked, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
@@ -193,5 +194,20 @@ describe('SettingsPage', () => {
     expect(s.inDoc('online-order-pickup-title')?.textContent?.trim()).toBe('Dirección para encargar');
     expect(s.field('to-schedule')?.textContent?.trim()).toBe('Ir a Horarios');
     expect(s.field('save')?.textContent?.trim()).toBe('Guardar');
+  });
+});
+
+describe('SettingsPage (ONLINE_ORDER-F07): left with a change discarded', () => {
+  // «Order only within opening hours» turned on, not saved: its switch and the notice of the factory week that it brings
+  // up both go back to the saved settings.
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    await s.show(FACTORY);
+    const fields = ['auto_accept', 'only_when_open', 'pickup_orders', 'delivery_orders'] as const;
+    return {
+      ...s,
+      change: () => ionChecked(s.field('only_when_open'), true),
+      shown: () => [fields.map((name) => s.field(name)?.checked), s.field('hours') !== null],
+    };
   });
 });
