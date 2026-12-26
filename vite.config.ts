@@ -111,6 +111,10 @@ export default defineConfig({
     exclude: ['**/node_modules/**', '**/dist/**'],
     // No real timer outlives a test (hub#197, hub#199).
     setupFiles: ['./vitest.setup.ts'],
+    // The zone of the test businesses, as their own devices and the e2e have it: a screen counts «today» on the
+    // device's clock until the business answers its zone, so on a machine elsewhere (the CI's, in UTC) its day would
+    // change under the test in the hours the two disagree. A test about a device elsewhere sets its own.
+    env: { TZ: 'Europe/Madrid' },
     // Vitest's own budgets (5 s a test, 10 s a hook, 1 s an `expect.poll`) on an idle machine, stretched on a loaded
     // one, where a test that touches the disk runs many times slower with nothing broken (hub#765); the setup
     // stretches `vi.waitFor`'s by the same scale. A budget a test names itself is its own.

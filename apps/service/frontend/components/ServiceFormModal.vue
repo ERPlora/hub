@@ -6,8 +6,8 @@
 // «No category») and Tax category (searched in Taxes; the settings' default comes chosen; no empty
 // option). «Create service» needs a name and a tax category, and waits in grey until the business has answered its
 // money (the price is read in it; hub#918), saying so with «Retry» if that read fails (hub#938); with no tax category in Taxes at all it says where to make them. A row opens «Editing service — {name}»: «Save changes» sends only what
-// changed (no category = `category_id: null`), and below the form who performs the service, whose rows typed and not
-// saved it sends first and counts as unsaved changes (hub#4539). «Photo» (SERVICE-F34/F35,
+// changed (no category = `category_id: null`), and below the form who performs the service: it sends first the rows typed
+// and whoever is chosen and not assigned yet, and counts them as unsaved changes (hub#4539, hub#4694). «Photo» (SERVICE-F34/F35,
 // for who may edit services): a library image (Hair and Beauty first) or a photo of its own, sent once the service is
 // saved (`set_image`, `upload_image`, «Uploading photo…»); if the service saved and the photo did not, the form says so
 // with «Retry» and the service keeps the photo it had. The form then edits the service it saved: «Retry» or «Save
@@ -187,7 +187,7 @@ async function save(): Promise<void> {
   const read = parseMoney(f.price, { money: business });
   if (!read.ok || !f.tax) return;
   const price = read.cents ?? 0;
-  // A row that cannot be sent keeps the window open, with the reason in its section and the service not sent yet.
+  // A row or a person that cannot be sent keeps the window open, the reason in its section and the service not sent yet.
   if (professionals.value && !(await professionals.value.saveTyped(business))) return;
   const record = current.value;
   let saved: ServiceOut;

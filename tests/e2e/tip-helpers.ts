@@ -15,7 +15,7 @@ import { A } from './stack';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { openCharge } from './sale-charge-helpers';
-import { addToTill, chargeByApi, cleanSales, drawerOff, restoreDrawer } from './sale-helpers';
+import { addToTill, chargeByApi, cleanSales, drawerOff, restoreDrawer, type SaleOut } from './sale-helpers';
 import { THREE_SIZES } from './screen';
 import { ownerPage } from './service-helpers';
 import { recordOf, staffCleanUp } from './staff-helpers';
@@ -226,6 +226,14 @@ export interface SplitSpec {
   started: string;
   members: string[];
   turnedOn: string[];
+}
+
+/** A sale of `name` charged by card for `member`, with a card tip of `amount` cents left for them. */
+export async function saleWithTip(context: BrowserContext, product: { name: string; sku: string }, member: string, amount: number): Promise<SaleOut> {
+  const { sku } = await createProduct(context, { ...product, price: 4000 });
+  const sale = await chargeByApi(context, { lines: [{ product: sku, quantity: '1' }], payments: [{ method: 'card' }], staff_id: member });
+  await posted(context, '/tip/tips', { sale: sale.number, method: 'card', amount });
+  return sale;
 }
 
 /** All a spec of the split made, gone, and the drawer and the apps back as it found them. */

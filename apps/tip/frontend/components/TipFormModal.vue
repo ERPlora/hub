@@ -3,15 +3,16 @@
 // ones of Sales, as the tip settings list them) and the amount, for whoever served it — or «To the pool, no receipt»,
 // only the cash counted from the jar, offered only to whoever manages the tips.
 // «Save» runs `tip.tip.add`; what is missing, a voided sale or a closed drawer is said by the server, inside the
-// window. What it changes comes back through the page's stream.
+// window. An answer lost on its way says that it could not be confirmed, and «Save» again is the same attempt, which
+// the server does not record twice. What it changes comes back through the page's stream.
 import { FormModal, MoneyInput } from '@erplora/ui/components';
-import { useCommand, useLive } from '@erplora/ui/sdk';
+import { useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../../../sale/frontend/composables/useT';
-import { refusal } from '../../../sale/frontend/lib/refusal';
+import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAmountSave } from '../composables/useAmountSave';
@@ -26,7 +27,7 @@ const session = useSession();
 const canPool = computed(() => session.can('tip.manage'));
 const settings = useLive('tip.settings.get', {});
 const methods = computed(() => settings.data.value?.methods ?? []);
-const command = useCommand('tip.tip.add');
+const command = useAttemptedWrite('tip.tip.add', 'tip', () => t('tip.form.unknown'));
 
 const EMPTY: RecordForm = { target: 'sale', sale: '', methodId: '', amount: '' };
 const form = shallowRef<RecordForm>({ ...EMPTY });
@@ -41,12 +42,12 @@ watch(
   (now) => {
     if (!now) return;
     form.value = { ...EMPTY };
-    command.error.value = null;
+    command.start();
   },
   { immediate: true },
 );
 
-const error = computed(() => judgement.value ?? refusal(command.error.value, t('tip.form.failed')));
+const error = computed(() => judgement.value ?? command.error.value);
 
 async function save(): Promise<void> {
   // What was left empty does not travel: the server says what is missing in its own words.

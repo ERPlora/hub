@@ -304,6 +304,10 @@ Sale: la propina con tarjeta. En la caja abierta sale como «Propinas con tarjet
 (CASH_REGISTER-F18).
 Si falla: anotarla sobre una venta anulada o devuelta entera, «Esa venta está anulada: no admite propina.»; un importe
 que no se puede leer o que no pasa de cero se dice debajo de su campo y se quita en cuanto se corrige.
+Si en la ventana «Anotar propina» la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar
+si la propina se anotó. Si vuelves a guardar no se duplicará.»; al volver a pulsar «Guardar», si ya se había anotado, se
+queda esa y no entra otra en la caja. Si antes se cambia algo y ya se había anotado, no se anota nada más: «Esta propina
+ya se anotó, tal como estaba antes de tus últimos cambios. Si vuelves a guardar se anotará otra.».
 Implicados: CASH_REGISTER-F18
 
 ### TIP-F04 Anotar una propina en efectivo
@@ -327,6 +331,8 @@ el esperado (CASH_REGISTER-F18).
 Si falla: con «Activar caja» encendido y la caja cerrada, «La caja está cerrada: abre una sesión de caja para
 anotar una propina en efectivo.»; lo entregado que no cubre el total más la propina no cobra, y encima del teclado
 dice «Lo entregado no cubre el total + 0,50 € de propina».
+Si la respuesta del servidor no llega en la ventana «Anotar propina», la ventana lo dice, y volver a pulsar «Guardar» no
+la anota dos veces.
 Implicados: SALE-F01, SALE-F39, CASH_REGISTER-F18
 
 ### TIP-F05 Echar al bote una propina sin tique
@@ -344,6 +350,9 @@ con las reglas del día (TIP-F08); sin reglas, queda «Sin asignar» hasta que s
 Si falla: con «Activar caja» encendido y la caja cerrada, «La caja está cerrada: abre una sesión de caja para anotar una
 propina en efectivo.»; un empleado que lo pide por el asistente o la API, «Solo quien gestiona las propinas anota una al
 bote.».
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si la propina se anotó. Si
+vuelves a guardar no se duplicará.»; al volver a pulsar «Guardar», el efectivo no entra dos veces en la caja ni en el
+reparto.
 Implicados: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Ajustar o anular una propina
@@ -504,6 +513,10 @@ más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendi
 leer o que no pasa de cero se dicen debajo del importe y se quitan en cuanto se corrige. Cada aviso sale dentro de la ventana, que
 se queda abierta. Sin nada
 pendiente, la línea no ofrece «Pagar».
+Si la respuesta del servidor no llega (la conexión se corta): «No hemos podido confirmar si las propinas se pagaron. Si
+vuelves a pagar no se pagarán dos veces.»; al volver a pulsar «Pagar», si ya se habían pagado, se queda ese pago y no sale
+más dinero de la caja. Si antes se cambia algo y ya se habían pagado, no se paga nada más: «Estas propinas ya se pagaron,
+tal como estaban antes de tus últimos cambios. Si vuelves a pagar se hará otro pago.».
 Implicados: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 Ver el informe por persona y por turno
@@ -673,8 +686,9 @@ pago del papel (SALE-F39), fuera del bloque fiscal.
   (SALE-F39). El paso de Propinas llama él mismo a `tip.suggestion.get` y `tip.tip.add`.
 - **La caja la lleva Caja.** Propinas apunta sus entradas y salidas con `cash_register.movement.add`, marcadas
   como suyas para que Caja las enseñe en su propia línea (CASH_REGISTER-F18).
-- **Una propina se anota una sola vez por cobro**: la clave del intento del cobro de Ventas (SALE-F06) la hace
-  idempotente; el reintento no la duplica.
+- **Una propina se anota una sola vez por intento, y un pago se hace una sola vez**: al cobrar, con la clave del intento
+  del cobro de Ventas (SALE-F06) y la posición de su cobro; en «Anotar propina» y en «Pagar», con la de la ventana. El
+  reintento recibe lo que hizo el primero y no mueve más dinero.
 - **Control horario no es requisito.** Propinas lee las jornadas por el nombre de su operación
   (`attendance.record.list`): una peluquería que no reparte no tiene que encenderlo, y la declaración y el reparto dicen
   cuándo falta. Encenderlo con Propinas lo contaría en el límite de apps del plan.

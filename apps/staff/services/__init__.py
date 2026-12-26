@@ -13,4 +13,5 @@ from . import (
     time_off as time_off,
     settings as settings,
     locks as locks,
+    attempts as attempts,
 )
