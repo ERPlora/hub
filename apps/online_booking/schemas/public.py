@@ -116,9 +116,9 @@ class PublicSlotsOut(Schema):
 class ShownTermsIn(In):
     """A service as the page showed it, with the professional chosen or with no preference: empty what it hides."""
 
-    price: int | None = Field(None, ge=0, json_schema_extra={"money": True})
-    pricing_type: PricingType | None = None
-    duration_minutes: int | None = Field(None, ge=0)
+    price: int | None = Field(None, ge=0, description="Its price, in cents.", json_schema_extra={"money": True})
+    pricing_type: PricingType | None = Field(None, description="How it is priced: fixed, hourly, from, variable or free.")
+    duration_minutes: int | None = Field(None, ge=0, description="How long it lasts, in minutes.")
 
 
 class PublicBookIn(AttemptIn, In, TrapIn, RecaptchaIn):
@@ -149,6 +149,7 @@ class PublicBookIn(AttemptIn, In, TrapIn, RecaptchaIn):
     shown_terms: list[ShownTermsIn] | None = Field(
         None,
         max_length=MAX_SERVICES,
+        title=gettext_noop("Prices and lengths shown"),
         description="What the page showed of each service, in order: when one costs or lasts otherwise now, nothing is "
         "booked (online_booking.shown_changed).",
     )
