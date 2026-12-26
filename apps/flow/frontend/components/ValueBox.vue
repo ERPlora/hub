@@ -48,6 +48,8 @@ const props = defineProps<{
   onlyData?: boolean;
   /** Its label is painted by what holds it, and here only names it. */
   bare?: boolean;
+  /** What it takes is not known yet: nothing is typed, as a figure would be kept as text; a datum can be inserted. */
+  waiting?: boolean;
 }>();
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
@@ -217,6 +219,7 @@ async function insert(): Promise<void> {
           :aria-label="label"
           :data-testid="`${testid}-text-${textIndex[index]}`"
           :value="oneLine(part.text)"
+          :readonly="waiting"
           @input="type(index, ($event.target as HTMLTextAreaElement).value)"
           @keydown.enter.prevent
         />
@@ -308,6 +311,9 @@ async function insert(): Promise<void> {
   font: inherit;
   color: inherit;
   padding: 0.25rem 0;
+}
+.flow-value__text:read-only {
+  color: var(--ep-text-muted);
 }
 .flow-value__text:last-child {
   flex-grow: 1;
