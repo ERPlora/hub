@@ -4,10 +4,22 @@
 import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { EMPLOYEE, mountCash } from '../__tests__/mount-cash-register';
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
+import { EMPLOYEE, ionToggle, mountCash } from '../__tests__/mount-cash-register';
 import RegistersCard from '../components/RegistersCard.vue';
 import SettingsCard from '../components/SettingsCard.vue';
 import SettingsPage from './SettingsPage.vue';
+
+const FACTORY = {
+  enable_cash_register: true,
+  require_opening_balance: false,
+  require_closing_balance: true,
+  allow_negative_balance: false,
+  require_blind_count: false,
+  auto_close_enabled: false,
+  auto_close_time: '04:00',
+  updated_at: null,
+};
 
 describe('SettingsPage', () => {
   it('is Cash register’s settings page, with its tabs, the settings and the drawers', async () => {
@@ -25,4 +37,12 @@ describe('SettingsPage', () => {
     expect(m.wrapper.findComponent(SettingsCard).props('editable')).toBe(false);
     expect(m.wrapper.findComponent(RegistersCard).props('editable')).toBe(false);
   });
+
+  itReleasesOnLeave(async () => {
+    const m = await mountCash(SettingsPage, { path: '/cash_register/settings' });
+    await m.live();
+    await m.result('cash_register.settings.get', { ...FACTORY });
+    const blind = () => m.inDoc('cash-register-setting-require_blind_count') as (Element & { checked?: boolean }) | null;
+    return { ...m, change: () => ionToggle(blind(), true), shown: () => blind()?.checked };
+  }, 'a setting changed and discarded on the way out is back as saved when the settings are opened again');
 });

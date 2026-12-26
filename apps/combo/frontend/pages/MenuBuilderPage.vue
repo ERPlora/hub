@@ -17,6 +17,7 @@ import { IonReorderGroup } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
+import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import CourseCard from '../components/CourseCard.vue';
 import CourseForm from '../components/CourseForm.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -78,6 +79,16 @@ const editing = ref<GroupOut | null>(null);
 const remove = useCommand('combo.group.delete');
 const removing = ref<GroupOut | null>(null);
 const removeOpen = ref(false);
+/** How many times a course or a choice discarded on the way out was let go: each time, the builder opens as saved. */
+const released = ref(0);
+// Another menu opened over this one only changes the address's id, and asks nothing: what was written stays.
+onLeftUnsaved(
+  () => {
+    editing.value = null;
+    released.value += 1;
+  },
+  (path) => path.startsWith('/combo/menus/'),
+);
 
 function askRemove(course: GroupOut): void {
   remove.error.value = null;
@@ -215,7 +226,7 @@ async function confirmRemove(): Promise<void> {
         >
           <CourseCard
             v-for="(course, index) in courses"
-            :key="course.id"
+            :key="`${course.id}:${released}`"
             :course="course"
             :index="index"
             :count="courses.length"
@@ -226,6 +237,7 @@ async function confirmRemove(): Promise<void> {
         </ion-reorder-group>
         <CourseForm
           v-if="canManage && menu"
+          :key="released"
           :combo-id="id"
           :course="editing"
           @done="editing = null"

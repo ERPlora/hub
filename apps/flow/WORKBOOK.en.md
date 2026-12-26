@@ -131,12 +131,12 @@ Menu **Automations**, a single entry. From top to bottom:
   Tasks.") (FLOW-F04).
 
 #### Automation editor
-<!-- from WORKBOOK.md sha256:5ed90cd48c1e -->
+<!-- from WORKBOOK.md sha256:0d0fe03e906e -->
 It opens when you tap a row, press **New automation**, use a card or review a draft. The bar's back arrow goes
 back to the list; if there are unsaved changes, it asks first. A saved automation has its own address: in the bar,
 **Copy link** (just the icon; on the phone, inside the "⋮") copies it and says "Link copied"; a new one has none until it
 is saved. Header: the name (empty: "Untitled automation"), the
-"Active"/"Paused" label, the switch, **Try it**, **Run now** and **Save** ("Saving…"). Four tabs:
+"Active"/"Paused" label, the switch, **Try it**, **Run now** and **Save** ("Saving…"; it can be pressed once what each step does has loaded). Four tabs:
 
 - **Steps**: the trigger's card ("When this happens…"), the steps in a column, each with its handle to
   drag it and × (waits and "Only continue if…" are narrow strips; the rest, cards that unfold when tapped;
@@ -693,7 +693,7 @@ with unsaved changes it is disabled: "Save it first: "Run now" runs what is save
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:59b2cc213774 -->
+<!-- from WORKBOOK.md sha256:db62f2205ac8 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -716,12 +716,12 @@ Steps:
    comes out as it is, in the automation's language, with the technical text folded.
 In: that automation's runs of the last 90 days, and all those still waiting.
 Out: nothing. The history keeps each finished run **90 days** and then forgets it; one that is waiting or
-under way is never deleted. What its steps read (a customer's card) is not kept when it ends: only the ids
-and the amounts of the notice that started it and the ids of what they read, never their data; one stopped by an
+under way is never deleted. What its steps read (a customer's card) is not kept when it ends: only what
+the notice that started it brought and the ids of what they read, never their data; one stopped by an
 error keeps it 7 days, so that it can be resumed (FLOW-F24). If a customer's personal data are erased
 (CUSTOMER-F16), every run that names her card (what started it or what its steps read, also one started by hand or
-by a schedule or whose assistant read the card), also one that has already ended, forgets right then the free texts of its
-history that may carry her name: an answer's note, what the assistant or the app that did the action answered
+by a schedule or whose assistant read the card), also one that has already ended, forgets right then the names in what started it
+and the free texts of its history that may carry her name: an answer's note, what the assistant or the app that did the action answered
 (also about each field, and its technical text) and the title of the question in a "no" or a silence. Each one says "[erased with the
 customer's personal data]"; what happened stays (how it ended, who answered and what). The other customers' runs
 do not change.
@@ -814,7 +814,7 @@ If it fails: without the permission to see automations, it is refused.
 Involved: FLOW-F05
 
 ### FLOW-F21 When something happens in the business, the automation starts
-<!-- from WORKBOOK.md sha256:bddbf5bda4fd -->
+<!-- from WORKBOOK.md sha256:ed9022eda7a5 -->
 Status: done
 Actor: the platform
 Screen: none (it is seen in History)
@@ -825,7 +825,8 @@ Steps:
 3. If its "Only when…" can no longer be read (because it was written by hand in the administration or with
    an earlier version), it does not stay silent: it begins a run that stops with "Its "Only when…" can no
    longer be read…", visible in History, and the other automations of that notice carry on.
-In: the notice of another app, with its data (ids, amounts and states; never names or texts), which the
+In: the notice of another app, with its data (ids, amounts and states; that of an appointment booked or of a table
+reservation, also the name of who is coming, emptied when their data are erased; never notes or reasons), which the
 platform hands to it a few seconds after it happens, outside the request that left it. A paused automation
 does not receive what happened while it was paused. What ERPlora's staff recovers from a separate copy of the
 business (BASE-F114) starts none: its notices ("customer created", "customer recovered", "appointment created"…) say
@@ -1299,7 +1300,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:aaf30ff6e427 -->
+<!-- from WORKBOOK.md sha256:525556c3396c -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1348,8 +1349,9 @@ own", neither:
 ""…" needs a person's yes first: choose "Ask me first".". Next to **Fixed data**, a fixed piece of data of
 something it cannot use is not saved (""…" has fixed data but the assistant may not use it: add it to what it
 may use or remove its fixed data."), nor one that query or action does not have (""…" is no datum of "…"."),
-nor one without a value ("Give "…" of "…" a value, or remove it."), nor one that reads a secret or a later
-step, like the request. Nor one its app fixes, left without a value or removed.
+nor one without a value ("Give "…" of "…" a value, or remove it."), nor a figure with decimals that can be read
+two ways ("1.000": 1000 or 1), which says both readings, nor one that reads a secret or a later step, like the
+request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
 ### FLOW-F38 The assistant does its step inside an automation

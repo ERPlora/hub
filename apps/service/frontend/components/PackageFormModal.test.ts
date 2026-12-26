@@ -126,6 +126,26 @@ describe('PackageFormModal: New package', () => {
     expect(s.field('discount_percent').errorText).toBe('Type a percentage from 0 to 100, with at most two decimals.');
   });
 
+  it.each([
+    ['percentage', { discount_type: 'percentage', discount_percent_bp: 1000 }, 'discount_amount', 'fixed', '10 %', 'discount_percent', '10'],
+    ['fixed', { discount_type: 'fixed', discount_amount: 1000 }, 'discount_percent', 'percentage', '120', 'discount_amount', '10'],
+  ])('only the discount of the chosen type counts: with «%s», what was left in the other does not stop it (hub#4830)', async (type, discount, other, otherType, left, chosen, value) => {
+    const s = await setup();
+    s.answer(201, PACKAGE);
+    await ionValue(s.field('name'), 'Bono', 'ionInput');
+    await ionValue(s.field('discount_type'), otherType, 'ionChange');
+    await ionValue(s.field(other), left, 'ionInput');
+    await ionValue(s.field('discount_type'), type, 'ionChange');
+    await ionValue(s.field(chosen), value, 'ionInput');
+    s.lines()[0].vm.$emit('update:modelValue', { id: 's1', label: 'Cut' });
+    await settle();
+    await click(s.save());
+    expect(s.sent().map((call) => call.body)).toEqual([
+      { name: 'Bono', ...discount, fixed_price: null, validity_days: null, max_uses: null, items: [{ service_id: 's1', sessions: 1 }] },
+    ]);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
   it('a refusal of a line goes under the line that was sent, empty lines aside', async () => {
     const s = await setup();
     const message = 'That service is archived: it cannot go into a voucher.';
@@ -361,6 +381,18 @@ describe('PackageFormModal: Editing package — {name}', () => {
     expect(s.sent()).toEqual([
       { method: 'POST', path: '/api/service/packages/update', query: {}, body: { id: 'p1', validity_days: null, max_uses: 10 } },
     ]);
+  });
+
+  it('«Save changes» sends the percentage although the amount off was left unreadable (hub#4830)', async () => {
+    const s = await setup(pkg());
+    s.answer(200, PACKAGE);
+    await ionValue(s.field('discount_type'), 'fixed', 'ionChange');
+    await ionValue(s.field('discount_amount'), '10 %', 'ionInput');
+    await ionValue(s.field('discount_type'), 'percentage', 'ionChange');
+    await ionValue(s.field('discount_percent'), '10', 'ionInput');
+    await click(s.save());
+    expect(s.sent().map((call) => call.body)).toEqual([{ id: 'p1', discount_percent_bp: 1000 }]);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
   it('speaks Spanish', async () => {

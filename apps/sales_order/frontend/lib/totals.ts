@@ -1,8 +1,8 @@
 // What an order adds up to, as the server and the invoice close it (apps/sales_order/totals.py): a line is its
 // quantity (boxes, or the kilos of one sold by weight: the real ones, or its boxes by the weight of a box), over the
 // boxes its price is for (2,5 of a price for a hundred screws) to the thousandth, by its price after the discount,
-// rounded half up to the cent once; the VAT is closed once per rate on that rate's base. Integer arithmetic in
-// thousandths and hundredths of a percent, never floats.
+// rounded half up to the cent once; the VAT is closed once per rate on that rate's base, and the equivalence surcharge of
+// a rate apart on the same base. Integer arithmetic in thousandths and hundredths of a percent, never floats.
 
 export interface DraftLine {
   boxes: number;
@@ -10,7 +10,10 @@ export interface DraftLine {
   price: number;
   /** The boxes the price is for, as the API writes it: «100.000» of a price for a hundred screws; «1.000» for most. */
   priceQuantity: string;
+  /** The VAT, without the equivalence surcharge. */
   taxRate: string;
+  /** The equivalence surcharge on top of the VAT, as the API writes it («5.20»); none, or «0.00», without one. */
+  surchargeRate?: string;
   /** Percent as the API writes it («5.5»). */
   discount: string;
   weighed: boolean;
@@ -22,8 +25,10 @@ export interface DraftLine {
 
 export interface RateFigures {
   rate: string;
+  surchargeRate: string;
   base: number;
   tax: number;
+  surcharge: number;
   estimated: boolean;
 }
 
@@ -73,17 +78,27 @@ export function lineAmount(line: DraftLine): number {
   return halfUp(pricedThousandths(line) * netPrice(line.price, line.discount), 1000);
 }
 
+const taxAt = (base: number, rate: string) => halfUp(base * scaled(rate, 2), 10000);
+
+/** The lines of each VAT rate and surcharge, the highest first, as the invoice closes them apart. */
+function byRate(lines: DraftLine[]): [string, string, DraftLine[]][] {
+  const keys = new Map<string, [string, string, DraftLine[]]>();
+  for (const line of lines) {
+    const surcharge = line.surchargeRate ?? '0';
+    const key = `${scaled(line.taxRate, 2)}+${scaled(surcharge, 2)}`;
+    if (!keys.has(key)) keys.set(key, [line.taxRate, surcharge, []]);
+    keys.get(key)?.[2].push(line);
+  }
+  return [...keys.values()].sort(([a, x], [b, y]) => Number(b) - Number(a) || Number(y) - Number(x));
+}
+
 export function totals(lines: DraftLine[]): Totals {
-  const byRate = new Map<string, DraftLine[]>();
-  for (const line of lines) byRate.set(line.taxRate, [...(byRate.get(line.taxRate) ?? []), line]);
-  const rates = [...byRate.entries()]
-    .sort(([a], [b]) => Number(b) - Number(a))
-    .map(([rate, own]) => {
-      const base = own.reduce((sum, line) => sum + lineAmount(line), 0);
-      return { rate, base, tax: halfUp(base * scaled(rate, 2), 10000), estimated: own.some(unweighed) };
-    });
+  const rates = byRate(lines).map(([rate, surchargeRate, own]) => {
+    const base = own.reduce((sum, line) => sum + lineAmount(line), 0);
+    return { rate, surchargeRate, base, tax: taxAt(base, rate), surcharge: taxAt(base, surchargeRate), estimated: own.some(unweighed) };
+  });
   const base = rates.reduce((sum, rate) => sum + rate.base, 0);
-  const tax = rates.reduce((sum, rate) => sum + rate.tax, 0);
+  const tax = rates.reduce((sum, rate) => sum + rate.tax + rate.surcharge, 0);
   const toWeigh = lines.filter(unweighed).length;
   return { rates, base, tax, total: base + tax, estimated: toWeigh > 0, toWeigh };
 }

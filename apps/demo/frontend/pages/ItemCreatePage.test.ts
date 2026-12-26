@@ -6,6 +6,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonTextarea } from '@ionic/vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { EMPLOYEE, flush, type MountOptions, mountDemo } from '../__tests__/mount-demo';
 import ItemForm from '../components/ItemForm.vue';
 import ItemCreatePage from './ItemCreatePage.vue';
@@ -104,6 +105,22 @@ describe('ItemCreatePage', () => {
       'You do not have permission',
     ]);
   });
+
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    return { ...s, change: () => s.fill({ name: 'Table 4', note: 'By the window' }), shown: () => s.wrapper.findComponent(ItemForm).props('modelValue') };
+  }, 'an item discarded on the way out is gone: «New item» opens again blank');
+
+  itReleasesOnLeave(async () => {
+    const s = await setup();
+    s.net.onApi(() => Response.json({ error: { code: 'permission_denied', message: 'You do not have permission.' } }, { status: 403 }));
+    const change = async () => {
+      await s.fill({ name: 'Table 4' });
+      await s.save();
+    };
+    const failure = () => s.wrapper.find('[data-testid="demo-form-failure"]').exists();
+    return { ...s, change, shown: () => [s.wrapper.findComponent(ItemForm).props('modelValue'), failure()] };
+  }, 'an item refused and discarded on the way out is gone with its refusal');
 
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });

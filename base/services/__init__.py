@@ -3,6 +3,7 @@
 from . import (
     activation as activation,
     address_change as address_change,
+    announced as announced,
     api_keys as api_keys,
     approvals as approvals,
     apps as apps,

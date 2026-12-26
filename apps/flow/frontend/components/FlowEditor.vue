@@ -341,7 +341,7 @@ function onResumed(run: RunOut): void {
       <IonButton
         size="small"
         mode="md"
-        :disabled="saving"
+        :disabled="saving || catalogLoading"
         data-testid="flow-editor-save"
         @click="save"
       >

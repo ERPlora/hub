@@ -99,7 +99,7 @@ instead of the form.
 | DEMO-F06 | Try it without permission | done |
 
 ### DEMO-F01 Create an item
-<!-- from WORKBOOK.md sha256:ce294c726685 -->
+<!-- from WORKBOOK.md sha256:6605e33fa195 -->
 Status: done
 Actor: administrator, manager
 Screen: Demo
@@ -107,6 +107,8 @@ Steps:
 1. In **Items**, tap "New item": the "New item" form opens.
 2. Type the Name; Status ("Open" to begin with) and Note are optional.
 3. Tap "Save". You are back on the list and the item comes first, with "no lines".
+4. Leaving "New item" with something typed first asks "Discard changes?": "Keep editing" keeps it and "Discard
+   changes" leaves without it, and "New item", opened again, is blank.
 In: nothing from other apps.
 Out: the item, in a single step; Demo announces a new item (`demo.item.created`) and the list and
 the figures refresh.
@@ -115,7 +117,7 @@ field and nothing is saved.
 Involved: none
 
 ### DEMO-F02 Edit an item
-<!-- from WORKBOOK.md sha256:01f23ab3137b -->
+<!-- from WORKBOOK.md sha256:25d75343898e -->
 Status: done
 Actor: administrator, manager
 Screen: Item page
@@ -125,6 +127,9 @@ Steps:
 3. You are back on the item page with the new data, and the item moves to the top of the list.
 4. Without opening the form, on the same page: "Mark done" (or "Reopen") changes the status and
    "Marked as done." (or "Reopened.") comes, and "Save note" saves the note written.
+5. Leaving "Edit item" with a change not saved first asks "Discard changes?": "Keep editing" keeps it and "Discard
+   changes" leaves without it, and the item, opened again to edit it, shows as saved. A change already being saved is
+   not discarded.
 In: the item as it is saved.
 Out: the changed item; Demo announces the change (`demo.item.updated`). Saving without changing
 anything notifies nobody.

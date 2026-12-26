@@ -8,6 +8,7 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import ItemForm, { type ItemFields } from '../components/ItemForm.vue';
 
 const LIST = '/demo/items';
@@ -19,6 +20,10 @@ const canManage = computed(() => session.can('demo.manage'));
 const blank = (): ItemFields => ({ name: '', status: 'open', note: '' });
 const form = ref(blank());
 const { run: create, error, pending } = useCommand('demo.item.create');
+onLeftUnsaved(() => {
+  form.value = blank();
+  error.value = null;
+});
 
 async function save(): Promise<void> {
   try {

@@ -92,7 +92,7 @@ const columns = computed<DataTableColumn<TableOut>[]>(() => [
     exportOptions: [{ value: '', label: t('table.form.noZone') }],
     filter: { type: 'select', key: 'zone_id', options: zones.value.map((zone) => ({ value: zone.id, label: zone.name })) },
   },
-  { key: 'capacity', label: t('table.tables.columns.capacity'), sortable: true, align: 'right', priority: 2, format: (_, row) => String(row.capacity), filter: { type: 'range' } },
+  { key: 'capacity', label: t('table.tables.columns.capacity'), sortable: true, align: 'right', priority: 2, format: (_, row) => String(row.capacity), filter: { type: 'range', step: 1 } },
   {
     key: 'status',
     label: t('table.tables.columns.status'),
