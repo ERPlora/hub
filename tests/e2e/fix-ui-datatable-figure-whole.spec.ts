@@ -86,56 +86,39 @@ interface Broken {
   word: string;
   /** How many letters stand on each line but the last. */
   at: number[];
-  hyphens: string;
+  /** Whether each of those lines ends at a syllable the table marked (a soft hyphen), where the browser draws a hyphen. */
+  hyphenated: boolean;
 }
 
-/** Each word of a supplier painted over more than one line, where its lines start and how its name may break. Runs
- *  in the page, so it keeps everything it uses inside. */
+/** Each word of a supplier painted over more than one line, and where its lines start. Runs in the page, so it keeps
+ *  everything it uses inside. */
 function brokenWords(page: Page): Promise<Broken[]> {
   return page.locator(LIST).evaluate((list) =>
     [...list.querySelectorAll<HTMLElement>('.data-table__identity-title')].flatMap((title) => {
       const text = title.firstChild as Text;
       return [...text.data.matchAll(/\S+/g)].flatMap((word) => {
-        const tops: number[] = [];
-        for (let i = 0; i < word[0].length; i++) {
+        const letters = [...word[0]].flatMap((letter, i) => {
+          if (letter === '\u00ad') return [];
           const range = document.createRange();
           range.setStart(text, word.index + i);
           range.setEnd(text, word.index + i + 1);
-          // The letter after a hyphen also reports an empty box at the end of the line above: its line is its widest box.
-          const [painted] = [...range.getClientRects()].sort((a, b) => b.width - a.width);
-          tops.push(Math.round(painted.top));
-        }
-        const at = tops.flatMap((top, i) => (i > 0 && top !== tops[i - 1] ? [i] : []));
-        return at.length ? [{ word: word[0], at, hyphens: getComputedStyle(title).hyphens }] : [];
+          // The letter after a break also reports the box of the hyphen, at the end of the line above: its own is the last.
+          return [{ letter, top: Math.round([...range.getClientRects()].at(-1)!.top), marked: word[0][i - 1] === '\u00ad' }];
+        });
+        const at = letters.flatMap(({ top }, i) => (i > 0 && top !== letters[i - 1].top ? [i] : []));
+        return at.length ? [{ word: letters.map(({ letter }) => letter).join(''), at, hyphenated: at.every((i) => letters[i].marked) }] : [];
       });
     }),
   );
 }
 
-/** Whether this browser breaks Spanish words at their syllables: Chrome does on Android and macOS; a build without
- *  its hyphenation dictionaries leaves a word that does not fit whole. */
-function hyphenatesSpanish(page: Page): Promise<boolean> {
-  return page.evaluate(() => {
-    const probe = document.createElement('div');
-    probe.lang = 'es';
-    probe.style.cssText = 'position: absolute; left: -9999px; width: 4em; hyphens: auto; overflow-wrap: normal';
-    probe.textContent = 'Distribuciones';
-    document.body.append(probe);
-    const range = document.createRange();
-    range.selectNodeContents(probe);
-    const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
-    probe.remove();
-    return lines > 1;
-  });
-}
-
-/** On the phone the long word does not fit beside the total, and each word that breaks may only break at a syllable:
- *  where this browser can hyphenate, it does so at one of its syllables. */
-function expectSyllableBreaks(broken: Broken[], hyphenates: boolean): void {
+/** On the phone the long word does not fit beside the total, and each word that breaks does so at one of its syllables,
+ *  with a hyphen, whatever the browser. */
+function expectSyllableBreaks(broken: Broken[]): void {
   expect(broken.map((word) => word.word), 'on the phone the long word does not fit beside the total').toContain('Distribuciones');
   for (const word of broken) {
-    expect(word.hyphens, `«${word.word}» may break only at a syllable`).toBe('auto');
-    if (hyphenates) expect(SYLLABLES[word.word], `«${word.word}» breaks after ${word.at.join(', ')} letters`).toEqual(expect.arrayContaining(word.at));
+    expect(word.hyphenated, `«${word.word}» breaks with a hyphen`).toBe(true);
+    expect(SYLLABLES[word.word], `«${word.word}» breaks after ${word.at.join(', ')} letters`).toEqual(expect.arrayContaining(word.at));
   }
 }
 
@@ -143,8 +126,6 @@ test('EXPENSE-F10 — on the phone a supplier breaks only at a syllable beside i
   const { context, page } = await expensesSearched(browser, SIZES[0], NAMES);
   try {
     expect(await inRoboto(page), 'Roboto loaded').toBe(true);
-    const syllables = await hyphenatesSpanish(page);
-    if (!syllables) test.info().annotations.push({ type: 'no hyphenation', description: 'this browser cannot break Spanish words at their syllables' });
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await settled(page);
@@ -152,13 +133,14 @@ test('EXPENSE-F10 — on the phone a supplier breaks only at a syllable beside i
       await expect(rows).toHaveCount(3);
       // The phone keeps the supplier and the total in view, also beside a total of five figures.
       await expect(rows.filter({ hasText: 'Luz' }).locator('[data-column="total"]').getByTestId('expense-total')).toHaveText(/^12\.345,67\s€$/);
-      const broken = await brokenWords(page);
-      // Where the browser cannot break Spanish at its syllables, a supplier's word beside the total breaks at any letter
-      // with no hyphen: the measure names it, and it waits on hub#3631, as the walk of every screen declares it.
-      const atAnyLetter = size.width <= 375 && !syllables ? broken.map((word) => ({ kind: 'split-word', box: 'span.data-table__identity-title', text: word.word })) : [];
-      expect(await cutTexts(page, '', LIST), `the list at ${size.width}`).toEqual(atAnyLetter);
-      if (size.width > 375) expect(broken, `every word whole at ${size.width}`).toEqual([]);
-      else expectSyllableBreaks(broken, syllables);
+      if (size.width > 375) expect(await brokenWords(page), `every word whole at ${size.width}`).toEqual([]);
+      else {
+        // The patterns of the language arrive once a word does not fit: until then it breaks at any letter.
+        await expect.poll(() => page.locator(LIST).evaluate((list) => list.textContent.includes('\u00ad')), 'the syllables of a name are marked').toBe(true);
+        await settled(page);
+        expectSyllableBreaks(await brokenWords(page));
+      }
+      expect(await cutTexts(page, '', LIST), `the list at ${size.width}`).toEqual([]);
       expect(await horizontalOverflow(page), `nothing runs past the right edge at ${size.width}`).toBe(0);
       await capture(page, `NAME-HYPHENS-expenses-${size.width}`);
     }

@@ -16,10 +16,10 @@ import ScheduledMessage from './ScheduledMessage.vue';
 
 const ACCOUNTS = [account(), account({ id: 'a2', address: 'pedidos@salon.example' })];
 
-async function mountCompose(props: Record<string, unknown> = {}) {
+async function mountCompose(props: Record<string, unknown> = {}, api = () => Response.json({}, { status: 404 })) {
   const m = await mountInbox(ComposePane, {
     props: { accounts: ACCOUNTS, accountId: '', draftId: null, wide: true, zone: 'Europe/Madrid', ...props },
-    api: () => Response.json({}, { status: 404 }),
+    api,
   });
   const composer = () => m.wrapper.findComponent(EmailComposer);
   return { ...m, composer };
@@ -100,12 +100,24 @@ describe('ComposePane', () => {
   it('says it stays in «Drafts» when it is left with something written', async () => {
     const empty = await mountCompose();
     empty.wrapper.unmount();
+    await flush();
     expect(vi.mocked(toastInfo)).not.toHaveBeenCalled();
+    const m = await mountCompose({ accountId: 'a1' }, () => Response.json(draftOut({ conversation_id: null })));
+    m.wrapper.findComponent(InboxComposer).vm.$emit('update:modelValue', 'Dos cajas de naranjas');
+    await flush();
+    m.wrapper.unmount();
+    await flush();
+    expect(vi.mocked(toastInfo)).toHaveBeenCalledWith('Saved in Drafts');
+  });
+
+  it('does not say it stays in «Drafts» when it is left and the Hub did not keep it', async () => {
+    vi.mocked(toastInfo).mockClear();
     const m = await mountCompose({ accountId: 'a1' });
     m.wrapper.findComponent(InboxComposer).vm.$emit('update:modelValue', 'Dos cajas de naranjas');
     await flush();
     m.wrapper.unmount();
-    expect(vi.mocked(toastInfo)).toHaveBeenCalledWith('Saved in Drafts');
+    await flush();
+    expect(vi.mocked(toastInfo)).not.toHaveBeenCalled();
   });
 
   it('opens the assistant beside it, with its question box left as it was, and closes nothing', async () => {

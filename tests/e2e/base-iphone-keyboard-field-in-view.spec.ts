@@ -6,6 +6,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { IPHONE, keyboardDown, keyboardUp, placeOf, withIphoneKeyboard } from './ios-keyboard';
 import { appsOnForTheFile } from './local-owner-apps';
 import { shown } from './page-on-view';
@@ -60,6 +61,13 @@ const FORMS: Form[] = [
   },
 ];
 
+/** The list a finger on `box` opens, once Ionic has put it in its place; nothing to wait for in a box without one. Before
+ *  that, for a frame, the list lies where Ionic first draws it, unseen, and nothing on the page moves yet. */
+async function listOpenedBy(page: Page, box: Locator): Promise<{ presented: Promise<void> }> {
+  if ((await box.getAttribute('role')) !== 'combobox') return { presented: Promise.resolve() };
+  return { presented: page.evaluate(() => new Promise<void>((done) => document.addEventListener('ionPopoverDidPresent', () => done(), { once: true }))) };
+}
+
 /** A search box leaves its list open when the cursor goes: a tap anywhere else closes it, as the person does before
  *  the next box. */
 async function closeOpenList(page: Page): Promise<void> {
@@ -98,8 +106,13 @@ for (const form of FORMS) {
 
     for (const [n, box] of boxes.entries()) {
       const name = `box ${n + 1} of ${boxes.length} («${(await box.getAttribute('aria-label')) ?? (await box.getAttribute('name')) ?? ''}»)`;
+      // The keyboard leaves two boxes in a row on the same spot of the screen: tapped sooner, the second tap is a double tap
+      // to the browser, which puts no cursor in the box.
+      if (n > 0) await afterADoubleTap(page);
+      const list = await listOpenedBy(page, box);
       await box.tap();
       await keyboardUp(page, KEYBOARD);
+      await list.presented;
       await settled(page);
       await expect(box, `${name} has the cursor`).toBeFocused();
       const place = await placeOf(box);
