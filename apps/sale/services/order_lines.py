@@ -57,6 +57,20 @@ LINE_NOT_SPLITTABLE = _(
     "This line cannot be split: it must be pending, not a comp, and of 2 to 50 whole units."
 )
 
+#: What a sheet of the till adds to an open check.
+type AddedLine = OrderAddLineIn | OrderAddOpenLineIn | OrderAddServiceLineIn | OrderAddComboLineIn
+
+
+def _add_once(ctx: OperationContext, data: AddedLine, line: OrderLine) -> dict:
+    """``line`` added to the open check ``data`` names, once per attempt: the same attempt sent again (its answer was
+    lost on its way) answers the check with the line the first added."""
+    order = _open_order(data.order_id)
+    if line_before(data) is None:
+        keep_attempt(line, data)
+        _save_lines(order, [line])
+        _touch(ctx, order)
+    return _out(order)
+
 
 @operation(
     "sale.order.add_line",
@@ -88,13 +102,7 @@ LINE_NOT_SPLITTABLE = _(
 def add_line(ctx: OperationContext, data: OrderAddLineIn) -> dict:
     find_order(data.order_id)
     line = freeze_product_line(ctx, data)
-    order = _open_order(data.order_id)
-    if line_before(data) is not None:
-        return _out(order)
-    keep_attempt(line, data)
-    _save_lines(order, [line])
-    _touch(ctx, order)
-    return _out(order)
+    return _add_once(ctx, data, line)
 
 
 @operation(
@@ -127,13 +135,7 @@ def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
     line = freeze_open_line(ctx, data)
     line.is_service = data.is_service
     hold_departments([(data, line)])
-    order = _open_order(data.order_id)
-    if line_before(data) is not None:
-        return _out(order)
-    keep_attempt(line, data)
-    _save_lines(order, [line])
-    _touch(ctx, order)
-    return _out(order)
+    return _add_once(ctx, data, line)
 
 
 @operation(
@@ -167,13 +169,7 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
     line = freeze_service_line(
         ctx, data, Booking(find_order(data.order_id).appointment_id)
     )
-    order = _open_order(data.order_id)
-    if line_before(data) is not None:
-        return _out(order)
-    keep_attempt(line, data)
-    _save_lines(order, [line])
-    _touch(ctx, order)
-    return _out(order)
+    return _add_once(ctx, data, line)
 
 
 @operation(
@@ -208,13 +204,7 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
 def add_combo_line(ctx: OperationContext, data: OrderAddComboLineIn) -> dict:
     find_order(data.order_id)
     line = freeze_combo_line(ctx, data)
-    order = _open_order(data.order_id)
-    if line_before(data) is not None:
-        return _out(order)
-    keep_attempt(line, data)
-    _save_lines(order, [line])
-    _touch(ctx, order)
-    return _out(order)
+    return _add_once(ctx, data, line)
 
 
 @operation(
