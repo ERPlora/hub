@@ -570,6 +570,22 @@ def test_a_run_of_a_card_of_the_same_id_in_the_history_finished_well_is_left_as_
 
 
 @HUB_DB
+@pytest.mark.parametrize("status", [FlowRun.Status.SUCCEEDED, FlowRun.Status.WAITING])
+def test_what_started_a_run_forgets_her_name_and_keeps_the_rest(status):
+    # The notice of a booking may say whose it is («Appointments», «Reservations»).
+    flow = Flow.objects.create(name="Booked", trigger_kind=Flow.Trigger.MANUAL, steps=[], enabled=True)
+    customer = Customer.objects.create(name="Eva Ruiz")
+    booked = {"number": "APT-1", "customer_id": str(customer.id), "party_size": 2}
+    named = make_run(flow, status=status, input={**booked, "customer_name": "Eva Ruiz", "guest_name": "Eva Ruiz"})
+
+    assert run("flow.customer.erase", {"id": str(customer.id)}, system_context(A)).changed == 1
+
+    named.refresh_from_db()
+    assert named.input == {**booked, "customer_name": "", "guest_name": ""}
+    assert run("flow.customer.erase", {"id": str(customer.id)}, system_context(A)).changed == 0
+
+
+@HUB_DB
 def test_an_erasure_in_another_business_leaves_this_ones_runs_alone(hub_a, hub_b):
     """Each business in its own database, as production: the same id erased in B cancels nothing in A."""
     in_a, in_b = Scope("host", hub_a.slug), Scope("host", hub_b.slug)

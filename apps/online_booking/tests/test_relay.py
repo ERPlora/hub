@@ -14,6 +14,7 @@ from live.models import OutboxEvent
 from apps.customer.models import Customer
 from apps.online_booking.models import Booking
 from base.models.relay import EventDelivery
+from base.tests.whole_database import tables_keeping
 
 from .conftest import HUB_DB_COMMITTED, booking_data, public, run
 
@@ -58,6 +59,7 @@ def test_an_erased_customer_leaves_a_nameless_booking_and_no_working_link(salon,
     assert (deliveries["appointment"], deliveries["online_booking"]) == (("delivered", 1), ("delivered", 1))
     row = run("online_booking.booking.get", {"number": booked.number})
     assert (row.customer_name, row.customer_phone, row.customer_email) == ("", "", "")
+    assert tables_keeping("Marta Gil") == set()
     booking = Booking.objects.get()
     assert (booking.token_hash, booking.requester) == (None, "")
     with pytest.raises(NotFound) as error:

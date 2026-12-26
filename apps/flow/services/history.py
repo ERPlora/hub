@@ -67,12 +67,18 @@ def _forgotten_step(entry: dict, erased: str) -> dict:
     return forgotten
 
 
+def _nameless(input: dict) -> dict:
+    """What started a run without the names it says (the notice of a booking says whose it is); the rest stays."""
+    return {field: "" if field.endswith("_name") and value else value for field, value in input.items()}
+
+
 def _forget_texts(run: FlowRun) -> bool:
-    """Forgets, in the automation's language, the free texts of ``run``'s History that may name a person (its steps,
-    the title of the question in a «no» or a silence, what another app answered) and those of its questions;
-    ``True`` when something changed. Called with the run locked."""
+    """Forgets, in the automation's language, the names in what started ``run`` and the free texts of its History that
+    may name a person (its steps, the title of the question in a «no» or a silence, what another app answered) and
+    those of its questions; ``True`` when something changed. Called with the run locked."""
     erased = str(ERASED_TEXT)
-    kept = (run.log, run.error_reason, run.error_message)
+    kept = (run.input, run.log, run.error_reason, run.error_message)
+    run.input = _nameless(run.input)
     run.log = [_forgotten_step(entry, erased) for entry in run.log]
     values = run.error_reason.get("values") or {}
     if values.get("title"):
@@ -82,7 +88,8 @@ def _forget_texts(run: FlowRun) -> bool:
         run.error_message = erased
     # Filled in from what the steps read (``{{steps.s1.name}}``) or written by whoever answered: she may be in them.
     texts = Question.objects.filter(run=run).exclude(title="", details="", note="")
-    return bool(texts.update(title="", details="", note="")) or kept != (run.log, run.error_reason, run.error_message)
+    now = (run.input, run.log, run.error_reason, run.error_message)
+    return bool(texts.update(title="", details="", note="")) or kept != now
 
 
 @operation(
@@ -95,8 +102,8 @@ def _forget_texts(run: FlowRun) -> bool:
         "description": "System only: the platform's reaction to customer.customer.erased (Customers): every run that "
         "could still go on with that customer's data (waiting, calling another system, asking someone, or stopped "
         "by an error and resumable) is cancelled, saying why; every run naming the customer, also one that has "
-        "ended, forgets what its steps read and the free texts of its history and of its questions (an answer's "
-        "note, what the assistant or another app answered, the title of a question).",
+        "ended, forgets the names in what started it, what its steps read and the free texts of its history and of its "
+        "questions (an answer's note, what the assistant or another app answered, the title of a question).",
         "risk": "normal",
     },
 )
@@ -137,7 +144,7 @@ def erase_customer(ctx: OperationContext, data: CustomerErasedIn) -> dict:
             read = bool(run.outputs)
             run.outputs = {}
             if _forget_texts(run) or read:
-                run.save(update_fields=["outputs", "log", "error_reason", "error_message"])
+                run.save(update_fields=["input", "outputs", "log", "error_reason", "error_message"])
                 changed += 1
     return {"changed": changed}
 

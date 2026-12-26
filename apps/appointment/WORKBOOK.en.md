@@ -889,18 +889,19 @@ If it fails: it is never left half done (all or nothing) and it retries by itsel
 Involved: CUSTOMER-F13, ONLINE_BOOKING-F09
 
 ### APPOINTMENT-F24 Empty a customer's data when the card is erased
-<!-- from WORKBOOK.md sha256:6968c7389b01 -->
+<!-- from WORKBOOK.md sha256:568e7d6a2e0c -->
 Status: done
 Actor: system
 Screen: none
 Steps:
 1. In **Customers** the personal data of a card are erased (`customer.customer.erased`).
 2. Their appointments (in any state, also the deleted ones) are left without name, phone, email, notes and
-   cancellation reason; their series without name, and paused; their history without names or reasons.
+   cancellation reason; their series without name, and paused; their history without names or reasons; and
+   the appointment-created notices they left, without their name.
 3. Where the name was, the agenda says "Deleted customer". The appointment, its number, the services, the
    price, the professional, the time, the state and the sale stay.
 In: the Customers event with the erased card.
-Out: the emptied appointments, series and history.
+Out: the emptied appointments, series, history and notices.
 If it fails: it is never left half done (all or nothing) and it retries by itself.
 Involved: CUSTOMER-F16, ONLINE_BOOKING-F12
 
@@ -1115,11 +1116,11 @@ Cancelling, marking as no-show, charging and deleting are **high risk** for the 
 confirmation before doing them.
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:ca05e66783fe -->
+<!-- from WORKBOOK.md sha256:e39dcab4db83 -->
 
 | Event | When | What it carries |
 |---|---|---|
-| `appointment.appointment.created` | Booking (one per appointment of the batch and of the series) | The appointment, its number, the customer, the professional and its time |
+| `appointment.appointment.created` | Booking (one per appointment of the batch and of the series) | The appointment, its number, the customer (with their name, emptied when their data are erased), the professional and its time |
 | `appointment.appointment.confirmed`, `.started`, `.completed`, `.marked_no_show`, `.cancelled`, `.deleted` | Each change of state | The appointment |
 | `appointment.appointment.restored` | A deleted appointment comes back to the agenda (recovering from a separate copy) | The appointment |
 | `appointment.appointment.rescheduled` | Moving (time, professional or services) | The appointment, the new time and the new professional |
@@ -1136,12 +1137,12 @@ confirmation before doing them.
 The events carry identifiers, never notes or reasons (they may carry health data).
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:b4022aa5ab49 -->
+<!-- from WORKBOOK.md sha256:d9d8eec46b92 -->
 
 | Event of another app | What Appointments does | Flows |
 |---|---|---|
 | `customer.customer.merged` (Customers) | Moves appointments and series from the absorbed card to the one that stays | F23 |
-| `customer.customer.erased` (Customers) | Empties the customer's data in appointments, series and history | F24 |
+| `customer.customer.erased` (Customers) | Empties the customer's data in appointments, series, history and notices | F24 |
 | `staff.member.terminated` (Staff) | Their upcoming appointments go to "Unassigned"; their series are paused | F25 |
 | `sale.sale.created_from_appointment` (Sales) | With the last line of its check, notes the sale on the appointment and completes it; with one part, or already charged, nothing changes (409 if the appointment is cancelled, no-show or deleted) | F17 |
 | `sale.order.completed` (Sales) | If the check closed when what was left was taken off, with a part already charged, notes the sale on each appointment that had something on it and completes it; that of an appointment already charged, or of no appointment, changes nothing | F17 |
