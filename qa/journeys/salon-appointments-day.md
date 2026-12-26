@@ -31,7 +31,7 @@ Para qué: abrir la caja, llevar la agenda del día (citas que llegan, se mueven
 13. SALE-F02, SALE-F44 — paga con tarjeta y quiere el tique en el móvil: se lo comparte desde la ventana del tique.
 14. APPOINTMENT-F09 — la clienta de las 12:00 no se presenta.
 15. APPOINTMENT-F05 — otra cancela por teléfono.
-16. APPOINTMENT-F10 — el historial de una cita.
+16. APPOINTMENT-F10 — el historial de una cita, también de una a la que solo se le cambió la duración.
 17. APPOINTMENT-F20 — las citas de una clienta, en su ficha.
 18. APPOINTMENT-F12 — un tinte cada mes, como cita periódica, pedida al asistente: su tarjeta dice la clienta, cuándo se repite y el servicio.
 19. APPOINTMENT-F13 — se reservan las citas de la serie.

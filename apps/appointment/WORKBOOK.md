@@ -395,8 +395,8 @@ Pasos:
    del borde inferior cambia la duración, en pasos del «Intervalo entre huecos (minutos)»: nunca menos de un hueco
    ni más allá del final de la agenda de ese día. Un aviso que flota y se va solo dice «Cita movida.» o
    «Duración cambiada.».
-4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de profesional» o «Cambio
-   de servicio».
+4. La cita conserva su número y el historial dice «Cambio de hora», «Cambio de duración», «Cambio de hora y
+   duración», «Cambio de profesional» o «Cambio de servicio».
 Entra: una cita **Pendiente** o **Confirmada**.
 Sale: la cita movida (servicios nuevos traen su nombre y precio del catálogo y su duración, la propia
 del profesional si la tiene; un profesional nuevo conserva el precio y la duración), su historial y el
@@ -504,7 +504,8 @@ Pasos:
    perfil o, sin él, el de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el
    correo entero; «Lo pidió la clienta» si fue ella; «Lo hizo la plataforma» si no fue una persona: el sistema,
    una automatización o una recuperación desde una copia aparte; una API key, por su nombre) y qué cambió (de qué
-   profesional o servicio a cuál, y la nueva hora). Una cita borrada que el personal de ERPlora devolvió desde una
+   profesional o servicio a cuál, la nueva hora si cambió y, si cambió la duración, la de antes y la de ahora:
+   «Duración: 30 min → 60 min»). Una cita borrada que el personal de ERPlora devolvió desde una
    copia aparte conserva sus líneas y suma «Borrada» y «Recuperada».
 3. Es solo de lectura: un único botón, **Cerrar**.
 Entra: una cita en cualquier estado.

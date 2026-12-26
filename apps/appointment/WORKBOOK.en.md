@@ -401,7 +401,7 @@ written.
 Involved: APPOINTMENT-F30
 
 ### APPOINTMENT-F04 Move an appointment or change its professional or services
-<!-- from WORKBOOK.md sha256:22e9ca1551bf -->
+<!-- from WORKBOOK.md sha256:ab14386d2b3d -->
 Status: done
 Actor: employee (their own), manager, assistant
 Screen: Agenda
@@ -422,8 +422,8 @@ Steps:
    panel). On the day, the grip on the bottom edge changes the length, in steps of "Slot interval (minutes)":
    never less than one slot nor past the end of that day's agenda. A floating notice that leaves by itself says
    "Appointment moved." or "Duration changed.".
-4. The appointment keeps its number and the history says "Time changed", "Professional changed" or
-   "Service changed".
+4. The appointment keeps its number and the history says "Time changed", "Duration changed", "Time and duration
+   changed", "Professional changed" or "Service changed".
 In: a **Pending** or **Confirmed** appointment.
 Out: the moved appointment (new services bring their name and price from the catalogue and their
 duration, the professional's own if they have one; a new professional keeps the price and the duration),
@@ -526,7 +526,7 @@ with its check open at the till, "This appointment has a check open in the till:
 Involved: ONLINE_BOOKING-F04
 
 ### APPOINTMENT-F10 See an appointment's history
-<!-- from WORKBOOK.md sha256:811b4d8d2ddf -->
+<!-- from WORKBOOK.md sha256:f055105d6f2f -->
 Status: done
 Actor: employee (their own), manager
 Screen: Agenda
@@ -536,7 +536,8 @@ Steps:
    profile or, without it, their account's, or, if they have none, by what goes before the @ of their email, never
    the whole email; "Requested by the customer" if it was them; "Done by the platform" if no person did: the
    system, an automation or a recovery from a separate copy; an API key, by its name) and what changed (from which
-   professional or service to which, and the new time). A deleted appointment that ERPlora's staff brought back
+   professional or service to which, the new time if it changed and, if the length changed, the one before and the
+   one now: "Duration: 30 min → 60 min"). A deleted appointment that ERPlora's staff brought back
    from a separate copy keeps its lines and adds "Deleted" and "Restored".
 3. It is read-only: a single button, **Close**.
 In: an appointment in any state.
