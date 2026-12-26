@@ -2,8 +2,8 @@
 // professional for it; who does the services is looked at once the person changes them.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { BOOKED, READS, setup } from '../__tests__/appointment-form';
-import { click, ionValue, page, settle } from '../__tests__/mount-appointment';
+import { BOOKED, READS, saveNote, setup } from '../__tests__/appointment-form';
+import { page, settle } from '../__tests__/mount-appointment';
 
 const ELIGIBLE = '/api/service/assignments/eligible';
 const before = READS[ELIGIBLE]!;
@@ -23,11 +23,7 @@ describe('AppointmentFormModal: the professional of an edited appointment', () =
   it('stays as booked although only another one does the service today, and a note is saved alone', async () => {
     const s = await setup({ appointment: BOOKED });
     expect(shown(s)).toEqual([ANA, false]);
-    await s.unfold('notes');
-    await ionValue(s.field('notes'), 'Bring photo', 'ionInput');
-    s.answer(200, BOOKED);
-    await click(s.submit());
-    expect(s.sent().filter((call) => call.method === 'POST').map((call) => call.body)).toEqual([{ id: 'a1', notes: 'Bring photo', confirm_overlap: false }]);
+    expect(await saveNote(s)).toEqual([{ id: 'a1', notes: 'Bring photo', confirm_overlap: false }]);
   });
 
   it('stays as booked on the second appointment opened in the same panel', async () => {
