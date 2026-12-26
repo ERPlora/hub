@@ -238,7 +238,7 @@ Actor: responsable, propietario, administrador, asistente
 Pantalla: Reservas
 Pasos:
 1. En una reserva **Pendiente**, pulsa **Confirmar** (o di «confirma la reserva de Ana de mañana»).
-2. La cita pasa a **Confirmada** en la agenda, un aviso lo dice («Cita de Ana: Confirmada.») y su historial dice «Confirmada».
+2. La cita pasa a **Confirmada** en la agenda, un aviso lo dice y su historial dice «Confirmada».
 Entra: una reserva online pendiente (la página con la confirmación automática apagada, o un servicio que
 requiere confirmación).
 Sale: `appointment.appointment.confirmed`.
@@ -252,7 +252,7 @@ Actor: responsable, propietario, administrador, asistente
 Pantalla: Reservas
 Pasos:
 1. En una reserva **Confirmada** o **En curso**, pulsa **Completar**.
-2. La cita pasa a **Completada** y un aviso lo dice («Cita de Ana: Completada.»). No cobra: el cobro es el de la agenda en el TPV.
+2. La cita pasa a **Completada** y un aviso lo dice. No cobra: el cobro es el de la agenda en el TPV.
 Entra: una reserva online confirmada o en curso.
 Sale: `appointment.appointment.completed`.
 Si falla: «Esta cita no se puede completar en su estado actual.»
@@ -264,7 +264,7 @@ Actor: responsable, propietario, administrador, asistente
 Pantalla: Reservas
 Pasos:
 1. Pasada la hora de la reserva, en una **Pendiente** o **Confirmada**, pulsa **No-show**.
-2. La cita pasa a **No-show**, un aviso lo dice («Cita de Ana: No-show.») y el hueco queda libre.
+2. La cita pasa a **No-show**, un aviso lo dice y el hueco queda libre.
 Entra: una reserva online pendiente o confirmada cuya hora ya pasó.
 Sale: `appointment.appointment.marked_no_show`.
 Si falla: antes de su hora, «Todavía no es la hora de esta cita…»; en otro estado, «Esta cita no se puede
@@ -278,7 +278,7 @@ Pantalla: Reservas
 Pasos:
 1. Pulsa **Cancelar** en una reserva pendiente, confirmada o no presentada.
 2. «¿Cancelar la reserva de Lucía (martes 14, 10:00)?» con el motivo opcional; pulsa **Cancelar la reserva**.
-3. La cita pasa a **Cancelada** y un aviso lo dice («Cita de Lucía: Cancelada.»), el hueco queda libre y el historial guarda quién y el motivo.
+3. La cita pasa a **Cancelada** y un aviso lo dice, el hueco queda libre y el historial guarda quién y el motivo.
 Entra: una reserva online pendiente, confirmada o no presentada, sin cobrar.
 Sale: `appointment.appointment.cancelled`. Rechazar una reserva pendiente es cancelarla (el mercado: el
 «rechazar» de una solicitud libera el hueco igual).
