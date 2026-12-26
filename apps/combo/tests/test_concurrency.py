@@ -384,3 +384,11 @@ def test_a_tax_category_being_deleted_when_a_menu_names_it_is_refused(world, wri
     assert (outcome.status, outcome.code, list(outcome.fields)) == (422, "invalid_field", ["tax_category_key"])
     assert not Combo.objects.filter(name="Menu of the night").exists()
     assert Combo.objects.get(pk=world.combo.pk).tax_category.key == FOOD
+
+
+def test_a_menu_sent_three_times_at_once_by_the_same_attempt_is_created_once():
+    data = {"name": "Sandwich pack", "price": 600, "supply_kind": "goods", "attempt_key": "attempt-0190c5a0-0011"}
+    results = at_once(*(lambda: run("combo.combo.create", data) for _ in range(3)))
+    assert not refused(results), results
+    assert {result.id for result in results} == {Combo.objects.get().id}
+    assert OutboxEvent.objects.filter(name="combo.combo.created").count() == 1

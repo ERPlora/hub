@@ -620,7 +620,10 @@ Sale: la línea con su cantidad y su unidad congeladas. Ya enviada a cocina, la 
 por unidades dice «×2». El tique, en la pantalla y en papel, y la cuenta escriben la línea igual que el TPV, con
 el precio de la cantidad a la que se refiere: «0,532 kg × 18,00 € / kg» (en papel, bajo el nombre y con «x»).
 Si falla: una cantidad que no encaja con el escalón de la unidad se rechaza con «La cantidad no encaja
-con el escalón del producto (…).» y la línea queda como estaba. No hay lector de báscula.
+con el escalón del producto (…).» y la línea queda como estaba. Una que se puede leer de dos maneras («1.250», que
+tanto puede ser 1250 como 1,25) no cambia la línea: se queda escrita y bajo el selector se dicen las dos lecturas,
+«Esta cifra se puede leer de dos maneras: …», hasta que se escribe una de las dos o se toca − o +. No hay lector de
+báscula.
 Implicados: INVENTORY-F26
 
 ### SALE-F11 Elegir los suplementos de un artículo
@@ -1045,9 +1048,11 @@ Pasos:
 Entra: las líneas marcadas.
 Sale: una venta con esas líneas (avisa: venta cobrada); las líneas quedan atadas a su venta. El
 descuento en % de la cuenta se aplica a cada cobro; el de importe fijo se reparte entre los cobros en proporción
-a lo que lleva cada uno, como al dividir la cuenta (SALE-F23): cada cobro descuenta su parte, la cuenta se queda
-con lo que falta para los cobros que vienen y lo que queda siempre se puede cobrar. Las partes suman al céntimo
-el total de la cuenta.
+a lo que lleva cada uno, y cada cobro se lleva su parte redondeada al céntimo hacia arriba: cada cobro descuenta su
+parte, la cuenta se queda con lo que falta para los cobros que vienen y lo que queda siempre se puede cobrar. Las
+partes suman al céntimo el total de la cuenta. El descuento máximo que se da sin un responsable se mide sobre la
+cuenta entera que queda, no sobre la parte que se cobra: con el importe fijo justo en el máximo, ninguna parte se
+rechaza por el céntimo del reparto.
 Si falla: si el servidor no puede calcular lo marcado, el pie lo dice con sus palabras y el botón enseña
 una raya, nunca el total de la cuenta. Al cobrar, los mismos rechazos que un cobro normal, también el de
 la cuenta que cambió mientras se cobraba: la hoja cobra lo que enseñaba al abrirse, nunca lo de después. Si con la hoja abierta otro
@@ -1068,7 +1073,8 @@ Entra: la cuenta y las líneas que se mueven.
 Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta). La
 nueva nace con el mismo porcentaje de «Descuento de la cuenta» que la original, también si nace vacía, y
 las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
-a lo que lleva cada una. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
+a lo que lleva cada una, y con el importe fijo justo en el descuento máximo, el céntimo del reparto no hace que
+ninguna de las dos pida un responsable al cobrarla. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
 («La cuenta ha cambiado…») sin mover nada.
 Implicados: TABLE-F17
@@ -1123,7 +1129,8 @@ Pasos:
 2. Se cobra como siempre; si se aparca y se recupera, la cuenta sigue atada a la cita.
 3. Pulsar «Cobrar» otra vez (o en otro dispositivo a la vez) vuelve a la misma cuenta abierta: una cita
    tiene una sola cuenta abierta, nunca dos. Si se cobra solo una parte, vuelve a lo que falta; la
-   cita queda cobrada con la última línea.
+   cita queda cobrada con la última línea. Si con una parte cobrada se quita todo lo que faltaba, la cuenta se
+   cierra sola, sale de la pantalla y la cita queda cobrada con lo pagado.
 4. Al cobrar la cuenta entera, el documento de la venta ofrece **Reservar la próxima cita**: cierra el documento
    y abre la agenda de Citas con «Nueva cita» ya rellenada con la clienta, los servicios y el profesional.
    Se puede cerrar sin reservar; si se cobra solo una parte, no se ofrece.
@@ -1168,7 +1175,9 @@ varias unidades no se puede pagar con bono («Un bono paga una línea de una uni
 antes.»); un descuento de importe fijo de la cuenta mayor que lo que quedaría por pagar se rechaza
 («Ese descuento es mayor que el importe del que se descuenta.»). Al cobrar, nada se cobra si la sesión ya
 no está reservada (pasó un día) o si la venta no es de la titular del bono: se lee el
-motivo en la hoja y se deshace el bono. El descuento máximo sin responsable se mide sobre lo que queda
+motivo en la hoja y se deshace el bono. El motivo se quita en cuanto se deshace el bono, se gasta una
+sesión, se separa una línea o cambia la clienta de la cuenta, como al elegir otra forma de pago, y no
+vuelve al gastar de nuevo la sesión: si sigue sin valer, lo dice el siguiente «Cobrar». El descuento máximo sin responsable se mide sobre lo que queda
 por pagar: una línea pagada con bono no cuenta. Sin permiso para gastar sesiones, el hueco no
 aparece. Sin Servicios activa en el negocio el hueco tampoco aparece y, si se apaga con líneas pagadas
 con bono, cobrarlas se rechaza («Servicios no está activa en este negocio…»).
@@ -1988,7 +1997,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Cuenta abierta | Abrir o dividir | La cuenta | `sale.order.opened` |
 | Cuenta cambiada | Cualquier cambio de líneas, descuentos o título, y su primera precuenta impresa | La cuenta | `sale.order.changed` |
 | Comanda enviada | Enviar a cocina | La cuenta, su título, el nombre dicho para esa ronda si se dio uno, el canal, la ronda, quién atiende y las líneas con sus notas, los alérgenos de su producto y de sus suplementos (en un menú, los de cada plato) y la alergia del cliente | `sale.order.fired` |
-| Cuenta cerrada | Cobrar lo último de una cuenta | La cuenta | `sale.order.completed` |
+| Cuenta cerrada | Cobrar lo último de una cuenta o, en la de una cita con una parte cobrada, quitar lo que faltaba | La cuenta y su cita | `sale.order.completed` |
 | Cuenta anulada | Anular una cuenta abierta | La cuenta | `sale.order.voided` |
 | Cuentas juntadas | Juntar | La absorbida y la que queda | `sale.order.merged` |
 | Cuenta con título nuevo | Cambiar el título de una cuenta abierta, también al pasarla a otra mesa, volver a sentarla o quitarle la mesa | La cuenta | `sale.order.relabeled` |
@@ -2055,7 +2064,7 @@ secciones, las notas rápidas y lo devolvible se pueden seguir en vivo.
 | Servicios | No reacciona a avisos: Ventas llama a sus operaciones de sesiones al montar, cobrar, anular y devolver; Servicios le dice qué línea pagó un bono y quién hizo una sesión gastada fuera del cobro, por sus operaciones internas | `service.session.*`, `sale.sale.voucher_sold`, `.voucher_unsold`, `sale.voucher_session.record` |
 | Facturación | Ventas le pide el documento en el mismo cobro, anulación o devolución; sus reacciones a los avisos lo emiten si entonces no pudo (INVOICE-F06); para emitir el de una venta o la rectificativa de su anulación se la pide con sus líneas, y para la de una devolución le pide la devolución con lo que vuelve (Ventas requiere Facturación); su página pública le pide la venta del código de un tique (INVOICE-F04); para dar la factura de una venta le pide la venta tal como la ve quien pregunta (INVOICE-F20), y una devolución por su id para nombrarla (INVOICE-F09, INVOICE-F10) | `sale.sale.completed`, `sale.sale.voided`, `sale.sale.refunded`, `sale.receipt_code.resolve`, `sale.sale.invoice_source`, `sale.refund.invoice_source`, `sale.sale.get`, `sale.refund.get` |
 | Caja | No reacciona a avisos: lee las ventas, anulaciones y devoluciones de cada turno (la requiere); Ventas le pregunta si la caja está abierta | `Sale`, `Refund`, `sale.order.list` |
-| Citas | Marca cobrada la cita al cobrarse la última línea de su cuenta y lo deshace al anularse una venta suya; pregunta qué servicios de la cita están pagados (`sale.sale.of_appointment`); abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.sale.voided` |
+| Citas | Marca cobrada la cita al cobrarse la última línea de su cuenta, o al cerrarse esta al quitar lo que faltaba, y lo deshace al anularse una venta suya; pregunta qué servicios de la cita están pagados (`sale.sale.of_appointment`); abre la cuenta de una cita (`sale.order.open`) y la lleva al TPV por su dirección | `sale.sale.created_from_appointment`, `sale.order.completed`, `sale.sale.voided` |
 | Mesas | Abre, retitula, divide y junta las cuentas de sus mesas y anula la vacía de una mesa que se cierra, por las operaciones de Ventas con la sesión de quien está en la sala; lee el estado de cada cuenta | `sale.order.open`, `.set_label`, `.split`, `.merge`, `.void` |
 | Pedidos online | Pone en la cuenta de una mesa lo que el cliente pide desde su móvil y lo manda a cocina para comer en el local; la cuenta que abre su pedido, por Mesas, lleva el origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08). Un encargo para recoger o a domicilio abre su propia cuenta con ese origen y la manda a cocina para llevar o a domicilio; el de a domicilio suma la línea «Envío» de su zona a precio libre, como un servicio que no va a cocina (ONLINE_ORDER-F10, ONLINE_ORDER-F15) | `sale.order.open`, `.add_line`, `.add_combo_line`, `.add_open_line`, `.fire` |
 | Cocina | Abre la comanda de cada ronda enviada y la pone al día cuando la cuenta se cobra entera, se anula o se anula una de sus líneas (KITCHEN-F05, KITCHEN-F27 a KITCHEN-F29) | `sale.order.fired`, `sale.order.completed`, `sale.order.voided`, `sale.order.line_voided` |

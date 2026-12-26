@@ -56,6 +56,11 @@ describe('table catalogues (en source + es)', () => {
       ['table.sheet.blocked', 'Table out of service: it cannot be seated until it is unblocked.', 'Mesa fuera de servicio: no se puede sentar hasta que se desbloquee.'],
       ['table.erasedCustomer', 'Deleted customer', 'Cliente borrado'],
       ['table.settings.promptGuests', 'Ask for the guests when seating a table', 'Preguntar los comensales al sentar una mesa'],
+      [
+        'table.settings.promptGuestsHint',
+        'Off: a free table\'s window does not ask for the guests, and “Seat” opens the check with the table\'s capacity.',
+        'Desactivado: la ventana de una mesa libre no pregunta los comensales y «Sentar» abre la cuenta con el aforo de la mesa.',
+      ],
       ['table.settings.warning', 'Amber warning (minutes)', 'Aviso ámbar (minutos)'],
       ['table.settings.critical', 'Red warning (minutes)', 'Aviso rojo (minutos)'],
     ]);

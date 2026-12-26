@@ -786,7 +786,7 @@ If it fails: a Served or Cancelled ticket is not cancelled. One that never came 
 Involved: KITCHEN-F21, KITCHEN-F25, KITCHEN-F28, KITCHEN-F29, PRINTING-F10
 
 ### KITCHEN-F23 Create a ticket by hand
-<!-- from WORKBOOK.md sha256:d861e4153d02 -->
+<!-- from WORKBOOK.md sha256:96632b2c93dc -->
 Status: done
 Actor: employee, manager
 Screen: Tickets
@@ -808,6 +808,12 @@ marks the quantity of that dish ("Ensure this value is greater than 0."), even w
 the window brings the field into view if the person was further down. The mark goes when that field changes
 or the dish is removed, and only that field's even if another one says the same (a dish's product too, when
 another one is chosen). As it hangs from no check, charging does not close it.
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the ticket was created.
+Creating it again won’t send it to the kitchen twice."; tapping "Create ticket" again, if it had already been created,
+closes the panel with that ticket, which is not repeated on the display, takes no other number and is not printed again.
+If something is changed first and it had already been created, nothing else is created: "Ticket 20261014-0001 was
+already created, as it was before your latest changes. Find it in Tickets: creating it again sends another one to the
+kitchen.".
 Involved: KITCHEN-F04, KITCHEN-F10, KITCHEN-F21, KITCHEN-F24, KITCHEN-F27, INVENTORY-F27
 
 ### KITCHEN-F24 Delete a ticket

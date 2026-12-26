@@ -14,12 +14,14 @@ from apps.combo.queries.reads import find_combo
 from apps.combo.queries.rows import load_detail
 from apps.combo.schemas.fields import DeletedOut
 from apps.combo.schemas.images import ComboImageIn, ComboImageUploadIn
-from apps.combo.schemas.menus import ComboDetailOut, ComboIn, ComboPatchIn, ComboRecoverIn
+from apps.combo.schemas.menus import ComboCreateIn, ComboDetailOut, ComboIn, ComboPatchIn, ComboRecoverIn
 from apps.combo.schemas.references import ComboRefIn
+from apps.combo.services.attempts import combo_before
 from apps.combo.services.writes import SYSTEM
 from apps.inventory.queries.reads import held
 from apps.tax.models import TaxCategory
 from base import images
+from base.attempts import attempt_of, saved_once
 
 TAX_REQUIRED = _(
     "A menu eaten in needs its own VAT category: without it, it cannot be billed."
@@ -62,7 +64,7 @@ def _combo_event(ctx: OperationContext, name: str, combo: Combo) -> None:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="combo.manage",
-    input=ComboIn,
+    input=ComboCreateIn,
     output=ComboDetailOut,
     expose_api=True,
     ai={
@@ -82,16 +84,21 @@ def _combo_event(ctx: OperationContext, name: str, combo: Combo) -> None:
         },
     },
 )
-def create_combo(ctx: OperationContext, data: ComboIn) -> dict:
+def create_combo(ctx: OperationContext, data: ComboCreateIn) -> dict:
+    if (already := combo_before(data)) is not None:
+        return load_detail(already.id, ctx.scope)
     category = _tax_category(data.tax_category_key) if data.tax_category_key else None
     _needs_tax(data.supply_kind, category)
-    combo = Combo.objects.create(
-        **data.model_dump(exclude={"tax_category_key"}),
+    combo = Combo(
+        **data.model_dump(exclude={"tax_category_key", "attempt_key"}),
+        **attempt_of(data),
         tax_category=category,
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
     )
-    _combo_event(ctx, events.COMBO_CREATED, combo)
+    combo, now = saved_once(combo, lambda: combo_before(data), lambda made: made.save())
+    if now:
+        _combo_event(ctx, events.COMBO_CREATED, combo)
     return load_detail(combo.id, ctx.scope)
 
 
@@ -206,7 +213,7 @@ def recover_combo(ctx: OperationContext, data: ComboRecoverIn) -> dict:
     """A menu of a separate copy made again by ``combo.combo.create``, with the image of the library it showed there
     set as ``combo.combo.set_image`` sets it (a photo of its own does not come back: ``base.images.from_copy``). It
     keeps which of the copy's it is made again for (``stands_for``), so its courses come back to it."""
-    made = create_combo(ctx, ComboIn.model_validate(data.model_dump(include=set(ComboIn.model_fields))))
+    made = create_combo(ctx, ComboCreateIn.model_validate(data.model_dump(include=set(ComboIn.model_fields))))
     Combo.objects.filter(pk=made.id).update(stands_for=data.stands_for)
     if image := images.from_copy(ctx, data.image):
         _change_image(ctx, find_combo(made.id, None), image)

@@ -1,7 +1,7 @@
 // What the tests of a window share when the answer of its write was lost: the keys it sent, one after another, and the
-// window closed and opened again.
+// window closed and opened again, and the cases every such window shares.
 import type { VueWrapper } from '@vue/test-utils';
-import { expect } from 'vitest';
+import { expect, it } from 'vitest';
 
 import { flush } from './mount-in-shell';
 
@@ -20,4 +20,68 @@ export async function openedAgain(wrapper: Pick<VueWrapper, 'setProps'>): Promis
   await wrapper.setProps({ open: false });
   await wrapper.setProps({ open: true });
   await flush();
+}
+
+/** A window whose write was sent once and its answer lost: what the shared cases press and read. */
+export interface LostOnce {
+  wrapper: Pick<VueWrapper, 'setProps' | 'emitted'>;
+  /** What the window says above its fields. */
+  error: () => string | undefined;
+  /** The attempt key of each write sent, in order. */
+  keys: () => (string | undefined)[];
+  press: () => Promise<void>;
+  /** Fills what the write needs, as before the first try. */
+  fill: () => Promise<void>;
+  /** Changes something of what was typed. */
+  change: () => Promise<void>;
+  answer: (status: number, body: unknown) => void;
+}
+
+export interface LostWrite {
+  said: Record<'en' | 'es', string>;
+  key: RegExp;
+  /** The server's answer to the same attempt: the status and the record the first try made. */
+  made: [number, unknown];
+  /** The code with which the server refuses the attempt's key sent with other content. */
+  reused: string;
+  lostOnce: (locale?: 'en' | 'es') => Promise<LostOnce>;
+}
+
+/** The cases every window with a lost answer shares: it says that it could not be confirmed, pressing again is the same
+ *  attempt, changed first it says what the server answers and the next press is another attempt, and so is opening it
+ *  again. */
+export function itAnswersALostWrite(write: LostWrite): void {
+  it.each(['en', 'es'] as const)('says that it could not be confirmed (%s)', async (locale) => {
+    expect((await write.lostOnce(locale)).error()).toBe(write.said[locale]);
+  });
+
+  it('is the same attempt when pressed again, and closes', async () => {
+    const s = await write.lostOnce();
+    s.answer(...write.made);
+    await s.press();
+    const [lost, again] = s.keys();
+    expect(lost).toMatch(write.key);
+    expect(again).toBe(lost);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('changed before pressing again, it says what the server made, and pressing once more is another attempt', async () => {
+    const s = await write.lostOnce();
+    const made = 'It was already made, as it was before your latest changes.';
+    s.answer(409, { error: { code: write.reused, message: made } });
+    await s.change();
+    await s.press();
+    expect(s.error()).toBe(made);
+    await s.press();
+    lastOfIsAnotherAttempt(3, s.keys(), write.key);
+  });
+
+  it('opened again, is another attempt', async () => {
+    const s = await write.lostOnce();
+    await openedAgain(s.wrapper);
+    expect(s.error()).toBeUndefined();
+    await s.fill();
+    await s.press();
+    lastOfIsAnotherAttempt(2, s.keys(), write.key);
+  });
 }

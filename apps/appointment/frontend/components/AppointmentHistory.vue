@@ -2,8 +2,8 @@
 // APPOINTMENT-F10: the history of one appointment (the old «Historial de la cita» panel). Each line says
 // what happened, when on the business's clock, who did it («Requested by the customer» when she asked;
 // «Done by the platform» when no person did: the system, an automation, a recovery) and what changed: from
-// which professional or service to which, the new time and the reason. Live: a change shows up as soon as it
-// is saved.
+// which professional or service to which, the new time, the length before and now, and the reason. Live: a change
+// shows up as soon as it is saved.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -32,11 +32,38 @@ function who(line: HistoryOut): string {
   return whoDidIt(t, line.actor, line.by_platform);
 }
 
+const minutes = (value: Record<string, unknown>): string => t('appointment.form.durationValue', { n: Number(value.duration_minutes) });
+
+/** What a move changed: the time, the length or both. */
+function moved(line: HistoryOut): { time: boolean; length: boolean } {
+  const { old_value: old, new_value: now } = line;
+  return {
+    time: typeof now.start === 'string' && now.start !== old.start,
+    length: !!old.duration_minutes && !!now.duration_minutes && now.duration_minutes !== old.duration_minutes,
+  };
+}
+
+function title(line: HistoryOut): string {
+  if (line.action === 'rescheduled') {
+    const { time, length } = moved(line);
+    if (length) return t(time ? 'appointment.history.timeAndDurationChanged' : 'appointment.history.durationChanged');
+  }
+  return t(`appointment.history.action.${line.action}`);
+}
+
+function moveOf(line: HistoryOut): string {
+  const { time, length } = moved(line);
+  return [
+    time ? `${t('appointment.history.newTime')}: ${when(String(line.new_value.start))}` : '',
+    length ? `${t('appointment.history.duration')}: ${minutes(line.old_value)} → ${minutes(line.new_value)}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 /** What changed, as a person reads it; empty when the action says it all. */
 function change(line: HistoryOut): string {
-  if (line.action === 'rescheduled' && typeof line.new_value.start === 'string') {
-    return `${t('appointment.history.newTime')}: ${when(line.new_value.start)}`;
-  }
+  if (line.action === 'rescheduled') return moveOf(line);
   if (line.action === 'staff_changed') {
     return `${t('appointment.history.professional')}: ${text(line.old_value.staff)} → ${text(line.new_value.staff)}`;
   }
@@ -92,7 +119,7 @@ function change(line: HistoryOut): string {
         class="appointment-history__entry"
         data-testid="appointment-history-entry"
       >
-        <strong>{{ t(`appointment.history.action.${line.action}`) }}</strong>
+        <strong>{{ title(line) }}</strong>
         <span class="appointment-history__meta">{{ when(line.at) }} · {{ who(line) }}</span>
         <span v-if="change(line)">{{ change(line) }}</span>
         <span

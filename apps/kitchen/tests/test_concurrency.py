@@ -854,3 +854,11 @@ def test_the_hub_admin_deleting_a_ticket_a_cook_works_on_is_no_deadlock(world, c
         not_found(outcome, "kitchen.ticket_not_found", TICKET_NOT_FOUND)
     else:
         assert not isinstance(outcome, Exception), outcome
+
+
+def test_a_ticket_by_hand_sent_three_times_at_once_by_the_same_attempt_is_created_once():
+    data = {"label": "Staff", "items": [{"name": "Toast"}], "attempt_key": "attempt-0190c5a0-0010"}
+    results = at_once(*(as_cook("kitchen.ticket.create", data, "ana") for _ in range(3)))
+    assert not failures(results), results
+    assert {result.id for result in results} == {Ticket.objects.get().id}
+    assert OutboxEvent.objects.filter(name="kitchen.ticket.created").count() == 1

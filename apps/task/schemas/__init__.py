@@ -1,7 +1,7 @@
 """Input and output schemas of the task app's operations (OpenAPI, live params, 422 per field, and the
 assistant's tools: every input field carries a ``description``).
 
-Every input refuses a field it does not declare (a filter that does not exist is a 422). A task can be
+Every input but a reaction's refuses a field it does not declare (a filter that does not exist is a 422). A task can be
 named by its id, its number or its title; a project by its id, its code or its name; a person by
 their id or their name: the assistant is used by voice («complete the task clean the store room»,
 «assign it to Ana»). ``queries.reads.resolve_task``, ``queries.reads.resolve_project`` and Staff's
@@ -28,6 +28,7 @@ from pydantic import (
 from apps.task.models import TEXT_MAX_LENGTH, TITLE_MAX_LENGTH, Task
 from base.attempt_key import AttemptIn
 from base.business import business_zone
+from base.reactions import Reaction
 from apps.task.schemas.marks import (
     A_ASSIGNEE, A_COMMENTED_TASK, A_MEMBER, A_MEMBER_ASSIGNED, A_NEW_OWNER, A_NEW_TASKS_PROJECT, A_OWNER, A_PARENT_TASK,
     A_PROJECT, A_PROJECT_BY_NAME, A_PROJECT_MOVED_TO, A_TASK, A_TASK_BY_NAME, T_PROJECT, T_TASK,
@@ -203,7 +204,7 @@ class ProjectRefIn(In):
     _project_named = _said_by("project", "id", NO_PROJECT)
 
 
-class MemberReleaseIn(In):
+class MemberReleaseIn(Reaction):
     """The payload of ``staff.member.terminated``."""
 
     id: UUID = Field(description="The staff member who left.")

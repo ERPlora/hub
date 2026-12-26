@@ -16,10 +16,12 @@ from apps.kitchen.queries.catalog import find_product
 from apps.kitchen.queries.reads import business_day
 from apps.kitchen.queries.routing import routing
 from apps.kitchen.schemas.tickets import TicketCreateIn, TicketOut
+from apps.kitchen.services.attempts import ticket_before
 from apps.kitchen.services.paper import _print_round
 from apps.kitchen.services.settling import begin, out
 from apps.kitchen.services.writes import _ticket_event, actor, take_number, write_log
 from base.assistant import card_order
+from base.attempts import attempt_of
 from base.queries.people import acting_name
 
 
@@ -72,6 +74,8 @@ def _station_fields(station: Station) -> dict:
 )
 def create_ticket(ctx: OperationContext, data: TicketCreateIn) -> dict:
     settings = begin(ctx)
+    if (already := ticket_before(data)) is not None:
+        return out(already)
     now = timezone.now()
     day = business_day(now)
     sequence = take_number(day)
@@ -85,6 +89,7 @@ def create_ticket(ctx: OperationContext, data: TicketCreateIn) -> dict:
         waiter=acting_name(ctx)[:ACTOR_MAX_LENGTH],
         received_at=now,
         created_by=actor(ctx),
+        **attempt_of(data),
     )
     products = [
         find_product(dish.product_id, dish.product) if dish.product_id or dish.product else None for dish in data.items

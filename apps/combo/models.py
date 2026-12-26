@@ -16,13 +16,15 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from live.models import UUIDModel
 
+from base.attempts import Attempted
+
 #: The most choices a course asks for, at either end.
 MAX_PICKS = 50
 NAME_MAX_LENGTH = 255
 ACTOR_MAX_LENGTH = 128
 
 
-class Combo(UUIDModel):
+class Combo(Attempted, UUIDModel):
     """A compound article sold at a closed price: the menu of the day, a sandwich with a drink."""
 
     class SupplyKind(models.TextChoices):

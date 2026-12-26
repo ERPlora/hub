@@ -4,6 +4,15 @@ from typing import Any
 
 from live.context import Scope, system_context
 from live.operations import get
+from ninja import Schema
+from pydantic import ConfigDict
+
+
+class Reaction(Schema):
+    """The input of a reaction to another app's event: what it reads of the payload, the rest ignored, so the app that
+    records the event can add to it without breaking whoever listens."""
+
+    model_config = ConfigDict(extra="ignore")
 
 
 def react_with(reactions: dict[str, str], scope: Scope, name: str, payload: dict[str, Any]):

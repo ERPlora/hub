@@ -26,12 +26,12 @@ Para qué: abrir la caja, llevar la agenda del día (citas que llegan, se mueven
 8. APPOINTMENT-F16 — la hora de comer de Ana, bloqueada desde un hueco libre de su columna, cada día hasta fin de mes; el viernes come más tarde y se cambia solo ese día. La reunión del equipo del lunes, pidiéndosela al asistente: su tarjeta dice de quién, el inicio y el fin.
 9. APPOINTMENT-F07 — llega la clienta de las 10:00: empieza el servicio, desde la lista en el teléfono; el aviso dice que está en curso.
 10. APPOINTMENT-F08 — la cita, completada.
-11. APPOINTMENT-F17, SALE-F26, SALE-F22 — se cobra en el TPV desde la agenda. Otra cita, de dos servicios, la pagan entre dos: con la primera parte la agenda sigue llevando a la cuenta, y añadirle otro servicio se rechaza hasta cobrarla.
+11. APPOINTMENT-F17, SALE-F26, SALE-F22 — se cobra en el TPV desde la agenda. Otra cita, de dos servicios, la pagan entre dos: con la primera parte la agenda sigue llevando a la cuenta, y añadirle otro servicio se rechaza hasta cobrarla. En una tercera, pagada la primera parte, la clienta no se hace el otro servicio: se quita en el TPV y la cita queda cobrada.
 12. SALE-F38, SERVICE-F09 — antes de cobrar se añade un tratamiento que no estaba en la cita.
 13. SALE-F02, SALE-F44 — paga con tarjeta y quiere el tique en el móvil: se lo comparte desde la ventana del tique.
 14. APPOINTMENT-F09 — la clienta de las 12:00 no se presenta.
 15. APPOINTMENT-F05 — otra cancela por teléfono.
-16. APPOINTMENT-F10 — el historial de una cita.
+16. APPOINTMENT-F10 — el historial de una cita, también de una a la que solo se le cambió la duración.
 17. APPOINTMENT-F20 — las citas de una clienta, en su ficha.
 18. APPOINTMENT-F12 — un tinte cada mes, como cita periódica, pedida al asistente: su tarjeta dice la clienta, cuándo se repite y el servicio.
 19. APPOINTMENT-F13 — se reservan las citas de la serie.

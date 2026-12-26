@@ -1,7 +1,8 @@
 """What the fixtures of ``conftest.py`` check on the test databases: connections left with a session setting changed,
-connections left with their own ``ensure_connection`` (``database_block_left_as_found``), a database kept by
-``--reuse-db`` that lost its factory data (``lost_its_factory_data``) and a pool made before the session had its test
-database (``close_pools_made_before_the_test_database``).
+connections left with their own ``ensure_connection`` (``database_block_left_as_found``), connections lent by a pool
+Django has closed since (``connections_of_closed_pools_discarded``), a database kept by ``--reuse-db`` that lost its
+factory data (``lost_its_factory_data``) and a pool made before the session had its test database
+(``close_pools_made_before_the_test_database``).
 
 The control database's pool (``DATABASES["default"]["OPTIONS"]["pool"]``) hands a connection out again
 as its last user left it, so a session ``SET`` (a lock or statement timeout, a time zone, a role…) made
@@ -155,3 +156,19 @@ def database_block_left_as_found(item, nextitem):
                 "the database in the process. Patch its class instead, type(connections[alias]).",
                 pytrace=False,
             )
+
+
+
+def connections_of_closed_pools_discarded(item):
+    """The ``pytest_runtest_setup`` of ``conftest.py``: a test starts without a connection of this thread lent by a
+    pool that is closed now.
+
+    A test that changes ``TIME_ZONE`` or ``USE_TZ`` makes Django close the alias's pool (``ensure_timezone``) and keep
+    this thread's connection. The next tests of the process then read a new pool that had lent nothing and was not
+    open yet. Closed, that connection goes back to its closed pool, which drops it, and the next one comes from the
+    pool Django has now."""
+    for wrapper in connections.all(initialized_only=True):
+        # psycopg_pool marks a connection it lends with itself; Django hands it back through that mark.
+        pool = getattr(wrapper.connection, "_pool", None)
+        if pool is not None and pool.closed:
+            wrapper.close()

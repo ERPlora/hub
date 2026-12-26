@@ -20,6 +20,8 @@ import { refusal } from '../../lib/refusal';
 import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ orderId: string; lineId: string; serviceId: string; customerId: string }>();
+/** The check's version the spending left: the sheet charges it as its own. */
+const emit = defineEmits<{ spent: [version: number] }>();
 
 const t = useT();
 const locale = useLocale();
@@ -55,7 +57,8 @@ async function spend(): Promise<void> {
   if (!grant || apply.pending.value) return;
   failure.value = '';
   try {
-    await apply.run({ order_id: props.orderId, line_id: props.lineId, grant_id: grant });
+    const done = await apply.run({ order_id: props.orderId, line_id: props.lineId, grant_id: grant });
+    emit('spent', done.version);
   } catch (error) {
     failure.value = refusal(error, t('sale.voucher.holdFailed'))?.message ?? t('sale.voucher.holdFailed');
   }

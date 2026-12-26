@@ -54,6 +54,43 @@ describe('AppointmentHistory', () => {
     ]);
   });
 
+  it.each([
+    ['en', 'Duration changed', 'Duration: 30 min → 60 min', 'New time'],
+    ['es', 'Cambio de duración', 'Duración: 30 min → 60 min', 'Nueva hora'],
+  ] as const)('says the length before and now, and no time, when only the length changed (%s)', async (locale, title, change, time) => {
+    const s = await setup(locale);
+    const start = '2026-12-29T17:00:00+01:00';
+    await s.result(OP, page([line({ action: 'rescheduled', old_value: { start, duration_minutes: 30 }, new_value: { start, duration_minutes: 60 } })]));
+    expect(s.entries()[0].startsWith(title)).toBe(true);
+    expect(s.entries()[0].endsWith(change)).toBe(true);
+    expect(s.entries()[0]).not.toContain(time);
+  });
+
+  it('says both when the time and the length changed, and only the time when the length stayed', async () => {
+    const s = await setup('es');
+    const [was, now] = ['2026-12-29T17:00:00+01:00', '2026-12-29T18:30:00+01:00'];
+    await s.result(
+      OP,
+      page([
+        line({ action: 'rescheduled', old_value: { start: was, duration_minutes: 30 }, new_value: { start: now, duration_minutes: 60 } }),
+        line({ id: 'h2', action: 'rescheduled', old_value: { start: was, duration_minutes: 30 }, new_value: { start: now, duration_minutes: 30 } }),
+      ]),
+    );
+    expect(s.entries()).toEqual([
+      expect.stringMatching(/^Cambio de hora y duración.*Nueva hora: .*18:30 · Duración: 30 min → 60 min$/),
+      expect.stringMatching(/^Cambio de hora.*Nueva hora: .*18:30$/),
+    ]);
+    expect(s.entries()[1]).not.toContain('uración');
+  });
+
+  it('says only the time of an old line that kept no length before', async () => {
+    const s = await setup('es');
+    const [was, now] = ['2026-12-29T17:00:00+01:00', '2026-12-29T18:30:00+01:00'];
+    await s.result(OP, page([line({ action: 'rescheduled', old_value: { start: was }, new_value: { start: now, duration_minutes: 60 } })]));
+    expect(s.entries()[0]).toMatch(/^Cambio de hora(?! y duración).*Nueva hora: .*18:30$/);
+    expect(s.entries()[0]).not.toContain('uración');
+  });
+
   it('says the platform did what the system, an automation or a recovery did, and names a person or a key', async () => {
     const s = await setup('es');
     await s.result(

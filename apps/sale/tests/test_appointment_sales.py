@@ -5,9 +5,12 @@ import uuid
 from dataclasses import replace
 
 import pytest
+from django.utils import timezone
 from live.errors import PermissionDenied
+from live.models import OutboxEvent
 from live.operations import INTERNAL, get
 
+from apps.sale.models.orders import Order, OrderLine
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
 
 pytestmark = HUB_DB
@@ -88,3 +91,68 @@ def test_whoever_opens_the_check_may_ask_it_and_the_assistant_does_not(services)
     assert asked(ctx=ctx_for("hub_employee")) == (False, False, None, [], [])
     with pytest.raises(PermissionDenied):
         asked(ctx=replace(ctx_for(), permissions=frozenset({"sale.view_sale"})))
+
+
+def take_off(order, line):
+    return run("sale.order.remove_line", {"order_id": str(order.id), "line_id": str(line.id)})
+
+
+def test_an_appointments_check_closes_when_what_was_left_of_it_is_taken_off(services):
+    order = check_of(VISIT, services)
+    paid = pay(order, order.lines[0])
+    after = take_off(order, order.lines[1])
+    assert (after.status, after.provisional_total) == ("completed", 0)
+    assert Order.objects.get(pk=order.id).closed_at is not None
+    assert asked()[:3] == (False, True, paid.id)
+    closed = OutboxEvent.objects.get(name="sale.order.completed")
+    assert closed.payload == {"order_id": str(order.id), "appointment_id": str(VISIT)}
+
+
+def test_voiding_the_last_line_the_kitchen_had_closes_it_too(services):
+    order = check_of(VISIT, services)
+    pay(order, order.lines[0])
+    OrderLine.objects.filter(pk=order.lines[1].id).update(fired_at=timezone.now())
+    after = run("sale.order.void_line", {"order_id": str(order.id), "line_id": str(order.lines[1].id), "reason": "Left"})
+    assert after.status == "completed"
+
+
+def test_a_check_stays_open_while_there_is_something_on_it_or_nothing_was_charged(services):
+    order = check_of(VISIT, services)
+    assert take_off(order, order.lines[0]).status == "open"
+    assert take_off(order, order.lines[1]).status == "open"
+    voided = check_of(uuid.uuid7(), services)
+    void(pay(voided, voided.lines[0]))
+    assert take_off(voided, voided.lines[1]).status == "open"
+
+
+def test_a_check_of_no_appointment_stays_open_with_nothing_left_on_it(services):
+    order = run("sale.order.open", {"service_lines": [{"service_id": str(service)} for service in services]})
+    pay(order, order.lines[0])
+    assert take_off(order, order.lines[1]).status == "open"
+    assert not OutboxEvent.objects.filter(name="sale.order.completed").exists()
+
+
+def test_what_was_taken_off_a_charged_check_is_told_apart(services):
+    cut, colour = services
+    order = check_of(VISIT, services)
+    pay(order, order.lines[0])
+    take_off(order, order.lines[1])
+    assert run(ASKED, {"appointment_id": str(VISIT)}).taken_off == [colour]
+
+
+def test_what_was_taken_off_a_check_that_was_not_charged_does_not_count(services):
+    order = check_of(VISIT, services)
+    take_off(order, order.lines[1])
+    assert run(ASKED, {"appointment_id": str(VISIT)}).taken_off == []
+    run("sale.order.void", {"order_id": str(order.id)})
+    assert run(ASKED, {"appointment_id": str(VISIT)}).taken_off == []
+
+
+def test_a_later_check_of_an_appointment_with_a_part_charged_closes_when_emptied_too(services):
+    cut, colour = services
+    first = check_of(VISIT, services)
+    pay(first, first.lines[0])
+    run("sale.order.void", {"order_id": str(first.id)})
+    again = check_of(VISIT, [colour])
+    assert take_off(again, again.lines[0]).status == "completed"
+    assert run(ASKED, {"appointment_id": str(VISIT)}).taken_off == [colour]

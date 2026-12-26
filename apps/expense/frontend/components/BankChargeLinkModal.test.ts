@@ -16,7 +16,7 @@ const HOSTING: LinkCandidate = {
 const UNREAD: LinkCandidate = { ...HOSTING, id: 'e2', supplier_name: '', number: '', issue_date: null, file_name: 'scan.jpg' };
 
 async function setup(answers: Record<string, [number, unknown]> = {}) {
-  const s = await mountExpense(BankChargeLinkModal, { session: BANK_OWNER, props: { charge: CHARGE } });
+  const s = await mountExpense(BankChargeLinkModal, { session: BANK_OWNER, props: { charge: CHARGE, open: true } });
   await s.live();
   s.answerBy({ '/api/expense/bank/charges/candidates': [200, { rows: [HOSTING, UNREAD] }], ...answers });
   const combo = () => s.wrapper.findComponent(Combo);
@@ -63,7 +63,7 @@ describe('BankChargeLinkModal', () => {
     s.modal().vm.$emit('submit');
     await flush();
     expect(s.sent().at(-1)).toEqual(expect.objectContaining({ path: '/api/expense/bank/charges/link', body: { id: 'c1', expense_id: 'e1' } }));
-    expect(s.wrapper.emitted('close')).toHaveLength(1);
+    expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
   it('shows why a link was refused and stays open', async () => {
@@ -74,14 +74,14 @@ describe('BankChargeLinkModal', () => {
     s.modal().vm.$emit('submit');
     await flush();
     expect((s.modal().props('error') as { message: string }).message).toBe('That invoice already goes with another charge.');
-    expect(s.wrapper.emitted('close')).toBeUndefined();
+    expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
   it('closes without linking on cancel', async () => {
     const s = await setup();
     s.modal().vm.$emit('update:open', false);
     await flush();
-    expect(s.wrapper.emitted('close')).toHaveLength(1);
+    expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
     expect(s.sent().filter((call) => call.method === 'POST')).toEqual([]);
   });
 });

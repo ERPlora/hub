@@ -26,4 +26,5 @@ from . import (
     writes as writes,
     settling as settling,
     paper as paper,
+    attempts as attempts,
 )

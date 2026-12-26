@@ -4,10 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { type Component, h } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 
+import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/window-leaves';
 import { layOutPhone, measureWords } from '../../../../frontend/testing/table-box';
 import { BANK_OWNER, flush, memoryRouter, mountExpense, OWNER } from '../__tests__/mount-expense';
 import { readExpensePeriod } from '../lib/expensePeriod';
 import type { BankCharge } from '../operations/bank';
+import BankChargeLinkModal from './BankChargeLinkModal.vue';
 import BankChargeList from './BankChargeList.vue';
 import BankChargesCard from './BankChargesCard.vue';
 
@@ -106,6 +108,17 @@ describe('BankChargeList', () => {
     await pressRowAction(s.wrapper, 'c1', 'link');
     await flush();
     expect(s.wrapper.find('[data-testid="bank-link"]').exists()).toBe(true);
+  });
+
+  it('keeps the window to link a charge until Ionic has closed it, and opens it again for another charge', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([charge(), charge({ id: 'c5', description: 'COMISION' })]));
+    await pressRowAction(s.wrapper, 'c1', 'link');
+    await flush();
+    await expectClosedBeforeLeaving(s.wrapper, BankChargeLinkModal, () => s.wrapper.get('[data-testid="bank-link-cancel"]').trigger('click'));
+    await pressRowAction(s.wrapper, 'c5', 'link');
+    await flush();
+    expect(s.wrapper.get('[data-testid="bank-link-charge"]').text()).toContain('COMISION');
   });
 
   it('tells the difference between a charge and the total of the expense it was linked with', async () => {

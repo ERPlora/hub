@@ -22,10 +22,14 @@ def sales_of_appointment(ctx: OperationContext, params: AppointmentSalesIn) -> d
     sales = Sale.objects.filter(appointment_id=params.appointment_id)
     kept = sales.exclude(status=Sale.Status.VOIDED)
     lines = OrderLine.objects.exclude(service_id=None).order_by("sale__created_at", "position", "id")
+    taken_off = lines.filter(
+        order__appointment_id=params.appointment_id, order__status=Order.Status.COMPLETED, removed_at__isnull=False
+    )
     return {
         "is_open": Order.objects.filter(appointment_id=params.appointment_id, status=Order.Status.OPEN).exists(),
         "is_settled": kept.filter(order__status=Order.Status.COMPLETED).exists(),
         "sale_id": kept.order_by("-created_at", "-id").values_list("id", flat=True).first(),
         "charged": list(lines.filter(sale__in=kept).values_list("service_id", flat=True)),
         "voided": list(lines.filter(sale__in=sales.filter(status=Sale.Status.VOIDED)).values_list("service_id", flat=True)),
+        "taken_off": list(taken_off.values_list("service_id", flat=True)),
     }

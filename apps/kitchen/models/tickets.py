@@ -17,6 +17,7 @@ from apps.kitchen.models.fields import (
     _printer_usage,
 )
 from apps.kitchen.models.stations import Station
+from base.attempts import Attempted
 
 QUANTITY = {"max_digits": 12, "decimal_places": 3}
 
@@ -44,7 +45,7 @@ class ItemStatus(models.TextChoices):
     VOIDED = "voided", pgettext_lazy("kitchen", "Voided")
 
 
-class Ticket(Audited):
+class Ticket(Attempted, Audited):
     """A kitchen ticket: one round of a check of Sales, or one made by hand."""
 
     Status = TicketStatus

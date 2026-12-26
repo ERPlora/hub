@@ -32,6 +32,7 @@ from apps.sale.schemas.orders import (
 from apps.sale.services.line_vouchers import _release_vouchers
 from apps.sale.services.orders import (
     LINE_NOT_AVAILABLE,
+    _close_if_charged,
     _guard_covered,
     _next_position,
     _open_order,
@@ -392,6 +393,7 @@ def remove_line(ctx: OperationContext, data: OrderLineRefIn) -> dict:
         {"order_id": str(order.id), "line_id": str(line.id)},
     )
     _touch(ctx, order)
+    _close_if_charged(ctx, order)
     return _out(order)
 
 
@@ -442,4 +444,5 @@ def void_line(ctx: OperationContext, data: OrderVoidLineIn) -> dict:
     record_event(ctx, events.ORDER_LINE_REMOVED, reference)
     record_event(ctx, events.ORDER_LINE_VOIDED, {**reference, "reason": data.reason})
     _touch(ctx, order)
+    _close_if_charged(ctx, order)
     return _out(order)

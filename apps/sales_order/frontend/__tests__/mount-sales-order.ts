@@ -1,11 +1,13 @@
 // Test helper of Sales orders' pages and components: `mountInShell` with the app's catalogues, a sales rep who takes,
 // changes and invoices orders, and the rows its reads answer (customers, products, orders) as the API writes them.
 import type { SessionMe } from '@erplora/ui/shell';
+import type { VueWrapper } from '@vue/test-utils';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { business } from '../../../../base/frontend/__tests__/business';
-import { type BusinessMountOptions, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { type BusinessMountOptions, flush, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
+import DeliverModal from '../components/DeliverModal.vue';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { CustomerRow, LineOut, OrderOut, OrderRow, PricedRow, ProductRow } from '../operations';
@@ -155,6 +157,20 @@ export async function mountSalesOrder(component: Component, options: BusinessMou
     // A business in Spain, in euros.
     business: business(),
   });
+}
+
+/** How the server refuses to deliver an order with a product no longer sold. */
+export const PRODUCT_GONE = { code: 'sales_order.product_gone', message: '«Se borra H1» ya no se vende: quítalo del pedido.' };
+
+/** «Issue invoice» pressed in the open delivery window and refused: what the window said, once it is closed again. */
+export async function refusedAndClosed(wrapper: VueWrapper): Promise<unknown> {
+  const modal = wrapper.findComponent(DeliverModal);
+  modal.vm.$emit('confirm', { payment: 'cash', days: 30 });
+  await flush();
+  const said = modal.props('error');
+  modal.vm.$emit('update:open', false);
+  await flush();
+  return said;
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

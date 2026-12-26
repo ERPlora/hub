@@ -786,3 +786,13 @@ msgid ""
 msgstr ""
 "Impresión no tiene ninguna impresora activa para elegir. Déjalo vacío o añade "
 "antes la impresora en Impresión."
+
+msgid "attempt key"
+msgstr "clave del intento"
+
+msgid "attempt content"
+msgstr "contenido del intento"
+
+#, python-format
+msgid "Ticket %(number)s was already created, as it was before your latest changes. Find it in Tickets: creating it again sends another one to the kitchen."
+msgstr "La comanda %(number)s ya se creó, tal como estaba antes de tus últimos cambios. Búscala en Comandas: si vuelves a crearla, irá otra a cocina."

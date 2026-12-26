@@ -5,6 +5,7 @@ from uuid import UUID
 
 from django.db import IntegrityError
 from django.db.models import F, Max, Sum
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
@@ -13,6 +14,7 @@ from live.outbox import record_event
 
 from apps.sale import assistant_lines, events
 from apps.sale.models.orders import Order, OrderLine
+from apps.sale.models.sales import Sale
 from apps.sale.queries.business import actor
 from apps.sale.queries.checkout import check_total, loose_lines
 from apps.sale.queries.orders import ORDER_CHANGED, find_order, order_detail
@@ -111,6 +113,24 @@ def _touch(ctx: OperationContext, order: Order, *, event: bool = True) -> None:
     order.save(update_fields=["provisional_total", "version", "updated_at"])
     if event:
         record_event(ctx, events.ORDER_CHANGED, {"order_id": str(order.id)})
+
+
+def _close_if_charged(ctx: OperationContext, order: Order) -> None:
+    """A check of an appointment with a part charged, on it or on an earlier check of hers, and nothing left on it ends as
+    if its last line had been charged: left open and empty, the appointment would never be charged."""
+    if order.appointment_id is None or order.lines.live().unpaid().exists():
+        return
+    if not Sale.objects.filter(appointment_id=order.appointment_id).exclude(status=Sale.Status.VOIDED).exists():
+        return
+    order.status = Order.Status.COMPLETED
+    order.closed_at = timezone.now()
+    order.save(update_fields=["status", "closed_at", "updated_at"])
+    _record_completed(ctx, order)
+
+
+def _record_completed(ctx: OperationContext, order: Order) -> None:
+    appointment_id = str(order.appointment_id) if order.appointment_id else None
+    record_event(ctx, events.ORDER_COMPLETED, {"order_id": str(order.id), "appointment_id": appointment_id})
 
 
 def _save_lines(order: Order, lines: list[OrderLine]) -> None:
