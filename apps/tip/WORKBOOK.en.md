@@ -301,7 +301,7 @@ from what is fixed (TIP-F11).
 Involved: SALE-F39, SALE-F16, CASH_REGISTER-F18
 
 ### TIP-F03 Record a card tip
-<!-- from WORKBOOK.md sha256:0ffaf45d37a2 -->
+<!-- from WORKBOOK.md sha256:c81f4cb08061 -->
 Status: done
 Vertical: common
 Actor: employee, manager, assistant
@@ -317,10 +317,15 @@ Out: the card tip. In the open cash session it shows as "Tips by card", without 
 (CASH_REGISTER-F18).
 If it fails: recording it on a voided or fully refunded sale, "That sale is voided: it takes no tip."; an
 amount that cannot be read or is not above zero is said under its field and goes as soon as it is corrected.
+If in the "Record tip" window the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether
+the tip was recorded. Saving again won’t record it twice."; pressing "Save" again, if it had already been recorded, keeps
+that one and nothing else enters the cash register. If something is changed first and it had already been recorded, no
+other is recorded: "This tip was already recorded, as it was before your latest changes. Saving again records another
+one.".
 Involved: CASH_REGISTER-F18
 
 ### TIP-F04 Record a cash tip
-<!-- from WORKBOOK.md sha256:530f19aee4e4 -->
+<!-- from WORKBOOK.md sha256:6d8dabe75333 -->
 Status: done
 Vertical: common
 Actor: employee, manager, assistant
@@ -340,10 +345,12 @@ the expected cash (CASH_REGISTER-F18).
 If it fails: with "Turn on the cash register" on and the cash register closed, "The drawer is closed: open a cash
 register session to record a tip in cash."; what is tendered that does not cover the total plus the tip does not charge,
 and over the keypad it says "The amount tendered does not cover the total + €0.50 tip".
+If the server's answer does not arrive in the "Record tip" window, the window says so, and pressing "Save" again does not
+record it twice.
 Involved: SALE-F01, SALE-F39, CASH_REGISTER-F18
 
 ### TIP-F05 Put a tip with no ticket into the pool
-<!-- from WORKBOOK.md sha256:c5963c97a643 -->
+<!-- from WORKBOOK.md sha256:19b562813f7e -->
 Status: done
 Vertical: restaurant
 Actor: manager
@@ -358,6 +365,9 @@ shared out with the day's rules (TIP-F08); without rules, it stays "Unassigned" 
 If it fails: with "Turn on the cash register" on and the cash register closed, "The drawer is closed: open a cash
 register session to record a tip in cash."; an employee who asks the assistant or the API for it, "Only whoever
 manages the tips records one to the pool.".
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the tip was recorded. Saving
+again won’t record it twice."; pressing "Save" again does not put the cash in the cash register, nor in what is shared
+out, twice.
 Involved: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Adjust or void a tip
@@ -511,7 +521,7 @@ day already has tips paid out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F01, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:67df155e2dd4 -->
+<!-- from WORKBOOK.md sha256:753c989eb805 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -534,6 +544,10 @@ paying more than what is pending, or with nothing pending, "You cannot pay more 
 pending."; that, an amount that cannot be read or one not above zero are said under the amount and go as soon as it is
 corrected. Each
 notice shows inside the window, which stays open. With nothing pending, the line does not offer "Pay".
+If the server's answer does not arrive (the connection is cut): "We couldn’t confirm whether the tips were paid. Paying
+again won’t pay them twice."; pressing "Pay" again, if they had already been paid, keeps that payout and no more money
+leaves the cash register. If something is changed first and they had already been paid, nothing else is paid: "These tips
+were already paid, as they were before your latest changes. Paying again makes another payment.".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift

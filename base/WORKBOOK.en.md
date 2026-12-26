@@ -691,7 +691,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:f62d60527682 -->
+<!-- from WORKBOOK.md sha256:e2a469184c2a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -745,8 +745,11 @@ If it fails: while loading, grey tiles and "Loading your apps…" for the screen
 not load your apps. Reload the page; if it keeps failing, sign in again.", never that there are no apps.
 In an older Android app, which cannot yet stay in the background, the back button is the system's again.
 After an ERPlora update, a screen that tab had not opened yet still opens (from a tile, "My apps", the menu or
-any button), in a fresh load of the page, which already brings the new version; a tap never does nothing. If
-the server does not answer (offline or on a flaky network), the person stays where they were and a notice says
+any button), in a fresh load of the page, which already brings the new version; a tap never does nothing. While the
+new version is being published, that load may not get one of the files it starts with: then it loads again by itself,
+once, and if it still cannot it says "ERPlora could not load. It may be updating, or the connection may have dropped:
+try again in a moment.", with "Retry", which loads it again; the screen never stays blank. If the server does not
+answer (offline or on a flaky network), the person stays where they were and a notice says
 "Could not open Reservations. Check the connection and try again." ("that page" when the screen is not an app's), with
 "Retry", which tries again and opens it as soon as the server answers. If what did not open was a tab of the bar at
 the bottom, the bar still marks the tab of the screen on view, and touching the other one again opens it as soon as

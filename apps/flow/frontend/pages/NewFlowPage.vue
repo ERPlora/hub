@@ -6,7 +6,7 @@
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import FlowEditor from '../components/FlowEditor.vue';
@@ -25,7 +25,9 @@ const tab = typeof route.query.tab === 'string' ? route.query.tab : 'steps';
 
 // Only a draft is followed: the ones waiting, where the link's is looked for.
 const drafts = draftId ? useLive('flow.draft.list', { limit: 100 }) : null;
-const draft = computed<DraftOut | null>(() => drafts?.data.value?.rows.find((row) => row.id === draftId) ?? null);
+/** The draft this page is saving, which stops waiting before the save is over: that is not news to tell. */
+const beingSaved = shallowRef<DraftOut | null>(null);
+const draft = computed<DraftOut | null>(() => drafts?.data.value?.rows.find((row) => row.id === draftId) ?? beingSaved.value);
 const draftGone = computed(() => !!drafts?.data.value && !draft.value);
 const ready = computed(() => !draftId || !!draft.value);
 
@@ -40,8 +42,12 @@ const initial = computed<FlowDocument>(() => {
   };
 });
 
-function onSaved(flow: FlowOut, written: Written): void {
-  markSaved(flow.id, written);
+function onSaving(on: boolean): void {
+  beingSaved.value = on ? draft.value : null;
+}
+
+function onSaved(flow: FlowOut, written: Written, failed: string): void {
+  markSaved(flow.id, written, failed);
   void router.replace(`/flow/automations/${flow.id}`);
 }
 </script>
@@ -68,6 +74,7 @@ function onSaved(flow: FlowOut, written: Written): void {
       :initial="initial"
       :draft="draft"
       :tab="tab"
+      @saving="onSaving"
       @saved="onSaved"
     />
   </AppPage>
