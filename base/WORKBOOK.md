@@ -715,7 +715,9 @@ se abre igual (desde una baldosa, «Mis apps», el menú o cualquier botón), en
 trae la versión nueva; nunca se queda el toque sin hacer nada. Mientras se publica la versión nueva, esa carga puede
 no recibir alguno de los ficheros con los que arranca: entonces vuelve a cargarse sola, una vez, y si sigue sin poder
 dice «ERPlora no ha podido cargar. Puede que se esté actualizando o que se haya cortado la conexión: vuelve a intentarlo
-en un momento.», con «Reintentar», que la vuelve a cargar; nunca se queda la pantalla en blanco. Si el servidor no
+en un momento.», con «Reintentar», que la vuelve a cargar; antes de cada carga vuelve a pedir al servidor los ficheros
+que no llegaron, saltándose lo que guardó el navegador, y así la abre en cuanto la versión nueva ya está, también en el
+Safari de un iPhone o un iPad. Nunca se queda la pantalla en blanco. Si el servidor no
 responde (sin conexión o con la red
 inestable), la persona se queda donde estaba y un aviso dice «No se ha podido abrir Reservas. Comprueba la conexión e
 inténtalo de nuevo.» («esa página» si la pantalla no es de una app), con «Reintentar», que vuelve a probar y la abre
