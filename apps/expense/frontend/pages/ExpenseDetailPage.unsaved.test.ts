@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { itReleasesOnLeave, pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
-import { expenseDetail } from '../__tests__/fixtures';
+import { expenseDetail, expenseRow } from '../__tests__/fixtures';
 import { flush, ionValue } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
 import type { ExpenseDetail } from '../operations/expense';
@@ -86,6 +86,19 @@ describe('ExpenseDetailPage: leaving the review of an expense', () => {
     pageEnters(s.wrapper);
     await flush();
     expect([field(s, 'supplier').value, holds(s)]).toEqual(['Endesa', false]);
+  });
+
+  it('a correction not saved stays when the queue moves to the next expense and back: the arrow asks nothing', async () => {
+    const s = await openReview(expenseDetail(), [expenseRow(), expenseRow({ id: 'e2', file_name: 'next.pdf' })]);
+    await correctSupplier(s, 'Endesa');
+    await press(s, 'review-next');
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e2');
+    pageLeft(s.wrapper);
+    await s.router.push('/expense/expenses/e1');
+    pageEnters(s.wrapper);
+    await flush();
+    expect([field(s, 'supplier').value, holds(s)]).toEqual(['Endesa', true]);
   });
 
   itKeepsWhatIsTypedWhileSaving(() => savingWhileTyping(expenseDetail({ number: '' })));

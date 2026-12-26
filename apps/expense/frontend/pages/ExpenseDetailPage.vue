@@ -21,6 +21,8 @@ import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { ExpenseDetail } from '../operations/expense';
 
 const props = defineProps<{ id: string }>();
+/** The address of an expense's review, before its id. */
+const REVIEW = '/expense/expenses/';
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const router = useRouter();
@@ -95,9 +97,10 @@ function cancelEdit(): void {
 }
 // Ionic keeps this page mounted under the screen opened over it, and opening the same expense again shows this same
 // page: a correction discarded on the way out goes once the page is out of sight, and the expense opens again as saved.
-// One already on its way is not discarded: the form takes it once the Hub has it.
+// One already on its way is not discarded: the form takes it once the Hub has it. Another expense opened over this one
+// (the queue's arrows) asks nothing, so a correction not saved stays for coming back to it.
 onIonViewDidLeave(() => {
-  if (!update.pending.value) cancelEdit();
+  if (!update.pending.value && !router.currentRoute.value.path.startsWith(REVIEW)) cancelEdit();
 });
 
 watch(current, (expense) => {
@@ -148,7 +151,7 @@ async function saveCurrent(): Promise<void> {
 }
 
 function openQueueExpense(id: string, replace = false): void {
-  const location = { path: `/expense/expenses/${id}`, state: { expenseReviewSummary: { ...summary.value } } };
+  const location = { path: `${REVIEW}${id}`, state: { expenseReviewSummary: { ...summary.value } } };
   if (replace) void router.replace(location);
   else void router.push(location);
 }
