@@ -146,3 +146,13 @@ def test_what_was_taken_off_a_check_that_was_not_charged_does_not_count(services
     assert run(ASKED, {"appointment_id": str(VISIT)}).taken_off == []
     run("sale.order.void", {"order_id": str(order.id)})
     assert run(ASKED, {"appointment_id": str(VISIT)}).taken_off == []
+
+
+def test_a_later_check_of_an_appointment_with_a_part_charged_closes_when_emptied_too(services):
+    cut, colour = services
+    first = check_of(VISIT, services)
+    pay(first, first.lines[0])
+    run("sale.order.void", {"order_id": str(first.id)})
+    again = check_of(VISIT, [colour])
+    assert take_off(again, again.lines[0]).status == "completed"
+    assert run(ASKED, {"appointment_id": str(VISIT)}).taken_off == [colour]

@@ -312,3 +312,15 @@ def test_the_parts_of_an_appointment_are_those_of_its_own_business(visit, hub_b)
     with use_hub(hub_b):
         assert not Appointment.objects.exists()
         assert not Order.objects.exists()
+
+
+def test_taking_off_what_was_left_on_a_later_check_charges_the_appointment_with_what_was_paid(visit):
+    order_id = open_check(visit)
+    paid = pay(order_id, "Haircut")
+    run("sale.order.void", {"order_id": str(order_id)})
+    deliver("sale.order.voided")
+    again = open_check(visit)
+    assert (again != order_id, names_on(again)) == (True, ["Colour"])
+    take_off(again, "Colour")
+    after = read(visit)
+    assert (after.sale_id, after.status) == (paid.id, "completed")

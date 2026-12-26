@@ -116,11 +116,11 @@ def _touch(ctx: OperationContext, order: Order, *, event: bool = True) -> None:
 
 
 def _close_if_charged(ctx: OperationContext, order: Order) -> None:
-    """An appointment's check with a part charged and nothing left on it ends as if its last line had been charged:
-    left open and empty, the appointment would never be charged."""
+    """A check of an appointment with a part charged, on it or on an earlier check of hers, and nothing left on it ends as
+    if its last line had been charged: left open and empty, the appointment would never be charged."""
     if order.appointment_id is None or order.lines.live().unpaid().exists():
         return
-    if not order.sales.exclude(status=Sale.Status.VOIDED).exists():
+    if not Sale.objects.filter(appointment_id=order.appointment_id).exclude(status=Sale.Status.VOIDED).exists():
         return
     order.status = Order.Status.COMPLETED
     order.closed_at = timezone.now()
