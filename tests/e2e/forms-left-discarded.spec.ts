@@ -1,8 +1,9 @@
-// flow: CASH_REGISTER-F01 COMBO-F05 DEMO-F01
-// What is written on the settings of Cash register, the builder of a menu and «New item» of Demo, discarded on the way
-// out through «Mis apps», is gone when that screen is opened again: Ionic keeps the page under the screens opened after
-// it, and opening it again shows that same page. It opens as saved, as the owner of `a`, in Spanish, at the fleet's
-// three sizes. Nothing is saved; the menu the file makes carries the run's tag and goes away around the file.
+// flow: CASH_REGISTER-F01 TIP-F01 PRINTING-F06 COMBO-F05 DEMO-F01
+// What is written on the settings of Cash register, Tips and Printing, the builder of a menu and «New item» of Demo,
+// discarded on the way out through «Mis apps», is gone when that screen is opened again: Ionic keeps the page under the
+// screens opened after it, and opening it again shows that same page. It opens as saved, as the owner of `a`, in Spanish,
+// at the fleet's three sizes. Nothing is saved; the menu the file makes carries the run's tag and goes away around the
+// file. Tips' settings form is the page's own and Printing's sits in a part inside the page.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -27,7 +28,7 @@ const forget = () =>
     ].join('; '),
   );
 
-appsOnForTheFile(['cash_register', 'combo', 'demo']);
+appsOnForTheFile(['cash_register', 'tip', 'printing', 'combo', 'demo']);
 test.beforeAll(forget);
 test.afterAll(forget);
 
@@ -56,28 +57,37 @@ async function discardedOnTheWayOut(page: Page, app: string | RegExp): Promise<v
 
 const value = (control: Locator): Promise<unknown> => control.evaluate((element) => (element as HTMLElement & { value?: unknown }).value);
 
+/** A switch of each app's settings, and the name «Mis apps» gives the app. */
+const SETTINGS = [
+  { flow: 'CASH_REGISTER-F01', app: 'Caja', path: 'cash_register', toggle: 'cash-register-setting-require_blind_count', shot: 'cash-register-settings' },
+  { flow: 'TIP-F01', app: 'Propinas', path: 'tip', toggle: 'tip-settings-enabled', shot: 'tip-settings' },
+  { flow: 'PRINTING-F06', app: 'Impresión', path: 'printing', toggle: 'printing-setting-open_drawer_on_sale', shot: 'printing-settings' },
+];
+
 for (const size of FLEET_SIZES) {
   const label = `${size.width}x${size.height}`;
 
-  test(`CASH_REGISTER-F01 a setting changed and discarded on the way out is back as saved when the settings are opened again, at ${label}`, async ({ browser }) => {
-    test.setTimeout(180_000);
-    const { context, page } = await signedInSpanish(browser, size, '/cash_register/settings');
-    await saveSessionForTheSweep(context);
-    const blind = shown(page).locator('[data-testid=cash-register-setting-require_blind_count]');
-    await expect(blind).toBeVisible({ timeout: 30_000 });
-    const saved = await blind.evaluate((toggle) => (toggle as HTMLElement & { checked: boolean }).checked);
-    await blind.click();
-    await expect(blind).toHaveJSProperty('checked', !saved);
+  for (const settings of SETTINGS) {
+    test(`${settings.flow} a setting changed and discarded on the way out is back as saved when the settings are opened again, at ${label}`, async ({ browser }) => {
+      test.setTimeout(180_000);
+      const { context, page } = await signedInSpanish(browser, size, `/${settings.path}/settings`);
+      await saveSessionForTheSweep(context);
+      const toggle = () => shown(page).locator(`[data-testid=${settings.toggle}]`);
+      await expect(toggle()).toBeVisible({ timeout: 30_000 });
+      const saved = await toggle().evaluate((element) => (element as HTMLElement & { checked: boolean }).checked);
+      await toggle().click();
+      await expect(toggle()).toHaveJSProperty('checked', !saved);
 
-    await discardedOnTheWayOut(page, 'Caja');
-    await page.waitForURL(/\/cash_register\//);
-    await shown(page).locator('[data-testid=tab-settings]').click();
-    await page.waitForURL(/\/cash_register\/settings$/);
+      await discardedOnTheWayOut(page, settings.app);
+      await page.waitForURL(new RegExp(`/${settings.path}/`));
+      await shown(page).locator('[data-testid=tab-settings]').click();
+      await page.waitForURL(new RegExp(`/${settings.path}/settings$`));
 
-    await expect(shown(page).locator('[data-testid=cash-register-setting-require_blind_count]')).toHaveJSProperty('checked', saved);
-    await capture(page, `cash-register-settings-after-discard-${label}`);
-    await context.close();
-  });
+      await expect(toggle()).toHaveJSProperty('checked', saved);
+      await capture(page, `${settings.shot}-after-discard-${label}`);
+      await context.close();
+    });
+  }
 
   test(`COMBO-F05 a course half written and discarded on the way out is gone when the menu is opened again, at ${label}`, async ({ browser }) => {
     test.setTimeout(180_000);

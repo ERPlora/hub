@@ -300,7 +300,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:23e6ee2f8093 -->
+<!-- from WORKBOOK.md sha256:28719eab6e16 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -338,6 +338,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | TABLE-F32 | Put or remove the customer of a table | done |
 | TABLE-F33 | See how much each table has run up | done |
 | TABLE-F34 | See which tables have asked for the bill | done |
+| TABLE-F35 | Follow the card that stays when two customer cards are merged | done |
 
 ### TABLE-F01 Create and order the zones of the room
 <!-- from WORKBOOK.md sha256:a07699949493 -->
@@ -929,7 +930,7 @@ If it fails: if it is asked twice, nothing changes.
 Involved: RESERVATION-F09, RESERVATION-F10, RESERVATION-F20, TABLE-F25
 
 ### TABLE-F28 Seat the party of a booking
-<!-- from WORKBOOK.md sha256:0f989eeb195c -->
+<!-- from WORKBOOK.md sha256:71fd49f804fa -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service); Sales → Sell ("Choose table")
@@ -968,7 +969,7 @@ the booking Seated with that check (Reservations marks it when it receives `tabl
 or `.restored` with its booking); with "No reservation", no booking's hold spent; a hold that did not paint the table yet, released
 when seating from Reservations.
 If it fails: the same notices as when seating a party at a free or reserved table.
-Involved: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, SALE-F19, ONLINE_ORDER-F05
+Involved: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, TABLE-F35, SALE-F19, ONLINE_ORDER-F05
 
 ### TABLE-F29 Expire the holds that are due
 <!-- from WORKBOOK.md sha256:8547eb88bcec -->
@@ -1096,6 +1097,23 @@ If it fails: if the print does not reach Sales (no connection), the paper still 
 table is not marked until it is printed again; a failure on loading the plan shows with "Retry".
 Involved: TABLE-F09, TABLE-F15, TABLE-F17, TABLE-F18, TABLE-F20, TABLE-F33, SALE-F21
 
+### TABLE-F35 Follow the card that stays when two customer cards are merged
+<!-- from WORKBOOK.md sha256:e2992798b406 -->
+Status: done
+Actor: system
+Screen: none (it is seen when seating the party of the booking)
+Steps:
+1. In **Customers** the duplicate card of a customer who has a booking with a table is merged into the card
+   that stays (CUSTOMER-F13).
+2. Shortly after, the tables set aside for the bookings of the duplicate card, live or finished, pass to the
+   card that stays. The name read on the plan, the one given when booking, does not change.
+3. When that party is seated, from the plan or from "Choose table" in Sales, the check carries the card that
+   stays (TABLE-F28).
+In: the notice `customer.customer.merged` (`id` the one that stays, `absorbed_id` the duplicate).
+Out: the holds of the duplicate, with the card that stays. It announces nothing: the plan does not change.
+If it fails: it is retried by itself; repeating it changes nothing.
+Involved: CUSTOMER-F13, RESERVATION-F21, TABLE-F28
+
 ## Tables: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:f7df419e107d -->
 
@@ -1193,13 +1211,14 @@ For the platform only (without a route in the API, as the system): `table.sessio
 No notice carries names or free notes: only ids and numbers.
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:43ef4766b347 -->
+<!-- from WORKBOOK.md sha256:29c804747038 -->
 
 | Notice | From | What it does | Flows | Service |
 |---|---|---|---|---|
 | `sale.order.completed` | Sales | Closes the table checks of that check | F18 | `table.session.close_by_order` |
 | `sale.order.voided` | Sales | Closes the table checks of that check (F20) | — | `table.session.close_by_order` |
 | `customer.customer.erased` | Customers | Erases the name from their holds | F31 | `table.hold.forget_customer` |
+| `customer.customer.merged` | Customers | Passes the holds of the duplicate card to the one that stays | F35 | `table.hold.reassign_customer` |
 
 The reactions arrive in the background, shortly after, and repeating them changes nothing. What Sales
 says is also read on every read and on every write: a table check whose Sales check is charged or voided
@@ -1211,6 +1230,7 @@ Load the reactions expect (of each notice only this is read; the rest is ignored
 
 - `sale.order.completed`, `sale.order.voided`: `order_id`.
 - `customer.customer.erased`: `id` (the card).
+- `customer.customer.merged`: `id` (the one that stays) and `absorbed_id` (the duplicate).
 
 What Reservations sends when it calls (the same names as its notices `status_changed` and `updated`):
 

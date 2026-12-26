@@ -563,12 +563,12 @@ esta». La otra queda retirada, con las cifras a cero, y conserva sus datos y lo
 chocaban hasta que se borren los datos de la que se queda: CUSTOMER-F16 borra las dos a la vez (es la
 misma persona). Las fichas que antes se habían unido en la absorbida pasan a apuntar a la que se
 queda, así nunca hay cadenas. El aviso de fichas unidas (`customer.customer.merged`)
-hace que Citas, Ventas, Reservas, WhatsApp, Servicios y Facturación (sus presupuestos y sus facturas) re-apunten lo suyo; Reservas online lo sigue a
+hace que Citas, Ventas, Reservas, Mesas (las mesas apartadas para sus reservas), WhatsApp, Servicios y Facturación (sus presupuestos y sus facturas) re-apunten lo suyo; Reservas online lo sigue a
 través de Citas. Cocina no guarda cliente: no tiene nada que re-apuntar.
 Si falla: «Este cliente ya no está disponible.» si una de las dos ya no está; elegir la misma ficha:
 «Elige otra ficha: no se puede fusionar una ficha consigo misma.»; si en «Hace falta una aprobación»
 se pulsa «Cancelar», «Esto necesita la aprobación de un encargado.». No cambia nada.
-Implicados: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, INVOICE-F29, INVOICE-F35, BASE-F84
+Implicados: APPOINTMENT-F23, RESERVATION-F21, SALE-F33, SERVICE-F28, TABLE-F35, WHATSAPP_INBOX-F12, ONLINE_BOOKING-F09, INVOICE-F29, INVOICE-F35, BASE-F84
 
 ### CUSTOMER-F14 Registrar el consentimiento de un canal
 Estado: hecho

@@ -7,7 +7,8 @@ import CustomerPicker from '../components/CustomerPicker.vue';
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderBar from '../components/OrderBar.vue';
 import OrderPanel from '../components/OrderPanel.vue';
-import { pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
+import { ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { itReleasesOnLeave, pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { type Answers, customerRow, flush, LOIN, mountSalesOrder, orderOut, page, PRODUCT_GONE, productRow, refusedAndClosed } from '../__tests__/mount-sales-order';
 import NewOrderPage from './NewOrderPage.vue';
 
@@ -322,6 +323,12 @@ describe('NewOrderPage: the order being changed is in the address (SALES_ORDER-F
     expect(vi.mocked(toastError).mock.calls.at(-1)).toEqual(['Este cliente ya no está disponible.']);
     expect(s.router.currentRoute.value.fullPath).toBe('/sales_order/orders');
   });
+
+  itReleasesOnLeave(async () => {
+    const s = await changing();
+    const note = () => s.find('sales-order-note').element as Element & { value?: unknown };
+    return { ...s, change: () => ionValue(note(), 'Leave it at the back door', 'ionInput'), shown: () => note().value, returned: flush };
+  }, 'a note typed in its panel and discarded on the way out is gone, back at its own address');
 
   it('an order to repeat leaves the address once its lines are on screen: it is a new one', async () => {
     const s = await setup('/sales_order/new?repeat=o142', CHANGES);
