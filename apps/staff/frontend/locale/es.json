@@ -271,7 +271,8 @@
         "sepTo": "a",
         "sepBreak": "descanso",
         "notWorking": "No trabaja",
-        "create": "Crear horario"
+        "create": "Crear horario",
+        "unknown": "No hemos podido confirmar si el horario se creó. Si vuelves a crearlo no se duplicará."
       }
     },
     "commissions": {

@@ -1,14 +1,15 @@
-"""A new record sent twice by the same attempt (STAFF-F01): the answer of the first was lost on its way, and the window
-sends it again with its key. The retry gets the record the first made, and the person is on the team once."""
+"""A new record sent twice by the same attempt (STAFF-F01, STAFF-F13): the answer of the first was lost on its way, and
+the window sends it again with its key. The retry gets the record the first made: the person is on the team once, and
+their schedule is there once."""
 
 import pytest
 from live.errors import Conflict, NotFound
 from live.models import OutboxEvent
 from live.operations import get
 
-from apps.staff.models import Member
+from apps.staff.models import Member, Schedule, ScheduleDay
 
-from .conftest import HUB_DB, A, ctx_for, make_role
+from .conftest import HUB_DB, WEEK, A, ctx_for, make_member, make_role
 
 pytestmark = HUB_DB
 KEY = "attempt-0190c5a0-0001"
@@ -69,3 +70,48 @@ def test_the_key_with_other_content_is_refused_naming_the_person_added():
         "another person."
     )
     assert Member.objects.count() == 1
+
+
+def create_schedule(member: Member, **more):
+    return run(
+        "staff.schedule.create", {"member_id": str(member.id), "name": "Winter", "days": WEEK, "is_default": True, **more}
+    )
+
+
+def test_a_schedule_created_again_by_the_same_attempt_is_created_once_and_stays_the_default():
+    ana = make_member()
+    first, again = create_schedule(ana, attempt_key=KEY), create_schedule(ana, attempt_key=KEY)
+    assert (again.id, again.name, again.is_default) == (first.id, "Winter", True)
+    assert Schedule.objects.count() == 1
+    assert ScheduleDay.objects.count() == len(WEEK)
+    assert OutboxEvent.objects.filter(name="staff.schedule.created").count() == 1
+
+
+def test_a_schedule_without_a_key_or_with_another_is_another_schedule():
+    ana = make_member()
+    create_schedule(ana, attempt_key=KEY)
+    create_schedule(ana, attempt_key=f"{KEY}-other")
+    create_schedule(ana)
+    assert Schedule.objects.count() == 3
+
+
+def test_the_schedules_key_with_other_content_is_refused_naming_the_schedule_created():
+    ana = make_member()
+    create_schedule(ana, attempt_key=KEY)
+    with pytest.raises(Conflict) as refused:
+        create_schedule(ana, name="Summer", attempt_key=KEY)
+    assert refused.value.code == "staff.attempt_key_reused"
+    assert refused.value.message == (
+        "The schedule Winter was already created, as it was before your latest changes: creating it again creates "
+        "another one."
+    )
+    assert list(Schedule.objects.values_list("name", flat=True)) == ["Winter"]
+
+
+def test_the_schedules_key_sent_for_another_person_is_refused():
+    create_schedule(make_member(), attempt_key=KEY)
+    with pytest.raises(Conflict) as refused:
+        create_schedule(make_member("Bea", "Ruiz"), attempt_key=KEY)
+    assert refused.value.code == "staff.attempt_key_reused"
+    assert Schedule.objects.count() == 1
+

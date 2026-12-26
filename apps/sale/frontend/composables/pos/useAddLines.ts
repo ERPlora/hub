@@ -1,14 +1,18 @@
 // The lines added to the check on screen: a product of the catalogue with its options of Modifiers, an open price, a
 // service of Services and a menu of Menus. The first line opens the check (`sale.order.open`, with the title typed
 // before, who serves it and the line sealed with the chosen professional) and the device remembers it; the next lines
-// go to it; a second tap on a product raises its pending line (same professional, no note, discount or comp).
+// go to it; a second tap on a product raises its pending line (same professional, no note, discount or comp). A menu
+// added to an open check carries the key of its attempt: when the answer is lost, the sheet says so and adding it again
+// is the same attempt, which never puts the menu twice on the check; every opening of the sheet is another attempt.
 import { useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 
+import { attemptAt } from '../../../../../base/frontend/lib/attempt';
 import { mergeableLine, mergeableServiceLine, plusOne } from '../../components/pos/till';
 import { withApproval } from '../../lib/approval';
 import type { ComboChoiceIn } from '../../operations/lines';
 import type { OrderOut } from '../../operations/orders';
+import { useT } from '../useT';
 import { type CheckWrites, toast } from './useCheckWrites';
 import type { OpenLine, TillOptions, WriteResult } from './useTill';
 
@@ -123,28 +127,33 @@ function useServiceLine({ serial, order, check, accept, wordsOf, open, labelOf, 
 }
 
 function useComboLine({ serial, order, check, accept, wordsOf, open, labelOf, opened }: Lines) {
+  const t = useT();
   const addCombo = useCommand('sale.order.add_combo_line');
+  const attempt = attemptAt('sale-menu');
 
   function addComboLine(combo: { id: string }, staffId: string | null, choices: readonly ComboChoiceIn[]): Promise<WriteResult> {
     // Only the choices travel: Menus prices the menu on the server. Each menu is a line of its own (its dishes
     // differ), so a second one never raises the first.
     const menu = { combo_id: combo.id, choices: [...choices], ...staffOf(staffId) };
     return serial(async () => {
+      const id = order.value?.id ?? check.id.value;
       try {
-        const id = order.value?.id ?? check.id.value;
         if (!id) {
           await opened(() => open.run({ ...labelOf(), combo_lines: [menu] }));
           return { ok: true };
         }
-        accept(await addCombo.run({ order_id: id, ...menu }));
+        accept(await addCombo.run({ order_id: id, ...menu, attempt_key: attempt.key() }));
+        attempt.done();
         return { ok: true };
       } catch (error) {
-        return { ok: false, message: wordsOf(error, 'sale.pos.lineNotSaved') };
+        // Only a menu sent with its key can promise that adding it again does not add it twice.
+        const lost = !!id && attempt.lost(error);
+        return { ok: false, message: lost ? t('sale.pos.menuUnconfirmed') : wordsOf(error, 'sale.pos.lineNotSaved') };
       }
     });
   }
 
-  return addComboLine;
+  return { addComboLine, startComboLine: attempt.done };
 }
 
 export function useAddLines(writes: CheckWrites, options: Opening) {
@@ -153,6 +162,6 @@ export function useAddLines(writes: CheckWrites, options: Opening) {
     ...useProductLines(lines),
     addOpenLine: useOpenLine(lines),
     addService: useServiceLine(lines),
-    addComboLine: useComboLine(lines),
+    ...useComboLine(lines),
   };
 }

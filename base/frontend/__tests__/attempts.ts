@@ -37,6 +37,28 @@ export interface LostOnce {
   answer: (status: number, body: unknown) => void;
 }
 
+/** What a test tells of its window: how it fills it, presses it, changes it and reads it, and the writes it sent. */
+export interface LostWindow {
+  fill: () => Promise<void>;
+  press: () => Promise<void>;
+  change: () => Promise<void>;
+  error: () => string | undefined;
+  posts: () => { body: unknown }[];
+  /** A window that lives in a page, opened and closed as the page does it (the mount's own, when not given). */
+  wrapper?: LostOnce['wrapper'];
+}
+
+/** The window `mounted` opened, filled and pressed once with the connection cut: the answer of its write is lost. */
+export async function pressedWithTheAnswerLost<M extends { net: { onApi: (reply: () => Promise<Response>) => void } }>(
+  mounted: M,
+  window: LostWindow,
+) {
+  mounted.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+  await window.fill();
+  await window.press();
+  return { ...mounted, ...window, keys: () => window.posts().map((call) => (call.body as { attempt_key?: string }).attempt_key) };
+}
+
 export interface LostWrite {
   said: Record<'en' | 'es', string>;
   key: RegExp;

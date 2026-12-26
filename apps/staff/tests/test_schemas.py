@@ -525,6 +525,7 @@ def test_a_schedule():
         ],
         "member_id": ID,
         "member": None,
+        "attempt_key": None,
     }
     # No name: the service names it «Regular schedule» in the caller's language.
     assert ScheduleIn(member_id=ID, days=[MONDAY]).name == ""
