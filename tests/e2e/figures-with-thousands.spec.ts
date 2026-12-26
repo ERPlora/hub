@@ -235,14 +235,15 @@ test('SALE-F10: «1.000» grams say both readings and keep the line, and «1000�
       await tillIsPhone(page);
       await openTillCart(page);
       const field = line.locator('[data-testid=pos-qty-field]');
-      await typeIn(field, '1');
-      await expect(line).toContainText(/0,02\s€/);
+      // Two grams, not one: «1.000» misread as one gram would then change the line.
+      await typeIn(field, '2');
+      await expect(line).toContainText(/0,05\s€/);
       await typeIn(field, '1.000');
       const doubt = line.locator('[data-testid=pos-qty-doubt]');
       await expect(doubt).toHaveText(A_THOUSAND_TWO_WAYS);
       await expect(field).toHaveValue('1.000');
       await expect(field).toHaveAttribute('aria-invalid', 'true');
-      await expect(line).toContainText(/0,02\s€/);
+      await expect(line).toContainText(/0,05\s€/);
       const ends = await line.evaluate((row) => [row.querySelector('[data-testid=pos-qty-doubt]')!.getBoundingClientRect().right, row.getBoundingClientRect().right]);
       expect(ends[0], `the readings inside their line at ${sizeLabel(size)}`).toBeLessThanOrEqual(ends[1] + 0.5);
       await doubt.evaluate((el) => el.scrollIntoView({ block: 'center' }));
