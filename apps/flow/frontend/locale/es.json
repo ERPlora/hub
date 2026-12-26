@@ -269,7 +269,8 @@
       "runSaveFirst": "Guárdala primero: «Ejecutar ahora» ejecuta lo guardado.",
       "ranCalling": "Se ejecutó y está llamando a otro sistema: mírala en Historial.",
       "ranAsking": "Se ejecutó y espera una respuesta en «Esperan tu respuesta».",
-      "ranThinking": "Se ha ejecutado y el asistente está en ello: míralo en Historial."
+      "ranThinking": "Se ha ejecutado y el asistente está en ello: míralo en Historial.",
+      "notBrought": "La última vez que pasó {event} no trajo datos que lee esta automatización: revisa los marcados."
     },
     "trigger": {
       "when": "Cuando pase esto…",
@@ -422,7 +423,8 @@
         "summaryRunIf": "Solo si: {clauses}",
         "summaryOnError": "Si falla, sigue"
       },
-      "appOff": "Su app, {app}, está apagada en este negocio: enciéndela en Apps o elige otra acción."
+      "appOff": "Su app, {app}, está apagada en este negocio: enciéndela en Apps o elige otra acción.",
+      "notBrought": "La última vez que pasó {event} no trajo {data}. Si no lo trae nunca, elige otro dato o quítalo. | La última vez que pasó {event} no trajo estos datos: {data}. Si no los trae nunca, elige otros o quítalos."
     },
     "picker": {
       "title": "¿Qué dato?",

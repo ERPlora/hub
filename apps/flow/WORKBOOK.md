@@ -438,7 +438,13 @@ Pasos:
 Entra: los avisos de las apps activas.
 Sale: el disparador, al **Guardar**.
 Si falla: un aviso que no existe en el negocio, un horario sin hora, una fecha pasada o una condición de
-«Solo cuando…» sin su «Dato» los rechaza el servidor al guardar, junto al campo. El valor de una condición escrito
+«Solo cuando…» sin su «Dato» los rechaza el servidor al guardar, junto al campo. Una condición sobre un dato que no
+trajo la última vez que pasó ese aviso en el negocio queda marcada debajo («La última vez que pasó «se crea una ficha de
+cliente» no trajo «Nombre de la forma de pago». Si no lo trae nunca, elige otro dato o quítalo.»), y al cambiar lo que
+la arranca se abre la tarjeta o el primer paso que lee un dato así; lo que traen los dos avisos no se marca. Se guarda
+igual, porque un aviso no trae siempre lo mismo («cambia una reserva» solo trae lo que cambió); si ese aviso aún no ha
+pasado en el negocio, no se marca nada. Al cambiar el «Dato» de una fila, el valor elegido en la lista del dato anterior
+se quita («Total igual a» se queda sin valor, nunca «Card»); lo escrito a mano se conserva. El valor de una condición escrito
 como cifra se lee como los importes del Hub: «1.000,50» es mil con cincuenta. «1.000», que en español se puede leer de
 dos maneras, no se guarda: al pulsar **Guardar** se lee «Revisa los datos marcados.» y, bajo la condición, «Esta cifra
 se puede leer de dos maneras: «1.000» tanto puede ser 1000 como 1. Escribe una de las dos para que no haya duda.»,
@@ -557,7 +563,9 @@ Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pe
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
 de un paso que no va antes, un día o una hora escritos de otra forma («15/01/2027», guardado antes de que se
 eligieran: «Introduce una fecha válida.»), un texto donde va una lista («Añade sus valores uno a uno.») o donde van filas,
-una condición vacía o una espera fuera de rango, junto al paso. Una fila de
+una condición vacía o una espera fuera de rango, junto al paso. Un dato insertado que no trajo la última vez que pasó lo
+que la arranca se marca en su pastilla y debajo del valor, con el mismo aviso que una condición de «Solo cuando…», y
+se guarda igual. Una fila de
 condición sin su «Dato» queda marcada, con lo escrito («Elige el «Dato» de esta condición.»), y un paso sin ninguna
 fila dice «Añade al menos una condición.». Lo de la espera sale debajo de
 «Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. En un dato que es un
@@ -652,7 +660,9 @@ Pasos:
 1. Mueve el interruptor de la cabecera: la etiqueta pasa a «Activa». Si le faltan permisos avisa de que no
    hará nada hasta que se los concedas en la pestaña Permisos; si no se ha ejecutado nunca y no se ha abierto
    **Probar** en esta visita, «Todavía no la has probado…». En cuanto su Historial tiene una ejecución, por su
-   disparador o con **Ejecutar ahora**, ese aviso ya no sale, tampoco al volver a abrirla. No impide encenderla.
+   disparador o con **Ejecutar ahora**, ese aviso ya no sale, tampoco al volver a abrirla. Si lee datos que no trajo
+   la última vez que pasó lo que la arranca, «La última vez que pasó «…» no trajo datos que lee esta automatización:
+   revisa los marcados.» No impide encenderla.
 2. Pulsa **Guardar** («Guardando…» y después «Guardada.»): se guarda el documento y, si el interruptor
    cambió, después se enciende o se pausa. Lo que se cambia mientras se guarda se queda en el editor, sin guardar
    hasta el siguiente **Guardar**, también en una automatización recién creada.

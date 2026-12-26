@@ -14,6 +14,7 @@ import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
+import { useNotBrought } from '../composables/useNotBrought';
 import { usePhrasing } from '../composables/usePhrasing';
 import type { ValueOption } from '../lib/choices';
 import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
@@ -23,11 +24,12 @@ import { pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import InsertButton from './InsertButton.vue';
+import NotBroughtNote from './NotBroughtNote.vue';
 
 const props = defineProps<{
   modelValue: unknown;
   label: string;
-  /** Prefix of the hooks: `<testid>-label`, `-text-<n>`, `-pill-<i>`, `-unpill-<i>`, `-insert`, `-error`. */
+  /** Prefix of the hooks: `<testid>-label`, `-text-<n>`, `-pill-<i>`, `-unpill-<i>`, `-insert`, `-error`, `-unbrought`. */
   testid: string;
   steps: readonly Step[];
   catalog: CatalogOut | null;
@@ -54,6 +56,9 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>();
 const phrasing = usePhrasing();
+const notBrought = useNotBrought();
+/** What its data read of the event that starts the automation and the last such event did not bring: marked. */
+const unbrought = computed(() => notBrought(props.modelValue));
 
 /** A closed list that is empty or holds one of its values is chosen; a datum inserted, or a value it does not
  *  have (to be corrected), is a value as any other. */
@@ -226,6 +231,7 @@ async function insert(): Promise<void> {
         <span
           v-else-if="part.kind === 'field'"
           class="flow-value__pill"
+          :class="{ 'flow-value__pill--unbrought': unbrought.includes(part.path) }"
         >
           <span :data-testid="`${testid}-pill-${index}`">{{ pathLabel(part.path, { steps, catalog, p: phrasing }) }}</span>
           <button
@@ -256,6 +262,12 @@ async function insert(): Promise<void> {
       class="flow-value__error"
       :data-testid="`${testid}-error`"
     >{{ errorText }}</span>
+    <NotBroughtNote
+      :paths="unbrought"
+      :steps="steps"
+      :catalog="catalog"
+      :data-testid="`${testid}-unbrought`"
+    />
   </div>
 </template>
 
@@ -336,6 +348,10 @@ async function insert(): Promise<void> {
   color: var(--ion-color-primary-shade, var(--ion-color-primary));
   font-size: 0.85rem;
   font-weight: 600;
+}
+.flow-value__pill--unbrought {
+  background: var(--ep-warning-tint);
+  color: var(--ep-warning-text);
 }
 .flow-value__unpill {
   display: inline-flex;

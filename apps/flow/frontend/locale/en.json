@@ -269,7 +269,8 @@
       "runSaveFirst": "Save it first: “Run now” runs what is saved.",
       "ranCalling": "It ran and is calling another system: see it in History.",
       "ranAsking": "It ran and is waiting for an answer in “Waiting for your answer”.",
-      "ranThinking": "It ran and the assistant is on it: see it in History."
+      "ranThinking": "It ran and the assistant is on it: see it in History.",
+      "notBrought": "The last time {event} happened, it did not bring data this automation reads: check the marked ones."
     },
     "trigger": {
       "when": "When this happens…",
@@ -422,7 +423,8 @@
         "summaryRunIf": "Only if: {clauses}",
         "summaryOnError": "If it fails, it carries on"
       },
-      "appOff": "Its app, {app}, is off in this business: turn it on in Apps, or choose another action."
+      "appOff": "Its app, {app}, is off in this business: turn it on in Apps, or choose another action.",
+      "notBrought": "The last time {event} happened, it did not bring {data}. If it never does, choose another one or take it out. | The last time {event} happened, it did not bring these data: {data}. If it never does, choose others or take them out."
     },
     "picker": {
       "title": "Which data?",
