@@ -181,6 +181,13 @@ msgstr ""
 msgid "That time is no longer free. Pick another one."
 msgstr "Esa hora ya no está libre. Elige otra."
 
+msgid ""
+"The price or the length of a service changed while you were booking: the "
+"page shows it now. Check it and book again."
+msgstr ""
+"Ha cambiado el precio o la duración de un servicio mientras reservabas: la "
+"página ya lo muestra. Revísalo y vuelve a reservar."
+
 msgid "Enter your email: this business needs it to book."
 msgstr "Escribe tu email: este negocio lo necesita para reservar."
 

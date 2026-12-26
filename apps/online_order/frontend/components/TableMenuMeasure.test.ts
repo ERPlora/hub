@@ -72,6 +72,7 @@ describe('TableMenu: a dish sold by weight', () => {
     expect(s.call).toHaveBeenCalledWith('online_order.public.send', {
       code: CODE,
       lines: [{ product_id: 'p3', option_ids: [], quantity: 0.5, notes: '' }],
+      shown_total: 1600,
     });
   });
 

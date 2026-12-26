@@ -12,6 +12,7 @@ from uuid import UUID
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, BeforeValidator, ConfigDict, StringConstraints, model_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from apps.online_order.models_delivery import POSTAL_CODE_LENGTH
 from base.allergens import AllergensOut
@@ -246,6 +247,10 @@ class PublicSendIn(PublicCodeIn):
     pickup: PickupIn | None = Field(None, description="Without a table's code: who orders ahead for pickup, and when.")
     delivery: DeliveryIn | None = Field(
         None, description="Without a table's code: who orders delivery, where it goes, and when."
+    )
+    # Out of the OpenAPI and of automations: only the page's order sheet sends it.
+    shown_total: SkipJsonSchema[int | None] = Field(
+        None, ge=0, description="The total the page showed; another one now saves nothing."
     )
 
     @model_validator(mode="after")

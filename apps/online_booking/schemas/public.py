@@ -9,12 +9,14 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import field_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from apps.appointment.schemas.fields import A_MEMBER, A_SERVICE, OF_STATUS
 from apps.customer.schemas.fields import Email
 from apps.online_booking.public_page import LinkOwnerOut, PageOwnerOut, TrapIn
 from apps.online_booking.schemas.fields import In, Page, Status, _text
 from apps.online_booking.service_price import BookedServiceOut, ProfessionalTermsOut, ServiceTermsOut
+from apps.service.schemas.catalog import PricingType
 from base.attempt_key import AttemptIn
 from base.public_recaptcha import RecaptchaIn
 
@@ -112,6 +114,14 @@ class PublicSlotsOut(Schema):
     slots: list[PublicSlotOut]
 
 
+class ShownTermsIn(In):
+    """A service as the page showed it, with the professional chosen or with no preference: empty what it hides."""
+
+    price: int | None = Field(None, ge=0, description="Its price, in cents.", json_schema_extra={"money": True})
+    pricing_type: PricingType | None = Field(None, description="How it is priced: fixed, hourly, from, variable or free.")
+    duration_minutes: int | None = Field(None, ge=0, description="How long it lasts, in minutes.")
+
+
 class PublicBookIn(AttemptIn, In, TrapIn, RecaptchaIn):
     service_ids: ServiceIds = Field(
         title=gettext_noop("Services"),
@@ -136,6 +146,13 @@ class PublicBookIn(AttemptIn, In, TrapIn, RecaptchaIn):
     )
     notes: _text(500) = Field(
         "", description="A note for the business (when it allows notes)."
+    )
+    # Out of the OpenAPI and the assistant's tools: only the page sends it; the assistant reads in its answer the price
+    # and the length it booked.
+    shown_terms: SkipJsonSchema[list[ShownTermsIn] | None] = Field(
+        None,
+        max_length=MAX_SERVICES,
+        description="What the page showed of each service, in order: one that costs or lasts otherwise now books nothing.",
     )
 
     _different = field_validator("service_ids")(lambda cls, value: _different(value))

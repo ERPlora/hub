@@ -229,6 +229,11 @@ reserva ya se había hecho, sale esa, con su número y un enlace que la abre (el
 «Sin preferencia» o con su profesional, y cuenta una sola vez para los límites. Si antes se cambia algo y ya se había
 hecho, no se hace otra: «Tu reserva APT-… ya está hecha, tal como estaba antes de tus últimos cambios. Si vuelves a
 reservar, tendrás otra; para cambiar esa, llama al negocio.».
+Si el negocio ha cambiado el precio, la tarifa o la duración de un servicio elegido mientras reservaba, no se reserva: «Ha
+cambiado el precio o la duración de un servicio mientras reservabas: la página ya lo muestra. Revísalo y vuelve a
+reservar.». La página vuelve a leer los servicios y las horas libres, con lo que ya había elegido y escrito, y al pulsar
+otra vez **Reservar** reserva con lo que enseña ahora. Lo que Servicios no enseña («Mostrar precios», «Mostrar duración»
+apagados) no se compara.
 Implicados: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13,
 WEBSITE-F10
 
@@ -613,7 +618,7 @@ sus llamadas van a `POST /p/<slug>/api/<operación>`. Esta app le da las operaci
 | Textos y reglas de la página | `online_booking.public.page` | nada → nombre del negocio, enlace de privacidad, título, bienvenida, color, logo, email obligatorio, elegir profesional, notas, política de cancelación, antelaciones, si la clienta puede cancelar, zona horaria |
 | Servicios reservables online | `online_booking.public.services` | búsqueda, página (≤ 100) → servicios con categoría, precio y su tarifa (`pricing_type`) y duración (o `null` si Servicios no los enseña), los de «Sin preferencia» (`from` con el más bajo si no todos cobran igual), y sus profesionales, cada uno con su precio y su duración (vacío si no se elige) |
 | Horas libres | `online_booking.public.slots` | servicios, día, profesional opcional → horas (con los profesionales libres si se elige) |
-| Reservar | `online_booking.public.book` | servicios, profesional opcional, hora de pared, nombre, móvil, email, nota y campo trampa vacío → número, estado, hora, servicios con el precio reservado, profesional, mensaje y **`token`** (se enseña una vez) |
+| Reservar | `online_booking.public.book` | servicios, profesional opcional, hora de pared, nombre, móvil, email, nota, campo trampa vacío y lo que la página enseñó de cada servicio (`shown_terms`: precio, tarifa y duración, con el profesional elegido o «Sin preferencia»; si ya no es así, 409 `online_booking.shown_changed`, con la pieza común `base/as_shown.py`; fuera del OpenAPI y de las herramientas del asistente, como el campo trampa: el asistente no lo manda y no se compara, y lee en su respuesta el precio y la duración reservados) → número, estado, hora, servicios con el precio reservado, profesional, mensaje y **`token`** (se enseña una vez) |
 | Ver la reserva | `online_booking.public.booking` | `token` → nombre y logo del negocio, número, estado, hora, servicios con el precio reservado, profesional, si puede cancelar y hasta cuándo (nunca el nombre de la ficha) |
 | Cancelar | `online_booking.public.cancel` | `token`, motivo → la reserva cancelada, con lo mismo que da `public.booking` |
 

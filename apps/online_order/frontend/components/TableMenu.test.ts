@@ -266,6 +266,7 @@ describe('TableMenu: the order', () => {
         { product_id: 'p1', option_ids: ['o1'], quantity: 2, notes: 'No salt' },
         { combo_id: 'm1', choices: [{ option_id: 'c1', quantity: 1 }], quantity: 1, notes: '' },
       ],
+      shown_total: 3150,
     });
     expect(s.call).toHaveBeenCalledWith('online_order.public.orders', { code: CODE, ids: ['order-1'] });
     const sent = s.inDoc('oo-sent-order-order-1')!;
