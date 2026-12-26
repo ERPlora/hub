@@ -1,9 +1,10 @@
 // flow: EMAIL_INBOX-F28 EMAIL_INBOX-F29
 // The head of a scheduled reply at the end of its thread, against the run's fake mail servers
-// (email-inbox-helpers.ts): on a phone who scheduled it, to whom and the rest of the conversation read whole, no
-// word of a name broken, neither there nor in the contact's at the top, with when it was written and its three
-// icons on a line of their own under them, as in the thread's other emails; on a tablet and at a desk, beside the
-// name. In Spanish and in English, with a name of two words, one of a single long word and a long recipient.
+// (email-inbox-helpers.ts): on a phone who scheduled it, to whom and the rest of its card read whole, no word of a
+// name broken, neither there nor in the contact's at the top, with when it was written and its three icons on a
+// line of their own under them, as in the thread's other emails; on a tablet and at a desk, beside the name. In
+// Spanish and in English, with a name of two words, one of a single long word and a long recipient. The rest of
+// the conversation is the walk's of every screen (screens-text-fits.spec.ts).
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -107,7 +108,7 @@ for (const language of ['es', 'en']) {
         await page.setViewportSize(size);
         await settled(page);
         await card.scrollIntoViewIfNeeded();
-        seen[label] = { icons: await iconsAt(card), broken: (await Promise.all(names.map(brokenWords))).flat(), cut: await cutTexts(page, '', '[data-testid=email-inbox-conversation]') };
+        seen[label] = { icons: await iconsAt(card), broken: (await Promise.all(names.map(brokenWords))).flat(), cut: await cutTexts(page, '', '[data-testid=email-inbox-scheduled]') };
         await capture(page, `email-inbox-scheduled-head-${language}-${author.of.replaceAll(' ', '-')}-${label}`);
       }
       const whole = (icons: string) => ({ icons, broken: [], cut: [] });
