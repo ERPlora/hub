@@ -30,11 +30,13 @@ const { seriesCode, invoiceType, issueDate, dueDate, paymentMethod, paymentIban,
       :today="today"
       :field-errors="errors"
     />
-    <PaymentDetailsFields
-      v-model:method="paymentMethod"
-      v-model:iban="paymentIban"
-      testid="invoice-sheet"
-      :field-errors="errors"
-    />
+    <div class="sheet-terms__payment">
+      <PaymentDetailsFields
+        v-model:method="paymentMethod"
+        v-model:iban="paymentIban"
+        testid="invoice-sheet"
+        :field-errors="errors"
+      />
+    </div>
   </div>
 </template>

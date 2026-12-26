@@ -33,6 +33,7 @@ import OrderViewModal from '../components/OrderViewModal.vue';
 import { useOrderColumns } from '../composables/useOrderColumns';
 import { useMayDeliver } from '../composables/useMayDeliver';
 import { useOrderDraft } from '../composables/useOrderDraft';
+import { about } from '../lib/estimated';
 import { statusIcon, statusTone } from '../lib/status';
 import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms, WeightIn } from '../operations';
 
@@ -92,7 +93,7 @@ const actions = computed<DataTableAction<OrderRow>[]>(() => [
     : []),
 ]);
 
-const amount = (row: OrderRow) => `${row.estimated ? '≈ ' : ''}${formatMoney(row.total_amount, locale.value, money.value)}`;
+const amount = (row: OrderRow) => about(formatMoney(row.total_amount, locale.value, money.value), row.estimated);
 
 /** The order to deliver as it is now, with the kilos already weighed of its lines that are still there. */
 async function readForDelivery(id: string, kilos: WeightIn[] = []): Promise<void> {
