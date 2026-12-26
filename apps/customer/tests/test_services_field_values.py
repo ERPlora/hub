@@ -212,3 +212,12 @@ def test_a_card_with_an_option_since_taken_out_changes_it_only_to_one_of_the_lis
         run("customer.customer.update", CustomerPatchIn(id=ana.id, field_values=[{"field_id": size.id, "value": "XL"}]))
     run("customer.customer.update", CustomerPatchIn(id=ana.id, field_values=[{"field_id": size.id, "value": "L"}]))
     assert values(ana) == {"Size": "L"}
+
+
+def test_a_value_the_card_holds_in_another_field_is_still_refused():
+    ana = card("Ana")
+    size_retired(ana)
+    cut = CustomField.objects.create(name="Cut", field_type="select", options=["S", "L"])
+    with pytest.raises(InvalidPayload):
+        run("customer.customer.update", CustomerPatchIn(id=ana.id, field_values=[{"field_id": cut.id, "value": "M"}]))
+    assert values(ana) == {"Size": "M"}
