@@ -17,11 +17,13 @@ from apps.table.queries.sessions import session_out
 from apps.table.schemas.sessions import SessionCloseIn, SessionOpenIn, SessionOut, SessionTransferIn
 from apps.table.services.writes import (
     BILL_MISMATCH,
+    WHOSE_PARTY,
     S,
     _bring_order,
     _event,
     _open_session,
     _parked_holding,
+    _party_of,
     _release,
     _reseat,
     _seat_at,
@@ -68,7 +70,7 @@ def _put_customer(ctx: OperationContext, order_id: UUID, customer_id: UUID | Non
         "with the table. Use this, not sale.order.open, whenever people sit at a table: that one opens a check no "
         "table holds. Without guests, the reservation's or the table's seats. Optionally bring an open check of Sales "
         "to the table (its order_id, from sale.order.list), and put a customer (by name or phone) on the check. A "
-        "parked check of Sales brought here sits again as it was, with its guests, waiter and opening time.",
+        "parked check of Sales brought here sits again as it was, with its guests, waiter and opening time. " + WHOSE_PARTY,
         "risk": "normal",
         "check": ("table.table.find", "table.session.customer"),
         # Done by the waiter with the party in front, never by an automation (TABLE-F10).
@@ -92,7 +94,7 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
         return _reseat(ctx, parked, data)
     now = timezone.now()
     table = _seatable_table(data.table_id, data.table, data.zone)
-    spent = _seating_holds(table, now, data.reservation_id, data.walk_in)
+    spent = _seating_holds(table, now, data)
     hold = spent.filter(party_size__gt=0).order_by("held_from", "id").first()
     guests = data.guests_count or (hold.party_size if hold else table.capacity)
     # Only a new check takes the reservation's customer: linking one to a brought check would replace its own.
@@ -117,9 +119,8 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     _seat_at(session, table, SessionMove.Reason.OPENED, now, spent)
     if customer_id or data.customer:
         _put_customer(ctx, order_id, customer_id, data.customer)
-    reservation_id = str(data.reservation_id) if data.reservation_id else None
     _event(
-        ctx, events.SESSION_OPENED, session, order_id=str(order_id), guests_count=guests, reservation_id=reservation_id
+        ctx, events.SESSION_OPENED, session, order_id=str(order_id), guests_count=guests, reservation_id=_party_of(data)
     )
     return session_out(session)
 
@@ -195,7 +196,7 @@ def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
         "description": "Move a table's check to a free or reserved table («move table 4 to 6»): same check of Sales "
         "(retitled), guests, waiter and notes; the old table frees if nothing else sits there. Use this, not "
         "sale.order.set_label: retitling a check moves nobody. Both tables go by their number (and zone); at a table "
-        "with two checks, the check's id comes from table.table.get.",
+        "with two checks, the check's id comes from table.table.get. " + WHOSE_PARTY,
         "risk": "high",
         "check": ("table.session.get", "table.session.destination"),
         "asks": {
@@ -233,7 +234,7 @@ def transfer_session(ctx: OperationContext, data: SessionTransferIn) -> dict:
     )
     _stamp(moved, ctx, created=True)
     moved.save()
-    _seat_at(moved, target, SessionMove.Reason.TRANSFERRED, now)
+    _seat_at(moved, target, SessionMove.Reason.TRANSFERRED, now, _seating_holds(target, now, data))
     retitle(ctx, order_id, target)
     _event(
         ctx,
@@ -242,5 +243,6 @@ def transfer_session(ctx: OperationContext, data: SessionTransferIn) -> dict:
         from_id=str(source.pk),
         from_table_id=str(source.table_id),
         order_id=str(order_id) if order_id else None,
+        reservation_id=_party_of(data),
     )
     return session_out(moved)

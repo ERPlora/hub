@@ -330,13 +330,15 @@ Pasos:
    atrás la cierra.
 2. Cambia Nombre, Tarifa, Precio, Duración, Margen después, Categoría o Categoría fiscal (esta no se puede vaciar).
 3. Pulsa **Guardar cambios**: se guarda también lo escrito en las filas de «Profesionales que lo hacen» (sus minutos y
-   su precio propios), el formulario se cierra y la tabla se pone al día sola. Cerrar la ventana con algo escrito sin
-   guardar, también en esas filas, pregunta «¿Descartar los cambios?».
+   su precio propios) y se asigna a la persona elegida en «Añadir profesional…», el formulario se cierra y la tabla se
+   pone al día sola. Cerrar la ventana con algo escrito sin guardar, también en esa sección, pregunta «¿Descartar los
+   cambios?».
 Entra: el servicio completo.
 Sale: el servicio cambiado (`service.service.updated`); se cambia solo lo que se tocó. Las citas ya
 reservadas conservan el nombre, el precio y la duración que tenían; los bonos ya vendidos no cambian.
 Si falla: los mismos motivos que al darlo de alta, cada uno debajo de su campo; una fila de «Profesionales que lo hacen»
-que no se puede guardar deja la ventana abierta, con el motivo en esa sección y lo escrito como estaba; un servicio que ya no existe,
+que no se puede guardar, o una persona que no se puede asignar, deja la ventana abierta, con el motivo en esa sección, lo
+escrito como estaba y el servicio sin guardar todavía; un servicio que ya no existe,
 «Ese servicio no existe en este negocio.», también desde su enlace, que deja la lista; quien no puede editar los
 servicios ve la lista, sin la ventana, y el aviso «No tienes permiso para abrir esto.». Un servicio cuya categoría se
 eliminó sale «Sin categoría» y se guarda sin problema.
@@ -949,14 +951,17 @@ Pasos:
 2. En «Añadir profesional…» elige a alguien de Personal (salen los que aún no lo tienen) y, si
    quieres, sus «Minutos (opcional)» y su precio propio, en la moneda del negocio: «Precio (EUR, opcional)»
    en España; «Precio (opcional)» mientras el negocio no contesta.
-3. Pulsa **Asignar**.
+3. Pulsa **Asignar**, o **Guardar cambios** de la ventana, que la asigna con lo demás. Cerrar la ventana con alguien
+   elegido, o con minutos o precio escritos, sin asignar pregunta «¿Descartar los cambios?».
 Entra: el servicio y la ficha del profesional (Personal).
 Sale: la asignación, activa y no principal (`service.assignment.assigned`). Citas la lee para filtrar
 los profesionales de un servicio y tomar su duración y su precio propios, y Ventas cobra ese precio
 propio (SALE-F38). Asignar otra vez a la misma persona (asistente o API) cambia sus minutos y su precio;
 su servicio principal solo cambia si se dice.
 Si falla: dentro de la sección, «Ese miembro del personal no existe en este negocio.», un nombre que
-vale para varios (la lista para elegir) o el importe ilegible o negativo. **Asignar** está apagado
+vale para varios (la lista para elegir) o el importe ilegible o negativo. **Guardar cambios** con minutos o precio
+escritos y nadie elegido no guarda nada y lo dice en «Añadir profesional…»: «Elige al profesional o borra sus minutos y
+su precio.». **Asignar** está apagado
 mientras el negocio no haya dicho todavía su moneda: el precio propio se lee en ella, y sin ella «1500»
 yenes se guardaría como 150 000 (salir del precio propio lo deja como se escribió, sin inventarle decimales ni juzgarlo: «¥1500» o «12,50 zł» no salen en rojo como «Esto no es un importe», y en cuanto llega la moneda se leen en ella); si no se puede leer, «Editando servicio» lo dice arriba («No se ha podido
 leer la moneda del negocio», con el motivo) y ofrece «Reintentar»; en cuanto llega, **Asignar** se

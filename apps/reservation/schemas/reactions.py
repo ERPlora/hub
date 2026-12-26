@@ -26,7 +26,7 @@ class CustomerEventIn(Reaction):
 
 
 class SessionOpenedIn(Reaction):
-    """``table.session.opened``: the table's check and the reservation whose party sat, if the screen said so."""
+    """``table.session.opened``, ``.transferred`` or ``.restored``: the table's check and the reservation whose party sat, if the screen said so."""
 
     id: UUID | None = Field(None, description="The table's check.")
     reservation_id: UUID | None = Field(None, description="The reservation whose party sat.")

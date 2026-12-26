@@ -2,6 +2,9 @@
 
 import datetime as dt
 
+import pytest
+from django.utils import translation
+
 from apps.reservation.queries.availability import day_availability
 from apps.reservation.schemas.availability import DayIn
 
@@ -191,3 +194,16 @@ def test_the_free_tables_search_by_number_name_or_zone():
         {"date": "2026-10-15", "time": "21:00", "search": "terr"},
     )
     assert [row.number for row in result.rows] == ["1"]
+
+
+@pytest.mark.parametrize(("language", "said"), [("en", "Table 3"), ("es", "Mesa 3")])
+def test_the_free_tables_are_found_by_the_name_the_screens_give_a_table(language, said):
+    make_table("3")
+    make_table("4")
+    with translation.override(language):
+        result = run(
+            "reservation.availability.tables",
+            {"date": "2026-10-15", "time": "21:00", "search": said},
+            ctx_for(language=language),
+        )
+    assert [row.number for row in result.rows] == ["3"]

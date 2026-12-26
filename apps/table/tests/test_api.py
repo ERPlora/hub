@@ -50,6 +50,7 @@ ROUTES = {
     ("GET", "/table/floor/status", "table.floor.status"),
     ("GET", "/table/settings", "table.settings.get"),
     ("POST", "/table/settings", "table.settings.update"),
+    ("GET", "/table/holds", "table.hold.list"),
     ("POST", "/table/holds", "table.hold.place"),
     ("GET", "/table/holds/by_reservation", "table.hold.by_reservation"),
     ("POST", "/table/holds/release", "table.hold.release"),

@@ -17,10 +17,10 @@ from live.outbox import record_event
 from apps.sale.models.orders import Order
 from apps.table import events
 from apps.table.models import ACTOR_MAX_LENGTH, Hold, SessionMove, Table, TableSession
-from apps.table.queries.lookups import find_session, find_table
+from apps.table.queries.lookups import find_session, find_table, number_repeats
 from apps.table.queries.sessions import check_label, order_is_open, session_out
 from apps.table.queries.tables import seat_refusal
-from apps.table.queries.floor import ended_orders, reserving_holds
+from apps.table.queries.floor import ended_orders, reserving_holds, table_label
 from base.queries.catalog_images import business_language
 from base.queries.people import acting_name
 
@@ -31,6 +31,11 @@ LIVE = [S.OPEN, S.PARKED]
 SESSION_NOT_ACTIVE = _(
     "That check is not open: it does not exist in this business, or it has already been closed, "
     "transferred, merged or parked."
+)
+#: What the assistant is told of every write that sits a party at a table.
+WHOSE_PARTY = (
+    "At a table a reservation shows Reserved, ask whose party it is: that reservation's (reservation_id, from the "
+    "table's reservations in table.table.get) or nobody's (walk_in)."
 )
 BILL_MISMATCH = _("This table's bill has changed. Reload the list and try again.")
 ORDER_NOT_OPEN = _("That check is no longer open in Sales.")
@@ -72,11 +77,23 @@ def call_app(ctx: OperationContext, name: str, data: dict):
         raise Conflict(str(SALE_UNAVAILABLE), code="table.sale_unavailable") from None
 
 
+def _titled(name: str) -> str:
+    return (gettext("Table %(number)s") % {"number": name})[: Order._meta.get_field("label").max_length]
+
+
 def title(ctx: OperationContext, table: Table) -> str:
-    """The title of a table's check in Sales («Table 4», «Mesa 4»), in the business's language whoever acts: the
-    whole team reads the same check, and the kitchen's paper copies it."""
+    """The title of a table's check in Sales («Table 4», «Mesa 4»), with its zone when another one has the same number
+    («Table 4 (Terrace)»), in the business's language whoever acts: the whole team reads the same check, and the
+    kitchen's paper copies it."""
     with translation.override(business_language(ctx)):
-        return gettext("Table %(number)s") % {"number": table.number}
+        return _titled(table_label(table) if number_repeats(table) else table.number)
+
+
+def _is_its_title(ctx: OperationContext, label: str, table: Table) -> bool:
+    """Whether ``table`` gave a check the title ``label``, with its zone or without it: another table may have got the
+    same number, or lost it, since then."""
+    with translation.override(business_language(ctx)):
+        return label in (_titled(table.number), _titled(table_label(table)))
 
 
 def retitle(ctx: OperationContext, order_id: UUID | None, table: Table) -> None:
@@ -91,7 +108,7 @@ def retitle(ctx: OperationContext, order_id: UUID | None, table: Table) -> None:
 def untitle(ctx: OperationContext, session: TableSession) -> None:
     """Takes from the check of Sales the title its table gave it, before it leaves the table; one a person wrote stays."""
     order = Order.objects.select_for_update().filter(pk=session.order_id, status=Order.Status.OPEN).first()
-    if order is not None and order.label == title(ctx, session.table):
+    if order is not None and _is_its_title(ctx, order.label, session.table):
         call_app(ctx, "sale.order.set_label", {"order_id": str(order.pk), "label": ""})
 
 
@@ -140,19 +157,24 @@ def _seatable_table(table_id, said, zone_said) -> Table:
     return table
 
 
+def _party_of(data) -> str | None:
+    """The reservation whose party sits, as the events of seating it carry it to Reservations."""
+    return str(data.reservation_id) if data.reservation_id else None
+
+
 def _seat_at(
     session: TableSession,
     table: Table,
     reason: str,
     now: dt.datetime,
-    holds=None,
+    spent=None,
 ) -> None:
-    """``holds``: the ones the party spends, when the screen said whose party it is (``_seating_holds``)."""
+    """``spent``: the holds the party spends (``_seating_holds``); none when nobody new sits."""
     SessionMove.objects.create(
         session=session, table=table, assigned_at=now, assignment_reason=reason
     )
-    spent = _seating_holds(table, now) if holds is None else holds
-    spent.update(status=Hold.Status.CONSUMED, spent_by=session, label="", updated_at=now)
+    if spent is not None:
+        spent.update(status=Hold.Status.CONSUMED, spent_by=session, label="", updated_at=now)
 
 
 def _release(session: TableSession, reason: str, now: dt.datetime) -> None:
@@ -161,16 +183,16 @@ def _release(session: TableSession, reason: str, now: dt.datetime) -> None:
     )
 
 
-def _seating_holds(table: Table, now: dt.datetime, reservation_id: UUID | None = None, walk_in: bool = False):
+def _seating_holds(table: Table, now: dt.datetime, party):
     """The holds a party sitting at ``table`` now spends: the ones already painting it Reserved (never a later
-    one); when the party is a reservation's, only that reservation's (a later party's hold stays); when it has none,
-    only the ones set aside by hand."""
+    one); when ``party`` (what the write was asked with) says it is a reservation's, only that reservation's (a later
+    party's hold stays); when it has none, only the ones set aside by hand."""
     holds = reserving_holds(now).filter(table=table)
-    if reservation_id is not None:
+    if party.reservation_id is not None:
         holds = holds.filter(
-            source=Hold.Source.RESERVATION, source_ref=str(reservation_id)
+            source=Hold.Source.RESERVATION, source_ref=str(party.reservation_id)
         )
-    elif walk_in:
+    elif party.walk_in:
         holds = holds.exclude(source=Hold.Source.RESERVATION)
     return holds
 
@@ -228,7 +250,7 @@ def _reseat(ctx: OperationContext, session: TableSession, data) -> dict:
     session.status, session.table = S.OPEN, table
     _stamp(session, ctx)
     session.save()
-    _seat_at(session, table, SessionMove.Reason.RESTORED, now)
+    _seat_at(session, table, SessionMove.Reason.RESTORED, now, _seating_holds(table, now, data))
     retitle(ctx, session.order_id, table)
-    _event(ctx, events.SESSION_RESTORED, session)
+    _event(ctx, events.SESSION_RESTORED, session, reservation_id=_party_of(data))
     return session_out(session)

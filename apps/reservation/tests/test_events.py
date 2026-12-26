@@ -30,6 +30,8 @@ def test_the_reactions_are_the_two_of_customers_and_the_seat_of_tables():
         "customer.customer.merged": "reservation.customer.reassign",
         "customer.customer.erased": "reservation.customer.erase",
         "table.session.opened": "reservation.reservation.mark_seated",
+        "table.session.transferred": "reservation.reservation.mark_seated",
+        "table.session.restored": "reservation.reservation.mark_seated",
     }
 
 
