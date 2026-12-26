@@ -11,7 +11,7 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.appointment.models.appointments import AppointmentService
-from apps.appointment.queries.booking import booked_minutes, booked_price
+from apps.appointment.queries.booking import booked_minutes, booked_price, unchosen_terms
 from apps.service.models.catalog import Assignment, Service
 from apps.service.models.settings import ServiceSettings
 from apps.service.schemas.catalog import PricingType
@@ -71,20 +71,12 @@ def _terms(
 def shown_terms(
     service: Service, people: list[tuple[Member, Assignment | None]], shown: ServiceSettings, priced: Pricer
 ) -> dict:
-    """``service`` with no preference and with each of ``people``, who do it. With no preference it may be any of them:
-    a price that depends on who does it is told from the lowest, and a length they do not share is the service's."""
-    pricing, minutes_of = service.pricing_type, [booked_minutes(service, own) for _, own in people]
-    prices = [booked_price(service, own) for _, own in people] or [booked_price(service, None)]
-    same_price, same_length = len(set(prices)) == 1, len(set(minutes_of)) == 1
+    """``service`` with no preference (``unchosen_terms``: it may be any of them) and with each of ``people``, who do
+    it."""
     paid = _paid(service, priced)
+    pricing = service.pricing_type
     return {
-        **_terms(
-            min(prices),
-            pricing if same_price else Service.PricingType.FROM,
-            minutes_of[0] if same_length else service.duration_minutes,
-            shown,
-            paid,
-        ),
+        **_terms(*unchosen_terms(service, people), shown, paid),
         "professionals": [
             {
                 "id": member.id,

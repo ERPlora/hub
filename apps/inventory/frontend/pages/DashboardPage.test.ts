@@ -4,7 +4,7 @@
 // products» (Name, SKU, Stock, Threshold), five a page, from the one with less. Everything live:
 // a movement anywhere re-runs both queries on the server. Every state: loading, error with Retry,
 // empty, app inactive, reconnecting; the footer tabbar of the inventory's sections.
-import { DataTable, InlineFeedback } from '@erplora/ui/components';
+import { DataTable, InlineFeedback, StatCard } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -22,7 +22,6 @@ import {
   page,
   subId,
 } from '../__tests__/mount-inventory';
-import KpiTile from '../components/KpiTile.vue';
 import { formatMoney } from '../lib/format';
 import DashboardPage from './DashboardPage.vue';
 import source from './DashboardPage.vue?raw';
@@ -57,7 +56,7 @@ async function setup(options: MountOptions = {}) {
   const testid = (id: string) => m.wrapper.find(`[data-testid="${id}"]`);
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
-  const kpis = () => m.wrapper.findAllComponents(KpiTile).map((k) => [k.props('label'), k.props('value'), k.props('to') ?? null]);
+  const kpis = () => m.wrapper.findAllComponents(StatCard).map((k) => [k.props('label'), k.props('value'), k.props('to') ?? null]);
   return {
     ...m,
     call,
@@ -104,15 +103,17 @@ describe('DashboardPage', () => {
       ['Low stock', '4', '/inventory/products'],
       ['Inventory value', formatMoney(123456, 'en', { currency: 'EUR', decimals: 2 }), null],
     ]);
-    expect(s.wrapper.findAllComponents(KpiTile).at(-1)!.props('note')).toBe('at cost');
+    expect(s.wrapper.findAllComponents(StatCard).at(-1)!.props('note')).toBe('at cost');
     expect(s.testid('inventory-dashboard-without-cost').exists()).toBe(false);
   });
 
-  it('a figure that needs attention is painted in its tone; zero is neutral', async () => {
+  it('a figure that needs attention says so; zero says nothing', async () => {
     const s = await setup();
     await s.summary({ ...SUMMARY, products_out_of_stock: 0 });
-    const tones = s.wrapper.findAllComponents(KpiTile).map((k) => k.props('tone'));
-    expect(tones).toEqual(['neutral', 'neutral', 'neutral', 'warning', 'neutral']);
+    const statuses = () => s.wrapper.findAllComponents(StatCard).map((k) => k.props('status') ?? null);
+    expect(statuses()).toEqual([null, null, null, { tone: 'warning', label: 'To restock' }, null]);
+    await s.summary({ ...SUMMARY, products_low_stock: 0 }, 2);
+    expect(statuses()).toEqual([null, null, { tone: 'danger', label: 'To restock' }, null, null]);
   });
 
   it('warns that the value is partial when tracked articles have no cost', async () => {
@@ -212,7 +213,7 @@ describe('DashboardPage', () => {
     await flush();
     expect(s.testid('inventory-dashboard-inactive').exists()).toBe(true);
     expect(s.table().exists()).toBe(false);
-    expect(s.wrapper.findAllComponents(KpiTile)).toHaveLength(0);
+    expect(s.wrapper.findAllComponents(StatCard)).toHaveLength(0);
   });
 
   it('while the stream reconnects keeps the figures and shows «Reconnecting…»', async () => {

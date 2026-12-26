@@ -49,6 +49,7 @@
       "valueAtCost": "a coste",
       "withoutCost": "{n} producto sin coste registrado: el valor mostrado es parcial | {n} productos sin coste registrado: el valor mostrado es parcial",
       "statsError": "No se pudieron cargar las métricas del inventario.",
+      "toRestock": "Por reponer",
       "lowStockTitle": "Productos con stock bajo",
       "lowStockEmpty": "Sin productos en stock bajo.",
       "lowStockLoadError": "No se pudieron cargar los productos con stock bajo"
@@ -141,11 +142,11 @@
       "countTitle": "Recuento — {name}",
       "countDiff": "Diferencia",
       "countQty": "Stock contado",
-      "countReason": "Motivo (obligatorio)",
+      "reason": "Motivo (obligatorio)",
       "countSubmit": "Aplicar recuento",
       "writeOffTitle": "Baja — {name}",
       "writeOffQty": "Cantidad que se da de baja",
-      "writeOffReason": "Motivo: merma, rotura, consumo propio… (obligatorio)",
+      "writeOffReasons": "Merma, rotura, consumo propio…",
       "writeOffSubmit": "Dar de baja",
       "receiveUnknown": "No hemos podido confirmar si la mercancía se recibió. Si vuelves a registrarla no entrará dos veces.",
       "writeOffUnknown": "No hemos podido confirmar si el stock se dio de baja. Si vuelves a darlo de baja no se restará dos veces."
