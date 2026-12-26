@@ -33,6 +33,7 @@ from .conftest import (
     charge,
     ctx_for,
     make_customer,
+    make_hold,
     make_table,
     make_zone,
     pin_clock,
@@ -175,6 +176,20 @@ def test_erasing_the_card_a_duplicate_was_merged_into_forgets_the_duplicates_hol
     tick()
     [hold] = holds(out.id)
     assert (hold.status, hold.label) == ("held", "")
+
+
+def test_erasing_the_card_that_stays_reaches_a_hold_that_still_keeps_the_duplicate(terrace, tick):
+    # A hold whose card was merged before Tables followed merges still keeps the duplicate: erasing the person
+    # erases that card too, and its hold forgets the name.
+    absorbed = make_customer("Ana G.", phone="600111333")
+    survivor = make_customer("Ana García", phone="600111222")
+    run("customer.customer.merge", {"id": str(survivor.id), "absorbed_id": str(absorbed.id)})
+    tick()
+    hold = make_hold(terrace, ref="before", label="Ana G.", customer_id=absorbed.id)
+    run("customer.customer.erase", {"id": str(survivor.id), "reason": "She asked for it"})
+    tick()
+    hold.refresh_from_db()
+    assert (hold.status, hold.label, hold.customer_id) == ("held", "", absorbed.id)
 
 
 # ── Reservations: the call inside its transaction is the one that counts (TABLE-F25–F28) ────────
