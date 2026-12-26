@@ -37,6 +37,14 @@ test.afterAll(() => {
   cleanInventory();
 });
 
+/** «1.000,50» typed in `field` clears the reason under it, and the automation saves. */
+async function correctedAndSaved(page: Page, field: Locator, reason: Locator): Promise<void> {
+  await field.fill('1.000,50');
+  await expect(reason).toHaveCount(0);
+  await shown(page).locator('[data-testid=flow-editor-save]').click();
+  await expect(shown(page).locator('[data-testid=flow-editor-notice]')).toHaveText('Guardada.');
+}
+
 /** Saves with «1.250» in `field`, sees both readings under it and captures them as `name`. */
 async function asksWhichOne(page: Page, field: Locator, save: Locator, name: string): Promise<void> {
   await field.locator('input').fill('1.250');
@@ -175,10 +183,7 @@ for (const size of FLEET_SIZES) {
       expect(await kept()).toEqual(params);
       await reason.scrollIntoViewIfNeeded();
       await capture(page, `flow-action-two-ways-${label}`);
-      await stock.fill('1.000,50');
-      await expect(reason).toHaveCount(0);
-      await save.click();
-      await expect(editor.locator('[data-testid=flow-editor-notice]')).toHaveText('Guardada.');
+      await correctedAndSaved(page, stock, reason);
       expect(await kept()).toEqual({ ...params, stock: 1000.5, reason: 'Recuento 1.000' });
     });
   });
@@ -204,10 +209,7 @@ for (const size of FLEET_SIZES) {
       expect(await kept()).toEqual({ [tool]: { stock: 5 } });
       await reason.scrollIntoViewIfNeeded();
       await capture(page, `flow-assistant-pin-two-ways-${label}`);
-      await stock.fill('1.000,50');
-      await expect(reason).toHaveCount(0);
-      await save.click();
-      await expect(editor.locator('[data-testid=flow-editor-notice]')).toHaveText('Guardada.');
+      await correctedAndSaved(page, stock, reason);
       expect(await kept()).toEqual({ [tool]: { stock: 1000.5 } });
     });
   });

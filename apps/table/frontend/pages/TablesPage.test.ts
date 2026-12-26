@@ -142,8 +142,6 @@ describe('TablesPage: the list fills the page', () => {
 });
 
 describe('a whole-number filter (Seats)', () => {
-  itIsAWholeRange(setup, 'capacity');
-
   it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
     const s = await setup();
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -154,4 +152,6 @@ describe('a whole-number filter (Seats)', () => {
     const asked = s.list().at(-1) as Record<string, unknown>;
     expect([asked['capacity_min'], asked['capacity_max']]).toEqual([undefined, 6]);
   });
+
+  itIsAWholeRange(setup, 'capacity');
 });

@@ -338,8 +338,6 @@ describe('ServicesPage: its tab bar', () => {
 });
 
 describe('a whole-number filter (Duration)', () => {
-  itIsAWholeRange(setup, 'duration_minutes');
-
   it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
     const s = await setup();
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -350,4 +348,6 @@ describe('a whole-number filter (Duration)', () => {
     const asked = s.list().at(-1) as Record<string, unknown>;
     expect([asked['duration_min'], asked['duration_max']]).toEqual([undefined, 6]);
   });
+
+  itIsAWholeRange(setup, 'duration_minutes');
 });

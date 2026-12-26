@@ -357,8 +357,6 @@ describe('ReservationsPage: its tab bar', () => {
 });
 
 describe('a whole-number filter (Party)', () => {
-  itIsAWholeRange(setup, 'party_size');
-
   it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
     const s = await setup();
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -369,4 +367,6 @@ describe('a whole-number filter (Party)', () => {
     const asked = s.list().at(-1) as Record<string, unknown>;
     expect([asked['party_size_from'], asked['party_size_to']]).toEqual([undefined, 6]);
   });
+
+  itIsAWholeRange(setup, 'party_size');
 });

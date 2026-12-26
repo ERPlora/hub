@@ -138,7 +138,8 @@ borrador. La flecha atrás de la barra vuelve a la lista; si hay cambios sin gua
 automatización guardada tiene su propia dirección: en la barra, **Copiar enlace** (solo el icono; en el teléfono, dentro
 del «⋮») la copia y avisa «Enlace copiado»; una nueva no la tiene hasta que se guarda. Cabecera: el
 nombre (vacío: «Automatización sin nombre»), la etiqueta «Activa»/«En pausa», el interruptor, **Probar**,
-**Ejecutar ahora** y **Guardar** («Guardando…»). Cuatro pestañas:
+**Ejecutar ahora** y **Guardar** («Guardando…»; se puede pulsar en cuanto ha cargado lo que hace cada paso). Cuatro
+pestañas:
 
 - **Pasos**: la tarjeta del disparador («Cuando pase esto…»), los pasos en columna, cada uno con su asa
   para arrastrar y × (las esperas y los «Solo sigue si…» son tiras estrechas; el resto, tarjetas que se
