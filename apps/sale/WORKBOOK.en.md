@@ -1204,7 +1204,7 @@ charged; "Continue" gives the POS back as it was.
 Involved: APPOINTMENT-F17, CUSTOMER-F19
 
 ### SALE-F27 Pay a line with a voucher
-<!-- from WORKBOOK.md sha256:010309d0e04f -->
+<!-- from WORKBOOK.md sha256:bdea39f08362 -->
 Status: done
 Vertical: hair salon
 Actor: employee, manager
@@ -1236,7 +1236,10 @@ has expired."…). A line that is not a service, a comp or one of several units 
 voucher ("A voucher pays a line of one unit: split the line first."); a fixed-amount check discount
 bigger than what would be left to pay is refused ("That discount is bigger than what it comes off.").
 When charging, nothing is charged if the session is no longer held (a day went by) or if the
-sale is not the voucher holder's: the reason is read in the sheet and the voucher is undone. The maximum
+sale is not the voucher holder's: the reason is read in the sheet and the voucher is undone. The reason
+goes as soon as the voucher is undone, a session is spent, a line is split or the check's client changes,
+as when another way to pay is chosen, and it does not come back when the session is spent again: if it
+still does not hold, the next "Charge" says so. The maximum
 discount without a manager is measured on what is left to pay: a line paid with a voucher does not count.
 Without the permission to spend sessions, the slot does not appear. Without Services active in the
 business the slot does not appear either and, if it is turned off with lines paid with a voucher,

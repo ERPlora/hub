@@ -18,6 +18,7 @@ import { IonButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -57,11 +58,6 @@ function setSort(next: DataTableSort): void {
   pages.goToPage(0);
 }
 
-function query(name: string): string {
-  const value = route.query[name];
-  return typeof value === 'string' ? value : '';
-}
-
 /** The search and the filters are told by the table, which reads them from the address. Never computed from the route
  *  here: closing the filters panel, or an expense opened from the list, goes back in the history, and what the address
  *  said on the way would undo them. */
@@ -71,8 +67,13 @@ const chosen = (name: string) => filters.value[name] || undefined;
 const oneOf = <V extends string>(values: readonly V[], name: string) => values.find((value) => value === chosen(name));
 const yesOrNo = (name: string) => (chosen(name) ? chosen(name) === 'true' : undefined);
 const today = useBusinessToday();
-const period = computed(() => readExpensePeriod(today.value, { period: query('period') || undefined, dateFrom: query('date_from') || undefined, dateTo: query('date_to') || undefined }));
-const everyDate = computed(() => query('period') === ALL_DATES);
+/** What the address says of the period, kept while an expense opened from the list is on view over it. */
+const inAddress = (name: string) => useAddressValue(name, { valid: Boolean, fallback: () => '' });
+const periodName = inAddress('period');
+const dateFrom = inAddress('date_from');
+const dateTo = inAddress('date_to');
+const period = computed(() => readExpensePeriod(today.value, { period: periodName.value, dateFrom: dateFrom.value, dateTo: dateTo.value }));
+const everyDate = computed(() => periodName.value === ALL_DATES);
 /** What narrows the list: its search, filters and period; its figures add it up without the status. */
 const filterParams = computed(() => ({
   search: search.value.trim() || undefined,
@@ -82,8 +83,8 @@ const filterParams = computed(() => ({
   paid: yesOrNo('paid'),
   no_data: yesOrNo('no_data'),
   supplier_id: chosen('supplier_id'),
-  date_from: everyDate.value ? undefined : query('date_from') || period.value.date_from,
-  date_to: everyDate.value ? undefined : query('date_to') || period.value.date_to,
+  date_from: everyDate.value ? undefined : dateFrom.value || period.value.date_from,
+  date_to: everyDate.value ? undefined : dateTo.value || period.value.date_to,
 }));
 /** What narrows and orders the list, without its page: also the table's list query. */
 const listParams = computed(() => ({ ...filterParams.value, sort: sort.value, dir: dir.value }));

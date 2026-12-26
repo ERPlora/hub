@@ -6,6 +6,7 @@ import type { CustomerSnapshot } from '../../../../customer/frontend/components/
 import { click, MANAGER } from '../../__tests__/mount-sale';
 import { CUSTOMER, preview, PREVIEW_OP, SALE, setup } from './__tests__/checkout-panel';
 import { previewLine } from './__tests__/vouchers';
+import VoucherChooser from './VoucherChooser.vue';
 import VoucherLines from './VoucherLines.vue';
 
 /** Charged by card, the sale coming back: the check's version the charge sent. */
@@ -168,6 +169,49 @@ describe('CheckoutPanel: lines paid with a voucher (SALE-F27)', () => {
 
   it('a write of its own that skips a version leaves the one it painted: someone else changed the check meanwhile', async () => {
     expect(await chargedAfterOwnWrite(5)).toBe(3);
+  });
+
+  describe('a charge refused over a line’s voucher (SERVICE-F25)', () => {
+    const HELD = previewLine('l1', { paid_by_voucher: true, voucher_name: 'Bono 5 cortes', voucher_remaining: 3, line_total: 0 });
+    const HOLD_LOST =
+      'The session held from “Bono 5 cortes” is no longer held (its day passed or it was released). Take the voucher off the line and apply it again.';
+    const NOT_HERS = 'The voucher “Bono 5 cortes” belongs to another customer: charge the sale to its owner or take the voucher off the line.';
+
+    /** The sheet of a check whose haircut a voucher pays, after a card charge the server refused with `message`. */
+    async function refused(code: string, message: string) {
+      const s = await setup({ session: WITH_SERVICES, props: { customer: ANA }, preview: preview({ total: 1750, lines: [HELD, LINES[1]] }) });
+      s.replies({
+        '/api/sale/sales': [Response.json({ error: { code, message } }, { status: 409 })],
+        '/api/sale/orders/remove_voucher': [Response.json({ id: 'o1', version: 4 })],
+      });
+      await click(s.find('sale-checkout-method-m-card').element);
+      await click(s.confirm());
+      expect(s.text('sale-checkout-error')).toBe(message);
+      return s;
+    }
+
+    it('goes once the voucher is undone, and does not come back when a session is spent again', async () => {
+      const s = await refused('service.hold_lost', HOLD_LOST);
+      await click(s.find('voucher-l1-undo').element);
+      expect(s.find('sale-checkout-error').exists()).toBe(false);
+      await s.push(PREVIEW_OP, preview({ total: 4250, order_version: 4, lines: LINES }));
+      s.wrapper.findComponent(VoucherChooser).vm.$emit('spent', 5);
+      await s.push(PREVIEW_OP, preview({ total: 1750, order_version: 5, lines: [HELD, LINES[1]] }));
+      expect(s.find('sale-checkout-error').exists()).toBe(false);
+    });
+
+    it('goes once the check is the customer’s of another person, the voucher’s owner', async () => {
+      const s = await refused('service.hold_customer_mismatch', NOT_HERS);
+      await s.wrapper.setProps({ customer: { ...ANA, customer_id: 'c10', customer_name: 'Inés' } });
+      expect(s.find('sale-checkout-error').exists()).toBe(false);
+    });
+
+    it('stays while nothing it is about changes: the live total coming again is not a change', async () => {
+      const s = await refused('service.hold_lost', HOLD_LOST);
+      await s.wrapper.setProps({ customer: { ...ANA } });
+      await s.push(PREVIEW_OP, preview({ total: 1750, lines: [HELD, LINES[1]] }));
+      expect(s.text('sale-checkout-error')).toBe(HOLD_LOST);
+    });
   });
 
   it('a check paid whole with vouchers is charged at 0 without any payment', async () => {

@@ -1177,7 +1177,9 @@ varias unidades no se puede pagar con bono («Un bono paga una línea de una uni
 antes.»); un descuento de importe fijo de la cuenta mayor que lo que quedaría por pagar se rechaza
 («Ese descuento es mayor que el importe del que se descuenta.»). Al cobrar, nada se cobra si la sesión ya
 no está reservada (pasó un día) o si la venta no es de la titular del bono: se lee el
-motivo en la hoja y se deshace el bono. El descuento máximo sin responsable se mide sobre lo que queda
+motivo en la hoja y se deshace el bono. El motivo se quita en cuanto se deshace el bono, se gasta una
+sesión, se separa una línea o cambia la clienta de la cuenta, como al elegir otra forma de pago, y no
+vuelve al gastar de nuevo la sesión: si sigue sin valer, lo dice el siguiente «Cobrar». El descuento máximo sin responsable se mide sobre lo que queda
 por pagar: una línea pagada con bono no cuenta. Sin permiso para gastar sesiones, el hueco no
 aparece. Sin Servicios activa en el negocio el hueco tampoco aparece y, si se apaga con líneas pagadas
 con bono, cobrarlas se rechaza («Servicios no está activa en este negocio…»).
