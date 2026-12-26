@@ -31,6 +31,7 @@ from apps.online_order.models import Order, OrderLine, Settings, TableCode
 from apps.online_order.order_prices import charged, priced_lines
 from apps.online_order.pickup import ahead_check, customer_card, pickup_moment
 from apps.online_order.sale_check import into_sale_check
+from apps.online_order.services.attempts import order_before, orders_ahead_turn
 from apps.online_order.queries import ORDER_NOT_FOUND, PUBLIC, code_row, ordering_open, settings_row, table_of
 from apps.online_order.queries.ordering_ahead import current_settings, refuse_while_delivery_off, refuse_while_pickup_off
 from apps.online_order.queries.table_payment import open_checks
@@ -47,6 +48,7 @@ from apps.online_order.schemas.public_cancel import PublicCancelIn, PublicCancel
 from apps.online_order.schemas.said import QrTableRefIn
 from base.as_shown import as_shown
 from base.operations import call
+from base.attempts import attempt_of
 from base.throttle import RateLimited, allow, client_key
 
 from . import delivery_zones as delivery_zones
@@ -147,13 +149,15 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     # The code's row stays locked until the COMMIT: a regeneration of the table's code waits for this order, and one
     # that came first leaves the old code opening nothing.
     table = table_of(caller, data.code, codes=TableCode.objects.select_for_update())
+    if (already := order_before(data)) is not None:
+        return _answer(already)
     if not ordering_open(caller):
         raise Conflict(str(CLOSED), code="online_order.closed")
     _count(ctx, str(table.id))
     lines, amounts = priced_lines(caller, data.lines, Order.Channel.DINE_IN)
     total = charged(caller, lines, amounts).total
     as_shown(data.shown_total, total, app="online_order", message=PRICE_CHANGED)
-    order = _saved(caller, lines, total, table_id=table.id)
+    order = _saved(caller, lines, total, table_id=table.id, **attempt_of(data))
     checks = open_checks(table)
     if checks or current_settings().auto_accept:
         # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
@@ -162,12 +166,19 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
         writer = replace(caller, actor="", permissions=caller.permissions | writes)
         check_id = into_check(writer, order, lines, table)
         _accepted(caller, order, check_id, decided_by="")
+    return _answer(order)
+
+
+def _answer(order: Order) -> dict:
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
 def _send_ahead(caller: OperationContext, data: PublicSendIn) -> dict:
     """An order ahead for pickup or delivery: today's time within the hours, the customer's card, and it waits for the
     staff. For delivery, also its zone's minimum and charge."""
+    orders_ahead_turn()
+    if (already := order_before(data)) is not None:
+        return _answer(already)
     details = data.delivery or data.pickup
     if data.delivery:
         block, channel = "delivery", Order.Channel.DELIVERY
@@ -183,8 +194,10 @@ def _send_ahead(caller: OperationContext, data: PublicSendIn) -> dict:
     total = charged(caller, lines, amounts, where["delivery_fee"]).total if where.get("delivery_fee") else dishes
     as_shown(data.shown_total, total, app="online_order", message=PRICE_CHANGED)
     customer_id = customer_card(caller, details.name, details.phone, block)
-    order = _saved(caller, lines, total, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where)
-    return {"id": order.id, "status": order.status, "total": order.total}
+    order = _saved(
+        caller, lines, total, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where, **attempt_of(data)
+    )
+    return _answer(order)
 
 
 def _saved(caller: OperationContext, lines: list[OrderLine], total: int, **fields) -> Order:
