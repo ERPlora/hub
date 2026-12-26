@@ -1,4 +1,5 @@
 import { useCommand } from '@erplora/ui/sdk';
+import { toastError } from '@erplora/ui/shell';
 
 import { withApproval } from '../../lib/approval';
 import type { OrderLineOut } from '../../operations/orders';
@@ -6,23 +7,27 @@ import { useT } from '../useT';
 import { type CheckWrites, toast } from './useCheckWrites';
 import { useLineNote } from './useLineNote';
 
-export function useLineChanges({ attempt }: CheckWrites) {
+export function useLineChanges({ attempt, typed }: CheckWrites) {
   const t = useT();
   const updateLine = useCommand('sale.order.update_line');
   const removeLine = useCommand('sale.order.remove_line');
   const lineStaff = useCommand('sale.order.set_line_staff');
   const voidLineCommand = useCommand('sale.order.void_line');
 
-  const setQuantity = (line: OrderLineOut, quantity: string) =>
-    toast(
-      attempt(
-        (id) =>
-          Number(quantity) === 0
-            ? removeLine.run({ order_id: id, line_id: line.id })
-            : updateLine.run({ order_id: id, line_id: line.id, quantity }),
-        'sale.pos.lineChangeFailed',
-      ),
+  /** A refusal stays under the line's stepper, with the figure asked; a line without one says it in a toast. */
+  async function setQuantity(line: OrderLineOut, quantity: string): Promise<void> {
+    typed.asked(line.id);
+    let kept = false;
+    const done = await attempt(
+      (id) =>
+        Number(quantity) === 0
+          ? removeLine.run({ order_id: id, line_id: line.id })
+          : updateLine.run({ order_id: id, line_id: line.id, quantity }),
+      'sale.pos.lineChangeFailed',
+      (words) => (kept = typed.refused(line, words)),
     );
+    if (!done.ok && !kept) toastError(done.message);
+  }
 
   const toggleGift = (line: OrderLineOut) =>
     toast(
