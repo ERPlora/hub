@@ -6,8 +6,8 @@ with its own writes, and the models whose rows it carries."""
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 
-from base.blueprint.calls import Dataset, Loaded, attempt, call, count_of, create_each, given, ids_of, listed
-from base.blueprint.calls import natural_key, pages, remover, text_of
+from base.blueprint.calls import Dataset, Loaded, attempt, call, count_of, create_each, given, identity, ids_of
+from base.blueprint.calls import listed, pages, remover, text_of
 
 ITEM_FIELDS = ("name", "status", "note")
 
@@ -24,13 +24,13 @@ def _item_rows(ctx: OperationContext) -> list[dict]:
 
 
 def _item_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-    existing = [natural_key(row.name) for row in pages(ctx, "demo.item.list")]
+    existing = [identity(row.name) for row in pages(ctx, "demo.item.list")]
 
     def add_lines(row: dict, pk: str) -> None:
         for line in listed(row, "lines", dict):
             attempt(ctx, loaded, text_of(row, "name"), "demo.item.add_line", id=pk, **given(line, ("text", "qty")))
 
-    create_each(ctx, rows, loaded, name="demo.item.create", key=lambda row: natural_key(text_of(row, "name")),
+    create_each(ctx, rows, loaded, name="demo.item.create", key=lambda row: identity(text_of(row, "name")),
                 existing=existing, build=lambda row: given(row, ITEM_FIELDS), label=lambda row: text_of(row, "name"),
                 after=add_lines)  # fmt: skip
 

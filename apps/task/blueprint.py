@@ -6,7 +6,7 @@ its title. Done or cancelled tasks, comments and who a task or a project is assi
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 
-from base.blueprint.calls import Dataset, Loaded, attempt, by_name, count_of, create_each, given, ids_of, natural_key
+from base.blueprint.calls import Dataset, Identity, Loaded, attempt, by_name, count_of, create_each, given, identity, ids_of
 from base.blueprint.calls import pages, remover, rows_of, text_of
 
 PROJECT_FIELDS = ("code", "name", "color")
@@ -31,10 +31,10 @@ def _task_rows(ctx: OperationContext) -> list[dict]:
     ]
 
 
-def _task_key(project: str, parent: str, title: str) -> str:
-    """A task as its screen tells it apart: its project, the task it hangs from and its title (each tax return has its
-    own «Ask for the papers»)."""
-    return "\x00".join(natural_key(part) for part in (project, parent, title)) if title.strip() else ""
+def _task_key(project: str, parent: str, title: str) -> Identity:
+    """A task as its screen tells it apart: its title, then its project and the task it hangs from (each tax return
+    has its own «Ask for the papers»)."""
+    return identity(title, project, parent)
 
 
 def _task_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:

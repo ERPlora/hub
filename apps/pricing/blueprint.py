@@ -16,6 +16,7 @@ from live.errors import OperationError
 
 from base.blueprint.calls import (
     Dataset,
+    Identity,
     Loaded,
     as_text,
     attempt,
@@ -23,9 +24,9 @@ from base.blueprint.calls import (
     count_of,
     create_each,
     given,
+    identity,
     ids_of,
     listed,
-    natural_key,
     pages,
     remover,
     text_of,
@@ -47,8 +48,8 @@ def _named(row: dict) -> str:
     return text_of(row, "name") or text_of(row, "code")
 
 
-def _code(row: dict) -> str:
-    return natural_key(text_of(row, "code"))
+def _code(row: dict) -> Identity:
+    return identity(text_of(row, "code"))
 
 
 def _cell(value: Any) -> Any:
@@ -87,7 +88,7 @@ def _list_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
                     **given(price, PRICE_FIELDS))
 
     create_each(ctx, rows, loaded, name="pricing.price_list.create", key=_code,
-                existing=[natural_key(row.code) for row in lists], build=build, label=_named, after=fill)
+                existing=[identity(row.code) for row in lists], build=build, label=_named, after=fill)
 
 
 def _remove_list(ctx: OperationContext, pk: str) -> None:
@@ -128,7 +129,7 @@ def _rule_rows(ctx: OperationContext) -> list[dict]:
 
 def _rule_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     """Each rule the business does not have, active or not, by its code."""
-    existing = [natural_key(rule.code) for rule in pages(ctx, "pricing.rule.list", **EVERY)]
+    existing = [identity(rule.code) for rule in pages(ctx, "pricing.rule.list", **EVERY)]
     create_each(ctx, rows, loaded, name="pricing.rule.create", key=_code, existing=existing,
                 build=lambda row: given(row, RULE_FIELDS), label=_named)
 

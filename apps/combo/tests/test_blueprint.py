@@ -213,3 +213,14 @@ def test_loading_two_menus_named_alike_again_duplicates_neither(ctx):
 
     assert the_hampers(ctx) == [("Christmas hamper", 2990), ("Christmas hamper", 5990)]
     assert hampers_parts(report) == (0, 2, 0)
+
+
+def test_a_menu_whose_price_changed_since_the_file_was_made_was_already_there_and_stays_one(ctx):
+    call(ctx, "combo.combo.create", name="Menu of the day", price=1200, tax_category_key=FOOD)
+    file = exported(ctx, APPS)
+    call(ctx, "combo.combo.update", combo="Menu of the day", price=1400)
+
+    report = loaded_back(ctx, file)
+
+    assert the_hampers(ctx) == [("Menu of the day", 1400)]
+    assert hampers_parts(report) == (0, 1, 0)

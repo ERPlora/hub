@@ -156,6 +156,40 @@ def natural_key(text: str) -> str:
     return text.strip().casefold()
 
 
+#: A row as a load tells it apart (BASE-F31): its name, then what tells it from another of the same name (a service's
+#: category). The name decides; the rest only picks between namesakes. Empty for a row without a name.
+Identity = tuple[str, ...]
+
+
+def identity(name: Any, *apart: Any) -> Identity:
+    """``name`` (a name, a code, or what alone names the row: a slot's weekday and start) and ``apart`` as a load
+    compares them: a text in any case and spacing, anything else as the file writes it."""
+    text = "" if name is None else str(name)
+    if not text.strip():
+        return ()
+    return (natural_key(text), *(natural_key(value) if isinstance(value, str) else
+                                 json.dumps(as_text(value), sort_keys=True, default=str) for value in apart))
+
+
+def already_there(keys: list[Identity], existing: list[Identity]) -> list[bool]:
+    """Which of ``keys``, the rows of a file, the business has, ``existing`` holding the identity of each of its rows:
+    first the ones that are one of them exactly, then, of the rows left, the ones with the name of one. Each row of the
+    business stands for one row of the file, so of two namesakes it has one of, the other is new."""
+    whole = Counter(existing)
+    names = Counter(key[0] for key in existing if key)
+    found = [False] * len(keys)
+    for at, key in enumerate(keys):
+        if key and whole[key] > 0:
+            whole[key] -= 1
+            names[key[0]] -= 1
+            found[at] = True
+    for at, key in enumerate(keys):
+        if key and not found[at] and names[key[0]] > 0:
+            names[key[0]] -= 1
+            found[at] = True
+    return found
+
+
 def listed(row: dict, key: str, kind: type) -> list:
     """The items of ``kind`` in the list ``row`` keeps at ``key``; none when it keeps no list there."""
     value = row.get(key)
@@ -202,22 +236,18 @@ def _created(loaded: Loaded, result: Any) -> str:
     return pk
 
 
-def create_each(ctx: OperationContext, rows: list[dict], loaded: Loaded, *, name: str, key: Callable[[dict], str],  # noqa: PLR0913
-                existing: list[str], build: Callable[[dict], dict], label: Callable[[dict], str],
-                after: Callable[[dict, str], None] | None = None) -> None:
-    """Create each row by ``name`` unless its natural ``key`` is already there; a refused row fails alone. ``after``
-    runs for each row created, with its id (its image).
-
-    ``existing`` has the key of every row the business has, once per row. Each one stands for one row of the file with
-    that key: two rows alike that the business lacks both come back, and loading the same file twice makes nothing."""
-    held = Counter(existing)
-    for row in rows:
-        natural = key(row)
+def create_each(ctx: OperationContext, rows: list[dict], loaded: Loaded, *, name: str,  # noqa: PLR0913
+                key: Callable[[dict], Identity], existing: list[Identity], build: Callable[[dict], dict],
+                label: Callable[[dict], str], after: Callable[[dict, str], None] | None = None) -> None:
+    """Create each row by ``name`` unless the business already has it (:func:`already_there`, by the ``key`` of the
+    row and ``existing``, the identity of each of its rows); a refused row fails alone. ``after`` runs for each row
+    created, with its id (its image). Loading the same file twice makes nothing."""
+    keys = [key(row) for row in rows]
+    for row, natural, there in zip(rows, keys, already_there(keys, existing), strict=True):
         if not natural:
             loaded.refuse("", str(NO_NAME))
             continue
-        if held[natural] > 0:
-            held[natural] -= 1
+        if there:
             loaded.already += 1
             continue
         try:
@@ -262,18 +292,13 @@ def rows_of(name: str, fields: tuple[str, ...], **params: Any) -> Callable[[Oper
 
 
 def by_name(name: str, create: str, fields: tuple[str, ...], *, named: str = "name", besides: tuple[str, ...] = ()):
-    """A dataset's ``load``: each row the business does not have, by its ``named`` field in the list ``name`` and, for
-    rows that may share a name, by what else tells them apart (``besides``: an automation by when it starts), made with
+    """A dataset's ``load``: each row the business does not have, by its ``named`` field in the list ``name`` and,
+    between rows that share it, by what else tells them apart (``besides``: an automation by when it starts), made with
     ``create`` from its ``fields``."""
 
-    def key(text: str, others: list[Any]) -> str:
-        if not text.strip():
-            return ""
-        return "\x00".join([natural_key(text), *(json.dumps(value, sort_keys=True, default=str) for value in others)])
-
     def load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
-        existing = [key(str(getattr(row, named)), [getattr(row, other) for other in besides]) for row in pages(ctx, name)]
-        create_each(ctx, rows, loaded, name=create, key=lambda row: key(text_of(row, named), [row.get(o) for o in besides]),
+        existing = [identity(getattr(row, named), *(getattr(row, other) for other in besides)) for row in pages(ctx, name)]
+        create_each(ctx, rows, loaded, name=create, key=lambda row: identity(row.get(named), *(row.get(o) for o in besides)),
                     existing=existing, build=lambda row: given(row, fields), label=lambda row: text_of(row, named))
 
     return load

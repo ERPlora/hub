@@ -1351,12 +1351,14 @@ Pasos:
      a la AEAT y la activa el dueño desde Apps.
   3. Desmarca las apps que no quiera y pulsa «Importar», o «Elegir otro» para volver. Mientras importa, el botón dice
      «Importando…» con una rueda y otro toque no lo vuelve a cargar.
-  4. Al terminar sale el informe. Lo que ya había en el negocio se queda como estaba: no se
-     duplica ni se sobrescribe. Cada cosa se reconoce como la distingue su pantalla: un servicio por su nombre y su
-     categoría, una tarea por su proyecto, la tarea de la que cuelga y su título, un menú por su nombre y su precio y
-     una automatización por su nombre y cuándo empieza; dos que se llaman igual y faltan vuelven las dos, y cargar otra
-     vez el mismo fichero no duplica nada. Si una app de la plantilla aún se está preparando, lo suyo entra solo en
-     cuanto queda lista, sin volver ni pulsar nada.
+  4. Al terminar sale el informe. Lo que ya había en el negocio se queda como estaba: no se duplica ni se sobrescribe,
+     aunque después de hacer la copia se le haya cambiado el precio, la categoría u otro dato. Cada cosa se reconoce por
+     su nombre (o su código), como la llama su pantalla, y lo que distingue a dos que se llaman igual solo sirve para
+     elegir entre ellas: de un servicio, su categoría; de una tarea, su proyecto y la tarea de la que cuelga; de una
+     mesa, su zona; de un menú, su precio, y de una automatización, cuándo empieza. Dos que se llaman igual y faltan
+     vuelven las dos, de dos que se llaman igual y falta una vuelve esa, y cargar otra vez el mismo fichero no duplica
+     nada. Si una app de la plantilla aún se está preparando, lo suyo entra solo en cuanto queda lista, sin volver ni
+     pulsar nada.
 Entra: la plantilla o el fichero y las apps marcadas.
 Sale: las apps marcadas que estaban desactivadas, activadas antes de cargar y dentro del tope de apps del plan,
 cada una elegida por el negocio como si se activara en Apps (`base.app.enabled`): cuentan para el límite de

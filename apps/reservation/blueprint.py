@@ -5,24 +5,29 @@ blocked day by its date and its start. The reservations and the waiting list nev
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 
-from base.blueprint.calls import Dataset, Loaded, count_of, create_each, given, ids_of, remover, rows_of, text_of
+from base.blueprint.calls import Dataset, Identity, Loaded, count_of, create_each, given, identity, ids_of, remover, rows_of
+from base.blueprint.calls import text_of
 
 SLOT_FIELDS = ("day_of_week", "start_time", "end_time", "max_reservations", "max_covers")
 BLOCK_FIELDS = ("date", "reason", "is_full_day", "blocked_from", "blocked_until")
 
 
-def _slot_key(row: dict) -> str:
-    return f"{text_of(row, 'day_of_week')}\x00{text_of(row, 'start_time')[:5]}"
+def _slot_name(row: dict) -> str:
+    return f"{text_of(row, 'day_of_week')} · {text_of(row, 'start_time')[:5]}"
 
 
-def _block_key(row: dict) -> str:
-    return f"{text_of(row, 'date')}\x00{text_of(row, 'blocked_from')[:5]}"
+def _slot_key(row: dict) -> Identity:
+    return identity(_slot_name(row))
+
+
+def _block_key(row: dict) -> Identity:
+    return identity(f"{text_of(row, 'date')} · {text_of(row, 'blocked_from')[:5]}")
 
 
 def _slot_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     existing = [_slot_key(row) for row in rows_of("reservation.time_slot.list", SLOT_FIELDS)(ctx)]
     create_each(ctx, rows, loaded, name="reservation.time_slot.create", key=_slot_key, existing=existing,
-                build=lambda row: given(row, SLOT_FIELDS), label=lambda row: _slot_key(row).replace("\x00", " · "))
+                build=lambda row: given(row, SLOT_FIELDS), label=_slot_name)
 
 
 def _block_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:

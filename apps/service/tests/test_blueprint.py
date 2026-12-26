@@ -8,6 +8,8 @@ Every test runs against the real apps, in business A's own database, as producti
 
 import base64
 
+import pytest
+
 from apps.service.tests.conftest import HUB_DB, in_business_a
 from base import blueprint
 from base.tests.blueprint_round_trip import app_report, call, ctx, data_of, exported, loaded_back
@@ -104,7 +106,7 @@ def two_cuts(ctx):
 
 def the_services(ctx) -> list[tuple]:
     rows = call(ctx, "service.service.list", limit=100).rows
-    return sorted((row.name, row.category_name, row.price, row.duration_minutes) for row in rows)
+    return sorted((row.name, row.category_name or "", row.price, row.duration_minutes) for row in rows)
 
 
 def archived(ctx, *categories: str) -> None:
@@ -126,11 +128,12 @@ def test_two_services_named_alike_in_two_categories_both_come_back_and_the_repor
     assert report["status"] == "complete"
 
 
-def test_of_two_services_named_alike_the_one_missing_comes_back_and_the_other_was_already_there(ctx):
+@pytest.mark.parametrize("gone", ["Women", "Men"])
+def test_of_two_services_named_alike_the_one_missing_comes_back_and_the_other_was_already_there(ctx, gone):
     two_cuts(ctx)
     before = the_services(ctx)
     file = exported(ctx, ["service"])
-    archived(ctx, "Men")
+    archived(ctx, gone)
 
     report = loaded_back(ctx, file)
 
@@ -144,3 +147,15 @@ def test_loading_two_services_named_alike_again_duplicates_neither(ctx):
     report = loaded_back(ctx, exported(ctx, ["service"]))
 
     assert parts(report)["service.service"] == (0, 2, 0)
+
+
+def test_a_service_moved_to_a_category_since_the_file_was_made_was_already_there_and_stays_one(ctx):
+    call(ctx, "service.service.create", name="Bookkeeping review", price=6000, duration_minutes=60, tax_category_key=TAX)
+    file = exported(ctx, ["service"])
+    call(ctx, "service.category.create", name="Men")
+    call(ctx, "service.service.update", service="Bookkeeping review", category="Men")
+
+    report = loaded_back(ctx, file)
+
+    assert the_services(ctx) == [("Bookkeeping review", "Men", 6000, 60)]
+    assert parts(report)["service.service"] == (0, 1, 0)
