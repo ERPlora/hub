@@ -31,6 +31,7 @@ from apps.table.models import TableSession
 from .floor import ENDED, _customers, table_label
 from .lookups import find_session
 from .paging import _page
+from .said_number import finds_table
 from apps.table.schemas.sessions import (
     ByOrderIn,
     ByOrdersIn,
@@ -44,7 +45,6 @@ from apps.table.schemas.sessions import (
 )
 from base.business import business_zone, currency_decimals
 from base.ordering import list_order_for
-from base.text_search import contains_text
 
 LINE_NOT_FOUND = _("That line is not on the check of any table.")
 
@@ -202,7 +202,7 @@ def list_sessions(ctx: OperationContext, params: SessionListIn) -> dict:
     rows = sessions_now()
     for text in (params.search, params.table_number):
         if text and text.strip():
-            rows = rows.filter(contains_text(text.strip(), "table__number"))
+            rows = rows.filter(finds_table(text, "table__number"))
     if params.status:
         rows = rows.filter(status_now=params.status)
     if params.zone_id:

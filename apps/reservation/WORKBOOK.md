@@ -461,9 +461,9 @@ Pasos:
    cuenta de la mesa en Ventas y se gasta la retención de esta reserva, solo la suya: con
    Ana a las 19:00 y Bea a las 21:00 en la mesa 5, sentar a Ana a las 20:10 deja la mesa reservada para
    Bea, que vuelve a salir Reservada cuando Ana se va.
-3. Si el grupo ya se sentó desde el plano de sala o desde «Elegir mesa» del TPV eligiendo esta reserva, la
-   reserva pasa sola a Sentada con la cuenta de la mesa, en unos segundos. Si antes se pulsa «Sentar», o el grupo llegó a esa
-   mesa sin decir de qué reserva era (pasando su cuenta desde otra mesa, o por el asistente), solo se marca
+3. Si el grupo ya se sentó desde el plano de sala o desde «Elegir mesa» del TPV eligiendo esta reserva, o así
+   se pasó o se volvió a sentar su cuenta en esa mesa, la reserva pasa sola a Sentada con la cuenta de la mesa, en unos segundos. Si antes se pulsa «Sentar», o el grupo llegó a esa
+   mesa sin decir de qué reserva era (por el asistente o la API), solo se marca
    la reserva, con la cuenta que tuvo: no se abre otra, tampoco si ya pagó y se fue, si se pasó a otra mesa
    o si en la suya hay ahora otro grupo. Un grupo sentado «Sin reserva» no es el de la reserva: cuando llega
    el suyo, «Sentar» le abre su propia cuenta.
@@ -698,7 +698,8 @@ Pasos:
 1. Con la fecha, la hora y los comensales puestos, el campo Mesa ofrece las mesas en servicio que
    están libres a esa hora (sin otra reserva viva que se pise), primero las que caben al grupo, con su
    aforo y su zona; las que se quedan pequeñas salen avisadas, y se pueden elegir igual.
-2. Por voz: «en la mesa 5» o «en la 4 de la terraza».
+2. Buscar «Mesa 3», como se enseña, encuentra lo mismo que «3».
+3. Por voz: «en la mesa 5» o «en la 4 de la terraza».
 Entra: fecha, hora, duración, comensales.
 Sale: nada (consulta).
 Si falla: sin mesas libres a esa hora, el campo no ofrece ninguna y la reserva se puede tomar sin mesa;
@@ -821,7 +822,7 @@ transacción (TABLE-F25–F28).
 |---|---|---|---|---|
 | `customer.customer.merged` | Clientes | Pasa sus reservas y entradas a la ficha que queda | F21 | `reservation.customer.reassign` |
 | `customer.customer.erased` | Clientes | Borra sus datos personales de reservas y entradas | F22 | `reservation.customer.erase` |
-| `table.session.opened` | Mesas | Marca Sentada, con esa cuenta, la reserva cuyo grupo se sentó desde el plano gastando su retención; una ya sentada no cambia | F11 | `reservation.reservation.mark_seated` |
+| `table.session.opened`, `.transferred`, `.restored` | Mesas | Marca Sentada, con esa cuenta, la reserva cuyo grupo se sentó allí, o cuya cuenta se pasó o se volvió a sentar, gastando su retención; una ya sentada no cambia | F11 | `reservation.reservation.mark_seated` |
 
 ### Lo que necesita de otras apps
 
@@ -938,8 +939,7 @@ la que solo se le autorizó reservar.
   volvería a retener la mesa de un grupo ya sentado).
 - **Sentar a un grupo que ya se sentó desde el plano** solo marca la reserva (`already_seated` de
   `services/seating.py`), con la cuenta que gastó su retención (`Hold.spent_by`), esté abierta o no. Sentar
-  sin decir de qué reserva es el grupo (pasar una cuenta a la mesa, volver a sentar una aparcada, el asistente
-  o la API) gasta todas las retenciones de la mesa dentro de la hora, así que la retención gastada sola no prueba que sea este grupo. No lo es si otra reserva ya es
+  sin decir de qué reserva es el grupo (el asistente o la API) gasta todas las retenciones de la mesa dentro de la hora, así que la retención gastada sola no prueba que sea este grupo. No lo es si otra reserva ya es
   dueña de esa cuenta (`table_session_id`) o si la reserva se cambió después a una mesa en la que ese grupo no
   estuvo. Con la cuenta aún abierta en la mesa de la reserva, basta con eso; si ya no, el grupo es el de la
   retención más temprana de las que gastó, sin contar las de reservas canceladas, no presentadas o borradas,

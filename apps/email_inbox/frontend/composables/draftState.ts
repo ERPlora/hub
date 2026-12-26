@@ -97,7 +97,8 @@ export function draftOf(target: DraftTarget, onSaved?: (saved: DraftOut) => void
         file.added.value.length > 0 ||
         !sameForm(form.value, snapshot.value.form) ||
         keptIds(d) !== snapshot.value.kept ||
-        accountOf(target) !== snapshot.value.account,
+        // Opened before the person's accounts arrived, the one it goes from by default coming in is not a change.
+        (snapshot.value.account !== '' && accountOf(target) !== snapshot.value.account),
     ),
     other: computed(() => (server()?.status === 'draft' && !server()?.mine ? server() : null)),
     onItsWay: computed(() => (server()?.status === 'sending' ? server() : null)),

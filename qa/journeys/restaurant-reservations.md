@@ -32,5 +32,6 @@ Para qué: preparar cuándo se puede reservar, tomar y cambiar reservas por tel�
 15. RESERVATION-F09 — otra reserva se cancela.
 16. RESERVATION-F13 — una reserva pendiente que nadie confirmó se libera sola.
 17. RESERVATION-F10 — otra reserva no se presenta.
-18. RESERVATION-F20 — el administrador borra una reserva de prueba.
-19. CUSTOMER-F16, RESERVATION-F22 — Antonio pide que se borren sus datos: también desaparecen de su reserva y de la lista de espera.
+18. TABLE-F30 — Pedro llama y no viene: en una conversación nueva, el asistente encuentra su mesa apartada y la suelta.
+19. RESERVATION-F20 — el administrador borra una reserva de prueba.
+20. CUSTOMER-F16, RESERVATION-F22 — Antonio pide que se borren sus datos: también desaparecen de su reserva y de la lista de espera.

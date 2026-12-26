@@ -9,7 +9,7 @@ from live.ninja import bind, run_operation
 from ninja import Query, Router
 
 from apps.table import queries, services
-from apps.table.schemas.holds import HoldByReservationIn, HoldPlaceIn, HoldReleaseIn
+from apps.table.schemas.holds import HoldByReservationIn, HoldListIn, HoldPlaceIn, HoldReleaseIn
 from apps.table.schemas.sessions import (
     ByIdIn,
     ByOrderIn,
@@ -122,7 +122,12 @@ async def session_line(request, params: Query[LineRefIn]):
     return await run_operation(request, queries.sessions.get_line, params)
 
 
-@bind(router, "table.session.open", "/table/sessions/open", status=201)
+@bind(
+    router, "table.session.open", "/table/sessions/open", status=201,
+    description="Seats a party at a free or reserved table: its check opens in Sales with the table's title. Without "
+    "guests, the reservation's or the table's seats. order_id brings an open or parked check of Sales to the table. At a "
+    "table reservations hold, reservation_id says whose party it is and walk_in that it has no reservation.",
+)
 async def session_open(request, data: SessionOpenIn):
     return await run_operation(request, services.seating.open_session, data)
 
@@ -132,7 +137,12 @@ async def session_close(request, data: SessionCloseIn):
     return await run_operation(request, services.seating.close_session, data)
 
 
-@bind(router, "table.session.transfer", "/table/sessions/transfer")
+@bind(
+    router, "table.session.transfer", "/table/sessions/transfer",
+    description="Moves a table's check to a free or reserved table: the same check of Sales with that table's title, its guests, "
+    "waiter and notes; the old table frees if nothing else sits there. At a table "
+    "reservations hold, reservation_id says whose party it is and walk_in that it has no reservation.",
+)
 async def session_transfer(request, data: SessionTransferIn):
     return await run_operation(request, services.seating.transfer_session, data)
 
@@ -160,7 +170,8 @@ async def session_park(request, data: SessionRefIn):
 @bind(
     router, "table.session.restore", "/table/sessions/restore",
     description="Seats a parked check at a free table again, with its guests, waiter and opening time; its check of "
-    "Sales takes the table's title. The parked check goes by its id, from table.session.list (status=parked).",
+    "Sales takes the table's title. The parked check goes by its id, from table.session.list (status=parked). At a table "
+    "reservations hold, reservation_id says whose party it is and walk_in that it has no reservation.",
 )
 async def session_restore(request, data: SessionRestoreIn):
     return await run_operation(request, services.check_changes.restore_session, data)
@@ -212,6 +223,11 @@ async def settings_update(request, data: SettingsIn):
 # Holds
 
 
+@bind(router, "table.hold.list", "/table/holds")
+async def hold_list(request, params: Query[HoldListIn]):
+    return await run_operation(request, queries.holds.list_holds, params)
+
+
 @bind(router, "table.hold.by_reservation", "/table/holds/by_reservation")
 async def hold_by_reservation(request, params: Query[HoldByReservationIn]):
     return await run_operation(request, queries.holds.hold_by_reservation, params)
@@ -222,6 +238,10 @@ async def hold_place(request, data: HoldPlaceIn):
     return await run_operation(request, services.holds.place_hold, data)
 
 
-@bind(router, "table.hold.release", "/table/holds/release")
+@bind(
+    router, "table.hold.release", "/table/holds/release",
+    description="Releases a table set aside, by the hold's reference (table.hold.list gives those set aside by hand): "
+    "its name is forgotten.",
+)
 async def hold_release(request, data: HoldReleaseIn):
     return await run_operation(request, services.holds.release_hold, data)

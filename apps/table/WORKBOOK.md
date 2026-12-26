@@ -229,7 +229,7 @@ plano. Una mesa nueva aparece en el primer hueco libre de su zona; para llevarla
 
 #### Detalle
 Menú **Mesas → Mesas**. Tabla en orden natural (la 2 antes que la 10): Número («Mesa 2»), Nombre, Zona, Aforo,
-Estado; buscador «Buscar mesa…» (número y nombre), filtros por columna tras el embudo (zona, estado,
+Estado; buscador «Buscar mesa…» (número y nombre; «Mesa 3», como la enseña la lista, encuentra lo mismo que «3»), filtros por columna tras el embudo (zona, estado,
 forma, aforo); en una pantalla estrecha, la misma tabla, con Estado y Aforo antes que Zona y Nombre, y lo que no
 cabe al abrir la fila con su flecha. El «+» abre el panel con Número, Aforo, Ancho, Alto, Zona y
 «Añadir mesa». Por fila, «Editar» (Número, Nombre, Aforo, Ancho, Alto, Forma, Zona, Estado y Activa) y
@@ -250,7 +250,8 @@ Mesa («Mesa 4»; «Sin mesa (aparcada)» si no tiene), Cobrado y Cierre (no sal
 Comensales, Apertura, Tiempo, Estado (Abierta, Cerrada, Trasladada, Fusionada, Aparcada); el tiempo de
 una cuenta abierta se pone ámbar y rojo según los Ajustes. En una pantalla estrecha es la misma tabla: la mesa y sus
 acciones se quedan, y de lo demás se quedan antes lo cobrado, el cierre y el tiempo; en el teléfono, la mesa y su
-tiempo, y lo que no cabe se ve al abrir la fila con su flecha, cada dato con el nombre de su columna. Buscador «Buscar mesa…», filtros tras el
+tiempo, y lo que no cabe se ve al abrir la fila con su flecha, cada dato con el nombre de su columna. Buscador «Buscar mesa…», con el
+número solo («4») o como sale en la lista («Mesa 4»), filtros tras el
 embudo por zona, camarero y estado. Por fila «Detalle» (ventana con zona, camarero, estado, comensales, apertura,
 cierre, tiempo, cobrado y notas), en las abiertas «Cerrar sesión» (con confirmación), en las aparcadas
 «Volver a sentar» (elige la mesa libre) y, en las terminadas, «Borrar» (solo el administrador). Las
@@ -542,7 +543,8 @@ Pasos:
 3. Si quieres, antes de sentar «Asignar cliente» le pone la ficha a la cuenta. Si el grupo es de una
    reserva y no eliges ninguna, la cuenta lleva el cliente de la reserva.
 4. La mesa pasa a Ocupada y en Ventas nace su cuenta abierta con el título «Mesa N» (la ve **Cuentas
-   abiertas** del TPV). Quien sienta es el camarero de la cuenta: su nombre (el de Mi perfil, si no el de su
+   abiertas** del TPV). Si otra zona tiene una mesa con ese número, el título dice también la suya, «Mesa 3
+   (Terraza)», y con él lo leen Cocina, la comanda en papel, Cuentas abiertas y la cuenta del cliente. Quien sienta es el camarero de la cuenta: su nombre (el de Mi perfil, si no el de su
    ficha de Personal vinculada, si no el de su cuenta) o, si no tiene ninguno, lo que va antes de la @ de su correo,
    nunca el correo entero.
 5. Con el asistente: «sienta a tres en la mesa 4» (con su zona si el número se repite).
@@ -589,7 +591,7 @@ Pasos:
    «Elegir mesa», con un buscador y las mesas en servicio del color de su estado, sus plazas y, si la
    tienen, la reserva que enseña el plano («Marta · 21:00»).
 2. Toca una mesa Disponible o Reservada: la cuenta pasa a ser la de esa mesa, con todo lo que tenía, y
-   toma el título «Mesa 4». En una mesa que sus reservas pintan Reservada, antes se pregunta de quién es
+   toma el título de la mesa, «Mesa 4». En una mesa que sus reservas pintan Reservada, antes se pregunta de quién es
    el grupo, como en el plano: una de esas reservas, que pasa a Sentada con la cuenta, o «Sin reserva».
    No se preguntan los comensales: los de la reserva elegida y, si no hay, las plazas de la mesa. Sin
    cuenta aún, Mesas abre una con el título de la mesa y el TPV la pone en pantalla (TABLE-F10).
@@ -617,7 +619,7 @@ Pasos:
 1. En el plano, mantén pulsada la mesa ocupada y, en su ventana, pulsa «Quitar mesa».
 2. La mesa queda Disponible para otros; la cuenta de mesa pasa a «Aparcada», sin mesa, conservando
    comensales, camarero y hora; la cuenta sigue abierta en Ventas (**Cuentas abiertas**) y pierde el
-   título que le puso la mesa («Mesa 5»), y con él sus comandas en marcha. Un título escrito
+   título que le puso la mesa («Mesa 5», con su zona si la llevaba), y con él sus comandas en marcha. Un título escrito
    por una persona («Ana — terraza») se conserva.
 3. Para seguir con ella en una mesa, **Sesiones → Volver a sentar**.
 Entra: la cuenta de mesa.
@@ -651,12 +653,14 @@ Pasos:
 1. En el plano, mantén pulsada la mesa ocupada y, en su ventana, pulsa «Transferir».
 2. El plano dice «Transferir N a…» y «Elige una mesa libre»: solo se pueden tocar las Disponibles y
    Reservadas. «Cancelar» lo deshace.
-3. Toca la mesa de destino.
+3. Toca la mesa de destino. En una que sus reservas pintan Reservada, antes se pregunta «¿De quién es el
+   grupo?», como al sentar: una de esas reservas o «Sin reserva».
 4. La cuenta es la misma, ahora en la mesa de destino, con sus comensales, su camarero, sus notas, su
-   hora de llegada y su título nuevo en Ventas («Mesa M»); la de origen queda libre si no le queda otra
-   cuenta, y la de destino, Ocupada (si estaba Reservada, su reserva se da por sentada).
-5. Con el asistente: «pasa la mesa 4 a la 6».
-Entra: la cuenta de origen y la mesa de destino.
+   hora de llegada y su título nuevo en Ventas («Mesa M», con su zona si el número se repite); la
+   de origen queda libre si no le queda otra cuenta, y la de destino, Ocupada. La reserva elegida pasa a
+   Sentada con la cuenta; las demás siguen esperando su mesa.
+5. Con el asistente: «pasa la mesa 4 a la 6»; en una Reservada pregunta también de quién es el grupo.
+Entra: la cuenta de origen, la mesa de destino y, si está Reservada, de quién es el grupo.
 Sale: la cuenta de origen «Trasladada» y una cuenta de mesa nueva en el destino con la misma cuenta
 de Ventas (avisa: `table.session.transferred`).
 Si falla: si el destino está ocupado, bloqueado o desactivado, el mismo aviso que al sentar un grupo en
@@ -781,7 +785,7 @@ Pasos:
 2. «Cerradas» enseña las cerradas con «Cobrado» (en la moneda en que se cobró: la del negocio) y
    «Cierre»; «Todas», también las trasladadas, fusionadas y aparcadas. La pestaña elegida va en la dirección,
    como la búsqueda y los filtros: al recargar, volver atrás o abrir el enlace, la lista sale igual.
-3. Filtra por zona, camarero o estado, o busca por número de mesa. El camarero sale por su nombre o, si no
+3. Filtra por zona, camarero o estado, o busca por número de mesa, solo o como sale en la lista («Mesa 4»). El camarero sale por su nombre o, si no
    tiene ninguno, por lo que va antes de la @ de su correo, también en las cuentas de antes, y no se le
    busca por su correo.
 4. «Detalle» enseña zona, camarero, estado, comensales, apertura, cierre, tiempo, cobrado y notas.
@@ -811,14 +815,15 @@ Estado: hecho
 Actor: empleado, responsable, asistente
 Pantalla: Sesiones; también en Ventas → Vender, tocando una mesa en «Elegir mesa» con la cuenta en pantalla (SALE-F19); asistente
 Pasos:
-1. En **Sesiones → Todas**, «Volver a sentar» en una cuenta aparcada y elige una mesa libre.
+1. En **Sesiones → Todas**, «Volver a sentar» en una cuenta aparcada, elige una mesa libre y pulsa «Sentar». En
+   una que sus reservas pintan Reservada, antes se pregunta «¿De quién es el grupo?».
 2. La cuenta de mesa vuelve a «Abierta» en esa mesa, con sus comensales, su camarero y su hora de
-   apertura, y su cuenta de Ventas toma el título de la mesa; la mesa pasa a Ocupada y, si estaba
-   Reservada, su reserva se da por sentada.
+   apertura, y su cuenta de Ventas toma el título de la mesa; la mesa pasa a Ocupada y la reserva elegida, a
+   Sentada con la cuenta.
 3. Con el asistente: «vuelve a sentar la cuenta aparcada en la mesa 9», o llevando su cuenta a una mesa
    libre («los de las cañas vuelven a sentarse, ponles la cuenta en la mesa 3»): las dos vuelven a
    sentar la misma cuenta de mesa.
-Entra: la cuenta aparcada y la mesa.
+Entra: la cuenta aparcada, la mesa y, si está Reservada, de quién es el grupo.
 Sale: la cuenta de mesa sentada (avisa: `table.session.restored`).
 Si falla: «Esa cuenta no está aparcada: no existe en este negocio, o ya está sentada en una mesa.»; la
 mesa tiene que estar libre, como al sentar a un grupo, y salen los mismos avisos. Volver a sentar se
@@ -900,15 +905,18 @@ Pasos:
    más de una hora antes de su reserva, la mesa no vuelve a salir Reservada para quien ya se sentó.
 7. Sentar a otro grupo en esa mesa horas antes de la reserva (la mesa aún Disponible) **no** toca la
    reserva de la noche.
-8. Pasar o dividir una cuenta a una mesa Reservada, volver a sentar allí una aparcada, o sentarla por el
-   asistente o la API sin decir de quién es el grupo gasta todas las retenciones que ya la pintaban.
+8. Pasar una cuenta a una mesa Reservada y volver a sentar allí una aparcada (también desde
+   «Elegir mesa») preguntan lo mismo y valen igual: la reserva elegida pasa a Sentada y las demás esperan. Dividir
+   la cuenta de una mesa no sienta a nadie nuevo y no gasta ninguna retención.
+9. Por el asistente o la API también se dice de quién es el grupo. Quien sienta, pasa o vuelve a sentar sin decirlo
+   gasta todas las retenciones que ya pintaban la mesa.
 Entra: la mesa Reservada y de quién es el grupo (desde Reservas, la reserva que se sienta, RESERVATION-F11).
 Sale: la cuenta con el cliente de la reserva; la retención de la reserva elegida, gastada y sin nombre, y la
-reserva Sentada con esa cuenta (Reservas la marca al recibir `table.session.opened` con su reserva); con «Sin
+reserva Sentada con esa cuenta (Reservas la marca al recibir `table.session.opened`, `.transferred` o `.restored` con su reserva); con «Sin
 reserva», ninguna retención de una reserva gastada; una retención que aún no pintaba la mesa, soltada al sentar
 desde Reservas.
 Si falla: los mismos avisos que al sentar a un grupo en una mesa libre o reservada.
-Implicados: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F25, TABLE-F30, SALE-F19
+Implicados: RESERVATION-F11, TABLE-F10, TABLE-F12, TABLE-F15, TABLE-F24, TABLE-F25, TABLE-F30, SALE-F19
 
 ### TABLE-F29 Caducar las retenciones vencidas
 Estado: hecho
@@ -935,7 +943,8 @@ Pasos:
    retención; unos comensales a 0, que son sin decir, no salen.
 2. Desde una hora antes la mesa sale Reservada, con el nombre y la hora; pedirlo otra vez con la misma
    referencia cambia la misma retención.
-3. Para soltarla, pide soltarla («suelta la mesa que guardamos para Pedro»). Su tarjeta dice la retención por su
+3. Para soltarla, pide soltarla («suelta la mesa que guardamos para Pedro»), también otro día o en otra
+   conversación: el asistente la encuentra por su mesa, su nombre o su día. Su tarjeta dice la retención por su
    mesa con su zona, el nombre y las horas («Liberar en Mesas: 12 (Sala) · Pedro · 27 nov 2026, 21:00–23:00»), nunca
    su referencia.
 Entra: mesa, referencia, desde, hasta, comensales y nombre.
@@ -1057,6 +1066,7 @@ tarjeta: si antes de confirmar otro encaja mejor con lo dicho, no se toca nada y
 | Las cuentas de mesa de una cuenta de Ventas (para el TPV: la mesa de la cuenta en pantalla) | ver cuentas | F12, F13, F24 | `table.session.by_order` |
 | Las cuentas de mesa abiertas o aparcadas de varias cuentas de Ventas a la vez, hasta 100 (para Ventas: nombrar por su mesa una página de cuentas, la de los pedidos enlazados de una ficha de Clientes) | ver cuentas | F24 | `table.session.by_orders` |
 | Una línea de la cuenta de Ventas de una mesa, con su nombre y su cantidad, como las lista «Dividir cuenta» | ver cuentas | F17 | `table.session.line` |
+| Las mesas apartadas a mano que siguen vigentes, por su mesa, su nombre o su día, con la referencia que pide soltarlas (nunca las de una reserva) | ver mesas | F30 | `table.hold.list` |
 | La retención que una reserva tiene en su mesa, mientras la retiene, con el nombre que pinta | ver mesas | F10, F28 | `table.hold.by_reservation` |
 | Los camareros que han abierto cuentas (para el filtro) | ver cuentas | F22 | `table.waiter.list` |
 | Si el plano está montado (mesas en uso y zonas), para «Elegir mesa» del TPV y el paso «Tus mesas» del Inicio | ver mesas | F02 | `table.floor.status` |
@@ -1079,7 +1089,7 @@ en vivo.
 | Crea una mesa, muchas de golpe, la cambia, la mueve o la borra | crear / cambiar / borrar mesas | F02–F07 | `table.table.create`, `.bulk_create`, `.update`, `.move`, `.delete` |
 | Sienta un grupo en una mesa (con una cuenta nueva o una ya abierta, y su cliente); la cuenta nueva lleva el origen que se le diga: el TPV o un pedido online de la mesa | abrir cuentas | F10, F12, F32 | `table.session.open` |
 | Cierra a mano una cuenta de mesa | cambiar cuentas | F21 | `table.session.close` |
-| Pasa una cuenta a otra mesa | trasladar cuentas | F15 | `table.session.transfer` |
+| Pasa una cuenta a otra mesa, diciendo de quién es el grupo si está Reservada | trasladar cuentas | F15 | `table.session.transfer` |
 | Junta la cuenta de una mesa con la de otra | trasladar cuentas | F16 | `table.session.merge` |
 | Divide la cuenta de una mesa | cambiar cuentas | F17 | `table.session.split` |
 | Corrige los comensales | cambiar cuentas | F14 | `table.session.set_guests` |
@@ -1103,11 +1113,12 @@ a Ventas), `table.hold.expire` (tarea programada), `table.hold.sync_reservation`
 | `table.table.held`, `table.table.hold_released` | Retener o soltar una mesa (también al caducar) u olvidar el nombre de una clienta borrada | `table_id`, `source`, `source_ref` |
 | `table.session.opened` | Sentar | `id`, `table_id`, `order_id`, `guests_count`, `reservation_id` (la reserva del grupo; vacío sin decirla) |
 | `table.session.closed` | Cerrar a mano o por Ventas | `id`, `table_id`, `order_id` |
-| `table.session.transferred` | Transferir | `id` (la nueva), `from_id`, `from_table_id`, `table_id`, `order_id` |
+| `table.session.transferred` | Transferir | `id` (la nueva), `from_id`, `from_table_id`, `table_id`, `order_id`, `reservation_id` (como al sentar) |
 | `table.session.merged` | Fusionar | `id`, `into_id`, `table_id`, `order_id` |
 | `table.session.split` | Dividir | `id` (la nueva), `from_id`, `table_id`, `order_id` |
 | `table.session.updated` | Comensales o cuenta enlazada | `id` |
-| `table.session.parked`, `table.session.restored` | Aparcar, volver a sentar | `id`, `table_id` |
+| `table.session.parked` | Aparcar | `id`, `table_id` |
+| `table.session.restored` | Volver a sentar | `id`, `table_id`, `reservation_id` (como al sentar) |
 | `table.session.deleted` | Borrar del historial | `id` |
 | `table.settings.updated` | Guardar los ajustes | los campos cambiados |
 
@@ -1159,9 +1170,11 @@ Lo que Reservas manda al llamar (los mismos nombres que sus avisos `status_chang
 | Plataforma (Inicio) | El paso «Tus mesas» de «Termina de configurar tu negocio» (TABLE-F02) | `table.floor.status` |
 | Pedidos online | Lee las mesas y su cuenta abierta, y sienta la mesa de un pedido aceptado con una cuenta de origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |
 
-Cocina no llama a Mesas: la comanda lleva el título de su cuenta, el que Mesas le pone en Ventas («Mesa 4»).
+Cocina no llama a Mesas: la comanda lleva el título de su cuenta, el que Mesas le pone en Ventas («Mesa 4»,
+o «Mesa 4 (Terraza)» si el número se repite en otra zona).
 Reservas, además, repinta sus pantallas con los avisos de las mesas y las zonas (`table.table.created`,
-`.updated`, `.deleted`, `table.zone.updated`, `.deleted`), y Automatizaciones oye todos los avisos de Mesas,
+`.updated`, `.deleted`, `table.zone.updated`, `.deleted`) y marca Sentada la reserva que traen `table.session.opened`,
+`.transferred` y `.restored`, y Automatizaciones oye todos los avisos de Mesas,
 como los de cualquier app.
 
 ### Quién puede qué
@@ -1229,7 +1242,9 @@ a sentar y quitar la mesa cuando cambian el título de la cuenta.
   si no vienen y, en una cuenta nueva sin cliente elegido, su cliente (`Hold.customer_id`, con
   `customer.order.link`); con `walk_in` (el plano, «Sin reserva»), ninguna de una reserva, solo las
   apartadas a mano; sin ninguno de los dos (el TPV, el asistente sin decirlo), todas las que ya entraron en
-  su ventana. Trasladar, dividir y volver a sentar no dicen reserva: gastan todas. La fila de cada mesa del
+  su ventana. Trasladar y
+  volver a sentar toman los dos mismos datos (`PartyReservation` y `WalkIn` de `schemas/sessions.py`) y gastan por el
+  mismo sitio (`_seating_holds` de `services/writes.py`); dividir no gasta ninguna. La fila de cada mesa del
   plano trae `reservations`, las reservas que la pintan Reservada en ese momento, para preguntar de quién es
   el grupo. Una reserva sentada más de una hora antes de su hora no gasta nada (su retención aún no pinta
   la mesa): Reservas la suelta tras sentarla, con `table.hold.release` en la misma operación
@@ -1262,9 +1277,11 @@ a sentar y quitar la mesa cuando cambian el título de la cuenta.
 - **Fusionar** conserva en la cuenta de mesa fusionada su cuenta de Ventas (anulada) cuando las dos
   tenían una: lo que ya había cobrado sigue en su «Cobrado».
 - **Con Ventas, en la misma transacción**: sentar abre la cuenta de Ventas (`sale.order.open`, título
-  «Mesa N» en el idioma del negocio, lo haga quien lo haga, porque todo el equipo, la comanda de Cocina y el
+  «Mesa N», o con su zona si otra mesa del negocio lleva ese número (`title` de `services/writes.py`), en el idioma
+  del negocio, lo haga quien lo haga, porque todo el equipo, la comanda de Cocina y el
   asistente leen el mismo título) o retitula la que se trae; trasladar y volver a sentar
-  retitulan; fusionar llama a `sale.order.merge`; dividir a `sale.order.split`. Si Ventas rechaza, se
+  retitulan; quitar la mesa y pasarla reconocen como suyo el título con zona y sin ella, porque una mesa de otra zona
+  con ese número puede haberse creado o borrado con la cuenta ya abierta; fusionar llama a `sale.order.merge`; dividir a `sale.order.split`. Si Ventas rechaza, se
   deshace todo. Ventas inactiva o ausente → 409 `table.sale_unavailable`.
 - **Cerrar a mano una mesa cuya cuenta de Ventas está vacía** (sin líneas ni cobros) la anula con
   `sale.order.void` con la sesión de quien cierra: Ventas deja anular una cuenta vacía a quien monta
@@ -1316,9 +1333,9 @@ a sentar y quitar la mesa cuando cambian el título de la cuenta.
   - Mientras carga, el plano pinta `FloorSkeleton`; los avisos de vacío y de error conservan sus acciones.
   - En «Editar plano», una flecha mueve la mesa 8 px y, con Mayúsculas, 32 px (`KEY_STEP` y `keyDelta`).
   - Tocar una mesa ocupada (TABLE-F11) abre el TPV en `/sale/pos?order=<id>`; la ventana de la mesa sale
-    del evento `contextmenu` (pulsación larga en una pantalla táctil, clic derecho o tecla de menú), que el
-    plano y `FloorCard` de `@erplora/ui` reciben sin dejar salir el menú del navegador. Safari en iOS no lo
-    lanza al mantener pulsado: el equipo de destino es la tableta Android con Chrome.
+    al mantenerla pulsada, con el clic derecho o con la tecla de menú, sin dejar salir el menú del navegador. El plano
+    y `FloorCard` usan `useLongPress` de `@erplora/ui`, que mide la pulsación con el dedo porque Safari en iOS no
+    lanza `contextmenu`; donde el navegador también lo lanza (Android), se abre una sola vez.
   - En las ventanas de zona y de mesa, el motivo de un campo se quita al corregir ese campo aunque otro campo
     diga lo mismo (hub#888).
   - En Ajustes, lo que se cambia mientras se guarda se queda por guardar (hub#914); el aviso y los motivos

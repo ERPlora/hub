@@ -98,6 +98,7 @@
       "title": "Profesionales que lo hacen",
       "empty": "Nadie asignado todavía: lo puede hacer todo el equipo reservable.",
       "add": "Añadir profesional…",
+      "whom": "Elige al profesional o borra sus minutos y su precio.",
       "minutes": "Minutos (opcional)",
       "price": "Precio (opcional)",
       "priceIn": "Precio ({currency}, opcional)",

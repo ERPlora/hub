@@ -89,7 +89,8 @@ def choices() -> dict[str, dict[str, type[TextChoices]]]:
 # Other apps' events (their WORKBOOKs fix the payloads).
 CUSTOMER_MERGED_IN = "customer.customer.merged"
 CUSTOMER_ERASED_IN = "customer.customer.erased"
-TABLE_SESSION_OPENED_IN = "table.session.opened"
+#: A party sits at a table: seated there, moved there with its check, or its parked check seated again.
+TABLE_SEATED_IN = ("table.session.opened", "table.session.transferred", "table.session.restored")
 #: A table renamed, moved to another zone, taken out of service or deleted: its label and the free tables.
 TABLE_EVENTS = [
     "table.table.created",
@@ -113,7 +114,7 @@ SCHEDULE_EVENTS = [
 REACTIONS = {
     CUSTOMER_MERGED_IN: "reservation.customer.reassign",
     CUSTOMER_ERASED_IN: "reservation.customer.erase",
-    TABLE_SESSION_OPENED_IN: "reservation.reservation.mark_seated",
+    **dict.fromkeys(TABLE_SEATED_IN, "reservation.reservation.mark_seated"),
 }
 
 

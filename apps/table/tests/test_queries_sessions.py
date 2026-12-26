@@ -274,3 +274,11 @@ def test_a_check_says_how_long_it_has_been_at_its_table():
     make_session(make_table("7", zone=make_zone()), minutes_ago=70)
     (row,) = sessions()
     assert row["duration"] == "70 min"
+
+
+@pytest.mark.parametrize(("language", "said"), [("en", "Table 3"), ("es", "mesa 3")])
+def test_a_check_is_found_by_the_name_the_list_gives_its_table(language, said):
+    for number in ("3", "4"):
+        make_session(make_table(number))
+    with translation.override(language):
+        assert [row["table_number"] for row in sessions(search=said)] == ["3"]
