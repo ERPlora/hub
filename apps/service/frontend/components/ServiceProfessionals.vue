@@ -6,7 +6,8 @@
 // old Staff record's). Whoever may edit services assigns someone of Staff (searched on the server) with
 // their own minutes and price, changes those (empty = the service's), marks the main service with the
 // empty star of a row, switches one off or removes it. Changes come
-// back through the stream; a refusal is said above the list. Until the list arrives it says it is
+// back through the stream; a refusal is said above the list, and the reason of a minutes or a price field under that
+// field, in the row it was sent for or in «Add professional…» (hub#4767). Until the list arrives it says it is
 // loading; a list that cannot be read says so, with the reason and «Retry». «Assign» and a row's «Save» wait in grey
 // until the business answers its money, the one an own price is read in (hub#946); «Editing service» says it, with
 // «Retry», if that read fails. What is typed in the rows and not saved is the window's too, and so is whoever is
@@ -57,7 +58,16 @@ const remove = useCommand('service.assignment.remove');
 const saving = computed(() => update.pending.value || assign.pending.value);
 const failure = ref<ApiError | null>(null);
 const section = useTemplateRef<HTMLElement>('section');
-const { showsError } = useFormRefusal(section, failure);
+const { fieldErrors, showsError } = useFormRefusal(section, failure);
+/** Whose write the refusal answers: a row's id, or `NEWCOMER` for «Add professional…». */
+const NEWCOMER = 'newcomer';
+const refusedAt = ref<string | null>(null);
+/** What the refusal still says of `field` of the write sent for `at`: its reason under the field, and the field's name,
+ *  by which the section hears that it was corrected. */
+const refusalOf = (at: string, field: 'custom_duration' | 'custom_price') => {
+  const reason = refusedAt.value === at ? fieldErrors.value[field] : undefined;
+  return reason ? { name: field, errorText: reason } : {};
+};
 
 interface Newcomer extends Draft {
   member: ComboOption | null;
@@ -118,8 +128,9 @@ const setActive = (row: AssignmentOut, active: boolean): Promise<void> =>
 /** Whole minutes as the server takes them (empty = none); anything else as typed, for the server to refuse. */
 const minutes = (value: string): number | null => serverWhole(value) as number | null;
 
-async function act(run: () => Promise<unknown>, error: () => ApiError | null): Promise<boolean> {
+async function act(run: () => Promise<unknown>, error: () => ApiError | null, at: string | null = null): Promise<boolean> {
   failure.value = null;
+  refusedAt.value = at;
   try {
     await run();
     return true;
@@ -145,7 +156,7 @@ function assignmentOf(member: ComboOption, currency: Money): AssignIn | null {
 }
 
 async function sendAssignment(body: AssignIn): Promise<boolean> {
-  const assigned = await act(() => assign.run(body), () => assign.error.value);
+  const assigned = await act(() => assign.run(body), () => assign.error.value, NEWCOMER);
   if (assigned) newcomer.value = nobody();
   return assigned;
 }
@@ -173,7 +184,7 @@ function changesOf(row: AssignmentOut, currency: Money) {
 async function saveOwn(row: AssignmentOut): Promise<void> {
   const currency = money.value;
   const body = currency && changesOf(row, currency);
-  if (body) await act(() => update.run(body), () => update.error.value);
+  if (body) await act(() => update.run(body), () => update.error.value, row.id);
 }
 
 /** Every row typed and not saved, as its «Save» would send it, and then whoever is chosen, as «Assign» would; prices
@@ -190,7 +201,7 @@ async function saveTyped(currency: Money): Promise<boolean> {
     return false;
   }
   for (const body of bodies) {
-    if (body && !(await act(() => update.run(body), () => update.error.value))) return false;
+    if (body && !(await act(() => update.run(body), () => update.error.value, body.id))) return false;
   }
   return !added || sendAssignment(added);
 }
@@ -302,6 +313,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
             :testid="`service-professionals-minutes-${row.id}`"
             :model-value="drafts[row.id]?.minutes"
             :label="$t('service.professionals.minutes')"
+            v-bind="refusalOf(row.id, 'custom_duration')"
             @update:model-value="setDraft(row.id, { minutes: $event })"
           />
           <MoneyInput
@@ -309,6 +321,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
             :model-value="drafts[row.id]?.price ?? ''"
             :money="money"
             :label="money ? t('service.professionals.priceIn', { currency: money.currency }) : t('service.professionals.price')"
+            v-bind="refusalOf(row.id, 'custom_price')"
             @update:model-value="setDraft(row.id, { price: $event })"
           />
           <ion-button
@@ -359,6 +372,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
         testid="service-professionals-minutes"
         :model-value="newcomer.minutes"
         :label="$t('service.professionals.minutes')"
+        v-bind="refusalOf(NEWCOMER, 'custom_duration')"
         @update:model-value="newcomer = { ...newcomer, minutes: $event }"
       />
       <MoneyInput
@@ -366,6 +380,7 @@ const setDraft = (id: string, part: Partial<Draft>) => {
         testid="service-professionals-price"
         :money="money"
         :label="money ? t('service.professionals.priceIn', { currency: money.currency }) : t('service.professionals.price')"
+        v-bind="refusalOf(NEWCOMER, 'custom_price')"
       />
       <ion-button
         data-testid="service-professionals-assign"
@@ -441,5 +456,10 @@ const setDraft = (id: string, part: Partial<Draft>) => {
 }
 .service-professionals__add > :first-child {
   grid-column: 1 / -1;
+}
+/* A field saying why it was refused grows by its reason: the field beside it stays level with it, at the top. */
+.service-professionals__edit > ion-input,
+.service-professionals__add > ion-input {
+  align-self: start;
 }
 </style>
