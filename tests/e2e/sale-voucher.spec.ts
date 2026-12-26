@@ -3,7 +3,8 @@
 // haircut from the «Services» chip, pays it with Lucía's voucher in «Lines paid another way» (what is
 // left before and after, the line at 0,00 €), charges 0,00 € and the ticket says «Already paid»; a
 // voucher applied and then charged to another customer is refused in the sheet (409); taking the line
-// off gives the session back; a voucher with no session left offers nothing; a sale paid with a voucher
+// off gives the session back; a held session whose day passed is refused at «Charge», and «Undo» takes the
+// reason away for good, at the fleet's three sizes; a voucher with no session left offers nothing; a sale paid with a voucher
 // gives its session back from «Refund» with no money. Screenshots of the charge sheet in three
 // viewports. «Movements» of the voucher in Services then says that sale by its number, never by its id
 // (SERVICE-F19), captured at the fleet's three sizes. What this file creates is deleted after it.
@@ -19,7 +20,7 @@ import { A } from './stack';
 import { AN_ID, VIEWPORTS as FLEET_SIZES } from './assistant-card-helpers';
 import { cleanUp as cleanCustomers, createCard, e2eName } from './customer-helpers';
 import { snapshotSeries } from './invoice-helpers';
-import { cleanDocumentsOf, shots } from './sale-helpers';
+import { cleanDocumentsOf, openTillCart, shots } from './sale-helpers';
 import { capturedAtSizes, cleanUp as cleanServices, named, post, rowAction } from './service-helpers';
 
 interface Service {
@@ -104,10 +105,11 @@ async function tillReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
 }
 
-/** The haircut from the «Services» chip of the strip, as a person finds it. */
+/** The haircut from the «Services» chip of the strip, as a person finds it, and the check on screen. */
 async function addHaircut(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=pos-category-services]').click();
   await shown(page).locator(`[data-testid=pos-service-${haircut.id}]`).click();
+  await openTillCart(page);
   await expect(haircutLine(page)).toBeVisible();
 }
 
@@ -222,6 +224,48 @@ test('SALE-F27, SERVICE-F23: charged to another customer it is refused in the sh
   await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: haircut.name })).toHaveCount(0);
   await expect.poll(() => remainingOf(context, lucias)).toBe((before ?? 0) + 1);
 });
+
+for (const size of FLEET_SIZES) {
+  test(`SALE-F27, SERVICE-F25: a session whose day passed is refused at «Charge»; «Undo» takes the reason away and spending it again does not bring it back (${size.label})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await login(page, A, '/sale/pos');
+    const voucher = await sellVoucher(context, `Bono caducado ${size.label}`, 2, lucia);
+    await tillReady(page);
+    await addHaircut(page);
+    await chooseCustomer(page, lucia);
+    const sheet = await openCharge(page);
+    const section = sheet.locator('[data-testid=voucher-lines]');
+    const spend = async () => {
+      await section.locator(`[data-testid$=-option-${voucher.id}]`).click();
+      await section.locator('[data-testid$=-confirm]').click();
+      await expect(section.locator('[data-testid$=-held]')).toContainText(voucher.name);
+    };
+    await spend();
+    // The held session's day passes with the sheet open.
+    psql(`update service_redemption set hold_until = now() - interval '1 minute' where grant_id = '${voucher.id}' and status = 'held'`);
+    const reason = sheet.locator('[data-testid=sale-checkout-error]');
+    await sheet.locator('[data-testid=sale-checkout-confirm]').click();
+    await expect(reason).toContainText(/is no longer held|ya no está reservada/);
+    await page.screenshot({ path: shot(`sale-voucher-hold-lost-${size.label}`) });
+
+    await section.locator('[data-testid$=-undo]').click();
+    await expect(sheet.locator('[data-testid=sale-checkout-total]')).toContainText(/25[.,]00/);
+    await expect(reason).toHaveCount(0);
+    await page.screenshot({ path: shot(`sale-voucher-undone-${size.label}`) });
+    await spend();
+    await expect(sheet.locator('[data-testid=sale-checkout-total]')).toContainText(/0[.,]00/);
+    await expect(reason).toHaveCount(0);
+    await page.screenshot({ path: shot(`sale-voucher-spent-again-${size.label}`) });
+
+    await sheet.locator('[data-testid=sale-checkout-confirm]').click();
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('[data-testid=sale-document-modal] [data-testid=sale-receipt]')).toBeVisible();
+    expect(await remainingOf(context, voucher)).toBe(1);
+  });
+}
 
 test('SERVICE-F22: a voucher with no session left offers nothing', async ({ page, context }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
