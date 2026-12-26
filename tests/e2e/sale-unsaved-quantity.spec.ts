@@ -111,6 +111,13 @@ for (const size of FLEET_SIZES) {
       await stoppedThere(till);
       await dismissToasts(till.page);
 
+      // Typed again as it was, the browser says no `change`: the figure is still in doubt and the till still waits.
+      await till.field.fill('1.250');
+      await till.tap('pos-charge');
+      await stoppedThere(till);
+      await expect(doubt).toHaveText(TWO_WAYS);
+      await dismissToasts(till.page);
+
       await till.field.fill('0,5325');
       await till.tap('pos-charge');
       await stoppedThere(till);
