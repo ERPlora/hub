@@ -123,10 +123,13 @@ const emit = defineEmits<{ park: []; toggleChecks: []; close: [] }>();
   min-width: 0;
   max-width: 100%;
 }
-/* Two lines at most: a name longer than the room ends in «…». */
+/* Two lines at most: a name longer than the room ends in «…». The words follow the device's font: at 0.875rem
+   «customer» fits the room of 10.5rem in a wide one too (DejaVu Sans, a Mac's); at the button's 1rem it breaks into a
+   third line that the two-line limit cuts away. */
 .pos-toolbar__slot :deep(.customer-search__label) {
   display: -webkit-box;
   overflow: hidden;
+  font-size: 0.875rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;

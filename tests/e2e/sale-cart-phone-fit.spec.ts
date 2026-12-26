@@ -352,14 +352,18 @@ const LANGUAGES = [
   { name: 'English', lang: 'en', locale: 'en-US', assign: 'Assign customer' },
   { name: 'Spanish', lang: 'es', locale: 'es-ES', assign: 'Asignar cliente' },
 ] as const;
+/** The bar's words follow the device's own font: «customer» takes 74 px in Noto Sans and 84 in DejaVu Sans, as wide as
+ *  a Mac's (where DejaVu is missing, the Mac's own font is the wide one). At 360 it broke into a third line (hub#4848). */
+const WIDE_FONT = { name: 'English in a wide system font', lang: 'en', locale: 'en-US', assign: 'Assign customer', font: '"DejaVu Sans", system-ui' } as const;
 
-for (const { name, lang, locale, assign } of LANGUAGES) {
+for (const { name, lang, locale, assign, font } of [...LANGUAGES.map((language) => ({ ...language, font: '' })), WIDE_FONT]) {
   test.describe(`SALE-F01: in ${name}, on a low phone the check's drawer reaches «Charge» and its bar stays in order`, () => {
     let context: BrowserContext;
     let page: Page;
 
     test.beforeAll(async ({ browser }) => {
       ({ context, page } = await tillWithALine(browser, locale, lang));
+      if (font) await page.evaluate((family) => document.documentElement.style.setProperty('--ion-font-family', family), font);
       await expect(shown(page).locator('[data-testid=customer-search-trigger]'), 'the bar in the language under test').toContainText(assign);
     });
 
