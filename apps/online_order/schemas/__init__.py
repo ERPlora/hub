@@ -247,6 +247,8 @@ class PublicSendIn(PublicCodeIn):
     delivery: DeliveryIn | None = Field(
         None, description="Without a table's code: who orders delivery, where it goes, and when."
     )
+    shown_total: int | None = Field(None, ge=0, description="The total the page showed: when the order comes to another "
+        "now, nothing is saved (online_order.shown_changed).", json_schema_extra=MONEY)
 
     @model_validator(mode="after")
     def _a_table_or_ahead(self):

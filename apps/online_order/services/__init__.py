@@ -45,6 +45,7 @@ from apps.online_order.schemas import (
 )
 from apps.online_order.schemas.public_cancel import PublicCancelIn, PublicCancelledOut
 from apps.online_order.schemas.said import QrTableRefIn
+from base.as_shown import as_shown
 from base.operations import call
 from base.throttle import RateLimited, allow, client_key
 
@@ -108,6 +109,7 @@ SEAT_WRITES = CHECK_WRITES | {"table.add_session"}
 TOO_MANY_ORDERS = _("Too many orders in a row. Try again in a few minutes or ask the staff for help.")
 DECIDED = _("This order has already been decided.")
 CLOSED = _("Orders are not being taken right now. Ask the staff.")
+PRICE_CHANGED = _("A price changed while you were ordering: your order shows it now. Check it and send it again.")
 
 
 def order_caller(ctx: OperationContext) -> OperationContext:
@@ -148,7 +150,9 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
         raise Conflict(str(CLOSED), code="online_order.closed")
     _count(ctx, str(table.id))
     lines, amounts = priced_lines(caller, data.lines, Order.Channel.DINE_IN)
-    order = _saved(caller, lines, charged(caller, lines, amounts).total, table_id=table.id)
+    total = charged(caller, lines, amounts).total
+    as_shown(data.shown_total, total, app="online_order", message=PRICE_CHANGED)
+    order = _saved(caller, lines, total, table_id=table.id)
     checks = open_checks(table)
     if checks or current_settings().auto_accept:
         # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
@@ -176,6 +180,7 @@ def _send_ahead(caller: OperationContext, data: PublicSendIn) -> dict:
     dishes = charged(caller, lines, amounts).total
     where = delivery_terms(caller, data.delivery, dishes) if data.delivery else {}
     total = charged(caller, lines, amounts, where["delivery_fee"]).total if where.get("delivery_fee") else dishes
+    as_shown(data.shown_total, total, app="online_order", message=PRICE_CHANGED)
     customer_id = customer_card(caller, details.name, details.phone, block)
     order = _saved(caller, lines, total, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where)
     return {"id": order.id, "status": order.status, "total": order.total}
