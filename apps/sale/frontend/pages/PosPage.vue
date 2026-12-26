@@ -249,7 +249,7 @@ const menuOpen = computed({
   },
 });
 
-const pickCombo = (combo: SaleComboOut) => openSheet(() => (composing.value = combo));
+const pickCombo = (combo: SaleComboOut) => openSheet(() => { till.startComboLine(); composing.value = combo; });
 
 const addCombo = (choices: ComboChoiceIn[]) => {
   const combo = composing.value;
