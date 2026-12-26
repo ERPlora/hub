@@ -5,7 +5,7 @@
 // not a blank «New email». In the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
-import { eachSpecOwnsTheInbox, INBOX_SIZES as SIZES, ownerAt } from './email-inbox-helpers';
+import { eachSpecOwnsTheInbox, INBOX_SIZES as SIZES, ownerAt, startNewEmail } from './email-inbox-helpers';
 import { testid } from './page-on-view';
 import { capturedAtSizes } from './service-helpers';
 
@@ -26,11 +26,7 @@ for (const size of SIZES) {
     const { context, page } = await ownerAt(browser);
     await page.setViewportSize(size);
     const subject = `Pedido ${RUN} ${size.label}`;
-    await testid(page, 'email-inbox-primary-action').click();
-    const to = testid(page, 'email-inbox-composer-to-input');
-    await to.fill(TO);
-    await to.press('Enter');
-    await testid(page, 'email-inbox-composer-subject').locator('input').fill(subject);
+    await startNewEmail(page, TO, subject);
     const first = saveOf(page, 'Base');
     await text(page).fill('Base');
     expect((await first).ok()).toBe(true);
